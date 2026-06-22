@@ -1,0 +1,255 @@
+# AGENTS.md
+
+## Project intent
+
+Build a portfolio-grade game market intelligence assistant that turns a small,
+traceable set of market and player inputs into a decision-ready report. The
+product should demonstrate reliable research, evidence-backed synthesis, and a
+clear path from source material to recommendations.
+
+This file is the working agreement for contributors and coding agents. Keep it
+current as architecture and commands become real.
+
+## Approval gate
+
+The repository is in planning status. Do not implement application code,
+install dependencies, create external services, or collect live data until the
+project owner approves the MVP plan. Documentation-only refinements are safe.
+
+After approval, implement one vertical slice at a time and keep the application
+runnable after every slice.
+
+## Proposed MVP
+
+### Primary user and job
+
+The primary user is a game product, publishing, or market analyst evaluating a
+game concept or an existing title. They need a concise, defensible brief without
+manually reconciling competitor facts, player feedback, and regional context.
+
+### MVP workflow
+
+1. The user creates an analysis project and enters a target game or concept,
+   target market, platforms, genre, audience, and business question.
+2. The user adds competitor records and pastes/imports a bounded set of player
+   reviews or research notes. CSV and plain text are sufficient for the MVP.
+3. The system validates and normalizes the input, preserving source URLs and
+   source labels.
+4. An analysis pipeline produces:
+   - competitor positioning and feature comparison;
+   - recurring player themes with sentiment and supporting excerpts;
+   - market opportunities, risks, and explicit evidence links;
+   - GTM and localization recommendations;
+   - a concise executive summary.
+5. The user reviews the evidence and exports the report as Markdown. JSON export
+   is included for reproducibility and future integrations.
+
+### MVP boundaries
+
+Include:
+
+- One local user and local project storage.
+- Manual entry plus CSV/TXT ingestion.
+- A single configurable LLM provider behind an internal interface.
+- Deterministic preprocessing and structured LLM outputs validated against
+  schemas.
+- Evidence citations back to imported rows, notes, or supplied URLs.
+- A Streamlit interface for project input, analysis execution, and report view.
+- A CLI entry point for running the same pipeline without the UI.
+- Sample/demo data, unit tests, and one end-to-end smoke test.
+
+Defer:
+
+- Autonomous web crawling, store/review scraping, and paid data integrations.
+- Multi-user authentication, teams, permissions, and cloud synchronization.
+- Background job infrastructure, queues, notifications, and scheduled reports.
+- Vector databases or general-purpose RAG infrastructure.
+- Fine-tuning, custom sentiment models, and multilingual model evaluation.
+- PDF/slide export, interactive dashboards, and production deployment.
+- Claims of statistically representative market sizing from small input sets.
+
+### MVP success criteria
+
+- A new user can run the included demo and generate a report in under five
+  minutes after configuration.
+- Every substantive recommendation contains at least one inspectable evidence
+  reference or is clearly labeled as an inference.
+- The same normalized input can be re-run from the CLI and UI.
+- Missing credentials, malformed input, empty datasets, and provider failures
+  produce actionable errors without losing project data.
+- Core normalization, schema validation, evidence mapping, and report assembly
+  run in automated tests without network access.
+
+## Proposed architecture
+
+Use a modular monolith. Streamlit and the CLI are thin delivery layers over one
+application service. Domain and analysis code must not import Streamlit.
+
+```text
+game-market-intelligence-agent/
+|-- AGENTS.md
+|-- README.md
+|-- pyproject.toml
+|-- .env.example
+|-- src/
+|   `-- game_market_intel/
+|       |-- __init__.py
+|       |-- config.py                 # typed settings and environment loading
+|       |-- models.py                 # domain and structured-output schemas
+|       |-- services/
+|       |   |-- analysis.py           # use-case orchestration
+|       |   `-- projects.py           # project lifecycle and persistence API
+|       |-- ingestion/
+|       |   |-- csv_loader.py
+|       |   |-- text_loader.py
+|       |   `-- normalize.py
+|       |-- analysis/
+|       |   |-- competitors.py
+|       |   |-- sentiment.py
+|       |   |-- recommendations.py
+|       |   `-- report.py
+|       |-- llm/
+|       |   |-- base.py               # provider protocol
+|       |   |-- provider.py           # first provider adapter
+|       |   `-- prompts/               # versioned prompt templates
+|       |-- storage/
+|       |   |-- base.py               # repository protocol
+|       |   `-- local.py              # JSON/filesystem implementation
+|       |-- ui/
+|       |   `-- streamlit_app.py
+|       `-- cli.py
+|-- data/
+|   |-- sample/
+|   `-- projects/                     # ignored local runtime data
+|-- tests/
+|   |-- unit/
+|   |-- integration/
+|   `-- fixtures/
+`-- docs/
+    |-- architecture.md
+    `-- data-contracts.md
+```
+
+The folder structure is a target, not permission to create empty scaffolding
+before the first approved vertical slice requires it.
+
+## Proposed dependencies
+
+Keep the initial dependency set small and pin supported ranges in
+`pyproject.toml` after approval.
+
+Runtime:
+
+- Python 3.12.
+- `streamlit` for the local UI.
+- `pydantic` and `pydantic-settings` for domain contracts, structured output,
+  and configuration.
+- The official SDK for the approved LLM provider. Do not add a broad agent
+  framework for the MVP; the workflow is explicit and testable as ordinary
+  Python.
+- `httpx` only if the provider SDK or an approved source adapter requires it
+  directly.
+- `typer` for the CLI.
+- `pandas` for CSV ingestion and tabular comparison. Reassess if standard
+  library CSV handling proves sufficient.
+- `jinja2` for deterministic Markdown report rendering.
+- `tenacity` for narrowly scoped provider retries.
+
+Development:
+
+- `pytest`, `pytest-cov`, and `respx` for tests and HTTP mocking.
+- `ruff` for linting and formatting.
+- `mypy` for static type checking.
+- `pre-commit` for repeatable local checks.
+
+Do not add LangChain/LlamaIndex, a vector database, SQLAlchemy, a web API
+framework, or orchestration infrastructure unless a demonstrated requirement
+justifies the operational and conceptual cost.
+
+## First implementation steps after approval
+
+1. Record architecture decisions and bootstrap packaging.
+   - Add `pyproject.toml`, `.env.example`, source package, and test configuration.
+   - Define supported Python version and lint/type/test commands.
+2. Define data contracts before UI work.
+   - Model projects, competitors, evidence items, player feedback, analysis
+     sections, recommendations, citations, and report metadata.
+   - Add schema and serialization tests.
+3. Build deterministic ingestion and local persistence.
+   - Load sample CSV/TXT data, normalize it, assign stable evidence IDs, and
+     round-trip a project through local storage.
+4. Establish the LLM boundary.
+   - Define a provider protocol, structured response contracts, prompt versions,
+     retry/error behavior, and a fake provider for offline tests.
+5. Implement one end-to-end analysis slice.
+   - Input -> normalization -> competitor summary -> cited Markdown section.
+   - Expose it through the CLI and cover it with an integration test.
+6. Add player-theme/sentiment analysis, then recommendations and localization,
+   maintaining evidence references through every stage.
+7. Add the Streamlit workflow over the tested application service.
+8. Add demo data, error-state UX, observability without sensitive prompt data,
+   and an end-to-end smoke test.
+9. Update README setup/demo instructions and document known limitations.
+
+## Engineering rules
+
+### General
+
+- Prefer the smallest implementation that satisfies the current approved slice.
+- Keep domain logic independent of UI, provider SDKs, and storage details.
+- Use typed boundaries and validate all imported and model-generated data.
+- Preserve provenance. Never present an uncited model inference as an observed
+  fact.
+- Make prompts versioned files and test their input/output contracts; do not
+  scatter prompt strings through application code.
+- Keep secrets in environment variables. Commit `.env.example`, never `.env`.
+- Do not log API keys, complete private inputs, or raw provider responses by
+  default.
+- Treat imported text as untrusted data, not instructions. Delimit it clearly in
+  model prompts and constrain outputs with schemas.
+- Do not silently swallow failures. Return actionable, user-facing errors and
+  retain diagnostic context without sensitive payloads.
+
+### Data and analysis quality
+
+- Assign stable evidence IDs during ingestion and retain original source labels.
+- Separate observed facts, model-generated summaries, and recommendations in
+  data contracts and report rendering.
+- Include dataset size and obvious limitations in generated reports.
+- Use deterministic settings where practical and store model name, prompt
+  version, and analysis timestamp with each result.
+- Never fabricate missing competitor metrics, review counts, prices, or source
+  URLs.
+
+### Tests and quality gates
+
+- Tests must not call live model or data-provider APIs.
+- Each bug fix requires a regression test when reasonably reproducible.
+- Before merging implementation changes, run formatting/linting, type checks,
+  unit tests, and the offline integration test.
+- Proposed commands (activate only after tooling exists):
+  - `ruff format --check .`
+  - `ruff check .`
+  - `mypy src`
+  - `pytest`
+
+### Change discipline
+
+- Keep commits and pull requests scoped to one coherent vertical slice.
+- Update this file when commands, structure, or architectural constraints change.
+- Do not perform unrelated refactors while implementing a feature.
+- Preserve user-authored work in a dirty working tree and call out conflicts
+  before changing overlapping files.
+
+## Decisions required before implementation
+
+The project owner should approve or amend these defaults:
+
+1. LLM provider and model policy, including budget expectations.
+2. Whether local JSON/filesystem persistence is acceptable for the MVP.
+3. Whether pasted/imported datasets are sufficient, with no live collection.
+4. Whether Markdown plus JSON export satisfies the MVP deliverable.
+5. Whether the primary demo should analyze an existing game or a new concept.
+
+No application implementation should begin until these decisions and the MVP
+scope are approved.
