@@ -6,6 +6,17 @@ player-feedback samples, assigns stable evidence IDs, generates a deterministic
 mock competitor summary, and renders an exportable Markdown report in
 Streamlit. It performs no network calls and needs no API credentials.
 
+## Demo
+
+The current MVP runs fully offline with bundled sample data. It analyzes **Hades** against comparable action roguelike titles, normalizes competitor and player-feedback inputs into stable evidence IDs, and generates a cited Markdown brief through a mock LLM provider.
+
+![Streamlit demo](docs/assets/streamlit-demo.png)
+
+- [Sample Markdown report](docs/sample_report.md)
+- No API key required
+- No live scraping or external network calls
+- Validated with ruff, mypy, and pytest
+
 ## Run locally
 
 Requires Python 3.12 or 3.13.
