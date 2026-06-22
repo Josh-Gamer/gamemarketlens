@@ -12,9 +12,9 @@ current as architecture and commands become real.
 
 ## Approval gate
 
-The repository is in planning status. Do not implement application code,
-install dependencies, create external services, or collect live data until the
-project owner approves the MVP plan. Documentation-only refinements are safe.
+The MVP plan was approved on 2026-06-22 with the decisions recorded below.
+Implementation may proceed one approved vertical slice at a time. Do not create
+external services or collect live data.
 
 After approval, implement one vertical slice at a time and keep the application
 runnable after every slice.
@@ -175,21 +175,22 @@ justifies the operational and conceptual cost.
    - Model projects, competitors, evidence items, player feedback, analysis
      sections, recommendations, citations, and report metadata.
    - Add schema and serialization tests.
-3. Build deterministic ingestion and local persistence.
-   - Load sample CSV/TXT data, normalize it, assign stable evidence IDs, and
-     round-trip a project through local storage.
+3. Build deterministic ingestion.
+   - Load sample JSON/CSV/TXT data, normalize it, and assign stable evidence
+     IDs.
 4. Establish the LLM boundary.
    - Define a provider protocol, structured response contracts, prompt versions,
      retry/error behavior, and a fake provider for offline tests.
 5. Implement one end-to-end analysis slice.
    - Input -> normalization -> competitor summary -> cited Markdown section.
-   - Expose it through the CLI and cover it with an integration test.
-6. Add player-theme/sentiment analysis, then recommendations and localization,
+   - Expose it through Streamlit and cover it with offline integration tests.
+6. Add local JSON/filesystem persistence and JSON export.
+7. Add player-theme/sentiment analysis, then recommendations and localization,
    maintaining evidence references through every stage.
-7. Add the Streamlit workflow over the tested application service.
-8. Add demo data, error-state UX, observability without sensitive prompt data,
+8. Add the optional CLI over the tested application service.
+9. Add demo data, error-state UX, observability without sensitive prompt data,
    and an end-to-end smoke test.
-9. Update README setup/demo instructions and document known limitations.
+10. Update README setup/demo instructions and document known limitations.
 
 ## Engineering rules
 
@@ -227,7 +228,7 @@ justifies the operational and conceptual cost.
 - Each bug fix requires a regression test when reasonably reproducible.
 - Before merging implementation changes, run formatting/linting, type checks,
   unit tests, and the offline integration test.
-- Proposed commands (activate only after tooling exists):
+- Commands:
   - `ruff format --check .`
   - `ruff check .`
   - `mypy src`
@@ -241,15 +242,14 @@ justifies the operational and conceptual cost.
 - Preserve user-authored work in a dirty working tree and call out conflicts
   before changing overlapping files.
 
-## Decisions required before implementation
+## Approved MVP decisions
 
-The project owner should approve or amend these defaults:
-
-1. LLM provider and model policy, including budget expectations.
-2. Whether local JSON/filesystem persistence is acceptable for the MVP.
-3. Whether pasted/imported datasets are sufficient, with no live collection.
-4. Whether Markdown plus JSON export satisfies the MVP deliverable.
-5. Whether the primary demo should analyze an existing game or a new concept.
-
-No application implementation should begin until these decisions and the MVP
-scope are approved.
+1. Start with a mock LLM provider so Phase 1 runs without credentials.
+2. Local JSON/filesystem persistence is acceptable for the MVP.
+3. Pasted/imported CSV and TXT datasets are sufficient; no live collection.
+4. Markdown plus JSON export satisfies the MVP deliverable.
+5. The primary demo analyzes an existing game.
+6. The CLI is optional for Phase 1; prioritize a runnable Streamlit MVP.
+7. The first vertical slice is limited to sample inputs, normalization with
+   evidence IDs, a mock cited competitor summary, Streamlit rendering, and
+   Markdown export.

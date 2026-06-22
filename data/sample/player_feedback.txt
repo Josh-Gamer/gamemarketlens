@@ -1,0 +1,4 @@
+Synthetic demo feedback row 1	The combat feels responsive, and experimenting with different weapons keeps repeat runs interesting.
+Synthetic demo feedback row 2	Character conversations make failed runs feel like story progress instead of a complete reset.
+Synthetic demo feedback row 3	Some upgrade choices were difficult to understand during the first few runs.
+Synthetic demo feedback row 4	The repeated rooms became familiar, but the changing dialogue helped maintain momentum.

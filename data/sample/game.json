@@ -1,0 +1,14 @@
+{
+  "name": "Hades",
+  "genre": "Action roguelike",
+  "platforms": [
+    "PC",
+    "Nintendo Switch",
+    "PlayStation",
+    "Xbox"
+  ],
+  "target_market": "North America and Western Europe",
+  "audience": "Players who value action combat and story progression",
+  "business_question": "How does Hades differ from adjacent action roguelikes in the supplied competitor set?",
+  "source_label": "Bundled Hades demo brief"
+}
