@@ -253,3 +253,21 @@ justifies the operational and conceptual cost.
 7. The first vertical slice is limited to sample inputs, normalization with
    evidence IDs, a mock cited competitor summary, Streamlit rendering, and
    Markdown export.
+
+## Completed milestones
+
+- Phase 1 completed: bundled sample ingestion, stable evidence IDs, offline mock
+  competitor summary, Streamlit rendering, and Markdown export.
+- Phase 2A completed on 2026-06-23: deterministic player feedback themes with
+  `fb-*` citations, JSON export, dual Streamlit downloads, documentation, and
+  offline tests.
+
+## Current approved next slice
+
+No additional implementation slice is currently approved. Phase 2 is approved
+as a direction only. A Phase 2B scope must be proposed and explicitly approved
+before implementation.
+
+Until then, keep the offline mock provider as the default and do not add live
+API calls, credentials, recommendations, localization, or other deferred
+capabilities.
