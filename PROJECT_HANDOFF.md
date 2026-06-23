@@ -60,8 +60,8 @@ The strongest positioning is:
 
 ## Current project status
 
-Phase 1 MVP and Phase 2A have been completed, tested, merged into `main`, pushed to GitHub, and tagged.
-Phase 2B has also been completed and verified with offline quality checks.
+Phase 1 MVP, Phase 2A, and Phase 2B have been completed, tested, merged into
+`main`, and pushed to GitHub. Phase 1 and Phase 2A are tagged releases.
 
 Current GitHub status:
 
@@ -151,7 +151,7 @@ Bundled sample data
 
 ## Completed Phase 2B implementation
 
-Phase 2B adds an optional real OpenAI competitor-summary provider while keeping
+Phase 2B added an optional real OpenAI competitor-summary provider while keeping
 the existing deterministic mock provider as the credential-free default.
 
 * Typed provider configuration from environment variables or local `.env`
@@ -374,7 +374,7 @@ It is best understood as a small, traceable game-market intelligence workflow:
 Bounded inputs
 → Normalization
 → Evidence IDs
-→ Mock competitor summary
+→ Provider-selected competitor summary (mock default; OpenAI optional)
 → Rule-based player feedback themes
 → Cited Markdown report
 → Schema-versioned JSON export
@@ -453,9 +453,12 @@ Use this prompt in a new ChatGPT conversation inside the project:
 
 - Phase 1 MVP 已完成并 push 到 GitHub。
 - Phase 2A 已完成并 push 到 GitHub。
+- Phase 2B 已完成并 push 到 GitHub。
 - 当前 tag 包括 v0.1-mvp 和 v0.2-feedback-json。
-- Phase 2A 已支持 offline mock mode、deterministic player feedback theme analysis、Markdown + JSON 双导出、Streamlit UI 展示和离线测试。
-- 默认不需要 .env、API key 或外部网络调用。
+- 项目当前支持默认 offline mock mode，以及显式配置后可用的 optional OpenAI provider。
+- Phase 2B 已加入 typed provider settings、provider factory、schema version 2b.1 和 fake-client tests。
+- 默认运行不需要 .env、API key 或外部网络调用。
+- 当前没有已批准的下一实现切片；如果讨论下一步，请只做规划，并等待单独审批后再实现。
 
 请基于项目 Sources 和我后续粘贴的 terminal / Codex 输出回答，不要假设我要从零开始。
 
@@ -479,6 +482,7 @@ Read AGENTS.md first.
 We have completed and pushed:
 - Phase 1 MVP
 - Phase 2A feedback themes and JSON export
+- Phase 2B typed provider configuration, provider factory, optional OpenAI provider, schema version `2b.1`, and fake-client tests
 
 Do not implement immediately.
 
@@ -491,7 +495,8 @@ First propose the next vertical slice with:
 
 Keep the project runnable after every slice.
 Keep mock mode as the default.
-Do not add LangGraph, vector databases, FastAPI, Docker, live scraping, production deployment, or multi-user auth unless explicitly approved.
+No additional implementation slice is currently approved. Propose planning only and wait for explicit approval before implementation.
+Do not add recommendations, localization, CLI, LangGraph, LangChain, LlamaIndex, vector databases, FastAPI, Docker, live scraping, production deployment, background jobs, or multi-user auth unless explicitly approved.
 Respond in Simplified Chinese.
 ```
 
@@ -527,9 +532,11 @@ Do not claim that every line of code was manually written.
 
 Recommended wording:
 
-> I built a Game Market Intelligence Agent MVP to explore how AI can support game publishing and market research workflows. The project uses Python and Streamlit, loads bundled Hades-related sample data, ingests competitor records and player feedback, normalizes them into stable evidence IDs, and generates a cited Markdown and JSON market brief through an offline mock workflow.
+> I built a Game Market Intelligence Agent MVP to explore how AI can support game publishing and market research workflows. The project uses Python and Streamlit, loads bundled Hades-related sample data, ingests competitor records and player feedback, normalizes them into stable evidence IDs, and generates a cited Markdown and JSON market brief. It runs in offline mock mode by default and also supports an optional configured OpenAI provider.
 >
 > Phase 1 validated the core vertical slice: sample data to evidence IDs to mock analysis to Streamlit report to Markdown export. Phase 2A added deterministic player feedback theme analysis and schema-versioned JSON export while keeping the app fully offline and testable.
+>
+> Phase 2B added typed provider settings, a provider factory, an optional OpenAI provider, schema version `2b.1`, and fake-client tests that keep automated quality checks offline.
 >
 > I used Codex as an AI coding assistant, but I controlled the project scope, architecture rules, acceptance criteria, code review, local testing, Git worktree workflow, and final GitHub delivery.
 
@@ -539,11 +546,13 @@ Recommended wording:
 
 I built a Game Market Intelligence Agent MVP to explore how AI can support game publishing and market research workflows.
 
-The project uses Python and Streamlit. It loads bundled Hades-related sample data, ingests competitor records and player feedback, normalizes them into stable evidence IDs, and generates a cited market brief through an offline mock workflow.
+The project uses Python and Streamlit. It loads bundled Hades-related sample data, ingests competitor records and player feedback, normalizes them into stable evidence IDs, and generates a cited market brief. Offline mock mode remains the default, with an optional configured OpenAI provider for competitor summaries.
 
 In Phase 1, I validated a clean vertical slice: sample data to evidence IDs to mock analysis to Streamlit report to Markdown export. In Phase 2A, I added deterministic player feedback theme analysis and schema-versioned JSON export, while keeping the app fully offline, testable, and runnable without API credentials.
 
-I intentionally avoided scraping, vector databases, LangGraph, FastAPI, Docker, and external API dependencies at this stage because the goal was to validate the business workflow before adding infrastructure complexity.
+In Phase 2B, I added typed provider settings, a provider factory, an optional OpenAI provider, schema version `2b.1`, and fake-client tests. The default run still needs no `.env`, API key, or network call.
+
+I intentionally kept scraping, vector databases, LangGraph, FastAPI, Docker, and production infrastructure outside the approved scope because the goal was to validate the business workflow without unnecessary complexity.
 
 I used Codex as an AI coding assistant, but I led the product positioning, MVP scope, architecture constraints, review process, local quality checks, Git worktree workflow, and final GitHub delivery.
 
@@ -555,11 +564,11 @@ For me, the project demonstrates both AI product thinking and practical AI-assis
 
 ### Q1. Is this just a chatbot?
 
-No. The project is not a general chatbot. It has structured inputs, deterministic normalization, stable evidence IDs, a mock provider boundary, player feedback theme analysis, report rendering, JSON export, and automated tests. The goal is to turn bounded game-market inputs into a traceable business brief.
+No. The project is not a general chatbot. It has structured inputs, deterministic normalization, stable evidence IDs, a provider boundary with default mock and optional OpenAI modes, player feedback theme analysis, report rendering, JSON export, and automated tests. The goal is to turn bounded game-market inputs into a traceable business brief.
 
 ### Q2. Why use a mock provider?
 
-The initial goal was to validate the data flow, evidence mapping, report structure, UI, and export contracts without depending on API keys or unstable model outputs. A real LLM provider can be added behind the same provider interface later.
+The mock provider keeps the default workflow deterministic, credential-free, and offline so the data flow, evidence mapping, UI, and export contracts remain reproducible. Phase 2B added an optional configured OpenAI provider behind the same interface, while fake-client tests keep automated checks offline.
 
 ### Q3. Why use deterministic player feedback analysis in Phase 2A?
 
@@ -567,7 +576,7 @@ Because Phase 2A was focused on traceability and reproducibility. The rule-based
 
 ### Q4. Why not use LangGraph?
 
-The current workflow is still short and deterministic. A plain Python service is easier to test, explain, and maintain at this stage. LangGraph may become useful later if the workflow requires multi-agent state management, handoffs, or human-in-the-loop review.
+The current workflow is short and explicit. A plain Python service is easier to test, explain, and maintain, so LangGraph is outside the approved scope. Any architecture expansion would require separate scoping and approval.
 
 ### Q5. What was your personal contribution if Codex helped implement it?
 
@@ -575,17 +584,17 @@ I led the product direction, MVP scope, project rules, architecture constraints,
 
 ### Q6. What would you build next?
 
-The next step is Phase 2B: adding a configurable real OpenAI provider behind the existing provider interface while keeping mock mode as the default fallback. I would keep automated tests offline and make real API testing optional and manual.
+Phase 2B is complete. No additional implementation slice is currently approved. I would first scope and review a bounded next slice, keep the default offline mock mode and offline automated tests, and wait for explicit approval before implementation.
 
 ---
 
 ## Resume bullet draft
 
-Designed and delivered a Game Market Intelligence Agent MVP using Python, Streamlit, and a modular provider-oriented architecture, enabling sample competitor ingestion, player feedback normalization, stable evidence ID generation, deterministic player theme analysis, cited Markdown reporting, schema-versioned JSON export, and local quality validation with ruff, mypy, and pytest.
+Designed and delivered a Game Market Intelligence Agent MVP using Python, Streamlit, typed provider settings, and a provider factory with default offline mock and optional OpenAI modes; implemented stable evidence IDs, deterministic player themes, cited Markdown reporting, schema-versioned `2b.1` JSON export, fake-client provider tests, and local quality validation with ruff, mypy, and pytest.
 
 Alternative AI-assisted wording:
 
-Led the design and AI-assisted implementation of a Game Market Intelligence Agent MVP, defining product scope, architecture constraints, evidence-backed report workflow, Codex worktree review process, and local verification pipeline; delivered a Streamlit demo with sample data ingestion, stable evidence IDs, deterministic feedback themes, mock provider output, Markdown export, and JSON export.
+Led the design and AI-assisted implementation of a Game Market Intelligence Agent MVP, defining product scope, architecture constraints, evidence-backed report workflow, and Codex worktree review process; delivered a Streamlit demo with typed provider settings, a default mock and optional OpenAI provider factory, stable evidence IDs, deterministic feedback themes, Markdown export, schema-versioned `2b.1` JSON export, and offline fake-client testing.
 
 ---
 
@@ -601,7 +610,7 @@ Place these files in ChatGPT Project Sources:
 
 The most important file is `PROJECT_HANDOFF.md`.
 
-It tells future ChatGPT conversations that the project is already in Phase 2A completed state and should not be treated as a new project from scratch.
+It tells future ChatGPT conversations that the project is already in Phase 2B completed state and should not be treated as a new project from scratch.
 
 ---
 
@@ -630,7 +639,7 @@ After each major phase, update this file with:
 * updated run commands
 * updated quality checks
 * current architecture
-* next recommended phase
+* current approval gate and separately scoped planning options
 * updated interview pitch
 * updated resume bullet points
 
