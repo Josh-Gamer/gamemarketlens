@@ -4,7 +4,7 @@
 
 ## Analysis trace
 
-- Generated: 2026-06-23T08:00:00+00:00
+- Generated: 2026-06-23T17:22:52.836539+00:00
 - Provider: `mock`
 - Model: `deterministic-mock-v1`
 - Prompt contract: `mock-competitor-summary-v1`
