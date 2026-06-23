@@ -1,4 +1,4 @@
-"""Runnable Streamlit interface for the first vertical slice."""
+"""Runnable Streamlit interface for the offline Phase 2A slice."""
 
 import streamlit as st
 from pydantic import ValidationError
@@ -13,8 +13,8 @@ def main() -> None:
     st.set_page_config(page_title="Game Market Intelligence", layout="wide")
     st.title("Game Market Intelligence")
     st.caption(
-        "Offline Phase 1 demo: bundled inputs, stable evidence IDs, and a "
-        "deterministic mock summary."
+        "Offline Phase 2A demo: stable evidence IDs, deterministic mock "
+        "competitor analysis, player feedback themes, and reproducible exports."
     )
 
     if st.button("Run sample analysis", type="primary"):
@@ -25,14 +25,15 @@ def main() -> None:
 
     result = st.session_state.get("analysis_result")
     if result is None:
-        st.info("Run the bundled Hades sample to generate the first cited brief.")
+        st.info("Run the bundled Hades sample to generate the cited offline brief.")
         return
 
-    competitor_metric, feedback_metric = st.columns(2)
+    competitor_metric, feedback_metric, theme_metric = st.columns(3)
     competitor_metric.metric("Competitor records", len(result.project.competitors))
     feedback_metric.metric(
         "Player-feedback records", len(result.project.player_feedback)
     )
+    theme_metric.metric("Player-feedback themes", len(result.player_feedback_themes))
 
     st.subheader("Mock cited competitor summary")
     st.write(result.summary.overview)
@@ -40,14 +41,35 @@ def main() -> None:
         st.write(f"- {claim.text}")
         st.caption("Evidence: " + ", ".join(claim.evidence_ids))
 
+    st.subheader("Player feedback themes (analysis/inference)")
+    st.info(
+        "Themes and sentiment labels are deterministic inferences from the "
+        "supplied sample, not observed facts or representative measurements."
+    )
+    for theme in result.player_feedback_themes:
+        st.markdown(f"**{theme.title}**")
+        st.caption(
+            "Classification: analysis/inference | "
+            f"Inferred sentiment: {theme.sentiment}"
+        )
+        st.write(theme.analysis)
+        st.caption("Evidence: " + ", ".join(theme.evidence_ids))
+
     with st.expander("Inspect normalized inputs and evidence IDs"):
         st.json(result.project.model_dump(mode="json"))
 
-    st.download_button(
+    markdown_download, json_download = st.columns(2)
+    markdown_download.download_button(
         "Export Markdown",
         data=result.markdown,
-        file_name="hades-competitor-brief.md",
+        file_name="hades-market-intelligence-brief.md",
         mime="text/markdown",
+    )
+    json_download.download_button(
+        "Export JSON",
+        data=result.json_export,
+        file_name="hades-market-intelligence-brief.json",
+        mime="application/json",
     )
 
     st.divider()

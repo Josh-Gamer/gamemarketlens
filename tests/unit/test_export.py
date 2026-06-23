@@ -1,0 +1,52 @@
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+
+from pytest import MonkeyPatch
+
+from game_market_intel.analysis import analyze_player_feedback, render_json_export
+from game_market_intel.ingestion import load_sample_inputs, normalize_inputs
+from game_market_intel.llm import MockCompetitorSummaryProvider
+
+SAMPLE_DIR = Path(__file__).resolve().parents[2] / "data" / "sample"
+
+
+def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> None:
+    secret = "must-not-appear-in-export"
+    monkeypatch.setenv("OPENAI_API_KEY", secret)
+    project = normalize_inputs(*load_sample_inputs(SAMPLE_DIR))
+    summary = MockCompetitorSummaryProvider().summarize(project)
+    themes = analyze_player_feedback(project.player_feedback)
+    generated_at = datetime(2026, 6, 23, 8, 0, tzinfo=UTC)
+
+    exported = render_json_export(
+        project,
+        summary,
+        themes,
+        generated_at,
+        "# Offline report\n",
+    )
+    payload = json.loads(exported)
+
+    assert set(payload) == {
+        "schema_version",
+        "normalized_inputs",
+        "competitor_summary",
+        "player_feedback_themes",
+        "provider_metadata",
+        "generated_at",
+        "markdown",
+    }
+    assert payload["schema_version"] == "2a.1"
+    assert payload["normalized_inputs"]["game"]["name"] == "Hades"
+    assert payload["competitor_summary"]["provider"] == "mock"
+    assert payload["player_feedback_themes"]
+    assert payload["provider_metadata"] == {
+        "provider": "mock",
+        "model": "deterministic-mock-v1",
+        "prompt_version": "mock-competitor-summary-v1",
+        "mode": "offline",
+    }
+    assert payload["generated_at"] == "2026-06-23T08:00:00Z"
+    assert payload["markdown"] == "# Offline report"
+    assert secret not in exported

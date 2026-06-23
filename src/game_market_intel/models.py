@@ -64,8 +64,35 @@ class CompetitorSummary(ContractModel):
     prompt_version: str = Field(min_length=1)
 
 
+class PlayerFeedbackTheme(ContractModel):
+    title: str = Field(min_length=1)
+    sentiment: Literal["positive", "mixed", "negative"]
+    analysis: str = Field(min_length=1)
+    evidence_ids: tuple[str, ...] = Field(min_length=1)
+    classification: Literal["analysis_inference"] = "analysis_inference"
+
+
+class ProviderMetadata(ContractModel):
+    provider: Literal["mock"]
+    model: str = Field(min_length=1)
+    prompt_version: str = Field(min_length=1)
+    mode: Literal["offline"] = "offline"
+
+
+class AnalysisExport(ContractModel):
+    schema_version: Literal["2a.1"] = "2a.1"
+    normalized_inputs: NormalizedProject
+    competitor_summary: CompetitorSummary
+    player_feedback_themes: tuple[PlayerFeedbackTheme, ...] = Field(min_length=1)
+    provider_metadata: ProviderMetadata
+    generated_at: datetime
+    markdown: str = Field(min_length=1)
+
+
 class AnalysisResult(ContractModel):
     project: NormalizedProject
     summary: CompetitorSummary
+    player_feedback_themes: tuple[PlayerFeedbackTheme, ...] = Field(min_length=1)
     generated_at: datetime
     markdown: str = Field(min_length=1)
+    json_export: str = Field(min_length=1)

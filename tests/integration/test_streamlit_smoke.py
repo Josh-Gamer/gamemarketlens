@@ -18,5 +18,10 @@ def test_streamlit_sample_analysis_smoke() -> None:
     app.button[0].click().run()
 
     assert not app.exception
-    assert [metric.value for metric in app.metric] == ["2", "4"]
-    assert app.subheader[0].value == "Mock cited competitor summary"
+    assert [metric.value for metric in app.metric] == ["2", "4", "4"]
+    assert [item.value for item in app.subheader] == [
+        "Mock cited competitor summary",
+        "Player feedback themes (analysis/inference)",
+        "Markdown report preview",
+    ]
+    assert len(app.get("download_button")) == 2
