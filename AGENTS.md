@@ -264,10 +264,13 @@ justifies the operational and conceptual cost.
 - Phase 2B completed: typed provider configuration, default mock factory,
   optional OpenAI provider, schema version `2b.1`, fake-client tests,
   documentation, and offline quality checks.
+- Phase 2C completed on 2026-06-24: portfolio-focused README, current
+  Phase 2B architecture documentation, concise interview positioning, cleaned
+  project handoff, and offline quality checks; no runtime behavior changed.
 
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2B.
+No additional implementation slice is currently approved after Phase 2C.
 
 Until another slice is explicitly approved, keep the offline mock provider as
 the default and do not add recommendations, localization, or other deferred
