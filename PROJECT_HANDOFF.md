@@ -60,13 +60,14 @@ The strongest positioning is:
 
 ## Current project status
 
-Phase 1 MVP and Phase 2A have both been completed, tested, merged into `main`, pushed to GitHub, and tagged.
+Phase 1 MVP and Phase 2A have been completed, tested, merged into `main`, pushed to GitHub, and tagged.
+Phase 2B has also been completed and verified with offline quality checks.
 
 Current GitHub status:
 
 * Phase 1 MVP tag: `v0.1-mvp`
 * Phase 2A tag: `v0.2-feedback-json`
-* Latest completed phase: **Phase 2A**
+* Latest completed phase: **Phase 2B**
 * Primary branch: `main`
 
 ---
@@ -148,6 +149,23 @@ Bundled sample data
 
 ---
 
+## Completed Phase 2B implementation
+
+Phase 2B adds an optional real OpenAI competitor-summary provider while keeping
+the existing deterministic mock provider as the credential-free default.
+
+* Typed provider configuration from environment variables or local `.env`
+* Provider factory with no silent fallback from OpenAI to mock
+* OpenAI Responses API adapter with structured Pydantic output
+* Versioned prompt that treats imported content as untrusted data
+* Fake-client OpenAI tests with no live API calls
+* JSON export schema version advanced to `2b.1`
+* Provider metadata limited to provider, model, prompt contract, and mode
+* Minimal Streamlit provider status and actionable configuration errors
+* Ruff, mypy, pytest, and default Streamlit startup checks passed
+
+---
+
 ## GitHub repository
 
 Repository:
@@ -205,7 +223,10 @@ Do not store or share:
 * Python
 * Streamlit
 * Pydantic
-* Mock LLM provider
+* Mock LLM provider (default)
+* Optional OpenAI provider
+* Pydantic Settings
+* Official OpenAI Python SDK
 * Deterministic rule-based player feedback analysis
 * Markdown report generation
 * JSON export
@@ -225,7 +246,6 @@ The project currently does not use:
 * FastAPI
 * Docker
 * live scraping
-* real LLM API
 * production deployment
 * CLI
 * scheduled jobs
@@ -310,6 +330,14 @@ Phase 2A verification passed:
 * Player feedback themes manually checked
 * `v0.2-feedback-json` tag pushed
 
+Phase 2B verification passed:
+
+* `ruff format --check .` passed
+* `ruff check .` passed
+* `mypy src` passed
+* `pytest` passed: 20 tests
+* Default Streamlit server startup returned HTTP 200
+
 ---
 
 ## Important design decisions
@@ -327,12 +355,14 @@ Phase 2A verification passed:
 11. Tests must not call live APIs.
 12. The project should remain small, runnable, explainable, and business-oriented.
 13. Do not add LangGraph, FastAPI, Docker, vector databases, live scraping, or production deployment unless explicitly approved.
+14. Phase 2B keeps OpenAI manually enabled, uses fake clients in tests, and never exports provider credentials.
+
 
 ---
 
 ## Current mental model
 
-The project is currently a portfolio-grade MVP with Phase 2A completed.
+The project is currently a portfolio-grade MVP with Phase 2B completed.
 
 It is not a production product.
 
@@ -467,73 +497,25 @@ Respond in Simplified Chinese.
 
 ---
 
-## Recommended Phase 2B direction
+## Phase 2B implementation status
 
-Phase 2B should focus on adding a configurable real LLM provider while keeping mock mode as the default.
+Phase 2B is complete. The mock provider remains the default, and the OpenAI
+provider requires explicit local configuration.
 
-Recommended Phase 2B goal:
+Verified scope:
 
-**Configurable OpenAI Provider behind the existing provider interface**
-
-Suggested scope:
-
-* Add `.env.example`
-* Add typed config loading
-* Add provider factory
-* Add OpenAI provider adapter
-* Keep mock provider as default
-* Do not require API credentials for normal demo use
-* Ensure all automated tests remain offline
-* Add fake-client tests for OpenAI provider behavior
-* Make real API smoke test manual and optional
-* Ensure API key is never written to logs, reports, JSON, or screenshots
-
-Phase 2B should not add:
-
-* LangGraph
-* LangChain
-* LlamaIndex
-* vector database
-* FastAPI
-* Docker
-* live scraping
-* production deployment
-* CLI
-* recommendations
-* localization
+* `.env.example` and typed settings
+* provider factory and OpenAI adapter
+* structured output and evidence validation
+* schema-versioned `2b.1` JSON export
+* fake-client tests with no network calls
 
 ---
 
-## Recommended Phase 2B Codex prompt
+## Next development gate
 
-```text
-Read AGENTS.md first.
-
-We have completed and pushed Phase 1 MVP and Phase 2A.
-
-Now plan Phase 2B only. Do not implement yet.
-
-Phase 2B goal:
-Add a configurable real OpenAI provider behind the existing provider interface while keeping mock provider as the default offline mode.
-
-Requirements:
-1. Mock mode must remain the default.
-2. The app must run without `.env` and without API credentials.
-3. Real API calls must be optional and manually enabled.
-4. API key must be read only from environment variables or `.env`.
-5. API key must never appear in logs, reports, JSON exports, screenshots, or tests.
-6. Automated tests must remain offline and use fake clients or mocks.
-7. Do not add LangGraph, LangChain, LlamaIndex, vector database, FastAPI, Docker, live scraping, CLI, recommendations, localization, or production deployment.
-
-Before editing files, list:
-- files to modify
-- files to create
-- design approach
-- risks
-- verification commands
-
-Respond in Simplified Chinese.
-```
+No additional implementation slice is approved. Any work after Phase 2B needs
+separate scope review and explicit approval.
 
 ---
 

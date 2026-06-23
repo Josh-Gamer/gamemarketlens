@@ -8,10 +8,12 @@ from game_market_intel.analysis import (
     render_json_export,
     render_markdown_report,
 )
+from game_market_intel.config import AppSettings, load_settings
 from game_market_intel.ingestion import load_sample_inputs, normalize_inputs
 from game_market_intel.llm import (
     CompetitorSummaryProvider,
-    MockCompetitorSummaryProvider,
+    ProviderError,
+    create_competitor_summary_provider,
 )
 from game_market_intel.models import (
     AnalysisResult,
@@ -64,12 +66,22 @@ def _validate_feedback_citations(
 def run_sample_analysis(
     sample_dir: Path = DEFAULT_SAMPLE_DIR,
     provider: CompetitorSummaryProvider | None = None,
+    settings: AppSettings | None = None,
 ) -> AnalysisResult:
     """Load, normalize, analyze, validate, and export the bundled sample."""
 
     game, competitors, feedback = load_sample_inputs(sample_dir)
     project = normalize_inputs(game, competitors, feedback)
-    summary = (provider or MockCompetitorSummaryProvider()).summarize(project)
+    try:
+        selected_provider = provider
+        if selected_provider is None:
+            selected_provider = create_competitor_summary_provider(
+                settings or load_settings()
+            )
+        summary = selected_provider.summarize(project)
+    except ProviderError as exc:
+        raise AnalysisPipelineError(str(exc)) from None
+
     themes = analyze_player_feedback(project.player_feedback)
     _validate_competitor_citations(project, summary)
     _validate_feedback_citations(project, themes)

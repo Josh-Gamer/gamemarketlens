@@ -261,13 +261,14 @@ justifies the operational and conceptual cost.
 - Phase 2A completed on 2026-06-23: deterministic player feedback themes with
   `fb-*` citations, JSON export, dual Streamlit downloads, documentation, and
   offline tests.
+- Phase 2B completed: typed provider configuration, default mock factory,
+  optional OpenAI provider, schema version `2b.1`, fake-client tests,
+  documentation, and offline quality checks.
 
 ## Current approved next slice
 
-No additional implementation slice is currently approved. Phase 2 is approved
-as a direction only. A Phase 2B scope must be proposed and explicitly approved
-before implementation.
+No additional implementation slice is currently approved after Phase 2B.
 
-Until then, keep the offline mock provider as the default and do not add live
-API calls, credentials, recommendations, localization, or other deferred
+Until another slice is explicitly approved, keep the offline mock provider as
+the default and do not add recommendations, localization, or other deferred
 capabilities.

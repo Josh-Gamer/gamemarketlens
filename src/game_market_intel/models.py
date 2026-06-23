@@ -5,6 +5,9 @@ from typing import Literal
 
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field
 
+ProviderName = Literal["mock", "openai"]
+ProviderMode = Literal["offline", "online"]
+
 
 class ContractModel(BaseModel):
     """Strict, immutable base for reproducible pipeline data."""
@@ -56,10 +59,17 @@ class SummaryClaim(ContractModel):
     evidence_ids: tuple[str, ...] = Field(min_length=1)
 
 
+class CompetitorSummaryContent(ContractModel):
+    """Structured provider output before trusted metadata is attached."""
+
+    overview: str = Field(min_length=1)
+    claims: tuple[SummaryClaim, ...] = Field(min_length=1)
+
+
 class CompetitorSummary(ContractModel):
     overview: str = Field(min_length=1)
     claims: tuple[SummaryClaim, ...] = Field(min_length=1)
-    provider: Literal["mock"]
+    provider: ProviderName
     model: str = Field(min_length=1)
     prompt_version: str = Field(min_length=1)
 
@@ -73,14 +83,14 @@ class PlayerFeedbackTheme(ContractModel):
 
 
 class ProviderMetadata(ContractModel):
-    provider: Literal["mock"]
+    provider: ProviderName
     model: str = Field(min_length=1)
     prompt_version: str = Field(min_length=1)
-    mode: Literal["offline"] = "offline"
+    mode: ProviderMode
 
 
 class AnalysisExport(ContractModel):
-    schema_version: Literal["2a.1"] = "2a.1"
+    schema_version: Literal["2b.1"] = "2b.1"
     normalized_inputs: NormalizedProject
     competitor_summary: CompetitorSummary
     player_feedback_themes: tuple[PlayerFeedbackTheme, ...] = Field(min_length=1)

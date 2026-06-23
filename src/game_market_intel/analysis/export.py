@@ -28,6 +28,7 @@ def render_json_export(
             provider=summary.provider,
             model=summary.model,
             prompt_version=summary.prompt_version,
+            mode="offline" if summary.provider == "mock" else "online",
         ),
         generated_at=generated_at,
         markdown=markdown,

@@ -13,8 +13,8 @@ def main() -> None:
     st.set_page_config(page_title="Game Market Intelligence", layout="wide")
     st.title("Game Market Intelligence")
     st.caption(
-        "Offline Phase 2A demo: stable evidence IDs, deterministic mock "
-        "competitor analysis, player feedback themes, and reproducible exports."
+        "Phase 2B demo: offline mock mode by default, with an optional OpenAI "
+        "competitor-summary provider configured through environment variables."
     )
 
     if st.button("Run sample analysis", type="primary"):
@@ -35,7 +35,12 @@ def main() -> None:
     )
     theme_metric.metric("Player-feedback themes", len(result.player_feedback_themes))
 
-    st.subheader("Mock cited competitor summary")
+    provider_label = "Mock" if result.summary.provider == "mock" else "OpenAI"
+    st.subheader(f"{provider_label} cited competitor summary")
+    st.caption(
+        f"Provider: {result.summary.provider} | Model: {result.summary.model} | "
+        f"Prompt contract: {result.summary.prompt_version}"
+    )
     st.write(result.summary.overview)
     for claim in result.summary.claims:
         st.write(f"- {claim.text}")

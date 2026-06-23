@@ -1,0 +1,41 @@
+"""Typed application configuration loaded from environment variables or .env."""
+
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class AppSettings(BaseSettings):
+    """Provider settings with an offline-safe default."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        populate_by_name=True,
+    )
+
+    provider: Literal["mock", "openai"] = Field(
+        default="mock", validation_alias="GMI_PROVIDER"
+    )
+    openai_api_key: SecretStr | None = Field(
+        default=None, validation_alias="OPENAI_API_KEY"
+    )
+    openai_model: str | None = Field(default=None, validation_alias="OPENAI_MODEL")
+
+    @field_validator("openai_api_key", "openai_model", mode="before")
+    @classmethod
+    def empty_string_is_unset(cls, value: object) -> object:
+        """Treat blank optional values in .env.example as unconfigured."""
+
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+
+def load_settings(env_file: str | Path | None = ".env") -> AppSettings:
+    """Load settings without requiring a .env file to exist."""
+
+    return AppSettings(_env_file=env_file)  # type: ignore[call-arg]

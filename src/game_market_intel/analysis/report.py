@@ -24,13 +24,23 @@ def render_markdown_report(
 ) -> str:
     """Create a report with citations resolving to a local evidence register."""
 
+    if summary.provider == "mock":
+        generation_note = (
+            "> Generated fully offline; no live research or external API call "
+            "was performed."
+        )
+        summary_heading = "## Mock cited competitor summary"
+    else:
+        generation_note = (
+            "> Generated from bounded supplied inputs with the configured OpenAI "
+            "provider; no live research or scraping was performed."
+        )
+        summary_heading = "## OpenAI cited competitor summary"
+
     lines = [
         f"# {_escape_markdown(project.game.name)} market intelligence brief",
         "",
-        (
-            "> Generated fully offline; no live research or external API call "
-            "was performed."
-        ),
+        generation_note,
         "",
         "## Analysis trace",
         "",
@@ -51,7 +61,7 @@ def render_markdown_report(
         ),
         "- Bundled inputs are illustrative and are not statistically representative.",
         "",
-        "## Mock cited competitor summary",
+        summary_heading,
         "",
         _escape_markdown(summary.overview),
         "",

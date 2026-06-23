@@ -7,6 +7,7 @@ from pytest import MonkeyPatch
 from game_market_intel.analysis import analyze_player_feedback, render_json_export
 from game_market_intel.ingestion import load_sample_inputs, normalize_inputs
 from game_market_intel.llm import MockCompetitorSummaryProvider
+from game_market_intel.models import CompetitorSummary
 
 SAMPLE_DIR = Path(__file__).resolve().parents[2] / "data" / "sample"
 
@@ -37,7 +38,7 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
         "generated_at",
         "markdown",
     }
-    assert payload["schema_version"] == "2a.1"
+    assert payload["schema_version"] == "2b.1"
     assert payload["normalized_inputs"]["game"]["name"] == "Hades"
     assert payload["competitor_summary"]["provider"] == "mock"
     assert payload["player_feedback_themes"]
@@ -50,3 +51,39 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
     assert payload["generated_at"] == "2026-06-23T08:00:00Z"
     assert payload["markdown"] == "# Offline report"
     assert secret not in exported
+
+
+def test_json_export_represents_openai_mode_without_secrets(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    credential_marker = "export-credential-placeholder"
+    monkeypatch.setenv("OPENAI_API_KEY", credential_marker)
+    project = normalize_inputs(*load_sample_inputs(SAMPLE_DIR))
+    mock_summary = MockCompetitorSummaryProvider().summarize(project)
+    summary = CompetitorSummary(
+        overview=mock_summary.overview,
+        claims=mock_summary.claims,
+        provider="openai",
+        model="unit-test-model",
+        prompt_version="openai-competitor-summary-v1",
+    )
+    themes = analyze_player_feedback(project.player_feedback)
+    generated_at = datetime(2026, 6, 23, 8, 0, tzinfo=UTC)
+
+    exported = render_json_export(
+        project,
+        summary,
+        themes,
+        generated_at,
+        "# OpenAI report\n",
+    )
+    payload = json.loads(exported)
+
+    assert payload["schema_version"] == "2b.1"
+    assert payload["provider_metadata"] == {
+        "provider": "openai",
+        "model": "unit-test-model",
+        "prompt_version": "openai-competitor-summary-v1",
+        "mode": "online",
+    }
+    assert credential_marker not in exported
