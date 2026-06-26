@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from game_market_intel.analysis import (
+    analyze_opportunities_and_risks,
     analyze_player_feedback,
     render_json_export,
     render_markdown_report,
@@ -25,6 +26,7 @@ from game_market_intel.models import (
     CompetitorSummary,
     GameInput,
     NormalizedProject,
+    OpportunityRiskItem,
     PlayerFeedbackInput,
     PlayerFeedbackTheme,
 )
@@ -74,6 +76,26 @@ def _validate_feedback_citations(
         )
 
 
+def _validate_opportunity_risk_citations(
+    project: NormalizedProject,
+    opportunities_and_risks: tuple[OpportunityRiskItem, ...],
+) -> None:
+    available = {item.evidence_id for item in project.competitors} | {
+        item.evidence_id for item in project.player_feedback
+    }
+    unknown = {
+        evidence_id
+        for finding in opportunities_and_risks
+        for evidence_id in finding.evidence_ids
+        if evidence_id not in available
+    }
+    if unknown:
+        raise AnalysisPipelineError(
+            "Opportunity/risk analysis returned unknown evidence IDs: "
+            + ", ".join(sorted(unknown))
+        )
+
+
 def _run_analysis(
     game: GameInput,
     competitors: tuple[CompetitorInput, ...],
@@ -104,19 +126,25 @@ def _run_analysis(
             "The current analyzer recognizes combat or weapons, narrative or "
             "dialogue, upgrade clarity, and room repetition."
         )
+    opportunities_and_risks = analyze_opportunities_and_risks(project, themes)
+    _validate_opportunity_risk_citations(project, opportunities_and_risks)
     generated_at = datetime.now(UTC)
     markdown = render_markdown_report(
         project,
         summary,
         themes,
+        opportunities_and_risks,
         generated_at,
         input_limitation=input_limitation,
     )
-    json_export = render_json_export(project, summary, themes, generated_at, markdown)
+    json_export = render_json_export(
+        project, summary, themes, opportunities_and_risks, generated_at, markdown
+    )
     return AnalysisResult(
         project=project,
         summary=summary,
         player_feedback_themes=themes,
+        opportunities_and_risks=opportunities_and_risks,
         generated_at=generated_at,
         markdown=markdown,
         json_export=json_export,

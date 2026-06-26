@@ -1,4 +1,4 @@
-# Phase 2D Architecture
+# Phase 2E Architecture
 
 ## Current system
 
@@ -9,7 +9,8 @@ application pipeline and present the result in Streamlit.
 
 The design favors a short, explicit pipeline over a general agent framework.
 The main engineering goals are traceability, offline reproducibility, typed
-boundaries, and clear failure behavior.
+boundaries, and clear failure behavior. Phase 2E adds deterministic,
+evidence-backed opportunities and risks without expanding provider scope.
 
 ## Runtime workflow
 
@@ -32,10 +33,13 @@ flowchart TD
     SUMMARY --> CVALID["Validate cmp-* citations"]
     CORE --> FEEDBACK["Deterministic feedback theme analysis"]
     FEEDBACK --> FVALID["Validate fb-* citations"]
+    CORE --> ORISK["Deterministic opportunities/risks analysis"]
+    FVALID --> ORISK
+    ORISK --> ORVALID["Validate cmp-* / fb-* citations"]
     CVALID --> REPORT["Markdown report renderer"]
-    FVALID --> REPORT
-    CVALID --> JSON["Validated JSON export 2b.1"]
-    FVALID --> JSON
+    ORVALID --> REPORT
+    CVALID --> JSON["Validated JSON export 2e.1"]
+    ORVALID --> JSON
     REPORT --> UI
     JSON --> UI
 ```
@@ -53,11 +57,13 @@ flowchart TD
    cite `cmp-*` evidence IDs.
 7. A deterministic rule-based analyzer derives player-feedback themes and
    cites `fb-*` evidence IDs.
-8. The application service rejects citations that do not resolve to normalized
-   input records.
-9. The validated result is rendered as cited Markdown and serialized through
-   the unchanged JSON `2b.1` export contract.
-10. Streamlit displays the analysis, normalized evidence, and two download
+8. A deterministic opportunity/risk analyzer derives supported findings from
+   the normalized competitor records and generated feedback themes.
+9. The application service rejects unknown competitor, feedback, or
+   opportunity/risk citations before report rendering or export.
+10. The validated result is rendered as cited Markdown and serialized through
+    the JSON `2e.1` export contract.
+11. Streamlit displays the analysis, normalized evidence, and two download
     controls.
 
 ## Module responsibilities
@@ -65,9 +71,10 @@ flowchart TD
 | Area | Current responsibility |
 | --- | --- |
 | `ingestion/` | Parse bundled files or bounded uploads and normalize stable evidence records |
-| `models.py` | Define domain, provider-output, result, and export schemas |
+| `models.py` | Define domain, provider-output, result, opportunity/risk, and export schemas |
 | `llm/` | Define the provider protocol, mock provider, factory, OpenAI adapter, and versioned prompt |
 | `analysis/feedback.py` | Produce deterministic feedback themes from bounded supplied text |
+| `analysis/opportunities.py` | Produce deterministic opportunity/risk findings from supported evidence |
 | `analysis/report.py` | Render cited Markdown from validated domain objects |
 | `analysis/export.py` | Build the explicit schema-versioned JSON export |
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
@@ -90,37 +97,44 @@ Both provider modes implement the same competitor-summary protocol.
   failure becomes an actionable application error.
 - **Player-feedback themes are not provider-generated.** They remain the same
   deterministic rule-based analysis in both modes.
+- **Opportunities and risks are not provider-generated.** They remain the same
+  deterministic rule-based analysis in both modes.
 
 Imported content is treated as untrusted data in the versioned OpenAI prompt.
 The adapter requests structured output validated by Pydantic before the result
-crosses the provider boundary.
-Custom uploads are parsed as data, never executed as instructions. Target-game
-fields that are not collected by the Phase 2D UI use the explicit value
-`Not supplied by custom upload` and are not rendered as market facts.
+crosses the provider boundary. Custom uploads are parsed as data, never
+executed as instructions. Target-game fields that are not collected by the
+Phase 2D/2E UI use the explicit value `Not supplied by custom upload` and are
+not rendered as market facts.
 
 ## Traceability and output safety
 
 Normalization assigns stable `cmp-*` IDs to competitors and `fb-*` IDs to
-feedback records. Provider claims and feedback themes retain those IDs so each
-report statement can be traced to the evidence register.
+feedback records. Provider claims, feedback themes, and opportunity/risk
+findings retain those IDs so each report statement can be traced to the evidence
+register.
 
 The report explicitly distinguishes supplied records from analysis/inference.
-The export schema stores safe provider metadata: provider, model, prompt
-version, and offline/online mode. It does not define fields for API keys,
-tokens, or `.env` contents, and the exporter does not read environment
-variables.
+Opportunity/risk findings are bounded evidence signals, not recommendations,
+GTM strategy, localization advice, or market sizing. The export schema stores
+safe provider metadata: provider, model, prompt version, and offline/online
+mode. It does not define fields for API keys, tokens, or `.env` contents, and
+the exporter does not read environment variables.
 
 ## Offline verification boundary
 
-Core ingestion, normalization, evidence mapping, report rendering, export, and
-provider selection are tested without network access. The OpenAI adapter uses
-fake clients in tests. Streamlit smoke tests exercise both input modes, malformed
-uploads, and the two download controls in default mock mode.
+Core ingestion, normalization, evidence mapping, deterministic feedback analysis,
+deterministic opportunity/risk analysis, report rendering, export, and provider
+selection are tested without network access. The OpenAI adapter uses fake
+clients in tests. Streamlit smoke tests exercise both input modes, malformed
+uploads, the new opportunities/risks section, and the two download controls in
+default mock mode.
 
 ## Explicit non-goals
 
 The current implementation does not include full project creation forms, local
-project persistence, a CLI, recommendations, localization, live scraping, a
-vector database, LangGraph, LangChain, LlamaIndex, FastAPI, Docker, background
-jobs, multi-user authentication, or production deployment. Some appear in
-earlier MVP planning material, but they are not current runtime capabilities.
+project persistence, a CLI, recommendations, GTM strategy, localization advice,
+market sizing, live scraping, a vector database, LangGraph, LangChain,
+LlamaIndex, FastAPI, Docker, background jobs, multi-user authentication, or
+production deployment. Some appear in earlier MVP planning material, but they
+are not current runtime capabilities.

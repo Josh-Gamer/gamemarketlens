@@ -271,11 +271,14 @@ justifies the operational and conceptual cost.
   bounded title/CSV/TXT upload validation, shared sample/custom analysis
   orchestration, actionable upload errors, unchanged JSON schema `2b.1`, and
   offline tests.
+- Phase 2E completed on 2026-06-26: deterministic evidence-backed
+  opportunities and risks with validated `cmp-*`/`fb-*` citations, JSON schema
+  `2e.1`, Streamlit display, documentation, and offline tests.
 
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2D.
+No additional implementation slice is currently approved after Phase 2E.
 
 Until another slice is explicitly approved, keep the offline mock provider as
-the default and do not add recommendations, localization, or other deferred
-capabilities.
+the default and do not add recommendations, GTM strategy, localization advice,
+market sizing, or other deferred capabilities.

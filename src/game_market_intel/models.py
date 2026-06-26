@@ -82,6 +82,14 @@ class PlayerFeedbackTheme(ContractModel):
     classification: Literal["analysis_inference"] = "analysis_inference"
 
 
+class OpportunityRiskItem(ContractModel):
+    kind: Literal["opportunity", "risk"]
+    title: str = Field(min_length=1)
+    analysis: str = Field(min_length=1)
+    evidence_ids: tuple[str, ...] = Field(min_length=1)
+    classification: Literal["analysis_inference"] = "analysis_inference"
+
+
 class ProviderMetadata(ContractModel):
     provider: ProviderName
     model: str = Field(min_length=1)
@@ -90,10 +98,11 @@ class ProviderMetadata(ContractModel):
 
 
 class AnalysisExport(ContractModel):
-    schema_version: Literal["2b.1"] = "2b.1"
+    schema_version: Literal["2e.1"] = "2e.1"
     normalized_inputs: NormalizedProject
     competitor_summary: CompetitorSummary
     player_feedback_themes: tuple[PlayerFeedbackTheme, ...] = Field(min_length=1)
+    opportunities_and_risks: tuple[OpportunityRiskItem, ...] = ()
     provider_metadata: ProviderMetadata
     generated_at: datetime
     markdown: str = Field(min_length=1)
@@ -103,6 +112,7 @@ class AnalysisResult(ContractModel):
     project: NormalizedProject
     summary: CompetitorSummary
     player_feedback_themes: tuple[PlayerFeedbackTheme, ...] = Field(min_length=1)
+    opportunities_and_risks: tuple[OpportunityRiskItem, ...] = ()
     generated_at: datetime
     markdown: str = Field(min_length=1)
     json_export: str = Field(min_length=1)

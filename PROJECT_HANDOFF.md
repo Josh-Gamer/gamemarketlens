@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-06-24
+Last updated: 2026-06-26
 
 ## Purpose and authority
 
@@ -45,14 +45,17 @@ Completed milestones:
   uploads, shared ingestion and analysis orchestration, actionable upload
   errors, unchanged JSON schema `2b.1`, and offline service/UI regression
   coverage.
+- **Phase 2E:** deterministic evidence-backed opportunities and risks derived
+  from normalized competitor records and player-feedback themes, citation
+  validation against `cmp-*` and `fb-*`, JSON schema version `2e.1`, Streamlit
+  display, documentation, and offline tests.
 
 Known tags:
 
 - `v0.1-mvp`
 - `v0.2-feedback-json`
 
-Phase 2C completion in a worktree does not by itself mean that the changes have
-been committed, merged, pushed, or tagged. Confirm Git state separately.
+Confirm Git branch, merge, push, or tag state separately in each future session.
 
 ## Current implemented workflow
 
@@ -69,8 +72,10 @@ Custom title + bounded CSV/TXT uploads
     -> validate competitor citations
     -> deterministic player-feedback theme analysis
     -> validate feedback citations
+    -> deterministic opportunities/risks analysis
+    -> validate opportunity/risk citations against cmp-* and fb-* evidence
     -> render cited Markdown
-    -> serialize validated JSON 2b.1
+    -> serialize validated JSON 2e.1
     -> display and download in Streamlit
 ```
 
@@ -86,7 +91,8 @@ upload** mode. It does not persist projects or provide a full project editor.
    error; the application does not silently switch to mock.
 4. The OpenAI adapter summarizes only the bounded normalized competitor
    records. It does not browse, scrape, or collect live research.
-5. Player-feedback themes remain deterministic in both provider modes.
+5. Player-feedback themes and opportunities/risks remain deterministic in both
+   provider modes.
 6. Automated tests use fake clients and do not call live APIs.
 
 ## Evidence and output contracts
@@ -95,12 +101,15 @@ upload** mode. It does not persist projects or provide a full project editor.
 - Player-feedback evidence IDs use the `fb-*` prefix.
 - Provider claims and feedback themes are validated against normalized evidence
   before report rendering or export.
-- Player themes and sentiment are labeled as `analysis/inference`, not observed
-  facts or representative measurements.
+- Opportunity/risk findings are validated against the union of normalized
+  `cmp-*` and `fb-*` evidence before report rendering or export.
+- Player themes, sentiment, opportunities, and risks are labeled as
+  `analysis/inference`, not observed facts, recommendations, market sizing, or
+  representative measurements.
 - Markdown output includes an evidence register.
-- JSON output uses schema version `2b.1` and contains normalized inputs,
-  analysis results, safe provider metadata, generation time, and rendered
-  Markdown.
+- JSON output uses schema version `2e.1` and contains normalized inputs,
+  analysis results, opportunities and risks, safe provider metadata, generation
+  time, and rendered Markdown.
 - JSON contracts do not contain fields for API keys, tokens, `.env` contents,
   or other credentials.
 
@@ -109,10 +118,10 @@ upload** mode. It does not persist projects or provide a full project editor.
 The application is a modular monolith. Streamlit is a thin delivery layer over
 `run_sample_analysis()` and `run_custom_analysis()` in the application service.
 Both delegate to one typed orchestration core. Ingestion, normalization,
-provider selection, evidence validation, analysis, report rendering, and
-export remain separate modules with typed boundaries.
+provider selection, evidence validation, deterministic analysis, report
+rendering, and export remain separate modules with typed boundaries.
 
-See [docs/architecture.md](docs/architecture.md) for the current Phase 2D flow.
+See [docs/architecture.md](docs/architecture.md) for the current Phase 2E flow.
 
 ## What is not implemented
 
@@ -121,7 +130,7 @@ The repository does not currently implement:
 - a full project editor or unbounded arbitrary input;
 - local project persistence;
 - a CLI;
-- recommendations or localization;
+- recommendations, GTM strategy, localization advice, or market sizing;
 - live scraping or paid data integrations;
 - LangGraph, LangChain, or LlamaIndex;
 - a vector database or general-purpose RAG infrastructure;
@@ -136,7 +145,7 @@ Do not describe proposed or deferred items as current capabilities.
 - `README.md`: public project overview, demo, setup, provider modes, and scope.
 - `docs/architecture.md`: current runtime workflow and module boundaries.
 - `docs/sample_report.md`: canonical default-mock Markdown output example.
-- `docs/assets/streamlit-demo.png`: Phase 2D default-mock UI screenshot.
+- `docs/assets/streamlit-demo.png`: default-mock UI screenshot.
 - `docs/project-positioning.md`: short interview-oriented framing.
 - `AGENTS.md`: contributor contract, architecture guardrails, and approval gate.
 - `PROJECT_HANDOFF.md`: primary continuation context and project status.
@@ -169,7 +178,7 @@ python -m pytest
 git diff --check
 ```
 
-The tests must remain offline. For Phase 2D, also review the custom-input
+The tests must remain offline. For Phase 2E, also review the opportunity/risk
 service/UI diff and public documentation:
 
 ```powershell
@@ -179,6 +188,11 @@ git diff -- src/ tests/ README.md AGENTS.md PROJECT_HANDOFF.md docs/
 Phase 2D verification passed on 2026-06-24: ruff format, ruff check, mypy,
 36 offline tests, `git diff --check`, bundled/custom Streamlit checks, both
 download controls, and actionable empty or malformed upload errors.
+
+Phase 2E verification passed on 2026-06-26: ruff format, ruff check, mypy,
+40 offline tests, `git diff --check`, generated sample-report comparison,
+bundled/custom Streamlit testing acceptance with metrics `2/4/4/4`, and JSON
+schema `2e.1`. Mock remains the default provider.
 
 ## Security and privacy
 
@@ -200,7 +214,7 @@ download controls, and actionable empty or malformed upload errors.
 6. Review the diff and run ruff, mypy, pytest, and relevant manual checks.
 7. Commit, merge, push, or tag only when separately requested.
 
-No implementation slice after Phase 2D is currently approved. Future work must
+No implementation slice after Phase 2E is currently approved. Future work must
 be scoped and explicitly approved before code changes begin.
 
 ## Interview positioning
@@ -221,13 +235,13 @@ Use [docs/project-positioning.md](docs/project-positioning.md) for the concise
 
 A future session should establish these facts before proposing work:
 
-- Phase 1, Phase 2A, Phase 2B, documentation-only Phase 2C, and custom-input
-  Phase 2D are complete in project history; verify the current branch for
-  merge/push status.
+- Phase 1, Phase 2A, Phase 2B, documentation-only Phase 2C, custom-input
+  Phase 2D, and deterministic opportunity/risk Phase 2E are complete in project
+  history; verify the current branch for merge/push status.
 - Streamlit defaults to the bundled sample and supports bounded custom uploads.
 - Mock mode remains the default.
 - OpenAI is optional and limited to competitor-summary generation.
-- Schema version is `2b.1`.
+- Schema version is `2e.1`.
 - Tests must remain offline.
 - No later implementation slice is approved by default.
 - Planned or deferred capabilities must not be presented as implemented.

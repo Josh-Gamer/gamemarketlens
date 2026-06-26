@@ -24,10 +24,11 @@ def test_streamlit_sample_analysis_smoke(monkeypatch: MonkeyPatch) -> None:
     app.button[0].click().run()
 
     assert not app.exception
-    assert [metric.value for metric in app.metric] == ["2", "4", "4"]
+    assert [metric.value for metric in app.metric] == ["2", "4", "4", "4"]
     assert [item.value for item in app.subheader] == [
         "Mock cited competitor summary",
         "Player feedback themes (analysis/inference)",
+        "Opportunities and risks (analysis/inference)",
         "Markdown report preview",
     ]
     assert len(app.get("download_button")) == 2
@@ -63,16 +64,17 @@ def test_streamlit_custom_upload_smoke(monkeypatch: MonkeyPatch) -> None:
 
     assert not app.exception
     assert not app.error
-    assert [metric.value for metric in app.metric] == ["2", "4", "4"]
+    assert [metric.value for metric in app.metric] == ["2", "4", "4", "4"]
     assert [item.value for item in app.subheader] == [
         "Mock cited competitor summary",
         "Player feedback themes (analysis/inference)",
+        "Opportunities and risks (analysis/inference)",
         "Markdown report preview",
     ]
     assert len(app.get("download_button")) == 2
     result = app.session_state["analysis_result"]
     assert result.project.game.name == "Custom Hades"
-    assert '"schema_version": "2b.1"' in result.json_export
+    assert '"schema_version": "2e.1"' in result.json_export
 
 
 def test_streamlit_custom_upload_errors_are_actionable(

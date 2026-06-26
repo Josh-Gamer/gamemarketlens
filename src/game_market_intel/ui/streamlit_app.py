@@ -24,12 +24,15 @@ def _clear_analysis_result() -> None:
 
 
 def _render_result(result: AnalysisResult, input_mode: str) -> None:
-    competitor_metric, feedback_metric, theme_metric = st.columns(3)
+    competitor_metric, feedback_metric, theme_metric, finding_metric = st.columns(4)
     competitor_metric.metric("Competitor records", len(result.project.competitors))
     feedback_metric.metric(
         "Player-feedback records", len(result.project.player_feedback)
     )
     theme_metric.metric("Player-feedback themes", len(result.player_feedback_themes))
+    finding_metric.metric(
+        "Opportunity/risk findings", len(result.opportunities_and_risks)
+    )
 
     provider_label = "Mock" if result.summary.provider == "mock" else "OpenAI"
     st.subheader(f"{provider_label} cited competitor summary")
@@ -55,6 +58,24 @@ def _render_result(result: AnalysisResult, input_mode: str) -> None:
         )
         st.write(theme.analysis)
         st.caption("Evidence: " + ", ".join(theme.evidence_ids))
+
+    st.subheader("Opportunities and risks (analysis/inference)")
+    st.info(
+        "Findings are deterministic inferences from supplied competitor and "
+        "feedback evidence; they are not recommendations, market sizing, or "
+        "GTM/localization advice."
+    )
+    if result.opportunities_and_risks:
+        for finding in result.opportunities_and_risks:
+            st.markdown(f"**{finding.kind.capitalize()}: {finding.title}**")
+            st.caption("Classification: analysis/inference")
+            st.write(finding.analysis)
+            st.caption("Evidence: " + ", ".join(finding.evidence_ids))
+    else:
+        st.write(
+            "No supported opportunity or risk findings were generated from the "
+            "supplied evidence."
+        )
 
     with st.expander("Inspect normalized inputs and evidence IDs"):
         st.json(result.project.model_dump(mode="json"))
@@ -87,8 +108,9 @@ def main() -> None:
     st.set_page_config(page_title="Game Market Intelligence", layout="wide")
     st.title("Game Market Intelligence")
     st.caption(
-        "Phase 2D: offline mock mode by default, with bundled sample and bounded "
-        "custom-upload inputs. OpenAI remains optional and explicitly configured."
+        "Phase 2E: offline mock mode by default, with bundled sample, bounded "
+        "custom uploads, and deterministic opportunities/risks. OpenAI remains "
+        "optional and explicitly configured for competitor summaries only."
     )
 
     input_mode = st.radio(

@@ -4,18 +4,20 @@
 
 ## Analysis trace
 
-- Generated: 2026-06-23T17:22:52.836539+00:00
+- Generated: 2026-06-26T15:23:48.871960+00:00
 - Provider: `mock`
 - Model: `deterministic-mock-v1`
 - Prompt contract: `mock-competitor-summary-v1`
 - Feedback analyzer: `deterministic-keyword-rules-v1`
+- Opportunity/risk analyzer: `deterministic-opportunity-risk-rules-v1`
 
 ## Scope and limitations
 
 - Competitor records: 2
 - Player-feedback records analyzed: 4
 - Player-feedback themes generated: 4
-- Theme and sentiment labels are deterministic analysis/inference from supplied text, not observed facts or representative measurements.
+- Opportunity/risk findings generated: 4
+- Theme, sentiment, opportunity, and risk labels are deterministic analysis/inference from supplied text, not observed facts or representative measurements.
 - Bundled inputs are illustrative and are not statistically representative.
 
 ## Mock cited competitor summary
@@ -52,6 +54,30 @@ The supplied set contains 2 competitors for comparison with Hades. This mock out
 - Classification: `analysis/inference`
 - Inferred sentiment: `mixed`
 - Analysis: The supplied feedback suggests that room familiarity may create repetition, while other changing elements can partially offset it. [fb-77922043cc5c]
+
+## Opportunities and risks (analysis/inference)
+
+> Findings below are deterministic analysis/inference from supplied competitor and feedback evidence; they are not recommendations, market sizing, or GTM/localization advice.
+
+### Opportunity: Combat feel as a replayability signal
+
+- Classification: `analysis/inference`
+- Analysis: The supplied feedback links responsive combat and weapon experimentation with repeat-run interest. Supplied competitor records also emphasize combat, weapons, or run variation, making combat feel and build variety a supported opportunity signal. [fb-ba08e6b46b18], [cmp-bf1fe3c8c0bb], [cmp-9cb70b26e018]
+
+### Opportunity: Narrative progress as a run-motivation signal
+
+- Classification: `analysis/inference`
+- Analysis: The supplied feedback suggests conversations and story progress can make failed runs feel productive, making narrative continuity a supported opportunity signal. [fb-1adf2ac544e9], [fb-77922043cc5c]
+
+### Risk: Upgrade clarity friction
+
+- Classification: `analysis/inference`
+- Analysis: The supplied feedback identifies difficulty understanding upgrade choices in early runs, making onboarding clarity a supported risk signal. [fb-00717ad2b683]
+
+### Risk: Room repetition fatigue
+
+- Classification: `analysis/inference`
+- Analysis: The supplied feedback describes room familiarity as repetition. At least one supplied competitor record also foregrounds route or run variation, making room repetition a supported risk signal. [fb-77922043cc5c], [cmp-bf1fe3c8c0bb]
 
 ## Evidence register
 

@@ -1,10 +1,11 @@
-"""Render the validated Phase 2A result as inspectable Markdown."""
+"""Render the validated Phase 2E result as inspectable Markdown."""
 
 from datetime import datetime
 
 from game_market_intel.models import (
     CompetitorSummary,
     NormalizedProject,
+    OpportunityRiskItem,
     PlayerFeedbackTheme,
 )
 
@@ -24,6 +25,7 @@ def render_markdown_report(
     project: NormalizedProject,
     summary: CompetitorSummary,
     themes: tuple[PlayerFeedbackTheme, ...],
+    opportunities_and_risks: tuple[OpportunityRiskItem, ...],
     generated_at: datetime,
     *,
     input_limitation: str = DEFAULT_INPUT_LIMITATION,
@@ -55,15 +57,18 @@ def render_markdown_report(
         f"- Model: `{summary.model}`",
         f"- Prompt contract: `{summary.prompt_version}`",
         "- Feedback analyzer: `deterministic-keyword-rules-v1`",
+        "- Opportunity/risk analyzer: `deterministic-opportunity-risk-rules-v1`",
         "",
         "## Scope and limitations",
         "",
         f"- Competitor records: {len(project.competitors)}",
         f"- Player-feedback records analyzed: {len(project.player_feedback)}",
         f"- Player-feedback themes generated: {len(themes)}",
+        f"- Opportunity/risk findings generated: {len(opportunities_and_risks)}",
         (
-            "- Theme and sentiment labels are deterministic analysis/inference "
-            "from supplied text, not observed facts or representative measurements."
+            "- Theme, sentiment, opportunity, and risk labels are deterministic "
+            "analysis/inference from supplied text, not observed facts or "
+            "representative measurements."
         ),
         f"- {_escape_markdown(input_limitation)}",
         "",
@@ -97,6 +102,40 @@ def render_markdown_report(
                 "- Classification: `analysis/inference`",
                 f"- Inferred sentiment: `{theme.sentiment}`",
                 f"- Analysis: {_escape_markdown(theme.analysis)} {citations}",
+                "",
+            ]
+        )
+
+    lines.extend(
+        [
+            "## Opportunities and risks (analysis/inference)",
+            "",
+            (
+                "> Findings below are deterministic analysis/inference from "
+                "supplied competitor and feedback evidence; they are not "
+                "recommendations, market sizing, or GTM/localization advice."
+            ),
+            "",
+        ]
+    )
+    if opportunities_and_risks:
+        for finding in opportunities_and_risks:
+            citations = ", ".join(f"[{item}]" for item in finding.evidence_ids)
+            kind_label = finding.kind.capitalize()
+            lines.extend(
+                [
+                    f"### {kind_label}: {_escape_markdown(finding.title)}",
+                    "",
+                    "- Classification: `analysis/inference`",
+                    f"- Analysis: {_escape_markdown(finding.analysis)} {citations}",
+                    "",
+                ]
+            )
+    else:
+        lines.extend(
+            [
+                "No supported opportunity or risk findings were generated from "
+                "the supplied evidence.",
                 "",
             ]
         )
