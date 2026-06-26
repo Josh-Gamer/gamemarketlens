@@ -12,6 +12,17 @@ provider for the competitor-summary step only. Phase 2E adds deterministic,
 evidence-backed opportunity and risk signals over the same bounded inputs. No
 live research, scraping, or external data collection is performed.
 
+## Portfolio snapshot
+
+- **Role fit:** AI product thinking applied to a concrete game publishing and
+  market-analysis workflow, not a generic chatbot.
+- **Trust model:** every generated claim is tied to normalized `cmp-*` or
+  `fb-*` evidence IDs and rejected if citations do not resolve.
+- **Current demo:** bundled Hades sample plus bounded custom CSV/TXT uploads,
+  rendered in Streamlit with Markdown and JSON `2e.1` exports.
+- **Delivery discipline:** mock mode works without credentials; optional
+  OpenAI is limited to competitor summaries; automated tests stay offline.
+
 ## Demo
 
 The bundled demo analyzes **Hades** against two adjacent action roguelikes and
@@ -24,9 +35,9 @@ and deterministic player-feedback themes.
 
 - [Read the sample Markdown report](docs/sample_report.md)
 - [Review the Phase 2E architecture](docs/architecture.md)
-- [See the short interview positioning note](docs/project-positioning.md)
+- [Review the interview positioning and FAQ](docs/project-positioning.md)
 
-## What the current application does
+## Features
 
 - Runs either the bundled Hades sample or a custom uploaded input set.
 - Accepts a project/game title, competitor CSV, and player-feedback TXT for

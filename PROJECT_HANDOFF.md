@@ -146,7 +146,7 @@ Do not describe proposed or deferred items as current capabilities.
 - `docs/architecture.md`: current runtime workflow and module boundaries.
 - `docs/sample_report.md`: canonical default-mock Markdown output example.
 - `docs/assets/streamlit-demo.png`: default-mock UI screenshot.
-- `docs/project-positioning.md`: short interview-oriented framing.
+- `docs/project-positioning.md`: interview framing, Chinese practice pitch, and FAQ.
 - `AGENTS.md`: contributor contract, architecture guardrails, and approval gate.
 - `PROJECT_HANDOFF.md`: primary continuation context and project status.
 
@@ -229,7 +229,8 @@ testing, Git workflow, and final delivery. Codex accelerated implementation but
 did not independently define the product or acceptance bar.
 
 Use [docs/project-positioning.md](docs/project-positioning.md) for the concise
-60-second pitch and design trade-off framing.
+60-second pitch, Chinese interview practice pitch, FAQ, and design trade-off
+framing.
 
 ## Future-session checklist
 

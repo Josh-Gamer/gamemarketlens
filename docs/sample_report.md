@@ -2,6 +2,15 @@
 
 > Generated fully offline; no live research or external API call was performed.
 
+## How to read this sample
+
+This is the canonical offline mock report for the bundled Hades demo. The
+bracketed `cmp-*` and `fb-*` citations resolve to the evidence register at the
+end of the report, so each claim can be inspected against the supplied
+competitor or feedback record. Phase 2E opportunities and risks are bounded
+analysis signals from the supplied evidence; they are not recommendations, GTM
+strategy, localization advice, or market sizing.
+
 ## Analysis trace
 
 - Generated: 2026-06-26T15:23:48.871960+00:00

@@ -12,6 +12,16 @@ The main engineering goals are traceability, offline reproducibility, typed
 boundaries, and clear failure behavior. Phase 2E adds deterministic,
 evidence-backed opportunities and risks without expanding provider scope.
 
+## Why not a larger AI stack?
+
+Phase 2E intentionally uses plain Python orchestration instead of LangChain,
+LangGraph, LlamaIndex, a vector database, live scraping, FastAPI, Docker, or
+production infrastructure. The core product question is whether a bounded game
+market-analysis workflow can preserve evidence, validate citations, and produce
+an inspectable brief. Typed models, explicit provider boundaries, deterministic
+analyzers, and offline tests answer that question with less operational surface
+area than a general agent or RAG stack.
+
 ## Runtime workflow
 
 ```mermaid
