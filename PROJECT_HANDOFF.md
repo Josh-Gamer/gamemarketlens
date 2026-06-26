@@ -41,6 +41,10 @@ Completed milestones:
 - **Phase 2C:** portfolio documentation hardening for the README, current
   architecture, interview positioning, and project handoff. Phase 2C makes no
   runtime or provider changes.
+- **Phase 2D:** Streamlit input-mode selection, bounded custom title/CSV/TXT
+  uploads, shared ingestion and analysis orchestration, actionable upload
+  errors, unchanged JSON schema `2b.1`, and offline service/UI regression
+  coverage.
 
 Known tags:
 
@@ -54,8 +58,11 @@ been committed, merged, pushed, or tagged. Confirm Git state separately.
 
 ```text
 Bundled Hades sample CSV/TXT
-    -> load and validate
+        or
+Custom title + bounded CSV/TXT uploads
+    -> shared load and validation
     -> normalize into stable cmp-* and fb-* evidence IDs
+    -> shared analysis service
     -> select competitor-summary provider
          -> deterministic mock by default
          -> OpenAI only when explicitly configured
@@ -67,8 +74,9 @@ Bundled Hades sample CSV/TXT
     -> display and download in Streamlit
 ```
 
-The current Streamlit UI runs the bundled sample. It does not expose custom
-project creation, custom file upload, or arbitrary user datasets.
+The current Streamlit UI defaults to the bundled sample and also accepts a
+project/game title, competitor CSV, and player-feedback TXT in **Custom
+upload** mode. It does not persist projects or provide a full project editor.
 
 ## Provider behavior
 
@@ -99,17 +107,18 @@ project creation, custom file upload, or arbitrary user datasets.
 ## Current architecture
 
 The application is a modular monolith. Streamlit is a thin delivery layer over
-`run_sample_analysis()` in the application service. Ingestion, normalization,
-provider selection, evidence validation, analysis, report rendering, and export
-remain separate modules with typed boundaries.
+`run_sample_analysis()` and `run_custom_analysis()` in the application service.
+Both delegate to one typed orchestration core. Ingestion, normalization,
+provider selection, evidence validation, analysis, report rendering, and
+export remain separate modules with typed boundaries.
 
-See [docs/architecture.md](docs/architecture.md) for the current Phase 2B flow.
+See [docs/architecture.md](docs/architecture.md) for the current Phase 2D flow.
 
 ## What is not implemented
 
 The repository does not currently implement:
 
-- custom project creation or arbitrary custom input;
+- a full project editor or unbounded arbitrary input;
 - local project persistence;
 - a CLI;
 - recommendations or localization;
@@ -127,7 +136,7 @@ Do not describe proposed or deferred items as current capabilities.
 - `README.md`: public project overview, demo, setup, provider modes, and scope.
 - `docs/architecture.md`: current runtime workflow and module boundaries.
 - `docs/sample_report.md`: canonical default-mock Markdown output example.
-- `docs/assets/streamlit-demo.png`: Phase 2B default-mock UI screenshot.
+- `docs/assets/streamlit-demo.png`: Phase 2D default-mock UI screenshot.
 - `docs/project-positioning.md`: short interview-oriented framing.
 - `AGENTS.md`: contributor contract, architecture guardrails, and approval gate.
 - `PROJECT_HANDOFF.md`: primary continuation context and project status.
@@ -143,9 +152,10 @@ python -m pip install -e ".[dev]"
 python -m streamlit run src/game_market_intel/ui/streamlit_app.py
 ```
 
-Select **Run sample analysis**. Default execution should remain in mock mode.
-Use `python -m streamlit` on Windows to avoid resolving an unrelated global
-Streamlit installation.
+Keep **Bundled sample** selected for the existing demo, or select **Custom
+upload** and provide a title plus the sample CSV/TXT files to exercise the new
+path. Default execution should remain in mock mode. Use `python -m streamlit`
+on Windows to avoid resolving an unrelated global Streamlit installation.
 
 ## Quality gate
 
@@ -159,15 +169,16 @@ python -m pytest
 git diff --check
 ```
 
-The tests must remain offline. For Phase 2C, also review:
+The tests must remain offline. For Phase 2D, also review the custom-input
+service/UI diff and public documentation:
 
 ```powershell
-git diff -- README.md AGENTS.md PROJECT_HANDOFF.md docs/
+git diff -- src/ tests/ README.md AGENTS.md PROJECT_HANDOFF.md docs/
 ```
 
-Phase 2C verification passed on 2026-06-24: ruff format, ruff check, mypy,
-20 offline tests, and documentation diff checks. Pytest exited with code 0;
-Windows emitted a non-failing temporary-directory cleanup warning afterward.
+Phase 2D verification passed on 2026-06-24: ruff format, ruff check, mypy,
+36 offline tests, `git diff --check`, bundled/custom Streamlit checks, both
+download controls, and actionable empty or malformed upload errors.
 
 ## Security and privacy
 
@@ -189,7 +200,7 @@ Windows emitted a non-failing temporary-directory cleanup warning afterward.
 6. Review the diff and run ruff, mypy, pytest, and relevant manual checks.
 7. Commit, merge, push, or tag only when separately requested.
 
-No implementation slice after Phase 2C is currently approved. Future work must
+No implementation slice after Phase 2D is currently approved. Future work must
 be scoped and explicitly approved before code changes begin.
 
 ## Interview positioning
@@ -210,8 +221,10 @@ Use [docs/project-positioning.md](docs/project-positioning.md) for the concise
 
 A future session should establish these facts before proposing work:
 
-- Phase 1, Phase 2A, Phase 2B, and the documentation-only Phase 2C are complete
-  in project history; verify the current branch for merge/push status.
+- Phase 1, Phase 2A, Phase 2B, documentation-only Phase 2C, and custom-input
+  Phase 2D are complete in project history; verify the current branch for
+  merge/push status.
+- Streamlit defaults to the bundled sample and supports bounded custom uploads.
 - Mock mode remains the default.
 - OpenAI is optional and limited to competitor-summary generation.
 - Schema version is `2b.1`.

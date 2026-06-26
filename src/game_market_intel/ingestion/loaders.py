@@ -2,10 +2,16 @@
 
 import csv
 import json
+from io import StringIO
 from pathlib import Path
 from typing import Any
 
+from pydantic import ValidationError
+
 from game_market_intel.models import CompetitorInput, GameInput, PlayerFeedbackInput
+
+MAX_UPLOAD_BYTES = 1024 * 1024
+_NOT_SUPPLIED = "Not supplied by custom upload"
 
 _REQUIRED_COMPETITOR_COLUMNS = {
     "name",
@@ -32,53 +38,128 @@ def _load_game(path: Path) -> GameInput:
     return GameInput.model_validate(payload)
 
 
-def _load_competitors(path: Path) -> tuple[CompetitorInput, ...]:
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        reader = csv.DictReader(handle)
+def _validation_fields(exc: ValidationError) -> str:
+    fields = {".".join(str(part) for part in error["loc"]) for error in exc.errors()}
+    return ", ".join(sorted(fields)) or "record"
+
+
+def _parse_competitors(text: str, source_name: str) -> tuple[CompetitorInput, ...]:
+    reader = csv.DictReader(StringIO(text, newline=""), strict=True)
+    try:
         columns = set(reader.fieldnames or ())
         missing = _REQUIRED_COMPETITOR_COLUMNS - columns
         if missing:
             raise ValueError(
-                f"Competitor CSV {path} is missing columns: "
+                f"Competitor CSV {source_name} is missing columns: "
                 + ", ".join(sorted(missing))
             )
-        records = tuple(
-            CompetitorInput.model_validate(
-                {
-                    "name": row.get("name") or "",
-                    "genre": row.get("genre") or "",
-                    "platforms": _split_list(row.get("platforms") or ""),
-                    "positioning": row.get("positioning") or "",
-                    "differentiators": _split_list(row.get("differentiators") or ""),
-                    "source_label": row.get("source_label") or "",
-                    "source_url": row.get("source_url") or "",
-                }
-            )
-            for row in reader
-            if any(value and value.strip() for value in row.values())
-        )
+        records: list[CompetitorInput] = []
+        for row in reader:
+            if not any(
+                isinstance(value, str) and value.strip() for value in row.values()
+            ):
+                continue
+            try:
+                records.append(
+                    CompetitorInput.model_validate(
+                        {
+                            "name": row.get("name") or "",
+                            "genre": row.get("genre") or "",
+                            "platforms": _split_list(row.get("platforms") or ""),
+                            "positioning": row.get("positioning") or "",
+                            "differentiators": _split_list(
+                                row.get("differentiators") or ""
+                            ),
+                            "source_label": row.get("source_label") or "",
+                            "source_url": row.get("source_url") or "",
+                        }
+                    )
+                )
+            except ValidationError as exc:
+                raise ValueError(
+                    f"Competitor CSV {source_name} row {reader.line_num} has "
+                    f"invalid fields: {_validation_fields(exc)}"
+                ) from None
+    except csv.Error:
+        raise ValueError(
+            f"Competitor CSV {source_name} is malformed near line {reader.line_num + 1}"
+        ) from None
     if not records:
-        raise ValueError(f"Competitor CSV {path} contains no records")
-    return records
+        raise ValueError(f"Competitor CSV {source_name} contains no records")
+    return tuple(records)
 
 
-def _load_feedback(path: Path) -> tuple[PlayerFeedbackInput, ...]:
+def _parse_feedback(text: str, source_name: str) -> tuple[PlayerFeedbackInput, ...]:
     records: list[PlayerFeedbackInput] = []
-    for line_number, raw_line in enumerate(
-        path.read_text(encoding="utf-8").splitlines(), start=1
-    ):
+    for line_number, raw_line in enumerate(text.splitlines(), start=1):
         if not raw_line.strip():
             continue
         if "\t" not in raw_line:
             raise ValueError(
-                f"Feedback TXT {path} line {line_number} must use "
+                f"Feedback TXT {source_name} line {line_number} must use "
                 "<source label><TAB><feedback>"
             )
-        source_label, text = raw_line.split("\t", maxsplit=1)
-        records.append(PlayerFeedbackInput(source_label=source_label, text=text))
+        source_label, feedback_text = raw_line.split("\t", maxsplit=1)
+        try:
+            records.append(
+                PlayerFeedbackInput(source_label=source_label, text=feedback_text)
+            )
+        except ValidationError as exc:
+            raise ValueError(
+                f"Feedback TXT {source_name} line {line_number} has invalid "
+                f"fields: {_validation_fields(exc)}"
+            ) from None
     if not records:
-        raise ValueError(f"Feedback TXT {path} contains no records")
+        raise ValueError(f"Feedback TXT {source_name} contains no records")
     return tuple(records)
+
+
+def _decode_upload(contents: bytes, source_name: str, input_kind: str) -> str:
+    if not contents:
+        raise ValueError(f"{input_kind} {source_name} is empty")
+    if len(contents) > MAX_UPLOAD_BYTES:
+        raise ValueError(f"{input_kind} {source_name} exceeds the 1 MiB upload limit")
+    try:
+        return contents.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise ValueError(f"{input_kind} {source_name} must be UTF-8 encoded") from None
+
+
+def load_custom_inputs(
+    project_title: str,
+    competitor_csv: bytes,
+    feedback_txt: bytes,
+    *,
+    competitor_filename: str = "uploaded competitors.csv",
+    feedback_filename: str = "uploaded player feedback.txt",
+) -> tuple[GameInput, tuple[CompetitorInput, ...], tuple[PlayerFeedbackInput, ...]]:
+    """Load bounded custom uploads without depending on a delivery framework."""
+
+    title = project_title.strip()
+    if not title:
+        raise ValueError("Project/game title is required for a custom analysis")
+
+    game = GameInput(
+        name=title,
+        genre=_NOT_SUPPLIED,
+        platforms=(_NOT_SUPPLIED,),
+        target_market=_NOT_SUPPLIED,
+        audience=_NOT_SUPPLIED,
+        business_question=(
+            f"Compare {title} with the supplied competitor records and summarize "
+            "the supplied player feedback."
+        ),
+        source_label="Custom upload project title",
+    )
+    competitors = _parse_competitors(
+        _decode_upload(competitor_csv, competitor_filename, "Competitor CSV"),
+        competitor_filename,
+    )
+    feedback = _parse_feedback(
+        _decode_upload(feedback_txt, feedback_filename, "Feedback TXT"),
+        feedback_filename,
+    )
+    return game, competitors, feedback
 
 
 def load_sample_inputs(
@@ -88,6 +169,12 @@ def load_sample_inputs(
 
     return (
         _load_game(sample_dir / "game.json"),
-        _load_competitors(sample_dir / "competitors.csv"),
-        _load_feedback(sample_dir / "player_feedback.txt"),
+        _parse_competitors(
+            (sample_dir / "competitors.csv").read_text(encoding="utf-8-sig"),
+            str(sample_dir / "competitors.csv"),
+        ),
+        _parse_feedback(
+            (sample_dir / "player_feedback.txt").read_text(encoding="utf-8"),
+            str(sample_dir / "player_feedback.txt"),
+        ),
     )

@@ -1,11 +1,11 @@
-# Phase 2B Architecture
+# Phase 2D Architecture
 
 ## Current system
 
 The Game Market Intelligence Agent is a small Python modular monolith. Its
-current runnable path analyzes bundled Hades sample data and presents the
-result in Streamlit. Phase 2C changes the public documentation only; the
-runtime architecture remains the Phase 2B implementation described here.
+current runnable path analyzes either the bundled Hades sample or a bounded
+custom title, competitor CSV, and player-feedback TXT. Both paths use the same
+application pipeline and present the result in Streamlit.
 
 The design favors a short, explicit pipeline over a general agent framework.
 The main engineering goals are traceability, offline reproducibility, typed
@@ -15,18 +15,22 @@ boundaries, and clear failure behavior.
 
 ```mermaid
 flowchart TD
-    UI["Streamlit UI"] --> SVC["run_sample_analysis application service"]
-    SAMPLE["Bundled CSV and TXT sample"] --> LOAD["Load and validate"]
-    LOAD --> NORM["Normalize records and assign cmp-* / fb-* IDs"]
-    NORM --> SVC
-    SVC --> FACTORY["Provider factory"]
+    UI["Streamlit input mode selector"] --> SAMPLE["Bundled sample"]
+    UI --> CUSTOM["Custom title + CSV + TXT uploads"]
+    SAMPLE --> SAMPLEAPI["run_sample_analysis"]
+    CUSTOM --> CUSTOMAPI["run_custom_analysis"]
+    SAMPLEAPI --> LOAD["Shared load and validation"]
+    CUSTOMAPI --> LOAD
+    LOAD --> NORM["Normalize and assign cmp-* / fb-* IDs"]
+    NORM --> CORE["Shared analysis core"]
+    CORE --> FACTORY["Provider factory"]
     SETTINGS["Typed environment settings"] --> FACTORY
     FACTORY -->|default| MOCK["Deterministic mock provider"]
     FACTORY -->|explicit configuration| OPENAI["OpenAI competitor-summary provider"]
     MOCK --> SUMMARY["Structured competitor summary"]
     OPENAI --> SUMMARY
     SUMMARY --> CVALID["Validate cmp-* citations"]
-    SVC --> FEEDBACK["Deterministic feedback theme analysis"]
+    CORE --> FEEDBACK["Deterministic feedback theme analysis"]
     FEEDBACK --> FVALID["Validate fb-* citations"]
     CVALID --> REPORT["Markdown report renderer"]
     FVALID --> REPORT
@@ -38,35 +42,36 @@ flowchart TD
 
 ## Execution sequence
 
-1. The user selects **Run sample analysis** in Streamlit.
-2. `run_sample_analysis()` loads the bundled competitor CSV and
-   player-feedback TXT files.
-3. Deterministic normalization builds a typed project and stable evidence IDs.
-4. Typed settings select the competitor-summary provider. With no `.env` or
+1. The user keeps **Bundled sample** selected or chooses **Custom upload**.
+2. The sample entry point loads the repository fixtures. The custom entry point
+   validates a title plus UTF-8 CSV/TXT uploads, each limited to 1 MiB.
+3. Both entry points pass typed inputs into one shared analysis core.
+4. Deterministic normalization builds a typed project and stable evidence IDs.
+5. Typed settings select the competitor-summary provider. With no `.env` or
    provider variables, the factory selects mock mode.
-5. The selected provider returns a structured competitor summary whose claims
+6. The selected provider returns a structured competitor summary whose claims
    cite `cmp-*` evidence IDs.
-6. A deterministic rule-based analyzer derives player-feedback themes and
+7. A deterministic rule-based analyzer derives player-feedback themes and
    cites `fb-*` evidence IDs.
-7. The application service rejects citations that do not resolve to normalized
+8. The application service rejects citations that do not resolve to normalized
    input records.
-8. The validated result is rendered as cited Markdown and serialized through
-   the JSON `2b.1` export contract.
-9. Streamlit displays the analysis, normalized evidence, and two download
-   controls.
+9. The validated result is rendered as cited Markdown and serialized through
+   the unchanged JSON `2b.1` export contract.
+10. Streamlit displays the analysis, normalized evidence, and two download
+    controls.
 
 ## Module responsibilities
 
 | Area | Current responsibility |
 | --- | --- |
-| `ingestion/` | Load the bundled sample and normalize stable evidence records |
+| `ingestion/` | Parse bundled files or bounded uploads and normalize stable evidence records |
 | `models.py` | Define domain, provider-output, result, and export schemas |
 | `llm/` | Define the provider protocol, mock provider, factory, OpenAI adapter, and versioned prompt |
-| `analysis/feedback.py` | Produce deterministic feedback themes from bounded sample text |
+| `analysis/feedback.py` | Produce deterministic feedback themes from bounded supplied text |
 | `analysis/report.py` | Render cited Markdown from validated domain objects |
 | `analysis/export.py` | Build the explicit schema-versioned JSON export |
-| `services/analysis.py` | Orchestrate the use case and enforce citation validation |
-| `ui/streamlit_app.py` | Trigger the service and display or download results |
+| `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
+| `ui/streamlit_app.py` | Select input mode, collect uploads, and display or download results |
 
 Domain and analysis modules do not import Streamlit. The UI is a delivery layer
 over the application service rather than a second implementation of the
@@ -89,6 +94,9 @@ Both provider modes implement the same competitor-summary protocol.
 Imported content is treated as untrusted data in the versioned OpenAI prompt.
 The adapter requests structured output validated by Pydantic before the result
 crosses the provider boundary.
+Custom uploads are parsed as data, never executed as instructions. Target-game
+fields that are not collected by the Phase 2D UI use the explicit value
+`Not supplied by custom upload` and are not rendered as market facts.
 
 ## Traceability and output safety
 
@@ -106,13 +114,13 @@ variables.
 
 Core ingestion, normalization, evidence mapping, report rendering, export, and
 provider selection are tested without network access. The OpenAI adapter uses
-fake clients in tests. A Streamlit smoke test exercises the default mock UI and
-its two download controls.
+fake clients in tests. Streamlit smoke tests exercise both input modes, malformed
+uploads, and the two download controls in default mock mode.
 
 ## Explicit non-goals
 
-The current implementation does not include custom project creation, custom
-file upload, local project persistence, a CLI, recommendations, localization,
-live scraping, a vector database, LangGraph, FastAPI, Docker, background jobs,
-multi-user authentication, or production deployment. Some appear in earlier
-MVP planning material, but they are not current runtime capabilities.
+The current implementation does not include full project creation forms, local
+project persistence, a CLI, recommendations, localization, live scraping, a
+vector database, LangGraph, LangChain, LlamaIndex, FastAPI, Docker, background
+jobs, multi-user authentication, or production deployment. Some appear in
+earlier MVP planning material, but they are not current runtime capabilities.

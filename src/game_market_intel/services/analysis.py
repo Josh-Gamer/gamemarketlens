@@ -1,4 +1,4 @@
-"""Orchestrate the approved offline Phase 2A vertical slice."""
+"""Orchestrate bundled and custom-input analysis through one validated pipeline."""
 
 from datetime import UTC, datetime
 from pathlib import Path
@@ -9,7 +9,11 @@ from game_market_intel.analysis import (
     render_markdown_report,
 )
 from game_market_intel.config import AppSettings, load_settings
-from game_market_intel.ingestion import load_sample_inputs, normalize_inputs
+from game_market_intel.ingestion import (
+    load_custom_inputs,
+    load_sample_inputs,
+    normalize_inputs,
+)
 from game_market_intel.llm import (
     CompetitorSummaryProvider,
     ProviderError,
@@ -17,11 +21,18 @@ from game_market_intel.llm import (
 )
 from game_market_intel.models import (
     AnalysisResult,
+    CompetitorInput,
     CompetitorSummary,
+    GameInput,
     NormalizedProject,
+    PlayerFeedbackInput,
     PlayerFeedbackTheme,
 )
 
+CUSTOM_INPUT_LIMITATION = (
+    "Custom uploads are bounded, user-supplied inputs and are not statistically "
+    "representative."
+)
 DEFAULT_SAMPLE_DIR = Path(__file__).resolve().parents[3] / "data" / "sample"
 
 
@@ -63,14 +74,16 @@ def _validate_feedback_citations(
         )
 
 
-def run_sample_analysis(
-    sample_dir: Path = DEFAULT_SAMPLE_DIR,
+def _run_analysis(
+    game: GameInput,
+    competitors: tuple[CompetitorInput, ...],
+    feedback: tuple[PlayerFeedbackInput, ...],
+    *,
     provider: CompetitorSummaryProvider | None = None,
     settings: AppSettings | None = None,
+    input_limitation: str,
 ) -> AnalysisResult:
-    """Load, normalize, analyze, validate, and export the bundled sample."""
-
-    game, competitors, feedback = load_sample_inputs(sample_dir)
+    """Normalize, analyze, validate, and export one bounded input set."""
     project = normalize_inputs(game, competitors, feedback)
     try:
         selected_provider = provider
@@ -85,8 +98,20 @@ def run_sample_analysis(
     themes = analyze_player_feedback(project.player_feedback)
     _validate_competitor_citations(project, summary)
     _validate_feedback_citations(project, themes)
+    if not themes:
+        raise AnalysisPipelineError(
+            "No deterministic player-feedback themes matched the supplied text. "
+            "The current analyzer recognizes combat or weapons, narrative or "
+            "dialogue, upgrade clarity, and room repetition."
+        )
     generated_at = datetime.now(UTC)
-    markdown = render_markdown_report(project, summary, themes, generated_at)
+    markdown = render_markdown_report(
+        project,
+        summary,
+        themes,
+        generated_at,
+        input_limitation=input_limitation,
+    )
     json_export = render_json_export(project, summary, themes, generated_at, markdown)
     return AnalysisResult(
         project=project,
@@ -95,4 +120,48 @@ def run_sample_analysis(
         generated_at=generated_at,
         markdown=markdown,
         json_export=json_export,
+    )
+
+
+def run_sample_analysis(
+    sample_dir: Path = DEFAULT_SAMPLE_DIR,
+    provider: CompetitorSummaryProvider | None = None,
+    settings: AppSettings | None = None,
+) -> AnalysisResult:
+    """Load and analyze the bundled sample through the shared pipeline."""
+
+    return _run_analysis(
+        *load_sample_inputs(sample_dir),
+        provider=provider,
+        settings=settings,
+        input_limitation=(
+            "Bundled inputs are illustrative and are not statistically representative."
+        ),
+    )
+
+
+def run_custom_analysis(
+    *,
+    project_title: str,
+    competitor_csv: bytes,
+    competitor_filename: str,
+    feedback_txt: bytes,
+    feedback_filename: str,
+    provider: CompetitorSummaryProvider | None = None,
+    settings: AppSettings | None = None,
+) -> AnalysisResult:
+    """Load and analyze bounded custom uploads through the shared pipeline."""
+
+    inputs = load_custom_inputs(
+        project_title,
+        competitor_csv,
+        feedback_txt,
+        competitor_filename=competitor_filename,
+        feedback_filename=feedback_filename,
+    )
+    return _run_analysis(
+        *inputs,
+        provider=provider,
+        settings=settings,
+        input_limitation=CUSTOM_INPUT_LIMITATION,
     )

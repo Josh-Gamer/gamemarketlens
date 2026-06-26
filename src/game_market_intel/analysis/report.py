@@ -8,6 +8,10 @@ from game_market_intel.models import (
     PlayerFeedbackTheme,
 )
 
+DEFAULT_INPUT_LIMITATION = (
+    "Bundled inputs are illustrative and are not statistically representative."
+)
+
 
 def _escape_markdown(value: str) -> str:
     escaped = value.replace("\\", "\\\\")
@@ -21,6 +25,8 @@ def render_markdown_report(
     summary: CompetitorSummary,
     themes: tuple[PlayerFeedbackTheme, ...],
     generated_at: datetime,
+    *,
+    input_limitation: str = DEFAULT_INPUT_LIMITATION,
 ) -> str:
     """Create a report with citations resolving to a local evidence register."""
 
@@ -59,7 +65,7 @@ def render_markdown_report(
             "- Theme and sentiment labels are deterministic analysis/inference "
             "from supplied text, not observed facts or representative measurements."
         ),
-        "- Bundled inputs are illustrative and are not statistically representative.",
+        f"- {_escape_markdown(input_limitation)}",
         "",
         summary_heading,
         "",

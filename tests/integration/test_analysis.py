@@ -1,17 +1,24 @@
 import json
+from pathlib import Path
 
 from pytest import MonkeyPatch, raises
 
 from game_market_intel.config import AppSettings
+from game_market_intel.llm import MockCompetitorSummaryProvider
 from game_market_intel.models import (
     CompetitorSummary,
+    NormalizedPlayerFeedback,
     NormalizedProject,
+    PlayerFeedbackTheme,
     SummaryClaim,
 )
 from game_market_intel.services.analysis import (
     AnalysisPipelineError,
+    run_custom_analysis,
     run_sample_analysis,
 )
+
+SAMPLE_DIR = Path(__file__).resolve().parents[2] / "data" / "sample"
 
 
 class _OpenAIStubProvider:
@@ -103,3 +110,117 @@ def test_explicit_openai_selection_without_key_is_actionable() -> None:
 
     with raises(AnalysisPipelineError, match="OPENAI_API_KEY"):
         run_sample_analysis(settings=settings)
+
+
+def _custom_uploads() -> tuple[bytes, bytes]:
+    return (
+        (SAMPLE_DIR / "competitors.csv").read_bytes(),
+        (SAMPLE_DIR / "player_feedback.txt").read_bytes(),
+    )
+
+
+class _UnknownCompetitorCitationProvider:
+    def summarize(self, project: NormalizedProject) -> CompetitorSummary:
+        return CompetitorSummary(
+            overview="Invalid citation fixture.",
+            claims=(
+                SummaryClaim(
+                    text="This claim cites evidence outside the project.",
+                    evidence_ids=("cmp-unknown",),
+                ),
+            ),
+            provider="mock",
+            model="invalid-citation-fixture",
+            prompt_version="invalid-citation-fixture-v1",
+        )
+
+
+def test_custom_analysis_reuses_offline_pipeline(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GMI_PROVIDER", "mock")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_MODEL", raising=False)
+    competitor_csv, feedback_txt = _custom_uploads()
+
+    result = run_custom_analysis(
+        project_title="Custom Hades",
+        competitor_csv=competitor_csv,
+        competitor_filename="competitors.csv",
+        feedback_txt=feedback_txt,
+        feedback_filename="player_feedback.txt",
+    )
+    exported = json.loads(result.json_export)
+
+    assert result.project.game.name == "Custom Hades"
+    assert result.project.game.genre == "Not supplied by custom upload"
+    assert result.summary.provider == "mock"
+    assert len(result.project.competitors) == 2
+    assert len(result.project.player_feedback) == 4
+    assert len(result.player_feedback_themes) == 4
+    assert "Custom uploads are bounded" in result.markdown
+    assert "Not supplied by custom upload" not in result.markdown
+    assert exported["schema_version"] == "2b.1"
+    assert exported["normalized_inputs"] == result.project.model_dump(mode="json")
+    assert exported["provider_metadata"]["mode"] == "offline"
+
+
+def test_custom_analysis_rejects_unknown_competitor_citation() -> None:
+    competitor_csv, feedback_txt = _custom_uploads()
+
+    with raises(AnalysisPipelineError, match="cmp-unknown"):
+        run_custom_analysis(
+            project_title="Custom Hades",
+            competitor_csv=competitor_csv,
+            competitor_filename="competitors.csv",
+            feedback_txt=feedback_txt,
+            feedback_filename="player_feedback.txt",
+            provider=_UnknownCompetitorCitationProvider(),
+        )
+
+
+def test_custom_analysis_rejects_unknown_feedback_citation(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    competitor_csv, feedback_txt = _custom_uploads()
+
+    def invalid_feedback_analysis(
+        feedback: tuple[NormalizedPlayerFeedback, ...],
+    ) -> tuple[PlayerFeedbackTheme, ...]:
+        return (
+            PlayerFeedbackTheme(
+                title="Invalid citation fixture",
+                sentiment="mixed",
+                analysis="This fixture must be rejected.",
+                evidence_ids=("fb-000000000000",),
+            ),
+        )
+
+    monkeypatch.setattr(
+        "game_market_intel.services.analysis.analyze_player_feedback",
+        invalid_feedback_analysis,
+    )
+
+    with raises(AnalysisPipelineError, match="fb-000000000000"):
+        run_custom_analysis(
+            project_title="Custom Hades",
+            competitor_csv=competitor_csv,
+            competitor_filename="competitors.csv",
+            feedback_txt=feedback_txt,
+            feedback_filename="player_feedback.txt",
+            provider=MockCompetitorSummaryProvider(),
+        )
+
+
+def test_custom_analysis_reports_no_matching_feedback_theme() -> None:
+    competitor_csv, _ = _custom_uploads()
+
+    with raises(AnalysisPipelineError, match="No deterministic player-feedback"):
+        run_custom_analysis(
+            project_title="Custom Hades",
+            competitor_csv=competitor_csv,
+            competitor_filename="competitors.csv",
+            feedback_txt=b"Source\tThe art direction is colorful.",
+            feedback_filename="player_feedback.txt",
+            provider=MockCompetitorSummaryProvider(),
+        )

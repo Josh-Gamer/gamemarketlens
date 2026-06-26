@@ -15,6 +15,8 @@ external data collection is performed.
 
 The bundled demo analyzes **Hades** against two adjacent action roguelikes and
 four synthetic player-feedback records.
+Phase 2D also accepts a bounded custom competitor CSV and player-feedback TXT
+through the same validated pipeline.
 
 ![Streamlit demo](docs/assets/streamlit-demo.png)
 
@@ -24,7 +26,9 @@ four synthetic player-feedback records.
 
 ## What the current application does
 
-- Loads the bundled competitor CSV and player-feedback TXT sample.
+- Runs either the bundled Hades sample or a custom uploaded input set.
+- Accepts a project/game title, competitor CSV, and player-feedback TXT for
+  custom analysis.
 - Normalizes the records and assigns stable `cmp-*` and `fb-*` evidence IDs.
 - Produces a cited competitor summary through a provider interface.
 - Uses deterministic keyword rules to derive player-feedback themes.
@@ -35,22 +39,24 @@ four synthetic player-feedback records.
 - Keeps automated tests offline, including fake-client tests for the optional
   OpenAI adapter.
 
-The current UI runs the bundled demo. It does not yet provide custom project
-creation, custom file upload, persistence, or a CLI.
+The UI does not provide project persistence, full project management, or a
+CLI.
 
 ## Workflow
 
 ```text
 Bundled sample CSV/TXT
-    -> load and validate
-    -> normalize into stable evidence IDs
-    -> competitor summary provider
+        or
+Custom title + uploaded CSV/TXT
+    -> shared load and validation boundary
+    -> normalize into stable cmp-* / fb-* evidence IDs
+    -> shared competitor summary provider
          -> deterministic mock (default)
          -> OpenAI (optional, explicitly configured)
     -> validate competitor citations
     -> deterministic player-feedback theme analysis
     -> validate feedback citations
-    -> render cited Markdown and validated JSON
+    -> render cited Markdown and validated JSON 2b.1
     -> Streamlit review and download
 ```
 
@@ -69,9 +75,32 @@ python -m pip install -e ".[dev]"
 python -m streamlit run src/game_market_intel/ui/streamlit_app.py
 ```
 
-Select **Run sample analysis**. The app shows the cited competitor summary,
-deterministic player-feedback themes, normalized evidence, and Markdown and
-JSON download controls.
+Keep **Bundled sample** selected and choose **Run sample analysis** for the
+existing Hades demo. Select **Custom upload** to provide a title and two UTF-8
+files. Both modes show the cited competitor summary, deterministic
+player-feedback themes, normalized evidence, and Markdown and JSON downloads.
+
+### Custom upload format
+
+Each upload is limited to 1 MiB.
+
+The competitor CSV uses the existing required columns:
+
+```text
+name,genre,platforms,positioning,differentiators,source_label,source_url
+```
+
+Use semicolons inside `platforms` and `differentiators`. Each non-empty
+player-feedback TXT line must use:
+
+```text
+<source label><TAB><feedback>
+```
+
+Only the title is collected for the target game. Other required `GameInput`
+fields are stored with the explicit value `Not supplied by custom upload`;
+they are not presented as market facts. Valid feedback that does not match the
+current fixed English keyword rules returns an actionable no-theme message.
 
 ## Provider modes
 
@@ -127,7 +156,8 @@ with fake clients and structured-output fixtures.
 
 ## Scope and limitations
 
-The bundled inputs are illustrative and are not statistically representative.
+The bundled inputs are illustrative, and custom uploads remain bounded
+user-supplied datasets; neither should be treated as statistically representative.
 Player themes use fixed English keyword rules and should be read as reproducible
 analysis signals, not market measurements.
 

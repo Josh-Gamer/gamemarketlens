@@ -267,10 +267,14 @@ justifies the operational and conceptual cost.
 - Phase 2C completed on 2026-06-24: portfolio-focused README, current
   Phase 2B architecture documentation, concise interview positioning, cleaned
   project handoff, and offline quality checks; no runtime behavior changed.
+- Phase 2D completed on 2026-06-24: bundled/custom Streamlit input modes,
+  bounded title/CSV/TXT upload validation, shared sample/custom analysis
+  orchestration, actionable upload errors, unchanged JSON schema `2b.1`, and
+  offline tests.
 
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2C.
+No additional implementation slice is currently approved after Phase 2D.
 
 Until another slice is explicitly approved, keep the offline mock provider as
 the default and do not add recommendations, localization, or other deferred
