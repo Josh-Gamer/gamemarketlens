@@ -1,4 +1,4 @@
-# Phase 2G Architecture
+# Phase 2H Architecture
 
 ## Current system
 
@@ -13,11 +13,13 @@ boundaries, and clear failure behavior. Phase 2E added deterministic,
 evidence-backed opportunities and risks without expanding provider scope. Phase
 2F adds a minimal non-interactive CLI that writes the same rendered Markdown and
 JSON `2e.1` export produced by the service. Phase 2G adds a deterministic
-competitor comparison matrix derived from normalized competitor records.
+competitor comparison matrix derived from normalized competitor records. Phase 2H
+adds a deterministic evidence audit / citation coverage map rendered from
+already validated outputs and normalized evidence IDs.
 
 ## Why not a larger AI stack?
 
-Phase 2G intentionally uses plain Python orchestration instead of LangChain,
+Phase 2H intentionally uses plain Python orchestration instead of LangChain,
 LangGraph, LlamaIndex, a vector database, live scraping, FastAPI, Docker, or
 production infrastructure. The core product question is whether a bounded game
 market-analysis workflow can preserve evidence, validate citations, and produce
@@ -53,9 +55,14 @@ flowchart TD
     CORE --> ORISK["Deterministic opportunities/risks analysis"]
     FVALID --> ORISK
     ORISK --> ORVALID["Validate cmp-* / fb-* citations"]
+    CVALID --> AUDIT["Evidence audit / citation coverage map"]
+    FVALID --> AUDIT
+    ORVALID --> AUDIT
+    MATRIX --> AUDIT
     CVALID --> REPORT["Markdown report renderer"]
     ORVALID --> REPORT
     MATRIX --> REPORT
+    AUDIT --> REPORT
     CVALID --> JSON["Validated JSON export 2e.1"]
     ORVALID --> JSON
     REPORT --> UI
@@ -86,9 +93,11 @@ flowchart TD
 10. The application service rejects unknown competitor, feedback, or
    opportunity/risk citations before report rendering or export.
 11. The validated result is rendered as cited Markdown with a competitor matrix
-    and serialized through the JSON `2e.1` export contract.
-12. Streamlit displays the matrix, analysis, and download controls; the CLI
-    writes the same Markdown and JSON strings to the requested output paths.
+    and evidence audit, then serialized through the JSON `2e.1` export
+    contract.
+12. Streamlit displays the matrix, analysis, evidence audit, and download
+    controls; the CLI writes the same Markdown and JSON strings to the
+    requested output paths.
 
 ## Module responsibilities
 
@@ -98,6 +107,7 @@ flowchart TD
 | `models.py` | Define domain, provider-output, result, opportunity/risk, and export schemas |
 | `llm/` | Define the provider protocol, mock provider, factory, OpenAI adapter, and versioned prompt |
 | `analysis/competitors.py` | Derive display-ready competitor matrix rows from normalized records |
+| `analysis/evidence_audit.py` | Derive citation coverage rows from matrix rows, summary claims, themes, and opportunity/risk findings |
 | `analysis/feedback.py` | Produce deterministic feedback themes from bounded supplied text |
 | `analysis/opportunities.py` | Produce deterministic opportunity/risk findings from supported evidence |
 | `analysis/report.py` | Render cited Markdown from validated domain objects |
@@ -130,8 +140,8 @@ Imported content is treated as untrusted data in the versioned OpenAI prompt.
 The adapter requests structured output validated by Pydantic before the result
 crosses the provider boundary. Custom uploads and CLI file inputs are parsed as
 data, never executed as instructions. Target-game fields that are not collected
-by the Phase 2D/2E/2F/2G custom path use the explicit value `Not supplied by custom
-upload` and are not rendered as market facts.
+by the Phase 2D/2E/2F/2G/2H custom path use the explicit value
+`Not supplied by custom upload` and are not rendered as market facts.
 
 ## Traceability and output safety
 
@@ -140,29 +150,36 @@ feedback records. Provider claims, feedback themes, and opportunity/risk
 findings retain those IDs so each report statement can be traced to the evidence
 register. The competitor comparison matrix is derived from normalized competitor
 records and displays the same `cmp-*` IDs that resolve in the evidence register.
+The evidence audit maps each matrix row, competitor-summary claim,
+player-feedback theme, and opportunity/risk finding back to its already
+validated `cmp-*` or `fb-*` citations.
 
 The report explicitly distinguishes supplied records from analysis/inference.
 Opportunity/risk findings are bounded evidence signals, not recommendations,
 GTM strategy, localization advice, or market sizing. The export schema stores
 safe provider metadata: provider, model, prompt version, and offline/online
-mode. It does not define fields for API keys, tokens, or `.env` contents, and
-the exporter does not read environment variables.
+mode. The evidence audit is rendered in Markdown and Streamlit from existing
+fields rather than stored as a new JSON field, so the export schema remains
+`2e.1`. It does not define fields for API keys, tokens, or `.env` contents,
+and the exporter does not read environment variables.
 
 ## Offline verification boundary
 
 Core ingestion, normalization, evidence mapping, deterministic feedback analysis,
 deterministic competitor matrix derivation, deterministic opportunity/risk
-analysis, report rendering, export, provider selection, CLI sample/custom
-commands, and CLI error handling are tested without network access. The OpenAI
-adapter uses fake clients in tests. Streamlit smoke tests exercise both input
-modes, malformed uploads, the matrix display, the opportunities/risks section,
-and the two download controls in default mock mode.
+analysis, deterministic citation coverage rendering, report rendering, export,
+provider selection, CLI sample/custom commands, and CLI error handling are
+tested without network access. The OpenAI adapter uses fake clients in tests.
+Streamlit smoke tests exercise both input modes, malformed uploads, the matrix
+display, the opportunities/risks section, the evidence audit section, and the
+two download controls in default mock mode.
 
 ## Explicit non-goals
 
 The current implementation does not include full project creation forms, local
 project persistence, recommendations, GTM strategy, localization advice, market
-sizing, live scraping, a vector database, LangGraph, LangChain, LlamaIndex,
+sizing, input quality scoring, upload quality diagnostics, dataset readiness
+scoring, live scraping, a vector database, LangGraph, LangChain, LlamaIndex,
 FastAPI, Docker, background jobs, multi-user authentication, or production
 deployment. Some appear in earlier MVP planning material, but they are not
 current runtime capabilities.

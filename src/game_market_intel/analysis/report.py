@@ -5,6 +5,7 @@ from datetime import datetime
 from game_market_intel.analysis.competitors import (
     build_competitor_comparison_matrix,
 )
+from game_market_intel.analysis.evidence_audit import build_evidence_citation_audit
 from game_market_intel.models import (
     CompetitorSummary,
     NormalizedProject,
@@ -39,6 +40,10 @@ def render_markdown_report(
     input_limitation: str = DEFAULT_INPUT_LIMITATION,
 ) -> str:
     """Create a report with citations resolving to a local evidence register."""
+
+    audit_rows = build_evidence_citation_audit(
+        project, summary, themes, opportunities_and_risks
+    )
 
     if summary.provider == "mock":
         generation_note = (
@@ -176,7 +181,36 @@ def render_markdown_report(
             ]
         )
 
-    lines.extend(["## Evidence register", "", "### Competitor evidence", ""])
+    lines.extend(
+        [
+            "## Evidence audit / citation coverage map",
+            "",
+            (
+                "This map is derived from already validated analysis outputs; "
+                "it adds no new claims beyond showing which evidence IDs each "
+                "output cites."
+            ),
+            "",
+            ("| Analysis output | Item | Evidence scope | Resolved evidence IDs |"),
+            "| --- | --- | --- | --- |",
+        ]
+    )
+    for audit_row in audit_rows:
+        citations = ", ".join(f"[{item}]" for item in audit_row.evidence_ids)
+        lines.append(
+            "| "
+            + " | ".join(
+                (
+                    _escape_table_cell(audit_row.analysis_output),
+                    _escape_table_cell(audit_row.item),
+                    _escape_table_cell(audit_row.evidence_scope),
+                    citations,
+                )
+            )
+            + " |"
+        )
+
+    lines.extend(["", "## Evidence register", "", "### Competitor evidence", ""])
     for competitor in project.competitors:
         lines.extend(
             [

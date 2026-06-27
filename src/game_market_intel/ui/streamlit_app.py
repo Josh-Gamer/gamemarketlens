@@ -5,7 +5,10 @@ import re
 import streamlit as st
 from pydantic import ValidationError
 
-from game_market_intel.analysis import build_competitor_comparison_matrix
+from game_market_intel.analysis import (
+    build_competitor_comparison_matrix,
+    build_evidence_citation_audit,
+)
 from game_market_intel.models import AnalysisResult
 from game_market_intel.services.analysis import (
     AnalysisPipelineError,
@@ -85,6 +88,23 @@ def _render_result(result: AnalysisResult, input_mode: str) -> None:
             "No supported opportunity or risk findings were generated from the "
             "supplied evidence."
         )
+
+    st.subheader("Evidence audit / citation coverage map")
+    st.info(
+        "This map is derived from already validated analysis outputs; it adds "
+        "no new claims beyond showing which evidence IDs each output cites."
+    )
+    st.table(
+        [
+            row.as_display_record()
+            for row in build_evidence_citation_audit(
+                result.project,
+                result.summary,
+                result.player_feedback_themes,
+                result.opportunities_and_risks,
+            )
+        ]
+    )
 
     with st.expander("Inspect normalized inputs and evidence IDs"):
         st.json(result.project.model_dump(mode="json"))

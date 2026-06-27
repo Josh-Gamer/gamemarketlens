@@ -87,6 +87,10 @@ def test_cli_sample_writes_markdown_and_json(
         assert "# Hades market intelligence brief" in markdown
         assert payload["schema_version"] == "2e.1"
         _assert_cli_markdown_has_matrix(markdown, payload)
+        assert "## Evidence audit / citation coverage map" in markdown
+        assert "Competitor summary claim" in markdown
+        assert "Player-feedback theme" in markdown
+        assert "evidence_audit" not in payload
         assert payload["markdown"] == markdown
     finally:
         _remove_output_dir(output_dir)
@@ -124,6 +128,10 @@ def test_cli_custom_reuses_existing_analysis_service(
         assert payload["schema_version"] == "2e.1"
         assert payload["normalized_inputs"]["game"]["name"] == "Custom Hades"
         _assert_cli_markdown_has_matrix(markdown, payload)
+        assert "## Evidence audit / citation coverage map" in markdown
+        assert "Competitor summary claim" in markdown
+        assert "Player-feedback theme" in markdown
+        assert "evidence_audit" not in payload
         assert payload["markdown"] == markdown
     finally:
         _remove_output_dir(output_dir)

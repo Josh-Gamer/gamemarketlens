@@ -11,8 +11,10 @@ default. Phase 2B also provides an optional, explicitly configured OpenAI
 provider for the competitor-summary step only. Phase 2E adds deterministic,
 evidence-backed opportunity and risk signals over the same bounded inputs. Phase
 2F adds a thin CLI over the same analysis service. Phase 2G adds a deterministic
-competitor comparison matrix derived from normalized records. No live research,
-scraping, or external data collection is performed.
+competitor comparison matrix derived from normalized records. Phase 2H adds a
+deterministic evidence audit that maps rendered analysis outputs back to
+resolved `cmp-*` and `fb-*` evidence IDs. No live research, scraping, or
+external data collection is performed.
 
 ## Portfolio snapshot
 
@@ -22,7 +24,7 @@ scraping, or external data collection is performed.
   `fb-*` evidence IDs and rejected if citations do not resolve.
 - **Current demo:** bundled Hades sample plus bounded custom CSV/TXT uploads,
   rendered in Streamlit or run from a thin CLI with Markdown and JSON `2e.1`
-  exports.
+  exports, plus a Markdown/Streamlit citation coverage map.
 - **Delivery discipline:** mock mode works without credentials; optional
   OpenAI is limited to competitor summaries; automated tests stay offline.
 
@@ -35,11 +37,13 @@ Phase 2E derives opportunities and risks from the normalized competitor records
 and deterministic player-feedback themes. Phase 2F adds a minimal CLI that calls
 the same service and writes the same Markdown and JSON outputs. Phase 2G adds an
 analyst-ready competitor comparison matrix to the report and Streamlit view.
+Phase 2H adds an evidence audit / citation coverage map for matrix rows,
+summary claims, feedback themes, and opportunity/risk findings.
 
 ![Streamlit demo](docs/assets/streamlit-demo.png)
 
 - [Read the sample Markdown report](docs/sample_report.md)
-- [Review the Phase 2G architecture](docs/architecture.md)
+- [Review the Phase 2H architecture](docs/architecture.md)
 - [Review the interview positioning and FAQ](docs/project-positioning.md)
 
 ## Features
@@ -54,6 +58,8 @@ analyst-ready competitor comparison matrix to the report and Streamlit view.
 - Uses deterministic keyword rules to derive player-feedback themes.
 - Derives deterministic opportunities and risks from supported competitor and
   feedback evidence.
+- Renders a deterministic evidence audit / citation coverage map from already
+  validated matrix rows, summary claims, themes, and opportunity/risk findings.
 - Labels themes, sentiment, opportunities, and risks as `analysis/inference`,
   not observed facts, recommendations, or representative measurements.
 - Validates citations before rendering or exporting results.
@@ -84,14 +90,14 @@ Custom title + uploaded CSV/TXT
     -> validate feedback citations
     -> deterministic opportunities/risks analysis
     -> validate opportunity/risk citations against cmp-* and fb-* evidence
-    -> render cited Markdown and validated JSON 2e.1
+    -> render cited Markdown with evidence audit and validated JSON 2e.1
     -> Streamlit review/download or CLI file output
 ```
 
 This structure keeps the delivery layers thin and makes the analysis service,
 provider boundary, competitor matrix derivation, evidence validation,
-deterministic opportunity/risk analysis, and export contracts testable without
-Streamlit, CLI subprocesses, or network access.
+deterministic opportunity/risk analysis, citation coverage rendering, and export
+contracts testable without Streamlit, CLI subprocesses, or network access.
 
 ## Run locally
 
@@ -108,7 +114,8 @@ Keep **Bundled sample** selected and choose **Run sample analysis** for the
 existing Hades demo. Select **Custom upload** to provide a title and two UTF-8
 files. Both modes show the competitor comparison matrix, cited competitor
 summary, deterministic player-feedback themes, evidence-backed opportunities and
-risks, normalized evidence, and Markdown and JSON downloads.
+risks, an evidence audit / citation coverage map, normalized evidence, and
+Markdown and JSON downloads.
 
 ### CLI usage
 
@@ -185,8 +192,10 @@ the report.
 
 The JSON export uses schema version `2e.1` and contains normalized inputs,
 competitor summary, player-feedback themes, opportunities and risks, safe
-provider metadata, generation timestamp, and rendered Markdown. Its explicit
-schema has no credential or secret fields.
+provider metadata, generation timestamp, and rendered Markdown. The evidence
+audit is rendered in Markdown and Streamlit from those existing fields, so it
+does not add a new JSON field or change the `2e.1` schema. The explicit schema
+has no credential or secret fields.
 
 ## Quality checks
 
@@ -207,10 +216,12 @@ user-supplied datasets; neither should be treated as statistically representativ
 Player themes use fixed English keyword rules and should be read as reproducible
 analysis signals, not market measurements. Opportunity/risk findings are also
 bounded deterministic analysis/inference; they are not recommendations, GTM
-strategy, localization advice, or market sizing.
+strategy, localization advice, or market sizing. The evidence audit is a
+citation coverage map, not input quality scoring, upload diagnostics, or
+dataset readiness scoring.
 
 The current project intentionally excludes LangGraph, LangChain, LlamaIndex,
-vector databases, FastAPI, Docker, live scraping, recommendations, GTM
-strategy, localization advice, market sizing, production deployment, background
-jobs, and multi-user authentication. Those are not implied by the repository
-name or the longer-term MVP planning notes.
+vector databases, FastAPI, Docker, live scraping, input quality scoring,
+recommendations, GTM strategy, localization advice, market sizing,
+production deployment, background jobs, and multi-user authentication. Those are
+not implied by the repository name or the longer-term MVP planning notes.

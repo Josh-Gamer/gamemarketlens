@@ -17,8 +17,8 @@ can support a practical research workflow.
   OpenAI competitor summary without making credentials or network access a
   requirement.
 - Trust and traceability: stable evidence IDs, citation validation, explicit
-  `analysis/inference` labels, and schema-versioned exports make claims
-  inspectable.
+  `analysis/inference` labels, a citation coverage map, and schema-versioned
+  exports make claims inspectable.
 - Delivery discipline: the project was built as small vertical slices with
   offline tests, typed contracts, code review, and explicit exclusions.
 
@@ -39,7 +39,8 @@ title, competitor CSV, and player-feedback TXT. Both paths normalize records
 into stable evidence IDs and produce a cited Markdown and JSON brief. Mock mode
 is deterministic and offline by default; an optional OpenAI provider handles
 only the competitor-summary step behind the same typed interface. A deterministic
-competitor comparison matrix is derived from normalized records, while
+competitor comparison matrix is derived from normalized records, and an evidence
+audit maps matrix rows and analysis outputs back to resolved citations. Meanwhile,
 player-feedback themes and opportunity/risk signals remain deterministic,
 cited, and clearly labeled as analysis/inference rather than observed facts or
 strategy recommendations. I used Codex to accelerate implementation, while I controlled

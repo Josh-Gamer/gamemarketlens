@@ -55,6 +55,10 @@ Completed milestones:
 - **Phase 2G:** deterministic analyst-ready competitor comparison matrix derived
   from normalized competitor records, `cmp-*` evidence IDs in Markdown and
   Streamlit, unchanged JSON schema `2e.1`, documentation, and offline tests.
+- **Phase 2H:** deterministic evidence audit / citation coverage map derived
+  from normalized evidence, competitor matrix rows, validated competitor-summary
+  claims, player-feedback themes, and opportunities/risks; rendered in Markdown
+  and Streamlit; unchanged JSON schema `2e.1`; offline tests.
 
 Known tags:
 
@@ -69,8 +73,9 @@ completed, fast-forward merged into `main`, and pushed to `origin/main` at
 `fc8d1c9730fcd4eb80f38cddb9355e291e786471`. No Phase 2F tag has been created.
 Phase 2G has been completed, fast-forward merged into `main`, and pushed to
 `origin/main` at `4a19039739653fcba93c86005519637bd37751f9`. No Phase 2G tag
-has been created. No additional implementation slice is currently approved
-after Phase 2G.
+has been created. Phase 2H has been implemented on the review branch
+`codex/phase-2h-evidence-audit`; it has not been merged, pushed, or tagged.
+No additional implementation slice is currently approved after Phase 2H.
 
 Confirm Git branch, merge, push, or tag state separately in each future session.
 
@@ -92,7 +97,8 @@ Custom title + bounded CSV/TXT uploads or file paths
     -> validate feedback citations
     -> deterministic opportunities/risks analysis
     -> validate opportunity/risk citations against cmp-* and fb-* evidence
-    -> render cited Markdown with competitor matrix
+    -> derive evidence audit / citation coverage map from validated outputs
+    -> render cited Markdown with competitor matrix and evidence audit
     -> serialize validated JSON 2e.1
     -> display/download in Streamlit or write files from the CLI
 ```
@@ -101,7 +107,7 @@ The current Streamlit UI defaults to the bundled sample and also accepts a
 project/game title, competitor CSV, and player-feedback TXT in **Custom
 upload** mode. The CLI supports the same bundled-sample path and a bounded
 custom path using explicit CSV/TXT file paths. Both delivery layers include the
-competitor matrix through shared analysis/report helpers. Neither delivery layer
+competitor matrix and evidence audit through shared analysis/report helpers. Neither delivery layer
 persists projects or provides a full project editor.
 
 ## Provider behavior
@@ -126,14 +132,19 @@ persists projects or provides a full project editor.
   `cmp-*` and `fb-*` evidence before report rendering or export.
 - Competitor comparison matrix rows are derived from normalized competitor
   records and display resolvable `cmp-*` evidence IDs.
+- Evidence audit rows are derived from matrix rows, competitor-summary claims,
+  player-feedback themes, and opportunity/risk findings after citation
+  validation, and each audit citation resolves to normalized `cmp-*` or `fb-*`
+  evidence.
 - Player themes, sentiment, opportunities, and risks are labeled as
   `analysis/inference`, not observed facts, recommendations, market sizing, or
   representative measurements.
 - Markdown output includes an evidence register.
 - JSON output uses schema version `2e.1` and contains normalized inputs,
   analysis results, opportunities and risks, safe provider metadata, generation
-  time, and rendered Markdown. The matrix is treated as derived rendering from
-  normalized inputs, not as a new JSON export field.
+  time, and rendered Markdown. The matrix and evidence audit are treated as
+  derived rendering from normalized inputs and existing analysis outputs, not as
+  new JSON export fields.
 - JSON contracts do not contain fields for API keys, tokens, `.env` contents,
   or other credentials.
 
@@ -143,9 +154,10 @@ The application is a modular monolith. Streamlit and the CLI are thin delivery
 layers over `run_sample_analysis()` and `run_custom_analysis()` in the
 application service. Both delegate to one typed orchestration core. Ingestion,
 normalization, provider selection, evidence validation, deterministic analysis,
-report rendering, and export remain separate modules with typed boundaries.
+citation coverage rendering, report rendering, and export remain separate
+modules with typed boundaries.
 
-See [docs/architecture.md](docs/architecture.md) for the current Phase 2G flow.
+See [docs/architecture.md](docs/architecture.md) for the current Phase 2H flow.
 
 ## What is not implemented
 
@@ -153,6 +165,7 @@ The repository does not currently implement:
 
 - a full project editor or unbounded arbitrary input;
 - local project persistence;
+- input quality scoring, upload quality diagnostics, or dataset readiness scoring;
 - recommendations, GTM strategy, localization advice, or market sizing;
 - live scraping or paid data integrations;
 - LangGraph, LangChain, or LlamaIndex;
@@ -167,10 +180,13 @@ Do not describe proposed or deferred items as current capabilities.
 
 - `README.md`: public project overview, demo, setup, CLI usage, provider modes,
   and scope.
-- `docs/architecture.md`: current runtime workflow and module boundaries.
-- `docs/sample_report.md`: canonical default-mock Markdown output example.
+- `docs/architecture.md`: current runtime workflow, evidence audit, and module
+  boundaries.
+- `docs/sample_report.md`: canonical default-mock Markdown output example with
+  the evidence audit.
 - `docs/assets/streamlit-demo.png`: default-mock UI screenshot.
-- `docs/project-positioning.md`: interview framing, Chinese practice pitch, and FAQ.
+- `docs/project-positioning.md`: interview framing, Chinese practice pitch, and
+  FAQ.
 - `AGENTS.md`: contributor contract, architecture guardrails, and approval gate.
 - `PROJECT_HANDOFF.md`: primary continuation context and project status.
 
@@ -210,7 +226,7 @@ python -m pytest
 git diff --check
 ```
 
-The tests must remain offline. For Phase 2G, also review the analysis/service/UI
+The tests must remain offline. For Phase 2H, also review the analysis/report/UI
 diff and public documentation:
 
 ```powershell
@@ -238,6 +254,12 @@ Phase 2G verification passed before merge: ruff format, ruff check, mypy,
 bundled-sample startup check, and JSON schema `2e.1`. Phase 2G has been merged
 and pushed; no Phase 2G tag has been created.
 
+Phase 2H verification passed in the review branch
+`codex/phase-2h-evidence-audit`: ruff format, ruff check, mypy, 47 offline
+tests, `git diff --check`, CLI sample/custom acceptance, Streamlit startup
+check, Markdown evidence audit presence, and JSON schema `2e.1` with no new
+evidence-audit export field. Phase 2H has not been merged, pushed, or tagged.
+
 ## Security and privacy
 
 - Never commit `.env` or credentials.
@@ -258,7 +280,7 @@ and pushed; no Phase 2G tag has been created.
 6. Review the diff and run ruff, mypy, pytest, and relevant manual checks.
 7. Commit, merge, push, or tag only when separately requested.
 
-No implementation slice after Phase 2G is currently approved. Future work must
+No implementation slice after Phase 2H is currently approved. Future work must
 be scoped and explicitly approved before code changes begin.
 
 ## Interview positioning
@@ -281,9 +303,9 @@ framing.
 A future session should establish these facts before proposing work:
 
 - Phase 1, Phase 2A, Phase 2B, documentation-only Phase 2C, custom-input
-  Phase 2D, deterministic opportunity/risk Phase 2E, thin CLI Phase 2F, and
-  Phase 2G competitor matrix are complete in project history; verify the
-  current branch for commit/merge/push status.
+  Phase 2D, deterministic opportunity/risk Phase 2E, thin CLI Phase 2F,
+  Phase 2G competitor matrix, and Phase 2H evidence audit are complete in the
+  current review branch; verify the current branch for commit/merge/push status.
 - Streamlit defaults to the bundled sample and supports bounded custom uploads.
 - The CLI supports bundled sample and bounded custom CSV/TXT file runs over the
   same application service.
@@ -291,5 +313,5 @@ A future session should establish these facts before proposing work:
 - OpenAI is optional and limited to competitor-summary generation.
 - Schema version is `2e.1`.
 - Tests must remain offline.
-- No later implementation slice after Phase 2G is approved by default.
+- No later implementation slice after Phase 2H is approved by default.
 - Planned or deferred capabilities must not be presented as implemented.

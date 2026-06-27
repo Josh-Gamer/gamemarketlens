@@ -282,11 +282,16 @@ justifies the operational and conceptual cost.
   IDs in Markdown and Streamlit, unchanged JSON schema `2e.1`, offline tests,
   fast-forward merge into `main`, and push to `origin/main`. No Phase 2G tag was
   created.
-
+- Phase 2H completed on 2026-06-27: deterministic evidence audit / citation
+  coverage map derived from normalized evidence, competitor matrix rows,
+  validated competitor-summary claims, player-feedback themes, and
+  opportunities/risks, rendered in Markdown and Streamlit, unchanged JSON schema
+  `2e.1`, and offline tests.
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2G.
+No additional implementation slice is currently approved after Phase 2H.
 
 Until another slice is explicitly approved, keep the offline mock provider as
-the default and do not add recommendations, GTM strategy, localization advice,
+the default and do not add input quality scoring, upload quality diagnostics,
+dataset readiness scoring, recommendations, GTM strategy, localization advice,
 market sizing, or other deferred capabilities.

@@ -30,6 +30,7 @@ def test_streamlit_sample_analysis_smoke(monkeypatch: MonkeyPatch) -> None:
         "Mock cited competitor summary",
         "Player feedback themes (analysis/inference)",
         "Opportunities and risks (analysis/inference)",
+        "Evidence audit / citation coverage map",
         "Markdown report preview",
     ]
     assert len(app.get("download_button")) == 2
@@ -71,12 +72,14 @@ def test_streamlit_custom_upload_smoke(monkeypatch: MonkeyPatch) -> None:
         "Mock cited competitor summary",
         "Player feedback themes (analysis/inference)",
         "Opportunities and risks (analysis/inference)",
+        "Evidence audit / citation coverage map",
         "Markdown report preview",
     ]
     assert len(app.get("download_button")) == 2
     result = app.session_state["analysis_result"]
     assert result.project.game.name == "Custom Hades"
     assert '"schema_version": "2e.1"' in result.json_export
+    assert "## Evidence audit / citation coverage map" in result.markdown
 
 
 def test_streamlit_custom_upload_errors_are_actionable(

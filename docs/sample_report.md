@@ -8,13 +8,15 @@ This is the canonical offline mock report for the bundled Hades demo. The
 bracketed `cmp-*` and `fb-*` citations resolve to the evidence register at the
 end of the report, so each claim can be inspected against the supplied
 competitor or feedback record. The Phase 2G competitor matrix is derived from
-those same normalized competitor records. Phase 2E opportunities and risks are
-bounded analysis signals from the supplied evidence; they are not
-recommendations, GTM strategy, localization advice, or market sizing.
+those same normalized competitor records. The Phase 2H evidence audit maps
+matrix rows, competitor-summary claims, player-feedback themes, and
+opportunity/risk findings back to resolved evidence IDs. The audit is a
+citation coverage map, not input quality scoring, recommendations, GTM strategy,
+localization advice, or market sizing.
 
 ## Analysis trace
 
-- Generated: 2026-06-26T15:23:48.871960+00:00
+- Generated: 2026-06-27T11:45:53.048681+00:00
 - Provider: `mock`
 - Model: `deterministic-mock-v1`
 - Prompt contract: `mock-competitor-summary-v1`
@@ -95,6 +97,25 @@ The supplied set contains 2 competitors for comparison with Hades. This mock out
 
 - Classification: `analysis/inference`
 - Analysis: The supplied feedback describes room familiarity as repetition. At least one supplied competitor record also foregrounds route or run variation, making room repetition a supported risk signal. [fb-77922043cc5c], [cmp-bf1fe3c8c0bb]
+
+## Evidence audit / citation coverage map
+
+This map is derived from already validated analysis outputs; it adds no new claims beyond showing which evidence IDs each output cites.
+
+| Analysis output | Item | Evidence scope | Resolved evidence IDs |
+| --- | --- | --- | --- |
+| Competitor matrix row | Dead Cells | competitor evidence | [cmp-bf1fe3c8c0bb] |
+| Competitor matrix row | Curse of the Dead Gods | competitor evidence | [cmp-9cb70b26e018] |
+| Competitor summary claim | Claim 1: Dead Cells is positioned as a fast action platformer that combines roguelite runs with interconnected exploration. Its supplied differentiators are 2D side-scrolling combat, unlockable weapons, route variation. | competitor evidence | [cmp-bf1fe3c8c0bb] |
+| Competitor summary claim | Claim 2: Curse of the Dead Gods is positioned as a skill-focused temple expedition built around greed curses and risk management. Its supplied differentiators are light and darkness mechanic, curse tradeoffs, stamina-based combat. | competitor evidence | [cmp-9cb70b26e018] |
+| Player-feedback theme | Combat feel and build variety | player-feedback evidence | [fb-ba08e6b46b18] |
+| Player-feedback theme | Narrative as run-to-run motivation | player-feedback evidence | [fb-1adf2ac544e9], [fb-77922043cc5c] |
+| Player-feedback theme | Upgrade onboarding clarity | player-feedback evidence | [fb-00717ad2b683] |
+| Player-feedback theme | Room repetition | player-feedback evidence | [fb-77922043cc5c] |
+| Opportunity finding | Combat feel as a replayability signal | competitor + player-feedback evidence | [fb-ba08e6b46b18], [cmp-bf1fe3c8c0bb], [cmp-9cb70b26e018] |
+| Opportunity finding | Narrative progress as a run-motivation signal | player-feedback evidence | [fb-1adf2ac544e9], [fb-77922043cc5c] |
+| Risk finding | Upgrade clarity friction | player-feedback evidence | [fb-00717ad2b683] |
+| Risk finding | Room repetition fatigue | competitor + player-feedback evidence | [fb-77922043cc5c], [cmp-bf1fe3c8c0bb] |
 
 ## Evidence register
 
