@@ -40,6 +40,31 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Project or game title for the custom analysis.",
     )
     custom_parser.add_argument(
+        "--target-market",
+        help="Optional user-supplied target market context.",
+    )
+    custom_parser.add_argument(
+        "--platforms",
+        help=(
+            "Optional semicolon-separated platform context, for example: "
+            "PC; Nintendo Switch."
+        ),
+    )
+    custom_parser.add_argument(
+        "--genre",
+        help="Optional user-supplied genre context.",
+    )
+    custom_parser.add_argument(
+        "--audience",
+        help="Optional user-supplied audience context.",
+    )
+    custom_parser.add_argument(
+        "--business-question",
+        help=(
+            "Optional user-supplied business question to display as project context."
+        ),
+    )
+    custom_parser.add_argument(
         "--competitors",
         required=True,
         type=Path,
@@ -105,6 +130,11 @@ def _run_custom(args: argparse.Namespace) -> None:
         competitor_filename=str(args.competitors),
         feedback_txt=feedback_txt,
         feedback_filename=str(args.feedback),
+        target_market=args.target_market,
+        platforms=args.platforms,
+        genre=args.genre,
+        audience=args.audience,
+        business_question=args.business_question,
     )
     _write_result(result, args.markdown_out, args.json_out)
 

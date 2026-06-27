@@ -11,8 +11,8 @@ can support a practical research workflow.
 - Product judgment: the scope targets a concrete game publishing and market
   analysis job instead of a general chatbot.
 - Workflow design: users can compare the reproducible Hades demo with a bounded
-  custom-upload path that reuses the same validation, competitor matrix, and
-  evidence contracts.
+  custom-upload path that includes optional project context while reusing the
+  same validation, competitor matrix, and evidence contracts.
 - AI application design: a mock-default provider boundary supports an optional
   OpenAI competitor summary without making credentials or network access a
   requirement.
@@ -35,8 +35,9 @@ question this phase is meant to answer.
 I built a Game Market Intelligence Agent MVP to explore how AI can support game
 publishing and market research without turning the workflow into a generic
 chatbot. The Streamlit demo accepts either bounded Hades sample data or a custom
-title, competitor CSV, and player-feedback TXT. Both paths normalize records
-into stable evidence IDs and produce a cited Markdown and JSON brief. Mock mode
+title, optional project context, competitor CSV, and player-feedback TXT. Both
+paths normalize records into stable evidence IDs and produce a cited Markdown and
+JSON brief. Mock mode
 is deterministic and offline by default; an optional OpenAI provider handles
 only the competitor-summary step behind the same typed interface. A deterministic
 competitor comparison matrix is derived from normalized records, and an evidence

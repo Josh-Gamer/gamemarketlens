@@ -9,6 +9,7 @@ from game_market_intel.analysis import (
     build_competitor_comparison_matrix,
     build_evidence_citation_audit,
 )
+from game_market_intel.ingestion import MAX_CUSTOM_CONTEXT_CHARS
 from game_market_intel.models import AnalysisResult
 from game_market_intel.services.analysis import (
     AnalysisPipelineError,
@@ -137,10 +138,10 @@ def main() -> None:
     st.set_page_config(page_title="Game Market Intelligence", layout="wide")
     st.title("Game Market Intelligence")
     st.caption(
-        "Phase 2G: offline mock mode by default, with bundled sample, bounded "
-        "custom uploads, a competitor comparison matrix, and deterministic "
-        "opportunities/risks. OpenAI remains optional and explicitly configured "
-        "for competitor summaries only."
+        "Phase 2I: offline mock mode by default, with bundled sample, bounded "
+        "custom uploads, custom project context, a competitor comparison matrix, "
+        "deterministic opportunities/risks, and an evidence audit. OpenAI remains "
+        "optional and explicitly configured for competitor summaries only."
     )
 
     input_mode = st.radio(
@@ -164,6 +165,31 @@ def main() -> None:
                 st.error(f"The sample analysis could not be completed: {exc}")
     else:
         project_title = st.text_input("Project/game title")
+        st.caption(
+            "Optional project context below is used only to scope the report; "
+            "it is displayed as user-supplied context, not observed market facts."
+        )
+        target_market = st.text_input(
+            "Target market (optional)",
+            max_chars=MAX_CUSTOM_CONTEXT_CHARS,
+        )
+        platforms = st.text_input(
+            "Platforms (optional)",
+            help="Separate platforms with semicolons, for example: PC; Switch.",
+            max_chars=MAX_CUSTOM_CONTEXT_CHARS,
+        )
+        genre = st.text_input(
+            "Genre (optional)",
+            max_chars=MAX_CUSTOM_CONTEXT_CHARS,
+        )
+        audience = st.text_input(
+            "Audience (optional)",
+            max_chars=MAX_CUSTOM_CONTEXT_CHARS,
+        )
+        business_question = st.text_area(
+            "Business question (optional)",
+            max_chars=MAX_CUSTOM_CONTEXT_CHARS,
+        )
         st.caption(
             "CSV columns: name, genre, platforms, positioning, differentiators, "
             "source_label, source_url. Use semicolons inside list fields. Each "
@@ -203,6 +229,11 @@ def main() -> None:
                         competitor_filename=competitor_upload.name,
                         feedback_txt=feedback_upload.getvalue(),
                         feedback_filename=feedback_upload.name,
+                        target_market=target_market,
+                        platforms=platforms,
+                        genre=genre,
+                        audience=audience,
+                        business_question=business_question,
                     )
                     st.session_state["analysis_result_mode"] = input_mode
                 except (

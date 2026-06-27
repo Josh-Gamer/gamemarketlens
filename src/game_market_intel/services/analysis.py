@@ -1,5 +1,6 @@
 """Orchestrate bundled and custom-input analysis through one validated pipeline."""
 
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -175,6 +176,11 @@ def run_custom_analysis(
     competitor_filename: str,
     feedback_txt: bytes,
     feedback_filename: str,
+    target_market: str | None = None,
+    platforms: str | Sequence[str] | None = None,
+    genre: str | None = None,
+    audience: str | None = None,
+    business_question: str | None = None,
     provider: CompetitorSummaryProvider | None = None,
     settings: AppSettings | None = None,
 ) -> AnalysisResult:
@@ -186,6 +192,11 @@ def run_custom_analysis(
         feedback_txt,
         competitor_filename=competitor_filename,
         feedback_filename=feedback_filename,
+        target_market=target_market,
+        platforms=platforms,
+        genre=genre,
+        audience=audience,
+        business_question=business_question,
     )
     return _run_analysis(
         *inputs,

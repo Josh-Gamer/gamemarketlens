@@ -2,6 +2,7 @@
 
 import csv
 import json
+from collections.abc import Sequence
 from io import StringIO
 from pathlib import Path
 from typing import Any
@@ -11,6 +12,7 @@ from pydantic import ValidationError
 from game_market_intel.models import CompetitorInput, GameInput, PlayerFeedbackInput
 
 MAX_UPLOAD_BYTES = 1024 * 1024
+MAX_CUSTOM_CONTEXT_CHARS = 500
 _NOT_SUPPLIED = "Not supplied by custom upload"
 
 _REQUIRED_COMPETITOR_COLUMNS = {
@@ -26,6 +28,34 @@ _REQUIRED_COMPETITOR_COLUMNS = {
 
 def _split_list(value: str) -> tuple[str, ...]:
     return tuple(item.strip() for item in value.split(";") if item.strip())
+
+
+def _clean_custom_context(value: str | None, field_label: str) -> str:
+    if value is None or not value.strip():
+        return _NOT_SUPPLIED
+    cleaned = " ".join(value.split())
+    if len(cleaned) > MAX_CUSTOM_CONTEXT_CHARS:
+        raise ValueError(
+            f"{field_label} exceeds the {MAX_CUSTOM_CONTEXT_CHARS} character limit"
+        )
+    return cleaned
+
+
+def _clean_custom_platforms(platforms: str | Sequence[str] | None) -> tuple[str, ...]:
+    if platforms is None:
+        return (_NOT_SUPPLIED,)
+    raw_items = platforms.split(";") if isinstance(platforms, str) else platforms
+    cleaned_items = tuple(
+        dict.fromkeys(" ".join(item.split()) for item in raw_items if item.strip())
+    )
+    if not cleaned_items:
+        return (_NOT_SUPPLIED,)
+    joined = "; ".join(cleaned_items)
+    if len(joined) > MAX_CUSTOM_CONTEXT_CHARS:
+        raise ValueError(
+            f"Platforms exceeds the {MAX_CUSTOM_CONTEXT_CHARS} character limit"
+        )
+    return cleaned_items
 
 
 def _load_game(path: Path) -> GameInput:
@@ -130,6 +160,11 @@ def load_custom_inputs(
     competitor_csv: bytes,
     feedback_txt: bytes,
     *,
+    target_market: str | None = None,
+    platforms: str | Sequence[str] | None = None,
+    genre: str | None = None,
+    audience: str | None = None,
+    business_question: str | None = None,
     competitor_filename: str = "uploaded competitors.csv",
     feedback_filename: str = "uploaded player feedback.txt",
 ) -> tuple[GameInput, tuple[CompetitorInput, ...], tuple[PlayerFeedbackInput, ...]]:
@@ -141,14 +176,11 @@ def load_custom_inputs(
 
     game = GameInput(
         name=title,
-        genre=_NOT_SUPPLIED,
-        platforms=(_NOT_SUPPLIED,),
-        target_market=_NOT_SUPPLIED,
-        audience=_NOT_SUPPLIED,
-        business_question=(
-            f"Compare {title} with the supplied competitor records and summarize "
-            "the supplied player feedback."
-        ),
+        genre=_clean_custom_context(genre, "Genre"),
+        platforms=_clean_custom_platforms(platforms),
+        target_market=_clean_custom_context(target_market, "Target market"),
+        audience=_clean_custom_context(audience, "Audience"),
+        business_question=_clean_custom_context(business_question, "Business question"),
         source_label="Custom upload project title",
     )
     competitors = _parse_competitors(

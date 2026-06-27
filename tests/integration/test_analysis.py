@@ -227,13 +227,16 @@ def test_custom_analysis_reuses_offline_pipeline(
 
     assert result.project.game.name == "Custom Hades"
     assert result.project.game.genre == "Not supplied by custom upload"
+    assert result.project.game.business_question == "Not supplied by custom upload"
     assert result.summary.provider == "mock"
     assert len(result.project.competitors) == 2
     assert len(result.project.player_feedback) == 4
     assert len(result.player_feedback_themes) == 4
     assert len(result.opportunities_and_risks) == 4
     assert "Custom uploads are bounded" in result.markdown
-    assert "Not supplied by custom upload" not in result.markdown
+    assert "## Project context (user-supplied)" in result.markdown
+    assert "not observed market facts" in result.markdown
+    assert "Not supplied by custom upload" in result.markdown
     _assert_competitor_matrix_resolves(result)
     _assert_evidence_audit_resolves(result)
     assert exported["schema_version"] == "2e.1"
@@ -242,6 +245,54 @@ def test_custom_analysis_reuses_offline_pipeline(
         finding.model_dump(mode="json") for finding in result.opportunities_and_risks
     ]
     assert exported["provider_metadata"]["mode"] == "offline"
+
+
+def test_custom_analysis_renders_supplied_project_context(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GMI_PROVIDER", "mock")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_MODEL", raising=False)
+    competitor_csv, feedback_txt = _custom_uploads()
+
+    result = run_custom_analysis(
+        project_title="Custom Hades",
+        competitor_csv=competitor_csv,
+        competitor_filename="competitors.csv",
+        feedback_txt=feedback_txt,
+        feedback_filename="player_feedback.txt",
+        target_market="North America",
+        platforms="PC; Nintendo Switch; PlayStation; Xbox",
+        genre="Action roguelike",
+        audience="Players interested in replayable combat and narrative progression",
+        business_question=(
+            "What positioning signals and risks should be considered for a "
+            "premium roguelike launch?"
+        ),
+    )
+    exported = json.loads(result.json_export)
+
+    assert result.project.game.target_market == "North America"
+    assert result.project.game.platforms == (
+        "PC",
+        "Nintendo Switch",
+        "PlayStation",
+        "Xbox",
+    )
+    assert result.project.game.genre == "Action roguelike"
+    assert (
+        result.project.game.audience
+        == "Players interested in replayable combat and narrative progression"
+    )
+    assert result.project.game.business_question.startswith("What positioning signals")
+    assert "## Project context (user-supplied)" in result.markdown
+    assert "- Target market: North America" in result.markdown
+    assert "- Platforms: PC, Nintendo Switch, PlayStation, Xbox" in result.markdown
+    assert "not observed market facts" in result.markdown
+    assert exported["schema_version"] == "2e.1"
+    assert exported["normalized_inputs"]["game"] == result.project.game.model_dump(
+        mode="json"
+    )
 
 
 def test_custom_analysis_rejects_unknown_competitor_citation() -> None:

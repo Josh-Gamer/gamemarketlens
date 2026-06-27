@@ -72,6 +72,19 @@ def render_markdown_report(
         "- Feedback analyzer: `deterministic-keyword-rules-v1`",
         "- Opportunity/risk analyzer: `deterministic-opportunity-risk-rules-v1`",
         "",
+        "## Project context (user-supplied)",
+        "",
+        (
+            "> These fields are supplied project context for scoping the "
+            "analysis; they are not observed market facts or external research."
+        ),
+        "",
+        f"- Target market: {_escape_markdown(project.game.target_market)}",
+        f"- Platforms: {_escape_markdown(', '.join(project.game.platforms))}",
+        f"- Genre: {_escape_markdown(project.game.genre)}",
+        f"- Audience: {_escape_markdown(project.game.audience)}",
+        (f"- Business question: {_escape_markdown(project.game.business_question)}"),
+        "",
         "## Scope and limitations",
         "",
         f"- Competitor records: {len(project.competitors)}",

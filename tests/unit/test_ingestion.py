@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from game_market_intel.ingestion import (
+    MAX_CUSTOM_CONTEXT_CHARS,
     MAX_UPLOAD_BYTES,
     load_custom_inputs,
     load_sample_inputs,
@@ -68,10 +69,40 @@ def test_custom_uploads_reuse_parsers_and_use_explicit_missing_values() -> None:
     assert project.game.genre == "Not supplied by custom upload"
     assert project.game.platforms == ("Not supplied by custom upload",)
     assert project.game.target_market == "Not supplied by custom upload"
+    assert project.game.audience == "Not supplied by custom upload"
+    assert project.game.business_question == "Not supplied by custom upload"
     assert len(project.competitors) == 2
     assert len(project.player_feedback) == 4
     assert all(item.evidence_id.startswith("cmp-") for item in project.competitors)
     assert all(item.evidence_id.startswith("fb-") for item in project.player_feedback)
+
+
+def test_custom_uploads_accept_supplied_project_context() -> None:
+    competitor_csv, feedback_txt = _sample_uploads()
+
+    game, competitors, feedback = load_custom_inputs(
+        "Custom Hades",
+        competitor_csv,
+        feedback_txt,
+        target_market="  North   America  ",
+        platforms=" PC; Nintendo Switch; PC ",
+        genre=" Action   roguelike ",
+        audience=" Players interested in replayable combat ",
+        business_question=" What positioning signals should be considered? ",
+        competitor_filename="custom.csv",
+        feedback_filename="custom.txt",
+    )
+    project = normalize_inputs(game, competitors, feedback)
+
+    assert project.game.name == "Custom Hades"
+    assert project.game.target_market == "North America"
+    assert project.game.platforms == ("PC", "Nintendo Switch")
+    assert project.game.genre == "Action roguelike"
+    assert project.game.audience == "Players interested in replayable combat"
+    assert (
+        project.game.business_question
+        == "What positioning signals should be considered?"
+    )
 
 
 @pytest.mark.parametrize(
@@ -134,6 +165,23 @@ def test_custom_upload_limit_is_enforced() -> None:
             b"x" * (MAX_UPLOAD_BYTES + 1),
             feedback_txt,
             competitor_filename="large.csv",
+            feedback_filename="custom.txt",
+        )
+
+
+def test_custom_context_limit_is_enforced() -> None:
+    competitor_csv, feedback_txt = _sample_uploads()
+
+    with pytest.raises(
+        ValueError,
+        match=f"Target market exceeds the {MAX_CUSTOM_CONTEXT_CHARS} character limit",
+    ):
+        load_custom_inputs(
+            "Custom Hades",
+            competitor_csv,
+            feedback_txt,
+            target_market="x" * (MAX_CUSTOM_CONTEXT_CHARS + 1),
+            competitor_filename="custom.csv",
             feedback_filename="custom.txt",
         )
 

@@ -16,12 +16,12 @@ def test_streamlit_sample_analysis_smoke(monkeypatch: MonkeyPatch) -> None:
     monkeypatch.setenv("GMI_PROVIDER", "mock")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
-    app = AppTest.from_file(str(APP_PATH)).run()
+    app = AppTest.from_file(str(APP_PATH)).run(timeout=10)
     assert not app.exception
     assert app.radio[0].value == "Bundled sample"
     assert app.radio[0].options == ["Bundled sample", "Custom upload"]
 
-    app.button[0].click().run()
+    app.button[0].click().run(timeout=10)
 
     assert not app.exception
     assert [metric.value for metric in app.metric] == ["2", "4", "4", "4"]
@@ -45,12 +45,19 @@ def _run_custom_app(
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
 
-    app = AppTest.from_file(str(APP_PATH)).run()
-    app.radio[0].set_value("Custom upload").run()
+    app = AppTest.from_file(str(APP_PATH)).run(timeout=10)
+    app.radio[0].set_value("Custom upload").run(timeout=10)
     app.text_input[0].set_value("Custom Hades")
+    app.text_input[1].set_value("North America")
+    app.text_input[2].set_value("PC; Nintendo Switch; PlayStation; Xbox")
+    app.text_input[3].set_value("Action roguelike")
+    app.text_input[4].set_value(
+        "Players interested in replayable combat and narrative progression"
+    )
+    app.text_area[0].set_value("What positioning signals should be considered?")
     app.file_uploader[0].set_value(("competitors.csv", competitor_csv, "text/csv"))
     app.file_uploader[1].set_value(("player_feedback.txt", feedback_txt, "text/plain"))
-    app.button[0].click().run()
+    app.button[0].click().run(timeout=10)
     return app
 
 
@@ -78,7 +85,16 @@ def test_streamlit_custom_upload_smoke(monkeypatch: MonkeyPatch) -> None:
     assert len(app.get("download_button")) == 2
     result = app.session_state["analysis_result"]
     assert result.project.game.name == "Custom Hades"
+    assert result.project.game.target_market == "North America"
+    assert result.project.game.platforms == (
+        "PC",
+        "Nintendo Switch",
+        "PlayStation",
+        "Xbox",
+    )
+    assert result.project.game.genre == "Action roguelike"
     assert '"schema_version": "2e.1"' in result.json_export
+    assert "## Project context (user-supplied)" in result.markdown
     assert "## Evidence audit / citation coverage map" in result.markdown
 
 

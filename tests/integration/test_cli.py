@@ -109,6 +109,16 @@ def test_cli_custom_reuses_existing_analysis_service(
                 "custom",
                 "--title",
                 "Custom Hades",
+                "--target-market",
+                "North America",
+                "--platforms",
+                "PC; Nintendo Switch; PlayStation; Xbox",
+                "--genre",
+                "Action roguelike",
+                "--audience",
+                "Players interested in replayable combat and narrative progression",
+                "--business-question",
+                "What positioning signals should be considered?",
                 "--competitors",
                 str(SAMPLE_DIR / "competitors.csv"),
                 "--feedback",
@@ -126,7 +136,27 @@ def test_cli_custom_reuses_existing_analysis_service(
         payload = json.loads(json_out.read_text(encoding="utf-8"))
         assert "# Custom Hades market intelligence brief" in markdown
         assert payload["schema_version"] == "2e.1"
-        assert payload["normalized_inputs"]["game"]["name"] == "Custom Hades"
+        game = payload["normalized_inputs"]["game"]
+        assert game["name"] == "Custom Hades"
+        assert game["target_market"] == "North America"
+        assert game["platforms"] == [
+            "PC",
+            "Nintendo Switch",
+            "PlayStation",
+            "Xbox",
+        ]
+        assert game["genre"] == "Action roguelike"
+        assert (
+            game["audience"]
+            == "Players interested in replayable combat and narrative progression"
+        )
+        assert (
+            game["business_question"]
+            == "What positioning signals should be considered?"
+        )
+        assert "## Project context (user-supplied)" in markdown
+        assert "- Target market: North America" in markdown
+        assert "not observed market facts" in markdown
         _assert_cli_markdown_has_matrix(markdown, payload)
         assert "## Evidence audit / citation coverage map" in markdown
         assert "Competitor summary claim" in markdown

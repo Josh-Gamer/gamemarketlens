@@ -13,7 +13,9 @@ evidence-backed opportunity and risk signals over the same bounded inputs. Phase
 2F adds a thin CLI over the same analysis service. Phase 2G adds a deterministic
 competitor comparison matrix derived from normalized records. Phase 2H adds a
 deterministic evidence audit that maps rendered analysis outputs back to
-resolved `cmp-*` and `fb-*` evidence IDs. No live research, scraping, or
+resolved `cmp-*` and `fb-*` evidence IDs. Phase 2I lets custom Streamlit and CLI
+runs supply bounded target market, platforms, genre, audience, and business
+question context through existing project fields. No live research, scraping, or
 external data collection is performed.
 
 ## Portfolio snapshot
@@ -22,9 +24,10 @@ external data collection is performed.
   market-analysis workflow, not a generic chatbot.
 - **Trust model:** every generated claim is tied to normalized `cmp-*` or
   `fb-*` evidence IDs and rejected if citations do not resolve.
-- **Current demo:** bundled Hades sample plus bounded custom CSV/TXT uploads,
-  rendered in Streamlit or run from a thin CLI with Markdown and JSON `2e.1`
-  exports, plus a Markdown/Streamlit citation coverage map.
+- **Current demo:** bundled Hades sample plus bounded custom CSV/TXT uploads
+  with optional project context fields, rendered in Streamlit or run from a thin
+  CLI with Markdown and JSON `2e.1` exports, plus a Markdown/Streamlit citation
+  coverage map.
 - **Delivery discipline:** mock mode works without credentials; optional
   OpenAI is limited to competitor summaries; automated tests stay offline.
 
@@ -38,19 +41,23 @@ and deterministic player-feedback themes. Phase 2F adds a minimal CLI that calls
 the same service and writes the same Markdown and JSON outputs. Phase 2G adds an
 analyst-ready competitor comparison matrix to the report and Streamlit view.
 Phase 2H adds an evidence audit / citation coverage map for matrix rows,
-summary claims, feedback themes, and opportunity/risk findings.
+summary claims, feedback themes, and opportunity/risk findings. Phase 2I adds
+optional custom project context fields to Streamlit and CLI custom runs.
 
 ![Streamlit demo](docs/assets/streamlit-demo.png)
 
 - [Read the sample Markdown report](docs/sample_report.md)
-- [Review the Phase 2H architecture](docs/architecture.md)
+- [Review the Phase 2I architecture](docs/architecture.md)
 - [Review the interview positioning and FAQ](docs/project-positioning.md)
 
 ## Features
 
 - Runs either the bundled Hades sample or a custom uploaded input set.
-- Accepts a project/game title, competitor CSV, and player-feedback TXT for
+- Accepts a project/game title, optional target market, platforms, genre,
+  audience, business question, competitor CSV, and player-feedback TXT for
   custom analysis.
+- Displays project context as user-supplied scoping information, not observed
+  market facts.
 - Normalizes the records and assigns stable `cmp-*` and `fb-*` evidence IDs.
 - Renders a deterministic competitor comparison matrix from normalized
   competitor records.
@@ -78,7 +85,7 @@ is intentionally non-interactive and only writes Markdown and JSON outputs.
 ```text
 Bundled sample CSV/TXT
         or
-Custom title + uploaded CSV/TXT
+Custom title/context + uploaded CSV/TXT
     -> shared load and validation boundary
     -> normalize into stable cmp-* / fb-* evidence IDs
     -> derive competitor comparison matrix from normalized competitors
@@ -90,7 +97,7 @@ Custom title + uploaded CSV/TXT
     -> validate feedback citations
     -> deterministic opportunities/risks analysis
     -> validate opportunity/risk citations against cmp-* and fb-* evidence
-    -> render cited Markdown with evidence audit and validated JSON 2e.1
+    -> render cited Markdown with user-supplied context, evidence audit, and validated JSON 2e.1
     -> Streamlit review/download or CLI file output
 ```
 
@@ -111,8 +118,9 @@ python -m streamlit run src/game_market_intel/ui/streamlit_app.py
 ```
 
 Keep **Bundled sample** selected and choose **Run sample analysis** for the
-existing Hades demo. Select **Custom upload** to provide a title and two UTF-8
-files. Both modes show the competitor comparison matrix, cited competitor
+existing Hades demo. Select **Custom upload** to provide a title, optional
+project context fields, and two UTF-8 files. Both modes show the competitor
+comparison matrix, cited competitor
 summary, deterministic player-feedback themes, evidence-backed opportunities and
 risks, an evidence audit / citation coverage map, normalized evidence, and
 Markdown and JSON downloads.
@@ -124,12 +132,14 @@ interactive prompts, persistence, scraping, or separate analysis logic.
 
 ```powershell
 python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
-python -m game_market_intel.cli custom --title "Custom Hades" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
+python -m game_market_intel.cli custom --title "Custom Hades" --target-market "North America" --platforms "PC; Nintendo Switch; PlayStation; Xbox" --genre "Action roguelike" --audience "Players interested in replayable combat and narrative progression" --business-question "What positioning signals and risks should be considered for a premium roguelike launch?" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
 ```
 
 ### Custom upload format
 
-Each upload is limited to 1 MiB.
+Each upload is limited to 1 MiB. Optional project context fields are limited to
+500 characters each. Use semicolons inside the custom `--platforms` value or the
+Streamlit platforms field.
 
 The competitor CSV uses the existing required columns:
 
@@ -144,12 +154,13 @@ player-feedback TXT line must use:
 <source label><TAB><feedback>
 ```
 
-Only the title is collected for the target game. Other required `GameInput`
-fields are stored with the explicit value `Not supplied by custom upload`;
-they are not presented as market facts. Valid feedback that does not match the
-current fixed English keyword rules returns an actionable no-theme message.
-Opportunity/risk analysis returns only supported findings and may be empty if
-no deterministic rule is supported by the supplied evidence.
+When optional project context fields are omitted, existing `GameInput` fields
+store the explicit value `Not supplied by custom upload`. The Markdown report
+shows those fields in a `Project context (user-supplied)` section so they are
+read as scoping context, not observed market facts. Valid feedback that does not
+match the current fixed English keyword rules returns an actionable no-theme
+message. Opportunity/risk analysis returns only supported findings and may be
+empty if no deterministic rule is supported by the supplied evidence.
 
 ## Provider modes
 
@@ -191,10 +202,11 @@ evidence IDs fail at the application-service boundary instead of appearing in
 the report.
 
 The JSON export uses schema version `2e.1` and contains normalized inputs,
-competitor summary, player-feedback themes, opportunities and risks, safe
-provider metadata, generation timestamp, and rendered Markdown. The evidence
-audit is rendered in Markdown and Streamlit from those existing fields, so it
-does not add a new JSON field or change the `2e.1` schema. The explicit schema
+including the target-game project context fields, competitor summary,
+player-feedback themes, opportunities and risks, safe provider metadata,
+generation timestamp, and rendered Markdown. The evidence audit and project
+context section are rendered in Markdown and Streamlit from existing fields, so
+they do not add new JSON fields or change the `2e.1` schema. The explicit schema
 has no credential or secret fields.
 
 ## Quality checks
@@ -213,6 +225,7 @@ with fake clients and structured-output fixtures.
 
 The bundled inputs are illustrative, and custom uploads remain bounded
 user-supplied datasets; neither should be treated as statistically representative.
+Supplied project context is scoping information, not external market research.
 Player themes use fixed English keyword rules and should be read as reproducible
 analysis signals, not market measurements. Opportunity/risk findings are also
 bounded deterministic analysis/inference; they are not recommendations, GTM

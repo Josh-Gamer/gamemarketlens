@@ -1,11 +1,11 @@
-# Phase 2H Architecture
+# Phase 2I Architecture
 
 ## Current system
 
 The Game Market Intelligence Agent is a small Python modular monolith. Its
 current runnable path analyzes either the bundled Hades sample or a bounded
-custom title, competitor CSV, and player-feedback TXT. Streamlit and the CLI are
-thin delivery layers over the same application service.
+custom title/context, competitor CSV, and player-feedback TXT. Streamlit and the
+CLI are thin delivery layers over the same application service.
 
 The design favors a short, explicit pipeline over a general agent framework.
 The main engineering goals are traceability, offline reproducibility, typed
@@ -15,11 +15,13 @@ evidence-backed opportunities and risks without expanding provider scope. Phase
 JSON `2e.1` export produced by the service. Phase 2G adds a deterministic
 competitor comparison matrix derived from normalized competitor records. Phase 2H
 adds a deterministic evidence audit / citation coverage map rendered from
-already validated outputs and normalized evidence IDs.
+already validated outputs and normalized evidence IDs. Phase 2I lets custom
+Streamlit and CLI runs supply bounded target market, platforms, genre, audience,
+and business question context through existing `GameInput` fields.
 
 ## Why not a larger AI stack?
 
-Phase 2H intentionally uses plain Python orchestration instead of LangChain,
+Phase 2I intentionally uses plain Python orchestration instead of LangChain,
 LangGraph, LlamaIndex, a vector database, live scraping, FastAPI, Docker, or
 production infrastructure. The core product question is whether a bounded game
 market-analysis workflow can preserve evidence, validate citations, and produce
@@ -32,13 +34,13 @@ less operational surface area than a general agent or RAG stack.
 ```mermaid
 flowchart TD
     UI["Streamlit input mode selector"] --> SAMPLE["Bundled sample"]
-    UI --> CUSTOM["Custom title + CSV + TXT uploads"]
+    UI --> CUSTOM["Custom title/context + CSV + TXT uploads"]
     CLI["CLI command"] --> SAMPLE
-    CLI --> CUSTOMFILES["Custom title + CSV/TXT paths"]
+    CLI --> CUSTOMFILES["Custom title/context + CSV/TXT paths"]
     CUSTOMFILES --> CUSTOM
     SAMPLE --> SAMPLEAPI["run_sample_analysis"]
     CUSTOM --> CUSTOMAPI["run_custom_analysis"]
-    SAMPLEAPI --> LOAD["Shared load and validation"]
+    SAMPLEAPI --> LOAD["Shared load and context validation"]
     CUSTOMAPI --> LOAD
     LOAD --> NORM["Normalize and assign cmp-* / fb-* IDs"]
     NORM --> MATRIX["Deterministic competitor comparison matrix"]
@@ -76,8 +78,9 @@ flowchart TD
 1. The user keeps **Bundled sample** selected in Streamlit, chooses **Custom
    upload**, or invokes the CLI `sample` or `custom` command.
 2. The sample entry point loads the repository fixtures. The custom entry point
-   validates a title plus UTF-8 CSV/TXT input, each limited to 1 MiB. Streamlit
-   supplies uploaded bytes; the CLI reads bytes from explicit file paths.
+   validates a title, optional project context fields limited to 500 characters,
+   and UTF-8 CSV/TXT input, each upload limited to 1 MiB. Streamlit supplies
+   uploaded bytes; the CLI reads bytes from explicit file paths.
 3. Both entry points pass typed inputs into one shared analysis core.
 4. Deterministic normalization builds a typed project and stable evidence IDs.
 5. Matrix rows are derived from the normalized competitor records and retain the
@@ -92,9 +95,9 @@ flowchart TD
    the normalized competitor records and generated feedback themes.
 10. The application service rejects unknown competitor, feedback, or
    opportunity/risk citations before report rendering or export.
-11. The validated result is rendered as cited Markdown with a competitor matrix
-    and evidence audit, then serialized through the JSON `2e.1` export
-    contract.
+11. The validated result is rendered as cited Markdown with user-supplied
+    project context, a competitor matrix, and evidence audit, then serialized
+    through the JSON `2e.1` export contract.
 12. Streamlit displays the matrix, analysis, evidence audit, and download
     controls; the CLI writes the same Markdown and JSON strings to the
     requested output paths.
@@ -138,10 +141,11 @@ Both provider modes implement the same competitor-summary protocol.
 
 Imported content is treated as untrusted data in the versioned OpenAI prompt.
 The adapter requests structured output validated by Pydantic before the result
-crosses the provider boundary. Custom uploads and CLI file inputs are parsed as
-data, never executed as instructions. Target-game fields that are not collected
-by the Phase 2D/2E/2F/2G/2H custom path use the explicit value
-`Not supplied by custom upload` and are not rendered as market facts.
+crosses the provider boundary. Custom uploads, CLI file inputs, and optional
+project context fields are parsed as data, never executed as instructions. Custom
+context fields that are omitted use the explicit value
+`Not supplied by custom upload` and are rendered only as user-supplied context,
+not observed market facts.
 
 ## Traceability and output safety
 
@@ -154,25 +158,28 @@ The evidence audit maps each matrix row, competitor-summary claim,
 player-feedback theme, and opportunity/risk finding back to its already
 validated `cmp-*` or `fb-*` citations.
 
-The report explicitly distinguishes supplied records from analysis/inference.
-Opportunity/risk findings are bounded evidence signals, not recommendations,
-GTM strategy, localization advice, or market sizing. The export schema stores
-safe provider metadata: provider, model, prompt version, and offline/online
-mode. The evidence audit is rendered in Markdown and Streamlit from existing
-fields rather than stored as a new JSON field, so the export schema remains
-`2e.1`. It does not define fields for API keys, tokens, or `.env` contents,
-and the exporter does not read environment variables.
+The report explicitly distinguishes supplied records and project context from
+analysis/inference. Project context is rendered as user-supplied scoping
+information, not observed market facts. Opportunity/risk findings are bounded
+evidence signals, not recommendations, GTM strategy, localization advice, or
+market sizing. The export schema stores safe provider metadata: provider, model,
+prompt version, and offline/online mode. The evidence audit and project context
+section are rendered from existing fields rather than stored as new JSON fields,
+so the export schema remains `2e.1`. It does not define fields for API keys,
+tokens, or `.env` contents, and the exporter does not read environment
+variables.
 
 ## Offline verification boundary
 
 Core ingestion, normalization, evidence mapping, deterministic feedback analysis,
 deterministic competitor matrix derivation, deterministic opportunity/risk
 analysis, deterministic citation coverage rendering, report rendering, export,
-provider selection, CLI sample/custom commands, and CLI error handling are
-tested without network access. The OpenAI adapter uses fake clients in tests.
-Streamlit smoke tests exercise both input modes, malformed uploads, the matrix
-display, the opportunities/risks section, the evidence audit section, and the
-two download controls in default mock mode.
+provider selection, CLI sample/custom commands, custom project context handling,
+and CLI error handling are tested without network access. The OpenAI adapter uses
+fake clients in tests. Streamlit smoke tests exercise both input modes, custom
+context fields, malformed uploads, the matrix display, the opportunities/risks
+section, the evidence audit section, and the two download controls in default
+mock mode.
 
 ## Explicit non-goals
 

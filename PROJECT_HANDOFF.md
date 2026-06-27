@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-06-27
+Last updated: 2026-06-28
 
 ## Purpose and authority
 
@@ -59,6 +59,10 @@ Completed milestones:
   from normalized evidence, competitor matrix rows, validated competitor-summary
   claims, player-feedback themes, and opportunities/risks; rendered in Markdown
   and Streamlit; unchanged JSON schema `2e.1`; offline tests.
+- **Phase 2I:** bounded custom project context fields for Streamlit and CLI
+  custom runs, rendered as user-supplied context rather than observed market
+  facts; represented through existing `normalized_inputs.game` fields;
+  unchanged JSON schema `2e.1`; offline tests.
 
 Known tags:
 
@@ -75,8 +79,9 @@ Phase 2G has been completed, fast-forward merged into `main`, and pushed to
 `origin/main` at `4a19039739653fcba93c86005519637bd37751f9`. No Phase 2G tag
 has been created. Phase 2H added deterministic evidence audit / citation
 coverage in implementation commit `155a74c`; JSON schema remains `2e.1`. No
-Phase 2H tag has been created. No additional implementation slice is currently
-approved after Phase 2H.
+Phase 2H tag has been created. Phase 2I adds custom project context fields;
+JSON schema remains `2e.1`. No Phase 2I tag has been created. No additional
+implementation slice is currently approved after Phase 2I.
 
 Confirm Git branch, merge, push, or tag state separately in each future session.
 
@@ -85,7 +90,7 @@ Confirm Git branch, merge, push, or tag state separately in each future session.
 ```text
 Bundled Hades sample CSV/TXT
         or
-Custom title + bounded CSV/TXT uploads or file paths
+Custom title/context + bounded CSV/TXT uploads or file paths
     -> shared load and validation
     -> normalize into stable cmp-* and fb-* evidence IDs
     -> shared analysis service
@@ -99,17 +104,19 @@ Custom title + bounded CSV/TXT uploads or file paths
     -> deterministic opportunities/risks analysis
     -> validate opportunity/risk citations against cmp-* and fb-* evidence
     -> derive evidence audit / citation coverage map from validated outputs
-    -> render cited Markdown with competitor matrix and evidence audit
+    -> render cited Markdown with user-supplied project context, competitor matrix, and evidence audit
     -> serialize validated JSON 2e.1
     -> display/download in Streamlit or write files from the CLI
 ```
 
 The current Streamlit UI defaults to the bundled sample and also accepts a
-project/game title, competitor CSV, and player-feedback TXT in **Custom
-upload** mode. The CLI supports the same bundled-sample path and a bounded
-custom path using explicit CSV/TXT file paths. Both delivery layers include the
-competitor matrix and evidence audit through shared analysis/report helpers. Neither delivery layer
-persists projects or provides a full project editor.
+project/game title, optional target market, platforms, genre, audience, business
+question, competitor CSV, and player-feedback TXT in **Custom upload** mode. The
+CLI supports the same bundled-sample path and a bounded custom path using
+explicit CSV/TXT file paths plus equivalent optional context flags. Both delivery
+layers include project context, the competitor matrix, and evidence audit through
+shared analysis/report helpers. Neither delivery layer persists projects or
+provides a full project editor.
 
 ## Provider behavior
 
@@ -140,12 +147,15 @@ persists projects or provides a full project editor.
 - Player themes, sentiment, opportunities, and risks are labeled as
   `analysis/inference`, not observed facts, recommendations, market sizing, or
   representative measurements.
+- Custom project context is rendered as user-supplied scoping information, not
+  observed market facts or external research.
 - Markdown output includes an evidence register.
 - JSON output uses schema version `2e.1` and contains normalized inputs,
-  analysis results, opportunities and risks, safe provider metadata, generation
-  time, and rendered Markdown. The matrix and evidence audit are treated as
-  derived rendering from normalized inputs and existing analysis outputs, not as
-  new JSON export fields.
+  including the existing target-game project context fields, analysis results,
+  opportunities and risks, safe provider metadata, generation time, and rendered
+  Markdown. The matrix, evidence audit, and project context section are treated
+  as derived rendering from normalized inputs and existing analysis outputs, not
+  as new JSON export fields.
 - JSON contracts do not contain fields for API keys, tokens, `.env` contents,
   or other credentials.
 
@@ -154,11 +164,11 @@ persists projects or provides a full project editor.
 The application is a modular monolith. Streamlit and the CLI are thin delivery
 layers over `run_sample_analysis()` and `run_custom_analysis()` in the
 application service. Both delegate to one typed orchestration core. Ingestion,
-normalization, provider selection, evidence validation, deterministic analysis,
-citation coverage rendering, report rendering, and export remain separate
-modules with typed boundaries.
+custom context validation, normalization, provider selection, evidence
+validation, deterministic analysis, citation coverage rendering, report
+rendering, and export remain separate modules with typed boundaries.
 
-See [docs/architecture.md](docs/architecture.md) for the current Phase 2H flow.
+See [docs/architecture.md](docs/architecture.md) for the current Phase 2I flow.
 
 ## What is not implemented
 
@@ -181,10 +191,10 @@ Do not describe proposed or deferred items as current capabilities.
 
 - `README.md`: public project overview, demo, setup, CLI usage, provider modes,
   and scope.
-- `docs/architecture.md`: current runtime workflow, evidence audit, and module
-  boundaries.
+- `docs/architecture.md`: current runtime workflow, custom context handling,
+  evidence audit, and module boundaries.
 - `docs/sample_report.md`: canonical default-mock Markdown output example with
-  the evidence audit.
+  the user-supplied project context section and evidence audit.
 - `docs/assets/streamlit-demo.png`: default-mock UI screenshot.
 - `docs/project-positioning.md`: interview framing, Chinese practice pitch, and
   FAQ.
@@ -203,8 +213,9 @@ python -m streamlit run src/game_market_intel/ui/streamlit_app.py
 ```
 
 Keep **Bundled sample** selected for the existing demo, or select **Custom
-upload** and provide a title plus the sample CSV/TXT files to exercise the
-Streamlit path. Default execution should remain in mock mode. Use
+upload** and provide a title, optional project context fields, plus the sample
+CSV/TXT files to exercise the Streamlit path. Default execution should remain in
+mock mode. Use
 `python -m streamlit` on Windows to avoid resolving an unrelated global
 Streamlit installation.
 
@@ -212,7 +223,7 @@ The CLI uses the same application service and provider configuration:
 
 ```powershell
 python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
-python -m game_market_intel.cli custom --title "Custom Hades" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
+python -m game_market_intel.cli custom --title "Custom Hades" --target-market "North America" --platforms "PC; Nintendo Switch; PlayStation; Xbox" --genre "Action roguelike" --audience "Players interested in replayable combat and narrative progression" --business-question "What positioning signals and risks should be considered for a premium roguelike launch?" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
 ```
 
 ## Quality gate
@@ -227,7 +238,7 @@ python -m pytest
 git diff --check
 ```
 
-The tests must remain offline. For Phase 2H, also review the analysis/report/UI
+The tests must remain offline. For Phase 2I, also review the ingestion/service/report/UI/CLI
 diff and public documentation:
 
 ```powershell
@@ -259,8 +270,14 @@ Phase 2H verification passed for implementation commit `155a74c`: ruff format,
 ruff check, mypy, 47 offline tests, `git diff --check`, CLI sample/custom
 acceptance, Streamlit startup check, Markdown evidence audit presence, and JSON
 schema `2e.1` with no new evidence-audit export field. No Phase 2H tag has been
-created. Future sessions should verify current branch, merge, and push state
-separately.
+created.
+
+Phase 2I verification passed on 2026-06-28: ruff format, ruff check, mypy,
+50 offline tests, `git diff --check`, CLI sample/custom acceptance with optional
+project context flags, manual JSON schema checks for `2e.1`, and confirmation
+that custom context is represented through existing `normalized_inputs.game`
+fields. Mock remains the default provider. No Phase 2I tag has been created.
+Future sessions should verify current branch, merge, and push state separately.
 
 ## Security and privacy
 
@@ -282,7 +299,7 @@ separately.
 6. Review the diff and run ruff, mypy, pytest, and relevant manual checks.
 7. Commit, merge, push, or tag only when separately requested.
 
-No implementation slice after Phase 2H is currently approved. Future work must
+No implementation slice after Phase 2I is currently approved. Future work must
 be scoped and explicitly approved before code changes begin.
 
 ## Interview positioning
@@ -306,14 +323,16 @@ A future session should establish these facts before proposing work:
 
 - Phase 1, Phase 2A, Phase 2B, documentation-only Phase 2C, custom-input
   Phase 2D, deterministic opportunity/risk Phase 2E, thin CLI Phase 2F,
-  Phase 2G competitor matrix, and Phase 2H evidence audit are complete in
-  project history; verify the current branch for commit/merge/push status.
-- Streamlit defaults to the bundled sample and supports bounded custom uploads.
-- The CLI supports bundled sample and bounded custom CSV/TXT file runs over the
-  same application service.
+  Phase 2G competitor matrix, Phase 2H evidence audit, and Phase 2I custom
+  project context fields are complete in project history; verify the current
+  branch for commit/merge/push status.
+- Streamlit defaults to the bundled sample and supports bounded custom uploads
+  with optional project context fields.
+- The CLI supports bundled sample and bounded custom CSV/TXT file runs with
+  equivalent optional context flags over the same application service.
 - Mock mode remains the default.
 - OpenAI is optional and limited to competitor-summary generation.
 - Schema version is `2e.1`.
 - Tests must remain offline.
-- No later implementation slice after Phase 2H is approved by default.
+- No later implementation slice after Phase 2I is approved by default.
 - Planned or deferred capabilities must not be presented as implemented.

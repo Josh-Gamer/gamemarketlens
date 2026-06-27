@@ -287,9 +287,14 @@ justifies the operational and conceptual cost.
   validated competitor-summary claims, player-feedback themes, and
   opportunities/risks, rendered in Markdown and Streamlit, unchanged JSON schema
   `2e.1`, and offline tests.
+- Phase 2I completed on 2026-06-28: bounded custom project context fields for
+  Streamlit and CLI custom runs, rendered as user-supplied context rather than
+  observed market facts, represented through existing `normalized_inputs.game`
+  fields, unchanged JSON schema `2e.1`, and offline tests.
+
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2H.
+No additional implementation slice is currently approved after Phase 2I.
 
 Until another slice is explicitly approved, keep the offline mock provider as
 the default and do not add input quality scoring, upload quality diagnostics,

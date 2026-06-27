@@ -2,26 +2,24 @@
 
 > Generated fully offline; no live research or external API call was performed.
 
-## How to read this sample
-
-This is the canonical offline mock report for the bundled Hades demo. The
-bracketed `cmp-*` and `fb-*` citations resolve to the evidence register at the
-end of the report, so each claim can be inspected against the supplied
-competitor or feedback record. The Phase 2G competitor matrix is derived from
-those same normalized competitor records. The Phase 2H evidence audit maps
-matrix rows, competitor-summary claims, player-feedback themes, and
-opportunity/risk findings back to resolved evidence IDs. The audit is a
-citation coverage map, not input quality scoring, recommendations, GTM strategy,
-localization advice, or market sizing.
-
 ## Analysis trace
 
-- Generated: 2026-06-27T11:45:53.048681+00:00
+- Generated: 2026-06-27T18:36:05.343868+00:00
 - Provider: `mock`
 - Model: `deterministic-mock-v1`
 - Prompt contract: `mock-competitor-summary-v1`
 - Feedback analyzer: `deterministic-keyword-rules-v1`
 - Opportunity/risk analyzer: `deterministic-opportunity-risk-rules-v1`
+
+## Project context (user-supplied)
+
+> These fields are supplied project context for scoping the analysis; they are not observed market facts or external research.
+
+- Target market: North America and Western Europe
+- Platforms: PC, Nintendo Switch, PlayStation, Xbox
+- Genre: Action roguelike
+- Audience: Players who value action combat and story progression
+- Business question: How does Hades differ from adjacent action roguelikes in the supplied competitor set?
 
 ## Scope and limitations
 
