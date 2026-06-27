@@ -73,9 +73,10 @@ completed, fast-forward merged into `main`, and pushed to `origin/main` at
 `fc8d1c9730fcd4eb80f38cddb9355e291e786471`. No Phase 2F tag has been created.
 Phase 2G has been completed, fast-forward merged into `main`, and pushed to
 `origin/main` at `4a19039739653fcba93c86005519637bd37751f9`. No Phase 2G tag
-has been created. Phase 2H has been implemented on the review branch
-`codex/phase-2h-evidence-audit`; it has not been merged, pushed, or tagged.
-No additional implementation slice is currently approved after Phase 2H.
+has been created. Phase 2H added deterministic evidence audit / citation
+coverage in implementation commit `155a74c`; JSON schema remains `2e.1`. No
+Phase 2H tag has been created. No additional implementation slice is currently
+approved after Phase 2H.
 
 Confirm Git branch, merge, push, or tag state separately in each future session.
 
@@ -254,11 +255,12 @@ Phase 2G verification passed before merge: ruff format, ruff check, mypy,
 bundled-sample startup check, and JSON schema `2e.1`. Phase 2G has been merged
 and pushed; no Phase 2G tag has been created.
 
-Phase 2H verification passed in the review branch
-`codex/phase-2h-evidence-audit`: ruff format, ruff check, mypy, 47 offline
-tests, `git diff --check`, CLI sample/custom acceptance, Streamlit startup
-check, Markdown evidence audit presence, and JSON schema `2e.1` with no new
-evidence-audit export field. Phase 2H has not been merged, pushed, or tagged.
+Phase 2H verification passed for implementation commit `155a74c`: ruff format,
+ruff check, mypy, 47 offline tests, `git diff --check`, CLI sample/custom
+acceptance, Streamlit startup check, Markdown evidence audit presence, and JSON
+schema `2e.1` with no new evidence-audit export field. No Phase 2H tag has been
+created. Future sessions should verify current branch, merge, and push state
+separately.
 
 ## Security and privacy
 
@@ -304,8 +306,8 @@ A future session should establish these facts before proposing work:
 
 - Phase 1, Phase 2A, Phase 2B, documentation-only Phase 2C, custom-input
   Phase 2D, deterministic opportunity/risk Phase 2E, thin CLI Phase 2F,
-  Phase 2G competitor matrix, and Phase 2H evidence audit are complete in the
-  current review branch; verify the current branch for commit/merge/push status.
+  Phase 2G competitor matrix, and Phase 2H evidence audit are complete in
+  project history; verify the current branch for commit/merge/push status.
 - Streamlit defaults to the bundled sample and supports bounded custom uploads.
 - The CLI supports bundled sample and bounded custom CSV/TXT file runs over the
   same application service.
