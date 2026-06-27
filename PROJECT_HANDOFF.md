@@ -54,7 +54,7 @@ Known tags:
 
 - `v0.1-mvp`
 - `v0.2-feedback-json`
-- `v0.3-opportunities-risks` - Phase 2E portfolio-ready release, targeting
+- `v0.4-opportunities-risks` - Phase 2E portfolio-ready release, targeting
   `886fa413717bf91669f968a94a0e4e5fc0edee5d`
 
 Phase 2E is now tagged as the portfolio-ready release. No additional
