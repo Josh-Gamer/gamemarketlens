@@ -61,10 +61,10 @@ Known tags:
 - `v0.4-opportunities-risks` - Phase 2E portfolio-ready release, targeting
   `886fa413717bf91669f968a94a0e4e5fc0edee5d`
 
-Phase 2E remains the latest tagged portfolio-ready release. Phase 2F is an
-implemented CLI slice on `codex/phase-2f-thin-cli`; it is not merged, pushed, or
-tagged in this handoff state. No additional implementation slice is currently
-approved after Phase 2F.
+Phase 2E remains the latest tagged portfolio-ready release. Phase 2F has been
+completed, fast-forward merged into `main`, and pushed to `origin/main` at
+`fc8d1c9730fcd4eb80f38cddb9355e291e786471`. No Phase 2F tag has been created.
+No additional implementation slice is currently approved after Phase 2F.
 
 Confirm Git branch, merge, push, or tag state separately in each future session.
 
