@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-06-26
+Last updated: 2026-06-27
 
 ## Purpose and authority
 
@@ -54,6 +54,11 @@ Known tags:
 
 - `v0.1-mvp`
 - `v0.2-feedback-json`
+- `v0.3-opportunities-risks` - Phase 2E portfolio-ready release, targeting
+  `886fa413717bf91669f968a94a0e4e5fc0edee5d`
+
+Phase 2E is now tagged as the portfolio-ready release. No additional
+implementation slice is currently approved after Phase 2E.
 
 Confirm Git branch, merge, push, or tag state separately in each future session.
 
