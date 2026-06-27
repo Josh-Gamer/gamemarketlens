@@ -1,26 +1,28 @@
-# Phase 2E Architecture
+# Phase 2F Architecture
 
 ## Current system
 
 The Game Market Intelligence Agent is a small Python modular monolith. Its
 current runnable path analyzes either the bundled Hades sample or a bounded
-custom title, competitor CSV, and player-feedback TXT. Both paths use the same
-application pipeline and present the result in Streamlit.
+custom title, competitor CSV, and player-feedback TXT. Streamlit and the CLI are
+thin delivery layers over the same application service.
 
 The design favors a short, explicit pipeline over a general agent framework.
 The main engineering goals are traceability, offline reproducibility, typed
-boundaries, and clear failure behavior. Phase 2E adds deterministic,
-evidence-backed opportunities and risks without expanding provider scope.
+boundaries, and clear failure behavior. Phase 2E added deterministic,
+evidence-backed opportunities and risks without expanding provider scope. Phase
+2F adds a minimal non-interactive CLI that writes the same rendered Markdown and
+JSON `2e.1` export produced by the service.
 
 ## Why not a larger AI stack?
 
-Phase 2E intentionally uses plain Python orchestration instead of LangChain,
+Phase 2F intentionally uses plain Python orchestration instead of LangChain,
 LangGraph, LlamaIndex, a vector database, live scraping, FastAPI, Docker, or
 production infrastructure. The core product question is whether a bounded game
 market-analysis workflow can preserve evidence, validate citations, and produce
 an inspectable brief. Typed models, explicit provider boundaries, deterministic
-analyzers, and offline tests answer that question with less operational surface
-area than a general agent or RAG stack.
+analyzers, thin delivery layers, and offline tests answer that question with
+less operational surface area than a general agent or RAG stack.
 
 ## Runtime workflow
 
@@ -28,6 +30,9 @@ area than a general agent or RAG stack.
 flowchart TD
     UI["Streamlit input mode selector"] --> SAMPLE["Bundled sample"]
     UI --> CUSTOM["Custom title + CSV + TXT uploads"]
+    CLI["CLI command"] --> SAMPLE
+    CLI --> CUSTOMFILES["Custom title + CSV/TXT paths"]
+    CUSTOMFILES --> CUSTOM
     SAMPLE --> SAMPLEAPI["run_sample_analysis"]
     CUSTOM --> CUSTOMAPI["run_custom_analysis"]
     SAMPLEAPI --> LOAD["Shared load and validation"]
@@ -52,13 +57,17 @@ flowchart TD
     ORVALID --> JSON
     REPORT --> UI
     JSON --> UI
+    REPORT --> CLI
+    JSON --> CLI
 ```
 
 ## Execution sequence
 
-1. The user keeps **Bundled sample** selected or chooses **Custom upload**.
+1. The user keeps **Bundled sample** selected in Streamlit, chooses **Custom
+   upload**, or invokes the CLI `sample` or `custom` command.
 2. The sample entry point loads the repository fixtures. The custom entry point
-   validates a title plus UTF-8 CSV/TXT uploads, each limited to 1 MiB.
+   validates a title plus UTF-8 CSV/TXT input, each limited to 1 MiB. Streamlit
+   supplies uploaded bytes; the CLI reads bytes from explicit file paths.
 3. Both entry points pass typed inputs into one shared analysis core.
 4. Deterministic normalization builds a typed project and stable evidence IDs.
 5. Typed settings select the competitor-summary provider. With no `.env` or
@@ -73,8 +82,8 @@ flowchart TD
    opportunity/risk citations before report rendering or export.
 10. The validated result is rendered as cited Markdown and serialized through
     the JSON `2e.1` export contract.
-11. Streamlit displays the analysis, normalized evidence, and two download
-    controls.
+11. Streamlit displays the analysis and download controls; the CLI writes the
+    same Markdown and JSON strings to the requested output paths.
 
 ## Module responsibilities
 
@@ -89,10 +98,11 @@ flowchart TD
 | `analysis/export.py` | Build the explicit schema-versioned JSON export |
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
 | `ui/streamlit_app.py` | Select input mode, collect uploads, and display or download results |
+| `cli.py` | Parse non-interactive CLI commands, read/write files, and call the shared service |
 
-Domain and analysis modules do not import Streamlit. The UI is a delivery layer
-over the application service rather than a second implementation of the
-workflow.
+Domain and analysis modules do not import Streamlit or CLI code. Streamlit and
+the CLI are delivery layers over the application service rather than separate
+implementations of the workflow.
 
 ## Provider boundary
 
@@ -112,10 +122,10 @@ Both provider modes implement the same competitor-summary protocol.
 
 Imported content is treated as untrusted data in the versioned OpenAI prompt.
 The adapter requests structured output validated by Pydantic before the result
-crosses the provider boundary. Custom uploads are parsed as data, never
-executed as instructions. Target-game fields that are not collected by the
-Phase 2D/2E UI use the explicit value `Not supplied by custom upload` and are
-not rendered as market facts.
+crosses the provider boundary. Custom uploads and CLI file inputs are parsed as
+data, never executed as instructions. Target-game fields that are not collected
+by the Phase 2D/2E/2F custom path use the explicit value `Not supplied by custom
+upload` and are not rendered as market facts.
 
 ## Traceability and output safety
 
@@ -134,17 +144,17 @@ the exporter does not read environment variables.
 ## Offline verification boundary
 
 Core ingestion, normalization, evidence mapping, deterministic feedback analysis,
-deterministic opportunity/risk analysis, report rendering, export, and provider
-selection are tested without network access. The OpenAI adapter uses fake
-clients in tests. Streamlit smoke tests exercise both input modes, malformed
-uploads, the new opportunities/risks section, and the two download controls in
-default mock mode.
+deterministic opportunity/risk analysis, report rendering, export, provider
+selection, CLI sample/custom commands, and CLI error handling are tested without
+network access. The OpenAI adapter uses fake clients in tests. Streamlit smoke
+tests exercise both input modes, malformed uploads, the opportunities/risks
+section, and the two download controls in default mock mode.
 
 ## Explicit non-goals
 
 The current implementation does not include full project creation forms, local
-project persistence, a CLI, recommendations, GTM strategy, localization advice,
-market sizing, live scraping, a vector database, LangGraph, LangChain,
-LlamaIndex, FastAPI, Docker, background jobs, multi-user authentication, or
-production deployment. Some appear in earlier MVP planning material, but they
-are not current runtime capabilities.
+project persistence, recommendations, GTM strategy, localization advice, market
+sizing, live scraping, a vector database, LangGraph, LangChain, LlamaIndex,
+FastAPI, Docker, background jobs, multi-user authentication, or production
+deployment. Some appear in earlier MVP planning material, but they are not
+current runtime capabilities.

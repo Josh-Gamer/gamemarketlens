@@ -1,0 +1,171 @@
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from uuid import uuid4
+
+from pytest import MonkeyPatch
+
+ROOT = Path(__file__).resolve().parents[2]
+SAMPLE_DIR = ROOT / "data" / "sample"
+OUTPUT_ROOT = ROOT / "pytest_cli_outputs"
+
+
+def _run_cli(
+    args: list[str],
+    monkeypatch: MonkeyPatch,
+) -> subprocess.CompletedProcess[str]:
+    monkeypatch.setenv("GMI_PROVIDER", "mock")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_MODEL", raising=False)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(ROOT / "src")
+
+    return subprocess.run(
+        [sys.executable, "-m", "game_market_intel.cli", *args],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def _make_output_dir(name: str) -> Path:
+    output_dir = OUTPUT_ROOT / f"{name}-{uuid4().hex}"
+    output_dir.mkdir(parents=True, exist_ok=False)
+    return output_dir
+
+
+def _remove_output_dir(output_dir: Path) -> None:
+    if output_dir.is_relative_to(OUTPUT_ROOT) and output_dir.exists():
+        shutil.rmtree(output_dir)
+
+
+def test_cli_sample_writes_markdown_and_json(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    output_dir = _make_output_dir("sample")
+    try:
+        markdown_out = output_dir / "reports" / "sample.md"
+        json_out = output_dir / "reports" / "sample.json"
+
+        completed = _run_cli(
+            [
+                "sample",
+                "--markdown-out",
+                str(markdown_out),
+                "--json-out",
+                str(json_out),
+            ],
+            monkeypatch,
+        )
+
+        assert completed.returncode == 0, completed.stderr
+        markdown = markdown_out.read_text(encoding="utf-8")
+        payload = json.loads(json_out.read_text(encoding="utf-8"))
+        assert "# Hades market intelligence brief" in markdown
+        assert payload["schema_version"] == "2e.1"
+        assert payload["markdown"] == markdown
+    finally:
+        _remove_output_dir(output_dir)
+
+
+def test_cli_custom_reuses_existing_analysis_service(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    output_dir = _make_output_dir("custom")
+    try:
+        markdown_out = output_dir / "custom.md"
+        json_out = output_dir / "custom.json"
+
+        completed = _run_cli(
+            [
+                "custom",
+                "--title",
+                "Custom Hades",
+                "--competitors",
+                str(SAMPLE_DIR / "competitors.csv"),
+                "--feedback",
+                str(SAMPLE_DIR / "player_feedback.txt"),
+                "--markdown-out",
+                str(markdown_out),
+                "--json-out",
+                str(json_out),
+            ],
+            monkeypatch,
+        )
+
+        assert completed.returncode == 0, completed.stderr
+        markdown = markdown_out.read_text(encoding="utf-8")
+        payload = json.loads(json_out.read_text(encoding="utf-8"))
+        assert "# Custom Hades market intelligence brief" in markdown
+        assert payload["schema_version"] == "2e.1"
+        assert payload["normalized_inputs"]["game"]["name"] == "Custom Hades"
+        assert payload["markdown"] == markdown
+    finally:
+        _remove_output_dir(output_dir)
+
+
+def test_cli_bad_custom_input_path_is_actionable(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    output_dir = _make_output_dir("bad-path")
+    try:
+        missing_csv = output_dir / "missing.csv"
+        completed = _run_cli(
+            [
+                "custom",
+                "--title",
+                "Missing CSV",
+                "--competitors",
+                str(missing_csv),
+                "--feedback",
+                str(SAMPLE_DIR / "player_feedback.txt"),
+                "--markdown-out",
+                str(output_dir / "missing.md"),
+                "--json-out",
+                str(output_dir / "missing.json"),
+            ],
+            monkeypatch,
+        )
+
+        assert completed.returncode != 0
+        assert "Could not read competitor CSV" in completed.stderr
+        assert str(missing_csv) in completed.stderr
+    finally:
+        _remove_output_dir(output_dir)
+
+
+def test_cli_malformed_custom_csv_is_actionable(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    output_dir = _make_output_dir("malformed")
+    try:
+        malformed_csv = output_dir / "malformed.csv"
+        malformed_csv.write_text("name,genre\n", encoding="utf-8")
+
+        completed = _run_cli(
+            [
+                "custom",
+                "--title",
+                "Malformed CSV",
+                "--competitors",
+                str(malformed_csv),
+                "--feedback",
+                str(SAMPLE_DIR / "player_feedback.txt"),
+                "--markdown-out",
+                str(output_dir / "malformed.md"),
+                "--json-out",
+                str(output_dir / "malformed.json"),
+            ],
+            monkeypatch,
+        )
+
+        assert completed.returncode != 0
+        assert "missing columns" in completed.stderr
+        assert str(malformed_csv) in completed.stderr
+    finally:
+        _remove_output_dir(output_dir)

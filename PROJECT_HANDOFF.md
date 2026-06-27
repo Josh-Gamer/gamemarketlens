@@ -49,16 +49,22 @@ Completed milestones:
   from normalized competitor records and player-feedback themes, citation
   validation against `cmp-*` and `fb-*`, JSON schema version `2e.1`, Streamlit
   display, documentation, and offline tests.
+- **Phase 2F:** thin non-interactive CLI over the existing analysis service,
+  bundled-sample and custom-file commands, Markdown/JSON file output, unchanged
+  JSON schema `2e.1`, documentation, and offline tests.
 
 Known tags:
 
 - `v0.1-mvp`
 - `v0.2-feedback-json`
+- `v0.3-openai-provider`
 - `v0.4-opportunities-risks` - Phase 2E portfolio-ready release, targeting
   `886fa413717bf91669f968a94a0e4e5fc0edee5d`
 
-Phase 2E is now tagged as the portfolio-ready release. No additional
-implementation slice is currently approved after Phase 2E.
+Phase 2E remains the latest tagged portfolio-ready release. Phase 2F is an
+implemented CLI slice on `codex/phase-2f-thin-cli`; it is not merged, pushed, or
+tagged in this handoff state. No additional implementation slice is currently
+approved after Phase 2F.
 
 Confirm Git branch, merge, push, or tag state separately in each future session.
 
@@ -67,7 +73,7 @@ Confirm Git branch, merge, push, or tag state separately in each future session.
 ```text
 Bundled Hades sample CSV/TXT
         or
-Custom title + bounded CSV/TXT uploads
+Custom title + bounded CSV/TXT uploads or file paths
     -> shared load and validation
     -> normalize into stable cmp-* and fb-* evidence IDs
     -> shared analysis service
@@ -81,12 +87,14 @@ Custom title + bounded CSV/TXT uploads
     -> validate opportunity/risk citations against cmp-* and fb-* evidence
     -> render cited Markdown
     -> serialize validated JSON 2e.1
-    -> display and download in Streamlit
+    -> display/download in Streamlit or write files from the CLI
 ```
 
 The current Streamlit UI defaults to the bundled sample and also accepts a
 project/game title, competitor CSV, and player-feedback TXT in **Custom
-upload** mode. It does not persist projects or provide a full project editor.
+upload** mode. The CLI supports the same bundled-sample path and a bounded
+custom path using explicit CSV/TXT file paths. Neither delivery layer persists
+projects or provides a full project editor.
 
 ## Provider behavior
 
@@ -120,13 +128,13 @@ upload** mode. It does not persist projects or provide a full project editor.
 
 ## Current architecture
 
-The application is a modular monolith. Streamlit is a thin delivery layer over
-`run_sample_analysis()` and `run_custom_analysis()` in the application service.
-Both delegate to one typed orchestration core. Ingestion, normalization,
-provider selection, evidence validation, deterministic analysis, report
-rendering, and export remain separate modules with typed boundaries.
+The application is a modular monolith. Streamlit and the CLI are thin delivery
+layers over `run_sample_analysis()` and `run_custom_analysis()` in the
+application service. Both delegate to one typed orchestration core. Ingestion,
+normalization, provider selection, evidence validation, deterministic analysis,
+report rendering, and export remain separate modules with typed boundaries.
 
-See [docs/architecture.md](docs/architecture.md) for the current Phase 2E flow.
+See [docs/architecture.md](docs/architecture.md) for the current Phase 2F flow.
 
 ## What is not implemented
 
@@ -134,7 +142,6 @@ The repository does not currently implement:
 
 - a full project editor or unbounded arbitrary input;
 - local project persistence;
-- a CLI;
 - recommendations, GTM strategy, localization advice, or market sizing;
 - live scraping or paid data integrations;
 - LangGraph, LangChain, or LlamaIndex;
@@ -147,7 +154,8 @@ Do not describe proposed or deferred items as current capabilities.
 
 ## Public documentation map
 
-- `README.md`: public project overview, demo, setup, provider modes, and scope.
+- `README.md`: public project overview, demo, setup, CLI usage, provider modes,
+  and scope.
 - `docs/architecture.md`: current runtime workflow and module boundaries.
 - `docs/sample_report.md`: canonical default-mock Markdown output example.
 - `docs/assets/streamlit-demo.png`: default-mock UI screenshot.
@@ -167,9 +175,17 @@ python -m streamlit run src/game_market_intel/ui/streamlit_app.py
 ```
 
 Keep **Bundled sample** selected for the existing demo, or select **Custom
-upload** and provide a title plus the sample CSV/TXT files to exercise the new
-path. Default execution should remain in mock mode. Use `python -m streamlit`
-on Windows to avoid resolving an unrelated global Streamlit installation.
+upload** and provide a title plus the sample CSV/TXT files to exercise the
+Streamlit path. Default execution should remain in mock mode. Use
+`python -m streamlit` on Windows to avoid resolving an unrelated global
+Streamlit installation.
+
+The CLI uses the same application service and provider configuration:
+
+```powershell
+python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
+python -m game_market_intel.cli custom --title "Custom Hades" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
+```
 
 ## Quality gate
 
@@ -183,8 +199,8 @@ python -m pytest
 git diff --check
 ```
 
-The tests must remain offline. For Phase 2E, also review the opportunity/risk
-service/UI diff and public documentation:
+The tests must remain offline. For Phase 2F, also review the CLI/service/UI diff
+and public documentation:
 
 ```powershell
 git diff -- src/ tests/ README.md AGENTS.md PROJECT_HANDOFF.md docs/
@@ -198,6 +214,13 @@ Phase 2E verification passed on 2026-06-26: ruff format, ruff check, mypy,
 40 offline tests, `git diff --check`, generated sample-report comparison,
 bundled/custom Streamlit testing acceptance with metrics `2/4/4/4`, and JSON
 schema `2e.1`. Mock remains the default provider.
+
+Phase 2F verification passed on 2026-06-27: ruff format, ruff check, mypy,
+44 offline tests, `git diff --check`, manual CLI sample/custom acceptance,
+manual JSON schema checks for `2e.1`, and targeted Streamlit bundled-sample
+smoke. Mock remains the default provider. The Windows test environment may
+print a non-failing temporary-directory cleanup warning after Streamlit tests;
+use the process exit code as authoritative.
 
 ## Security and privacy
 
@@ -219,7 +242,7 @@ schema `2e.1`. Mock remains the default provider.
 6. Review the diff and run ruff, mypy, pytest, and relevant manual checks.
 7. Commit, merge, push, or tag only when separately requested.
 
-No implementation slice after Phase 2E is currently approved. Future work must
+No implementation slice after Phase 2F is currently approved. Future work must
 be scoped and explicitly approved before code changes begin.
 
 ## Interview positioning
@@ -242,9 +265,11 @@ framing.
 A future session should establish these facts before proposing work:
 
 - Phase 1, Phase 2A, Phase 2B, documentation-only Phase 2C, custom-input
-  Phase 2D, and deterministic opportunity/risk Phase 2E are complete in project
-  history; verify the current branch for merge/push status.
+  Phase 2D, deterministic opportunity/risk Phase 2E, and thin CLI Phase 2F are
+  complete in project history; verify the current branch for merge/push status.
 - Streamlit defaults to the bundled sample and supports bounded custom uploads.
+- The CLI supports bundled sample and bounded custom CSV/TXT file runs over the
+  same application service.
 - Mock mode remains the default.
 - OpenAI is optional and limited to competitor-summary generation.
 - Schema version is `2e.1`.

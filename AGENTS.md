@@ -274,10 +274,13 @@ justifies the operational and conceptual cost.
 - Phase 2E completed on 2026-06-26: deterministic evidence-backed
   opportunities and risks with validated `cmp-*`/`fb-*` citations, JSON schema
   `2e.1`, Streamlit display, documentation, and offline tests.
+- Phase 2F completed on 2026-06-27: thin `argparse` CLI over
+  the existing analysis service, sample/custom commands, Markdown/JSON
+  file output, unchanged JSON schema `2e.1`, and offline tests.
 
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2E.
+No additional implementation slice is currently approved after Phase 2F.
 
 Until another slice is explicitly approved, keep the offline mock provider as
 the default and do not add recommendations, GTM strategy, localization advice,

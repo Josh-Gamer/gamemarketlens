@@ -9,8 +9,9 @@ conversation.
 The application runs without credentials in deterministic mock mode by
 default. Phase 2B also provides an optional, explicitly configured OpenAI
 provider for the competitor-summary step only. Phase 2E adds deterministic,
-evidence-backed opportunity and risk signals over the same bounded inputs. No
-live research, scraping, or external data collection is performed.
+evidence-backed opportunity and risk signals over the same bounded inputs. Phase
+2F adds a thin CLI over the same analysis service. No live research, scraping,
+or external data collection is performed.
 
 ## Portfolio snapshot
 
@@ -19,7 +20,8 @@ live research, scraping, or external data collection is performed.
 - **Trust model:** every generated claim is tied to normalized `cmp-*` or
   `fb-*` evidence IDs and rejected if citations do not resolve.
 - **Current demo:** bundled Hades sample plus bounded custom CSV/TXT uploads,
-  rendered in Streamlit with Markdown and JSON `2e.1` exports.
+  rendered in Streamlit or run from a thin CLI with Markdown and JSON `2e.1`
+  exports.
 - **Delivery discipline:** mock mode works without credentials; optional
   OpenAI is limited to competitor summaries; automated tests stay offline.
 
@@ -29,12 +31,13 @@ The bundled demo analyzes **Hades** against two adjacent action roguelikes and
 four synthetic player-feedback records. Phase 2D also accepts a bounded custom
 competitor CSV and player-feedback TXT through the same validated pipeline.
 Phase 2E derives opportunities and risks from the normalized competitor records
-and deterministic player-feedback themes.
+and deterministic player-feedback themes. Phase 2F adds a minimal CLI that calls
+the same service and writes the same Markdown and JSON outputs.
 
 ![Streamlit demo](docs/assets/streamlit-demo.png)
 
 - [Read the sample Markdown report](docs/sample_report.md)
-- [Review the Phase 2E architecture](docs/architecture.md)
+- [Review the Phase 2F architecture](docs/architecture.md)
 - [Review the interview positioning and FAQ](docs/project-positioning.md)
 
 ## Features
@@ -52,11 +55,13 @@ and deterministic player-feedback themes.
 - Validates citations before rendering or exporting results.
 - Displays the result in Streamlit and exports Markdown plus schema-versioned
   JSON (`2e.1`).
+- Provides a thin CLI for sample and custom runs over the same application
+  service.
 - Keeps automated tests offline, including fake-client tests for the optional
   OpenAI adapter.
 
-The UI does not provide project persistence, full project management, or a
-CLI.
+The UI does not provide project persistence or full project management. The CLI
+is intentionally non-interactive and only writes Markdown and JSON outputs.
 
 ## Workflow
 
@@ -75,12 +80,13 @@ Custom title + uploaded CSV/TXT
     -> deterministic opportunities/risks analysis
     -> validate opportunity/risk citations against cmp-* and fb-* evidence
     -> render cited Markdown and validated JSON 2e.1
-    -> Streamlit review and download
+    -> Streamlit review/download or CLI file output
 ```
 
-This structure keeps the delivery layer thin and makes the analysis service,
+This structure keeps the delivery layers thin and makes the analysis service,
 provider boundary, evidence validation, deterministic opportunity/risk analysis,
-and export contracts testable without Streamlit or network access.
+and export contracts testable without Streamlit, CLI subprocesses, or network
+access.
 
 ## Run locally
 
@@ -98,6 +104,16 @@ existing Hades demo. Select **Custom upload** to provide a title and two UTF-8
 files. Both modes show the cited competitor summary, deterministic
 player-feedback themes, evidence-backed opportunities and risks, normalized
 evidence, and Markdown and JSON downloads.
+
+### CLI usage
+
+The CLI is a thin delivery layer over the same application service. It adds no
+interactive prompts, persistence, scraping, or separate analysis logic.
+
+```powershell
+python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
+python -m game_market_intel.cli custom --title "Custom Hades" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
+```
 
 ### Custom upload format
 
@@ -187,7 +203,7 @@ bounded deterministic analysis/inference; they are not recommendations, GTM
 strategy, localization advice, or market sizing.
 
 The current project intentionally excludes LangGraph, LangChain, LlamaIndex,
-vector databases, FastAPI, Docker, live scraping, a CLI, recommendations, GTM
+vector databases, FastAPI, Docker, live scraping, recommendations, GTM
 strategy, localization advice, market sizing, production deployment, background
 jobs, and multi-user authentication. Those are not implied by the repository
 name or the longer-term MVP planning notes.
