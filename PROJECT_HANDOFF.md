@@ -55,9 +55,6 @@ Completed milestones:
 - **Phase 2G:** deterministic analyst-ready competitor comparison matrix derived
   from normalized competitor records, `cmp-*` evidence IDs in Markdown and
   Streamlit, unchanged JSON schema `2e.1`, documentation, and offline tests.
-  This is the current implementation slice on branch
-  `codex/phase-2g-competitor-matrix`. Confirm commit, merge, push, and tag
-  state separately in future sessions.
 
 Known tags:
 
@@ -70,10 +67,10 @@ Known tags:
 Phase 2E remains the latest tagged portfolio-ready release. Phase 2F has been
 completed, fast-forward merged into `main`, and pushed to `origin/main` at
 `fc8d1c9730fcd4eb80f38cddb9355e291e786471`. No Phase 2F tag has been created.
-Phase 2G is the current implementation slice on branch
-`codex/phase-2g-competitor-matrix`. Confirm commit, merge, push, and tag state
-separately in future sessions. No additional implementation slice is currently
-approved after Phase 2G.
+Phase 2G has been completed, fast-forward merged into `main`, and pushed to
+`origin/main` at `4a19039739653fcba93c86005519637bd37751f9`. No Phase 2G tag
+has been created. No additional implementation slice is currently approved
+after Phase 2G.
 
 Confirm Git branch, merge, push, or tag state separately in each future session.
 
@@ -236,9 +233,10 @@ smoke. Mock remains the default provider. The Windows test environment may
 print a non-failing temporary-directory cleanup warning after Streamlit tests;
 use the process exit code as authoritative.
 
-Phase 2G verification applies to the current implementation slice on branch
-`codex/phase-2g-competitor-matrix`. Confirm commit, merge, push, and tag state
-separately before treating it as merged or released.
+Phase 2G verification passed before merge: ruff format, ruff check, mypy,
+46 offline tests, `git diff --check`, CLI sample/custom acceptance, Streamlit
+bundled-sample startup check, and JSON schema `2e.1`. Phase 2G has been merged
+and pushed; no Phase 2G tag has been created.
 
 ## Security and privacy
 
@@ -284,7 +282,7 @@ A future session should establish these facts before proposing work:
 
 - Phase 1, Phase 2A, Phase 2B, documentation-only Phase 2C, custom-input
   Phase 2D, deterministic opportunity/risk Phase 2E, thin CLI Phase 2F, and
-  local Phase 2G competitor matrix are complete in project history; verify the
+  Phase 2G competitor matrix are complete in project history; verify the
   current branch for commit/merge/push status.
 - Streamlit defaults to the bundled sample and supports bounded custom uploads.
 - The CLI supports bundled sample and bounded custom CSV/TXT file runs over the

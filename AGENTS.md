@@ -279,8 +279,9 @@ justifies the operational and conceptual cost.
   file output, unchanged JSON schema `2e.1`, and offline tests.
 - Phase 2G completed on 2026-06-27: deterministic analyst-ready competitor
   comparison matrix derived from normalized competitor records, `cmp-*` evidence
-  IDs in Markdown and Streamlit, unchanged JSON schema `2e.1`, and offline
-  tests. It has not been merged, pushed, or tagged from this branch.
+  IDs in Markdown and Streamlit, unchanged JSON schema `2e.1`, offline tests,
+  fast-forward merge into `main`, and push to `origin/main`. No Phase 2G tag was
+  created.
 
 ## Current approved next slice
 
