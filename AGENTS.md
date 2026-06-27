@@ -277,10 +277,14 @@ justifies the operational and conceptual cost.
 - Phase 2F completed on 2026-06-27: thin `argparse` CLI over
   the existing analysis service, sample/custom commands, Markdown/JSON
   file output, unchanged JSON schema `2e.1`, and offline tests.
+- Phase 2G completed on 2026-06-27: deterministic analyst-ready competitor
+  comparison matrix derived from normalized competitor records, `cmp-*` evidence
+  IDs in Markdown and Streamlit, unchanged JSON schema `2e.1`, and offline
+  tests. It has not been merged, pushed, or tagged from this branch.
 
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2F.
+No additional implementation slice is currently approved after Phase 2G.
 
 Until another slice is explicitly approved, keep the offline mock provider as
 the default and do not add recommendations, GTM strategy, localization advice,

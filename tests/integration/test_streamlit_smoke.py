@@ -26,6 +26,7 @@ def test_streamlit_sample_analysis_smoke(monkeypatch: MonkeyPatch) -> None:
     assert not app.exception
     assert [metric.value for metric in app.metric] == ["2", "4", "4", "4"]
     assert [item.value for item in app.subheader] == [
+        "Competitor comparison matrix",
         "Mock cited competitor summary",
         "Player feedback themes (analysis/inference)",
         "Opportunities and risks (analysis/inference)",
@@ -66,6 +67,7 @@ def test_streamlit_custom_upload_smoke(monkeypatch: MonkeyPatch) -> None:
     assert not app.error
     assert [metric.value for metric in app.metric] == ["2", "4", "4", "4"]
     assert [item.value for item in app.subheader] == [
+        "Competitor comparison matrix",
         "Mock cited competitor summary",
         "Player feedback themes (analysis/inference)",
         "Opportunities and risks (analysis/inference)",

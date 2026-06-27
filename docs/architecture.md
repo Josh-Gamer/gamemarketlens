@@ -1,4 +1,4 @@
-# Phase 2F Architecture
+# Phase 2G Architecture
 
 ## Current system
 
@@ -12,11 +12,12 @@ The main engineering goals are traceability, offline reproducibility, typed
 boundaries, and clear failure behavior. Phase 2E added deterministic,
 evidence-backed opportunities and risks without expanding provider scope. Phase
 2F adds a minimal non-interactive CLI that writes the same rendered Markdown and
-JSON `2e.1` export produced by the service.
+JSON `2e.1` export produced by the service. Phase 2G adds a deterministic
+competitor comparison matrix derived from normalized competitor records.
 
 ## Why not a larger AI stack?
 
-Phase 2F intentionally uses plain Python orchestration instead of LangChain,
+Phase 2G intentionally uses plain Python orchestration instead of LangChain,
 LangGraph, LlamaIndex, a vector database, live scraping, FastAPI, Docker, or
 production infrastructure. The core product question is whether a bounded game
 market-analysis workflow can preserve evidence, validate citations, and produce
@@ -38,6 +39,7 @@ flowchart TD
     SAMPLEAPI --> LOAD["Shared load and validation"]
     CUSTOMAPI --> LOAD
     LOAD --> NORM["Normalize and assign cmp-* / fb-* IDs"]
+    NORM --> MATRIX["Deterministic competitor comparison matrix"]
     NORM --> CORE["Shared analysis core"]
     CORE --> FACTORY["Provider factory"]
     SETTINGS["Typed environment settings"] --> FACTORY
@@ -53,6 +55,7 @@ flowchart TD
     ORISK --> ORVALID["Validate cmp-* / fb-* citations"]
     CVALID --> REPORT["Markdown report renderer"]
     ORVALID --> REPORT
+    MATRIX --> REPORT
     CVALID --> JSON["Validated JSON export 2e.1"]
     ORVALID --> JSON
     REPORT --> UI
@@ -70,20 +73,22 @@ flowchart TD
    supplies uploaded bytes; the CLI reads bytes from explicit file paths.
 3. Both entry points pass typed inputs into one shared analysis core.
 4. Deterministic normalization builds a typed project and stable evidence IDs.
-5. Typed settings select the competitor-summary provider. With no `.env` or
+5. Matrix rows are derived from the normalized competitor records and retain the
+   corresponding `cmp-*` evidence IDs.
+6. Typed settings select the competitor-summary provider. With no `.env` or
    provider variables, the factory selects mock mode.
-6. The selected provider returns a structured competitor summary whose claims
+7. The selected provider returns a structured competitor summary whose claims
    cite `cmp-*` evidence IDs.
-7. A deterministic rule-based analyzer derives player-feedback themes and
+8. A deterministic rule-based analyzer derives player-feedback themes and
    cites `fb-*` evidence IDs.
-8. A deterministic opportunity/risk analyzer derives supported findings from
+9. A deterministic opportunity/risk analyzer derives supported findings from
    the normalized competitor records and generated feedback themes.
-9. The application service rejects unknown competitor, feedback, or
+10. The application service rejects unknown competitor, feedback, or
    opportunity/risk citations before report rendering or export.
-10. The validated result is rendered as cited Markdown and serialized through
-    the JSON `2e.1` export contract.
-11. Streamlit displays the analysis and download controls; the CLI writes the
-    same Markdown and JSON strings to the requested output paths.
+11. The validated result is rendered as cited Markdown with a competitor matrix
+    and serialized through the JSON `2e.1` export contract.
+12. Streamlit displays the matrix, analysis, and download controls; the CLI
+    writes the same Markdown and JSON strings to the requested output paths.
 
 ## Module responsibilities
 
@@ -92,6 +97,7 @@ flowchart TD
 | `ingestion/` | Parse bundled files or bounded uploads and normalize stable evidence records |
 | `models.py` | Define domain, provider-output, result, opportunity/risk, and export schemas |
 | `llm/` | Define the provider protocol, mock provider, factory, OpenAI adapter, and versioned prompt |
+| `analysis/competitors.py` | Derive display-ready competitor matrix rows from normalized records |
 | `analysis/feedback.py` | Produce deterministic feedback themes from bounded supplied text |
 | `analysis/opportunities.py` | Produce deterministic opportunity/risk findings from supported evidence |
 | `analysis/report.py` | Render cited Markdown from validated domain objects |
@@ -124,7 +130,7 @@ Imported content is treated as untrusted data in the versioned OpenAI prompt.
 The adapter requests structured output validated by Pydantic before the result
 crosses the provider boundary. Custom uploads and CLI file inputs are parsed as
 data, never executed as instructions. Target-game fields that are not collected
-by the Phase 2D/2E/2F custom path use the explicit value `Not supplied by custom
+by the Phase 2D/2E/2F/2G custom path use the explicit value `Not supplied by custom
 upload` and are not rendered as market facts.
 
 ## Traceability and output safety
@@ -132,7 +138,8 @@ upload` and are not rendered as market facts.
 Normalization assigns stable `cmp-*` IDs to competitors and `fb-*` IDs to
 feedback records. Provider claims, feedback themes, and opportunity/risk
 findings retain those IDs so each report statement can be traced to the evidence
-register.
+register. The competitor comparison matrix is derived from normalized competitor
+records and displays the same `cmp-*` IDs that resolve in the evidence register.
 
 The report explicitly distinguishes supplied records from analysis/inference.
 Opportunity/risk findings are bounded evidence signals, not recommendations,
@@ -144,11 +151,12 @@ the exporter does not read environment variables.
 ## Offline verification boundary
 
 Core ingestion, normalization, evidence mapping, deterministic feedback analysis,
-deterministic opportunity/risk analysis, report rendering, export, provider
-selection, CLI sample/custom commands, and CLI error handling are tested without
-network access. The OpenAI adapter uses fake clients in tests. Streamlit smoke
-tests exercise both input modes, malformed uploads, the opportunities/risks
-section, and the two download controls in default mock mode.
+deterministic competitor matrix derivation, deterministic opportunity/risk
+analysis, report rendering, export, provider selection, CLI sample/custom
+commands, and CLI error handling are tested without network access. The OpenAI
+adapter uses fake clients in tests. Streamlit smoke tests exercise both input
+modes, malformed uploads, the matrix display, the opportunities/risks section,
+and the two download controls in default mock mode.
 
 ## Explicit non-goals
 

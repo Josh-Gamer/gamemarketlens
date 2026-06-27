@@ -5,6 +5,7 @@ import re
 import streamlit as st
 from pydantic import ValidationError
 
+from game_market_intel.analysis import build_competitor_comparison_matrix
 from game_market_intel.models import AnalysisResult
 from game_market_intel.services.analysis import (
     AnalysisPipelineError,
@@ -32,6 +33,14 @@ def _render_result(result: AnalysisResult, input_mode: str) -> None:
     theme_metric.metric("Player-feedback themes", len(result.player_feedback_themes))
     finding_metric.metric(
         "Opportunity/risk findings", len(result.opportunities_and_risks)
+    )
+
+    st.subheader("Competitor comparison matrix")
+    st.table(
+        [
+            row.as_display_record()
+            for row in build_competitor_comparison_matrix(result.project)
+        ]
     )
 
     provider_label = "Mock" if result.summary.provider == "mock" else "OpenAI"
@@ -108,9 +117,10 @@ def main() -> None:
     st.set_page_config(page_title="Game Market Intelligence", layout="wide")
     st.title("Game Market Intelligence")
     st.caption(
-        "Phase 2E: offline mock mode by default, with bundled sample, bounded "
-        "custom uploads, and deterministic opportunities/risks. OpenAI remains "
-        "optional and explicitly configured for competitor summaries only."
+        "Phase 2G: offline mock mode by default, with bundled sample, bounded "
+        "custom uploads, a competitor comparison matrix, and deterministic "
+        "opportunities/risks. OpenAI remains optional and explicitly configured "
+        "for competitor summaries only."
     )
 
     input_mode = st.radio(

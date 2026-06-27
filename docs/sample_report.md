@@ -7,9 +7,10 @@
 This is the canonical offline mock report for the bundled Hades demo. The
 bracketed `cmp-*` and `fb-*` citations resolve to the evidence register at the
 end of the report, so each claim can be inspected against the supplied
-competitor or feedback record. Phase 2E opportunities and risks are bounded
-analysis signals from the supplied evidence; they are not recommendations, GTM
-strategy, localization advice, or market sizing.
+competitor or feedback record. The Phase 2G competitor matrix is derived from
+those same normalized competitor records. Phase 2E opportunities and risks are
+bounded analysis signals from the supplied evidence; they are not
+recommendations, GTM strategy, localization advice, or market sizing.
 
 ## Analysis trace
 
@@ -28,6 +29,13 @@ strategy, localization advice, or market sizing.
 - Opportunity/risk findings generated: 4
 - Theme, sentiment, opportunity, and risk labels are deterministic analysis/inference from supplied text, not observed facts or representative measurements.
 - Bundled inputs are illustrative and are not statistically representative.
+
+## Competitor comparison matrix
+
+| Competitor | Genre | Platforms | Positioning | Differentiators | Evidence ID |
+| --- | --- | --- | --- | --- | --- |
+| Dead Cells | Roguevania action platformer | PC, Nintendo Switch, PlayStation, Xbox, Mobile | a fast action platformer that combines roguelite runs with interconnected exploration | 2D side-scrolling combat, unlockable weapons, route variation | [cmp-bf1fe3c8c0bb] |
+| Curse of the Dead Gods | Isometric action roguelike | PC, Nintendo Switch, PlayStation, Xbox | a skill-focused temple expedition built around greed curses and risk management | light and darkness mechanic, curse tradeoffs, stamina-based combat | [cmp-9cb70b26e018] |
 
 ## Mock cited competitor summary
 

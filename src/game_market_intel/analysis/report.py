@@ -1,7 +1,10 @@
-"""Render the validated Phase 2E result as inspectable Markdown."""
+"""Render the validated analysis result as inspectable Markdown."""
 
 from datetime import datetime
 
+from game_market_intel.analysis.competitors import (
+    build_competitor_comparison_matrix,
+)
 from game_market_intel.models import (
     CompetitorSummary,
     NormalizedProject,
@@ -19,6 +22,11 @@ def _escape_markdown(value: str) -> str:
     for character in ("`", "*", "_", "{", "}", "[", "]", "<", ">", "#", "|"):
         escaped = escaped.replace(character, f"\\{character}")
     return escaped
+
+
+def _escape_table_cell(value: str) -> str:
+    single_line = value.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
+    return _escape_markdown(single_line)
 
 
 def render_markdown_report(
@@ -72,11 +80,39 @@ def render_markdown_report(
         ),
         f"- {_escape_markdown(input_limitation)}",
         "",
-        summary_heading,
+        "## Competitor comparison matrix",
         "",
-        _escape_markdown(summary.overview),
-        "",
+        (
+            "| Competitor | Genre | Platforms | Positioning | Differentiators | "
+            "Evidence ID |"
+        ),
+        "| --- | --- | --- | --- | --- | --- |",
     ]
+    for row in build_competitor_comparison_matrix(project):
+        lines.append(
+            "| "
+            + " | ".join(
+                (
+                    _escape_table_cell(row.name),
+                    _escape_table_cell(row.genre),
+                    _escape_table_cell(", ".join(row.platforms)),
+                    _escape_table_cell(row.positioning),
+                    _escape_table_cell(", ".join(row.differentiators)),
+                    f"[{row.evidence_id}]",
+                )
+            )
+            + " |"
+        )
+
+    lines.extend(
+        [
+            "",
+            summary_heading,
+            "",
+            _escape_markdown(summary.overview),
+            "",
+        ]
+    )
     for claim in summary.claims:
         citations = ", ".join(f"[{item}]" for item in claim.evidence_ids)
         lines.append(f"- {_escape_markdown(claim.text)} {citations}")

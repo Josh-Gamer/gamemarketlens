@@ -44,6 +44,24 @@ def _remove_output_dir(output_dir: Path) -> None:
         shutil.rmtree(output_dir)
 
 
+def _assert_cli_markdown_has_matrix(markdown: str, payload: dict[str, object]) -> None:
+    matrix_start = markdown.index("## Competitor comparison matrix")
+    summary_start = markdown.index("## Mock cited competitor summary")
+    matrix_section = markdown[matrix_start:summary_start]
+    competitors = payload["normalized_inputs"]["competitors"]
+
+    assert matrix_start < summary_start
+    for competitor in competitors:
+        evidence_id = competitor["evidence_id"]
+        assert competitor["name"] in matrix_section
+        assert competitor["genre"] in matrix_section
+        assert ", ".join(competitor["platforms"]) in matrix_section
+        assert competitor["positioning"] in matrix_section
+        assert ", ".join(competitor["differentiators"]) in matrix_section
+        assert f"[{evidence_id}]" in matrix_section
+        assert f"#### [{evidence_id}]" in markdown
+
+
 def test_cli_sample_writes_markdown_and_json(
     monkeypatch: MonkeyPatch,
 ) -> None:
@@ -68,6 +86,7 @@ def test_cli_sample_writes_markdown_and_json(
         payload = json.loads(json_out.read_text(encoding="utf-8"))
         assert "# Hades market intelligence brief" in markdown
         assert payload["schema_version"] == "2e.1"
+        _assert_cli_markdown_has_matrix(markdown, payload)
         assert payload["markdown"] == markdown
     finally:
         _remove_output_dir(output_dir)
@@ -104,6 +123,7 @@ def test_cli_custom_reuses_existing_analysis_service(
         assert "# Custom Hades market intelligence brief" in markdown
         assert payload["schema_version"] == "2e.1"
         assert payload["normalized_inputs"]["game"]["name"] == "Custom Hades"
+        _assert_cli_markdown_has_matrix(markdown, payload)
         assert payload["markdown"] == markdown
     finally:
         _remove_output_dir(output_dir)

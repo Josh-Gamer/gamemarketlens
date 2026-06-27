@@ -10,8 +10,9 @@ The application runs without credentials in deterministic mock mode by
 default. Phase 2B also provides an optional, explicitly configured OpenAI
 provider for the competitor-summary step only. Phase 2E adds deterministic,
 evidence-backed opportunity and risk signals over the same bounded inputs. Phase
-2F adds a thin CLI over the same analysis service. No live research, scraping,
-or external data collection is performed.
+2F adds a thin CLI over the same analysis service. Phase 2G adds a deterministic
+competitor comparison matrix derived from normalized records. No live research,
+scraping, or external data collection is performed.
 
 ## Portfolio snapshot
 
@@ -32,12 +33,13 @@ four synthetic player-feedback records. Phase 2D also accepts a bounded custom
 competitor CSV and player-feedback TXT through the same validated pipeline.
 Phase 2E derives opportunities and risks from the normalized competitor records
 and deterministic player-feedback themes. Phase 2F adds a minimal CLI that calls
-the same service and writes the same Markdown and JSON outputs.
+the same service and writes the same Markdown and JSON outputs. Phase 2G adds an
+analyst-ready competitor comparison matrix to the report and Streamlit view.
 
 ![Streamlit demo](docs/assets/streamlit-demo.png)
 
 - [Read the sample Markdown report](docs/sample_report.md)
-- [Review the Phase 2F architecture](docs/architecture.md)
+- [Review the Phase 2G architecture](docs/architecture.md)
 - [Review the interview positioning and FAQ](docs/project-positioning.md)
 
 ## Features
@@ -46,6 +48,8 @@ the same service and writes the same Markdown and JSON outputs.
 - Accepts a project/game title, competitor CSV, and player-feedback TXT for
   custom analysis.
 - Normalizes the records and assigns stable `cmp-*` and `fb-*` evidence IDs.
+- Renders a deterministic competitor comparison matrix from normalized
+  competitor records.
 - Produces a cited competitor summary through a provider interface.
 - Uses deterministic keyword rules to derive player-feedback themes.
 - Derives deterministic opportunities and risks from supported competitor and
@@ -71,6 +75,7 @@ Bundled sample CSV/TXT
 Custom title + uploaded CSV/TXT
     -> shared load and validation boundary
     -> normalize into stable cmp-* / fb-* evidence IDs
+    -> derive competitor comparison matrix from normalized competitors
     -> shared competitor summary provider
          -> deterministic mock (default)
          -> OpenAI (optional, explicitly configured)
@@ -84,9 +89,9 @@ Custom title + uploaded CSV/TXT
 ```
 
 This structure keeps the delivery layers thin and makes the analysis service,
-provider boundary, evidence validation, deterministic opportunity/risk analysis,
-and export contracts testable without Streamlit, CLI subprocesses, or network
-access.
+provider boundary, competitor matrix derivation, evidence validation,
+deterministic opportunity/risk analysis, and export contracts testable without
+Streamlit, CLI subprocesses, or network access.
 
 ## Run locally
 
@@ -101,9 +106,9 @@ python -m streamlit run src/game_market_intel/ui/streamlit_app.py
 
 Keep **Bundled sample** selected and choose **Run sample analysis** for the
 existing Hades demo. Select **Custom upload** to provide a title and two UTF-8
-files. Both modes show the cited competitor summary, deterministic
-player-feedback themes, evidence-backed opportunities and risks, normalized
-evidence, and Markdown and JSON downloads.
+files. Both modes show the competitor comparison matrix, cited competitor
+summary, deterministic player-feedback themes, evidence-backed opportunities and
+risks, normalized evidence, and Markdown and JSON downloads.
 
 ### CLI usage
 
@@ -172,9 +177,11 @@ reports, or JSON exports.
 
 Every generated competitor claim must resolve to a normalized `cmp-*` record.
 Every feedback theme must resolve to at least one `fb-*` record. Every
-opportunity/risk item must resolve to at least one normalized `cmp-*` or `fb-*`
-evidence ID. Unknown evidence IDs fail at the application-service boundary
-instead of appearing in the report.
+competitor comparison matrix row is derived from a normalized competitor record
+and displays that record's `cmp-*` evidence ID. Every opportunity/risk item must
+resolve to at least one normalized `cmp-*` or `fb-*` evidence ID. Unknown
+evidence IDs fail at the application-service boundary instead of appearing in
+the report.
 
 The JSON export uses schema version `2e.1` and contains normalized inputs,
 competitor summary, player-feedback themes, opportunities and risks, safe

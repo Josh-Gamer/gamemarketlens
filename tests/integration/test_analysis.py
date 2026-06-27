@@ -39,6 +39,30 @@ class _OpenAIStubProvider:
         )
 
 
+def _assert_competitor_matrix_resolves(result: object) -> None:
+    project = result.project
+    markdown = result.markdown
+    matrix_start = markdown.index("## Competitor comparison matrix")
+    summary_headings = (
+        "## Mock cited competitor summary",
+        "## OpenAI cited competitor summary",
+    )
+    summary_start = min(
+        markdown.index(heading) for heading in summary_headings if heading in markdown
+    )
+    matrix_section = markdown[matrix_start:summary_start]
+
+    assert matrix_start < summary_start
+    for competitor in project.competitors:
+        assert competitor.name in matrix_section
+        assert competitor.genre in matrix_section
+        assert ", ".join(competitor.platforms) in matrix_section
+        assert competitor.positioning in matrix_section
+        assert ", ".join(competitor.differentiators) in matrix_section
+        assert f"[{competitor.evidence_id}]" in matrix_section
+        assert f"#### [{competitor.evidence_id}]" in markdown
+
+
 def test_sample_analysis_produces_cited_offline_exports(
     monkeypatch: MonkeyPatch,
 ) -> None:
@@ -91,6 +115,7 @@ def test_sample_analysis_produces_cited_offline_exports(
     assert "no live research or external API call was performed" in result.markdown
     assert exported["schema_version"] == "2e.1"
     assert exported["normalized_inputs"] == result.project.model_dump(mode="json")
+    _assert_competitor_matrix_resolves(result)
     assert exported["competitor_summary"] == result.summary.model_dump(mode="json")
     assert exported["player_feedback_themes"] == [
         theme.model_dump(mode="json") for theme in result.player_feedback_themes
@@ -110,6 +135,7 @@ def test_sample_analysis_supports_openai_metadata_without_network() -> None:
     assert "OpenAI cited competitor summary" in result.markdown
     assert "configured OpenAI provider" in result.markdown
     assert "no live research or external API call was performed" not in result.markdown
+    _assert_competitor_matrix_resolves(result)
     assert exported["schema_version"] == "2e.1"
     assert exported["opportunities_and_risks"] == [
         finding.model_dump(mode="json") for finding in result.opportunities_and_risks
@@ -182,6 +208,7 @@ def test_custom_analysis_reuses_offline_pipeline(
     assert len(result.opportunities_and_risks) == 4
     assert "Custom uploads are bounded" in result.markdown
     assert "Not supplied by custom upload" not in result.markdown
+    _assert_competitor_matrix_resolves(result)
     assert exported["schema_version"] == "2e.1"
     assert exported["normalized_inputs"] == result.project.model_dump(mode="json")
     assert exported["opportunities_and_risks"] == [
