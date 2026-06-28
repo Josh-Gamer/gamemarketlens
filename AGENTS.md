@@ -319,9 +319,10 @@ justifies the operational and conceptual cost.
   recommendation candidates derived from already validated opportunities/risks,
   service-level `cmp-*`/`fb-*` citation validation, Markdown/Streamlit/CLI
   display, evidence-audit rows, JSON schema `2j.1` with structured
-  `recommendation_candidates`, documentation, and offline tests. Phase 2J has
-  not been merged, pushed, or tagged, and no implementation commit has been
-  created in this session.
+  `recommendation_candidates`, documentation, and offline tests. Phase 2J
+  implementation commit:
+  `b4fd4f697295fa24b56c284512c4f69c7799b43e`. Phase 2J has not been merged,
+  pushed, or tagged.
 
 ## Current approved next slice
 

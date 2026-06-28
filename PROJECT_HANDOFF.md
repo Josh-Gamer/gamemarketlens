@@ -87,9 +87,10 @@ Phase 2H tag has been created. Phase 2I added custom project context fields in
 implementation commit `df572eead939b727607d225166f4cc235909f43a`; it has been
 fast-forward merged into `main` and pushed to `origin/main`. JSON schema remains
 `2e.1`. No Phase 2I tag has been created. Phase 2J has been completed in branch
-`codex/phase-2j-recommendation-candidates`; it has not been committed, merged,
-pushed, or tagged in this session. JSON schema is now `2j.1`. No additional
-implementation slice is currently approved after Phase 2J.
+`codex/phase-2j-recommendation-candidates` with implementation commit
+`b4fd4f697295fa24b56c284512c4f69c7799b43e`; it has not been merged, pushed, or
+tagged. JSON schema is now `2j.1`. No additional implementation slice is
+currently approved after Phase 2J.
 
 Confirm current Git branch and tag state separately in each future session.
 
@@ -299,15 +300,16 @@ fields. Phase 2I implementation commit
 state separately.
 
 Phase 2J verification passed on 2026-06-29 in branch
-`codex/phase-2j-recommendation-candidates`: ruff format, ruff check, mypy,
-55 offline tests, CLI sample/custom acceptance with recommendation candidates,
-manual JSON schema checks for `2j.1`, evidence audit candidate-row checks, and
-confirmation that no OpenAI call is used for recommendation candidates. A
-non-failing Windows temporary-directory cleanup warning may appear after
-Streamlit tests; use the pytest exit code as authoritative. Phase 2J has not
-been committed, merged, pushed, or tagged in this session. Mock remains the
-default provider. Future sessions should verify current branch and tag state
-separately.
+`codex/phase-2j-recommendation-candidates`: `ruff format --check`, `ruff check`,
+`mypy src`, 55 offline tests, `git diff --check`, CLI sample/custom acceptance
+with recommendation candidates, manual JSON schema checks for `2j.1`, evidence
+audit candidate-row checks, and confirmation that no OpenAI call is used for
+recommendation candidates. A non-failing Windows temporary-directory cleanup
+warning may appear after Streamlit tests; use the pytest exit code as
+authoritative. Phase 2J implementation commit:
+`b4fd4f697295fa24b56c284512c4f69c7799b43e`. Phase 2J has not been merged,
+pushed, or tagged. Mock remains the default provider. Future sessions should
+verify current branch and tag state separately.
 
 ## Security and privacy
 
@@ -371,7 +373,9 @@ A future session should establish these facts before proposing work:
   Phase 2D, deterministic opportunity/risk Phase 2E, thin CLI Phase 2F,
   Phase 2G competitor matrix, Phase 2H evidence audit, Phase 2I custom
   project context fields, and Phase 2J recommendation candidates are complete
-  in project history; verify the current branch for commit/merge/push status.
+  in project history; Phase 2J implementation commit is
+  `b4fd4f697295fa24b56c284512c4f69c7799b43e`. Verify the current branch for
+  merge/push status.
 - Streamlit defaults to the bundled sample and supports bounded custom uploads
   with optional project context fields.
 - The CLI supports bundled sample and bounded custom CSV/TXT file runs with
