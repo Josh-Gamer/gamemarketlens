@@ -242,6 +242,27 @@ justifies the operational and conceptual cost.
 - Preserve user-authored work in a dirty working tree and call out conflicts
   before changing overlapping files.
 
+### Documentation review for implementation slices
+
+- Every future implementation slice must include a documentation review before
+  final handoff. Do not treat implementation as complete until documentation has
+  been reviewed.
+- Review at least `AGENTS.md`, `PROJECT_HANDOFF.md`, `README.md`,
+  `docs/architecture.md`, `docs/sample_report.md`, and
+  `docs/project-positioning.md`.
+- Update affected docs in the same branch, or explicitly report why no
+  documentation update is needed.
+- If a slice changes CLI usage, Streamlit behavior, report output, JSON/schema
+  behavior, provider behavior, architecture, public positioning, run commands,
+  quality checks, or completed milestone state, update the corresponding docs in
+  the same branch.
+- Do not claim merge, push, or tag status before those actions actually happen.
+- Final Codex reports must include a `Documentation updates` section listing
+  changed docs and docs reviewed without changes.
+- Completed slice status should include the implementation commit,
+  merge/push/tag state if known, JSON schema version if relevant, and
+  verification results.
+
 ## Approved MVP decisions
 
 1. Start with a mock LLM provider so Phase 1 runs without credentials.

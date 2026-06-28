@@ -301,8 +301,24 @@ state separately.
 3. Wait for explicit approval when the user requests a planning gate.
 4. Preserve unrelated user changes in the worktree.
 5. Keep the app runnable and the default mock path credential-free.
-6. Review the diff and run ruff, mypy, pytest, and relevant manual checks.
-7. Commit, merge, push, or tag only when separately requested.
+6. Review documentation before final handoff. At minimum review `AGENTS.md`,
+   `PROJECT_HANDOFF.md`, `README.md`, `docs/architecture.md`,
+   `docs/sample_report.md`, and `docs/project-positioning.md`.
+7. Update affected docs in the same branch, or explicitly report why no
+   documentation update is needed.
+8. Review the diff and run ruff, mypy, pytest, `git diff --check`, and relevant
+   manual checks.
+9. Commit, merge, push, or tag only when separately requested.
+
+Documentation must be updated in the same branch when a slice changes CLI usage,
+Streamlit behavior, report output, JSON/schema behavior, provider behavior,
+architecture, public positioning, run commands, quality checks, or completed
+milestone state. Documentation must not claim merge, push, or tag status before
+those actions actually happened. Final Codex reports for implementation slices
+must include a `Documentation updates` section listing changed docs and docs
+reviewed without changes. Completed slice status should include the
+implementation commit, merge/push/tag state if known, JSON schema version if
+relevant, and verification results.
 
 No implementation slice after Phase 2I is currently approved. Future work must
 be scoped and explicitly approved before code changes begin.
