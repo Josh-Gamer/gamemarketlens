@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-06-28
+Last updated: 2026-06-29
 
 ## Purpose and authority
 
@@ -79,11 +79,13 @@ Phase 2G has been completed, fast-forward merged into `main`, and pushed to
 `origin/main` at `4a19039739653fcba93c86005519637bd37751f9`. No Phase 2G tag
 has been created. Phase 2H added deterministic evidence audit / citation
 coverage in implementation commit `155a74c`; JSON schema remains `2e.1`. No
-Phase 2H tag has been created. Phase 2I adds custom project context fields;
-JSON schema remains `2e.1`. No Phase 2I tag has been created. No additional
-implementation slice is currently approved after Phase 2I.
+Phase 2H tag has been created. Phase 2I added custom project context fields in
+implementation commit `df572eead939b727607d225166f4cc235909f43a`; it has been
+fast-forward merged into `main` and pushed to `origin/main`. JSON schema remains
+`2e.1`. No Phase 2I tag has been created. No additional implementation slice is
+currently approved after Phase 2I.
 
-Confirm Git branch, merge, push, or tag state separately in each future session.
+Confirm current Git branch and tag state separately in each future session.
 
 ## Current implemented workflow
 
@@ -276,8 +278,11 @@ Phase 2I verification passed on 2026-06-28: ruff format, ruff check, mypy,
 50 offline tests, `git diff --check`, CLI sample/custom acceptance with optional
 project context flags, manual JSON schema checks for `2e.1`, and confirmation
 that custom context is represented through existing `normalized_inputs.game`
-fields. Mock remains the default provider. No Phase 2I tag has been created.
-Future sessions should verify current branch, merge, and push state separately.
+fields. Phase 2I implementation commit
+`df572eead939b727607d225166f4cc235909f43a` has been fast-forward merged into
+`main` and pushed to `origin/main`. Mock remains the default provider. No Phase
+2I tag has been created. Future sessions should verify current branch and tag
+state separately.
 
 ## Security and privacy
 

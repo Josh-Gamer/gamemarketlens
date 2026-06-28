@@ -290,7 +290,9 @@ justifies the operational and conceptual cost.
 - Phase 2I completed on 2026-06-28: bounded custom project context fields for
   Streamlit and CLI custom runs, rendered as user-supplied context rather than
   observed market facts, represented through existing `normalized_inputs.game`
-  fields, unchanged JSON schema `2e.1`, and offline tests.
+  fields, unchanged JSON schema `2e.1`, offline tests, fast-forward merge into
+  `main`, and push to `origin/main` at
+  `df572eead939b727607d225166f4cc235909f43a`. No Phase 2I tag was created.
 
 ## Current approved next slice
 
