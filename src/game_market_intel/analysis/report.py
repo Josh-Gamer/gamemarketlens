@@ -11,6 +11,7 @@ from game_market_intel.models import (
     NormalizedProject,
     OpportunityRiskItem,
     PlayerFeedbackTheme,
+    RecommendationCandidate,
 )
 
 DEFAULT_INPUT_LIMITATION = (
@@ -35,6 +36,7 @@ def render_markdown_report(
     summary: CompetitorSummary,
     themes: tuple[PlayerFeedbackTheme, ...],
     opportunities_and_risks: tuple[OpportunityRiskItem, ...],
+    recommendation_candidates: tuple[RecommendationCandidate, ...],
     generated_at: datetime,
     *,
     input_limitation: str = DEFAULT_INPUT_LIMITATION,
@@ -42,7 +44,7 @@ def render_markdown_report(
     """Create a report with citations resolving to a local evidence register."""
 
     audit_rows = build_evidence_citation_audit(
-        project, summary, themes, opportunities_and_risks
+        project, summary, themes, opportunities_and_risks, recommendation_candidates
     )
 
     if summary.provider == "mock":
@@ -71,6 +73,10 @@ def render_markdown_report(
         f"- Prompt contract: `{summary.prompt_version}`",
         "- Feedback analyzer: `deterministic-keyword-rules-v1`",
         "- Opportunity/risk analyzer: `deterministic-opportunity-risk-rules-v1`",
+        (
+            "- Recommendation-candidate analyzer: "
+            "`deterministic-recommendation-candidate-rules-v1`"
+        ),
         "",
         "## Project context (user-supplied)",
         "",
@@ -91,10 +97,11 @@ def render_markdown_report(
         f"- Player-feedback records analyzed: {len(project.player_feedback)}",
         f"- Player-feedback themes generated: {len(themes)}",
         f"- Opportunity/risk findings generated: {len(opportunities_and_risks)}",
+        f"- Recommendation candidates generated: {len(recommendation_candidates)}",
         (
-            "- Theme, sentiment, opportunity, and risk labels are deterministic "
-            "analysis/inference from supplied text, not observed facts or "
-            "representative measurements."
+            "- Theme, sentiment, opportunity, risk, and recommendation-candidate "
+            "labels are deterministic analysis/inference from supplied text, "
+            "not observed facts or representative measurements."
         ),
         f"- {_escape_markdown(input_limitation)}",
         "",
@@ -190,6 +197,46 @@ def render_markdown_report(
             [
                 "No supported opportunity or risk findings were generated from "
                 "the supplied evidence.",
+                "",
+            ]
+        )
+
+    lines.extend(
+        [
+            "## Recommendation candidates (analysis/inference)",
+            "",
+            (
+                "> These candidates are deterministic analysis/inference from "
+                "supplied evidence. They are not GTM strategy, localization "
+                "advice, market sizing, or guaranteed business recommendations."
+            ),
+            "",
+        ]
+    )
+    if recommendation_candidates:
+        for candidate in recommendation_candidates:
+            citations = ", ".join(
+                f"[{item}]" for item in candidate.supporting_evidence_ids
+            )
+            lines.extend(
+                [
+                    f"### Candidate: {_escape_markdown(candidate.title)}",
+                    "",
+                    f"- Classification: `{candidate.classification}`",
+                    f"- Type: `{candidate.recommendation_type}`",
+                    f"- Rationale: {_escape_markdown(candidate.rationale)}",
+                    f"- Caveat: {_escape_markdown(candidate.caveat)}",
+                    f"- Supporting evidence: {citations}",
+                    "",
+                ]
+            )
+    else:
+        lines.extend(
+            [
+                (
+                    "No supported recommendation candidates were generated from "
+                    "the supplied evidence."
+                ),
                 "",
             ]
         )

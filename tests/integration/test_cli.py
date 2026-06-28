@@ -85,11 +85,14 @@ def test_cli_sample_writes_markdown_and_json(
         markdown = markdown_out.read_text(encoding="utf-8")
         payload = json.loads(json_out.read_text(encoding="utf-8"))
         assert "# Hades market intelligence brief" in markdown
-        assert payload["schema_version"] == "2e.1"
+        assert payload["schema_version"] == "2j.1"
         _assert_cli_markdown_has_matrix(markdown, payload)
+        assert "## Recommendation candidates (analysis/inference)" in markdown
         assert "## Evidence audit / citation coverage map" in markdown
         assert "Competitor summary claim" in markdown
         assert "Player-feedback theme" in markdown
+        assert "Recommendation candidate" in markdown
+        assert payload["recommendation_candidates"]
         assert "evidence_audit" not in payload
         assert payload["markdown"] == markdown
     finally:
@@ -135,7 +138,7 @@ def test_cli_custom_reuses_existing_analysis_service(
         markdown = markdown_out.read_text(encoding="utf-8")
         payload = json.loads(json_out.read_text(encoding="utf-8"))
         assert "# Custom Hades market intelligence brief" in markdown
-        assert payload["schema_version"] == "2e.1"
+        assert payload["schema_version"] == "2j.1"
         game = payload["normalized_inputs"]["game"]
         assert game["name"] == "Custom Hades"
         assert game["target_market"] == "North America"
@@ -158,9 +161,12 @@ def test_cli_custom_reuses_existing_analysis_service(
         assert "- Target market: North America" in markdown
         assert "not observed market facts" in markdown
         _assert_cli_markdown_has_matrix(markdown, payload)
+        assert "## Recommendation candidates (analysis/inference)" in markdown
         assert "## Evidence audit / citation coverage map" in markdown
         assert "Competitor summary claim" in markdown
         assert "Player-feedback theme" in markdown
+        assert "Recommendation candidate" in markdown
+        assert payload["recommendation_candidates"]
         assert "evidence_audit" not in payload
         assert payload["markdown"] == markdown
     finally:

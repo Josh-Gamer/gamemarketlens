@@ -4,12 +4,13 @@
 
 ## Analysis trace
 
-- Generated: 2026-06-27T18:36:05.343868+00:00
+- Generated: 2026-06-28T18:59:02.328749+00:00
 - Provider: `mock`
 - Model: `deterministic-mock-v1`
 - Prompt contract: `mock-competitor-summary-v1`
 - Feedback analyzer: `deterministic-keyword-rules-v1`
 - Opportunity/risk analyzer: `deterministic-opportunity-risk-rules-v1`
+- Recommendation-candidate analyzer: `deterministic-recommendation-candidate-rules-v1`
 
 ## Project context (user-supplied)
 
@@ -27,7 +28,8 @@
 - Player-feedback records analyzed: 4
 - Player-feedback themes generated: 4
 - Opportunity/risk findings generated: 4
-- Theme, sentiment, opportunity, and risk labels are deterministic analysis/inference from supplied text, not observed facts or representative measurements.
+- Recommendation candidates generated: 4
+- Theme, sentiment, opportunity, risk, and recommendation-candidate labels are deterministic analysis/inference from supplied text, not observed facts or representative measurements.
 - Bundled inputs are illustrative and are not statistically representative.
 
 ## Competitor comparison matrix
@@ -96,6 +98,42 @@ The supplied set contains 2 competitors for comparison with Hades. This mock out
 - Classification: `analysis/inference`
 - Analysis: The supplied feedback describes room familiarity as repetition. At least one supplied competitor record also foregrounds route or run variation, making room repetition a supported risk signal. [fb-77922043cc5c], [cmp-bf1fe3c8c0bb]
 
+## Recommendation candidates (analysis/inference)
+
+> These candidates are deterministic analysis/inference from supplied evidence. They are not GTM strategy, localization advice, market sizing, or guaranteed business recommendations.
+
+### Candidate: Use combat feel and build variety as a product focus candidate
+
+- Classification: `analysis/inference`
+- Type: `product_focus_candidate`
+- Rationale: Supplied feedback links responsive combat and weapon experimentation with repeat-run interest, while supplied competitor evidence foregrounds combat, weapons, or run variation. This makes combat feel and build variety a supported signal for further product focus.
+- Caveat: This candidate comes from bounded supplied evidence and needs further validation before any product decision.
+- Supporting evidence: [fb-ba08e6b46b18], [cmp-bf1fe3c8c0bb], [cmp-9cb70b26e018]
+
+### Candidate: Frame narrative progress as a replay motivation candidate
+
+- Classification: `analysis/inference`
+- Type: `positioning_candidate`
+- Rationale: Supplied feedback connects changing conversations and story progress with motivation across repeated runs. This makes narrative progress a supported signal for a bounded positioning candidate.
+- Caveat: This candidate is based on a small supplied input set and should be validated with additional research before use.
+- Supporting evidence: [fb-1adf2ac544e9], [fb-77922043cc5c]
+
+### Candidate: Validate upgrade clarity as an onboarding risk mitigation candidate
+
+- Classification: `analysis/inference`
+- Type: `risk_mitigation_candidate`
+- Rationale: Supplied feedback identifies difficulty understanding upgrade choices during early runs. This makes upgrade clarity a supported risk signal for mitigation exploration.
+- Caveat: This candidate identifies a supported risk signal; it is not a designed tutorial solution or product mandate.
+- Supporting evidence: [fb-00717ad2b683]
+
+### Candidate: Investigate run variety and repetition tolerance further
+
+- Classification: `analysis/inference`
+- Type: `research_followup_candidate`
+- Rationale: Supplied feedback describes room familiarity as repetition, while supplied competitor evidence includes route or run variation. This makes run variety and repetition tolerance a supported follow-up research candidate.
+- Caveat: This candidate suggests a follow-up question for the bounded input; it is not a broad audience measurement.
+- Supporting evidence: [fb-77922043cc5c], [cmp-bf1fe3c8c0bb]
+
 ## Evidence audit / citation coverage map
 
 This map is derived from already validated analysis outputs; it adds no new claims beyond showing which evidence IDs each output cites.
@@ -114,6 +152,10 @@ This map is derived from already validated analysis outputs; it adds no new clai
 | Opportunity finding | Narrative progress as a run-motivation signal | player-feedback evidence | [fb-1adf2ac544e9], [fb-77922043cc5c] |
 | Risk finding | Upgrade clarity friction | player-feedback evidence | [fb-00717ad2b683] |
 | Risk finding | Room repetition fatigue | competitor + player-feedback evidence | [fb-77922043cc5c], [cmp-bf1fe3c8c0bb] |
+| Recommendation candidate | Use combat feel and build variety as a product focus candidate | competitor + player-feedback evidence | [fb-ba08e6b46b18], [cmp-bf1fe3c8c0bb], [cmp-9cb70b26e018] |
+| Recommendation candidate | Frame narrative progress as a replay motivation candidate | player-feedback evidence | [fb-1adf2ac544e9], [fb-77922043cc5c] |
+| Recommendation candidate | Validate upgrade clarity as an onboarding risk mitigation candidate | player-feedback evidence | [fb-00717ad2b683] |
+| Recommendation candidate | Investigate run variety and repetition tolerance further | competitor + player-feedback evidence | [fb-77922043cc5c], [cmp-bf1fe3c8c0bb] |
 
 ## Evidence register
 

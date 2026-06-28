@@ -24,12 +24,13 @@ def test_streamlit_sample_analysis_smoke(monkeypatch: MonkeyPatch) -> None:
     app.button[0].click().run(timeout=10)
 
     assert not app.exception
-    assert [metric.value for metric in app.metric] == ["2", "4", "4", "4"]
+    assert [metric.value for metric in app.metric] == ["2", "4", "4", "4", "4"]
     assert [item.value for item in app.subheader] == [
         "Competitor comparison matrix",
         "Mock cited competitor summary",
         "Player feedback themes (analysis/inference)",
         "Opportunities and risks (analysis/inference)",
+        "Recommendation candidates (analysis/inference)",
         "Evidence audit / citation coverage map",
         "Markdown report preview",
     ]
@@ -73,12 +74,13 @@ def test_streamlit_custom_upload_smoke(monkeypatch: MonkeyPatch) -> None:
 
     assert not app.exception
     assert not app.error
-    assert [metric.value for metric in app.metric] == ["2", "4", "4", "4"]
+    assert [metric.value for metric in app.metric] == ["2", "4", "4", "4", "4"]
     assert [item.value for item in app.subheader] == [
         "Competitor comparison matrix",
         "Mock cited competitor summary",
         "Player feedback themes (analysis/inference)",
         "Opportunities and risks (analysis/inference)",
+        "Recommendation candidates (analysis/inference)",
         "Evidence audit / citation coverage map",
         "Markdown report preview",
     ]
@@ -93,9 +95,36 @@ def test_streamlit_custom_upload_smoke(monkeypatch: MonkeyPatch) -> None:
         "Xbox",
     )
     assert result.project.game.genre == "Action roguelike"
-    assert '"schema_version": "2e.1"' in result.json_export
+    assert '"schema_version": "2j.1"' in result.json_export
     assert "## Project context (user-supplied)" in result.markdown
     assert "## Evidence audit / citation coverage map" in result.markdown
+
+
+def test_streamlit_custom_upload_handles_no_recommendation_candidates(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    competitor_csv = (
+        APP_PATH.parents[3] / "data" / "sample" / "competitors.csv"
+    ).read_bytes()
+    feedback_txt = (
+        APP_PATH.parents[3] / "data" / "sample" / "player_feedback.txt"
+    ).read_bytes()
+
+    def no_recommendation_candidates(project, opportunities_and_risks):
+        return ()
+
+    monkeypatch.setattr(
+        "game_market_intel.services.analysis.analyze_recommendation_candidates",
+        no_recommendation_candidates,
+    )
+
+    app = _run_custom_app(monkeypatch, competitor_csv, feedback_txt)
+
+    assert not app.exception
+    assert not app.error
+    result = app.session_state["analysis_result"]
+    assert result.recommendation_candidates == ()
+    assert "No supported recommendation candidates" in result.markdown
 
 
 def test_streamlit_custom_upload_errors_are_actionable(

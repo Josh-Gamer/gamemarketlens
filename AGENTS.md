@@ -314,12 +314,20 @@ justifies the operational and conceptual cost.
   fields, unchanged JSON schema `2e.1`, offline tests, fast-forward merge into
   `main`, and push to `origin/main` at
   `df572eead939b727607d225166f4cc235909f43a`. No Phase 2I tag was created.
+- Phase 2J completed on 2026-06-29 in branch
+  `codex/phase-2j-recommendation-candidates`: deterministic evidence-backed
+  recommendation candidates derived from already validated opportunities/risks,
+  service-level `cmp-*`/`fb-*` citation validation, Markdown/Streamlit/CLI
+  display, evidence-audit rows, JSON schema `2j.1` with structured
+  `recommendation_candidates`, documentation, and offline tests. Phase 2J has
+  not been merged, pushed, or tagged, and no implementation commit has been
+  created in this session.
 
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2I.
+No additional implementation slice is currently approved after Phase 2J.
 
 Until another slice is explicitly approved, keep the offline mock provider as
 the default and do not add input quality scoring, upload quality diagnostics,
-dataset readiness scoring, recommendations, GTM strategy, localization advice,
-market sizing, or other deferred capabilities.
+dataset readiness scoring, full strategy recommendations, GTM strategy,
+localization advice, market sizing, or other deferred capabilities.

@@ -99,6 +99,7 @@ def test_markdown_matrix_escapes_table_pipes_and_newlines() -> None:
         summary,
         themes,
         (),
+        (),
         datetime(2026, 6, 27, 8, 0, tzinfo=UTC),
     )
     matrix_section = markdown[

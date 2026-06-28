@@ -12,6 +12,7 @@ from game_market_intel.models import (
     NormalizedProject,
     OpportunityRiskItem,
     PlayerFeedbackTheme,
+    RecommendationCandidate,
     SummaryClaim,
 )
 from game_market_intel.services.analysis import (
@@ -24,7 +25,11 @@ SAMPLE_DIR = Path(__file__).resolve().parents[2] / "data" / "sample"
 
 
 class _OpenAIStubProvider:
+    def __init__(self) -> None:
+        self.calls = 0
+
     def summarize(self, project: NormalizedProject) -> CompetitorSummary:
+        self.calls += 1
         competitor = project.competitors[0]
         return CompetitorSummary(
             overview="A bounded fake-client integration summary.",
@@ -87,6 +92,34 @@ def _assert_evidence_audit_resolves(result: object) -> None:
     assert "Risk finding" in audit_section
 
 
+def _assert_recommendation_candidates_resolve(result: object) -> None:
+    project = result.project
+    markdown = result.markdown
+    candidate_start = markdown.index(
+        "## Recommendation candidates (analysis/inference)"
+    )
+    audit_start = markdown.index("## Evidence audit / citation coverage map")
+    candidate_section = markdown[candidate_start:audit_start]
+    available_ids = {item.evidence_id for item in project.competitors} | {
+        item.evidence_id for item in project.player_feedback
+    }
+
+    assert candidate_start < audit_start
+    assert "not GTM strategy, localization advice, market sizing" in (candidate_section)
+    assert result.recommendation_candidates
+    for candidate in result.recommendation_candidates:
+        assert candidate.classification == "analysis/inference"
+        assert candidate.recommendation_type.endswith("_candidate")
+        assert candidate.rationale
+        assert candidate.caveat
+        assert candidate.derived_from
+        assert candidate.supporting_evidence_ids
+        assert set(candidate.supporting_evidence_ids) <= available_ids
+        assert f"Candidate: {candidate.title}" in candidate_section
+        for evidence_id in candidate.supporting_evidence_ids:
+            assert f"[{evidence_id}]" in candidate_section
+
+
 def test_sample_analysis_produces_cited_offline_exports(
     monkeypatch: MonkeyPatch,
 ) -> None:
@@ -113,6 +146,11 @@ def test_sample_analysis_produces_cited_offline_exports(
         for finding in result.opportunities_and_risks
         for evidence_id in finding.evidence_ids
     }
+    cited_candidate_ids = {
+        evidence_id
+        for candidate in result.recommendation_candidates
+        for evidence_id in candidate.supporting_evidence_ids
+    }
     exported = json.loads(result.json_export)
 
     assert result.project.game.name == "Hades"
@@ -123,24 +161,31 @@ def test_sample_analysis_produces_cited_offline_exports(
     assert cited_feedback_ids <= feedback_ids
     assert cited_opportunity_risk_ids
     assert cited_opportunity_risk_ids <= available_ids
+    assert cited_candidate_ids
+    assert cited_candidate_ids <= available_ids
     assert all(item.startswith("fb-") for item in cited_feedback_ids)
     assert all(
         f"[{evidence_id}]" in result.markdown
         for evidence_id in (
-            cited_competitor_ids | cited_feedback_ids | cited_opportunity_risk_ids
+            cited_competitor_ids
+            | cited_feedback_ids
+            | cited_opportunity_risk_ids
+            | cited_candidate_ids
         )
     )
     assert "Player feedback themes (analysis/inference)" in result.markdown
     assert "Opportunities and risks (analysis/inference)" in result.markdown
+    assert "Recommendation candidates (analysis/inference)" in result.markdown
     assert "not directly observed facts" in result.markdown
     assert "not recommendations, market sizing, or GTM/localization advice" in (
         result.markdown
     )
     assert "no live research or external API call was performed" in result.markdown
-    assert exported["schema_version"] == "2e.1"
+    assert exported["schema_version"] == "2j.1"
     assert exported["normalized_inputs"] == result.project.model_dump(mode="json")
     _assert_competitor_matrix_resolves(result)
     _assert_evidence_audit_resolves(result)
+    _assert_recommendation_candidates_resolve(result)
     assert exported["competitor_summary"] == result.summary.model_dump(mode="json")
     assert exported["player_feedback_themes"] == [
         theme.model_dump(mode="json") for theme in result.player_feedback_themes
@@ -148,24 +193,37 @@ def test_sample_analysis_produces_cited_offline_exports(
     assert exported["opportunities_and_risks"] == [
         finding.model_dump(mode="json") for finding in result.opportunities_and_risks
     ]
+    assert exported["recommendation_candidates"] == [
+        candidate.model_dump(mode="json")
+        for candidate in result.recommendation_candidates
+    ]
     assert exported["provider_metadata"]["mode"] == "offline"
     assert exported["markdown"] == result.markdown
 
 
 def test_sample_analysis_supports_openai_metadata_without_network() -> None:
-    result = run_sample_analysis(provider=_OpenAIStubProvider())
+    provider = _OpenAIStubProvider()
+    result = run_sample_analysis(provider=provider)
+    mock_result = run_sample_analysis(provider=MockCompetitorSummaryProvider())
     exported = json.loads(result.json_export)
 
     assert result.summary.provider == "openai"
+    assert provider.calls == 1
     assert "OpenAI cited competitor summary" in result.markdown
     assert "configured OpenAI provider" in result.markdown
     assert "no live research or external API call was performed" not in result.markdown
     _assert_competitor_matrix_resolves(result)
     _assert_evidence_audit_resolves(result)
-    assert exported["schema_version"] == "2e.1"
+    _assert_recommendation_candidates_resolve(result)
+    assert exported["schema_version"] == "2j.1"
     assert exported["opportunities_and_risks"] == [
         finding.model_dump(mode="json") for finding in result.opportunities_and_risks
     ]
+    assert exported["recommendation_candidates"] == [
+        candidate.model_dump(mode="json")
+        for candidate in result.recommendation_candidates
+    ]
+    assert result.recommendation_candidates == mock_result.recommendation_candidates
     assert exported["provider_metadata"] == {
         "provider": "openai",
         "model": "unit-test-model",
@@ -239,10 +297,15 @@ def test_custom_analysis_reuses_offline_pipeline(
     assert "Not supplied by custom upload" in result.markdown
     _assert_competitor_matrix_resolves(result)
     _assert_evidence_audit_resolves(result)
-    assert exported["schema_version"] == "2e.1"
+    _assert_recommendation_candidates_resolve(result)
+    assert exported["schema_version"] == "2j.1"
     assert exported["normalized_inputs"] == result.project.model_dump(mode="json")
     assert exported["opportunities_and_risks"] == [
         finding.model_dump(mode="json") for finding in result.opportunities_and_risks
+    ]
+    assert exported["recommendation_candidates"] == [
+        candidate.model_dump(mode="json")
+        for candidate in result.recommendation_candidates
     ]
     assert exported["provider_metadata"]["mode"] == "offline"
 
@@ -289,7 +352,7 @@ def test_custom_analysis_renders_supplied_project_context(
     assert "- Target market: North America" in result.markdown
     assert "- Platforms: PC, Nintendo Switch, PlayStation, Xbox" in result.markdown
     assert "not observed market facts" in result.markdown
-    assert exported["schema_version"] == "2e.1"
+    assert exported["schema_version"] == "2j.1"
     assert exported["normalized_inputs"]["game"] == result.project.game.model_dump(
         mode="json"
     )
@@ -376,6 +439,42 @@ def test_custom_analysis_rejects_unknown_opportunity_risk_citation(
         )
 
 
+def test_custom_analysis_rejects_unknown_recommendation_candidate_citation(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    competitor_csv, feedback_txt = _custom_uploads()
+
+    def invalid_recommendation_analysis(
+        project: NormalizedProject,
+        opportunities_and_risks: tuple[OpportunityRiskItem, ...],
+    ) -> tuple[RecommendationCandidate, ...]:
+        return (
+            RecommendationCandidate(
+                title="Invalid candidate fixture",
+                recommendation_type="research_followup_candidate",
+                rationale="This fixture must be rejected before rendering.",
+                caveat="This fixture should not be displayed.",
+                supporting_evidence_ids=("fb-000000000000",),
+                derived_from=("risk: Invalid citation fixture",),
+            ),
+        )
+
+    monkeypatch.setattr(
+        "game_market_intel.services.analysis.analyze_recommendation_candidates",
+        invalid_recommendation_analysis,
+    )
+
+    with raises(AnalysisPipelineError, match="fb-000000000000"):
+        run_custom_analysis(
+            project_title="Custom Hades",
+            competitor_csv=competitor_csv,
+            competitor_filename="competitors.csv",
+            feedback_txt=feedback_txt,
+            feedback_filename="player_feedback.txt",
+            provider=MockCompetitorSummaryProvider(),
+        )
+
+
 def test_custom_analysis_allows_no_supported_opportunity_risk_findings(
     monkeypatch: MonkeyPatch,
 ) -> None:
@@ -403,8 +502,11 @@ def test_custom_analysis_allows_no_supported_opportunity_risk_findings(
     exported = json.loads(result.json_export)
 
     assert result.opportunities_and_risks == ()
+    assert result.recommendation_candidates == ()
     assert "No supported opportunity or risk findings" in result.markdown
+    assert "No supported recommendation candidates" in result.markdown
     assert exported["opportunities_and_risks"] == []
+    assert exported["recommendation_candidates"] == []
 
 
 def test_custom_analysis_reports_no_matching_feedback_theme() -> None:

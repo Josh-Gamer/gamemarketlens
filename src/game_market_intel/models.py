@@ -90,6 +90,21 @@ class OpportunityRiskItem(ContractModel):
     classification: Literal["analysis_inference"] = "analysis_inference"
 
 
+class RecommendationCandidate(ContractModel):
+    title: str = Field(min_length=1)
+    classification: Literal["analysis/inference"] = "analysis/inference"
+    recommendation_type: Literal[
+        "positioning_candidate",
+        "product_focus_candidate",
+        "risk_mitigation_candidate",
+        "research_followup_candidate",
+    ]
+    rationale: str = Field(min_length=1)
+    caveat: str = Field(min_length=1)
+    supporting_evidence_ids: tuple[str, ...] = Field(min_length=1)
+    derived_from: tuple[str, ...] = Field(min_length=1)
+
+
 class ProviderMetadata(ContractModel):
     provider: ProviderName
     model: str = Field(min_length=1)
@@ -98,11 +113,12 @@ class ProviderMetadata(ContractModel):
 
 
 class AnalysisExport(ContractModel):
-    schema_version: Literal["2e.1"] = "2e.1"
+    schema_version: Literal["2j.1"] = "2j.1"
     normalized_inputs: NormalizedProject
     competitor_summary: CompetitorSummary
     player_feedback_themes: tuple[PlayerFeedbackTheme, ...] = Field(min_length=1)
     opportunities_and_risks: tuple[OpportunityRiskItem, ...] = ()
+    recommendation_candidates: tuple[RecommendationCandidate, ...] = ()
     provider_metadata: ProviderMetadata
     generated_at: datetime
     markdown: str = Field(min_length=1)
@@ -113,6 +129,7 @@ class AnalysisResult(ContractModel):
     summary: CompetitorSummary
     player_feedback_themes: tuple[PlayerFeedbackTheme, ...] = Field(min_length=1)
     opportunities_and_risks: tuple[OpportunityRiskItem, ...] = ()
+    recommendation_candidates: tuple[RecommendationCandidate, ...] = ()
     generated_at: datetime
     markdown: str = Field(min_length=1)
     json_export: str = Field(min_length=1)

@@ -29,7 +29,13 @@ def _clear_analysis_result() -> None:
 
 
 def _render_result(result: AnalysisResult, input_mode: str) -> None:
-    competitor_metric, feedback_metric, theme_metric, finding_metric = st.columns(4)
+    (
+        competitor_metric,
+        feedback_metric,
+        theme_metric,
+        finding_metric,
+        candidate_metric,
+    ) = st.columns(5)
     competitor_metric.metric("Competitor records", len(result.project.competitors))
     feedback_metric.metric(
         "Player-feedback records", len(result.project.player_feedback)
@@ -37,6 +43,9 @@ def _render_result(result: AnalysisResult, input_mode: str) -> None:
     theme_metric.metric("Player-feedback themes", len(result.player_feedback_themes))
     finding_metric.metric(
         "Opportunity/risk findings", len(result.opportunities_and_risks)
+    )
+    candidate_metric.metric(
+        "Recommendation candidates", len(result.recommendation_candidates)
     )
 
     st.subheader("Competitor comparison matrix")
@@ -90,6 +99,30 @@ def _render_result(result: AnalysisResult, input_mode: str) -> None:
             "supplied evidence."
         )
 
+    st.subheader("Recommendation candidates (analysis/inference)")
+    st.info(
+        "Candidates are deterministic inferences from supplied evidence; they "
+        "are not GTM strategy, localization advice, market sizing, or "
+        "guaranteed business recommendations."
+    )
+    if result.recommendation_candidates:
+        for candidate in result.recommendation_candidates:
+            st.markdown(f"**Candidate: {candidate.title}**")
+            st.caption(
+                f"Classification: {candidate.classification} | "
+                f"Type: {candidate.recommendation_type}"
+            )
+            st.write(candidate.rationale)
+            st.caption(f"Caveat: {candidate.caveat}")
+            st.caption(
+                "Supporting evidence: " + ", ".join(candidate.supporting_evidence_ids)
+            )
+    else:
+        st.write(
+            "No supported recommendation candidates were generated from the "
+            "supplied evidence."
+        )
+
     st.subheader("Evidence audit / citation coverage map")
     st.info(
         "This map is derived from already validated analysis outputs; it adds "
@@ -103,6 +136,7 @@ def _render_result(result: AnalysisResult, input_mode: str) -> None:
                 result.summary,
                 result.player_feedback_themes,
                 result.opportunities_and_risks,
+                result.recommendation_candidates,
             )
         ]
     )
@@ -138,10 +172,11 @@ def main() -> None:
     st.set_page_config(page_title="Game Market Intelligence", layout="wide")
     st.title("Game Market Intelligence")
     st.caption(
-        "Phase 2I: offline mock mode by default, with bundled sample, bounded "
+        "Phase 2J: offline mock mode by default, with bundled sample, bounded "
         "custom uploads, custom project context, a competitor comparison matrix, "
-        "deterministic opportunities/risks, and an evidence audit. OpenAI remains "
-        "optional and explicitly configured for competitor summaries only."
+        "deterministic opportunities/risks, recommendation candidates, and an "
+        "evidence audit. OpenAI remains optional and explicitly configured for "
+        "competitor summaries only."
     )
 
     input_mode = st.radio(

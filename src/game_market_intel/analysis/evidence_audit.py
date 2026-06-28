@@ -10,6 +10,7 @@ from game_market_intel.models import (
     NormalizedProject,
     OpportunityRiskItem,
     PlayerFeedbackTheme,
+    RecommendationCandidate,
 )
 
 
@@ -48,6 +49,7 @@ def build_evidence_citation_audit(
     summary: CompetitorSummary,
     themes: tuple[PlayerFeedbackTheme, ...],
     opportunities_and_risks: tuple[OpportunityRiskItem, ...],
+    recommendation_candidates: tuple[RecommendationCandidate, ...] = (),
 ) -> tuple[EvidenceCitationAuditRow, ...]:
     """Return a stable coverage map from validated outputs to evidence IDs."""
 
@@ -91,6 +93,16 @@ def build_evidence_citation_audit(
                 item=finding.title,
                 evidence_scope=_evidence_scope(finding.evidence_ids),
                 evidence_ids=finding.evidence_ids,
+            )
+        )
+
+    for candidate in recommendation_candidates:
+        rows.append(
+            EvidenceCitationAuditRow(
+                analysis_output="Recommendation candidate",
+                item=candidate.title,
+                evidence_scope=_evidence_scope(candidate.supporting_evidence_ids),
+                evidence_ids=candidate.supporting_evidence_ids,
             )
         )
 

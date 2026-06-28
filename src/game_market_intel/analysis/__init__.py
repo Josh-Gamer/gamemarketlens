@@ -14,14 +14,20 @@ from game_market_intel.analysis.opportunities import (
     OPPORTUNITY_RISK_ANALYZER_VERSION,
     analyze_opportunities_and_risks,
 )
+from game_market_intel.analysis.recommendations import (
+    RECOMMENDATION_CANDIDATE_ANALYZER_VERSION,
+    analyze_recommendation_candidates,
+)
 from game_market_intel.analysis.report import render_markdown_report
 
 __all__ = [
     "CompetitorComparisonMatrixRow",
     "EvidenceCitationAuditRow",
     "OPPORTUNITY_RISK_ANALYZER_VERSION",
+    "RECOMMENDATION_CANDIDATE_ANALYZER_VERSION",
     "analyze_opportunities_and_risks",
     "analyze_player_feedback",
+    "analyze_recommendation_candidates",
     "build_competitor_comparison_matrix",
     "build_evidence_citation_audit",
     "render_json_export",

@@ -6,30 +6,34 @@ product and game-market roles, with emphasis on explainable workflow design,
 validated outputs, and practical delivery rather than chatbot-style
 conversation.
 
-The application runs without credentials in deterministic mock mode by
-default. Phase 2B also provides an optional, explicitly configured OpenAI
-provider for the competitor-summary step only. Phase 2E adds deterministic,
-evidence-backed opportunity and risk signals over the same bounded inputs. Phase
-2F adds a thin CLI over the same analysis service. Phase 2G adds a deterministic
-competitor comparison matrix derived from normalized records. Phase 2H adds a
-deterministic evidence audit that maps rendered analysis outputs back to
-resolved `cmp-*` and `fb-*` evidence IDs. Phase 2I lets custom Streamlit and CLI
-runs supply bounded target market, platforms, genre, audience, and business
-question context through existing project fields. No live research, scraping, or
+The application runs without credentials in deterministic mock mode by default.
+Phase 2B also provides an optional, explicitly configured OpenAI provider for
+the competitor-summary step only. Phase 2E adds deterministic, evidence-backed
+opportunity and risk signals over the same bounded inputs. Phase 2F adds a thin
+CLI over the same analysis service. Phase 2G adds a deterministic competitor
+comparison matrix derived from normalized records. Phase 2H adds a deterministic
+evidence audit that maps rendered analysis outputs back to resolved `cmp-*` and
+`fb-*` evidence IDs. Phase 2I lets custom Streamlit and CLI runs supply bounded
+target market, platforms, genre, audience, and business question context through
+existing project fields. Phase 2J adds deterministic evidence-backed
+recommendation candidates derived from already validated findings. They are
+analysis/inference candidates, not GTM strategy, localization advice, market
+sizing, or guaranteed business recommendations. No live research, scraping, or
 external data collection is performed.
 
 ## Portfolio snapshot
 
 - **Role fit:** AI product thinking applied to a concrete game publishing and
   market-analysis workflow, not a generic chatbot.
-- **Trust model:** every generated claim is tied to normalized `cmp-*` or
-  `fb-*` evidence IDs and rejected if citations do not resolve.
+- **Trust model:** every generated claim or recommendation candidate is tied to
+  normalized `cmp-*` or `fb-*` evidence IDs and rejected if citations do not
+  resolve.
 - **Current demo:** bundled Hades sample plus bounded custom CSV/TXT uploads
   with optional project context fields, rendered in Streamlit or run from a thin
-  CLI with Markdown and JSON `2e.1` exports, plus a Markdown/Streamlit citation
-  coverage map.
-- **Delivery discipline:** mock mode works without credentials; optional
-  OpenAI is limited to competitor summaries; automated tests stay offline.
+  CLI with Markdown and JSON `2j.1` exports, recommendation candidates, and a
+  Markdown/Streamlit citation coverage map.
+- **Delivery discipline:** mock mode works without credentials; optional OpenAI
+  is limited to competitor summaries; automated tests stay offline.
 
 ## Demo
 
@@ -42,12 +46,14 @@ the same service and writes the same Markdown and JSON outputs. Phase 2G adds an
 analyst-ready competitor comparison matrix to the report and Streamlit view.
 Phase 2H adds an evidence audit / citation coverage map for matrix rows,
 summary claims, feedback themes, and opportunity/risk findings. Phase 2I adds
-optional custom project context fields to Streamlit and CLI custom runs.
+optional custom project context fields to Streamlit and CLI custom runs. Phase
+2J adds evidence-backed recommendation candidates after opportunities/risks and
+before the evidence audit.
 
 ![Streamlit demo](docs/assets/streamlit-demo.png)
 
 - [Read the sample Markdown report](docs/sample_report.md)
-- [Review the Phase 2I architecture](docs/architecture.md)
+- [Review the Phase 2J architecture](docs/architecture.md)
 - [Review the interview positioning and FAQ](docs/project-positioning.md)
 
 ## Features
@@ -65,13 +71,17 @@ optional custom project context fields to Streamlit and CLI custom runs.
 - Uses deterministic keyword rules to derive player-feedback themes.
 - Derives deterministic opportunities and risks from supported competitor and
   feedback evidence.
+- Produces deterministic recommendation candidates from already validated
+  opportunities/risks and their supporting evidence.
 - Renders a deterministic evidence audit / citation coverage map from already
-  validated matrix rows, summary claims, themes, and opportunity/risk findings.
-- Labels themes, sentiment, opportunities, and risks as `analysis/inference`,
-  not observed facts, recommendations, or representative measurements.
+  validated matrix rows, summary claims, themes, opportunity/risk findings, and
+  recommendation candidates.
+- Labels themes, sentiment, opportunities, risks, and recommendation candidates
+  as `analysis/inference`, not observed facts, final strategy, or representative
+  measurements.
 - Validates citations before rendering or exporting results.
 - Displays the result in Streamlit and exports Markdown plus schema-versioned
-  JSON (`2e.1`).
+  JSON (`2j.1`).
 - Provides a thin CLI for sample and custom runs over the same application
   service.
 - Keeps automated tests offline, including fake-client tests for the optional
@@ -97,14 +107,18 @@ Custom title/context + uploaded CSV/TXT
     -> validate feedback citations
     -> deterministic opportunities/risks analysis
     -> validate opportunity/risk citations against cmp-* and fb-* evidence
-    -> render cited Markdown with user-supplied context, evidence audit, and validated JSON 2e.1
+    -> deterministic recommendation-candidate analysis
+    -> validate recommendation-candidate citations against cmp-* and fb-* evidence
+    -> derive evidence audit / citation coverage map from validated outputs
+    -> render cited Markdown with user-supplied context, recommendation candidates, evidence audit, and validated JSON 2j.1
     -> Streamlit review/download or CLI file output
 ```
 
 This structure keeps the delivery layers thin and makes the analysis service,
 provider boundary, competitor matrix derivation, evidence validation,
-deterministic opportunity/risk analysis, citation coverage rendering, and export
-contracts testable without Streamlit, CLI subprocesses, or network access.
+deterministic opportunity/risk analysis, deterministic recommendation-candidate
+analysis, citation coverage rendering, and export contracts testable without
+Streamlit, CLI subprocesses, or network access.
 
 ## Run locally
 
@@ -120,15 +134,17 @@ python -m streamlit run src/game_market_intel/ui/streamlit_app.py
 Keep **Bundled sample** selected and choose **Run sample analysis** for the
 existing Hades demo. Select **Custom upload** to provide a title, optional
 project context fields, and two UTF-8 files. Both modes show the competitor
-comparison matrix, cited competitor
-summary, deterministic player-feedback themes, evidence-backed opportunities and
-risks, an evidence audit / citation coverage map, normalized evidence, and
-Markdown and JSON downloads.
+comparison matrix, cited competitor summary, deterministic player-feedback
+themes, evidence-backed opportunities and risks, recommendation candidates, an
+evidence audit / citation coverage map, normalized evidence, and Markdown and
+JSON downloads.
 
 ### CLI usage
 
 The CLI is a thin delivery layer over the same application service. It adds no
-interactive prompts, persistence, scraping, or separate analysis logic.
+interactive prompts, persistence, scraping, or separate analysis logic. Existing
+commands automatically include recommendation candidates in Markdown and JSON;
+no new CLI arguments are required.
 
 ```powershell
 python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
@@ -159,8 +175,9 @@ store the explicit value `Not supplied by custom upload`. The Markdown report
 shows those fields in a `Project context (user-supplied)` section so they are
 read as scoping context, not observed market facts. Valid feedback that does not
 match the current fixed English keyword rules returns an actionable no-theme
-message. Opportunity/risk analysis returns only supported findings and may be
-empty if no deterministic rule is supported by the supplied evidence.
+message. Opportunity/risk and recommendation-candidate analysis returns only
+supported findings and may be empty if no deterministic rule is supported by the
+supplied evidence.
 
 ## Provider modes
 
@@ -187,27 +204,28 @@ OPENAI_MODEL=
 OpenAI mode must be selected explicitly. Missing configuration produces an
 actionable error and never silently falls back to mock. The adapter summarizes
 only the supplied competitor records; it does not browse or collect live data.
-Player-feedback themes and opportunities/risks remain deterministic in both
-provider modes. Never commit `.env` or include credentials in screenshots,
-reports, or JSON exports.
+Player-feedback themes, opportunities/risks, and recommendation candidates
+remain deterministic in both provider modes. Never commit `.env` or include
+credentials in screenshots, reports, or JSON exports.
 
 ## Evidence and output contracts
 
 Every generated competitor claim must resolve to a normalized `cmp-*` record.
 Every feedback theme must resolve to at least one `fb-*` record. Every
 competitor comparison matrix row is derived from a normalized competitor record
-and displays that record's `cmp-*` evidence ID. Every opportunity/risk item must
-resolve to at least one normalized `cmp-*` or `fb-*` evidence ID. Unknown
-evidence IDs fail at the application-service boundary instead of appearing in
-the report.
+and displays that record's `cmp-*` evidence ID. Every opportunity/risk item and
+recommendation candidate must resolve to at least one normalized `cmp-*` or
+`fb-*` evidence ID. Unknown evidence IDs fail at the application-service
+boundary instead of appearing in the report or JSON export.
 
-The JSON export uses schema version `2e.1` and contains normalized inputs,
+The JSON export uses schema version `2j.1` and contains normalized inputs,
 including the target-game project context fields, competitor summary,
-player-feedback themes, opportunities and risks, safe provider metadata,
-generation timestamp, and rendered Markdown. The evidence audit and project
-context section are rendered in Markdown and Streamlit from existing fields, so
-they do not add new JSON fields or change the `2e.1` schema. The explicit schema
-has no credential or secret fields.
+player-feedback themes, opportunities and risks, recommendation candidates, safe
+provider metadata, generation timestamp, and rendered Markdown. The evidence
+audit and project context section are rendered in Markdown and Streamlit from
+validated fields; recommendation candidates are included as a structured JSON
+field because they are part of the explicit export contract. The schema has no
+credential or secret fields.
 
 ## Quality checks
 
@@ -224,17 +242,18 @@ with fake clients and structured-output fixtures.
 ## Scope and limitations
 
 The bundled inputs are illustrative, and custom uploads remain bounded
-user-supplied datasets; neither should be treated as statistically representative.
-Supplied project context is scoping information, not external market research.
-Player themes use fixed English keyword rules and should be read as reproducible
-analysis signals, not market measurements. Opportunity/risk findings are also
-bounded deterministic analysis/inference; they are not recommendations, GTM
-strategy, localization advice, or market sizing. The evidence audit is a
-citation coverage map, not input quality scoring, upload diagnostics, or
-dataset readiness scoring.
+user-supplied datasets; neither should be treated as statistically
+representative. Supplied project context is scoping information, not external
+market research. Player themes use fixed English keyword rules and should be
+read as reproducible analysis signals, not market measurements. Opportunity/risk
+findings and recommendation candidates are bounded deterministic
+analysis/inference; they are not GTM strategy, localization advice, market
+sizing, guaranteed business recommendations, or representative market claims.
+The evidence audit is a citation coverage map, not input quality scoring, upload
+diagnostics, or dataset readiness scoring.
 
 The current project intentionally excludes LangGraph, LangChain, LlamaIndex,
-vector databases, FastAPI, Docker, live scraping, input quality scoring,
-recommendations, GTM strategy, localization advice, market sizing,
+vector databases, FastAPI, Docker, live scraping, input quality scoring, full
+strategy recommendations, GTM strategy, localization advice, market sizing,
 production deployment, background jobs, and multi-user authentication. Those are
 not implied by the repository name or the longer-term MVP planning notes.

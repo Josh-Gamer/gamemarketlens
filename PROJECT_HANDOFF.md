@@ -63,6 +63,10 @@ Completed milestones:
   custom runs, rendered as user-supplied context rather than observed market
   facts; represented through existing `normalized_inputs.game` fields;
   unchanged JSON schema `2e.1`; offline tests.
+- **Phase 2J:** deterministic evidence-backed recommendation candidates derived
+  from already validated opportunities/risks, service-level `cmp-*`/`fb-*`
+  citation validation, Markdown/Streamlit/CLI display, evidence-audit rows,
+  JSON schema version `2j.1`, documentation, and offline tests.
 
 Known tags:
 
@@ -82,8 +86,10 @@ coverage in implementation commit `155a74c`; JSON schema remains `2e.1`. No
 Phase 2H tag has been created. Phase 2I added custom project context fields in
 implementation commit `df572eead939b727607d225166f4cc235909f43a`; it has been
 fast-forward merged into `main` and pushed to `origin/main`. JSON schema remains
-`2e.1`. No Phase 2I tag has been created. No additional implementation slice is
-currently approved after Phase 2I.
+`2e.1`. No Phase 2I tag has been created. Phase 2J has been completed in branch
+`codex/phase-2j-recommendation-candidates`; it has not been committed, merged,
+pushed, or tagged in this session. JSON schema is now `2j.1`. No additional
+implementation slice is currently approved after Phase 2J.
 
 Confirm current Git branch and tag state separately in each future session.
 
@@ -105,9 +111,11 @@ Custom title/context + bounded CSV/TXT uploads or file paths
     -> validate feedback citations
     -> deterministic opportunities/risks analysis
     -> validate opportunity/risk citations against cmp-* and fb-* evidence
+    -> deterministic recommendation-candidate analysis
+    -> validate recommendation-candidate citations against cmp-* and fb-* evidence
     -> derive evidence audit / citation coverage map from validated outputs
-    -> render cited Markdown with user-supplied project context, competitor matrix, and evidence audit
-    -> serialize validated JSON 2e.1
+    -> render cited Markdown with user-supplied project context, competitor matrix, recommendation candidates, and evidence audit
+    -> serialize validated JSON 2j.1
     -> display/download in Streamlit or write files from the CLI
 ```
 
@@ -116,9 +124,9 @@ project/game title, optional target market, platforms, genre, audience, business
 question, competitor CSV, and player-feedback TXT in **Custom upload** mode. The
 CLI supports the same bundled-sample path and a bounded custom path using
 explicit CSV/TXT file paths plus equivalent optional context flags. Both delivery
-layers include project context, the competitor matrix, and evidence audit through
-shared analysis/report helpers. Neither delivery layer persists projects or
-provides a full project editor.
+layers include project context, the competitor matrix, recommendation
+candidates, and evidence audit through shared analysis/report helpers. Neither
+delivery layer persists projects or provides a full project editor.
 
 ## Provider behavior
 
@@ -128,9 +136,10 @@ provides a full project editor.
    error; the application does not silently switch to mock.
 4. The OpenAI adapter summarizes only the bounded normalized competitor
    records. It does not browse, scrape, or collect live research.
-5. Player-feedback themes and opportunities/risks remain deterministic in both
-   provider modes.
-6. Automated tests use fake clients and do not call live APIs.
+5. Player-feedback themes, opportunities/risks, and recommendation candidates
+   remain deterministic in both provider modes.
+6. Recommendation candidates are not provider-generated and do not call OpenAI.
+7. Automated tests use fake clients and do not call live APIs.
 
 ## Evidence and output contracts
 
@@ -140,24 +149,27 @@ provides a full project editor.
   before report rendering or export.
 - Opportunity/risk findings are validated against the union of normalized
   `cmp-*` and `fb-*` evidence before report rendering or export.
+- Recommendation candidates are validated against the union of normalized
+  `cmp-*` and `fb-*` evidence before report rendering or export.
 - Competitor comparison matrix rows are derived from normalized competitor
   records and display resolvable `cmp-*` evidence IDs.
 - Evidence audit rows are derived from matrix rows, competitor-summary claims,
-  player-feedback themes, and opportunity/risk findings after citation
-  validation, and each audit citation resolves to normalized `cmp-*` or `fb-*`
-  evidence.
-- Player themes, sentiment, opportunities, and risks are labeled as
-  `analysis/inference`, not observed facts, recommendations, market sizing, or
+  player-feedback themes, opportunity/risk findings, and recommendation
+  candidates after citation validation, and each audit citation resolves to
+  normalized `cmp-*` or `fb-*` evidence.
+- Player themes, sentiment, opportunities, risks, and recommendation candidates
+  are labeled as `analysis/inference`, not observed facts, GTM strategy,
+  localization advice, market sizing, guaranteed business recommendations, or
   representative measurements.
 - Custom project context is rendered as user-supplied scoping information, not
   observed market facts or external research.
 - Markdown output includes an evidence register.
-- JSON output uses schema version `2e.1` and contains normalized inputs,
+- JSON output uses schema version `2j.1` and contains normalized inputs,
   including the existing target-game project context fields, analysis results,
-  opportunities and risks, safe provider metadata, generation time, and rendered
-  Markdown. The matrix, evidence audit, and project context section are treated
-  as derived rendering from normalized inputs and existing analysis outputs, not
-  as new JSON export fields.
+  opportunities and risks, recommendation candidates, safe provider metadata,
+  generation time, and rendered Markdown. The matrix, evidence audit, and
+  project context section are treated as derived rendering from validated fields,
+  not as separate JSON export fields.
 - JSON contracts do not contain fields for API keys, tokens, `.env` contents,
   or other credentials.
 
@@ -167,10 +179,11 @@ The application is a modular monolith. Streamlit and the CLI are thin delivery
 layers over `run_sample_analysis()` and `run_custom_analysis()` in the
 application service. Both delegate to one typed orchestration core. Ingestion,
 custom context validation, normalization, provider selection, evidence
-validation, deterministic analysis, citation coverage rendering, report
-rendering, and export remain separate modules with typed boundaries.
+validation, deterministic recommendation-candidate analysis, citation coverage
+rendering, report rendering, and export remain separate modules with typed
+boundaries.
 
-See [docs/architecture.md](docs/architecture.md) for the current Phase 2I flow.
+See [docs/architecture.md](docs/architecture.md) for the current Phase 2J flow.
 
 ## What is not implemented
 
@@ -179,7 +192,7 @@ The repository does not currently implement:
 - a full project editor or unbounded arbitrary input;
 - local project persistence;
 - input quality scoring, upload quality diagnostics, or dataset readiness scoring;
-- recommendations, GTM strategy, localization advice, or market sizing;
+- full strategy recommendations, GTM strategy, localization advice, or market sizing;
 - live scraping or paid data integrations;
 - LangGraph, LangChain, or LlamaIndex;
 - a vector database or general-purpose RAG infrastructure;
@@ -194,9 +207,10 @@ Do not describe proposed or deferred items as current capabilities.
 - `README.md`: public project overview, demo, setup, CLI usage, provider modes,
   and scope.
 - `docs/architecture.md`: current runtime workflow, custom context handling,
-  evidence audit, and module boundaries.
+  recommendation candidates, evidence audit, and module boundaries.
 - `docs/sample_report.md`: canonical default-mock Markdown output example with
-  the user-supplied project context section and evidence audit.
+  the user-supplied project context section, recommendation candidates, and
+  evidence audit.
 - `docs/assets/streamlit-demo.png`: default-mock UI screenshot.
 - `docs/project-positioning.md`: interview framing, Chinese practice pitch, and
   FAQ.
@@ -216,10 +230,10 @@ python -m streamlit run src/game_market_intel/ui/streamlit_app.py
 
 Keep **Bundled sample** selected for the existing demo, or select **Custom
 upload** and provide a title, optional project context fields, plus the sample
-CSV/TXT files to exercise the Streamlit path. Default execution should remain in
-mock mode. Use
-`python -m streamlit` on Windows to avoid resolving an unrelated global
-Streamlit installation.
+CSV/TXT files to exercise the Streamlit path. Both modes display recommendation
+candidates and the evidence audit from the shared service. Default execution
+should remain in mock mode. Use `python -m streamlit` on Windows to avoid
+resolving an unrelated global Streamlit installation.
 
 The CLI uses the same application service and provider configuration:
 
@@ -240,7 +254,7 @@ python -m pytest
 git diff --check
 ```
 
-The tests must remain offline. For Phase 2I, also review the ingestion/service/report/UI/CLI
+The tests must remain offline. For Phase 2J, also review the ingestion/service/report/UI/CLI
 diff and public documentation:
 
 ```powershell
@@ -284,6 +298,17 @@ fields. Phase 2I implementation commit
 2I tag has been created. Future sessions should verify current branch and tag
 state separately.
 
+Phase 2J verification passed on 2026-06-29 in branch
+`codex/phase-2j-recommendation-candidates`: ruff format, ruff check, mypy,
+55 offline tests, CLI sample/custom acceptance with recommendation candidates,
+manual JSON schema checks for `2j.1`, evidence audit candidate-row checks, and
+confirmation that no OpenAI call is used for recommendation candidates. A
+non-failing Windows temporary-directory cleanup warning may appear after
+Streamlit tests; use the pytest exit code as authoritative. Phase 2J has not
+been committed, merged, pushed, or tagged in this session. Mock remains the
+default provider. Future sessions should verify current branch and tag state
+separately.
+
 ## Security and privacy
 
 - Never commit `.env` or credentials.
@@ -320,7 +345,7 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No implementation slice after Phase 2I is currently approved. Future work must
+No implementation slice after Phase 2J is currently approved. Future work must
 be scoped and explicitly approved before code changes begin.
 
 ## Interview positioning
@@ -344,16 +369,17 @@ A future session should establish these facts before proposing work:
 
 - Phase 1, Phase 2A, Phase 2B, documentation-only Phase 2C, custom-input
   Phase 2D, deterministic opportunity/risk Phase 2E, thin CLI Phase 2F,
-  Phase 2G competitor matrix, Phase 2H evidence audit, and Phase 2I custom
-  project context fields are complete in project history; verify the current
-  branch for commit/merge/push status.
+  Phase 2G competitor matrix, Phase 2H evidence audit, Phase 2I custom
+  project context fields, and Phase 2J recommendation candidates are complete
+  in project history; verify the current branch for commit/merge/push status.
 - Streamlit defaults to the bundled sample and supports bounded custom uploads
   with optional project context fields.
 - The CLI supports bundled sample and bounded custom CSV/TXT file runs with
   equivalent optional context flags over the same application service.
 - Mock mode remains the default.
 - OpenAI is optional and limited to competitor-summary generation.
-- Schema version is `2e.1`.
+- Recommendation candidates are deterministic and provider-independent.
+- Schema version is `2j.1`.
 - Tests must remain offline.
-- No later implementation slice after Phase 2I is approved by default.
+- No later implementation slice after Phase 2J is approved by default.
 - Planned or deferred capabilities must not be presented as implemented.

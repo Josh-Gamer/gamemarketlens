@@ -7,6 +7,7 @@ from pytest import MonkeyPatch
 from game_market_intel.analysis import (
     analyze_opportunities_and_risks,
     analyze_player_feedback,
+    analyze_recommendation_candidates,
     render_json_export,
 )
 from game_market_intel.ingestion import load_sample_inputs, normalize_inputs
@@ -23,6 +24,9 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
     summary = MockCompetitorSummaryProvider().summarize(project)
     themes = analyze_player_feedback(project.player_feedback)
     opportunities_and_risks = analyze_opportunities_and_risks(project, themes)
+    recommendation_candidates = analyze_recommendation_candidates(
+        project, opportunities_and_risks
+    )
     generated_at = datetime(2026, 6, 23, 8, 0, tzinfo=UTC)
 
     exported = render_json_export(
@@ -30,6 +34,7 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
         summary,
         themes,
         opportunities_and_risks,
+        recommendation_candidates,
         generated_at,
         "# Offline report\n",
     )
@@ -41,16 +46,20 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
         "competitor_summary",
         "player_feedback_themes",
         "opportunities_and_risks",
+        "recommendation_candidates",
         "provider_metadata",
         "generated_at",
         "markdown",
     }
-    assert payload["schema_version"] == "2e.1"
+    assert payload["schema_version"] == "2j.1"
     assert payload["normalized_inputs"]["game"]["name"] == "Hades"
     assert payload["competitor_summary"]["provider"] == "mock"
     assert payload["player_feedback_themes"]
     assert payload["opportunities_and_risks"] == [
         finding.model_dump(mode="json") for finding in opportunities_and_risks
+    ]
+    assert payload["recommendation_candidates"] == [
+        candidate.model_dump(mode="json") for candidate in recommendation_candidates
     ]
     assert payload["provider_metadata"] == {
         "provider": "mock",
@@ -79,6 +88,9 @@ def test_json_export_represents_openai_mode_without_secrets(
     )
     themes = analyze_player_feedback(project.player_feedback)
     opportunities_and_risks = analyze_opportunities_and_risks(project, themes)
+    recommendation_candidates = analyze_recommendation_candidates(
+        project, opportunities_and_risks
+    )
     generated_at = datetime(2026, 6, 23, 8, 0, tzinfo=UTC)
 
     exported = render_json_export(
@@ -86,14 +98,18 @@ def test_json_export_represents_openai_mode_without_secrets(
         summary,
         themes,
         opportunities_and_risks,
+        recommendation_candidates,
         generated_at,
         "# OpenAI report\n",
     )
     payload = json.loads(exported)
 
-    assert payload["schema_version"] == "2e.1"
+    assert payload["schema_version"] == "2j.1"
     assert payload["opportunities_and_risks"] == [
         finding.model_dump(mode="json") for finding in opportunities_and_risks
+    ]
+    assert payload["recommendation_candidates"] == [
+        candidate.model_dump(mode="json") for candidate in recommendation_candidates
     ]
     assert payload["provider_metadata"] == {
         "provider": "openai",

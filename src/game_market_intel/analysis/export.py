@@ -9,6 +9,7 @@ from game_market_intel.models import (
     OpportunityRiskItem,
     PlayerFeedbackTheme,
     ProviderMetadata,
+    RecommendationCandidate,
 )
 
 
@@ -17,16 +18,18 @@ def render_json_export(
     summary: CompetitorSummary,
     themes: tuple[PlayerFeedbackTheme, ...],
     opportunities_and_risks: tuple[OpportunityRiskItem, ...],
+    recommendation_candidates: tuple[RecommendationCandidate, ...],
     generated_at: datetime,
     markdown: str,
 ) -> str:
-    """Serialize the validated Phase 2E contract without reading environment."""
+    """Serialize the validated Phase 2J contract without reading environment."""
 
     export = AnalysisExport(
         normalized_inputs=project,
         competitor_summary=summary,
         player_feedback_themes=themes,
         opportunities_and_risks=opportunities_and_risks,
+        recommendation_candidates=recommendation_candidates,
         provider_metadata=ProviderMetadata(
             provider=summary.provider,
             model=summary.model,
