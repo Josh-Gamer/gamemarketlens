@@ -321,8 +321,11 @@ justifies the operational and conceptual cost.
   display, evidence-audit rows, JSON schema `2j.1` with structured
   `recommendation_candidates`, documentation, and offline tests. Phase 2J
   implementation commit:
-  `b4fd4f697295fa24b56c284512c4f69c7799b43e`. Phase 2J has not been merged,
-  pushed, or tagged.
+  `b4fd4f697295fa24b56c284512c4f69c7799b43e`. Phase 2J branch
+  handoff/status commit:
+  `d0bd6926d1d8ab1b9dad0b632cf582d29f7bf84c`. Phase 2J has been
+  fast-forward merged into `main` and pushed to `origin/main`; no Phase 2J tag
+  has been created.
 
 ## Current approved next slice
 

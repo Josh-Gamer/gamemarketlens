@@ -88,8 +88,12 @@ implementation commit `df572eead939b727607d225166f4cc235909f43a`; it has been
 fast-forward merged into `main` and pushed to `origin/main`. JSON schema remains
 `2e.1`. No Phase 2I tag has been created. Phase 2J has been completed in branch
 `codex/phase-2j-recommendation-candidates` with implementation commit
-`b4fd4f697295fa24b56c284512c4f69c7799b43e`; it has not been merged, pushed, or
-tagged. JSON schema is now `2j.1`. No additional implementation slice is
+`b4fd4f697295fa24b56c284512c4f69c7799b43e` and branch handoff/status commit
+`d0bd6926d1d8ab1b9dad0b632cf582d29f7bf84c`. It has been
+fast-forward merged into `main` and pushed to `origin/main`; latest `main`
+commit before this post-push docs update was
+`d0bd6926d1d8ab1b9dad0b632cf582d29f7bf84c`. JSON schema is now `2j.1`. No
+Phase 2J tag has been created, and no additional implementation slice is
 currently approved after Phase 2J.
 
 Confirm current Git branch and tag state separately in each future session.
@@ -307,9 +311,15 @@ audit candidate-row checks, and confirmation that no OpenAI call is used for
 recommendation candidates. A non-failing Windows temporary-directory cleanup
 warning may appear after Streamlit tests; use the pytest exit code as
 authoritative. Phase 2J implementation commit:
-`b4fd4f697295fa24b56c284512c4f69c7799b43e`. Phase 2J has not been merged,
-pushed, or tagged. Mock remains the default provider. Future sessions should
-verify current branch and tag state separately.
+`b4fd4f697295fa24b56c284512c4f69c7799b43e`. Branch handoff/status commit:
+`d0bd6926d1d8ab1b9dad0b632cf582d29f7bf84c`. After the fast-forward merge
+into `main`, post-merge verification passed with `ruff format --check`,
+`ruff check`, `mypy src`, 55 offline tests, `git diff --check`, and CLI
+sample/custom smoke checks. The Phase 2J commits have been pushed to
+`origin/main`; latest `main` commit before this post-push docs update was
+`d0bd6926d1d8ab1b9dad0b632cf582d29f7bf84c`. No Phase 2J tag has been created.
+Mock remains the default provider. Future sessions should verify current branch
+and tag state separately.
 
 ## Security and privacy
 
@@ -374,8 +384,10 @@ A future session should establish these facts before proposing work:
   Phase 2G competitor matrix, Phase 2H evidence audit, Phase 2I custom
   project context fields, and Phase 2J recommendation candidates are complete
   in project history; Phase 2J implementation commit is
-  `b4fd4f697295fa24b56c284512c4f69c7799b43e`. Verify the current branch for
-  merge/push status.
+  `b4fd4f697295fa24b56c284512c4f69c7799b43e` and branch handoff/status commit
+  is `d0bd6926d1d8ab1b9dad0b632cf582d29f7bf84c`. Phase 2J has been
+  fast-forward merged into `main` and pushed to `origin/main`; no Phase 2J tag
+  has been created.
 - Streamlit defaults to the bundled sample and supports bounded custom uploads
   with optional project context fields.
 - The CLI supports bundled sample and bounded custom CSV/TXT file runs with
