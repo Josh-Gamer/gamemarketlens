@@ -1,4 +1,4 @@
-# Phase 2J Architecture
+# Phase 2K Architecture
 
 ## Current system
 
@@ -17,14 +17,15 @@ competitor comparison matrix derived from normalized competitor records. Phase
 2H added a deterministic evidence audit / citation coverage map rendered from
 already validated outputs and normalized evidence IDs. Phase 2I lets custom
 Streamlit and CLI runs supply bounded target market, platforms, genre, audience,
-and business question context through existing `GameInput` fields. Phase 2J adds
-validated deterministic recommendation candidates after opportunities/risks and
-before evidence audit/report/export. The JSON export schema is `2j.1` because
-`recommendation_candidates` is now a structured export field.
+and business question context through existing `GameInput` fields. Phase 2J adds validated deterministic recommendation candidates after
+opportunities/risks and before evidence audit/report/export. Phase 2K adds the
+same already-derived evidence audit / citation coverage map as a structured JSON
+export field. The JSON export schema is `2k.1` because `evidence_audit` is now
+part of the explicit export contract alongside `recommendation_candidates`.
 
 ## Why not a larger AI stack?
 
-Phase 2J intentionally uses plain Python orchestration instead of LangChain,
+Phase 2K intentionally uses plain Python orchestration instead of LangChain,
 LangGraph, LlamaIndex, a vector database, live scraping, FastAPI, Docker, or
 production infrastructure. The core product question is whether a bounded game
 market-analysis workflow can preserve evidence, validate citations, and produce
@@ -72,9 +73,10 @@ flowchart TD
     RECVALID --> REPORT
     MATRIX --> REPORT
     AUDIT --> REPORT
-    CVALID --> JSON["Validated JSON export 2j.1"]
+    CVALID --> JSON["Validated JSON export 2k.1 with evidence_audit"]
     ORVALID --> JSON
     RECVALID --> JSON
+    AUDIT --> JSON
     REPORT --> UI
     JSON --> UI
     REPORT --> CLI
@@ -110,7 +112,7 @@ flowchart TD
     rendering or export.
 12. The validated result is rendered as cited Markdown with user-supplied
     project context, a competitor matrix, recommendation candidates, and
-    evidence audit, then serialized through the JSON `2j.1` export contract.
+    evidence audit, then serialized through the JSON `2k.1` export contract with structured `evidence_audit`.
 13. Streamlit displays the matrix, analysis, recommendation candidates, evidence
     audit, and download controls; the CLI writes the same Markdown and JSON
     strings to the requested output paths.
@@ -120,7 +122,7 @@ flowchart TD
 | Area | Current responsibility |
 | --- | --- |
 | `ingestion/` | Parse bundled files or bounded uploads and normalize stable evidence records |
-| `models.py` | Define domain, provider-output, result, opportunity/risk, recommendation-candidate, and export schemas |
+| `models.py` | Define domain, provider-output, result, opportunity/risk, recommendation-candidate, evidence-audit export, and export schemas |
 | `llm/` | Define the provider protocol, mock provider, factory, OpenAI adapter, and versioned prompt |
 | `analysis/competitors.py` | Derive display-ready competitor matrix rows from normalized records |
 | `analysis/evidence_audit.py` | Derive citation coverage rows from matrix rows, summary claims, themes, opportunity/risk findings, and recommendation candidates |
@@ -128,7 +130,7 @@ flowchart TD
 | `analysis/opportunities.py` | Produce deterministic opportunity/risk findings from supported evidence |
 | `analysis/recommendations.py` | Produce deterministic recommendation candidates from validated opportunity/risk findings |
 | `analysis/report.py` | Render cited Markdown from validated domain objects |
-| `analysis/export.py` | Build the explicit schema-versioned JSON export |
+| `analysis/export.py` | Build the explicit schema-versioned JSON export, including structured evidence-audit rows from validated outputs |
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
 | `ui/streamlit_app.py` | Select input mode, collect uploads, and display or download results |
 | `cli.py` | Parse non-interactive CLI commands, read/write files, and call the shared service |
@@ -185,8 +187,12 @@ not GTM strategy, localization advice, market sizing, guaranteed business
 recommendations, or representative market claims. The export schema stores safe
 provider metadata: provider, model, prompt version, and offline/online mode.
 Recommendation candidates are included in JSON because they are a structured
-export field in schema `2j.1`. The evidence audit and project context section
-are rendered from validated fields rather than stored as separate JSON fields.
+export field. In schema `2k.1`, the evidence audit is also included as
+structured `evidence_audit` rows with `analysis_output`, `item`,
+`evidence_scope`, and `resolved_evidence_ids`. The audit export is derived from
+already validated outputs and adds no claims; it is not input quality scoring,
+upload diagnostics, or dataset readiness scoring. Project context remains stored
+through existing normalized game fields and rendered as user-supplied context.
 The export does not define fields for API keys, tokens, or `.env` contents, and
 the exporter does not read environment variables.
 

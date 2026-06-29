@@ -4,7 +4,8 @@
 
 An evidence-backed game-market analysis MVP that demonstrates how bounded
 inputs, typed AI boundaries, deterministic analysis, recommendation candidates,
-and inspectable citations can support a practical research workflow.
+structured evidence-audit exports, and inspectable citations can support a
+practical research workflow.
 
 ## What this project demonstrates
 
@@ -19,7 +20,8 @@ and inspectable citations can support a practical research workflow.
   requirement.
 - Trust and traceability: stable evidence IDs, citation validation, explicit
   `analysis/inference` labels, deterministic recommendation candidates, a
-  citation coverage map, and schema-versioned exports make claims inspectable.
+  citation coverage map, structured `evidence_audit` JSON export, and
+  schema-versioned exports make claims inspectable.
 - Delivery discipline: the project was built as small vertical slices with
   offline tests, typed contracts, code review, and explicit exclusions.
 
@@ -44,16 +46,13 @@ and JSON brief. Mock mode is deterministic and offline by default; an optional
 OpenAI provider handles only the competitor-summary step behind the same typed
 interface. A deterministic competitor comparison matrix is derived from
 normalized records, and an evidence audit maps matrix rows and analysis outputs
-back to resolved citations. Player-feedback themes, opportunity/risk signals,
-and recommendation candidates remain deterministic, cited, and clearly labeled
-as analysis/inference rather than observed facts, GTM strategy, localization
+back to resolved citations in both the rendered report and structured JSON
+export. Player-feedback themes, opportunity/risk signals, and recommendation
+candidates remain deterministic, cited, and clearly labeled as
+analysis/inference rather than observed facts, GTM strategy, localization
 advice, or market sizing. I used Codex to accelerate implementation, while I
 controlled product scope, architecture constraints, acceptance criteria, review,
 testing, and delivery.
-
-## Chinese interview pitch
-
-这是一个面向游戏发行和市场分析场景的 AI 产品 MVP。它不是通用聊天机器人，也不做实时爬取；用户提供有限的竞品和玩家反馈输入后，系统会把资料标准化成可追踪的 `cmp-*` 和 `fb-*` evidence IDs，并生成带引用的 Markdown 和 JSON brief。我的重点不是堆 AI 框架，而是验证一个可信的研究工作流：mock 模式默认离线可运行，OpenAI 只作为可选的 competitor-summary provider，玩家反馈主题、机会/风险信号和 Phase 2J 的 recommendation candidates 都保持确定性，并明确标注为 `analysis/inference`。这些 candidates 是基于已验证证据的候选分析输出，不是 GTM strategy、localization advice、market sizing 或保证性的商业建议。这个项目体现的是 AI 产品判断、游戏市场理解、证据链设计、类型边界、离线测试和分阶段交付能力。Codex 帮助我加速实现，但产品方向、范围控制、架构约束、验收标准、代码审查、测试和交付决策都由我负责。
 
 ## Interview FAQ
 
@@ -98,7 +97,8 @@ by the developer.
 
 The app does not hold an open-ended conversation. It runs a bounded analysis
 workflow with structured inputs, typed data contracts, citation validation,
-explicit analysis/inference labels, and exportable Markdown/JSON outputs.
+explicit analysis/inference labels, and exportable Markdown/JSON outputs with
+structured evidence audit coverage.
 
 ## Accurate ownership statement
 

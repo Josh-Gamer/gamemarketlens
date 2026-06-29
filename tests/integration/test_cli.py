@@ -1,9 +1,11 @@
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 from uuid import uuid4
 
 from pytest import MonkeyPatch
@@ -44,7 +46,7 @@ def _remove_output_dir(output_dir: Path) -> None:
         shutil.rmtree(output_dir)
 
 
-def _assert_cli_markdown_has_matrix(markdown: str, payload: dict[str, object]) -> None:
+def _assert_cli_markdown_has_matrix(markdown: str, payload: dict[str, Any]) -> None:
     matrix_start = markdown.index("## Competitor comparison matrix")
     summary_start = markdown.index("## Mock cited competitor summary")
     matrix_section = markdown[matrix_start:summary_start]
@@ -60,6 +62,39 @@ def _assert_cli_markdown_has_matrix(markdown: str, payload: dict[str, object]) -
         assert ", ".join(competitor["differentiators"]) in matrix_section
         assert f"[{evidence_id}]" in matrix_section
         assert f"#### [{evidence_id}]" in markdown
+
+
+def _assert_cli_json_evidence_audit_resolves(payload: dict[str, Any]) -> None:
+    normalized_inputs = payload["normalized_inputs"]
+    available_ids = {
+        item["evidence_id"] for item in normalized_inputs["competitors"]
+    } | {item["evidence_id"] for item in normalized_inputs["player_feedback"]}
+    rows = payload["evidence_audit"]
+
+    assert isinstance(rows, list)
+    assert rows
+    assert {
+        "Competitor matrix row",
+        "Competitor summary claim",
+        "Player-feedback theme",
+        "Opportunity finding",
+        "Risk finding",
+        "Recommendation candidate",
+    } <= {row["analysis_output"] for row in rows}
+    for row in rows:
+        assert set(row) == {
+            "analysis_output",
+            "item",
+            "evidence_scope",
+            "resolved_evidence_ids",
+        }
+        resolved_ids = row["resolved_evidence_ids"]
+        assert resolved_ids
+        assert set(resolved_ids) <= available_ids
+        assert all(
+            re.fullmatch(r"(cmp|fb)-[0-9a-f]{12}", evidence_id)
+            for evidence_id in resolved_ids
+        )
 
 
 def test_cli_sample_writes_markdown_and_json(
@@ -85,7 +120,7 @@ def test_cli_sample_writes_markdown_and_json(
         markdown = markdown_out.read_text(encoding="utf-8")
         payload = json.loads(json_out.read_text(encoding="utf-8"))
         assert "# Hades market intelligence brief" in markdown
-        assert payload["schema_version"] == "2j.1"
+        assert payload["schema_version"] == "2k.1"
         _assert_cli_markdown_has_matrix(markdown, payload)
         assert "## Recommendation candidates (analysis/inference)" in markdown
         assert "## Evidence audit / citation coverage map" in markdown
@@ -93,7 +128,7 @@ def test_cli_sample_writes_markdown_and_json(
         assert "Player-feedback theme" in markdown
         assert "Recommendation candidate" in markdown
         assert payload["recommendation_candidates"]
-        assert "evidence_audit" not in payload
+        _assert_cli_json_evidence_audit_resolves(payload)
         assert payload["markdown"] == markdown
     finally:
         _remove_output_dir(output_dir)
@@ -138,7 +173,7 @@ def test_cli_custom_reuses_existing_analysis_service(
         markdown = markdown_out.read_text(encoding="utf-8")
         payload = json.loads(json_out.read_text(encoding="utf-8"))
         assert "# Custom Hades market intelligence brief" in markdown
-        assert payload["schema_version"] == "2j.1"
+        assert payload["schema_version"] == "2k.1"
         game = payload["normalized_inputs"]["game"]
         assert game["name"] == "Custom Hades"
         assert game["target_market"] == "North America"
@@ -167,7 +202,7 @@ def test_cli_custom_reuses_existing_analysis_service(
         assert "Player-feedback theme" in markdown
         assert "Recommendation candidate" in markdown
         assert payload["recommendation_candidates"]
-        assert "evidence_audit" not in payload
+        _assert_cli_json_evidence_audit_resolves(payload)
         assert payload["markdown"] == markdown
     finally:
         _remove_output_dir(output_dir)

@@ -172,11 +172,11 @@ def main() -> None:
     st.set_page_config(page_title="Game Market Intelligence", layout="wide")
     st.title("Game Market Intelligence")
     st.caption(
-        "Phase 2J: offline mock mode by default, with bundled sample, bounded "
+        "Phase 2K: offline mock mode by default, with bundled sample, bounded "
         "custom uploads, custom project context, a competitor comparison matrix, "
         "deterministic opportunities/risks, recommendation candidates, and an "
-        "evidence audit. OpenAI remains optional and explicitly configured for "
-        "competitor summaries only."
+        "evidence audit with structured JSON export. OpenAI remains optional "
+        "and explicitly configured for competitor summaries only."
     )
 
     input_mode = st.radio(

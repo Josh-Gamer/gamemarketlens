@@ -326,10 +326,17 @@ justifies the operational and conceptual cost.
   `d0bd6926d1d8ab1b9dad0b632cf582d29f7bf84c`. Phase 2J has been
   fast-forward merged into `main` and pushed to `origin/main`; no Phase 2J tag
   has been created.
+- Phase 2K completed on 2026-06-29 in branch
+  `codex/phase-2k-evidence-audit-json-export`: structured JSON export parity
+  for the already-derived evidence audit / citation coverage map, top-level
+  `evidence_audit` rows with validated `cmp-*`/`fb-*` citations, JSON schema
+  `2k.1`, unchanged Markdown/Streamlit audit rendering, unchanged CLI
+  arguments, preserved provider boundaries, and offline tests. Phase 2K has not
+  been committed, merged, pushed, or tagged.
 
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2J.
+No additional implementation slice is currently approved after Phase 2K.
 
 Until another slice is explicitly approved, keep the offline mock provider as
 the default and do not add input quality scoring, upload quality diagnostics,

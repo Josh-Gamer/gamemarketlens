@@ -1,12 +1,13 @@
 """Validated contracts shared across ingestion, analysis, and delivery layers."""
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field
 
 ProviderName = Literal["mock", "openai"]
 ProviderMode = Literal["offline", "online"]
+ResolvedEvidenceId = Annotated[str, Field(pattern=r"^(cmp|fb)-[0-9a-f]{12}$")]
 
 
 class ContractModel(BaseModel):
@@ -112,13 +113,21 @@ class ProviderMetadata(ContractModel):
     mode: ProviderMode
 
 
+class EvidenceAuditExportRow(ContractModel):
+    analysis_output: str = Field(min_length=1)
+    item: str = Field(min_length=1)
+    evidence_scope: str = Field(min_length=1)
+    resolved_evidence_ids: tuple[ResolvedEvidenceId, ...] = Field(min_length=1)
+
+
 class AnalysisExport(ContractModel):
-    schema_version: Literal["2j.1"] = "2j.1"
+    schema_version: Literal["2k.1"] = "2k.1"
     normalized_inputs: NormalizedProject
     competitor_summary: CompetitorSummary
     player_feedback_themes: tuple[PlayerFeedbackTheme, ...] = Field(min_length=1)
     opportunities_and_risks: tuple[OpportunityRiskItem, ...] = ()
     recommendation_candidates: tuple[RecommendationCandidate, ...] = ()
+    evidence_audit: tuple[EvidenceAuditExportRow, ...] = Field(min_length=1)
     provider_metadata: ProviderMetadata
     generated_at: datetime
     markdown: str = Field(min_length=1)

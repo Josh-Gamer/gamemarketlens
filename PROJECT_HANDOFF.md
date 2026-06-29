@@ -67,6 +67,11 @@ Completed milestones:
   from already validated opportunities/risks, service-level `cmp-*`/`fb-*`
   citation validation, Markdown/Streamlit/CLI display, evidence-audit rows,
   JSON schema version `2j.1`, documentation, and offline tests.
+- **Phase 2K:** structured JSON export parity for the already-derived evidence
+  audit / citation coverage map, top-level `evidence_audit` rows with validated
+  `cmp-*`/`fb-*` citations, JSON schema version `2k.1`, unchanged
+  Markdown/Streamlit audit rendering, unchanged CLI arguments, preserved
+  provider boundaries, documentation, and offline tests.
 
 Known tags:
 
@@ -92,9 +97,16 @@ fast-forward merged into `main` and pushed to `origin/main`. JSON schema remains
 `d0bd6926d1d8ab1b9dad0b632cf582d29f7bf84c`. It has been
 fast-forward merged into `main` and pushed to `origin/main`; latest `main`
 commit before this post-push docs update was
-`d0bd6926d1d8ab1b9dad0b632cf582d29f7bf84c`. JSON schema is now `2j.1`. No
-Phase 2J tag has been created, and no additional implementation slice is
-currently approved after Phase 2J.
+`d0bd6926d1d8ab1b9dad0b632cf582d29f7bf84c`. The Phase 2J export schema was `2j.1`. No
+Phase 2J tag has been created.
+
+Phase 2K has been completed in branch
+`codex/phase-2k-evidence-audit-json-export` as an export-contract parity slice:
+it adds structured JSON `evidence_audit` rows derived from the already validated
+evidence audit / citation coverage map, bumps JSON schema to `2k.1`, preserves
+Markdown/Streamlit audit rendering, preserves CLI arguments, and does not change
+provider scope. Phase 2K has not been committed, merged, pushed, or tagged. No
+additional implementation slice is currently approved after Phase 2K.
 
 Confirm current Git branch and tag state separately in each future session.
 
@@ -120,7 +132,7 @@ Custom title/context + bounded CSV/TXT uploads or file paths
     -> validate recommendation-candidate citations against cmp-* and fb-* evidence
     -> derive evidence audit / citation coverage map from validated outputs
     -> render cited Markdown with user-supplied project context, competitor matrix, recommendation candidates, and evidence audit
-    -> serialize validated JSON 2j.1
+    -> serialize validated JSON 2k.1 with structured evidence_audit
     -> display/download in Streamlit or write files from the CLI
 ```
 
@@ -169,12 +181,14 @@ delivery layer persists projects or provides a full project editor.
 - Custom project context is rendered as user-supplied scoping information, not
   observed market facts or external research.
 - Markdown output includes an evidence register.
-- JSON output uses schema version `2j.1` and contains normalized inputs,
-  including the existing target-game project context fields, analysis results,
-  opportunities and risks, recommendation candidates, safe provider metadata,
-  generation time, and rendered Markdown. The matrix, evidence audit, and
-  project context section are treated as derived rendering from validated fields,
-  not as separate JSON export fields.
+- JSON output uses schema version `2k.1` and contains normalized inputs, including
+the existing target-game project context fields, analysis results, opportunities
+and risks, recommendation candidates, structured `evidence_audit`, safe provider
+metadata, generation time, and rendered Markdown. The evidence audit export is a
+citation coverage map derived from already validated matrix rows and analysis
+outputs; it adds no new claims and is not input quality scoring, upload
+diagnostics, or dataset readiness scoring. Project context remains represented
+through existing normalized game fields.
 - JSON contracts do not contain fields for API keys, tokens, `.env` contents,
   or other credentials.
 
@@ -188,7 +202,7 @@ validation, deterministic recommendation-candidate analysis, citation coverage
 rendering, report rendering, and export remain separate modules with typed
 boundaries.
 
-See [docs/architecture.md](docs/architecture.md) for the current Phase 2J flow.
+See [docs/architecture.md](docs/architecture.md) for the current Phase 2K flow.
 
 ## What is not implemented
 
@@ -212,13 +226,13 @@ Do not describe proposed or deferred items as current capabilities.
 - `README.md`: public project overview, demo, setup, CLI usage, provider modes,
   and scope.
 - `docs/architecture.md`: current runtime workflow, custom context handling,
-  recommendation candidates, evidence audit, and module boundaries.
+  recommendation candidates, structured evidence audit export, and module boundaries.
 - `docs/sample_report.md`: canonical default-mock Markdown output example with
   the user-supplied project context section, recommendation candidates, and
   evidence audit.
 - `docs/assets/streamlit-demo.png`: default-mock UI screenshot.
-- `docs/project-positioning.md`: interview framing, Chinese practice pitch, and
-  FAQ.
+- `docs/project-positioning.md`: interview framing, 60-second pitch, FAQ, and
+  design trade-off framing.
 - `AGENTS.md`: contributor contract, architecture guardrails, and approval gate.
 - `PROJECT_HANDOFF.md`: primary continuation context and project status.
 
@@ -235,10 +249,10 @@ python -m streamlit run src/game_market_intel/ui/streamlit_app.py
 
 Keep **Bundled sample** selected for the existing demo, or select **Custom
 upload** and provide a title, optional project context fields, plus the sample
-CSV/TXT files to exercise the Streamlit path. Both modes display recommendation
-candidates and the evidence audit from the shared service. Default execution
-should remain in mock mode. Use `python -m streamlit` on Windows to avoid
-resolving an unrelated global Streamlit installation.
+CSV/TXT files to exercise the Streamlit path. Both modes display recommendation candidates and the evidence audit from the
+shared service; JSON downloads include structured `evidence_audit`. Default
+execution should remain in mock mode. Use `python -m streamlit` on Windows to
+avoid resolving an unrelated global Streamlit installation.
 
 The CLI uses the same application service and provider configuration:
 
@@ -259,7 +273,7 @@ python -m pytest
 git diff --check
 ```
 
-The tests must remain offline. For Phase 2J, also review the ingestion/service/report/UI/CLI
+The tests must remain offline. For Phase 2K, also review the ingestion/service/report/UI/CLI
 diff and public documentation:
 
 ```powershell
@@ -320,6 +334,15 @@ sample/custom smoke checks. The Phase 2J commits have been pushed to
 `d0bd6926d1d8ab1b9dad0b632cf582d29f7bf84c`. No Phase 2J tag has been created.
 Mock remains the default provider. Future sessions should verify current branch
 and tag state separately.
+Phase 2K verification passed on 2026-06-29 in branch
+`codex/phase-2k-evidence-audit-json-export`: `ruff format --check`,
+`ruff check`, `mypy src`, 56 offline tests, `git diff --check`, CLI
+sample/custom acceptance, manual JSON schema checks for `2k.1`, non-empty
+structured `evidence_audit` rows, Markdown evidence audit presence, and
+confirmation that the default mock path remains credential-free. A non-failing
+Windows temporary-directory cleanup warning may appear after Streamlit tests; use
+the pytest exit code as authoritative. Phase 2K has not been committed, merged,
+pushed, or tagged.
 
 ## Security and privacy
 
@@ -357,7 +380,7 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No implementation slice after Phase 2J is currently approved. Future work must
+No implementation slice after Phase 2K is currently approved. Future work must
 be scoped and explicitly approved before code changes begin.
 
 ## Interview positioning
@@ -372,8 +395,7 @@ testing, Git workflow, and final delivery. Codex accelerated implementation but
 did not independently define the product or acceptance bar.
 
 Use [docs/project-positioning.md](docs/project-positioning.md) for the concise
-60-second pitch, Chinese interview practice pitch, FAQ, and design trade-off
-framing.
+60-second pitch, FAQ, and design trade-off framing.
 
 ## Future-session checklist
 
@@ -383,7 +405,9 @@ A future session should establish these facts before proposing work:
   Phase 2D, deterministic opportunity/risk Phase 2E, thin CLI Phase 2F,
   Phase 2G competitor matrix, Phase 2H evidence audit, Phase 2I custom
   project context fields, and Phase 2J recommendation candidates are complete
-  in project history; Phase 2J implementation commit is
+  in project history. Phase 2K structured evidence-audit JSON export is
+  complete in the current branch state but has not been committed, merged,
+  pushed, or tagged. Phase 2J implementation commit is
   `b4fd4f697295fa24b56c284512c4f69c7799b43e` and branch handoff/status commit
   is `d0bd6926d1d8ab1b9dad0b632cf582d29f7bf84c`. Phase 2J has been
   fast-forward merged into `main` and pushed to `origin/main`; no Phase 2J tag
@@ -395,7 +419,7 @@ A future session should establish these facts before proposing work:
 - Mock mode remains the default.
 - OpenAI is optional and limited to competitor-summary generation.
 - Recommendation candidates are deterministic and provider-independent.
-- Schema version is `2j.1`.
+- Schema version is `2k.1`.
 - Tests must remain offline.
-- No later implementation slice after Phase 2J is approved by default.
+- No later implementation slice after Phase 2K is approved by default.
 - Planned or deferred capabilities must not be presented as implemented.

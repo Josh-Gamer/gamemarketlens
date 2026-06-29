@@ -2,19 +2,51 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from pytest import MonkeyPatch
+from pytest import MonkeyPatch, raises
 
 from game_market_intel.analysis import (
     analyze_opportunities_and_risks,
     analyze_player_feedback,
     analyze_recommendation_candidates,
+    build_evidence_citation_audit,
     render_json_export,
 )
 from game_market_intel.ingestion import load_sample_inputs, normalize_inputs
 from game_market_intel.llm import MockCompetitorSummaryProvider
-from game_market_intel.models import CompetitorSummary
+from game_market_intel.models import (
+    CompetitorSummary,
+    NormalizedProject,
+    OpportunityRiskItem,
+    PlayerFeedbackTheme,
+    RecommendationCandidate,
+    SummaryClaim,
+)
 
 SAMPLE_DIR = Path(__file__).resolve().parents[2] / "data" / "sample"
+
+
+def _expected_evidence_audit(
+    project: NormalizedProject,
+    summary: CompetitorSummary,
+    themes: tuple[PlayerFeedbackTheme, ...],
+    opportunities_and_risks: tuple[OpportunityRiskItem, ...],
+    recommendation_candidates: tuple[RecommendationCandidate, ...],
+) -> list[dict[str, object]]:
+    return [
+        {
+            "analysis_output": row.analysis_output,
+            "item": row.item,
+            "evidence_scope": row.evidence_scope,
+            "resolved_evidence_ids": list(row.evidence_ids),
+        }
+        for row in build_evidence_citation_audit(
+            project,
+            summary,
+            themes,
+            opportunities_and_risks,
+            recommendation_candidates,
+        )
+    ]
 
 
 def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> None:
@@ -47,11 +79,12 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
         "player_feedback_themes",
         "opportunities_and_risks",
         "recommendation_candidates",
+        "evidence_audit",
         "provider_metadata",
         "generated_at",
         "markdown",
     }
-    assert payload["schema_version"] == "2j.1"
+    assert payload["schema_version"] == "2k.1"
     assert payload["normalized_inputs"]["game"]["name"] == "Hades"
     assert payload["competitor_summary"]["provider"] == "mock"
     assert payload["player_feedback_themes"]
@@ -61,6 +94,13 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
     assert payload["recommendation_candidates"] == [
         candidate.model_dump(mode="json") for candidate in recommendation_candidates
     ]
+    assert payload["evidence_audit"] == _expected_evidence_audit(
+        project,
+        summary,
+        themes,
+        opportunities_and_risks,
+        recommendation_candidates,
+    )
     assert payload["provider_metadata"] == {
         "provider": "mock",
         "model": "deterministic-mock-v1",
@@ -104,13 +144,20 @@ def test_json_export_represents_openai_mode_without_secrets(
     )
     payload = json.loads(exported)
 
-    assert payload["schema_version"] == "2j.1"
+    assert payload["schema_version"] == "2k.1"
     assert payload["opportunities_and_risks"] == [
         finding.model_dump(mode="json") for finding in opportunities_and_risks
     ]
     assert payload["recommendation_candidates"] == [
         candidate.model_dump(mode="json") for candidate in recommendation_candidates
     ]
+    assert payload["evidence_audit"] == _expected_evidence_audit(
+        project,
+        summary,
+        themes,
+        opportunities_and_risks,
+        recommendation_candidates,
+    )
     assert payload["provider_metadata"] == {
         "provider": "openai",
         "model": "unit-test-model",
@@ -118,3 +165,36 @@ def test_json_export_represents_openai_mode_without_secrets(
         "mode": "online",
     }
     assert credential_marker not in exported
+
+
+def test_json_export_rejects_unknown_evidence_audit_ids() -> None:
+    project = normalize_inputs(*load_sample_inputs(SAMPLE_DIR))
+    mock_summary = MockCompetitorSummaryProvider().summarize(project)
+    summary = CompetitorSummary(
+        overview=mock_summary.overview,
+        claims=(
+            SummaryClaim(
+                text="This invalid claim should not enter JSON.",
+                evidence_ids=("cmp-000000000000",),
+            ),
+        ),
+        provider="mock",
+        model="invalid-audit-fixture",
+        prompt_version="invalid-audit-fixture-v1",
+    )
+    themes = analyze_player_feedback(project.player_feedback)
+    opportunities_and_risks = analyze_opportunities_and_risks(project, themes)
+    recommendation_candidates = analyze_recommendation_candidates(
+        project, opportunities_and_risks
+    )
+
+    with raises(ValueError, match="unknown evidence IDs"):
+        render_json_export(
+            project,
+            summary,
+            themes,
+            opportunities_and_risks,
+            recommendation_candidates,
+            datetime(2026, 6, 23, 8, 0, tzinfo=UTC),
+            "# Invalid report\n",
+        )

@@ -1,6 +1,7 @@
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 from pytest import MonkeyPatch, raises
 
@@ -90,6 +91,44 @@ def _assert_evidence_audit_resolves(result: object) -> None:
     assert "Player-feedback theme" in audit_section
     assert "Opportunity finding" in audit_section
     assert "Risk finding" in audit_section
+    assert "Recommendation candidate" in audit_section
+
+
+def _assert_exported_evidence_audit_resolves(
+    result: Any, exported: dict[str, Any]
+) -> None:
+    available_ids = {item.evidence_id for item in result.project.competitors} | {
+        item.evidence_id for item in result.project.player_feedback
+    }
+    rows = exported["evidence_audit"]
+    assert isinstance(rows, list)
+    assert rows
+
+    output_groups = {row["analysis_output"] for row in rows}
+    assert {
+        "Competitor matrix row",
+        "Competitor summary claim",
+        "Player-feedback theme",
+        "Opportunity finding",
+        "Risk finding",
+        "Recommendation candidate",
+    } <= output_groups
+
+    for row in rows:
+        assert set(row) == {
+            "analysis_output",
+            "item",
+            "evidence_scope",
+            "resolved_evidence_ids",
+        }
+        resolved_ids = row["resolved_evidence_ids"]
+        assert isinstance(resolved_ids, list)
+        assert resolved_ids
+        assert set(resolved_ids) <= available_ids
+        assert all(
+            re.fullmatch(r"(cmp|fb)-[0-9a-f]{12}", evidence_id)
+            for evidence_id in resolved_ids
+        )
 
 
 def _assert_recommendation_candidates_resolve(result: object) -> None:
@@ -181,10 +220,11 @@ def test_sample_analysis_produces_cited_offline_exports(
         result.markdown
     )
     assert "no live research or external API call was performed" in result.markdown
-    assert exported["schema_version"] == "2j.1"
+    assert exported["schema_version"] == "2k.1"
     assert exported["normalized_inputs"] == result.project.model_dump(mode="json")
     _assert_competitor_matrix_resolves(result)
     _assert_evidence_audit_resolves(result)
+    _assert_exported_evidence_audit_resolves(result, exported)
     _assert_recommendation_candidates_resolve(result)
     assert exported["competitor_summary"] == result.summary.model_dump(mode="json")
     assert exported["player_feedback_themes"] == [
@@ -214,8 +254,9 @@ def test_sample_analysis_supports_openai_metadata_without_network() -> None:
     assert "no live research or external API call was performed" not in result.markdown
     _assert_competitor_matrix_resolves(result)
     _assert_evidence_audit_resolves(result)
+    _assert_exported_evidence_audit_resolves(result, exported)
     _assert_recommendation_candidates_resolve(result)
-    assert exported["schema_version"] == "2j.1"
+    assert exported["schema_version"] == "2k.1"
     assert exported["opportunities_and_risks"] == [
         finding.model_dump(mode="json") for finding in result.opportunities_and_risks
     ]
@@ -297,8 +338,9 @@ def test_custom_analysis_reuses_offline_pipeline(
     assert "Not supplied by custom upload" in result.markdown
     _assert_competitor_matrix_resolves(result)
     _assert_evidence_audit_resolves(result)
+    _assert_exported_evidence_audit_resolves(result, exported)
     _assert_recommendation_candidates_resolve(result)
-    assert exported["schema_version"] == "2j.1"
+    assert exported["schema_version"] == "2k.1"
     assert exported["normalized_inputs"] == result.project.model_dump(mode="json")
     assert exported["opportunities_and_risks"] == [
         finding.model_dump(mode="json") for finding in result.opportunities_and_risks
@@ -352,7 +394,7 @@ def test_custom_analysis_renders_supplied_project_context(
     assert "- Target market: North America" in result.markdown
     assert "- Platforms: PC, Nintendo Switch, PlayStation, Xbox" in result.markdown
     assert "not observed market facts" in result.markdown
-    assert exported["schema_version"] == "2j.1"
+    assert exported["schema_version"] == "2k.1"
     assert exported["normalized_inputs"]["game"] == result.project.game.model_dump(
         mode="json"
     )

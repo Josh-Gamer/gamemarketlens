@@ -15,11 +15,13 @@ comparison matrix derived from normalized records. Phase 2H adds a deterministic
 evidence audit that maps rendered analysis outputs back to resolved `cmp-*` and
 `fb-*` evidence IDs. Phase 2I lets custom Streamlit and CLI runs supply bounded
 target market, platforms, genre, audience, and business question context through
-existing project fields. Phase 2J adds deterministic evidence-backed
-recommendation candidates derived from already validated findings. They are
-analysis/inference candidates, not GTM strategy, localization advice, market
-sizing, or guaranteed business recommendations. No live research, scraping, or
-external data collection is performed.
+existing project fields. Phase 2J adds deterministic evidence-backed recommendation candidates derived
+from already validated findings. Phase 2K adds the same evidence audit /
+citation coverage map as a structured JSON export field with schema version
+`2k.1`. Recommendation candidates are analysis/inference candidates, not GTM
+strategy, localization advice, market sizing, or guaranteed business
+recommendations. No live research, scraping, or external data collection is
+performed.
 
 ## Portfolio snapshot
 
@@ -30,8 +32,8 @@ external data collection is performed.
   resolve.
 - **Current demo:** bundled Hades sample plus bounded custom CSV/TXT uploads
   with optional project context fields, rendered in Streamlit or run from a thin
-  CLI with Markdown and JSON `2j.1` exports, recommendation candidates, and a
-  Markdown/Streamlit citation coverage map.
+  CLI with Markdown and JSON `2k.1` exports, structured `evidence_audit`,
+  recommendation candidates, and a Markdown/Streamlit/JSON citation coverage map.
 - **Delivery discipline:** mock mode works without credentials; optional OpenAI
   is limited to competitor summaries; automated tests stay offline.
 
@@ -48,12 +50,13 @@ Phase 2H adds an evidence audit / citation coverage map for matrix rows,
 summary claims, feedback themes, and opportunity/risk findings. Phase 2I adds
 optional custom project context fields to Streamlit and CLI custom runs. Phase
 2J adds evidence-backed recommendation candidates after opportunities/risks and
-before the evidence audit.
+before the evidence audit. Phase 2K exports that already-rendered evidence audit
+as structured JSON without adding new analysis claims.
 
 ![Streamlit demo](docs/assets/streamlit-demo.png)
 
 - [Read the sample Markdown report](docs/sample_report.md)
-- [Review the Phase 2J architecture](docs/architecture.md)
+- [Review the Phase 2K architecture](docs/architecture.md)
 - [Review the interview positioning and FAQ](docs/project-positioning.md)
 
 ## Features
@@ -75,13 +78,13 @@ before the evidence audit.
   opportunities/risks and their supporting evidence.
 - Renders a deterministic evidence audit / citation coverage map from already
   validated matrix rows, summary claims, themes, opportunity/risk findings, and
-  recommendation candidates.
+  recommendation candidates, and includes the same map as structured JSON.
 - Labels themes, sentiment, opportunities, risks, and recommendation candidates
   as `analysis/inference`, not observed facts, final strategy, or representative
   measurements.
 - Validates citations before rendering or exporting results.
 - Displays the result in Streamlit and exports Markdown plus schema-versioned
-  JSON (`2j.1`).
+  JSON (`2k.1`) with structured `evidence_audit`.
 - Provides a thin CLI for sample and custom runs over the same application
   service.
 - Keeps automated tests offline, including fake-client tests for the optional
@@ -110,7 +113,7 @@ Custom title/context + uploaded CSV/TXT
     -> deterministic recommendation-candidate analysis
     -> validate recommendation-candidate citations against cmp-* and fb-* evidence
     -> derive evidence audit / citation coverage map from validated outputs
-    -> render cited Markdown with user-supplied context, recommendation candidates, evidence audit, and validated JSON 2j.1
+    -> render cited Markdown with user-supplied context, recommendation candidates, evidence audit, and validated JSON 2k.1 with structured evidence_audit
     -> Streamlit review/download or CLI file output
 ```
 
@@ -143,8 +146,8 @@ JSON downloads.
 
 The CLI is a thin delivery layer over the same application service. It adds no
 interactive prompts, persistence, scraping, or separate analysis logic. Existing
-commands automatically include recommendation candidates in Markdown and JSON;
-no new CLI arguments are required.
+commands automatically include recommendation candidates in Markdown and JSON and
+include structured `evidence_audit` in JSON; no new CLI arguments are required.
 
 ```powershell
 python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
@@ -218,14 +221,14 @@ recommendation candidate must resolve to at least one normalized `cmp-*` or
 `fb-*` evidence ID. Unknown evidence IDs fail at the application-service
 boundary instead of appearing in the report or JSON export.
 
-The JSON export uses schema version `2j.1` and contains normalized inputs,
+The JSON export uses schema version `2k.1` and contains normalized inputs,
 including the target-game project context fields, competitor summary,
-player-feedback themes, opportunities and risks, recommendation candidates, safe
-provider metadata, generation timestamp, and rendered Markdown. The evidence
-audit and project context section are rendered in Markdown and Streamlit from
-validated fields; recommendation candidates are included as a structured JSON
-field because they are part of the explicit export contract. The schema has no
-credential or secret fields.
+player-feedback themes, opportunities and risks, recommendation candidates,
+structured `evidence_audit`, safe provider metadata, generation timestamp, and
+rendered Markdown. The `evidence_audit` field is a citation coverage map
+derived from already validated matrix rows and analysis outputs; it adds no new
+claims and is not input quality scoring, upload diagnostics, or dataset
+readiness scoring. The schema has no credential or secret fields.
 
 ## Quality checks
 
