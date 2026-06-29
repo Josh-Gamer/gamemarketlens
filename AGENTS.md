@@ -331,8 +331,10 @@ justifies the operational and conceptual cost.
   for the already-derived evidence audit / citation coverage map, top-level
   `evidence_audit` rows with validated `cmp-*`/`fb-*` citations, JSON schema
   `2k.1`, unchanged Markdown/Streamlit audit rendering, unchanged CLI
-  arguments, preserved provider boundaries, and offline tests. Phase 2K has not
-  been committed, merged, pushed, or tagged.
+  arguments, preserved provider boundaries, and offline tests. Phase 2K
+  implementation commit:
+  `51b76403bfb5922fc0db11ae57ae257e85c80802`. Phase 2K has not been
+  merged, pushed, or tagged.
 
 ## Current approved next slice
 
