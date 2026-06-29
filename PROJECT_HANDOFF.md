@@ -73,10 +73,11 @@ Completed milestones:
   Markdown/Streamlit audit rendering, unchanged CLI arguments, preserved
   provider boundaries, documentation, and offline tests. Implementation commit:
   `51b76403bfb5922fc0db11ae57ae257e85c80802`. Branch status/docs commit:
-  `aab1049c59440375b9ed45b1559909f528f09dd9`. Phase 2K has been
-  fast-forward merged into local `main` at
-  `aab1049c59440375b9ed45b1559909f528f09dd9`; it has not been pushed to
-  `origin/main`, and no Phase 2K tag has been created.
+  `aab1049c59440375b9ed45b1559909f528f09dd9`. Merge status commit:
+  `aecadf3baf4e3893777dbded20b75aab280a7789`. Phase 2K has been
+  fast-forward merged into `main`; the Phase 2K commits were pushed to
+  `origin/main` through `aecadf3baf4e3893777dbded20b75aab280a7789`. No
+  Phase 2K tag has been created.
 
 Known tags:
 
@@ -112,11 +113,12 @@ evidence audit / citation coverage map, bumps JSON schema to `2k.1`, preserves
 Markdown/Streamlit audit rendering, preserves CLI arguments, and does not change
 provider scope. Phase 2K implementation commit:
 `51b76403bfb5922fc0db11ae57ae257e85c80802`. Phase 2K branch status/docs
-commit: `aab1049c59440375b9ed45b1559909f528f09dd9`. Phase 2K has been
-fast-forward merged into local `main` at
-`aab1049c59440375b9ed45b1559909f528f09dd9`; it has not been pushed to
-`origin/main`, and no Phase 2K tag has been created. No
-additional implementation slice is currently approved after Phase 2K.
+commit: `aab1049c59440375b9ed45b1559909f528f09dd9`. Phase 2K merge status
+commit: `aecadf3baf4e3893777dbded20b75aab280a7789`. Phase 2K has been
+fast-forward merged into `main`; the Phase 2K commits were pushed to
+`origin/main` through `aecadf3baf4e3893777dbded20b75aab280a7789`. No Phase
+2K tag has been created. No additional implementation slice is currently
+approved after Phase 2K.
 
 Confirm current Git branch and tag state separately in each future session.
 
@@ -361,8 +363,9 @@ with `.\.venv\Scripts\python.exe -m ruff format --check .`,
 `.\.venv\Scripts\python.exe -m ruff check .`,
 `.\.venv\Scripts\python.exe -m mypy src`,
 `.\.venv\Scripts\python.exe -m pytest` reporting 56 passed tests, and
-`git diff --check`. Phase 2K has not been pushed to `origin/main`, and no Phase
-2K tag has been created.
+`git diff --check`. The Phase 2K commits were pushed to `origin/main` through
+`aecadf3baf4e3893777dbded20b75aab280a7789`. No Phase 2K tag has been
+created.
 
 ## Security and privacy
 
@@ -428,10 +431,11 @@ A future session should establish these facts before proposing work:
   in project history. Phase 2K structured evidence-audit JSON export is
   complete with implementation commit
   `51b76403bfb5922fc0db11ae57ae257e85c80802` and branch status/docs commit
-  `aab1049c59440375b9ed45b1559909f528f09dd9`; it has been fast-forward merged
-  into local `main` at `aab1049c59440375b9ed45b1559909f528f09dd9`, has not
-  been pushed to `origin/main`, and no Phase 2K tag has been created. Phase 2J
-  implementation commit is
+  `aab1049c59440375b9ed45b1559909f528f09dd9` and merge status commit
+  `aecadf3baf4e3893777dbded20b75aab280a7789`; it has been fast-forward merged
+  into `main`, and the Phase 2K commits were pushed to `origin/main` through
+  `aecadf3baf4e3893777dbded20b75aab280a7789`. No Phase 2K tag has been
+  created. Phase 2J implementation commit is
   `b4fd4f697295fa24b56c284512c4f69c7799b43e` and branch handoff/status commit
   is `d0bd6926d1d8ab1b9dad0b632cf582d29f7bf84c`. Phase 2J has been
   fast-forward merged into `main` and pushed to `origin/main`; no Phase 2J tag

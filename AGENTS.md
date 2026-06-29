@@ -334,10 +334,11 @@ justifies the operational and conceptual cost.
   arguments, preserved provider boundaries, and offline tests. Phase 2K
   implementation commit:
   `51b76403bfb5922fc0db11ae57ae257e85c80802`. Phase 2K branch status/docs
-  commit: `aab1049c59440375b9ed45b1559909f528f09dd9`. Phase 2K has been
-  fast-forward merged into local `main` at
-  `aab1049c59440375b9ed45b1559909f528f09dd9`; it has not been pushed to
-  `origin/main`, and no Phase 2K tag has been created.
+  commit: `aab1049c59440375b9ed45b1559909f528f09dd9`. Phase 2K merge status
+  commit: `aecadf3baf4e3893777dbded20b75aab280a7789`. Phase 2K has been
+  fast-forward merged into `main`; the Phase 2K commits were pushed to
+  `origin/main` through `aecadf3baf4e3893777dbded20b75aab280a7789`. No
+  Phase 2K tag has been created.
 
 ## Current approved next slice
 
