@@ -333,8 +333,11 @@ justifies the operational and conceptual cost.
   `2k.1`, unchanged Markdown/Streamlit audit rendering, unchanged CLI
   arguments, preserved provider boundaries, and offline tests. Phase 2K
   implementation commit:
-  `51b76403bfb5922fc0db11ae57ae257e85c80802`. Phase 2K has not been
-  merged, pushed, or tagged.
+  `51b76403bfb5922fc0db11ae57ae257e85c80802`. Phase 2K branch status/docs
+  commit: `aab1049c59440375b9ed45b1559909f528f09dd9`. Phase 2K has been
+  fast-forward merged into local `main` at
+  `aab1049c59440375b9ed45b1559909f528f09dd9`; it has not been pushed to
+  `origin/main`, and no Phase 2K tag has been created.
 
 ## Current approved next slice
 
