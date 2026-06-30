@@ -364,7 +364,10 @@ justifies the operational and conceptual cost.
   boundaries, documentation, and verification with `ruff format --check`,
   `ruff check`, `mypy src`, 62 offline pytest tests, `git diff --check`,
   CLI sample/custom smoke checks, and manual JSON/Markdown inspection. Phase
-  2M has not been merged, pushed, or tagged.
+  2M implementation commit: `e777840`. Phase 2M has been fast-forward merged
+  into local `main`. At the time of this local merge-status update, Phase 2M
+  had not yet been pushed to `origin/main`. No Phase 2M tag has been created.
+  Future sessions should confirm current push/tag state separately.
 
 ## Current approved next slice
 

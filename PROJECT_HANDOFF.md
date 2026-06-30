@@ -97,7 +97,10 @@ Completed milestones:
   boundaries, documentation, and verification with `ruff format --check`,
   `ruff check`, `mypy src`, 62 offline pytest tests, `git diff --check`,
   CLI sample/custom smoke checks, and manual JSON/Markdown inspection. Phase
-  2M has not been merged, pushed, or tagged.
+  2M implementation commit: `e777840`. Phase 2M has been fast-forward merged
+  into local `main`. At the time of this local merge-status update, Phase 2M
+  had not yet been pushed to `origin/main`. No Phase 2M tag has been created.
+  Future sessions should confirm current push/tag state separately.
 
 Known tags:
 
@@ -158,8 +161,11 @@ Phase 2M is implemented in branch
 it adds top-level JSON `analysis_trace` metadata for the already-rendered
 Markdown Analysis trace, bumps JSON schema to `2m.1`, preserves Markdown
 rendering, preserves CLI arguments, keeps `evidence_audit` as citation coverage
-only, and does not change provider scope. Phase 2M has not been merged,
-pushed, or tagged.
+only, and does not change provider scope. Phase 2M implementation commit:
+`e777840`. Phase 2M has been fast-forward merged into local `main`. At the
+time of this local merge-status update, Phase 2M had not yet been pushed to
+`origin/main`. No Phase 2M tag has been created. Future sessions should
+confirm current push/tag state separately.
 
 Confirm current Git branch and tag state separately in each future session.
 
@@ -457,7 +463,10 @@ passed with the project venv, and manual JSON/Markdown inspection confirmed
 schema `2m.1`, top-level `analysis_trace`, top-level `executive_snapshot`,
 top-level `evidence_audit`, no `analysis_trace` rows in `evidence_audit`, no
 credential/path/raw-provider markers, and unchanged Markdown report sections.
-Phase 2M has not been merged, pushed, or tagged.
+Phase 2M implementation commit: `e777840`. Phase 2M has been fast-forward
+merged into local `main`. At the time of this local merge-status update,
+Phase 2M had not yet been pushed to `origin/main`. No Phase 2M tag has been
+created. Future sessions should confirm current push/tag state separately.
 
 ## Security and privacy
 
@@ -542,8 +551,11 @@ A future session should establish these facts before proposing work:
 - Phase 2M analysis-trace JSON export is implemented in branch
   `codex/phase-2m-analysis-trace-json-export`; it bumps the current JSON schema
   to `2m.1`, adds top-level `analysis_trace`, preserves Markdown/Streamlit/CLI
-  behavior, keeps `evidence_audit` as citation coverage only, and has not been
-  merged, pushed, or tagged.
+  behavior, keeps `evidence_audit` as citation coverage only, and has
+  implementation commit `e777840`. Phase 2M has been fast-forward merged into
+  local `main`. At the time of this local merge-status update, Phase 2M had
+  not yet been pushed to `origin/main`. No Phase 2M tag has been created.
+  Future sessions should confirm current push/tag state separately.
 - Streamlit defaults to the bundled sample and supports bounded custom uploads
   with optional project context fields.
 - The CLI supports bundled sample and bounded custom CSV/TXT file runs with
