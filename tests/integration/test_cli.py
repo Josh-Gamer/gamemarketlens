@@ -1,18 +1,30 @@
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
-from uuid import uuid4
 
 from pytest import MonkeyPatch
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLE_DIR = ROOT / "data" / "sample"
-OUTPUT_ROOT = ROOT / "pytest_cli_outputs"
+CUSTOM_BUSINESS_QUESTION = (
+    "What positioning signals and risks should be considered for a premium "
+    "roguelike launch?"
+)
+SECRET_LIKE_MARKERS = (
+    "OPENAI_API_KEY",
+    ".env",
+    "api_key",
+    "token",
+    "raw_provider",
+    "raw provider",
+    "provider_payload",
+    "raw_response",
+)
+SECRET_LIKE_PATTERNS = (re.compile(r"(?<![A-Za-z])sk-[A-Za-z0-9_-]{8,}"),)
 
 
 def _run_cli(
@@ -29,21 +41,53 @@ def _run_cli(
         [sys.executable, "-m", "game_market_intel.cli", *args],
         cwd=ROOT,
         env=env,
-        capture_output=True,
         text=True,
+        capture_output=True,
         check=False,
     )
 
 
-def _make_output_dir(name: str) -> Path:
-    output_dir = OUTPUT_ROOT / f"{name}-{uuid4().hex}"
-    output_dir.mkdir(parents=True, exist_ok=False)
-    return output_dir
+def _load_cli_outputs(
+    markdown_out: Path,
+    json_out: Path,
+) -> tuple[str, dict[str, Any]]:
+    assert markdown_out.is_file()
+    assert json_out.is_file()
+    assert markdown_out.stat().st_size > 0
+    assert json_out.stat().st_size > 0
+    return (
+        markdown_out.read_text(encoding="utf-8"),
+        json.loads(json_out.read_text(encoding="utf-8")),
+    )
 
 
-def _remove_output_dir(output_dir: Path) -> None:
-    if output_dir.is_relative_to(OUTPUT_ROOT) and output_dir.exists():
-        shutil.rmtree(output_dir)
+def _private_path_markers() -> tuple[str, ...]:
+    paths = (str(ROOT), str(Path.home()))
+    return tuple(
+        marker.lower()
+        for path in paths
+        for marker in (path, path.replace("\\", "\\\\"))
+        if marker
+    ) + (".codex",)
+
+
+def _assert_no_secret_or_private_path_markers(payload: dict[str, Any]) -> None:
+    serialized = json.dumps(payload, ensure_ascii=False, sort_keys=True)
+    serialized_lower = serialized.lower()
+    for marker in SECRET_LIKE_MARKERS:
+        assert marker.lower() not in serialized_lower
+    for pattern in SECRET_LIKE_PATTERNS:
+        assert pattern.search(serialized) is None
+    for marker in _private_path_markers():
+        assert marker not in serialized_lower
+
+
+def _assert_cli_markdown_export_contract(markdown: str) -> None:
+    assert markdown
+    assert "## Analysis trace" in markdown
+    assert "## Executive snapshot" in markdown
+    assert "## Evidence audit / citation coverage map" in markdown
+    assert "## Evidence register" in markdown
 
 
 def _assert_cli_markdown_has_matrix(markdown: str, payload: dict[str, Any]) -> None:
@@ -90,12 +134,38 @@ def _assert_cli_json_evidence_audit_resolves(payload: dict[str, Any]) -> None:
             "evidence_scope",
             "resolved_evidence_ids",
         }
+        audit_text = " ".join(
+            row[field] for field in ("analysis_output", "item", "evidence_scope")
+        ).lower()
+        assert "analysis trace" not in audit_text
+        assert "analysis_trace" not in audit_text
         resolved_ids = row["resolved_evidence_ids"]
         assert resolved_ids
         assert set(resolved_ids) <= available_ids
         assert all(
             re.fullmatch(r"(cmp|fb)-[0-9a-f]{12}", evidence_id)
             for evidence_id in resolved_ids
+        )
+
+
+def _assert_cli_json_executive_snapshot_resolves(payload: dict[str, Any]) -> None:
+    normalized_inputs = payload["normalized_inputs"]
+    available_ids = {
+        item["evidence_id"] for item in normalized_inputs["competitors"]
+    } | {item["evidence_id"] for item in normalized_inputs["player_feedback"]}
+    snapshot = payload["executive_snapshot"]
+
+    assert snapshot["classification"] == "analysis/inference"
+    assert snapshot["items"]
+    assert snapshot["coverage_note"]
+    for item in snapshot["items"]:
+        assert set(item) == {"label", "item_type", "summary", "evidence_ids"}
+        evidence_ids = item["evidence_ids"]
+        assert evidence_ids
+        assert set(evidence_ids) <= available_ids
+        assert all(
+            re.fullmatch(r"(cmp|fb)-[0-9a-f]{12}", evidence_id)
+            for evidence_id in evidence_ids
         )
 
 
@@ -116,190 +186,187 @@ def _assert_cli_json_analysis_trace(payload: dict[str, Any]) -> None:
     }
 
 
+def _assert_cli_json_export_contract(payload: dict[str, Any]) -> None:
+    assert {
+        "schema_version",
+        "analysis_trace",
+        "executive_snapshot",
+        "evidence_audit",
+        "provider_metadata",
+    } <= set(payload)
+    assert payload["schema_version"] == "2m.1"
+    assert payload["provider_metadata"] == {
+        "provider": "mock",
+        "model": payload["competitor_summary"]["model"],
+        "prompt_version": payload["competitor_summary"]["prompt_version"],
+        "mode": "offline",
+    }
+    assert payload["competitor_summary"]["provider"] == "mock"
+    _assert_cli_json_analysis_trace(payload)
+    _assert_cli_json_executive_snapshot_resolves(payload)
+    _assert_cli_json_evidence_audit_resolves(payload)
+    _assert_no_secret_or_private_path_markers(payload)
+
+
 def test_cli_sample_writes_markdown_and_json(
     monkeypatch: MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
-    output_dir = _make_output_dir("sample")
-    try:
-        markdown_out = output_dir / "reports" / "sample.md"
-        json_out = output_dir / "reports" / "sample.json"
+    markdown_out = tmp_path / "reports" / "sample.md"
+    json_out = tmp_path / "reports" / "sample.json"
 
-        completed = _run_cli(
-            [
-                "sample",
-                "--markdown-out",
-                str(markdown_out),
-                "--json-out",
-                str(json_out),
-            ],
-            monkeypatch,
-        )
+    completed = _run_cli(
+        [
+            "sample",
+            "--markdown-out",
+            str(markdown_out),
+            "--json-out",
+            str(json_out),
+        ],
+        monkeypatch,
+    )
 
-        assert completed.returncode == 0, completed.stderr
-        markdown = markdown_out.read_text(encoding="utf-8")
-        payload = json.loads(json_out.read_text(encoding="utf-8"))
-        assert "# Hades market intelligence brief" in markdown
-        assert payload["schema_version"] == "2m.1"
-        _assert_cli_markdown_has_matrix(markdown, payload)
-        assert "## Executive snapshot (analysis/inference)" in markdown
-        assert (
-            markdown.index("## Scope and limitations")
-            < markdown.index("## Executive snapshot (analysis/inference)")
-            < markdown.index("## Competitor comparison matrix")
-        )
-        assert payload["executive_snapshot"]["items"]
-        assert "## Recommendation candidates (analysis/inference)" in markdown
-        assert "## Evidence audit / citation coverage map" in markdown
-        assert "Competitor summary claim" in markdown
-        assert "Player-feedback theme" in markdown
-        assert "Recommendation candidate" in markdown
-        assert payload["recommendation_candidates"]
-        _assert_cli_json_evidence_audit_resolves(payload)
-        _assert_cli_json_analysis_trace(payload)
-        assert payload["markdown"] == markdown
-    finally:
-        _remove_output_dir(output_dir)
+    assert completed.returncode == 0, completed.stderr
+    markdown, payload = _load_cli_outputs(markdown_out, json_out)
+    assert "# Hades market intelligence brief" in markdown
+    _assert_cli_markdown_export_contract(markdown)
+    _assert_cli_markdown_has_matrix(markdown, payload)
+    assert (
+        markdown.index("## Scope and limitations")
+        < markdown.index("## Executive snapshot (analysis/inference)")
+        < markdown.index("## Competitor comparison matrix")
+    )
+    assert "## Recommendation candidates (analysis/inference)" in markdown
+    assert "Competitor summary claim" in markdown
+    assert "Player-feedback theme" in markdown
+    assert "Recommendation candidate" in markdown
+    assert payload["recommendation_candidates"]
+    _assert_cli_json_export_contract(payload)
+    assert payload["markdown"] == markdown
 
 
 def test_cli_custom_reuses_existing_analysis_service(
     monkeypatch: MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
-    output_dir = _make_output_dir("custom")
-    try:
-        markdown_out = output_dir / "custom.md"
-        json_out = output_dir / "custom.json"
+    markdown_out = tmp_path / "custom.md"
+    json_out = tmp_path / "custom.json"
 
-        completed = _run_cli(
-            [
-                "custom",
-                "--title",
-                "Custom Hades",
-                "--target-market",
-                "North America",
-                "--platforms",
-                "PC; Nintendo Switch; PlayStation; Xbox",
-                "--genre",
-                "Action roguelike",
-                "--audience",
-                "Players interested in replayable combat and narrative progression",
-                "--business-question",
-                "What positioning signals should be considered?",
-                "--competitors",
-                str(SAMPLE_DIR / "competitors.csv"),
-                "--feedback",
-                str(SAMPLE_DIR / "player_feedback.txt"),
-                "--markdown-out",
-                str(markdown_out),
-                "--json-out",
-                str(json_out),
-            ],
-            monkeypatch,
-        )
+    completed = _run_cli(
+        [
+            "custom",
+            "--title",
+            "Custom Hades",
+            "--target-market",
+            "North America",
+            "--platforms",
+            "PC; Nintendo Switch; PlayStation; Xbox",
+            "--genre",
+            "Action roguelike",
+            "--audience",
+            "Players interested in replayable combat and narrative progression",
+            "--business-question",
+            CUSTOM_BUSINESS_QUESTION,
+            "--competitors",
+            str(SAMPLE_DIR / "competitors.csv"),
+            "--feedback",
+            str(SAMPLE_DIR / "player_feedback.txt"),
+            "--markdown-out",
+            str(markdown_out),
+            "--json-out",
+            str(json_out),
+        ],
+        monkeypatch,
+    )
 
-        assert completed.returncode == 0, completed.stderr
-        markdown = markdown_out.read_text(encoding="utf-8")
-        payload = json.loads(json_out.read_text(encoding="utf-8"))
-        assert "# Custom Hades market intelligence brief" in markdown
-        assert payload["schema_version"] == "2m.1"
-        game = payload["normalized_inputs"]["game"]
-        assert game["name"] == "Custom Hades"
-        assert game["target_market"] == "North America"
-        assert game["platforms"] == [
-            "PC",
-            "Nintendo Switch",
-            "PlayStation",
-            "Xbox",
-        ]
-        assert game["genre"] == "Action roguelike"
-        assert (
-            game["audience"]
-            == "Players interested in replayable combat and narrative progression"
-        )
-        assert (
-            game["business_question"]
-            == "What positioning signals should be considered?"
-        )
-        assert "## Project context (user-supplied)" in markdown
-        assert "- Target market: North America" in markdown
-        assert "not observed market facts" in markdown
-        _assert_cli_markdown_has_matrix(markdown, payload)
-        assert "## Executive snapshot (analysis/inference)" in markdown
-        assert (
-            markdown.index("## Scope and limitations")
-            < markdown.index("## Executive snapshot (analysis/inference)")
-            < markdown.index("## Competitor comparison matrix")
-        )
-        assert payload["executive_snapshot"]["items"]
-        assert "## Recommendation candidates (analysis/inference)" in markdown
-        assert "## Evidence audit / citation coverage map" in markdown
-        assert "Competitor summary claim" in markdown
-        assert "Player-feedback theme" in markdown
-        assert "Recommendation candidate" in markdown
-        assert payload["recommendation_candidates"]
-        _assert_cli_json_evidence_audit_resolves(payload)
-        _assert_cli_json_analysis_trace(payload)
-        assert payload["markdown"] == markdown
-    finally:
-        _remove_output_dir(output_dir)
+    assert completed.returncode == 0, completed.stderr
+    markdown, payload = _load_cli_outputs(markdown_out, json_out)
+    assert "# Custom Hades market intelligence brief" in markdown
+    game = payload["normalized_inputs"]["game"]
+    assert game["name"] == "Custom Hades"
+    assert game["target_market"] == "North America"
+    assert game["platforms"] == [
+        "PC",
+        "Nintendo Switch",
+        "PlayStation",
+        "Xbox",
+    ]
+    assert game["genre"] == "Action roguelike"
+    assert (
+        game["audience"]
+        == "Players interested in replayable combat and narrative progression"
+    )
+    assert game["business_question"] == CUSTOM_BUSINESS_QUESTION
+    assert "## Project context (user-supplied)" in markdown
+    assert "- Target market: North America" in markdown
+    assert "not observed market facts" in markdown
+    _assert_cli_markdown_export_contract(markdown)
+    _assert_cli_markdown_has_matrix(markdown, payload)
+    assert (
+        markdown.index("## Scope and limitations")
+        < markdown.index("## Executive snapshot (analysis/inference)")
+        < markdown.index("## Competitor comparison matrix")
+    )
+    assert "## Recommendation candidates (analysis/inference)" in markdown
+    assert "Competitor summary claim" in markdown
+    assert "Player-feedback theme" in markdown
+    assert "Recommendation candidate" in markdown
+    assert payload["recommendation_candidates"]
+    _assert_cli_json_export_contract(payload)
+    assert payload["markdown"] == markdown
 
 
 def test_cli_bad_custom_input_path_is_actionable(
     monkeypatch: MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
-    output_dir = _make_output_dir("bad-path")
-    try:
-        missing_csv = output_dir / "missing.csv"
-        completed = _run_cli(
-            [
-                "custom",
-                "--title",
-                "Missing CSV",
-                "--competitors",
-                str(missing_csv),
-                "--feedback",
-                str(SAMPLE_DIR / "player_feedback.txt"),
-                "--markdown-out",
-                str(output_dir / "missing.md"),
-                "--json-out",
-                str(output_dir / "missing.json"),
-            ],
-            monkeypatch,
-        )
+    missing_csv = tmp_path / "missing.csv"
+    completed = _run_cli(
+        [
+            "custom",
+            "--title",
+            "Missing CSV",
+            "--competitors",
+            str(missing_csv),
+            "--feedback",
+            str(SAMPLE_DIR / "player_feedback.txt"),
+            "--markdown-out",
+            str(tmp_path / "missing.md"),
+            "--json-out",
+            str(tmp_path / "missing.json"),
+        ],
+        monkeypatch,
+    )
 
-        assert completed.returncode != 0
-        assert "Could not read competitor CSV" in completed.stderr
-        assert str(missing_csv) in completed.stderr
-    finally:
-        _remove_output_dir(output_dir)
+    assert completed.returncode != 0
+    assert "Could not read competitor CSV" in completed.stderr
+    assert str(missing_csv) in completed.stderr
 
 
 def test_cli_malformed_custom_csv_is_actionable(
     monkeypatch: MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
-    output_dir = _make_output_dir("malformed")
-    try:
-        malformed_csv = output_dir / "malformed.csv"
-        malformed_csv.write_text("name,genre\n", encoding="utf-8")
+    malformed_csv = tmp_path / "malformed.csv"
+    malformed_csv.write_text("name,genre\n", encoding="utf-8")
 
-        completed = _run_cli(
-            [
-                "custom",
-                "--title",
-                "Malformed CSV",
-                "--competitors",
-                str(malformed_csv),
-                "--feedback",
-                str(SAMPLE_DIR / "player_feedback.txt"),
-                "--markdown-out",
-                str(output_dir / "malformed.md"),
-                "--json-out",
-                str(output_dir / "malformed.json"),
-            ],
-            monkeypatch,
-        )
+    completed = _run_cli(
+        [
+            "custom",
+            "--title",
+            "Malformed CSV",
+            "--competitors",
+            str(malformed_csv),
+            "--feedback",
+            str(SAMPLE_DIR / "player_feedback.txt"),
+            "--markdown-out",
+            str(tmp_path / "malformed.md"),
+            "--json-out",
+            str(tmp_path / "malformed.json"),
+        ],
+        monkeypatch,
+    )
 
-        assert completed.returncode != 0
-        assert "missing columns" in completed.stderr
-        assert str(malformed_csv) in completed.stderr
-    finally:
-        _remove_output_dir(output_dir)
+    assert completed.returncode != 0
+    assert "missing columns" in completed.stderr
+    assert str(malformed_csv) in completed.stderr
