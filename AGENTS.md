@@ -398,9 +398,9 @@ justifies the operational and conceptual cost.
   documentation, manual CLI smoke verification, unchanged JSON schema
   `2m.1`, no new CLI arguments or Streamlit behavior, preserved provider
   boundaries, and offline tests. Phase 2O implementation commit:
-  `86bf08cdfb768cf08644f14ecfa1e69e1b12d459`. Phase 2O has been fast-forward merged into local
-  `main`; at the time of this merge-status update, it has not yet been
-  pushed to `origin/main`. No Phase 2O tag has been created.
+  `86bf08cdfb768cf08644f14ecfa1e69e1b12d459`. Phase 2O has been fast-forward merged into main and pushed to
+  origin/main; push result: `d289bf7..c1ad51f main -> main`. No Phase 2O tag has
+  been created. Phase 2O merge-status docs commit: `c1ad51ffbcee0fe44acd5a7e3dac29ac51ce3b9e`.
 
 ## Current approved next slice
 

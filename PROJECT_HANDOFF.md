@@ -124,9 +124,9 @@ Completed milestones:
   smoke verification. Phase 2O keeps JSON schema `2m.1`, adds no CLI
   arguments, adds no Streamlit behavior, changes no provider scope, and changes
   no deterministic analyzer rules. Phase 2O implementation commit:
-  `86bf08cdfb768cf08644f14ecfa1e69e1b12d459`. Phase 2O has been fast-forward merged into local
-  `main`; at the time of this merge-status update, it has not yet been
-  pushed to `origin/main`. No Phase 2O tag has been created.
+  `86bf08cdfb768cf08644f14ecfa1e69e1b12d459`. Phase 2O has been fast-forward merged into main and pushed to
+  origin/main; push result: `d289bf7..c1ad51f main -> main`. No Phase 2O tag has
+  been created.
 
 Known tags:
 
@@ -220,9 +220,9 @@ Markdown/JSON output. JSON schema remains `2m.1`; mock remains the default;
 OpenAI remains optional and competitor-summary only; recommendation candidates,
 executive snapshot, `analysis_trace`, and `evidence_audit` boundaries remain
 unchanged. Phase 2O implementation commit:
-`86bf08cdfb768cf08644f14ecfa1e69e1b12d459`. Phase 2O has been fast-forward merged into local `main`;
-at the time of this merge-status update, it has not yet been pushed to
-`origin/main`. No Phase 2O tag has been created.
+`86bf08cdfb768cf08644f14ecfa1e69e1b12d459`. Phase 2O has been fast-forward merged into `main` and pushed to
+`origin/main`; push result: `d289bf7..c1ad51f main -> main`. No Phase 2O tag has been
+created.
 
 Confirm current Git branch and tag state separately in each future session.
 
@@ -550,7 +550,8 @@ Phase 2O verification passed on 2026-06-30 in branch
 `python -m ruff check .`, `python -m mypy src`, `python -m pytest` reporting
 63 passed tests, targeted CLI integration tests, manual Trails CLI smoke, manual
 JSON/Markdown inspection, and `git diff --check`. JSON schema remains `2m.1`; no
-Phase 2O tag has been created.
+Phase 2O tag has been created. Phase 2O merge-status docs commit:
+`c1ad51ffbcee0fe44acd5a7e3dac29ac51ce3b9e`. Phase 2O push result: `d289bf7..c1ad51f main -> main`.
 
 ## Security and privacy
 
@@ -661,9 +662,8 @@ A future session should establish these facts before proposing work:
   Trails example, and adds CLI regression coverage. JSON schema remains `2m.1`;
   no CLI arguments, Streamlit behavior, provider behavior, analyzer rules, or
   tags were added. Phase 2O implementation commit:
-  `86bf08cdfb768cf08644f14ecfa1e69e1b12d459`; it has been fast-forward merged into local `main` and
-  has not yet been pushed to `origin/main` at the time of this
-  merge-status update.
+  `86bf08cdfb768cf08644f14ecfa1e69e1b12d459`; it has been fast-forward merged into `main` and pushed to
+  `origin/main`; push result: `d289bf7..c1ad51f main -> main`.
 - Streamlit defaults to the bundled sample and supports bounded custom uploads
   with optional project context fields.
 - The CLI supports bundled sample, the checked-in Trails example pack through
