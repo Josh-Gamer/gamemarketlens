@@ -346,9 +346,18 @@ justifies the operational and conceptual cost.
   service-level `cmp-*`/`fb-*` citation validation, Markdown/Streamlit/CLI
   display, evidence-audit snapshot rows, top-level `executive_snapshot` JSON
   export, JSON schema `2l.1`, preserved provider boundaries, documentation, and
-  offline tests in the current branch. Phase 2L is implemented in branch
-  `codex/phase-2l-executive-snapshot` and is pending user-controlled Git
-  follow-through. No Phase 2L merge, push, or tag has been created.
+  offline tests in the current branch. Phase 2L implementation commit:
+  `fd01ef4939ba70030395581f401487c0ac83b145`. Verification passed with
+  `ruff format --check`, `ruff check`, `mypy src`, 62 offline pytest tests,
+  `git diff --check` with LF/CRLF working-copy warnings only, CLI sample/custom
+  smoke checks, and manual JSON/Markdown inspection confirming schema version
+  `2l.1`, top-level `executive_snapshot`, top-level `evidence_audit`, the
+  Markdown Executive snapshot section, resolved `cmp-*`/`fb-*` snapshot
+  citations, and evidence-audit coverage-map behavior. A known non-failing
+  Windows temporary-directory cleanup warning may appear after pytest; the exit
+  code was 0. Phase 2L implementation exists on branch
+  `codex/phase-2l-executive-snapshot`; no Phase 2L merge, push, or tag has been
+  performed.
 
 ## Current approved next slice
 
