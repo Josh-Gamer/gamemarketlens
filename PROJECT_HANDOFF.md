@@ -137,7 +137,11 @@ Completed milestones:
   analyzer rules, updates Streamlit smoke and example-helper tests, and updates
   README/architecture/positioning/handoff/governance documentation. Verification
   passed with formatting, linting, `mypy src`, 67 offline pytest tests, and
-  `git diff --check` with LF/CRLF working-copy warnings only. No Phase 2P merge, push, or tag has been created.
+  `git diff --check` with LF/CRLF working-copy warnings only. Phase 2P
+  implementation commit and current pushed main before this post-push docs
+  correction: `f0b5c3b6fba6c5cd3d7b819bdf0bf3571110fda9`. Phase 2P has been fast-forward merged into
+  `main` and pushed to `origin/main`; push result:
+  `22c4a68..f0b5c3b main -> main`. No Phase 2P tag has been created.
 
 Known tags:
 
@@ -241,8 +245,10 @@ keeps Hades as the default selection, adds a Trails offline example selection
 that reads the checked-in `data/examples/trails_first_chapter/` CSV/TXT files,
 and continues to route analysis through the shared service. JSON schema remains
 `2m.1`; CLI behavior, provider scope, deterministic analyzer rules, and custom
-upload behavior remain unchanged. No Phase 2P merge, push, or tag has been
-created.
+upload behavior remain unchanged. Phase 2P implementation commit and current
+pushed main before this post-push docs correction: `f0b5c3b6fba6c5cd3d7b819bdf0bf3571110fda9`. Phase 2P has
+been fast-forward merged into `main` and pushed to `origin/main`; push
+result: `22c4a68..f0b5c3b main -> main`. No Phase 2P tag has been created.
 
 
 Confirm current Git branch and tag state separately in each future session.
@@ -582,8 +588,11 @@ Phase 2P verification passed on 2026-07-01:
 `python -m pytest` reporting 67 passed tests after rerunning outside the sandbox
 to avoid local temp-directory permission failures, targeted Streamlit
 Hades/Trails/custom smoke coverage, example-helper coverage, and `git diff --check`
-with LF/CRLF working-copy warnings only. JSON schema remains `2m.1`;
-no Phase 2P merge, push, or tag has been created.
+with LF/CRLF working-copy warnings only. JSON schema remains `2m.1`.
+Phase 2P implementation commit and current pushed main before this post-push
+docs correction: `f0b5c3b6fba6c5cd3d7b819bdf0bf3571110fda9`. Phase 2P has been fast-forward merged into
+`main` and pushed to `origin/main`; push result: `22c4a68..f0b5c3b main -> main`. No Phase 2P
+tag has been created.
 
 ## Security and privacy
 
@@ -696,10 +705,13 @@ A future session should establish these facts before proposing work:
   tags were added. Phase 2O implementation commit:
   `86bf08cdfb768cf08644f14ecfa1e69e1b12d459`; it has been fast-forward merged into `main` and pushed to
   `origin/main`; push result: `d289bf7..c1ad51f main -> main`.
-- Phase 2P Streamlit example-pack selector is implemented in the current working
-  tree with no merge, push, or tag yet. It adds `examples.py`, exposes
-  Hades and Trails in Streamlit **Example pack** mode, preserves custom upload
-  behavior, keeps CLI behavior unchanged, and keeps JSON schema `2m.1`.
+- Phase 2P Streamlit example-pack selector is complete, fast-forward merged into
+  `main`, and pushed to `origin/main`. Phase 2P implementation commit:
+  `f0b5c3b6fba6c5cd3d7b819bdf0bf3571110fda9`; push result:
+  `22c4a68..f0b5c3b main -> main`; no Phase 2P tag has been created. It adds
+  `examples.py`, exposes Hades and Trails in Streamlit **Example pack** mode,
+  preserves custom upload behavior, keeps CLI behavior unchanged, and keeps JSON
+  schema `2m.1`.
 - Streamlit defaults to **Example pack** mode with **Hades bundled sample**
   selected, also exposes the checked-in Trails offline example pack, and supports
   bounded custom uploads with optional project context fields.
