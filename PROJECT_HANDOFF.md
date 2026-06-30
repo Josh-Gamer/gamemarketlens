@@ -85,10 +85,11 @@ Completed milestones:
   version `2l.1`, preserved provider boundaries, documentation, and offline
   tests. Phase 2L implementation commit:
   `fd01ef4939ba70030395581f401487c0ac83b145`. Branch status/docs commit:
-  `85bc06d57534e0407eb35daabb3c7b44a0b257ab`. Phase 2L has been
-  fast-forward merged into local `main`; final local `main` commit after
-  merge: `85bc06d57534e0407eb35daabb3c7b44a0b257ab`. Phase 2L has not been
-  pushed to `origin/main`; no Phase 2L tag has been created.
+  `85bc06d57534e0407eb35daabb3c7b44a0b257ab`. Local post-merge status/docs
+  commit and current pushed main commit:
+  `e6fddcbccb25b4f937faf5339c8d6101c2afa9b8`. Phase 2L has been
+  fast-forward merged into `main` and pushed to `origin/main`; push result:
+  `05dec19..e6fddcb main -> main`. No Phase 2L tag has been created.
 
 Known tags:
 
@@ -137,10 +138,12 @@ snapshot rows derived from already validated opportunities/risks and
 recommendation candidates; bumps JSON schema to `2l.1`; and preserves provider
 scope. Phase 2L implementation commit:
 `fd01ef4939ba70030395581f401487c0ac83b145`. Branch status/docs commit:
-`85bc06d57534e0407eb35daabb3c7b44a0b257ab`. Phase 2L has been
-fast-forward merged into local `main`; final local `main` commit after merge:
-`85bc06d57534e0407eb35daabb3c7b44a0b257ab`. Phase 2L has not been pushed to
-`origin/main`; no Phase 2L tag has been created.
+`85bc06d57534e0407eb35daabb3c7b44a0b257ab`. Local post-merge status/docs
+commit and current pushed main commit:
+`e6fddcbccb25b4f937faf5339c8d6101c2afa9b8`. Phase 2L has been
+fast-forward merged into `main` and pushed to `origin/main`; push result:
+`05dec19..e6fddcb main -> main`. No Phase 2L tag has been created. The
+latest tagged portfolio-ready release remains `v0.4-opportunities-risks`.
 
 Confirm current Git branch and tag state separately in each future session.
 
@@ -420,8 +423,10 @@ with `.\.venv\Scripts\python.exe -m ruff format --check .`,
 `.\.venv\Scripts\python.exe -m ruff check .`,
 `.\.venv\Scripts\python.exe -m mypy src`,
 `.\.venv\Scripts\python.exe -m pytest` reporting 62 passed tests, and
-`git diff --check`. Phase 2L has not been pushed to `origin/main`; no Phase
-2L tag has been created.
+`git diff --check`. Phase 2L was pushed to `origin/main` with result
+`05dec19..e6fddcb main -> main`; current pushed main commit:
+`e6fddcbccb25b4f937faf5339c8d6101c2afa9b8`. No Phase 2L tag has been
+created.
 
 ## Security and privacy
 
@@ -498,10 +503,11 @@ A future session should establish these facts before proposing work:
   has been created.
 - Phase 2L executive snapshot implementation commit is
   `fd01ef4939ba70030395581f401487c0ac83b145`; branch status/docs commit is
-  `85bc06d57534e0407eb35daabb3c7b44a0b257ab`. Phase 2L has been
-  fast-forward merged into local `main` at
-  `85bc06d57534e0407eb35daabb3c7b44a0b257ab`; it has not been pushed to
-  `origin/main`, and no Phase 2L tag has been created.
+  `85bc06d57534e0407eb35daabb3c7b44a0b257ab`; local post-merge status/docs
+  commit and current pushed main commit is
+  `e6fddcbccb25b4f937faf5339c8d6101c2afa9b8`. Phase 2L has been
+  fast-forward merged into `main` and pushed to `origin/main`; no Phase 2L
+  tag has been created.
 - Streamlit defaults to the bundled sample and supports bounded custom uploads
   with optional project context fields.
 - The CLI supports bundled sample and bounded custom CSV/TXT file runs with

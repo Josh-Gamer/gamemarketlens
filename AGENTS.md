@@ -348,12 +348,13 @@ justifies the operational and conceptual cost.
   export, JSON schema `2l.1`, preserved provider boundaries, documentation, and
   offline tests. Phase 2L implementation commit:
   `fd01ef4939ba70030395581f401487c0ac83b145`. Phase 2L branch status/docs
-  commit: `85bc06d57534e0407eb35daabb3c7b44a0b257ab`. Phase 2L has been
-  fast-forward merged into local `main`; final local `main` commit after merge:
-  `85bc06d57534e0407eb35daabb3c7b44a0b257ab`. Post-merge verification passed
-  with `ruff format --check`, `ruff check`, `mypy src`, 62 offline pytest
-  tests, and `git diff --check`. Phase 2L has not been pushed to
-  `origin/main`; no Phase 2L tag has been created.
+  commit: `85bc06d57534e0407eb35daabb3c7b44a0b257ab`. Phase 2L was
+  fast-forward merged into `main` and pushed to `origin/main`; pushed main
+  commit: `e6fddcbccb25b4f937faf5339c8d6101c2afa9b8`. Push result:
+  `05dec19..e6fddcb main -> main`. Post-merge verification passed with
+  `ruff format --check`, `ruff check`, `mypy src`, 62 offline pytest tests,
+  and `git diff --check`. No Phase 2L tag has been created. The latest
+  tagged portfolio-ready release remains `v0.4-opportunities-risks`.
 
 ## Current approved next slice
 
