@@ -109,10 +109,13 @@ Completed milestones:
   changed only `tests/integration/test_cli.py`; it does not add user-facing
   capability and does not change CLI usage, Streamlit behavior, Markdown output,
   JSON/schema behavior, provider behavior, architecture, public positioning, or
-  run commands. Implementation/latest pushed main commit:
-  `a56a6042f95ba5b0da4fdc26e6cfb267fe42faa5`; push result:
-  `90476af..a56a604 main -> main`; JSON schema remains `2m.1`; no Phase 2N tag
-  has been created.
+  run commands. Phase 2N implementation commit:
+  `a56a6042f95ba5b0da4fdc26e6cfb267fe42faa5`. Phase 2N docs/status commit
+  and current pushed main commit:
+  `58a6f49990c7909ba14d93c3c16e1a2ef35efd3e`. Implementation push result:
+  `90476af..a56a604 main -> main`; docs/status push result:
+  `a56a604..58a6f49 main -> main`; JSON schema remains `2m.1`; no Phase 2N
+  tag has been created.
 
 Known tags:
 
@@ -189,9 +192,12 @@ executive-snapshot citation resolution, `evidence_audit` resolved `cmp-*` /
 `tests/integration/test_cli.py`, adds no user-facing capability, keeps JSON
 schema `2m.1`, and preserves CLI usage, Streamlit behavior, Markdown output,
 JSON/schema behavior, provider behavior, architecture, public positioning, and
-run commands. Phase 2N implementation/latest pushed main commit:
-`a56a6042f95ba5b0da4fdc26e6cfb267fe42faa5`. Push result:
-`90476af..a56a604 main -> main`. No Phase 2N tag has been created. The latest
+run commands. Phase 2N implementation commit:
+`a56a6042f95ba5b0da4fdc26e6cfb267fe42faa5`. Phase 2N docs/status commit
+and current pushed main commit:
+`58a6f49990c7909ba14d93c3c16e1a2ef35efd3e`. Implementation push result:
+`90476af..a56a604 main -> main`. Docs/status push result:
+`a56a604..58a6f49 main -> main`. No Phase 2N tag has been created. The latest
 tagged portfolio-ready release remains `v0.4-opportunities-risks`.
 
 Confirm current Git branch and tag state separately in each future session.
@@ -503,9 +509,11 @@ coverage validates CLI sample/custom output paths, JSON `2m.1` contract checks,
 safe `analysis_trace` metadata, `analysis_trace` exclusion from
 `evidence_audit`, executive-snapshot citation resolution, `evidence_audit`
 resolved `cmp-*` / `fb-*` IDs, and the default `mock` provider path. Phase 2N
-implementation/latest pushed main commit:
-`a56a6042f95ba5b0da4fdc26e6cfb267fe42faa5`; push result:
-`90476af..a56a604 main -> main`. No Phase 2N tag has been created.
+implementation commit: `a56a6042f95ba5b0da4fdc26e6cfb267fe42faa5`.
+Phase 2N docs/status commit and current pushed main commit:
+`58a6f49990c7909ba14d93c3c16e1a2ef35efd3e`. Implementation push result:
+`90476af..a56a604 main -> main`. Docs/status push result:
+`a56a604..58a6f49 main -> main`. No Phase 2N tag has been created.
 
 ## Security and privacy
 
@@ -596,7 +604,9 @@ A future session should establish these facts before proposing work:
   not yet been pushed to `origin/main`. No Phase 2M tag has been created.
   Future sessions should confirm current push/tag state separately.
 - Phase 2N CLI/export contract regression coverage is complete and pushed to
-  `origin/main` at `a56a6042f95ba5b0da4fdc26e6cfb267fe42faa5`. It is a
+  `origin/main`. Phase 2N implementation commit:
+  `a56a6042f95ba5b0da4fdc26e6cfb267fe42faa5`; docs/status commit and current
+  pushed main commit: `58a6f49990c7909ba14d93c3c16e1a2ef35efd3e`. It is a
   test-only quality slice over `tests/integration/test_cli.py`; it automated
   CLI sample/custom output path checks, JSON `2m.1` contract checks, safe
   `analysis_trace` metadata checks, `analysis_trace`/`evidence_audit` boundary
@@ -604,8 +614,9 @@ A future session should establish these facts before proposing work:
   `cmp-*` / `fb-*` ID checks, and default `mock` provider path checks. It did
   not change CLI usage, Streamlit behavior, Markdown output, JSON/schema
   behavior, provider behavior, architecture, public positioning, or run
-  commands. Push result was `90476af..a56a604 main -> main`; no Phase 2N tag
-  has been created.
+  commands. Implementation push result was `90476af..a56a604 main -> main`;
+  docs/status push result was `a56a604..58a6f49 main -> main`; no Phase 2N
+  tag has been created.
 - Streamlit defaults to the bundled sample and supports bounded custom uploads
   with optional project context fields.
 - The CLI supports bundled sample and bounded custom CSV/TXT file runs with

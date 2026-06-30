@@ -377,9 +377,12 @@ justifies the operational and conceptual cost.
   `mock` provider path. Phase 2N changed only
   `tests/integration/test_cli.py`; it did not change CLI usage, Streamlit
   behavior, Markdown output, JSON/schema behavior, provider behavior,
-  architecture, public positioning, or run commands. Implementation/latest
-  pushed main commit: `a56a6042f95ba5b0da4fdc26e6cfb267fe42faa5`. Push
-  result: `90476af..a56a604 main -> main`. Verification passed with
+  architecture, public positioning, or run commands. Phase 2N implementation
+  commit: `a56a6042f95ba5b0da4fdc26e6cfb267fe42faa5`. Phase 2N docs/status
+  commit and current pushed main commit:
+  `58a6f49990c7909ba14d93c3c16e1a2ef35efd3e`. Implementation push result:
+  `90476af..a56a604 main -> main`. Docs/status push result:
+  `a56a604..58a6f49 main -> main`. Verification passed with
   `python -m ruff format --check .`, `python -m ruff check .`,
   `python -m mypy src`, `python -m pytest` reporting 62 passed tests, and
   `git diff --check`. JSON schema remains `2m.1`; mock remains the default;
