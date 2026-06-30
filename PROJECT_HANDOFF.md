@@ -101,6 +101,18 @@ Completed milestones:
   into local `main`. At the time of this local merge-status update, Phase 2M
   had not yet been pushed to `origin/main`. No Phase 2M tag has been created.
   Future sessions should confirm current push/tag state separately.
+- **Phase 2N:** automated CLI/export contract regression coverage for CLI
+  sample/custom output paths, JSON `2m.1` contract checks, safe
+  `analysis_trace` metadata, confirmation that `analysis_trace` is not part of
+  `evidence_audit`, executive-snapshot citation resolution, `evidence_audit`
+  resolved `cmp-*`/`fb-*` IDs, and the default `mock` provider path. Phase 2N
+  changed only `tests/integration/test_cli.py`; it does not add user-facing
+  capability and does not change CLI usage, Streamlit behavior, Markdown output,
+  JSON/schema behavior, provider behavior, architecture, public positioning, or
+  run commands. Implementation/latest pushed main commit:
+  `a56a6042f95ba5b0da4fdc26e6cfb267fe42faa5`; push result:
+  `90476af..a56a604 main -> main`; JSON schema remains `2m.1`; no Phase 2N tag
+  has been created.
 
 Known tags:
 
@@ -166,6 +178,21 @@ only, and does not change provider scope. Phase 2M implementation commit:
 time of this local merge-status update, Phase 2M had not yet been pushed to
 `origin/main`. No Phase 2M tag has been created. Future sessions should
 confirm current push/tag state separately.
+
+Phase 2N is implemented in branch
+`codex/phase-2n-cli-export-contract-regression` as a test-only quality slice:
+it adds automated CLI/export contract regression coverage for CLI sample/custom
+output paths, JSON `2m.1` contract checks, safe `analysis_trace` metadata,
+confirmation that `analysis_trace` is not part of `evidence_audit`,
+executive-snapshot citation resolution, `evidence_audit` resolved `cmp-*` /
+`fb-*` IDs, and the default `mock` provider path. It changes only
+`tests/integration/test_cli.py`, adds no user-facing capability, keeps JSON
+schema `2m.1`, and preserves CLI usage, Streamlit behavior, Markdown output,
+JSON/schema behavior, provider behavior, architecture, public positioning, and
+run commands. Phase 2N implementation/latest pushed main commit:
+`a56a6042f95ba5b0da4fdc26e6cfb267fe42faa5`. Push result:
+`90476af..a56a604 main -> main`. No Phase 2N tag has been created. The latest
+tagged portfolio-ready release remains `v0.4-opportunities-risks`.
 
 Confirm current Git branch and tag state separately in each future session.
 
@@ -468,6 +495,18 @@ merged into local `main`. At the time of this local merge-status update,
 Phase 2M had not yet been pushed to `origin/main`. No Phase 2M tag has been
 created. Future sessions should confirm current push/tag state separately.
 
+Phase 2N verification passed on 2026-06-30 in branch
+`codex/phase-2n-cli-export-contract-regression`: `python -m ruff format --check .`,
+`python -m ruff check .`, `python -m mypy src`, `python -m pytest`
+reporting 62 passed tests, and `git diff --check`. The automated regression
+coverage validates CLI sample/custom output paths, JSON `2m.1` contract checks,
+safe `analysis_trace` metadata, `analysis_trace` exclusion from
+`evidence_audit`, executive-snapshot citation resolution, `evidence_audit`
+resolved `cmp-*` / `fb-*` IDs, and the default `mock` provider path. Phase 2N
+implementation/latest pushed main commit:
+`a56a6042f95ba5b0da4fdc26e6cfb267fe42faa5`; push result:
+`90476af..a56a604 main -> main`. No Phase 2N tag has been created.
+
 ## Security and privacy
 
 - Never commit `.env` or credentials.
@@ -504,7 +543,7 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No implementation slice after Phase 2M is currently approved. Future work must
+No implementation slice after Phase 2N is currently approved. Future work must
 be scoped and explicitly approved before code changes begin.
 
 ## Interview positioning
@@ -556,6 +595,17 @@ A future session should establish these facts before proposing work:
   local `main`. At the time of this local merge-status update, Phase 2M had
   not yet been pushed to `origin/main`. No Phase 2M tag has been created.
   Future sessions should confirm current push/tag state separately.
+- Phase 2N CLI/export contract regression coverage is complete and pushed to
+  `origin/main` at `a56a6042f95ba5b0da4fdc26e6cfb267fe42faa5`. It is a
+  test-only quality slice over `tests/integration/test_cli.py`; it automated
+  CLI sample/custom output path checks, JSON `2m.1` contract checks, safe
+  `analysis_trace` metadata checks, `analysis_trace`/`evidence_audit` boundary
+  checks, executive-snapshot citation resolution, evidence-audit resolved
+  `cmp-*` / `fb-*` ID checks, and default `mock` provider path checks. It did
+  not change CLI usage, Streamlit behavior, Markdown output, JSON/schema
+  behavior, provider behavior, architecture, public positioning, or run
+  commands. Push result was `90476af..a56a604 main -> main`; no Phase 2N tag
+  has been created.
 - Streamlit defaults to the bundled sample and supports bounded custom uploads
   with optional project context fields.
 - The CLI supports bundled sample and bounded custom CSV/TXT file runs with
@@ -566,5 +616,5 @@ A future session should establish these facts before proposing work:
   provider-independent.
 - Schema version is `2m.1`.
 - Tests must remain offline.
-- No later implementation slice after Phase 2M is approved by default.
+- No later implementation slice after Phase 2N is approved by default.
 - Planned or deferred capabilities must not be presented as implemented.

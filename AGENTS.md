@@ -368,10 +368,28 @@ justifies the operational and conceptual cost.
   into local `main`. At the time of this local merge-status update, Phase 2M
   had not yet been pushed to `origin/main`. No Phase 2M tag has been created.
   Future sessions should confirm current push/tag state separately.
+- Phase 2N completed on 2026-06-30 in branch
+  `codex/phase-2n-cli-export-contract-regression`: automated CLI/export
+  contract regression coverage for CLI sample/custom output paths, JSON `2m.1`
+  contract checks, safe `analysis_trace` metadata, confirmation that
+  `analysis_trace` is not part of `evidence_audit`, executive-snapshot citation
+  resolution, `evidence_audit` resolved `cmp-*`/`fb-*` IDs, and the default
+  `mock` provider path. Phase 2N changed only
+  `tests/integration/test_cli.py`; it did not change CLI usage, Streamlit
+  behavior, Markdown output, JSON/schema behavior, provider behavior,
+  architecture, public positioning, or run commands. Implementation/latest
+  pushed main commit: `a56a6042f95ba5b0da4fdc26e6cfb267fe42faa5`. Push
+  result: `90476af..a56a604 main -> main`. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 62 passed tests, and
+  `git diff --check`. JSON schema remains `2m.1`; mock remains the default;
+  OpenAI remains optional and competitor-summary only. No Phase 2N tag has been
+  created. The latest tagged portfolio-ready release remains
+  `v0.4-opportunities-risks`.
 
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2M.
+No additional implementation slice is currently approved after Phase 2N.
 
 Until another slice is explicitly approved, keep the offline mock provider as
 the default and do not add input quality scoring, upload quality diagnostics,
