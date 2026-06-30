@@ -90,6 +90,14 @@ Completed milestones:
   `e6fddcbccb25b4f937faf5339c8d6101c2afa9b8`. Phase 2L has been
   fast-forward merged into `main` and pushed to `origin/main`; push result:
   `05dec19..e6fddcb main -> main`. No Phase 2L tag has been created.
+- **Phase 2M:** structured `analysis_trace` JSON export parity for the
+  already-rendered Markdown Analysis trace, top-level `analysis_trace` safe
+  provider/model/prompt/analyzer/timestamp metadata, JSON schema version
+  `2m.1`, unchanged Markdown/Streamlit/CLI arguments, preserved provider
+  boundaries, documentation, and verification with `ruff format --check`,
+  `ruff check`, `mypy src`, 62 offline pytest tests, `git diff --check`,
+  CLI sample/custom smoke checks, and manual JSON/Markdown inspection. Phase
+  2M has not been merged, pushed, or tagged.
 
 Known tags:
 
@@ -145,6 +153,14 @@ fast-forward merged into `main` and pushed to `origin/main`; push result:
 `05dec19..e6fddcb main -> main`. No Phase 2L tag has been created. The
 latest tagged portfolio-ready release remains `v0.4-opportunities-risks`.
 
+Phase 2M is implemented in branch
+`codex/phase-2m-analysis-trace-json-export` as a structured export parity slice:
+it adds top-level JSON `analysis_trace` metadata for the already-rendered
+Markdown Analysis trace, bumps JSON schema to `2m.1`, preserves Markdown
+rendering, preserves CLI arguments, keeps `evidence_audit` as citation coverage
+only, and does not change provider scope. Phase 2M has not been merged,
+pushed, or tagged.
+
 Confirm current Git branch and tag state separately in each future session.
 
 ## Current implemented workflow
@@ -171,7 +187,7 @@ Custom title/context + bounded CSV/TXT uploads or file paths
     -> validate executive-snapshot citations against cmp-* and fb-* evidence
     -> derive evidence audit / citation coverage map from validated outputs
     -> render cited Markdown with user-supplied project context, executive snapshot, competitor matrix, recommendation candidates, and evidence audit
-    -> serialize validated JSON 2l.1 with structured executive_snapshot and evidence_audit
+    -> serialize validated JSON 2m.1 with structured analysis_trace, executive_snapshot, and evidence_audit
     -> display/download in Streamlit or write files from the CLI
 ```
 
@@ -225,12 +241,16 @@ editor.
   observed market facts or external research.
 - Markdown output includes an executive snapshot near the top of the report and
   an evidence register near the end.
-- JSON output uses schema version `2l.1` and contains normalized inputs,
+- JSON output uses schema version `2m.1` and contains normalized inputs,
   including the existing target-game project context fields, analysis results,
   opportunities and risks, recommendation candidates, structured
-  `executive_snapshot`, structured `evidence_audit`, safe provider metadata,
-  generation time, and rendered Markdown. The executive snapshot is derived from
-  already validated analysis outputs and supporting evidence; it does not use
+  `analysis_trace`, structured `executive_snapshot`, structured
+  `evidence_audit`, safe provider metadata, generation time, and rendered
+  Markdown. The `analysis_trace` export contains safe reproducibility metadata
+  already rendered in Markdown, including provider/model, prompt version, analyzer
+  versions, and generation time; it is not evidence and is not included in
+  `evidence_audit`. The executive snapshot is derived from already validated
+  analysis outputs and supporting evidence; it does not use
   project context as evidence or introduce new market facts. The evidence audit
   export is a citation coverage map derived from already validated matrix rows
   and analysis outputs; it adds no new claims and is not input quality scoring,
@@ -248,7 +268,7 @@ validation, deterministic recommendation-candidate analysis, deterministic
 executive-snapshot derivation, citation coverage rendering, report rendering,
 and export remain separate modules with typed boundaries.
 
-See [docs/architecture.md](docs/architecture.md) for the current Phase 2L flow.
+See [docs/architecture.md](docs/architecture.md) for the current Phase 2M flow.
 
 ## What is not implemented
 
@@ -298,8 +318,9 @@ Keep **Bundled sample** selected for the existing demo, or select **Custom
 upload** and provide a title, optional project context fields, plus the sample
 CSV/TXT files to exercise the Streamlit path. Both modes display the executive
 snapshot, recommendation candidates, and the evidence audit from the shared
-service; JSON downloads include structured `executive_snapshot` and
-`evidence_audit`. Default execution should remain in mock mode. Use
+service; JSON downloads include structured `analysis_trace`,
+`executive_snapshot`, and `evidence_audit`. Default execution should remain in
+mock mode. Use
 `python -m streamlit` on Windows to avoid resolving an unrelated global
 Streamlit installation.
 
@@ -322,7 +343,7 @@ python -m pytest
 git diff --check
 ```
 
-The tests must remain offline. For Phase 2L, also review the
+The tests must remain offline. For Phase 2M, also review the
 ingestion/service/report/UI/CLI diff and public documentation:
 
 ```powershell
@@ -428,6 +449,16 @@ with `.\.venv\Scripts\python.exe -m ruff format --check .`,
 `e6fddcbccb25b4f937faf5339c8d6101c2afa9b8`. No Phase 2L tag has been
 created.
 
+Phase 2M branch verification passed on 2026-06-30 in branch
+`codex/phase-2m-analysis-trace-json-export`: `python -m ruff format --check .`,
+`python -m ruff check .`, `python -m mypy src`, `python -m pytest` reporting
+62 passed tests, and `git diff --check`. Manual CLI sample/custom smoke checks
+passed with the project venv, and manual JSON/Markdown inspection confirmed
+schema `2m.1`, top-level `analysis_trace`, top-level `executive_snapshot`,
+top-level `evidence_audit`, no `analysis_trace` rows in `evidence_audit`, no
+credential/path/raw-provider markers, and unchanged Markdown report sections.
+Phase 2M has not been merged, pushed, or tagged.
+
 ## Security and privacy
 
 - Never commit `.env` or credentials.
@@ -464,7 +495,7 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No implementation slice after Phase 2L is currently approved. Future work must
+No implementation slice after Phase 2M is currently approved. Future work must
 be scoped and explicitly approved before code changes begin.
 
 ## Interview positioning
@@ -508,6 +539,11 @@ A future session should establish these facts before proposing work:
   `e6fddcbccb25b4f937faf5339c8d6101c2afa9b8`. Phase 2L has been
   fast-forward merged into `main` and pushed to `origin/main`; no Phase 2L
   tag has been created.
+- Phase 2M analysis-trace JSON export is implemented in branch
+  `codex/phase-2m-analysis-trace-json-export`; it bumps the current JSON schema
+  to `2m.1`, adds top-level `analysis_trace`, preserves Markdown/Streamlit/CLI
+  behavior, keeps `evidence_audit` as citation coverage only, and has not been
+  merged, pushed, or tagged.
 - Streamlit defaults to the bundled sample and supports bounded custom uploads
   with optional project context fields.
 - The CLI supports bundled sample and bounded custom CSV/TXT file runs with
@@ -516,7 +552,7 @@ A future session should establish these facts before proposing work:
 - OpenAI is optional and limited to competitor-summary generation.
 - Recommendation candidates and the executive snapshot are deterministic and
   provider-independent.
-- Schema version is `2l.1`.
+- Schema version is `2m.1`.
 - Tests must remain offline.
-- No later implementation slice after Phase 2L is approved by default.
+- No later implementation slice after Phase 2M is approved by default.
 - Planned or deferred capabilities must not be presented as implemented.

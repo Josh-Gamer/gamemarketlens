@@ -7,8 +7,17 @@ from game_market_intel.analysis.evidence_audit import (
     EvidenceCitationAuditRow,
     build_evidence_citation_audit,
 )
+from game_market_intel.analysis.executive_snapshot import (
+    EXECUTIVE_SNAPSHOT_ANALYZER_VERSION,
+)
+from game_market_intel.analysis.feedback import FEEDBACK_ANALYZER_VERSION
+from game_market_intel.analysis.opportunities import OPPORTUNITY_RISK_ANALYZER_VERSION
+from game_market_intel.analysis.recommendations import (
+    RECOMMENDATION_CANDIDATE_ANALYZER_VERSION,
+)
 from game_market_intel.models import (
     AnalysisExport,
+    AnalysisTrace,
     CompetitorSummary,
     EvidenceAuditExportRow,
     ExecutiveSnapshot,
@@ -82,6 +91,24 @@ def _build_evidence_audit_export_rows(
     )
 
 
+def _build_analysis_trace(
+    summary: CompetitorSummary,
+    generated_at: datetime,
+) -> AnalysisTrace:
+    return AnalysisTrace(
+        generated_at=generated_at,
+        provider=summary.provider,
+        model=summary.model,
+        prompt_version=summary.prompt_version,
+        feedback_analyzer_version=FEEDBACK_ANALYZER_VERSION,
+        opportunity_risk_analyzer_version=OPPORTUNITY_RISK_ANALYZER_VERSION,
+        recommendation_candidate_analyzer_version=(
+            RECOMMENDATION_CANDIDATE_ANALYZER_VERSION
+        ),
+        executive_snapshot_analyzer_version=EXECUTIVE_SNAPSHOT_ANALYZER_VERSION,
+    )
+
+
 def render_json_export(
     project: NormalizedProject,
     summary: CompetitorSummary,
@@ -92,7 +119,7 @@ def render_json_export(
     generated_at: datetime,
     markdown: str,
 ) -> str:
-    """Serialize the validated Phase 2L contract without reading environment."""
+    """Serialize the validated Phase 2M contract without reading environment."""
 
     evidence_audit = _build_evidence_audit_export_rows(
         project,
@@ -111,6 +138,7 @@ def render_json_export(
         recommendation_candidates=recommendation_candidates,
         executive_snapshot=executive_snapshot,
         evidence_audit=evidence_audit,
+        analysis_trace=_build_analysis_trace(summary, generated_at),
         provider_metadata=ProviderMetadata(
             provider=summary.provider,
             model=summary.model,

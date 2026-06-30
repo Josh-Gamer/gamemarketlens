@@ -19,7 +19,9 @@ existing project fields. Phase 2J adds deterministic evidence-backed
 recommendation candidates derived from already validated findings. Phase 2K adds
 the same evidence audit / citation coverage map as a structured JSON export
 field. Phase 2L adds a deterministic executive snapshot near the top of the
-report and as a top-level JSON export field with schema version `2l.1`.
+report and as a top-level JSON export field. Phase 2M adds structured
+`analysis_trace` JSON export parity for the existing Markdown Analysis trace
+and bumps the current schema version to `2m.1`.
 Executive snapshot items and recommendation candidates are analysis/inference
 outputs, not GTM strategy, localization advice, market sizing, or guaranteed
 business recommendations. No live research, scraping, or external data
@@ -34,9 +36,9 @@ collection is performed.
   and rejected if citations do not resolve.
 - **Current demo:** bundled Hades sample plus bounded custom CSV/TXT uploads
   with optional project context fields, rendered in Streamlit or run from a thin
-  CLI with Markdown and JSON `2l.1` exports, structured `executive_snapshot`,
-  structured `evidence_audit`, recommendation candidates, and a
-  Markdown/Streamlit/JSON citation coverage map.
+  CLI with Markdown and JSON `2m.1` exports, structured `analysis_trace`,
+  structured `executive_snapshot`, structured `evidence_audit`, recommendation
+  candidates, and a Markdown/Streamlit/JSON citation coverage map.
 - **Delivery discipline:** mock mode works without credentials; optional OpenAI
   is limited to competitor summaries; automated tests stay offline.
 
@@ -57,12 +59,13 @@ before the evidence audit. Phase 2K exports that already-rendered evidence audit
 as structured JSON without adding new analysis claims. Phase 2L adds a bounded
 executive snapshot after scope/limitations and before the competitor matrix,
 derived only from validated opportunities/risks, recommendation candidates, and
-their supporting evidence.
+their supporting evidence. Phase 2M exports the already-rendered Analysis trace
+as structured JSON without adding analysis claims or evidence rows.
 
 ![Streamlit demo](docs/assets/streamlit-demo.png)
 
 - [Read the sample Markdown report](docs/sample_report.md)
-- [Review the Phase 2L architecture](docs/architecture.md)
+- [Review the Phase 2M architecture](docs/architecture.md)
 - [Review the interview positioning and FAQ](docs/project-positioning.md)
 
 ## Features
@@ -88,12 +91,15 @@ their supporting evidence.
   validated matrix rows, summary claims, themes, opportunity/risk findings,
   recommendation candidates, and executive snapshot items, and includes the same
   map as structured JSON.
+- Exports the existing Analysis trace as structured JSON reproducibility metadata
+  without adding evidence rows or analysis claims.
 - Labels themes, sentiment, opportunities, risks, recommendation candidates, and
   executive snapshot items as `analysis/inference`, not observed facts, final
   strategy, or representative measurements.
 - Validates citations before rendering or exporting results.
 - Displays the result in Streamlit and exports Markdown plus schema-versioned
-  JSON (`2l.1`) with structured `executive_snapshot` and `evidence_audit`.
+  JSON (`2m.1`) with structured `analysis_trace`, `executive_snapshot`, and
+  `evidence_audit`.
 - Provides a thin CLI for sample and custom runs over the same application
   service.
 - Keeps automated tests offline, including fake-client tests for the optional
@@ -124,7 +130,7 @@ Custom title/context + uploaded CSV/TXT
     -> deterministic executive snapshot from validated findings/candidates
     -> validate executive-snapshot citations against cmp-* and fb-* evidence
     -> derive evidence audit / citation coverage map from validated outputs
-    -> render cited Markdown with user-supplied context, executive snapshot, recommendation candidates, evidence audit, and validated JSON 2l.1 with structured executive_snapshot and evidence_audit
+    -> render cited Markdown with user-supplied context, executive snapshot, recommendation candidates, evidence audit, and validated JSON 2m.1 with structured analysis_trace, executive_snapshot, and evidence_audit
     -> Streamlit review/download or CLI file output
 ```
 
@@ -159,8 +165,9 @@ Markdown and JSON downloads.
 The CLI is a thin delivery layer over the same application service. It adds no
 interactive prompts, persistence, scraping, or separate analysis logic. Existing
 commands automatically include the executive snapshot and recommendation
-candidates in Markdown and JSON and include structured `executive_snapshot` and
-`evidence_audit` in JSON; no new CLI arguments are required.
+candidates in Markdown and JSON and include structured `analysis_trace`,
+`executive_snapshot`, and `evidence_audit` in JSON; no new CLI arguments are
+required.
 
 ```powershell
 python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
@@ -234,12 +241,16 @@ recommendation candidate, and executive snapshot item must resolve to at least
 one normalized `cmp-*` or `fb-*` evidence ID. Unknown evidence IDs fail at the
 application-service boundary instead of appearing in the report or JSON export.
 
-The JSON export uses schema version `2l.1` and contains normalized inputs,
+The JSON export uses schema version `2m.1` and contains normalized inputs,
 including the target-game project context fields, competitor summary,
 player-feedback themes, opportunities and risks, recommendation candidates,
-structured `executive_snapshot`, structured `evidence_audit`, safe provider
-metadata, generation timestamp, and rendered Markdown. The `executive_snapshot`
-field is deterministically derived from already validated analysis outputs and
+structured `analysis_trace`, structured `executive_snapshot`, structured
+`evidence_audit`, safe provider metadata, generation timestamp, and rendered
+Markdown. The `analysis_trace` field contains safe reproducibility metadata
+already shown in the Markdown Analysis trace, including provider/model, prompt
+version, deterministic analyzer versions, and generation timestamp; it is not
+evidence and is not part of `evidence_audit`. The `executive_snapshot` field is
+deterministically derived from already validated analysis outputs and
 supporting evidence; it does not use project context as evidence or introduce
 new market facts. The `evidence_audit` field is a citation coverage map derived
 from already validated matrix rows and analysis outputs; it adds no new claims

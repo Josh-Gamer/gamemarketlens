@@ -4,8 +4,8 @@
 
 An evidence-backed game-market analysis MVP that demonstrates how bounded
 inputs, typed AI boundaries, deterministic analysis, an executive snapshot,
-recommendation candidates, structured evidence-audit exports, and inspectable
-citations can support a practical research workflow.
+recommendation candidates, structured analysis-trace and evidence-audit
+exports, and inspectable citations can support a practical research workflow.
 
 ## What this project demonstrates
 
@@ -44,7 +44,8 @@ publishing and market research without turning the workflow into a generic
 chatbot. The Streamlit demo accepts either bounded Hades sample data or a custom
 title, optional project context, competitor CSV, and player-feedback TXT. Both
 paths normalize records into stable evidence IDs and produce a cited Markdown
-and JSON brief. Mock mode is deterministic and offline by default; an optional
+and schema-versioned JSON brief with structured analysis trace metadata. Mock
+mode is deterministic and offline by default; an optional
 OpenAI provider handles only the competitor-summary step behind the same typed
 interface. A deterministic competitor comparison matrix is derived from
 normalized records, an executive snapshot surfaces the primary supported signals
@@ -100,8 +101,9 @@ by the developer.
 
 The app does not hold an open-ended conversation. It runs a bounded analysis
 workflow with structured inputs, typed data contracts, citation validation,
-explicit analysis/inference labels, and exportable Markdown/JSON outputs with a
-structured executive snapshot and structured evidence audit coverage.
+explicit analysis/inference labels, and exportable Markdown/JSON outputs with
+structured analysis trace metadata, a structured executive snapshot, and
+structured evidence audit coverage.
 
 ## Accurate ownership statement
 

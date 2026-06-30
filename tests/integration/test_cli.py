@@ -82,6 +82,7 @@ def _assert_cli_json_evidence_audit_resolves(payload: dict[str, Any]) -> None:
         "Recommendation candidate",
         "Executive snapshot",
     } <= {row["analysis_output"] for row in rows}
+    assert "Analysis trace" not in {row["analysis_output"] for row in rows}
     for row in rows:
         assert set(row) == {
             "analysis_output",
@@ -96,6 +97,23 @@ def _assert_cli_json_evidence_audit_resolves(payload: dict[str, Any]) -> None:
             re.fullmatch(r"(cmp|fb)-[0-9a-f]{12}", evidence_id)
             for evidence_id in resolved_ids
         )
+
+
+def _assert_cli_json_analysis_trace(payload: dict[str, Any]) -> None:
+    assert payload["analysis_trace"] == {
+        "generated_at": payload["generated_at"],
+        "provider": payload["competitor_summary"]["provider"],
+        "model": payload["competitor_summary"]["model"],
+        "prompt_version": payload["competitor_summary"]["prompt_version"],
+        "feedback_analyzer_version": "deterministic-keyword-rules-v1",
+        "opportunity_risk_analyzer_version": (
+            "deterministic-opportunity-risk-rules-v1"
+        ),
+        "recommendation_candidate_analyzer_version": (
+            "deterministic-recommendation-candidate-rules-v1"
+        ),
+        "executive_snapshot_analyzer_version": "deterministic-executive-snapshot-v1",
+    }
 
 
 def test_cli_sample_writes_markdown_and_json(
@@ -121,7 +139,7 @@ def test_cli_sample_writes_markdown_and_json(
         markdown = markdown_out.read_text(encoding="utf-8")
         payload = json.loads(json_out.read_text(encoding="utf-8"))
         assert "# Hades market intelligence brief" in markdown
-        assert payload["schema_version"] == "2l.1"
+        assert payload["schema_version"] == "2m.1"
         _assert_cli_markdown_has_matrix(markdown, payload)
         assert "## Executive snapshot (analysis/inference)" in markdown
         assert (
@@ -137,6 +155,7 @@ def test_cli_sample_writes_markdown_and_json(
         assert "Recommendation candidate" in markdown
         assert payload["recommendation_candidates"]
         _assert_cli_json_evidence_audit_resolves(payload)
+        _assert_cli_json_analysis_trace(payload)
         assert payload["markdown"] == markdown
     finally:
         _remove_output_dir(output_dir)
@@ -181,7 +200,7 @@ def test_cli_custom_reuses_existing_analysis_service(
         markdown = markdown_out.read_text(encoding="utf-8")
         payload = json.loads(json_out.read_text(encoding="utf-8"))
         assert "# Custom Hades market intelligence brief" in markdown
-        assert payload["schema_version"] == "2l.1"
+        assert payload["schema_version"] == "2m.1"
         game = payload["normalized_inputs"]["game"]
         assert game["name"] == "Custom Hades"
         assert game["target_market"] == "North America"
@@ -218,6 +237,7 @@ def test_cli_custom_reuses_existing_analysis_service(
         assert "Recommendation candidate" in markdown
         assert payload["recommendation_candidates"]
         _assert_cli_json_evidence_audit_resolves(payload)
+        _assert_cli_json_analysis_trace(payload)
         assert payload["markdown"] == markdown
     finally:
         _remove_output_dir(output_dir)

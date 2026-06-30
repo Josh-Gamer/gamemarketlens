@@ -97,10 +97,11 @@ def test_streamlit_custom_upload_smoke(monkeypatch: MonkeyPatch) -> None:
         "Xbox",
     )
     assert result.project.game.genre == "Action roguelike"
-    assert '"schema_version": "2l.1"' in result.json_export
+    assert '"schema_version": "2m.1"' in result.json_export
     assert "## Project context (user-supplied)" in result.markdown
     assert "## Executive snapshot (analysis/inference)" in result.markdown
     assert '"executive_snapshot": {' in result.json_export
+    assert '"analysis_trace": {' in result.json_export
     assert "## Evidence audit / citation coverage map" in result.markdown
     assert '"evidence_audit": [' in result.json_export
 

@@ -1,4 +1,4 @@
-# Phase 2L Architecture
+# Phase 2M Architecture
 
 ## Current system
 
@@ -23,13 +23,14 @@ and before evidence audit/report/export. Phase 2K adds the already-derived
 evidence audit / citation coverage map as a structured JSON export field. Phase
 2L adds a deterministic executive snapshot derived only from validated
 opportunities/risks, recommendation candidates, and their supporting evidence.
-The JSON export schema is `2l.1` because `executive_snapshot` is now part of the
-explicit export contract alongside `recommendation_candidates` and
-`evidence_audit`.
+Phase 2M adds structured `analysis_trace` JSON export parity for the already
+rendered Markdown Analysis trace. The JSON export schema is `2m.1` because
+`analysis_trace` is now part of the explicit export contract alongside
+`recommendation_candidates`, `executive_snapshot`, and `evidence_audit`.
 
 ## Why not a larger AI stack?
 
-Phase 2L intentionally uses plain Python orchestration instead of LangChain,
+Phase 2M intentionally uses plain Python orchestration instead of LangChain,
 LangGraph, LlamaIndex, a vector database, live scraping, FastAPI, Docker, or
 production infrastructure. The core product question is whether a bounded game
 market-analysis workflow can preserve evidence, validate citations, and produce
@@ -81,7 +82,7 @@ flowchart TD
     SNAPVALID --> REPORT
     MATRIX --> REPORT
     AUDIT --> REPORT
-    CVALID --> JSON["Validated JSON export 2l.1 with executive_snapshot + evidence_audit"]
+    CVALID --> JSON["Validated JSON export 2m.1 with analysis_trace + executive_snapshot + evidence_audit"]
     ORVALID --> JSON
     RECVALID --> JSON
     SNAPVALID --> JSON
@@ -124,8 +125,9 @@ flowchart TD
     before report rendering or export.
 13. The validated result is rendered as cited Markdown with user-supplied
     project context, an executive snapshot, a competitor matrix, recommendation
-    candidates, and evidence audit, then serialized through the JSON `2l.1`
-    export contract with structured `executive_snapshot` and `evidence_audit`.
+    candidates, and evidence audit, then serialized through the JSON `2m.1`
+    export contract with structured `analysis_trace`, `executive_snapshot`, and
+    `evidence_audit`.
 14. Streamlit displays the snapshot, matrix, analysis, recommendation candidates,
     evidence audit, and download controls; the CLI writes the same Markdown and
     JSON strings to the requested output paths.
@@ -135,7 +137,7 @@ flowchart TD
 | Area | Current responsibility |
 | --- | --- |
 | `ingestion/` | Parse bundled files or bounded uploads and normalize stable evidence records |
-| `models.py` | Define domain, provider-output, result, opportunity/risk, recommendation-candidate, executive-snapshot, evidence-audit export, and export schemas |
+| `models.py` | Define domain, provider-output, result, opportunity/risk, recommendation-candidate, executive-snapshot, analysis-trace, evidence-audit export, and export schemas |
 | `llm/` | Define the provider protocol, mock provider, factory, OpenAI adapter, and versioned prompt |
 | `analysis/competitors.py` | Derive display-ready competitor matrix rows from normalized records |
 | `analysis/evidence_audit.py` | Derive citation coverage rows from matrix rows, summary claims, themes, opportunity/risk findings, recommendation candidates, and executive snapshot items |
@@ -144,7 +146,7 @@ flowchart TD
 | `analysis/opportunities.py` | Produce deterministic opportunity/risk findings from supported evidence |
 | `analysis/recommendations.py` | Produce deterministic recommendation candidates from validated opportunity/risk findings |
 | `analysis/report.py` | Render cited Markdown from validated domain objects |
-| `analysis/export.py` | Build the explicit schema-versioned JSON export, including structured executive snapshot and evidence-audit rows from validated outputs |
+| `analysis/export.py` | Build the explicit schema-versioned JSON export, including structured analysis trace, executive snapshot, and evidence-audit rows from validated outputs |
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
 | `ui/streamlit_app.py` | Select input mode, collect uploads, and display or download results |
 | `cli.py` | Parse non-interactive CLI commands, read/write files, and call the shared service |
@@ -204,9 +206,13 @@ analysis/inference outputs, not GTM strategy, localization advice, market
 sizing, guaranteed business recommendations, launch guidance, revenue
 forecasting, or representative market claims. The export schema stores safe
 provider metadata: provider, model, prompt version, and offline/online mode. In
-schema `2l.1`, `executive_snapshot` is a structured top-level export field and
+schema `2m.1`, `analysis_trace` is a structured top-level export field for
+safe reproducibility metadata already shown in Markdown: provider, model,
+prompt version, deterministic analyzer versions, and generation timestamp.
+`executive_snapshot` remains a structured top-level export field and
 `evidence_audit` remains structured citation coverage with `analysis_output`,
-`item`, `evidence_scope`, and `resolved_evidence_ids`. The snapshot and audit
+`item`, `evidence_scope`, and `resolved_evidence_ids`. The analysis trace is not
+evidence and is not included in `evidence_audit`. The snapshot and audit
 exports are derived from already validated outputs and add no new market facts;
 the audit is not input quality scoring, upload diagnostics, or dataset readiness
 scoring. Project context remains stored through existing normalized game fields

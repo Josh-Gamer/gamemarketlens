@@ -356,9 +356,19 @@ justifies the operational and conceptual cost.
   and `git diff --check`. No Phase 2L tag has been created. The latest
   tagged portfolio-ready release remains `v0.4-opportunities-risks`.
 
+- Phase 2M completed on 2026-06-30 in branch
+  `codex/phase-2m-analysis-trace-json-export`: structured `analysis_trace`
+  JSON export parity for the already-rendered Markdown Analysis trace, safe
+  provider/model/prompt/analyzer/timestamp reproducibility metadata, JSON schema
+  `2m.1`, unchanged Markdown/Streamlit/CLI arguments, preserved provider
+  boundaries, documentation, and verification with `ruff format --check`,
+  `ruff check`, `mypy src`, 62 offline pytest tests, `git diff --check`,
+  CLI sample/custom smoke checks, and manual JSON/Markdown inspection. Phase
+  2M has not been merged, pushed, or tagged.
+
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2L.
+No additional implementation slice is currently approved after Phase 2M.
 
 Until another slice is explicitly approved, keep the offline mock provider as
 the default and do not add input quality scoring, upload quality diagnostics,

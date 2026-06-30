@@ -117,6 +117,7 @@ def _assert_exported_evidence_audit_resolves(
         "Recommendation candidate",
         "Executive snapshot",
     } <= output_groups
+    assert "Analysis trace" not in output_groups
 
     for row in rows:
         assert set(row) == {
@@ -133,6 +134,24 @@ def _assert_exported_evidence_audit_resolves(
             re.fullmatch(r"(cmp|fb)-[0-9a-f]{12}", evidence_id)
             for evidence_id in resolved_ids
         )
+
+
+def _assert_exported_analysis_trace(result: Any, exported: dict[str, Any]) -> None:
+    trace = exported["analysis_trace"]
+    assert trace == {
+        "generated_at": exported["generated_at"],
+        "provider": result.summary.provider,
+        "model": result.summary.model,
+        "prompt_version": result.summary.prompt_version,
+        "feedback_analyzer_version": "deterministic-keyword-rules-v1",
+        "opportunity_risk_analyzer_version": (
+            "deterministic-opportunity-risk-rules-v1"
+        ),
+        "recommendation_candidate_analyzer_version": (
+            "deterministic-recommendation-candidate-rules-v1"
+        ),
+        "executive_snapshot_analyzer_version": "deterministic-executive-snapshot-v1",
+    }
 
 
 def _assert_recommendation_candidates_resolve(result: object) -> None:
@@ -264,11 +283,12 @@ def test_sample_analysis_produces_cited_offline_exports(
         result.markdown
     )
     assert "no live research or external API call was performed" in result.markdown
-    assert exported["schema_version"] == "2l.1"
+    assert exported["schema_version"] == "2m.1"
     assert exported["normalized_inputs"] == result.project.model_dump(mode="json")
     _assert_competitor_matrix_resolves(result)
     _assert_evidence_audit_resolves(result)
     _assert_exported_evidence_audit_resolves(result, exported)
+    _assert_exported_analysis_trace(result, exported)
     _assert_recommendation_candidates_resolve(result)
     _assert_executive_snapshot_resolves(result)
     assert exported["competitor_summary"] == result.summary.model_dump(mode="json")
@@ -303,9 +323,10 @@ def test_sample_analysis_supports_openai_metadata_without_network() -> None:
     _assert_competitor_matrix_resolves(result)
     _assert_evidence_audit_resolves(result)
     _assert_exported_evidence_audit_resolves(result, exported)
+    _assert_exported_analysis_trace(result, exported)
     _assert_recommendation_candidates_resolve(result)
     _assert_executive_snapshot_resolves(result)
-    assert exported["schema_version"] == "2l.1"
+    assert exported["schema_version"] == "2m.1"
     assert exported["opportunities_and_risks"] == [
         finding.model_dump(mode="json") for finding in result.opportunities_and_risks
     ]
@@ -392,9 +413,10 @@ def test_custom_analysis_reuses_offline_pipeline(
     _assert_competitor_matrix_resolves(result)
     _assert_evidence_audit_resolves(result)
     _assert_exported_evidence_audit_resolves(result, exported)
+    _assert_exported_analysis_trace(result, exported)
     _assert_recommendation_candidates_resolve(result)
     _assert_executive_snapshot_resolves(result)
-    assert exported["schema_version"] == "2l.1"
+    assert exported["schema_version"] == "2m.1"
     assert exported["normalized_inputs"] == result.project.model_dump(mode="json")
     assert exported["opportunities_and_risks"] == [
         finding.model_dump(mode="json") for finding in result.opportunities_and_risks
@@ -451,7 +473,7 @@ def test_custom_analysis_renders_supplied_project_context(
     assert "- Target market: North America" in result.markdown
     assert "- Platforms: PC, Nintendo Switch, PlayStation, Xbox" in result.markdown
     assert "not observed market facts" in result.markdown
-    assert exported["schema_version"] == "2l.1"
+    assert exported["schema_version"] == "2m.1"
     assert exported["normalized_inputs"]["game"] == result.project.game.model_dump(
         mode="json"
     )

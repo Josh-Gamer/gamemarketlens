@@ -53,6 +53,26 @@ def _expected_evidence_audit(
     ]
 
 
+def _expected_analysis_trace(
+    summary: CompetitorSummary,
+    generated_at: datetime,
+) -> dict[str, str]:
+    return {
+        "generated_at": generated_at.isoformat().replace("+00:00", "Z"),
+        "provider": summary.provider,
+        "model": summary.model,
+        "prompt_version": summary.prompt_version,
+        "feedback_analyzer_version": "deterministic-keyword-rules-v1",
+        "opportunity_risk_analyzer_version": (
+            "deterministic-opportunity-risk-rules-v1"
+        ),
+        "recommendation_candidate_analyzer_version": (
+            "deterministic-recommendation-candidate-rules-v1"
+        ),
+        "executive_snapshot_analyzer_version": "deterministic-executive-snapshot-v1",
+    }
+
+
 def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> None:
     secret = "must-not-appear-in-export"
     monkeypatch.setenv("OPENAI_API_KEY", secret)
@@ -89,11 +109,12 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
         "recommendation_candidates",
         "executive_snapshot",
         "evidence_audit",
+        "analysis_trace",
         "provider_metadata",
         "generated_at",
         "markdown",
     }
-    assert payload["schema_version"] == "2l.1"
+    assert payload["schema_version"] == "2m.1"
     assert payload["normalized_inputs"]["game"]["name"] == "Hades"
     assert payload["competitor_summary"]["provider"] == "mock"
     assert payload["player_feedback_themes"]
@@ -111,6 +132,10 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
         opportunities_and_risks,
         recommendation_candidates,
         executive_snapshot,
+    )
+    assert payload["analysis_trace"] == _expected_analysis_trace(
+        summary,
+        generated_at,
     )
     assert payload["provider_metadata"] == {
         "provider": "mock",
@@ -159,7 +184,7 @@ def test_json_export_represents_openai_mode_without_secrets(
     )
     payload = json.loads(exported)
 
-    assert payload["schema_version"] == "2l.1"
+    assert payload["schema_version"] == "2m.1"
     assert payload["opportunities_and_risks"] == [
         finding.model_dump(mode="json") for finding in opportunities_and_risks
     ]
@@ -174,6 +199,10 @@ def test_json_export_represents_openai_mode_without_secrets(
         opportunities_and_risks,
         recommendation_candidates,
         executive_snapshot,
+    )
+    assert payload["analysis_trace"] == _expected_analysis_trace(
+        summary,
+        generated_at,
     )
     assert payload["provider_metadata"] == {
         "provider": "openai",

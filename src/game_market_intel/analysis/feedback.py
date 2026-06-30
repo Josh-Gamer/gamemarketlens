@@ -5,6 +5,8 @@ from typing import Literal
 
 from game_market_intel.models import NormalizedPlayerFeedback, PlayerFeedbackTheme
 
+FEEDBACK_ANALYZER_VERSION = "deterministic-keyword-rules-v1"
+
 
 @dataclass(frozen=True)
 class _ThemeRule:

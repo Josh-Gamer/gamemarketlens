@@ -130,6 +130,17 @@ class ProviderMetadata(ContractModel):
     mode: ProviderMode
 
 
+class AnalysisTrace(ContractModel):
+    generated_at: datetime
+    provider: ProviderName
+    model: str = Field(min_length=1)
+    prompt_version: str = Field(min_length=1)
+    feedback_analyzer_version: str = Field(min_length=1)
+    opportunity_risk_analyzer_version: str = Field(min_length=1)
+    recommendation_candidate_analyzer_version: str = Field(min_length=1)
+    executive_snapshot_analyzer_version: str = Field(min_length=1)
+
+
 class EvidenceAuditExportRow(ContractModel):
     analysis_output: str = Field(min_length=1)
     item: str = Field(min_length=1)
@@ -138,7 +149,7 @@ class EvidenceAuditExportRow(ContractModel):
 
 
 class AnalysisExport(ContractModel):
-    schema_version: Literal["2l.1"] = "2l.1"
+    schema_version: Literal["2m.1"] = "2m.1"
     normalized_inputs: NormalizedProject
     competitor_summary: CompetitorSummary
     player_feedback_themes: tuple[PlayerFeedbackTheme, ...] = Field(min_length=1)
@@ -146,6 +157,7 @@ class AnalysisExport(ContractModel):
     recommendation_candidates: tuple[RecommendationCandidate, ...] = ()
     executive_snapshot: ExecutiveSnapshot
     evidence_audit: tuple[EvidenceAuditExportRow, ...] = Field(min_length=1)
+    analysis_trace: AnalysisTrace
     provider_metadata: ProviderMetadata
     generated_at: datetime
     markdown: str = Field(min_length=1)

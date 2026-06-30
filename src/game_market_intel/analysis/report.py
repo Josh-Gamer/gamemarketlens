@@ -9,6 +9,11 @@ from game_market_intel.analysis.evidence_audit import build_evidence_citation_au
 from game_market_intel.analysis.executive_snapshot import (
     EXECUTIVE_SNAPSHOT_ANALYZER_VERSION,
 )
+from game_market_intel.analysis.feedback import FEEDBACK_ANALYZER_VERSION
+from game_market_intel.analysis.opportunities import OPPORTUNITY_RISK_ANALYZER_VERSION
+from game_market_intel.analysis.recommendations import (
+    RECOMMENDATION_CANDIDATE_ANALYZER_VERSION,
+)
 from game_market_intel.models import (
     CompetitorSummary,
     ExecutiveSnapshot,
@@ -118,11 +123,11 @@ def render_markdown_report(
         f"- Provider: `{summary.provider}`",
         f"- Model: `{summary.model}`",
         f"- Prompt contract: `{summary.prompt_version}`",
-        "- Feedback analyzer: `deterministic-keyword-rules-v1`",
-        "- Opportunity/risk analyzer: `deterministic-opportunity-risk-rules-v1`",
+        f"- Feedback analyzer: `{FEEDBACK_ANALYZER_VERSION}`",
+        f"- Opportunity/risk analyzer: `{OPPORTUNITY_RISK_ANALYZER_VERSION}`",
         (
             "- Recommendation-candidate analyzer: "
-            "`deterministic-recommendation-candidate-rules-v1`"
+            f"`{RECOMMENDATION_CANDIDATE_ANALYZER_VERSION}`"
         ),
         f"- Executive snapshot analyzer: `{EXECUTIVE_SNAPSHOT_ANALYZER_VERSION}`",
         "",
