@@ -11,6 +11,7 @@ from game_market_intel.models import (
     AnalysisExport,
     CompetitorSummary,
     EvidenceAuditExportRow,
+    ExecutiveSnapshot,
     NormalizedProject,
     OpportunityRiskItem,
     PlayerFeedbackTheme,
@@ -59,9 +60,15 @@ def _build_evidence_audit_export_rows(
     themes: tuple[PlayerFeedbackTheme, ...],
     opportunities_and_risks: tuple[OpportunityRiskItem, ...],
     recommendation_candidates: tuple[RecommendationCandidate, ...],
+    executive_snapshot: ExecutiveSnapshot,
 ) -> tuple[EvidenceAuditExportRow, ...]:
     rows = build_evidence_citation_audit(
-        project, summary, themes, opportunities_and_risks, recommendation_candidates
+        project,
+        summary,
+        themes,
+        opportunities_and_risks,
+        recommendation_candidates,
+        executive_snapshot,
     )
     _validate_evidence_audit_rows(project, rows)
     return tuple(
@@ -81,10 +88,11 @@ def render_json_export(
     themes: tuple[PlayerFeedbackTheme, ...],
     opportunities_and_risks: tuple[OpportunityRiskItem, ...],
     recommendation_candidates: tuple[RecommendationCandidate, ...],
+    executive_snapshot: ExecutiveSnapshot,
     generated_at: datetime,
     markdown: str,
 ) -> str:
-    """Serialize the validated Phase 2K contract without reading environment."""
+    """Serialize the validated Phase 2L contract without reading environment."""
 
     evidence_audit = _build_evidence_audit_export_rows(
         project,
@@ -92,6 +100,7 @@ def render_json_export(
         themes,
         opportunities_and_risks,
         recommendation_candidates,
+        executive_snapshot,
     )
 
     export = AnalysisExport(
@@ -100,6 +109,7 @@ def render_json_export(
         player_feedback_themes=themes,
         opportunities_and_risks=opportunities_and_risks,
         recommendation_candidates=recommendation_candidates,
+        executive_snapshot=executive_snapshot,
         evidence_audit=evidence_audit,
         provider_metadata=ProviderMetadata(
             provider=summary.provider,

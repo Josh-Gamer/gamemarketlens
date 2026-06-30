@@ -1,4 +1,4 @@
-# Phase 2K Architecture
+# Phase 2L Architecture
 
 ## Current system
 
@@ -17,15 +17,19 @@ competitor comparison matrix derived from normalized competitor records. Phase
 2H added a deterministic evidence audit / citation coverage map rendered from
 already validated outputs and normalized evidence IDs. Phase 2I lets custom
 Streamlit and CLI runs supply bounded target market, platforms, genre, audience,
-and business question context through existing `GameInput` fields. Phase 2J adds validated deterministic recommendation candidates after
-opportunities/risks and before evidence audit/report/export. Phase 2K adds the
-same already-derived evidence audit / citation coverage map as a structured JSON
-export field. The JSON export schema is `2k.1` because `evidence_audit` is now
-part of the explicit export contract alongside `recommendation_candidates`.
+and business question context through existing `GameInput` fields. Phase 2J
+adds validated deterministic recommendation candidates after opportunities/risks
+and before evidence audit/report/export. Phase 2K adds the already-derived
+evidence audit / citation coverage map as a structured JSON export field. Phase
+2L adds a deterministic executive snapshot derived only from validated
+opportunities/risks, recommendation candidates, and their supporting evidence.
+The JSON export schema is `2l.1` because `executive_snapshot` is now part of the
+explicit export contract alongside `recommendation_candidates` and
+`evidence_audit`.
 
 ## Why not a larger AI stack?
 
-Phase 2K intentionally uses plain Python orchestration instead of LangChain,
+Phase 2L intentionally uses plain Python orchestration instead of LangChain,
 LangGraph, LlamaIndex, a vector database, live scraping, FastAPI, Docker, or
 production infrastructure. The core product question is whether a bounded game
 market-analysis workflow can preserve evidence, validate citations, and produce
@@ -63,19 +67,24 @@ flowchart TD
     ORISK --> ORVALID["Validate cmp-* / fb-* citations"]
     ORVALID --> REC["Deterministic recommendation candidates"]
     REC --> RECVALID["Validate cmp-* / fb-* citations"]
+    RECVALID --> SNAP["Deterministic executive snapshot"]
+    SNAP --> SNAPVALID["Validate cmp-* / fb-* citations"]
     CVALID --> AUDIT["Evidence audit / citation coverage map"]
     FVALID --> AUDIT
     ORVALID --> AUDIT
     RECVALID --> AUDIT
+    SNAPVALID --> AUDIT
     MATRIX --> AUDIT
     CVALID --> REPORT["Markdown report renderer"]
     ORVALID --> REPORT
     RECVALID --> REPORT
+    SNAPVALID --> REPORT
     MATRIX --> REPORT
     AUDIT --> REPORT
-    CVALID --> JSON["Validated JSON export 2k.1 with evidence_audit"]
+    CVALID --> JSON["Validated JSON export 2l.1 with executive_snapshot + evidence_audit"]
     ORVALID --> JSON
     RECVALID --> JSON
+    SNAPVALID --> JSON
     AUDIT --> JSON
     REPORT --> UI
     JSON --> UI
@@ -101,36 +110,41 @@ flowchart TD
    cite `cmp-*` evidence IDs.
 8. A deterministic rule-based analyzer derives player-feedback themes and cites
    `fb-*` evidence IDs.
-9. A deterministic opportunity/risk analyzer derives supported findings from
-   the normalized competitor records and generated feedback themes.
+9. A deterministic opportunity/risk analyzer derives supported findings from the
+   normalized competitor records and generated feedback themes.
 10. A deterministic recommendation-candidate analyzer derives bounded candidates
     from already validated opportunity/risk findings and their supporting
-    evidence. Project context may influence report wording in future slices, but
-    it is not evidence and cannot trigger a candidate by itself.
-11. The application service rejects unknown competitor, feedback,
-    opportunity/risk, or recommendation-candidate citations before report
-    rendering or export.
-12. The validated result is rendered as cited Markdown with user-supplied
-    project context, a competitor matrix, recommendation candidates, and
-    evidence audit, then serialized through the JSON `2k.1` export contract with structured `evidence_audit`.
-13. Streamlit displays the matrix, analysis, recommendation candidates, evidence
-    audit, and download controls; the CLI writes the same Markdown and JSON
-    strings to the requested output paths.
+    evidence.
+11. A deterministic executive-snapshot analyzer selects the first supported
+    opportunity, the first supported risk, and a preferred research follow-up
+    candidate from already validated outputs. It does not call OpenAI, does not
+    use project context as evidence, and does not introduce market facts.
+12. The application service rejects unknown competitor, feedback,
+    opportunity/risk, recommendation-candidate, or executive-snapshot citations
+    before report rendering or export.
+13. The validated result is rendered as cited Markdown with user-supplied
+    project context, an executive snapshot, a competitor matrix, recommendation
+    candidates, and evidence audit, then serialized through the JSON `2l.1`
+    export contract with structured `executive_snapshot` and `evidence_audit`.
+14. Streamlit displays the snapshot, matrix, analysis, recommendation candidates,
+    evidence audit, and download controls; the CLI writes the same Markdown and
+    JSON strings to the requested output paths.
 
 ## Module responsibilities
 
 | Area | Current responsibility |
 | --- | --- |
 | `ingestion/` | Parse bundled files or bounded uploads and normalize stable evidence records |
-| `models.py` | Define domain, provider-output, result, opportunity/risk, recommendation-candidate, evidence-audit export, and export schemas |
+| `models.py` | Define domain, provider-output, result, opportunity/risk, recommendation-candidate, executive-snapshot, evidence-audit export, and export schemas |
 | `llm/` | Define the provider protocol, mock provider, factory, OpenAI adapter, and versioned prompt |
 | `analysis/competitors.py` | Derive display-ready competitor matrix rows from normalized records |
-| `analysis/evidence_audit.py` | Derive citation coverage rows from matrix rows, summary claims, themes, opportunity/risk findings, and recommendation candidates |
+| `analysis/evidence_audit.py` | Derive citation coverage rows from matrix rows, summary claims, themes, opportunity/risk findings, recommendation candidates, and executive snapshot items |
+| `analysis/executive_snapshot.py` | Derive a bounded executive snapshot from validated findings/candidates without provider calls |
 | `analysis/feedback.py` | Produce deterministic feedback themes from bounded supplied text |
 | `analysis/opportunities.py` | Produce deterministic opportunity/risk findings from supported evidence |
 | `analysis/recommendations.py` | Produce deterministic recommendation candidates from validated opportunity/risk findings |
 | `analysis/report.py` | Render cited Markdown from validated domain objects |
-| `analysis/export.py` | Build the explicit schema-versioned JSON export, including structured evidence-audit rows from validated outputs |
+| `analysis/export.py` | Build the explicit schema-versioned JSON export, including structured executive snapshot and evidence-audit rows from validated outputs |
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
 | `ui/streamlit_app.py` | Select input mode, collect uploads, and display or download results |
 | `cli.py` | Parse non-interactive CLI commands, read/write files, and call the shared service |
@@ -157,6 +171,9 @@ Both provider modes implement the same competitor-summary protocol.
 - **Recommendation candidates are not provider-generated.** They are derived by
   deterministic rules from validated opportunity/risk findings and supporting
   `cmp-*` / `fb-*` evidence IDs.
+- **The executive snapshot is not provider-generated.** It is derived by
+  deterministic rules from validated opportunities/risks, recommendation
+  candidates, and supporting `cmp-*` / `fb-*` evidence IDs.
 
 Imported content is treated as untrusted data in the versioned OpenAI prompt.
 The adapter requests structured output validated by Pydantic before the result
@@ -170,42 +187,44 @@ not observed market facts.
 
 Normalization assigns stable `cmp-*` IDs to competitors and `fb-*` IDs to
 feedback records. Provider claims, feedback themes, opportunity/risk findings,
-and recommendation candidates retain those IDs so each report statement can be
-traced to the evidence register. The competitor comparison matrix is derived
-from normalized competitor records and displays the same `cmp-*` IDs that
-resolve in the evidence register. The evidence audit maps each matrix row,
-competitor-summary claim, player-feedback theme, opportunity/risk finding, and
-recommendation candidate back to its already validated `cmp-*` or `fb-*`
-citations.
+recommendation candidates, and executive snapshot items retain those IDs so each
+report statement can be traced to the evidence register. The competitor
+comparison matrix is derived from normalized competitor records and displays the
+same `cmp-*` IDs that resolve in the evidence register. The evidence audit maps
+each matrix row, competitor-summary claim, player-feedback theme,
+opportunity/risk finding, recommendation candidate, and executive snapshot item
+back to its already validated `cmp-*` or `fb-*` citations.
 
 The report explicitly distinguishes supplied records and project context from
 analysis/inference. Project context is rendered as user-supplied scoping
 information, not observed market facts. Opportunity/risk findings are bounded
 evidence signals, not recommendations, GTM strategy, localization advice, or
-market sizing. Recommendation candidates are bounded analysis/inference outputs,
-not GTM strategy, localization advice, market sizing, guaranteed business
-recommendations, or representative market claims. The export schema stores safe
-provider metadata: provider, model, prompt version, and offline/online mode.
-Recommendation candidates are included in JSON because they are a structured
-export field. In schema `2k.1`, the evidence audit is also included as
-structured `evidence_audit` rows with `analysis_output`, `item`,
-`evidence_scope`, and `resolved_evidence_ids`. The audit export is derived from
-already validated outputs and adds no claims; it is not input quality scoring,
-upload diagnostics, or dataset readiness scoring. Project context remains stored
-through existing normalized game fields and rendered as user-supplied context.
-The export does not define fields for API keys, tokens, or `.env` contents, and
-the exporter does not read environment variables.
+market sizing. Recommendation candidates and the executive snapshot are bounded
+analysis/inference outputs, not GTM strategy, localization advice, market
+sizing, guaranteed business recommendations, launch guidance, revenue
+forecasting, or representative market claims. The export schema stores safe
+provider metadata: provider, model, prompt version, and offline/online mode. In
+schema `2l.1`, `executive_snapshot` is a structured top-level export field and
+`evidence_audit` remains structured citation coverage with `analysis_output`,
+`item`, `evidence_scope`, and `resolved_evidence_ids`. The snapshot and audit
+exports are derived from already validated outputs and add no new market facts;
+the audit is not input quality scoring, upload diagnostics, or dataset readiness
+scoring. Project context remains stored through existing normalized game fields
+and rendered as user-supplied context. The export does not define fields for API
+keys, tokens, or `.env` contents, and the exporter does not read environment
+variables.
 
 ## Offline verification boundary
 
 Core ingestion, normalization, evidence mapping, deterministic feedback analysis,
 deterministic competitor matrix derivation, deterministic opportunity/risk
 analysis, deterministic recommendation-candidate analysis, deterministic
-citation coverage rendering, report rendering, export, provider selection, CLI
-sample/custom commands, custom project context handling, and CLI error handling
-are tested without network access. The OpenAI adapter uses fake clients in
-tests. Streamlit smoke tests exercise both input modes, custom context fields,
-malformed uploads, the matrix display, the opportunities/risks section, the
+executive-snapshot derivation, deterministic citation coverage rendering, report
+rendering, export, provider selection, CLI sample/custom commands, custom
+project context handling, and CLI error handling are tested without network
+access. The OpenAI adapter uses fake clients in tests. Streamlit smoke tests
+exercise both input modes, custom context fields, malformed uploads, the matrix
+display, the executive snapshot section, the opportunities/risks section, the
 recommendation-candidates section, the evidence audit section, no-candidate
 messaging, and the two download controls in default mock mode.
 

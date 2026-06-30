@@ -48,6 +48,29 @@ def _render_result(result: AnalysisResult, input_mode: str) -> None:
         "Recommendation candidates", len(result.recommendation_candidates)
     )
 
+    st.subheader("Executive snapshot (analysis/inference)")
+    st.info(
+        "This snapshot is deterministically derived from already validated "
+        "analysis outputs and supporting evidence. It is not GTM strategy, "
+        "localization advice, market sizing, or a guaranteed business "
+        "recommendation."
+    )
+    snapshot_labels = {
+        "opportunity_signal": "Primary opportunity signal",
+        "risk_signal": "Primary risk signal",
+        "recommendation_candidate_signal": "Candidate follow-up signal",
+    }
+    if result.executive_snapshot.items:
+        for item in result.executive_snapshot.items:
+            st.markdown(f"**{snapshot_labels[item.item_type]}: {item.label}**")
+            st.caption(
+                f"Classification: {result.executive_snapshot.classification} | "
+                f"Type: {item.item_type}"
+            )
+            st.write(item.summary)
+            st.caption("Evidence: " + ", ".join(item.evidence_ids))
+    st.caption("Evidence coverage: " + result.executive_snapshot.coverage_note)
+
     st.subheader("Competitor comparison matrix")
     st.table(
         [
@@ -137,6 +160,7 @@ def _render_result(result: AnalysisResult, input_mode: str) -> None:
                 result.player_feedback_themes,
                 result.opportunities_and_risks,
                 result.recommendation_candidates,
+                result.executive_snapshot,
             )
         ]
     )
@@ -172,10 +196,11 @@ def main() -> None:
     st.set_page_config(page_title="Game Market Intelligence", layout="wide")
     st.title("Game Market Intelligence")
     st.caption(
-        "Phase 2K: offline mock mode by default, with bundled sample, bounded "
+        "Phase 2L: offline mock mode by default, with bundled sample, bounded "
         "custom uploads, custom project context, a competitor comparison matrix, "
         "deterministic opportunities/risks, recommendation candidates, and an "
-        "evidence audit with structured JSON export. OpenAI remains optional "
+        "evidence audit, executive snapshot, and structured JSON export. "
+        "OpenAI remains optional "
         "and explicitly configured for competitor summaries only."
     )
 

@@ -340,9 +340,19 @@ justifies the operational and conceptual cost.
   `origin/main` through `aecadf3baf4e3893777dbded20b75aab280a7789`. No
   Phase 2K tag has been created.
 
+- Phase 2L completed on 2026-06-30 in branch
+  `codex/phase-2l-executive-snapshot`: deterministic executive snapshot derived
+  from already validated opportunities/risks and recommendation candidates,
+  service-level `cmp-*`/`fb-*` citation validation, Markdown/Streamlit/CLI
+  display, evidence-audit snapshot rows, top-level `executive_snapshot` JSON
+  export, JSON schema `2l.1`, preserved provider boundaries, documentation, and
+  offline tests in the current branch. Phase 2L is implemented in branch
+  `codex/phase-2l-executive-snapshot` and is pending user-controlled Git
+  follow-through. No Phase 2L merge, push, or tag has been created.
+
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2K.
+No additional implementation slice is currently approved after Phase 2L.
 
 Until another slice is explicitly approved, keep the offline mock provider as
 the default and do not add input quality scoring, upload quality diagnostics,

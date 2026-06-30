@@ -8,6 +8,10 @@ from game_market_intel.analysis.evidence_audit import (
     EvidenceCitationAuditRow,
     build_evidence_citation_audit,
 )
+from game_market_intel.analysis.executive_snapshot import (
+    EXECUTIVE_SNAPSHOT_ANALYZER_VERSION,
+    build_executive_snapshot,
+)
 from game_market_intel.analysis.export import render_json_export
 from game_market_intel.analysis.feedback import analyze_player_feedback
 from game_market_intel.analysis.opportunities import (
@@ -23,6 +27,7 @@ from game_market_intel.analysis.report import render_markdown_report
 __all__ = [
     "CompetitorComparisonMatrixRow",
     "EvidenceCitationAuditRow",
+    "EXECUTIVE_SNAPSHOT_ANALYZER_VERSION",
     "OPPORTUNITY_RISK_ANALYZER_VERSION",
     "RECOMMENDATION_CANDIDATE_ANALYZER_VERSION",
     "analyze_opportunities_and_risks",
@@ -30,6 +35,7 @@ __all__ = [
     "analyze_recommendation_candidates",
     "build_competitor_comparison_matrix",
     "build_evidence_citation_audit",
+    "build_executive_snapshot",
     "render_json_export",
     "render_markdown_report",
 ]

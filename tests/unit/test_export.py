@@ -9,12 +9,14 @@ from game_market_intel.analysis import (
     analyze_player_feedback,
     analyze_recommendation_candidates,
     build_evidence_citation_audit,
+    build_executive_snapshot,
     render_json_export,
 )
 from game_market_intel.ingestion import load_sample_inputs, normalize_inputs
 from game_market_intel.llm import MockCompetitorSummaryProvider
 from game_market_intel.models import (
     CompetitorSummary,
+    ExecutiveSnapshot,
     NormalizedProject,
     OpportunityRiskItem,
     PlayerFeedbackTheme,
@@ -31,6 +33,7 @@ def _expected_evidence_audit(
     themes: tuple[PlayerFeedbackTheme, ...],
     opportunities_and_risks: tuple[OpportunityRiskItem, ...],
     recommendation_candidates: tuple[RecommendationCandidate, ...],
+    executive_snapshot: ExecutiveSnapshot,
 ) -> list[dict[str, object]]:
     return [
         {
@@ -45,6 +48,7 @@ def _expected_evidence_audit(
             themes,
             opportunities_and_risks,
             recommendation_candidates,
+            executive_snapshot,
         )
     ]
 
@@ -59,6 +63,9 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
     recommendation_candidates = analyze_recommendation_candidates(
         project, opportunities_and_risks
     )
+    executive_snapshot = build_executive_snapshot(
+        opportunities_and_risks, recommendation_candidates
+    )
     generated_at = datetime(2026, 6, 23, 8, 0, tzinfo=UTC)
 
     exported = render_json_export(
@@ -67,6 +74,7 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
         themes,
         opportunities_and_risks,
         recommendation_candidates,
+        executive_snapshot,
         generated_at,
         "# Offline report\n",
     )
@@ -79,12 +87,13 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
         "player_feedback_themes",
         "opportunities_and_risks",
         "recommendation_candidates",
+        "executive_snapshot",
         "evidence_audit",
         "provider_metadata",
         "generated_at",
         "markdown",
     }
-    assert payload["schema_version"] == "2k.1"
+    assert payload["schema_version"] == "2l.1"
     assert payload["normalized_inputs"]["game"]["name"] == "Hades"
     assert payload["competitor_summary"]["provider"] == "mock"
     assert payload["player_feedback_themes"]
@@ -94,12 +103,14 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
     assert payload["recommendation_candidates"] == [
         candidate.model_dump(mode="json") for candidate in recommendation_candidates
     ]
+    assert payload["executive_snapshot"] == executive_snapshot.model_dump(mode="json")
     assert payload["evidence_audit"] == _expected_evidence_audit(
         project,
         summary,
         themes,
         opportunities_and_risks,
         recommendation_candidates,
+        executive_snapshot,
     )
     assert payload["provider_metadata"] == {
         "provider": "mock",
@@ -131,6 +142,9 @@ def test_json_export_represents_openai_mode_without_secrets(
     recommendation_candidates = analyze_recommendation_candidates(
         project, opportunities_and_risks
     )
+    executive_snapshot = build_executive_snapshot(
+        opportunities_and_risks, recommendation_candidates
+    )
     generated_at = datetime(2026, 6, 23, 8, 0, tzinfo=UTC)
 
     exported = render_json_export(
@@ -139,24 +153,27 @@ def test_json_export_represents_openai_mode_without_secrets(
         themes,
         opportunities_and_risks,
         recommendation_candidates,
+        executive_snapshot,
         generated_at,
         "# OpenAI report\n",
     )
     payload = json.loads(exported)
 
-    assert payload["schema_version"] == "2k.1"
+    assert payload["schema_version"] == "2l.1"
     assert payload["opportunities_and_risks"] == [
         finding.model_dump(mode="json") for finding in opportunities_and_risks
     ]
     assert payload["recommendation_candidates"] == [
         candidate.model_dump(mode="json") for candidate in recommendation_candidates
     ]
+    assert payload["executive_snapshot"] == executive_snapshot.model_dump(mode="json")
     assert payload["evidence_audit"] == _expected_evidence_audit(
         project,
         summary,
         themes,
         opportunities_and_risks,
         recommendation_candidates,
+        executive_snapshot,
     )
     assert payload["provider_metadata"] == {
         "provider": "openai",
@@ -187,6 +204,9 @@ def test_json_export_rejects_unknown_evidence_audit_ids() -> None:
     recommendation_candidates = analyze_recommendation_candidates(
         project, opportunities_and_risks
     )
+    executive_snapshot = build_executive_snapshot(
+        opportunities_and_risks, recommendation_candidates
+    )
 
     with raises(ValueError, match="unknown evidence IDs"):
         render_json_export(
@@ -195,6 +215,7 @@ def test_json_export_rejects_unknown_evidence_audit_ids() -> None:
             themes,
             opportunities_and_risks,
             recommendation_candidates,
+            executive_snapshot,
             datetime(2026, 6, 23, 8, 0, tzinfo=UTC),
             "# Invalid report\n",
         )

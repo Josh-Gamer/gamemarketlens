@@ -1,11 +1,11 @@
-# Interview Positioning
+﻿# Interview Positioning
 
 ## One-line description
 
 An evidence-backed game-market analysis MVP that demonstrates how bounded
-inputs, typed AI boundaries, deterministic analysis, recommendation candidates,
-structured evidence-audit exports, and inspectable citations can support a
-practical research workflow.
+inputs, typed AI boundaries, deterministic analysis, an executive snapshot,
+recommendation candidates, structured evidence-audit exports, and inspectable
+citations can support a practical research workflow.
 
 ## What this project demonstrates
 
@@ -13,15 +13,16 @@ practical research workflow.
   analysis job instead of a general chatbot.
 - Workflow design: users can compare the reproducible Hades demo with a bounded
   custom-upload path that includes optional project context while reusing the
-  same validation, competitor matrix, recommendation-candidate, and evidence
-  contracts.
+  same validation, competitor matrix, executive-snapshot,
+  recommendation-candidate, and evidence contracts.
 - AI application design: a mock-default provider boundary supports an optional
   OpenAI competitor summary without making credentials or network access a
   requirement.
 - Trust and traceability: stable evidence IDs, citation validation, explicit
-  `analysis/inference` labels, deterministic recommendation candidates, a
-  citation coverage map, structured `evidence_audit` JSON export, and
-  schema-versioned exports make claims inspectable.
+  `analysis/inference` labels, a deterministic executive snapshot,
+  deterministic recommendation candidates, a citation coverage map, structured
+  `executive_snapshot` and `evidence_audit` JSON exports, and schema-versioned
+  outputs make claims inspectable.
 - Delivery discipline: the project was built as small vertical slices with
   offline tests, typed contracts, code review, and explicit exclusions.
 
@@ -31,9 +32,10 @@ The workflow deliberately uses plain Python orchestration and deterministic
 analysis rules. This keeps the current system easy to test and explain while
 validating the business workflow first. Frameworks, scraping, persistence, and
 production infrastructure would add complexity without improving the portfolio
-question this phase is meant to answer. Recommendation candidates stay bounded:
-they are evidence-backed analysis/inference outputs, not GTM strategy,
-localization advice, market sizing, or guaranteed business recommendations.
+question this phase is meant to answer. The executive snapshot and
+recommendation candidates stay bounded: they are evidence-backed
+analysis/inference outputs, not GTM strategy, localization advice, market
+sizing, or guaranteed business recommendations.
 
 ## 60-second pitch
 
@@ -45,14 +47,15 @@ paths normalize records into stable evidence IDs and produce a cited Markdown
 and JSON brief. Mock mode is deterministic and offline by default; an optional
 OpenAI provider handles only the competitor-summary step behind the same typed
 interface. A deterministic competitor comparison matrix is derived from
-normalized records, and an evidence audit maps matrix rows and analysis outputs
-back to resolved citations in both the rendered report and structured JSON
-export. Player-feedback themes, opportunity/risk signals, and recommendation
-candidates remain deterministic, cited, and clearly labeled as
-analysis/inference rather than observed facts, GTM strategy, localization
-advice, or market sizing. I used Codex to accelerate implementation, while I
-controlled product scope, architecture constraints, acceptance criteria, review,
-testing, and delivery.
+normalized records, an executive snapshot surfaces the primary supported signals
+near the top of the report, and an evidence audit maps matrix rows and analysis
+outputs back to resolved citations in both the rendered report and structured
+JSON export. Player-feedback themes, opportunity/risk signals, recommendation
+candidates, and the executive snapshot remain deterministic, cited, and clearly
+labeled as analysis/inference rather than observed facts, GTM strategy,
+localization advice, or market sizing. I used Codex to accelerate
+implementation, while I controlled product scope, architecture constraints,
+acceptance criteria, review, testing, and delivery.
 
 ## Interview FAQ
 
@@ -78,13 +81,13 @@ network access, or cost. It also makes tests deterministic. The optional OpenAI
 path proves the provider boundary exists without making the whole product depend
 on a live API.
 
-### Are recommendation candidates the same as strategy recommendations?
+### Are recommendation candidates and the executive snapshot strategy recommendations?
 
-No. Phase 2J recommendation candidates are bounded `analysis/inference` outputs
-that cite supplied `cmp-*` or `fb-*` evidence IDs. They identify supported
-signals for further evaluation. They are not GTM strategy, localization advice,
-market sizing, launch guidance, revenue forecasting, or representative market
-claims.
+No. Phase 2J recommendation candidates and the Phase 2L executive snapshot are
+bounded `analysis/inference` outputs that cite supplied `cmp-*` or `fb-*`
+evidence IDs. They identify supported signals for further evaluation from the
+bounded input set. They are not GTM strategy, localization advice, market
+sizing, launch guidance, revenue forecasting, or representative market claims.
 
 ### How should AI-assisted development ownership be explained?
 
@@ -97,8 +100,8 @@ by the developer.
 
 The app does not hold an open-ended conversation. It runs a bounded analysis
 workflow with structured inputs, typed data contracts, citation validation,
-explicit analysis/inference labels, and exportable Markdown/JSON outputs with
-structured evidence audit coverage.
+explicit analysis/inference labels, and exportable Markdown/JSON outputs with a
+structured executive snapshot and structured evidence audit coverage.
 
 ## Accurate ownership statement
 

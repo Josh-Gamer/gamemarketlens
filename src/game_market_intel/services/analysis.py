@@ -8,6 +8,7 @@ from game_market_intel.analysis import (
     analyze_opportunities_and_risks,
     analyze_player_feedback,
     analyze_recommendation_candidates,
+    build_executive_snapshot,
     render_json_export,
     render_markdown_report,
 )
@@ -26,6 +27,7 @@ from game_market_intel.models import (
     AnalysisResult,
     CompetitorInput,
     CompetitorSummary,
+    ExecutiveSnapshot,
     GameInput,
     NormalizedProject,
     OpportunityRiskItem,
@@ -43,6 +45,12 @@ DEFAULT_SAMPLE_DIR = Path(__file__).resolve().parents[3] / "data" / "sample"
 
 class AnalysisPipelineError(RuntimeError):
     """A safe, actionable failure at the application-service boundary."""
+
+
+def _validated_evidence_ids(project: NormalizedProject) -> set[str]:
+    return {item.evidence_id for item in project.competitors} | {
+        item.evidence_id for item in project.player_feedback
+    }
 
 
 def _validate_competitor_citations(
@@ -83,9 +91,7 @@ def _validate_opportunity_risk_citations(
     project: NormalizedProject,
     opportunities_and_risks: tuple[OpportunityRiskItem, ...],
 ) -> None:
-    available = {item.evidence_id for item in project.competitors} | {
-        item.evidence_id for item in project.player_feedback
-    }
+    available = _validated_evidence_ids(project)
     unknown = {
         evidence_id
         for finding in opportunities_and_risks
@@ -103,9 +109,7 @@ def _validate_recommendation_candidate_citations(
     project: NormalizedProject,
     recommendation_candidates: tuple[RecommendationCandidate, ...],
 ) -> None:
-    available = {item.evidence_id for item in project.competitors} | {
-        item.evidence_id for item in project.player_feedback
-    }
+    available = _validated_evidence_ids(project)
     unknown = {
         evidence_id
         for candidate in recommendation_candidates
@@ -115,6 +119,24 @@ def _validate_recommendation_candidate_citations(
     if unknown:
         raise AnalysisPipelineError(
             "Recommendation candidate analysis returned unknown evidence IDs: "
+            + ", ".join(sorted(unknown))
+        )
+
+
+def _validate_executive_snapshot_citations(
+    project: NormalizedProject,
+    executive_snapshot: ExecutiveSnapshot,
+) -> None:
+    available = _validated_evidence_ids(project)
+    unknown = {
+        evidence_id
+        for item in executive_snapshot.items
+        for evidence_id in item.evidence_ids
+        if evidence_id not in available
+    }
+    if unknown:
+        raise AnalysisPipelineError(
+            "Executive snapshot returned unknown evidence IDs: "
             + ", ".join(sorted(unknown))
         )
 
@@ -155,6 +177,10 @@ def _run_analysis(
         project, opportunities_and_risks
     )
     _validate_recommendation_candidate_citations(project, recommendation_candidates)
+    executive_snapshot = build_executive_snapshot(
+        opportunities_and_risks, recommendation_candidates
+    )
+    _validate_executive_snapshot_citations(project, executive_snapshot)
     generated_at = datetime.now(UTC)
     markdown = render_markdown_report(
         project,
@@ -162,6 +188,7 @@ def _run_analysis(
         themes,
         opportunities_and_risks,
         recommendation_candidates,
+        executive_snapshot,
         generated_at,
         input_limitation=input_limitation,
     )
@@ -171,6 +198,7 @@ def _run_analysis(
         themes,
         opportunities_and_risks,
         recommendation_candidates,
+        executive_snapshot,
         generated_at,
         markdown,
     )
@@ -180,6 +208,7 @@ def _run_analysis(
         player_feedback_themes=themes,
         opportunities_and_risks=opportunities_and_risks,
         recommendation_candidates=recommendation_candidates,
+        executive_snapshot=executive_snapshot,
         generated_at=generated_at,
         markdown=markdown,
         json_export=json_export,

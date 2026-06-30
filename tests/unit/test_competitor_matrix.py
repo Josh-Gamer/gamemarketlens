@@ -8,6 +8,7 @@ from game_market_intel.analysis import (
 from game_market_intel.ingestion import load_sample_inputs, normalize_inputs
 from game_market_intel.models import (
     CompetitorSummary,
+    ExecutiveSnapshot,
     GameInput,
     NormalizedCompetitor,
     NormalizedPlayerFeedback,
@@ -100,6 +101,7 @@ def test_markdown_matrix_escapes_table_pipes_and_newlines() -> None:
         themes,
         (),
         (),
+        ExecutiveSnapshot(coverage_note="No executive snapshot items were generated."),
         datetime(2026, 6, 27, 8, 0, tzinfo=UTC),
     )
     matrix_section = markdown[

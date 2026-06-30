@@ -4,13 +4,14 @@
 
 ## Analysis trace
 
-- Generated: 2026-06-28T18:59:02.328749+00:00
+- Generated: 2026-06-29T23:07:28.803095+00:00
 - Provider: `mock`
 - Model: `deterministic-mock-v1`
 - Prompt contract: `mock-competitor-summary-v1`
 - Feedback analyzer: `deterministic-keyword-rules-v1`
 - Opportunity/risk analyzer: `deterministic-opportunity-risk-rules-v1`
 - Recommendation-candidate analyzer: `deterministic-recommendation-candidate-rules-v1`
+- Executive snapshot analyzer: `deterministic-executive-snapshot-v1`
 
 ## Project context (user-supplied)
 
@@ -29,8 +30,18 @@
 - Player-feedback themes generated: 4
 - Opportunity/risk findings generated: 4
 - Recommendation candidates generated: 4
-- Theme, sentiment, opportunity, risk, and recommendation-candidate labels are deterministic analysis/inference from supplied text, not observed facts or representative measurements.
+- Executive snapshot items generated: 3
+- Theme, sentiment, opportunity, risk, recommendation-candidate, and executive-snapshot labels are deterministic analysis/inference from supplied inputs and validated evidence, not observed facts or representative measurements.
 - Bundled inputs are illustrative and are not statistically representative.
+
+## Executive snapshot (analysis/inference)
+
+> This snapshot is deterministically derived from already validated analysis outputs and supporting evidence. It is not GTM strategy, localization advice, market sizing, or a guaranteed business recommendation.
+
+- Primary opportunity signal: Combat feel as a replayability signal - Supported opportunity signal derived from supplied evidence in the bounded input set: The supplied feedback links responsive combat and weapon experimentation with repeat-run interest. Supplied competitor records also emphasize combat, weapons, or run variation, making combat feel and build variety a supported opportunity signal. [fb-ba08e6b46b18], [cmp-bf1fe3c8c0bb], [cmp-9cb70b26e018]
+- Primary risk signal: Upgrade clarity friction - Supported risk signal derived from supplied evidence in the bounded input set: The supplied feedback identifies difficulty understanding upgrade choices in early runs, making onboarding clarity a supported risk signal. [fb-00717ad2b683]
+- Candidate follow-up signal: Investigate run variety and repetition tolerance further - Candidate follow-up signal for further validation, derived from supplied evidence: Supplied feedback describes room familiarity as repetition, while supplied competitor evidence includes route or run variation. This makes run variety and repetition tolerance a supported follow-up research candidate. [fb-77922043cc5c], [cmp-bf1fe3c8c0bb]
+- Evidence coverage: 3 snapshot items cite resolved normalized evidence IDs from the bounded input set.
 
 ## Competitor comparison matrix
 
@@ -156,6 +167,9 @@ This map is derived from already validated analysis outputs; it adds no new clai
 | Recommendation candidate | Frame narrative progress as a replay motivation candidate | player-feedback evidence | [fb-1adf2ac544e9], [fb-77922043cc5c] |
 | Recommendation candidate | Validate upgrade clarity as an onboarding risk mitigation candidate | player-feedback evidence | [fb-00717ad2b683] |
 | Recommendation candidate | Investigate run variety and repetition tolerance further | competitor + player-feedback evidence | [fb-77922043cc5c], [cmp-bf1fe3c8c0bb] |
+| Executive snapshot | Primary opportunity signal: Combat feel as a replayability signal | competitor + player-feedback evidence | [fb-ba08e6b46b18], [cmp-bf1fe3c8c0bb], [cmp-9cb70b26e018] |
+| Executive snapshot | Primary risk signal: Upgrade clarity friction | player-feedback evidence | [fb-00717ad2b683] |
+| Executive snapshot | Candidate follow-up signal: Investigate run variety and repetition tolerance further | competitor + player-feedback evidence | [fb-77922043cc5c], [cmp-bf1fe3c8c0bb] |
 
 ## Evidence register
 

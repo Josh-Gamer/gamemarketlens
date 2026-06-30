@@ -80,6 +80,7 @@ def _assert_cli_json_evidence_audit_resolves(payload: dict[str, Any]) -> None:
         "Opportunity finding",
         "Risk finding",
         "Recommendation candidate",
+        "Executive snapshot",
     } <= {row["analysis_output"] for row in rows}
     for row in rows:
         assert set(row) == {
@@ -120,8 +121,15 @@ def test_cli_sample_writes_markdown_and_json(
         markdown = markdown_out.read_text(encoding="utf-8")
         payload = json.loads(json_out.read_text(encoding="utf-8"))
         assert "# Hades market intelligence brief" in markdown
-        assert payload["schema_version"] == "2k.1"
+        assert payload["schema_version"] == "2l.1"
         _assert_cli_markdown_has_matrix(markdown, payload)
+        assert "## Executive snapshot (analysis/inference)" in markdown
+        assert (
+            markdown.index("## Scope and limitations")
+            < markdown.index("## Executive snapshot (analysis/inference)")
+            < markdown.index("## Competitor comparison matrix")
+        )
+        assert payload["executive_snapshot"]["items"]
         assert "## Recommendation candidates (analysis/inference)" in markdown
         assert "## Evidence audit / citation coverage map" in markdown
         assert "Competitor summary claim" in markdown
@@ -173,7 +181,7 @@ def test_cli_custom_reuses_existing_analysis_service(
         markdown = markdown_out.read_text(encoding="utf-8")
         payload = json.loads(json_out.read_text(encoding="utf-8"))
         assert "# Custom Hades market intelligence brief" in markdown
-        assert payload["schema_version"] == "2k.1"
+        assert payload["schema_version"] == "2l.1"
         game = payload["normalized_inputs"]["game"]
         assert game["name"] == "Custom Hades"
         assert game["target_market"] == "North America"
@@ -196,6 +204,13 @@ def test_cli_custom_reuses_existing_analysis_service(
         assert "- Target market: North America" in markdown
         assert "not observed market facts" in markdown
         _assert_cli_markdown_has_matrix(markdown, payload)
+        assert "## Executive snapshot (analysis/inference)" in markdown
+        assert (
+            markdown.index("## Scope and limitations")
+            < markdown.index("## Executive snapshot (analysis/inference)")
+            < markdown.index("## Competitor comparison matrix")
+        )
+        assert payload["executive_snapshot"]["items"]
         assert "## Recommendation candidates (analysis/inference)" in markdown
         assert "## Evidence audit / citation coverage map" in markdown
         assert "Competitor summary claim" in markdown

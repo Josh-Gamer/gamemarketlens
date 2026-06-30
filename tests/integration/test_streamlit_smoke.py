@@ -26,6 +26,7 @@ def test_streamlit_sample_analysis_smoke(monkeypatch: MonkeyPatch) -> None:
     assert not app.exception
     assert [metric.value for metric in app.metric] == ["2", "4", "4", "4", "4"]
     assert [item.value for item in app.subheader] == [
+        "Executive snapshot (analysis/inference)",
         "Competitor comparison matrix",
         "Mock cited competitor summary",
         "Player feedback themes (analysis/inference)",
@@ -76,6 +77,7 @@ def test_streamlit_custom_upload_smoke(monkeypatch: MonkeyPatch) -> None:
     assert not app.error
     assert [metric.value for metric in app.metric] == ["2", "4", "4", "4", "4"]
     assert [item.value for item in app.subheader] == [
+        "Executive snapshot (analysis/inference)",
         "Competitor comparison matrix",
         "Mock cited competitor summary",
         "Player feedback themes (analysis/inference)",
@@ -95,8 +97,10 @@ def test_streamlit_custom_upload_smoke(monkeypatch: MonkeyPatch) -> None:
         "Xbox",
     )
     assert result.project.game.genre == "Action roguelike"
-    assert '"schema_version": "2k.1"' in result.json_export
+    assert '"schema_version": "2l.1"' in result.json_export
     assert "## Project context (user-supplied)" in result.markdown
+    assert "## Executive snapshot (analysis/inference)" in result.markdown
+    assert '"executive_snapshot": {' in result.json_export
     assert "## Evidence audit / citation coverage map" in result.markdown
     assert '"evidence_audit": [' in result.json_export
 

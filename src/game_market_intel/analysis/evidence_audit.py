@@ -7,6 +7,7 @@ from game_market_intel.analysis.competitors import (
 )
 from game_market_intel.models import (
     CompetitorSummary,
+    ExecutiveSnapshot,
     NormalizedProject,
     OpportunityRiskItem,
     PlayerFeedbackTheme,
@@ -50,6 +51,7 @@ def build_evidence_citation_audit(
     themes: tuple[PlayerFeedbackTheme, ...],
     opportunities_and_risks: tuple[OpportunityRiskItem, ...],
     recommendation_candidates: tuple[RecommendationCandidate, ...] = (),
+    executive_snapshot: ExecutiveSnapshot | None = None,
 ) -> tuple[EvidenceCitationAuditRow, ...]:
     """Return a stable coverage map from validated outputs to evidence IDs."""
 
@@ -105,5 +107,21 @@ def build_evidence_citation_audit(
                 evidence_ids=candidate.supporting_evidence_ids,
             )
         )
+
+    if executive_snapshot is not None:
+        item_labels = {
+            "opportunity_signal": "Primary opportunity signal",
+            "risk_signal": "Primary risk signal",
+            "recommendation_candidate_signal": "Candidate follow-up signal",
+        }
+        for item in executive_snapshot.items:
+            rows.append(
+                EvidenceCitationAuditRow(
+                    analysis_output="Executive snapshot",
+                    item=f"{item_labels[item.item_type]}: {item.label}",
+                    evidence_scope=_evidence_scope(item.evidence_ids),
+                    evidence_ids=item.evidence_ids,
+                )
+            )
 
     return tuple(rows)

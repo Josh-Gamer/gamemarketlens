@@ -6,8 +6,12 @@ from game_market_intel.analysis.competitors import (
     build_competitor_comparison_matrix,
 )
 from game_market_intel.analysis.evidence_audit import build_evidence_citation_audit
+from game_market_intel.analysis.executive_snapshot import (
+    EXECUTIVE_SNAPSHOT_ANALYZER_VERSION,
+)
 from game_market_intel.models import (
     CompetitorSummary,
+    ExecutiveSnapshot,
     NormalizedProject,
     OpportunityRiskItem,
     PlayerFeedbackTheme,
@@ -31,12 +35,22 @@ def _escape_table_cell(value: str) -> str:
     return _escape_markdown(single_line)
 
 
+def _snapshot_signal_label(item_type: str) -> str:
+    labels = {
+        "opportunity_signal": "Primary opportunity signal",
+        "risk_signal": "Primary risk signal",
+        "recommendation_candidate_signal": "Candidate follow-up signal",
+    }
+    return labels[item_type]
+
+
 def render_markdown_report(
     project: NormalizedProject,
     summary: CompetitorSummary,
     themes: tuple[PlayerFeedbackTheme, ...],
     opportunities_and_risks: tuple[OpportunityRiskItem, ...],
     recommendation_candidates: tuple[RecommendationCandidate, ...],
+    executive_snapshot: ExecutiveSnapshot,
     generated_at: datetime,
     *,
     input_limitation: str = DEFAULT_INPUT_LIMITATION,
@@ -44,7 +58,40 @@ def render_markdown_report(
     """Create a report with citations resolving to a local evidence register."""
 
     audit_rows = build_evidence_citation_audit(
-        project, summary, themes, opportunities_and_risks, recommendation_candidates
+        project,
+        summary,
+        themes,
+        opportunities_and_risks,
+        recommendation_candidates,
+        executive_snapshot,
+    )
+
+    executive_snapshot_lines = [
+        "## Executive snapshot (analysis/inference)",
+        "",
+        (
+            "> This snapshot is deterministically derived from already validated "
+            "analysis outputs and supporting evidence. It is not GTM strategy, "
+            "localization advice, market sizing, or a guaranteed business "
+            "recommendation."
+        ),
+        "",
+    ]
+    for item in executive_snapshot.items:
+        citations = ", ".join(f"[{evidence_id}]" for evidence_id in item.evidence_ids)
+        executive_snapshot_lines.append(
+            f"- {_snapshot_signal_label(item.item_type)}: "
+            f"{_escape_markdown(item.label)} - "
+            f"{_escape_markdown(item.summary)} {citations}"
+        )
+    executive_snapshot_lines.extend(
+        [
+            (
+                "- Evidence coverage: "
+                f"{_escape_markdown(executive_snapshot.coverage_note)}"
+            ),
+            "",
+        ]
     )
 
     if summary.provider == "mock":
@@ -77,6 +124,7 @@ def render_markdown_report(
             "- Recommendation-candidate analyzer: "
             "`deterministic-recommendation-candidate-rules-v1`"
         ),
+        f"- Executive snapshot analyzer: `{EXECUTIVE_SNAPSHOT_ANALYZER_VERSION}`",
         "",
         "## Project context (user-supplied)",
         "",
@@ -98,13 +146,16 @@ def render_markdown_report(
         f"- Player-feedback themes generated: {len(themes)}",
         f"- Opportunity/risk findings generated: {len(opportunities_and_risks)}",
         f"- Recommendation candidates generated: {len(recommendation_candidates)}",
+        f"- Executive snapshot items generated: {len(executive_snapshot.items)}",
         (
-            "- Theme, sentiment, opportunity, risk, and recommendation-candidate "
-            "labels are deterministic analysis/inference from supplied text, "
-            "not observed facts or representative measurements."
+            "- Theme, sentiment, opportunity, risk, recommendation-candidate, "
+            "and executive-snapshot labels are deterministic analysis/inference "
+            "from supplied inputs and validated evidence, not observed facts or "
+            "representative measurements."
         ),
         f"- {_escape_markdown(input_limitation)}",
         "",
+        *executive_snapshot_lines,
         "## Competitor comparison matrix",
         "",
         (
