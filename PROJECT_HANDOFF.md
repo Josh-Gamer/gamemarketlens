@@ -123,7 +123,10 @@ Completed milestones:
   architecture/positioning/handoff/governance documentation, and manual CLI
   smoke verification. Phase 2O keeps JSON schema `2m.1`, adds no CLI
   arguments, adds no Streamlit behavior, changes no provider scope, and changes
-  no deterministic analyzer rules. No merge, push, or tag has been created yet.
+  no deterministic analyzer rules. Phase 2O implementation commit:
+  `86bf08cdfb768cf08644f14ecfa1e69e1b12d459`. Phase 2O has been fast-forward merged into local
+  `main`; at the time of this merge-status update, it has not yet been
+  pushed to `origin/main`. No Phase 2O tag has been created.
 
 Known tags:
 
@@ -216,7 +219,10 @@ the existing CLI `custom` command, and adds CLI regression coverage for valid
 Markdown/JSON output. JSON schema remains `2m.1`; mock remains the default;
 OpenAI remains optional and competitor-summary only; recommendation candidates,
 executive snapshot, `analysis_trace`, and `evidence_audit` boundaries remain
-unchanged. No merge, push, or tag has been created yet.
+unchanged. Phase 2O implementation commit:
+`86bf08cdfb768cf08644f14ecfa1e69e1b12d459`. Phase 2O has been fast-forward merged into local `main`;
+at the time of this merge-status update, it has not yet been pushed to
+`origin/main`. No Phase 2O tag has been created.
 
 Confirm current Git branch and tag state separately in each future session.
 
@@ -649,11 +655,15 @@ A future session should establish these facts before proposing work:
   docs/status push result was `a56a604..58a6f49 main -> main`; no Phase 2N
   tag has been created.
 - Phase 2O JRPG remake example pack is complete in branch
-  `codex/phase-2o-jrpg-remake-example-pack` as an implementation. It adds `data/examples/trails_first_chapter/competitors.csv`
+  `codex/phase-2o-jrpg-remake-example-pack` as an implementation. It adds
+  `data/examples/trails_first_chapter/competitors.csv`
   and `player_feedback.txt`, documents the existing CLI `custom` command for the
   Trails example, and adds CLI regression coverage. JSON schema remains `2m.1`;
-  no CLI arguments, Streamlit behavior, provider behavior, analyzer rules, merge,
-  push, or tag were added.
+  no CLI arguments, Streamlit behavior, provider behavior, analyzer rules, or
+  tags were added. Phase 2O implementation commit:
+  `86bf08cdfb768cf08644f14ecfa1e69e1b12d459`; it has been fast-forward merged into local `main` and
+  has not yet been pushed to `origin/main` at the time of this
+  merge-status update.
 - Streamlit defaults to the bundled sample and supports bounded custom uploads
   with optional project context fields.
 - The CLI supports bundled sample, the checked-in Trails example pack through

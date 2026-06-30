@@ -397,7 +397,10 @@ justifies the operational and conceptual cost.
   existing CLI `custom` command usage, automated CLI regression coverage,
   documentation, manual CLI smoke verification, unchanged JSON schema
   `2m.1`, no new CLI arguments or Streamlit behavior, preserved provider
-  boundaries, and offline tests. No merge, push, or tag has been created yet.
+  boundaries, and offline tests. Phase 2O implementation commit:
+  `86bf08cdfb768cf08644f14ecfa1e69e1b12d459`. Phase 2O has been fast-forward merged into local
+  `main`; at the time of this merge-status update, it has not yet been
+  pushed to `origin/main`. No Phase 2O tag has been created.
 
 ## Current approved next slice
 
