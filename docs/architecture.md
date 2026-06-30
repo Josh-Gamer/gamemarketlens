@@ -4,9 +4,10 @@
 
 The Game Market Intelligence Agent is a small Python modular monolith. Its
 current runnable path analyzes either the bundled Hades sample, the offline
-Trails JRPG remake example pack through the existing CLI `custom` path, or a
-bounded custom title/context, competitor CSV, and player-feedback TXT. Streamlit
-and the CLI are thin delivery layers over the same application service.
+Trails JRPG remake example pack through the Streamlit example-pack selector or
+the existing CLI `custom` path, or a bounded custom title/context, competitor
+CSV, and player-feedback TXT. Streamlit and the CLI are thin delivery layers
+over the same application service.
 
 The design favors a short, explicit pipeline over a general agent framework.
 The main engineering goals are traceability, offline reproducibility, typed
@@ -26,8 +27,10 @@ evidence audit / citation coverage map as a structured JSON export field. Phase
 opportunities/risks, recommendation candidates, and their supporting evidence.
 Phase 2M adds structured `analysis_trace` JSON export parity for the already
 rendered Markdown Analysis trace. Phase 2O adds only a checked-in offline JRPG
-remake CSV/TXT example pack for the existing custom CLI path. The JSON export
-schema remains `2m.1`; no pipeline, provider, or analyzer contract changed.
+remake CSV/TXT example pack for the existing custom CLI path. Phase 2P adds a
+small Streamlit example-pack selector so reviewers can run either Hades or the
+checked-in Trails example without manual uploads. The JSON export schema
+remains `2m.1`; no CLI, pipeline, provider, or analyzer contract changed.
 
 ## Why not a larger AI stack?
 
@@ -43,12 +46,15 @@ less operational surface area than a general agent or RAG stack.
 
 ```mermaid
 flowchart TD
-    UI["Streamlit input mode selector"] --> SAMPLE["Bundled sample"]
+    UI["Streamlit input mode selector"] --> EXAMPLES["Example pack selector"]
+    EXAMPLES --> SAMPLE["Hades bundled sample"]
+    EXAMPLES --> TRAILSUI["Trails checked-in example pack"]
     UI --> CUSTOM["Custom title/context + CSV + TXT uploads"]
     CLI["CLI command"] --> SAMPLE
     CLI --> CUSTOMFILES["Custom title/context + CSV/TXT paths"]
     CUSTOMFILES --> CUSTOM
     SAMPLE --> SAMPLEAPI["run_sample_analysis"]
+    TRAILSUI --> CUSTOMAPI["run_custom_analysis"]
     CUSTOM --> CUSTOMAPI["run_custom_analysis"]
     SAMPLEAPI --> LOAD["Shared load and context validation"]
     CUSTOMAPI --> LOAD
@@ -96,9 +102,11 @@ flowchart TD
 
 ## Execution sequence
 
-1. The user keeps **Bundled sample** selected in Streamlit, chooses **Custom
-   upload**, invokes the CLI `sample` or `custom` command, or runs the checked-in
-   Trails example pack through the same CLI `custom` command.
+1. The user keeps **Example pack** selected in Streamlit and runs the default
+   **Hades bundled sample**, chooses the **Trails in the Sky 1st Chapter offline
+   example pack**, chooses **Custom upload**, invokes the CLI `sample` or
+   `custom` command, or runs the checked-in Trails example pack through the same
+   CLI `custom` command.
 2. The sample entry point loads the repository fixtures. The custom entry point
    validates a title, optional project context fields limited to 500 characters,
    and UTF-8 CSV/TXT input, each upload limited to 1 MiB. Streamlit supplies
@@ -150,7 +158,8 @@ flowchart TD
 | `analysis/report.py` | Render cited Markdown from validated domain objects |
 | `analysis/export.py` | Build the explicit schema-versioned JSON export, including structured analysis trace, executive snapshot, and evidence-audit rows from validated outputs |
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
-| `ui/streamlit_app.py` | Select input mode, collect uploads, and display or download results |
+| `examples.py` | Define the small checked-in example-pack registry and route examples to the shared service |
+| `ui/streamlit_app.py` | Select example/custom input mode, collect uploads, and display or download results |
 | `cli.py` | Parse non-interactive CLI commands, read/write files, and call the shared service |
 
 Domain and analysis modules do not import Streamlit or CLI code. Streamlit and
@@ -231,10 +240,11 @@ executive-snapshot derivation, deterministic citation coverage rendering, report
 rendering, export, provider selection, CLI sample/custom commands, custom
 project context handling, and CLI error handling are tested without network
 access. The OpenAI adapter uses fake clients in tests. Streamlit smoke tests
-exercise both input modes, custom context fields, malformed uploads, the matrix
-display, the executive snapshot section, the opportunities/risks section, the
-recommendation-candidates section, the evidence audit section, no-candidate
-messaging, and the two download controls in default mock mode.
+exercise the Hades and Trails example-pack selector paths, custom upload mode,
+custom context fields, malformed uploads, the matrix display, the executive
+snapshot section, the opportunities/risks section, the recommendation-candidates
+section, the evidence audit section, no-candidate messaging, and the two
+download controls in default mock mode.
 
 ## Explicit non-goals
 

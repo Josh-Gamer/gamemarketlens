@@ -22,8 +22,9 @@ field. Phase 2L adds a deterministic executive snapshot near the top of the
 report and as a top-level JSON export field. Phase 2M adds structured
 `analysis_trace` JSON export parity for the existing Markdown Analysis trace
 and bumps the current schema version to `2m.1`. Phase 2O adds a second
-offline JRPG remake example pack that runs through the existing CLI `custom`
-path without changing the schema or analysis pipeline.
+offline JRPG remake example pack. Phase 2P exposes the Hades and Trails
+offline examples through a Streamlit example-pack selector without changing CLI
+behavior, schema, provider scope, or analysis rules.
 Executive snapshot items and recommendation candidates are analysis/inference
 outputs, not GTM strategy, localization advice, market sizing, or guaranteed
 business recommendations. No live research, scraping, or external data
@@ -36,10 +37,10 @@ collection is performed.
 - **Trust model:** every generated claim, recommendation candidate, and
   executive snapshot item is tied to normalized `cmp-*` or `fb-*` evidence IDs
   and rejected if citations do not resolve.
-- **Current demo:** bundled Hades sample, a second offline Trails JRPG remake
-  example pack through the existing CLI `custom` path, and bounded custom
-  CSV/TXT uploads with optional project context fields, rendered in Streamlit or
-  run from a thin CLI with Markdown and JSON `2m.1` exports, structured
+- **Current demo:** Streamlit-selectable Hades bundled sample and Trails
+  offline JRPG remake example pack, plus bounded custom CSV/TXT uploads with
+  optional project context fields and thin CLI sample/custom runs with Markdown
+  and JSON `2m.1` exports, structured
   `analysis_trace`, structured `executive_snapshot`, structured
   `evidence_audit`, recommendation candidates, and a Markdown/Streamlit/JSON
   citation coverage map.
@@ -48,12 +49,13 @@ collection is performed.
 
 ## Demo
 
-The bundled demo analyzes **Hades** against two adjacent action roguelikes and
-four synthetic player-feedback records. A second illustrative offline example
-pack under `data/examples/trails_first_chapter/` centers on **Trails in the Sky
-1st Chapter** and runs through the existing CLI `custom` path. Phase 2D also
-accepts a bounded custom competitor CSV and player-feedback TXT through the same
-validated pipeline.
+The default Streamlit example analyzes **Hades** against two adjacent action
+roguelikes and four synthetic player-feedback records. The same Streamlit
+example selector can also run a second illustrative offline example pack under
+`data/examples/trails_first_chapter/` centered on **Trails in the Sky 1st
+Chapter**, without using manual upload fields. Phase 2D also accepts a bounded
+custom competitor CSV and player-feedback TXT through the same validated
+pipeline, and the CLI keeps the existing sample/custom commands.
 Phase 2E derives opportunities and risks from the normalized competitor records
 and deterministic player-feedback themes. Phase 2F adds a minimal CLI that calls
 the same service and writes the same Markdown and JSON outputs. Phase 2G adds an
@@ -77,9 +79,10 @@ as structured JSON without adding analysis claims or evidence rows.
 
 ## Features
 
-- Runs either the bundled Hades sample or a custom uploaded input set.
-- Includes a second offline Trails JRPG remake example pack that uses the
-  existing custom CLI input path.
+- Runs selectable offline example packs in Streamlit: the Hades bundled sample
+  or the Trails JRPG remake example pack.
+- Keeps bounded custom upload as a separate Streamlit mode and keeps the Trails
+  pack available through the existing custom CLI input path.
 - Accepts a project/game title, optional target market, platforms, genre,
   audience, business question, competitor CSV, and player-feedback TXT for
   custom analysis.
@@ -120,7 +123,9 @@ is intentionally non-interactive and only writes Markdown and JSON outputs.
 ## Workflow
 
 ```text
-Bundled sample CSV/TXT
+Bundled Hades sample CSV/TXT
+        or
+Checked-in Trails example CSV/TXT through the Streamlit example selector
         or
 Custom title/context + uploaded CSV/TXT
     -> shared load and validation boundary
@@ -161,9 +166,11 @@ python -m pip install -e ".[dev]"
 python -m streamlit run src/game_market_intel/ui/streamlit_app.py
 ```
 
-Keep **Bundled sample** selected and choose **Run sample analysis** for the
-existing Hades demo. Select **Custom upload** to provide a title, optional
-project context fields, and two UTF-8 files. Both modes show the executive
+Keep **Example pack** selected and use the default **Hades bundled sample**, or
+choose **Trails in the Sky 1st Chapter offline example pack** to run the second
+checked-in offline example without manual uploads. Select **Custom upload** to
+provide a title, optional project context fields, and two UTF-8 files. Both
+paths show the executive
 snapshot, competitor comparison matrix, cited competitor summary, deterministic
 player-feedback themes, evidence-backed opportunities and risks, recommendation
 candidates, an evidence audit / citation coverage map, normalized evidence, and

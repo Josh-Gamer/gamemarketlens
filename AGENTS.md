@@ -402,9 +402,22 @@ justifies the operational and conceptual cost.
   origin/main; push result: `d289bf7..c1ad51f main -> main`. No Phase 2O tag has
   been created. Phase 2O merge-status docs commit: `c1ad51ffbcee0fe44acd5a7e3dac29ac51ce3b9e`.
 
+- Phase 2P completed on 2026-07-01: small
+  Streamlit example-pack selector for the default Hades bundled sample and the
+  checked-in `Trails in the Sky 1st Chapter` offline example pack, without
+  using manual custom upload fields for the Trails demo. Phase 2P adds
+  `src/game_market_intel/examples.py` as a minimal typed example registry that
+  routes Hades through `run_sample_analysis()` and Trails through
+  `run_custom_analysis()`, updates Streamlit smoke coverage, preserves custom
+  upload behavior, keeps CLI behavior unchanged, keeps JSON schema `2m.1`,
+  preserves mock-default/provider boundaries and deterministic analyzer rules,
+  and updates documentation. Verification passed with formatting, linting,
+  `mypy src`, 67 offline pytest tests, and `git diff --check` with LF/CRLF
+  working-copy warnings only. No Phase 2P merge, push, or tag has been created.
+
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2O.
+No additional implementation slice is currently approved after Phase 2P.
 
 Until another slice is explicitly approved, keep the offline mock provider as
 the default and do not add input quality scoring, upload quality diagnostics,

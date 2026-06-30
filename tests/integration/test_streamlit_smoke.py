@@ -3,6 +3,13 @@ from pathlib import Path
 from pytest import MonkeyPatch
 from streamlit.testing.v1 import AppTest
 
+from game_market_intel.models import (
+    AnalysisResult,
+    NormalizedProject,
+    OpportunityRiskItem,
+    RecommendationCandidate,
+)
+
 APP_PATH = (
     Path(__file__).resolve().parents[2]
     / "src"
@@ -10,20 +17,17 @@ APP_PATH = (
     / "ui"
     / "streamlit_app.py"
 )
+TRAILS_EXAMPLE_LABEL = "Trails in the Sky 1st Chapter offline example pack"
 
 
-def test_streamlit_sample_analysis_smoke(monkeypatch: MonkeyPatch) -> None:
+def _launch_mock_app(monkeypatch: MonkeyPatch) -> AppTest:
     monkeypatch.setenv("GMI_PROVIDER", "mock")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
-    app = AppTest.from_file(str(APP_PATH)).run(timeout=10)
-    assert not app.exception
-    assert app.radio[0].value == "Bundled sample"
-    assert app.radio[0].options == ["Bundled sample", "Custom upload"]
+    return AppTest.from_file(str(APP_PATH)).run(timeout=10)
 
-    app.button[0].click().run(timeout=10)
 
-    assert not app.exception
+def _assert_streamlit_result_sections(app: AppTest) -> None:
     assert [metric.value for metric in app.metric] == ["2", "4", "4", "4", "4"]
     assert [item.value for item in app.subheader] == [
         "Executive snapshot (analysis/inference)",
@@ -38,16 +42,69 @@ def test_streamlit_sample_analysis_smoke(monkeypatch: MonkeyPatch) -> None:
     assert len(app.get("download_button")) == 2
 
 
+def _assert_streamlit_export_contract(result: AnalysisResult) -> None:
+    json_export = result.json_export
+    assert '"schema_version": "2m.1"' in json_export
+    assert '"executive_snapshot": {' in json_export
+    assert '"analysis_trace": {' in json_export
+    assert '"evidence_audit": [' in json_export
+    assert result.summary.provider == "mock"
+
+
+def test_streamlit_default_hades_example_smoke(monkeypatch: MonkeyPatch) -> None:
+    app = _launch_mock_app(monkeypatch)
+    assert not app.exception
+    assert app.radio[0].value == "Example pack"
+    assert app.radio[0].options == ["Example pack", "Custom upload"]
+    assert app.selectbox[0].value == "Hades bundled sample"
+    assert app.selectbox[0].options == [
+        "Hades bundled sample",
+        TRAILS_EXAMPLE_LABEL,
+    ]
+
+    app.button[0].click().run(timeout=10)
+
+    assert not app.exception
+    assert not app.error
+    _assert_streamlit_result_sections(app)
+    result = app.session_state["analysis_result"]
+    assert app.session_state["analysis_result_example_key"] == "hades_bundled_sample"
+    assert result.project.game.name == "Hades"
+    _assert_streamlit_export_contract(result)
+
+
+def test_streamlit_trails_example_pack_smoke(monkeypatch: MonkeyPatch) -> None:
+    app = _launch_mock_app(monkeypatch)
+    app.selectbox[0].set_value(TRAILS_EXAMPLE_LABEL).run(timeout=10)
+    assert any("not live research" in item.value for item in app.caption)
+
+    app.button[0].click().run(timeout=10)
+
+    assert not app.exception
+    assert not app.error
+    _assert_streamlit_result_sections(app)
+    result = app.session_state["analysis_result"]
+    assert app.session_state["analysis_result_example_key"] == "trails_first_chapter"
+    assert result.project.game.name == "Trails in the Sky 1st Chapter"
+    assert result.project.game.target_market == "North America and Western Europe"
+    assert result.project.game.platforms == (
+        "Nintendo Switch",
+        "Nintendo Switch 2",
+        "PlayStation 5",
+        "Steam",
+    )
+    assert result.project.game.genre == "JRPG remake"
+    assert "Persona 3 Reload" in result.markdown
+    assert "DRAGON QUEST III HD-2D Remake" in result.markdown
+    _assert_streamlit_export_contract(result)
+
+
 def _run_custom_app(
     monkeypatch: MonkeyPatch,
     competitor_csv: bytes,
     feedback_txt: bytes,
 ) -> AppTest:
-    monkeypatch.setenv("GMI_PROVIDER", "mock")
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("OPENAI_MODEL", raising=False)
-
-    app = AppTest.from_file(str(APP_PATH)).run(timeout=10)
+    app = _launch_mock_app(monkeypatch)
     app.radio[0].set_value("Custom upload").run(timeout=10)
     app.text_input[0].set_value("Custom Hades")
     app.text_input[1].set_value("North America")
@@ -75,18 +132,7 @@ def test_streamlit_custom_upload_smoke(monkeypatch: MonkeyPatch) -> None:
 
     assert not app.exception
     assert not app.error
-    assert [metric.value for metric in app.metric] == ["2", "4", "4", "4", "4"]
-    assert [item.value for item in app.subheader] == [
-        "Executive snapshot (analysis/inference)",
-        "Competitor comparison matrix",
-        "Mock cited competitor summary",
-        "Player feedback themes (analysis/inference)",
-        "Opportunities and risks (analysis/inference)",
-        "Recommendation candidates (analysis/inference)",
-        "Evidence audit / citation coverage map",
-        "Markdown report preview",
-    ]
-    assert len(app.get("download_button")) == 2
+    _assert_streamlit_result_sections(app)
     result = app.session_state["analysis_result"]
     assert result.project.game.name == "Custom Hades"
     assert result.project.game.target_market == "North America"
@@ -97,13 +143,10 @@ def test_streamlit_custom_upload_smoke(monkeypatch: MonkeyPatch) -> None:
         "Xbox",
     )
     assert result.project.game.genre == "Action roguelike"
-    assert '"schema_version": "2m.1"' in result.json_export
+    _assert_streamlit_export_contract(result)
     assert "## Project context (user-supplied)" in result.markdown
     assert "## Executive snapshot (analysis/inference)" in result.markdown
-    assert '"executive_snapshot": {' in result.json_export
-    assert '"analysis_trace": {' in result.json_export
     assert "## Evidence audit / citation coverage map" in result.markdown
-    assert '"evidence_audit": [' in result.json_export
 
 
 def test_streamlit_custom_upload_handles_no_recommendation_candidates(
@@ -116,7 +159,10 @@ def test_streamlit_custom_upload_handles_no_recommendation_candidates(
         APP_PATH.parents[3] / "data" / "sample" / "player_feedback.txt"
     ).read_bytes()
 
-    def no_recommendation_candidates(project, opportunities_and_risks):
+    def no_recommendation_candidates(
+        project: NormalizedProject,
+        opportunities_and_risks: tuple[OpportunityRiskItem, ...],
+    ) -> tuple[RecommendationCandidate, ...]:
         return ()
 
     monkeypatch.setattr(

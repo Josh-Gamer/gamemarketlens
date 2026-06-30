@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-06-30
+Last updated: 2026-07-01
 
 ## Purpose and authority
 
@@ -127,6 +127,17 @@ Completed milestones:
   `86bf08cdfb768cf08644f14ecfa1e69e1b12d459`. Phase 2O has been fast-forward merged into main and pushed to
   origin/main; push result: `d289bf7..c1ad51f main -> main`. No Phase 2O tag has
   been created.
+- **Phase 2P:** Streamlit example-pack selector for the default Hades bundled
+  sample and the checked-in `Trails in the Sky 1st Chapter` offline example
+  pack, letting reviewers run either example without manual custom upload
+  fields. Phase 2P adds a minimal typed `examples.py` registry that routes Hades
+  through `run_sample_analysis()` and Trails through `run_custom_analysis()`,
+  preserves custom upload behavior, keeps CLI behavior unchanged, keeps JSON
+  schema `2m.1`, preserves mock-default/provider boundaries and deterministic
+  analyzer rules, updates Streamlit smoke and example-helper tests, and updates
+  README/architecture/positioning/handoff/governance documentation. Verification
+  passed with formatting, linting, `mypy src`, 67 offline pytest tests, and
+  `git diff --check` with LF/CRLF working-copy warnings only. No Phase 2P merge, push, or tag has been created.
 
 Known tags:
 
@@ -224,14 +235,24 @@ unchanged. Phase 2O implementation commit:
 `origin/main`; push result: `d289bf7..c1ad51f main -> main`. No Phase 2O tag has been
 created.
 
+Phase 2P is implemented as a Streamlit
+discoverability slice: it changes **Bundled sample** into **Example pack** mode,
+keeps Hades as the default selection, adds a Trails offline example selection
+that reads the checked-in `data/examples/trails_first_chapter/` CSV/TXT files,
+and continues to route analysis through the shared service. JSON schema remains
+`2m.1`; CLI behavior, provider scope, deterministic analyzer rules, and custom
+upload behavior remain unchanged. No Phase 2P merge, push, or tag has been
+created.
+
+
 Confirm current Git branch and tag state separately in each future session.
 
 ## Current implemented workflow
 
 ```text
-Bundled Hades sample CSV/TXT
+Bundled Hades sample CSV/TXT through the Streamlit example selector or CLI `sample`
         or
-Checked-in Trails JRPG remake example CSV/TXT through CLI `custom`
+Checked-in Trails JRPG remake example CSV/TXT through the Streamlit example selector or CLI `custom`
         or
 Custom title/context + bounded CSV/TXT uploads or file paths
     -> shared load and validation
@@ -256,13 +277,15 @@ Custom title/context + bounded CSV/TXT uploads or file paths
     -> display/download in Streamlit or write files from the CLI
 ```
 
-The current Streamlit UI defaults to the bundled sample and also accepts a
-project/game title, optional target market, platforms, genre, audience, business
-question, competitor CSV, and player-feedback TXT in **Custom upload** mode. The
-CLI supports the same bundled-sample path, the checked-in Trails example pack
-through the existing `custom` command, and a bounded custom path using
-explicit CSV/TXT file paths plus equivalent optional context flags. Both delivery
-layers include project context, the executive snapshot, the competitor matrix,
+The current Streamlit UI defaults to **Example pack** mode with **Hades bundled
+sample** selected, also exposes **Trails in the Sky 1st Chapter offline example
+pack**, and still accepts a project/game title, optional target market,
+platforms, genre, audience, business question, competitor CSV, and
+player-feedback TXT in **Custom upload** mode. The CLI supports the same
+bundled-sample path, the checked-in Trails example pack through the existing
+`custom` command, and a bounded custom path using explicit CSV/TXT file paths
+plus equivalent optional context flags. Both delivery layers include project
+context, the executive snapshot, the competitor matrix,
 recommendation candidates, and evidence audit through shared analysis/report
 helpers. Neither delivery layer persists projects or provides a full project
 editor.
@@ -334,7 +357,7 @@ validation, deterministic recommendation-candidate analysis, deterministic
 executive-snapshot derivation, citation coverage rendering, report rendering,
 and export remain separate modules with typed boundaries.
 
-See [docs/architecture.md](docs/architecture.md) for the current Phase 2M flow.
+See [docs/architecture.md](docs/architecture.md) for the current Phase 2P flow.
 
 ## What is not implemented
 
@@ -380,13 +403,14 @@ python -m pip install -e ".[dev]"
 python -m streamlit run src/game_market_intel/ui/streamlit_app.py
 ```
 
-Keep **Bundled sample** selected for the existing demo, or select **Custom
-upload** and provide a title, optional project context fields, plus the sample
-CSV/TXT files to exercise the Streamlit path. Both modes display the executive
-snapshot, recommendation candidates, and the evidence audit from the shared
-service; JSON downloads include structured `analysis_trace`,
-`executive_snapshot`, and `evidence_audit`. Default execution should remain in
-mock mode. Use
+Keep **Example pack** selected for the Streamlit demo, use the default **Hades
+bundled sample**, or choose **Trails in the Sky 1st Chapter offline example
+pack** to run the checked-in Trails pack without manual uploads. Select
+**Custom upload** to provide a title, optional project context fields, plus
+bounded CSV/TXT files. These paths display the executive snapshot,
+recommendation candidates, and the evidence audit from the shared service; JSON
+downloads include structured `analysis_trace`, `executive_snapshot`, and
+`evidence_audit`. Default execution should remain in mock mode. Use
 `python -m streamlit` on Windows to avoid resolving an unrelated global
 Streamlit installation.
 
@@ -553,6 +577,14 @@ JSON/Markdown inspection, and `git diff --check`. JSON schema remains `2m.1`; no
 Phase 2O tag has been created. Phase 2O merge-status docs commit:
 `c1ad51ffbcee0fe44acd5a7e3dac29ac51ce3b9e`. Phase 2O push result: `d289bf7..c1ad51f main -> main`.
 
+Phase 2P verification passed on 2026-07-01:
+`python -m ruff format --check .`, `python -m ruff check .`, `python -m mypy src`,
+`python -m pytest` reporting 67 passed tests after rerunning outside the sandbox
+to avoid local temp-directory permission failures, targeted Streamlit
+Hades/Trails/custom smoke coverage, example-helper coverage, and `git diff --check`
+with LF/CRLF working-copy warnings only. JSON schema remains `2m.1`;
+no Phase 2P merge, push, or tag has been created.
+
 ## Security and privacy
 
 - Never commit `.env` or credentials.
@@ -589,7 +621,7 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No implementation slice after Phase 2O is currently approved. Future work must
+No implementation slice after Phase 2P is currently approved. Future work must
 be scoped and explicitly approved before code changes begin.
 
 ## Interview positioning
@@ -664,8 +696,13 @@ A future session should establish these facts before proposing work:
   tags were added. Phase 2O implementation commit:
   `86bf08cdfb768cf08644f14ecfa1e69e1b12d459`; it has been fast-forward merged into `main` and pushed to
   `origin/main`; push result: `d289bf7..c1ad51f main -> main`.
-- Streamlit defaults to the bundled sample and supports bounded custom uploads
-  with optional project context fields.
+- Phase 2P Streamlit example-pack selector is implemented in the current working
+  tree with no merge, push, or tag yet. It adds `examples.py`, exposes
+  Hades and Trails in Streamlit **Example pack** mode, preserves custom upload
+  behavior, keeps CLI behavior unchanged, and keeps JSON schema `2m.1`.
+- Streamlit defaults to **Example pack** mode with **Hades bundled sample**
+  selected, also exposes the checked-in Trails offline example pack, and supports
+  bounded custom uploads with optional project context fields.
 - The CLI supports bundled sample, the checked-in Trails example pack through
   the existing `custom` command, and bounded custom CSV/TXT file runs with
   equivalent optional context flags over the same application service.
@@ -675,5 +712,5 @@ A future session should establish these facts before proposing work:
   provider-independent.
 - Schema version is `2m.1`.
 - Tests must remain offline.
-- No later implementation slice after Phase 2O is approved by default.
+- No later implementation slice after Phase 2P is approved by default.
 - Planned or deferred capabilities must not be presented as implemented.

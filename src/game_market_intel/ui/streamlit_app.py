@@ -9,12 +9,12 @@ from game_market_intel.analysis import (
     build_competitor_comparison_matrix,
     build_evidence_citation_audit,
 )
+from game_market_intel.examples import EXAMPLE_PACKS, run_example_pack_analysis
 from game_market_intel.ingestion import MAX_CUSTOM_CONTEXT_CHARS
 from game_market_intel.models import AnalysisResult
 from game_market_intel.services.analysis import (
     AnalysisPipelineError,
     run_custom_analysis,
-    run_sample_analysis,
 )
 
 
@@ -26,6 +26,7 @@ def _download_stem(title: str) -> str:
 def _clear_analysis_result() -> None:
     st.session_state.pop("analysis_result", None)
     st.session_state.pop("analysis_result_mode", None)
+    st.session_state.pop("analysis_result_example_key", None)
 
 
 def _render_result(result: AnalysisResult, input_mode: str) -> None:
@@ -168,11 +169,7 @@ def _render_result(result: AnalysisResult, input_mode: str) -> None:
     with st.expander("Inspect normalized inputs and evidence IDs"):
         st.json(result.project.model_dump(mode="json"))
 
-    download_stem = (
-        "hades-market-intelligence-brief"
-        if input_mode == "Bundled sample"
-        else _download_stem(result.project.game.name)
-    )
+    download_stem = _download_stem(result.project.game.name)
     markdown_download, json_download = st.columns(2)
     markdown_download.download_button(
         "Export Markdown",
@@ -196,33 +193,45 @@ def main() -> None:
     st.set_page_config(page_title="Game Market Intelligence", layout="wide")
     st.title("Game Market Intelligence")
     st.caption(
-        "Phase 2L: offline mock mode by default, with bundled sample, bounded "
-        "custom uploads, custom project context, a competitor comparison matrix, "
-        "deterministic opportunities/risks, recommendation candidates, and an "
-        "evidence audit, executive snapshot, and structured JSON export. "
-        "OpenAI remains optional "
-        "and explicitly configured for competitor summaries only."
+        "Offline mock mode by default, with selectable checked-in example packs, "
+        "bounded custom uploads, custom project context, a competitor comparison "
+        "matrix, deterministic opportunities/risks, recommendation candidates, "
+        "an evidence audit, executive snapshot, and structured JSON export. "
+        "OpenAI remains optional and explicitly configured for competitor "
+        "summaries only."
     )
 
     input_mode = st.radio(
         "Input mode",
-        ("Bundled sample", "Custom upload"),
+        ("Example pack", "Custom upload"),
         horizontal=True,
     )
+    selected_example_key: str | None = None
 
-    if input_mode == "Bundled sample":
-        if st.button("Run sample analysis", type="primary"):
+    if input_mode == "Example pack":
+        example_by_label = {example.label: example for example in EXAMPLE_PACKS}
+        selected_example_label = st.selectbox(
+            "Example pack",
+            tuple(example_by_label),
+        )
+        selected_example = example_by_label[selected_example_label]
+        selected_example_key = selected_example.key
+        st.caption(selected_example.description)
+        if st.button("Run example analysis", type="primary"):
             _clear_analysis_result()
             try:
-                st.session_state["analysis_result"] = run_sample_analysis()
+                st.session_state["analysis_result"] = run_example_pack_analysis(
+                    selected_example
+                )
                 st.session_state["analysis_result_mode"] = input_mode
+                st.session_state["analysis_result_example_key"] = selected_example.key
             except (
                 OSError,
                 ValueError,
                 ValidationError,
                 AnalysisPipelineError,
             ) as exc:
-                st.error(f"The sample analysis could not be completed: {exc}")
+                st.error(f"The example analysis could not be completed: {exc}")
     else:
         project_title = st.text_input("Project/game title")
         st.caption(
@@ -306,9 +315,14 @@ def main() -> None:
 
     result = st.session_state.get("analysis_result")
     result_mode = st.session_state.get("analysis_result_mode")
-    if result is None or result_mode != input_mode:
-        if input_mode == "Bundled sample":
-            st.info("Run the bundled Hades sample to generate the cited offline brief.")
+    result_example_key = st.session_state.get("analysis_result_example_key")
+    if (
+        result is None
+        or result_mode != input_mode
+        or (input_mode == "Example pack" and result_example_key != selected_example_key)
+    ):
+        if input_mode == "Example pack":
+            st.info("Run the selected offline example pack to generate a cited brief.")
         else:
             st.info("Provide the bounded CSV and TXT inputs to generate a cited brief.")
         return
