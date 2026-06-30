@@ -116,6 +116,14 @@ Completed milestones:
   `90476af..a56a604 main -> main`; docs/status push result:
   `a56a604..58a6f49 main -> main`; JSON schema remains `2m.1`; no Phase 2N
   tag has been created.
+- **Phase 2O:** second illustrative offline JRPG remake example pack centered
+  on `Trails in the Sky 1st Chapter`, with checked-in CSV/TXT inputs under
+  `data/examples/trails_first_chapter/`, existing CLI `custom` command usage,
+  automated CLI regression coverage, README discovery docs, current
+  architecture/positioning/handoff/governance documentation, and manual CLI
+  smoke verification. Phase 2O keeps JSON schema `2m.1`, adds no CLI
+  arguments, adds no Streamlit behavior, changes no provider scope, and changes
+  no deterministic analyzer rules. No merge, push, or tag has been created yet.
 
 Known tags:
 
@@ -200,12 +208,24 @@ and current pushed main commit:
 `a56a604..58a6f49 main -> main`. No Phase 2N tag has been created. The latest
 tagged portfolio-ready release remains `v0.4-opportunities-risks`.
 
+Phase 2O is implemented in branch
+`codex/phase-2o-jrpg-remake-example-pack` as an offline example-pack slice:
+it adds a checked-in `Trails in the Sky 1st Chapter` JRPG remake CSV/TXT input
+pack under `data/examples/trails_first_chapter/`, documents how to run it via
+the existing CLI `custom` command, and adds CLI regression coverage for valid
+Markdown/JSON output. JSON schema remains `2m.1`; mock remains the default;
+OpenAI remains optional and competitor-summary only; recommendation candidates,
+executive snapshot, `analysis_trace`, and `evidence_audit` boundaries remain
+unchanged. No merge, push, or tag has been created yet.
+
 Confirm current Git branch and tag state separately in each future session.
 
 ## Current implemented workflow
 
 ```text
 Bundled Hades sample CSV/TXT
+        or
+Checked-in Trails JRPG remake example CSV/TXT through CLI `custom`
         or
 Custom title/context + bounded CSV/TXT uploads or file paths
     -> shared load and validation
@@ -233,7 +253,8 @@ Custom title/context + bounded CSV/TXT uploads or file paths
 The current Streamlit UI defaults to the bundled sample and also accepts a
 project/game title, optional target market, platforms, genre, audience, business
 question, competitor CSV, and player-feedback TXT in **Custom upload** mode. The
-CLI supports the same bundled-sample path and a bounded custom path using
+CLI supports the same bundled-sample path, the checked-in Trails example pack
+through the existing `custom` command, and a bounded custom path using
 explicit CSV/TXT file paths plus equivalent optional context flags. Both delivery
 layers include project context, the executive snapshot, the competitor matrix,
 recommendation candidates, and evidence audit through shared analysis/report
@@ -368,6 +389,9 @@ The CLI uses the same application service and provider configuration:
 ```powershell
 python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
 python -m game_market_intel.cli custom --title "Custom Hades" --target-market "North America" --platforms "PC; Nintendo Switch; PlayStation; Xbox" --genre "Action roguelike" --audience "Players interested in replayable combat and narrative progression" --business-question "What positioning signals and risks should be considered for a premium roguelike launch?" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
+
+# Optional second offline example pack using the same custom command path.
+python -m game_market_intel.cli custom --title "Trails in the Sky 1st Chapter" --target-market "North America and Western Europe" --platforms "Nintendo Switch; Nintendo Switch 2; PlayStation 5; Steam" --genre "JRPG remake" --audience "Newcomers and returning JRPG players interested in story-rich classic series remakes" --business-question "What positioning signals and onboarding risks should be considered when evaluating a classic JRPG remake for modern audiences?" --competitors data\examples\trails_first_chapter\competitors.csv --feedback data\examples\trails_first_chapter\player_feedback.txt --markdown-out trails-first-chapter-report.md --json-out trails-first-chapter-report.json
 ```
 
 ## Quality gate
@@ -515,6 +539,13 @@ Phase 2N docs/status commit and current pushed main commit:
 `90476af..a56a604 main -> main`. Docs/status push result:
 `a56a604..58a6f49 main -> main`. No Phase 2N tag has been created.
 
+Phase 2O verification passed on 2026-06-30 in branch
+`codex/phase-2o-jrpg-remake-example-pack`: `python -m ruff format --check .`,
+`python -m ruff check .`, `python -m mypy src`, `python -m pytest` reporting
+63 passed tests, targeted CLI integration tests, manual Trails CLI smoke, manual
+JSON/Markdown inspection, and `git diff --check`. JSON schema remains `2m.1`; no
+Phase 2O tag has been created.
+
 ## Security and privacy
 
 - Never commit `.env` or credentials.
@@ -551,7 +582,7 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No implementation slice after Phase 2N is currently approved. Future work must
+No implementation slice after Phase 2O is currently approved. Future work must
 be scoped and explicitly approved before code changes begin.
 
 ## Interview positioning
@@ -617,9 +648,16 @@ A future session should establish these facts before proposing work:
   commands. Implementation push result was `90476af..a56a604 main -> main`;
   docs/status push result was `a56a604..58a6f49 main -> main`; no Phase 2N
   tag has been created.
+- Phase 2O JRPG remake example pack is complete in branch
+  `codex/phase-2o-jrpg-remake-example-pack` as an implementation. It adds `data/examples/trails_first_chapter/competitors.csv`
+  and `player_feedback.txt`, documents the existing CLI `custom` command for the
+  Trails example, and adds CLI regression coverage. JSON schema remains `2m.1`;
+  no CLI arguments, Streamlit behavior, provider behavior, analyzer rules, merge,
+  push, or tag were added.
 - Streamlit defaults to the bundled sample and supports bounded custom uploads
   with optional project context fields.
-- The CLI supports bundled sample and bounded custom CSV/TXT file runs with
+- The CLI supports bundled sample, the checked-in Trails example pack through
+  the existing `custom` command, and bounded custom CSV/TXT file runs with
   equivalent optional context flags over the same application service.
 - Mock mode remains the default.
 - OpenAI is optional and limited to competitor-summary generation.
@@ -627,5 +665,5 @@ A future session should establish these facts before proposing work:
   provider-independent.
 - Schema version is `2m.1`.
 - Tests must remain offline.
-- No later implementation slice after Phase 2N is approved by default.
+- No later implementation slice after Phase 2O is approved by default.
 - Planned or deferred capabilities must not be presented as implemented.

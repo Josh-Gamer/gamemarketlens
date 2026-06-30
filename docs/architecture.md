@@ -1,11 +1,12 @@
-# Phase 2M Architecture
+# Current Architecture
 
 ## Current system
 
 The Game Market Intelligence Agent is a small Python modular monolith. Its
-current runnable path analyzes either the bundled Hades sample or a bounded
-custom title/context, competitor CSV, and player-feedback TXT. Streamlit and the
-CLI are thin delivery layers over the same application service.
+current runnable path analyzes either the bundled Hades sample, the offline
+Trails JRPG remake example pack through the existing CLI `custom` path, or a
+bounded custom title/context, competitor CSV, and player-feedback TXT. Streamlit
+and the CLI are thin delivery layers over the same application service.
 
 The design favors a short, explicit pipeline over a general agent framework.
 The main engineering goals are traceability, offline reproducibility, typed
@@ -24,9 +25,9 @@ evidence audit / citation coverage map as a structured JSON export field. Phase
 2L adds a deterministic executive snapshot derived only from validated
 opportunities/risks, recommendation candidates, and their supporting evidence.
 Phase 2M adds structured `analysis_trace` JSON export parity for the already
-rendered Markdown Analysis trace. The JSON export schema is `2m.1` because
-`analysis_trace` is now part of the explicit export contract alongside
-`recommendation_candidates`, `executive_snapshot`, and `evidence_audit`.
+rendered Markdown Analysis trace. Phase 2O adds only a checked-in offline JRPG
+remake CSV/TXT example pack for the existing custom CLI path. The JSON export
+schema remains `2m.1`; no pipeline, provider, or analyzer contract changed.
 
 ## Why not a larger AI stack?
 
@@ -96,7 +97,8 @@ flowchart TD
 ## Execution sequence
 
 1. The user keeps **Bundled sample** selected in Streamlit, chooses **Custom
-   upload**, or invokes the CLI `sample` or `custom` command.
+   upload**, invokes the CLI `sample` or `custom` command, or runs the checked-in
+   Trails example pack through the same CLI `custom` command.
 2. The sample entry point loads the repository fixtures. The custom entry point
    validates a title, optional project context fields limited to 500 characters,
    and UTF-8 CSV/TXT input, each upload limited to 1 MiB. Streamlit supplies

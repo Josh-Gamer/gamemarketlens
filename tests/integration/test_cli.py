@@ -10,9 +10,14 @@ from pytest import MonkeyPatch
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLE_DIR = ROOT / "data" / "sample"
+TRAILS_EXAMPLE_DIR = ROOT / "data" / "examples" / "trails_first_chapter"
 CUSTOM_BUSINESS_QUESTION = (
     "What positioning signals and risks should be considered for a premium "
     "roguelike launch?"
+)
+TRAILS_BUSINESS_QUESTION = (
+    "What positioning signals and onboarding risks should be considered when "
+    "evaluating a classic JRPG remake for modern audiences?"
 )
 SECRET_LIKE_MARKERS = (
     "OPENAI_API_KEY",
@@ -90,6 +95,14 @@ def _assert_cli_markdown_export_contract(markdown: str) -> None:
     assert "## Evidence register" in markdown
 
 
+def _markdown_table_cell(value: str) -> str:
+    single_line = value.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
+    escaped = single_line.replace("\\", "\\\\")
+    for character in ("`", "*", "_", "{", "}", "[", "]", "<", ">", "#", "|"):
+        escaped = escaped.replace(character, f"\\{character}")
+    return escaped
+
+
 def _assert_cli_markdown_has_matrix(markdown: str, payload: dict[str, Any]) -> None:
     matrix_start = markdown.index("## Competitor comparison matrix")
     summary_start = markdown.index("## Mock cited competitor summary")
@@ -99,11 +112,16 @@ def _assert_cli_markdown_has_matrix(markdown: str, payload: dict[str, Any]) -> N
     assert matrix_start < summary_start
     for competitor in competitors:
         evidence_id = competitor["evidence_id"]
-        assert competitor["name"] in matrix_section
-        assert competitor["genre"] in matrix_section
-        assert ", ".join(competitor["platforms"]) in matrix_section
-        assert competitor["positioning"] in matrix_section
-        assert ", ".join(competitor["differentiators"]) in matrix_section
+        assert _markdown_table_cell(competitor["name"]) in matrix_section
+        assert _markdown_table_cell(competitor["genre"]) in matrix_section
+        assert (
+            _markdown_table_cell(", ".join(competitor["platforms"])) in matrix_section
+        )
+        assert _markdown_table_cell(competitor["positioning"]) in matrix_section
+        assert (
+            _markdown_table_cell(", ".join(competitor["differentiators"]))
+            in matrix_section
+        )
         assert f"[{evidence_id}]" in matrix_section
         assert f"#### [{evidence_id}]" in markdown
 
@@ -314,6 +332,74 @@ def test_cli_custom_reuses_existing_analysis_service(
     assert payload["recommendation_candidates"]
     _assert_cli_json_export_contract(payload)
     assert payload["markdown"] == markdown
+
+
+def test_cli_custom_runs_trails_first_chapter_example_pack(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    markdown_out = tmp_path / "trails-first-chapter-report.md"
+    json_out = tmp_path / "trails-first-chapter-report.json"
+
+    completed = _run_cli(
+        [
+            "custom",
+            "--title",
+            "Trails in the Sky 1st Chapter",
+            "--target-market",
+            "North America and Western Europe",
+            "--platforms",
+            "Nintendo Switch; Nintendo Switch 2; PlayStation 5; Steam",
+            "--genre",
+            "JRPG remake",
+            "--audience",
+            (
+                "Newcomers and returning JRPG players interested in story-rich "
+                "classic series remakes"
+            ),
+            "--business-question",
+            TRAILS_BUSINESS_QUESTION,
+            "--competitors",
+            str(TRAILS_EXAMPLE_DIR / "competitors.csv"),
+            "--feedback",
+            str(TRAILS_EXAMPLE_DIR / "player_feedback.txt"),
+            "--markdown-out",
+            str(markdown_out),
+            "--json-out",
+            str(json_out),
+        ],
+        monkeypatch,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    markdown, payload = _load_cli_outputs(markdown_out, json_out)
+    assert "# Trails in the Sky 1st Chapter market intelligence brief" in markdown
+    _assert_cli_markdown_export_contract(markdown)
+    _assert_cli_markdown_has_matrix(markdown, payload)
+    _assert_cli_json_export_contract(payload)
+    assert payload["markdown"] == markdown
+
+    game = payload["normalized_inputs"]["game"]
+    assert game["name"] == "Trails in the Sky 1st Chapter"
+    assert game["target_market"] == "North America and Western Europe"
+    assert game["platforms"] == [
+        "Nintendo Switch",
+        "Nintendo Switch 2",
+        "PlayStation 5",
+        "Steam",
+    ]
+    assert game["genre"] == "JRPG remake"
+    assert game["business_question"] == TRAILS_BUSINESS_QUESTION
+
+    competitor_names = {
+        competitor["name"] for competitor in payload["normalized_inputs"]["competitors"]
+    }
+    assert {
+        "Persona 3 Reload",
+        "DRAGON QUEST III HD-2D Remake",
+    } <= competitor_names
+    assert "Persona 3 Reload" in markdown
+    assert "DRAGON QUEST III HD-2D Remake" in markdown
 
 
 def test_cli_bad_custom_input_path_is_actionable(

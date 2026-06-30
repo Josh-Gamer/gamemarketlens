@@ -390,9 +390,18 @@ justifies the operational and conceptual cost.
   created. The latest tagged portfolio-ready release remains
   `v0.4-opportunities-risks`.
 
+- Phase 2O has been implemented in branch
+  `codex/phase-2o-jrpg-remake-example-pack`: second illustrative
+  offline JRPG remake example pack for `Trails in the Sky 1st Chapter`,
+  with checked-in `data/examples/trails_first_chapter/` CSV/TXT inputs,
+  existing CLI `custom` command usage, automated CLI regression coverage,
+  documentation, manual CLI smoke verification, unchanged JSON schema
+  `2m.1`, no new CLI arguments or Streamlit behavior, preserved provider
+  boundaries, and offline tests. No merge, push, or tag has been created yet.
+
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2N.
+No additional implementation slice is currently approved after Phase 2O.
 
 Until another slice is explicitly approved, keep the offline mock provider as
 the default and do not add input quality scoring, upload quality diagnostics,

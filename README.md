@@ -21,7 +21,9 @@ the same evidence audit / citation coverage map as a structured JSON export
 field. Phase 2L adds a deterministic executive snapshot near the top of the
 report and as a top-level JSON export field. Phase 2M adds structured
 `analysis_trace` JSON export parity for the existing Markdown Analysis trace
-and bumps the current schema version to `2m.1`.
+and bumps the current schema version to `2m.1`. Phase 2O adds a second
+offline JRPG remake example pack that runs through the existing CLI `custom`
+path without changing the schema or analysis pipeline.
 Executive snapshot items and recommendation candidates are analysis/inference
 outputs, not GTM strategy, localization advice, market sizing, or guaranteed
 business recommendations. No live research, scraping, or external data
@@ -34,19 +36,24 @@ collection is performed.
 - **Trust model:** every generated claim, recommendation candidate, and
   executive snapshot item is tied to normalized `cmp-*` or `fb-*` evidence IDs
   and rejected if citations do not resolve.
-- **Current demo:** bundled Hades sample plus bounded custom CSV/TXT uploads
-  with optional project context fields, rendered in Streamlit or run from a thin
-  CLI with Markdown and JSON `2m.1` exports, structured `analysis_trace`,
-  structured `executive_snapshot`, structured `evidence_audit`, recommendation
-  candidates, and a Markdown/Streamlit/JSON citation coverage map.
+- **Current demo:** bundled Hades sample, a second offline Trails JRPG remake
+  example pack through the existing CLI `custom` path, and bounded custom
+  CSV/TXT uploads with optional project context fields, rendered in Streamlit or
+  run from a thin CLI with Markdown and JSON `2m.1` exports, structured
+  `analysis_trace`, structured `executive_snapshot`, structured
+  `evidence_audit`, recommendation candidates, and a Markdown/Streamlit/JSON
+  citation coverage map.
 - **Delivery discipline:** mock mode works without credentials; optional OpenAI
   is limited to competitor summaries; automated tests stay offline.
 
 ## Demo
 
 The bundled demo analyzes **Hades** against two adjacent action roguelikes and
-four synthetic player-feedback records. Phase 2D also accepts a bounded custom
-competitor CSV and player-feedback TXT through the same validated pipeline.
+four synthetic player-feedback records. A second illustrative offline example
+pack under `data/examples/trails_first_chapter/` centers on **Trails in the Sky
+1st Chapter** and runs through the existing CLI `custom` path. Phase 2D also
+accepts a bounded custom competitor CSV and player-feedback TXT through the same
+validated pipeline.
 Phase 2E derives opportunities and risks from the normalized competitor records
 and deterministic player-feedback themes. Phase 2F adds a minimal CLI that calls
 the same service and writes the same Markdown and JSON outputs. Phase 2G adds an
@@ -65,12 +72,14 @@ as structured JSON without adding analysis claims or evidence rows.
 ![Streamlit demo](docs/assets/streamlit-demo.png)
 
 - [Read the sample Markdown report](docs/sample_report.md)
-- [Review the Phase 2M architecture](docs/architecture.md)
+- [Review the current architecture](docs/architecture.md)
 - [Review the interview positioning and FAQ](docs/project-positioning.md)
 
 ## Features
 
 - Runs either the bundled Hades sample or a custom uploaded input set.
+- Includes a second offline Trails JRPG remake example pack that uses the
+  existing custom CLI input path.
 - Accepts a project/game title, optional target market, platforms, genre,
   audience, business question, competitor CSV, and player-feedback TXT for
   custom analysis.
@@ -172,6 +181,9 @@ required.
 ```powershell
 python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
 python -m game_market_intel.cli custom --title "Custom Hades" --target-market "North America" --platforms "PC; Nintendo Switch; PlayStation; Xbox" --genre "Action roguelike" --audience "Players interested in replayable combat and narrative progression" --business-question "What positioning signals and risks should be considered for a premium roguelike launch?" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
+
+# Optional second offline example pack using the same custom command path.
+python -m game_market_intel.cli custom --title "Trails in the Sky 1st Chapter" --target-market "North America and Western Europe" --platforms "Nintendo Switch; Nintendo Switch 2; PlayStation 5; Steam" --genre "JRPG remake" --audience "Newcomers and returning JRPG players interested in story-rich classic series remakes" --business-question "What positioning signals and onboarding risks should be considered when evaluating a classic JRPG remake for modern audiences?" --competitors data\examples\trails_first_chapter\competitors.csv --feedback data\examples\trails_first_chapter\player_feedback.txt --markdown-out trails-first-chapter-report.md --json-out trails-first-chapter-report.json
 ```
 
 ### Custom upload format
@@ -271,9 +283,9 @@ with fake clients and structured-output fixtures.
 
 ## Scope and limitations
 
-The bundled inputs are illustrative, and custom uploads remain bounded
-user-supplied datasets; neither should be treated as statistically
-representative. Supplied project context is scoping information, not external
+The bundled Hades sample and Trails JRPG remake example pack are illustrative
+offline inputs, and custom uploads remain bounded user-supplied datasets; none
+should be treated as live research or statistically representative.
 market research. Player themes use fixed English keyword rules and should be
 read as reproducible analysis signals, not market measurements. Opportunity/risk
 findings, recommendation candidates, and the executive snapshot are bounded
