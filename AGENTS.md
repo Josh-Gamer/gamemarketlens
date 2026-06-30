@@ -346,18 +346,14 @@ justifies the operational and conceptual cost.
   service-level `cmp-*`/`fb-*` citation validation, Markdown/Streamlit/CLI
   display, evidence-audit snapshot rows, top-level `executive_snapshot` JSON
   export, JSON schema `2l.1`, preserved provider boundaries, documentation, and
-  offline tests in the current branch. Phase 2L implementation commit:
-  `fd01ef4939ba70030395581f401487c0ac83b145`. Verification passed with
-  `ruff format --check`, `ruff check`, `mypy src`, 62 offline pytest tests,
-  `git diff --check` with LF/CRLF working-copy warnings only, CLI sample/custom
-  smoke checks, and manual JSON/Markdown inspection confirming schema version
-  `2l.1`, top-level `executive_snapshot`, top-level `evidence_audit`, the
-  Markdown Executive snapshot section, resolved `cmp-*`/`fb-*` snapshot
-  citations, and evidence-audit coverage-map behavior. A known non-failing
-  Windows temporary-directory cleanup warning may appear after pytest; the exit
-  code was 0. Phase 2L implementation exists on branch
-  `codex/phase-2l-executive-snapshot`; no Phase 2L merge, push, or tag has been
-  performed.
+  offline tests. Phase 2L implementation commit:
+  `fd01ef4939ba70030395581f401487c0ac83b145`. Phase 2L branch status/docs
+  commit: `85bc06d57534e0407eb35daabb3c7b44a0b257ab`. Phase 2L has been
+  fast-forward merged into local `main`; final local `main` commit after merge:
+  `85bc06d57534e0407eb35daabb3c7b44a0b257ab`. Post-merge verification passed
+  with `ruff format --check`, `ruff check`, `mypy src`, 62 offline pytest
+  tests, and `git diff --check`. Phase 2L has not been pushed to
+  `origin/main`; no Phase 2L tag has been created.
 
 ## Current approved next slice
 

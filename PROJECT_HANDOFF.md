@@ -83,10 +83,12 @@ Completed milestones:
   `fb-*` citation validation, Markdown/Streamlit/CLI display, top-level
   `executive_snapshot` JSON export, evidence-audit snapshot rows, JSON schema
   version `2l.1`, preserved provider boundaries, documentation, and offline
-  tests in the current branch. Phase 2L implementation commit:
-  `fd01ef4939ba70030395581f401487c0ac83b145`. Phase 2L implementation exists
-  on branch `codex/phase-2l-executive-snapshot`; no Phase 2L merge, push, or
-  tag has been performed.
+  tests. Phase 2L implementation commit:
+  `fd01ef4939ba70030395581f401487c0ac83b145`. Branch status/docs commit:
+  `85bc06d57534e0407eb35daabb3c7b44a0b257ab`. Phase 2L has been
+  fast-forward merged into local `main`; final local `main` commit after
+  merge: `85bc06d57534e0407eb35daabb3c7b44a0b257ab`. Phase 2L has not been
+  pushed to `origin/main`; no Phase 2L tag has been created.
 
 Known tags:
 
@@ -128,14 +130,17 @@ fast-forward merged into `main`; the Phase 2K commits were pushed to
 `origin/main` through `aecadf3baf4e3893777dbded20b75aab280a7789`. No Phase
 2K tag has been created.
 
-Phase 2L is implemented in branch `codex/phase-2l-executive-snapshot` as a
+Phase 2L was implemented in branch `codex/phase-2l-executive-snapshot` as a
 deterministic executive-snapshot slice: it adds top-level JSON
 `executive_snapshot` export, Markdown/Streamlit/CLI display, and evidence-audit
 snapshot rows derived from already validated opportunities/risks and
 recommendation candidates; bumps JSON schema to `2l.1`; and preserves provider
 scope. Phase 2L implementation commit:
-`fd01ef4939ba70030395581f401487c0ac83b145`. No Phase 2L merge, push, or tag
-has been performed.
+`fd01ef4939ba70030395581f401487c0ac83b145`. Branch status/docs commit:
+`85bc06d57534e0407eb35daabb3c7b44a0b257ab`. Phase 2L has been
+fast-forward merged into local `main`; final local `main` commit after merge:
+`85bc06d57534e0407eb35daabb3c7b44a0b257ab`. Phase 2L has not been pushed to
+`origin/main`; no Phase 2L tag has been created.
 
 Confirm current Git branch and tag state separately in each future session.
 
@@ -396,7 +401,7 @@ with `.\.venv\Scripts\python.exe -m ruff format --check .`,
 `aecadf3baf4e3893777dbded20b75aab280a7789`. No Phase 2K tag has been
 created.
 
-Phase 2L verification passed on 2026-06-30 in branch
+Phase 2L branch verification passed on 2026-06-30 in branch
 `codex/phase-2l-executive-snapshot`: `ruff format --check`, `ruff check`,
 `mypy src`, 62 offline pytest tests, `git diff --check` with LF/CRLF
 working-copy warnings only, CLI sample smoke, CLI custom smoke, and manual
@@ -406,8 +411,17 @@ snapshot section, resolved `cmp-*` / `fb-*` snapshot citations, and
 `evidence_audit` coverage-map behavior. A known non-failing Windows
 temporary-directory cleanup warning may appear after pytest; the exit code was
 0. Phase 2L implementation commit:
-`fd01ef4939ba70030395581f401487c0ac83b145`. No Phase 2L merge, push, or tag
-has been performed.
+`fd01ef4939ba70030395581f401487c0ac83b145`. Branch status/docs commit:
+`85bc06d57534e0407eb35daabb3c7b44a0b257ab`.
+
+After the Phase 2L fast-forward merge into local `main` at
+`85bc06d57534e0407eb35daabb3c7b44a0b257ab`, post-merge verification passed
+with `.\.venv\Scripts\python.exe -m ruff format --check .`,
+`.\.venv\Scripts\python.exe -m ruff check .`,
+`.\.venv\Scripts\python.exe -m mypy src`,
+`.\.venv\Scripts\python.exe -m pytest` reporting 62 passed tests, and
+`git diff --check`. Phase 2L has not been pushed to `origin/main`; no Phase
+2L tag has been created.
 
 ## Security and privacy
 
@@ -483,9 +497,11 @@ A future session should establish these facts before proposing work:
   fast-forward merged into `main` and pushed to `origin/main`; no Phase 2J tag
   has been created.
 - Phase 2L executive snapshot implementation commit is
-  `fd01ef4939ba70030395581f401487c0ac83b145` on branch
-  `codex/phase-2l-executive-snapshot`; no Phase 2L merge, push, or tag has
-  been performed.
+  `fd01ef4939ba70030395581f401487c0ac83b145`; branch status/docs commit is
+  `85bc06d57534e0407eb35daabb3c7b44a0b257ab`. Phase 2L has been
+  fast-forward merged into local `main` at
+  `85bc06d57534e0407eb35daabb3c7b44a0b257ab`; it has not been pushed to
+  `origin/main`, and no Phase 2L tag has been created.
 - Streamlit defaults to the bundled sample and supports bounded custom uploads
   with optional project context fields.
 - The CLI supports bundled sample and bounded custom CSV/TXT file runs with
