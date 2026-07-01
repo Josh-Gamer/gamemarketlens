@@ -9,6 +9,11 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from game_market_intel.examples import (
+    EXAMPLE_PACKS,
+    get_example_pack_by_cli_id,
+    run_example_pack_analysis,
+)
 from game_market_intel.models import AnalysisResult
 from game_market_intel.services.analysis import (
     AnalysisPipelineError,
@@ -78,6 +83,28 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     _add_output_args(custom_parser)
 
+    examples_parser = subparsers.add_parser(
+        "examples",
+        help="List or run checked-in offline example packs.",
+    )
+    examples_subparsers = examples_parser.add_subparsers(
+        dest="examples_command",
+        required=True,
+    )
+    examples_subparsers.add_parser(
+        "list",
+        help="List available example pack IDs and labels.",
+    )
+    examples_run_parser = examples_subparsers.add_parser(
+        "run",
+        help="Run a named checked-in offline example pack.",
+    )
+    examples_run_parser.add_argument(
+        "example_id",
+        help="Example pack ID from examples list, for example: hades.",
+    )
+    _add_output_args(examples_run_parser)
+
     return parser
 
 
@@ -139,6 +166,30 @@ def _run_custom(args: argparse.Namespace) -> None:
     _write_result(result, args.markdown_out, args.json_out)
 
 
+def _list_examples() -> None:
+    print("Available example packs:")
+    for example_pack in EXAMPLE_PACKS:
+        print(
+            f"- {example_pack.cli_id}: {example_pack.label} - "
+            f"{example_pack.description}"
+        )
+
+
+def _run_named_example(args: argparse.Namespace) -> None:
+    example_pack = get_example_pack_by_cli_id(args.example_id)
+    result = run_example_pack_analysis(example_pack)
+    _write_result(result, args.markdown_out, args.json_out)
+
+
+def _run_examples(args: argparse.Namespace) -> None:
+    if args.examples_command == "list":
+        _list_examples()
+    elif args.examples_command == "run":
+        _run_named_example(args)
+    else:
+        raise ValueError(f"Unsupported examples command: {args.examples_command}")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
@@ -148,6 +199,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             _run_sample(args)
         elif args.command == "custom":
             _run_custom(args)
+        elif args.command == "examples":
+            _run_examples(args)
         else:
             parser.error(f"Unsupported command: {args.command}")
     except (AnalysisPipelineError, RuntimeError, ValueError, ValidationError) as exc:

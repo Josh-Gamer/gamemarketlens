@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-01
+Last updated: 2026-07-02
 
 ## Purpose and authority
 
@@ -157,6 +157,16 @@ Completed milestones:
   local `main` and `origin/main` both pointed to
   `ddd4d850dc34ab128ee058533445947e06d6eccf` before the
   docs/status correction commit. No Phase 2Q tag has been created.
+- **Phase 2R:** CLI example-pack parity for the existing checked-in Hades and
+  Trails examples. Phase 2R adds stable CLI IDs `hades` and
+  `trails-first-chapter`, non-interactive `examples list` and
+  `examples run <id>` commands over the existing `examples.py` registry,
+  preserves the existing `sample` and `custom` commands, keeps Hades routed
+  through `run_sample_analysis()`, keeps Trails routed through
+  `run_custom_analysis()`, leaves Streamlit behavior unchanged, keeps JSON
+  schema `2m.1`, and preserves provider/analyzer boundaries. Phase 2R is
+  implemented locally in the current working tree and has not been committed,
+  merged, pushed, or tagged.
 
 Known tags:
 
@@ -284,17 +294,24 @@ status update, local `main` and `origin/main` both pointed to
 `ddd4d850dc34ab128ee058533445947e06d6eccf`
 before the docs/status correction commit. No Phase 2Q tag has been created.
 
+Phase 2R is implemented locally as a CLI parity slice for checked-in example
+packs: it adds `python -m game_market_intel.cli examples list` and
+`python -m game_market_intel.cli examples run <id>` with stable IDs `hades` and
+`trails-first-chapter`, reuses the existing `examples.py` registry and service
+routing, preserves existing `sample` and `custom` commands, keeps Streamlit
+behavior unchanged, keeps JSON schema `2m.1`, and preserves provider/analyzer
+boundaries. Phase 2R has not been committed, merged, pushed, or tagged.
 
 Confirm current Git branch and tag state separately in each future session.
 
 ## Current implemented workflow
 
 ```text
-Bundled Hades sample CSV/TXT through the Streamlit example selector or CLI `sample`
+Bundled Hades sample CSV/TXT through the Streamlit example selector, CLI `examples run hades`, or CLI `sample`
         or
-Checked-in Trails JRPG remake example CSV/TXT through the Streamlit example selector or CLI `custom`
+Checked-in Trails JRPG remake example CSV/TXT through the Streamlit example selector, CLI `examples run trails-first-chapter`, or CLI `custom`
         or
-Custom title/context + bounded CSV/TXT uploads or file paths
+Custom title/context + bounded CSV/TXT uploads or CLI file paths
     -> shared load and validation
     -> normalize into stable cmp-* and fb-* evidence IDs
     -> shared analysis service
@@ -322,11 +339,11 @@ sample** selected, also exposes **Trails in the Sky 1st Chapter offline example
 pack**, and still accepts a project/game title, optional target market,
 platforms, genre, audience, business question, competitor CSV, and
 player-feedback TXT in **Custom upload** mode, with starter template
-downloads for the required CSV/TXT formats. The CLI supports the same
-bundled-sample path, the checked-in Trails example pack through the existing
-`custom` command, and a bounded custom path using explicit CSV/TXT file paths
-plus equivalent optional context flags. Both delivery layers include project
-context, the executive snapshot, the competitor matrix,
+downloads for the required CSV/TXT formats. The CLI supports named example-pack
+listing and runs for Hades and Trails, the existing bundled-sample path, the
+existing `custom` command for explicit CSV/TXT file paths, and equivalent
+optional context flags for bounded custom runs. Both delivery layers include
+project context, the executive snapshot, the competitor matrix,
 recommendation candidates, and evidence audit through shared analysis/report
 helpers. Neither delivery layer persists projects or provides a full project
 editor.
@@ -391,14 +408,15 @@ editor.
 
 ## Current architecture
 The application is a modular monolith. Streamlit and the CLI are thin delivery
-layers over `run_sample_analysis()` and `run_custom_analysis()` in the
-application service. Both delegate to one typed orchestration core. Ingestion,
-custom context validation, normalization, provider selection, evidence
-validation, deterministic recommendation-candidate analysis, deterministic
-executive-snapshot derivation, citation coverage rendering, report rendering,
-and export remain separate modules with typed boundaries.
+layers over `run_sample_analysis()`, `run_custom_analysis()`, and the small
+`examples.py` registry that routes named examples to those service entry points.
+Both delivery layers delegate to one typed orchestration core. Ingestion, custom
+context validation, normalization, provider selection, evidence validation,
+deterministic recommendation-candidate analysis, deterministic executive-snapshot
+derivation, citation coverage rendering, report rendering, and export remain
+separate modules with typed boundaries.
 
-See [docs/architecture.md](docs/architecture.md) for the current Phase 2Q flow.
+See [docs/architecture.md](docs/architecture.md) for the current Phase 2R flow.
 
 ## What is not implemented
 
@@ -421,9 +439,9 @@ Do not describe proposed or deferred items as current capabilities.
 
 - `README.md`: public project overview, demo, setup, CLI usage, provider modes,
   and scope.
-- `docs/architecture.md`: current runtime workflow, custom context handling,
-  recommendation candidates, executive snapshot, structured evidence audit
-  export, and module boundaries.
+- `docs/architecture.md`: current runtime workflow, CLI example-pack routing,
+  custom context handling, recommendation candidates, executive snapshot,
+  structured evidence audit export, and module boundaries.
 - `docs/sample_report.md`: canonical default-mock Markdown output example with
   the user-supplied project context section, executive snapshot, recommendation
   candidates, and evidence audit.
@@ -459,11 +477,13 @@ Streamlit installation.
 The CLI uses the same application service and provider configuration:
 
 ```powershell
+python -m game_market_intel.cli examples list
+python -m game_market_intel.cli examples run hades --markdown-out hades-report.md --json-out hades-report.json
+python -m game_market_intel.cli examples run trails-first-chapter --markdown-out trails-first-chapter-report.md --json-out trails-first-chapter-report.json
+
+# Backward-compatible explicit commands remain supported.
 python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
 python -m game_market_intel.cli custom --title "Custom Hades" --target-market "North America" --platforms "PC; Nintendo Switch; PlayStation; Xbox" --genre "Action roguelike" --audience "Players interested in replayable combat and narrative progression" --business-question "What positioning signals and risks should be considered for a premium roguelike launch?" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
-
-# Optional second offline example pack using the same custom command path.
-python -m game_market_intel.cli custom --title "Trails in the Sky 1st Chapter" --target-market "North America and Western Europe" --platforms "Nintendo Switch; Nintendo Switch 2; PlayStation 5; Steam" --genre "JRPG remake" --audience "Newcomers and returning JRPG players interested in story-rich classic series remakes" --business-question "What positioning signals and onboarding risks should be considered when evaluating a classic JRPG remake for modern audiences?" --competitors data\examples\trails_first_chapter\competitors.csv --feedback data\examples\trails_first_chapter\player_feedback.txt --markdown-out trails-first-chapter-report.md --json-out trails-first-chapter-report.json
 ```
 
 ## Quality gate
@@ -643,6 +663,16 @@ Phase 2Q has been fast-forward merged
 into `main` and pushed to `origin/main`; implementation push result:
 `cc269ed..ddd4d85 main -> main`. No Phase 2Q tag has been created.
 
+Phase 2R verification passed locally on 2026-07-02 with
+`python -m ruff format --check .`, `python -m ruff check .`,
+`python -m mypy src`, `python -m pytest` reporting 76 passed tests,
+`git diff --check`, targeted CLI/example registry regression tests, and manual
+CLI smoke checks for `examples list`, `examples run hades`, and
+`examples run trails-first-chapter`. Manual JSON inspection confirmed schema
+`2m.1`, structured `analysis_trace`, structured `executive_snapshot`, structured
+`evidence_audit`, and no `Analysis trace` row in `evidence_audit`. Phase 2R has
+not been committed, merged, pushed, or tagged.
+
 ## Security and privacy
 
 - Never commit `.env` or credentials.
@@ -679,7 +709,7 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No implementation slice after Phase 2Q is currently approved. Future work must
+No implementation slice after Phase 2R is currently approved. Future work must
 be scoped and explicitly approved before code changes begin.
 
 ## Interview positioning
@@ -773,12 +803,18 @@ A future session should establish these facts before proposing work:
   template downloads; it preserves **Example pack** behavior, CLI behavior,
   provider scope, analyzer rules, and JSON schema `2m.1`. No Phase 2Q tag has
   been created.
+- Phase 2R CLI example-pack parity is complete locally in the current working
+  tree but has not been committed, merged, pushed, or tagged. It adds
+  `examples list`, `examples run hades`, and
+  `examples run trails-first-chapter`, reuses `examples.py`, preserves
+  `sample`/`custom`, keeps Streamlit behavior unchanged, and keeps JSON schema
+  `2m.1`.
 - Streamlit defaults to **Example pack** mode with **Hades bundled sample**
   selected, also exposes the checked-in Trails offline example pack, and supports
   bounded custom uploads with optional project context fields and starter
   template downloads.
-- The CLI supports bundled sample, the checked-in Trails example pack through
-  the existing `custom` command, and bounded custom CSV/TXT file runs with
+- The CLI supports named example-pack list/run commands, bundled sample,
+  checked-in Trails example-pack runs, and bounded custom CSV/TXT file runs with
   equivalent optional context flags over the same application service.
 - Mock mode remains the default.
 - OpenAI is optional and limited to competitor-summary generation.
@@ -786,5 +822,5 @@ A future session should establish these facts before proposing work:
   provider-independent.
 - Schema version is `2m.1`.
 - Tests must remain offline.
-- No later implementation slice after Phase 2Q is approved by default.
+- No later implementation slice after Phase 2R is approved by default.
 - Planned or deferred capabilities must not be presented as implemented.

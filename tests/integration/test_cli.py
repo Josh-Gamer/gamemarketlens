@@ -226,6 +226,114 @@ def _assert_cli_json_export_contract(payload: dict[str, Any]) -> None:
     _assert_no_secret_or_private_path_markers(payload)
 
 
+def test_cli_examples_list_displays_registered_example_packs(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    completed = _run_cli(["examples", "list"], monkeypatch)
+
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stderr == ""
+    assert "Available example packs:" in completed.stdout
+    assert "hades" in completed.stdout
+    assert "Hades bundled sample" in completed.stdout
+    assert "trails-first-chapter" in completed.stdout
+    assert "Trails in the Sky 1st Chapter offline example pack" in completed.stdout
+
+
+def test_cli_examples_run_hades_writes_markdown_and_json(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    markdown_out = tmp_path / "hades-report.md"
+    json_out = tmp_path / "hades-report.json"
+
+    completed = _run_cli(
+        [
+            "examples",
+            "run",
+            "hades",
+            "--markdown-out",
+            str(markdown_out),
+            "--json-out",
+            str(json_out),
+        ],
+        monkeypatch,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    markdown, payload = _load_cli_outputs(markdown_out, json_out)
+    assert "# Hades market intelligence brief" in markdown
+    _assert_cli_markdown_export_contract(markdown)
+    _assert_cli_markdown_has_matrix(markdown, payload)
+    _assert_cli_json_export_contract(payload)
+    assert payload["schema_version"] == "2m.1"
+    assert payload["markdown"] == markdown
+
+
+def test_cli_examples_run_trails_first_chapter_writes_markdown_and_json(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    markdown_out = tmp_path / "trails-first-chapter-report.md"
+    json_out = tmp_path / "trails-first-chapter-report.json"
+
+    completed = _run_cli(
+        [
+            "examples",
+            "run",
+            "trails-first-chapter",
+            "--markdown-out",
+            str(markdown_out),
+            "--json-out",
+            str(json_out),
+        ],
+        monkeypatch,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    markdown, payload = _load_cli_outputs(markdown_out, json_out)
+    assert "# Trails in the Sky 1st Chapter market intelligence brief" in markdown
+    _assert_cli_markdown_export_contract(markdown)
+    _assert_cli_markdown_has_matrix(markdown, payload)
+    _assert_cli_json_export_contract(payload)
+    assert payload["schema_version"] == "2m.1"
+    assert payload["markdown"] == markdown
+
+    game = payload["normalized_inputs"]["game"]
+    assert game["name"] == "Trails in the Sky 1st Chapter"
+    assert game["target_market"] == "North America and Western Europe"
+    assert game["business_question"] == TRAILS_BUSINESS_QUESTION
+    assert "Persona 3 Reload" in markdown
+    assert "DRAGON QUEST III HD-2D Remake" in markdown
+
+
+def test_cli_examples_run_unknown_id_is_actionable(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    markdown_out = tmp_path / "unknown.md"
+    json_out = tmp_path / "unknown.json"
+
+    completed = _run_cli(
+        [
+            "examples",
+            "run",
+            "unknown-example",
+            "--markdown-out",
+            str(markdown_out),
+            "--json-out",
+            str(json_out),
+        ],
+        monkeypatch,
+    )
+
+    assert completed.returncode != 0
+    assert "Unknown example pack ID: unknown-example" in completed.stderr
+    assert "Available example pack IDs: hades, trails-first-chapter" in completed.stderr
+    assert not markdown_out.exists()
+    assert not json_out.exists()
+
+
 def test_cli_sample_writes_markdown_and_json(
     monkeypatch: MonkeyPatch,
     tmp_path: Path,

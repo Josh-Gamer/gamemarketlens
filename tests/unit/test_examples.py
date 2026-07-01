@@ -1,11 +1,13 @@
 import json
 from typing import Any
 
+import pytest
 from pytest import MonkeyPatch
 
 from game_market_intel.examples import (
     EXAMPLE_PACKS,
     get_example_pack,
+    get_example_pack_by_cli_id,
     run_example_pack_analysis,
 )
 from game_market_intel.llm import MockCompetitorSummaryProvider
@@ -19,7 +21,22 @@ def test_example_pack_registry_preserves_hades_default() -> None:
         "Trails in the Sky 1st Chapter offline example pack",
     ]
     assert EXAMPLE_PACKS[0].key == "hades_bundled_sample"
+    assert EXAMPLE_PACKS[0].cli_id == "hades"
     assert EXAMPLE_PACKS[0].service_path == "sample"
+    assert [example_pack.cli_id for example_pack in EXAMPLE_PACKS] == [
+        "hades",
+        "trails-first-chapter",
+    ]
+
+
+def test_example_pack_registry_resolves_cli_ids() -> None:
+    assert get_example_pack_by_cli_id("hades").key == "hades_bundled_sample"
+    assert get_example_pack_by_cli_id("trails-first-chapter").key == (
+        "trails_first_chapter"
+    )
+
+    with pytest.raises(ValueError, match="Available example pack IDs"):
+        get_example_pack_by_cli_id("missing-example")
 
 
 def test_trails_example_pack_metadata_is_bounded_and_offline() -> None:

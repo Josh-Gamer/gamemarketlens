@@ -23,9 +23,11 @@ report and as a top-level JSON export field. Phase 2M adds structured
 `analysis_trace` JSON export parity for the existing Markdown Analysis trace
 and bumps the current schema version to `2m.1`. Phase 2O adds a second
 offline JRPG remake example pack. Phase 2P exposes the Hades and Trails
-offline examples through a Streamlit example-pack selector without changing CLI
-behavior, schema, provider scope, or analysis rules. Phase 2Q adds starter
-template downloads for the existing Streamlit custom upload CSV/TXT formats.
+offline examples through a Streamlit example-pack selector. Phase 2Q adds
+starter template downloads for the existing Streamlit custom upload CSV/TXT
+formats. Phase 2R adds CLI parity for named example packs through
+non-interactive `examples list` and `examples run <id>` commands while keeping
+existing `sample` and `custom` commands.
 Executive snapshot items and recommendation candidates are analysis/inference
 outputs, not GTM strategy, localization advice, market sizing, or guaranteed
 business recommendations. No live research, scraping, or external data
@@ -39,10 +41,9 @@ collection is performed.
   executive snapshot item is tied to normalized `cmp-*` or `fb-*` evidence IDs
   and rejected if citations do not resolve.
 - **Current demo:** Streamlit-selectable Hades bundled sample and Trails
-  offline JRPG remake example pack, plus bounded custom CSV/TXT uploads with
-  starter templates, optional project context fields, and thin CLI
-  sample/custom runs with Markdown
-  and JSON `2m.1` exports, structured
+  offline JRPG remake example pack, CLI named example-pack discovery/runs,
+  bounded custom CSV/TXT uploads with starter templates, optional project
+  context fields, and Markdown plus JSON `2m.1` exports with structured
   `analysis_trace`, structured `executive_snapshot`, structured
   `evidence_audit`, recommendation candidates, and a Markdown/Streamlit/JSON
   citation coverage map.
@@ -55,10 +56,12 @@ The default Streamlit example analyzes **Hades** against two adjacent action
 roguelikes and four synthetic player-feedback records. The same Streamlit
 example selector can also run a second illustrative offline example pack under
 `data/examples/trails_first_chapter/` centered on **Trails in the Sky 1st
-Chapter**, without using manual upload fields. Phase 2D also accepts a bounded
-custom competitor CSV and player-feedback TXT through the same validated
-pipeline; Phase 2Q adds Streamlit-only starter template downloads for those
-formats, and the CLI keeps the existing sample/custom commands.
+Chapter**, without using manual upload fields. The same checked-in examples can
+also be discovered and run from the CLI with short named example-pack commands.
+Phase 2D also accepts a bounded custom competitor CSV and player-feedback TXT
+through the same validated pipeline; Phase 2Q adds Streamlit-only starter
+template downloads for those formats, and the CLI keeps the existing
+sample/custom commands for compatibility and explicit file-path runs.
 Phase 2E derives opportunities and risks from the normalized competitor records
 and deterministic player-feedback themes. Phase 2F adds a minimal CLI that calls
 the same service and writes the same Markdown and JSON outputs. Phase 2G adds an
@@ -82,11 +85,12 @@ as structured JSON without adding analysis claims or evidence rows.
 
 ## Features
 
-- Runs selectable offline example packs in Streamlit: the Hades bundled sample
-  or the Trails JRPG remake example pack.
+- Runs selectable offline example packs in Streamlit and through named CLI
+  example-pack commands: the Hades bundled sample or the Trails JRPG remake
+  example pack.
 - Keeps bounded custom upload as a separate Streamlit mode, with starter
-  template downloads for the required CSV/TXT formats, and keeps the Trails
-  pack available through the existing custom CLI input path.
+  template downloads for the required CSV/TXT formats, and keeps the existing
+  `custom` CLI path available for explicit CSV/TXT file inputs.
 - Accepts a project/game title, optional target market, platforms, genre,
   audience, business question, competitor CSV, and player-feedback TXT for
   custom analysis.
@@ -116,8 +120,8 @@ as structured JSON without adding analysis claims or evidence rows.
 - Displays the result in Streamlit and exports Markdown plus schema-versioned
   JSON (`2m.1`) with structured `analysis_trace`, `executive_snapshot`, and
   `evidence_audit`.
-- Provides a thin CLI for sample and custom runs over the same application
-  service.
+- Provides a thin CLI for named example-pack discovery/runs and existing
+  sample/custom runs over the same application service.
 - Keeps automated tests offline, including fake-client tests for the optional
   OpenAI adapter.
 
@@ -127,11 +131,11 @@ is intentionally non-interactive and only writes Markdown and JSON outputs.
 ## Workflow
 
 ```text
-Bundled Hades sample CSV/TXT
+Bundled Hades sample CSV/TXT through Streamlit, CLI `examples run hades`, or CLI `sample`
         or
-Checked-in Trails example CSV/TXT through the Streamlit example selector
+Checked-in Trails example CSV/TXT through Streamlit, CLI `examples run trails-first-chapter`, or CLI `custom`
         or
-Custom title/context + uploaded CSV/TXT
+Custom title/context + uploaded CSV/TXT or CLI file paths
     -> shared load and validation boundary
     -> normalize into stable cmp-* / fb-* evidence IDs
     -> derive competitor comparison matrix from normalized competitors
@@ -183,18 +187,21 @@ Markdown and JSON downloads.
 ### CLI usage
 
 The CLI is a thin delivery layer over the same application service. It adds no
-interactive prompts, persistence, scraping, or separate analysis logic. Existing
-commands automatically include the executive snapshot and recommendation
-candidates in Markdown and JSON and include structured `analysis_trace`,
-`executive_snapshot`, and `evidence_audit` in JSON; no new CLI arguments are
-required.
+interactive prompts, persistence, scraping, or separate analysis logic. Named
+example-pack commands provide short, stable access to checked-in examples, while
+the existing `sample` and `custom` commands remain available for backward
+compatibility and explicit file-path runs. CLI outputs automatically include the
+executive snapshot and recommendation candidates in Markdown and JSON and include
+structured `analysis_trace`, `executive_snapshot`, and `evidence_audit` in JSON.
 
 ```powershell
+python -m game_market_intel.cli examples list
+python -m game_market_intel.cli examples run hades --markdown-out hades-report.md --json-out hades-report.json
+python -m game_market_intel.cli examples run trails-first-chapter --markdown-out trails-first-chapter-report.md --json-out trails-first-chapter-report.json
+
+# Backward-compatible explicit commands remain supported.
 python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
 python -m game_market_intel.cli custom --title "Custom Hades" --target-market "North America" --platforms "PC; Nintendo Switch; PlayStation; Xbox" --genre "Action roguelike" --audience "Players interested in replayable combat and narrative progression" --business-question "What positioning signals and risks should be considered for a premium roguelike launch?" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
-
-# Optional second offline example pack using the same custom command path.
-python -m game_market_intel.cli custom --title "Trails in the Sky 1st Chapter" --target-market "North America and Western Europe" --platforms "Nintendo Switch; Nintendo Switch 2; PlayStation 5; Steam" --genre "JRPG remake" --audience "Newcomers and returning JRPG players interested in story-rich classic series remakes" --business-question "What positioning signals and onboarding risks should be considered when evaluating a classic JRPG remake for modern audiences?" --competitors data\examples\trails_first_chapter\competitors.csv --feedback data\examples\trails_first_chapter\player_feedback.txt --markdown-out trails-first-chapter-report.md --json-out trails-first-chapter-report.json
 ```
 
 ### Custom upload format

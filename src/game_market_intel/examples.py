@@ -20,6 +20,7 @@ TRAILS_FIRST_CHAPTER_DIR = (
 @dataclass(frozen=True)
 class ExamplePack:
     key: str
+    cli_id: str
     label: str
     description: str
     service_path: Literal["sample", "custom"]
@@ -36,6 +37,7 @@ class ExamplePack:
 EXAMPLE_PACKS: tuple[ExamplePack, ...] = (
     ExamplePack(
         key="hades_bundled_sample",
+        cli_id="hades",
         label="Hades bundled sample",
         description=(
             "Bundled offline sample for the default portfolio demo; illustrative "
@@ -45,6 +47,7 @@ EXAMPLE_PACKS: tuple[ExamplePack, ...] = (
     ),
     ExamplePack(
         key="trails_first_chapter",
+        cli_id="trails-first-chapter",
         label="Trails in the Sky 1st Chapter offline example pack",
         description=(
             "Checked-in illustrative offline CSV/TXT example pack; not live "
@@ -74,6 +77,18 @@ def get_example_pack(key: str) -> ExamplePack:
         if example_pack.key == key:
             return example_pack
     raise ValueError(f"Unknown example pack: {key}")
+
+
+def get_example_pack_by_cli_id(cli_id: str) -> ExamplePack:
+    for example_pack in EXAMPLE_PACKS:
+        if example_pack.cli_id == cli_id:
+            return example_pack
+
+    available_ids = ", ".join(example_pack.cli_id for example_pack in EXAMPLE_PACKS)
+    raise ValueError(
+        f"Unknown example pack ID: {cli_id}. Available example pack IDs: "
+        f"{available_ids}"
+    )
 
 
 def _relative_path(path: Path) -> str:
