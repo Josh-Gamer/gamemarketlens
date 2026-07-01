@@ -433,19 +433,22 @@ justifies the operational and conceptual cost.
   and `origin/main` both pointed to
   `ddd4d850dc34ab128ee058533445947e06d6eccf` before the docs/status
   correction commit. No Phase 2Q tag has been created.
-- Phase 2R completed locally on 2026-07-02: CLI example-pack parity for the
+- Phase 2R completed on 2026-07-02 in branch
+  `codex/phase-2r-cli-example-pack-parity`: CLI example-pack parity for the
   existing checked-in Hades and Trails examples. Phase 2R adds stable CLI IDs
   `hades` and `trails-first-chapter`, `examples list`, and
   `examples run <id>` commands over the existing `examples.py` registry, keeps
   Hades routed through `run_sample_analysis()`, keeps Trails routed through
   `run_custom_analysis()`, preserves existing `sample` and `custom` commands,
   leaves Streamlit behavior unchanged, keeps JSON schema `2m.1`, and preserves
-  provider/analyzer boundaries. Verification passed with
+  provider/analyzer boundaries. Phase 2R implementation commit:
+  `09be8d988ef0c5bb9556f60075c8004417949d6e`. Phase 2R has been
+  fast-forward merged into `main` and pushed to `origin/main`; implementation
+  push result: `9e153fa..09be8d9 main -> main`. Verification passed with
   `python -m ruff format --check .`, `python -m ruff check .`,
-  `python -m mypy src`, `python -m pytest` reporting 76 passed tests,
-  `git diff --check`, and manual CLI smoke checks for `examples list`,
-  `examples run hades`, and `examples run trails-first-chapter`. Phase 2R has
-  not been committed, merged, pushed, or tagged.
+  `python -m mypy src`, `python -m pytest` reporting 76 passed tests, and
+  `git diff --check`. No Phase 2R tag has been created. The latest tagged
+  portfolio-ready release remains `v0.4-opportunities-risks`.
 
 ## Current approved next slice
 

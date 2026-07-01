@@ -164,9 +164,11 @@ Completed milestones:
   preserves the existing `sample` and `custom` commands, keeps Hades routed
   through `run_sample_analysis()`, keeps Trails routed through
   `run_custom_analysis()`, leaves Streamlit behavior unchanged, keeps JSON
-  schema `2m.1`, and preserves provider/analyzer boundaries. Phase 2R is
-  implemented locally in the current working tree and has not been committed,
-  merged, pushed, or tagged.
+  schema `2m.1`, and preserves provider/analyzer boundaries. Phase 2R
+  implementation commit: `09be8d988ef0c5bb9556f60075c8004417949d6e`.
+  Phase 2R has been fast-forward merged into `main` and pushed to
+  `origin/main`; implementation push result:
+  `9e153fa..09be8d9 main -> main`. No Phase 2R tag has been created.
 
 Known tags:
 
@@ -294,13 +296,17 @@ status update, local `main` and `origin/main` both pointed to
 `ddd4d850dc34ab128ee058533445947e06d6eccf`
 before the docs/status correction commit. No Phase 2Q tag has been created.
 
-Phase 2R is implemented locally as a CLI parity slice for checked-in example
-packs: it adds `python -m game_market_intel.cli examples list` and
+Phase 2R has been completed as a CLI parity slice for checked-in example packs:
+it adds `python -m game_market_intel.cli examples list` and
 `python -m game_market_intel.cli examples run <id>` with stable IDs `hades` and
 `trails-first-chapter`, reuses the existing `examples.py` registry and service
 routing, preserves existing `sample` and `custom` commands, keeps Streamlit
 behavior unchanged, keeps JSON schema `2m.1`, and preserves provider/analyzer
-boundaries. Phase 2R has not been committed, merged, pushed, or tagged.
+boundaries. Phase 2R implementation commit:
+`09be8d988ef0c5bb9556f60075c8004417949d6e`. Phase 2R has been fast-forward
+merged into `main` and pushed to `origin/main`; implementation push result:
+`9e153fa..09be8d9 main -> main`. No Phase 2R tag has been created. The latest
+tagged portfolio-ready release remains `v0.4-opportunities-risks`.
 
 Confirm current Git branch and tag state separately in each future session.
 
@@ -663,15 +669,17 @@ Phase 2Q has been fast-forward merged
 into `main` and pushed to `origin/main`; implementation push result:
 `cc269ed..ddd4d85 main -> main`. No Phase 2Q tag has been created.
 
-Phase 2R verification passed locally on 2026-07-02 with
+Phase 2R pre-commit and post-merge verification passed on 2026-07-02 with
 `python -m ruff format --check .`, `python -m ruff check .`,
-`python -m mypy src`, `python -m pytest` reporting 76 passed tests,
-`git diff --check`, targeted CLI/example registry regression tests, and manual
-CLI smoke checks for `examples list`, `examples run hades`, and
-`examples run trails-first-chapter`. Manual JSON inspection confirmed schema
-`2m.1`, structured `analysis_trace`, structured `executive_snapshot`, structured
-`evidence_audit`, and no `Analysis trace` row in `evidence_audit`. Phase 2R has
-not been committed, merged, pushed, or tagged.
+`python -m mypy src`, `python -m pytest` reporting 76 passed tests, and
+`git diff --check`. Automated CLI/example registry regression coverage confirms
+`examples list`, `examples run hades`, `examples run trails-first-chapter`,
+unknown example ID handling, JSON schema `2m.1`, structured `analysis_trace`,
+structured `executive_snapshot`, structured `evidence_audit`, and existing
+`sample`/`custom` CLI compatibility. Phase 2R has been fast-forward merged into
+`main` and pushed to `origin/main`; implementation push result:
+`9e153fa..09be8d9 main -> main`. No Phase 2R tag has been created. The latest
+tagged portfolio-ready release remains `v0.4-opportunities-risks`.
 
 ## Security and privacy
 
@@ -803,12 +811,13 @@ A future session should establish these facts before proposing work:
   template downloads; it preserves **Example pack** behavior, CLI behavior,
   provider scope, analyzer rules, and JSON schema `2m.1`. No Phase 2Q tag has
   been created.
-- Phase 2R CLI example-pack parity is complete locally in the current working
-  tree but has not been committed, merged, pushed, or tagged. It adds
-  `examples list`, `examples run hades`, and
-  `examples run trails-first-chapter`, reuses `examples.py`, preserves
-  `sample`/`custom`, keeps Streamlit behavior unchanged, and keeps JSON schema
-  `2m.1`.
+- Phase 2R CLI example-pack parity is complete, fast-forward merged into
+  `main`, and pushed to `origin/main`. Implementation commit:
+  `09be8d988ef0c5bb9556f60075c8004417949d6e`; implementation push result:
+  `9e153fa..09be8d9 main -> main`. It adds `examples list`,
+  `examples run hades`, and `examples run trails-first-chapter`, reuses
+  `examples.py`, preserves `sample`/`custom`, keeps Streamlit behavior
+  unchanged, and keeps JSON schema `2m.1`. No Phase 2R tag has been created.
 - Streamlit defaults to **Example pack** mode with **Hades bundled sample**
   selected, also exposes the checked-in Trails offline example pack, and supports
   bounded custom uploads with optional project context fields and starter
