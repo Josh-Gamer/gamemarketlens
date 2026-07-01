@@ -419,15 +419,20 @@ justifies the operational and conceptual cost.
   fast-forward merged into `main` and pushed to `origin/main`; push result:
   `22c4a68..f0b5c3b main -> main`. No Phase 2P tag has been created.
 
-- Phase 2Q implemented on 2026-07-01 in branch
+- Phase 2Q completed on 2026-07-01 in branch
   `codex/phase-2q-custom-upload-templates`: checked-in starter templates for
   the required custom competitor CSV and player-feedback TXT upload formats,
   Streamlit **Custom upload** template download buttons, unchanged **Example
   pack** mode, unchanged CLI behavior, unchanged JSON schema `2m.1`, preserved
-  provider/analyzer boundaries, documentation, and offline tests. Verification
-  passed with formatting, linting, `mypy src`, 71 offline pytest tests, and
-  `git diff --check`. At this handoff, Phase 2Q has not been committed,
-  merged, pushed, or tagged.
+  provider/analyzer boundaries, documentation, and offline tests. Phase 2Q
+  implementation commit: `ddd4d850dc34ab128ee058533445947e06d6eccf`.
+  Phase 2Q has been fast-forward merged
+  into `main` and pushed to `origin/main`; implementation push result:
+  `cc269ed..ddd4d85 main -> main`. At the time of this post-push status
+  update, local `main`
+  and `origin/main` both pointed to
+  `ddd4d850dc34ab128ee058533445947e06d6eccf` before the docs/status
+  correction commit. No Phase 2Q tag has been created.
 
 ## Current approved next slice
 

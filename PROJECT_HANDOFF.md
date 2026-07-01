@@ -149,9 +149,14 @@ Completed milestones:
   buttons only in Streamlit **Custom upload** mode, keeps **Example pack** mode
   clean and unchanged, keeps CLI behavior unchanged, keeps JSON schema `2m.1`,
   preserves provider/analyzer boundaries, and adds offline regression coverage.
-  Verification passed with formatting, linting, `mypy src`, 71 offline pytest
-  tests, and `git diff --check`. At this handoff, Phase 2Q has not been
-  committed, merged, pushed, or tagged.
+  Phase 2Q implementation commit:
+  `ddd4d850dc34ab128ee058533445947e06d6eccf`. Phase 2Q has been
+  fast-forward merged into `main` and pushed to `origin/main`; implementation
+  push result: `cc269ed..ddd4d85 main -> main`. At the time of this
+  post-push status update,
+  local `main` and `origin/main` both pointed to
+  `ddd4d850dc34ab128ee058533445947e06d6eccf` before the
+  docs/status correction commit. No Phase 2Q tag has been created.
 
 Known tags:
 
@@ -261,7 +266,7 @@ pushed main before this post-push docs correction:
 been fast-forward merged into `main` and pushed to `origin/main`; push
 result: `22c4a68..f0b5c3b main -> main`. No Phase 2P tag has been created.
 
-Phase 2Q is implemented in branch
+Phase 2Q is complete in branch
 `codex/phase-2q-custom-upload-templates` as a small custom-upload helper slice:
 it adds checked-in starter templates for the existing required competitor CSV
 and player-feedback TXT formats and exposes them as download buttons only in
@@ -270,8 +275,14 @@ quality diagnostics, scoring, validation reports, or dataset readiness checks.
 JSON schema remains `2m.1`; CLI behavior, provider scope, deterministic
 analyzer rules, recommendation-candidate logic, executive-snapshot logic,
 evidence-audit semantics, analysis-trace semantics, and Hades/Trails example
-behavior remain unchanged. At this handoff, Phase 2Q has not been committed,
-merged, pushed, or tagged.
+behavior remain unchanged. Phase 2Q implementation commit:
+`ddd4d850dc34ab128ee058533445947e06d6eccf`.
+Phase 2Q has been fast-forward merged into `main` and pushed to `origin/main`;
+implementation push result: `cc269ed..ddd4d85 main -> main`. At the time
+of this post-push
+status update, local `main` and `origin/main` both pointed to
+`ddd4d850dc34ab128ee058533445947e06d6eccf`
+before the docs/status correction commit. No Phase 2Q tag has been created.
 
 
 Confirm current Git branch and tag state separately in each future session.
@@ -625,8 +636,12 @@ Phase 2Q verification passed on 2026-07-01 in branch
 `python -m ruff check .`, `python -m mypy src`, `python -m pytest` reporting
 71 passed tests after rerunning outside the sandbox to avoid local
 temporary-directory permission failures, targeted template/Streamlit smoke
-coverage, and `git diff --check`. JSON schema remains `2m.1`. At this handoff,
-Phase 2Q has not been committed, merged, pushed, or tagged.
+coverage, and `git diff --check`. JSON schema remains `2m.1`; mock remains the
+default provider; OpenAI remains optional and competitor-summary only. Phase 2Q
+implementation commit: `ddd4d850dc34ab128ee058533445947e06d6eccf`.
+Phase 2Q has been fast-forward merged
+into `main` and pushed to `origin/main`; implementation push result:
+`cc269ed..ddd4d85 main -> main`. No Phase 2Q tag has been created.
 
 ## Security and privacy
 
@@ -738,7 +753,7 @@ A future session should establish these facts before proposing work:
   no CLI arguments, Streamlit behavior, provider behavior, analyzer rules, or
   tags were added. Phase 2O implementation commit:
   `86bf08cdfb768cf08644f14ecfa1e69e1b12d459`; it has been fast-forward
-merged into `main` and pushed to
+  merged into `main` and pushed to
   `origin/main`; push result: `d289bf7..c1ad51f main -> main`.
 - Phase 2P Streamlit example-pack selector is complete, fast-forward merged into
   `main`, and pushed to `origin/main`. Phase 2P implementation commit:
@@ -747,13 +762,17 @@ merged into `main` and pushed to
   `examples.py`, exposes Hades and Trails in Streamlit **Example pack** mode,
   preserves custom upload behavior, keeps CLI behavior unchanged, and keeps JSON
   schema `2m.1`.
-- Phase 2Q custom upload starter templates are implemented in branch
-  `codex/phase-2q-custom-upload-templates` but, at this handoff, have not been
-  committed, merged, pushed, or tagged. Phase 2Q adds
+- Phase 2Q custom upload starter templates are complete in branch
+  `codex/phase-2q-custom-upload-templates`. Implementation commit:
+  `ddd4d850dc34ab128ee058533445947e06d6eccf`. Phase 2Q has been
+  fast-forward merged into `main` and pushed
+  to `origin/main`; implementation push result:
+  `cc269ed..ddd4d85 main -> main`. It adds
   `data/templates/competitors_template.csv`,
   `data/templates/player_feedback_template.txt`, and Streamlit **Custom upload**
   template downloads; it preserves **Example pack** behavior, CLI behavior,
-  provider scope, analyzer rules, and JSON schema `2m.1`.
+  provider scope, analyzer rules, and JSON schema `2m.1`. No Phase 2Q tag has
+  been created.
 - Streamlit defaults to **Example pack** mode with **Hades bundled sample**
   selected, also exposes the checked-in Trails offline example pack, and supports
   bounded custom uploads with optional project context fields and starter
