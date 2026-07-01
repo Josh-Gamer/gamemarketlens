@@ -1,0 +1,3 @@
+Placeholder review row 1	Sample player comment describing what the format expects.
+Placeholder research note row 2	Sample note about a repeated theme; replace this with a real pasted excerpt.
+Placeholder review row 3	Sample neutral comment that keeps one source label and one feedback text per line.

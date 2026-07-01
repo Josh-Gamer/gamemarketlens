@@ -29,8 +29,10 @@ Phase 2M adds structured `analysis_trace` JSON export parity for the already
 rendered Markdown Analysis trace. Phase 2O adds only a checked-in offline JRPG
 remake CSV/TXT example pack for the existing custom CLI path. Phase 2P adds a
 small Streamlit example-pack selector so reviewers can run either Hades or the
-checked-in Trails example without manual uploads. The JSON export schema
-remains `2m.1`; no CLI, pipeline, provider, or analyzer contract changed.
+checked-in Trails example without manual uploads. Phase 2Q adds Streamlit-only
+starter template downloads for the existing custom upload CSV/TXT formats. The
+JSON export schema remains `2m.1`; no CLI, pipeline, provider, or analyzer
+contract changed.
 
 ## Why not a larger AI stack?
 
@@ -107,10 +109,12 @@ flowchart TD
    example pack**, chooses **Custom upload**, invokes the CLI `sample` or
    `custom` command, or runs the checked-in Trails example pack through the same
    CLI `custom` command.
-2. The sample entry point loads the repository fixtures. The custom entry point
-   validates a title, optional project context fields limited to 500 characters,
-   and UTF-8 CSV/TXT input, each upload limited to 1 MiB. Streamlit supplies
-   uploaded bytes; the CLI reads bytes from explicit file paths.
+2. The sample entry point loads the repository fixtures. In Streamlit
+   **Custom upload** mode, users can download starter CSV/TXT templates before
+   supplying files. The custom entry point validates a title, optional project
+   context fields limited to 500 characters, and UTF-8 CSV/TXT input, each
+   upload limited to 1 MiB. Streamlit supplies uploaded bytes; the CLI reads
+   bytes from explicit file paths.
 3. Both entry points pass typed inputs into one shared analysis core.
 4. Deterministic normalization builds a typed project and stable evidence IDs.
 5. Matrix rows are derived from the normalized competitor records and retain the
@@ -159,7 +163,7 @@ flowchart TD
 | `analysis/export.py` | Build the explicit schema-versioned JSON export, including structured analysis trace, executive snapshot, and evidence-audit rows from validated outputs |
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
 | `examples.py` | Define the small checked-in example-pack registry and route examples to the shared service |
-| `ui/streamlit_app.py` | Select example/custom input mode, collect uploads, and display or download results |
+| `ui/streamlit_app.py` | Select example/custom input mode, expose custom upload starter template downloads, collect uploads, and display or download results |
 | `cli.py` | Parse non-interactive CLI commands, read/write files, and call the shared service |
 
 Domain and analysis modules do not import Streamlit or CLI code. Streamlit and
@@ -243,8 +247,9 @@ access. The OpenAI adapter uses fake clients in tests. Streamlit smoke tests
 exercise the Hades and Trails example-pack selector paths, custom upload mode,
 custom context fields, malformed uploads, the matrix display, the executive
 snapshot section, the opportunities/risks section, the recommendation-candidates
-section, the evidence audit section, no-candidate messaging, and the two
-download controls in default mock mode.
+section, the evidence audit section, no-candidate messaging, custom upload
+template download controls, and the Markdown/JSON export controls in default
+mock mode.
 
 ## Explicit non-goals
 
@@ -253,5 +258,7 @@ project persistence, full strategy recommendations, GTM strategy, localization
 advice, market sizing, input quality scoring, upload quality diagnostics,
 dataset readiness scoring, live scraping, a vector database, LangGraph,
 LangChain, LlamaIndex, FastAPI, Docker, background jobs, multi-user
-authentication, or production deployment. Some appear in earlier MVP planning
-material, but they are not current runtime capabilities.
+authentication, or production deployment. Template downloads are starter-format
+helpers only, not upload diagnostics, scoring, validation reports, or dataset
+readiness checks. Some appear in earlier MVP planning material, but they are not
+current runtime capabilities.

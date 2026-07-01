@@ -142,6 +142,16 @@ Completed milestones:
   correction: `f0b5c3b6fba6c5cd3d7b819bdf0bf3571110fda9`. Phase 2P has been fast-forward merged into
   `main` and pushed to `origin/main`; push result:
   `22c4a68..f0b5c3b main -> main`. No Phase 2P tag has been created.
+- **Phase 2Q:** Custom upload starter templates and Streamlit template
+  downloads for the existing bounded custom upload path. Phase 2Q adds
+  checked-in `data/templates/competitors_template.csv` and
+  `data/templates/player_feedback_template.txt`, exposes them as download
+  buttons only in Streamlit **Custom upload** mode, keeps **Example pack** mode
+  clean and unchanged, keeps CLI behavior unchanged, keeps JSON schema `2m.1`,
+  preserves provider/analyzer boundaries, and adds offline regression coverage.
+  Verification passed with formatting, linting, `mypy src`, 71 offline pytest
+  tests, and `git diff --check`. At this handoff, Phase 2Q has not been
+  committed, merged, pushed, or tagged.
 
 Known tags:
 
@@ -246,9 +256,22 @@ that reads the checked-in `data/examples/trails_first_chapter/` CSV/TXT files,
 and continues to route analysis through the shared service. JSON schema remains
 `2m.1`; CLI behavior, provider scope, deterministic analyzer rules, and custom
 upload behavior remain unchanged. Phase 2P implementation commit and current
-pushed main before this post-push docs correction: `f0b5c3b6fba6c5cd3d7b819bdf0bf3571110fda9`. Phase 2P has
+pushed main before this post-push docs correction:
+`f0b5c3b6fba6c5cd3d7b819bdf0bf3571110fda9`. Phase 2P has
 been fast-forward merged into `main` and pushed to `origin/main`; push
 result: `22c4a68..f0b5c3b main -> main`. No Phase 2P tag has been created.
+
+Phase 2Q is implemented in branch
+`codex/phase-2q-custom-upload-templates` as a small custom-upload helper slice:
+it adds checked-in starter templates for the existing required competitor CSV
+and player-feedback TXT formats and exposes them as download buttons only in
+Streamlit **Custom upload** mode. The templates are format helpers, not upload
+quality diagnostics, scoring, validation reports, or dataset readiness checks.
+JSON schema remains `2m.1`; CLI behavior, provider scope, deterministic
+analyzer rules, recommendation-candidate logic, executive-snapshot logic,
+evidence-audit semantics, analysis-trace semantics, and Hades/Trails example
+behavior remain unchanged. At this handoff, Phase 2Q has not been committed,
+merged, pushed, or tagged.
 
 
 Confirm current Git branch and tag state separately in each future session.
@@ -287,7 +310,8 @@ The current Streamlit UI defaults to **Example pack** mode with **Hades bundled
 sample** selected, also exposes **Trails in the Sky 1st Chapter offline example
 pack**, and still accepts a project/game title, optional target market,
 platforms, genre, audience, business question, competitor CSV, and
-player-feedback TXT in **Custom upload** mode. The CLI supports the same
+player-feedback TXT in **Custom upload** mode, with starter template
+downloads for the required CSV/TXT formats. The CLI supports the same
 bundled-sample path, the checked-in Trails example pack through the existing
 `custom` command, and a bounded custom path using explicit CSV/TXT file paths
 plus equivalent optional context flags. Both delivery layers include project
@@ -363,7 +387,7 @@ validation, deterministic recommendation-candidate analysis, deterministic
 executive-snapshot derivation, citation coverage rendering, report rendering,
 and export remain separate modules with typed boundaries.
 
-See [docs/architecture.md](docs/architecture.md) for the current Phase 2P flow.
+See [docs/architecture.md](docs/architecture.md) for the current Phase 2Q flow.
 
 ## What is not implemented
 
@@ -412,8 +436,9 @@ python -m streamlit run src/game_market_intel/ui/streamlit_app.py
 Keep **Example pack** selected for the Streamlit demo, use the default **Hades
 bundled sample**, or choose **Trails in the Sky 1st Chapter offline example
 pack** to run the checked-in Trails pack without manual uploads. Select
-**Custom upload** to provide a title, optional project context fields, plus
-bounded CSV/TXT files. These paths display the executive snapshot,
+**Custom upload** to download starter templates or provide a title, optional
+project context fields, plus bounded CSV/TXT files. These paths display the
+executive snapshot,
 recommendation candidates, and the evidence audit from the shared service; JSON
 downloads include structured `analysis_trace`, `executive_snapshot`, and
 `evidence_audit`. Default execution should remain in mock mode. Use
@@ -590,9 +615,18 @@ to avoid local temp-directory permission failures, targeted Streamlit
 Hades/Trails/custom smoke coverage, example-helper coverage, and `git diff --check`
 with LF/CRLF working-copy warnings only. JSON schema remains `2m.1`.
 Phase 2P implementation commit and current pushed main before this post-push
-docs correction: `f0b5c3b6fba6c5cd3d7b819bdf0bf3571110fda9`. Phase 2P has been fast-forward merged into
+docs correction: `f0b5c3b6fba6c5cd3d7b819bdf0bf3571110fda9`. Phase 2P
+has been fast-forward merged into
 `main` and pushed to `origin/main`; push result: `22c4a68..f0b5c3b main -> main`. No Phase 2P
 tag has been created.
+
+Phase 2Q verification passed on 2026-07-01 in branch
+`codex/phase-2q-custom-upload-templates`: `python -m ruff format --check .`,
+`python -m ruff check .`, `python -m mypy src`, `python -m pytest` reporting
+71 passed tests after rerunning outside the sandbox to avoid local
+temporary-directory permission failures, targeted template/Streamlit smoke
+coverage, and `git diff --check`. JSON schema remains `2m.1`. At this handoff,
+Phase 2Q has not been committed, merged, pushed, or tagged.
 
 ## Security and privacy
 
@@ -630,7 +664,7 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No implementation slice after Phase 2P is currently approved. Future work must
+No implementation slice after Phase 2Q is currently approved. Future work must
 be scoped and explicitly approved before code changes begin.
 
 ## Interview positioning
@@ -703,7 +737,8 @@ A future session should establish these facts before proposing work:
   Trails example, and adds CLI regression coverage. JSON schema remains `2m.1`;
   no CLI arguments, Streamlit behavior, provider behavior, analyzer rules, or
   tags were added. Phase 2O implementation commit:
-  `86bf08cdfb768cf08644f14ecfa1e69e1b12d459`; it has been fast-forward merged into `main` and pushed to
+  `86bf08cdfb768cf08644f14ecfa1e69e1b12d459`; it has been fast-forward
+merged into `main` and pushed to
   `origin/main`; push result: `d289bf7..c1ad51f main -> main`.
 - Phase 2P Streamlit example-pack selector is complete, fast-forward merged into
   `main`, and pushed to `origin/main`. Phase 2P implementation commit:
@@ -712,9 +747,17 @@ A future session should establish these facts before proposing work:
   `examples.py`, exposes Hades and Trails in Streamlit **Example pack** mode,
   preserves custom upload behavior, keeps CLI behavior unchanged, and keeps JSON
   schema `2m.1`.
+- Phase 2Q custom upload starter templates are implemented in branch
+  `codex/phase-2q-custom-upload-templates` but, at this handoff, have not been
+  committed, merged, pushed, or tagged. Phase 2Q adds
+  `data/templates/competitors_template.csv`,
+  `data/templates/player_feedback_template.txt`, and Streamlit **Custom upload**
+  template downloads; it preserves **Example pack** behavior, CLI behavior,
+  provider scope, analyzer rules, and JSON schema `2m.1`.
 - Streamlit defaults to **Example pack** mode with **Hades bundled sample**
   selected, also exposes the checked-in Trails offline example pack, and supports
-  bounded custom uploads with optional project context fields.
+  bounded custom uploads with optional project context fields and starter
+  template downloads.
 - The CLI supports bundled sample, the checked-in Trails example pack through
   the existing `custom` command, and bounded custom CSV/TXT file runs with
   equivalent optional context flags over the same application service.
@@ -724,5 +767,5 @@ A future session should establish these facts before proposing work:
   provider-independent.
 - Schema version is `2m.1`.
 - Tests must remain offline.
-- No later implementation slice after Phase 2P is approved by default.
+- No later implementation slice after Phase 2Q is approved by default.
 - Planned or deferred capabilities must not be presented as implemented.

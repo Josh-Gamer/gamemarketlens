@@ -24,7 +24,8 @@ report and as a top-level JSON export field. Phase 2M adds structured
 and bumps the current schema version to `2m.1`. Phase 2O adds a second
 offline JRPG remake example pack. Phase 2P exposes the Hades and Trails
 offline examples through a Streamlit example-pack selector without changing CLI
-behavior, schema, provider scope, or analysis rules.
+behavior, schema, provider scope, or analysis rules. Phase 2Q adds starter
+template downloads for the existing Streamlit custom upload CSV/TXT formats.
 Executive snapshot items and recommendation candidates are analysis/inference
 outputs, not GTM strategy, localization advice, market sizing, or guaranteed
 business recommendations. No live research, scraping, or external data
@@ -39,7 +40,8 @@ collection is performed.
   and rejected if citations do not resolve.
 - **Current demo:** Streamlit-selectable Hades bundled sample and Trails
   offline JRPG remake example pack, plus bounded custom CSV/TXT uploads with
-  optional project context fields and thin CLI sample/custom runs with Markdown
+  starter templates, optional project context fields, and thin CLI
+  sample/custom runs with Markdown
   and JSON `2m.1` exports, structured
   `analysis_trace`, structured `executive_snapshot`, structured
   `evidence_audit`, recommendation candidates, and a Markdown/Streamlit/JSON
@@ -55,7 +57,8 @@ example selector can also run a second illustrative offline example pack under
 `data/examples/trails_first_chapter/` centered on **Trails in the Sky 1st
 Chapter**, without using manual upload fields. Phase 2D also accepts a bounded
 custom competitor CSV and player-feedback TXT through the same validated
-pipeline, and the CLI keeps the existing sample/custom commands.
+pipeline; Phase 2Q adds Streamlit-only starter template downloads for those
+formats, and the CLI keeps the existing sample/custom commands.
 Phase 2E derives opportunities and risks from the normalized competitor records
 and deterministic player-feedback themes. Phase 2F adds a minimal CLI that calls
 the same service and writes the same Markdown and JSON outputs. Phase 2G adds an
@@ -81,7 +84,8 @@ as structured JSON without adding analysis claims or evidence rows.
 
 - Runs selectable offline example packs in Streamlit: the Hades bundled sample
   or the Trails JRPG remake example pack.
-- Keeps bounded custom upload as a separate Streamlit mode and keeps the Trails
+- Keeps bounded custom upload as a separate Streamlit mode, with starter
+  template downloads for the required CSV/TXT formats, and keeps the Trails
   pack available through the existing custom CLI input path.
 - Accepts a project/game title, optional target market, platforms, genre,
   audience, business question, competitor CSV, and player-feedback TXT for
@@ -169,8 +173,8 @@ python -m streamlit run src/game_market_intel/ui/streamlit_app.py
 Keep **Example pack** selected and use the default **Hades bundled sample**, or
 choose **Trails in the Sky 1st Chapter offline example pack** to run the second
 checked-in offline example without manual uploads. Select **Custom upload** to
-provide a title, optional project context fields, and two UTF-8 files. Both
-paths show the executive
+download starter templates or provide a title, optional project context fields,
+and two UTF-8 files. Both paths show the executive
 snapshot, competitor comparison matrix, cited competitor summary, deterministic
 player-feedback themes, evidence-backed opportunities and risks, recommendation
 candidates, an evidence audit / citation coverage map, normalized evidence, and
@@ -197,7 +201,9 @@ python -m game_market_intel.cli custom --title "Trails in the Sky 1st Chapter" -
 
 Each upload is limited to 1 MiB. Optional project context fields are limited to
 500 characters each. Use semicolons inside the custom `--platforms` value or the
-Streamlit platforms field.
+Streamlit platforms field. Streamlit **Custom upload** mode includes starter
+template downloads at `data/templates/competitors_template.csv` and
+`data/templates/player_feedback_template.txt`; they are format helpers only.
 
 The competitor CSV uses the existing required columns:
 
@@ -299,7 +305,9 @@ findings, recommendation candidates, and the executive snapshot are bounded
 deterministic analysis/inference; they are not GTM strategy, localization
 advice, market sizing, guaranteed business recommendations, or representative
 market claims. The evidence audit is a citation coverage map, not input quality
-scoring, upload diagnostics, or dataset readiness scoring.
+scoring, upload diagnostics, or dataset readiness scoring. The custom upload
+templates are starter-format helpers only, not validation reports or dataset
+quality assessment.
 
 The current project intentionally excludes LangGraph, LangChain, LlamaIndex,
 vector databases, FastAPI, Docker, live scraping, input quality scoring, full

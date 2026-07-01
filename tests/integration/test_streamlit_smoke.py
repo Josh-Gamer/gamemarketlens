@@ -18,6 +18,11 @@ APP_PATH = (
     / "streamlit_app.py"
 )
 TRAILS_EXAMPLE_LABEL = "Trails in the Sky 1st Chapter offline example pack"
+TEMPLATE_DOWNLOAD_LABELS = {
+    "Download competitor CSV template",
+    "Download player-feedback TXT template",
+}
+EXPORT_DOWNLOAD_LABELS = {"Export Markdown", "Export JSON"}
 
 
 def _launch_mock_app(monkeypatch: MonkeyPatch) -> AppTest:
@@ -25,6 +30,10 @@ def _launch_mock_app(monkeypatch: MonkeyPatch) -> AppTest:
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
     return AppTest.from_file(str(APP_PATH)).run(timeout=10)
+
+
+def _download_button_labels(app: AppTest) -> list[str]:
+    return [button.label for button in app.get("download_button")]
 
 
 def _assert_streamlit_result_sections(app: AppTest) -> None:
@@ -39,7 +48,7 @@ def _assert_streamlit_result_sections(app: AppTest) -> None:
         "Evidence audit / citation coverage map",
         "Markdown report preview",
     ]
-    assert len(app.get("download_button")) == 2
+    assert EXPORT_DOWNLOAD_LABELS <= set(_download_button_labels(app))
 
 
 def _assert_streamlit_export_contract(result: AnalysisResult) -> None:
@@ -61,6 +70,7 @@ def test_streamlit_default_hades_example_smoke(monkeypatch: MonkeyPatch) -> None
         "Hades bundled sample",
         TRAILS_EXAMPLE_LABEL,
     ]
+    assert not (TEMPLATE_DOWNLOAD_LABELS & set(_download_button_labels(app)))
 
     app.button[0].click().run(timeout=10)
 
@@ -77,6 +87,7 @@ def test_streamlit_trails_example_pack_smoke(monkeypatch: MonkeyPatch) -> None:
     app = _launch_mock_app(monkeypatch)
     app.selectbox[0].set_value(TRAILS_EXAMPLE_LABEL).run(timeout=10)
     assert any("not live research" in item.value for item in app.caption)
+    assert not (TEMPLATE_DOWNLOAD_LABELS & set(_download_button_labels(app)))
 
     app.button[0].click().run(timeout=10)
 
@@ -97,6 +108,19 @@ def test_streamlit_trails_example_pack_smoke(monkeypatch: MonkeyPatch) -> None:
     assert "Persona 3 Reload" in result.markdown
     assert "DRAGON QUEST III HD-2D Remake" in result.markdown
     _assert_streamlit_export_contract(result)
+
+
+def test_streamlit_custom_upload_exposes_template_downloads_only_in_custom_mode(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    app = _launch_mock_app(monkeypatch)
+    assert not (TEMPLATE_DOWNLOAD_LABELS & set(_download_button_labels(app)))
+
+    app.radio[0].set_value("Custom upload").run(timeout=10)
+
+    download_labels = set(_download_button_labels(app))
+    assert TEMPLATE_DOWNLOAD_LABELS <= download_labels
+    assert not (EXPORT_DOWNLOAD_LABELS & download_labels)
 
 
 def _run_custom_app(
@@ -200,4 +224,4 @@ def test_streamlit_custom_upload_errors_are_actionable(
         assert not app.exception
         assert len(app.error) == 1
         assert expected_error in app.error[0].value
-        assert not app.get("download_button")
+        assert set(_download_button_labels(app)) == TEMPLATE_DOWNLOAD_LABELS

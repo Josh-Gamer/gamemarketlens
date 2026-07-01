@@ -13,10 +13,9 @@ exports, and inspectable citations can support a practical research workflow.
   analysis job instead of a general chatbot.
 - Workflow design: users can compare the reproducible Hades demo and the
   offline Trails JRPG remake example pack from a Streamlit example selector,
-  while bounded custom uploads keep optional project context and reuse the same
-  validation,
-  competitor matrix, executive-snapshot, recommendation-candidate, and evidence
-  contracts.
+  while bounded custom uploads provide starter templates, keep optional project
+  context, and reuse the same validation, competitor matrix, executive-snapshot,
+  recommendation-candidate, and evidence contracts.
 - AI application design: a mock-default provider boundary supports an optional
   OpenAI competitor summary without making credentials or network access a
   requirement.
@@ -45,8 +44,9 @@ I built a Game Market Intelligence Agent MVP to explore how AI can support game
 publishing and market research without turning the workflow into a generic
 chatbot. The Streamlit demo lets reviewers choose either bounded Hades sample
 data or a second offline Trails JRPG remake example pack without manual uploads,
-while custom uploads and the CLI still use the same custom CSV/TXT path.
-These paths normalize records into stable evidence IDs and produce a cited Markdown
+while custom uploads expose starter template downloads and the CLI still uses
+the same custom CSV/TXT path. These paths normalize records into stable
+evidence IDs and produce a cited Markdown
 and schema-versioned JSON brief with structured analysis trace metadata. Mock
 mode is deterministic and offline by default; an optional
 OpenAI provider handles only the competitor-summary step behind the same typed

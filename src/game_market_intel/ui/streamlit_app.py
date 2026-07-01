@@ -1,6 +1,7 @@
 """Runnable Streamlit interface for bundled and custom bounded inputs."""
 
 import re
+from pathlib import Path
 
 import streamlit as st
 from pydantic import ValidationError
@@ -16,6 +17,10 @@ from game_market_intel.services.analysis import (
     AnalysisPipelineError,
     run_custom_analysis,
 )
+
+_TEMPLATE_DIR = Path(__file__).resolve().parents[3] / "data" / "templates"
+_COMPETITOR_TEMPLATE_PATH = _TEMPLATE_DIR / "competitors_template.csv"
+_FEEDBACK_TEMPLATE_PATH = _TEMPLATE_DIR / "player_feedback_template.txt"
 
 
 def _download_stem(title: str) -> str:
@@ -263,6 +268,19 @@ def main() -> None:
             "CSV columns: name, genre, platforms, positioning, differentiators, "
             "source_label, source_url. Use semicolons inside list fields. Each "
             "upload must be UTF-8 and no larger than 1 MiB."
+        )
+        template_csv_download, template_txt_download = st.columns(2)
+        template_csv_download.download_button(
+            "Download competitor CSV template",
+            data=_COMPETITOR_TEMPLATE_PATH.read_bytes(),
+            file_name="competitors_template.csv",
+            mime="text/csv",
+        )
+        template_txt_download.download_button(
+            "Download player-feedback TXT template",
+            data=_FEEDBACK_TEMPLATE_PATH.read_bytes(),
+            file_name="player_feedback_template.txt",
+            mime="text/plain",
         )
         competitor_upload = st.file_uploader(
             "Competitor CSV",

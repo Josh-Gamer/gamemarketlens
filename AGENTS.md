@@ -413,11 +413,25 @@ justifies the operational and conceptual cost.
   preserves mock-default/provider boundaries and deterministic analyzer rules,
   and updates documentation. Verification passed with formatting, linting,
   `mypy src`, 67 offline pytest tests, and `git diff --check` with LF/CRLF
-  working-copy warnings only. Phase 2P implementation commit and current pushed main before this post-push docs correction: `f0b5c3b6fba6c5cd3d7b819bdf0bf3571110fda9`. Phase 2P has been fast-forward merged into `main` and pushed to `origin/main`; push result: `22c4a68..f0b5c3b main -> main`. No Phase 2P tag has been created.
+  working-copy warnings only. Phase 2P implementation commit and current
+  pushed main before this post-push docs correction:
+  `f0b5c3b6fba6c5cd3d7b819bdf0bf3571110fda9`. Phase 2P has been
+  fast-forward merged into `main` and pushed to `origin/main`; push result:
+  `22c4a68..f0b5c3b main -> main`. No Phase 2P tag has been created.
+
+- Phase 2Q implemented on 2026-07-01 in branch
+  `codex/phase-2q-custom-upload-templates`: checked-in starter templates for
+  the required custom competitor CSV and player-feedback TXT upload formats,
+  Streamlit **Custom upload** template download buttons, unchanged **Example
+  pack** mode, unchanged CLI behavior, unchanged JSON schema `2m.1`, preserved
+  provider/analyzer boundaries, documentation, and offline tests. Verification
+  passed with formatting, linting, `mypy src`, 71 offline pytest tests, and
+  `git diff --check`. At this handoff, Phase 2Q has not been committed,
+  merged, pushed, or tagged.
 
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2P.
+No additional implementation slice is currently approved after Phase 2Q.
 
 Until another slice is explicitly approved, keep the offline mock provider as
 the default and do not add input quality scoring, upload quality diagnostics,
