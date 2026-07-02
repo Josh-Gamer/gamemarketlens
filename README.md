@@ -84,6 +84,12 @@ as structured JSON without adding analysis claims or evidence rows.
 - [Review the current architecture](docs/architecture.md)
 - [Review the interview positioning and FAQ](docs/project-positioning.md)
 
+## Roadmap planning
+
+- [Review the Phase 3 planning memo](docs/phase3_planning.md) for the
+  post-`v0.5` product roadmap and decision framework. This is planning only,
+  not current runtime behavior.
+
 ## Features
 
 - Runs selectable offline example packs in Streamlit and through named CLI

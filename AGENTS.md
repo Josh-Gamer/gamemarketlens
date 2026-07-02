@@ -248,8 +248,8 @@ justifies the operational and conceptual cost.
   final handoff. Do not treat implementation as complete until documentation has
   been reviewed.
 - Review at least `AGENTS.md`, `PROJECT_HANDOFF.md`, `README.md`,
-  `docs/architecture.md`, `docs/sample_report.md`, and
-  `docs/project-positioning.md`.
+  `docs/architecture.md`, `docs/sample_report.md`,
+  `docs/project-positioning.md`, and `docs/demo_walkthrough.md`.
 - Update affected docs in the same branch, or explicitly report why no
   documentation update is needed.
 - If a slice changes CLI usage, Streamlit behavior, report output, JSON/schema
@@ -489,8 +489,15 @@ justifies the operational and conceptual cost.
 
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2T.
-Until another slice is explicitly approved, keep the offline mock provider as
-the default and do not add input quality scoring, upload quality diagnostics,
-dataset readiness scoring, full strategy recommendations, GTM strategy,
-localization advice, market sizing, or other deferred capabilities.
+Phase 3A is approved as a docs-only product roadmap / decision memo slice. It
+may create `docs/phase3_planning.md` and minimally update `README.md`,
+`AGENTS.md`, and `PROJECT_HANDOFF.md` to record the roadmap and approval state.
+
+No Phase 3 runtime implementation is approved yet. Until a future runtime slice
+is explicitly scoped and approved, keep the offline mock provider as the default
+and do not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI,
+Docker, live scraping, production deployment, multi-user auth, background jobs,
+persistence, input quality scoring, upload quality diagnostics, dataset
+readiness scoring, full strategy recommendations, GTM strategy, localization
+advice, market sizing, revenue forecasting, launch guidance, or other deferred
+capabilities.

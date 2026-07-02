@@ -203,6 +203,16 @@ Completed milestones:
   `origin/main`; implementation push result:
   `cadd587..a4a58ff main -> main`. No Phase 2T tag has
   been created.
+
+### Current approved slice
+
+- **Phase 3A:** docs-only product roadmap / decision memo planning slice. It is
+  approved to create `docs/phase3_planning.md` and minimally update
+  `README.md`, `AGENTS.md`, and this handoff. It does not approve Phase 3
+  runtime implementation, CLI behavior changes, Streamlit behavior changes,
+  report output changes, JSON/schema changes, provider changes, deterministic
+  analyzer changes, commits, merges, pushes, or tags.
+
 Known tags:
 
 - `v0.1-mvp`
@@ -770,7 +780,8 @@ tagged portfolio-ready release is `v0.5-portfolio-demo`.
 5. Keep the app runnable and the default mock path credential-free.
 6. Review documentation before final handoff. At minimum review `AGENTS.md`,
    `PROJECT_HANDOFF.md`, `README.md`, `docs/architecture.md`,
-   `docs/sample_report.md`, and `docs/project-positioning.md`.
+   `docs/sample_report.md`, `docs/project-positioning.md`, and
+   `docs/demo_walkthrough.md`.
 7. Update affected docs in the same branch, or explicitly report why no
    documentation update is needed.
 8. Review the diff and run ruff, mypy, pytest, `git diff --check`, and relevant
@@ -787,9 +798,10 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No additional implementation slice is currently approved after Phase 2T. Future
-runtime or implementation work must be scoped and explicitly approved before
-code changes begin.
+Phase 3A is currently approved as a docs-only product roadmap / decision memo
+slice. No Phase 3 runtime implementation is approved yet. Future runtime or
+implementation work must be scoped and explicitly approved before code changes
+begin.
 
 ## Interview positioning
 
@@ -920,4 +932,8 @@ A future session should establish these facts before proposing work:
   `docs/demo_walkthrough.md` and reviewer links/status docs, keeps runtime
   behavior unchanged, and keeps JSON schema `2m.1`. No Phase 2T tag has been
   created.
+- Phase 3A is currently approved as a docs-only product roadmap / decision memo
+  slice to create `docs/phase3_planning.md` and minimally update status docs.
+  It does not approve Phase 3 runtime behavior, provider expansion, schema
+  changes, or deferred capabilities.
 - Planned or deferred capabilities must not be presented as implemented.

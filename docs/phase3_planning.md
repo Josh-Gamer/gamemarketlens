@@ -1,0 +1,207 @@
+# Phase 3 planning memo
+
+## Purpose
+
+This memo defines the post-`v0.5-portfolio-demo` product roadmap and decision
+framework for Phase 3. It is a planning artifact only. It does not implement
+Phase 3 runtime capabilities, change CLI or Streamlit behavior, change report
+output, change JSON schema `2m.1`, or expand provider scope.
+
+The goal is to help future ChatGPT, Codex, and editor sessions reason about
+Phase 3 without confusing roadmap direction with current product behavior.
+
+## What v0.5 already proves
+
+`v0.5-portfolio-demo` already proves a bounded, offline, evidence-backed
+workflow:
+
+- Bounded offline example-pack workflow.
+- Streamlit and CLI parity over the shared analysis service.
+- Markdown and JSON `2m.1` exports.
+- Stable `cmp-*` and `fb-*` evidence IDs.
+- Citation validation before report rendering and export.
+- Deterministic competitor matrix.
+- Deterministic feedback themes.
+- Deterministic opportunities and risks.
+- Deterministic recommendation candidates.
+- Deterministic executive snapshot.
+- Structured `analysis_trace`.
+- Structured `evidence_audit`.
+- Reviewer-oriented demo walkthrough.
+
+Phase 3 should build from that proof point. It should not replace the existing
+portfolio demo or imply that the current tagged release already includes future
+Phase 3 capabilities.
+
+## Why Phase 3 exists
+
+Phase 3 exists to decide how the product workflow should grow after the tagged
+portfolio demo without weakening the constraints that make the project credible.
+It should sharpen the manual research packet path, clarify report acceptance
+criteria, and preserve the evidence contract before any future runtime slice is
+approved.
+
+## Phase 3 product question
+
+Phase 3 should answer this product question:
+
+How can the project make a manual, bounded research packet workflow more useful
+for product or publishing decision review while preserving traceability,
+offline reproducibility, and explicit separation between observed facts,
+user-supplied context, and analysis/inference?
+
+That question keeps the project focused on the portfolio value already proven by
+`v0.5`: decision-ready synthesis from inspectable inputs, not live collection or
+production infrastructure.
+
+## Candidate Phase 3 tracks
+
+### Track A: Manual research packet workflow
+
+This track would define a clearer manual research packet format for future
+approved work. The packet should stay small, offline, source-labeled, and
+reviewable by a human before analysis.
+
+Potential planning topics:
+
+- Source labels, supplied URLs, excerpt fields, and note fields for manually
+  gathered competitor and player-feedback inputs.
+- Clear boundaries between observed source facts, user-supplied project
+  context, and analysis/inference outputs.
+- A packet review checklist that helps a future contributor confirm that inputs
+  are bounded and citeable before running analysis.
+- Optional additional offline example-pack material only if it improves
+  portfolio clarity.
+
+This track should not become live scraping, dataset scoring, upload diagnostics,
+or automated market research.
+
+### Track B: Evaluation and acceptance framework
+
+This track would make report-quality expectations easier to evaluate without
+turning the app into a scoring product.
+
+Potential planning topics:
+
+- Acceptance criteria for citation coverage and unresolved citation failures.
+- Review checks for whether claims are labeled as observed fact,
+  user-supplied context, or analysis/inference.
+- Regression expectations for Markdown structure, JSON `2m.1` contract fields,
+  `analysis_trace`, `executive_snapshot`, and `evidence_audit`.
+- A reviewer checklist for deciding whether a future Phase 3 slice improved the
+  workflow without expanding scope.
+
+This track should not introduce input quality scoring, upload quality
+diagnostics, dataset readiness scoring, or claims that a small packet is
+representative market data.
+
+### Track C: Optional provider-depth improvements
+
+This track would consider narrow provider-boundary improvements only if a
+future approved slice needs them. The default mock path must remain
+credential-free and offline.
+
+Potential planning topics:
+
+- Prompt-contract clarity for the existing competitor-summary boundary.
+- Fake-client regression tests for any provider change.
+- Provider metadata that remains safe for `analysis_trace`.
+- Explicit review of whether any provider expansion is actually needed.
+
+OpenAI remains optional and limited to competitor-summary generation unless a
+future approved slice explicitly changes that boundary. Recommendation
+candidates, the executive snapshot, player-feedback themes, opportunities, and
+risks should remain deterministic and provider-independent.
+
+## Recommended first future implementation slice
+
+The recommended first future Phase 3 implementation slice is manual research
+packet workflow planning and format hardening.
+
+A future approved slice should probably define a small, documented manual
+research packet shape and show how it maps into the existing bounded input
+model. It should keep the workflow manual, offline, and evidence-backed. It
+should avoid live scraping, production infrastructure, broad agent frameworks,
+or any new claim that the supplied packet is representative market research.
+
+The first slice should be judged by whether it makes future manually gathered
+inputs easier to inspect and reuse, not by whether it adds more analysis
+categories.
+
+## Explicit non-goals
+
+Phase 3 planning continues to exclude:
+
+- LangGraph.
+- LangChain.
+- LlamaIndex.
+- Vector database.
+- FastAPI.
+- Docker.
+- Live scraping.
+- Production deployment.
+- Multi-user auth.
+- Background jobs.
+- Persistence.
+- Input quality scoring.
+- Upload diagnostics.
+- Dataset readiness scoring.
+- GTM strategy.
+- Localization advice.
+- Market sizing.
+- Full strategy recommendations.
+- Revenue forecasting.
+- Launch guidance.
+
+The existing product boundaries also remain in force:
+
+- Mock remains default and must work without `.env`, API keys, or external
+  network calls.
+- OpenAI remains optional and limited to competitor-summary only unless a future
+  approved slice explicitly changes that boundary.
+- Recommendation candidates and executive snapshot remain deterministic,
+  provider-independent, and do not call OpenAI.
+- `analysis_trace` is reproducibility metadata, not evidence.
+- `evidence_audit` is citation coverage, not input quality scoring or upload
+  diagnostics.
+- Project context is user-supplied scoping information, not observed market
+  facts.
+- The Trails example pack is illustrative offline input, not live research or
+  representative market data.
+- Custom upload templates are format helpers only.
+
+## Acceptance criteria for Phase 3
+
+Phase 3 should be considered successful only if future approved slices preserve
+the portfolio demo's trust model while making the product workflow clearer.
+
+Useful acceptance criteria:
+
+- The mock-default path still runs without credentials, API keys, or network
+  calls.
+- Existing Hades and Trails demo behavior remains reproducible unless a future
+  slice explicitly approves a scoped change.
+- New packet or workflow documentation clearly distinguishes observed source
+  facts, user-supplied context, and analysis/inference.
+- Every substantive generated claim remains cited to resolved `cmp-*` or
+  `fb-*` evidence IDs, or is explicitly framed as bounded analysis/inference.
+- `analysis_trace` remains reproducibility metadata and never becomes evidence.
+- `evidence_audit` remains citation coverage and never becomes scoring,
+  diagnostics, or dataset readiness assessment.
+- JSON schema changes happen only when the export contract shape changes.
+- Any future provider change stays behind the current provider boundary and is
+  covered by offline tests.
+- Deferred capabilities remain visibly excluded until explicitly approved.
+
+## How this preserves the v0.5 portfolio demo
+
+`v0.5-portfolio-demo` remains the portfolio-ready offline demo. Phase 3 planning
+should make future direction easier to discuss without moving the existing tag,
+changing the current runtime behavior, or implying that the demo performs live
+research, representative market sizing, launch guidance, or production-grade
+workflow management.
+
+The safest Phase 3 direction is additive and bounded: improve the manual
+research-packet decision framework around the existing evidence contract, then
+only implement narrowly approved slices that keep the current demo runnable and
+inspectable.
