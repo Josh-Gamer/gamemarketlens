@@ -501,7 +501,7 @@ justifies the operational and conceptual cost.
   implementation push result: `53b3c67..5ec83a5 main -> main`. No
   Phase 3A tag has been created.
 
-- Phase 3B-A1 completed locally on 2026-07-02 as a docs/template-only manual
+- Phase 3B-A1 completed on 2026-07-02 as a docs/template-only manual
   research packet format contract slice. Phase 3B-A1 adds
   `docs/research_packet_format.md` and light documentation links/status notes
   that define a human-prepared, bounded, offline, source-labeled packet shape,
@@ -513,8 +513,10 @@ justifies the operational and conceptual cost.
   JSON schema remains `2m.1`. Verification passed with
   `python -m ruff format --check .`, `python -m ruff check .`,
   `python -m mypy src`, `python -m pytest` reporting 80 passed tests,
-  and `git diff --check`. No commit, merge, push, or tag has been
-  performed for Phase 3B-A1 in this local worktree.
+  and `git diff --check`. Phase 3B-A1 implementation commit:
+  `a71671e065e650dd80398fa67fa764ac440e5d2f`. Phase 3B-A1 has been fast-forward
+  merged into `main` and pushed to `origin/main`; implementation push result:
+  `4e81502..a71671e main -> main`. No Phase 3B-A1 tag has been created.
 
 ## Current approved next slice
 

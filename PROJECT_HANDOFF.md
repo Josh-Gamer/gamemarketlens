@@ -232,8 +232,10 @@ Completed milestones:
   JSON schema remains `2m.1`. Verification passed with
   `python -m ruff format --check .`, `python -m ruff check .`,
   `python -m mypy src`, `python -m pytest` reporting 80 passed tests,
-  and `git diff --check`. Phase 3B-A1 is implemented locally in this
-  worktree; no commit, merge, push, or tag has been performed for this slice.
+  and `git diff --check`. Phase 3B-A1 implementation commit:
+  `a71671e065e650dd80398fa67fa764ac440e5d2f`. Phase 3B-A1 has been fast-forward
+  merged into `main` and pushed to `origin/main`; implementation push result:
+  `4e81502..a71671e main -> main`. No Phase 3B-A1 tag has been created.
 
 ### Current approved next slice
 
@@ -972,8 +974,8 @@ A future session should establish these facts before proposing work:
   runtime behavior unchanged, and keeps JSON schema `2m.1`. No Phase 3A tag
   has been created. No Phase 3 runtime implementation slice is currently
   approved after Phase 3B-A1.
-- Phase 3B-A1 manual research packet format contract is implemented locally in
-  the current worktree as docs/template-only planning. It adds
+- Phase 3B-A1 manual research packet format contract is complete as
+  docs/template-only planning. It adds
   `docs/research_packet_format.md` and light documentation references/status
   notes, maps human-prepared packet notes to the existing competitor CSV and
   player-feedback TXT model, distinguishes observed source facts, user-supplied
@@ -985,6 +987,8 @@ A future session should establish these facts before proposing work:
   remains `2m.1`. Verification passed with
   `python -m ruff format --check .`, `python -m ruff check .`,
   `python -m mypy src`, `python -m pytest` reporting 80 passed tests,
-  and `git diff --check`. No Phase 3B-A1 commit, merge, push, or tag has been
-  performed yet.
+  and `git diff --check`. Phase 3B-A1 implementation commit:
+  `a71671e065e650dd80398fa67fa764ac440e5d2f`. Phase 3B-A1 has been fast-forward
+  merged into `main` and pushed to `origin/main`; implementation push result:
+  `4e81502..a71671e main -> main`. No Phase 3B-A1 tag has been created.
 - Planned or deferred capabilities must not be presented as implemented.
