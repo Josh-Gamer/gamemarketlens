@@ -354,7 +354,7 @@ justifies the operational and conceptual cost.
   `05dec19..e6fddcb main -> main`. Post-merge verification passed with
   `ruff format --check`, `ruff check`, `mypy src`, 62 offline pytest tests,
   and `git diff --check`. No Phase 2L tag has been created. The latest
-  tagged portfolio-ready release remains `v0.4-opportunities-risks`.
+  tagged portfolio-ready release is `v0.5-portfolio-demo`.
 
 - Phase 2M completed on 2026-06-30 in branch
   `codex/phase-2m-analysis-trace-json-export`: structured `analysis_trace`
@@ -387,8 +387,8 @@ justifies the operational and conceptual cost.
   `python -m mypy src`, `python -m pytest` reporting 62 passed tests, and
   `git diff --check`. JSON schema remains `2m.1`; mock remains the default;
   OpenAI remains optional and competitor-summary only. No Phase 2N tag has been
-  created. The latest tagged portfolio-ready release remains
-  `v0.4-opportunities-risks`.
+  created. The latest tagged portfolio-ready release is
+  `v0.5-portfolio-demo`.
 
 - Phase 2O has been implemented in branch
   `codex/phase-2o-jrpg-remake-example-pack`: second illustrative
@@ -448,7 +448,7 @@ justifies the operational and conceptual cost.
   `python -m ruff format --check .`, `python -m ruff check .`,
   `python -m mypy src`, `python -m pytest` reporting 76 passed tests, and
   `git diff --check`. No Phase 2R tag has been created. The latest tagged
-  portfolio-ready release remains `v0.4-opportunities-risks`.
+  portfolio-ready release is `v0.5-portfolio-demo`.
 
 - Phase 2S completed on 2026-07-02 in branch
   `codex/phase-2s-report-export-contract-hardening`: report/export contract
@@ -468,13 +468,22 @@ justifies the operational and conceptual cost.
   `62d23aa..19b64f6 main -> main`. Verification passed with
   `python -m ruff format --check .`, `python -m ruff check .`,
   `python -m mypy src`, `python -m pytest` reporting 80 passed tests, and
-  `git diff --check`. JSON schema remains `2m.1`. No Phase 2S tag has been
-  created. The latest tagged portfolio-ready release remains
-  `v0.4-opportunities-risks`.
+  `git diff --check`. JSON schema remains `2m.1`. No Phase 2S-specific milestone tag has been
+  created. The latest tagged portfolio-ready release is
+  `v0.5-portfolio-demo`.
 
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2S.
+Phase 2T is implemented on branch
+`codex/phase-2t-portfolio-demo-walkthrough` as a docs-only portfolio demo
+walkthrough / reviewer guide for the existing `v0.5-portfolio-demo` offline
+demo. It changes documentation only and must not change runtime behavior, CLI
+behavior, Streamlit behavior, report output, JSON/schema behavior, provider
+behavior, deterministic analyzer rules, example-pack behavior, custom upload
+behavior, Python source code, or tests. JSON schema remains `2m.1`. Phase 2T
+has not yet been merged, pushed, or tagged at the time of this update.
+
+No additional implementation slice is currently approved after Phase 2T.
 
 Until another slice is explicitly approved, keep the offline mock provider as
 the default and do not add input quality scoring, upload quality diagnostics,

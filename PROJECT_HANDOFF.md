@@ -185,9 +185,20 @@ Completed milestones:
   and latest `main` before this release-polish pass:
   `19b64f6a6a09917a81d2b64ec9b5ab7329d4d20c`; docs/status push result:
   `62d23aa..19b64f6 main -> main`. Verification passed with 80 tests; JSON
-  schema remains `2m.1`. No Phase 2S tag has been created. The latest tagged
-  portfolio-ready release remains `v0.4-opportunities-risks`.
+  schema remains `2m.1`. Phase 2S has an annotated portfolio release tag,
+  `v0.5-portfolio-demo`, pointing to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899` after Phase 2S contract
+  hardening and docs-only release polish.
 
+- **Phase 2T:** implemented on branch
+  `codex/phase-2t-portfolio-demo-walkthrough` as a docs-only portfolio demo
+  walkthrough / reviewer guide. It adds `docs/demo_walkthrough.md` plus minimal
+  reviewer links/status wording in README, project-positioning, handoff, and
+  governance docs. It changes no runtime behavior, CLI behavior, Streamlit
+  behavior, report output, JSON/schema behavior, provider behavior,
+  deterministic analyzer rules, example-pack behavior, custom upload behavior,
+  Python source code, or tests. JSON schema remains `2m.1`. Phase 2T has not
+  yet been merged, pushed, or tagged at the time of this handoff update.
 Known tags:
 
 - `v0.1-mvp`
@@ -195,8 +206,13 @@ Known tags:
 - `v0.3-openai-provider`
 - `v0.4-opportunities-risks` - Phase 2E portfolio-ready release, targeting
   `886fa413717bf91669f968a94a0e4e5fc0edee5d`
+- `v0.5-portfolio-demo` - annotated Phase 2 portfolio-ready offline demo
+  release after Phase 2S contract hardening and docs-only release polish,
+  targeting `cadd587c563d4c0af7eabece190b13a1dcdec899`
 
-Phase 2E remains the latest tagged portfolio-ready release. Phase 2F has been
+The latest tagged portfolio-ready release is
+  `v0.5-portfolio-demo`.
+Phase 2F has been
 completed, fast-forward merged into `main`, and pushed to `origin/main` at
 `fc8d1c9730fcd4eb80f38cddb9355e291e786471`. No Phase 2F tag has been created.
 Phase 2G has been completed, fast-forward merged into `main`, and pushed to
@@ -240,7 +256,7 @@ commit and current pushed main commit:
 `e6fddcbccb25b4f937faf5339c8d6101c2afa9b8`. Phase 2L has been
 fast-forward merged into `main` and pushed to `origin/main`; push result:
 `05dec19..e6fddcb main -> main`. No Phase 2L tag has been created. The
-latest tagged portfolio-ready release remains `v0.4-opportunities-risks`.
+latest tagged portfolio-ready release is `v0.5-portfolio-demo`.
 
 Phase 2M is implemented in branch
 `codex/phase-2m-analysis-trace-json-export` as a structured export parity slice:
@@ -269,7 +285,7 @@ and current pushed main commit:
 `58a6f49990c7909ba14d93c3c16e1a2ef35efd3e`. Implementation push result:
 `90476af..a56a604 main -> main`. Docs/status push result:
 `a56a604..58a6f49 main -> main`. No Phase 2N tag has been created. The latest
-tagged portfolio-ready release remains `v0.4-opportunities-risks`.
+tagged portfolio-ready release is `v0.5-portfolio-demo`.
 
 Phase 2O is implemented in branch
 `codex/phase-2o-jrpg-remake-example-pack` as an offline example-pack slice:
@@ -324,7 +340,7 @@ boundaries. Phase 2R implementation commit:
 `09be8d988ef0c5bb9556f60075c8004417949d6e`. Phase 2R has been fast-forward
 merged into `main` and pushed to `origin/main`; implementation push result:
 `9e153fa..09be8d9 main -> main`. No Phase 2R tag has been created. The latest
-tagged portfolio-ready release remains `v0.4-opportunities-risks`.
+tagged portfolio-ready release is `v0.5-portfolio-demo`.
 
 Phase 2S is complete in branch
 `codex/phase-2s-report-export-contract-hardening` as a report/export contract
@@ -342,9 +358,9 @@ merged into `main` and pushed to `origin/main`; implementation push result:
 `4abd2ae..62d23aa main -> main`. Phase 2S docs/status correction commit and
 latest `main` before this release-polish pass:
 `19b64f6a6a09917a81d2b64ec9b5ab7329d4d20c`; docs/status push result:
-`62d23aa..19b64f6 main -> main`. JSON schema remains `2m.1`. No Phase 2S tag
-has been created. The latest tagged portfolio-ready release remains
-`v0.4-opportunities-risks`.
+`62d23aa..19b64f6 main -> main`. JSON schema remains `2m.1`. No Phase 2S-specific milestone tag
+has been created. The latest tagged portfolio-ready release is
+`v0.5-portfolio-demo`.
 
 Phase 2S pre-commit and post-merge verification passed on 2026-07-02 with
 `python -m ruff format --check .`, `python -m ruff check .`,
@@ -354,8 +370,8 @@ Phase 2S pre-commit and post-merge verification passed on 2026-07-02 with
 4 passed tests and `python -m pytest tests/integration/test_cli.py` reporting
 9 passed tests. Phase 2S docs/status correction commit:
 `19b64f6a6a09917a81d2b64ec9b5ab7329d4d20c`; docs/status push result:
-`62d23aa..19b64f6 main -> main`. No Phase 2S tag has been created. The latest
-tagged portfolio-ready release remains `v0.4-opportunities-risks`.
+`62d23aa..19b64f6 main -> main`. No Phase 2S-specific milestone tag has been created. The latest
+tagged portfolio-ready release is `v0.5-portfolio-demo`.
 
 Confirm current Git branch and tag state separately in each future session.
 
@@ -501,6 +517,7 @@ Do not describe proposed or deferred items as current capabilities.
   the user-supplied project context section, executive snapshot, recommendation
   candidates, and evidence audit.
 - `docs/assets/streamlit-demo.png`: default-mock UI screenshot.
+- `docs/demo_walkthrough.md`: reviewer-oriented 5-8 minute portfolio demo path.
 - `docs/project-positioning.md`: interview framing, 60-second pitch, FAQ, and
   design trade-off framing.
 - `AGENTS.md`: contributor contract, architecture guardrails, and approval gate.
@@ -728,7 +745,7 @@ structured `executive_snapshot`, structured `evidence_audit`, and existing
 `sample`/`custom` CLI compatibility. Phase 2R has been fast-forward merged into
 `main` and pushed to `origin/main`; implementation push result:
 `9e153fa..09be8d9 main -> main`. No Phase 2R tag has been created. The latest
-tagged portfolio-ready release remains `v0.4-opportunities-risks`.
+tagged portfolio-ready release is `v0.5-portfolio-demo`.
 
 ## Security and privacy
 
@@ -766,8 +783,10 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No additional implementation slice is currently approved after Phase 2S. Future
-work must be scoped and explicitly approved before code changes begin.
+Phase 2T is implemented on branch
+`codex/phase-2t-portfolio-demo-walkthrough` as a docs-only walkthrough /
+reviewer guide slice. Future runtime or implementation work beyond Phase 2T
+must be scoped and explicitly approved before code changes begin.
 
 ## Interview positioning
 
@@ -875,8 +894,9 @@ A future session should establish these facts before proposing work:
   `62d23aa..19b64f6 main -> main`. It adds
   `tests/integration/test_report_export_contract.py` for Hades and Trails
   Markdown/JSON contract regression coverage, keeps runtime behavior
-  unchanged, and keeps JSON schema `2m.1`. No Phase 2S tag has been created.
-  The latest tagged portfolio-ready release remains `v0.4-opportunities-risks`.
+  unchanged, and keeps JSON schema `2m.1`. No Phase 2S-specific milestone tag
+  has been created. The latest tagged portfolio-ready release is
+  `v0.5-portfolio-demo`.
 - Streamlit defaults to **Example pack** mode with **Hades bundled sample**
   selected, also exposes the checked-in Trails offline example pack, and supports
   bounded custom uploads with optional project context fields and starter
@@ -890,5 +910,7 @@ A future session should establish these facts before proposing work:
   provider-independent.
 - Schema version is `2m.1`.
 - Tests must remain offline.
-- No additional implementation slice is currently approved after Phase 2S.
+- Phase 2T is implemented on branch
+  `codex/phase-2t-portfolio-demo-walkthrough` as a docs-only reviewer guide
+  slice; it has not yet been merged, pushed, or tagged.
 - Planned or deferred capabilities must not be presented as implemented.

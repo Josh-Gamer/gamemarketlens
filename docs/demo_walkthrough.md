@@ -1,0 +1,159 @@
+# Portfolio demo walkthrough
+
+## Who this walkthrough is for
+
+Use this guide when a GitHub reviewer or interviewer has 5-8 minutes to
+understand the current offline portfolio demo. It is a review path for the
+existing `v0.5-portfolio-demo` behavior, not a new runtime capability.
+
+## What the reviewer should notice first
+
+- The README positions the project as an evidence-backed game-market analysis
+  MVP, not a generic chatbot.
+- The Streamlit screenshot shows the default offline demo surface and the
+  generated analysis sections.
+- The app runs in deterministic `mock` mode by default, without credentials,
+  live scraping, or external data collection.
+- Report claims, recommendation candidates, and executive snapshot items trace
+  back to normalized `cmp-*` and `fb-*` evidence IDs.
+- Markdown and JSON exports are designed for inspection and reproducibility.
+
+## 5-8 minute GitHub review path
+
+1. Start with the [README](../README.md) to understand the product positioning,
+   current demo paths, provider modes, output contract, and explicit
+   limitations.
+2. Open the Streamlit screenshot:
+   [docs/assets/streamlit-demo.png](assets/streamlit-demo.png).
+3. Skim the [sample Markdown report](sample_report.md), focusing on the
+   Analysis trace, Scope and limitations, Executive snapshot, Recommendation
+   candidates, Evidence audit, and Evidence register sections.
+4. Check [docs/architecture.md](architecture.md) for the thin Streamlit/CLI
+   delivery layers over one shared analysis service.
+5. Use the CLI commands below to confirm the named Hades and Trails example
+   packs can be reproduced from the same service path.
+
+## Streamlit demo path
+
+From the repository root, after installing the project dependencies, run:
+
+```powershell
+python -m streamlit run src/game_market_intel/ui/streamlit_app.py
+```
+
+Keep **Example pack** selected and run the default **Hades bundled sample**.
+This is the fastest path to the portfolio demo: it shows the executive
+snapshot, competitor comparison matrix, cited competitor summary, deterministic
+feedback themes, opportunities/risks, recommendation candidates, evidence
+audit, normalized evidence, and Markdown/JSON downloads.
+
+Then switch the example selector to **Trails in the Sky 1st Chapter offline
+example pack**. This demonstrates that the same offline pipeline can run a
+second checked-in example without manual upload fields. Treat the Trails pack
+as illustrative supplied data, not live research or representative market data.
+
+Finally, switch to **Custom upload** mode. Notice the title/context fields,
+competitor CSV upload, player-feedback TXT upload, and starter template
+downloads. The templates are starter-format helpers only; they are not upload
+diagnostics, validation scoring, or dataset readiness reports.
+
+## CLI demo path
+
+Named example-pack commands mirror the Streamlit examples:
+
+```powershell
+python -m game_market_intel.cli examples list
+python -m game_market_intel.cli examples run hades --markdown-out hades-report.md --json-out hades-report.json
+python -m game_market_intel.cli examples run trails-first-chapter --markdown-out trails-first-chapter-report.md --json-out trails-first-chapter-report.json
+```
+
+Backward-compatible explicit commands remain available for reviewers who want
+to see the older sample/custom paths:
+
+```powershell
+python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
+python -m game_market_intel.cli custom --title "Custom Hades" --target-market "North America" --platforms "PC; Nintendo Switch; PlayStation; Xbox" --genre "Action roguelike" --audience "Players interested in replayable combat and narrative progression" --business-question "What positioning signals and risks should be considered for a premium roguelike launch?" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
+```
+
+## What the Markdown report demonstrates
+
+The Markdown report is the human-readable brief. It shows supplied project
+context separately from analysis, records dataset size and limitations, labels
+themes and findings as `analysis/inference`, and keeps evidence visible through
+citations and an evidence register.
+
+The executive snapshot and recommendation candidates are bounded
+analysis/inference outputs derived from already validated findings and evidence.
+They are not GTM strategy, localization advice, market sizing, launch guidance,
+revenue forecasting, or guaranteed business recommendations.
+
+## What the JSON export demonstrates
+
+The JSON export uses schema version `2m.1`. It includes normalized inputs,
+safe provider metadata, rendered Markdown, recommendation candidates,
+structured `analysis_trace`, structured `executive_snapshot`, and structured
+`evidence_audit`.
+
+`analysis_trace` is safe reproducibility metadata, not evidence.
+`executive_snapshot` is deterministic analysis/inference from already validated
+outputs. `evidence_audit` is a citation coverage map; it is not input quality
+scoring, upload diagnostics, validation scoring, or dataset readiness scoring.
+The export contract does not include credential or secret fields.
+
+## How to explain the trust model
+
+The project uses small, supplied datasets and assigns stable evidence IDs during
+normalization. The service validates citations before rendering Markdown or
+exporting JSON, so unresolved `cmp-*` or `fb-*` references fail instead of
+appearing in the report.
+
+Mock mode is deterministic and offline by default. The optional OpenAI provider
+is explicitly configured and limited to the competitor-summary boundary; it does
+not browse, scrape, or generate player themes, opportunities/risks,
+recommendation candidates, or the executive snapshot.
+
+## What this project intentionally does not do
+
+The current demo does not include LangGraph, LangChain, LlamaIndex, a vector
+database, FastAPI, Docker, live scraping, production deployment, multi-user
+auth, background jobs, project persistence, input quality scoring, upload
+diagnostics, dataset readiness scoring, GTM strategy, localization advice,
+market sizing, full strategy recommendations, launch guidance, or revenue
+forecasting.
+
+## Interview talking points
+
+- The product value is the scoped workflow: bounded game-market inputs become
+  an inspectable brief with evidence, limitations, and exports.
+- The engineering value is the explicit pipeline: typed contracts, provider
+  boundary, citation validation, deterministic analyzers, and offline tests.
+- The demo is intentionally reproducible: reviewers can run Hades or Trails
+  from Streamlit or CLI without credentials.
+- The main trade-off is deliberate simplicity. The project validates the
+  portfolio workflow before adding heavier frameworks, scraping, persistence,
+  or production infrastructure.
+- Describe the work as AI-assisted development: Codex accelerated iteration,
+  while product direction, scope, acceptance criteria, review, testing, and
+  delivery decisions were developer-owned.
+
+## Verification commands
+
+Use the standard project quality gate before release follow-through:
+
+```powershell
+python -m ruff format --check .
+python -m ruff check .
+python -m mypy src
+python -m pytest
+git diff --check
+```
+
+Manual review checks:
+
+- README links to this walkthrough with `docs/demo_walkthrough.md`.
+- Walkthrough CLI commands match the README CLI usage.
+- The walkthrough does not imply live scraping, market sizing, GTM strategy,
+  localization advice, production deployment, persistence, upload diagnostics,
+  or dataset readiness scoring.
+- `PROJECT_HANDOFF.md` and `AGENTS.md` do not claim Phase 2T commit, merge,
+  push, or tag completion before those actions happen.

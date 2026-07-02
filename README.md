@@ -79,6 +79,7 @@ as structured JSON without adding analysis claims or evidence rows.
 
 ![Streamlit demo](docs/assets/streamlit-demo.png)
 
+- [Follow the portfolio demo walkthrough](docs/demo_walkthrough.md)
 - [Read the sample Markdown report](docs/sample_report.md)
 - [Review the current architecture](docs/architecture.md)
 - [Review the interview positioning and FAQ](docs/project-positioning.md)

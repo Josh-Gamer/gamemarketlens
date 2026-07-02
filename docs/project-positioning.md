@@ -7,6 +7,11 @@ inputs, typed AI boundaries, deterministic analysis, an executive snapshot,
 recommendation candidates, structured analysis-trace and evidence-audit
 exports, and inspectable citations can support a practical research workflow.
 
+## Reviewer walkthrough
+
+Use the [portfolio demo walkthrough](demo_walkthrough.md) for a short GitHub
+review or interview path through the current offline demo.
+
 ## What this project demonstrates
 
 - Product judgment: the scope targets a concrete game publishing and market
