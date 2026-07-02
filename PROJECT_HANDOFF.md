@@ -252,8 +252,12 @@ Completed milestones:
   remains `2m.1`. Verification passed with
   `python -m ruff format --check .`, `python -m ruff check .`,
   `python -m mypy src`, `python -m pytest` reporting 80 passed tests,
-  and `git diff --check`. At the time of this branch-local update, no
-  Phase 3B-A2 commit, merge, push, or tag has been created.
+  and `git diff --check`. Phase 3B-A2 implementation commit:
+  `8857b3a545f9cfa5f8168af8b6ddae0d54b5182e`. Phase 3B-A2 has
+  been fast-forward merged into `main` and pushed to `origin/main`;
+  implementation push result: `6491e4f..8857b3a main -> main`. No
+  Phase 3B-A2 tag has been created. The latest tagged portfolio-ready release
+  remains `v0.5-portfolio-demo`.
 
 ### Current approved next slice
 
@@ -1019,8 +1023,11 @@ A future session should establish these facts before proposing work:
   behavior, Python source code, or tests. JSON schema remains `2m.1`.
   Verification passed with `python -m ruff format --check .`,
   `python -m ruff check .`, `python -m mypy src`, `python -m pytest`
-  reporting 80 passed tests, and `git diff --check`. At the time of this
-  branch-local update, no Phase 3B-A2 commit, merge, push, or tag has been
-  created. No Phase 3 runtime implementation slice is currently approved
-  after Phase 3B-A2.
+  reporting 80 passed tests, and `git diff --check`. Phase 3B-A2
+  implementation commit: `8857b3a545f9cfa5f8168af8b6ddae0d54b5182e`.
+  Phase 3B-A2 has been fast-forward merged into `main` and pushed to
+  `origin/main`; implementation push result: `6491e4f..8857b3a main -> main`.
+  No Phase 3B-A2 tag has been created. The latest tagged portfolio-ready
+  release remains `v0.5-portfolio-demo`. No Phase 3 runtime implementation
+  slice is currently approved after Phase 3B-A2.
 - Planned or deferred capabilities must not be presented as implemented.
