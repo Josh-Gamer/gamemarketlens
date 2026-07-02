@@ -487,17 +487,29 @@ justifies the operational and conceptual cost.
   `cadd587..a4a58ff main -> main`. No Phase 2T tag has
   been created.
 
+- Phase 3A completed on 2026-07-02 in branch
+  `codex/phase-3a-product-roadmap-planning`: docs-only product roadmap /
+  decision memo slice for post-`v0.5` Phase 3 planning. Phase 3A adds
+  `docs/phase3_planning.md` and updates `README.md`, `AGENTS.md`, and
+  `PROJECT_HANDOFF.md`. It changes no runtime behavior, CLI behavior,
+  Streamlit behavior, report output, JSON/schema behavior, provider
+  behavior, deterministic analyzer rules, example-pack behavior, custom
+  upload behavior, Python source code, or tests. JSON schema remains
+  `2m.1`. Phase 3A implementation commit:
+  `5ec83a50eee9938cf2c76745118f877606fd8049`. Phase 3A has been
+  fast-forward merged into `main` and pushed to `origin/main`;
+  implementation push result: `53b3c67..5ec83a5 main -> main`. No
+  Phase 3A tag has been created.
+
 ## Current approved next slice
 
-Phase 3A is approved as a docs-only product roadmap / decision memo slice. It
-may create `docs/phase3_planning.md` and minimally update `README.md`,
-`AGENTS.md`, and `PROJECT_HANDOFF.md` to record the roadmap and approval state.
-
-No Phase 3 runtime implementation is approved yet. Until a future runtime slice
-is explicitly scoped and approved, keep the offline mock provider as the default
-and do not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI,
-Docker, live scraping, production deployment, multi-user auth, background jobs,
+No Phase 3 runtime implementation slice is currently approved after Phase 3A.
+Future runtime or implementation work must be scoped and explicitly approved
+before code changes begin. Until a future runtime slice is explicitly scoped
+and approved, keep the offline mock provider as the default and do not add
+LangGraph, LangChain, LlamaIndex, vector databases, FastAPI, Docker, live
+scraping, production deployment, multi-user auth, background jobs,
 persistence, input quality scoring, upload quality diagnostics, dataset
 readiness scoring, full strategy recommendations, GTM strategy, localization
-advice, market sizing, revenue forecasting, launch guidance, or other deferred
-capabilities.
+advice, market sizing, revenue forecasting, launch guidance, or other
+deferred capabilities.

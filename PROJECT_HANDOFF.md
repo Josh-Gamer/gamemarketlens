@@ -204,14 +204,29 @@ Completed milestones:
   `cadd587..a4a58ff main -> main`. No Phase 2T tag has
   been created.
 
-### Current approved slice
+- **Phase 3A:** docs-only product roadmap / decision memo planning slice
+  in branch `codex/phase-3a-product-roadmap-planning`. It adds
+  `docs/phase3_planning.md` and updates `README.md`, `AGENTS.md`, and
+  this handoff to record post-`v0.5` Phase 3 planning, candidate tracks,
+  explicit non-goals, and the recommended first future Phase 3
+  implementation slice. It changes no runtime behavior, CLI behavior,
+  Streamlit behavior, report output, JSON/schema behavior, provider
+  behavior, deterministic analyzer behavior, example-pack behavior, custom
+  upload behavior, Python source code, or tests. JSON schema remains
+  `2m.1`. Phase 3A implementation commit:
+  `5ec83a50eee9938cf2c76745118f877606fd8049`. Phase 3A has been
+  fast-forward merged into `main` and pushed to `origin/main`; push result:
+  `53b3c67..5ec83a5 main -> main`. No Phase 3A tag has been created.
 
-- **Phase 3A:** docs-only product roadmap / decision memo planning slice. It is
-  approved to create `docs/phase3_planning.md` and minimally update
-  `README.md`, `AGENTS.md`, and this handoff. It does not approve Phase 3
-  runtime implementation, CLI behavior changes, Streamlit behavior changes,
-  report output changes, JSON/schema changes, provider changes, deterministic
-  analyzer changes, commits, merges, pushes, or tags.
+### Current approved next slice
+
+No Phase 3 runtime implementation slice is currently approved after Phase 3A.
+Future runtime or implementation work must be scoped and explicitly approved
+before code changes begin. Phase 3A is planning only; it does not approve
+live scraping, production deployment, persistence, market sizing, GTM
+strategy, localization advice, full strategy recommendations, upload
+diagnostics, input quality scoring, dataset readiness scoring, provider
+expansion, schema changes, or deferred runtime capabilities.
 
 Known tags:
 
@@ -798,10 +813,9 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-Phase 3A is currently approved as a docs-only product roadmap / decision memo
-slice. No Phase 3 runtime implementation is approved yet. Future runtime or
-implementation work must be scoped and explicitly approved before code changes
-begin.
+No Phase 3 runtime implementation slice is currently approved after Phase 3A.
+Future runtime or implementation work must be scoped and explicitly approved
+before code changes begin.
 
 ## Interview positioning
 
@@ -932,8 +946,12 @@ A future session should establish these facts before proposing work:
   `docs/demo_walkthrough.md` and reviewer links/status docs, keeps runtime
   behavior unchanged, and keeps JSON schema `2m.1`. No Phase 2T tag has been
   created.
-- Phase 3A is currently approved as a docs-only product roadmap / decision memo
-  slice to create `docs/phase3_planning.md` and minimally update status docs.
-  It does not approve Phase 3 runtime behavior, provider expansion, schema
-  changes, or deferred capabilities.
+- Phase 3A docs-only product roadmap / decision memo planning is complete,
+  fast-forward merged into `main`, and pushed to `origin/main` at
+  `5ec83a50eee9938cf2c76745118f877606fd8049`; push result:
+  `53b3c67..5ec83a5 main -> main`. It adds
+  `docs/phase3_planning.md`, updates README/handoff/governance docs, keeps
+  runtime behavior unchanged, and keeps JSON schema `2m.1`. No Phase 3A tag
+  has been created. No Phase 3 runtime implementation slice is currently
+  approved after Phase 3A.
 - Planned or deferred capabilities must not be presented as implemented.
