@@ -35,7 +35,7 @@ parity with `examples list` and `examples run <id>` over the same registry. The
 JSON export schema remains `2m.1`; no pipeline, provider, analyzer, or JSON
 export contract changed.
 
-## Phase 3B-A1 planning artifact
+## Phase 3 planning artifacts
 
 [docs/research_packet_format.md](research_packet_format.md) defines a manual
 research packet format contract for future human-prepared source notes, review
@@ -43,6 +43,13 @@ checklists, and mapping notes. It is documentation only. It is not shown in the
 runtime workflow because the current app does not import packet files, parse a
 packet schema, score input quality, run upload diagnostics, assess dataset
 readiness, change report output, or change JSON schema `2m.1`.
+
+[docs/phase3_acceptance_framework.md](phase3_acceptance_framework.md) defines a
+reviewer-oriented acceptance framework for future Phase 3 slices. It is also
+documentation only and is not shown in the runtime workflow because the current
+app does not perform acceptance scoring, validation scoring, upload diagnostics,
+dataset readiness assessment, packet validation, provider expansion, analyzer
+changes, report output changes, or JSON schema changes.
 
 ## Why not a larger AI stack?
 
@@ -268,8 +275,9 @@ mock mode.
 
 ## Explicit non-goals
 
-Phase 3B-A1 manual research packet documentation is a planning artifact, not a
-new runtime input surface.
+Phase 3B-A1 manual research packet documentation and Phase 3B-A2 acceptance
+framework documentation are planning artifacts, not new runtime input,
+validation, scoring, or diagnostics surfaces.
 
 The current implementation does not include full project creation forms, local
 project persistence, full strategy recommendations, GTM strategy, localization

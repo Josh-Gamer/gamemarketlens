@@ -17,6 +17,12 @@ existing bounded CSV/TXT inputs. It is not live scraping, automated market
 research, representative market data, input quality scoring, upload diagnostics,
 validation scoring, or dataset readiness scoring.
 
+For future slice review criteria, use the
+[Phase 3 acceptance framework](phase3_acceptance_framework.md). It is a
+planning/review-only checklist for preserving evidence, boundary, report/export,
+runtime, and documentation contracts; it does not add packet import, parsing,
+validation, diagnostics, scoring, or dataset readiness assessment.
+
 ## Packet principles
 
 - Keep the packet human-prepared, bounded, offline, source-labeled, and

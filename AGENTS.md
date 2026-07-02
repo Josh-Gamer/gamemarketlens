@@ -518,15 +518,34 @@ justifies the operational and conceptual cost.
   merged into `main` and pushed to `origin/main`; implementation push result:
   `4e81502..a71671e main -> main`. No Phase 3B-A1 tag has been created.
 
+- Phase 3B-A2 completed on 2026-07-02 in branch
+  `codex/phase-3b-a2-acceptance-framework` as a docs-only evaluation /
+  acceptance framework hardening slice. Phase 3B-A2 adds
+  `docs/phase3_acceptance_framework.md` and light documentation links/status
+  notes that define reviewer checks for future slices, including evidence
+  citation coverage, boundary classifications, Markdown structure, JSON
+  `2m.1` export expectations, `analysis_trace`, `executive_snapshot`,
+  `evidence_audit`, runtime boundaries, documentation updates, quality gates,
+  explicit non-goals, and reviewer decision outcomes. It changes no runtime
+  behavior, CLI behavior, Streamlit behavior, report output, JSON/schema
+  behavior, provider behavior, deterministic analyzer rules, example-pack
+  behavior, custom upload behavior, Python source code, or tests. JSON schema
+  remains `2m.1`. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 80 passed tests,
+  and `git diff --check`. At the time of this branch-local update, no
+  Phase 3B-A2 commit, merge, push, or tag has been created.
+
 ## Current approved next slice
 
-No Phase 3 runtime implementation slice is currently approved after Phase 3B-A1.
+No Phase 3 runtime implementation slice is currently approved after Phase 3B-A2.
 Future runtime or implementation work must be scoped and explicitly approved
 before code changes begin. Until a future runtime slice is explicitly scoped
 and approved, keep the offline mock provider as the default and do not add
 LangGraph, LangChain, LlamaIndex, vector databases, FastAPI, Docker, live
 scraping, production deployment, multi-user auth, background jobs,
-persistence, input quality scoring, upload quality diagnostics, dataset
-readiness scoring, full strategy recommendations, GTM strategy, localization
-advice, market sizing, revenue forecasting, launch guidance, packet import,
-packet parsing, packet validation, or other deferred capabilities.
+persistence, input quality scoring, upload quality diagnostics, validation
+scoring, acceptance scoring, dataset readiness scoring, full strategy
+recommendations, GTM strategy, localization advice, market sizing, revenue
+forecasting, launch guidance, packet import, packet parsing, packet
+validation, or other deferred capabilities.

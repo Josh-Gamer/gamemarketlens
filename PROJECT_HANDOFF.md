@@ -236,17 +236,35 @@ Completed milestones:
   `a71671e065e650dd80398fa67fa764ac440e5d2f`. Phase 3B-A1 has been fast-forward
   merged into `main` and pushed to `origin/main`; implementation push result:
   `4e81502..a71671e main -> main`. No Phase 3B-A1 tag has been created.
+- **Phase 3B-A2:** docs-only evaluation / acceptance framework hardening in
+  branch `codex/phase-3b-a2-acceptance-framework`. It adds
+  `docs/phase3_acceptance_framework.md` and light links/status wording in
+  README, Phase 3 planning, research packet format, architecture, positioning,
+  demo walkthrough, governance, and handoff docs. It defines reviewer checks
+  for future slices covering evidence citation coverage, resolved `cmp-*` /
+  `fb-*` references, boundary classifications, Markdown structure, JSON `2m.1`
+  export expectations, `analysis_trace`, `executive_snapshot`,
+  `evidence_audit`, runtime boundaries, documentation updates, quality gates,
+  explicit non-goals, and reviewer decision outcomes. It changes no runtime
+  behavior, CLI behavior, Streamlit behavior, report output, JSON/schema
+  behavior, provider behavior, deterministic analyzer behavior, example-pack
+  behavior, custom upload behavior, Python source code, or tests. JSON schema
+  remains `2m.1`. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 80 passed tests,
+  and `git diff --check`. At the time of this branch-local update, no
+  Phase 3B-A2 commit, merge, push, or tag has been created.
 
 ### Current approved next slice
 
 No Phase 3 runtime implementation slice is currently approved after Phase
-3B-A1. Future runtime or implementation work must be scoped and explicitly
-approved before code changes begin. Phase 3B-A1 is docs/template-only; it does
+3B-A2. Future runtime or implementation work must be scoped and explicitly
+approved before code changes begin. Phase 3B-A2 is docs/review-only; it does
 not approve live scraping, production deployment, persistence, market sizing,
 GTM strategy, localization advice, full strategy recommendations, upload
-diagnostics, input quality scoring, dataset readiness scoring, packet import,
-packet parsing, packet validation, provider expansion, schema changes, or
-deferred runtime capabilities.
+diagnostics, input quality scoring, validation scoring, acceptance scoring,
+dataset readiness scoring, packet import, packet parsing, packet validation,
+provider expansion, schema changes, or deferred runtime capabilities.
 
 Known tags:
 
@@ -833,7 +851,7 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No Phase 3 runtime implementation slice is currently approved after Phase 3B-A1.
+No Phase 3 runtime implementation slice is currently approved after Phase 3B-A2.
 Future runtime or implementation work must be scoped and explicitly approved
 before code changes begin.
 
@@ -972,8 +990,7 @@ A future session should establish these facts before proposing work:
   `53b3c67..5ec83a5 main -> main`. It adds
   `docs/phase3_planning.md`, updates README/handoff/governance docs, keeps
   runtime behavior unchanged, and keeps JSON schema `2m.1`. No Phase 3A tag
-  has been created. No Phase 3 runtime implementation slice is currently
-  approved after Phase 3B-A1.
+  has been created.
 - Phase 3B-A1 manual research packet format contract is complete as
   docs/template-only planning. It adds
   `docs/research_packet_format.md` and light documentation references/status
@@ -991,4 +1008,19 @@ A future session should establish these facts before proposing work:
   `a71671e065e650dd80398fa67fa764ac440e5d2f`. Phase 3B-A1 has been fast-forward
   merged into `main` and pushed to `origin/main`; implementation push result:
   `4e81502..a71671e main -> main`. No Phase 3B-A1 tag has been created.
+- Phase 3B-A2 evaluation / acceptance framework hardening is complete as
+  docs-only planning in branch `codex/phase-3b-a2-acceptance-framework`. It
+  adds `docs/phase3_acceptance_framework.md` and light documentation
+  references/status notes, defines reviewer checks for future slices, keeps
+  acceptance criteria separate from runtime scoring, diagnostics, packet
+  validation, provider expansion, analyzer changes, report output changes, and
+  schema changes, and changes no runtime behavior, CLI behavior, Streamlit
+  behavior, report output, JSON/schema behavior, provider behavior, analyzer
+  behavior, Python source code, or tests. JSON schema remains `2m.1`.
+  Verification passed with `python -m ruff format --check .`,
+  `python -m ruff check .`, `python -m mypy src`, `python -m pytest`
+  reporting 80 passed tests, and `git diff --check`. At the time of this
+  branch-local update, no Phase 3B-A2 commit, merge, push, or tag has been
+  created. No Phase 3 runtime implementation slice is currently approved
+  after Phase 3B-A2.
 - Planned or deferred capabilities must not be presented as implemented.

@@ -16,6 +16,9 @@ For optional Phase 3 planning context, use the
 [manual research packet format contract](research_packet_format.md). It explains
 how future human-prepared source notes could map to the existing bounded input
 workflow, but it is not current Streamlit, CLI, importer, or schema behavior.
+The [Phase 3 acceptance framework](phase3_acceptance_framework.md) is another
+optional planning reference for future reviewers; it is not runtime behavior or
+a scoring product.
 
 ## What this project demonstrates
 
@@ -40,6 +43,9 @@ workflow, but it is not current Streamlit, CLI, importer, or schema behavior.
 - Roadmap discipline: Phase 3B-A1 documents a manual research packet format
   contract as planning-only context, keeping packet review separate from
   runtime import, scoring, diagnostics, or representative market claims.
+- Review discipline: Phase 3B-A2 documents an acceptance framework for future
+  slices as planning-only context, keeping review criteria separate from
+  runtime scoring, diagnostics, provider expansion, or schema changes.
 
 ## Key trade-off to explain
 

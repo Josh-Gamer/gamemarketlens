@@ -1,0 +1,300 @@
+# Phase 3 acceptance framework
+
+## Purpose
+
+This document defines the Phase 3B-A2 acceptance framework for future Game
+Market Intelligence Agent slices. It gives reviewers a practical way to decide
+whether a proposed or completed Phase 3 change preserves the evidence contract,
+boundary classifications, report/export contracts, and demo clarity established
+by the current `v0.5-portfolio-demo` workflow.
+
+The framework is meant to protect the current portfolio value: bounded supplied
+inputs, resolved citations, explicit analysis boundaries, offline
+reproducibility, and inspectable Markdown/JSON outputs.
+
+## Status
+
+This is a planning and review artifact only.
+
+It does not implement runtime behavior, CLI behavior, Streamlit behavior,
+packet import, packet parsing, packet validation, report output, JSON export
+fields, provider behavior, deterministic analyzer rules, diagnostics, scoring,
+or dataset readiness assessment. It is not a scoring product and does not
+approve any deferred Phase 3 capability by documenting how future work should be
+accepted.
+
+The current runtime remains the existing Hades and Trails example-pack paths,
+bounded custom CSV/TXT inputs, deterministic mock-default analysis, optional
+OpenAI competitor-summary provider, Markdown report output, and JSON schema
+`2m.1`.
+
+## What this framework evaluates
+
+Use this framework to review whether a future slice keeps these contracts
+intact:
+
+- Citation coverage expectations for generated analysis outputs.
+- Resolved `cmp-*` and `fb-*` evidence references before render or export.
+- Correct separation between observed source facts, user-supplied project
+  context, analyst notes, and analysis/inference outputs.
+- Markdown report structure expectations from the current sample report.
+- JSON `2m.1` export contract expectations unless a future approved slice
+  explicitly changes the export shape and discusses a schema version change.
+- `analysis_trace` as reproducibility metadata, not evidence.
+- `evidence_audit` as a citation coverage map, not input quality scoring,
+  upload diagnostics, validation scoring, or dataset readiness assessment.
+- `executive_snapshot` and recommendation candidates as bounded deterministic
+  analysis/inference, not GTM strategy, localization advice, launch guidance,
+  revenue forecasting, market sizing, full strategy recommendations, or
+  guaranteed business recommendations.
+- Mock-default offline reproducibility without credentials, API keys, or
+  network calls.
+- Optional OpenAI provider scope remaining limited to competitor-summary
+  generation unless a separately approved slice changes that boundary.
+- Existing Hades and Trails example-pack reproducibility.
+- Manual research packet planning remaining template-only unless a future slice
+  explicitly implements runtime support.
+
+## Acceptance checklist for future slices
+
+Before accepting a future Phase 3 slice, check whether it changes any of the
+following surfaces:
+
+- CLI usage.
+- Streamlit behavior.
+- Markdown report output.
+- JSON or schema behavior.
+- Provider behavior.
+- Deterministic analyzer rules.
+- Example-pack behavior.
+- Custom upload behavior.
+- Architecture.
+- Public positioning.
+- Run commands.
+- Quality checks.
+- Completed milestone state.
+
+If any answer is yes, the affected documentation must be updated in the same
+branch. At minimum, review `AGENTS.md`, `PROJECT_HANDOFF.md`, `README.md`,
+`docs/architecture.md`, `docs/sample_report.md`,
+`docs/project-positioning.md`, and `docs/demo_walkthrough.md`. Review this
+acceptance framework and `docs/phase3_planning.md` when the change affects
+Phase 3 planning, acceptance, packet workflow, or deferred-scope language.
+
+For completed milestone wording, record only facts that have happened. Do not
+claim merge, push, or tag status before those actions actually occur. Do not
+move or recreate `v0.5-portfolio-demo` as part of ordinary Phase 3 planning or
+implementation work.
+
+## Evidence and citation expectations
+
+Future slices should preserve the current trust model:
+
+- Every substantive generated competitor-summary claim resolves to one or more
+  normalized `cmp-*` evidence IDs.
+- Every generated player-feedback theme resolves to one or more normalized
+  `fb-*` evidence IDs.
+- Every opportunity, risk, recommendation candidate, and executive snapshot
+  item resolves to one or more normalized `cmp-*` or `fb-*` evidence IDs.
+- Competitor matrix rows remain derived from normalized competitor records and
+  retain their `cmp-*` evidence IDs.
+- Unknown or unresolved evidence IDs fail at the application-service boundary
+  before Markdown rendering or JSON export.
+- Evidence references remain inspectable in the report and evidence register.
+- Analysis/inference labels remain visible where the output is generated rather
+  than directly observed.
+
+Accept a citation-related slice only when it makes evidence resolution clearer
+or safer without weakening these guarantees. Reject or rescope changes that
+allow unresolved citations into the report, blur generated analysis with
+observed source facts, or treat analyst notes as market evidence.
+
+## Boundary classification checks
+
+Future slices must keep these categories separate:
+
+| Category | Meaning | Acceptance check |
+| --- | --- | --- |
+| Observed source facts | Source-backed competitor facts or player-feedback excerpts supplied through current inputs. | Can become cited evidence after normalization assigns `cmp-*` or `fb-*` IDs. |
+| User-supplied project context | Target market, platforms, genre, audience, business question, and related scoping fields. | May scope analysis, but must not be cited as observed market evidence. |
+| Analyst notes | Human comments, caveats, mapping notes, exclusions, or planning remarks. | Review aids only; not evidence unless rewritten as source-backed input in a future approved path. |
+| Analysis/inference outputs | Themes, sentiment, opportunities, risks, recommendation candidates, and executive snapshot items generated by the app. | Must remain labeled as analysis/inference and cited to resolved evidence where substantive. |
+
+A future slice should be corrected before acceptance if it presents project
+context as external research, treats analyst notes as observed facts, turns
+analysis/inference into market measurements, or implies representative coverage
+from a small bounded input set.
+
+## Report and JSON contract checks
+
+Review Markdown output for the current structure and boundary language:
+
+- Offline/no-live-research disclaimer remains clear.
+- Analysis trace remains separate from evidence.
+- Project context remains user-supplied scoping information.
+- Scope and limitations include dataset counts and bounded-input caveats.
+- Executive snapshot remains bounded analysis/inference.
+- Competitor matrix, competitor summary, feedback themes, opportunities/risks,
+  recommendation candidates, evidence audit, and evidence register remain
+  inspectable and cited.
+- Evidence audit remains a coverage map and does not become scoring,
+  diagnostics, or readiness assessment.
+
+Review JSON output against schema `2m.1` unless a future approved slice
+explicitly changes the export contract:
+
+- `schema_version` remains `2m.1` when the export shape has not changed.
+- `analysis_trace` contains safe reproducibility metadata, not evidence rows.
+- `executive_snapshot` is derived from already validated analysis outputs and
+  supporting evidence.
+- `evidence_audit` contains citation coverage rows, not input quality scores or
+  validation diagnostics.
+- Provider metadata remains safe and does not include credentials, `.env`
+  contents, private paths, raw provider payloads, or secrets.
+- Rendered Markdown and structured JSON remain consistent about citations and
+  boundary labels.
+
+Any future export shape change requires explicit schema-version discussion
+before proceeding.
+
+## Runtime boundary checks
+
+Accept future changes only if they preserve these runtime boundaries or are
+part of a separately approved runtime slice:
+
+- Mock remains the default provider and works without credentials or network
+  calls.
+- OpenAI remains optional and limited to competitor-summary generation.
+- Player-feedback themes, opportunities/risks, recommendation candidates, and
+  executive snapshot remain deterministic and provider-independent.
+- Existing Hades and Trails example packs remain reproducible from Streamlit
+  and CLI unless a future slice explicitly approves a scoped behavior change.
+- Custom upload remains bounded CSV/TXT input with optional project context and
+  starter templates only.
+- Manual research packet documentation remains planning/template-only.
+
+Do not accept a slice that silently adds packet import, parsing, validation,
+diagnostics, scoring, live collection, provider expansion, persistence, or
+production infrastructure under the name of acceptance hardening.
+
+## Documentation update checks
+
+For every future slice, reviewers should check documentation before final
+handoff:
+
+- `AGENTS.md` records approval state, completed milestones, and current next
+  slice accurately.
+- `PROJECT_HANDOFF.md` records current implemented state without treating
+  planned features as shipped.
+- `README.md` describes only current runtime behavior in feature, demo, CLI,
+  provider, and output sections.
+- `docs/architecture.md` includes only real runtime paths in the workflow
+  diagram.
+- `docs/sample_report.md` stays aligned with rendered Markdown when report
+  output changes.
+- `docs/project-positioning.md` preserves concise portfolio positioning.
+- `docs/demo_walkthrough.md` keeps the 5-8 minute demo path focused on current
+  `v0.5` behavior.
+- Phase 3 planning docs clearly mark planning and template artifacts as not
+  current runtime behavior.
+
+If documentation changes are not needed, the final handoff should say which
+required docs were reviewed without changes and why.
+
+## Quality gate
+
+Run the standard project quality gate before accepting implementation or
+docs-only slices:
+
+```powershell
+python -m ruff format --check .
+python -m ruff check .
+python -m mypy src
+python -m pytest
+git diff --check
+```
+
+For docs-only slices, also inspect:
+
+```powershell
+git diff -- README.md AGENTS.md PROJECT_HANDOFF.md docs/
+git status --short
+```
+
+Manual checks:
+
+- No document claims merge, push, or tag status before it happens.
+- No document implies packet import, parser, validator, diagnostics, scoring,
+  readiness assessment, Streamlit support, CLI support, report output change,
+  provider change, analyzer change, or JSON schema change unless that behavior
+  was explicitly implemented and approved.
+- Planning docs remain visibly separate from current runtime docs.
+- JSON schema remains `2m.1` unless the export contract shape changed.
+
+## Explicit non-goals
+
+This framework does not add or approve:
+
+- Input quality scoring.
+- Upload diagnostics.
+- Validation scoring.
+- Dataset readiness scoring.
+- Packet import.
+- Packet parsing.
+- Packet validation.
+- Live scraping.
+- Provider expansion.
+- Schema changes.
+- CLI behavior changes.
+- Streamlit behavior changes.
+- Report output changes.
+- Deterministic analyzer rule changes.
+- Example-pack behavior changes.
+- Custom upload behavior changes.
+- LangGraph.
+- LangChain.
+- LlamaIndex.
+- Vector database.
+- FastAPI.
+- Docker.
+- Production deployment.
+- Persistence.
+- Background jobs.
+- Multi-user auth.
+- GTM strategy.
+- Localization advice.
+- Market sizing.
+- Full strategy recommendations.
+- Revenue forecasting.
+- Launch guidance.
+
+## Relationship to Phase 3B-A1 manual research packet format
+
+Phase 3B-A1 defines the manual research packet format contract in
+`docs/research_packet_format.md`. That document helps humans prepare bounded,
+offline, source-labeled packet material before converting it into the current
+competitor CSV and player-feedback TXT inputs.
+
+Phase 3B-A2 defines how future reviewers should judge whether Phase 3 work
+preserves evidence, boundary, report/export, runtime, and documentation
+contracts. It does not change the Phase 3B-A1 packet contract and does not add
+packet import, parsing, validation, diagnostics, scoring, or dataset readiness
+assessment.
+
+Together, the two docs make future work easier to review without changing the
+current product surface.
+
+## Reviewer decision guide
+
+Use these outcomes when reviewing a future slice:
+
+| Decision | Use when |
+| --- | --- |
+| Accept as-is | The slice preserves evidence resolution, boundary labels, report/export contracts, runtime boundaries, docs accuracy, and offline verification. |
+| Accept after documentation correction | The implementation or docs-only change is in scope, but docs omit affected surfaces or contain stale status, schema, provider, demo, or limitation wording. |
+| Reject as scope expansion | The slice adds or implies deferred capabilities such as scoring, packet import, live scraping, provider expansion, production infrastructure, market sizing, GTM strategy, or localization advice without explicit approval. |
+| Require a separately approved runtime slice | The idea may be useful, but it changes CLI, Streamlit, report output, JSON/schema behavior, provider behavior, analyzer rules, example-pack behavior, custom upload behavior, or architecture. |
+| Require schema-version discussion before proceeding | The slice changes the JSON export contract shape, removes fields, changes field meaning, or reclassifies `analysis_trace`, `executive_snapshot`, or `evidence_audit`. |
+
+When in doubt, preserve the current `v0.5-portfolio-demo` clarity and require a
+smaller approved slice before expanding runtime behavior.

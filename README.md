@@ -1,4 +1,4 @@
-﻿# Game Market Intelligence Agent
+# Game Market Intelligence Agent
 
 A small, traceable game-market analysis MVP that turns bounded sample inputs
 into an evidence-backed brief. It is designed as a portfolio project for AI
@@ -86,6 +86,9 @@ as structured JSON without adding analysis claims or evidence rows.
 - [Review the manual research packet format contract](docs/research_packet_format.md)
   as Phase 3 planning context. It is not a current packet importer or runtime
   workflow.
+- [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
+  as planning/review context. It is not current runtime behavior or a scoring
+  product.
 
 ## Roadmap planning
 
@@ -95,6 +98,10 @@ as structured JSON without adding analysis claims or evidence rows.
 - [Review the manual research packet format contract](docs/research_packet_format.md)
   for the Phase 3B-A1 docs/template-only packet shape. This is planning only;
   Streamlit and CLI do not currently import packet files.
+- [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
+  for the Phase 3B-A2 docs-only reviewer checklist. This is planning/review
+  only; it does not change report output, JSON schema, provider behavior, or
+  runtime acceptance scoring.
 
 ## Features
 
@@ -337,3 +344,6 @@ not implied by the repository name or the longer-term MVP planning notes.
 The manual research packet format contract is a planning/template document for
 human-prepared inputs; it does not add packet import, parsing, validation
 scoring, upload diagnostics, dataset readiness scoring, or schema changes.
+The Phase 3 acceptance framework is also planning/review-only; it does not add
+runtime scoring, diagnostics, report output, provider behavior, analyzer
+behavior, or JSON schema changes.

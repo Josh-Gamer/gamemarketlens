@@ -37,6 +37,11 @@ existing `v0.5-portfolio-demo` behavior, not a new runtime capability.
    how future human-prepared source notes could map to the existing CSV/TXT
    workflow. This is not part of the current demo path and does not add packet
    import in Streamlit or CLI.
+7. Optional planning context: review the
+   [Phase 3 acceptance framework](phase3_acceptance_framework.md) to see the
+   reviewer checklist for future slices. This is not part of the current demo
+   path and does not add runtime scoring, diagnostics, report output changes, or
+   JSON schema changes.
 
 ## Streamlit demo path
 
@@ -123,6 +128,11 @@ The manual research packet format contract is optional reviewer reading for
 Phase 3 planning. It does not change the current Streamlit or CLI demo path and
 does not add input quality scoring, upload diagnostics, validation scoring, or
 dataset readiness scoring.
+
+The Phase 3 acceptance framework is also optional planning context. It does not
+change the current demo path and does not add acceptance scoring, diagnostics,
+packet validation, provider behavior, analyzer behavior, report output, or JSON
+schema behavior.
 
 The current demo does not include LangGraph, LangChain, LlamaIndex, a vector
 database, FastAPI, Docker, live scraping, production deployment, multi-user

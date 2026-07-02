@@ -20,6 +20,17 @@ scoring, upload diagnostics, dataset readiness scoring, Streamlit behavior, CLI
 behavior, report output, provider behavior, analyzer behavior, or JSON/schema
 behavior. JSON schema remains `2m.1`.
 
+## Phase 3B-A2 docs/review slice
+
+Phase 3B-A2 documents the Phase 3 acceptance framework in
+[docs/phase3_acceptance_framework.md](phase3_acceptance_framework.md). This is
+a planning/review-only artifact for future slice acceptance checks. It does not
+add runtime behavior, CLI behavior, Streamlit behavior, report output,
+provider behavior, analyzer behavior, example-pack behavior, custom upload
+behavior, packet import, packet parsing, packet validation, input quality
+scoring, upload diagnostics, dataset readiness scoring, or JSON/schema
+behavior. JSON schema remains `2m.1`.
+
 ## What v0.5 already proves
 
 `v0.5-portfolio-demo` already proves a bounded, offline, evidence-backed
@@ -105,6 +116,11 @@ This track should not introduce input quality scoring, upload quality
 diagnostics, dataset readiness scoring, or claims that a small packet is
 representative market data.
 
+Phase 3B-A2 realizes this track as a docs-only acceptance framework. It should
+make future review more precise without adding runtime diagnostics, validation
+scoring, dataset readiness scoring, product acceptance scoring, packet import,
+or report/export behavior.
+
 ### Track C: Optional provider-depth improvements
 
 This track would consider narrow provider-boundary improvements only if a
@@ -135,6 +151,21 @@ easier to inspect and reuse, not by whether it adds analysis categories or
 runtime behavior. Any future packet importer, parser, validator, diagnostics,
 scoring, or UI/CLI support still requires a separate approved implementation
 slice.
+
+## Phase 3B-A2 acceptance-framework slice
+
+Phase 3B-A2 is the docs-only realization of the first Track B planning step:
+a reviewer-oriented acceptance framework for future Phase 3 slices. It defines
+practical checks for citation coverage, boundary classifications, Markdown
+structure, JSON `2m.1` export expectations, `analysis_trace`,
+`executive_snapshot`, `evidence_audit`, runtime boundaries, documentation
+updates, quality gates, and reviewer decisions.
+
+The slice should be judged by whether it makes future review and acceptance
+more precise, not by whether it adds runtime diagnostics or scoring. Any future
+runtime acceptance feature, packet importer, parser, validator, diagnostics,
+scoring, UI/CLI support, or schema change still requires a separate approved
+implementation slice.
 
 ## Explicit non-goals
 
@@ -200,6 +231,11 @@ Useful acceptance criteria:
 - Any future provider change stays behind the current provider boundary and is
   covered by offline tests.
 - Deferred capabilities remain visibly excluded until explicitly approved.
+
+Use the [Phase 3 acceptance framework](phase3_acceptance_framework.md) for the
+detailed reviewer checklist behind these criteria. The framework is
+planning/review-only and does not add runtime scoring, diagnostics, or product
+acceptance features.
 
 ## How this preserves the v0.5 portfolio demo
 
