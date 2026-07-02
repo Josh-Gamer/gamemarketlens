@@ -190,15 +190,19 @@ Completed milestones:
   `cadd587c563d4c0af7eabece190b13a1dcdec899` after Phase 2S contract
   hardening and docs-only release polish.
 
-- **Phase 2T:** implemented on branch
-  `codex/phase-2t-portfolio-demo-walkthrough` as a docs-only portfolio demo
-  walkthrough / reviewer guide. It adds `docs/demo_walkthrough.md` plus minimal
-  reviewer links/status wording in README, project-positioning, handoff, and
-  governance docs. It changes no runtime behavior, CLI behavior, Streamlit
-  behavior, report output, JSON/schema behavior, provider behavior,
-  deterministic analyzer rules, example-pack behavior, custom upload behavior,
-  Python source code, or tests. JSON schema remains `2m.1`. Phase 2T has not
-  yet been merged, pushed, or tagged at the time of this handoff update.
+- **Phase 2T:** docs-only portfolio demo walkthrough / reviewer guide in branch
+  `codex/phase-2t-portfolio-demo-walkthrough`. It adds
+  `docs/demo_walkthrough.md` plus minimal reviewer links/status wording in
+  README, project-positioning, handoff, and governance docs. It changes no
+  runtime behavior, CLI behavior, Streamlit behavior, report output,
+  JSON/schema behavior, provider behavior, deterministic analyzer rules,
+  example-pack behavior, custom upload behavior, Python source code, or tests.
+  JSON schema remains `2m.1`. Phase 2T implementation commit:
+  `a4a58ff72bee248f5d0ee8e499e35aa5511ee716`. Phase 2T has been
+  fast-forward merged into `main` and pushed to
+  `origin/main`; implementation push result:
+  `cadd587..a4a58ff main -> main`. No Phase 2T tag has
+  been created.
 Known tags:
 
 - `v0.1-mvp`
@@ -783,10 +787,9 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-Phase 2T is implemented on branch
-`codex/phase-2t-portfolio-demo-walkthrough` as a docs-only walkthrough /
-reviewer guide slice. Future runtime or implementation work beyond Phase 2T
-must be scoped and explicitly approved before code changes begin.
+No additional implementation slice is currently approved after Phase 2T. Future
+runtime or implementation work must be scoped and explicitly approved before
+code changes begin.
 
 ## Interview positioning
 
@@ -910,7 +913,11 @@ A future session should establish these facts before proposing work:
   provider-independent.
 - Schema version is `2m.1`.
 - Tests must remain offline.
-- Phase 2T is implemented on branch
-  `codex/phase-2t-portfolio-demo-walkthrough` as a docs-only reviewer guide
-  slice; it has not yet been merged, pushed, or tagged.
+- Phase 2T docs-only portfolio demo walkthrough is complete, fast-forward
+  merged into `main`, and pushed to `origin/main`. Implementation commit:
+  `a4a58ff72bee248f5d0ee8e499e35aa5511ee716`; implementation push result:
+  `cadd587..a4a58ff main -> main`. It adds
+  `docs/demo_walkthrough.md` and reviewer links/status docs, keeps runtime
+  behavior unchanged, and keeps JSON schema `2m.1`. No Phase 2T tag has been
+  created.
 - Planned or deferred capabilities must not be presented as implemented.

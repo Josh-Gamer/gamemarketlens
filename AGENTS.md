@@ -472,19 +472,24 @@ justifies the operational and conceptual cost.
   created. The latest tagged portfolio-ready release is
   `v0.5-portfolio-demo`.
 
+- Phase 2T completed on 2026-07-02 in branch
+  `codex/phase-2t-portfolio-demo-walkthrough`: docs-only portfolio demo
+  walkthrough / reviewer guide for the existing `v0.5-portfolio-demo` offline
+  demo. Phase 2T adds `docs/demo_walkthrough.md`, minimal README and
+  positioning links, and authority-doc status updates. It changes no runtime
+  behavior, CLI behavior, Streamlit behavior, report output, JSON/schema
+  behavior, provider behavior, deterministic analyzer rules, example-pack
+  behavior, custom upload behavior, Python source code, or tests. JSON schema
+  remains `2m.1`. Phase 2T implementation commit:
+  `a4a58ff72bee248f5d0ee8e499e35aa5511ee716`. Phase 2T has been
+  fast-forward merged into `main` and pushed to
+  `origin/main`; implementation push result:
+  `cadd587..a4a58ff main -> main`. No Phase 2T tag has
+  been created.
+
 ## Current approved next slice
 
-Phase 2T is implemented on branch
-`codex/phase-2t-portfolio-demo-walkthrough` as a docs-only portfolio demo
-walkthrough / reviewer guide for the existing `v0.5-portfolio-demo` offline
-demo. It changes documentation only and must not change runtime behavior, CLI
-behavior, Streamlit behavior, report output, JSON/schema behavior, provider
-behavior, deterministic analyzer rules, example-pack behavior, custom upload
-behavior, Python source code, or tests. JSON schema remains `2m.1`. Phase 2T
-has not yet been merged, pushed, or tagged at the time of this update.
-
 No additional implementation slice is currently approved after Phase 2T.
-
 Until another slice is explicitly approved, keep the offline mock provider as
 the default and do not add input quality scoring, upload quality diagnostics,
 dataset readiness scoring, full strategy recommendations, GTM strategy,
