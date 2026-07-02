@@ -20,7 +20,8 @@ from game_market_intel.services.analysis import (
 
 _TEMPLATE_DIR = Path(__file__).resolve().parents[3] / "data" / "templates"
 _COMPETITOR_TEMPLATE_PATH = _TEMPLATE_DIR / "competitors_template.csv"
-_FEEDBACK_TEMPLATE_PATH = _TEMPLATE_DIR / "player_feedback_template.txt"
+_FEEDBACK_TXT_TEMPLATE_PATH = _TEMPLATE_DIR / "player_feedback_template.txt"
+_FEEDBACK_CSV_TEMPLATE_PATH = _TEMPLATE_DIR / "player_feedback_template.csv"
 
 
 def _download_stem(title: str) -> str:
@@ -265,35 +266,49 @@ def main() -> None:
             max_chars=MAX_CUSTOM_CONTEXT_CHARS,
         )
         st.caption(
-            "CSV columns: name, genre, platforms, positioning, differentiators, "
-            "source_label, source_url. Use semicolons inside list fields. Each "
-            "upload must be UTF-8 and no larger than 1 MiB."
+            "Competitor CSV columns: name, genre, platforms, positioning, "
+            "differentiators, source_label, source_url. Player-feedback uploads "
+            "may be TXT or CSV. Each upload must be UTF-8 and no larger than "
+            "1 MiB."
         )
-        template_csv_download, template_txt_download = st.columns(2)
+        (
+            template_csv_download,
+            template_feedback_txt_download,
+            template_feedback_csv_download,
+        ) = st.columns(3)
         template_csv_download.download_button(
             "Download competitor CSV template",
             data=_COMPETITOR_TEMPLATE_PATH.read_bytes(),
             file_name="competitors_template.csv",
             mime="text/csv",
         )
-        template_txt_download.download_button(
+        template_feedback_txt_download.download_button(
             "Download player-feedback TXT template",
-            data=_FEEDBACK_TEMPLATE_PATH.read_bytes(),
+            data=_FEEDBACK_TXT_TEMPLATE_PATH.read_bytes(),
             file_name="player_feedback_template.txt",
             mime="text/plain",
+        )
+        template_feedback_csv_download.download_button(
+            "Download player-feedback CSV template",
+            data=_FEEDBACK_CSV_TEMPLATE_PATH.read_bytes(),
+            file_name="player_feedback_template.csv",
+            mime="text/csv",
         )
         competitor_upload = st.file_uploader(
             "Competitor CSV",
             type=("csv",),
             help="UTF-8 CSV, up to 1 MiB.",
         )
-        st.caption("TXT format: one record per line as <source label><TAB><feedback>.")
-        feedback_upload = st.file_uploader(
-            "Player-feedback TXT",
-            type=("txt",),
-            help="UTF-8 TXT, up to 1 MiB.",
+        st.caption(
+            "TXT format: <source label><TAB><feedback>. CSV columns: "
+            "source_label, source_url, source_type, feedback. Source URL and "
+            "source type are optional metadata only."
         )
-
+        feedback_upload = st.file_uploader(
+            "Player-feedback TXT or CSV",
+            type=("txt", "csv"),
+            help="UTF-8 TXT or CSV, up to 1 MiB.",
+        )
         if st.button("Run custom analysis", type="primary"):
             _clear_analysis_result()
             missing: list[str] = []
@@ -302,7 +317,7 @@ def main() -> None:
             if competitor_upload is None:
                 missing.append("a competitor CSV")
             if feedback_upload is None:
-                missing.append("a player-feedback TXT")
+                missing.append("a player-feedback TXT or CSV")
 
             if missing:
                 st.error("Custom analysis requires " + ", ".join(missing) + ".")
@@ -342,7 +357,10 @@ def main() -> None:
         if input_mode == "Example pack":
             st.info("Run the selected offline example pack to generate a cited brief.")
         else:
-            st.info("Provide the bounded CSV and TXT inputs to generate a cited brief.")
+            st.info(
+                "Provide the bounded competitor CSV and feedback TXT or CSV "
+                "inputs to generate a cited brief."
+            )
         return
 
     _render_result(result, input_mode)

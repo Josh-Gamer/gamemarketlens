@@ -4,7 +4,7 @@
 
 Use this guide when a GitHub reviewer or interviewer has 5-8 minutes to
 understand the current offline portfolio demo. It is a review path for the
-existing `v0.5-portfolio-demo` behavior, not a new runtime capability.
+current offline demo behavior; `v0.5-portfolio-demo` remains the latest tagged portfolio-ready release, not a new runtime capability.
 
 ## What the reviewer should notice first
 
@@ -34,14 +34,15 @@ existing `v0.5-portfolio-demo` behavior, not a new runtime capability.
    packs can be reproduced from the same service path.
 6. Optional planning context: review the
    [manual research packet format contract](research_packet_format.md) to see
-   how future human-prepared source notes could map to the existing CSV/TXT
-   workflow. This is not part of the current demo path and does not add packet
-   import in Streamlit or CLI.
+   how future human-prepared source notes could map to the current competitor
+   CSV and feedback TXT/CSV workflow. This is not part of the current demo path
+   and does not add packet import in Streamlit or CLI.
 7. Optional planning context: review the
    [Phase 3 acceptance framework](phase3_acceptance_framework.md) to see the
    reviewer checklist for future slices. This is not part of the current demo
    path and does not add runtime scoring, diagnostics, report output changes, or
-   JSON schema changes.
+   JSON schema changes. Phase 3C-A1 is the separate runtime slice that adds
+   feedback CSV source metadata support.
 
 ## Streamlit demo path
 
@@ -63,9 +64,10 @@ second checked-in example without manual upload fields. Treat the Trails pack
 as illustrative supplied data, not live research or representative market data.
 
 Finally, switch to **Custom upload** mode. Notice the title/context fields,
-competitor CSV upload, player-feedback TXT upload, and starter template
-downloads. The templates are starter-format helpers only; they are not upload
-diagnostics, validation scoring, or dataset readiness reports.
+competitor CSV upload, player-feedback TXT/CSV upload, and starter template
+downloads for all supported custom formats. The templates are starter-format
+helpers only; they are not upload diagnostics, validation scoring, or dataset
+readiness reports.
 
 ## CLI demo path
 
@@ -99,10 +101,10 @@ revenue forecasting, or guaranteed business recommendations.
 
 ## What the JSON export demonstrates
 
-The JSON export uses schema version `2m.1`. It includes normalized inputs,
+The JSON export uses schema version `3c.1`. It includes normalized inputs,
 safe provider metadata, rendered Markdown, recommendation candidates,
-structured `analysis_trace`, structured `executive_snapshot`, and structured
-`evidence_audit`.
+structured `analysis_trace`, structured `executive_snapshot`, structured
+`evidence_audit`, and optional feedback source metadata in normalized inputs.
 
 `analysis_trace` is safe reproducibility metadata, not evidence.
 `executive_snapshot` is deterministic analysis/inference from already validated

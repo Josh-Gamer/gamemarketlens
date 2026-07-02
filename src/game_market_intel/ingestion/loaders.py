@@ -1,4 +1,4 @@
-"""Load the bounded JSON, CSV, and TXT inputs used by the first slice."""
+"""Load bounded JSON, CSV, and TXT inputs for offline analysis."""
 
 import csv
 import json
@@ -24,6 +24,10 @@ _REQUIRED_COMPETITOR_COLUMNS = {
     "source_label",
     "source_url",
 }
+_REQUIRED_FEEDBACK_CSV_COLUMNS = {
+    "source_label",
+    "feedback",
+}
 
 
 def _split_list(value: str) -> tuple[str, ...]:
@@ -39,6 +43,12 @@ def _clean_custom_context(value: str | None, field_label: str) -> str:
             f"{field_label} exceeds the {MAX_CUSTOM_CONTEXT_CHARS} character limit"
         )
     return cleaned
+
+
+def _clean_optional_metadata(value: str | None) -> str | None:
+    if value is None or not value.strip():
+        return None
+    return " ".join(value.split())
 
 
 def _clean_custom_platforms(platforms: str | Sequence[str] | None) -> tuple[str, ...]:
@@ -119,7 +129,7 @@ def _parse_competitors(text: str, source_name: str) -> tuple[CompetitorInput, ..
     return tuple(records)
 
 
-def _parse_feedback(text: str, source_name: str) -> tuple[PlayerFeedbackInput, ...]:
+def _parse_feedback_txt(text: str, source_name: str) -> tuple[PlayerFeedbackInput, ...]:
     records: list[PlayerFeedbackInput] = []
     for line_number, raw_line in enumerate(text.splitlines(), start=1):
         if not raw_line.strip():
@@ -144,6 +154,51 @@ def _parse_feedback(text: str, source_name: str) -> tuple[PlayerFeedbackInput, .
     return tuple(records)
 
 
+def _parse_feedback_csv(text: str, source_name: str) -> tuple[PlayerFeedbackInput, ...]:
+    reader = csv.DictReader(StringIO(text, newline=""), strict=True)
+    try:
+        columns = set(reader.fieldnames or ())
+        missing = _REQUIRED_FEEDBACK_CSV_COLUMNS - columns
+        if missing:
+            raise ValueError(
+                f"Feedback CSV {source_name} is missing columns: "
+                + ", ".join(sorted(missing))
+            )
+        records: list[PlayerFeedbackInput] = []
+        for row in reader:
+            if not any(
+                isinstance(value, str) and value.strip() for value in row.values()
+            ):
+                continue
+            try:
+                records.append(
+                    PlayerFeedbackInput.model_validate(
+                        {
+                            "source_label": row.get("source_label") or "",
+                            "source_url": _clean_optional_metadata(
+                                row.get("source_url")
+                            ),
+                            "source_type": _clean_optional_metadata(
+                                row.get("source_type")
+                            ),
+                            "text": row.get("feedback") or "",
+                        }
+                    )
+                )
+            except ValidationError as exc:
+                raise ValueError(
+                    f"Feedback CSV {source_name} row {reader.line_num} has "
+                    f"invalid fields: {_validation_fields(exc)}"
+                ) from None
+    except csv.Error:
+        raise ValueError(
+            f"Feedback CSV {source_name} is malformed near line {reader.line_num + 1}"
+        ) from None
+    if not records:
+        raise ValueError(f"Feedback CSV {source_name} contains no records")
+    return tuple(records)
+
+
 def _decode_upload(contents: bytes, source_name: str, input_kind: str) -> str:
     if not contents:
         raise ValueError(f"{input_kind} {source_name} is empty")
@@ -153,6 +208,18 @@ def _decode_upload(contents: bytes, source_name: str, input_kind: str) -> str:
         return contents.decode("utf-8-sig")
     except UnicodeDecodeError:
         raise ValueError(f"{input_kind} {source_name} must be UTF-8 encoded") from None
+
+
+def _parse_feedback_upload(
+    contents: bytes,
+    source_name: str,
+) -> tuple[PlayerFeedbackInput, ...]:
+    is_csv = Path(source_name).suffix.casefold() == ".csv"
+    input_kind = "Feedback CSV" if is_csv else "Feedback TXT"
+    text = _decode_upload(contents, source_name, input_kind)
+    if is_csv:
+        return _parse_feedback_csv(text, source_name)
+    return _parse_feedback_txt(text, source_name)
 
 
 def load_custom_inputs(
@@ -187,10 +254,7 @@ def load_custom_inputs(
         _decode_upload(competitor_csv, competitor_filename, "Competitor CSV"),
         competitor_filename,
     )
-    feedback = _parse_feedback(
-        _decode_upload(feedback_txt, feedback_filename, "Feedback TXT"),
-        feedback_filename,
-    )
+    feedback = _parse_feedback_upload(feedback_txt, feedback_filename)
     return game, competitors, feedback
 
 
@@ -205,7 +269,7 @@ def load_sample_inputs(
             (sample_dir / "competitors.csv").read_text(encoding="utf-8-sig"),
             str(sample_dir / "competitors.csv"),
         ),
-        _parse_feedback(
+        _parse_feedback_txt(
             (sample_dir / "player_feedback.txt").read_text(encoding="utf-8"),
             str(sample_dir / "player_feedback.txt"),
         ),

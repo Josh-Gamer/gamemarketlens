@@ -358,6 +358,16 @@ def render_markdown_report(
                 f"#### [{feedback.evidence_id}] "
                 f"{_escape_markdown(feedback.source_label)}",
                 "",
+            ]
+        )
+        if feedback.source_type is not None:
+            lines.append(f"> Source type: {_escape_markdown(feedback.source_type)}")
+            lines.append(">")
+        if feedback.source_url is not None:
+            lines.append(f"> Source URL: {_escape_markdown(str(feedback.source_url))}")
+            lines.append(">")
+        lines.extend(
+            [
                 f"> {_escape_markdown(feedback.text)}",
                 "",
             ]

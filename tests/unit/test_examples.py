@@ -75,7 +75,7 @@ def test_trails_example_pack_runs_with_mock_provider(
 
     assert result.project.game.name == "Trails in the Sky 1st Chapter"
     assert result.summary.provider == "mock"
-    assert payload["schema_version"] == "2m.1"
+    assert payload["schema_version"] == "3c.1"
     assert payload["provider_metadata"]["mode"] == "offline"
     assert payload["analysis_trace"]["provider"] == "mock"
     assert payload["executive_snapshot"]["items"]

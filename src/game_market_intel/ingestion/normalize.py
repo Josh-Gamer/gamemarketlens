@@ -21,7 +21,7 @@ def _clean_text(value: str) -> str:
 
 def _stable_id(prefix: str, position: int, record: BaseModel) -> str:
     canonical = json.dumps(
-        record.model_dump(mode="json"),
+        record.model_dump(mode="json", exclude_none=True),
         ensure_ascii=False,
         separators=(",", ":"),
         sort_keys=True,

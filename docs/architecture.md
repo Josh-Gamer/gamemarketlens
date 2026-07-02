@@ -6,8 +6,8 @@ The Game Market Intelligence Agent is a small Python modular monolith. Its
 current runnable path analyzes either the bundled Hades sample, the offline
 Trails JRPG remake example pack through the Streamlit example-pack selector or
 named CLI example-pack commands, the existing CLI `sample`/`custom` paths, or a
-bounded custom title/context, competitor CSV, and player-feedback TXT. Streamlit
-and the CLI are thin delivery layers over the same application service.
+bounded custom title/context, competitor CSV, and player-feedback TXT or CSV.
+Streamlit and the CLI are thin delivery layers over the same application service.
 
 The design favors a short, explicit pipeline over a general agent framework.
 The main engineering goals are traceability, offline reproducibility, typed
@@ -30,10 +30,12 @@ rendered Markdown Analysis trace. Phase 2O adds only a checked-in offline JRPG
 remake CSV/TXT example pack. Phase 2P adds a small Streamlit example-pack
 selector so reviewers can run either Hades or the checked-in Trails example
 without manual uploads. Phase 2Q adds Streamlit-only starter template downloads
-for the existing custom upload CSV/TXT formats. Phase 2R adds CLI example-pack
-parity with `examples list` and `examples run <id>` over the same registry. The
-JSON export schema remains `2m.1`; no pipeline, provider, analyzer, or JSON
-export contract changed.
+for the existing custom upload competitor CSV and feedback TXT formats. Phase 2R
+adds CLI example-pack parity with `examples list` and `examples run <id>` over
+the same registry. Phase 3C-A1 adds bounded player-feedback CSV support for
+optional `source_url` and `source_type` metadata while preserving the existing
+TXT path. The current JSON export schema is `3c.1`; provider scope and
+deterministic analyzer rules remain unchanged.
 
 ## Phase 3 planning artifacts
 
@@ -42,7 +44,8 @@ research packet format contract for future human-prepared source notes, review
 checklists, and mapping notes. It is documentation only. It is not shown in the
 runtime workflow because the current app does not import packet files, parse a
 packet schema, score input quality, run upload diagnostics, assess dataset
-readiness, change report output, or change JSON schema `2m.1`.
+readiness, change report output, or change JSON schema by itself. The current
+runtime schema is 3c.1.
 
 [docs/phase3_acceptance_framework.md](phase3_acceptance_framework.md) defines a
 reviewer-oriented acceptance framework for future Phase 3 slices. It is also
@@ -68,10 +71,10 @@ flowchart TD
     UI["Streamlit input mode selector"] --> EXAMPLES["Example pack selector"]
     EXAMPLES --> SAMPLE["Hades bundled sample"]
     EXAMPLES --> TRAILSUI["Trails checked-in example pack"]
-    UI --> CUSTOM["Custom title/context + CSV + TXT uploads"]
+    UI --> CUSTOM["Custom title/context + competitor CSV + feedback TXT/CSV uploads"]
     CLI["CLI command"] --> CLIEXAMPLES["examples run named ID"]
     CLI --> SAMPLE
-    CLI --> CUSTOMFILES["Custom title/context + CSV/TXT paths"]
+    CLI --> CUSTOMFILES["Custom title/context + competitor CSV + feedback TXT/CSV paths"]
     CLIEXAMPLES --> SAMPLE
     CLIEXAMPLES --> TRAILSCLI["Trails checked-in example pack"]
     CUSTOMFILES --> CUSTOM
@@ -112,7 +115,7 @@ flowchart TD
     SNAPVALID --> REPORT
     MATRIX --> REPORT
     AUDIT --> REPORT
-    CVALID --> JSON["Validated JSON export 2m.1 with analysis_trace + executive_snapshot + evidence_audit"]
+    CVALID --> JSON["Validated JSON export 3c.1 with feedback metadata + analysis_trace + executive_snapshot + evidence_audit"]
     ORVALID --> JSON
     RECVALID --> JSON
     SNAPVALID --> JSON
@@ -131,11 +134,12 @@ flowchart TD
    CLI `examples run hades` or `examples run trails-first-chapter`, or uses the
    backward-compatible CLI `sample`/`custom` commands.
 2. The sample entry point loads the repository fixtures. In Streamlit
-   **Custom upload** mode, users can download starter CSV/TXT templates before
-   supplying files. The custom entry point validates a title, optional project
-   context fields limited to 500 characters, and UTF-8 CSV/TXT input, each
-   upload limited to 1 MiB. Streamlit supplies uploaded bytes; the CLI reads
-   bytes from explicit file paths.
+   **Custom upload** mode, users can download starter competitor CSV and
+   feedback TXT/CSV templates before supplying files. The custom entry point
+   validates a title, optional project context fields limited to 500 characters,
+   and UTF-8 competitor CSV and feedback TXT/CSV input, each upload limited to
+   1 MiB. Streamlit supplies uploaded bytes; the CLI reads bytes from explicit
+   file paths.
 3. Both entry points pass typed inputs into one shared analysis core.
 4. Deterministic normalization builds a typed project and stable evidence IDs.
 5. Matrix rows are derived from the normalized competitor records and retain the
@@ -160,9 +164,9 @@ flowchart TD
     before report rendering or export.
 13. The validated result is rendered as cited Markdown with user-supplied
     project context, an executive snapshot, a competitor matrix, recommendation
-    candidates, and evidence audit, then serialized through the JSON `2m.1`
+    candidates, and evidence audit, then serialized through the JSON `3c.1`
     export contract with structured `analysis_trace`, `executive_snapshot`, and
-    `evidence_audit`.
+    `evidence_audit`, and optional feedback source metadata.
 14. Streamlit displays the snapshot, matrix, analysis, recommendation candidates,
     evidence audit, and download controls; the CLI writes the same Markdown and
     JSON strings to the requested output paths.
@@ -171,7 +175,7 @@ flowchart TD
 
 | Area | Current responsibility |
 | --- | --- |
-| `ingestion/` | Parse bundled files or bounded uploads and normalize stable evidence records |
+| `ingestion/` | Parse bundled files or bounded uploads, including feedback TXT/CSV, and normalize stable evidence records |
 | `models.py` | Define domain, provider-output, result, opportunity/risk, recommendation-candidate, executive-snapshot, analysis-trace, evidence-audit export, and export schemas |
 | `llm/` | Define the provider protocol, mock provider, factory, OpenAI adapter, and versioned prompt |
 | `analysis/competitors.py` | Derive display-ready competitor matrix rows from normalized records |
@@ -242,19 +246,21 @@ analysis/inference outputs, not GTM strategy, localization advice, market
 sizing, guaranteed business recommendations, launch guidance, revenue
 forecasting, or representative market claims. The export schema stores safe
 provider metadata: provider, model, prompt version, and offline/online mode. In
-schema `2m.1`, `analysis_trace` is a structured top-level export field for
+schema `3c.1`, `analysis_trace` is a structured top-level export field for
 safe reproducibility metadata already shown in Markdown: provider, model,
 prompt version, deterministic analyzer versions, and generation timestamp.
 `executive_snapshot` remains a structured top-level export field and
 `evidence_audit` remains structured citation coverage with `analysis_output`,
 `item`, `evidence_scope`, and `resolved_evidence_ids`. The analysis trace is not
-evidence and is not included in `evidence_audit`. The snapshot and audit
-exports are derived from already validated outputs and add no new market facts;
-the audit is not input quality scoring, upload diagnostics, or dataset readiness
-scoring. Project context remains stored through existing normalized game fields
-and rendered as user-supplied context. The export does not define fields for API
-keys, tokens, or `.env` contents, and the exporter does not read environment
-variables.
+evidence and is not included in `evidence_audit`. Feedback CSV `source_url` and
+`source_type` values are preserved as source metadata on normalized `fb-*`
+records; they do not become evidence IDs or evidence-audit rows. The snapshot
+and audit exports are derived from already validated outputs and add no new
+market facts; the audit is not input quality scoring, upload diagnostics, or
+dataset readiness scoring. Project context remains stored through existing
+normalized game fields and rendered as user-supplied context. The export does
+not define fields for API keys, tokens, or `.env` contents, and the exporter
+does not read environment variables.
 
 ## Offline verification boundary
 
@@ -270,8 +276,8 @@ exercise the Hades and Trails example-pack selector paths, custom upload mode,
 custom context fields, malformed uploads, the matrix display, the executive
 snapshot section, the opportunities/risks section, the recommendation-candidates
 section, the evidence audit section, no-candidate messaging, custom upload
-template download controls, and the Markdown/JSON export controls in default
-mock mode.
+template download controls, feedback CSV upload metadata handling, and the
+Markdown/JSON export controls in default mock mode.
 
 ## Explicit non-goals
 

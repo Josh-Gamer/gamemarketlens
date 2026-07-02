@@ -7,13 +7,15 @@ a planning and template artifact only. It does not implement a packet importer,
 parser, validator, Streamlit flow, CLI command, report section, JSON field, or
 provider behavior.
 
-The current runtime behavior remains the existing bounded input workflow:
-competitor CSV records, player-feedback TXT lines, optional project context
-fields, deterministic analysis, Markdown output, and JSON schema `2m.1`.
+The current runtime behavior remains a bounded input workflow: competitor CSV
+records, player-feedback TXT lines or feedback CSV rows, optional project
+context fields, deterministic analysis, Markdown output, and JSON schema
+`3c.1`.
 
 The goal of this packet format is to make future manually gathered inputs
 easier to inspect, reuse, and review before a human converts them into the
-existing bounded CSV/TXT inputs. It is not live scraping, automated market
+existing bounded competitor CSV and feedback TXT/CSV inputs. It is not live
+scraping, automated market
 research, representative market data, input quality scoring, upload diagnostics,
 validation scoring, or dataset readiness scoring.
 
@@ -53,7 +55,7 @@ Recommended fields:
 | `prepared_by` | analyst note | Human owner or reviewer. |
 | `prepared_on` | analyst note | Date the packet was assembled. |
 | `packet_scope` | analyst note | What the packet is meant to cover and what it excludes. |
-| `intended_runtime_path` | analyst note | For example, existing custom CSV/TXT upload or CLI `custom`; this is not a new runtime path. |
+| `intended_runtime_path` | analyst note | For example, existing custom competitor CSV plus feedback TXT/CSV upload or CLI `custom`; this is not a new runtime path. |
 
 ### 2. Project context supplied by user
 
@@ -98,25 +100,33 @@ path allows it, or exclude the row until a source-backed value exists.
 ### 4. Player feedback and review excerpts
 
 Use one row per bounded excerpt. A human can later convert reviewed excerpts
-into the current player-feedback TXT format:
+into either the current player-feedback TXT format:
 
 ```text
 <source label><TAB><feedback excerpt>
+```
+
+or the current player-feedback CSV metadata format:
+
+```text
+source_label,source_url,source_type,feedback
 ```
 
 Recommended fields:
 
 | Field | Classification | Current mapping |
 | --- | --- | --- |
-| `source_label` | source metadata | Maps to the TXT source label before the tab. |
-| `source_url` | source metadata | Keep in the packet for review. The current TXT input has no separate URL field. |
-| `excerpt` | observed source fact | Maps to the TXT feedback excerpt after the tab. |
+| `source_label` | source metadata | Maps to the TXT source label before the tab or CSV `source_label`; required for both formats. |
+| `source_url` | source metadata | Maps to CSV `source_url` when available; optional metadata only. |
+| `source_type` | source metadata | Maps to CSV `source_type` when available; optional metadata only. |
+| `excerpt` | observed source fact | Maps to TXT feedback excerpt after the tab or CSV `feedback`; required for both formats. |
 | `excerpt_context` | analyst note | Optional short context for human review; do not mix into the excerpt unless it was source text. |
 | `analyst_notes` | analyst note | Review-only interpretation or caveat; not observed feedback. |
 
 Do not pre-label feedback sentiment as a runtime fact. The current product's
 theme and sentiment labels are deterministic `analysis/inference` outputs
-created after ingestion.
+created after ingestion. Feedback `source_url` and `source_type` values remain
+metadata; they do not become evidence IDs or evidence-audit rows.
 
 ### 5. Source label register
 
@@ -131,11 +141,11 @@ Recommended fields:
 | `source_type` | source metadata | For example, official page, store page, review excerpt, forum note, analyst interview note. |
 | `source_url` | source metadata | Supplied URL when available. |
 | `accessed_or_recorded_on` | analyst note | Useful for human review; not used by current runtime. |
-| `reuse_notes` | analyst note | Any reason the source should or should not be converted into CSV/TXT input. |
+| `reuse_notes` | analyst note | Any reason the source should or should not be converted into current input files. |
 
 The runtime will still generate normalized `cmp-*` and `fb-*` IDs after the
-current CSV/TXT inputs are loaded. Packet source labels are review metadata, not
-runtime evidence IDs.
+current competitor CSV and feedback TXT/CSV inputs are loaded. Packet source
+labels are review metadata, not runtime evidence IDs.
 
 ### 6. Analyst notes and exclusions
 
@@ -150,7 +160,7 @@ Useful note types:
   current inputs.
 - `open_question`: a follow-up question for future research.
 - `normalization_note`: how a human plans to map source text into the existing
-  CSV/TXT shape.
+  competitor CSV or feedback TXT/CSV shape.
 
 These notes are review aids only. They are not validation scoring, input quality
 scoring, upload diagnostics, or dataset readiness assessment.
@@ -159,7 +169,7 @@ scoring, upload diagnostics, or dataset readiness assessment.
 
 | Category | Meaning | Can map to current inputs? | Can be cited as observed fact? |
 | --- | --- | --- | --- |
-| Observed source facts | Source-backed competitor facts or player-feedback excerpts. | Yes, through competitor CSV rows or feedback TXT lines. | Yes, after normalization assigns `cmp-*` or `fb-*` evidence IDs. |
+| Observed source facts | Source-backed competitor facts or player-feedback excerpts. | Yes, through competitor CSV rows or feedback TXT/CSV rows. | Yes, after normalization assigns `cmp-*` or `fb-*` evidence IDs. |
 | User-supplied project context | The user's target market, platforms, genre, audience, and business question. | Yes, through existing project context fields. | No. It scopes analysis but is not market evidence. |
 | Analyst notes | Human comments, caveats, mapping decisions, exclusions, and follow-up questions. | No direct current mapping. | No, unless rewritten as a source-backed observed field. |
 | Analysis/inference outputs | Themes, sentiment labels, opportunities, risks, recommendation candidates, and executive snapshot items produced by the app. | No. These are generated after current inputs are processed. | No. They remain labeled `analysis/inference`. |
@@ -181,22 +191,29 @@ name,genre,platforms,positioning,differentiators,source_label,source_url
 <source label><TAB><feedback excerpt>
 ```
 
+- Player-feedback CSV when source metadata is available:
+
+```text
+source_label,source_url,source_type,feedback
+```
+
 Recommended conversion rules:
 
 - Map only source-backed competitor facts into CSV fields.
-- Map only bounded player-feedback excerpts into TXT lines.
+- Map bounded player-feedback excerpts into TXT lines, or into feedback CSV rows
+  when `source_url` or `source_type` metadata should be preserved.
 - Keep source labels stable enough for human review, even though runtime
   evidence IDs are generated separately.
-- Keep analyst notes, review decisions, and open questions outside the CSV/TXT
-  files unless a future approved slice defines a new importer or schema.
-- Do not add source URLs to the current feedback TXT as if a separate feedback
-  URL field exists. Keep them in the packet for human review.
-- Do not claim the packet changes Markdown report output or JSON schema
-  behavior. Schema remains `2m.1`.
+- Keep analyst notes, review decisions, and open questions outside the current
+  input files unless a future approved slice defines a new importer or schema.
+- Do not add source URLs to the feedback TXT format as if a separate TXT URL
+  field exists. Use feedback CSV when URL/type metadata should be supplied.
+- Do not claim the packet itself changes Markdown report output or JSON schema
+  behavior. The current runtime schema after Phase 3C-A1 is `3c.1`.
 
 ## Human review checklist
 
-Use this checklist before converting a packet into current CSV/TXT inputs.
+Use this checklist before converting a packet into current competitor CSV and feedback TXT/CSV inputs.
 
 - The packet is small enough to inspect manually.
 - Every competitor record has a source label and, where available, a supplied
@@ -213,7 +230,7 @@ Use this checklist before converting a packet into current CSV/TXT inputs.
   personal data.
 - The packet checklist is used for human review only, not input quality scoring,
   upload diagnostics, validation scoring, or dataset readiness scoring.
-- The converted CSV/TXT files still follow the current custom upload format.
+- The converted files still follow the current custom upload formats.
 
 ## Explicit non-goals
 

@@ -1,0 +1,4 @@
+source_label,source_url,source_type,feedback
+Placeholder review row 1,https://example.com/reviews/placeholder-1,store review,Sample player comment describing what the CSV format expects.
+Placeholder research note row 2,,forum note,Sample note about a repeated theme with no supplied source URL.
+Placeholder review row 3,https://example.com/reviews/placeholder-3,,Sample neutral comment with a source URL and no source type.

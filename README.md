@@ -21,13 +21,16 @@ the same evidence audit / citation coverage map as a structured JSON export
 field. Phase 2L adds a deterministic executive snapshot near the top of the
 report and as a top-level JSON export field. Phase 2M adds structured
 `analysis_trace` JSON export parity for the existing Markdown Analysis trace
-and bumps the current schema version to `2m.1`. Phase 2O adds a second
-offline JRPG remake example pack. Phase 2P exposes the Hades and Trails
-offline examples through a Streamlit example-pack selector. Phase 2Q adds
-starter template downloads for the existing Streamlit custom upload CSV/TXT
-formats. Phase 2R adds CLI parity for named example packs through
+and introduced schema version `2m.1`. Phase 2O adds a second offline JRPG
+remake example pack. Phase 2P exposes the Hades and Trails offline examples
+through a Streamlit example-pack selector. Phase 2Q adds starter template
+downloads for the existing Streamlit custom upload competitor CSV and feedback
+TXT formats. Phase 2R adds CLI parity for named example packs through
 non-interactive `examples list` and `examples run <id>` commands while keeping
-existing `sample` and `custom` commands.
+existing `sample` and `custom` commands. Phase 3C-A1 adds bounded
+player-feedback CSV support for manually supplied `source_url` and `source_type`
+metadata, preserves the existing TXT path, and bumps the current JSON schema to
+`3c.1`.
 Executive snapshot items and recommendation candidates are analysis/inference
 outputs, not GTM strategy, localization advice, market sizing, or guaranteed
 business recommendations. No live research, scraping, or external data
@@ -42,8 +45,9 @@ collection is performed.
   and rejected if citations do not resolve.
 - **Current demo:** Streamlit-selectable Hades bundled sample and Trails
   offline JRPG remake example pack, CLI named example-pack discovery/runs,
-  bounded custom CSV/TXT uploads with starter templates, optional project
-  context fields, and Markdown plus JSON `2m.1` exports with structured
+  bounded custom competitor CSV plus player-feedback TXT or CSV uploads with
+  starter templates, optional project
+  context fields, and Markdown plus JSON `3c.1` exports with structured
   `analysis_trace`, structured `executive_snapshot`, structured
   `evidence_audit`, recommendation candidates, and a Markdown/Streamlit/JSON
   citation coverage map.
@@ -58,10 +62,11 @@ example selector can also run a second illustrative offline example pack under
 `data/examples/trails_first_chapter/` centered on **Trails in the Sky 1st
 Chapter**, without using manual upload fields. The same checked-in examples can
 also be discovered and run from the CLI with short named example-pack commands.
-Phase 2D also accepts a bounded custom competitor CSV and player-feedback TXT
-through the same validated pipeline; Phase 2Q adds Streamlit-only starter
-template downloads for those formats, and the CLI keeps the existing
-sample/custom commands for compatibility and explicit file-path runs.
+Custom analysis also accepts a bounded competitor CSV and player-feedback TXT or
+CSV through the same validated pipeline. Phase 2Q adds Streamlit-only starter
+template downloads for competitor CSV and feedback TXT, Phase 3C-A1 adds a
+feedback CSV template for optional source metadata, and the CLI keeps the
+existing sample/custom commands for compatibility and explicit file-path runs.
 Phase 2E derives opportunities and risks from the normalized competitor records
 and deterministic player-feedback themes. Phase 2F adds a minimal CLI that calls
 the same service and writes the same Markdown and JSON outputs. Phase 2G adds an
@@ -109,10 +114,12 @@ as structured JSON without adding analysis claims or evidence rows.
   example-pack commands: the Hades bundled sample or the Trails JRPG remake
   example pack.
 - Keeps bounded custom upload as a separate Streamlit mode, with starter
-  template downloads for the required CSV/TXT formats, and keeps the existing
-  `custom` CLI path available for explicit CSV/TXT file inputs.
+  template downloads for the required competitor CSV and feedback TXT/CSV
+  formats, and keeps the existing
+  `custom` CLI path available for explicit competitor CSV and feedback TXT/CSV
+  file inputs.
 - Accepts a project/game title, optional target market, platforms, genre,
-  audience, business question, competitor CSV, and player-feedback TXT for
+  audience, business question, competitor CSV, and player-feedback TXT or CSV for
   custom analysis.
 - Displays project context as user-supplied scoping information, not observed
   market facts.
@@ -138,7 +145,7 @@ as structured JSON without adding analysis claims or evidence rows.
   strategy, or representative measurements.
 - Validates citations before rendering or exporting results.
 - Displays the result in Streamlit and exports Markdown plus schema-versioned
-  JSON (`2m.1`) with structured `analysis_trace`, `executive_snapshot`, and
+  JSON (`3c.1`) with structured `analysis_trace`, `executive_snapshot`, and
   `evidence_audit`.
 - Provides a thin CLI for named example-pack discovery/runs and existing
   sample/custom runs over the same application service.
@@ -155,7 +162,7 @@ Bundled Hades sample CSV/TXT through Streamlit, CLI `examples run hades`, or CLI
         or
 Checked-in Trails example CSV/TXT through Streamlit, CLI `examples run trails-first-chapter`, or CLI `custom`
         or
-Custom title/context + uploaded CSV/TXT or CLI file paths
+Custom title/context + uploaded competitor CSV and feedback TXT/CSV or CLI file paths
     -> shared load and validation boundary
     -> normalize into stable cmp-* / fb-* evidence IDs
     -> derive competitor comparison matrix from normalized competitors
@@ -172,7 +179,7 @@ Custom title/context + uploaded CSV/TXT or CLI file paths
     -> deterministic executive snapshot from validated findings/candidates
     -> validate executive-snapshot citations against cmp-* and fb-* evidence
     -> derive evidence audit / citation coverage map from validated outputs
-    -> render cited Markdown with user-supplied context, executive snapshot, recommendation candidates, evidence audit, and validated JSON 2m.1 with structured analysis_trace, executive_snapshot, and evidence_audit
+    -> render cited Markdown with user-supplied context, executive snapshot, recommendation candidates, evidence audit, and validated JSON 3c.1 with structured analysis_trace, executive_snapshot, evidence_audit, and feedback source metadata
     -> Streamlit review/download or CLI file output
 ```
 
@@ -229,8 +236,10 @@ python -m game_market_intel.cli custom --title "Custom Hades" --target-market "N
 Each upload is limited to 1 MiB. Optional project context fields are limited to
 500 characters each. Use semicolons inside the custom `--platforms` value or the
 Streamlit platforms field. Streamlit **Custom upload** mode includes starter
-template downloads at `data/templates/competitors_template.csv` and
-`data/templates/player_feedback_template.txt`; they are format helpers only.
+template downloads at
+`data/templates/competitors_template.csv`,
+`data/templates/player_feedback_template.txt`, and
+`data/templates/player_feedback_template.csv`; they are format helpers only.
 
 The competitor CSV uses the existing required columns:
 
@@ -244,6 +253,17 @@ player-feedback TXT line must use:
 ```text
 <source label><TAB><feedback>
 ```
+
+Player-feedback CSV may be used when manually collected excerpts have source
+metadata:
+
+```text
+source_label,source_url,source_type,feedback
+```
+
+`source_label` and `feedback` are required. `source_url` and `source_type` are
+optional metadata, not evidence IDs, source scoring, diagnostics, or observed
+market facts by themselves.
 
 When optional project context fields are omitted, existing `GameInput` fields
 store the explicit value `Not supplied by custom upload`. The Markdown report
@@ -293,8 +313,9 @@ recommendation candidate, and executive snapshot item must resolve to at least
 one normalized `cmp-*` or `fb-*` evidence ID. Unknown evidence IDs fail at the
 application-service boundary instead of appearing in the report or JSON export.
 
-The JSON export uses schema version `2m.1` and contains normalized inputs,
-including the target-game project context fields, competitor summary,
+The JSON export uses schema version `3c.1` and contains normalized inputs,
+including the target-game project context fields, optional player-feedback
+source metadata, competitor summary,
 player-feedback themes, opportunities and risks, recommendation candidates,
 structured `analysis_trace`, structured `executive_snapshot`, structured
 `evidence_audit`, safe provider metadata, generation timestamp, and rendered

@@ -259,16 +259,37 @@ Completed milestones:
   Phase 3B-A2 tag has been created. The latest tagged portfolio-ready release
   remains `v0.5-portfolio-demo`.
 
+- **Phase 3C-A1:** feedback source metadata support in branch
+  `codex/phase-3c-a1-feedback-source-metadata`. It adds bounded
+  player-feedback CSV support for
+  `source_label,source_url,source_type,feedback`, preserves the existing
+  `<source label><TAB><feedback>` TXT path, preserves stable TXT-derived `fb-*`
+  IDs when metadata is absent, renders optional `source_url` and `source_type`
+  metadata in the evidence register, adds a feedback CSV starter template and
+  Streamlit **Custom upload** support, keeps the CLI `custom` path compatible
+  with feedback TXT or CSV files, and bumps JSON schema to `3c.1`. It changes no
+  provider behavior, deterministic analyzer rules, example-pack behavior,
+  packet import/parsing/validation behavior, source scoring, upload diagnostics,
+  dataset readiness scoring, persistence, live scraping, or production
+  infrastructure. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 90 passed tests, and
+  `git diff --check`. At this branch handoff, Phase 3C-A1 has not been
+  merged, pushed, or tagged.
+
 ### Current approved next slice
 
 No Phase 3 runtime implementation slice is currently approved after Phase
-3B-A2. Future runtime or implementation work must be scoped and explicitly
-approved before code changes begin. Phase 3B-A2 is docs/review-only; it does
-not approve live scraping, production deployment, persistence, market sizing,
-GTM strategy, localization advice, full strategy recommendations, upload
-diagnostics, input quality scoring, validation scoring, acceptance scoring,
-dataset readiness scoring, packet import, packet parsing, packet validation,
-provider expansion, schema changes, or deferred runtime capabilities.
+3C-A1. Future runtime or implementation work must be scoped and explicitly
+approved before code changes begin. Phase 3C-A1 is limited to feedback source
+metadata support; it does not approve live scraping, production deployment,
+persistence, market sizing, GTM strategy, localization advice, full strategy
+recommendations, upload diagnostics, input quality scoring, validation scoring,
+acceptance scoring, dataset readiness scoring, packet import, packet parsing,
+packet validation, provider expansion beyond the existing optional OpenAI
+competitor-summary adapter, analyzer changes, or other deferred runtime
+capabilities.
+
 
 Known tags:
 
@@ -453,7 +474,7 @@ Bundled Hades sample CSV/TXT through the Streamlit example selector, CLI `exampl
         or
 Checked-in Trails JRPG remake example CSV/TXT through the Streamlit example selector, CLI `examples run trails-first-chapter`, or CLI `custom`
         or
-Custom title/context + bounded CSV/TXT uploads or CLI file paths
+Custom title/context + bounded competitor CSV and feedback TXT/CSV uploads or CLI file paths
     -> shared load and validation
     -> normalize into stable cmp-* and fb-* evidence IDs
     -> shared analysis service
@@ -472,7 +493,7 @@ Custom title/context + bounded CSV/TXT uploads or CLI file paths
     -> validate executive-snapshot citations against cmp-* and fb-* evidence
     -> derive evidence audit / citation coverage map from validated outputs
     -> render cited Markdown with user-supplied project context, executive snapshot, competitor matrix, recommendation candidates, and evidence audit
-    -> serialize validated JSON 2m.1 with structured analysis_trace, executive_snapshot, and evidence_audit
+    -> serialize validated JSON 3c.1 with structured analysis_trace, executive_snapshot, evidence_audit, and feedback source metadata
     -> display/download in Streamlit or write files from the CLI
 ```
 
@@ -480,11 +501,12 @@ The current Streamlit UI defaults to **Example pack** mode with **Hades bundled
 sample** selected, also exposes **Trails in the Sky 1st Chapter offline example
 pack**, and still accepts a project/game title, optional target market,
 platforms, genre, audience, business question, competitor CSV, and
-player-feedback TXT in **Custom upload** mode, with starter template
-downloads for the required CSV/TXT formats. The CLI supports named example-pack
-listing and runs for Hades and Trails, the existing bundled-sample path, the
-existing `custom` command for explicit CSV/TXT file paths, and equivalent
-optional context flags for bounded custom runs. Both delivery layers include
+player-feedback TXT or CSV in **Custom upload** mode, with starter template
+downloads for competitor CSV and feedback TXT/CSV formats. The CLI supports
+named example-pack listing and runs for Hades and Trails, the existing
+bundled-sample path, the existing `custom` command for explicit competitor CSV
+and feedback TXT/CSV file paths, and equivalent optional context flags for
+bounded custom runs. Both delivery layers include
 project context, the executive snapshot, the competitor matrix,
 recommendation candidates, and evidence audit through shared analysis/report
 helpers. Neither delivery layer persists projects or provides a full project
@@ -530,11 +552,11 @@ editor.
   observed market facts or external research.
 - Markdown output includes an executive snapshot near the top of the report and
   an evidence register near the end.
-- JSON output uses schema version `2m.1` and contains normalized inputs,
-  including the existing target-game project context fields, analysis results,
-  opportunities and risks, recommendation candidates, structured
-  `analysis_trace`, structured `executive_snapshot`, structured
-  `evidence_audit`, safe provider metadata, generation time, and rendered
+- JSON output uses schema version `3c.1` and contains normalized inputs,
+  including the existing target-game project context fields, optional feedback
+  source metadata, analysis results, opportunities and risks, recommendation
+  candidates, structured `analysis_trace`, structured `executive_snapshot`,
+  structured `evidence_audit`, safe provider metadata, generation time, and rendered
   Markdown. The `analysis_trace` export contains safe reproducibility metadata
   already rendered in Markdown, including provider/model, prompt version, analyzer
   versions, and generation time; it is not evidence and is not included in
@@ -855,7 +877,7 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No Phase 3 runtime implementation slice is currently approved after Phase 3B-A2.
+No Phase 3 runtime implementation slice is currently approved after Phase 3C-A1.
 Future runtime or implementation work must be scoped and explicitly approved
 before code changes begin.
 
@@ -970,16 +992,17 @@ A future session should establish these facts before proposing work:
   `v0.5-portfolio-demo`.
 - Streamlit defaults to **Example pack** mode with **Hades bundled sample**
   selected, also exposes the checked-in Trails offline example pack, and supports
-  bounded custom uploads with optional project context fields and starter
-  template downloads.
+  bounded custom competitor CSV plus feedback TXT/CSV uploads with optional
+  project context fields and starter template downloads.
 - The CLI supports named example-pack list/run commands, bundled sample,
-  checked-in Trails example-pack runs, and bounded custom CSV/TXT file runs with
-  equivalent optional context flags over the same application service.
+  checked-in Trails example-pack runs, and bounded custom competitor CSV plus
+  feedback TXT/CSV file runs with equivalent optional context flags over the same
+  application service.
 - Mock mode remains the default.
 - OpenAI is optional and limited to competitor-summary generation.
 - Recommendation candidates and the executive snapshot are deterministic and
   provider-independent.
-- Schema version is `2m.1`.
+- Schema version is `3c.1`.
 - Tests must remain offline.
 - Phase 2T docs-only portfolio demo walkthrough is complete, fast-forward
   merged into `main`, and pushed to `origin/main`. Implementation commit:
@@ -1028,6 +1051,17 @@ A future session should establish these facts before proposing work:
   Phase 3B-A2 has been fast-forward merged into `main` and pushed to
   `origin/main`; implementation push result: `6491e4f..8857b3a main -> main`.
   No Phase 3B-A2 tag has been created. The latest tagged portfolio-ready
-  release remains `v0.5-portfolio-demo`. No Phase 3 runtime implementation
-  slice is currently approved after Phase 3B-A2.
+  release remains `v0.5-portfolio-demo`.
+- Phase 3C-A1 feedback source metadata support is implemented in branch
+  `codex/phase-3c-a1-feedback-source-metadata`. It adds player-feedback CSV
+  support for optional manually supplied source metadata, preserves feedback TXT
+  compatibility, updates Streamlit custom upload and starter templates, keeps CLI
+  `custom` compatible with feedback TXT or CSV files, and bumps JSON schema to
+  `3c.1`. It changes no provider behavior, analyzer rules, packet import,
+  scraping, scoring, diagnostics, or persistence. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 90 passed tests, and
+  `git diff --check`. At this branch handoff, Phase 3C-A1 has not been
+  merged, pushed, or tagged. No Phase 3 runtime implementation slice is
+  currently approved after Phase 3C-A1.
 - Planned or deferred capabilities must not be presented as implemented.

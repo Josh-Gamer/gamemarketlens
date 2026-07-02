@@ -1,11 +1,12 @@
-﻿# Interview Positioning
+# Interview Positioning
 
 ## One-line description
 
 An evidence-backed game-market analysis MVP that demonstrates how bounded
 inputs, typed AI boundaries, deterministic analysis, an executive snapshot,
 recommendation candidates, structured analysis-trace and evidence-audit
-exports, and inspectable citations can support a practical research workflow.
+exports, optional feedback source metadata, and inspectable citations can
+support a practical research workflow.
 
 ## Reviewer walkthrough
 
@@ -27,25 +28,28 @@ a scoring product.
 - Workflow design: users can compare the reproducible Hades demo and the
   offline Trails JRPG remake example pack from a Streamlit example selector or
   named CLI example-pack commands, while bounded custom uploads provide starter
-  templates, keep optional project context, and reuse the same validation,
-  competitor matrix, executive-snapshot, recommendation-candidate, and evidence
-  contracts.
+  templates for competitor CSV and feedback TXT/CSV, keep optional project
+  context, and reuse the same validation, competitor matrix, executive-snapshot,
+  recommendation-candidate, and evidence contracts.
 - AI application design: a mock-default provider boundary supports an optional
   OpenAI competitor summary without making credentials or network access a
   requirement.
 - Trust and traceability: stable evidence IDs, citation validation, explicit
-  `analysis/inference` labels, a deterministic executive snapshot,
-  deterministic recommendation candidates, a citation coverage map, structured
-  `executive_snapshot` and `evidence_audit` JSON exports, and schema-versioned
-  outputs make claims inspectable.
+  `analysis/inference` labels, optional feedback source metadata, a
+  deterministic executive snapshot, deterministic recommendation candidates, a
+  citation coverage map, structured `executive_snapshot` and `evidence_audit`
+  JSON exports, and schema-versioned outputs make claims inspectable.
 - Delivery discipline: the project was built as small vertical slices with
   offline tests, typed contracts, code review, and explicit exclusions.
 - Roadmap discipline: Phase 3B-A1 documents a manual research packet format
   contract as planning-only context, keeping packet review separate from
   runtime import, scoring, diagnostics, or representative market claims.
+- Runtime discipline: Phase 3C-A1 implements the first narrow Phase 3 runtime
+  step by preserving manually supplied feedback source metadata without scraping,
+  scoring, packet import, provider expansion, or analyzer changes.
 - Review discipline: Phase 3B-A2 documents an acceptance framework for future
-  slices as planning-only context, keeping review criteria separate from
-  runtime scoring, diagnostics, provider expansion, or schema changes.
+  slices as planning-only context, keeping review criteria separate from runtime
+  scoring, diagnostics, provider expansion, or schema changes.
 
 ## Key trade-off to explain
 
@@ -65,10 +69,10 @@ publishing and market research without turning the workflow into a generic
 chatbot. The Streamlit demo lets reviewers choose either bounded Hades sample
 data or a second offline Trails JRPG remake example pack without manual uploads,
 and the CLI can list and run those same checked-in example packs by stable IDs.
-Custom uploads still expose starter template downloads and explicit CSV/TXT file
-paths. These paths normalize records into stable evidence IDs and produce a cited
-Markdown
-and schema-versioned JSON brief with structured analysis trace metadata. Mock
+Custom uploads still expose starter template downloads and explicit competitor
+CSV plus feedback TXT/CSV file paths. These paths normalize records into stable
+evidence IDs and produce a cited Markdown and schema-versioned JSON `3c.1` brief
+with structured analysis trace metadata and optional feedback source metadata. Mock
 mode is deterministic and offline by default; an optional
 OpenAI provider handles only the competitor-summary step behind the same typed
 interface. A deterministic competitor comparison matrix is derived from

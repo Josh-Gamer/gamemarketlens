@@ -3,9 +3,10 @@
 ## Purpose
 
 This memo defines the post-`v0.5-portfolio-demo` product roadmap and decision
-framework for Phase 3. It is a planning artifact only. It does not implement
-Phase 3 runtime capabilities, change CLI or Streamlit behavior, change report
-output, change JSON schema `2m.1`, or expand provider scope.
+framework for Phase 3. It is primarily a planning artifact; runtime behavior is
+implemented only by separately approved implementation slices. Phase 3C-A1 is
+now the first narrow Phase 3 runtime slice and changes the current JSON schema
+to `3c.1` by preserving optional feedback source metadata.
 
 The goal is to help future ChatGPT, Codex, and editor sessions reason about
 Phase 3 without confusing roadmap direction with current product behavior.
@@ -30,6 +31,21 @@ provider behavior, analyzer behavior, example-pack behavior, custom upload
 behavior, packet import, packet parsing, packet validation, input quality
 scoring, upload diagnostics, dataset readiness scoring, or JSON/schema
 behavior. JSON schema remains `2m.1`.
+
+## Phase 3C-A1 feedback source metadata slice
+
+Phase 3C-A1 is the first approved narrow Track A runtime step. It adds bounded
+player-feedback CSV input support for manually supplied `source_url` and
+`source_type` metadata, preserves the existing feedback TXT path, and updates
+the current JSON export schema to `3c.1` because normalized feedback records can
+now carry optional metadata.
+
+This slice does not add packet import, packet parsing, packet validation, live
+scraping, source credibility scoring, upload diagnostics, dataset readiness
+scoring, provider expansion, analyzer changes, or new analysis categories.
+Feedback metadata remains source metadata on normalized `fb-*` records; `fb-*`
+IDs remain the citation surface for themes, opportunities/risks, recommendation
+candidates, executive snapshot items, and the evidence audit.
 
 ## What v0.5 already proves
 
@@ -107,7 +123,7 @@ Potential planning topics:
 - Acceptance criteria for citation coverage and unresolved citation failures.
 - Review checks for whether claims are labeled as observed fact,
   user-supplied context, or analysis/inference.
-- Regression expectations for Markdown structure, JSON `2m.1` contract fields,
+- Regression expectations for Markdown structure, JSON `3c.1` contract fields,
   `analysis_trace`, `executive_snapshot`, and `evidence_audit`.
 - A reviewer checklist for deciding whether a future Phase 3 slice improved the
   workflow without expanding scope.
@@ -144,7 +160,7 @@ risks should remain deterministic and provider-independent.
 Phase 3B-A1 is the docs/template-only realization of the first Track A planning
 step: manual research packet workflow planning and format hardening. It defines
 a small packet shape, boundary classifications, mapping notes to the existing
-competitor CSV and player-feedback TXT model, and a human review checklist.
+competitor CSV and player-feedback TXT/CSV model, and a human review checklist.
 
 The slice should be judged by whether it makes future manually gathered inputs
 easier to inspect and reuse, not by whether it adds analysis categories or
@@ -157,7 +173,7 @@ slice.
 Phase 3B-A2 is the docs-only realization of the first Track B planning step:
 a reviewer-oriented acceptance framework for future Phase 3 slices. It defines
 practical checks for citation coverage, boundary classifications, Markdown
-structure, JSON `2m.1` export expectations, `analysis_trace`,
+structure, JSON `3c.1` export expectations, `analysis_trace`,
 `executive_snapshot`, `evidence_audit`, runtime boundaries, documentation
 updates, quality gates, and reviewer decisions.
 

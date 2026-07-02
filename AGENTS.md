@@ -539,10 +539,27 @@ justifies the operational and conceptual cost.
   implementation push result: `6491e4f..8857b3a main -> main`. No
   Phase 3B-A2 tag has been created. The latest tagged portfolio-ready release
   remains `v0.5-portfolio-demo`.
+- Phase 3C-A1 implemented on 2026-07-02 in branch
+  `codex/phase-3c-a1-feedback-source-metadata` as a narrow
+  feedback-source-metadata runtime slice. It adds player-feedback CSV support
+  for `source_label,source_url,source_type,feedback`, preserves the existing
+  `<source label><TAB><feedback>` TXT path, preserves stable TXT-derived
+  `fb-*` IDs when metadata is absent, renders optional feedback source metadata
+  in the evidence register, adds a feedback CSV starter template and Streamlit
+  custom upload support, keeps CLI `custom` compatible with TXT or CSV feedback
+  files, and bumps JSON schema to `3c.1`. It does not add scraping, packet
+  import/parsing/validation, source scoring, upload diagnostics, dataset
+  readiness scoring, provider expansion, analyzer changes, new analysis
+  categories, persistence, or production infrastructure. Verification passed
+  with `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 90 passed tests, and
+  `git diff --check`. At this branch handoff, Phase 3C-A1 has not been
+  merged, pushed, or tagged.
+
 
 ## Current approved next slice
 
-No Phase 3 runtime implementation slice is currently approved after Phase 3B-A2.
+No Phase 3 runtime implementation slice is currently approved after Phase 3C-A1.
 Future runtime or implementation work must be scoped and explicitly approved
 before code changes begin. Until a future runtime slice is explicitly scoped
 and approved, keep the offline mock provider as the default and do not add

@@ -24,9 +24,10 @@ approve any deferred Phase 3 capability by documenting how future work should be
 accepted.
 
 The current runtime remains the existing Hades and Trails example-pack paths,
-bounded custom CSV/TXT inputs, deterministic mock-default analysis, optional
+bounded custom competitor CSV plus feedback TXT/CSV inputs, deterministic
+mock-default analysis, optional
 OpenAI competitor-summary provider, Markdown report output, and JSON schema
-`2m.1`.
+`3c.1`.
 
 ## What this framework evaluates
 
@@ -38,7 +39,7 @@ intact:
 - Correct separation between observed source facts, user-supplied project
   context, analyst notes, and analysis/inference outputs.
 - Markdown report structure expectations from the current sample report.
-- JSON `2m.1` export contract expectations unless a future approved slice
+- JSON `3c.1` export contract expectations unless a future approved slice
   explicitly changes the export shape and discusses a schema version change.
 - `analysis_trace` as reproducibility metadata, not evidence.
 - `evidence_audit` as a citation coverage map, not input quality scoring,
@@ -140,10 +141,10 @@ Review Markdown output for the current structure and boundary language:
 - Evidence audit remains a coverage map and does not become scoring,
   diagnostics, or readiness assessment.
 
-Review JSON output against schema `2m.1` unless a future approved slice
+Review JSON output against schema `3c.1` unless a future approved slice
 explicitly changes the export contract:
 
-- `schema_version` remains `2m.1` when the export shape has not changed.
+- `schema_version` remains `3c.1` when the export shape has not changed.
 - `analysis_trace` contains safe reproducibility metadata, not evidence rows.
 - `executive_snapshot` is derived from already validated analysis outputs and
   supporting evidence.
@@ -169,7 +170,7 @@ part of a separately approved runtime slice:
   executive snapshot remain deterministic and provider-independent.
 - Existing Hades and Trails example packs remain reproducible from Streamlit
   and CLI unless a future slice explicitly approves a scoped behavior change.
-- Custom upload remains bounded CSV/TXT input with optional project context and
+- Custom upload remains bounded competitor CSV plus feedback TXT/CSV input with
   starter templates only.
 - Manual research packet documentation remains planning/template-only.
 
@@ -229,7 +230,7 @@ Manual checks:
   provider change, analyzer change, or JSON schema change unless that behavior
   was explicitly implemented and approved.
 - Planning docs remain visibly separate from current runtime docs.
-- JSON schema remains `2m.1` unless the export contract shape changed.
+- JSON schema remains `3c.1` unless the export contract shape changed.
 
 ## Explicit non-goals
 
@@ -273,7 +274,7 @@ This framework does not add or approve:
 Phase 3B-A1 defines the manual research packet format contract in
 `docs/research_packet_format.md`. That document helps humans prepare bounded,
 offline, source-labeled packet material before converting it into the current
-competitor CSV and player-feedback TXT inputs.
+competitor CSV and player-feedback TXT/CSV inputs.
 
 Phase 3B-A2 defines how future reviewers should judge whether Phase 3 work
 preserves evidence, boundary, report/export, runtime, and documentation

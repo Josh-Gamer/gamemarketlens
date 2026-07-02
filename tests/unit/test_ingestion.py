@@ -105,6 +105,90 @@ def test_custom_uploads_accept_supplied_project_context() -> None:
     )
 
 
+def test_custom_feedback_csv_preserves_optional_source_metadata() -> None:
+    competitor_csv, _ = _sample_uploads()
+    feedback_csv = (
+        b"source_label,source_url,source_type,feedback\n"
+        b"CSV review row 1,https://example.com/reviews/1,store review,"
+        b"The combat feels responsive and weapon variety keeps runs interesting.\n"
+    )
+
+    game, competitors, feedback = load_custom_inputs(
+        "Custom Hades",
+        competitor_csv,
+        feedback_csv,
+        competitor_filename="custom.csv",
+        feedback_filename="player_feedback.csv",
+    )
+    project = normalize_inputs(game, competitors, feedback)
+    feedback_record = project.player_feedback[0]
+
+    assert feedback_record.source_label == "CSV review row 1"
+    assert str(feedback_record.source_url) == "https://example.com/reviews/1"
+    assert feedback_record.source_type == "store review"
+    assert feedback_record.text == (
+        "The combat feels responsive and weapon variety keeps runs interesting."
+    )
+    assert feedback_record.evidence_id.startswith("fb-")
+
+
+def test_custom_feedback_csv_blank_optional_metadata_becomes_none() -> None:
+    competitor_csv, _ = _sample_uploads()
+    feedback_csv = (
+        b"source_label,source_url,source_type,feedback\n"
+        b"CSV review row 1,,,The combat feels responsive.\n"
+    )
+
+    _, _, feedback = load_custom_inputs(
+        "Custom Hades",
+        competitor_csv,
+        feedback_csv,
+        competitor_filename="custom.csv",
+        feedback_filename="player_feedback.csv",
+    )
+
+    assert feedback[0].source_url is None
+    assert feedback[0].source_type is None
+
+
+@pytest.mark.parametrize(
+    ("feedback_csv", "expected_error"),
+    [
+        (
+            b"source_url,source_type,feedback\nhttps://example.com,review,Text",
+            "source_label",
+        ),
+        (
+            b"source_label,source_url,source_type\nSource,https://example.com,review",
+            "feedback",
+        ),
+        (
+            b"source_label,source_url,source_type,feedback\n"
+            b",https://example.com,review,Text",
+            "source_label",
+        ),
+        (
+            b"source_label,source_url,source_type,feedback\n"
+            b"Source,https://example.com,review,",
+            "text",
+        ),
+    ],
+)
+def test_custom_feedback_csv_required_fields_are_actionable(
+    feedback_csv: bytes, expected_error: str
+) -> None:
+    competitor_csv, _ = _sample_uploads()
+
+    with pytest.raises(ValueError, match=expected_error):
+        load_custom_inputs(
+            "Custom Hades",
+            competitor_csv,
+            feedback_csv,
+            competitor_filename="custom.csv",
+            feedback_filename="player_feedback.csv",
+        )
+
+
 @pytest.mark.parametrize(
     ("competitor_csv", "expected_error"),
     [

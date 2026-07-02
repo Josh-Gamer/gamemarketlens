@@ -37,7 +37,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     custom_parser = subparsers.add_parser(
         "custom",
-        help="Analyze a bounded custom title, competitor CSV, and feedback TXT.",
+        help="Analyze a bounded custom title, competitor CSV, and feedback TXT or CSV.",
     )
     custom_parser.add_argument(
         "--title",
@@ -79,7 +79,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--feedback",
         required=True,
         type=Path,
-        help="Path to a UTF-8 player-feedback TXT file.",
+        help="Path to a UTF-8 player-feedback TXT or CSV file.",
     )
     _add_output_args(custom_parser)
 
@@ -150,7 +150,7 @@ def _run_sample(args: argparse.Namespace) -> None:
 
 def _run_custom(args: argparse.Namespace) -> None:
     competitor_csv = _read_required_bytes(args.competitors, "competitor CSV")
-    feedback_txt = _read_required_bytes(args.feedback, "player-feedback TXT")
+    feedback_txt = _read_required_bytes(args.feedback, "player-feedback file")
     result = run_custom_analysis(
         project_title=args.title,
         competitor_csv=competitor_csv,

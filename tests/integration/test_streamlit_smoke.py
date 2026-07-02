@@ -21,6 +21,7 @@ TRAILS_EXAMPLE_LABEL = "Trails in the Sky 1st Chapter offline example pack"
 TEMPLATE_DOWNLOAD_LABELS = {
     "Download competitor CSV template",
     "Download player-feedback TXT template",
+    "Download player-feedback CSV template",
 }
 EXPORT_DOWNLOAD_LABELS = {"Export Markdown", "Export JSON"}
 
@@ -53,7 +54,7 @@ def _assert_streamlit_result_sections(app: AppTest) -> None:
 
 def _assert_streamlit_export_contract(result: AnalysisResult) -> None:
     json_export = result.json_export
-    assert '"schema_version": "2m.1"' in json_export
+    assert '"schema_version": "3c.1"' in json_export
     assert '"executive_snapshot": {' in json_export
     assert '"analysis_trace": {' in json_export
     assert '"evidence_audit": [' in json_export
@@ -127,6 +128,9 @@ def _run_custom_app(
     monkeypatch: MonkeyPatch,
     competitor_csv: bytes,
     feedback_txt: bytes,
+    *,
+    feedback_filename: str = "player_feedback.txt",
+    feedback_mime: str = "text/plain",
 ) -> AppTest:
     app = _launch_mock_app(monkeypatch)
     app.radio[0].set_value("Custom upload").run(timeout=10)
@@ -139,7 +143,7 @@ def _run_custom_app(
     )
     app.text_area[0].set_value("What positioning signals should be considered?")
     app.file_uploader[0].set_value(("competitors.csv", competitor_csv, "text/csv"))
-    app.file_uploader[1].set_value(("player_feedback.txt", feedback_txt, "text/plain"))
+    app.file_uploader[1].set_value((feedback_filename, feedback_txt, feedback_mime))
     app.button[0].click().run(timeout=10)
     return app
 
@@ -171,6 +175,46 @@ def test_streamlit_custom_upload_smoke(monkeypatch: MonkeyPatch) -> None:
     assert "## Project context (user-supplied)" in result.markdown
     assert "## Executive snapshot (analysis/inference)" in result.markdown
     assert "## Evidence audit / citation coverage map" in result.markdown
+
+
+def test_streamlit_custom_upload_accepts_feedback_csv(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    competitor_csv = (
+        APP_PATH.parents[3] / "data" / "sample" / "competitors.csv"
+    ).read_bytes()
+    feedback_csv = (
+        b"source_label,source_url,source_type,feedback\n"
+        b"CSV review row 1,https://example.com/reviews/1,store review,"
+        b"Combat feels responsive and weapon variety keeps runs interesting.\n"
+        b"CSV review row 2,,forum excerpt,"
+        b"Dialogue makes failed runs feel like story progress.\n"
+        b"CSV review row 3,https://example.com/reviews/3,,"
+        b"Some upgrade choices were hard to understand during first runs.\n"
+        b"CSV review row 4,,,"
+        b"Repeated rooms became familiar but dialogue kept momentum.\n"
+    )
+
+    app = _run_custom_app(
+        monkeypatch,
+        competitor_csv,
+        feedback_csv,
+        feedback_filename="player_feedback.csv",
+        feedback_mime="text/csv",
+    )
+
+    assert not app.exception
+    assert not app.error
+    _assert_streamlit_result_sections(app)
+    result = app.session_state["analysis_result"]
+    assert result.project.player_feedback[0].source_type == "store review"
+    assert str(result.project.player_feedback[0].source_url) == (
+        "https://example.com/reviews/1"
+    )
+    assert result.project.player_feedback[1].source_url is None
+    assert "Source type: store review" in result.markdown
+    assert "Source URL: https://example.com/reviews/1" in result.markdown
+    _assert_streamlit_export_contract(result)
 
 
 def test_streamlit_custom_upload_handles_no_recommendation_candidates(

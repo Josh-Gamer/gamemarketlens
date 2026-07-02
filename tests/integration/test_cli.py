@@ -212,7 +212,7 @@ def _assert_cli_json_export_contract(payload: dict[str, Any]) -> None:
         "evidence_audit",
         "provider_metadata",
     } <= set(payload)
-    assert payload["schema_version"] == "2m.1"
+    assert payload["schema_version"] == "3c.1"
     assert payload["provider_metadata"] == {
         "provider": "mock",
         "model": payload["competitor_summary"]["model"],
@@ -266,7 +266,7 @@ def test_cli_examples_run_hades_writes_markdown_and_json(
     _assert_cli_markdown_export_contract(markdown)
     _assert_cli_markdown_has_matrix(markdown, payload)
     _assert_cli_json_export_contract(payload)
-    assert payload["schema_version"] == "2m.1"
+    assert payload["schema_version"] == "3c.1"
     assert payload["markdown"] == markdown
 
 
@@ -296,7 +296,7 @@ def test_cli_examples_run_trails_first_chapter_writes_markdown_and_json(
     _assert_cli_markdown_export_contract(markdown)
     _assert_cli_markdown_has_matrix(markdown, payload)
     _assert_cli_json_export_contract(payload)
-    assert payload["schema_version"] == "2m.1"
+    assert payload["schema_version"] == "3c.1"
     assert payload["markdown"] == markdown
 
     game = payload["normalized_inputs"]["game"]
@@ -438,6 +438,67 @@ def test_cli_custom_reuses_existing_analysis_service(
     assert "Player-feedback theme" in markdown
     assert "Recommendation candidate" in markdown
     assert payload["recommendation_candidates"]
+    _assert_cli_json_export_contract(payload)
+    assert payload["markdown"] == markdown
+
+
+def test_cli_custom_accepts_feedback_csv_with_source_metadata(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    feedback_csv = tmp_path / "player_feedback.csv"
+    feedback_csv.write_text(
+        "source_label,source_url,source_type,feedback\n"
+        "CSV review row 1,https://example.com/reviews/1,store review,"
+        "Combat feels responsive and weapon variety keeps runs interesting.\n"
+        "CSV review row 2,,forum excerpt,"
+        "Dialogue makes failed runs feel like story progress.\n"
+        "CSV review row 3,https://example.com/reviews/3,,"
+        "Some upgrade choices were hard to understand during first runs.\n"
+        "CSV review row 4,,,"
+        "Repeated rooms became familiar but dialogue kept momentum.\n",
+        encoding="utf-8",
+    )
+    markdown_out = tmp_path / "custom-csv-feedback.md"
+    json_out = tmp_path / "custom-csv-feedback.json"
+
+    completed = _run_cli(
+        [
+            "custom",
+            "--title",
+            "Custom Hades",
+            "--competitors",
+            str(SAMPLE_DIR / "competitors.csv"),
+            "--feedback",
+            str(feedback_csv),
+            "--markdown-out",
+            str(markdown_out),
+            "--json-out",
+            str(json_out),
+        ],
+        monkeypatch,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    markdown, payload = _load_cli_outputs(markdown_out, json_out)
+    feedback = payload["normalized_inputs"]["player_feedback"]
+    audit_section = markdown[
+        markdown.index("## Evidence audit / citation coverage map") : markdown.index(
+            "## Evidence register"
+        )
+    ]
+
+    assert payload["schema_version"] == "3c.1"
+    assert feedback[0]["source_label"] == "CSV review row 1"
+    assert feedback[0]["source_url"] == "https://example.com/reviews/1"
+    assert feedback[0]["source_type"] == "store review"
+    assert feedback[1]["source_url"] is None
+    assert feedback[2]["source_type"] is None
+    assert "Source type: store review" in markdown
+    assert "Source URL: https://example.com/reviews/1" in markdown
+    assert "https://example.com/reviews/1" not in audit_section
+    _assert_cli_markdown_export_contract(markdown)
+    _assert_cli_markdown_has_matrix(markdown, payload)
     _assert_cli_json_export_contract(payload)
     assert payload["markdown"] == markdown
 
