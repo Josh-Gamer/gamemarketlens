@@ -12,6 +12,11 @@ exports, and inspectable citations can support a practical research workflow.
 Use the [portfolio demo walkthrough](demo_walkthrough.md) for a short GitHub
 review or interview path through the current offline demo.
 
+For optional Phase 3 planning context, use the
+[manual research packet format contract](research_packet_format.md). It explains
+how future human-prepared source notes could map to the existing bounded input
+workflow, but it is not current Streamlit, CLI, importer, or schema behavior.
+
 ## What this project demonstrates
 
 - Product judgment: the scope targets a concrete game publishing and market
@@ -32,6 +37,9 @@ review or interview path through the current offline demo.
   outputs make claims inspectable.
 - Delivery discipline: the project was built as small vertical slices with
   offline tests, typed contracts, code review, and explicit exclusions.
+- Roadmap discipline: Phase 3B-A1 documents a manual research packet format
+  contract as planning-only context, keeping packet review separate from
+  runtime import, scoring, diagnostics, or representative market claims.
 
 ## Key trade-off to explain
 

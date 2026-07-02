@@ -32,6 +32,11 @@ existing `v0.5-portfolio-demo` behavior, not a new runtime capability.
    delivery layers over one shared analysis service.
 5. Use the CLI commands below to confirm the named Hades and Trails example
    packs can be reproduced from the same service path.
+6. Optional planning context: review the
+   [manual research packet format contract](research_packet_format.md) to see
+   how future human-prepared source notes could map to the existing CSV/TXT
+   workflow. This is not part of the current demo path and does not add packet
+   import in Streamlit or CLI.
 
 ## Streamlit demo path
 
@@ -114,6 +119,11 @@ recommendation candidates, or the executive snapshot.
 
 ## What this project intentionally does not do
 
+The manual research packet format contract is optional reviewer reading for
+Phase 3 planning. It does not change the current Streamlit or CLI demo path and
+does not add input quality scoring, upload diagnostics, validation scoring, or
+dataset readiness scoring.
+
 The current demo does not include LangGraph, LangChain, LlamaIndex, a vector
 database, FastAPI, Docker, live scraping, production deployment, multi-user
 auth, background jobs, project persistence, input quality scoring, upload
@@ -155,5 +165,7 @@ Manual review checks:
 - The walkthrough does not imply live scraping, market sizing, GTM strategy,
   localization advice, production deployment, persistence, upload diagnostics,
   or dataset readiness scoring.
+- The research packet format contract is described as planning/template-only,
+  not as current packet import or runtime behavior.
 - `PROJECT_HANDOFF.md` and `AGENTS.md` do not claim Phase 2T commit, merge,
   push, or tag completion before those actions happen.

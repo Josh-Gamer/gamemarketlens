@@ -217,16 +217,34 @@ Completed milestones:
   `5ec83a50eee9938cf2c76745118f877606fd8049`. Phase 3A has been
   fast-forward merged into `main` and pushed to `origin/main`; push result:
   `53b3c67..5ec83a5 main -> main`. No Phase 3A tag has been created.
+- **Phase 3B-A1:** docs/template-only manual research packet format contract
+  for future human-prepared, bounded, offline, source-labeled inputs. It adds
+  `docs/research_packet_format.md` and light links/status wording in README,
+  Phase 3 planning, architecture, positioning, demo walkthrough, governance,
+  and handoff docs. It distinguishes observed source facts, user-supplied
+  project context, analyst notes, and analysis/inference outputs; maps packet
+  notes to the existing competitor CSV and player-feedback TXT workflow; and
+  includes a human review checklist that is not input quality scoring, upload
+  diagnostics, validation scoring, or dataset readiness scoring. It changes no
+  runtime behavior, CLI behavior, Streamlit behavior, report output,
+  JSON/schema behavior, provider behavior, deterministic analyzer behavior,
+  example-pack behavior, custom upload behavior, Python source code, or tests.
+  JSON schema remains `2m.1`. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 80 passed tests,
+  and `git diff --check`. Phase 3B-A1 is implemented locally in this
+  worktree; no commit, merge, push, or tag has been performed for this slice.
 
 ### Current approved next slice
 
-No Phase 3 runtime implementation slice is currently approved after Phase 3A.
-Future runtime or implementation work must be scoped and explicitly approved
-before code changes begin. Phase 3A is planning only; it does not approve
-live scraping, production deployment, persistence, market sizing, GTM
-strategy, localization advice, full strategy recommendations, upload
-diagnostics, input quality scoring, dataset readiness scoring, provider
-expansion, schema changes, or deferred runtime capabilities.
+No Phase 3 runtime implementation slice is currently approved after Phase
+3B-A1. Future runtime or implementation work must be scoped and explicitly
+approved before code changes begin. Phase 3B-A1 is docs/template-only; it does
+not approve live scraping, production deployment, persistence, market sizing,
+GTM strategy, localization advice, full strategy recommendations, upload
+diagnostics, input quality scoring, dataset readiness scoring, packet import,
+packet parsing, packet validation, provider expansion, schema changes, or
+deferred runtime capabilities.
 
 Known tags:
 
@@ -813,7 +831,7 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No Phase 3 runtime implementation slice is currently approved after Phase 3A.
+No Phase 3 runtime implementation slice is currently approved after Phase 3B-A1.
 Future runtime or implementation work must be scoped and explicitly approved
 before code changes begin.
 
@@ -953,5 +971,20 @@ A future session should establish these facts before proposing work:
   `docs/phase3_planning.md`, updates README/handoff/governance docs, keeps
   runtime behavior unchanged, and keeps JSON schema `2m.1`. No Phase 3A tag
   has been created. No Phase 3 runtime implementation slice is currently
-  approved after Phase 3A.
+  approved after Phase 3B-A1.
+- Phase 3B-A1 manual research packet format contract is implemented locally in
+  the current worktree as docs/template-only planning. It adds
+  `docs/research_packet_format.md` and light documentation references/status
+  notes, maps human-prepared packet notes to the existing competitor CSV and
+  player-feedback TXT model, distinguishes observed source facts, user-supplied
+  project context, analyst notes, and analysis/inference outputs, and keeps the
+  checklist separate from input quality scoring, upload diagnostics, validation
+  scoring, and dataset readiness scoring. It changes no runtime behavior, CLI
+  behavior, Streamlit behavior, report output, JSON/schema behavior, provider
+  behavior, analyzer behavior, Python source code, or tests. JSON schema
+  remains `2m.1`. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 80 passed tests,
+  and `git diff --check`. No Phase 3B-A1 commit, merge, push, or tag has been
+  performed yet.
 - Planned or deferred capabilities must not be presented as implemented.

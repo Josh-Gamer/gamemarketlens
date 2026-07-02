@@ -10,6 +10,16 @@ output, change JSON schema `2m.1`, or expand provider scope.
 The goal is to help future ChatGPT, Codex, and editor sessions reason about
 Phase 3 without confusing roadmap direction with current product behavior.
 
+## Phase 3B-A1 docs/template slice
+
+Phase 3B-A1 documents the manual research packet format contract in
+[docs/research_packet_format.md](research_packet_format.md). This is a
+planning/template-only artifact for human-prepared, bounded, offline,
+source-labeled packets. It does not add packet import, parsing, validation
+scoring, upload diagnostics, dataset readiness scoring, Streamlit behavior, CLI
+behavior, report output, provider behavior, analyzer behavior, or JSON/schema
+behavior. JSON schema remains `2m.1`.
+
 ## What v0.5 already proves
 
 `v0.5-portfolio-demo` already proves a bounded, offline, evidence-backed
@@ -113,20 +123,18 @@ future approved slice explicitly changes that boundary. Recommendation
 candidates, the executive snapshot, player-feedback themes, opportunities, and
 risks should remain deterministic and provider-independent.
 
-## Recommended first future implementation slice
+## Phase 3B-A1 format-contract slice
 
-The recommended first future Phase 3 implementation slice is manual research
-packet workflow planning and format hardening.
+Phase 3B-A1 is the docs/template-only realization of the first Track A planning
+step: manual research packet workflow planning and format hardening. It defines
+a small packet shape, boundary classifications, mapping notes to the existing
+competitor CSV and player-feedback TXT model, and a human review checklist.
 
-A future approved slice should probably define a small, documented manual
-research packet shape and show how it maps into the existing bounded input
-model. It should keep the workflow manual, offline, and evidence-backed. It
-should avoid live scraping, production infrastructure, broad agent frameworks,
-or any new claim that the supplied packet is representative market research.
-
-The first slice should be judged by whether it makes future manually gathered
-inputs easier to inspect and reuse, not by whether it adds more analysis
-categories.
+The slice should be judged by whether it makes future manually gathered inputs
+easier to inspect and reuse, not by whether it adds analysis categories or
+runtime behavior. Any future packet importer, parser, validator, diagnostics,
+scoring, or UI/CLI support still requires a separate approved implementation
+slice.
 
 ## Explicit non-goals
 

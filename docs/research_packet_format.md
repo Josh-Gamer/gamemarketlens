@@ -1,0 +1,225 @@
+# Manual research packet format contract
+
+## Purpose
+
+This document is the Phase 3B-A1 manual research packet format contract. It is
+a planning and template artifact only. It does not implement a packet importer,
+parser, validator, Streamlit flow, CLI command, report section, JSON field, or
+provider behavior.
+
+The current runtime behavior remains the existing bounded input workflow:
+competitor CSV records, player-feedback TXT lines, optional project context
+fields, deterministic analysis, Markdown output, and JSON schema `2m.1`.
+
+The goal of this packet format is to make future manually gathered inputs
+easier to inspect, reuse, and review before a human converts them into the
+existing bounded CSV/TXT inputs. It is not live scraping, automated market
+research, representative market data, input quality scoring, upload diagnostics,
+validation scoring, or dataset readiness scoring.
+
+## Packet principles
+
+- Keep the packet human-prepared, bounded, offline, source-labeled, and
+  reviewable.
+- Preserve where each excerpt or source note came from before it is mapped into
+  the current input files.
+- Separate observed source facts, user-supplied project context, analyst notes,
+  and analysis/inference outputs.
+- Treat small packets as illustrative supplied inputs, not representative
+  market research.
+- Keep analyst notes outside observed facts unless a note is backed by a
+  specific source label and excerpt.
+- Do not add runtime capability by documenting the packet. A future approved
+  implementation slice would be required before any importer or UI/CLI support
+  exists.
+
+## Recommended packet sections
+
+### 1. Packet header
+
+Use the header for basic review metadata, not market evidence.
+
+Recommended fields:
+
+| Field | Classification | Notes |
+| --- | --- | --- |
+| `packet_title` | analyst note | Short working title for the packet. |
+| `prepared_by` | analyst note | Human owner or reviewer. |
+| `prepared_on` | analyst note | Date the packet was assembled. |
+| `packet_scope` | analyst note | What the packet is meant to cover and what it excludes. |
+| `intended_runtime_path` | analyst note | For example, existing custom CSV/TXT upload or CLI `custom`; this is not a new runtime path. |
+
+### 2. Project context supplied by user
+
+These fields describe the user's analysis frame. They are not observed market
+facts and should not be cited as evidence for competitor or player claims.
+
+Recommended fields:
+
+| Field | Classification | Current mapping |
+| --- | --- | --- |
+| `target_game_or_concept` | user-supplied project context | Existing custom title / `GameInput` title. |
+| `target_market` | user-supplied project context | Existing optional target market field. |
+| `platforms` | user-supplied project context | Existing optional platforms field. |
+| `genre` | user-supplied project context | Existing optional genre field. |
+| `audience` | user-supplied project context | Existing optional audience field. |
+| `business_question` | user-supplied project context | Existing optional business question field. |
+| `context_notes` | analyst note | Review-only notes; do not map as observed facts. |
+
+### 3. Competitor source notes
+
+Use one row per competitor source note or curated competitor record. A human can
+later summarize these notes into the current competitor CSV format.
+
+Recommended fields:
+
+| Field | Classification | Current mapping |
+| --- | --- | --- |
+| `competitor_name` | observed source fact when source-backed | Maps to CSV `name`. |
+| `genre` | observed source fact when source-backed | Maps to CSV `genre`. |
+| `platforms` | observed source fact when source-backed | Maps to CSV `platforms`, with semicolons between values. |
+| `positioning` | observed source fact when source-backed | Maps to CSV `positioning`; should be concise and source-backed. |
+| `differentiators` | observed source fact when source-backed | Maps to CSV `differentiators`, with semicolons between values. |
+| `source_label` | source metadata | Maps to CSV `source_label`; keep it stable and human-readable. |
+| `source_url` | source metadata | Maps to CSV `source_url` when available. |
+| `excerpt` | observed source fact when quoted or tightly paraphrased | Review support for the CSV row; not a separate current CSV field. |
+| `analyst_notes` | analyst note | Keep separate from observed fields; not evidence by itself. |
+
+Do not use analyst notes to fill missing competitor facts. If a source does not
+support a field, leave the future CSV value empty only if the current runtime
+path allows it, or exclude the row until a source-backed value exists.
+
+### 4. Player feedback and review excerpts
+
+Use one row per bounded excerpt. A human can later convert reviewed excerpts
+into the current player-feedback TXT format:
+
+```text
+<source label><TAB><feedback excerpt>
+```
+
+Recommended fields:
+
+| Field | Classification | Current mapping |
+| --- | --- | --- |
+| `source_label` | source metadata | Maps to the TXT source label before the tab. |
+| `source_url` | source metadata | Keep in the packet for review. The current TXT input has no separate URL field. |
+| `excerpt` | observed source fact | Maps to the TXT feedback excerpt after the tab. |
+| `excerpt_context` | analyst note | Optional short context for human review; do not mix into the excerpt unless it was source text. |
+| `analyst_notes` | analyst note | Review-only interpretation or caveat; not observed feedback. |
+
+Do not pre-label feedback sentiment as a runtime fact. The current product's
+theme and sentiment labels are deterministic `analysis/inference` outputs
+created after ingestion.
+
+### 5. Source label register
+
+Keep a simple register of labels used in the packet. Labels should be stable,
+human-readable, and unique within the packet.
+
+Recommended fields:
+
+| Field | Classification | Notes |
+| --- | --- | --- |
+| `source_label` | source metadata | The label used in competitor rows or feedback rows. |
+| `source_type` | source metadata | For example, official page, store page, review excerpt, forum note, analyst interview note. |
+| `source_url` | source metadata | Supplied URL when available. |
+| `accessed_or_recorded_on` | analyst note | Useful for human review; not used by current runtime. |
+| `reuse_notes` | analyst note | Any reason the source should or should not be converted into CSV/TXT input. |
+
+The runtime will still generate normalized `cmp-*` and `fb-*` IDs after the
+current CSV/TXT inputs are loaded. Packet source labels are review metadata, not
+runtime evidence IDs.
+
+### 6. Analyst notes and exclusions
+
+Analyst notes can explain human judgment, uncertainty, rejected rows, or
+follow-up questions. They must not be treated as observed market facts unless
+they are tied to a specific source label and source-backed excerpt.
+
+Useful note types:
+
+- `included_reason`: why a source or excerpt is useful for the bounded packet.
+- `excluded_reason`: why a source or excerpt should not be converted into
+  current inputs.
+- `open_question`: a follow-up question for future research.
+- `normalization_note`: how a human plans to map source text into the existing
+  CSV/TXT shape.
+
+These notes are review aids only. They are not validation scoring, input quality
+scoring, upload diagnostics, or dataset readiness assessment.
+
+## Boundary classification
+
+| Category | Meaning | Can map to current inputs? | Can be cited as observed fact? |
+| --- | --- | --- | --- |
+| Observed source facts | Source-backed competitor facts or player-feedback excerpts. | Yes, through competitor CSV rows or feedback TXT lines. | Yes, after normalization assigns `cmp-*` or `fb-*` evidence IDs. |
+| User-supplied project context | The user's target market, platforms, genre, audience, and business question. | Yes, through existing project context fields. | No. It scopes analysis but is not market evidence. |
+| Analyst notes | Human comments, caveats, mapping decisions, exclusions, and follow-up questions. | No direct current mapping. | No, unless rewritten as a source-backed observed field. |
+| Analysis/inference outputs | Themes, sentiment labels, opportunities, risks, recommendation candidates, and executive snapshot items produced by the app. | No. These are generated after current inputs are processed. | No. They remain labeled `analysis/inference`. |
+
+## Mapping to the existing bounded input workflow
+
+The packet is a preparation layer for humans. The current app still accepts only
+the existing input surfaces:
+
+- Competitor CSV with:
+
+```text
+name,genre,platforms,positioning,differentiators,source_label,source_url
+```
+
+- Player-feedback TXT with one feedback excerpt per line:
+
+```text
+<source label><TAB><feedback excerpt>
+```
+
+Recommended conversion rules:
+
+- Map only source-backed competitor facts into CSV fields.
+- Map only bounded player-feedback excerpts into TXT lines.
+- Keep source labels stable enough for human review, even though runtime
+  evidence IDs are generated separately.
+- Keep analyst notes, review decisions, and open questions outside the CSV/TXT
+  files unless a future approved slice defines a new importer or schema.
+- Do not add source URLs to the current feedback TXT as if a separate feedback
+  URL field exists. Keep them in the packet for human review.
+- Do not claim the packet changes Markdown report output or JSON schema
+  behavior. Schema remains `2m.1`.
+
+## Human review checklist
+
+Use this checklist before converting a packet into current CSV/TXT inputs.
+
+- The packet is small enough to inspect manually.
+- Every competitor record has a source label and, where available, a supplied
+  URL.
+- Every player-feedback excerpt has a source label and a bounded excerpt.
+- Source-backed facts are separated from user-supplied project context.
+- Analyst notes are separated from observed facts and feedback excerpts.
+- No analyst note is treated as observed market evidence.
+- Any excluded source or excerpt has a short human-readable reason.
+- The packet does not claim representative market coverage.
+- The packet does not include live scraping results presented as automatic
+  collection by the app.
+- The packet does not include credentials, private account data, or sensitive
+  personal data.
+- The packet checklist is used for human review only, not input quality scoring,
+  upload diagnostics, validation scoring, or dataset readiness scoring.
+- The converted CSV/TXT files still follow the current custom upload format.
+
+## Explicit non-goals
+
+This format contract does not add or approve:
+
+- Packet import in Streamlit or CLI.
+- Parser, importer, validator, diagnostics, readiness scoring, or quality
+  scoring.
+- Live scraping or automated market research.
+- Representative market sizing or revenue forecasting.
+- GTM strategy, localization advice, launch guidance, or full strategy
+  recommendations.
+- Project persistence or production deployment.
+- LangGraph, LangChain, LlamaIndex, vector database, FastAPI, or Docker.
+

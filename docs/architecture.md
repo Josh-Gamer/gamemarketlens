@@ -35,6 +35,15 @@ parity with `examples list` and `examples run <id>` over the same registry. The
 JSON export schema remains `2m.1`; no pipeline, provider, analyzer, or JSON
 export contract changed.
 
+## Phase 3B-A1 planning artifact
+
+[docs/research_packet_format.md](research_packet_format.md) defines a manual
+research packet format contract for future human-prepared source notes, review
+checklists, and mapping notes. It is documentation only. It is not shown in the
+runtime workflow because the current app does not import packet files, parse a
+packet schema, score input quality, run upload diagnostics, assess dataset
+readiness, change report output, or change JSON schema `2m.1`.
+
 ## Why not a larger AI stack?
 
 Phase 2M intentionally uses plain Python orchestration instead of LangChain,
@@ -258,6 +267,9 @@ template download controls, and the Markdown/JSON export controls in default
 mock mode.
 
 ## Explicit non-goals
+
+Phase 3B-A1 manual research packet documentation is a planning artifact, not a
+new runtime input surface.
 
 The current implementation does not include full project creation forms, local
 project persistence, full strategy recommendations, GTM strategy, localization

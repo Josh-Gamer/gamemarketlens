@@ -501,9 +501,24 @@ justifies the operational and conceptual cost.
   implementation push result: `53b3c67..5ec83a5 main -> main`. No
   Phase 3A tag has been created.
 
+- Phase 3B-A1 completed locally on 2026-07-02 as a docs/template-only manual
+  research packet format contract slice. Phase 3B-A1 adds
+  `docs/research_packet_format.md` and light documentation links/status notes
+  that define a human-prepared, bounded, offline, source-labeled packet shape,
+  boundary classifications, mapping notes to the existing competitor CSV /
+  player-feedback TXT model, and a human review checklist. It changes no
+  runtime behavior, CLI behavior, Streamlit behavior, report output,
+  JSON/schema behavior, provider behavior, deterministic analyzer rules,
+  example-pack behavior, custom upload behavior, Python source code, or tests.
+  JSON schema remains `2m.1`. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 80 passed tests,
+  and `git diff --check`. No commit, merge, push, or tag has been
+  performed for Phase 3B-A1 in this local worktree.
+
 ## Current approved next slice
 
-No Phase 3 runtime implementation slice is currently approved after Phase 3A.
+No Phase 3 runtime implementation slice is currently approved after Phase 3B-A1.
 Future runtime or implementation work must be scoped and explicitly approved
 before code changes begin. Until a future runtime slice is explicitly scoped
 and approved, keep the offline mock provider as the default and do not add
@@ -511,5 +526,5 @@ LangGraph, LangChain, LlamaIndex, vector databases, FastAPI, Docker, live
 scraping, production deployment, multi-user auth, background jobs,
 persistence, input quality scoring, upload quality diagnostics, dataset
 readiness scoring, full strategy recommendations, GTM strategy, localization
-advice, market sizing, revenue forecasting, launch guidance, or other
-deferred capabilities.
+advice, market sizing, revenue forecasting, launch guidance, packet import,
+packet parsing, packet validation, or other deferred capabilities.

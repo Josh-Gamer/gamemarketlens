@@ -83,12 +83,18 @@ as structured JSON without adding analysis claims or evidence rows.
 - [Read the sample Markdown report](docs/sample_report.md)
 - [Review the current architecture](docs/architecture.md)
 - [Review the interview positioning and FAQ](docs/project-positioning.md)
+- [Review the manual research packet format contract](docs/research_packet_format.md)
+  as Phase 3 planning context. It is not a current packet importer or runtime
+  workflow.
 
 ## Roadmap planning
 
 - [Review the Phase 3 planning memo](docs/phase3_planning.md) for the
   post-`v0.5` product roadmap and decision framework. This is planning only,
   not current runtime behavior.
+- [Review the manual research packet format contract](docs/research_packet_format.md)
+  for the Phase 3B-A1 docs/template-only packet shape. This is planning only;
+  Streamlit and CLI do not currently import packet files.
 
 ## Features
 
@@ -328,3 +334,6 @@ vector databases, FastAPI, Docker, live scraping, input quality scoring, full
 strategy recommendations, GTM strategy, localization advice, market sizing,
 production deployment, background jobs, and multi-user authentication. Those are
 not implied by the repository name or the longer-term MVP planning notes.
+The manual research packet format contract is a planning/template document for
+human-prepared inputs; it does not add packet import, parsing, validation
+scoring, upload diagnostics, dataset readiness scoring, or schema changes.
