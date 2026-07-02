@@ -450,9 +450,30 @@ justifies the operational and conceptual cost.
   `git diff --check`. No Phase 2R tag has been created. The latest tagged
   portfolio-ready release remains `v0.4-opportunities-risks`.
 
+- Phase 2S completed on 2026-07-02 in branch
+  `codex/phase-2s-report-export-contract-hardening`: report/export contract
+  hardening for the existing Hades and Trails example-pack paths. Phase 2S adds
+  automated Markdown structure, boundary/disclaimer, JSON schema `2m.1`,
+  `analysis_trace`, `executive_snapshot`, `evidence_audit`, citation-resolution,
+  secret-field, and mock/offline regression coverage in
+  `tests/integration/test_report_export_contract.py`. Phase 2S changes no
+  runtime behavior, CLI behavior, Streamlit behavior, report output,
+  JSON/schema behavior, provider behavior, or analyzer rules. Phase 2S
+  implementation commit:
+  `62d23aa36e47d0ab395ee9970b5b42fa76e5badb`. Phase 2S has been
+  fast-forward merged into `main` and pushed to `origin/main`; implementation
+  push result: `4abd2ae..62d23aa main -> main`. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 80 passed tests, and
+  `git diff --check`. At the time of this post-push status update, local
+  `main` and `origin/main` both pointed to
+  `62d23aa36e47d0ab395ee9970b5b42fa76e5badb` before the docs/status
+  correction commit. No Phase 2S tag has been created. The latest tagged
+  portfolio-ready release remains `v0.4-opportunities-risks`.
+
 ## Current approved next slice
 
-No additional implementation slice is currently approved after Phase 2R.
+No additional implementation slice is currently approved after Phase 2S.
 
 Until another slice is explicitly approved, keep the offline mock provider as
 the default and do not add input quality scoring, upload quality diagnostics,

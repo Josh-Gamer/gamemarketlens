@@ -170,6 +170,19 @@ Completed milestones:
   `origin/main`; implementation push result:
   `9e153fa..09be8d9 main -> main`. No Phase 2R tag has been created.
 
+- **Phase 2S:** Report/export contract hardening for the existing Hades and
+  Trails example-pack paths. Phase 2S adds automated Markdown structure,
+  boundary/disclaimer, JSON schema `2m.1`, `analysis_trace`,
+  `executive_snapshot`, `evidence_audit`, citation-resolution, secret-field,
+  and mock/offline regression coverage in
+  `tests/integration/test_report_export_contract.py`. Phase 2S changes no
+  runtime behavior, CLI behavior, Streamlit behavior, report output,
+  JSON/schema behavior, provider behavior, or analyzer rules. Phase 2S
+  implementation commit: `62d23aa36e47d0ab395ee9970b5b42fa76e5badb`.
+  Phase 2S has been fast-forward merged into `main` and pushed to
+  `origin/main`; implementation push result:
+  `4abd2ae..62d23aa main -> main`. No Phase 2S tag has been created.
+
 Known tags:
 
 - `v0.1-mvp`
@@ -306,6 +319,36 @@ boundaries. Phase 2R implementation commit:
 `09be8d988ef0c5bb9556f60075c8004417949d6e`. Phase 2R has been fast-forward
 merged into `main` and pushed to `origin/main`; implementation push result:
 `9e153fa..09be8d9 main -> main`. No Phase 2R tag has been created. The latest
+tagged portfolio-ready release remains `v0.4-opportunities-risks`.
+
+Phase 2S is complete in branch
+`codex/phase-2s-report-export-contract-hardening` as a report/export contract
+hardening slice. It adds `tests/integration/test_report_export_contract.py`
+with service-level Hades and Trails example-pack regression coverage for
+Markdown section order, required boundary/disclaimer language, JSON schema
+`2m.1`, top-level `analysis_trace`, `executive_snapshot`, and `evidence_audit`,
+resolved `cmp-*` / `fb-*` citations, recommendation-candidate and
+executive-snapshot citation resolution, mock/offline metadata, and absence of
+obvious secret-bearing export fields. It changes no runtime behavior, CLI
+behavior, Streamlit behavior, report output, JSON/schema behavior, provider
+behavior, or analyzer rules. Phase 2S implementation commit:
+`62d23aa36e47d0ab395ee9970b5b42fa76e5badb`. Phase 2S has been fast-forward
+merged into `main` and pushed to `origin/main`; implementation push result:
+`4abd2ae..62d23aa main -> main`. At the time of this post-push status update,
+local `main` and `origin/main` both pointed to
+`62d23aa36e47d0ab395ee9970b5b42fa76e5badb` before the docs/status correction
+commit. No Phase 2S tag has been created. The latest tagged portfolio-ready
+release remains `v0.4-opportunities-risks`.
+
+Phase 2S pre-commit and post-merge verification passed on 2026-07-02 with
+`python -m ruff format --check .`, `python -m ruff check .`,
+`python -m mypy src`, `python -m pytest` reporting 80 passed tests, and
+`git diff --check`. Targeted pre-commit verification also passed with
+`python -m pytest tests/integration/test_report_export_contract.py` reporting
+4 passed tests and `python -m pytest tests/integration/test_cli.py` reporting
+9 passed tests. Phase 2S has been fast-forward merged into `main` and pushed to
+`origin/main`; implementation push result:
+`4abd2ae..62d23aa main -> main`. No Phase 2S tag has been created. The latest
 tagged portfolio-ready release remains `v0.4-opportunities-risks`.
 
 Confirm current Git branch and tag state separately in each future session.
@@ -717,7 +760,7 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No implementation slice after Phase 2R is currently approved. Future work must
+No implementation slice after Phase 2S is currently approved. Future work must
 be scoped and explicitly approved before code changes begin.
 
 ## Interview positioning
@@ -818,6 +861,13 @@ A future session should establish these facts before proposing work:
   `examples run hades`, and `examples run trails-first-chapter`, reuses
   `examples.py`, preserves `sample`/`custom`, keeps Streamlit behavior
   unchanged, and keeps JSON schema `2m.1`. No Phase 2R tag has been created.
+- Phase 2S report/export contract hardening is complete, fast-forward merged
+  into `main`, and pushed to `origin/main`. Implementation commit:
+  `62d23aa36e47d0ab395ee9970b5b42fa76e5badb`; implementation push result:
+  `4abd2ae..62d23aa main -> main`. It adds
+  `tests/integration/test_report_export_contract.py` for Hades and Trails
+  Markdown/JSON contract regression coverage, keeps runtime behavior
+  unchanged, and keeps JSON schema `2m.1`. No Phase 2S tag has been created.
 - Streamlit defaults to **Example pack** mode with **Hades bundled sample**
   selected, also exposes the checked-in Trails offline example pack, and supports
   bounded custom uploads with optional project context fields and starter
@@ -831,5 +881,5 @@ A future session should establish these facts before proposing work:
   provider-independent.
 - Schema version is `2m.1`.
 - Tests must remain offline.
-- No later implementation slice after Phase 2R is approved by default.
+- No later implementation slice after Phase 2S is approved by default.
 - Planned or deferred capabilities must not be presented as implemented.
