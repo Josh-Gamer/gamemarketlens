@@ -305,8 +305,8 @@ with fake clients and structured-output fixtures.
 
 The bundled Hades sample and Trails JRPG remake example pack are illustrative
 offline inputs, and custom uploads remain bounded user-supplied datasets; none
-should be treated as live research or statistically representative.
-market research. Player themes use fixed English keyword rules and should be
+should be treated as live research or statistically representative market
+research. Player themes use fixed English keyword rules and should be
 read as reproducible analysis signals, not market measurements. Opportunity/risk
 findings, recommendation candidates, and the executive snapshot are bounded
 deterministic analysis/inference; they are not GTM strategy, localization

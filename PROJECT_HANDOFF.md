@@ -181,7 +181,12 @@ Completed milestones:
   implementation commit: `62d23aa36e47d0ab395ee9970b5b42fa76e5badb`.
   Phase 2S has been fast-forward merged into `main` and pushed to
   `origin/main`; implementation push result:
-  `4abd2ae..62d23aa main -> main`. No Phase 2S tag has been created.
+  `4abd2ae..62d23aa main -> main`. Phase 2S docs/status correction commit
+  and latest `main` before this release-polish pass:
+  `19b64f6a6a09917a81d2b64ec9b5ab7329d4d20c`; docs/status push result:
+  `62d23aa..19b64f6 main -> main`. Verification passed with 80 tests; JSON
+  schema remains `2m.1`. No Phase 2S tag has been created. The latest tagged
+  portfolio-ready release remains `v0.4-opportunities-risks`.
 
 Known tags:
 
@@ -334,11 +339,12 @@ behavior, Streamlit behavior, report output, JSON/schema behavior, provider
 behavior, or analyzer rules. Phase 2S implementation commit:
 `62d23aa36e47d0ab395ee9970b5b42fa76e5badb`. Phase 2S has been fast-forward
 merged into `main` and pushed to `origin/main`; implementation push result:
-`4abd2ae..62d23aa main -> main`. At the time of this post-push status update,
-local `main` and `origin/main` both pointed to
-`62d23aa36e47d0ab395ee9970b5b42fa76e5badb` before the docs/status correction
-commit. No Phase 2S tag has been created. The latest tagged portfolio-ready
-release remains `v0.4-opportunities-risks`.
+`4abd2ae..62d23aa main -> main`. Phase 2S docs/status correction commit and
+latest `main` before this release-polish pass:
+`19b64f6a6a09917a81d2b64ec9b5ab7329d4d20c`; docs/status push result:
+`62d23aa..19b64f6 main -> main`. JSON schema remains `2m.1`. No Phase 2S tag
+has been created. The latest tagged portfolio-ready release remains
+`v0.4-opportunities-risks`.
 
 Phase 2S pre-commit and post-merge verification passed on 2026-07-02 with
 `python -m ruff format --check .`, `python -m ruff check .`,
@@ -346,9 +352,9 @@ Phase 2S pre-commit and post-merge verification passed on 2026-07-02 with
 `git diff --check`. Targeted pre-commit verification also passed with
 `python -m pytest tests/integration/test_report_export_contract.py` reporting
 4 passed tests and `python -m pytest tests/integration/test_cli.py` reporting
-9 passed tests. Phase 2S has been fast-forward merged into `main` and pushed to
-`origin/main`; implementation push result:
-`4abd2ae..62d23aa main -> main`. No Phase 2S tag has been created. The latest
+9 passed tests. Phase 2S docs/status correction commit:
+`19b64f6a6a09917a81d2b64ec9b5ab7329d4d20c`; docs/status push result:
+`62d23aa..19b64f6 main -> main`. No Phase 2S tag has been created. The latest
 tagged portfolio-ready release remains `v0.4-opportunities-risks`.
 
 Confirm current Git branch and tag state separately in each future session.
@@ -465,7 +471,7 @@ deterministic recommendation-candidate analysis, deterministic executive-snapsho
 derivation, citation coverage rendering, report rendering, and export remain
 separate modules with typed boundaries.
 
-See [docs/architecture.md](docs/architecture.md) for the current Phase 2R flow.
+See [docs/architecture.md](docs/architecture.md) for the current runtime flow.
 
 ## What is not implemented
 
@@ -760,8 +766,8 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No implementation slice after Phase 2S is currently approved. Future work must
-be scoped and explicitly approved before code changes begin.
+No additional implementation slice is currently approved after Phase 2S. Future
+work must be scoped and explicitly approved before code changes begin.
 
 ## Interview positioning
 
@@ -864,10 +870,13 @@ A future session should establish these facts before proposing work:
 - Phase 2S report/export contract hardening is complete, fast-forward merged
   into `main`, and pushed to `origin/main`. Implementation commit:
   `62d23aa36e47d0ab395ee9970b5b42fa76e5badb`; implementation push result:
-  `4abd2ae..62d23aa main -> main`. It adds
+  `4abd2ae..62d23aa main -> main`. Phase 2S docs/status correction commit:
+  `19b64f6a6a09917a81d2b64ec9b5ab7329d4d20c`; docs/status push result:
+  `62d23aa..19b64f6 main -> main`. It adds
   `tests/integration/test_report_export_contract.py` for Hades and Trails
   Markdown/JSON contract regression coverage, keeps runtime behavior
   unchanged, and keeps JSON schema `2m.1`. No Phase 2S tag has been created.
+  The latest tagged portfolio-ready release remains `v0.4-opportunities-risks`.
 - Streamlit defaults to **Example pack** mode with **Hades bundled sample**
   selected, also exposes the checked-in Trails offline example pack, and supports
   bounded custom uploads with optional project context fields and starter
@@ -881,5 +890,5 @@ A future session should establish these facts before proposing work:
   provider-independent.
 - Schema version is `2m.1`.
 - Tests must remain offline.
-- No later implementation slice after Phase 2S is approved by default.
+- No additional implementation slice is currently approved after Phase 2S.
 - Planned or deferred capabilities must not be presented as implemented.

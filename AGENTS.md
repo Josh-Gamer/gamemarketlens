@@ -462,14 +462,15 @@ justifies the operational and conceptual cost.
   implementation commit:
   `62d23aa36e47d0ab395ee9970b5b42fa76e5badb`. Phase 2S has been
   fast-forward merged into `main` and pushed to `origin/main`; implementation
-  push result: `4abd2ae..62d23aa main -> main`. Verification passed with
+  push result: `4abd2ae..62d23aa main -> main`. Phase 2S docs/status
+  correction commit and latest `main` before this release-polish pass:
+  `19b64f6a6a09917a81d2b64ec9b5ab7329d4d20c`; docs/status push result:
+  `62d23aa..19b64f6 main -> main`. Verification passed with
   `python -m ruff format --check .`, `python -m ruff check .`,
   `python -m mypy src`, `python -m pytest` reporting 80 passed tests, and
-  `git diff --check`. At the time of this post-push status update, local
-  `main` and `origin/main` both pointed to
-  `62d23aa36e47d0ab395ee9970b5b42fa76e5badb` before the docs/status
-  correction commit. No Phase 2S tag has been created. The latest tagged
-  portfolio-ready release remains `v0.4-opportunities-risks`.
+  `git diff --check`. JSON schema remains `2m.1`. No Phase 2S tag has been
+  created. The latest tagged portfolio-ready release remains
+  `v0.4-opportunities-risks`.
 
 ## Current approved next slice
 
