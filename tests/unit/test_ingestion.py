@@ -105,6 +105,55 @@ def test_custom_uploads_accept_supplied_project_context() -> None:
     )
 
 
+def test_custom_competitor_csv_preserves_optional_source_type_without_id_churn() -> (
+    None
+):
+    _, feedback_txt = _sample_uploads()
+    legacy_competitor_csv = (
+        b"name,genre,platforms,positioning,differentiators,source_label,source_url\n"
+        b"Comparable Rival,Action roguelike,PC; Switch,Fast replayable combat,"
+        b"Weapon variety; Run pacing,Comparable source,"
+        b"https://example.com/comparable-rival\n"
+        b"Second Rival,Action RPG,PC,Narrative-heavy runs,Story momentum,"
+        b"Second source,https://example.com/second-rival\n"
+    )
+    metadata_competitor_csv = (
+        b"name,genre,platforms,positioning,differentiators,source_label,"
+        b"source_url,source_type\n"
+        b"Comparable Rival,Action roguelike,PC; Switch,Fast replayable combat,"
+        b"Weapon variety; Run pacing,Comparable source,"
+        b"https://example.com/comparable-rival, store   page \n"
+        b"Second Rival,Action RPG,PC,Narrative-heavy runs,Story momentum,"
+        b"Second source,https://example.com/second-rival,\n"
+    )
+
+    _, legacy_competitors, _ = load_custom_inputs(
+        "Custom Hades",
+        legacy_competitor_csv,
+        feedback_txt,
+        competitor_filename="legacy-competitors.csv",
+        feedback_filename="custom.txt",
+    )
+    game, metadata_competitors, feedback = load_custom_inputs(
+        "Custom Hades",
+        metadata_competitor_csv,
+        feedback_txt,
+        competitor_filename="metadata-competitors.csv",
+        feedback_filename="custom.txt",
+    )
+    legacy_project = normalize_inputs(game, legacy_competitors, feedback)
+    metadata_project = normalize_inputs(game, metadata_competitors, feedback)
+
+    assert metadata_project.competitors[0].source_type == "store page"
+    assert metadata_project.competitors[1].source_type is None
+    assert legacy_project.competitors[0].evidence_id == (
+        metadata_project.competitors[0].evidence_id
+    )
+    assert legacy_project.competitors[1].evidence_id == (
+        metadata_project.competitors[1].evidence_id
+    )
+
+
 def test_custom_feedback_csv_preserves_optional_source_metadata() -> None:
     competitor_csv, _ = _sample_uploads()
     feedback_csv = (

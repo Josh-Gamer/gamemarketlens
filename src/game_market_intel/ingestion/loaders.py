@@ -112,6 +112,9 @@ def _parse_competitors(text: str, source_name: str) -> tuple[CompetitorInput, ..
                             ),
                             "source_label": row.get("source_label") or "",
                             "source_url": row.get("source_url") or "",
+                            "source_type": _clean_optional_metadata(
+                                row.get("source_type")
+                            ),
                         }
                     )
                 )

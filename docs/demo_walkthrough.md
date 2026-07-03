@@ -43,7 +43,8 @@ current offline demo behavior; `v0.5-portfolio-demo` remains the latest tagged p
    path and does not add runtime scoring, diagnostics, report output changes, or
    JSON schema changes. Phase 3C-A1 is the separate runtime slice that adds
    feedback CSV source metadata support; Phase 3C-A2 adds the current source
-   register over normalized evidence source metadata.
+   register over normalized evidence source metadata; Phase 3C-A4 adds optional
+   competitor `source_type` metadata parity for that register.
 
 ## Streamlit demo path
 
@@ -102,11 +103,11 @@ revenue forecasting, or guaranteed business recommendations.
 
 ## What the JSON export demonstrates
 
-The JSON export uses schema version `3c.2`. It includes normalized inputs,
+The JSON export uses schema version `3c.3`. It includes normalized inputs,
 safe provider metadata, rendered Markdown, recommendation candidates,
 structured `analysis_trace`, structured `executive_snapshot`, structured
-`evidence_audit`, structured `source_register`, and optional feedback source
-metadata in normalized inputs.
+`evidence_audit`, structured `source_register`, and optional
+competitor/feedback source metadata in normalized inputs.
 
 `analysis_trace` is safe reproducibility metadata, not evidence.
 `executive_snapshot` is deterministic analysis/inference from already validated

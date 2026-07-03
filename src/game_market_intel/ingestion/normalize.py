@@ -19,9 +19,15 @@ def _clean_text(value: str) -> str:
     return " ".join(value.split())
 
 
-def _stable_id(prefix: str, position: int, record: BaseModel) -> str:
+def _stable_id(
+    prefix: str,
+    position: int,
+    record: BaseModel,
+    *,
+    exclude: set[str] | None = None,
+) -> str:
     canonical = json.dumps(
-        record.model_dump(mode="json", exclude_none=True),
+        record.model_dump(mode="json", exclude=exclude, exclude_none=True),
         ensure_ascii=False,
         separators=(",", ":"),
         sort_keys=True,
@@ -45,11 +51,18 @@ def _normalize_competitor(
                 dict.fromkeys(_clean_text(item) for item in record.differentiators)
             ),
             "positioning": _clean_text(record.positioning),
+            "source_type": _clean_text(record.source_type)
+            if record.source_type is not None
+            else None,
         }
     )
     return NormalizedCompetitor.model_validate(
         normalized.model_dump()
-        | {"evidence_id": _stable_id("cmp", position, normalized)}
+        | {
+            "evidence_id": _stable_id(
+                "cmp", position, normalized, exclude={"source_type"}
+            )
+        }
     )
 
 

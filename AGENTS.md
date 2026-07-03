@@ -588,17 +588,37 @@ justifies the operational and conceptual cost.
   schema is `3c.2`. No Phase 3C-A2 tag has been created;
   `v0.5-portfolio-demo` was not moved and remains the latest tagged
   portfolio-ready release.
+- Phase 3C-A4 implemented on 2026-07-03 in branch
+  `codex/phase-3c-a4-competitor-source-type` as a narrow optional competitor
+  `source_type` metadata parity slice. It accepts old 7-column competitor CSVs
+  unchanged and also accepts optional `source_type`, preserves supplied
+  competitor source type metadata on normalized `cmp-*` records, excludes
+  `source_type` from `cmp-*` ID hashing, shows/exports competitor source type
+  through the existing Source register, updates the competitor CSV starter
+  template, and bumps JSON schema to `3c.3`. It does not add scraping, URL
+  fetching, URL validation, source credibility scoring, source ranking, input
+  quality scoring, upload diagnostics, validation scoring, dataset readiness
+  scoring, packet import/parsing/validation, provider expansion,
+  analyzer changes, new analysis categories, persistence, background jobs, or
+  production infrastructure.
+  Verification passed with `python -m ruff format --check .`,
+  `python -m ruff check .`, `python -m mypy src`, `python -m pytest` reporting
+  94 passed tests, `git diff --check`, CLI smoke checks for `examples list`,
+  `examples run hades`, `examples run trails-first-chapter`, a custom CLI
+  source-type smoke, and manual JSON/Markdown inspection. Phase 3C-A4 has not
+  been committed, merged, pushed, or tagged in this handoff state. No tag was
+  created or moved.
 
 ## Current approved next slice
 
-No Phase 3 runtime implementation slice is currently approved after Phase 3C-A2.
-Future runtime or implementation work must be scoped and explicitly approved
-before code changes begin. Until a future runtime slice is explicitly scoped
-and approved, keep the offline mock provider as the default and do not add
-LangGraph, LangChain, LlamaIndex, vector databases, FastAPI, Docker, live
-scraping, production deployment, multi-user auth, background jobs,
-persistence, input quality scoring, upload quality diagnostics, validation
+No further Phase 3 runtime implementation slice is currently approved after
+Phase 3C-A4. Future runtime or implementation work must be scoped and explicitly
+approved before code changes begin. Keep the offline mock provider as the
+default and do not add LangGraph, LangChain, LlamaIndex, vector databases,
+FastAPI, Docker, live scraping, URL fetching, URL validation, source credibility
+scoring, source ranking, production deployment, multi-user auth, background
+jobs, persistence, input quality scoring, upload quality diagnostics, validation
 scoring, acceptance scoring, dataset readiness scoring, full strategy
 recommendations, GTM strategy, localization advice, market sizing, revenue
-forecasting, launch guidance, packet import, packet parsing, packet
-validation, or other deferred capabilities.
+forecasting, launch guidance, packet import, packet parsing, packet validation,
+provider expansion, analyzer changes, or other deferred capabilities.

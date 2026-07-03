@@ -259,7 +259,7 @@ def _assert_json_export_contract(
         "generated_at",
         "markdown",
     }
-    assert payload["schema_version"] == "3c.2"
+    assert payload["schema_version"] == "3c.3"
     assert payload["normalized_inputs"] == result.project.model_dump(mode="json")
     assert payload["normalized_inputs"]["competitors"]
     assert payload["normalized_inputs"]["player_feedback"]

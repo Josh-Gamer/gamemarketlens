@@ -55,7 +55,7 @@ def _assert_streamlit_result_sections(app: AppTest) -> None:
 
 def _assert_streamlit_export_contract(result: AnalysisResult) -> None:
     json_export = result.json_export
-    assert '"schema_version": "3c.2"' in json_export
+    assert '"schema_version": "3c.3"' in json_export
     assert '"executive_snapshot": {' in json_export
     assert '"analysis_trace": {' in json_export
     assert '"evidence_audit": [' in json_export

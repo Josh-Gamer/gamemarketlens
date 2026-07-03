@@ -10,7 +10,7 @@ provider behavior.
 The current runtime behavior remains a bounded input workflow: competitor CSV
 records, player-feedback TXT lines or feedback CSV rows, optional project
 context fields, deterministic analysis, Markdown output, and JSON schema
-`3c.2`.
+`3c.3`.
 
 The goal of this packet format is to make future manually gathered inputs
 easier to inspect, reuse, and review before a human converts them into the
@@ -90,6 +90,7 @@ Recommended fields:
 | `differentiators` | observed source fact when source-backed | Maps to CSV `differentiators`, with semicolons between values. |
 | `source_label` | source metadata | Maps to CSV `source_label`; keep it stable and human-readable. |
 | `source_url` | source metadata | Maps to CSV `source_url` when available. |
+| `source_type` | source metadata | Maps to optional CSV `source_type` when available; optional metadata only. |
 | `excerpt` | observed source fact when quoted or tightly paraphrased | Review support for the CSV row; not a separate current CSV field. |
 | `analyst_notes` | analyst note | Keep separate from observed fields; not evidence by itself. |
 
@@ -125,8 +126,9 @@ Recommended fields:
 
 Do not pre-label feedback sentiment as a runtime fact. The current product's
 theme and sentiment labels are deterministic `analysis/inference` outputs
-created after ingestion. Feedback `source_url` and `source_type` values remain
-metadata; they do not become evidence IDs or evidence-audit rows.
+created after ingestion. Competitor `source_type` values and feedback
+`source_url` / `source_type` values remain metadata; they do not become evidence
+IDs or evidence-audit rows.
 
 ### 5. Source label register
 
@@ -187,6 +189,12 @@ the existing input surfaces:
 name,genre,platforms,positioning,differentiators,source_label,source_url
 ```
 
+It may also include optional source type metadata:
+
+```text
+name,genre,platforms,positioning,differentiators,source_label,source_url,source_type
+```
+
 - Player-feedback TXT with one feedback excerpt per line:
 
 ```text
@@ -204,6 +212,8 @@ Recommended conversion rules:
 - Map only source-backed competitor facts into CSV fields.
 - Map bounded player-feedback excerpts into TXT lines, or into feedback CSV rows
   when `source_url` or `source_type` metadata should be preserved.
+- Use competitor CSV `source_type` only when competitor source-type metadata
+  should be preserved; it remains optional source metadata.
 - Keep source labels stable enough for human review, even though runtime
   evidence IDs are generated separately.
 - Keep analyst notes, review decisions, and open questions outside the current
@@ -211,7 +221,7 @@ Recommended conversion rules:
 - Do not add source URLs to the feedback TXT format as if a separate TXT URL
   field exists. Use feedback CSV when URL/type metadata should be supplied.
 - Do not claim the packet itself changes Markdown report output or JSON schema
-  behavior. The current runtime schema after Phase 3C-A2 is `3c.2`.
+  behavior. The current runtime schema after Phase 3C-A4 is `3c.3`.
 
 ## Human review checklist
 

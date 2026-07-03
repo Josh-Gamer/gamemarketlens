@@ -87,6 +87,35 @@ def _assert_no_secret_or_private_path_markers(payload: dict[str, Any]) -> None:
         assert marker not in serialized_lower
 
 
+def _payload_keys(value: Any) -> set[str]:
+    if isinstance(value, dict):
+        return {str(key) for key in value} | {
+            nested_key
+            for nested in value.values()
+            for nested_key in _payload_keys(nested)
+        }
+    if isinstance(value, list):
+        return {nested_key for nested in value for nested_key in _payload_keys(nested)}
+    return set()
+
+
+def _assert_no_source_scoring_or_diagnostic_fields(payload: dict[str, Any]) -> None:
+    keys = {key.lower() for key in _payload_keys(payload)}
+    assert (
+        not {
+            "source_score",
+            "source_rank",
+            "input_quality_score",
+            "upload_diagnostics",
+            "validation_score",
+            "acceptance_score",
+            "dataset_readiness_score",
+            "readiness_diagnostics",
+        }
+        & keys
+    )
+
+
 def _assert_cli_markdown_export_contract(markdown: str) -> None:
     assert markdown
     assert "## Analysis trace" in markdown
@@ -247,7 +276,7 @@ def _assert_cli_json_export_contract(payload: dict[str, Any]) -> None:
         "source_register",
         "provider_metadata",
     } <= set(payload)
-    assert payload["schema_version"] == "3c.2"
+    assert payload["schema_version"] == "3c.3"
     assert payload["provider_metadata"] == {
         "provider": "mock",
         "model": payload["competitor_summary"]["model"],
@@ -302,7 +331,7 @@ def test_cli_examples_run_hades_writes_markdown_and_json(
     _assert_cli_markdown_export_contract(markdown)
     _assert_cli_markdown_has_matrix(markdown, payload)
     _assert_cli_json_export_contract(payload)
-    assert payload["schema_version"] == "3c.2"
+    assert payload["schema_version"] == "3c.3"
     assert payload["markdown"] == markdown
 
 
@@ -332,7 +361,7 @@ def test_cli_examples_run_trails_first_chapter_writes_markdown_and_json(
     _assert_cli_markdown_export_contract(markdown)
     _assert_cli_markdown_has_matrix(markdown, payload)
     _assert_cli_json_export_contract(payload)
-    assert payload["schema_version"] == "3c.2"
+    assert payload["schema_version"] == "3c.3"
     assert payload["markdown"] == markdown
 
     game = payload["normalized_inputs"]["game"]
@@ -478,6 +507,82 @@ def test_cli_custom_reuses_existing_analysis_service(
     assert payload["markdown"] == markdown
 
 
+def test_cli_custom_accepts_competitor_csv_with_source_type_metadata(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    competitor_csv = tmp_path / "competitors-with-source-type.csv"
+    competitor_csv.write_text(
+        "name,genre,platforms,positioning,differentiators,source_label,"
+        "source_url,source_type\n"
+        "Dead Cells,Roguevania action platformer,PC; Nintendo Switch; PlayStation; "
+        "Xbox; Mobile,a fast action platformer that combines roguelite runs with "
+        "interconnected exploration,2D side-scrolling combat; unlockable weapons; "
+        "route variation,Custom competitor source 1,https://dead-cells.com/,"
+        "store page\n"
+        "Curse of the Dead Gods,Action roguelite,PC; Nintendo Switch; PlayStation; "
+        "Xbox,a temple-themed roguelite emphasizing curses and risk-reward combat,"
+        "curse management; stamina-driven combat; relic builds,Custom competitor "
+        "source 2,https://www.focus-entmt.com/en/games/curse-of-the-dead-gods,\n",
+        encoding="utf-8",
+    )
+    markdown_out = tmp_path / "custom-competitor-source-type.md"
+    json_out = tmp_path / "custom-competitor-source-type.json"
+
+    completed = _run_cli(
+        [
+            "custom",
+            "--title",
+            "Custom Hades",
+            "--competitors",
+            str(competitor_csv),
+            "--feedback",
+            str(SAMPLE_DIR / "player_feedback.txt"),
+            "--markdown-out",
+            str(markdown_out),
+            "--json-out",
+            str(json_out),
+        ],
+        monkeypatch,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    markdown, payload = _load_cli_outputs(markdown_out, json_out)
+    competitors = payload["normalized_inputs"]["competitors"]
+    source_rows = payload["source_register"]
+    audit_section = markdown[
+        markdown.index("## Evidence audit / citation coverage map") : markdown.index(
+            "## Source register"
+        )
+    ]
+    source_section = markdown[
+        markdown.index("## Source register") : markdown.index("## Evidence register")
+    ]
+
+    assert payload["schema_version"] == "3c.3"
+    assert competitors[0]["source_type"] == "store page"
+    assert competitors[1]["source_type"] is None
+    assert any(
+        row["source_label"] == "Custom competitor source 1"
+        and row["source_type"] == "store page"
+        and row["evidence_scope"] == "competitor evidence"
+        for row in source_rows
+    )
+    assert any(
+        row["source_label"] == "Custom competitor source 2"
+        and row["source_type"] is None
+        for row in source_rows
+    )
+    assert "store page" in source_section
+    assert "Not supplied" in source_section
+    assert "store page" not in audit_section
+    _assert_cli_markdown_export_contract(markdown)
+    _assert_cli_markdown_has_matrix(markdown, payload)
+    _assert_cli_json_export_contract(payload)
+    _assert_no_source_scoring_or_diagnostic_fields(payload)
+    assert payload["markdown"] == markdown
+
+
 def test_cli_custom_accepts_feedback_csv_with_source_metadata(
     monkeypatch: MonkeyPatch,
     tmp_path: Path,
@@ -527,7 +632,7 @@ def test_cli_custom_accepts_feedback_csv_with_source_metadata(
         markdown.index("## Source register") : markdown.index("## Evidence register")
     ]
 
-    assert payload["schema_version"] == "3c.2"
+    assert payload["schema_version"] == "3c.3"
     assert feedback[0]["source_label"] == "CSV review row 1"
     assert feedback[0]["source_url"] == "https://example.com/reviews/1"
     assert feedback[0]["source_type"] == "store review"

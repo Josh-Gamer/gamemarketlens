@@ -5,8 +5,8 @@
 An evidence-backed game-market analysis MVP that demonstrates how bounded
 inputs, typed AI boundaries, deterministic analysis, an executive snapshot,
 recommendation candidates, structured analysis-trace, evidence-audit, and
-source-register exports, optional feedback source metadata, and inspectable
-citations can support a practical research workflow.
+source-register exports, optional competitor and feedback source metadata, and
+inspectable citations can support a practical research workflow.
 
 ## Reviewer walkthrough
 
@@ -35,8 +35,8 @@ a scoring product.
   OpenAI competitor summary without making credentials or network access a
   requirement.
 - Trust and traceability: stable evidence IDs, citation validation, explicit
-  `analysis/inference` labels, optional feedback source metadata, a
-  deterministic executive snapshot, deterministic recommendation candidates, a
+  `analysis/inference` labels, optional competitor and feedback source metadata,
+  a deterministic executive snapshot, deterministic recommendation candidates, a
   citation coverage map, a source register, structured `executive_snapshot`,
   `evidence_audit`, and `source_register` JSON exports, and schema-versioned
   outputs make claims inspectable.
@@ -49,7 +49,9 @@ a scoring product.
   step by preserving manually supplied feedback source metadata without scraping,
   scoring, packet import, provider expansion, or analyzer changes; Phase 3C-A2
   adds a source register derived from normalized evidence source metadata without
-  source scoring, diagnostics, packet import, or provider changes.
+  source scoring, diagnostics, packet import, or provider changes; Phase 3C-A4
+  adds optional competitor source-type metadata parity without changing those
+  boundaries.
 - Review discipline: Phase 3B-A2 documents an acceptance framework for future
   slices as planning-only context, keeping review criteria separate from runtime
   scoring, diagnostics, provider expansion, or schema changes.
@@ -74,10 +76,11 @@ data or a second offline Trails JRPG remake example pack without manual uploads,
 and the CLI can list and run those same checked-in example packs by stable IDs.
 Custom uploads still expose starter template downloads and explicit competitor
 CSV plus feedback TXT/CSV file paths. These paths normalize records into stable
-evidence IDs and produce a cited Markdown and schema-versioned JSON `3c.2` brief
-with structured analysis trace metadata, optional feedback source metadata, and a
-structured source register. Mock mode is deterministic and offline by default; an optional
-OpenAI provider handles only the competitor-summary step behind the same typed
+evidence IDs and produce a cited Markdown and schema-versioned JSON `3c.3` brief
+with structured analysis trace metadata, optional competitor and feedback
+source metadata, and a structured source register. Mock mode is deterministic
+and offline by default; an optional OpenAI provider handles only the
+competitor-summary step behind the same typed
 interface. A deterministic competitor comparison matrix is derived from
 normalized records, an executive snapshot surfaces the primary supported signals
 near the top of the report, an evidence audit maps matrix rows and analysis

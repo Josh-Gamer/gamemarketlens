@@ -300,20 +300,41 @@ Completed milestones:
   schema is `3c.2`. No Phase 3C-A2 tag has been created;
   `v0.5-portfolio-demo` was not moved and remains the latest tagged
   portfolio-ready release.
+- **Phase 3C-A4:** optional competitor source-type metadata parity implemented on
+  2026-07-03 in branch `codex/phase-3c-a4-competitor-source-type`. It accepts
+  old 7-column competitor CSVs unchanged and also accepts optional `source_type`,
+  preserves supplied competitor source type metadata on normalized `cmp-*`
+  records, excludes `source_type` from `cmp-*` ID hashing, renders/exports
+  competitor source type through the existing Source register, updates the
+  competitor CSV starter template, and bumps JSON schema to `3c.3`. It changes
+  no CLI arguments, provider behavior, analyzer rules, example-pack behavior,
+  packet import/parsing/validation behavior, source credibility scoring, source
+  ranking, upload diagnostics, validation scoring, dataset readiness scoring,
+  persistence, live scraping, or production infrastructure. Verification passed
+  with `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 94 passed tests,
+  `git diff --check`, CLI smoke checks for `examples list`,
+  `examples run hades`, `examples run trails-first-chapter`, a custom CLI
+  source-type smoke,
+  and manual JSON/Markdown inspection. Phase 3C-A4 has not been committed,
+  merged, pushed, or tagged in this handoff state. No tag was created or moved;
+  `v0.5-portfolio-demo` was not moved and remains the latest tagged
+  portfolio-ready release.
 
 ### Current approved next slice
 
-No Phase 3 runtime implementation slice is currently approved after Phase
-3C-A2. Future runtime or implementation work must be scoped and explicitly
-approved before code changes begin. Phase 3C-A2 is limited to source-register
-export/display parity over already normalized evidence; it does not approve live
-scraping, production deployment,
-persistence, market sizing, GTM strategy, localization advice, full strategy
-recommendations, upload diagnostics, input quality scoring, validation scoring,
-acceptance scoring, dataset readiness scoring, packet import, packet parsing,
-packet validation, provider expansion beyond the existing optional OpenAI
-competitor-summary adapter, analyzer changes, or other deferred runtime
-capabilities.
+No further Phase 3 runtime implementation slice is currently approved after
+Phase 3C-A4. Future runtime or implementation work must be scoped and explicitly
+approved before code changes begin. Phase 3C-A4 is limited to optional competitor
+source-type parsing, normalized `cmp-*` metadata preservation, existing Source
+register display/export, the competitor starter template, and JSON schema
+`3c.3`. It does not approve live scraping, URL fetching, URL validation,
+production deployment, persistence, market sizing, GTM strategy, localization
+advice, full strategy recommendations, upload diagnostics, input quality
+scoring, validation scoring, acceptance scoring, dataset readiness scoring,
+packet import, packet parsing, packet validation, provider expansion beyond the
+existing optional OpenAI competitor-summary adapter, analyzer changes, or other
+deferred runtime capabilities.
 
 
 Known tags:
@@ -519,16 +540,16 @@ Custom title/context + bounded competitor CSV and feedback TXT/CSV uploads or CL
     -> derive evidence audit / citation coverage map from validated outputs
     -> derive source register from supplied source metadata on normalized evidence records
     -> render cited Markdown with user-supplied project context, executive snapshot, competitor matrix, recommendation candidates, evidence audit, and source register
-    -> serialize validated JSON 3c.2 with structured analysis_trace, executive_snapshot, evidence_audit, source_register, and feedback source metadata
+    -> serialize validated JSON 3c.3 with structured analysis_trace, executive_snapshot, evidence_audit, source_register, and competitor/feedback source metadata
     -> display/download in Streamlit or write files from the CLI
 ```
 
 The current Streamlit UI defaults to **Example pack** mode with **Hades bundled
 sample** selected, also exposes **Trails in the Sky 1st Chapter offline example
 pack**, and still accepts a project/game title, optional target market,
-platforms, genre, audience, business question, competitor CSV, and
-player-feedback TXT or CSV in **Custom upload** mode, with starter template
-downloads for competitor CSV and feedback TXT/CSV formats. The CLI supports
+platforms, genre, audience, business question, competitor CSV with optional
+`source_type`, and player-feedback TXT or CSV in **Custom upload** mode, with
+starter template downloads for competitor CSV and feedback TXT/CSV formats. The CLI supports
 named example-pack listing and runs for Hades and Trails, the existing
 bundled-sample path, the existing `custom` command for explicit competitor CSV
 and feedback TXT/CSV file paths, and equivalent optional context flags for
@@ -582,10 +603,11 @@ full project editor.
 - Markdown output includes an executive snapshot near the top of the report, an
   evidence audit and source register near the end, and an evidence register at
   the end.
-- JSON output uses schema version `3c.2` and contains normalized inputs,
-  including the existing target-game project context fields, optional feedback
-  source metadata, analysis results, opportunities and risks, recommendation
-  candidates, structured `analysis_trace`, structured `executive_snapshot`,
+- JSON output uses schema version `3c.3` and contains normalized inputs,
+  including the existing target-game project context fields, optional competitor
+  and player-feedback source metadata, analysis results, opportunities and risks,
+  recommendation candidates, structured `analysis_trace`, structured
+  `executive_snapshot`,
   structured `evidence_audit`, structured `source_register`, safe provider
   metadata, generation time, and rendered Markdown. The `analysis_trace` export
   contains safe reproducibility metadata already rendered in Markdown, including
@@ -911,9 +933,9 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No Phase 3 runtime implementation slice is currently approved after Phase 3C-A2.
-Future runtime or implementation work must be scoped and explicitly approved
-before code changes begin.
+Phase 3C-A4 is the current approved runtime implementation slice. Future
+runtime or implementation work beyond Phase 3C-A4 must be scoped and explicitly
+approved before code changes begin.
 
 ## Interview positioning
 
@@ -1036,7 +1058,7 @@ A future session should establish these facts before proposing work:
 - OpenAI is optional and limited to competitor-summary generation.
 - Recommendation candidates and the executive snapshot are deterministic and
   provider-independent.
-- Schema version is `3c.2`.
+- Schema version is `3c.3`.
 - Tests must remain offline.
 - Phase 2T docs-only portfolio demo walkthrough is complete, fast-forward
   merged into `main`, and pushed to `origin/main`. Implementation commit:
@@ -1116,7 +1138,21 @@ A future session should establish these facts before proposing work:
   `origin/main`; implementation push result: `eaec06d..37546eb  main -> main`. Current JSON
   schema is `3c.2`. No Phase 3C-A2 tag has been created;
   `v0.5-portfolio-demo` was not moved and remains the latest tagged portfolio-ready
-  release. No Phase 3 runtime implementation slice is currently approved after
-  Phase 3C-A2.
+  release.
+- Phase 3C-A4 optional competitor source-type metadata parity is implemented in
+  branch `codex/phase-3c-a4-competitor-source-type`. It accepts old 7-column
+  competitor CSVs unchanged and optional competitor `source_type`, preserves
+  supplied source type metadata on normalized `cmp-*` records without changing
+  `cmp-*` ID hashing, renders/exports the metadata through the existing Source
+  register, updates the competitor CSV starter template, and bumps JSON schema to
+  `3c.3`. It changes no CLI arguments, provider behavior, analyzer rules, packet
+  import, scraping, scoring, diagnostics, or persistence. Verification passed
+  with `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 94 passed tests,
+  `git diff --check`, CLI example-pack smoke checks, a custom CLI source-type
+  smoke, and manual JSON/Markdown inspection. Phase 3C-A4 has not been
+  committed,
+  merged, pushed, or tagged in this handoff state. No tag was created or moved;
+  `v0.5-portfolio-demo` remains the latest tagged portfolio-ready release.
 
 - Planned or deferred capabilities must not be presented as implemented.

@@ -1,3 +1,3 @@
-name,genre,platforms,positioning,differentiators,source_label,source_url
-Placeholder Action Rival,Action roguelike,PC; Console,Sample positioning statement for a comparable game,Sample differentiator one; Sample differentiator two,Placeholder competitor format row,https://example.com/placeholder-action-rival
-Placeholder Cozy Rival,Cozy management,PC; Nintendo Switch,Sample positioning statement for a second comparable game,Sample differentiator A; Sample differentiator B,Placeholder competitor format row,https://example.com/placeholder-cozy-rival
+name,genre,platforms,positioning,differentiators,source_label,source_url,source_type
+Placeholder Action Rival,Action roguelike,PC; Console,Sample positioning statement for a comparable game,Sample differentiator one; Sample differentiator two,Placeholder competitor format row,https://example.com/placeholder-action-rival,store page
+Placeholder Cozy Rival,Cozy management,PC; Nintendo Switch,Sample positioning statement for a second comparable game,Sample differentiator A; Sample differentiator B,Placeholder competitor format row,https://example.com/placeholder-cozy-rival,

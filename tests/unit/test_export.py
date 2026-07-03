@@ -122,7 +122,7 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
         "generated_at",
         "markdown",
     }
-    assert payload["schema_version"] == "3c.2"
+    assert payload["schema_version"] == "3c.3"
     assert payload["normalized_inputs"]["game"]["name"] == "Hades"
     assert payload["competitor_summary"]["provider"] == "mock"
     assert payload["player_feedback_themes"]
@@ -195,7 +195,7 @@ def test_json_export_represents_openai_mode_without_secrets(
     )
     payload = json.loads(exported)
 
-    assert payload["schema_version"] == "3c.2"
+    assert payload["schema_version"] == "3c.3"
     assert payload["opportunities_and_risks"] == [
         finding.model_dump(mode="json") for finding in opportunities_and_risks
     ]

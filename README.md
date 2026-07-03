@@ -30,8 +30,9 @@ non-interactive `examples list` and `examples run <id>` commands while keeping
 existing `sample` and `custom` commands. Phase 3C-A1 adds bounded
 player-feedback CSV support for manually supplied `source_url` and `source_type`
 metadata and preserves the existing TXT path. Phase 3C-A2 adds a deterministic
-source register derived from normalized competitor and feedback source metadata
-and bumps the current JSON schema to `3c.2`.
+source register derived from normalized competitor and feedback source metadata.
+Phase 3C-A4 adds optional competitor `source_type` metadata parity and bumps
+the current JSON schema to `3c.3`.
 Executive snapshot items and recommendation candidates are analysis/inference
 outputs, not GTM strategy, localization advice, market sizing, or guaranteed
 business recommendations. No live research, scraping, or external data
@@ -46,9 +47,9 @@ collection is performed.
   and rejected if citations do not resolve.
 - **Current demo:** Streamlit-selectable Hades bundled sample and Trails
   offline JRPG remake example pack, CLI named example-pack discovery/runs,
-  bounded custom competitor CSV plus player-feedback TXT or CSV uploads with
-  starter templates, optional project
-  context fields, and Markdown plus JSON `3c.2` exports with structured
+  bounded custom competitor CSV with optional source-type metadata plus
+  player-feedback TXT or CSV uploads with starter templates, optional project
+  context fields, and Markdown plus JSON `3c.3` exports with structured
   `analysis_trace`, structured `executive_snapshot`, structured
   `evidence_audit`, structured `source_register`, recommendation candidates,
   and Markdown/Streamlit/JSON citation coverage and source-register maps.
@@ -66,8 +67,9 @@ also be discovered and run from the CLI with short named example-pack commands.
 Custom analysis also accepts a bounded competitor CSV and player-feedback TXT or
 CSV through the same validated pipeline. Phase 2Q adds Streamlit-only starter
 template downloads for competitor CSV and feedback TXT, Phase 3C-A1 adds a
-feedback CSV template for optional source metadata, and the CLI keeps the
-existing sample/custom commands for compatibility and explicit file-path runs.
+feedback CSV template for optional source metadata, and Phase 3C-A4 updates the
+competitor CSV template with optional `source_type` metadata while keeping the
+existing sample/custom commands compatible.
 Phase 2E derives opportunities and risks from the normalized competitor records
 and deterministic player-feedback themes. Phase 2F adds a minimal CLI that calls
 the same service and writes the same Markdown and JSON outputs. Phase 2G adds an
@@ -117,8 +119,7 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   example-pack commands: the Hades bundled sample or the Trails JRPG remake
   example pack.
 - Keeps bounded custom upload as a separate Streamlit mode, with starter
-  template downloads for the required competitor CSV and feedback TXT/CSV
-  formats, and keeps the existing
+  template downloads for the competitor CSV and feedback TXT/CSV formats, and keeps the existing
   `custom` CLI path available for explicit competitor CSV and feedback TXT/CSV
   file inputs.
 - Accepts a project/game title, optional target market, platforms, genre,
@@ -151,7 +152,7 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   strategy, or representative measurements.
 - Validates citations before rendering or exporting results.
 - Displays the result in Streamlit and exports Markdown plus schema-versioned
-  JSON (`3c.2`) with structured `analysis_trace`, `executive_snapshot`,
+  JSON (`3c.3`) with structured `analysis_trace`, `executive_snapshot`,
   `evidence_audit`, and `source_register`.
 - Provides a thin CLI for named example-pack discovery/runs and existing
   sample/custom runs over the same application service.
@@ -186,7 +187,7 @@ Custom title/context + uploaded competitor CSV and feedback TXT/CSV or CLI file 
     -> validate executive-snapshot citations against cmp-* and fb-* evidence
     -> derive evidence audit / citation coverage map from validated outputs
     -> derive source register from supplied source metadata on normalized evidence records
-    -> render cited Markdown with user-supplied context, executive snapshot, recommendation candidates, evidence audit, source register, and validated JSON 3c.2 with structured analysis_trace, executive_snapshot, evidence_audit, source_register, and feedback source metadata
+    -> render cited Markdown with user-supplied context, executive snapshot, recommendation candidates, evidence audit, source register, and validated JSON 3c.3 with structured analysis_trace, executive_snapshot, evidence_audit, source_register, and competitor/feedback source metadata
     -> Streamlit review/download or CLI file output
 ```
 
@@ -249,13 +250,22 @@ template downloads at
 `data/templates/player_feedback_template.txt`, and
 `data/templates/player_feedback_template.csv`; they are format helpers only.
 
-The competitor CSV uses the existing required columns:
+The competitor CSV keeps the existing required columns:
 
 ```text
 name,genre,platforms,positioning,differentiators,source_label,source_url
 ```
 
-Use semicolons inside `platforms` and `differentiators`. Each non-empty
+It may also include optional `source_type` metadata:
+
+```text
+name,genre,platforms,positioning,differentiators,source_label,source_url,source_type
+```
+
+`source_type` is optional source metadata. It is preserved on normalized
+competitor evidence and in the Source register, but it is not a citation ID,
+source scoring, diagnostics, or an observed market fact by itself. Use
+semicolons inside `platforms` and `differentiators`. Each non-empty
 player-feedback TXT line must use:
 
 ```text
@@ -269,9 +279,9 @@ metadata:
 source_label,source_url,source_type,feedback
 ```
 
-`source_label` and `feedback` are required. `source_url` and `source_type` are
-optional metadata, not evidence IDs, source scoring, diagnostics, or observed
-market facts by themselves.
+`source_label` and `feedback` are required. Feedback `source_url` and
+`source_type` are optional metadata, not evidence IDs, source scoring,
+diagnostics, or observed market facts by themselves.
 
 When optional project context fields are omitted, existing `GameInput` fields
 store the explicit value `Not supplied by custom upload`. The Markdown report
@@ -321,12 +331,13 @@ recommendation candidate, and executive snapshot item must resolve to at least
 one normalized `cmp-*` or `fb-*` evidence ID. Unknown evidence IDs fail at the
 application-service boundary instead of appearing in the report or JSON export.
 
-The JSON export uses schema version `3c.2` and contains normalized inputs,
-including the target-game project context fields, optional player-feedback
-source metadata, competitor summary, player-feedback themes, opportunities and
-risks, recommendation candidates, structured `analysis_trace`, structured
-`executive_snapshot`, structured `evidence_audit`, structured `source_register`,
-safe provider metadata, generation timestamp, and rendered Markdown. The `analysis_trace` field contains safe reproducibility metadata
+The JSON export uses schema version `3c.3` and contains normalized inputs,
+including the target-game project context fields, optional competitor and
+player-feedback source metadata, competitor summary, player-feedback themes,
+opportunities and risks, recommendation candidates, structured `analysis_trace`,
+structured `executive_snapshot`, structured `evidence_audit`, structured
+`source_register`, safe provider metadata, generation timestamp, and rendered
+Markdown. The `analysis_trace` field contains safe reproducibility metadata
 already shown in the Markdown Analysis trace, including provider/model, prompt
 version, deterministic analyzer versions, and generation timestamp; it is not
 evidence and is not part of `evidence_audit`. The `executive_snapshot` field is

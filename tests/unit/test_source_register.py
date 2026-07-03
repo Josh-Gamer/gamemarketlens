@@ -36,6 +36,7 @@ def _project_inputs() -> tuple[
                 differentiators=("Run variety",),
                 source_label="Second competitor source",
                 source_url="https://example.com/second-rival",
+                source_type="store page",
             ),
         ),
         (
@@ -76,6 +77,7 @@ def test_source_register_groups_by_supplied_source_metadata() -> None:
         project.competitors[0].evidence_id,
         project.player_feedback[1].evidence_id,
     )
+    assert rows[1].source_type == "store page"
     assert rows[1].evidence_scope == "competitor evidence"
     assert rows[1].evidence_ids == (project.competitors[1].evidence_id,)
     assert rows[2].evidence_scope == "player-feedback evidence"

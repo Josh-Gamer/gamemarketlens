@@ -35,9 +35,10 @@ adds CLI example-pack parity with `examples list` and `examples run <id>` over
 the same registry. Phase 3C-A1 adds bounded player-feedback CSV support for
 optional `source_url` and `source_type` metadata while preserving the existing
 TXT path. Phase 3C-A2 adds a deterministic source register derived from already
-normalized competitor and player-feedback source metadata. The current JSON
-export schema is `3c.2`; provider scope and deterministic analyzer rules remain
-unchanged.
+normalized competitor and player-feedback source metadata. Phase 3C-A4 adds
+optional competitor `source_type` metadata parity into normalized `cmp-*`
+records and the source register. The current JSON export schema is `3c.3`;
+provider scope and deterministic analyzer rules remain unchanged.
 
 ## Phase 3 planning artifacts
 
@@ -47,7 +48,7 @@ checklists, and mapping notes. It is documentation only. It is not shown in the
 runtime workflow because the current app does not import packet files, parse a
 packet schema, score input quality, run upload diagnostics, assess dataset
 readiness, change report output, or change JSON schema by itself. The current
-runtime schema is 3c.2.
+runtime schema is 3c.3.
 
 [docs/phase3_acceptance_framework.md](phase3_acceptance_framework.md) defines a
 reviewer-oriented acceptance framework for future Phase 3 slices. It is also
@@ -119,7 +120,7 @@ flowchart TD
     MATRIX --> REPORT
     AUDIT --> REPORT
     SOURCE --> REPORT
-    CVALID --> JSON["Validated JSON export 3c.2 with feedback metadata + analysis_trace + executive_snapshot + evidence_audit + source_register"]
+    CVALID --> JSON["Validated JSON export 3c.3 with competitor/feedback metadata + analysis_trace + executive_snapshot + evidence_audit + source_register"]
     ORVALID --> JSON
     RECVALID --> JSON
     SNAPVALID --> JSON
@@ -174,9 +175,9 @@ flowchart TD
 14. The validated result is rendered as cited Markdown with user-supplied
     project context, an executive snapshot, a competitor matrix, recommendation
     candidates, evidence audit, and source register, then serialized through the
-    JSON `3c.2` export contract with structured `analysis_trace`,
+    JSON `3c.3` export contract with structured `analysis_trace`,
     `executive_snapshot`, `evidence_audit`, `source_register`, and optional
-    feedback source metadata.
+    competitor and feedback source metadata.
 15. Streamlit displays the snapshot, matrix, analysis, recommendation candidates,
     evidence audit, source register, and download controls; the CLI writes the
     same Markdown and JSON strings to the requested output paths.
@@ -257,15 +258,16 @@ analysis/inference outputs, not GTM strategy, localization advice, market
 sizing, guaranteed business recommendations, launch guidance, revenue
 forecasting, or representative market claims. The export schema stores safe
 provider metadata: provider, model, prompt version, and offline/online mode. In
-schema `3c.2`, `analysis_trace` is a structured top-level export field for
+schema `3c.3`, `analysis_trace` is a structured top-level export field for
 safe reproducibility metadata already shown in Markdown: provider, model,
 prompt version, deterministic analyzer versions, and generation timestamp.
 `executive_snapshot` remains a structured top-level export field and
 `evidence_audit` remains structured citation coverage with `analysis_output`,
 `item`, `evidence_scope`, and `resolved_evidence_ids`. The analysis trace is not
-evidence and is not included in `evidence_audit`. Feedback CSV `source_url` and
-`source_type` values are preserved as source metadata on normalized `fb-*`
-records; they do not become evidence IDs or evidence-audit rows. The top-level
+evidence and is not included in `evidence_audit`. Competitor CSV
+`source_type` values and feedback CSV `source_url` / `source_type` values are
+preserved as source metadata on normalized `cmp-*` or `fb-*` records; they do
+not become evidence IDs or evidence-audit rows. The top-level
 `source_register` groups normalized competitor and feedback evidence by supplied
 source metadata and resolved evidence IDs; it is not evidence-audit coverage,
 source credibility scoring, upload diagnostics, validation scoring, or dataset
@@ -291,8 +293,9 @@ exercise the Hades and Trails example-pack selector paths, custom upload mode,
 custom context fields, malformed uploads, the matrix display, the executive
 snapshot section, the opportunities/risks section, the recommendation-candidates
 section, the evidence audit section, the source register section, no-candidate
-messaging, custom upload template download controls, feedback CSV upload
-metadata handling, and the Markdown/JSON export controls in default mock mode.
+messaging, custom upload template download controls, competitor source-type metadata
+handling, feedback CSV upload metadata handling, and the Markdown/JSON export
+controls in default mock mode.
 
 ## Explicit non-goals
 

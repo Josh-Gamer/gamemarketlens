@@ -34,6 +34,7 @@ class CompetitorInput(ContractModel):
     differentiators: tuple[str, ...] = Field(min_length=1)
     source_label: str = Field(min_length=1)
     source_url: AnyHttpUrl
+    source_type: str | None = Field(default=None, min_length=1)
 
 
 class PlayerFeedbackInput(ContractModel):
@@ -170,7 +171,7 @@ class SourceRegisterRow(ContractModel):
 
 
 class AnalysisExport(ContractModel):
-    schema_version: Literal["3c.2"] = "3c.2"
+    schema_version: Literal["3c.3"] = "3c.3"
     normalized_inputs: NormalizedProject
     competitor_summary: CompetitorSummary
     player_feedback_themes: tuple[PlayerFeedbackTheme, ...] = Field(min_length=1)

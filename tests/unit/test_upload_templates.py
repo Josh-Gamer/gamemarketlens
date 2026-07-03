@@ -8,7 +8,7 @@ TEMPLATE_DIR = Path(__file__).resolve().parents[2] / "data" / "templates"
 COMPETITOR_TEMPLATE = TEMPLATE_DIR / "competitors_template.csv"
 FEEDBACK_TXT_TEMPLATE = TEMPLATE_DIR / "player_feedback_template.txt"
 FEEDBACK_CSV_TEMPLATE = TEMPLATE_DIR / "player_feedback_template.csv"
-REQUIRED_COMPETITOR_COLUMNS = [
+COMPETITOR_TEMPLATE_COLUMNS = [
     "name",
     "genre",
     "platforms",
@@ -16,18 +16,21 @@ REQUIRED_COMPETITOR_COLUMNS = [
     "differentiators",
     "source_label",
     "source_url",
+    "source_type",
 ]
 
 
-def test_competitor_template_matches_required_custom_upload_columns() -> None:
+def test_competitor_template_includes_optional_source_type_column() -> None:
     text = COMPETITOR_TEMPLATE.read_text(encoding="utf-8")
     reader = csv.DictReader(StringIO(text))
     rows = list(reader)
 
-    assert reader.fieldnames == REQUIRED_COMPETITOR_COLUMNS
+    assert reader.fieldnames == COMPETITOR_TEMPLATE_COLUMNS
     assert len(rows) == 2
     assert all("Placeholder" in row["name"] for row in rows)
     assert all("Placeholder" in row["source_label"] for row in rows)
+    assert rows[0]["source_type"] == "store page"
+    assert rows[1]["source_type"] == ""
 
 
 def test_player_feedback_template_uses_required_tab_delimited_format() -> None:

@@ -37,7 +37,7 @@ def build_source_register(project: NormalizedProject) -> tuple[SourceRegisterRow
     for competitor in project.competitors:
         key = _source_key(
             competitor.source_label,
-            None,
+            competitor.source_type,
             competitor.source_url,
         )
         evidence_by_source.setdefault(key, []).append(competitor.evidence_id)

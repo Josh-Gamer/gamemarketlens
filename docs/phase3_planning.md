@@ -5,8 +5,9 @@
 This memo defines the post-`v0.5-portfolio-demo` product roadmap and decision
 framework for Phase 3. It is primarily a planning artifact; runtime behavior is
 implemented only by separately approved implementation slices. Phase 3C-A1 was
-the first narrow Phase 3 runtime slice, and Phase 3C-A2 is the current narrow
-source-register runtime slice. The current JSON schema is `3c.2`.
+the first narrow Phase 3 runtime slice, Phase 3C-A2 added the source register,
+and Phase 3C-A4 is the current narrow source-metadata parity runtime slice. The
+current JSON schema is `3c.3`.
 
 The goal is to help future ChatGPT, Codex, and editor sessions reason about
 Phase 3 without confusing roadmap direction with current product behavior.
@@ -62,6 +63,22 @@ source credibility scoring, upload diagnostics, validation scoring, dataset
 readiness scoring, provider expansion, analyzer changes, or new analysis
 categories. The source register is separate from `evidence_audit`; source
 metadata remains metadata, not evidence by itself.
+
+## Phase 3C-A4 competitor source metadata parity slice
+
+Phase 3C-A4 is a narrow Track A runtime step over the existing custom competitor
+CSV path. It lets competitor CSV rows carry optional `source_type` metadata,
+preserves that metadata on normalized `cmp-*` records, and lets the existing
+Source register display/export supplied competitor source types. It updates the
+current JSON export schema to `3c.3` because normalized competitor records can
+now carry optional source metadata.
+
+This slice preserves old 7-column competitor CSV compatibility, keeps `cmp-*`
+IDs stable when only `source_type` changes, and does not add scraping, URL
+fetching, URL validation, source credibility scoring, source ranking, input
+quality scoring, upload diagnostics, validation scoring, dataset readiness
+scoring, packet import/parsing/validation, provider expansion, analyzer changes,
+or new analysis categories.
 
 ## What v0.5 already proves
 
@@ -139,7 +156,7 @@ Potential planning topics:
 - Acceptance criteria for citation coverage and unresolved citation failures.
 - Review checks for whether claims are labeled as observed fact,
   user-supplied context, or analysis/inference.
-- Regression expectations for Markdown structure, JSON `3c.2` contract fields,
+- Regression expectations for Markdown structure, JSON `3c.3` contract fields,
   `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
   `source_register`.
 - A reviewer checklist for deciding whether a future Phase 3 slice improved the
@@ -190,7 +207,7 @@ slice.
 Phase 3B-A2 is the docs-only realization of the first Track B planning step:
 a reviewer-oriented acceptance framework for future Phase 3 slices. It defines
 practical checks for citation coverage, boundary classifications, Markdown
-structure, JSON `3c.2` export expectations, `analysis_trace`,
+structure, JSON `3c.3` export expectations, `analysis_trace`,
 `executive_snapshot`, `evidence_audit`, `source_register`, runtime boundaries,
 documentation updates, quality gates, and reviewer decisions.
 
