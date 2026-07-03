@@ -316,10 +316,12 @@ Completed milestones:
   `git diff --check`, CLI smoke checks for `examples list`,
   `examples run hades`, `examples run trails-first-chapter`, a custom CLI
   source-type smoke,
-  and manual JSON/Markdown inspection. Phase 3C-A4 has not been committed,
-  merged, pushed, or tagged in this handoff state. No tag was created or moved;
-  `v0.5-portfolio-demo` was not moved and remains the latest tagged
-  portfolio-ready release.
+  and manual JSON/Markdown inspection. Phase 3C-A4 implementation commit has
+  been created:
+  `386c6d4f668865c5fcf9b3e0c9552ef9321852f2`. Phase 3C-A4 has not been
+  merged into `main`. Phase 3C-A4 has not been pushed to `origin/main`.
+  No Phase 3C-A4 tag has been created; `v0.5-portfolio-demo` was not moved
+  and remains the latest tagged portfolio-ready release.
 
 ### Current approved next slice
 
@@ -1150,9 +1152,11 @@ A future session should establish these facts before proposing work:
   with `python -m ruff format --check .`, `python -m ruff check .`,
   `python -m mypy src`, `python -m pytest` reporting 94 passed tests,
   `git diff --check`, CLI example-pack smoke checks, a custom CLI source-type
-  smoke, and manual JSON/Markdown inspection. Phase 3C-A4 has not been
-  committed,
-  merged, pushed, or tagged in this handoff state. No tag was created or moved;
-  `v0.5-portfolio-demo` remains the latest tagged portfolio-ready release.
+  smoke, and manual JSON/Markdown inspection. Phase 3C-A4 implementation commit
+  has been created:
+  `386c6d4f668865c5fcf9b3e0c9552ef9321852f2`. Phase 3C-A4 has not been
+  merged into `main`. Phase 3C-A4 has not been pushed to `origin/main`.
+  No Phase 3C-A4 tag has been created; `v0.5-portfolio-demo` was not moved
+  and remains the latest tagged portfolio-ready release.
 
 - Planned or deferred capabilities must not be presented as implemented.

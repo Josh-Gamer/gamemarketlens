@@ -605,9 +605,11 @@ justifies the operational and conceptual cost.
   `python -m ruff check .`, `python -m mypy src`, `python -m pytest` reporting
   94 passed tests, `git diff --check`, CLI smoke checks for `examples list`,
   `examples run hades`, `examples run trails-first-chapter`, a custom CLI
-  source-type smoke, and manual JSON/Markdown inspection. Phase 3C-A4 has not
-  been committed, merged, pushed, or tagged in this handoff state. No tag was
-  created or moved.
+  source-type smoke, and manual JSON/Markdown inspection. Phase 3C-A4
+  implementation commit has been created:
+  `386c6d4f668865c5fcf9b3e0c9552ef9321852f2`. Phase 3C-A4 has not been
+  merged into `main`. Phase 3C-A4 has not been pushed to `origin/main`.
+  No Phase 3C-A4 tag has been created. `v0.5-portfolio-demo` was not moved.
 
 ## Current approved next slice
 
