@@ -9,6 +9,7 @@ from game_market_intel.analysis import (
     analyze_player_feedback,
     analyze_recommendation_candidates,
     build_executive_snapshot,
+    build_source_register,
     render_json_export,
     render_markdown_report,
 )
@@ -181,6 +182,7 @@ def _run_analysis(
         opportunities_and_risks, recommendation_candidates
     )
     _validate_executive_snapshot_citations(project, executive_snapshot)
+    source_register = build_source_register(project)
     generated_at = datetime.now(UTC)
     markdown = render_markdown_report(
         project,
@@ -189,6 +191,7 @@ def _run_analysis(
         opportunities_and_risks,
         recommendation_candidates,
         executive_snapshot,
+        source_register,
         generated_at,
         input_limitation=input_limitation,
     )
@@ -199,6 +202,7 @@ def _run_analysis(
         opportunities_and_risks,
         recommendation_candidates,
         executive_snapshot,
+        source_register,
         generated_at,
         markdown,
     )
@@ -209,6 +213,7 @@ def _run_analysis(
         opportunities_and_risks=opportunities_and_risks,
         recommendation_candidates=recommendation_candidates,
         executive_snapshot=executive_snapshot,
+        source_register=source_register,
         generated_at=generated_at,
         markdown=markdown,
         json_export=json_export,

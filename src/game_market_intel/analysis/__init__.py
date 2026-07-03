@@ -26,6 +26,7 @@ from game_market_intel.analysis.recommendations import (
     analyze_recommendation_candidates,
 )
 from game_market_intel.analysis.report import render_markdown_report
+from game_market_intel.analysis.source_register import build_source_register
 
 __all__ = [
     "CompetitorComparisonMatrixRow",
@@ -40,6 +41,7 @@ __all__ = [
     "build_competitor_comparison_matrix",
     "build_evidence_citation_audit",
     "build_executive_snapshot",
+    "build_source_register",
     "render_json_export",
     "render_markdown_report",
 ]

@@ -10,6 +10,7 @@ from game_market_intel.analysis import (
     analyze_recommendation_candidates,
     build_evidence_citation_audit,
     build_executive_snapshot,
+    build_source_register,
     render_json_export,
 )
 from game_market_intel.ingestion import load_sample_inputs, normalize_inputs
@@ -53,6 +54,10 @@ def _expected_evidence_audit(
     ]
 
 
+def _expected_source_register(project: NormalizedProject) -> list[dict[str, object]]:
+    return [row.model_dump(mode="json") for row in build_source_register(project)]
+
+
 def _expected_analysis_trace(
     summary: CompetitorSummary,
     generated_at: datetime,
@@ -86,6 +91,7 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
     executive_snapshot = build_executive_snapshot(
         opportunities_and_risks, recommendation_candidates
     )
+    source_register = build_source_register(project)
     generated_at = datetime(2026, 6, 23, 8, 0, tzinfo=UTC)
 
     exported = render_json_export(
@@ -95,6 +101,7 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
         opportunities_and_risks,
         recommendation_candidates,
         executive_snapshot,
+        source_register,
         generated_at,
         "# Offline report\n",
     )
@@ -109,12 +116,13 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
         "recommendation_candidates",
         "executive_snapshot",
         "evidence_audit",
+        "source_register",
         "analysis_trace",
         "provider_metadata",
         "generated_at",
         "markdown",
     }
-    assert payload["schema_version"] == "3c.1"
+    assert payload["schema_version"] == "3c.2"
     assert payload["normalized_inputs"]["game"]["name"] == "Hades"
     assert payload["competitor_summary"]["provider"] == "mock"
     assert payload["player_feedback_themes"]
@@ -133,6 +141,7 @@ def test_json_export_has_explicit_safe_contract(monkeypatch: MonkeyPatch) -> Non
         recommendation_candidates,
         executive_snapshot,
     )
+    assert payload["source_register"] == _expected_source_register(project)
     assert payload["analysis_trace"] == _expected_analysis_trace(
         summary,
         generated_at,
@@ -170,6 +179,7 @@ def test_json_export_represents_openai_mode_without_secrets(
     executive_snapshot = build_executive_snapshot(
         opportunities_and_risks, recommendation_candidates
     )
+    source_register = build_source_register(project)
     generated_at = datetime(2026, 6, 23, 8, 0, tzinfo=UTC)
 
     exported = render_json_export(
@@ -179,12 +189,13 @@ def test_json_export_represents_openai_mode_without_secrets(
         opportunities_and_risks,
         recommendation_candidates,
         executive_snapshot,
+        source_register,
         generated_at,
         "# OpenAI report\n",
     )
     payload = json.loads(exported)
 
-    assert payload["schema_version"] == "3c.1"
+    assert payload["schema_version"] == "3c.2"
     assert payload["opportunities_and_risks"] == [
         finding.model_dump(mode="json") for finding in opportunities_and_risks
     ]
@@ -200,6 +211,7 @@ def test_json_export_represents_openai_mode_without_secrets(
         recommendation_candidates,
         executive_snapshot,
     )
+    assert payload["source_register"] == _expected_source_register(project)
     assert payload["analysis_trace"] == _expected_analysis_trace(
         summary,
         generated_at,
@@ -236,6 +248,7 @@ def test_json_export_rejects_unknown_evidence_audit_ids() -> None:
     executive_snapshot = build_executive_snapshot(
         opportunities_and_risks, recommendation_candidates
     )
+    source_register = build_source_register(project)
 
     with raises(ValueError, match="unknown evidence IDs"):
         render_json_export(
@@ -245,6 +258,7 @@ def test_json_export_rejects_unknown_evidence_audit_ids() -> None:
             opportunities_and_risks,
             recommendation_candidates,
             executive_snapshot,
+            source_register,
             datetime(2026, 6, 23, 8, 0, tzinfo=UTC),
             "# Invalid report\n",
         )

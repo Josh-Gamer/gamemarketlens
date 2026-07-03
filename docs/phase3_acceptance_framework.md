@@ -27,7 +27,7 @@ The current runtime remains the existing Hades and Trails example-pack paths,
 bounded custom competitor CSV plus feedback TXT/CSV inputs, deterministic
 mock-default analysis, optional
 OpenAI competitor-summary provider, Markdown report output, and JSON schema
-`3c.1`.
+`3c.2`.
 
 ## What this framework evaluates
 
@@ -39,11 +39,14 @@ intact:
 - Correct separation between observed source facts, user-supplied project
   context, analyst notes, and analysis/inference outputs.
 - Markdown report structure expectations from the current sample report.
-- JSON `3c.1` export contract expectations unless a future approved slice
+- JSON `3c.2` export contract expectations unless a future approved slice
   explicitly changes the export shape and discusses a schema version change.
 - `analysis_trace` as reproducibility metadata, not evidence.
 - `evidence_audit` as a citation coverage map, not input quality scoring,
   upload diagnostics, validation scoring, or dataset readiness assessment.
+- `source_register` as supplied-source metadata grouping for normalized evidence,
+  not source credibility scoring, source ranking, upload diagnostics, validation
+  scoring, or dataset readiness assessment.
 - `executive_snapshot` and recommendation candidates as bounded deterministic
   analysis/inference, not GTM strategy, localization advice, launch guidance,
   revenue forecasting, market sizing, full strategy recommendations, or
@@ -136,20 +139,26 @@ Review Markdown output for the current structure and boundary language:
 - Scope and limitations include dataset counts and bounded-input caveats.
 - Executive snapshot remains bounded analysis/inference.
 - Competitor matrix, competitor summary, feedback themes, opportunities/risks,
-  recommendation candidates, evidence audit, and evidence register remain
-  inspectable and cited.
+  recommendation candidates, evidence audit, source register, and evidence
+  register remain inspectable and cited.
 - Evidence audit remains a coverage map and does not become scoring,
   diagnostics, or readiness assessment.
+- Source register remains source metadata grouping and does not become source
+  credibility scoring, source ranking, diagnostics, validation scoring, or
+  readiness assessment.
 
-Review JSON output against schema `3c.1` unless a future approved slice
+Review JSON output against schema `3c.2` unless a future approved slice
 explicitly changes the export contract:
 
-- `schema_version` remains `3c.1` when the export shape has not changed.
+- `schema_version` remains `3c.2` when the export shape has not changed.
 - `analysis_trace` contains safe reproducibility metadata, not evidence rows.
 - `executive_snapshot` is derived from already validated analysis outputs and
   supporting evidence.
 - `evidence_audit` contains citation coverage rows, not input quality scores or
   validation diagnostics.
+- `source_register` contains supplied source metadata rows with resolved
+  `cmp-*` and `fb-*` IDs, not source scores, source ranks, URL validation
+  results, input quality scores, or readiness diagnostics.
 - Provider metadata remains safe and does not include credentials, `.env`
   contents, private paths, raw provider payloads, or secrets.
 - Rendered Markdown and structured JSON remain consistent about citations and
@@ -230,12 +239,14 @@ Manual checks:
   provider change, analyzer change, or JSON schema change unless that behavior
   was explicitly implemented and approved.
 - Planning docs remain visibly separate from current runtime docs.
-- JSON schema remains `3c.1` unless the export contract shape changed.
+- JSON schema remains `3c.2` unless the export contract shape changed.
 
 ## Explicit non-goals
 
 This framework does not add or approve:
 
+- Source credibility scoring.
+- Source ranking.
 - Input quality scoring.
 - Upload diagnostics.
 - Validation scoring.

@@ -3,6 +3,7 @@ from pathlib import Path
 
 from game_market_intel.analysis import (
     build_competitor_comparison_matrix,
+    build_source_register,
     render_markdown_report,
 )
 from game_market_intel.ingestion import load_sample_inputs, normalize_inputs
@@ -102,6 +103,7 @@ def test_markdown_matrix_escapes_table_pipes_and_newlines() -> None:
         (),
         (),
         ExecutiveSnapshot(coverage_note="No executive snapshot items were generated."),
+        build_source_register(project),
         datetime(2026, 6, 27, 8, 0, tzinfo=UTC),
     )
     matrix_section = markdown[

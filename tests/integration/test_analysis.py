@@ -76,8 +76,8 @@ def _assert_evidence_audit_resolves(result: object) -> None:
     project = result.project
     markdown = result.markdown
     audit_start = markdown.index("## Evidence audit / citation coverage map")
-    register_start = markdown.index("## Evidence register")
-    audit_section = markdown[audit_start:register_start]
+    source_register_start = markdown.index("## Source register")
+    audit_section = markdown[audit_start:source_register_start]
     available_ids = {item.evidence_id for item in project.competitors} | {
         item.evidence_id for item in project.player_feedback
     }
@@ -85,7 +85,7 @@ def _assert_evidence_audit_resolves(result: object) -> None:
         re.findall(r"\[(cmp-[0-9a-f]{12}|fb-[0-9a-f]{12})\]", audit_section)
     )
 
-    assert audit_start < register_start
+    assert audit_start < source_register_start
     assert cited_ids
     assert cited_ids <= available_ids
     assert "Competitor matrix row" in audit_section
@@ -118,6 +118,7 @@ def _assert_exported_evidence_audit_resolves(
         "Executive snapshot",
     } <= output_groups
     assert "Analysis trace" not in output_groups
+    assert "Source register" not in output_groups
 
     for row in rows:
         assert set(row) == {
@@ -134,6 +135,38 @@ def _assert_exported_evidence_audit_resolves(
             re.fullmatch(r"(cmp|fb)-[0-9a-f]{12}", evidence_id)
             for evidence_id in resolved_ids
         )
+
+
+def _assert_source_register_resolves(result: Any, exported: dict[str, Any]) -> None:
+    available_ids = {item.evidence_id for item in result.project.competitors} | {
+        item.evidence_id for item in result.project.player_feedback
+    }
+    rows = exported["source_register"]
+    markdown = result.markdown
+    source_start = markdown.index("## Source register")
+    register_start = markdown.index("## Evidence register")
+    source_section = markdown[source_start:register_start]
+
+    assert source_start < register_start
+    assert "derived from supplied source metadata" in source_section
+    assert "not source credibility scoring" in source_section
+    assert rows == [row.model_dump(mode="json") for row in result.source_register]
+    assert rows
+    for row in rows:
+        assert set(row) == {
+            "source_label",
+            "source_type",
+            "source_url",
+            "evidence_scope",
+            "evidence_ids",
+        }
+        evidence_ids = row["evidence_ids"]
+        assert isinstance(evidence_ids, list)
+        assert evidence_ids
+        assert set(evidence_ids) <= available_ids
+        for evidence_id in evidence_ids:
+            assert re.fullmatch(r"(cmp|fb)-[0-9a-f]{12}", evidence_id)
+            assert f"[{evidence_id}]" in source_section
 
 
 def _assert_exported_analysis_trace(result: Any, exported: dict[str, Any]) -> None:
@@ -283,11 +316,12 @@ def test_sample_analysis_produces_cited_offline_exports(
         result.markdown
     )
     assert "no live research or external API call was performed" in result.markdown
-    assert exported["schema_version"] == "3c.1"
+    assert exported["schema_version"] == "3c.2"
     assert exported["normalized_inputs"] == result.project.model_dump(mode="json")
     _assert_competitor_matrix_resolves(result)
     _assert_evidence_audit_resolves(result)
     _assert_exported_evidence_audit_resolves(result, exported)
+    _assert_source_register_resolves(result, exported)
     _assert_exported_analysis_trace(result, exported)
     _assert_recommendation_candidates_resolve(result)
     _assert_executive_snapshot_resolves(result)
@@ -323,10 +357,11 @@ def test_sample_analysis_supports_openai_metadata_without_network() -> None:
     _assert_competitor_matrix_resolves(result)
     _assert_evidence_audit_resolves(result)
     _assert_exported_evidence_audit_resolves(result, exported)
+    _assert_source_register_resolves(result, exported)
     _assert_exported_analysis_trace(result, exported)
     _assert_recommendation_candidates_resolve(result)
     _assert_executive_snapshot_resolves(result)
-    assert exported["schema_version"] == "3c.1"
+    assert exported["schema_version"] == "3c.2"
     assert exported["opportunities_and_risks"] == [
         finding.model_dump(mode="json") for finding in result.opportunities_and_risks
     ]
@@ -413,10 +448,11 @@ def test_custom_analysis_reuses_offline_pipeline(
     _assert_competitor_matrix_resolves(result)
     _assert_evidence_audit_resolves(result)
     _assert_exported_evidence_audit_resolves(result, exported)
+    _assert_source_register_resolves(result, exported)
     _assert_exported_analysis_trace(result, exported)
     _assert_recommendation_candidates_resolve(result)
     _assert_executive_snapshot_resolves(result)
-    assert exported["schema_version"] == "3c.1"
+    assert exported["schema_version"] == "3c.2"
     assert exported["normalized_inputs"] == result.project.model_dump(mode="json")
     assert exported["opportunities_and_risks"] == [
         finding.model_dump(mode="json") for finding in result.opportunities_and_risks
@@ -473,7 +509,7 @@ def test_custom_analysis_renders_supplied_project_context(
     assert "- Target market: North America" in result.markdown
     assert "- Platforms: PC, Nintendo Switch, PlayStation, Xbox" in result.markdown
     assert "not observed market facts" in result.markdown
-    assert exported["schema_version"] == "3c.1"
+    assert exported["schema_version"] == "3c.2"
     assert exported["normalized_inputs"]["game"] == result.project.game.model_dump(
         mode="json"
     )

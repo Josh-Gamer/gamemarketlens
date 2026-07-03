@@ -242,6 +242,15 @@ justifies the operational and conceptual cost.
 - Preserve user-authored work in a dirty working tree and call out conflicts
   before changing overlapping files.
 
+### Windows sandbox editing constraints
+
+- In Windows Codex worktrees, the dedicated patch tool and `git apply` may fail because of sandbox writable-root handling, CRLF/LF line endings, or PowerShell quoting behavior. Treat this as an environment constraint, not as a repository problem.
+- If the dedicated patch tool fails once, do not repeatedly retry it or switch to broad combined `git apply` patches.
+- Prefer small file-by-file edits using Python scripts executed from PowerShell, followed by read-back verification for each edited file.
+- Keep replacements anchored to existing text. If an anchor is not found, stop and report the intended edit instead of attempting blind replacements.
+- Do not perform repository-wide line-ending normalization. Preserve existing line endings where practical and avoid full-file rewrites unless the file is intentionally regenerated.
+- After edits, inspect `git diff --stat`, `git diff --check`, and the relevant file diffs to confirm there are no unintended large line-ending-only changes.
+
 ### Documentation review for implementation slices
 
 - Every future implementation slice must include a documentation review before
@@ -556,15 +565,32 @@ justifies the operational and conceptual cost.
   `git diff --check`. Phase 3C-A1 implementation commit:
   `7ca16770c0c7175458f86ec04ef17cb303dc9d9b`. Phase 3C-A1 has
   been fast-forward merged into `main` and pushed to `origin/main`;
-  push result: `102acb8..7ca1677 main -> main`. Current JSON schema
-  is `3c.1`. No Phase 3C-A1 tag has been created;
-  `v0.5-portfolio-demo` was not moved and remains the latest tagged
+  push result: `102acb8..7ca1677 main -> main`. No Phase 3C-A1 tag has been
+  created; `v0.5-portfolio-demo` was not moved and remains the latest tagged
   portfolio-ready release.
+- Phase 3C-A2 implemented on 2026-07-03 in this worktree as a narrow source
+  register / evidence register upgrade. It derives deterministic Source register
+  rows from already normalized competitor and player-feedback evidence source
+  metadata, renders the register in Markdown and Streamlit after the evidence
+  audit and before the evidence register, exports top-level JSON
+  `source_register` rows, and bumps JSON schema to `3c.2`. It does not add
+  scraping, URL fetching, source credibility scoring, source ranking, input
+  quality scoring, upload diagnostics, validation scoring, dataset readiness
+  scoring, packet import/parsing/validation, provider expansion, analyzer
+  changes, new analysis categories, persistence, or production infrastructure.
+  Verification passed with `python -m ruff format --check .`,
+  `python -m ruff check .`, `python -m mypy src`, `python -m pytest` reporting
+  92 passed tests, `git diff --check` with LF/CRLF working-copy warnings only,
+  and CLI smoke checks for `examples list`, `examples run hades`, and
+  `examples run trails-first-chapter`. At the time of this docs update,
+  Phase 3C-A2 has not been committed, merged, pushed, or tagged. No Phase 3C-A2
+  tag has been created; `v0.5-portfolio-demo`
+  was not moved and remains the latest tagged portfolio-ready release.
 
 
 ## Current approved next slice
 
-No Phase 3 runtime implementation slice is currently approved after Phase 3C-A1.
+No Phase 3 runtime implementation slice is currently approved after Phase 3C-A2.
 Future runtime or implementation work must be scoped and explicitly approved
 before code changes begin. Until a future runtime slice is explicitly scoped
 and approved, keep the offline mock provider as the default and do not add

@@ -150,8 +150,27 @@ class EvidenceAuditExportRow(ContractModel):
     resolved_evidence_ids: tuple[ResolvedEvidenceId, ...] = Field(min_length=1)
 
 
+class SourceRegisterRow(ContractModel):
+    source_label: str = Field(min_length=1)
+    source_type: str | None = Field(default=None, min_length=1)
+    source_url: str | None = None
+    evidence_scope: str = Field(min_length=1)
+    evidence_ids: tuple[ResolvedEvidenceId, ...] = Field(min_length=1)
+
+    def as_display_record(self) -> dict[str, str]:
+        return {
+            "Source label": self.source_label,
+            "Source type": self.source_type or "Not supplied",
+            "Source URL": str(self.source_url)
+            if self.source_url is not None
+            else "Not supplied",
+            "Evidence scope": self.evidence_scope,
+            "Evidence IDs": ", ".join(self.evidence_ids),
+        }
+
+
 class AnalysisExport(ContractModel):
-    schema_version: Literal["3c.1"] = "3c.1"
+    schema_version: Literal["3c.2"] = "3c.2"
     normalized_inputs: NormalizedProject
     competitor_summary: CompetitorSummary
     player_feedback_themes: tuple[PlayerFeedbackTheme, ...] = Field(min_length=1)
@@ -159,6 +178,7 @@ class AnalysisExport(ContractModel):
     recommendation_candidates: tuple[RecommendationCandidate, ...] = ()
     executive_snapshot: ExecutiveSnapshot
     evidence_audit: tuple[EvidenceAuditExportRow, ...] = Field(min_length=1)
+    source_register: tuple[SourceRegisterRow, ...] = Field(min_length=1)
     analysis_trace: AnalysisTrace
     provider_metadata: ProviderMetadata
     generated_at: datetime
@@ -172,6 +192,7 @@ class AnalysisResult(ContractModel):
     opportunities_and_risks: tuple[OpportunityRiskItem, ...] = ()
     recommendation_candidates: tuple[RecommendationCandidate, ...] = ()
     executive_snapshot: ExecutiveSnapshot
+    source_register: tuple[SourceRegisterRow, ...] = Field(min_length=1)
     generated_at: datetime
     markdown: str = Field(min_length=1)
     json_export: str = Field(min_length=1)

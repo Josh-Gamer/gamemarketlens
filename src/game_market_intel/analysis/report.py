@@ -21,6 +21,7 @@ from game_market_intel.models import (
     OpportunityRiskItem,
     PlayerFeedbackTheme,
     RecommendationCandidate,
+    SourceRegisterRow,
 )
 
 DEFAULT_INPUT_LIMITATION = (
@@ -40,6 +41,10 @@ def _escape_table_cell(value: str) -> str:
     return _escape_markdown(single_line)
 
 
+def _display_optional_source(value: object | None) -> str:
+    return "Not supplied" if value is None else str(value)
+
+
 def _snapshot_signal_label(item_type: str) -> str:
     labels = {
         "opportunity_signal": "Primary opportunity signal",
@@ -56,6 +61,7 @@ def render_markdown_report(
     opportunities_and_risks: tuple[OpportunityRiskItem, ...],
     recommendation_candidates: tuple[RecommendationCandidate, ...],
     executive_snapshot: ExecutiveSnapshot,
+    source_register: tuple[SourceRegisterRow, ...],
     generated_at: datetime,
     *,
     input_limitation: str = DEFAULT_INPUT_LIMITATION,
@@ -320,6 +326,43 @@ def render_markdown_report(
                     _escape_table_cell(audit_row.analysis_output),
                     _escape_table_cell(audit_row.item),
                     _escape_table_cell(audit_row.evidence_scope),
+                    citations,
+                )
+            )
+            + " |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## Source register",
+            "",
+            (
+                "This register is derived from supplied source metadata on "
+                "normalized evidence records. It is not source credibility "
+                "scoring, input quality scoring, upload diagnostics, "
+                "validation scoring, or dataset readiness assessment."
+            ),
+            "",
+            (
+                "| Source label | Source type | Source URL | Evidence scope | "
+                "Evidence IDs |"
+            ),
+            "| --- | --- | --- | --- | --- |",
+        ]
+    )
+    for source_row in source_register:
+        citations = ", ".join(f"[{item}]" for item in source_row.evidence_ids)
+        lines.append(
+            "| "
+            + " | ".join(
+                (
+                    _escape_table_cell(source_row.source_label),
+                    _escape_table_cell(
+                        _display_optional_source(source_row.source_type)
+                    ),
+                    _escape_table_cell(_display_optional_source(source_row.source_url)),
+                    _escape_table_cell(source_row.evidence_scope),
                     citations,
                 )
             )

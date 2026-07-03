@@ -47,6 +47,7 @@ def _assert_streamlit_result_sections(app: AppTest) -> None:
         "Opportunities and risks (analysis/inference)",
         "Recommendation candidates (analysis/inference)",
         "Evidence audit / citation coverage map",
+        "Source register",
         "Markdown report preview",
     ]
     assert EXPORT_DOWNLOAD_LABELS <= set(_download_button_labels(app))
@@ -54,10 +55,11 @@ def _assert_streamlit_result_sections(app: AppTest) -> None:
 
 def _assert_streamlit_export_contract(result: AnalysisResult) -> None:
     json_export = result.json_export
-    assert '"schema_version": "3c.1"' in json_export
+    assert '"schema_version": "3c.2"' in json_export
     assert '"executive_snapshot": {' in json_export
     assert '"analysis_trace": {' in json_export
     assert '"evidence_audit": [' in json_export
+    assert '"source_register": [' in json_export
     assert result.summary.provider == "mock"
 
 
@@ -175,6 +177,7 @@ def test_streamlit_custom_upload_smoke(monkeypatch: MonkeyPatch) -> None:
     assert "## Project context (user-supplied)" in result.markdown
     assert "## Executive snapshot (analysis/inference)" in result.markdown
     assert "## Evidence audit / citation coverage map" in result.markdown
+    assert "## Source register" in result.markdown
 
 
 def test_streamlit_custom_upload_accepts_feedback_csv(

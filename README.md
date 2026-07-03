@@ -29,8 +29,9 @@ TXT formats. Phase 2R adds CLI parity for named example packs through
 non-interactive `examples list` and `examples run <id>` commands while keeping
 existing `sample` and `custom` commands. Phase 3C-A1 adds bounded
 player-feedback CSV support for manually supplied `source_url` and `source_type`
-metadata, preserves the existing TXT path, and bumps the current JSON schema to
-`3c.1`.
+metadata and preserves the existing TXT path. Phase 3C-A2 adds a deterministic
+source register derived from normalized competitor and feedback source metadata
+and bumps the current JSON schema to `3c.2`.
 Executive snapshot items and recommendation candidates are analysis/inference
 outputs, not GTM strategy, localization advice, market sizing, or guaranteed
 business recommendations. No live research, scraping, or external data
@@ -47,10 +48,10 @@ collection is performed.
   offline JRPG remake example pack, CLI named example-pack discovery/runs,
   bounded custom competitor CSV plus player-feedback TXT or CSV uploads with
   starter templates, optional project
-  context fields, and Markdown plus JSON `3c.1` exports with structured
+  context fields, and Markdown plus JSON `3c.2` exports with structured
   `analysis_trace`, structured `executive_snapshot`, structured
-  `evidence_audit`, recommendation candidates, and a Markdown/Streamlit/JSON
-  citation coverage map.
+  `evidence_audit`, structured `source_register`, recommendation candidates,
+  and Markdown/Streamlit/JSON citation coverage and source-register maps.
 - **Delivery discipline:** mock mode works without credentials; optional OpenAI
   is limited to competitor summaries; automated tests stay offline.
 
@@ -80,7 +81,9 @@ as structured JSON without adding new analysis claims. Phase 2L adds a bounded
 executive snapshot after scope/limitations and before the competitor matrix,
 derived only from validated opportunities/risks, recommendation candidates, and
 their supporting evidence. Phase 2M exports the already-rendered Analysis trace
-as structured JSON without adding analysis claims or evidence rows.
+as structured JSON without adding analysis claims or evidence rows. Phase 3C-A2
+adds a Source register after the evidence audit so reviewers can see which
+supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
 
 ![Streamlit demo](docs/assets/streamlit-demo.png)
 
@@ -138,6 +141,9 @@ as structured JSON without adding analysis claims or evidence rows.
   validated matrix rows, summary claims, themes, opportunity/risk findings,
   recommendation candidates, and executive snapshot items, and includes the same
   map as structured JSON.
+- Renders a deterministic source register from supplied source metadata on
+  normalized competitor and player-feedback evidence records, and includes the
+  same rows as structured JSON without adding evidence-audit rows or scoring.
 - Exports the existing Analysis trace as structured JSON reproducibility metadata
   without adding evidence rows or analysis claims.
 - Labels themes, sentiment, opportunities, risks, recommendation candidates, and
@@ -145,8 +151,8 @@ as structured JSON without adding analysis claims or evidence rows.
   strategy, or representative measurements.
 - Validates citations before rendering or exporting results.
 - Displays the result in Streamlit and exports Markdown plus schema-versioned
-  JSON (`3c.1`) with structured `analysis_trace`, `executive_snapshot`, and
-  `evidence_audit`.
+  JSON (`3c.2`) with structured `analysis_trace`, `executive_snapshot`,
+  `evidence_audit`, and `source_register`.
 - Provides a thin CLI for named example-pack discovery/runs and existing
   sample/custom runs over the same application service.
 - Keeps automated tests offline, including fake-client tests for the optional
@@ -179,7 +185,8 @@ Custom title/context + uploaded competitor CSV and feedback TXT/CSV or CLI file 
     -> deterministic executive snapshot from validated findings/candidates
     -> validate executive-snapshot citations against cmp-* and fb-* evidence
     -> derive evidence audit / citation coverage map from validated outputs
-    -> render cited Markdown with user-supplied context, executive snapshot, recommendation candidates, evidence audit, and validated JSON 3c.1 with structured analysis_trace, executive_snapshot, evidence_audit, and feedback source metadata
+    -> derive source register from supplied source metadata on normalized evidence records
+    -> render cited Markdown with user-supplied context, executive snapshot, recommendation candidates, evidence audit, source register, and validated JSON 3c.2 with structured analysis_trace, executive_snapshot, evidence_audit, source_register, and feedback source metadata
     -> Streamlit review/download or CLI file output
 ```
 
@@ -208,8 +215,8 @@ download starter templates or provide a title, optional project context fields,
 and two UTF-8 files. Both paths show the executive
 snapshot, competitor comparison matrix, cited competitor summary, deterministic
 player-feedback themes, evidence-backed opportunities and risks, recommendation
-candidates, an evidence audit / citation coverage map, normalized evidence, and
-Markdown and JSON downloads.
+candidates, an evidence audit / citation coverage map, a source register,
+normalized evidence, and Markdown and JSON downloads.
 
 ### CLI usage
 
@@ -218,8 +225,9 @@ interactive prompts, persistence, scraping, or separate analysis logic. Named
 example-pack commands provide short, stable access to checked-in examples, while
 the existing `sample` and `custom` commands remain available for backward
 compatibility and explicit file-path runs. CLI outputs automatically include the
-executive snapshot and recommendation candidates in Markdown and JSON and include
-structured `analysis_trace`, `executive_snapshot`, and `evidence_audit` in JSON.
+executive snapshot, recommendation candidates, evidence audit, and source
+register in Markdown and JSON and include structured `analysis_trace`,
+`executive_snapshot`, `evidence_audit`, and `source_register` in JSON.
 
 ```powershell
 python -m game_market_intel.cli examples list
@@ -313,13 +321,12 @@ recommendation candidate, and executive snapshot item must resolve to at least
 one normalized `cmp-*` or `fb-*` evidence ID. Unknown evidence IDs fail at the
 application-service boundary instead of appearing in the report or JSON export.
 
-The JSON export uses schema version `3c.1` and contains normalized inputs,
+The JSON export uses schema version `3c.2` and contains normalized inputs,
 including the target-game project context fields, optional player-feedback
-source metadata, competitor summary,
-player-feedback themes, opportunities and risks, recommendation candidates,
-structured `analysis_trace`, structured `executive_snapshot`, structured
-`evidence_audit`, safe provider metadata, generation timestamp, and rendered
-Markdown. The `analysis_trace` field contains safe reproducibility metadata
+source metadata, competitor summary, player-feedback themes, opportunities and
+risks, recommendation candidates, structured `analysis_trace`, structured
+`executive_snapshot`, structured `evidence_audit`, structured `source_register`,
+safe provider metadata, generation timestamp, and rendered Markdown. The `analysis_trace` field contains safe reproducibility metadata
 already shown in the Markdown Analysis trace, including provider/model, prompt
 version, deterministic analyzer versions, and generation timestamp; it is not
 evidence and is not part of `evidence_audit`. The `executive_snapshot` field is
@@ -328,7 +335,11 @@ supporting evidence; it does not use project context as evidence or introduce
 new market facts. The `evidence_audit` field is a citation coverage map derived
 from already validated matrix rows and analysis outputs; it adds no new claims
 and is not input quality scoring, upload diagnostics, or dataset readiness
-scoring. The schema has no credential or secret fields.
+scoring. The `source_register` field is derived from supplied source metadata on
+normalized competitor and feedback evidence records; it answers which supplied
+sources contributed `cmp-*` or `fb-*` records and is not source credibility
+scoring, source ranking, upload diagnostics, validation scoring, or dataset
+readiness assessment. The schema has no credential or secret fields.
 
 ## Quality checks
 
@@ -353,9 +364,11 @@ findings, recommendation candidates, and the executive snapshot are bounded
 deterministic analysis/inference; they are not GTM strategy, localization
 advice, market sizing, guaranteed business recommendations, or representative
 market claims. The evidence audit is a citation coverage map, not input quality
-scoring, upload diagnostics, or dataset readiness scoring. The custom upload
-templates are starter-format helpers only, not validation reports or dataset
-quality assessment.
+scoring, upload diagnostics, or dataset readiness scoring. The source register
+is supplied-source metadata grouping, not source credibility scoring, source
+ranking, upload diagnostics, validation scoring, or dataset readiness
+assessment. The custom upload templates are starter-format helpers only, not
+validation reports or dataset quality assessment.
 
 The current project intentionally excludes LangGraph, LangChain, LlamaIndex,
 vector databases, FastAPI, Docker, live scraping, input quality scoring, full

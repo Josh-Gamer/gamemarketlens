@@ -26,6 +26,7 @@ from game_market_intel.models import (
     PlayerFeedbackTheme,
     ProviderMetadata,
     RecommendationCandidate,
+    SourceRegisterRow,
 )
 
 _EVIDENCE_ID_PATTERN = re.compile(r"^(cmp|fb)-[0-9a-f]{12}$")
@@ -116,10 +117,11 @@ def render_json_export(
     opportunities_and_risks: tuple[OpportunityRiskItem, ...],
     recommendation_candidates: tuple[RecommendationCandidate, ...],
     executive_snapshot: ExecutiveSnapshot,
+    source_register: tuple[SourceRegisterRow, ...],
     generated_at: datetime,
     markdown: str,
 ) -> str:
-    """Serialize the validated Phase 2M contract without reading environment."""
+    """Serialize the validated export contract without reading environment."""
 
     evidence_audit = _build_evidence_audit_export_rows(
         project,
@@ -138,6 +140,7 @@ def render_json_export(
         recommendation_candidates=recommendation_candidates,
         executive_snapshot=executive_snapshot,
         evidence_audit=evidence_audit,
+        source_register=source_register,
         analysis_trace=_build_analysis_trace(summary, generated_at),
         provider_metadata=ProviderMetadata(
             provider=summary.provider,

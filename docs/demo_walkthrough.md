@@ -27,7 +27,7 @@ current offline demo behavior; `v0.5-portfolio-demo` remains the latest tagged p
    [docs/assets/streamlit-demo.png](assets/streamlit-demo.png).
 3. Skim the [sample Markdown report](sample_report.md), focusing on the
    Analysis trace, Scope and limitations, Executive snapshot, Recommendation
-   candidates, Evidence audit, and Evidence register sections.
+   candidates, Evidence audit, Source register, and Evidence register sections.
 4. Check [docs/architecture.md](architecture.md) for the thin Streamlit/CLI
    delivery layers over one shared analysis service.
 5. Use the CLI commands below to confirm the named Hades and Trails example
@@ -42,7 +42,8 @@ current offline demo behavior; `v0.5-portfolio-demo` remains the latest tagged p
    reviewer checklist for future slices. This is not part of the current demo
    path and does not add runtime scoring, diagnostics, report output changes, or
    JSON schema changes. Phase 3C-A1 is the separate runtime slice that adds
-   feedback CSV source metadata support.
+   feedback CSV source metadata support; Phase 3C-A2 adds the current source
+   register over normalized evidence source metadata.
 
 ## Streamlit demo path
 
@@ -56,7 +57,7 @@ Keep **Example pack** selected and run the default **Hades bundled sample**.
 This is the fastest path to the portfolio demo: it shows the executive
 snapshot, competitor comparison matrix, cited competitor summary, deterministic
 feedback themes, opportunities/risks, recommendation candidates, evidence
-audit, normalized evidence, and Markdown/JSON downloads.
+audit, source register, normalized evidence, and Markdown/JSON downloads.
 
 Then switch the example selector to **Trails in the Sky 1st Chapter offline
 example pack**. This demonstrates that the same offline pipeline can run a
@@ -92,7 +93,7 @@ python -m game_market_intel.cli custom --title "Custom Hades" --target-market "N
 The Markdown report is the human-readable brief. It shows supplied project
 context separately from analysis, records dataset size and limitations, labels
 themes and findings as `analysis/inference`, and keeps evidence visible through
-citations and an evidence register.
+citations, a source register, and an evidence register.
 
 The executive snapshot and recommendation candidates are bounded
 analysis/inference outputs derived from already validated findings and evidence.
@@ -101,16 +102,20 @@ revenue forecasting, or guaranteed business recommendations.
 
 ## What the JSON export demonstrates
 
-The JSON export uses schema version `3c.1`. It includes normalized inputs,
+The JSON export uses schema version `3c.2`. It includes normalized inputs,
 safe provider metadata, rendered Markdown, recommendation candidates,
 structured `analysis_trace`, structured `executive_snapshot`, structured
-`evidence_audit`, and optional feedback source metadata in normalized inputs.
+`evidence_audit`, structured `source_register`, and optional feedback source
+metadata in normalized inputs.
 
 `analysis_trace` is safe reproducibility metadata, not evidence.
 `executive_snapshot` is deterministic analysis/inference from already validated
 outputs. `evidence_audit` is a citation coverage map; it is not input quality
 scoring, upload diagnostics, validation scoring, or dataset readiness scoring.
-The export contract does not include credential or secret fields.
+`source_register` groups supplied source metadata for normalized evidence rows;
+it is not source credibility scoring, source ranking, upload diagnostics,
+validation scoring, or dataset readiness assessment. The export contract does
+not include credential or secret fields.
 
 ## How to explain the trust model
 

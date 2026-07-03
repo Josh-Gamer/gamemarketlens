@@ -6,6 +6,7 @@ from game_market_intel.analysis import (
     analyze_player_feedback,
     analyze_recommendation_candidates,
     build_executive_snapshot,
+    build_source_register,
     render_markdown_report,
 )
 from game_market_intel.ingestion import load_sample_inputs, normalize_inputs
@@ -33,6 +34,7 @@ def test_report_renders_executive_snapshot_between_scope_and_matrix() -> None:
         opportunities_and_risks,
         recommendation_candidates,
         executive_snapshot,
+        build_source_register(project),
         datetime(2026, 6, 29, 8, 0, tzinfo=UTC),
     )
 

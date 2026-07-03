@@ -105,6 +105,7 @@ def _assert_markdown_report_contract(markdown: str, expected_title: str) -> None
             "## Opportunities and risks (analysis/inference)",
             "## Recommendation candidates (analysis/inference)",
             "## Evidence audit / citation coverage map",
+            "## Source register",
             "## Evidence register",
         ),
     )
@@ -128,6 +129,8 @@ def _assert_markdown_report_contract(markdown: str, expected_title: str) -> None
     ) in markdown
     assert "derived from already validated analysis outputs" in markdown
     assert "adds no new claims" in markdown
+    assert "This register is derived from supplied source metadata" in markdown
+    assert "not source credibility scoring" in markdown
 
     trace_section = markdown[
         markdown.index("## Analysis trace") : markdown.index(
@@ -177,6 +180,7 @@ def _assert_json_evidence_boundaries(payload: Mapping[str, Any]) -> None:
 
     assert audit_rows
     assert "Analysis trace" not in {row["analysis_output"] for row in audit_rows}
+    assert "Source register" not in {row["analysis_output"] for row in audit_rows}
     for row in audit_rows:
         assert set(row) == {
             "analysis_output",
@@ -210,6 +214,32 @@ def _assert_json_evidence_boundaries(payload: Mapping[str, Any]) -> None:
         )
 
 
+def _assert_json_source_register_contract(
+    result: AnalysisResult,
+    payload: Mapping[str, Any],
+) -> None:
+    available_ids = _available_evidence_ids(payload)
+    rows = payload["source_register"]
+
+    assert rows == [row.model_dump(mode="json") for row in result.source_register]
+    assert rows
+    for row in rows:
+        assert set(row) == {
+            "source_label",
+            "source_type",
+            "source_url",
+            "evidence_scope",
+            "evidence_ids",
+        }
+        assert row["source_label"]
+        assert row["evidence_scope"] in {
+            "competitor evidence",
+            "player-feedback evidence",
+            "competitor + player-feedback evidence",
+        }
+        _assert_resolved_evidence_ids(row["evidence_ids"], available_ids)
+
+
 def _assert_json_export_contract(
     result: AnalysisResult,
     payload: Mapping[str, Any],
@@ -223,12 +253,13 @@ def _assert_json_export_contract(
         "recommendation_candidates",
         "executive_snapshot",
         "evidence_audit",
+        "source_register",
         "analysis_trace",
         "provider_metadata",
         "generated_at",
         "markdown",
     }
-    assert payload["schema_version"] == "3c.1"
+    assert payload["schema_version"] == "3c.2"
     assert payload["normalized_inputs"] == result.project.model_dump(mode="json")
     assert payload["normalized_inputs"]["competitors"]
     assert payload["normalized_inputs"]["player_feedback"]
@@ -242,6 +273,7 @@ def _assert_json_export_contract(
 
     _assert_json_trace_contract(payload)
     _assert_json_evidence_boundaries(payload)
+    _assert_json_source_register_contract(result, payload)
     _assert_no_secret_bearing_fields(payload)
 
 

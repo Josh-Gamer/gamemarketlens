@@ -34,8 +34,10 @@ for the existing custom upload competitor CSV and feedback TXT formats. Phase 2R
 adds CLI example-pack parity with `examples list` and `examples run <id>` over
 the same registry. Phase 3C-A1 adds bounded player-feedback CSV support for
 optional `source_url` and `source_type` metadata while preserving the existing
-TXT path. The current JSON export schema is `3c.1`; provider scope and
-deterministic analyzer rules remain unchanged.
+TXT path. Phase 3C-A2 adds a deterministic source register derived from already
+normalized competitor and player-feedback source metadata. The current JSON
+export schema is `3c.2`; provider scope and deterministic analyzer rules remain
+unchanged.
 
 ## Phase 3 planning artifacts
 
@@ -45,7 +47,7 @@ checklists, and mapping notes. It is documentation only. It is not shown in the
 runtime workflow because the current app does not import packet files, parse a
 packet schema, score input quality, run upload diagnostics, assess dataset
 readiness, change report output, or change JSON schema by itself. The current
-runtime schema is 3c.1.
+runtime schema is 3c.2.
 
 [docs/phase3_acceptance_framework.md](phase3_acceptance_framework.md) defines a
 reviewer-oriented acceptance framework for future Phase 3 slices. It is also
@@ -109,17 +111,20 @@ flowchart TD
     RECVALID --> AUDIT
     SNAPVALID --> AUDIT
     MATRIX --> AUDIT
+    NORM --> SOURCE["Source register from supplied source metadata"]
     CVALID --> REPORT["Markdown report renderer"]
     ORVALID --> REPORT
     RECVALID --> REPORT
     SNAPVALID --> REPORT
     MATRIX --> REPORT
     AUDIT --> REPORT
-    CVALID --> JSON["Validated JSON export 3c.1 with feedback metadata + analysis_trace + executive_snapshot + evidence_audit"]
+    SOURCE --> REPORT
+    CVALID --> JSON["Validated JSON export 3c.2 with feedback metadata + analysis_trace + executive_snapshot + evidence_audit + source_register"]
     ORVALID --> JSON
     RECVALID --> JSON
     SNAPVALID --> JSON
     AUDIT --> JSON
+    SOURCE --> JSON
     REPORT --> UI
     JSON --> UI
     REPORT --> CLI
@@ -162,14 +167,19 @@ flowchart TD
 12. The application service rejects unknown competitor, feedback,
     opportunity/risk, recommendation-candidate, or executive-snapshot citations
     before report rendering or export.
-13. The validated result is rendered as cited Markdown with user-supplied
+13. A deterministic source register groups normalized competitor and feedback
+    evidence by supplied `source_label`, optional `source_type`, and optional
+    `source_url`, preserving resolved `cmp-*` and `fb-*` IDs without scoring or
+    URL validation.
+14. The validated result is rendered as cited Markdown with user-supplied
     project context, an executive snapshot, a competitor matrix, recommendation
-    candidates, and evidence audit, then serialized through the JSON `3c.1`
-    export contract with structured `analysis_trace`, `executive_snapshot`, and
-    `evidence_audit`, and optional feedback source metadata.
-14. Streamlit displays the snapshot, matrix, analysis, recommendation candidates,
-    evidence audit, and download controls; the CLI writes the same Markdown and
-    JSON strings to the requested output paths.
+    candidates, evidence audit, and source register, then serialized through the
+    JSON `3c.2` export contract with structured `analysis_trace`,
+    `executive_snapshot`, `evidence_audit`, `source_register`, and optional
+    feedback source metadata.
+15. Streamlit displays the snapshot, matrix, analysis, recommendation candidates,
+    evidence audit, source register, and download controls; the CLI writes the
+    same Markdown and JSON strings to the requested output paths.
 
 ## Module responsibilities
 
@@ -184,8 +194,9 @@ flowchart TD
 | `analysis/feedback.py` | Produce deterministic feedback themes from bounded supplied text |
 | `analysis/opportunities.py` | Produce deterministic opportunity/risk findings from supported evidence |
 | `analysis/recommendations.py` | Produce deterministic recommendation candidates from validated opportunity/risk findings |
-| `analysis/report.py` | Render cited Markdown from validated domain objects |
-| `analysis/export.py` | Build the explicit schema-versioned JSON export, including structured analysis trace, executive snapshot, and evidence-audit rows from validated outputs |
+| `analysis/source_register.py` | Derive source-register rows from normalized competitor and feedback evidence source metadata |
+| `analysis/report.py` | Render cited Markdown from validated domain objects, including evidence audit and source register sections |
+| `analysis/export.py` | Build the explicit schema-versioned JSON export, including structured analysis trace, executive snapshot, evidence-audit rows, and source-register rows from validated outputs |
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
 | `examples.py` | Define the small checked-in example-pack registry, stable CLI IDs, and shared-service routing |
 | `ui/streamlit_app.py` | Select example/custom input mode, expose custom upload starter template downloads, collect uploads, and display or download results |
@@ -246,7 +257,7 @@ analysis/inference outputs, not GTM strategy, localization advice, market
 sizing, guaranteed business recommendations, launch guidance, revenue
 forecasting, or representative market claims. The export schema stores safe
 provider metadata: provider, model, prompt version, and offline/online mode. In
-schema `3c.1`, `analysis_trace` is a structured top-level export field for
+schema `3c.2`, `analysis_trace` is a structured top-level export field for
 safe reproducibility metadata already shown in Markdown: provider, model,
 prompt version, deterministic analyzer versions, and generation timestamp.
 `executive_snapshot` remains a structured top-level export field and
@@ -254,7 +265,11 @@ prompt version, deterministic analyzer versions, and generation timestamp.
 `item`, `evidence_scope`, and `resolved_evidence_ids`. The analysis trace is not
 evidence and is not included in `evidence_audit`. Feedback CSV `source_url` and
 `source_type` values are preserved as source metadata on normalized `fb-*`
-records; they do not become evidence IDs or evidence-audit rows. The snapshot
+records; they do not become evidence IDs or evidence-audit rows. The top-level
+`source_register` groups normalized competitor and feedback evidence by supplied
+source metadata and resolved evidence IDs; it is not evidence-audit coverage,
+source credibility scoring, upload diagnostics, validation scoring, or dataset
+readiness assessment. The snapshot
 and audit exports are derived from already validated outputs and add no new
 market facts; the audit is not input quality scoring, upload diagnostics, or
 dataset readiness scoring. Project context remains stored through existing
@@ -267,17 +282,17 @@ does not read environment variables.
 Core ingestion, normalization, evidence mapping, deterministic feedback analysis,
 deterministic competitor matrix derivation, deterministic opportunity/risk
 analysis, deterministic recommendation-candidate analysis, deterministic
-executive-snapshot derivation, deterministic citation coverage rendering, report
-rendering, export, provider selection, CLI sample/custom commands, CLI
-example-pack list/run commands, custom project context handling, and CLI error
-handling are tested without network access. The OpenAI adapter uses fake clients
+executive-snapshot derivation, deterministic citation coverage rendering, deterministic source-register
+derivation, report rendering, export, provider selection, CLI sample/custom
+commands, CLI example-pack list/run commands, custom project context handling,
+and CLI error handling are tested without network access. The OpenAI adapter uses fake clients
 in tests. Streamlit smoke tests
 exercise the Hades and Trails example-pack selector paths, custom upload mode,
 custom context fields, malformed uploads, the matrix display, the executive
 snapshot section, the opportunities/risks section, the recommendation-candidates
-section, the evidence audit section, no-candidate messaging, custom upload
-template download controls, feedback CSV upload metadata handling, and the
-Markdown/JSON export controls in default mock mode.
+section, the evidence audit section, the source register section, no-candidate
+messaging, custom upload template download controls, feedback CSV upload
+metadata handling, and the Markdown/JSON export controls in default mock mode.
 
 ## Explicit non-goals
 

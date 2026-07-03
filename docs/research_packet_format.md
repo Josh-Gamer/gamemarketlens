@@ -10,7 +10,7 @@ provider behavior.
 The current runtime behavior remains a bounded input workflow: competitor CSV
 records, player-feedback TXT lines or feedback CSV rows, optional project
 context fields, deterministic analysis, Markdown output, and JSON schema
-`3c.1`.
+`3c.2`.
 
 The goal of this packet format is to make future manually gathered inputs
 easier to inspect, reuse, and review before a human converts them into the
@@ -144,8 +144,10 @@ Recommended fields:
 | `reuse_notes` | analyst note | Any reason the source should or should not be converted into current input files. |
 
 The runtime will still generate normalized `cmp-*` and `fb-*` IDs after the
-current competitor CSV and feedback TXT/CSV inputs are loaded. Packet source
-labels are review metadata, not runtime evidence IDs.
+current competitor CSV and feedback TXT/CSV inputs are loaded. The current
+runtime Source register groups those normalized evidence IDs by supplied source
+metadata after conversion into current input files; packet source labels remain
+review metadata, not runtime evidence IDs.
 
 ### 6. Analyst notes and exclusions
 
@@ -209,7 +211,7 @@ Recommended conversion rules:
 - Do not add source URLs to the feedback TXT format as if a separate TXT URL
   field exists. Use feedback CSV when URL/type metadata should be supplied.
 - Do not claim the packet itself changes Markdown report output or JSON schema
-  behavior. The current runtime schema after Phase 3C-A1 is `3c.1`.
+  behavior. The current runtime schema after Phase 3C-A2 is `3c.2`.
 
 ## Human review checklist
 

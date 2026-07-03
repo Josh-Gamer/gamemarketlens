@@ -172,6 +172,15 @@ def _render_result(result: AnalysisResult, input_mode: str) -> None:
         ]
     )
 
+    st.subheader("Source register")
+    st.info(
+        "This register is derived from supplied source metadata on normalized "
+        "evidence records. It is not source credibility scoring, input quality "
+        "scoring, upload diagnostics, validation scoring, or dataset readiness "
+        "assessment."
+    )
+    st.table([row.as_display_record() for row in result.source_register])
+
     with st.expander("Inspect normalized inputs and evidence IDs"):
         st.json(result.project.model_dump(mode="json"))
 

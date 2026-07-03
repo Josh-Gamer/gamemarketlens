@@ -4,9 +4,9 @@
 
 This memo defines the post-`v0.5-portfolio-demo` product roadmap and decision
 framework for Phase 3. It is primarily a planning artifact; runtime behavior is
-implemented only by separately approved implementation slices. Phase 3C-A1 is
-now the first narrow Phase 3 runtime slice and changes the current JSON schema
-to `3c.1` by preserving optional feedback source metadata.
+implemented only by separately approved implementation slices. Phase 3C-A1 was
+the first narrow Phase 3 runtime slice, and Phase 3C-A2 is the current narrow
+source-register runtime slice. The current JSON schema is `3c.2`.
 
 The goal is to help future ChatGPT, Codex, and editor sessions reason about
 Phase 3 without confusing roadmap direction with current product behavior.
@@ -46,6 +46,22 @@ scoring, provider expansion, analyzer changes, or new analysis categories.
 Feedback metadata remains source metadata on normalized `fb-*` records; `fb-*`
 IDs remain the citation surface for themes, opportunities/risks, recommendation
 candidates, executive snapshot items, and the evidence audit.
+
+## Phase 3C-A2 source register slice
+
+Phase 3C-A2 is a narrow Track A runtime step over already normalized evidence.
+It adds a deterministic Source register section to Markdown, Streamlit, and the
+JSON export, grouping normalized competitor and player-feedback records by
+supplied `source_label`, optional `source_type`, and optional `source_url`. It
+updates the current JSON export schema to `3c.2` because `source_register` is a
+new top-level export field.
+
+This slice does not fetch, validate, score, rank, or classify source URLs. It
+does not add packet import, packet parsing, packet validation, live scraping,
+source credibility scoring, upload diagnostics, validation scoring, dataset
+readiness scoring, provider expansion, analyzer changes, or new analysis
+categories. The source register is separate from `evidence_audit`; source
+metadata remains metadata, not evidence by itself.
 
 ## What v0.5 already proves
 
@@ -123,8 +139,9 @@ Potential planning topics:
 - Acceptance criteria for citation coverage and unresolved citation failures.
 - Review checks for whether claims are labeled as observed fact,
   user-supplied context, or analysis/inference.
-- Regression expectations for Markdown structure, JSON `3c.1` contract fields,
-  `analysis_trace`, `executive_snapshot`, and `evidence_audit`.
+- Regression expectations for Markdown structure, JSON `3c.2` contract fields,
+  `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
+  `source_register`.
 - A reviewer checklist for deciding whether a future Phase 3 slice improved the
   workflow without expanding scope.
 
@@ -173,9 +190,9 @@ slice.
 Phase 3B-A2 is the docs-only realization of the first Track B planning step:
 a reviewer-oriented acceptance framework for future Phase 3 slices. It defines
 practical checks for citation coverage, boundary classifications, Markdown
-structure, JSON `3c.1` export expectations, `analysis_trace`,
-`executive_snapshot`, `evidence_audit`, runtime boundaries, documentation
-updates, quality gates, and reviewer decisions.
+structure, JSON `3c.2` export expectations, `analysis_trace`,
+`executive_snapshot`, `evidence_audit`, `source_register`, runtime boundaries,
+documentation updates, quality gates, and reviewer decisions.
 
 The slice should be judged by whether it makes future review and acceptance
 more precise, not by whether it adds runtime diagnostics or scoring. Any future
@@ -219,6 +236,9 @@ The existing product boundaries also remain in force:
 - `analysis_trace` is reproducibility metadata, not evidence.
 - `evidence_audit` is citation coverage, not input quality scoring or upload
   diagnostics.
+- `source_register` is supplied-source metadata grouping for normalized evidence,
+  not source credibility scoring, upload diagnostics, validation scoring, or
+  dataset readiness assessment.
 - Project context is user-supplied scoping information, not observed market
   facts.
 - The Trails example pack is illustrative offline input, not live research or
@@ -243,6 +263,9 @@ Useful acceptance criteria:
 - `analysis_trace` remains reproducibility metadata and never becomes evidence.
 - `evidence_audit` remains citation coverage and never becomes scoring,
   diagnostics, or dataset readiness assessment.
+- `source_register` remains derived source metadata grouping and never becomes
+  scoring, diagnostics, source ranking, validation scoring, or dataset readiness
+  assessment.
 - JSON schema changes happen only when the export contract shape changes.
 - Any future provider change stays behind the current provider boundary and is
   covered by offline tests.

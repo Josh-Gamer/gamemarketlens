@@ -277,17 +277,36 @@ Completed milestones:
   `git diff --check`. Phase 3C-A1 implementation commit:
   `7ca16770c0c7175458f86ec04ef17cb303dc9d9b`. Phase 3C-A1 has
   been fast-forward merged into `main` and pushed to `origin/main`;
-  push result: `102acb8..7ca1677 main -> main`. Current JSON schema
-  is `3c.1`. No Phase 3C-A1 tag has been created;
+  push result: `102acb8..7ca1677 main -> main`. No Phase 3C-A1 tag has been
+  created; `v0.5-portfolio-demo` was not moved and remains the latest tagged
+  portfolio-ready release.
+- **Phase 3C-A2:** source register / evidence register upgrade implemented on
+  2026-07-03 in this worktree. It derives deterministic Source register rows
+  from already normalized competitor and player-feedback evidence source
+  metadata, renders the register in Markdown and Streamlit after the evidence
+  audit and before the evidence register, exports top-level JSON
+  `source_register` rows, and bumps JSON schema to `3c.2`. It changes no CLI
+  arguments, provider behavior, deterministic analyzer rules, example-pack
+  behavior, custom upload fields, packet import/parsing/validation behavior,
+  source credibility scoring, source ranking, upload diagnostics, validation
+  scoring, dataset readiness scoring, persistence, live scraping, or production
+  infrastructure. Verification passed with `python -m ruff format --check .`,
+  `python -m ruff check .`, `python -m mypy src`, `python -m pytest` reporting
+  92 passed tests, `git diff --check` with LF/CRLF working-copy warnings only,
+  and CLI smoke checks for `examples list`, `examples run hades`, and
+  `examples run trails-first-chapter`. At the time of this docs update,
+  Phase 3C-A2 has not been committed, merged, pushed, or tagged. No Phase 3C-A2
+  tag has been created;
   `v0.5-portfolio-demo` was not moved and remains the latest tagged
   portfolio-ready release.
 
 ### Current approved next slice
 
 No Phase 3 runtime implementation slice is currently approved after Phase
-3C-A1. Future runtime or implementation work must be scoped and explicitly
-approved before code changes begin. Phase 3C-A1 is limited to feedback source
-metadata support; it does not approve live scraping, production deployment,
+3C-A2. Future runtime or implementation work must be scoped and explicitly
+approved before code changes begin. Phase 3C-A2 is limited to source-register
+export/display parity over already normalized evidence; it does not approve live
+scraping, production deployment,
 persistence, market sizing, GTM strategy, localization advice, full strategy
 recommendations, upload diagnostics, input quality scoring, validation scoring,
 acceptance scoring, dataset readiness scoring, packet import, packet parsing,
@@ -497,8 +516,9 @@ Custom title/context + bounded competitor CSV and feedback TXT/CSV uploads or CL
     -> deterministic executive snapshot derivation from validated outputs
     -> validate executive-snapshot citations against cmp-* and fb-* evidence
     -> derive evidence audit / citation coverage map from validated outputs
-    -> render cited Markdown with user-supplied project context, executive snapshot, competitor matrix, recommendation candidates, and evidence audit
-    -> serialize validated JSON 3c.1 with structured analysis_trace, executive_snapshot, evidence_audit, and feedback source metadata
+    -> derive source register from supplied source metadata on normalized evidence records
+    -> render cited Markdown with user-supplied project context, executive snapshot, competitor matrix, recommendation candidates, evidence audit, and source register
+    -> serialize validated JSON 3c.2 with structured analysis_trace, executive_snapshot, evidence_audit, source_register, and feedback source metadata
     -> display/download in Streamlit or write files from the CLI
 ```
 
@@ -513,9 +533,9 @@ bundled-sample path, the existing `custom` command for explicit competitor CSV
 and feedback TXT/CSV file paths, and equivalent optional context flags for
 bounded custom runs. Both delivery layers include
 project context, the executive snapshot, the competitor matrix,
-recommendation candidates, and evidence audit through shared analysis/report
-helpers. Neither delivery layer persists projects or provides a full project
-editor.
+recommendation candidates, evidence audit, and source register through shared
+analysis/report helpers. Neither delivery layer persists projects or provides a
+full project editor.
 
 ## Provider behavior
 
@@ -549,29 +569,37 @@ editor.
   player-feedback themes, opportunity/risk findings, recommendation candidates,
   and executive snapshot items after citation validation, and each audit
   citation resolves to normalized `cmp-*` or `fb-*` evidence.
+- Source register rows are derived from supplied source metadata on normalized
+  competitor and player-feedback evidence records, preserve resolved `cmp-*` and
+  `fb-*` IDs, and remain separate from `evidence_audit`.
 - Player themes, sentiment, opportunities, risks, recommendation candidates, and
   executive snapshot items are labeled as `analysis/inference`, not observed
   facts, GTM strategy, localization advice, market sizing, guaranteed business
   recommendations, or representative measurements.
 - Custom project context is rendered as user-supplied scoping information, not
   observed market facts or external research.
-- Markdown output includes an executive snapshot near the top of the report and
-  an evidence register near the end.
-- JSON output uses schema version `3c.1` and contains normalized inputs,
+- Markdown output includes an executive snapshot near the top of the report, an
+  evidence audit and source register near the end, and an evidence register at
+  the end.
+- JSON output uses schema version `3c.2` and contains normalized inputs,
   including the existing target-game project context fields, optional feedback
   source metadata, analysis results, opportunities and risks, recommendation
   candidates, structured `analysis_trace`, structured `executive_snapshot`,
-  structured `evidence_audit`, safe provider metadata, generation time, and rendered
-  Markdown. The `analysis_trace` export contains safe reproducibility metadata
-  already rendered in Markdown, including provider/model, prompt version, analyzer
+  structured `evidence_audit`, structured `source_register`, safe provider
+  metadata, generation time, and rendered Markdown. The `analysis_trace` export
+  contains safe reproducibility metadata already rendered in Markdown, including
+  provider/model, prompt version, analyzer
   versions, and generation time; it is not evidence and is not included in
   `evidence_audit`. The executive snapshot is derived from already validated
   analysis outputs and supporting evidence; it does not use
   project context as evidence or introduce new market facts. The evidence audit
   export is a citation coverage map derived from already validated matrix rows
   and analysis outputs; it adds no new claims and is not input quality scoring,
-  upload diagnostics, or dataset readiness scoring. Project context remains
-  represented through existing normalized game fields.
+  upload diagnostics, or dataset readiness scoring. The source register is
+  derived source metadata grouping, not source credibility scoring, source
+  ranking, upload diagnostics, validation scoring, or dataset readiness
+  assessment. Project context remains represented through existing normalized
+  game fields.
 - JSON contracts do not contain fields for API keys, tokens, `.env` contents,
   or other credentials.
 
@@ -882,7 +910,7 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No Phase 3 runtime implementation slice is currently approved after Phase 3C-A1.
+No Phase 3 runtime implementation slice is currently approved after Phase 3C-A2.
 Future runtime or implementation work must be scoped and explicitly approved
 before code changes begin.
 
@@ -1007,7 +1035,7 @@ A future session should establish these facts before proposing work:
 - OpenAI is optional and limited to competitor-summary generation.
 - Recommendation candidates and the executive snapshot are deterministic and
   provider-independent.
-- Schema version is `3c.1`.
+- Schema version is `3c.2`.
 - Tests must remain offline.
 - Phase 2T docs-only portfolio demo walkthrough is complete, fast-forward
   merged into `main`, and pushed to `origin/main`. Implementation commit:
@@ -1069,9 +1097,22 @@ A future session should establish these facts before proposing work:
   `git diff --check`. Phase 3C-A1 implementation commit:
   `7ca16770c0c7175458f86ec04ef17cb303dc9d9b`. Phase 3C-A1 has
   been fast-forward merged into `main` and pushed to `origin/main`;
-  push result: `102acb8..7ca1677 main -> main`. Current JSON schema
-  is `3c.1`. No Phase 3C-A1 tag has been created;
-  `v0.5-portfolio-demo` was not moved and remains the latest tagged
-  portfolio-ready release. No Phase 3 runtime implementation slice is
-  currently approved after Phase 3C-A1.
+  push result: `102acb8..7ca1677 main -> main`. No Phase 3C-A1 tag has been
+  created; `v0.5-portfolio-demo` was not moved and remains the latest tagged
+  portfolio-ready release.
+- Phase 3C-A2 source register / evidence register upgrade is implemented in
+  this worktree. It derives Source register rows from normalized competitor and
+  player-feedback source metadata, renders them in Markdown and Streamlit,
+  exports top-level JSON `source_register`, and bumps JSON schema to `3c.2`.
+  It changes no CLI arguments, provider behavior, analyzer rules, packet import,
+  scraping, scoring, diagnostics, or persistence. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 92 passed tests,
+  `git diff --check` with LF/CRLF working-copy warnings only, and CLI smoke
+  checks for `examples list`, `examples run hades`, and
+  `examples run trails-first-chapter`. At the time of this handoff update,
+  Phase 3C-A2 has not been committed, merged, pushed, or tagged. No Phase 3C-A2
+  tag has been created; `v0.5-portfolio-demo` was not moved and
+  remains the latest tagged portfolio-ready release. No Phase 3 runtime
+  implementation slice is currently approved after Phase 3C-A2.
 - Planned or deferred capabilities must not be presented as implemented.

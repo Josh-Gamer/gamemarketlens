@@ -4,9 +4,9 @@
 
 An evidence-backed game-market analysis MVP that demonstrates how bounded
 inputs, typed AI boundaries, deterministic analysis, an executive snapshot,
-recommendation candidates, structured analysis-trace and evidence-audit
-exports, optional feedback source metadata, and inspectable citations can
-support a practical research workflow.
+recommendation candidates, structured analysis-trace, evidence-audit, and
+source-register exports, optional feedback source metadata, and inspectable
+citations can support a practical research workflow.
 
 ## Reviewer walkthrough
 
@@ -37,8 +37,9 @@ a scoring product.
 - Trust and traceability: stable evidence IDs, citation validation, explicit
   `analysis/inference` labels, optional feedback source metadata, a
   deterministic executive snapshot, deterministic recommendation candidates, a
-  citation coverage map, structured `executive_snapshot` and `evidence_audit`
-  JSON exports, and schema-versioned outputs make claims inspectable.
+  citation coverage map, a source register, structured `executive_snapshot`,
+  `evidence_audit`, and `source_register` JSON exports, and schema-versioned
+  outputs make claims inspectable.
 - Delivery discipline: the project was built as small vertical slices with
   offline tests, typed contracts, code review, and explicit exclusions.
 - Roadmap discipline: Phase 3B-A1 documents a manual research packet format
@@ -46,7 +47,9 @@ a scoring product.
   runtime import, scoring, diagnostics, or representative market claims.
 - Runtime discipline: Phase 3C-A1 implements the first narrow Phase 3 runtime
   step by preserving manually supplied feedback source metadata without scraping,
-  scoring, packet import, provider expansion, or analyzer changes.
+  scoring, packet import, provider expansion, or analyzer changes; Phase 3C-A2
+  adds a source register derived from normalized evidence source metadata without
+  source scoring, diagnostics, packet import, or provider changes.
 - Review discipline: Phase 3B-A2 documents an acceptance framework for future
   slices as planning-only context, keeping review criteria separate from runtime
   scoring, diagnostics, provider expansion, or schema changes.
@@ -71,15 +74,16 @@ data or a second offline Trails JRPG remake example pack without manual uploads,
 and the CLI can list and run those same checked-in example packs by stable IDs.
 Custom uploads still expose starter template downloads and explicit competitor
 CSV plus feedback TXT/CSV file paths. These paths normalize records into stable
-evidence IDs and produce a cited Markdown and schema-versioned JSON `3c.1` brief
-with structured analysis trace metadata and optional feedback source metadata. Mock
-mode is deterministic and offline by default; an optional
+evidence IDs and produce a cited Markdown and schema-versioned JSON `3c.2` brief
+with structured analysis trace metadata, optional feedback source metadata, and a
+structured source register. Mock mode is deterministic and offline by default; an optional
 OpenAI provider handles only the competitor-summary step behind the same typed
 interface. A deterministic competitor comparison matrix is derived from
 normalized records, an executive snapshot surfaces the primary supported signals
-near the top of the report, and an evidence audit maps matrix rows and analysis
-outputs back to resolved citations in both the rendered report and structured
-JSON export. Player-feedback themes, opportunity/risk signals, recommendation
+near the top of the report, an evidence audit maps matrix rows and analysis
+outputs back to resolved citations, and a source register shows which supplied
+sources contributed normalized evidence records in both the rendered report and
+structured JSON export. Player-feedback themes, opportunity/risk signals, recommendation
 candidates, and the executive snapshot remain deterministic, cited, and clearly
 labeled as analysis/inference rather than observed facts, GTM strategy,
 localization advice, or market sizing. I used Codex to accelerate
@@ -130,8 +134,8 @@ by the developer.
 The app does not hold an open-ended conversation. It runs a bounded analysis
 workflow with structured inputs, typed data contracts, citation validation,
 explicit analysis/inference labels, and exportable Markdown/JSON outputs with
-structured analysis trace metadata, a structured executive snapshot, and
-structured evidence audit coverage.
+structured analysis trace metadata, a structured executive snapshot, structured
+evidence audit coverage, and a structured source register.
 
 ## Accurate ownership statement
 

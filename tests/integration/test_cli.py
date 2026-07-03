@@ -92,6 +92,7 @@ def _assert_cli_markdown_export_contract(markdown: str) -> None:
     assert "## Analysis trace" in markdown
     assert "## Executive snapshot" in markdown
     assert "## Evidence audit / citation coverage map" in markdown
+    assert "## Source register" in markdown
     assert "## Evidence register" in markdown
 
 
@@ -145,6 +146,7 @@ def _assert_cli_json_evidence_audit_resolves(payload: dict[str, Any]) -> None:
         "Executive snapshot",
     } <= {row["analysis_output"] for row in rows}
     assert "Analysis trace" not in {row["analysis_output"] for row in rows}
+    assert "Source register" not in {row["analysis_output"] for row in rows}
     for row in rows:
         assert set(row) == {
             "analysis_output",
@@ -163,6 +165,38 @@ def _assert_cli_json_evidence_audit_resolves(payload: dict[str, Any]) -> None:
         assert all(
             re.fullmatch(r"(cmp|fb)-[0-9a-f]{12}", evidence_id)
             for evidence_id in resolved_ids
+        )
+
+
+def _assert_cli_json_source_register_resolves(payload: dict[str, Any]) -> None:
+    normalized_inputs = payload["normalized_inputs"]
+    available_ids = {
+        item["evidence_id"] for item in normalized_inputs["competitors"]
+    } | {item["evidence_id"] for item in normalized_inputs["player_feedback"]}
+    rows = payload["source_register"]
+
+    assert isinstance(rows, list)
+    assert rows
+    for row in rows:
+        assert set(row) == {
+            "source_label",
+            "source_type",
+            "source_url",
+            "evidence_scope",
+            "evidence_ids",
+        }
+        assert row["source_label"]
+        assert row["evidence_scope"] in {
+            "competitor evidence",
+            "player-feedback evidence",
+            "competitor + player-feedback evidence",
+        }
+        evidence_ids = row["evidence_ids"]
+        assert evidence_ids
+        assert set(evidence_ids) <= available_ids
+        assert all(
+            re.fullmatch(r"(cmp|fb)-[0-9a-f]{12}", evidence_id)
+            for evidence_id in evidence_ids
         )
 
 
@@ -210,9 +244,10 @@ def _assert_cli_json_export_contract(payload: dict[str, Any]) -> None:
         "analysis_trace",
         "executive_snapshot",
         "evidence_audit",
+        "source_register",
         "provider_metadata",
     } <= set(payload)
-    assert payload["schema_version"] == "3c.1"
+    assert payload["schema_version"] == "3c.2"
     assert payload["provider_metadata"] == {
         "provider": "mock",
         "model": payload["competitor_summary"]["model"],
@@ -223,6 +258,7 @@ def _assert_cli_json_export_contract(payload: dict[str, Any]) -> None:
     _assert_cli_json_analysis_trace(payload)
     _assert_cli_json_executive_snapshot_resolves(payload)
     _assert_cli_json_evidence_audit_resolves(payload)
+    _assert_cli_json_source_register_resolves(payload)
     _assert_no_secret_or_private_path_markers(payload)
 
 
@@ -266,7 +302,7 @@ def test_cli_examples_run_hades_writes_markdown_and_json(
     _assert_cli_markdown_export_contract(markdown)
     _assert_cli_markdown_has_matrix(markdown, payload)
     _assert_cli_json_export_contract(payload)
-    assert payload["schema_version"] == "3c.1"
+    assert payload["schema_version"] == "3c.2"
     assert payload["markdown"] == markdown
 
 
@@ -296,7 +332,7 @@ def test_cli_examples_run_trails_first_chapter_writes_markdown_and_json(
     _assert_cli_markdown_export_contract(markdown)
     _assert_cli_markdown_has_matrix(markdown, payload)
     _assert_cli_json_export_contract(payload)
-    assert payload["schema_version"] == "3c.1"
+    assert payload["schema_version"] == "3c.2"
     assert payload["markdown"] == markdown
 
     game = payload["normalized_inputs"]["game"]
@@ -484,11 +520,14 @@ def test_cli_custom_accepts_feedback_csv_with_source_metadata(
     feedback = payload["normalized_inputs"]["player_feedback"]
     audit_section = markdown[
         markdown.index("## Evidence audit / citation coverage map") : markdown.index(
-            "## Evidence register"
+            "## Source register"
         )
     ]
+    source_section = markdown[
+        markdown.index("## Source register") : markdown.index("## Evidence register")
+    ]
 
-    assert payload["schema_version"] == "3c.1"
+    assert payload["schema_version"] == "3c.2"
     assert feedback[0]["source_label"] == "CSV review row 1"
     assert feedback[0]["source_url"] == "https://example.com/reviews/1"
     assert feedback[0]["source_type"] == "store review"
@@ -497,6 +536,8 @@ def test_cli_custom_accepts_feedback_csv_with_source_metadata(
     assert "Source type: store review" in markdown
     assert "Source URL: https://example.com/reviews/1" in markdown
     assert "https://example.com/reviews/1" not in audit_section
+    assert "https://example.com/reviews/1" in source_section
+    assert "store review" in source_section
     _assert_cli_markdown_export_contract(markdown)
     _assert_cli_markdown_has_matrix(markdown, payload)
     _assert_cli_json_export_contract(payload)

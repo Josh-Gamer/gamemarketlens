@@ -4,7 +4,7 @@
 
 ## Analysis trace
 
-- Generated: 2026-06-29T23:07:28.803095+00:00
+- Generated: 2026-07-03T04:08:53.027671+00:00
 - Provider: `mock`
 - Model: `deterministic-mock-v1`
 - Prompt contract: `mock-competitor-summary-v1`
@@ -170,6 +170,19 @@ This map is derived from already validated analysis outputs; it adds no new clai
 | Executive snapshot | Primary opportunity signal: Combat feel as a replayability signal | competitor + player-feedback evidence | [fb-ba08e6b46b18], [cmp-bf1fe3c8c0bb], [cmp-9cb70b26e018] |
 | Executive snapshot | Primary risk signal: Upgrade clarity friction | player-feedback evidence | [fb-00717ad2b683] |
 | Executive snapshot | Candidate follow-up signal: Investigate run variety and repetition tolerance further | competitor + player-feedback evidence | [fb-77922043cc5c], [cmp-bf1fe3c8c0bb] |
+
+## Source register
+
+This register is derived from supplied source metadata on normalized evidence records. It is not source credibility scoring, input quality scoring, upload diagnostics, validation scoring, or dataset readiness assessment.
+
+| Source label | Source type | Source URL | Evidence scope | Evidence IDs |
+| --- | --- | --- | --- | --- |
+| Bundled demo record: Dead Cells | Not supplied | https://dead-cells.com/ | competitor evidence | [cmp-bf1fe3c8c0bb] |
+| Bundled demo record: Curse of the Dead Gods | Not supplied | https://www.focus-entmt.com/en/games/curse-of-the-dead-gods | competitor evidence | [cmp-9cb70b26e018] |
+| Synthetic demo feedback row 1 | Not supplied | Not supplied | player-feedback evidence | [fb-ba08e6b46b18] |
+| Synthetic demo feedback row 2 | Not supplied | Not supplied | player-feedback evidence | [fb-1adf2ac544e9] |
+| Synthetic demo feedback row 3 | Not supplied | Not supplied | player-feedback evidence | [fb-00717ad2b683] |
+| Synthetic demo feedback row 4 | Not supplied | Not supplied | player-feedback evidence | [fb-77922043cc5c] |
 
 ## Evidence register
 
