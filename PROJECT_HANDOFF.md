@@ -350,26 +350,40 @@ Completed milestones:
   Phase 3D-A0 tag has been created; `v0.5-portfolio-demo` was not moved
   and remains the latest portfolio-ready tag.
 
+- **Phase 3D-A1:** docs-only manual research packet workflow consolidation
+  completed on 2026-07-03 in branch
+  `codex/phase-3d-a1-research-packet-workflow`. It adds
+  `docs/research_packet_workflow.md` and light links/status wording to clarify
+  how real manually gathered research material moves through a human-prepared
+  packet, human review, conversion into current competitor CSV plus feedback
+  TXT/CSV inputs, current bounded runtime, Source register / Evidence audit /
+  Evidence register review, and report acceptance review. It changes no runtime
+  behavior, CLI behavior, Streamlit behavior, report output, JSON/schema
+  behavior, provider behavior, analyzer rules, Python source code, tests, source
+  adapter/crawler behavior, persistence, backend/API, production deployment, or
+  tags. JSON schema remains `3c.3`. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 94 passed tests, and
+  `git diff --check`. Phase 3D-A1 implementation commit:
+  `1209514eab99fcea685f628ca6a11bfcf3420d76`. Phase 3D-A1 has been
+  fast-forward merged into `main` and pushed to `origin/main`; first push
+  result: `9d481a3..1209514 main -> main`. No Phase 3D-A1 tag has been
+  created; `v0.5-portfolio-demo` was not moved and remains the latest
+  portfolio-ready tag.
+
 ### Current approved next slice
 
-Phase 3D-A1 manual research packet workflow consolidation is the currently
-approved docs-only planning/workflow slice in this branch. It may add
-`docs/research_packet_workflow.md` and light documentation links/status wording
-only. It must not change Python source code, tests, runtime behavior, CLI
-behavior, Streamlit behavior, report output, JSON/schema behavior, provider
-behavior, analyzer rules, example-pack behavior, custom upload behavior, source
-adapters, crawler behavior, persistence, backend/API behavior, production
-deployment, or tags.
-
-At the time of this local slice, Phase 3D-A1 has not been committed, merged,
-pushed, or tagged. Do not claim a commit hash, merge state, push state, or tag
-state until those actions actually happen after explicit authorization. Keep the
-offline mock provider as the default and do not add LangGraph, LangChain,
-LlamaIndex, vector databases, FastAPI, Docker, live scraping, crawler execution,
-source adapters, source freshness tracking, URL fetching, URL validation, source
-credibility scoring, source ranking, production deployment, multi-user auth,
-background jobs, persistence, input quality scoring, upload quality diagnostics,
-validation scoring, acceptance scoring, dataset readiness scoring, full strategy
+Phase 3D-A1 has been completed, fast-forward merged into `main`, and pushed to
+`origin/main` through implementation commit
+`1209514eab99fcea685f628ca6a11bfcf3420d76`. No Phase 3 runtime implementation
+slice is currently approved after Phase 3D-A1. Future runtime work must be
+scoped and explicitly approved before code changes begin. Keep the offline mock
+provider as the default and do not add LangGraph, LangChain, LlamaIndex, vector
+databases, FastAPI, Docker, live scraping, crawler execution, source adapters,
+source freshness tracking, URL fetching, URL validation, source credibility
+scoring, source ranking, production deployment, multi-user auth, background
+jobs, persistence, input quality scoring, upload quality diagnostics, validation
+scoring, acceptance scoring, dataset readiness scoring, full strategy
 recommendations, GTM strategy, localization advice, market sizing, revenue
 forecasting, launch guidance, packet import, packet parsing, packet validation,
 provider expansion, analyzer changes, or other deferred capabilities. Future
@@ -985,11 +999,11 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-Phase 3D-A1 manual research packet workflow consolidation is the currently
-approved docs-only planning/workflow slice in this branch. It has not been
-committed, merged, pushed, or tagged at the time of this local handoff wording;
-future runtime work must still be scoped and explicitly approved before code
-changes begin.
+Phase 3D-A1 has been completed, fast-forward merged into `main`, and pushed to
+`origin/main` through implementation commit
+`1209514eab99fcea685f628ca6a11bfcf3420d76`. No further Phase 3 runtime
+implementation slice is currently approved after Phase 3D-A1; future runtime
+work must be scoped and explicitly approved before code changes begin.
 
 ## Interview positioning
 
@@ -1221,11 +1235,13 @@ A future session should establish these facts before proposing work:
   `a2e9927..ca95ab4 main -> main`. No Phase 3D-A0 tag has been created;
   `v0.5-portfolio-demo` was not moved and remains the latest portfolio-ready
   tag.
-- Phase 3D-A1 manual research packet workflow consolidation is the currently
-  approved docs-only planning/workflow slice in branch
-  `codex/phase-3d-a1-research-packet-workflow`. It is intended to add
+- Phase 3D-A1 manual research packet workflow consolidation is complete in
+  branch `codex/phase-3d-a1-research-packet-workflow`. It adds
   `docs/research_packet_workflow.md` plus light documentation references only,
-  keep runtime behavior and JSON schema `3c.3` unchanged, and make no commit,
-  merge, push, or tag claim unless those actions are explicitly authorized and
-  actually performed.
+  keeps runtime behavior and JSON schema `3c.3` unchanged, and was pushed to
+  `origin/main` at implementation commit
+  `1209514eab99fcea685f628ca6a11bfcf3420d76` with first push result
+  `9d481a3..1209514 main -> main`. No Phase 3D-A1 tag has been created;
+  `v0.5-portfolio-demo` was not moved and remains the latest portfolio-ready
+  tag.
 - Planned or deferred capabilities must not be presented as implemented.
