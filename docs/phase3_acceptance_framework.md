@@ -58,6 +58,8 @@ intact:
 - Existing Hades and Trails example-pack reproducibility.
 - Manual research packet planning remaining template-only unless a future slice
   explicitly implements runtime support.
+- The manual research packet workflow remaining human review context, not
+  runtime packet validation, diagnostics, scoring, or dataset readiness.
 
 ## Acceptance checklist for future slices
 
@@ -148,7 +150,8 @@ Review Markdown output for the current structure and boundary language:
   readiness assessment.
 
 Review JSON output against schema `3c.3` unless a future approved slice
-explicitly changes the export contract:
+explicitly changes the export contract. The manual research packet workflow is
+not a JSON export contract and should not add or imply packet fields:
 
 - `schema_version` remains `3c.3` when the export shape has not changed.
 - `analysis_trace` contains safe reproducibility metadata, not evidence rows.
@@ -280,6 +283,18 @@ This framework does not add or approve:
 - Full strategy recommendations.
 - Revenue forecasting.
 - Launch guidance.
+
+## Relationship to Phase 3D-A1 manual research packet workflow
+
+Phase 3D-A1 defines the manual research packet workflow in
+`docs/research_packet_workflow.md`. Use it as workflow context when reviewing
+future packet-related slices: packet-level human review before conversion,
+converted-input human review before running the current app, and report-level
+human review after the app output.
+
+Do not treat the workflow as runtime scoring, diagnostics, packet validation,
+dataset readiness assessment, Streamlit packet support, CLI packet support,
+report output behavior, or JSON/schema behavior.
 
 ## Relationship to Phase 3B-A1 manual research packet format
 

@@ -18,7 +18,11 @@ For optional Phase 3 planning context, use the
 [manual research packet format contract](research_packet_format.md). It explains
 how future human-prepared source notes could map to the existing bounded input
 workflow, but it is not current Streamlit, CLI, importer, or schema behavior.
-The [Phase 3 acceptance framework](phase3_acceptance_framework.md) is another
+Use the [manual research packet workflow](research_packet_workflow.md) to see how
+manually gathered real research material can be prepared, reviewed, converted
+into current inputs, and reviewed again after app output; it is not live
+scraping, packet import, scoring, diagnostics, or production runtime. The
+[Phase 3 acceptance framework](phase3_acceptance_framework.md) is another
 optional planning reference for future reviewers; it is not runtime behavior or
 a scoring product.
 
@@ -60,6 +64,10 @@ a scoring product.
   crawler architecture, source adapters, source freshness tracking, persistence,
   backend/API separation, and production deployment are visible long-term
   directions, not current runtime capabilities.
+- Workflow discipline: Phase 3D-A1 clarifies how manually gathered real
+  research material can be prepared and reviewed before entering the current
+  evidence pipeline, without adding live scraping, packet import, scoring,
+  diagnostics, or production runtime.
 
 ## Productization direction
 

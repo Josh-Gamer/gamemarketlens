@@ -25,6 +25,19 @@ planning/review-only checklist for preserving evidence, boundary, report/export,
 runtime, and documentation contracts; it does not add packet import, parsing,
 validation, diagnostics, scoring, or dataset readiness assessment.
 
+## Relationship to manual workflow
+
+This format contract defines recommended packet sections and fields. The
+[manual research packet workflow](research_packet_workflow.md) explains the
+end-to-end human process around the format: manually gathered research material,
+human-prepared packet, packet review, conversion into current competitor CSV and
+feedback TXT/CSV inputs, current bounded runtime execution, and report
+acceptance review.
+
+Neither document adds packet import, parsing, validation, Streamlit packet
+upload, CLI packet commands, scoring, diagnostics, source adapters, crawler
+behavior, report output changes, JSON/schema changes, or other runtime behavior.
+
 ## Packet principles
 
 - Keep the packet human-prepared, bounded, offline, source-labeled, and

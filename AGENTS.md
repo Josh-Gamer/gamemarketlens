@@ -694,17 +694,24 @@ Bundled follow-through must still preserve the usual constraints:
 
 ## Current approved next slice
 
-Phase 3D-A0 has been completed, fast-forward merged into `main`, and pushed
-to `origin/main`. No further Phase 3 runtime implementation slice is currently
-approved after Phase 3D-A0. Future runtime or implementation work must be
-scoped and explicitly approved before code changes begin. Keep the offline
-mock provider as the default and do not add LangGraph, LangChain, LlamaIndex,
-vector databases, FastAPI, Docker, live scraping, crawler execution, source
-adapters, source freshness tracking, URL fetching, URL validation, source
+Phase 3D-A1 manual research packet workflow consolidation is the currently
+approved docs-only planning/workflow slice in this branch. It may add
+`docs/research_packet_workflow.md` and light documentation links/status wording
+only. It must not change Python source code, tests, runtime behavior, CLI
+behavior, Streamlit behavior, report output, JSON/schema behavior, provider
+behavior, analyzer rules, example-pack behavior, custom upload behavior, source
+adapters, crawler behavior, persistence, backend/API behavior, production
+deployment, or tags.
+
+At the time of this local slice, Phase 3D-A1 has not been committed, merged,
+pushed, or tagged. Do not claim a commit hash, merge state, push state, or tag
+state until those actions actually happen after explicit authorization. Keep the
+offline mock provider as the default and do not add LangGraph, LangChain,
+LlamaIndex, vector databases, FastAPI, Docker, live scraping, crawler execution,
+source adapters, source freshness tracking, URL fetching, URL validation, source
 credibility scoring, source ranking, production deployment, multi-user auth,
 background jobs, persistence, input quality scoring, upload quality diagnostics,
-validation scoring, acceptance scoring, dataset readiness scoring, full
-strategy recommendations, GTM strategy, localization advice, market sizing,
-revenue forecasting, launch guidance, packet import, packet parsing, packet
-validation, provider expansion, analyzer changes, or other deferred
-capabilities.
+validation scoring, acceptance scoring, dataset readiness scoring, full strategy
+recommendations, GTM strategy, localization advice, market sizing, revenue
+forecasting, launch guidance, packet import, packet parsing, packet validation,
+provider expansion, analyzer changes, or other deferred capabilities.

@@ -6,8 +6,9 @@ This memo defines the post-`v0.5-portfolio-demo` product roadmap and decision
 framework for Phase 3. It is primarily a planning artifact; runtime behavior is
 implemented only by separately approved implementation slices. Phase 3C-A1 was
 the first narrow Phase 3 runtime slice, Phase 3C-A2 added the source register,
-and Phase 3C-A4 is the current narrow source-metadata parity runtime slice. The
-current JSON schema is `3c.3`.
+Phase 3C-A4 added source-metadata parity, and Phase 3D-A1 is the approved
+docs-only manual research packet workflow consolidation slice. The current JSON
+schema is `3c.3`.
 
 The goal is to help future ChatGPT, Codex, and editor sessions reason about
 Phase 3 without confusing roadmap direction with current product behavior.
@@ -164,6 +165,11 @@ Potential planning topics:
 This track should not become live scraping, dataset scoring, upload diagnostics,
 or automated market research.
 
+Phase 3D-A1 consolidates this track's manual workflow layer in
+[docs/research_packet_workflow.md](research_packet_workflow.md). It should be
+judged by whether it makes human evidence intake and conversion clearer, not by
+whether it adds runtime behavior.
+
 ### Track B: Evaluation and acceptance framework
 
 This track would make report-quality expectations easier to evaluate without
@@ -270,6 +276,28 @@ provider expansion, analyzer changes, report output changes, JSON/schema
 changes, Streamlit behavior, CLI behavior, or tests. Each future runtime step
 still requires a separately approved bounded vertical slice after planning,
 architecture, and compliance-boundary review.
+
+## Phase 3D-A1 manual research packet workflow consolidation slice
+
+Phase 3D-A1 is the approved docs-only manual research packet workflow
+consolidation slice. It builds on Phase 3B-A1 packet-format planning and Phase
+3B-A2 acceptance-framework planning by describing the human workflow from real
+manually gathered research material to a human-prepared packet, human review,
+conversion into current competitor CSV plus feedback TXT/CSV inputs, current
+bounded runtime execution, source register / evidence audit / evidence register
+review, and report acceptance review.
+
+This slice should be judged by whether it makes the human evidence intake
+workflow clearer. It does not add packet import, packet parsing, packet
+validation, Streamlit packet upload, CLI packet commands, source scoring,
+diagnostics, live scraping, source adapters, crawler behavior, report output
+changes, JSON/schema changes, provider expansion, analyzer changes, persistence,
+backend/API behavior, production deployment, or tests. The current JSON schema
+remains `3c.3`.
+
+Crawler/source adapter work remains in later planning phases and still requires
+separate planning, architecture, compliance-boundary review, and a separately
+approved runtime slice.
 
 ## Explicit non-goals
 

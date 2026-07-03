@@ -48,7 +48,15 @@ checklists, and mapping notes. It is documentation only. It is not shown in the
 runtime workflow because the current app does not import packet files, parse a
 packet schema, score input quality, run upload diagnostics, assess dataset
 readiness, change report output, or change JSON schema by itself. The current
-runtime schema is 3c.3.
+runtime schema is `3c.3`.
+
+[docs/research_packet_workflow.md](research_packet_workflow.md) describes the
+human pre-runtime workflow from manually gathered research material to a
+human-prepared packet, human review, conversion into current competitor CSV and
+feedback TXT/CSV inputs, and report acceptance review. It is a planning artifact,
+not an app runtime node, because the current app does not import packet files,
+execute packet workflow, validate packets, score inputs, fetch URLs, or run
+source adapters.
 
 [docs/phase3_acceptance_framework.md](phase3_acceptance_framework.md) defines a
 reviewer-oriented acceptance framework for future Phase 3 slices. It is also
@@ -299,9 +307,10 @@ controls in default mock mode.
 
 ## Explicit non-goals
 
-Phase 3B-A1 manual research packet documentation and Phase 3B-A2 acceptance
-framework documentation are planning artifacts, not new runtime input,
-validation, scoring, or diagnostics surfaces.
+Phase 3B-A1 manual research packet documentation, Phase 3D-A1 manual workflow
+documentation, and Phase 3B-A2 acceptance framework documentation are planning
+artifacts, not new runtime input, validation, scoring, diagnostics, packet
+workflow execution, or source-collection surfaces.
 
 The current implementation does not include full project creation forms, local
 project persistence, full strategy recommendations, GTM strategy, localization

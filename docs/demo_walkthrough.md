@@ -38,6 +38,13 @@ current offline demo behavior; `v0.5-portfolio-demo` remains the latest tagged p
    CSV and feedback TXT/CSV workflow. This is not part of the current demo path
    and does not add packet import in Streamlit or CLI.
 7. Optional planning context: review the
+   [manual research packet workflow](research_packet_workflow.md) to see the
+   human process from manually gathered research material to packet review,
+   conversion into current inputs, source register / evidence audit review, and
+   report acceptance review. This is not part of the 5-8 minute demo path and
+   does not add packet import, validation, diagnostics, scoring, report output
+   changes, or JSON schema changes.
+8. Optional planning context: review the
    [Phase 3 acceptance framework](phase3_acceptance_framework.md) to see the
    reviewer checklist for future slices. This is not part of the current demo
    path and does not add runtime scoring, diagnostics, report output changes, or
@@ -136,6 +143,13 @@ The manual research packet format contract is optional reviewer reading for
 Phase 3 planning. It does not change the current Streamlit or CLI demo path and
 does not add input quality scoring, upload diagnostics, validation scoring, or
 dataset readiness scoring.
+
+The manual research packet workflow is optional post-demo product-direction
+context. It explains human review and conversion before current runtime inputs;
+it is not part of the current 5-8 minute demo path and does not add packet
+import, parsing, validation, scoring, diagnostics, Streamlit packet support, CLI
+packet support, report changes, JSON/schema changes, source adapters, or live
+collection.
 
 The Phase 3 acceptance framework is also optional planning context. It does not
 change the current demo path and does not add acceptance scoring, diagnostics,

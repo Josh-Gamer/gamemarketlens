@@ -103,6 +103,10 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
 - [Review the manual research packet format contract](docs/research_packet_format.md)
   as Phase 3 planning context. It is not a current packet importer or runtime
   workflow.
+- [Review the manual research packet workflow](docs/research_packet_workflow.md)
+  as Phase 3D-A1 planning/workflow context. It explains human review and
+  conversion into current inputs; it is not packet import, parsing, validation,
+  scoring, diagnostics, or runtime behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   as planning/review context. It is not current runtime behavior or a scoring
   product.
@@ -115,6 +119,15 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
 - [Review the manual research packet format contract](docs/research_packet_format.md)
   for the Phase 3B-A1 docs/template-only packet shape. This is planning only;
   Streamlit and CLI do not currently import packet files.
+- [Review the manual research packet workflow](docs/research_packet_workflow.md)
+  for the Phase 3D-A1 docs-only workflow layer from human-gathered material to
+  human-prepared packet, human review, current competitor CSV plus feedback
+  TXT/CSV inputs, source register, evidence audit, and report acceptance review.
+  This is planning/workflow context only; it does not add packet import,
+  parsing, validation, scoring, diagnostics, report changes, JSON/schema
+  changes, or runtime behavior. Current runtime remains Hades/Trails examples,
+  custom competitor CSV plus feedback TXT/CSV, Streamlit/CLI, and Markdown/JSON
+  `3c.3`.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   for the Phase 3B-A2 docs-only reviewer checklist. This is planning/review
   only; it does not change report output, JSON schema, provider behavior, or
@@ -413,6 +426,10 @@ boundary work.
 The manual research packet format contract is a planning/template document for
 human-prepared inputs; it does not add packet import, parsing, validation
 scoring, upload diagnostics, dataset readiness scoring, or schema changes.
+The manual research packet workflow is a planning/workflow artifact for human
+review and conversion into current runtime inputs; it does not add packet
+import, parsing, validation, scoring, diagnostics, source adapters, report
+changes, JSON/schema changes, or live collection.
 The Phase 3 acceptance framework is also planning/review-only; it does not add
 runtime scoring, diagnostics, report output, provider behavior, analyzer
 behavior, or JSON schema changes.
