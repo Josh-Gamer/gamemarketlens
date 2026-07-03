@@ -669,24 +669,42 @@ Bundled follow-through must still preserve the usual constraints:
   result: `1512726..e3c3a59  main -> main`. Current JSON schema is `3c.3`.
   No Phase 3C-A4 tag has been created. `v0.5-portfolio-demo` was not moved
   and remains the latest portfolio-ready tag.
+- Phase 3D-A0 completed on 2026-07-03 in branch
+  `codex/phase-3d-a0-productization-roadmap` as a docs-only productization
+  roadmap repositioning slice. It clarifies that the project can evolve beyond
+  a portfolio-only demo toward a real Game Market Intelligence / Research
+  Agent while the current runtime remains bounded offline / manually supplied, marks early
+  MVP planning sections as historical context rather than runtime permission,
+  and keeps future crawler architecture, source adapters, source freshness
+  tracking, persistence, backend/API separation, and production deployment as
+  roadmap/planning directions only. It changes no runtime behavior, CLI
+  behavior, Streamlit behavior, report output, JSON/schema behavior, provider
+  behavior, analyzer rules, Python source code, tests, crawler/source adapter
+  behavior, persistence, backend/API, production deployment, or tags. Current
+  JSON schema remains `3c.3`. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 94 passed tests after
+  rerunning outside the Windows temp-directory sandbox permission issue, and
+  `git diff --check`. Phase 3D-A0 implementation/docs commit:
+  `ca95ab43021a2c33e8d820accb3239c8349f0215`. Phase 3D-A0 has been
+  fast-forward merged into `main` and pushed to
+  `origin/main`; first push result: `a2e9927..ca95ab4 main -> main`. No
+  Phase 3D-A0 tag has been created. `v0.5-portfolio-demo` was not moved
+  and remains the latest portfolio-ready tag.
 
 ## Current approved next slice
 
-Phase 3D-A0 is the current approved docs-only planning slice for productization
-roadmap repositioning. It may update roadmap, governance, handoff, README, and
-positioning language to clarify that the project can evolve beyond a
-portfolio-only demo while the current runtime remains bounded offline /
-manually supplied input workflow. It is not runtime approval.
-
-No further Phase 3 runtime implementation slice is currently approved after
-Phase 3C-A4. Future runtime or implementation work must be scoped and explicitly
-approved before code changes begin. Keep the offline mock provider as the
-default and do not add LangGraph, LangChain, LlamaIndex, vector databases,
-FastAPI, Docker, live scraping, crawler execution, source adapters, source
-freshness tracking, URL fetching, URL validation, source credibility scoring,
-source ranking, production deployment, multi-user auth, background jobs,
-persistence, input quality scoring, upload quality diagnostics, validation
-scoring, acceptance scoring, dataset readiness scoring, full strategy
-recommendations, GTM strategy, localization advice, market sizing, revenue
-forecasting, launch guidance, packet import, packet parsing, packet validation,
-provider expansion, analyzer changes, or other deferred capabilities.
+Phase 3D-A0 has been completed, fast-forward merged into `main`, and pushed
+to `origin/main`. No further Phase 3 runtime implementation slice is currently
+approved after Phase 3D-A0. Future runtime or implementation work must be
+scoped and explicitly approved before code changes begin. Keep the offline
+mock provider as the default and do not add LangGraph, LangChain, LlamaIndex,
+vector databases, FastAPI, Docker, live scraping, crawler execution, source
+adapters, source freshness tracking, URL fetching, URL validation, source
+credibility scoring, source ranking, production deployment, multi-user auth,
+background jobs, persistence, input quality scoring, upload quality diagnostics,
+validation scoring, acceptance scoring, dataset readiness scoring, full
+strategy recommendations, GTM strategy, localization advice, market sizing,
+revenue forecasting, launch guidance, packet import, packet parsing, packet
+validation, provider expansion, analyzer changes, or other deferred
+capabilities.
