@@ -730,20 +730,31 @@ Bundled follow-through must still preserve the usual constraints:
   tags. JSON schema remains `3c.3`. Verification passed with
   `python -m ruff format --check .`, `python -m ruff check .`,
   `python -m mypy src`, `python -m pytest` reporting 94 passed tests, and
-  `git diff --check`. Phase 3D-A2 has not been committed, merged, or pushed in
-  this working session. No Phase 3D-A2 tag has been created;
-  `v0.5-portfolio-demo` was not moved and remains the latest portfolio-ready
-  tag.
+  `git diff --check`. Phase 3D-A2 implementation commit:
+  `a7bb69a5f5cb5b7feff3a3cee6f0ee1faf818f18`. Phase 3D-A2 has been
+  fast-forward merged into `main`;
+  merge result: `68f4f1f..a7bb69a`. It has been pushed to `origin/main`;
+  first push result: `68f4f1f..a7bb69a main -> main`. After the first
+  push, local `main`
+  and `origin/main` both pointed to
+  `a7bb69a5f5cb5b7feff3a3cee6f0ee1faf818f18`. No Phase 3D-A2 tag has been
+  created, moved, deleted, or pushed; `v0.5-portfolio-demo` was not moved and
+  still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Current approved next slice
 
 Phase 3D-A2 has been completed in branch
-`codex/phase-3d-a2-manual-packet-showcase` as a docs-only showcase closure. At
-this status update, it has not been committed, merged, or pushed. No further
-Phase 3 runtime implementation slice is currently approved after Phase 3D-A2.
-Future runtime or implementation work must be scoped and explicitly approved
-before code changes begin. Keep the offline mock provider as the default and do
-not add LangGraph,
+`codex/phase-3d-a2-manual-packet-showcase` as a docs-only showcase closure,
+fast-forward merged into `main`, and pushed to `origin/main` through
+implementation commit `a7bb69a5f5cb5b7feff3a3cee6f0ee1faf818f18`. Merge
+result: `68f4f1f..a7bb69a`; first push
+result: `68f4f1f..a7bb69a main -> main`. After the first push, local
+`main` and `origin/main`
+both pointed to `a7bb69a5f5cb5b7feff3a3cee6f0ee1faf818f18`. No further
+Phase 3 runtime implementation slice is
+currently approved after Phase 3D-A2. Future runtime or implementation work must
+be scoped and explicitly approved before code changes begin. Keep the offline
+mock provider as the default and do not add LangGraph,
 LangChain, LlamaIndex, vector databases, FastAPI, Docker, live scraping,
 crawler execution, source adapters, source freshness tracking, URL fetching,
 URL validation, source credibility scoring, source ranking, production
