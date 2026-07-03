@@ -280,9 +280,9 @@ Completed milestones:
   push result: `102acb8..7ca1677 main -> main`. No Phase 3C-A1 tag has been
   created; `v0.5-portfolio-demo` was not moved and remains the latest tagged
   portfolio-ready release.
-- **Phase 3C-A2:** source register / evidence register upgrade implemented on
-  2026-07-03 in this worktree. It derives deterministic Source register rows
-  from already normalized competitor and player-feedback evidence source
+- **Phase 3C-A2:** source register / evidence register upgrade completed on
+  2026-07-03 in branch `codex/phase-3c-a2-source-register`. It derives deterministic Source register
+  rows from already normalized competitor and player-feedback evidence source
   metadata, renders the register in Markdown and Streamlit after the evidence
   audit and before the evidence register, exports top-level JSON
   `source_register` rows, and bumps JSON schema to `3c.2`. It changes no CLI
@@ -294,9 +294,10 @@ Completed milestones:
   `python -m ruff check .`, `python -m mypy src`, `python -m pytest` reporting
   92 passed tests, `git diff --check` with LF/CRLF working-copy warnings only,
   and CLI smoke checks for `examples list`, `examples run hades`, and
-  `examples run trails-first-chapter`. At the time of this docs update,
-  Phase 3C-A2 has not been committed, merged, pushed, or tagged. No Phase 3C-A2
-  tag has been created;
+  `examples run trails-first-chapter`. Implementation commit: `37546ebe0941bffc639b29c7faf45b98278e59f9`.
+  Phase 3C-A2 has been fast-forward merged into `main` and pushed to
+  `origin/main`; implementation push result: `eaec06d..37546eb  main -> main`. Current JSON
+  schema is `3c.2`. No Phase 3C-A2 tag has been created;
   `v0.5-portfolio-demo` was not moved and remains the latest tagged
   portfolio-ready release.
 
@@ -1100,19 +1101,22 @@ A future session should establish these facts before proposing work:
   push result: `102acb8..7ca1677 main -> main`. No Phase 3C-A1 tag has been
   created; `v0.5-portfolio-demo` was not moved and remains the latest tagged
   portfolio-ready release.
-- Phase 3C-A2 source register / evidence register upgrade is implemented in
-  this worktree. It derives Source register rows from normalized competitor and
-  player-feedback source metadata, renders them in Markdown and Streamlit,
-  exports top-level JSON `source_register`, and bumps JSON schema to `3c.2`.
-  It changes no CLI arguments, provider behavior, analyzer rules, packet import,
-  scraping, scoring, diagnostics, or persistence. Verification passed with
-  `python -m ruff format --check .`, `python -m ruff check .`,
+- Phase 3C-A2 source register / evidence register upgrade is completed in
+  branch `codex/phase-3c-a2-source-register`. It derives Source register rows from normalized
+  competitor and player-feedback source metadata, renders them in Markdown and
+  Streamlit, exports top-level JSON `source_register`, and bumps JSON schema to
+  `3c.2`. It changes no CLI arguments, provider behavior, analyzer rules,
+  packet import, scraping, scoring, diagnostics, or persistence. Verification
+  passed with `python -m ruff format --check .`, `python -m ruff check .`,
   `python -m mypy src`, `python -m pytest` reporting 92 passed tests,
   `git diff --check` with LF/CRLF working-copy warnings only, and CLI smoke
   checks for `examples list`, `examples run hades`, and
-  `examples run trails-first-chapter`. At the time of this handoff update,
-  Phase 3C-A2 has not been committed, merged, pushed, or tagged. No Phase 3C-A2
-  tag has been created; `v0.5-portfolio-demo` was not moved and
-  remains the latest tagged portfolio-ready release. No Phase 3 runtime
-  implementation slice is currently approved after Phase 3C-A2.
+  `examples run trails-first-chapter`. Implementation commit: `37546ebe0941bffc639b29c7faf45b98278e59f9`.
+  Phase 3C-A2 has been fast-forward merged into `main` and pushed to
+  `origin/main`; implementation push result: `eaec06d..37546eb  main -> main`. Current JSON
+  schema is `3c.2`. No Phase 3C-A2 tag has been created;
+  `v0.5-portfolio-demo` was not moved and remains the latest tagged portfolio-ready
+  release. No Phase 3 runtime implementation slice is currently approved after
+  Phase 3C-A2.
+
 - Planned or deferred capabilities must not be presented as implemented.

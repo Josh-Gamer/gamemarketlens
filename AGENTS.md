@@ -568,11 +568,11 @@ justifies the operational and conceptual cost.
   push result: `102acb8..7ca1677 main -> main`. No Phase 3C-A1 tag has been
   created; `v0.5-portfolio-demo` was not moved and remains the latest tagged
   portfolio-ready release.
-- Phase 3C-A2 implemented on 2026-07-03 in this worktree as a narrow source
-  register / evidence register upgrade. It derives deterministic Source register
-  rows from already normalized competitor and player-feedback evidence source
-  metadata, renders the register in Markdown and Streamlit after the evidence
-  audit and before the evidence register, exports top-level JSON
+- Phase 3C-A2 completed on 2026-07-03 in branch `codex/phase-3c-a2-source-register` as a narrow
+  source register / evidence register upgrade. It derives deterministic Source
+  register rows from already normalized competitor and player-feedback evidence
+  source metadata, renders the register in Markdown and Streamlit after the
+  evidence audit and before the evidence register, exports top-level JSON
   `source_register` rows, and bumps JSON schema to `3c.2`. It does not add
   scraping, URL fetching, source credibility scoring, source ranking, input
   quality scoring, upload diagnostics, validation scoring, dataset readiness
@@ -582,11 +582,12 @@ justifies the operational and conceptual cost.
   `python -m ruff check .`, `python -m mypy src`, `python -m pytest` reporting
   92 passed tests, `git diff --check` with LF/CRLF working-copy warnings only,
   and CLI smoke checks for `examples list`, `examples run hades`, and
-  `examples run trails-first-chapter`. At the time of this docs update,
-  Phase 3C-A2 has not been committed, merged, pushed, or tagged. No Phase 3C-A2
-  tag has been created; `v0.5-portfolio-demo`
-  was not moved and remains the latest tagged portfolio-ready release.
-
+  `examples run trails-first-chapter`. Implementation commit: `37546ebe0941bffc639b29c7faf45b98278e59f9`.
+  Phase 3C-A2 has been fast-forward merged into `main` and pushed to
+  `origin/main`; implementation push result: `eaec06d..37546eb  main -> main`. Current JSON
+  schema is `3c.2`. No Phase 3C-A2 tag has been created;
+  `v0.5-portfolio-demo` was not moved and remains the latest tagged
+  portfolio-ready release.
 
 ## Current approved next slice
 
