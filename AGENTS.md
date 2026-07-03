@@ -242,6 +242,43 @@ justifies the operational and conceptual cost.
 - Preserve user-authored work in a dirty working tree and call out conflicts
   before changing overlapping files.
 
+### Bundled Git follow-through authorization
+
+When the user explicitly authorizes multiple Git actions in one message, a
+coding agent may perform the authorized actions as one bounded follow-through
+sequence. This does not remove the approval gate: the user must clearly name
+the allowed actions, such as `commit + fast-forward merge + push + post-push
+status docs correction`.
+
+For a normal implementation slice with no tag release, the preferred bundled
+sequence is:
+
+```text
+implementation commit
+-> fast-forward merge into main
+-> push main
+-> update AGENTS.md / PROJECT_HANDOFF.md with the true pushed state
+-> commit docs/status correction
+-> push main again
+```
+
+Status documentation must record only facts that have already happened. Do not
+write that a slice has been merged before the fast-forward merge succeeds. Do
+not write that a slice has been pushed before the push succeeds. Do not claim a
+docs/status correction commit hash before that commit exists.
+
+Bundled follow-through must still preserve the usual constraints:
+
+- Use fast-forward merge only.
+- Do not create merge commits unless separately approved.
+- Do not create, move, delete, or push tags unless explicitly authorized.
+- Do not move `v0.5-portfolio-demo` during ordinary Phase 3 work.
+- Do not make unrelated runtime, test, schema, or documentation changes during
+  post-push status correction.
+- If the working tree is dirty, the branch is detached, `main` and
+  `origin/main` diverge, tests fail, or fast-forward merge is not possible,
+  stop and report instead of forcing the workflow.
+
 ### Windows sandbox editing constraints
 
 - In Windows Codex worktrees, the dedicated patch tool and `git apply` may fail because of sandbox writable-root handling, CRLF/LF line endings, or PowerShell quoting behavior. Treat this as an environment constraint, not as a repository problem.

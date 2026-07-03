@@ -927,6 +927,17 @@ tagged portfolio-ready release is `v0.5-portfolio-demo`.
    manual checks.
 9. Commit, merge, push, or tag only when separately requested.
 
+A single user message may explicitly authorize a bundled Git follow-through
+sequence, such as `commit + fast-forward merge + push + post-push status docs
+correction`. When bundled follow-through is authorized, execute the actions in
+factual order: implementation commit, fast-forward merge into `main`, push
+`main`, then update `AGENTS.md` and `PROJECT_HANDOFF.md` with the true pushed
+state, commit that docs/status correction, and push `main` again.
+Documentation must never claim merge, push, tag, or docs/status correction
+state before the corresponding action has actually happened. Tag actions remain
+excluded unless explicitly authorized, and `v0.5-portfolio-demo` must not be
+moved during ordinary Phase 3 work.
+
 Documentation must be updated in the same branch when a slice changes CLI usage,
 Streamlit behavior, report output, JSON/schema behavior, provider behavior,
 architecture, public positioning, run commands, quality checks, or completed
