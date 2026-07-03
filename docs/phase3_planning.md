@@ -6,9 +6,10 @@ This memo defines the post-`v0.5-portfolio-demo` product roadmap and decision
 framework for Phase 3. It is primarily a planning artifact; runtime behavior is
 implemented only by separately approved implementation slices. Phase 3C-A1 was
 the first narrow Phase 3 runtime slice, Phase 3C-A2 added the source register,
-Phase 3C-A4 added source-metadata parity, and Phase 3D-A1 is the approved
-docs-only manual research packet workflow consolidation slice. The current JSON
-schema is `3c.3`.
+Phase 3C-A4 added source-metadata parity, Phase 3D-A1 consolidated the
+docs-only manual research packet workflow, and Phase 3D-A2 is the approved
+docs-only manual research packet showcase closure. The current JSON schema is
+`3c.3`.
 
 The goal is to help future ChatGPT, Codex, and editor sessions reason about
 Phase 3 without confusing roadmap direction with current product behavior.
@@ -170,6 +171,13 @@ Phase 3D-A1 consolidates this track's manual workflow layer in
 judged by whether it makes human evidence intake and conversion clearer, not by
 whether it adds runtime behavior.
 
+Phase 3D-A2 closes this track's reviewer-facing showcase layer in
+[docs/manual_research_packet_showcase.md](manual_research_packet_showcase.md).
+It should be judged by whether it demonstrates the bridge from human-prepared
+packet to current inputs, Source register / Evidence audit / Evidence register
+review, Markdown/JSON review, and report acceptance review without adding
+runtime behavior.
+
 ### Track B: Evaluation and acceptance framework
 
 This track would make report-quality expectations easier to evaluate without
@@ -298,6 +306,24 @@ remains `3c.3`.
 Crawler/source adapter work remains in later planning phases and still requires
 separate planning, architecture, compliance-boundary review, and a separately
 approved runtime slice.
+
+## Phase 3D-A2 manual research packet showcase closure slice
+
+Phase 3D-A2 is the approved docs-only reviewer-facing showcase closure for the
+manual research packet path. It builds on the Phase 3B-A1 format contract,
+Phase 3D-A1 workflow, and Phase 3B-A2 acceptance framework by showing a compact
+synthetic packet skeleton, boundary classification table, conversion examples,
+current Streamlit Custom upload / CLI custom run template, output review points,
+and relationship to future Phase 4 data source strategy.
+
+This slice should be judged by whether it makes the manual packet story easier
+for reviewers to inspect as a bridge into the current evidence pipeline. It does
+not add packet import, packet parsing, packet validation, Streamlit packet
+upload, CLI packet commands, report output changes, JSON export shape changes,
+JSON schema changes, provider expansion, analyzer changes, scoring, diagnostics,
+source adapters, crawler behavior, URL fetching, URL validation, source
+freshness tracking, persistence, backend/API behavior, production deployment, or
+tags. The current JSON schema remains `3c.3`.
 
 ## Explicit non-goals
 

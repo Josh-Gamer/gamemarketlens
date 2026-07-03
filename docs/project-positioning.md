@@ -22,9 +22,12 @@ Use the [manual research packet workflow](research_packet_workflow.md) to see ho
 manually gathered real research material can be prepared, reviewed, converted
 into current inputs, and reviewed again after app output; it is not live
 scraping, packet import, scoring, diagnostics, or production runtime. The
-[Phase 3 acceptance framework](phase3_acceptance_framework.md) is another
-optional planning reference for future reviewers; it is not runtime behavior or
-a scoring product.
+[manual research packet showcase](manual_research_packet_showcase.md) is the
+v0.6 showcase closure for reviewers: it demonstrates workflow discipline and the
+bridge from manual research to the current evidence pipeline without adding
+runtime behavior. The [Phase 3 acceptance framework](phase3_acceptance_framework.md)
+is another optional planning reference for future reviewers; it is not runtime
+behavior or a scoring product.
 
 ## What this project demonstrates
 
@@ -68,6 +71,11 @@ a scoring product.
   research material can be prepared and reviewed before entering the current
   evidence pipeline, without adding live scraping, packet import, scoring,
   diagnostics, or production runtime.
+- Showcase discipline: Phase 3D-A2 closes the v0.6 manual research packet story
+  for reviewers by showing the bridge from human-prepared packet to current
+  Custom upload / CLI custom inputs, Source register, Evidence audit, Evidence
+  register, Markdown/JSON review, and acceptance review without adding runtime
+  behavior.
 
 ## Productization direction
 

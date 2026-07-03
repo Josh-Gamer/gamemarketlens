@@ -210,6 +210,19 @@ The acceptance framework and this workflow are planning/review artifacts. They
 do not add runtime scoring, diagnostics, packet validation, acceptance scoring,
 or dataset readiness assessment.
 
+## Relationship to Phase 3D-A2 manual research packet showcase
+
+Use the [manual research packet showcase](manual_research_packet_showcase.md) as
+an optional reviewer-facing closure for this workflow. It shows a compact
+synthetic packet skeleton, boundary table, conversion examples, current Custom
+upload / CLI custom run template, and output-review checklist.
+
+The showcase is docs-only planning/showcase context. It does not add packet
+import, parsing, validation, Streamlit packet support, CLI packet commands,
+report output changes, JSON/schema changes, scoring, diagnostics, source
+adapters, crawler behavior, URL fetching, URL validation, source freshness
+tracking, persistence, backend/API behavior, or production deployment.
+
 ## Relationship to future Phase 4 / source connectors
 
 This workflow prepares the evidence model for future data source strategy and

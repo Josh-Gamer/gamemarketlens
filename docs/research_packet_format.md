@@ -34,6 +34,12 @@ human-prepared packet, packet review, conversion into current competitor CSV and
 feedback TXT/CSV inputs, current bounded runtime execution, and report
 acceptance review.
 
+For a compact reviewer-facing closure example, use the
+[manual research packet showcase](manual_research_packet_showcase.md). It shows
+how a synthetic packet can move through human review, conversion into current
+inputs, current runtime output review, and acceptance review without adding
+runtime behavior.
+
 Neither document adds packet import, parsing, validation, Streamlit packet
 upload, CLI packet commands, scoring, diagnostics, source adapters, crawler
 behavior, report output changes, JSON/schema changes, or other runtime behavior.

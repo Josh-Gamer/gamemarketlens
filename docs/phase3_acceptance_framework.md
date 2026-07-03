@@ -60,6 +60,9 @@ intact:
   explicitly implements runtime support.
 - The manual research packet workflow remaining human review context, not
   runtime packet validation, diagnostics, scoring, or dataset readiness.
+- The manual research packet showcase remaining reviewer-facing planning context,
+  not packet import, runtime validation, diagnostics, scoring, report output, or
+  JSON/schema behavior.
 
 ## Acceptance checklist for future slices
 
@@ -295,6 +298,19 @@ human review after the app output.
 Do not treat the workflow as runtime scoring, diagnostics, packet validation,
 dataset readiness assessment, Streamlit packet support, CLI packet support,
 report output behavior, or JSON/schema behavior.
+
+## Relationship to Phase 3D-A2 manual research packet showcase
+
+Phase 3D-A2 defines the reviewer-facing showcase closure in
+`docs/manual_research_packet_showcase.md`. Use it when reviewers need a compact
+example of how a human-prepared packet can move through packet-level human
+review, conversion into current inputs, current runtime execution, Source
+register / Evidence audit / Evidence register inspection, Markdown/JSON review,
+and report acceptance review.
+
+Do not treat the showcase as runtime packet support, packet import, packet
+validation, diagnostics, scoring, dataset readiness assessment, Streamlit packet
+support, CLI packet support, report output behavior, or JSON/schema behavior.
 
 ## Relationship to Phase 3B-A1 manual research packet format
 

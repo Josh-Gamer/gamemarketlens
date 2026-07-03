@@ -371,14 +371,36 @@ Completed milestones:
   created; `v0.5-portfolio-demo` was not moved and remains the latest
   portfolio-ready tag.
 
+- **Phase 3D-A2:** docs-only manual research packet showcase closure completed
+  on 2026-07-03 in branch `codex/phase-3d-a2-manual-packet-showcase`. It adds
+  `docs/manual_research_packet_showcase.md` and light links/status wording to
+  demonstrate the reviewer-facing bridge from human-prepared packet to
+  packet-level human review, conversion into current competitor CSV plus
+  feedback TXT/CSV inputs, current Streamlit Custom upload or CLI `custom`,
+  Source register / Evidence audit / Evidence register review, Markdown/JSON
+  inspection, and report acceptance review. It changes no runtime behavior, CLI
+  behavior, Streamlit behavior, report output, JSON/schema behavior, provider
+  behavior, analyzer rules, example-pack behavior, custom upload behavior,
+  Python source code, tests, packet import/parsing/validation, source
+  adapter/crawler behavior, URL fetching/validation, source freshness tracking,
+  scoring, diagnostics, persistence, backend/API, production deployment, or
+  tags. JSON schema remains `3c.3`. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 94 passed tests, and
+  `git diff --check`. Phase 3D-A2 has not been committed, merged, or pushed in
+  this working session. No Phase 3D-A2 tag has been created;
+  `v0.5-portfolio-demo` was not moved and remains the latest portfolio-ready
+  tag.
+
 ### Current approved next slice
 
-Phase 3D-A1 has been completed, fast-forward merged into `main`, and pushed to
-`origin/main` through implementation commit
-`1209514eab99fcea685f628ca6a11bfcf3420d76`. No Phase 3 runtime implementation
-slice is currently approved after Phase 3D-A1. Future runtime work must be
-scoped and explicitly approved before code changes begin. Keep the offline mock
-provider as the default and do not add LangGraph, LangChain, LlamaIndex, vector
+Phase 3D-A2 has been completed in branch
+`codex/phase-3d-a2-manual-packet-showcase` as a docs-only showcase closure. At
+this status update, it has not been committed, merged, or pushed. No Phase 3
+runtime implementation slice is currently approved after Phase 3D-A2. Future
+runtime work must be scoped and explicitly approved before code changes begin.
+Keep the offline mock provider as the default and do not add LangGraph,
+LangChain, LlamaIndex, vector
 databases, FastAPI, Docker, live scraping, crawler execution, source adapters,
 source freshness tracking, URL fetching, URL validation, source credibility
 scoring, source ranking, production deployment, multi-user auth, background
@@ -1244,4 +1266,11 @@ A future session should establish these facts before proposing work:
   `9d481a3..1209514 main -> main`. No Phase 3D-A1 tag has been created;
   `v0.5-portfolio-demo` was not moved and remains the latest portfolio-ready
   tag.
+- Phase 3D-A2 manual research packet showcase closure is complete in branch
+  `codex/phase-3d-a2-manual-packet-showcase`. It adds
+  `docs/manual_research_packet_showcase.md` plus light documentation references
+  only, keeps runtime behavior and JSON schema `3c.3` unchanged, and has not
+  been committed, merged, or pushed in this working session. No Phase 3D-A2 tag
+  has been created; `v0.5-portfolio-demo` was not moved and remains the latest
+  portfolio-ready tag.
 - Planned or deferred capabilities must not be presented as implemented.

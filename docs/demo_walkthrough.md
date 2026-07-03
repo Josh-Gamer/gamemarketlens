@@ -44,7 +44,14 @@ current offline demo behavior; `v0.5-portfolio-demo` remains the latest tagged p
    report acceptance review. This is not part of the 5-8 minute demo path and
    does not add packet import, validation, diagnostics, scoring, report output
    changes, or JSON schema changes.
-8. Optional planning context: review the
+8. Optional planning/showcase context: review the
+   [manual research packet showcase](manual_research_packet_showcase.md) to see
+   the reviewer-facing closure from human-prepared packet to current inputs and
+   output review. This is not part of the 5-8 minute core demo path and does not
+   add packet import, parsing, validation, diagnostics, scoring, report output
+   changes, JSON schema changes, Streamlit packet support, or CLI packet
+   commands.
+9. Optional planning context: review the
    [Phase 3 acceptance framework](phase3_acceptance_framework.md) to see the
    reviewer checklist for future slices. This is not part of the current demo
    path and does not add runtime scoring, diagnostics, report output changes, or
@@ -150,6 +157,13 @@ it is not part of the current 5-8 minute demo path and does not add packet
 import, parsing, validation, scoring, diagnostics, Streamlit packet support, CLI
 packet support, report changes, JSON/schema changes, source adapters, or live
 collection.
+
+The manual research packet showcase is optional planning/showcase context. It
+shows a reviewer-facing closure from human-prepared packet to converted current
+inputs, current runtime output, and report acceptance review; it is not part of
+the current 5-8 minute demo path and does not add packet import, parsing,
+validation, scoring, diagnostics, Streamlit packet support, CLI packet commands,
+report changes, JSON/schema changes, source adapters, or live collection.
 
 The Phase 3 acceptance framework is also optional planning context. It does not
 change the current demo path and does not add acceptance scoring, diagnostics,

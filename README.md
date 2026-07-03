@@ -107,6 +107,10 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   as Phase 3D-A1 planning/workflow context. It explains human review and
   conversion into current inputs; it is not packet import, parsing, validation,
   scoring, diagnostics, or runtime behavior.
+- [Review the manual research packet showcase](docs/manual_research_packet_showcase.md)
+  as Phase 3D-A2 planning/showcase context. It demonstrates the reviewer-facing
+  bridge from a human-prepared packet to current Custom upload / CLI custom
+  inputs and output review; it is not current runtime capability.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   as planning/review context. It is not current runtime behavior or a scoring
   product.
@@ -128,6 +132,11 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   changes, or runtime behavior. Current runtime remains Hades/Trails examples,
   custom competitor CSV plus feedback TXT/CSV, Streamlit/CLI, and Markdown/JSON
   `3c.3`.
+- [Review the manual research packet showcase](docs/manual_research_packet_showcase.md)
+  for the Phase 3D-A2 reviewer-facing showcase closure. This is
+  planning/showcase context only; it does not add packet import, parsing,
+  validation, scoring, diagnostics, report changes, JSON/schema changes, or
+  runtime behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   for the Phase 3B-A2 docs-only reviewer checklist. This is planning/review
   only; it does not change report output, JSON schema, provider behavior, or
@@ -430,6 +439,10 @@ The manual research packet workflow is a planning/workflow artifact for human
 review and conversion into current runtime inputs; it does not add packet
 import, parsing, validation, scoring, diagnostics, source adapters, report
 changes, JSON/schema changes, or live collection.
+The manual research packet showcase is a planning/showcase artifact for
+reviewers; it does not add packet import, parsing, validation, scoring,
+diagnostics, report changes, JSON/schema changes, Streamlit packet support, CLI
+packet commands, source adapters, or live collection.
 The Phase 3 acceptance framework is also planning/review-only; it does not add
 runtime scoring, diagnostics, report output, provider behavior, analyzer
 behavior, or JSON schema changes.
