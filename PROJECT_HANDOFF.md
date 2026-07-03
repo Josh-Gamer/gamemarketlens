@@ -316,12 +316,14 @@ Completed milestones:
   `git diff --check`, CLI smoke checks for `examples list`,
   `examples run hades`, `examples run trails-first-chapter`, a custom CLI
   source-type smoke,
-  and manual JSON/Markdown inspection. Phase 3C-A4 implementation commit has
-  been created:
-  `386c6d4f668865c5fcf9b3e0c9552ef9321852f2`. Phase 3C-A4 has not been
-  merged into `main`. Phase 3C-A4 has not been pushed to `origin/main`.
+  and manual JSON/Markdown inspection. Phase 3C-A4 implementation commit:
+  `386c6d4f668865c5fcf9b3e0c9552ef9321852f2`. Phase 3C-A4 post-commit
+  docs/status correction commit:
+  `e3c3a59568f73ad76c7a69fed9ec31006a03ca26`. Phase 3C-A4 has been
+  fast-forward merged into `main` and pushed to `origin/main`; first push
+  result: `1512726..e3c3a59  main -> main`. Current JSON schema is `3c.3`.
   No Phase 3C-A4 tag has been created; `v0.5-portfolio-demo` was not moved
-  and remains the latest tagged portfolio-ready release.
+  and remains the latest portfolio-ready tag.
 
 ### Current approved next slice
 
@@ -935,8 +937,8 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-Phase 3C-A4 is the current approved runtime implementation slice. Future
-runtime or implementation work beyond Phase 3C-A4 must be scoped and explicitly
+No further Phase 3 runtime implementation slice is currently approved after
+Phase 3C-A4. Future runtime or implementation work must be scoped and explicitly
 approved before code changes begin.
 
 ## Interview positioning
@@ -1152,11 +1154,13 @@ A future session should establish these facts before proposing work:
   with `python -m ruff format --check .`, `python -m ruff check .`,
   `python -m mypy src`, `python -m pytest` reporting 94 passed tests,
   `git diff --check`, CLI example-pack smoke checks, a custom CLI source-type
-  smoke, and manual JSON/Markdown inspection. Phase 3C-A4 implementation commit
-  has been created:
-  `386c6d4f668865c5fcf9b3e0c9552ef9321852f2`. Phase 3C-A4 has not been
-  merged into `main`. Phase 3C-A4 has not been pushed to `origin/main`.
+  smoke, and manual JSON/Markdown inspection. Phase 3C-A4 implementation commit:
+  `386c6d4f668865c5fcf9b3e0c9552ef9321852f2`. Phase 3C-A4 post-commit
+  docs/status correction commit:
+  `e3c3a59568f73ad76c7a69fed9ec31006a03ca26`. Phase 3C-A4 has been
+  fast-forward merged into `main` and pushed to `origin/main`; first push
+  result: `1512726..e3c3a59  main -> main`. Current JSON schema is `3c.3`.
   No Phase 3C-A4 tag has been created; `v0.5-portfolio-demo` was not moved
-  and remains the latest tagged portfolio-ready release.
+  and remains the latest portfolio-ready tag.
 
 - Planned or deferred capabilities must not be presented as implemented.

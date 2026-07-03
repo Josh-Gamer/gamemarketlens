@@ -606,10 +606,14 @@ justifies the operational and conceptual cost.
   94 passed tests, `git diff --check`, CLI smoke checks for `examples list`,
   `examples run hades`, `examples run trails-first-chapter`, a custom CLI
   source-type smoke, and manual JSON/Markdown inspection. Phase 3C-A4
-  implementation commit has been created:
-  `386c6d4f668865c5fcf9b3e0c9552ef9321852f2`. Phase 3C-A4 has not been
-  merged into `main`. Phase 3C-A4 has not been pushed to `origin/main`.
-  No Phase 3C-A4 tag has been created. `v0.5-portfolio-demo` was not moved.
+  implementation commit:
+  `386c6d4f668865c5fcf9b3e0c9552ef9321852f2`. Phase 3C-A4 post-commit
+  docs/status correction commit:
+  `e3c3a59568f73ad76c7a69fed9ec31006a03ca26`. Phase 3C-A4 has been
+  fast-forward merged into `main` and pushed to `origin/main`; first push
+  result: `1512726..e3c3a59  main -> main`. Current JSON schema is `3c.3`.
+  No Phase 3C-A4 tag has been created. `v0.5-portfolio-demo` was not moved
+  and remains the latest portfolio-ready tag.
 
 ## Current approved next slice
 
