@@ -6,7 +6,8 @@ An evidence-backed game-market analysis MVP that demonstrates how bounded
 inputs, typed AI boundaries, deterministic analysis, an executive snapshot,
 recommendation candidates, structured analysis-trace, evidence-audit, and
 source-register exports, optional competitor and feedback source metadata, and
-inspectable citations can support a practical research workflow.
+inspectable citations can support a practical research workflow while leaving a
+clear roadmap toward a fuller Game Market Intelligence / Research Agent.
 
 ## Reviewer walkthrough
 
@@ -55,17 +56,31 @@ a scoring product.
 - Review discipline: Phase 3B-A2 documents an acceptance framework for future
   slices as planning-only context, keeping review criteria separate from runtime
   scoring, diagnostics, provider expansion, or schema changes.
+- Productization discipline: Phase 3D-A0 repositions the roadmap so future
+  crawler architecture, source adapters, source freshness tracking, persistence,
+  backend/API separation, and production deployment are visible long-term
+  directions, not current runtime capabilities.
+
+## Productization direction
+
+The current runtime remains bounded, offline, and based on manually supplied
+inputs. The project is not locked permanently as a portfolio-only demo, but
+future source adapters, crawler architecture, source freshness tracking,
+persistence, backend/API separation, and production deployment require separate
+planning, architecture, compliance-boundary review, and bounded implementation
+slices before they become runtime behavior.
 
 ## Key trade-off to explain
 
 The workflow deliberately uses plain Python orchestration and deterministic
 analysis rules. This keeps the current system easy to test and explain while
 validating the business workflow first. Frameworks, scraping, persistence, and
-production infrastructure would add complexity without improving the portfolio
-question this phase is meant to answer. The executive snapshot and
-recommendation candidates stay bounded: they are evidence-backed
-analysis/inference outputs, not GTM strategy, localization advice, market
-sizing, or guaranteed business recommendations.
+production infrastructure remain future roadmap topics, not current runtime
+capabilities, because each would need its own planning and compliance boundary
+before implementation. The executive snapshot and recommendation candidates
+stay bounded: they are evidence-backed analysis/inference outputs, not GTM
+strategy, localization advice, market sizing, or guaranteed business
+recommendations.
 
 ## 60-second pitch
 
@@ -106,9 +121,10 @@ evidence-backed workflow does not need.
 ### Why not live scraping?
 
 The project is designed around traceable, user-supplied inputs. Avoiding live
-scraping keeps the demo reproducible, offline-testable, and honest about the
-small dataset. It also avoids implying representative market coverage from a
-bounded sample.
+scraping keeps the current runtime reproducible, offline-testable, and honest
+about the small dataset. Future crawler or source-adapter work is a roadmap
+direction only; it would need planning, architecture, compliance-boundary
+review, and separate approval before implementation.
 
 ### Why mock-default?
 

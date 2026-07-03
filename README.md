@@ -1,10 +1,12 @@
 # Game Market Intelligence Agent
 
 A small, traceable game-market analysis MVP that turns bounded sample inputs
-into an evidence-backed brief. It is designed as a portfolio project for AI
-product and game-market roles, with emphasis on explainable workflow design,
-validated outputs, and practical delivery rather than chatbot-style
-conversation.
+into an evidence-backed brief. It currently ships as a stable portfolio-ready
+offline demo for AI product and game-market roles, with emphasis on explainable
+workflow design, validated outputs, and practical delivery rather than
+chatbot-style conversation. The long-term direction is to evolve the project
+toward a real Game Market Intelligence / Research Agent through separately
+approved, bounded future slices.
 
 The application runs without credentials in deterministic mock mode by default.
 Phase 2B also provides an optional, explicitly configured OpenAI provider for
@@ -55,6 +57,11 @@ collection is performed.
   and Markdown/Streamlit/JSON citation coverage and source-register maps.
 - **Delivery discipline:** mock mode works without credentials; optional OpenAI
   is limited to competitor summaries; automated tests stay offline.
+- **Product direction:** the project is not locked permanently as a
+  portfolio-only demo, but the current runtime remains bounded, offline, and
+  manually supplied. Future crawler architecture, source adapters, source
+  freshness tracking, persistence, backend/API separation, and production
+  deployment are roadmap directions only.
 
 ## Demo
 
@@ -112,6 +119,20 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   for the Phase 3B-A2 docs-only reviewer checklist. This is planning/review
   only; it does not change report output, JSON schema, provider behavior, or
   runtime acceptance scoring.
+
+### Long-term productization direction
+
+The current runtime remains a bounded, offline, manually supplied input
+workflow. The longer-term product direction is to evolve toward a real Game
+Market Intelligence / Research Agent without weakening the current evidence
+contract.
+
+Future source adapters, crawler architecture, source freshness tracking,
+persistence, backend/API separation, and production deployment are roadmap and
+planning directions only. They are not current runtime capabilities, and each
+future runtime step still requires a separately approved vertical slice.
+Crawler, production, persistence, or connector work must first go through
+planning, architecture, and compliance-boundary review before implementation.
 
 ## Features
 
@@ -381,11 +402,14 @@ ranking, upload diagnostics, validation scoring, or dataset readiness
 assessment. The custom upload templates are starter-format helpers only, not
 validation reports or dataset quality assessment.
 
-The current project intentionally excludes LangGraph, LangChain, LlamaIndex,
-vector databases, FastAPI, Docker, live scraping, input quality scoring, full
-strategy recommendations, GTM strategy, localization advice, market sizing,
-production deployment, background jobs, and multi-user authentication. Those are
-not implied by the repository name or the longer-term MVP planning notes.
+The current runtime intentionally excludes LangGraph, LangChain, LlamaIndex,
+vector databases, FastAPI, Docker, live scraping, crawler execution, source
+adapters, source freshness tracking, input quality scoring, full strategy
+recommendations, GTM strategy, localization advice, market sizing, production
+deployment, persistence, background jobs, and multi-user authentication. Those
+are not current runtime capabilities. Some may be considered only as future
+roadmap directions after separate planning, architecture, and compliance
+boundary work.
 The manual research packet format contract is a planning/template document for
 human-prepared inputs; it does not add packet import, parsing, validation
 scoring, upload diagnostics, dataset readiness scoring, or schema changes.

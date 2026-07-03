@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-02
+Last updated: 2026-07-03
 
 ## Purpose and authority
 
@@ -15,13 +15,16 @@ Do not treat earlier proposed MVP items as completed features.
 
 ## Project goal
 
-Build a portfolio-grade game-market intelligence assistant that turns a small,
-traceable set of market and player inputs into a decision-ready brief. The
-project demonstrates AI product thinking, game publishing and market-analysis
-understanding, evidence-backed synthesis, typed AI boundaries, and disciplined
-AI-assisted software delivery.
+Build a portfolio-grade and productizable game-market intelligence assistant
+that turns a small, traceable set of market and player inputs into a
+decision-ready brief. The project demonstrates AI product thinking, game
+publishing and market-analysis understanding, evidence-backed synthesis, typed
+AI boundaries, and disciplined AI-assisted software delivery.
 
-This is not a generic chatbot and is not presented as a production system.
+The current runtime remains a bounded, offline, manually supplied input
+workflow and is not presented as a production system. The long-term direction
+is to evolve toward a real Game Market Intelligence / Research Agent through
+separately approved future slices.
 
 Repository: <https://github.com/Josh-Gamer/game-market-intelligence-agent>
 
@@ -327,18 +330,31 @@ Completed milestones:
 
 ### Current approved next slice
 
-No further Phase 3 runtime implementation slice is currently approved after
-Phase 3C-A4. Future runtime or implementation work must be scoped and explicitly
-approved before code changes begin. Phase 3C-A4 is limited to optional competitor
-source-type parsing, normalized `cmp-*` metadata preservation, existing Source
-register display/export, the competitor starter template, and JSON schema
-`3c.3`. It does not approve live scraping, URL fetching, URL validation,
+Phase 3D-A0 is the current approved docs-only planning slice for productization
+roadmap repositioning. It may update roadmap, governance, handoff, README, and
+positioning language to clarify that the project can evolve beyond a
+portfolio-only demo while the current runtime remains bounded offline /
+manually supplied input workflow. It does not approve runtime behavior.
+
+No Phase 3 runtime implementation slice is currently approved after Phase 3C-A4.
+Future runtime work must be scoped and explicitly approved before code changes
+begin. Phase 3C-A4 is limited to optional
+competitor source-type parsing, normalized `cmp-*` metadata preservation,
+existing Source register display/export, the competitor starter template, and
+JSON schema `3c.3`. It does not approve live scraping, crawler execution,
+source adapters, source freshness tracking, URL fetching, URL validation,
 production deployment, persistence, market sizing, GTM strategy, localization
 advice, full strategy recommendations, upload diagnostics, input quality
 scoring, validation scoring, acceptance scoring, dataset readiness scoring,
 packet import, packet parsing, packet validation, provider expansion beyond the
 existing optional OpenAI competitor-summary adapter, analyzer changes, or other
 deferred runtime capabilities.
+
+Long-term productization directions such as future crawler architecture, source
+adapters, source freshness tracking, persistence, backend/API separation, and
+production deployment are roadmap/planning topics only. They must first go
+through planning, architecture, and compliance-boundary review before any
+implementation slice is approved.
 
 
 Known tags:
@@ -948,9 +964,10 @@ reviewed without changes. Completed slice status should include the
 implementation commit, merge/push/tag state if known, JSON schema version if
 relevant, and verification results.
 
-No further Phase 3 runtime implementation slice is currently approved after
-Phase 3C-A4. Future runtime or implementation work must be scoped and explicitly
-approved before code changes begin.
+Phase 3D-A0 is approved as a docs-only planning slice for productization
+roadmap repositioning. No further Phase 3 runtime implementation slice is
+currently approved after Phase 3C-A4; future runtime work must be scoped and
+explicitly approved before code changes begin.
 
 ## Interview positioning
 

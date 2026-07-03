@@ -2,10 +2,13 @@
 
 ## Project intent
 
-Build a portfolio-grade game market intelligence assistant that turns a small,
-traceable set of market and player inputs into a decision-ready report. The
-product should demonstrate reliable research, evidence-backed synthesis, and a
-clear path from source material to recommendations.
+Build a portfolio-grade and productizable game market intelligence assistant
+that turns a small, traceable set of market and player inputs into a
+decision-ready report. The product should demonstrate reliable research,
+evidence-backed synthesis, and a clear path from source material to
+recommendations. The current runtime remains bounded, offline, and manually
+supplied, while the long-term roadmap may evolve toward a real Game Market
+Intelligence / Research Agent through separately approved future slices.
 
 This file is the working agreement for contributors and coding agents. Keep it
 current as architecture and commands become real.
@@ -19,7 +22,22 @@ external services or collect live data.
 After approval, implement one vertical slice at a time and keep the application
 runnable after every slice.
 
-## Proposed MVP
+Long-term productization directions such as crawler architecture, source
+adapters, source freshness tracking, persistence, backend/API separation, and
+production deployment are roadmap/planning topics only. They are not current
+runtime capabilities, and they require separate planning, architecture, and
+compliance-boundary review before any implementation slice is approved.
+
+## Historical proposed MVP planning
+
+The MVP, architecture, dependency, and first-implementation sections below
+are historical planning context from the approved 2026-06-22 MVP plan. They
+are not current runtime capability and are not standing approval for
+persistence, storage, crawler/source adapter work, production deployment,
+provider expansion, analyzer changes, or any other deferred runtime work.
+Verify current implemented state through `PROJECT_HANDOFF.md`, current docs,
+code, and tests. Future runtime work still requires separately approved,
+bounded vertical slices.
 
 ### Primary user and job
 
@@ -80,7 +98,7 @@ Defer:
 - Core normalization, schema validation, evidence mapping, and report assembly
   run in automated tests without network access.
 
-## Proposed architecture
+## Historical proposed architecture
 
 Use a modular monolith. Streamlit and the CLI are thin delivery layers over one
 application service. Domain and analysis code must not import Streamlit.
@@ -133,7 +151,7 @@ game-market-intelligence-agent/
 The folder structure is a target, not permission to create empty scaffolding
 before the first approved vertical slice requires it.
 
-## Proposed dependencies
+## Historical proposed dependencies
 
 Keep the initial dependency set small and pin supported ranges in
 `pyproject.toml` after approval.
@@ -166,7 +184,7 @@ Do not add LangChain/LlamaIndex, a vector database, SQLAlchemy, a web API
 framework, or orchestration infrastructure unless a demonstrated requirement
 justifies the operational and conceptual cost.
 
-## First implementation steps after approval
+## Historical first implementation plan
 
 1. Record architecture decisions and bootstrap packaging.
    - Add `pyproject.toml`, `.env.example`, source package, and test configuration.
@@ -654,13 +672,20 @@ Bundled follow-through must still preserve the usual constraints:
 
 ## Current approved next slice
 
+Phase 3D-A0 is the current approved docs-only planning slice for productization
+roadmap repositioning. It may update roadmap, governance, handoff, README, and
+positioning language to clarify that the project can evolve beyond a
+portfolio-only demo while the current runtime remains bounded offline /
+manually supplied input workflow. It is not runtime approval.
+
 No further Phase 3 runtime implementation slice is currently approved after
 Phase 3C-A4. Future runtime or implementation work must be scoped and explicitly
 approved before code changes begin. Keep the offline mock provider as the
 default and do not add LangGraph, LangChain, LlamaIndex, vector databases,
-FastAPI, Docker, live scraping, URL fetching, URL validation, source credibility
-scoring, source ranking, production deployment, multi-user auth, background
-jobs, persistence, input quality scoring, upload quality diagnostics, validation
+FastAPI, Docker, live scraping, crawler execution, source adapters, source
+freshness tracking, URL fetching, URL validation, source credibility scoring,
+source ranking, production deployment, multi-user auth, background jobs,
+persistence, input quality scoring, upload quality diagnostics, validation
 scoring, acceptance scoring, dataset readiness scoring, full strategy
 recommendations, GTM strategy, localization advice, market sizing, revenue
 forecasting, launch guidance, packet import, packet parsing, packet validation,

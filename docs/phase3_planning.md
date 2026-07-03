@@ -12,6 +12,23 @@ current JSON schema is `3c.3`.
 The goal is to help future ChatGPT, Codex, and editor sessions reason about
 Phase 3 without confusing roadmap direction with current product behavior.
 
+## Post-portfolio product direction
+
+The current runtime remains a bounded, offline, manually supplied input
+workflow. The project still has a stable portfolio-ready offline demo, but it
+is not intended to be permanently limited to a portfolio-only artifact.
+
+The long-term product direction is to evolve toward a real Game Market
+Intelligence / Research Agent through separately approved, bounded future
+slices. Future crawler architecture, source adapters, source freshness tracking,
+persistence, backend/API separation, and production deployment are roadmap and
+planning directions only. They are not current runtime capabilities.
+
+Any future crawler, connector, persistence, backend/API, or production
+deployment work must first go through planning, architecture, and compliance
+boundary review before implementation. No future runtime capability is approved
+by this roadmap alone.
+
 ## Phase 3B-A1 docs/template slice
 
 Phase 3B-A1 documents the manual research packet format contract in
@@ -108,21 +125,22 @@ Phase 3 capabilities.
 Phase 3 exists to decide how the product workflow should grow after the tagged
 portfolio demo without weakening the constraints that make the project credible.
 It should sharpen the manual research packet path, clarify report acceptance
-criteria, and preserve the evidence contract before any future runtime slice is
-approved.
+criteria, preserve the evidence contract, and define productization boundaries
+before any future runtime slice is approved.
 
 ## Phase 3 product question
 
 Phase 3 should answer this product question:
 
-How can the project make a manual, bounded research packet workflow more useful
-for product or publishing decision review while preserving traceability,
-offline reproducibility, and explicit separation between observed facts,
-user-supplied context, and analysis/inference?
+How can the project grow from a stable portfolio-ready offline demo toward a
+usable Game Market Intelligence / Research Agent while preserving traceability,
+offline reproducibility for the current runtime, and explicit separation between
+observed facts, user-supplied context, and analysis/inference?
 
-That question keeps the project focused on the portfolio value already proven by
-`v0.5`: decision-ready synthesis from inspectable inputs, not live collection or
-production infrastructure.
+That question keeps the project focused on the value already proven by `v0.5`:
+decision-ready synthesis from inspectable inputs. Future live collection,
+source adapters, persistence, or production infrastructure remain roadmap
+directions until separately scoped and approved.
 
 ## Candidate Phase 3 tracks
 
@@ -189,6 +207,27 @@ future approved slice explicitly changes that boundary. Recommendation
 candidates, the executive snapshot, player-feedback themes, opportunities, and
 risks should remain deterministic and provider-independent.
 
+### Track D: Productization architecture planning
+
+This track would define the planning, architecture, and compliance boundaries
+needed before the project can move beyond manually supplied offline inputs.
+
+Potential planning topics:
+
+- Source adapter boundaries for future explicitly approved connectors.
+- Crawler architecture constraints, robots/compliance review, and safe
+  collection limits before any crawler implementation exists.
+- Source freshness tracking as metadata design, not current URL validation or
+  live freshness checks.
+- Persistence and backend/API separation as architecture planning before any
+  storage or service runtime is added.
+- Production deployment requirements, operational risks, privacy handling, and
+  secrets management before any deployment work is approved.
+
+This track is planning only. It does not add source adapters, crawling, URL
+fetching, source freshness checks, persistence, FastAPI, Docker, background
+jobs, cloud deployment, or production operations to the current runtime.
+
 ## Phase 3B-A1 format-contract slice
 
 Phase 3B-A1 is the docs/template-only realization of the first Track A planning
@@ -217,9 +256,24 @@ runtime acceptance feature, packet importer, parser, validator, diagnostics,
 scoring, UI/CLI support, or schema change still requires a separate approved
 implementation slice.
 
+## Phase 3D-A0 productization-roadmap repositioning slice
+
+Phase 3D-A0 is a docs-only roadmap repositioning slice. It clarifies that the
+project can evolve beyond a portfolio demo toward a real Game Market
+Intelligence / Research Agent while preserving the current offline evidence
+contract.
+
+This slice does not approve or implement runtime behavior. It does not add
+source adapters, crawler execution, URL fetching, URL validation, source
+freshness checks, persistence, backend/API separation, production deployment,
+provider expansion, analyzer changes, report output changes, JSON/schema
+changes, Streamlit behavior, CLI behavior, or tests. Each future runtime step
+still requires a separately approved bounded vertical slice after planning,
+architecture, and compliance-boundary review.
+
 ## Explicit non-goals
 
-Phase 3 planning continues to exclude:
+Phase 3 planning continues to exclude these items from the current runtime:
 
 - LangGraph.
 - LangChain.
@@ -228,6 +282,9 @@ Phase 3 planning continues to exclude:
 - FastAPI.
 - Docker.
 - Live scraping.
+- Crawler execution.
+- Source adapters.
+- Source freshness tracking.
 - Production deployment.
 - Multi-user auth.
 - Background jobs.
@@ -261,6 +318,10 @@ The existing product boundaries also remain in force:
 - The Trails example pack is illustrative offline input, not live research or
   representative market data.
 - Custom upload templates are format helpers only.
+
+Some excluded items may become future roadmap topics only after separate
+planning, architecture, and compliance-boundary review. They are not current
+capabilities and are not approved for implementation by this memo.
 
 ## Acceptance criteria for Phase 3
 
@@ -296,12 +357,12 @@ acceptance features.
 ## How this preserves the v0.5 portfolio demo
 
 `v0.5-portfolio-demo` remains the portfolio-ready offline demo. Phase 3 planning
-should make future direction easier to discuss without moving the existing tag,
-changing the current runtime behavior, or implying that the demo performs live
-research, representative market sizing, launch guidance, or production-grade
-workflow management.
+should make future product direction easier to discuss without moving the
+existing tag, changing the current runtime behavior, or implying that the demo
+performs live research, representative market sizing, launch guidance, source
+freshness tracking, persistence, or production-grade workflow management.
 
 The safest Phase 3 direction is additive and bounded: improve the manual
-research-packet decision framework around the existing evidence contract, then
-only implement narrowly approved slices that keep the current demo runnable and
-inspectable.
+research-packet decision framework and productization roadmap around the
+existing evidence contract, then only implement narrowly approved slices that
+keep the current demo runnable and inspectable.
