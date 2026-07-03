@@ -553,8 +553,13 @@ justifies the operational and conceptual cost.
   categories, persistence, or production infrastructure. Verification passed
   with `python -m ruff format --check .`, `python -m ruff check .`,
   `python -m mypy src`, `python -m pytest` reporting 90 passed tests, and
-  `git diff --check`. At this branch handoff, Phase 3C-A1 has not been
-  merged, pushed, or tagged.
+  `git diff --check`. Phase 3C-A1 implementation commit:
+  `7ca16770c0c7175458f86ec04ef17cb303dc9d9b`. Phase 3C-A1 has
+  been fast-forward merged into `main` and pushed to `origin/main`;
+  push result: `102acb8..7ca1677 main -> main`. Current JSON schema
+  is `3c.1`. No Phase 3C-A1 tag has been created;
+  `v0.5-portfolio-demo` was not moved and remains the latest tagged
+  portfolio-ready release.
 
 
 ## Current approved next slice
