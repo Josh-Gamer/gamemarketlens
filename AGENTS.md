@@ -763,26 +763,45 @@ Bundled follow-through must still preserve the usual constraints:
   been created, moved, deleted, or pushed; `v0.5-portfolio-demo` was not moved
   and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- Phase 4A-A1 completed on 2026-07-04 in branch
+  `codex/phase-4a-a1-source-connector-contract-policy` as a docs-only source
+  connector contract and source collection policy planning slice. It adds
+  `docs/source_connector_contract.md` and light documentation references/status
+  wording to define future connector/review fields, source collection policy
+  principles, allowed collection mode categories, human review states, exclusion
+  states, evidence mapping policy, compliance and safety boundaries, future
+  implementation prerequisites, and explicit non-goals. It changes no runtime
+  behavior, CLI behavior, Streamlit behavior, report output, JSON/schema
+  behavior, provider behavior, analyzer rules, templates, example packs,
+  screenshots, Python source code, tests, crawler/source connector behavior, URL
+  fetching/validation, source freshness tracking, scoring, diagnostics, packet
+  import/parsing/validation, persistence, backend/API, Docker/FastAPI,
+  deployment, or tags. JSON schema remains `3c.3`. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 94 passed tests after
+  rerunning outside the Windows temp-directory sandbox permission issue, and
+  `git diff --check`. Phase 4A-A1 implementation/docs commit:
+  `6be1a414987dbe6d3bafee6faa87c9d25e1cd87d`. Phase 4A-A1 has been
+  fast-forward merged into `main`; merge result: `3f97406..6be1a41`. It has
+  been pushed to `origin/main`; first push result:
+  `3f97406..6be1a41 main -> main`. No Phase 4A-A1 tag has been created,
+  moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not moved.
+
 ## Current approved next slice
 
-Phase 4-A0 has been completed in branch
-`codex/phase-4-a0-data-source-strategy` as a docs-only data source strategy
-planning slice. Keep `Phase 4-A0` as the historical completed slice name and
-treat it as the historical alias / shorthand for `Phase 4A-A0`.
-Implementation commit: `e3bbcdc0f2d264dec618ed9d424ab13b60506a1f`. It has
-been fast-forward merged into `main`; merge result: `2e77c25..e3bbcdc`. It has
-been pushed to `origin/main`; first push result: `2e77c25..e3bbcdc main ->
-main`. JSON schema remains `3c.3`; no runtime behavior changed; no tag was
-created, moved, deleted, or pushed; `v0.5-portfolio-demo` still peels to
-`cadd587c563d4c0af7eabece190b13a1dcdec899`.
-
-The currently approved docs-only planning slice is Phase 4A-A1 source connector
-contract and source collection policy planning. It is scoped to add
-`docs/source_connector_contract.md` and light documentation references only. It
-must not change runtime behavior, Python source code, tests, CLI behavior,
-Streamlit behavior, report output, JSON/schema behavior, provider behavior,
-analyzer rules, templates, example packs, screenshots, commits, merges, pushes,
-or tags.
+Phase 4A-A1 has been completed in branch
+`codex/phase-4a-a1-source-connector-contract-policy` as a docs-only source
+connector contract and source collection policy planning slice. Keep
+`Phase 4-A0` as the historical completed slice name and treat it as the
+historical alias / shorthand for `Phase 4A-A0`. Phase 4A-A1 implementation/docs
+commit: `6be1a414987dbe6d3bafee6faa87c9d25e1cd87d`. It has been fast-forward
+merged into `main`; merge result: `3f97406..6be1a41`. It has been pushed to
+`origin/main`; first push result: `3f97406..6be1a41 main -> main`. At the time
+of this post-push docs/status update, local `main` and `origin/main` both
+pointed to `6be1a414987dbe6d3bafee6faa87c9d25e1cd87d` before the docs/status
+correction commit. JSON schema remains `3c.3`; no runtime behavior changed; no
+tag was created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo`
+was not moved.
 
 No runtime implementation slice is currently approved after Phase 4A-A1. Future
 runtime or implementation work must be scoped and explicitly approved before
