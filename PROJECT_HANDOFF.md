@@ -567,27 +567,32 @@ Completed milestones:
   created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
   moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+- **Phase 4B-A0:** completed on 2026-07-05 in branch
+  `codex/phase-4b-a0-productionization-architecture-boundary` as a docs-only
+  productionization architecture boundary planning slice. It adds
+  `docs/productionization_architecture_boundary.md` and light documentation
+  references/status wording to define future-only productionization layers,
+  conceptual persistence, conceptual backend/API boundaries, source
+  connector/crawler entry after compliance and separate approval, separation
+  of secrets/private data/raw source material/review states/normalized
+  evidence, future sequencing, and schema/export/testing/documentation gates.
+  It changes no runtime behavior, Python source, tests, runtime/upload
+  templates, example packs, screenshots, CLI, Streamlit, report output, JSON
+  export shape, JSON/schema behavior, provider behavior, analyzer rules,
+  persistence, backend/API, Docker/FastAPI, deployment, source connectors,
+  crawlers, URL fetching/validation, source freshness tracking, scoring,
+  diagnostics, packet import/parsing/validation, background jobs, auth, or
+  tags. JSON schema remains `3c.3`. Phase 4B-A0 implementation/docs commit:
+  `38bd8acc2933c7bcbff5fb953a66d549123970a8`. Phase 4B-A0 has been fast-forward merged
+  into `main`; merge result: `Updating 9b8bbb2..38bd8ac` / `Fast-forward`.
+  It has been pushed to `origin/main`; first push result: `9b8bbb2..38bd8ac main -> main`. At
+  the time of this post-push status update, local `main`, local
+  `origin/main`, and remote `origin/main` all pointed to
+  `38bd8acc2933c7bcbff5fb953a66d549123970a8` before the docs/status correction commit. No
+  Phase 4B-A0 tag has been created, moved, deleted, recreated, or pushed;
+  `v0.5-portfolio-demo` was not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ### Current approved next slice
-
-Phase 4B-A0 is the current approved docs-only productionization architecture
-boundary planning slice in branch
-`codex/phase-4b-a0-productionization-architecture-boundary`. It adds
-`docs/productionization_architecture_boundary.md` and light documentation
-references/status wording to define future-only productionization layers,
-conceptual persistence, conceptual backend/API boundaries, source
-connector/crawler entry after compliance and separate approval, separation of
-secrets/private data/raw source material/review states/normalized
-evidence/generated analysis, future sequencing, and schema/export/testing
-documentation gates. It is not a runtime implementation slice. It must not
-change runtime behavior, Python source, tests, runtime/upload templates,
-example packs, screenshots, CLI, Streamlit, report output, JSON export shape,
-JSON/schema behavior, provider behavior, analyzer rules, persistence,
-backend/API, Docker/FastAPI, deployment, source connectors, crawlers, URL
-fetching/validation, source freshness tracking, scoring, diagnostics, packet
-import/parsing/validation, background jobs, auth, or tags. JSON schema
-remains `3c.3`. Do not claim commit, merge, push, or tag status until those
-actions actually happen.
 
 No runtime implementation slice is currently approved after Phase 4B-A0 unless
 explicitly approved later. Future runtime work must be scoped and explicitly
