@@ -446,21 +446,25 @@ Completed milestones:
 
 ### Current approved next slice
 
-Phase 4A-A1 has been completed in branch
-`codex/phase-4a-a1-source-connector-contract-policy` as a docs-only source
-connector contract and source collection policy planning slice. Keep
-`Phase 4-A0` as the historical completed slice name and treat it as the
-historical alias / shorthand for `Phase 4A-A0`. Phase 4A-A1 implementation/docs
-commit: `6be1a414987dbe6d3bafee6faa87c9d25e1cd87d`. It has been fast-forward
-merged into `main`; merge result: `3f97406..6be1a41`. It has been pushed to
-`origin/main`; first push result: `3f97406..6be1a41 main -> main`. At the time
-of this post-push docs/status update, local `main` and `origin/main` both
-pointed to `6be1a414987dbe6d3bafee6faa87c9d25e1cd87d` before the docs/status
-correction commit. JSON schema remains `3c.3`; no runtime behavior changed; no
-tag was created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo`
-was not moved.
+Phase 4A-A2 is the currently approved docs-only planning slice in branch
+`codex/phase-4a-a2-source-readiness-checklist`. It adds
+`docs/source_connector_readiness_checklist.md` as a source-specific connector
+readiness checklist that turns Phase 4-A0 data source strategy and Phase
+4A-A1 source connector contract / collection policy planning into questions
+future source families must answer before feasibility planning or runtime
+connector approval. Keep `Phase 4-A0` as the historical completed slice name
+and treat it as the historical alias / shorthand for `Phase 4A-A0`.
 
-No runtime implementation slice is currently approved after Phase 4A-A1. Future
+Phase 4A-A2 is planning/review context only. It changes no runtime behavior,
+CLI behavior, Streamlit behavior, report output, JSON/schema behavior, provider
+behavior, analyzer rules, templates, example packs, screenshots, Python source
+code, tests, crawler/source connector behavior, URL fetching/validation, source
+freshness tracking, scoring, diagnostics, packet import/parsing/validation,
+persistence, backend/API, Docker/FastAPI, deployment, or tags. Current JSON
+schema remains `3c.3`. Do not claim Phase 4A-A2 commit, merge, push, or tag
+status until those actions actually happen and are explicitly authorized.
+
+No runtime implementation slice is currently approved after Phase 4A-A2. Future
 runtime work must be scoped and explicitly approved before code changes begin.
 Keep the offline mock provider as the default and do not add LangGraph,
 LangChain, LlamaIndex, vector databases, FastAPI, Docker, live scraping,

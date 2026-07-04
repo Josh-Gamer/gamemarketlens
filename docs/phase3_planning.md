@@ -9,9 +9,10 @@ the first narrow Phase 3 runtime slice, Phase 3C-A2 added the source register,
 Phase 3C-A4 added source-metadata parity, Phase 3D-A1 consolidated the
 docs-only manual research packet workflow, and Phase 3D-A2 is the approved
 docs-only manual research packet showcase closure. Phase 4-A0 adds docs-only
-data source strategy planning as a bridge to future approved collectors, and
-Phase 4A-A1 adds docs-only source connector contract and source collection
-policy planning. The current JSON schema is `3c.3`.
+data source strategy planning as a bridge to future approved collectors, Phase
+4A-A1 adds docs-only source connector contract and source collection policy
+planning, and Phase 4A-A2 adds docs-only source-specific readiness checklist
+planning. The current JSON schema is `3c.3`.
 
 The goal is to help future ChatGPT, Codex, and editor sessions reason about
 Phase 3 without confusing roadmap direction with current product behavior.
@@ -360,6 +361,24 @@ scoring, source ranking, packet import, packet parsing, packet validation,
 provider expansion, analyzer changes, report output changes, JSON export shape
 changes, JSON schema changes, persistence, backend/API behavior, production
 deployment, or tests. The current JSON schema remains `3c.3`.
+
+## Phase 4A-A2 source connector readiness checklist slice
+
+Phase 4A-A2 is the docs-only follow-on planning/review slice for future
+source-specific readiness checks. It adds
+[docs/source_connector_readiness_checklist.md](source_connector_readiness_checklist.md)
+to define the questions each future source family should answer before
+feasibility planning, connector design, assisted collection, crawler/scraper
+discussion, or paid/API integration design.
+
+This slice does not add crawler execution, source adapters/connectors, URL
+fetching, URL validation, source freshness tracking, source credibility
+scoring, source ranking, input quality scoring, upload diagnostics, validation
+scoring, acceptance scoring, dataset readiness scoring, packet import, packet
+parsing, packet validation, provider expansion, analyzer changes, report output
+changes, JSON export shape changes, JSON schema changes, persistence,
+backend/API behavior, production deployment, or tests. The current JSON schema
+remains `3c.3`.
 
 ## Explicit non-goals
 

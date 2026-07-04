@@ -62,8 +62,9 @@ collection is performed.
   manually supplied. Future crawler architecture, source adapters, source
   freshness tracking, persistence, backend/API separation, and production
   deployment are roadmap directions only. Phase 4-A0 adds docs-only data
-  source strategy planning, and Phase 4A-A1 adds docs-only source connector
-  contract and source collection policy planning, without changing the current
+  source strategy planning, Phase 4A-A1 adds docs-only source connector
+  contract and source collection policy planning, and Phase 4A-A2 adds a
+  docs-only source-specific readiness checklist, without changing the current
   runtime.
 
 ## Demo
@@ -123,6 +124,11 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   collection policy. It is not crawler execution, source adapters/connectors,
   URL fetching/validation, source freshness tracking, scoring, diagnostics,
   persistence, backend/API, deployment, or runtime behavior.
+- [Review the Phase 4A-A2 source connector readiness checklist](docs/source_connector_readiness_checklist.md)
+  as planning/review context for future source-family feasibility and connector
+  approval gates. It is not crawler execution, source adapters/connectors, URL
+  fetching/validation, source freshness tracking, scoring, diagnostics,
+  report changes, JSON/schema changes, or runtime behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   as planning/review context. It is not current runtime behavior or a scoring
   product.
@@ -162,6 +168,12 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   connectors, crawlers, URL fetching, URL validation, source freshness tracking,
   source scoring, diagnostics, report changes, JSON/schema changes, or runtime
   behavior.
+- [Review the Phase 4A-A2 source connector readiness checklist](docs/source_connector_readiness_checklist.md)
+  for docs-only planning/review questions that each future source family should
+  answer before feasibility planning or runtime connector approval. This does
+  not add connectors, crawlers, URL fetching, URL validation, source freshness
+  tracking, source scoring, diagnostics, report changes, JSON/schema changes,
+  or runtime behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   for the Phase 3B-A2 docs-only reviewer checklist. This is planning/review
   only; it does not change report output, JSON schema, provider behavior, or
@@ -483,6 +495,12 @@ exclusion states, and evidence mapping policy; it does not add crawler
 execution, source adapters/connectors, URL fetching/validation, source
 freshness tracking, source scoring, diagnostics, persistence, backend/API,
 deployment, report changes, JSON/schema changes, or runtime behavior.
+The Phase 4A-A2 source connector readiness checklist is planning/review-only
+context for future source-family feasibility and connector approval gates; it
+does not add source connectors, crawler execution, URL fetching, URL
+validation, source freshness tracking, source scoring, diagnostics, report
+changes, JSON/schema changes, provider changes, analyzer changes, or runtime
+behavior.
 The Phase 3 acceptance framework is also planning/review-only; it does not add
 runtime scoring, diagnostics, report output, provider behavior, analyzer
 behavior, or JSON schema changes.

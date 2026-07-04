@@ -63,9 +63,9 @@ intact:
 - The manual research packet showcase remaining reviewer-facing planning context,
   not packet import, runtime validation, diagnostics, scoring, report output, or
   JSON/schema behavior.
-- Phase 4-A0 and Phase 4A-A1 source-intake planning remaining docs-only
-  context, not connector execution, crawler behavior, URL fetching, URL
-  validation, source freshness tracking, source scoring, diagnostics,
+- Phase 4-A0, Phase 4A-A1, and Phase 4A-A2 source-intake planning remaining
+  docs-only context, not connector execution, crawler behavior, URL fetching,
+  URL validation, source freshness tracking, source scoring, diagnostics,
   persistence, backend/API behavior, deployment, report changes, or
   JSON/schema behavior.
 
@@ -220,8 +220,8 @@ handoff:
 - Phase 3 planning docs clearly mark planning and template artifacts as not
   current runtime behavior.
 - Phase 4 planning docs clearly mark source strategy, source connector
-  contracts, and collection policy as planning-only unless a separately
-  approved runtime slice implements them.
+  contracts, collection policy, and readiness checklists as planning-only
+  unless a separately approved runtime slice implements them.
 
 If documentation changes are not needed, the final handoff should say which
 required docs were reviewed without changes and why.
@@ -333,6 +333,20 @@ fetching, URL validation, source freshness tracking, source scoring, upload
 diagnostics, validation scoring, dataset readiness assessment, report output
 behavior, JSON/schema behavior, persistence, backend/API behavior, or
 production deployment.
+
+## Relationship to Phase 4A-A2 source connector readiness checklist
+
+Phase 4A-A2 defines the source connector readiness checklist in
+`docs/source_connector_readiness_checklist.md`. Use it when reviewing future
+source-family feasibility proposals or runtime connector/crawler/API proposals
+that need source-specific scope, compliance, collection mode, human review,
+evidence mapping, export/schema, testing, documentation, and approval answers.
+
+Do not treat the checklist as runtime connector support, crawler behavior, URL
+fetching, URL validation, source freshness tracking, source scoring, upload
+diagnostics, validation scoring, acceptance scoring, dataset readiness
+assessment, report output behavior, JSON/schema behavior, persistence,
+backend/API behavior, or production deployment.
 
 ## Relationship to Phase 3B-A1 manual research packet format
 

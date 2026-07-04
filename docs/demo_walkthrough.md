@@ -52,12 +52,14 @@ current offline demo behavior; `v0.5-portfolio-demo` remains the latest tagged p
    changes, JSON schema changes, Streamlit packet support, or CLI packet
    commands.
 9. Optional planning context: review the
-   [Phase 4-A0 data source strategy](phase4_data_source_strategy.md) and
-   [Phase 4A-A1 source connector contract and collection policy](source_connector_contract.md)
-   for future source-intake planning. These are not part of the current demo
-   path and do not add crawler execution, source connectors, URL fetching, URL
-   validation, source freshness tracking, scoring, diagnostics, persistence,
-   backend/API behavior, deployment, report changes, or JSON/schema changes.
+   [Phase 4-A0 data source strategy](phase4_data_source_strategy.md),
+   [Phase 4A-A1 source connector contract and collection policy](source_connector_contract.md),
+   and [Phase 4A-A2 source connector readiness checklist](source_connector_readiness_checklist.md)
+   for future source-intake planning and review gates. These are not part of
+   the current demo path and do not add crawler execution, source connectors,
+   URL fetching, URL validation, source freshness tracking, scoring,
+   diagnostics, persistence, backend/API behavior, deployment, report changes,
+   or JSON/schema changes.
 10. Optional planning context: review the
    [Phase 3 acceptance framework](phase3_acceptance_framework.md) to see the
    reviewer checklist for future slices. This is not part of the current demo
@@ -172,12 +174,12 @@ the current 5-8 minute demo path and does not add packet import, parsing,
 validation, scoring, diagnostics, Streamlit packet support, CLI packet commands,
 report changes, JSON/schema changes, source adapters, or live collection.
 
-The Phase 4-A0 data source strategy and Phase 4A-A1 source connector contract
-and collection policy are optional planning context. They do not change the
-current demo path and do not add source connectors, crawler execution, URL
-fetching, URL validation, source freshness tracking, source scoring,
-diagnostics, persistence, backend/API behavior, deployment, report output, or
-JSON/schema behavior.
+The Phase 4-A0 data source strategy, Phase 4A-A1 source connector contract
+and collection policy, and Phase 4A-A2 source connector readiness checklist are
+optional planning/review context. They do not change the current demo path and
+do not add source connectors, crawler execution, URL fetching, URL validation,
+source freshness tracking, source scoring, diagnostics, persistence,
+backend/API behavior, deployment, report output, or JSON/schema behavior.
 
 The Phase 3 acceptance framework is also optional planning context. It does not
 change the current demo path and does not add acceptance scoring, diagnostics,

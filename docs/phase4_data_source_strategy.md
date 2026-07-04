@@ -21,7 +21,8 @@ reproducible, and evidence-backed. Future source collection work still requires
 separate planning, architecture review, compliance-boundary review, tests,
 documentation updates, and explicit approval before implementation. Phase
 4A-A1 continues this planning path with a source connector contract and
-source collection policy document.
+source collection policy document, and Phase 4A-A2 adds a source-specific
+readiness checklist for future feasibility and approval gates.
 
 ## Why this strategy exists
 
@@ -182,6 +183,18 @@ prerequisites. It does not add connector execution, crawler behavior, URL
 fetching or validation, source freshness tracking, scoring, diagnostics,
 report changes, JSON/schema changes, persistence, backend/API behavior,
 production deployment, or runtime behavior.
+
+## Relationship to Phase 4A-A2 source connector readiness checklist
+
+[Source connector readiness checklist](source_connector_readiness_checklist.md)
+is the Phase 4A-A2 follow-on planning/review document. It turns the strategy
+and contract-policy layers into source-specific questions that future source
+families must answer before feasibility planning, connector design, assisted
+collection, crawler/scraper discussion, or paid/API integration design. It does
+not add connector execution, crawler behavior, URL fetching or validation,
+source freshness tracking, scoring, diagnostics, report changes, JSON/schema
+changes, persistence, backend/API behavior, production deployment, or runtime
+behavior.
 
 ## Relationship to existing manual research packet workflow
 

@@ -26,7 +26,9 @@ source strategy planning slice. Going forward, source-intake planning uses the
 `Phase 4A-*` naming convention. Treat completed `Phase 4-A0` as the historical
 alias or shorthand for `Phase 4A-A0`.
 
-This document is the next source-intake planning slice: `Phase 4A-A1`.
+This document is the Phase 4A-A1 source-intake planning slice. Phase 4A-A2
+follows it with a source-specific readiness checklist for future feasibility
+and approval gates.
 
 ## Relationship to Phase 4-A0
 
@@ -40,6 +42,16 @@ shape for future source connectors. It describes what a future connector or
 assisted collection path would need to record before source material could be
 reviewed and mapped into evidence. It does not implement any connector or
 collection behavior.
+
+## Relationship to Phase 4A-A2 source connector readiness checklist
+
+[Source connector readiness checklist](source_connector_readiness_checklist.md)
+is the Phase 4A-A2 planning/review checklist that future source families should
+use before feasibility planning, connector design, assisted collection,
+crawler/scraper discussion, or paid/API integration design. It does not turn
+this contract into a runtime config, import schema, source connector, crawler,
+URL validation path, scoring system, diagnostics surface, report change, JSON
+schema change, or runtime behavior.
 
 ## Relationship to current runtime
 
@@ -230,6 +242,9 @@ Before any runtime source connector or source collection implementation is
 approved, a future slice should define:
 
 - The exact source or source family in scope.
+- Source-specific readiness checklist answers for scope, compliance, collection
+  mode, human review, evidence mapping, export/schema impact, tests,
+  documentation, and approval outcome.
 - Collection mode and source-specific compliance review.
 - Robots, terms, rate limit, access-control, privacy, copyright, and retention
   decisions.
