@@ -885,7 +885,8 @@ Bundled follow-through must still preserve the usual constraints:
   created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
   moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-- Phase 4A-A6 prepared in this worktree as a docs-only official Steam API /
+- Phase 4A-A6 completed on 2026-07-05 in branch
+  `codex/phase-4a-a6-official-api-steamkit` as a docs-only official Steam API /
   SteamKit source-family feasibility planning slice. It adds
   `docs/source_family_steam_official_api_steamkit_feasibility.md` and light
   documentation references/status wording to compare official Steam API
@@ -898,9 +899,17 @@ Bundled follow-through must still preserve the usual constraints:
   support, SteamKit support, API key handling, SDK dependencies, network
   behavior, URL fetching/validation, source freshness tracking, scoring,
   diagnostics, packet import/parsing/validation, persistence, backend/API,
-  Docker/FastAPI, deployment, or tags. JSON schema remains `3c.3`. At the time
-  of this status update, Phase 4A-A6 has not been committed, merged, pushed, or
-  tagged.
+  Docker/FastAPI, deployment, or tags. JSON schema remains `3c.3`. Phase 4A-A6
+  implementation/docs commit:
+  `304e33092282ad504b7f06721a0718a88ca6c71f`. Phase 4A-A6 was
+  fast-forward merged into `main` with `git merge --ff-only`; merge result:
+  `Updating b2b00de..304e330` / `Fast-forward`. First push result:
+  `b2b00de..304e330 main -> main`. After the first push, local `main`,
+  local `origin/main`, and remote `origin/main` all pointed to
+  `304e33092282ad504b7f06721a0718a88ca6c71f`. No Phase 4A-A6 tag has been
+  created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
+  moved and still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Current approved next slice
 
