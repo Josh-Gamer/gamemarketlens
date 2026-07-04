@@ -74,6 +74,16 @@ store app pages. Phase 4A-A4 does not replace this A3 document, does not add
 SteamDB or third-party source support, and does not approve runtime source
 collection.
 
+## Relationship to Phase 4A-A5 source compliance casebook
+
+[Source compliance casebook and source-family feasibility template](source_compliance_casebook.md)
+provides reusable decision patterns and a source-family feasibility template for
+future source docs. Phase 4A-A3 remains this source family's specific planning
+record and approval decision; A5 does not change A3's `Accept for feasibility
+planning only` decision and does not add Steam support, connector behavior,
+crawler behavior, Steam API integration, URL fetching/validation, scoring,
+report changes, JSON/schema changes, or runtime behavior.
+
 ## Source family scope readiness
 
 In scope for feasibility planning:
@@ -266,6 +276,7 @@ Docs that should reference this feasibility document:
 - `docs/source_connector_contract.md`
 - `docs/source_connector_readiness_checklist.md`
 - `docs/source_family_steamdb_third_party_feasibility.md`
+- `docs/source_compliance_casebook.md`
 - `docs/phase3_acceptance_framework.md`
 - `docs/phase3_planning.md`
 - `docs/architecture.md`

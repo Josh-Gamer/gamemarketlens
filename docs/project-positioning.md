@@ -37,11 +37,13 @@ connector approval gates. The
 is optional planning context for the first concrete source-family
 application of those Phase 4 docs, and the
 [Phase 4A-A4 SteamDB / third-party Steam-derived source family feasibility](source_family_steamdb_third_party_feasibility.md)
-is optional planning context for derived third-party Steam source candidates;
-none of these Phase 4 docs are crawler execution, source connectors, SteamDB
-support, third-party source support, Steam API integration, URL
-fetching/validation, scoring, persistence, backend/API, production deployment,
-or runtime behavior. The
+is optional planning context for derived third-party Steam source candidates,
+and the [Phase 4A-A5 source compliance casebook and source-family feasibility template](source_compliance_casebook.md)
+is optional planning context for reusable decision patterns and future
+source-family feasibility structure; none of these Phase 4 docs are crawler
+execution, source connectors, SteamDB support, third-party source support,
+Steam API integration, URL fetching/validation, scoring, diagnostics,
+persistence, backend/API, production deployment, or runtime behavior. The
 [Phase 3 acceptance framework](phase3_acceptance_framework.md) is another
 optional planning reference for future reviewers; it is not runtime behavior or
 a scoring product.
@@ -98,9 +100,10 @@ a scoring product.
   connector contract prerequisites, Phase 4A-A1 defines the docs-only source
   connector contract and source collection policy planning layer, Phase
   4A-A2 defines source-specific readiness questions, Phase 4A-A3 applies those
-  layers to Steam / store page source-family feasibility, and Phase 4A-A4
+  layers to Steam / store page source-family feasibility, Phase 4A-A4
   applies them to SteamDB / third-party Steam-derived source-family
-  feasibility, without adding source collection or runtime behavior.
+  feasibility, and Phase 4A-A5 adds a source compliance casebook plus reusable
+  feasibility template, without adding source collection or runtime behavior.
 
 ## Productization direction
 
@@ -113,9 +116,10 @@ slices before they become runtime behavior. Phase 4-A0 documents source strategy
 planning only, Phase 4A-A1 documents source connector contract and collection
 policy planning only, Phase 4A-A2 documents source-specific readiness
 checklist planning only, Phase 4A-A3 documents Steam / store page source-family
-feasibility planning only, and Phase 4A-A4 documents SteamDB / third-party
-Steam-derived source-family feasibility planning only; none approves or
-implements collectors.
+feasibility planning only, Phase 4A-A4 documents SteamDB / third-party
+Steam-derived source-family feasibility planning only, and Phase 4A-A5 documents
+a source compliance casebook / source-family feasibility template only; none
+approves or implements collectors.
 
 ## Key trade-off to explain
 

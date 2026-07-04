@@ -65,9 +65,10 @@ collection is performed.
   source strategy planning, Phase 4A-A1 adds docs-only source connector
   contract and source collection policy planning, Phase 4A-A2 adds a docs-only
   source-specific readiness checklist, Phase 4A-A3 adds docs-only Steam /
-  store page source-family feasibility planning, and Phase 4A-A4 adds docs-only
-  SteamDB / third-party Steam-derived source-family feasibility planning,
-  without changing the current runtime.
+  store page source-family feasibility planning, Phase 4A-A4 adds docs-only
+  SteamDB / third-party Steam-derived source-family feasibility planning, and
+  Phase 4A-A5 adds a docs-only source compliance casebook / source-family
+  feasibility template refinement, without changing the current runtime.
 
 ## Demo
 
@@ -141,6 +142,11 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   Steam-derived source candidates. It is not SteamDB support, third-party
   source support, source connectors, crawler execution, URL fetching,
   source scoring, report changes, JSON/schema changes, or runtime behavior.
+- [Review the Phase 4A-A5 source compliance casebook and source-family feasibility template](docs/source_compliance_casebook.md)
+  as optional planning context for reusable source-family decision patterns and
+  feasibility-template guidance. It is not source collection, connector
+  support, crawler execution, URL fetching/validation, source scoring,
+  diagnostics, report changes, JSON/schema changes, or runtime behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   as planning/review context. It is not current runtime behavior or a scoring
   product.
@@ -198,6 +204,12 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   collection path. This does not add SteamDB support, third-party source
   support, connectors, crawlers, URL fetching, URL validation, source freshness
   tracking, scoring, report changes, JSON/schema changes, or runtime behavior.
+- [Review the Phase 4A-A5 source compliance casebook and source-family feasibility template](docs/source_compliance_casebook.md)
+  for docs-only planning about reusable source compliance decision patterns and
+  a copyable future source-family feasibility template. This does not add
+  source collection, connectors, crawlers, URL fetching, URL validation, source
+  freshness tracking, scoring, diagnostics, report changes, JSON/schema
+  changes, or runtime behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   for the Phase 3B-A2 docs-only reviewer checklist. This is planning/review
   only; it does not change report output, JSON schema, provider behavior, or
@@ -218,8 +230,9 @@ Crawler, production, persistence, or connector work must first go through
 planning, architecture, and compliance-boundary review before implementation.
 The Phase 4-A0 data source strategy, Phase 4A-A1 source connector contract and
 collection policy, Phase 4A-A2 readiness checklist, Phase 4A-A3 Steam / store
-page source-family feasibility document, and Phase 4A-A4 SteamDB /
-third-party Steam-derived source-family feasibility document are part of that
+page source-family feasibility document, Phase 4A-A4 SteamDB / third-party
+Steam-derived source-family feasibility document, and Phase 4A-A5 source
+compliance casebook / source-family feasibility template are part of that
 planning path; they do not approve or implement source collection.
 
 ## Features
@@ -539,6 +552,13 @@ Steam-derived source candidates; it does not add SteamDB support, third-party
 source support, source connectors, crawler execution, URL fetching, URL
 validation, source freshness tracking, source scoring, report changes,
 JSON/schema changes, provider changes, analyzer changes, or runtime behavior.
+The Phase 4A-A5 source compliance casebook and source-family feasibility
+template is planning-only context for reusable source-family decision patterns
+and future feasibility-document structure; it does not add source collection,
+source connectors, crawler execution, API integration, URL fetching, URL
+validation, source freshness tracking, source scoring, diagnostics, report
+changes, JSON/schema changes, provider changes, analyzer changes,
+runtime/upload templates, or runtime behavior.
 The Phase 3 acceptance framework is also planning/review-only; it does not add
 runtime scoring, diagnostics, report output, provider behavior, analyzer
 behavior, or JSON schema changes.

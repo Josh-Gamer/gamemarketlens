@@ -65,7 +65,7 @@ app does not perform acceptance scoring, validation scoring, upload diagnostics,
 dataset readiness assessment, packet validation, provider expansion, analyzer
 changes, report output changes, or JSON schema changes.
 
-## Phase 4 planning artifact
+## Phase 4 planning artifacts
 
 [docs/phase4_data_source_strategy.md](phase4_data_source_strategy.md) defines
 docs-only data source strategy planning for future source categories, collection
@@ -83,12 +83,16 @@ the first concrete application of those Phase 4 planning layers.
 [docs/source_family_steamdb_third_party_feasibility.md](source_family_steamdb_third_party_feasibility.md)
 defines Phase 4A-A4 SteamDB / third-party Steam-derived source-family
 feasibility planning as a separate application for derived third-party Steam
-source candidates. These docs are not shown in the runtime workflow because the
-current app does not execute crawlers, connectors, Steam API integration, URL
-fetching, or URL validation, and does not provide SteamDB support, third-party
-source support, source freshness tracking, source credibility scoring, source
-ranking, diagnostics, persistence, backend/API behavior, production deployment,
-report changes, JSON schema changes, provider changes, or analyzer changes.
+source candidates. [docs/source_compliance_casebook.md](source_compliance_casebook.md)
+defines Phase 4A-A5 source compliance casebook / source-family feasibility
+template refinement as a reusable planning layer for future source-family docs.
+These docs are not shown in the runtime workflow because the current app does
+not execute crawlers, connectors, Steam API integration, URL fetching, or URL
+validation, and does not provide SteamDB support, third-party source support,
+source compliance automation, source freshness tracking, source credibility
+scoring, source ranking, diagnostics, persistence, backend/API behavior,
+production deployment, report changes, JSON schema changes, provider changes,
+or analyzer changes.
 
 ## Why not a larger AI stack?
 
@@ -337,9 +341,10 @@ documentation, Phase 3B-A2 acceptance framework documentation, Phase 4-A0
 data source strategy documentation, Phase 4A-A1 source connector contract
 documentation, Phase 4A-A2 source connector readiness checklist
 documentation, Phase 4A-A3 Steam / store page source-family feasibility
-documentation, and Phase 4A-A4 SteamDB / third-party Steam-derived
-source-family feasibility documentation are planning artifacts, not new runtime
-input, validation,
+documentation, Phase 4A-A4 SteamDB / third-party Steam-derived source-family
+feasibility documentation, and Phase 4A-A5 source compliance casebook /
+source-family feasibility template documentation are planning artifacts, not
+new runtime input, validation,
 scoring, diagnostics, packet workflow execution, connector execution, crawler
 execution, URL fetching, URL validation, source freshness tracking, or
 source-collection surfaces.

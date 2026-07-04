@@ -87,6 +87,16 @@ Phase 4A-A4 covers SteamDB and other third-party or derived Steam sources. It
 does not replace Phase 4A-A3, does not approve runtime source collection, and
 does not turn third-party derived material into observed Steam facts.
 
+## Relationship to Phase 4A-A5 source compliance casebook
+
+[Source compliance casebook and source-family feasibility template](source_compliance_casebook.md)
+provides reusable decision patterns and a source-family feasibility template for
+future source docs. Phase 4A-A4 remains this source family's specific planning
+record and approval decision; A5 does not change A4's `Accept for feasibility
+planning only` decision and does not add SteamDB support, third-party source
+support, connector behavior, crawler behavior, URL fetching/validation,
+scoring, report changes, JSON/schema changes, or runtime behavior.
+
 ## Candidate source family matrix
 
 | Source candidate | Planning source type | Expected evidence value | Possible metadata | Compliance / reuse concerns | Likely evidence mapping | Suggested readiness decision |
@@ -273,6 +283,7 @@ Docs that should reference this feasibility document:
 - `docs/source_connector_contract.md`
 - `docs/source_connector_readiness_checklist.md`
 - `docs/source_family_steam_store_feasibility.md`
+- `docs/source_compliance_casebook.md`
 - `docs/phase3_acceptance_framework.md`
 - `docs/phase3_planning.md`
 - `docs/architecture.md`

@@ -24,8 +24,9 @@ documentation updates, and explicit approval before implementation. Phase
 source collection policy document, Phase 4A-A2 adds a source-specific
 readiness checklist for future feasibility and approval gates, Phase
 4A-A3 applies those planning layers to Steam / store page source-family
-feasibility, and Phase 4A-A4 applies them to SteamDB / third-party
-Steam-derived source-family feasibility.
+feasibility, Phase 4A-A4 applies them to SteamDB / third-party Steam-derived
+source-family feasibility, and Phase 4A-A5 distills reusable source compliance
+casebook patterns and a future source-family feasibility template.
 
 ## Why this strategy exists
 
@@ -220,6 +221,19 @@ readiness checklist to SteamDB and other third-party / derived Steam
 source candidates at the feasibility planning level. It does not add
 SteamDB support, third-party source support, source connector execution,
 crawler behavior, URL fetching or validation, source freshness tracking,
+scoring, diagnostics, report changes, JSON/schema changes, persistence,
+backend/API behavior, production deployment, or runtime behavior.
+
+## Relationship to Phase 4A-A5 source compliance casebook
+
+[Source compliance casebook and source-family feasibility template](source_compliance_casebook.md)
+is the Phase 4A-A5 follow-on planning document. It distills reusable decision
+patterns, a compact source compliance casebook, and a copyable future
+source-family feasibility template from the Phase 4-A0 strategy, Phase 4A-A1
+contract-policy layer, Phase 4A-A2 readiness checklist, Phase 4A-A3 Steam /
+store page feasibility, and Phase 4A-A4 SteamDB / third-party feasibility. It
+does not add source collection, source connector execution, crawler behavior,
+API integration, URL fetching or validation, source freshness tracking,
 scoring, diagnostics, report changes, JSON/schema changes, persistence,
 backend/API behavior, production deployment, or runtime behavior.
 

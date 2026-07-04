@@ -13,9 +13,10 @@ data source strategy planning as a bridge to future approved collectors, Phase
 4A-A1 adds docs-only source connector contract and source collection policy
 planning, Phase 4A-A2 adds docs-only source-specific readiness checklist
 planning, Phase 4A-A3 adds docs-only Steam / store page source-family
-feasibility planning, and Phase 4A-A4 adds docs-only SteamDB / third-party
-Steam-derived source-family feasibility planning. The current JSON schema is
-`3c.3`.
+feasibility planning, Phase 4A-A4 adds docs-only SteamDB / third-party
+Steam-derived source-family feasibility planning, and Phase 4A-A5 adds docs-only
+source compliance casebook / source-family feasibility template refinement. The
+current JSON schema is `3c.3`.
 
 The goal is to help future ChatGPT, Codex, and editor sessions reason about
 Phase 3 without confusing roadmap direction with current product behavior.
@@ -418,6 +419,26 @@ readiness scoring, packet import/parsing/validation, provider expansion,
 analyzer changes, report output changes, JSON export shape changes, JSON schema
 changes, persistence, backend/API behavior, production deployment, or tests.
 The current JSON schema remains `3c.3`.
+
+## Phase 4A-A5 source compliance casebook / feasibility template slice
+
+Phase 4A-A5 is the docs-only source compliance casebook and source-family
+feasibility template refinement slice. It adds
+[docs/source_compliance_casebook.md](source_compliance_casebook.md) to distill
+reusable source-family decision patterns, a compact source compliance casebook,
+and a copyable feasibility template from the existing Phase 4 source-intake
+strategy, connector contract, readiness checklist, and source-family feasibility
+docs.
+
+This slice does not add source collection, source adapters/connectors, crawler
+execution, scraper execution, API integration, URL fetching, URL validation,
+source freshness tracking, source credibility scoring, source ranking, input
+quality scoring, upload diagnostics, validation scoring, acceptance scoring,
+dataset readiness scoring, packet import/parsing/validation, provider
+expansion, analyzer changes, report output changes, JSON export shape changes,
+JSON schema changes, persistence, backend/API behavior, production deployment,
+runtime/upload templates, screenshots, example packs, or tests. The current
+JSON schema remains `3c.3`.
 
 ## Explicit non-goals
 

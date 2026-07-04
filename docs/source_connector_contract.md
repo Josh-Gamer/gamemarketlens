@@ -29,8 +29,9 @@ alias or shorthand for `Phase 4A-A0`.
 This document is the Phase 4A-A1 source-intake planning slice. Phase 4A-A2
 follows it with a source-specific readiness checklist for future feasibility
 and approval gates, Phase 4A-A3 applies those planning layers to Steam / store
-page source-family feasibility, and Phase 4A-A4 applies them to SteamDB /
-third-party Steam-derived source-family feasibility.
+page source-family feasibility, Phase 4A-A4 applies them to SteamDB /
+third-party Steam-derived source-family feasibility, and Phase 4A-A5 distills a
+source compliance casebook plus a reusable source-family feasibility template.
 
 ## Relationship to Phase 4-A0
 
@@ -76,6 +77,18 @@ planning-only review context without adding SteamDB support, third-party source
 support, runtime connector behavior, crawler behavior, URL fetching, URL
 validation, source freshness tracking, scoring, diagnostics, report changes,
 JSON/schema changes, or runtime behavior.
+
+## Relationship to Phase 4A-A5 source compliance casebook
+
+[Source compliance casebook and source-family feasibility template](source_compliance_casebook.md)
+is the Phase 4A-A5 planning layer that distills this contract-policy document,
+the readiness checklist, and existing source-family feasibility docs into
+reusable decision patterns and a copyable future feasibility template. It keeps
+candidate contract fields as future planning context and does not turn them into
+runtime fields, source connector behavior, crawler behavior, URL fetching or
+validation, source freshness tracking, scoring, diagnostics, report changes,
+JSON/schema changes, persistence, backend/API behavior, deployment, or runtime
+behavior.
 
 ## Relationship to current runtime
 

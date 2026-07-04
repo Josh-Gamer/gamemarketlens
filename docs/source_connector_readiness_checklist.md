@@ -47,10 +47,21 @@ checklist. A future source family should pass this checklist before it is
 accepted for feasibility planning, connector design, assisted collection,
 crawler/scraper discussion, or paid/API integration design. Phase 4A-A3
 uses this checklist as the first Steam / store page source-family
-feasibility application, and Phase 4A-A4 uses it for SteamDB / third-party
-Steam-derived source-family feasibility. Neither turns checklist answers into
-runtime schema, scoring, diagnostics, connector execution, crawler behavior, or
-source collection.
+feasibility application, Phase 4A-A4 uses it for SteamDB / third-party
+Steam-derived source-family feasibility, and Phase 4A-A5 distills reusable
+casebook decisions plus a source-family feasibility template. None turns
+checklist answers into runtime schema, scoring, diagnostics, connector
+execution, crawler behavior, or source collection.
+
+## Relationship to Phase 4A-A5 source compliance casebook
+
+[Source compliance casebook and source-family feasibility template](source_compliance_casebook.md)
+is the Phase 4A-A5 planning layer that turns repeated checklist patterns into a
+compact casebook and a reusable future source-family feasibility template. It
+helps future docs answer checklist questions consistently, but it is not runtime
+scoring, source validation, URL validation, diagnostics, source collection,
+connector execution, crawler behavior, report changes, JSON/schema changes, or
+runtime behavior.
 
 ## Relationship to current runtime
 
@@ -309,6 +320,7 @@ is accepted, review documentation impact for:
 - `docs/source_connector_contract.md`
 - `docs/source_family_steam_store_feasibility.md`
 - `docs/source_family_steamdb_third_party_feasibility.md`
+- `docs/source_compliance_casebook.md`
 - `docs/phase3_acceptance_framework.md`
 - Any new source-family feasibility docs.
 

@@ -63,12 +63,11 @@ intact:
 - The manual research packet showcase remaining reviewer-facing planning context,
   not packet import, runtime validation, diagnostics, scoring, report output, or
   JSON/schema behavior.
-- Phase 4-A0, Phase 4A-A1, Phase 4A-A2, Phase 4A-A3, and Phase 4A-A4
-  source-intake planning remaining docs-only context, not connector execution,
-  crawler behavior, URL fetching,
-  URL validation, source freshness tracking, source scoring, diagnostics,
-  persistence, backend/API behavior, deployment, report changes, or
-  JSON/schema behavior.
+- Phase 4-A0, Phase 4A-A1, Phase 4A-A2, Phase 4A-A3, Phase 4A-A4, and
+  Phase 4A-A5 source-intake planning remaining docs-only context, not connector
+  execution, crawler behavior, URL fetching, URL validation, source freshness
+  tracking, source scoring, diagnostics, persistence, backend/API behavior,
+  deployment, report changes, or JSON/schema behavior.
 
 ## Acceptance checklist for future slices
 
@@ -377,6 +376,19 @@ support, runtime connector support, crawler behavior, URL fetching, URL
 validation, source freshness tracking, source scoring, diagnostics, report
 output behavior, JSON/schema behavior, persistence, backend/API behavior, or
 production deployment.
+
+## Relationship to Phase 4A-A5 source compliance casebook
+
+Phase 4A-A5 defines the source compliance casebook and reusable source-family
+feasibility template in `docs/source_compliance_casebook.md`. Use it when
+reviewing future source-intake slices that need reusable decision patterns,
+source-family case examples, or template fields before a source family is
+accepted, deferred, rejected, rescoped, or sent to schema-version discussion.
+
+Do not treat the casebook or template as runtime source compliance automation,
+source scoring, URL validation, diagnostics, packet import, source connector
+support, crawler behavior, report output behavior, JSON/schema behavior,
+persistence, backend/API behavior, or production deployment.
 
 ## Relationship to Phase 3B-A1 manual research packet format
 

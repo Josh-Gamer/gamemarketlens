@@ -517,9 +517,24 @@ Completed milestones:
   recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- **Phase 4A-A5:** docs-only source compliance casebook / source-family
+  feasibility template refinement added on 2026-07-04 in this worktree. It adds
+  `docs/source_compliance_casebook.md` and light documentation references/status
+  wording to distill reusable source-family decision patterns, a compact source
+  compliance casebook, and a copyable future source-family feasibility template.
+  It changes no runtime behavior, Python source, tests, runtime/upload templates,
+  example packs, screenshots, CLI, Streamlit, report output, JSON export shape,
+  JSON/schema behavior, provider behavior, analyzer rules, source connector
+  behavior, crawler/scraper behavior, SteamDB support, third-party source
+  support, Steam API integration, SteamKit support, URL fetching/validation,
+  source freshness tracking, scoring, diagnostics, packet import/parsing/
+  validation, persistence, backend/API, Docker/FastAPI, deployment, or tags.
+  JSON schema remains `3c.3`. No Phase 4A-A5 merge, push, or tag status is
+  claimed here.
+
 ### Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4A-A4 unless
+No runtime implementation slice is currently approved after Phase 4A-A5 unless
 explicitly approved later. Future runtime work must be scoped and explicitly
 approved before code changes begin. Keep the offline mock provider as the default
 and do not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI,
@@ -869,6 +884,10 @@ Do not describe proposed or deferred items as current capabilities.
 - `docs/source_family_steamdb_third_party_feasibility.md`: Phase 4A-A4
   docs-only SteamDB / third-party Steam-derived source-family feasibility
   planning context, not runtime source support.
+- `docs/source_compliance_casebook.md`: Phase 4A-A5 docs-only source compliance
+  casebook and reusable source-family feasibility template planning context, not
+  runtime source collection, source scoring, URL validation, or connector
+  support.
 - `docs/project-positioning.md`: interview framing, 60-second pitch, FAQ, and
   design trade-off framing.
 - `AGENTS.md`: contributor contract, architecture guardrails, and approval gate.
