@@ -63,11 +63,13 @@ intact:
 - The manual research packet showcase remaining reviewer-facing planning context,
   not packet import, runtime validation, diagnostics, scoring, report output, or
   JSON/schema behavior.
-- Phase 4-A0, Phase 4A-A1, Phase 4A-A2, Phase 4A-A3, Phase 4A-A4, and
-  Phase 4A-A5 source-intake planning remaining docs-only context, not connector
-  execution, crawler behavior, URL fetching, URL validation, source freshness
-  tracking, source scoring, diagnostics, persistence, backend/API behavior,
-  deployment, report changes, or JSON/schema behavior.
+- Phase 4-A0, Phase 4A-A1, Phase 4A-A2, Phase 4A-A3, Phase 4A-A4,
+  Phase 4A-A5, and Phase 4A-A6 source-intake planning remaining docs-only
+  context, not connector execution, crawler behavior, official Steam API
+  support, SteamKit support, API key handling, SDK dependencies, network
+  behavior, URL fetching, URL validation, source freshness tracking, source
+  scoring, diagnostics, persistence, backend/API behavior, deployment, report
+  changes, or JSON/schema behavior.
 
 ## Acceptance checklist for future slices
 
@@ -271,6 +273,11 @@ This framework does not add or approve:
 - Packet parsing.
 - Packet validation.
 - Live scraping.
+- Official Steam API support.
+- SteamKit support.
+- API key handling.
+- SDK dependencies.
+- Network behavior.
 - Provider expansion.
 - Schema changes.
 - CLI behavior changes.
@@ -388,6 +395,21 @@ accepted, deferred, rejected, rescoped, or sent to schema-version discussion.
 Do not treat the casebook or template as runtime source compliance automation,
 source scoring, URL validation, diagnostics, packet import, source connector
 support, crawler behavior, report output behavior, JSON/schema behavior,
+persistence, backend/API behavior, or production deployment.
+
+## Relationship to Phase 4A-A6 official Steam API / SteamKit source family feasibility
+
+Phase 4A-A6 defines the official Steam API / SteamKit source-family feasibility
+document in `docs/source_family_steam_official_api_steamkit_feasibility.md`.
+Use it when reviewing future source-family feasibility work involving official
+Steam API candidates, documented API metadata, Steamworks or partner-gated API
+questions, API key/secrets handling, or SteamKit-style SDK/network-
+interoperability candidates.
+
+Do not treat the feasibility document as official Steam API support, SteamKit
+support, API key handling, SDK dependencies, runtime connector support, network
+behavior, URL fetching, URL validation, source freshness tracking, source
+scoring, diagnostics, report output behavior, JSON/schema behavior,
 persistence, backend/API behavior, or production deployment.
 
 ## Relationship to Phase 3B-A1 manual research packet format

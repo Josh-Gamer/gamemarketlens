@@ -14,9 +14,10 @@ data source strategy planning as a bridge to future approved collectors, Phase
 planning, Phase 4A-A2 adds docs-only source-specific readiness checklist
 planning, Phase 4A-A3 adds docs-only Steam / store page source-family
 feasibility planning, Phase 4A-A4 adds docs-only SteamDB / third-party
-Steam-derived source-family feasibility planning, and Phase 4A-A5 adds docs-only
-source compliance casebook / source-family feasibility template refinement. The
-current JSON schema is `3c.3`.
+Steam-derived source-family feasibility planning, Phase 4A-A5 adds docs-only
+source compliance casebook / source-family feasibility template refinement, and
+Phase 4A-A6 adds docs-only official Steam API / SteamKit source-family
+feasibility planning. The current JSON schema is `3c.3`.
 
 The goal is to help future ChatGPT, Codex, and editor sessions reason about
 Phase 3 without confusing roadmap direction with current product behavior.
@@ -440,6 +441,27 @@ JSON schema changes, persistence, backend/API behavior, production deployment,
 runtime/upload templates, screenshots, example packs, or tests. The current
 JSON schema remains `3c.3`.
 
+## Phase 4A-A6 official Steam API / SteamKit source family feasibility slice
+
+Phase 4A-A6 is the docs-only source-family feasibility planning slice for
+official Steam API candidates and SteamKit-style SDK/network-interoperability
+candidates. It adds
+[docs/source_family_steam_official_api_steamkit_feasibility.md](source_family_steam_official_api_steamkit_feasibility.md)
+as another concrete source-family application of the Phase 4-A0 strategy,
+Phase 4A-A1 source connector contract / collection policy, Phase 4A-A2
+readiness checklist, and Phase 4A-A5 source compliance casebook / feasibility
+template.
+
+This slice does not add official Steam API support, SteamKit support, API key
+handling, SDK dependencies, source adapters/connectors, crawler behavior,
+network behavior, URL fetching, URL validation, source freshness tracking,
+source credibility scoring, source ranking, input quality scoring, upload
+diagnostics, validation scoring, acceptance scoring, dataset readiness scoring,
+packet import/parsing/validation, provider expansion, analyzer changes, report
+output changes, JSON export shape changes, JSON schema changes, persistence,
+backend/API behavior, production deployment, runtime/upload templates,
+screenshots, example packs, or tests. The current JSON schema remains `3c.3`.
+
 ## Explicit non-goals
 
 Phase 3 planning continues to exclude these items from the current runtime:
@@ -453,6 +475,11 @@ Phase 3 planning continues to exclude these items from the current runtime:
 - Live scraping.
 - Crawler execution.
 - Source adapters.
+- Official Steam API support.
+- SteamKit support.
+- API key handling.
+- SDK dependencies.
+- Network behavior.
 - Source freshness tracking.
 - Production deployment.
 - Multi-user auth.

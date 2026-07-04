@@ -68,7 +68,9 @@ collection is performed.
   store page source-family feasibility planning, Phase 4A-A4 adds docs-only
   SteamDB / third-party Steam-derived source-family feasibility planning, and
   Phase 4A-A5 adds a docs-only source compliance casebook / source-family
-  feasibility template refinement, without changing the current runtime.
+  feasibility template refinement. Phase 4A-A6 adds docs-only official Steam
+  API / SteamKit source-family feasibility planning, without changing the
+  current runtime.
 
 ## Demo
 
@@ -147,6 +149,12 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   feasibility-template guidance. It is not source collection, connector
   support, crawler execution, URL fetching/validation, source scoring,
   diagnostics, report changes, JSON/schema changes, or runtime behavior.
+- [Review the Phase 4A-A6 official Steam API / SteamKit source family feasibility](docs/source_family_steam_official_api_steamkit_feasibility.md)
+  as optional planning context for official Steam API candidates and
+  SteamKit-style SDK/network-interoperability candidates. It is not official
+  Steam API support, SteamKit support, API key handling, SDK dependencies,
+  source connectors, network behavior, URL fetching/validation, report changes,
+  JSON/schema changes, or runtime behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   as planning/review context. It is not current runtime behavior or a scoring
   product.
@@ -210,6 +218,13 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   source collection, connectors, crawlers, URL fetching, URL validation, source
   freshness tracking, scoring, diagnostics, report changes, JSON/schema
   changes, or runtime behavior.
+- [Review the Phase 4A-A6 official Steam API / SteamKit source family feasibility](docs/source_family_steam_official_api_steamkit_feasibility.md)
+  for docs-only planning about official Steam API candidates and SteamKit-style
+  SDK/network-interoperability candidates. This does not add official Steam API
+  support, SteamKit support, API keys, SDK dependencies, source connectors,
+  network behavior, URL fetching, URL validation, source freshness tracking,
+  scoring, diagnostics, report changes, JSON/schema changes, or runtime
+  behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   for the Phase 3B-A2 docs-only reviewer checklist. This is planning/review
   only; it does not change report output, JSON schema, provider behavior, or
@@ -233,7 +248,11 @@ collection policy, Phase 4A-A2 readiness checklist, Phase 4A-A3 Steam / store
 page source-family feasibility document, Phase 4A-A4 SteamDB / third-party
 Steam-derived source-family feasibility document, and Phase 4A-A5 source
 compliance casebook / source-family feasibility template are part of that
-planning path; they do not approve or implement source collection.
+planning path; they do not approve or implement source collection. Phase
+4A-A6 adds official Steam API / SteamKit source-family feasibility to the same
+planning path; it does not approve or implement official Steam API support,
+SteamKit support, API key handling, SDK dependencies, source connectors, network
+behavior, or runtime collection.
 
 ## Features
 
@@ -559,6 +578,13 @@ source connectors, crawler execution, API integration, URL fetching, URL
 validation, source freshness tracking, source scoring, diagnostics, report
 changes, JSON/schema changes, provider changes, analyzer changes,
 runtime/upload templates, or runtime behavior.
+The Phase 4A-A6 official Steam API / SteamKit source family feasibility
+document is planning-only context for evaluating official Steam API candidates
+and SteamKit-style SDK/network-interoperability candidates; it does not add
+official Steam API support, SteamKit support, API keys, SDK dependencies, source
+connectors, network behavior, URL fetching, URL validation, source freshness
+tracking, source scoring, diagnostics, report changes, JSON/schema changes,
+provider changes, analyzer changes, or runtime behavior.
 The Phase 3 acceptance framework is also planning/review-only; it does not add
 runtime scoring, diagnostics, report output, provider behavior, analyzer
 behavior, or JSON schema changes.

@@ -30,8 +30,10 @@ This document is the Phase 4A-A1 source-intake planning slice. Phase 4A-A2
 follows it with a source-specific readiness checklist for future feasibility
 and approval gates, Phase 4A-A3 applies those planning layers to Steam / store
 page source-family feasibility, Phase 4A-A4 applies them to SteamDB /
-third-party Steam-derived source-family feasibility, and Phase 4A-A5 distills a
-source compliance casebook plus a reusable source-family feasibility template.
+third-party Steam-derived source-family feasibility, Phase 4A-A5 distills a
+source compliance casebook plus a reusable source-family feasibility template,
+and Phase 4A-A6 applies those planning layers to official Steam API / SteamKit
+source-family feasibility.
 
 ## Relationship to Phase 4-A0
 
@@ -89,6 +91,17 @@ runtime fields, source connector behavior, crawler behavior, URL fetching or
 validation, source freshness tracking, scoring, diagnostics, report changes,
 JSON/schema changes, persistence, backend/API behavior, deployment, or runtime
 behavior.
+
+## Relationship to Phase 4A-A6 official Steam API / SteamKit source family feasibility
+
+[Official Steam API / SteamKit source family feasibility](source_family_steam_official_api_steamkit_feasibility.md)
+applies this contract-policy layer to official Steam API candidates and
+SteamKit-style SDK/network-interoperability candidates. It keeps API, SDK,
+secrets, account/session, rate-limit, and allowed-field questions in
+planning-only review context without adding official Steam API support, SteamKit
+support, API key handling, SDK dependencies, network behavior, source connector
+execution, URL fetching, URL validation, source freshness tracking, scoring,
+diagnostics, report changes, JSON/schema changes, or runtime behavior.
 
 ## Relationship to current runtime
 
@@ -302,6 +315,11 @@ This planning slice does not add or approve:
 
 - Crawler execution.
 - Source adapters/connectors.
+- Official Steam API support.
+- SteamKit support.
+- API key handling.
+- SDK dependencies.
+- Network behavior.
 - URL fetching.
 - URL validation.
 - Source freshness tracking.

@@ -885,18 +885,36 @@ Bundled follow-through must still preserve the usual constraints:
   created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
   moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- Phase 4A-A6 prepared in this worktree as a docs-only official Steam API /
+  SteamKit source-family feasibility planning slice. It adds
+  `docs/source_family_steam_official_api_steamkit_feasibility.md` and light
+  documentation references/status wording to compare official Steam API
+  candidates with SteamKit-style SDK/network-interoperability candidates under
+  existing evidence, compliance, connector, human-review, schema/export, and
+  testing boundaries. It changes no runtime behavior, Python source, tests,
+  runtime/upload templates, example packs, screenshots, CLI, Streamlit, report
+  output, JSON export shape, JSON/schema behavior, provider behavior, analyzer
+  rules, source connector behavior, crawler/scraper behavior, official Steam API
+  support, SteamKit support, API key handling, SDK dependencies, network
+  behavior, URL fetching/validation, source freshness tracking, scoring,
+  diagnostics, packet import/parsing/validation, persistence, backend/API,
+  Docker/FastAPI, deployment, or tags. JSON schema remains `3c.3`. At the time
+  of this status update, Phase 4A-A6 has not been committed, merged, pushed, or
+  tagged.
+
 ## Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4A-A5 unless
+No runtime implementation slice is currently approved after Phase 4A-A6 unless
 explicitly approved later. Future runtime or implementation work must be scoped
 and explicitly approved before code changes begin. Keep the offline mock provider
 as the default and do not add LangGraph, LangChain, LlamaIndex, vector databases,
 FastAPI, Docker, live scraping, crawler execution, source adapters, source
-connectors, SteamDB support, third-party source support, Steam API integration,
-source freshness tracking, URL fetching, URL validation, source credibility
-scoring, source ranking, production deployment, multi-user auth, background
-jobs, persistence, input quality scoring, upload quality diagnostics, validation
-scoring, acceptance scoring, dataset readiness scoring, full strategy
-recommendations, GTM strategy, localization advice, market sizing, revenue
-forecasting, launch guidance, packet import, packet parsing, packet validation,
-provider expansion, analyzer changes, or other deferred capabilities.
+connectors, SteamDB support, third-party source support, official Steam API
+support, SteamKit support, API key handling, SDK dependencies, network behavior,
+Steam API integration, source freshness tracking, URL fetching, URL validation,
+source credibility scoring, source ranking, production deployment, multi-user
+auth, background jobs, persistence, input quality scoring, upload quality
+diagnostics, validation scoring, acceptance scoring, dataset readiness scoring,
+full strategy recommendations, GTM strategy, localization advice, market sizing,
+revenue forecasting, launch guidance, packet import, packet parsing, packet
+validation, provider expansion, analyzer changes, or other deferred capabilities.

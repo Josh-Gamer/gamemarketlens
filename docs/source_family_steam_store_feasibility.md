@@ -84,6 +84,16 @@ planning only` decision and does not add Steam support, connector behavior,
 crawler behavior, Steam API integration, URL fetching/validation, scoring,
 report changes, JSON/schema changes, or runtime behavior.
 
+## Relationship to Phase 4A-A6 official Steam API / SteamKit feasibility
+
+[Official Steam API / SteamKit source family feasibility](source_family_steam_official_api_steamkit_feasibility.md)
+covers official Steam API candidates and SteamKit-style SDK/network-
+interoperability candidates as a separate planning-only source family. Phase
+4A-A3 remains focused on public Steam / store app pages. A6 does not replace
+this A3 document, does not add official Steam API support, SteamKit support, API
+key handling, SDK dependencies, network behavior, or runtime source collection,
+and does not approve API or SDK integration.
+
 ## Source family scope readiness
 
 In scope for feasibility planning:
@@ -277,6 +287,7 @@ Docs that should reference this feasibility document:
 - `docs/source_connector_readiness_checklist.md`
 - `docs/source_family_steamdb_third_party_feasibility.md`
 - `docs/source_compliance_casebook.md`
+- `docs/source_family_steam_official_api_steamkit_feasibility.md`
 - `docs/phase3_acceptance_framework.md`
 - `docs/phase3_planning.md`
 - `docs/architecture.md`
@@ -317,7 +328,12 @@ This slice does not add or approve:
 
 - Crawler execution.
 - Source adapters/connectors.
+- Official Steam API support.
 - Steam API integration.
+- SteamKit support.
+- API key handling.
+- SDK dependencies.
+- Network behavior.
 - URL fetching.
 - URL validation.
 - Source freshness tracking.

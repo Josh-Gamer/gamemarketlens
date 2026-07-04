@@ -45,6 +45,9 @@ Phase 4A-A5 does not replace the existing Phase 4 source-intake documents:
 - [SteamDB / third-party Steam-derived source family feasibility](source_family_steamdb_third_party_feasibility.md)
   applies the same planning layers to SteamDB and other derived third-party
   Steam source candidates.
+- [Official Steam API / SteamKit source family feasibility](source_family_steam_official_api_steamkit_feasibility.md)
+  applies the same template to official Steam API candidates and SteamKit-style
+  SDK/network-interoperability candidates.
 
 A5 distills reusable decision patterns and a copyable source-family
 feasibility template so future docs can be more consistent. It is a planning
@@ -185,17 +188,18 @@ crawler behavior, URL fetching, URL validation, source freshness tracking,
 scoring, diagnostics, persistence, backend/API behavior, deployment, report
 changes, JSON/schema changes, provider changes, or analyzer changes.
 
-## Relationship to future official Steam API / SteamKit feasibility
+## Relationship to Phase 4A-A6 official Steam API / SteamKit feasibility
 
-Official Steam API or SteamKit-style feasibility should be a separate future
-source-family feasibility document if explicitly approved. That future document
-would need to answer source-specific API or SDK terms, authentication, secrets,
-rate limits, allowed fields, retention, offline fake-client testing, and
-export/schema impact.
+[Official Steam API / SteamKit source family feasibility](source_family_steam_official_api_steamkit_feasibility.md)
+is the separate Phase 4A-A6 source-family feasibility document anticipated by
+this casebook. It answers source-specific planning questions about official API
+candidates, SteamKit-style SDK/network-interoperability candidates, API or SDK
+terms, authentication, secrets, rate limits, allowed fields, retention, offline
+fake-client testing, and export/schema impact.
 
-Phase 4A-A5 does not write that feasibility analysis. It does not add Steam API
-support, SteamKit support, API keys, SDK dependencies, network behavior, or
-code.
+Phase 4A-A5 remains the reusable casebook and template. A6 is the source-
+specific planning application. Neither adds Steam API support, SteamKit support,
+API keys, SDK dependencies, network behavior, or code.
 
 ## Explicit non-goals
 
@@ -203,6 +207,11 @@ Phase 4A-A5 does not add or approve:
 
 - Runtime connectors.
 - Source adapters.
+- Official Steam API support.
+- SteamKit support.
+- API keys.
+- SDK dependencies.
+- Network behavior.
 - Crawler execution.
 - Scraper execution.
 - URL fetching.

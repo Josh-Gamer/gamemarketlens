@@ -25,8 +25,10 @@ source collection policy document, Phase 4A-A2 adds a source-specific
 readiness checklist for future feasibility and approval gates, Phase
 4A-A3 applies those planning layers to Steam / store page source-family
 feasibility, Phase 4A-A4 applies them to SteamDB / third-party Steam-derived
-source-family feasibility, and Phase 4A-A5 distills reusable source compliance
-casebook patterns and a future source-family feasibility template.
+source-family feasibility, Phase 4A-A5 distills reusable source compliance
+casebook patterns and a future source-family feasibility template, and Phase
+4A-A6 applies those patterns to official Steam API / SteamKit feasibility
+planning.
 
 ## Why this strategy exists
 
@@ -237,6 +239,18 @@ API integration, URL fetching or validation, source freshness tracking,
 scoring, diagnostics, report changes, JSON/schema changes, persistence,
 backend/API behavior, production deployment, or runtime behavior.
 
+## Relationship to Phase 4A-A6 official Steam API / SteamKit source family feasibility
+
+[Official Steam API / SteamKit source family feasibility](source_family_steam_official_api_steamkit_feasibility.md)
+is the Phase 4A-A6 follow-on planning document. It applies the Phase 4-A0
+strategy, Phase 4A-A1 contract-policy layer, Phase 4A-A2 readiness checklist,
+and Phase 4A-A5 feasibility template to official Steam API candidates and
+SteamKit-style SDK/network-interoperability candidates. It does not add official
+Steam API support, SteamKit support, API key handling, SDK dependencies, source
+connector execution, network behavior, URL fetching or validation, source
+freshness tracking, scoring, diagnostics, report changes, JSON/schema changes,
+persistence, backend/API behavior, production deployment, or runtime behavior.
+
 ## Relationship to existing manual research packet workflow
 
 Phase 4-A0 builds on the manual research packet work instead of replacing it:
@@ -264,6 +278,11 @@ This slice does not add or approve:
 
 - Crawler execution.
 - Source adapters/connectors.
+- Official Steam API support.
+- SteamKit support.
+- API key handling.
+- SDK dependencies.
+- Network behavior.
 - URL fetching.
 - URL validation.
 - Source freshness tracking.

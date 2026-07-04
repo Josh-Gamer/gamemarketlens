@@ -86,13 +86,18 @@ feasibility planning as a separate application for derived third-party Steam
 source candidates. [docs/source_compliance_casebook.md](source_compliance_casebook.md)
 defines Phase 4A-A5 source compliance casebook / source-family feasibility
 template refinement as a reusable planning layer for future source-family docs.
+[docs/source_family_steam_official_api_steamkit_feasibility.md](source_family_steam_official_api_steamkit_feasibility.md)
+defines Phase 4A-A6 official Steam API / SteamKit source-family feasibility
+planning as a separate application for official API and SDK/network-
+interoperability candidates.
 These docs are not shown in the runtime workflow because the current app does
-not execute crawlers, connectors, Steam API integration, URL fetching, or URL
+not execute crawlers, connectors, Steam API integration, SteamKit integration,
+API key handling, SDK dependencies, network behavior, URL fetching, or URL
 validation, and does not provide SteamDB support, third-party source support,
-source compliance automation, source freshness tracking, source credibility
-scoring, source ranking, diagnostics, persistence, backend/API behavior,
-production deployment, report changes, JSON schema changes, provider changes,
-or analyzer changes.
+official Steam API support, source compliance automation, source freshness
+tracking, source credibility scoring, source ranking, diagnostics, persistence,
+backend/API behavior, production deployment, report changes, JSON schema
+changes, provider changes, or analyzer changes.
 
 ## Why not a larger AI stack?
 
@@ -342,12 +347,15 @@ data source strategy documentation, Phase 4A-A1 source connector contract
 documentation, Phase 4A-A2 source connector readiness checklist
 documentation, Phase 4A-A3 Steam / store page source-family feasibility
 documentation, Phase 4A-A4 SteamDB / third-party Steam-derived source-family
-feasibility documentation, and Phase 4A-A5 source compliance casebook /
-source-family feasibility template documentation are planning artifacts, not
+feasibility documentation, Phase 4A-A5 source compliance casebook /
+source-family feasibility template documentation, and Phase 4A-A6 official
+Steam API / SteamKit source-family feasibility documentation are planning
+artifacts, not
 new runtime input, validation,
 scoring, diagnostics, packet workflow execution, connector execution, crawler
-execution, URL fetching, URL validation, source freshness tracking, or
-source-collection surfaces.
+execution, official Steam API support, SteamKit support, API key handling, SDK
+dependencies, network behavior, URL fetching, URL validation, source freshness
+tracking, or source-collection surfaces.
 
 The current implementation does not include full project creation forms, local
 project persistence, full strategy recommendations, GTM strategy, localization

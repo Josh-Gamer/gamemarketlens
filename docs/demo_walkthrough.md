@@ -57,15 +57,17 @@ current offline demo behavior; `v0.5-portfolio-demo` remains the latest tagged p
    [Phase 4A-A2 source connector readiness checklist](source_connector_readiness_checklist.md),
    [Phase 4A-A3 Steam / store page source family feasibility](source_family_steam_store_feasibility.md),
    [Phase 4A-A4 SteamDB / third-party Steam-derived source family feasibility](source_family_steamdb_third_party_feasibility.md),
-   and [Phase 4A-A5 source compliance casebook and source-family feasibility template](source_compliance_casebook.md)
+   [Phase 4A-A5 source compliance casebook and source-family feasibility template](source_compliance_casebook.md),
+   and [Phase 4A-A6 official Steam API / SteamKit source family feasibility](source_family_steam_official_api_steamkit_feasibility.md)
    for future source-intake planning, review gates, Steam / store feasibility,
    derived third-party Steam source feasibility, reusable source decision
-   patterns, and future feasibility-template context. These are not part of the
-   current demo path and do not add crawler execution, source connectors,
-   SteamDB support, third-party source support, Steam API integration, URL
-   fetching, URL validation, source freshness tracking, scoring, diagnostics,
-   persistence, backend/API behavior, deployment, report changes, or
-   JSON/schema changes.
+   patterns, future feasibility-template context, and official API / SDK
+   feasibility context. These are not part of the current demo path and do not
+   add crawler execution, source connectors, SteamDB support, third-party source
+   support, official Steam API support, SteamKit support, API key handling, SDK
+   dependencies, network behavior, Steam API integration, URL fetching, URL
+   validation, source freshness tracking, scoring, diagnostics, persistence,
+   backend/API behavior, deployment, report changes, or JSON/schema changes.
 10. Optional planning context: review the
    [Phase 3 acceptance framework](phase3_acceptance_framework.md) to see the
    reviewer checklist for future slices. This is not part of the current demo
@@ -184,13 +186,15 @@ The Phase 4-A0 data source strategy, Phase 4A-A1 source connector contract
 and collection policy, Phase 4A-A2 source connector readiness checklist,
 Phase 4A-A3 Steam / store page source family feasibility document, Phase
 4A-A4 SteamDB / third-party Steam-derived source family feasibility document,
-and Phase 4A-A5 source compliance casebook / source-family feasibility template
-are optional planning/review context. They do not change the current demo path
-and do not add Steam support, SteamDB support, third-party source support,
-source connectors, crawler execution, Steam API integration, URL fetching, URL
-validation, source freshness tracking, source scoring, diagnostics,
-persistence, backend/API behavior, deployment, report output, or JSON/schema
-behavior.
+Phase 4A-A5 source compliance casebook / source-family feasibility template,
+and Phase 4A-A6 official Steam API / SteamKit source family feasibility
+document are optional planning/review context. They do not change the current
+demo path and do not add Steam support, SteamDB support, third-party source
+support, official Steam API support, SteamKit support, API key handling, SDK
+dependencies, network behavior, source connectors, crawler execution, Steam API
+integration, URL fetching, URL validation, source freshness tracking, source
+scoring, diagnostics, persistence, backend/API behavior, deployment, report
+output, or JSON/schema behavior.
 
 The Phase 3 acceptance framework is also optional planning context. It does not
 change the current demo path and does not add acceptance scoring, diagnostics,
