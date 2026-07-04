@@ -860,21 +860,30 @@ Bundled follow-through must still preserve the usual constraints:
   recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-- Phase 4A-A5 added on 2026-07-04 in this docs-only planning slice as a source
-  compliance casebook / source-family feasibility template refinement. It adds
+- Phase 4A-A5 completed on 2026-07-04 in branch
+  `codex/phase-4a-a5-source-compliance-casebook`: docs-only source compliance
+  casebook / source-family feasibility template refinement. It adds
   `docs/source_compliance_casebook.md` and light documentation
   references/status wording to distill reusable source-family decision patterns,
   a compact source compliance casebook, and a copyable future feasibility
   template. It changes no runtime behavior, Python source, tests,
   runtime/upload templates, example packs, screenshots, CLI, Streamlit,
-  report output, JSON export shape,
-  JSON/schema behavior, provider behavior, analyzer rules, source connector
-  behavior, crawler/scraper behavior, SteamDB support, third-party source
-  support, Steam API integration, SteamKit support, URL fetching/validation,
-  source freshness tracking, scoring, diagnostics, packet
-  import/parsing/validation, persistence, backend/API, Docker/FastAPI,
-  deployment, or tags. JSON schema remains `3c.3`. No Phase 4A-A5 merge, push,
-  or tag status is claimed here.
+  report output, JSON export shape, JSON/schema behavior, provider behavior,
+  analyzer rules, source connector behavior, crawler/scraper behavior, SteamDB
+  support, third-party source support, Steam API integration, SteamKit support,
+  URL fetching/validation, source freshness tracking, scoring, diagnostics,
+  packet import/parsing/validation, persistence, backend/API, Docker/FastAPI,
+  deployment, or tags. JSON schema remains `3c.3`. Phase 4A-A5
+  implementation/docs commit: `537b0734f8ac8a68f984b45355c112601f519cba`. Phase 4A-A5 has been
+  fast-forward merged into `main` from:
+  `5b4a1facd08c9902dd7bd20d72b49234be25ef95`
+  to:
+  `537b0734f8ac8a68f984b45355c112601f519cba`
+  and pushed to `origin/main`; first push result:
+  `5b4a1fa..537b073 main -> main`. Latest `main` before this post-push
+  docs/status correction: `537b0734f8ac8a68f984b45355c112601f519cba`. No Phase 4A-A5 tag has been
+  created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
+  moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Current approved next slice
 
