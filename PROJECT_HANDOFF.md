@@ -444,25 +444,42 @@ Completed milestones:
   `3f97406..6be1a41 main -> main`. No Phase 4A-A1 tag has been created,
   moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not moved.
 
+- **Phase 4A-A2:** docs-only source-specific connector readiness checklist
+  planning completed on 2026-07-04 in branch
+  `codex/phase-4a-a2-source-readiness-checklist`. It adds
+  `docs/source_connector_readiness_checklist.md` and light documentation
+  references/status wording to define the readiness questions future source
+  families must answer before feasibility planning, connector design, assisted
+  collection, crawler/scraper discussion, or paid/API integration design. It
+  changes no runtime behavior, CLI behavior, Streamlit behavior, report output,
+  JSON/schema behavior, provider behavior, analyzer rules, templates, example
+  packs, screenshots, Python source code, tests, crawler/source connector
+  behavior, URL fetching/validation, source freshness tracking, scoring,
+  diagnostics, packet import/parsing/validation, persistence, backend/API,
+  Docker/FastAPI, deployment, or tags. Screenshots were not changed. JSON
+  schema remains `3c.3`. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 94 passed tests after
+  rerunning outside the Windows temp-directory sandbox permission issue, and
+  `git diff --check`. Phase 4A-A2 implementation/docs commit:
+  `49f6f0275dcc5456501f18dfb56af909e6914cd1`. Phase 4A-A2 has been
+  fast-forward merged into `main`; merge result: `0755f23..49f6f02`. It has
+  been pushed to `origin/main`; first push result:
+  `0755f23..49f6f02 main -> main`. No Phase 4A-A2 tag has been created,
+  moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not moved.
+
 ### Current approved next slice
 
-Phase 4A-A2 is the currently approved docs-only planning slice in branch
-`codex/phase-4a-a2-source-readiness-checklist`. It adds
-`docs/source_connector_readiness_checklist.md` as a source-specific connector
-readiness checklist that turns Phase 4-A0 data source strategy and Phase
-4A-A1 source connector contract / collection policy planning into questions
-future source families must answer before feasibility planning or runtime
-connector approval. Keep `Phase 4-A0` as the historical completed slice name
-and treat it as the historical alias / shorthand for `Phase 4A-A0`.
-
-Phase 4A-A2 is planning/review context only. It changes no runtime behavior,
-CLI behavior, Streamlit behavior, report output, JSON/schema behavior, provider
-behavior, analyzer rules, templates, example packs, screenshots, Python source
-code, tests, crawler/source connector behavior, URL fetching/validation, source
-freshness tracking, scoring, diagnostics, packet import/parsing/validation,
-persistence, backend/API, Docker/FastAPI, deployment, or tags. Current JSON
-schema remains `3c.3`. Do not claim Phase 4A-A2 commit, merge, push, or tag
-status until those actions actually happen and are explicitly authorized.
+Phase 4A-A2 has been completed in branch
+`codex/phase-4a-a2-source-readiness-checklist` as a docs-only source-specific
+connector readiness checklist planning slice. It has been fast-forward merged
+into `main`; merge result: `0755f23..49f6f02`. It has been pushed to
+`origin/main`; first push result: `0755f23..49f6f02 main -> main`. Phase 4A-A2
+implementation/docs commit:
+`49f6f0275dcc5456501f18dfb56af909e6914cd1`. JSON schema remains `3c.3`; no
+runtime behavior changed; screenshots were not changed; no tag was
+created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
+moved.
 
 No runtime implementation slice is currently approved after Phase 4A-A2. Future
 runtime work must be scoped and explicitly approved before code changes begin.
