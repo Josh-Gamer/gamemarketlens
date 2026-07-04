@@ -936,9 +936,42 @@ Bundled follow-through must still preserve the usual constraints:
   Phase 4B-A0 tag has been created, moved, deleted, recreated, or pushed;
   `v0.5-portfolio-demo` was not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- Phase 4B-A1 completed on 2026-07-05 in branch
+  `codex/phase-4b-a1-runtime-boundary-contract-tests` as a test-only runtime
+  boundary contract hardening slice after Phase 4B-A0. It adds
+  `tests/integration/test_runtime_boundary_contract.py` with offline regression
+  checks for Hades and Trails example-pack runtime boundaries, JSON `3c.3`
+  export fields, resolved evidence-audit citations, source-register metadata
+  grouping, custom source metadata as metadata only, legacy custom CSV/TXT
+  compatibility, Markdown boundary language, secret/private-path guards,
+  future-only capability field guards, and CLI example-pack smoke checks. It
+  changes no runtime behavior, CLI behavior, Streamlit behavior, report output,
+  JSON export shape, JSON/schema behavior, provider behavior, analyzer rules,
+  connector/crawler behavior, persistence, backend/API, Docker/FastAPI,
+  deployment, scoring, diagnostics, URL fetching/validation, source freshness
+  tracking, packet import/parsing/validation, or tags. JSON schema remains
+  `3c.3`; mock remains the default. Verification passed with
+  `python -m pytest tests/integration/test_runtime_boundary_contract.py`
+  reporting 6 passed tests, `python -m pytest
+  tests/integration/test_report_export_contract.py tests/integration/test_cli.py`
+  reporting 15 passed tests after rerunning outside the Windows temp-directory
+  sandbox permission issue, `python -m ruff format --check .`,
+  `python -m ruff check .`, `python -m mypy src`, `python -m pytest`
+  reporting 100 passed tests after rerunning outside the Windows temp-directory
+  sandbox permission issue, and `git diff --check`. Phase 4B-A1 implementation
+  commit: `22bb79649d8eaf6d309549ec6578f31e83c6fd8d`. Phase 4B-A1 has been
+  fast-forward merged into `main`; merge result: `Updating edfbd04..22bb796` /
+  `Fast-forward`. It has been pushed to `origin/main`; first push result:
+  `edfbd04..22bb796 main -> main`. At the time of this post-push status update,
+  local `main`, local `origin/main`, and remote `origin/main` all pointed to
+  `22bb79649d8eaf6d309549ec6578f31e83c6fd8d` before the docs/status correction
+  commit. No Phase 4B-A1 tag has been created, moved, deleted, recreated, or
+  pushed; `v0.5-portfolio-demo` was not moved and still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
 ## Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-A0 unless
+No runtime implementation slice is currently approved after Phase 4B-A1 unless
 explicitly approved later. Future runtime or implementation work must be scoped
 and explicitly approved before code changes begin. Keep the offline mock provider
 as the default and do not add LangGraph, LangChain, LlamaIndex, vector databases,
