@@ -251,6 +251,16 @@ connector execution, network behavior, URL fetching or validation, source
 freshness tracking, scoring, diagnostics, report changes, JSON/schema changes,
 persistence, backend/API behavior, production deployment, or runtime behavior.
 
+## Relationship to Phase 4B-A0 productionization architecture boundary
+
+[Productionization architecture boundary](productionization_architecture_boundary.md)
+is the Phase 4B-A0 planning document for future-only persistence, backend/API,
+source-intake, deployment, secrets/privacy, schema/export, testing, and
+documentation gates. Future source connectors or crawlers should also pass
+that architecture boundary before runtime implementation. It does not add
+persistence, backend/API behavior, source connector execution, crawler behavior,
+deployment, report changes, JSON/schema changes, or runtime behavior.
+
 ## Relationship to existing manual research packet workflow
 
 Phase 4-A0 builds on the manual research packet work instead of replacing it:

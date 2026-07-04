@@ -103,6 +103,17 @@ support, API key handling, SDK dependencies, network behavior, source connector
 execution, URL fetching, URL validation, source freshness tracking, scoring,
 diagnostics, report changes, JSON/schema changes, or runtime behavior.
 
+## Relationship to Phase 4B-A0 productionization architecture boundary
+
+[Productionization architecture boundary](productionization_architecture_boundary.md)
+defines future-only productionization layers and gates for persistence,
+backend/API, source intake, connector/crawler entry, deployment,
+secrets/privacy, schema/export, testing, and documentation. Future runtime
+source connectors should pass that boundary in addition to this contract and
+source-specific readiness checks. It does not add source connector execution,
+crawler behavior, persistence, backend/API behavior, deployment, report
+changes, JSON/schema changes, or runtime behavior.
+
 ## Relationship to current runtime
 
 The current runtime remains:

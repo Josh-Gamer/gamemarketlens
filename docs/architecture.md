@@ -90,6 +90,10 @@ template refinement as a reusable planning layer for future source-family docs.
 defines Phase 4A-A6 official Steam API / SteamKit source-family feasibility
 planning as a separate application for official API and SDK/network-
 interoperability candidates.
+[docs/productionization_architecture_boundary.md](productionization_architecture_boundary.md)
+defines Phase 4B-A0 productionization architecture boundary planning for
+future-only persistence, backend/API, source-intake, deployment,
+secrets/privacy, schema/export, testing, and documentation gates.
 These docs are not shown in the runtime workflow because the current app does
 not execute crawlers, connectors, Steam API integration, SteamKit integration,
 API key handling, SDK dependencies, network behavior, URL fetching, or URL
@@ -348,10 +352,10 @@ documentation, Phase 4A-A2 source connector readiness checklist
 documentation, Phase 4A-A3 Steam / store page source-family feasibility
 documentation, Phase 4A-A4 SteamDB / third-party Steam-derived source-family
 feasibility documentation, Phase 4A-A5 source compliance casebook /
-source-family feasibility template documentation, and Phase 4A-A6 official
-Steam API / SteamKit source-family feasibility documentation are planning
-artifacts, not
-new runtime input, validation,
+source-family feasibility template documentation, Phase 4A-A6 official Steam
+API / SteamKit source-family feasibility documentation, and Phase 4B-A0
+productionization architecture boundary documentation are planning artifacts,
+not new runtime input, validation,
 scoring, diagnostics, packet workflow execution, connector execution, crawler
 execution, official Steam API support, SteamKit support, API key handling, SDK
 dependencies, network behavior, URL fetching, URL validation, source freshness

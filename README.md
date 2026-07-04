@@ -69,7 +69,9 @@ collection is performed.
   SteamDB / third-party Steam-derived source-family feasibility planning, and
   Phase 4A-A5 adds a docs-only source compliance casebook / source-family
   feasibility template refinement. Phase 4A-A6 adds docs-only official Steam
-  API / SteamKit source-family feasibility planning, without changing the
+  API / SteamKit source-family feasibility planning. Phase 4B-A0 adds docs-only
+  productionization architecture boundary planning for future persistence,
+  backend/API, source-intake, and deployment layers, without changing the
   current runtime.
 
 ## Demo
@@ -155,6 +157,11 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   Steam API support, SteamKit support, API key handling, SDK dependencies,
   source connectors, network behavior, URL fetching/validation, report changes,
   JSON/schema changes, or runtime behavior.
+- [Review the Phase 4B-A0 productionization architecture boundary](docs/productionization_architecture_boundary.md)
+  as optional planning context for future productionization layers. It is not
+  persistence, backend/API behavior, source connectors, crawler execution, URL
+  fetching/validation, deployment, report changes, JSON/schema changes, or
+  runtime behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   as planning/review context. It is not current runtime behavior or a scoring
   product.
@@ -225,6 +232,12 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   network behavior, URL fetching, URL validation, source freshness tracking,
   scoring, diagnostics, report changes, JSON/schema changes, or runtime
   behavior.
+- [Review the Phase 4B-A0 productionization architecture boundary](docs/productionization_architecture_boundary.md)
+  for docs-only planning about future persistence, backend/API, source intake,
+  connector/crawler entry, secrets/privacy, deployment, schema/export, testing,
+  and documentation gates. This does not add persistence, backend/API behavior,
+  source connectors, crawlers, URL fetching, URL validation, deployment, report
+  changes, JSON/schema changes, or runtime behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   for the Phase 3B-A2 docs-only reviewer checklist. This is planning/review
   only; it does not change report output, JSON schema, provider behavior, or
@@ -246,13 +259,12 @@ planning, architecture, and compliance-boundary review before implementation.
 The Phase 4-A0 data source strategy, Phase 4A-A1 source connector contract and
 collection policy, Phase 4A-A2 readiness checklist, Phase 4A-A3 Steam / store
 page source-family feasibility document, Phase 4A-A4 SteamDB / third-party
-Steam-derived source-family feasibility document, and Phase 4A-A5 source
-compliance casebook / source-family feasibility template are part of that
-planning path; they do not approve or implement source collection. Phase
-4A-A6 adds official Steam API / SteamKit source-family feasibility to the same
-planning path; it does not approve or implement official Steam API support,
-SteamKit support, API key handling, SDK dependencies, source connectors, network
-behavior, or runtime collection.
+Steam-derived source-family feasibility document, Phase 4A-A5 source
+compliance casebook / source-family feasibility template, Phase 4A-A6 official
+Steam API / SteamKit source-family feasibility, and Phase 4B-A0
+productionization architecture boundary are part of that planning path; they
+do not approve or implement source collection, persistence, backend/API
+behavior, deployment, or runtime behavior.
 
 ## Features
 

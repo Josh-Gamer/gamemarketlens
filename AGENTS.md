@@ -913,7 +913,13 @@ Bundled follow-through must still preserve the usual constraints:
 
 ## Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4A-A6 unless
+Phase 4B-A0 is the current approved docs-only productionization architecture
+boundary planning slice in branch
+`codex/phase-4b-a0-productionization-architecture-boundary`. It may add
+`docs/productionization_architecture_boundary.md` and light documentation
+references/status wording only. It does not approve runtime implementation.
+
+No runtime implementation slice is currently approved after Phase 4B-A0 unless
 explicitly approved later. Future runtime or implementation work must be scoped
 and explicitly approved before code changes begin. Keep the offline mock provider
 as the default and do not add LangGraph, LangChain, LlamaIndex, vector databases,

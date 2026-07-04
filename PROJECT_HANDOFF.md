@@ -570,7 +570,26 @@ Completed milestones:
 
 ### Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4A-A6 unless
+Phase 4B-A0 is the current approved docs-only productionization architecture
+boundary planning slice in branch
+`codex/phase-4b-a0-productionization-architecture-boundary`. It adds
+`docs/productionization_architecture_boundary.md` and light documentation
+references/status wording to define future-only productionization layers,
+conceptual persistence, conceptual backend/API boundaries, source
+connector/crawler entry after compliance and separate approval, separation of
+secrets/private data/raw source material/review states/normalized
+evidence/generated analysis, future sequencing, and schema/export/testing
+documentation gates. It is not a runtime implementation slice. It must not
+change runtime behavior, Python source, tests, runtime/upload templates,
+example packs, screenshots, CLI, Streamlit, report output, JSON export shape,
+JSON/schema behavior, provider behavior, analyzer rules, persistence,
+backend/API, Docker/FastAPI, deployment, source connectors, crawlers, URL
+fetching/validation, source freshness tracking, scoring, diagnostics, packet
+import/parsing/validation, background jobs, auth, or tags. JSON schema
+remains `3c.3`. Do not claim commit, merge, push, or tag status until those
+actions actually happen.
+
+No runtime implementation slice is currently approved after Phase 4B-A0 unless
 explicitly approved later. Future runtime work must be scoped and explicitly
 approved before code changes begin. Keep the offline mock provider as the default
 and do not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI,
@@ -929,6 +948,10 @@ Do not describe proposed or deferred items as current capabilities.
   4A-A6 docs-only official Steam API / SteamKit source-family feasibility
   planning context, not official Steam API support, SteamKit support, API key
   handling, SDK dependencies, network behavior, or runtime source collection.
+- `docs/productionization_architecture_boundary.md`: Phase 4B-A0 docs-only
+  productionization architecture boundary planning context, not persistence,
+  backend/API behavior, source connectors, crawler execution, deployment, or
+  runtime behavior.
 - `docs/project-positioning.md`: interview framing, 60-second pitch, FAQ, and
   design trade-off framing.
 - `AGENTS.md`: contributor contract, architecture guardrails, and approval gate.

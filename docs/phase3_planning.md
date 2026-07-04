@@ -250,6 +250,13 @@ This track is planning only. It does not add source adapters, crawling, URL
 fetching, source freshness checks, persistence, FastAPI, Docker, background
 jobs, cloud deployment, or production operations to the current runtime.
 
+Phase 4B-A0 applies this Track D direction in
+[docs/productionization_architecture_boundary.md](productionization_architecture_boundary.md)
+by defining future-only boundaries for persistence, backend/API, source
+intake, connector/crawler entry, deployment, secrets/privacy, schema/export,
+testing, and documentation gates before any future runtime implementation is
+approved.
+
 ## Phase 3B-A1 format-contract slice
 
 Phase 3B-A1 is the docs/template-only realization of the first Track A planning
@@ -461,6 +468,26 @@ packet import/parsing/validation, provider expansion, analyzer changes, report
 output changes, JSON export shape changes, JSON schema changes, persistence,
 backend/API behavior, production deployment, runtime/upload templates,
 screenshots, example packs, or tests. The current JSON schema remains `3c.3`.
+
+## Phase 4B-A0 productionization architecture boundary slice
+
+Phase 4B-A0 is the docs-only productionization architecture boundary planning
+slice. It adds
+[docs/productionization_architecture_boundary.md](productionization_architecture_boundary.md)
+as the concrete Track D planning application for future productionization
+layers: current Streamlit/CLI delivery, conceptual persistence, conceptual
+backend/API boundaries, future source intake/connectors/crawlers after
+compliance and separate approval, future deployment/operations,
+secrets/privacy separation, schema/export impact, testing readiness, and
+documentation gates.
+
+This slice does not add persistence, storage layers, backend/API behavior,
+FastAPI, Docker, deployment, source adapters/connectors, crawler behavior,
+URL fetching, URL validation, source freshness tracking, source scoring,
+diagnostics, packet import/parsing/validation, report output changes, JSON
+export shape changes, JSON schema changes, provider expansion, analyzer
+changes, runtime/upload templates, screenshots, example packs, tests, or
+runtime behavior. The current JSON schema remains `3c.3`.
 
 ## Explicit non-goals
 
