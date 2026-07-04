@@ -469,7 +469,7 @@ Completed milestones:
   moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not moved.
 
 - **Phase 4A-A3:** docs-only Steam / store page source-family feasibility
-  planning implemented on 2026-07-04 in branch
+  planning completed on 2026-07-04 in branch
   `codex/phase-4a-a3-steam-store-feasibility`. It adds
   `docs/source_family_steam_store_feasibility.md` and light documentation
   references/status wording to apply the Phase 4-A0 data source strategy,
@@ -481,23 +481,33 @@ Completed milestones:
   Steam API integration, URL fetching/validation, source freshness tracking,
   scoring, diagnostics, packet import/parsing/validation, persistence,
   backend/API, Docker/FastAPI, deployment, or tags. JSON schema remains
-  `3c.3`. At the time of this branch status update, Phase 4A-A3 has not been
-  committed, merged, pushed, or tagged. No Phase 4A-A3 tag has been created,
-  moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not moved.
+  `3c.3`. Phase 4A-A3 implementation/docs commit:
+  `c48632046dbb35c494998b7e800ce038db55d9a5`. Phase 4A-A3 has been
+  fast-forward merged into `main`; merge result: `85840ea..c486320`. It has
+  been pushed to `origin/main`; first push result:
+  `85840ea..c486320 main -> main`. No Phase 4A-A3 tag was created, moved,
+  deleted, recreated, or pushed; `v0.5-portfolio-demo` was not moved and still
+  peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`. No runtime
+  implementation slice is approved after Phase 4A-A3 unless explicitly
+  approved later.
 
 ### Current approved next slice
 
-Phase 4A-A3 is implemented in branch
-`codex/phase-4a-a3-steam-store-feasibility` as a docs-only Steam / store page
+Phase 4A-A3 is complete on `main` as a docs-only Steam / store page
 source-family feasibility planning slice. It applies the Phase 4-A0 data source
 strategy, Phase 4A-A1 source connector contract / collection policy, and Phase
-4A-A2 readiness checklist to one concrete source family. It has not been
-committed, merged, pushed, or tagged. JSON schema remains `3c.3`; no runtime
-behavior changed; screenshots were not changed; no tag was created, moved,
-deleted, recreated, or pushed; `v0.5-portfolio-demo` was not moved.
+4A-A2 readiness checklist to one concrete source family. It has been committed
+as `c48632046dbb35c494998b7e800ce038db55d9a5`, fast-forward merged into
+`main` with `85840ea..c486320`, and pushed to `origin/main` with
+`85840ea..c486320 main -> main`. JSON schema remains `3c.3`; no runtime
+behavior changed; no Python source, tests, templates, example packs, or
+screenshots changed; no tag was created, moved, deleted, recreated, or pushed;
+`v0.5-portfolio-demo` was not moved and still peels to
+`cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-No runtime implementation slice is currently approved after Phase 4A-A3. Future
-runtime work must be scoped and explicitly approved before code changes begin.
+No runtime implementation slice is currently approved after Phase 4A-A3 unless
+explicitly approved later. Future runtime work must be scoped and explicitly
+approved before code changes begin.
 Keep the offline mock provider as the default and do not add LangGraph,
 LangChain, LlamaIndex, vector databases, FastAPI, Docker, live scraping,
 crawler execution, source adapters, source connectors, Steam API integration,
