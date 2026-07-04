@@ -26,9 +26,12 @@ scraping, packet import, scoring, diagnostics, or production runtime. The
 v0.6 showcase closure for reviewers: it demonstrates workflow discipline and the
 bridge from manual research to the current evidence pipeline without adding
 runtime behavior. The [Phase 4-A0 data source strategy](phase4_data_source_strategy.md)
-is optional planning context for future approved source collectors; it is not
-crawler execution, source connectors, URL fetching/validation, scoring,
-persistence, backend/API, production deployment, or runtime behavior. The
+is optional planning context for future approved source collectors, and the
+[Phase 4A-A1 source connector contract and collection policy](source_connector_contract.md)
+is optional planning context for future connector/review fields and source
+collection policy; neither is crawler execution, source connectors, URL
+fetching/validation, scoring, persistence, backend/API, production deployment,
+or runtime behavior. The
 [Phase 3 acceptance framework](phase3_acceptance_framework.md) is another
 optional planning reference for future reviewers; it is not runtime behavior or
 a scoring product.
@@ -82,8 +85,9 @@ a scoring product.
   behavior.
 - Source strategy discipline: Phase 4-A0 defines docs-only planning for future
   source categories, collection modes, lifecycle, compliance boundaries, and
-  connector contract prerequisites without adding source collection or runtime
-  behavior.
+  connector contract prerequisites, while Phase 4A-A1 defines the docs-only
+  source connector contract and source collection policy planning layer,
+  without adding source collection or runtime behavior.
 
 ## Productization direction
 
@@ -93,7 +97,8 @@ future source adapters, crawler architecture, source freshness tracking,
 persistence, backend/API separation, and production deployment require separate
 planning, architecture, compliance-boundary review, and bounded implementation
 slices before they become runtime behavior. Phase 4-A0 documents source strategy
-planning only and does not approve or implement collectors.
+planning only, and Phase 4A-A1 documents source connector contract and
+collection policy planning only; neither approves nor implements collectors.
 
 ## Key trade-off to explain
 

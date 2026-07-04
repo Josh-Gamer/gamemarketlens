@@ -5,6 +5,11 @@
 This document defines the Phase 4-A0 data source strategy planning slice for
 the Game Market Intelligence Agent. It is planning only.
 
+`Phase 4-A0` remains the historical completed slice name. Future
+source-intake planning uses the `Phase 4A-*` naming convention, so completed
+Phase 4-A0 may be treated as the historical alias / shorthand for
+`Phase 4A-A0`.
+
 It does not add crawler execution, source connectors, URL fetching, URL
 validation, source freshness tracking, source credibility scoring, source
 ranking, persistence, backend/API behavior, production deployment, Streamlit
@@ -14,7 +19,9 @@ or analyzer changes.
 The current runtime remains bounded, offline, manually supplied,
 reproducible, and evidence-backed. Future source collection work still requires
 separate planning, architecture review, compliance-boundary review, tests,
-documentation updates, and explicit approval before implementation.
+documentation updates, and explicit approval before implementation. Phase
+4A-A1 continues this planning path with a source connector contract and
+source collection policy document.
 
 ## Why this strategy exists
 
@@ -162,6 +169,19 @@ before implementation. Candidate contract ideas include:
 These are future contract ideas only. They are not current JSON fields, current
 runtime schema changes, current Source register fields, or current upload
 formats.
+
+## Relationship to Phase 4A-A1 source connector contract
+
+[Source connector contract and collection policy](source_connector_contract.md)
+is the Phase 4A-A1 follow-on planning document. It turns the prerequisites
+above into a more explicit planning-level contract shape covering candidate
+connector/review fields, source collection policy principles, allowed
+collection mode categories, human review states, exclusion states, evidence
+mapping policy, compliance boundaries, and future implementation
+prerequisites. It does not add connector execution, crawler behavior, URL
+fetching or validation, source freshness tracking, scoring, diagnostics,
+report changes, JSON/schema changes, persistence, backend/API behavior,
+production deployment, or runtime behavior.
 
 ## Relationship to existing manual research packet workflow
 

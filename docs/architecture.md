@@ -70,11 +70,15 @@ changes, report output changes, or JSON schema changes.
 [docs/phase4_data_source_strategy.md](phase4_data_source_strategy.md) defines
 docs-only data source strategy planning for future source categories, collection
 modes, source lifecycle, compliance and safety boundaries, and connector
-contract prerequisites. It is not shown in the runtime workflow because the
-current app does not execute crawlers, connectors, URL fetching, URL validation,
-source freshness tracking, source credibility scoring, source ranking,
-persistence, backend/API behavior, production deployment, report changes, JSON
-schema changes, provider changes, or analyzer changes.
+contract prerequisites. [docs/source_connector_contract.md](source_connector_contract.md)
+defines Phase 4A-A1 source connector contract and source collection policy
+planning for future connector/review fields, collection policy principles,
+allowed collection mode categories, human review states, exclusion states, and
+evidence mapping policy. These docs are not shown in the runtime workflow
+because the current app does not execute crawlers, connectors, URL fetching,
+URL validation, source freshness tracking, source credibility scoring, source
+ranking, diagnostics, persistence, backend/API behavior, production deployment,
+report changes, JSON schema changes, provider changes, or analyzer changes.
 
 ## Why not a larger AI stack?
 
@@ -319,10 +323,12 @@ controls in default mock mode.
 ## Explicit non-goals
 
 Phase 3B-A1 manual research packet documentation, Phase 3D-A1 manual workflow
-documentation, Phase 3B-A2 acceptance framework documentation, and Phase 4-A0
-data source strategy documentation are planning artifacts, not new runtime
-input, validation, scoring, diagnostics, packet workflow execution, connector
-execution, crawler execution, or source-collection surfaces.
+documentation, Phase 3B-A2 acceptance framework documentation, Phase 4-A0
+data source strategy documentation, and Phase 4A-A1 source connector contract
+documentation are planning artifacts, not new runtime input, validation,
+scoring, diagnostics, packet workflow execution, connector execution, crawler
+execution, URL fetching, URL validation, source freshness tracking, or
+source-collection surfaces.
 
 The current implementation does not include full project creation forms, local
 project persistence, full strategy recommendations, GTM strategy, localization

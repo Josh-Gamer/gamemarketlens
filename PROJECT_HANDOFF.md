@@ -424,14 +424,24 @@ Completed milestones:
 
 Phase 4-A0 has been completed in branch
 `codex/phase-4-a0-data-source-strategy` as a docs-only data source strategy
-planning slice. Implementation commit:
-`e3bbcdc0f2d264dec618ed9d424ab13b60506a1f`. It has been fast-forward merged into `main`; merge result:
-`2e77c25..e3bbcdc`. It has been pushed to `origin/main`; first push result:
-`2e77c25..e3bbcdc main -> main`. JSON schema remains `3c.3`; no runtime behavior changed; no tag was
+planning slice. Keep `Phase 4-A0` as the historical completed slice name and
+treat it as the historical alias / shorthand for `Phase 4A-A0`.
+Implementation commit: `e3bbcdc0f2d264dec618ed9d424ab13b60506a1f`. It has
+been fast-forward merged into `main`; merge result: `2e77c25..e3bbcdc`. It has
+been pushed to `origin/main`; first push result: `2e77c25..e3bbcdc main ->
+main`. JSON schema remains `3c.3`; no runtime behavior changed; no tag was
 created, moved, deleted, or pushed; `v0.5-portfolio-demo` still peels to
 `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-No runtime implementation slice is currently approved after Phase 4-A0. Future
+The currently approved docs-only planning slice is Phase 4A-A1 source connector
+contract and source collection policy planning. It is scoped to add
+`docs/source_connector_contract.md` and light documentation references only. It
+must not change runtime behavior, Python source code, tests, CLI behavior,
+Streamlit behavior, report output, JSON/schema behavior, provider behavior,
+analyzer rules, templates, example packs, screenshots, commits, merges, pushes,
+or tags.
+
+No runtime implementation slice is currently approved after Phase 4A-A1. Future
 runtime work must be scoped and explicitly approved before code changes begin.
 Keep the offline mock provider as the default and do not add LangGraph,
 LangChain, LlamaIndex, vector databases, FastAPI, Docker, live scraping,

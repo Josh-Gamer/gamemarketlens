@@ -62,8 +62,9 @@ collection is performed.
   manually supplied. Future crawler architecture, source adapters, source
   freshness tracking, persistence, backend/API separation, and production
   deployment are roadmap directions only. Phase 4-A0 adds docs-only data
-  source strategy planning for future approved collectors without changing the
-  current runtime.
+  source strategy planning, and Phase 4A-A1 adds docs-only source connector
+  contract and source collection policy planning, without changing the current
+  runtime.
 
 ## Demo
 
@@ -117,6 +118,11 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   as planning context for future approved source collectors. It is not crawler
   execution, source connectors, URL fetching/validation, source scoring, source
   ranking, persistence, backend/API, production deployment, or runtime behavior.
+- [Review the Phase 4A-A1 source connector contract and collection policy](docs/source_connector_contract.md)
+  as planning context for future source connector contracts and source
+  collection policy. It is not crawler execution, source adapters/connectors,
+  URL fetching/validation, source freshness tracking, scoring, diagnostics,
+  persistence, backend/API, deployment, or runtime behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   as planning/review context. It is not current runtime behavior or a scoring
   product.
@@ -149,6 +155,13 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   does not add connectors, crawlers, URL fetching, URL validation, source
   freshness tracking, source credibility scoring, source ranking, report
   changes, JSON/schema changes, or runtime behavior.
+- [Review the Phase 4A-A1 source connector contract and collection policy](docs/source_connector_contract.md)
+  for docs-only planning about future connector/review fields, source
+  collection policy principles, allowed collection mode categories, human review
+  states, exclusion states, and evidence mapping policy. This does not add
+  connectors, crawlers, URL fetching, URL validation, source freshness tracking,
+  source scoring, diagnostics, report changes, JSON/schema changes, or runtime
+  behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   for the Phase 3B-A2 docs-only reviewer checklist. This is planning/review
   only; it does not change report output, JSON schema, provider behavior, or
@@ -167,8 +180,9 @@ planning directions only. They are not current runtime capabilities, and each
 future runtime step still requires a separately approved vertical slice.
 Crawler, production, persistence, or connector work must first go through
 planning, architecture, and compliance-boundary review before implementation.
-The Phase 4-A0 data source strategy is part of that planning path; it does not
-approve or implement source collection.
+The Phase 4-A0 data source strategy and Phase 4A-A1 source connector contract
+and collection policy are part of that planning path; they do not approve or
+implement source collection.
 
 ## Features
 
@@ -461,6 +475,13 @@ The Phase 4-A0 data source strategy is planning-only context for future source
 categories, collection modes, lifecycle, and connector contract prerequisites;
 it does not add crawler execution, source connectors, URL fetching/validation,
 source freshness tracking, source scoring, persistence, backend/API, production
+deployment, report changes, JSON/schema changes, or runtime behavior.
+The Phase 4A-A1 source connector contract and collection policy is
+planning-only context for future connector/review fields, source collection
+policy principles, allowed collection mode categories, human review states,
+exclusion states, and evidence mapping policy; it does not add crawler
+execution, source adapters/connectors, URL fetching/validation, source
+freshness tracking, source scoring, diagnostics, persistence, backend/API,
 deployment, report changes, JSON/schema changes, or runtime behavior.
 The Phase 3 acceptance framework is also planning/review-only; it does not add
 runtime scoring, diagnostics, report output, provider behavior, analyzer

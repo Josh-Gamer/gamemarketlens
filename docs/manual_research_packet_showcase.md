@@ -221,7 +221,10 @@ runtime.
 The [Phase 4-A0 data source strategy](phase4_data_source_strategy.md) continues
 that bridge as docs-only planning for future source categories, collection
 modes, source lifecycle, compliance boundaries, and connector contract
-prerequisites. It is not source collection or runtime behavior.
+prerequisites. The [Phase 4A-A1 source connector contract and collection policy](source_connector_contract.md)
+continues it with planning-only connector/review fields, source collection
+policy, human review states, exclusion states, and evidence mapping policy.
+Neither document is source collection or runtime behavior.
 
 Crawler architecture, source adapters, URL fetching, URL validation, source
 freshness tracking, persistence, backend/API separation, and production

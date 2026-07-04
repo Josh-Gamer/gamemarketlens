@@ -231,9 +231,12 @@ classified, reviewed, and converted before it reaches the current runtime.
 
 Use the [Phase 4-A0 data source strategy](phase4_data_source_strategy.md) as the
 next planning bridge from manual packet workflow to future source category,
-collection-mode, lifecycle, compliance, and connector-contract decisions.
+collection-mode, lifecycle, compliance, and connector-contract decisions. Use
+the [Phase 4A-A1 source connector contract and collection policy](source_connector_contract.md)
+as the follow-on planning layer for future connector/review fields, source
+collection policy, human review states, exclusion states, and evidence mapping.
 
-It does not implement source connectors, crawler behavior, source adapters, URL
+Neither document implements source connectors, crawler behavior, source adapters, URL
 fetching, URL validation, source freshness tracking, persistence, backend/API
 separation, production deployment, or live data collection. Source adapter and
 crawler architecture remain future planning topics after this manual workflow
