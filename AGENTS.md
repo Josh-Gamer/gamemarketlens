@@ -834,44 +834,44 @@ Bundled follow-through must still preserve the usual constraints:
   implementation slice is approved after Phase 4A-A3 unless explicitly
   approved later.
 
+- Phase 4A-A4 completed on 2026-07-04 in branch
+  `codex/phase-4a-a4-steamdb-third-party-feasibility` as a docs-only SteamDB /
+  third-party Steam-derived source-family feasibility planning slice. It adds
+  `docs/source_family_steamdb_third_party_feasibility.md` and light
+  documentation references/status wording to apply the Phase 4-A0 data source
+  strategy, Phase 4A-A1 source connector contract / collection policy, Phase
+  4A-A2 readiness checklist, and Phase 4A-A3 Steam / store page feasibility
+  boundary to SteamDB and other third-party / derived Steam source candidates.
+  It changes no runtime behavior, Python source, tests, templates, example
+  packs, screenshots, CLI, Streamlit, report output, JSON export shape,
+  JSON/schema behavior, provider behavior, analyzer rules, crawler/source
+  connector behavior, SteamDB support, third-party source support, Steam API
+  integration, URL fetching/validation, source freshness tracking, scoring,
+  diagnostics, packet import/parsing/validation, persistence, backend/API,
+  Docker/FastAPI, deployment, or tags. JSON schema remains `3c.3`. Phase
+  4A-A4 implementation/docs commit:
+  `2b9370823a1840ccb5e0c8ad75e52957a6d10f37`. Phase 4A-A4 has been
+  fast-forward merged into `main`; merge result: `69bd2b9..2b93708`. It has
+  been pushed to `origin/main`; first push result:
+  `69bd2b9..2b93708  main -> main`. After the first push, local `main` and
+  `origin/main` both pointed to
+  `2b9370823a1840ccb5e0c8ad75e52957a6d10f37` before this docs/status
+  correction commit. No Phase 4A-A4 tag was created, moved, deleted,
+  recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
 ## Current approved next slice
 
-Phase 4A-A4 is currently approved in branch
-`codex/phase-4a-a4-steamdb-third-party-feasibility` as a docs-only SteamDB /
-third-party Steam-derived source-family feasibility planning slice. It adds
-`docs/source_family_steamdb_third_party_feasibility.md` and light documentation
-references/status wording to apply the Phase 4-A0 data source strategy, Phase
-4A-A1 source connector contract / collection policy, Phase 4A-A2 readiness
-checklist, and Phase 4A-A3 Steam / store page feasibility boundary to SteamDB
-and other third-party / derived Steam source candidates.
-
-This A4 slice must not claim SteamDB support, third-party source support,
-runtime behavior, Python source changes, tests, templates, example packs,
-screenshots, CLI behavior, Streamlit behavior, report output changes,
-JSON/schema behavior, provider behavior, analyzer changes, crawler/source
-connector behavior, Steam API integration, URL fetching/validation, source
-freshness tracking, scoring, diagnostics, packet import/parsing/validation,
-persistence, backend/API, Docker/FastAPI, deployment, or tags. Current JSON
-schema remains `3c.3`.
-
-Phase 4A-A3 remains complete on `main` at post-push status commit
-`69bd2b959292a646c9364c4b6d5d5cb29d60058a`; its implementation/docs commit is
-`c48632046dbb35c494998b7e800ce038db55d9a5`, and `v0.5-portfolio-demo` still
-peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`. This A4 prompt authorizes
-implementation edits only, so do not claim A4 commit, merge, push, or tag
-status unless those actions happen later. Do not create, move, delete,
-recreate, or push tags.
-
-No runtime implementation slice is currently approved by Phase 4A-A4. Future
-runtime or implementation work must be scoped and explicitly approved before
-code changes begin. Keep the offline mock provider as the default and do not add
-LangGraph, LangChain, LlamaIndex, vector databases, FastAPI, Docker, live
-scraping, crawler execution, source adapters, source connectors, SteamDB support,
-third-party source support, Steam API integration, source freshness tracking,
-URL fetching, URL validation, source credibility scoring, source ranking,
-production deployment, multi-user auth, background jobs, persistence, input
-quality scoring, upload quality diagnostics, validation scoring, acceptance
-scoring, dataset readiness scoring, full strategy recommendations, GTM strategy,
-localization advice, market sizing, revenue forecasting, launch guidance,
-packet import, packet parsing, packet validation, provider expansion, analyzer
-changes, or other deferred capabilities.
+No runtime implementation slice is currently approved after Phase 4A-A4 unless
+explicitly approved later. Future runtime or implementation work must be scoped
+and explicitly approved before code changes begin. Keep the offline mock provider
+as the default and do not add LangGraph, LangChain, LlamaIndex, vector databases,
+FastAPI, Docker, live scraping, crawler execution, source adapters, source
+connectors, SteamDB support, third-party source support, Steam API integration,
+source freshness tracking, URL fetching, URL validation, source credibility
+scoring, source ranking, production deployment, multi-user auth, background
+jobs, persistence, input quality scoring, upload quality diagnostics, validation
+scoring, acceptance scoring, dataset readiness scoring, full strategy
+recommendations, GTM strategy, localization advice, market sizing, revenue
+forecasting, launch guidance, packet import, packet parsing, packet validation,
+provider expansion, analyzer changes, or other deferred capabilities.
