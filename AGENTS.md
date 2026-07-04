@@ -752,18 +752,27 @@ Bundled follow-through must still preserve the usual constraints:
   upload behavior, Python source code, tests, crawler/source adapter behavior,
   URL fetching/validation, source freshness tracking, scoring, diagnostics,
   packet import/parsing/validation, persistence, backend/API, production
-  deployment, or tags. JSON schema remains `3c.3`. At the time of this branch
-  status update, Phase 4-A0 has not been merged or pushed, no implementation
-  commit is recorded in this status note, and no tag has been created, moved,
-  deleted, or pushed; `v0.5-portfolio-demo` was not moved.
+  deployment, or tags. JSON schema remains `3c.3`. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest` reporting 94 passed tests after
+  rerunning outside the Windows temp-directory sandbox permission issue, and
+  `git diff --check`. Phase 4-A0 implementation commit:
+  `e3bbcdc0f2d264dec618ed9d424ab13b60506a1f`. Phase 4-A0 has been
+  fast-forward merged into `main`; merge result: `2e77c25..e3bbcdc`. It has been
+  pushed to `origin/main`; first push result: `2e77c25..e3bbcdc main -> main`. No Phase 4-A0 tag has
+  been created, moved, deleted, or pushed; `v0.5-portfolio-demo` was not moved
+  and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Current approved next slice
 
-Phase 4-A0 is the current approved docs-only planning slice in branch
-`codex/phase-4-a0-data-source-strategy`. It defines future data source strategy
-for possible approved collectors through `docs/phase4_data_source_strategy.md`
-and light documentation links/status wording only. It does not approve or add
-runtime behavior.
+Phase 4-A0 has been completed in branch
+`codex/phase-4-a0-data-source-strategy` as a docs-only data source strategy
+planning slice. Implementation commit:
+`e3bbcdc0f2d264dec618ed9d424ab13b60506a1f`. It has been fast-forward merged into `main`; merge result:
+`2e77c25..e3bbcdc`. It has been pushed to `origin/main`; first push result:
+`2e77c25..e3bbcdc main -> main`. JSON schema remains `3c.3`; no runtime behavior changed; no tag was
+created, moved, deleted, or pushed; `v0.5-portfolio-demo` still peels to
+`cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 No runtime implementation slice is currently approved after Phase 4-A0. Future
 runtime or implementation work must be scoped and explicitly approved before
