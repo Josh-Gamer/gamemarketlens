@@ -65,6 +65,17 @@ app does not perform acceptance scoring, validation scoring, upload diagnostics,
 dataset readiness assessment, packet validation, provider expansion, analyzer
 changes, report output changes, or JSON schema changes.
 
+## Phase 4 planning artifact
+
+[docs/phase4_data_source_strategy.md](phase4_data_source_strategy.md) defines
+docs-only data source strategy planning for future source categories, collection
+modes, source lifecycle, compliance and safety boundaries, and connector
+contract prerequisites. It is not shown in the runtime workflow because the
+current app does not execute crawlers, connectors, URL fetching, URL validation,
+source freshness tracking, source credibility scoring, source ranking,
+persistence, backend/API behavior, production deployment, report changes, JSON
+schema changes, provider changes, or analyzer changes.
+
 ## Why not a larger AI stack?
 
 Phase 2M intentionally uses plain Python orchestration instead of LangChain,
@@ -308,9 +319,10 @@ controls in default mock mode.
 ## Explicit non-goals
 
 Phase 3B-A1 manual research packet documentation, Phase 3D-A1 manual workflow
-documentation, and Phase 3B-A2 acceptance framework documentation are planning
-artifacts, not new runtime input, validation, scoring, diagnostics, packet
-workflow execution, or source-collection surfaces.
+documentation, Phase 3B-A2 acceptance framework documentation, and Phase 4-A0
+data source strategy documentation are planning artifacts, not new runtime
+input, validation, scoring, diagnostics, packet workflow execution, connector
+execution, crawler execution, or source-collection surfaces.
 
 The current implementation does not include full project creation forms, local
 project persistence, full strategy recommendations, GTM strategy, localization

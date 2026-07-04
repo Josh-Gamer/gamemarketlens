@@ -8,8 +8,9 @@ implemented only by separately approved implementation slices. Phase 3C-A1 was
 the first narrow Phase 3 runtime slice, Phase 3C-A2 added the source register,
 Phase 3C-A4 added source-metadata parity, Phase 3D-A1 consolidated the
 docs-only manual research packet workflow, and Phase 3D-A2 is the approved
-docs-only manual research packet showcase closure. The current JSON schema is
-`3c.3`.
+docs-only manual research packet showcase closure. Phase 4-A0 adds docs-only
+data source strategy planning as a bridge to future approved collectors. The
+current JSON schema is `3c.3`.
 
 The goal is to help future ChatGPT, Codex, and editor sessions reason about
 Phase 3 without confusing roadmap direction with current product behavior.
@@ -324,6 +325,21 @@ JSON schema changes, provider expansion, analyzer changes, scoring, diagnostics,
 source adapters, crawler behavior, URL fetching, URL validation, source
 freshness tracking, persistence, backend/API behavior, production deployment, or
 tags. The current JSON schema remains `3c.3`.
+
+## Phase 4-A0 data source strategy planning slice
+
+Phase 4-A0 is the docs-only planning bridge from the manual research packet
+workflow toward future source connector strategy. It adds
+[docs/phase4_data_source_strategy.md](phase4_data_source_strategy.md) to define
+future source categories, collection modes, source lifecycle, compliance and
+safety boundaries, and connector contract prerequisites.
+
+This slice does not add crawler execution, source connectors, URL fetching, URL
+validation, source freshness tracking, source credibility scoring, source
+ranking, packet import, packet parsing, packet validation, provider expansion,
+analyzer changes, report output changes, JSON export shape changes, JSON schema
+changes, persistence, backend/API behavior, production deployment, or tests. The
+current JSON schema remains `3c.3`.
 
 ## Explicit non-goals
 

@@ -229,6 +229,10 @@ This workflow prepares the evidence model for future data source strategy and
 connector contracts by clarifying how real research material should be
 classified, reviewed, and converted before it reaches the current runtime.
 
+Use the [Phase 4-A0 data source strategy](phase4_data_source_strategy.md) as the
+next planning bridge from manual packet workflow to future source category,
+collection-mode, lifecycle, compliance, and connector-contract decisions.
+
 It does not implement source connectors, crawler behavior, source adapters, URL
 fetching, URL validation, source freshness tracking, persistence, backend/API
 separation, production deployment, or live data collection. Source adapter and

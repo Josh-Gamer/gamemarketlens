@@ -218,6 +218,11 @@ connector contracts. It demonstrates workflow discipline from manual research
 material to current evidence-backed output without changing the current
 runtime.
 
+The [Phase 4-A0 data source strategy](phase4_data_source_strategy.md) continues
+that bridge as docs-only planning for future source categories, collection
+modes, source lifecycle, compliance boundaries, and connector contract
+prerequisites. It is not source collection or runtime behavior.
+
 Crawler architecture, source adapters, URL fetching, URL validation, source
 freshness tracking, persistence, backend/API separation, and production
 deployment remain future planning topics. They require separate planning,

@@ -25,9 +25,13 @@ scraping, packet import, scoring, diagnostics, or production runtime. The
 [manual research packet showcase](manual_research_packet_showcase.md) is the
 v0.6 showcase closure for reviewers: it demonstrates workflow discipline and the
 bridge from manual research to the current evidence pipeline without adding
-runtime behavior. The [Phase 3 acceptance framework](phase3_acceptance_framework.md)
-is another optional planning reference for future reviewers; it is not runtime
-behavior or a scoring product.
+runtime behavior. The [Phase 4-A0 data source strategy](phase4_data_source_strategy.md)
+is optional planning context for future approved source collectors; it is not
+crawler execution, source connectors, URL fetching/validation, scoring,
+persistence, backend/API, production deployment, or runtime behavior. The
+[Phase 3 acceptance framework](phase3_acceptance_framework.md) is another
+optional planning reference for future reviewers; it is not runtime behavior or
+a scoring product.
 
 ## What this project demonstrates
 
@@ -76,6 +80,10 @@ behavior or a scoring product.
   Custom upload / CLI custom inputs, Source register, Evidence audit, Evidence
   register, Markdown/JSON review, and acceptance review without adding runtime
   behavior.
+- Source strategy discipline: Phase 4-A0 defines docs-only planning for future
+  source categories, collection modes, lifecycle, compliance boundaries, and
+  connector contract prerequisites without adding source collection or runtime
+  behavior.
 
 ## Productization direction
 
@@ -84,7 +92,8 @@ inputs. The project is not locked permanently as a portfolio-only demo, but
 future source adapters, crawler architecture, source freshness tracking,
 persistence, backend/API separation, and production deployment require separate
 planning, architecture, compliance-boundary review, and bounded implementation
-slices before they become runtime behavior.
+slices before they become runtime behavior. Phase 4-A0 documents source strategy
+planning only and does not approve or implement collectors.
 
 ## Key trade-off to explain
 

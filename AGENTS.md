@@ -741,26 +741,39 @@ Bundled follow-through must still preserve the usual constraints:
   created, moved, deleted, or pushed; `v0.5-portfolio-demo` was not moved and
   still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- Phase 4-A0 completed on 2026-07-04 in branch
+  `codex/phase-4-a0-data-source-strategy` as a docs-only data source strategy
+  planning slice. It adds `docs/phase4_data_source_strategy.md` and light
+  documentation links/status wording to define future source categories,
+  allowed collection modes, conceptual source lifecycle, compliance and safety
+  boundaries, and future connector contract prerequisites. It changes no runtime
+  behavior, CLI behavior, Streamlit behavior, report output, JSON/schema
+  behavior, provider behavior, analyzer rules, example-pack behavior, custom
+  upload behavior, Python source code, tests, crawler/source adapter behavior,
+  URL fetching/validation, source freshness tracking, scoring, diagnostics,
+  packet import/parsing/validation, persistence, backend/API, production
+  deployment, or tags. JSON schema remains `3c.3`. At the time of this branch
+  status update, Phase 4-A0 has not been merged or pushed, no implementation
+  commit is recorded in this status note, and no tag has been created, moved,
+  deleted, or pushed; `v0.5-portfolio-demo` was not moved.
+
 ## Current approved next slice
 
-Phase 3D-A2 has been completed in branch
-`codex/phase-3d-a2-manual-packet-showcase` as a docs-only showcase closure,
-fast-forward merged into `main`, and pushed to `origin/main` through
-implementation commit `a7bb69a5f5cb5b7feff3a3cee6f0ee1faf818f18`. Merge
-result: `68f4f1f..a7bb69a`; first push
-result: `68f4f1f..a7bb69a main -> main`. After the first push, local
-`main` and `origin/main`
-both pointed to `a7bb69a5f5cb5b7feff3a3cee6f0ee1faf818f18`. No further
-Phase 3 runtime implementation slice is
-currently approved after Phase 3D-A2. Future runtime or implementation work must
-be scoped and explicitly approved before code changes begin. Keep the offline
-mock provider as the default and do not add LangGraph,
-LangChain, LlamaIndex, vector databases, FastAPI, Docker, live scraping,
-crawler execution, source adapters, source freshness tracking, URL fetching,
-URL validation, source credibility scoring, source ranking, production
-deployment, multi-user auth, background jobs, persistence, input quality
-scoring, upload quality diagnostics, validation scoring, acceptance scoring,
-dataset readiness scoring, full strategy recommendations, GTM strategy,
-localization advice, market sizing, revenue forecasting, launch guidance,
-packet import, packet parsing, packet validation, provider expansion, analyzer
-changes, or other deferred capabilities.
+Phase 4-A0 is the current approved docs-only planning slice in branch
+`codex/phase-4-a0-data-source-strategy`. It defines future data source strategy
+for possible approved collectors through `docs/phase4_data_source_strategy.md`
+and light documentation links/status wording only. It does not approve or add
+runtime behavior.
+
+No runtime implementation slice is currently approved after Phase 4-A0. Future
+runtime or implementation work must be scoped and explicitly approved before
+code changes begin. Keep the offline mock provider as the default and do not add
+LangGraph, LangChain, LlamaIndex, vector databases, FastAPI, Docker, live
+scraping, crawler execution, source adapters, source connectors, source
+freshness tracking, URL fetching, URL validation, source credibility scoring,
+source ranking, production deployment, multi-user auth, background jobs,
+persistence, input quality scoring, upload quality diagnostics, validation
+scoring, acceptance scoring, dataset readiness scoring, full strategy
+recommendations, GTM strategy, localization advice, market sizing, revenue
+forecasting, launch guidance, packet import, packet parsing, packet validation,
+provider expansion, analyzer changes, or other deferred capabilities.

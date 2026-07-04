@@ -61,7 +61,9 @@ collection is performed.
   portfolio-only demo, but the current runtime remains bounded, offline, and
   manually supplied. Future crawler architecture, source adapters, source
   freshness tracking, persistence, backend/API separation, and production
-  deployment are roadmap directions only.
+  deployment are roadmap directions only. Phase 4-A0 adds docs-only data
+  source strategy planning for future approved collectors without changing the
+  current runtime.
 
 ## Demo
 
@@ -111,6 +113,10 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   as Phase 3D-A2 planning/showcase context. It demonstrates the reviewer-facing
   bridge from a human-prepared packet to current Custom upload / CLI custom
   inputs and output review; it is not current runtime capability.
+- [Review the Phase 4-A0 data source strategy](docs/phase4_data_source_strategy.md)
+  as planning context for future approved source collectors. It is not crawler
+  execution, source connectors, URL fetching/validation, source scoring, source
+  ranking, persistence, backend/API, production deployment, or runtime behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   as planning/review context. It is not current runtime behavior or a scoring
   product.
@@ -137,6 +143,12 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   planning/showcase context only; it does not add packet import, parsing,
   validation, scoring, diagnostics, report changes, JSON/schema changes, or
   runtime behavior.
+- [Review the Phase 4-A0 data source strategy](docs/phase4_data_source_strategy.md)
+  for docs-only planning about which future source categories and collection
+  modes should be considered under compliance and human-review boundaries. This
+  does not add connectors, crawlers, URL fetching, URL validation, source
+  freshness tracking, source credibility scoring, source ranking, report
+  changes, JSON/schema changes, or runtime behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   for the Phase 3B-A2 docs-only reviewer checklist. This is planning/review
   only; it does not change report output, JSON schema, provider behavior, or
@@ -155,6 +167,8 @@ planning directions only. They are not current runtime capabilities, and each
 future runtime step still requires a separately approved vertical slice.
 Crawler, production, persistence, or connector work must first go through
 planning, architecture, and compliance-boundary review before implementation.
+The Phase 4-A0 data source strategy is part of that planning path; it does not
+approve or implement source collection.
 
 ## Features
 
@@ -443,6 +457,11 @@ The manual research packet showcase is a planning/showcase artifact for
 reviewers; it does not add packet import, parsing, validation, scoring,
 diagnostics, report changes, JSON/schema changes, Streamlit packet support, CLI
 packet commands, source adapters, or live collection.
+The Phase 4-A0 data source strategy is planning-only context for future source
+categories, collection modes, lifecycle, and connector contract prerequisites;
+it does not add crawler execution, source connectors, URL fetching/validation,
+source freshness tracking, source scoring, persistence, backend/API, production
+deployment, report changes, JSON/schema changes, or runtime behavior.
 The Phase 3 acceptance framework is also planning/review-only; it does not add
 runtime scoring, diagnostics, report output, provider behavior, analyzer
 behavior, or JSON schema changes.
