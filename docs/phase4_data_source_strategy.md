@@ -21,8 +21,10 @@ reproducible, and evidence-backed. Future source collection work still requires
 separate planning, architecture review, compliance-boundary review, tests,
 documentation updates, and explicit approval before implementation. Phase
 4A-A1 continues this planning path with a source connector contract and
-source collection policy document, and Phase 4A-A2 adds a source-specific
-readiness checklist for future feasibility and approval gates.
+source collection policy document, Phase 4A-A2 adds a source-specific
+readiness checklist for future feasibility and approval gates, and Phase
+4A-A3 applies those planning layers to Steam / store page source-family
+feasibility.
 
 ## Why this strategy exists
 
@@ -194,6 +196,18 @@ collection, crawler/scraper discussion, or paid/API integration design. It does
 not add connector execution, crawler behavior, URL fetching or validation,
 source freshness tracking, scoring, diagnostics, report changes, JSON/schema
 changes, persistence, backend/API behavior, production deployment, or runtime
+behavior.
+
+## Relationship to Phase 4A-A3 Steam / store page source family feasibility
+
+[Steam / store page source family feasibility](source_family_steam_store_feasibility.md)
+is the Phase 4A-A3 follow-on planning document. It applies the Phase
+4-A0 strategy, Phase 4A-A1 contract-policy layer, and Phase 4A-A2
+readiness checklist to one concrete source family at the feasibility
+planning level. It does not add Steam crawling, Steam API integration,
+source connector execution, URL fetching or validation, source freshness
+tracking, scoring, diagnostics, report changes, JSON/schema changes,
+persistence, backend/API behavior, production deployment, or runtime
 behavior.
 
 ## Relationship to existing manual research packet workflow

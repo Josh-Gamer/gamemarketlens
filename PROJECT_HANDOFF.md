@@ -468,34 +468,49 @@ Completed milestones:
   `0755f23..49f6f02 main -> main`. No Phase 4A-A2 tag has been created,
   moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not moved.
 
+- **Phase 4A-A3:** docs-only Steam / store page source-family feasibility
+  planning implemented on 2026-07-04 in branch
+  `codex/phase-4a-a3-steam-store-feasibility`. It adds
+  `docs/source_family_steam_store_feasibility.md` and light documentation
+  references/status wording to apply the Phase 4-A0 data source strategy,
+  Phase 4A-A1 source connector contract / collection policy, and Phase 4A-A2
+  readiness checklist to one concrete source family. It changes no runtime
+  behavior, CLI behavior, Streamlit behavior, report output, JSON/schema
+  behavior, provider behavior, analyzer rules, templates, example packs,
+  screenshots, Python source code, tests, crawler/source connector behavior,
+  Steam API integration, URL fetching/validation, source freshness tracking,
+  scoring, diagnostics, packet import/parsing/validation, persistence,
+  backend/API, Docker/FastAPI, deployment, or tags. JSON schema remains
+  `3c.3`. At the time of this branch status update, Phase 4A-A3 has not been
+  committed, merged, pushed, or tagged. No Phase 4A-A3 tag has been created,
+  moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not moved.
+
 ### Current approved next slice
 
-Phase 4A-A2 has been completed in branch
-`codex/phase-4a-a2-source-readiness-checklist` as a docs-only source-specific
-connector readiness checklist planning slice. It has been fast-forward merged
-into `main`; merge result: `0755f23..49f6f02`. It has been pushed to
-`origin/main`; first push result: `0755f23..49f6f02 main -> main`. Phase 4A-A2
-implementation/docs commit:
-`49f6f0275dcc5456501f18dfb56af909e6914cd1`. JSON schema remains `3c.3`; no
-runtime behavior changed; screenshots were not changed; no tag was
-created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
-moved.
+Phase 4A-A3 is implemented in branch
+`codex/phase-4a-a3-steam-store-feasibility` as a docs-only Steam / store page
+source-family feasibility planning slice. It applies the Phase 4-A0 data source
+strategy, Phase 4A-A1 source connector contract / collection policy, and Phase
+4A-A2 readiness checklist to one concrete source family. It has not been
+committed, merged, pushed, or tagged. JSON schema remains `3c.3`; no runtime
+behavior changed; screenshots were not changed; no tag was created, moved,
+deleted, recreated, or pushed; `v0.5-portfolio-demo` was not moved.
 
-No runtime implementation slice is currently approved after Phase 4A-A2. Future
+No runtime implementation slice is currently approved after Phase 4A-A3. Future
 runtime work must be scoped and explicitly approved before code changes begin.
 Keep the offline mock provider as the default and do not add LangGraph,
 LangChain, LlamaIndex, vector databases, FastAPI, Docker, live scraping,
-crawler execution, source adapters, source connectors, source freshness
-tracking, URL fetching, URL validation, source credibility scoring, source
-ranking, production deployment, multi-user auth, background jobs, persistence,
-input quality scoring, upload quality diagnostics, validation scoring,
-acceptance scoring, dataset readiness scoring, full strategy recommendations,
-GTM strategy, localization advice, market sizing, revenue forecasting, launch
-guidance, packet import, packet parsing, packet validation, provider expansion,
-analyzer changes, or other deferred capabilities. Future crawler, connector,
-persistence, backend/API, or production work must first go through planning,
-architecture, and compliance-boundary review before any implementation slice is
-approved.
+crawler execution, source adapters, source connectors, Steam API integration,
+source freshness tracking, URL fetching, URL validation, source credibility
+scoring, source ranking, production deployment, multi-user auth, background
+jobs, persistence, input quality scoring, upload quality diagnostics, validation
+scoring, acceptance scoring, dataset readiness scoring, full strategy
+recommendations, GTM strategy, localization advice, market sizing, revenue
+forecasting, launch guidance, packet import, packet parsing, packet validation,
+provider expansion, analyzer changes, or other deferred capabilities. Future
+crawler, connector, persistence, backend/API, or production work must first go
+through planning, architecture, and compliance-boundary review before any
+implementation slice is approved.
 
 Known tags:
 

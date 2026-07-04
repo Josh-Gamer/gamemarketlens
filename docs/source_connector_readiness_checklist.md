@@ -45,7 +45,11 @@ implementation prerequisites.
 Phase 4A-A2 turns those planning layers into a source-specific readiness
 checklist. A future source family should pass this checklist before it is
 accepted for feasibility planning, connector design, assisted collection,
-crawler/scraper discussion, or paid/API integration design.
+crawler/scraper discussion, or paid/API integration design. Phase 4A-A3
+uses this checklist as the first Steam / store page source-family
+feasibility application, without turning checklist answers into runtime
+schema, scoring, diagnostics, connector execution, crawler behavior, or
+source collection.
 
 ## Relationship to current runtime
 
@@ -302,6 +306,7 @@ is accepted, review documentation impact for:
 - `docs/demo_walkthrough.md`
 - `docs/phase4_data_source_strategy.md`
 - `docs/source_connector_contract.md`
+- `docs/source_family_steam_store_feasibility.md`
 - `docs/phase3_acceptance_framework.md`
 - Any new source-family feasibility docs.
 

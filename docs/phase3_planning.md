@@ -11,8 +11,9 @@ docs-only manual research packet workflow, and Phase 3D-A2 is the approved
 docs-only manual research packet showcase closure. Phase 4-A0 adds docs-only
 data source strategy planning as a bridge to future approved collectors, Phase
 4A-A1 adds docs-only source connector contract and source collection policy
-planning, and Phase 4A-A2 adds docs-only source-specific readiness checklist
-planning. The current JSON schema is `3c.3`.
+planning, Phase 4A-A2 adds docs-only source-specific readiness checklist
+planning, and Phase 4A-A3 adds docs-only Steam / store page source-family
+feasibility planning. The current JSON schema is `3c.3`.
 
 The goal is to help future ChatGPT, Codex, and editor sessions reason about
 Phase 3 without confusing roadmap direction with current product behavior.
@@ -379,6 +380,24 @@ parsing, packet validation, provider expansion, analyzer changes, report output
 changes, JSON export shape changes, JSON schema changes, persistence,
 backend/API behavior, production deployment, or tests. The current JSON schema
 remains `3c.3`.
+
+## Phase 4A-A3 Steam / store page source family feasibility slice
+
+Phase 4A-A3 is the docs-only source-family feasibility planning slice for
+Steam / store app pages. It adds
+[docs/source_family_steam_store_feasibility.md](source_family_steam_store_feasibility.md)
+as the first concrete source-family application of the Phase 4-A0 strategy,
+Phase 4A-A1 source connector contract / collection policy, and Phase 4A-A2
+readiness checklist.
+
+This slice does not add Steam crawling, Steam API integration, source
+adapters/connectors, URL fetching, URL validation, source freshness tracking,
+source credibility scoring, source ranking, input quality scoring, upload
+diagnostics, validation scoring, acceptance scoring, dataset readiness
+scoring, packet import/parsing/validation, provider expansion, analyzer
+changes, report output changes, JSON export shape changes, JSON schema
+changes, persistence, backend/API behavior, production deployment, or tests.
+The current JSON schema remains `3c.3`.
 
 ## Explicit non-goals
 

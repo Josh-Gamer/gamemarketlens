@@ -76,12 +76,15 @@ planning for future connector/review fields, collection policy principles,
 allowed collection mode categories, human review states, exclusion states, and
 evidence mapping policy. [docs/source_connector_readiness_checklist.md](source_connector_readiness_checklist.md)
 defines Phase 4A-A2 planning/review questions that future source families
-should answer before feasibility planning or runtime connector approval. These
-docs are not shown in the runtime workflow because the current app does not
-execute crawlers, connectors, URL fetching, URL validation, source freshness
-tracking, source credibility scoring, source ranking, diagnostics, persistence,
-backend/API behavior, production deployment, report changes, JSON schema
-changes, provider changes, or analyzer changes.
+should answer before feasibility planning or runtime connector approval.
+[docs/source_family_steam_store_feasibility.md](source_family_steam_store_feasibility.md)
+defines Phase 4A-A3 Steam / store page source-family feasibility planning as
+the first concrete application of those Phase 4 planning layers. These docs
+are not shown in the runtime workflow because the current app does not execute
+crawlers, connectors, Steam API integration, URL fetching, URL validation,
+source freshness tracking, source credibility scoring, source ranking,
+diagnostics, persistence, backend/API behavior, production deployment, report
+changes, JSON schema changes, provider changes, or analyzer changes.
 
 ## Why not a larger AI stack?
 
@@ -328,7 +331,8 @@ controls in default mock mode.
 Phase 3B-A1 manual research packet documentation, Phase 3D-A1 manual workflow
 documentation, Phase 3B-A2 acceptance framework documentation, Phase 4-A0
 data source strategy documentation, Phase 4A-A1 source connector contract
-documentation, and Phase 4A-A2 source connector readiness checklist
+documentation, Phase 4A-A2 source connector readiness checklist
+documentation, and Phase 4A-A3 Steam / store page source-family feasibility
 documentation are planning artifacts, not new runtime input, validation,
 scoring, diagnostics, packet workflow execution, connector execution, crawler
 execution, URL fetching, URL validation, source freshness tracking, or
