@@ -63,9 +63,9 @@ intact:
 - The manual research packet showcase remaining reviewer-facing planning context,
   not packet import, runtime validation, diagnostics, scoring, report output, or
   JSON/schema behavior.
-- Phase 4-A0, Phase 4A-A1, Phase 4A-A2, and Phase 4A-A3 source-intake
-  planning remaining docs-only context, not connector execution, crawler
-  behavior, URL fetching,
+- Phase 4-A0, Phase 4A-A1, Phase 4A-A2, Phase 4A-A3, and Phase 4A-A4
+  source-intake planning remaining docs-only context, not connector execution,
+  crawler behavior, URL fetching,
   URL validation, source freshness tracking, source scoring, diagnostics,
   persistence, backend/API behavior, deployment, report changes, or
   JSON/schema behavior.
@@ -360,6 +360,20 @@ testing, documentation, and approval decisions for Steam / store pages.
 
 Do not treat the feasibility document as Steam support, runtime connector
 support, crawler behavior, Steam API integration, URL fetching, URL
+validation, source freshness tracking, source scoring, diagnostics, report
+output behavior, JSON/schema behavior, persistence, backend/API behavior, or
+production deployment.
+
+## Relationship to Phase 4A-A4 SteamDB / third-party Steam-derived source family feasibility
+
+Phase 4A-A4 defines the SteamDB / third-party Steam-derived source-family
+feasibility document in `docs/source_family_steamdb_third_party_feasibility.md`.
+Use it when reviewing future source-family feasibility work involving SteamDB,
+third-party Steam analytics, paid dashboards, concurrency proxies,
+review-derived rankings, or other derived Steam source candidates.
+
+Do not treat the feasibility document as SteamDB support, third-party source
+support, runtime connector support, crawler behavior, URL fetching, URL
 validation, source freshness tracking, source scoring, diagnostics, report
 output behavior, JSON/schema behavior, persistence, backend/API behavior, or
 production deployment.

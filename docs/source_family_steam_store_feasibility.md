@@ -65,6 +65,15 @@ evidence. It is not source credibility scoring, URL validation, source ranking,
 diagnostics, validation scoring, input quality scoring, or dataset readiness
 assessment.
 
+## Relationship to Phase 4A-A4 SteamDB / third-party Steam-derived feasibility
+
+[SteamDB / third-party Steam-derived source family feasibility](source_family_steamdb_third_party_feasibility.md)
+covers SteamDB and other third-party or derived Steam source candidates as a
+separate planning-only source family. Phase 4A-A3 remains focused on Steam /
+store app pages. Phase 4A-A4 does not replace this A3 document, does not add
+SteamDB or third-party source support, and does not approve runtime source
+collection.
+
 ## Source family scope readiness
 
 In scope for feasibility planning:
@@ -256,6 +265,7 @@ Docs that should reference this feasibility document:
 - `docs/phase4_data_source_strategy.md`
 - `docs/source_connector_contract.md`
 - `docs/source_connector_readiness_checklist.md`
+- `docs/source_family_steamdb_third_party_feasibility.md`
 - `docs/phase3_acceptance_framework.md`
 - `docs/phase3_planning.md`
 - `docs/architecture.md`

@@ -12,8 +12,10 @@ docs-only manual research packet showcase closure. Phase 4-A0 adds docs-only
 data source strategy planning as a bridge to future approved collectors, Phase
 4A-A1 adds docs-only source connector contract and source collection policy
 planning, Phase 4A-A2 adds docs-only source-specific readiness checklist
-planning, and Phase 4A-A3 adds docs-only Steam / store page source-family
-feasibility planning. The current JSON schema is `3c.3`.
+planning, Phase 4A-A3 adds docs-only Steam / store page source-family
+feasibility planning, and Phase 4A-A4 adds docs-only SteamDB / third-party
+Steam-derived source-family feasibility planning. The current JSON schema is
+`3c.3`.
 
 The goal is to help future ChatGPT, Codex, and editor sessions reason about
 Phase 3 without confusing roadmap direction with current product behavior.
@@ -396,6 +398,24 @@ source credibility scoring, source ranking, input quality scoring, upload
 diagnostics, validation scoring, acceptance scoring, dataset readiness
 scoring, packet import/parsing/validation, provider expansion, analyzer
 changes, report output changes, JSON export shape changes, JSON schema
+changes, persistence, backend/API behavior, production deployment, or tests.
+The current JSON schema remains `3c.3`.
+
+## Phase 4A-A4 SteamDB / third-party Steam-derived source family feasibility slice
+
+Phase 4A-A4 is the docs-only source-family feasibility planning slice for
+SteamDB and other third-party / derived Steam source candidates. It adds
+[docs/source_family_steamdb_third_party_feasibility.md](source_family_steamdb_third_party_feasibility.md)
+as the next concrete source-family application of the Phase 4-A0 strategy,
+Phase 4A-A1 source connector contract / collection policy, Phase 4A-A2
+readiness checklist, and Phase 4A-A3 Steam / store page feasibility boundary.
+
+This slice does not add SteamDB support, third-party source support, source
+adapters/connectors, crawler behavior, URL fetching, URL validation, source
+freshness tracking, source credibility scoring, source ranking, input quality
+scoring, upload diagnostics, validation scoring, acceptance scoring, dataset
+readiness scoring, packet import/parsing/validation, provider expansion,
+analyzer changes, report output changes, JSON export shape changes, JSON schema
 changes, persistence, backend/API behavior, production deployment, or tests.
 The current JSON schema remains `3c.3`.
 

@@ -47,8 +47,9 @@ checklist. A future source family should pass this checklist before it is
 accepted for feasibility planning, connector design, assisted collection,
 crawler/scraper discussion, or paid/API integration design. Phase 4A-A3
 uses this checklist as the first Steam / store page source-family
-feasibility application, without turning checklist answers into runtime
-schema, scoring, diagnostics, connector execution, crawler behavior, or
+feasibility application, and Phase 4A-A4 uses it for SteamDB / third-party
+Steam-derived source-family feasibility. Neither turns checklist answers into
+runtime schema, scoring, diagnostics, connector execution, crawler behavior, or
 source collection.
 
 ## Relationship to current runtime
@@ -307,6 +308,7 @@ is accepted, review documentation impact for:
 - `docs/phase4_data_source_strategy.md`
 - `docs/source_connector_contract.md`
 - `docs/source_family_steam_store_feasibility.md`
+- `docs/source_family_steamdb_third_party_feasibility.md`
 - `docs/phase3_acceptance_framework.md`
 - Any new source-family feasibility docs.
 

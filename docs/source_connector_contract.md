@@ -28,8 +28,9 @@ alias or shorthand for `Phase 4A-A0`.
 
 This document is the Phase 4A-A1 source-intake planning slice. Phase 4A-A2
 follows it with a source-specific readiness checklist for future feasibility
-and approval gates, and Phase 4A-A3 applies those planning layers to
-Steam / store page source-family feasibility.
+and approval gates, Phase 4A-A3 applies those planning layers to Steam / store
+page source-family feasibility, and Phase 4A-A4 applies them to SteamDB /
+third-party Steam-derived source-family feasibility.
 
 ## Relationship to Phase 4-A0
 
@@ -64,6 +65,17 @@ and compliance boundaries to evaluate Steam / store pages without adding
 runtime connector behavior, crawler behavior, URL fetching, URL validation,
 source freshness tracking, scoring, diagnostics, report changes, JSON/schema
 changes, or runtime behavior.
+
+## Relationship to Phase 4A-A4 SteamDB / third-party Steam-derived source family feasibility
+
+[SteamDB / third-party Steam-derived source family feasibility](source_family_steamdb_third_party_feasibility.md)
+applies this same contract-policy layer to SteamDB and other third-party /
+derived Steam source candidates. It keeps third-party estimates, paid dashboard
+signals, concurrency proxies, ranking signals, and derived metadata in
+planning-only review context without adding SteamDB support, third-party source
+support, runtime connector behavior, crawler behavior, URL fetching, URL
+validation, source freshness tracking, scoring, diagnostics, report changes,
+JSON/schema changes, or runtime behavior.
 
 ## Relationship to current runtime
 
