@@ -48,11 +48,14 @@ SteamKit-style SDK/network-interoperability candidates. The
 is optional planning context for future productionization boundaries. The
 [Phase 4B-A2 local project persistence planning](local_project_persistence_planning.md)
 is optional planning context for future local single-user persistence
-boundaries; none of these Phase 4 docs are crawler execution, source
-connectors, SteamDB support, third-party source support, official Steam API
-support, SteamKit support, API key handling, SDK dependencies, network behavior,
-Steam API integration, URL fetching/validation, scoring, diagnostics,
-persistence, backend/API, production deployment, or runtime behavior. The
+boundaries, and the
+[Phase 4B-A3 local persistence implementation readiness checklist](local_persistence_implementation_readiness_checklist.md)
+is optional planning context for future local storage design review; none of
+these Phase 4 docs are crawler execution, source connectors, SteamDB support,
+third-party source support, official Steam API support, SteamKit support, API
+key handling, SDK dependencies, network behavior, Steam API integration, URL
+fetching/validation, scoring, diagnostics, persistence, backend/API, production
+deployment, or runtime behavior. The
 [Phase 3 acceptance framework](phase3_acceptance_framework.md) is another
 optional planning reference for future reviewers; it is not runtime behavior or
 a scoring product.
@@ -120,7 +123,9 @@ a scoring product.
   deployment, secrets/privacy, schema/export, testing, and documentation gates.
   Phase 4B-A2 narrows the persistence portion into local single-user retained
   object, privacy, deletion, schema/export, testing, and documentation planning
-  without adding current runtime behavior.
+  without adding current runtime behavior. Phase 4B-A3 turns that persistence
+  planning into a storage-design readiness checklist for future implementation
+  scoping, still without adding current runtime behavior.
 
 ## Productization direction
 
@@ -138,10 +143,11 @@ Steam-derived source-family feasibility planning only, Phase 4A-A5 documents
 a source compliance casebook / source-family feasibility template only, and
 Phase 4A-A6 documents official Steam API / SteamKit source-family feasibility
 planning only, Phase 4B-A0 documents productionization architecture boundary
-planning only, and Phase 4B-A2 documents local single-user project persistence
-planning only; none approves or implements collectors, official Steam API
-support, SteamKit support, API key handling, SDK dependencies, network behavior,
-persistence, backend/API behavior, or deployment.
+planning only, Phase 4B-A2 documents local single-user project persistence
+planning only, and Phase 4B-A3 documents local persistence implementation
+readiness planning only; none approves or implements collectors, official Steam
+API support, SteamKit support, API key handling, SDK dependencies, network
+behavior, persistence, backend/API behavior, or deployment.
 
 ## Key trade-off to explain
 

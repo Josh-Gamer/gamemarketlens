@@ -98,6 +98,10 @@ secrets/privacy, schema/export, testing, and documentation gates.
 defines Phase 4B-A2 local single-user project persistence planning for future
 retained objects, privacy, retention/deletion, schema/export, testing, and
 documentation gates.
+[docs/local_persistence_implementation_readiness_checklist.md](local_persistence_implementation_readiness_checklist.md)
+defines Phase 4B-A3 local persistence implementation readiness planning for
+future storage design, storage root/path policy, retained object policy,
+deletion behavior, schema/export impact, testing, and documentation gates.
 These docs are not shown in the runtime workflow because the current app does
 not execute crawlers, connectors, Steam API integration, SteamKit integration,
 API key handling, SDK dependencies, network behavior, URL fetching, or URL
@@ -358,8 +362,9 @@ documentation, Phase 4A-A4 SteamDB / third-party Steam-derived source-family
 feasibility documentation, Phase 4A-A5 source compliance casebook /
 source-family feasibility template documentation, Phase 4A-A6 official Steam
 API / SteamKit source-family feasibility documentation, Phase 4B-A0
-productionization architecture boundary documentation, and Phase 4B-A2 local
-project persistence planning documentation are planning artifacts,
+productionization architecture boundary documentation, Phase 4B-A2 local
+project persistence planning documentation, and Phase 4B-A3 local persistence
+implementation readiness checklist documentation are planning artifacts,
 not new runtime input, validation,
 scoring, diagnostics, packet workflow execution, connector execution, crawler
 execution, official Steam API support, SteamKit support, API key handling, SDK

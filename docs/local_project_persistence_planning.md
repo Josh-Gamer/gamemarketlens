@@ -29,6 +29,19 @@ local single-user planning document. Phase 4B-A0 remains the broader
 architecture boundary. Phase 4B-A2 is persistence-specific planning and does not
 approve any storage implementation.
 
+## Relationship to Phase 4B-A3 implementation readiness checklist
+
+[Phase 4B-A3 local persistence implementation readiness checklist](local_persistence_implementation_readiness_checklist.md)
+turns this planning document into a practical pre-implementation gate for a
+future local single-user persistence slice. It asks future reviewers to check
+storage choice, storage root and path policy, retained objects, copied-input
+policy, run history, review/exclusion state boundaries, deletion behavior,
+schema/export impact, tests, and documentation readiness.
+
+Phase 4B-A3 is still planning only. It does not approve storage implementation,
+project save/load behavior, Streamlit project management, CLI project commands,
+or any runtime persistence behavior.
+
 ## Relationship to current runtime
 
 Current runtime behavior still supports:
@@ -209,6 +222,7 @@ branch. At minimum, review:
 - `docs/phase3_planning.md`.
 - `docs/phase3_acceptance_framework.md`.
 - `docs/productionization_architecture_boundary.md`.
+- `docs/local_persistence_implementation_readiness_checklist.md`.
 - `docs/sample_report.md` if report output changes.
 
 Documentation that references this Phase 4B-A2 planning document must not claim

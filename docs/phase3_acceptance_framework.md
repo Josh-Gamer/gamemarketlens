@@ -70,8 +70,9 @@ intact:
   behavior, URL fetching, URL validation, source freshness tracking, source
   scoring, diagnostics, persistence, backend/API behavior, deployment, report
   changes, or JSON/schema behavior.
-- Phase 4B-A0 productionization architecture boundary planning and Phase 4B-A2
-  local project persistence planning remaining docs-only context, not current
+- Phase 4B-A0 productionization architecture boundary planning, Phase 4B-A2
+  local project persistence planning, and Phase 4B-A3 local persistence
+  implementation readiness checklist remaining docs-only context, not current
   persistence, storage, backend/API behavior, deployment, report changes, or
   JSON/schema behavior.
 
@@ -429,6 +430,20 @@ Do not treat the planning document as current project persistence, storage,
 project save/load behavior, Streamlit project management, CLI project commands,
 backend/API behavior, report output behavior, JSON/schema behavior, or runtime
 behavior.
+
+## Relationship to Phase 4B-A3 local persistence implementation readiness
+
+Phase 4B-A3 defines the local persistence implementation readiness checklist in
+`docs/local_persistence_implementation_readiness_checklist.md`. Use it when
+reviewing whether a future local single-user persistence implementation is ready
+to be scoped, deferred, or rescoped.
+
+The checklist should keep future storage design, storage root policy, copied
+input policy, retained object policy, deletion behavior, schema/export impact,
+testing readiness, and documentation readiness separate from current runtime
+behavior. Do not treat it as project persistence, storage, project save/load
+behavior, Streamlit project management, CLI project commands, report output
+behavior, JSON/schema behavior, diagnostics, scoring, or runtime behavior.
 
 ## Relationship to Phase 3B-A1 manual research packet format
 
