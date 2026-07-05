@@ -989,8 +989,18 @@ Bundled follow-through must still preserve the usual constraints:
   fetching/validation, source freshness tracking, scoring, diagnostics, packet
   import/parsing/validation, provider expansion, runtime/upload templates,
   screenshots, example packs, or tags. JSON schema remains `3c.3`; mock remains
-  the default. Phase 4B-A2 does not approve a runtime persistence
-  implementation or any other runtime implementation slice.
+  the default. Phase 4B-A2 implementation/docs commit:
+  `587566418096e01ad110fd462bb2d48b2c66a972`. Phase 4B-A2 has been
+  fast-forward merged into `main`; merge result:
+  `Updating 86c4125..5875664` / `Fast-forward`. It has been pushed to
+  `origin/main`; first push result: `86c4125..5875664 main -> main`.
+  After the first push, local `main`, local `origin/main`, and remote
+  `origin/main` all pointed to `587566418096e01ad110fd462bb2d48b2c66a972`
+  before this docs/status correction commit. No Phase 4B-A2 tag has been
+  created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
+  moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`. Phase
+  4B-A2 does not approve a runtime persistence implementation or any other
+  runtime implementation slice.
 
 ## Current approved next slice
 
