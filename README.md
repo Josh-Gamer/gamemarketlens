@@ -58,27 +58,30 @@ collection is performed.
 - **Delivery discipline:** mock mode works without credentials; optional OpenAI
   is limited to competitor summaries; automated tests stay offline.
 - **Product direction:** the project is not locked permanently as a
-  portfolio-only demo, but the current runtime remains bounded, offline, and
-  manually supplied. Future crawler architecture, source adapters, source
-  freshness tracking, persistence, backend/API separation, and production
-  deployment are roadmap directions only. Phase 4-A0 adds docs-only data
-  source strategy planning, Phase 4A-A1 adds docs-only source connector
-  contract and source collection policy planning, Phase 4A-A2 adds a docs-only
-  source-specific readiness checklist, Phase 4A-A3 adds docs-only Steam /
-  store page source-family feasibility planning, Phase 4A-A4 adds docs-only
-  SteamDB / third-party Steam-derived source-family feasibility planning, and
-  Phase 4A-A5 adds a docs-only source compliance casebook / source-family
-  feasibility template refinement. Phase 4A-A6 adds docs-only official Steam
-  API / SteamKit source-family feasibility planning. Phase 4B-A0 adds docs-only
-  productionization architecture boundary planning for future persistence,
-  backend/API, source-intake, and deployment layers, without changing the
-  current runtime. Phase 4B-A2 adds docs-only local single-user project
-  persistence planning for future retained objects, privacy, deletion,
-  schema/export, testing, and documentation gates, and Phase 4B-A3 adds a
-  docs-only local persistence implementation readiness checklist. Phase 4B-A4
-  adds a docs-only local persistence storage design decision that recommends
-  reference-only filesystem JSON as the first future implementation candidate,
-  without adding current persistence behavior.
+  portfolio-only demo, but the current user-facing runtime remains bounded,
+  offline, and manually supplied. Future crawler architecture, source adapters,
+  source freshness tracking, user-facing project persistence, backend/API
+  separation, and production deployment are roadmap directions only. Phase
+  4-A0 adds docs-only data source strategy planning, Phase 4A-A1 adds docs-only
+  source connector contract and source collection policy planning, Phase
+  4A-A2 adds a docs-only source-specific readiness checklist, Phase 4A-A3 adds
+  docs-only Steam / store page source-family feasibility planning, Phase
+  4A-A4 adds docs-only SteamDB / third-party Steam-derived source-family
+  feasibility planning, and Phase 4A-A5 adds a docs-only source compliance
+  casebook / source-family feasibility template refinement. Phase 4A-A6 adds
+  docs-only official Steam API / SteamKit source-family feasibility planning.
+  Phase 4B-A0 adds docs-only productionization architecture boundary planning
+  for future persistence, backend/API, source-intake, and deployment layers,
+  without changing the current runtime. Phase 4B-A2 adds docs-only local
+  single-user project persistence planning for future retained objects, privacy,
+  deletion, schema/export, testing, and documentation gates, and Phase 4B-A3
+  adds a docs-only local persistence implementation readiness checklist. Phase
+  4B-A4 adds a docs-only local persistence storage design decision that
+  recommends reference-only filesystem JSON as the first future implementation
+  candidate. Phase 4B-B1 implements only the minimal internal reference-only
+  filesystem JSON storage foundation; it does not add Streamlit or CLI
+  save/load behavior, project management UX, report changes, or JSON/schema
+  changes.
 
 ## Demo
 
@@ -170,20 +173,19 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   runtime behavior.
 - [Review the Phase 4B-A2 local project persistence planning](docs/local_project_persistence_planning.md)
   as optional planning context for future local single-user persistence
-  boundaries. It is not current project persistence, storage, project
-  save/load behavior, Streamlit project management, CLI project commands,
-  report changes, JSON/schema changes, or runtime behavior.
+  boundaries. By itself it is not Streamlit/CLI project persistence, project
+  save/load behavior, project management UX, report changes, JSON/schema
+  changes, or backend/API behavior.
 - [Review the Phase 4B-A3 local persistence implementation readiness checklist](docs/local_persistence_implementation_readiness_checklist.md)
-  as optional planning context for future local storage design review. It is not
-  current project persistence, storage, project save/load behavior, Streamlit
-  project management, CLI project commands, report changes, JSON/schema changes,
-  or runtime behavior.
+  as optional planning context for local storage design review. By itself it is
+  not Streamlit/CLI project persistence, project save/load behavior, project
+  management UX, report changes, JSON/schema changes, or backend/API behavior.
 - [Review the Phase 4B-A4 local persistence storage design decision](docs/local_persistence_storage_design_decision.md)
-  as optional planning context for the recommended first future local storage
-  shape. It is not current project persistence, storage implementation,
-  filesystem JSON code, SQLite, project save/load behavior, Streamlit project
-  management, CLI project commands, report changes, JSON/schema changes, or
-  runtime behavior.
+  as optional planning context for the first local storage shape that Phase
+  4B-B1 now implements only as internal reference-only infrastructure. It is not
+  Streamlit or CLI project persistence, project save/load behavior, project
+  management UX, SQLite, report changes, JSON/schema changes, or backend/API
+  behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   as planning/review context. It is not current runtime behavior or a scoring
   product.
@@ -263,21 +265,20 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
 - [Review the Phase 4B-A2 local project persistence planning](docs/local_project_persistence_planning.md)
   for docs-only planning about future local single-user project persistence
   object boundaries, retention/deletion, privacy, schema/export gates, testing,
-  and documentation gates. This does not add storage, project save/load
-  behavior, Streamlit project management, CLI project commands, report changes,
-  JSON/schema changes, or runtime behavior.
+  and documentation gates. By itself this does not add Streamlit/CLI project
+  persistence, project save/load behavior, project management UX, report
+  changes, JSON/schema changes, or backend/API behavior.
 - [Review the Phase 4B-A3 local persistence implementation readiness checklist](docs/local_persistence_implementation_readiness_checklist.md)
-  for docs-only readiness questions about future local storage design, retained
+  for docs-only readiness questions about local storage design, retained
   objects, copied-input policy, deletion, schema/export gates, tests, and docs.
-  This does not add storage, project save/load behavior, Streamlit project
-  management, CLI project commands, report changes, JSON/schema changes, or
-  runtime behavior.
+  By itself this does not add Streamlit/CLI project persistence, project
+  save/load behavior, project management UX, report changes, JSON/schema
+  changes, or backend/API behavior.
 - [Review the Phase 4B-A4 local persistence storage design decision](docs/local_persistence_storage_design_decision.md)
-  for docs-only decision context that recommends a future reference-only
-  filesystem JSON storage candidate. This does not add filesystem JSON code,
-  SQLite, storage manifests, project save/load behavior, Streamlit project
-  management, CLI project commands, report changes, JSON/schema changes, or
-  runtime behavior.
+  for the decision context behind Phase 4B-B1's internal reference-only
+  filesystem JSON storage foundation. This does not add SQLite, project
+  save/load behavior, Streamlit project management, CLI project commands,
+  report changes, JSON/schema changes, or backend/API behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   for the Phase 3B-A2 docs-only reviewer checklist. This is planning/review
   only; it does not change report output, JSON schema, provider behavior, or
@@ -291,11 +292,12 @@ Market Intelligence / Research Agent without weakening the current evidence
 contract.
 
 Future source adapters, crawler architecture, source freshness tracking,
-persistence, backend/API separation, and production deployment are roadmap and
-planning directions only. They are not current runtime capabilities, and each
-future runtime step still requires a separately approved vertical slice.
-Crawler, production, persistence, or connector work must first go through
-planning, architecture, and compliance-boundary review before implementation.
+full user-facing project persistence, backend/API separation, and production
+deployment remain roadmap and planning directions. Phase 4B-B1 now provides the
+first narrow internal storage foundation for explicit-root project manifests and
+run records, but broader persistence, project management, crawler, connector,
+production, backend/API, or deployment work still requires separately approved
+vertical slices after planning, architecture, and compliance-boundary review.
 The Phase 4-A0 data source strategy, Phase 4A-A1 source connector contract and
 collection policy, Phase 4A-A2 readiness checklist, Phase 4A-A3 Steam / store
 page source-family feasibility document, Phase 4A-A4 SteamDB / third-party
@@ -304,11 +306,10 @@ compliance casebook / source-family feasibility template, Phase 4A-A6 official
 Steam API / SteamKit source-family feasibility, and Phase 4B-A0
 productionization architecture boundary are part of that planning path. Phase
 4B-A2 local project persistence planning narrows the future persistence part of
-that boundary into a local single-user planning artifact, and Phase 4B-A3 turns
-that persistence planning into a storage-design readiness checklist. Phase
-4B-A4 records the storage design decision and first future implementation-scope
-proposal; these docs do not approve or implement source collection,
-persistence, backend/API behavior, deployment, or runtime behavior.
+that boundary into a local single-user planning artifact, Phase 4B-A3 turns
+that persistence planning into a storage-design readiness checklist, and Phase
+4B-A4 records the storage design decision that Phase 4B-B1 implements only as
+internal reference-only infrastructure.
 
 ## Features
 
@@ -353,11 +354,15 @@ persistence, backend/API behavior, deployment, or runtime behavior.
   `evidence_audit`, and `source_register`.
 - Provides a thin CLI for named example-pack discovery/runs and existing
   sample/custom runs over the same application service.
+- Includes a minimal internal storage package for explicit-root project
+  manifests and run records with reference-only input retention.
 - Keeps automated tests offline, including fake-client tests for the optional
   OpenAI adapter.
 
 The UI does not provide project persistence or full project management. The CLI
-is intentionally non-interactive and only writes Markdown and JSON outputs.
+is intentionally non-interactive and only writes Markdown and JSON outputs. The
+internal storage foundation is not wired into Streamlit or CLI save/load
+controls.
 
 ## Workflow
 
@@ -578,12 +583,14 @@ ranking, upload diagnostics, validation scoring, or dataset readiness
 assessment. The custom upload templates are starter-format helpers only, not
 validation reports or dataset quality assessment.
 
-The current runtime intentionally excludes LangGraph, LangChain, LlamaIndex,
-vector databases, FastAPI, Docker, live scraping, crawler execution, source
-adapters, source freshness tracking, input quality scoring, full strategy
+The current user-facing runtime intentionally excludes LangGraph, LangChain,
+LlamaIndex, vector databases, FastAPI, Docker, live scraping, crawler execution,
+source adapters, source freshness tracking, input quality scoring, full strategy
 recommendations, GTM strategy, localization advice, market sizing, production
-deployment, persistence, background jobs, and multi-user authentication. Those
-are not current runtime capabilities. Some may be considered only as future
+deployment, project save/load UX, background jobs, and multi-user
+authentication. Those are not current runtime capabilities. The Phase 4B-B1
+storage foundation is internal infrastructure only and does not add Streamlit or
+CLI project management. Broader capabilities may be considered only as future
 roadmap directions after separate planning, architecture, and compliance
 boundary work.
 The manual research packet format contract is a planning/template document for
@@ -642,21 +649,21 @@ connectors, network behavior, URL fetching, URL validation, source freshness
 tracking, source scoring, diagnostics, report changes, JSON/schema changes,
 provider changes, analyzer changes, or runtime behavior.
 The Phase 4B-A2 local project persistence planning document is planning-only
-context for future local single-user persistence boundaries; it does not add
-project persistence, storage, project save/load behavior, Streamlit project
-management, CLI project commands, report changes, JSON/schema changes, provider
-changes, analyzer changes, or runtime behavior.
+context for future local single-user persistence boundaries; by itself it does
+not add Streamlit/CLI project persistence, project save/load behavior, project
+management UX, report changes, JSON/schema changes, provider changes, analyzer
+changes, or backend/API behavior.
 The Phase 4B-A3 local persistence implementation readiness checklist is
-planning-only context for future local storage design review; it does not add
-project persistence, storage, project save/load behavior, Streamlit project
-management, CLI project commands, report changes, JSON/schema changes, provider
-changes, analyzer changes, tests, or runtime behavior.
+planning-only context for local storage design review; by itself it does not add
+Streamlit/CLI project persistence, project save/load behavior, project
+management UX, report changes, JSON/schema changes, provider changes, analyzer
+changes, or backend/API behavior.
 The Phase 4B-A4 local persistence storage design decision is planning-only
-context for a future reference-only filesystem JSON storage candidate; it does
-not add project persistence, storage implementation, filesystem JSON code,
-SQLite, project save/load behavior, Streamlit project management, CLI project
-commands, report changes, JSON/schema changes, provider changes, analyzer
-changes, tests, or runtime behavior.
+context for the reference-only filesystem JSON candidate that Phase 4B-B1 now
+implements as a minimal internal storage foundation. Phase 4B-B1 does not add
+Streamlit project management, CLI project commands, project save/load UX, copied
+raw inputs, report changes, JSON/schema changes, provider changes, or analyzer
+changes.
 The Phase 3 acceptance framework is also planning/review-only; it does not add
 runtime scoring, diagnostics, report output, provider behavior, analyzer
 behavior, or JSON schema changes.

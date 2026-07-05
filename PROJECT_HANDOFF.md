@@ -722,26 +722,52 @@ Completed milestones:
   recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`. Phase 4B-A4 does not approve a runtime persistence
   implementation or any other runtime implementation slice.
+- **Phase 4B-B1:** implemented in the current working tree on 2026-07-05 as the
+  explicitly approved minimal reference-only filesystem JSON storage foundation.
+  It adds `src/game_market_intel/storage/__init__.py`,
+  `src/game_market_intel/storage/errors.py`,
+  `src/game_market_intel/storage/models.py`,
+  `src/game_market_intel/storage/local_json.py`, and
+  `tests/unit/test_local_json_storage.py`. The storage records are internal
+  manifest/run version `1` records, separate from public JSON schema `3c.3`, and
+  support explicit-root project manifest create/read/delete plus storage-internal
+  run add/read/delete with atomic JSON writes, reference-only input retention,
+  safe `analysis_trace`-style metadata, malformed-record rejection, future-version
+  rejection, and path-safe storage errors. This slice keeps Markdown report
+  output, public JSON export shape/schema `3c.3`, Streamlit behavior, CLI
+  behavior, provider behavior, analyzer rules, example packs, source connectors,
+  crawlers, backend/API behavior, deployment, copied raw inputs, and tags
+  unchanged. Verification in this working tree passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, targeted
+  `python -m pytest tests/unit/test_local_json_storage.py` reporting 12 passed
+  tests, full `python -m pytest` reporting 112 passed tests after rerunning
+  pytest outside the Windows temp-directory sandbox permission issue, and
+  `git diff --check`. At this status point, no Phase 4B-B1 commit, merge, push,
+  or tag has been performed.
 
 ### Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-A4 unless
-explicitly approved later. Future runtime work must be scoped and explicitly
-approved before code changes begin. Keep the offline mock provider as the default
-and do not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI,
-Docker, live scraping, crawler execution, source adapters, source connectors,
-SteamDB support, third-party source support, official Steam API support,
-SteamKit support, API key handling, SDK dependencies, network behavior, Steam
-API integration, source freshness tracking, URL fetching, URL validation, source
+Phase 4B-B1 is the currently approved implementation slice and is limited to the
+minimal internal reference-only storage foundation described above. No broader
+runtime implementation slice is approved after Phase 4B-B1 unless explicitly
+approved later. Future runtime work must be scoped and explicitly approved
+before code changes begin. Keep the offline mock provider as the default and do
+not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI, Docker,
+live scraping, crawler execution, source adapters, source connectors, SteamDB
+support, third-party source support, official Steam API support, SteamKit
+support, API key handling, SDK dependencies, network behavior, Steam API
+integration, source freshness tracking, URL fetching, URL validation, source
 credibility scoring, source ranking, production deployment, multi-user auth,
-background jobs, persistence, input quality scoring, upload quality diagnostics,
-validation scoring, acceptance scoring, dataset readiness scoring, full strategy
-recommendations, GTM strategy, localization advice, market sizing, revenue
-forecasting, launch guidance, packet import, packet parsing, packet validation,
-provider expansion, analyzer changes, or other deferred capabilities. Future
-crawler, connector, persistence, backend/API, or production work must first go
-through planning, architecture, and compliance-boundary review before any
-implementation slice is approved.
+background jobs, Streamlit/CLI project management, copied raw input retention,
+input quality scoring, upload quality diagnostics, validation scoring,
+acceptance scoring, dataset readiness scoring, full strategy recommendations,
+GTM strategy, localization advice, market sizing, revenue forecasting, launch
+guidance, packet import, packet parsing, packet validation, provider expansion,
+analyzer changes, or other deferred capabilities. Future crawler, connector,
+broader persistence, backend/API, or production work must first go through
+planning, architecture, and compliance-boundary review before any implementation
+slice is approved.
 
 Known tags:
 
@@ -1049,7 +1075,8 @@ See [docs/architecture.md](docs/architecture.md) for the current runtime flow.
 The repository does not currently implement:
 
 - a full project editor or unbounded arbitrary input;
-- local project persistence;
+- Streamlit/CLI project save/load behavior, full project management, or durable
+  user-facing run history;
 - input quality scoring, upload quality diagnostics, or dataset readiness scoring;
 - full strategy recommendations, GTM strategy, localization advice, or market sizing;
 - live scraping or paid data integrations;
@@ -1089,18 +1116,18 @@ Do not describe proposed or deferred items as current capabilities.
   backend/API behavior, source connectors, crawler execution, deployment, or
   runtime behavior.
 - `docs/local_project_persistence_planning.md`: Phase 4B-A2 docs-only local
-  single-user project persistence planning context, not current persistence,
-  storage, project save/load behavior, Streamlit project management, CLI project
-  commands, backend/API behavior, or runtime behavior.
+  single-user project persistence planning context, not by itself Streamlit/CLI
+  project persistence, project save/load behavior, project management UX,
+  backend/API behavior, or public export behavior.
 - `docs/local_persistence_implementation_readiness_checklist.md`: Phase 4B-A3
-  docs-only local persistence implementation readiness checklist context, not
-  current persistence, storage, project save/load behavior, Streamlit project
-  management, CLI project commands, backend/API behavior, or runtime behavior.
+  docs-only local persistence implementation readiness checklist context, not by
+  itself Streamlit/CLI project persistence, project save/load behavior, project
+  management UX, backend/API behavior, or public export behavior.
 - `docs/local_persistence_storage_design_decision.md`: Phase 4B-A4 docs-only
-  local persistence storage design decision context, not current persistence,
-  storage implementation, filesystem JSON code, SQLite, project save/load
-  behavior, Streamlit project management, CLI project commands, backend/API
-  behavior, or runtime behavior.
+  local persistence storage design decision context that Phase 4B-B1 now
+  implements only as a minimal internal storage foundation, not project
+  save/load behavior, Streamlit project management, CLI project commands,
+  backend/API behavior, or public export behavior.
 - `docs/project-positioning.md`: interview framing, 60-second pitch, FAQ, and
   design trade-off framing.
 - `AGENTS.md`: contributor contract, architecture guardrails, and approval gate.

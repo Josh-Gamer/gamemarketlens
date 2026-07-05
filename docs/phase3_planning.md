@@ -20,8 +20,10 @@ Phase 4A-A6 adds docs-only official Steam API / SteamKit source-family
 feasibility planning, Phase 4B-A0 adds docs-only productionization architecture
 boundary planning, Phase 4B-A2 adds docs-only local single-user project
 persistence planning, Phase 4B-A3 adds a docs-only local persistence
-implementation readiness checklist, and Phase 4B-A4 adds a docs-only local
-persistence storage design decision. The current JSON schema is `3c.3`.
+implementation readiness checklist, Phase 4B-A4 adds a docs-only local
+persistence storage design decision, and Phase 4B-B1 adds the minimal internal
+reference-only filesystem JSON storage foundation. The current JSON schema is
+`3c.3`.
 
 The goal is to help future ChatGPT, Codex, and editor sessions reason about
 Phase 3 without confusing roadmap direction with current product behavior.
@@ -35,10 +37,12 @@ is not intended to be permanently limited to a portfolio-only artifact.
 The long-term product direction is to evolve toward a real Game Market
 Intelligence / Research Agent through separately approved, bounded future
 slices. Future crawler architecture, source adapters, source freshness tracking,
-persistence, backend/API separation, and production deployment are roadmap and
-planning directions only. They are not current runtime capabilities.
+full user-facing persistence, backend/API separation, and production deployment
+are roadmap and planning directions only. Phase 4B-B1 is the narrow exception
+for internal reference-only storage foundation work and does not add product
+persistence UX.
 
-Any future crawler, connector, persistence, backend/API, or production
+Any future crawler, connector, broader persistence, backend/API, or production
 deployment work must first go through planning, architecture, and compliance
 boundary review before implementation. No future runtime capability is approved
 by this roadmap alone.
@@ -565,6 +569,20 @@ output changes, JSON export shape changes, JSON schema changes, tests,
 runtime/upload templates, screenshots, example packs, tags, or runtime behavior.
 The current JSON schema remains `3c.3`.
 
+## Phase 4B-B1 minimal storage foundation slice
+
+Phase 4B-B1 is the approved minimal runtime/storage foundation follow-up to the
+Phase 4B-A4 decision record. It adds internal reference-only filesystem JSON
+storage models and a local repository for explicit-root project manifests and
+storage-internal run records. It keeps storage manifest/run versions separate
+from public JSON export schema `3c.3`.
+
+This slice does not add Streamlit project management, CLI project commands,
+project save/load UX, durable user-facing run history, copied raw inputs,
+generated export snapshots, source connectors, crawlers, backend/API behavior,
+deployment, report output changes, JSON export shape changes, JSON schema
+changes, provider expansion, or analyzer changes.
+
 ## Explicit non-goals
 
 Phase 3 planning continues to exclude these items from the current runtime:
@@ -587,7 +605,7 @@ Phase 3 planning continues to exclude these items from the current runtime:
 - Production deployment.
 - Multi-user auth.
 - Background jobs.
-- Persistence.
+- User-facing project persistence beyond the internal Phase 4B-B1 foundation.
 - Input quality scoring.
 - Upload diagnostics.
 - Dataset readiness scoring.
@@ -662,8 +680,9 @@ performs live research, representative market sizing, launch guidance, source
 freshness tracking, persistence, or production-grade workflow management.
 Phase 4B-A2 adds local project persistence planning context only, Phase
 4B-A3 adds local persistence implementation readiness checklist context only,
-and Phase 4B-A4 adds local persistence storage design decision context only;
-none moves the tag or adds current project persistence.
+Phase 4B-A4 adds local persistence storage design decision context only, and
+Phase 4B-B1 adds internal storage foundation code only; none moves the tag or
+adds Streamlit/CLI project persistence.
 
 The safest Phase 3 direction is additive and bounded: improve the manual
 research-packet decision framework and productization roadmap around the

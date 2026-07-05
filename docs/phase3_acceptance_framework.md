@@ -23,11 +23,12 @@ or dataset readiness assessment. It is not a scoring product and does not
 approve any deferred Phase 3 capability by documenting how future work should be
 accepted.
 
-The current runtime remains the existing Hades and Trails example-pack paths,
-bounded custom competitor CSV with optional source-type metadata plus feedback
-TXT/CSV inputs, deterministic mock-default analysis, optional
-OpenAI competitor-summary provider, Markdown report output, and JSON schema
-`3c.3`.
+The current user-facing runtime remains the existing Hades and Trails
+example-pack paths, bounded custom competitor CSV with optional source-type
+metadata plus feedback TXT/CSV inputs, deterministic mock-default analysis,
+optional OpenAI competitor-summary provider, Markdown report output, and JSON
+schema `3c.3`. Phase 4B-B1 adds only an internal reference-only storage
+foundation and does not change those report/export contracts.
 
 ## What this framework evaluates
 
@@ -73,8 +74,10 @@ intact:
 - Phase 4B-A0 productionization architecture boundary planning, Phase 4B-A2
   local project persistence planning, Phase 4B-A3 local persistence
   implementation readiness checklist, and Phase 4B-A4 local persistence storage
-  design decision remaining docs-only context, not current persistence, storage,
-  backend/API behavior, deployment, report changes, or JSON/schema behavior.
+  design decision remaining docs-only context. Phase 4B-B1 is the narrow
+  approved internal storage foundation follow-up, not Streamlit/CLI project
+  management, backend/API behavior, deployment, report changes, or JSON/schema
+  behavior.
 
 ## Acceptance checklist for future slices
 
@@ -203,8 +206,9 @@ part of a separately approved runtime slice:
 - Manual research packet documentation remains planning/template-only.
 
 Do not accept a slice that silently adds packet import, parsing, validation,
-diagnostics, scoring, live collection, provider expansion, persistence, or
-production infrastructure under the name of acceptance hardening.
+diagnostics, scoring, live collection, provider expansion, broader/user-facing
+persistence, or production infrastructure under the name of acceptance
+hardening.
 
 ## Documentation update checks
 
@@ -298,7 +302,7 @@ This framework does not add or approve:
 - FastAPI.
 - Docker.
 - Production deployment.
-- Persistence.
+- User-facing persistence beyond the internal Phase 4B-B1 foundation.
 - Background jobs.
 - Multi-user auth.
 - GTM strategy.
@@ -426,10 +430,10 @@ input references, normalized evidence snapshots, generated export snapshots,
 run history, safe `analysis_trace`, review states, exclusion states, retention,
 deletion, privacy, storage manifests, or schema/export impact.
 
-Do not treat the planning document as current project persistence, storage,
-project save/load behavior, Streamlit project management, CLI project commands,
-backend/API behavior, report output behavior, JSON/schema behavior, or runtime
-behavior.
+Do not treat the planning document as current project save/load behavior,
+Streamlit project management, CLI project commands, backend/API behavior, report
+output behavior, JSON/schema behavior, or runtime behavior. Phase 4B-B1 adds
+only the separate internal storage foundation.
 
 ## Relationship to Phase 4B-A3 local persistence implementation readiness
 
@@ -441,9 +445,10 @@ to be scoped, deferred, or rescoped.
 The checklist should keep future storage design, storage root policy, copied
 input policy, retained object policy, deletion behavior, schema/export impact,
 testing readiness, and documentation readiness separate from current runtime
-behavior. Do not treat it as project persistence, storage, project save/load
-behavior, Streamlit project management, CLI project commands, report output
-behavior, JSON/schema behavior, diagnostics, scoring, or runtime behavior.
+behavior. Do not treat it as project save/load behavior, Streamlit project
+management, CLI project commands, report output behavior, JSON/schema behavior,
+diagnostics, scoring, or runtime behavior. Phase 4B-B1 adds only the separate
+internal storage foundation.
 
 ## Relationship to Phase 4B-A4 local persistence storage design decision
 
@@ -452,11 +457,11 @@ Phase 4B-A4 defines the local persistence storage design decision in
 whether a future minimal local single-user persistence implementation is ready
 to be scoped around reference-only filesystem JSON.
 
-The decision record should stay storage-internal and planning-only. Do not treat
-it as current project persistence, storage implementation, filesystem JSON code,
-SQLite, project save/load behavior, Streamlit project management, CLI project
-commands, report output behavior, JSON/schema behavior, diagnostics, scoring,
-or runtime behavior.
+The decision record remains the storage-internal design rationale. Phase 4B-B1
+implements its minimal reference-only filesystem JSON foundation, but that must
+not be treated as project save/load behavior, Streamlit project management, CLI
+project commands, report output behavior, JSON/schema behavior, diagnostics,
+scoring, backend/API behavior, or production runtime.
 
 ## Relationship to Phase 3B-A1 manual research packet format
 

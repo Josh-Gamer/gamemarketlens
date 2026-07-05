@@ -1,0 +1,21 @@
+"""Path-safe storage exceptions for local project records."""
+
+
+class StorageError(RuntimeError):
+    """Base class for user-facing storage failures."""
+
+
+class StorageNotFoundError(StorageError):
+    """Raised when a requested project or run record is missing."""
+
+
+class StorageValidationError(StorageError):
+    """Raised when a storage record or identifier is malformed."""
+
+
+class StorageVersionError(StorageError):
+    """Raised when a storage record uses an unsupported version."""
+
+
+class StorageWriteError(StorageError):
+    """Raised when a storage write or delete operation fails."""

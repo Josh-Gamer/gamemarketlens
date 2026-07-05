@@ -6,26 +6,30 @@ This document is the Phase 4B-A4 docs-only planning slice for the local
 persistence storage design decision and implementation-scope proposal.
 
 It answers the Phase 4B-A3 implementation readiness checklist at design-decision
-level. It does not approve or implement runtime persistence, storage code,
-project save/load behavior, Streamlit project management, CLI project commands,
-backend/API behavior, source connectors, crawlers, URL fetching, diagnostics,
-provider expansion, analyzer changes, report output changes, JSON export shape
-changes, JSON schema changes, Python source changes, tests, screenshots,
-example packs, deployment, or tags.
+level. At Phase 4B-A4 completion, it did not approve or implement runtime
+persistence, storage code, project save/load behavior, Streamlit project
+management, CLI project commands, backend/API behavior, source connectors,
+crawlers, URL fetching, diagnostics, provider expansion, analyzer changes,
+report output changes, JSON export shape changes, JSON schema changes, Python
+source changes, tests, screenshots, example packs, deployment, or tags.
 
-The current runtime remains bounded, offline, manually supplied, and
+Phase 4B-B1 later implemented the separately approved subset of this decision:
+a minimal internal reference-only filesystem JSON storage foundation. The
+current user-facing runtime remains bounded, offline, manually supplied, and
 mock-default. It still runs through the existing Streamlit and CLI paths over
-the shared analysis service. The current public JSON schema remains `3c.3`.
+the shared analysis service, with no project save/load controls or CLI project
+commands. The current public JSON schema remains `3c.3`.
 
 ## Decision summary
 
 Phase 4B-A4 recommends local single-user filesystem JSON with input references
 only as the safest first future implementation candidate.
 
-This is a planning recommendation, not implementation approval. A future runtime
-slice still needs explicit approval before any storage code, `storage/` module,
-project repository, save/load behavior, Streamlit controls, CLI commands, tests,
-or export/schema changes are added.
+At Phase 4B-A4 completion this was a planning recommendation, not
+implementation approval. Phase 4B-B1 later provided that explicit approval only
+for the minimal internal `storage/` foundation. It did not approve project
+repository services, save/load behavior, Streamlit controls, CLI commands,
+copied raw inputs, generated export snapshots, or export/schema changes.
 
 | Option | Fit for first future slice | Main benefit | Main risk | Decision |
 | --- | --- | --- | --- | --- |
@@ -34,9 +38,10 @@ or export/schema changes are added.
 | Defer | Safest if no local resume/review workflow is ready to implement. | Avoids premature storage and privacy commitments. | Leaves current manual rerun workflow unchanged. | Do not defer scoping if the first slice stays reference-only and internal. |
 
 The recommended first storage shape is a local single-user project directory
-with storage-internal JSON manifests and run records. It should retain project
-metadata, user-supplied project context, and references to input files. It
-should not copy raw inputs by default.
+with storage-internal JSON manifests and run records. Phase 4B-B1 implements
+that first shape as internal infrastructure retaining project metadata,
+user-supplied project context, input references, safe run metadata, and safe
+`analysis_trace`-style metadata. It does not copy raw inputs.
 
 ## Why this decision fits the current product
 
@@ -55,14 +60,13 @@ custom CSV plus TXT, custom CSV plus CSV, Streamlit downloads, CLI output files,
 Markdown report shape, and JSON export schema `3c.3` remain the current runtime
 baseline.
 
-## First future runtime slice candidate
+## Phase 4B-B1 implementation follow-up
 
-A possible future Phase 4B-B1 implementation slice could be:
+Phase 4B-B1 implements the first approved subset of this decision as:
 
-`Minimal local project manifest and run record storage for one local user`.
+`Minimal reference-only filesystem JSON storage foundation`.
 
-That future slice should stay extremely small. Subject to separate approval, it
-may include:
+That slice stays extremely small. It includes:
 
 - an approved local storage root;
 - a storage-internal project manifest version;
@@ -70,16 +74,14 @@ may include:
 - user-supplied project context fields;
 - references to manually supplied competitor and feedback input files;
 - storage-internal run records with safe run metadata;
-- references to generated Markdown and JSON export files only if explicitly
-  approved for that slice;
-- offline tests for save/read/delete/failure behavior only if runtime storage is
-  approved.
+- no generated Markdown or JSON export snapshots;
+- offline tests for create/read/delete/failure behavior.
 
-The future slice must not include a full project editor, source connectors,
+Phase 4B-B1 does not include a full project editor, source connectors,
 backend/API behavior, Streamlit project manager, CLI `projects` commands,
 schema/export changes, copied raw inputs, review states, exclusion states,
 scoring, diagnostics, source ranking, packet import/parsing/validation, or
-deployment unless those items are separately approved.
+deployment. Those items still require separate approval.
 
 ## Storage root and path policy
 
@@ -331,19 +333,20 @@ docs in the same branch. At minimum, review:
 - `docs/local_persistence_storage_design_decision.md`;
 - `docs/sample_report.md` only if report output changes.
 
-Documentation must not claim current persistence, project save/load behavior,
-project management UI, CLI project commands, storage implementation, durable run
-history, backend/API behavior, deployment, or schema/export changes until those
-capabilities actually ship.
+Documentation must not claim Streamlit/CLI project persistence, project
+save/load behavior, project management UI, CLI project commands, copied raw
+input retention, durable user-facing run history, backend/API behavior,
+deployment, or schema/export changes until those capabilities actually ship.
 
 ## Approval outcome
 
 Suggested outcome: `Ready to scope a future minimal implementation slice only
 after explicit approval`.
 
-This outcome means the storage direction is bounded enough to discuss a future
-Phase 4B-B1 runtime slice. It does not approve that slice and does not approve
-any storage implementation in Phase 4B-A4.
+This outcome meant the storage direction was bounded enough to discuss a future
+Phase 4B-B1 runtime slice. It did not approve that slice and did not approve any
+storage implementation in Phase 4B-A4; Phase 4B-B1 was separately approved later
+for the minimal internal foundation only.
 
 The recommended future implementation should stay reference-only, filesystem
 JSON, storage-internal, local single-user, and wrapped around the existing

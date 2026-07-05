@@ -8,7 +8,10 @@ It translates the Phase 4B-A2 local project persistence planning document into a
 
 This document does not approve implementation. It does not add runtime persistence, storage, a project repository, project save/load behavior, Streamlit project management, CLI project commands, backend or API behavior, Markdown report changes, JSON export shape changes, JSON schema changes, Python source changes, tests, deployment configuration, source connectors, crawlers, URL fetching, URL validation, scoring, diagnostics, packet import, packet parsing, packet validation, provider expansion, analyzer changes, or tags.
 
-The current runtime remains bounded, offline, manually supplied, and based on the existing Streamlit and CLI paths. The current JSON schema remains `3c.3`. Mock remains the default provider.
+The current user-facing runtime remains bounded, offline, manually supplied,
+and based on the existing Streamlit and CLI paths. Phase 4B-B1 adds only an
+internal storage foundation used by code/tests; the current JSON schema remains
+`3c.3`. Mock remains the default provider.
 
 ## Relationship to Phase 4B-A0 and Phase 4B-A2
 
@@ -21,8 +24,12 @@ Phase 4B-A3 turns Phase 4B-A2 into an implementation-readiness and storage-desig
 [Phase 4B-A4 local persistence storage design decision](local_persistence_storage_design_decision.md)
 answers this checklist at design-decision level by recommending local
 single-user filesystem JSON with input references only as the safest first
-future implementation candidate. Phase 4B-A4 is still planning only. It does
+future implementation candidate. Phase 4B-A4 is still planning only. It did
 not approve storage code or runtime persistence behavior.
+
+Phase 4B-B1 later implements the separately approved minimal subset: an
+internal reference-only filesystem JSON storage foundation with explicit-root
+manifest/run records and no Streamlit/CLI save/load behavior.
 
 ## Current runtime baseline
 
@@ -37,14 +44,12 @@ Current runtime behavior supports:
 - Stable `cmp-*` and `fb-*` evidence IDs assigned during ingestion.
 - Mock-default provider behavior and optional OpenAI behavior limited to competitor-summary generation.
 
-Current runtime behavior does not include:
+Current user-facing runtime behavior does not include:
 
-- local project persistence;
-- project save/load;
-- a storage layer;
-- a project repository;
-- durable run history;
-- storage manifests;
+- Streamlit or CLI project save/load;
+- a project repository service;
+- durable user-facing run history;
+- copied raw input retention;
 - backend/API behavior;
 - source connectors;
 - crawlers;
@@ -229,7 +234,7 @@ Future persistence implementation should review and update affected docs in the 
 - `docs/local_persistence_storage_design_decision.md`.
 - `docs/sample_report.md` only if report output changes.
 
-Documentation must not claim current persistence, project save/load behavior, project management UI, durable run history, storage manifests, CLI project commands, backend/API behavior, or deployment until a separately approved runtime implementation actually ships that behavior.
+Documentation must not claim Streamlit/CLI project persistence, project save/load behavior, project management UI, durable user-facing run history, CLI project commands, backend/API behavior, or deployment until a separately approved runtime implementation actually ships that behavior.
 
 ## Approval decision outcomes
 

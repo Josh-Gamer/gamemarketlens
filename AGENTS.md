@@ -22,11 +22,13 @@ external services or collect live data.
 After approval, implement one vertical slice at a time and keep the application
 runnable after every slice.
 
-Long-term productization directions such as crawler architecture, source
-adapters, source freshness tracking, persistence, backend/API separation, and
-production deployment are roadmap/planning topics only. They are not current
-runtime capabilities, and they require separate planning, architecture, and
-compliance-boundary review before any implementation slice is approved.
+Broader long-term productization directions such as crawler architecture,
+source adapters, source freshness tracking, user-facing project persistence,
+backend/API separation, and production deployment remain roadmap/planning topics
+unless separately approved. Phase 4B-B1 is limited to an internal,
+reference-only filesystem JSON storage foundation; it is not Streamlit/CLI
+project management, project save/load UX, backend/API behavior, source
+collection, deployment, or a public export/schema change.
 
 ## Historical proposed MVP planning
 
@@ -1069,19 +1071,42 @@ Bundled follow-through must still preserve the usual constraints:
   Phase 4B-A4 does not approve a runtime persistence implementation or any
   other runtime implementation slice.
 
+- Phase 4B-B1 implemented in the current working tree on 2026-07-05 as the
+  explicitly approved minimal reference-only filesystem JSON storage foundation.
+  It adds `src/game_market_intel/storage/` with storage-internal manifest/run
+  version `1`, explicit local storage root handling, project manifest
+  create/read/delete, run add/read/delete, deterministic JSON formatting, atomic
+  writes inside the approved root, future-version rejection, malformed-record
+  rejection, and path-safe typed storage errors. It also adds
+  `tests/unit/test_local_json_storage.py` for offline storage coverage and public
+  JSON export boundary checks. Phase 4B-B1 keeps public JSON schema `3c.3`, mock
+  default provider behavior, Markdown report output, Streamlit behavior, CLI
+  behavior, analyzers, providers, example packs, source connectors, crawlers,
+  backend/API behavior, deployment, copied raw inputs, and tags unchanged.
+  Verification passed with `python -m ruff format --check .`,
+  `python -m ruff check .`, `python -m mypy src`, targeted
+  `python -m pytest tests/unit/test_local_json_storage.py` reporting 12 passed
+  tests, full `python -m pytest` reporting 112 passed tests after rerunning
+  pytest outside the Windows temp-directory sandbox permission issue, and
+  `git diff --check`. At this working-tree status point, no Phase 4B-B1 commit,
+  merge, push, or tag has been performed.
+
 ## Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-A4 unless
-explicitly approved later. Future runtime or implementation work must be scoped
-and explicitly approved before code changes begin. Keep the offline mock provider
-as the default and do not add LangGraph, LangChain, LlamaIndex, vector databases,
+Phase 4B-B1 is the currently approved implementation slice and is limited to the
+minimal internal reference-only storage foundation described above. No broader
+runtime implementation slice is approved after Phase 4B-B1 unless explicitly
+approved later. Future runtime or implementation work must be scoped and
+explicitly approved before code changes begin. Keep the offline mock provider as
+the default and do not add LangGraph, LangChain, LlamaIndex, vector databases,
 FastAPI, Docker, live scraping, crawler execution, source adapters, source
 connectors, SteamDB support, third-party source support, official Steam API
 support, SteamKit support, API key handling, SDK dependencies, network behavior,
 Steam API integration, source freshness tracking, URL fetching, URL validation,
 source credibility scoring, source ranking, production deployment, multi-user
-auth, background jobs, persistence, input quality scoring, upload quality
-diagnostics, validation scoring, acceptance scoring, dataset readiness scoring,
-full strategy recommendations, GTM strategy, localization advice, market sizing,
-revenue forecasting, launch guidance, packet import, packet parsing, packet
-validation, provider expansion, analyzer changes, or other deferred capabilities.
+auth, background jobs, Streamlit/CLI project management, copied raw input
+retention, input quality scoring, upload quality diagnostics, validation
+scoring, acceptance scoring, dataset readiness scoring, full strategy
+recommendations, GTM strategy, localization advice, market sizing, revenue
+forecasting, launch guidance, packet import, packet parsing, packet validation,
+provider expansion, analyzer changes, or other deferred capabilities.

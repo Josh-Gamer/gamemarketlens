@@ -198,15 +198,15 @@ Phase 4A-A6 official Steam API / SteamKit source family feasibility document,
 Phase 4B-A0 productionization architecture boundary document, Phase 4B-A2
 local project persistence planning document, Phase 4B-A3 local persistence
 implementation readiness checklist, and Phase 4B-A4 local persistence storage
-design decision are optional planning/review context. They do not change the
-current demo path and do not
-add Steam support, SteamDB support, third-party source support, official Steam
-API support, SteamKit support, API key handling, SDK dependencies, network
-behavior, source connectors, crawler execution, Steam API integration, URL
-fetching, URL validation, source freshness tracking, source scoring,
-diagnostics, persistence, storage implementation, filesystem JSON code,
-SQLite, project save/load behavior, backend/API behavior, deployment, report
-output, or JSON/schema behavior.
+design decision are optional planning/review context. Phase 4B-B1 adds an
+internal reference-only storage foundation, but it does not change the current
+demo path and does not add Steam support, SteamDB support, third-party source
+support, official Steam API support, SteamKit support, API key handling, SDK
+dependencies, network behavior, source connectors, crawler execution, Steam API
+integration, URL fetching, URL validation, source freshness tracking, source
+scoring, diagnostics, Streamlit/CLI project persistence, SQLite, project
+save/load behavior, backend/API behavior, deployment, report output, or
+JSON/schema behavior.
 
 The Phase 3 acceptance framework is also optional planning context. It does not
 change the current demo path and does not add acceptance scoring, diagnostics,
@@ -215,10 +215,10 @@ schema behavior.
 
 The current demo does not include LangGraph, LangChain, LlamaIndex, a vector
 database, FastAPI, Docker, live scraping, production deployment, multi-user
-auth, background jobs, project persistence, input quality scoring, upload
-diagnostics, dataset readiness scoring, GTM strategy, localization advice,
-market sizing, full strategy recommendations, launch guidance, or revenue
-forecasting.
+auth, background jobs, Streamlit/CLI project persistence, input quality scoring,
+upload diagnostics, dataset readiness scoring, GTM strategy, localization
+advice, market sizing, full strategy recommendations, launch guidance, or
+revenue forecasting.
 
 ## Interview talking points
 
@@ -252,8 +252,8 @@ Manual review checks:
 - README links to this walkthrough with `docs/demo_walkthrough.md`.
 - Walkthrough CLI commands match the README CLI usage.
 - The walkthrough does not imply live scraping, market sizing, GTM strategy,
-  localization advice, production deployment, current persistence, upload
-  diagnostics, or dataset readiness scoring.
+  localization advice, production deployment, Streamlit/CLI project persistence,
+  upload diagnostics, or dataset readiness scoring.
 - The research packet format contract is described as planning/template-only,
   not as current packet import or runtime behavior.
 - `PROJECT_HANDOFF.md` and `AGENTS.md` do not claim Phase 2T commit, merge,

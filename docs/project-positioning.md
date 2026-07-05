@@ -52,12 +52,13 @@ boundaries, and the
 [Phase 4B-A3 local persistence implementation readiness checklist](local_persistence_implementation_readiness_checklist.md)
 is optional planning context for future local storage design review, and the
 [Phase 4B-A4 local persistence storage design decision](local_persistence_storage_design_decision.md)
-is optional planning context for the recommended first future local storage
-shape; none of these Phase 4 docs are crawler execution, source connectors,
-SteamDB support, third-party source support, official Steam API support,
-SteamKit support, API key handling, SDK dependencies, network behavior, Steam
-API integration, URL fetching/validation, scoring, diagnostics, persistence,
-backend/API, production deployment, or runtime behavior. The
+is optional planning context for the recommended first local storage shape that
+Phase 4B-B1 now implements only as internal reference-only infrastructure; none
+of these Phase 4 docs are crawler execution, source connectors, SteamDB support,
+third-party source support, official Steam API support, SteamKit support, API
+key handling, SDK dependencies, network behavior, Steam API integration, URL
+fetching/validation, scoring, diagnostics, Streamlit/CLI project persistence,
+backend/API, production deployment, or public runtime behavior. The
 [Phase 3 acceptance framework](phase3_acceptance_framework.md) is another
 optional planning reference for future reviewers; it is not runtime behavior or
 a scoring product.
@@ -124,43 +125,46 @@ a scoring product.
   architecture boundaries for future persistence, backend/API, source-intake,
   deployment, secrets/privacy, schema/export, testing, and documentation gates.
   Phase 4B-A2 narrows the persistence portion into local single-user retained
-  object, privacy, deletion, schema/export, testing, and documentation planning
-  without adding current runtime behavior. Phase 4B-A3 turns that persistence
-  planning into a storage-design readiness checklist for future implementation
-  scoping, and Phase 4B-A4 records the reference-only filesystem JSON design
-  decision as planning context, still without adding current runtime behavior.
+  object, privacy, deletion, schema/export, testing, and documentation planning.
+  Phase 4B-A3 turns that persistence planning into a storage-design readiness
+  checklist, Phase 4B-A4 records the reference-only filesystem JSON decision,
+  and Phase 4B-B1 implements only the minimal internal storage foundation
+  without adding Streamlit/CLI project persistence or public export changes.
 
 ## Productization direction
 
-The current runtime remains bounded, offline, and based on manually supplied
-inputs. The project is not locked permanently as a portfolio-only demo, but
-future source adapters, crawler architecture, source freshness tracking,
-persistence, backend/API separation, and production deployment require separate
-planning, architecture, compliance-boundary review, and bounded implementation
-slices before they become runtime behavior. Phase 4-A0 documents source strategy
-planning only, Phase 4A-A1 documents source connector contract and collection
-policy planning only, Phase 4A-A2 documents source-specific readiness
-checklist planning only, Phase 4A-A3 documents Steam / store page source-family
-feasibility planning only, Phase 4A-A4 documents SteamDB / third-party
-Steam-derived source-family feasibility planning only, Phase 4A-A5 documents
-a source compliance casebook / source-family feasibility template only, and
-Phase 4A-A6 documents official Steam API / SteamKit source-family feasibility
-planning only, Phase 4B-A0 documents productionization architecture boundary
-planning only, Phase 4B-A2 documents local single-user project persistence
-planning only, Phase 4B-A3 documents local persistence implementation
-readiness planning only, and Phase 4B-A4 documents local persistence storage
-design decision planning only; none approves or implements collectors, official
-Steam API support, SteamKit support, API key handling, SDK dependencies, network
-behavior, persistence, backend/API behavior, or deployment.
+The current user-facing runtime remains bounded, offline, and based on manually
+supplied inputs. The project is not locked permanently as a portfolio-only demo,
+but future source adapters, crawler architecture, source freshness tracking,
+full user-facing persistence, backend/API separation, and production deployment
+require separate planning, architecture, compliance-boundary review, and bounded
+implementation slices before they become product behavior. Phase 4-A0 documents
+source strategy planning only, Phase 4A-A1 documents source connector contract
+and collection policy planning only, Phase 4A-A2 documents source-specific
+readiness checklist planning only, Phase 4A-A3 documents Steam / store page
+source-family feasibility planning only, Phase 4A-A4 documents SteamDB /
+third-party Steam-derived source-family feasibility planning only, Phase 4A-A5
+documents a source compliance casebook / source-family feasibility template
+only, and Phase 4A-A6 documents official Steam API / SteamKit source-family
+feasibility planning only, Phase 4B-A0 documents productionization architecture
+boundary planning only, Phase 4B-A2 documents local single-user project
+persistence planning only, Phase 4B-A3 documents local persistence
+implementation readiness planning only, Phase 4B-A4 documents local persistence
+storage design decision planning only, and Phase 4B-B1 implements only the
+minimal internal storage foundation; none approves or implements collectors,
+official Steam API support, SteamKit support, API key handling, SDK dependencies,
+network behavior, Streamlit/CLI project persistence, backend/API behavior, or
+deployment.
 
 ## Key trade-off to explain
 
 The workflow deliberately uses plain Python orchestration and deterministic
 analysis rules. This keeps the current system easy to test and explain while
-validating the business workflow first. Frameworks, scraping, persistence, and
-production infrastructure remain future roadmap topics, not current runtime
-capabilities, because each would need its own planning and compliance boundary
-before implementation. The executive snapshot and recommendation candidates
+validating the business workflow first. Frameworks, scraping, full user-facing
+persistence, and production infrastructure remain future roadmap topics, not
+current runtime capabilities, because each would need its own planning and
+compliance boundary before implementation. The executive snapshot and
+recommendation candidates
 stay bounded: they are evidence-backed analysis/inference outputs, not GTM
 strategy, localization advice, market sizing, or guaranteed business
 recommendations.

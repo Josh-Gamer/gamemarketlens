@@ -49,9 +49,13 @@ answers the Phase 4B-A3 checklist at design-decision level. It recommends local
 single-user filesystem JSON with input references only as the safest first
 future implementation candidate.
 
-Phase 4B-A4 is still planning only. It does not approve storage implementation,
+Phase 4B-A4 is still planning only. It did not approve storage implementation,
 filesystem JSON code, SQLite, project save/load behavior, Streamlit project
 management, CLI project commands, or any runtime persistence behavior.
+
+Phase 4B-B1 later implements the separately approved minimal subset of this
+planning path: an internal reference-only filesystem JSON storage foundation
+with explicit-root manifest/run records and no Streamlit/CLI save/load behavior.
 
 ## Relationship to current runtime
 
@@ -71,14 +75,17 @@ Current runtime behavior still supports:
   competitor-summary generation.
 
 The current UI and CLI do not persist projects, expose a full project editor,
-save project records, load prior projects, maintain run history, manage review
-states, or store source-candidate material.
+save project records, load prior projects, maintain user-facing run history,
+manage review states, or store source-candidate material. Phase 4B-B1 adds only
+an internal storage foundation for code/tests.
 
 ## Future local single-user persistence intent
 
-A future local single-user persistence layer could make the current offline
-workflow easier to resume by saving approved project context, input references,
-generated outputs, and run history for one local user.
+A future user-facing local single-user persistence layer could make the
+current offline workflow easier to resume by wiring approved project context,
+input references, generated outputs, and run history into a reviewed UI or CLI
+workflow. Phase 4B-B1 is not that user-facing layer; it is only the internal
+storage foundation.
 
 That future layer should remain local-first and single-user unless a separate
 slice explicitly approves a broader product boundary. It should not introduce
@@ -238,9 +245,10 @@ branch. At minimum, review:
 - `docs/sample_report.md` if report output changes.
 
 Documentation that references this Phase 4B-A2 planning document must not claim
-current persistence, project save/load behavior, project management UI, project
-commands, storage manifests, or durable run history until a separate approved
-implementation slice actually ships that behavior.
+Streamlit/CLI project persistence, project save/load behavior, project
+management UI, project commands, copied raw input retention, or durable
+user-facing run history until a separate approved implementation slice actually
+ships that behavior.
 
 ## Approval decision
 

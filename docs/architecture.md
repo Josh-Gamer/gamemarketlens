@@ -37,8 +37,11 @@ optional `source_url` and `source_type` metadata while preserving the existing
 TXT path. Phase 3C-A2 adds a deterministic source register derived from already
 normalized competitor and player-feedback source metadata. Phase 3C-A4 adds
 optional competitor `source_type` metadata parity into normalized `cmp-*`
-records and the source register. The current JSON export schema is `3c.3`;
-provider scope and deterministic analyzer rules remain unchanged.
+records and the source register. Phase 4B-B1 adds a minimal internal
+reference-only filesystem JSON storage foundation for explicit-root project
+manifests and storage-internal run records; it is not wired to Streamlit or CLI
+project management. The current JSON export schema is `3c.3`; provider scope
+and deterministic analyzer rules remain unchanged.
 
 ## Phase 3 planning artifacts
 
@@ -105,15 +108,16 @@ deletion behavior, schema/export impact, testing, and documentation gates.
 [docs/local_persistence_storage_design_decision.md](local_persistence_storage_design_decision.md)
 defines Phase 4B-A4 local persistence storage design decision planning and
 recommends reference-only filesystem JSON as the first future implementation
-candidate without adding storage behavior.
-These docs are not shown in the runtime workflow because the current app does
-not execute crawlers, connectors, Steam API integration, SteamKit integration,
-API key handling, SDK dependencies, network behavior, URL fetching, or URL
-validation, and does not provide SteamDB support, third-party source support,
-official Steam API support, source compliance automation, source freshness
-tracking, source credibility scoring, source ranking, diagnostics, persistence,
-backend/API behavior, production deployment, report changes, JSON schema
-changes, provider changes, or analyzer changes.
+candidate. Phase 4B-B1 implements that first candidate only as an internal
+`storage/` package for explicit-root project manifests and run records.
+These planning docs are not shown in the runtime workflow because the current
+app does not execute crawlers, connectors, Steam API integration, SteamKit
+integration, API key handling, SDK dependencies, network behavior, URL fetching,
+or URL validation, and does not provide SteamDB support, third-party source
+support, official Steam API support, source compliance automation, source
+freshness tracking, source credibility scoring, source ranking, diagnostics,
+Streamlit/CLI project persistence, backend/API behavior, production deployment,
+report changes, JSON schema changes, provider changes, or analyzer changes.
 
 ## Why not a larger AI stack?
 
@@ -256,6 +260,7 @@ flowchart TD
 | `analysis/source_register.py` | Derive source-register rows from normalized competitor and feedback evidence source metadata |
 | `analysis/report.py` | Render cited Markdown from validated domain objects, including evidence audit and source register sections |
 | `analysis/export.py` | Build the explicit schema-versioned JSON export, including structured analysis trace, executive snapshot, evidence-audit rows, and source-register rows from validated outputs |
+| `storage/` | Store internal reference-only filesystem JSON project manifests and run records under an explicit local root; not part of Markdown or public JSON export |
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
 | `examples.py` | Define the small checked-in example-pack registry, stable CLI IDs, and shared-service routing |
 | `ui/streamlit_app.py` | Select example/custom input mode, expose custom upload starter template downloads, collect uploads, and display or download results |
@@ -345,8 +350,11 @@ analysis, deterministic recommendation-candidate analysis, deterministic
 executive-snapshot derivation, deterministic citation coverage rendering, deterministic source-register
 derivation, report rendering, export, provider selection, CLI sample/custom
 commands, CLI example-pack list/run commands, custom project context handling,
-and CLI error handling are tested without network access. The OpenAI adapter uses fake clients
-in tests. Streamlit smoke tests
+and CLI error handling are tested without network access. The internal storage
+foundation has offline tests for manifest/run round trips, deletion, malformed
+records, future-version rejection, write-failure wrapping, path-safe errors, and
+confirmation that storage records do not change public JSON schema `3c.3`. The
+OpenAI adapter uses fake clients in tests. Streamlit smoke tests
 exercise the Hades and Trails example-pack selector paths, custom upload mode,
 custom context fields, malformed uploads, the matrix display, the executive
 snapshot section, the opportunities/risks section, the recommendation-candidates
@@ -376,12 +384,13 @@ execution, official Steam API support, SteamKit support, API key handling, SDK
 dependencies, network behavior, URL fetching, URL validation, source freshness
 tracking, or source-collection surfaces.
 
-The current implementation does not include full project creation forms, local
-project persistence, full strategy recommendations, GTM strategy, localization
-advice, market sizing, input quality scoring, upload quality diagnostics,
-dataset readiness scoring, live scraping, a vector database, LangGraph,
-LangChain, LlamaIndex, FastAPI, Docker, background jobs, multi-user
-authentication, or production deployment. Template downloads are starter-format
-helpers only, not upload diagnostics, scoring, validation reports, or dataset
-readiness checks. Some appear in earlier MVP planning material, but they are not
-current runtime capabilities.
+The current implementation does not include full project creation forms,
+Streamlit or CLI project persistence, full project management, durable
+user-facing run history, copied raw input retention, full strategy
+recommendations, GTM strategy, localization advice, market sizing, input
+quality scoring, upload quality diagnostics, dataset readiness scoring, live
+scraping, a vector database, LangGraph, LangChain, LlamaIndex, FastAPI, Docker,
+background jobs, multi-user authentication, or production deployment. Template
+downloads are starter-format helpers only, not upload diagnostics, scoring,
+validation reports, or dataset readiness checks. Some appear in earlier MVP
+planning material, but they are not current runtime capabilities.
