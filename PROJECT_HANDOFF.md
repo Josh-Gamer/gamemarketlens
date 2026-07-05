@@ -819,9 +819,50 @@ Completed milestones:
   recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- **Phase 4B-C1:** completed on 2026-07-05 in branch
+  `codex/phase-4b-c1-local-persistence-boundary-tests` as a test-only local
+  project persistence boundary hardening slice after Phase 4B-B1 internal
+  storage, Phase 4B-B2 internal service facade, and Phase 4B-C0 docs-only UX
+  contract planning. It adds
+  `tests/integration/test_local_persistence_boundary_contract.py` with offline
+  regression coverage proving that internal storage/service records remain
+  isolated from existing Hades and Trails public Markdown/JSON outputs, existing
+  CLI example-pack behavior still works, no CLI `projects` command succeeds as
+  a supported user-facing command, internal project manifest/run CRUD still
+  works through the service facade, reference-only input metadata does not copy
+  raw input bytes, path-safe storage validation errors do not leak private
+  paths, and Streamlit/CLI delivery layers do not wire the internal persistence
+  service. Phase 4B-C1 changes no runtime source files, Streamlit behavior, CLI
+  behavior, project save/load UX, CLI `projects` commands, durable user-facing
+  run history, generated export snapshots, copied raw inputs, backend/API
+  behavior, source connector/crawler behavior, deployment, Markdown report
+  output, public JSON export shape/schema, provider behavior, analyzer rules,
+  example packs, screenshots, or tags. Current JSON schema remains `3c.3`; mock
+  remains the default. Verification passed with targeted
+  `python -m pytest tests/integration/test_local_persistence_boundary_contract.py`
+  reporting 8 passed tests, targeted `python -m pytest
+  tests/unit/test_local_json_storage.py tests/unit/test_project_service.py`
+  reporting 22 passed tests, targeted `python -m pytest
+  tests/integration/test_runtime_boundary_contract.py
+  tests/integration/test_report_export_contract.py tests/integration/test_cli.py`
+  reporting 21 passed tests, `python -m ruff format --check .`,
+  `python -m ruff check .`, `python -m mypy src`, full `python -m pytest`
+  reporting 130 passed tests after rerunning outside the Windows temp-directory
+  sandbox permission issue, and `git diff --check`. Phase 4B-C1 implementation
+  commit: `55d04e541acaba1fd2011b98f444d40e00743a13`. Phase 4B-C1 has been
+  fast-forward merged into `main`; merge result: `Updating fe4e54f..55d04e5` /
+  `Fast-forward`. It has been pushed to `origin/main`; first push result:
+  `fe4e54f..55d04e5 main -> main`. After the first push, local `main`, local
+  `origin/main`, and remote `origin/main` all pointed to
+  `55d04e541acaba1fd2011b98f444d40e00743a13` before this docs/status
+  correction commit. No Phase 4B-C1 tag has been created, moved, deleted,
+  recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`. Phase 4B-C1 does not approve
+  Streamlit/CLI project persistence or any other runtime implementation slice.
+
 ### Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-C0 unless
+No runtime implementation slice is currently approved after Phase 4B-C1 unless
 explicitly approved later. Future runtime work must be scoped and explicitly
 approved before code changes begin. Keep the offline mock provider as the default
 and do not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI,
