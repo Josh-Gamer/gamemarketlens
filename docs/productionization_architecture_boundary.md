@@ -48,6 +48,11 @@ storage-design readiness gate for a possible future local single-user
 persistence implementation. It is still planning only and does not approve
 storage behavior.
 
+[Phase 4B-A4 local persistence storage design decision](local_persistence_storage_design_decision.md)
+answers that readiness gate at design-decision level by recommending
+reference-only filesystem JSON as the first future implementation candidate. It
+is still planning only and does not approve storage behavior.
+
 ## Current runtime baseline
 
 The current implementation is a modular monolith. Streamlit and the CLI are
@@ -136,7 +141,9 @@ not approve any implementation step.
    [Phase 4B-A3 local persistence implementation readiness checklist](local_persistence_implementation_readiness_checklist.md)
    to review storage design, storage root policy, copied-input policy,
    deletion behavior, schema/export impact, and testing readiness before any
-   storage code exists.
+   storage code exists. Use
+   [Phase 4B-A4 local persistence storage design decision](local_persistence_storage_design_decision.md)
+   for the current recommended first storage shape before scoping runtime code.
 3. Backend/API boundary planning before implementation.
    Define API responsibilities around existing service concepts, citation
    validation, errors, auth/privacy, and client behavior before adding routes or
@@ -158,6 +165,10 @@ future-only planning document and does not approve storage implementation.
 [Phase 4B-A3 local persistence implementation readiness checklist](local_persistence_implementation_readiness_checklist.md)
 is the readiness follow-on for storage design review. It remains future-only
 planning and does not approve storage implementation.
+[Phase 4B-A4 local persistence storage design decision](local_persistence_storage_design_decision.md)
+records the current planning recommendation: local single-user filesystem JSON
+with input references only as the safest first future implementation candidate.
+It remains future-only planning and does not approve storage implementation.
 
 A future project/persistence layer could eventually store:
 
@@ -307,6 +318,8 @@ branch. At minimum, review:
 - `docs/local_project_persistence_planning.md` for persistence-related slices;
 - `docs/local_persistence_implementation_readiness_checklist.md` for
   persistence implementation readiness slices;
+- `docs/local_persistence_storage_design_decision.md` for local persistence
+  storage design or implementation-scope slices;
 - any source-family, connector, readiness, or compliance doc affected by the
   change.
 

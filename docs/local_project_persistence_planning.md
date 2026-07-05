@@ -42,6 +42,17 @@ Phase 4B-A3 is still planning only. It does not approve storage implementation,
 project save/load behavior, Streamlit project management, CLI project commands,
 or any runtime persistence behavior.
 
+## Relationship to Phase 4B-A4 storage design decision
+
+[Phase 4B-A4 local persistence storage design decision](local_persistence_storage_design_decision.md)
+answers the Phase 4B-A3 checklist at design-decision level. It recommends local
+single-user filesystem JSON with input references only as the safest first
+future implementation candidate.
+
+Phase 4B-A4 is still planning only. It does not approve storage implementation,
+filesystem JSON code, SQLite, project save/load behavior, Streamlit project
+management, CLI project commands, or any runtime persistence behavior.
+
 ## Relationship to current runtime
 
 Current runtime behavior still supports:
@@ -223,6 +234,7 @@ branch. At minimum, review:
 - `docs/phase3_acceptance_framework.md`.
 - `docs/productionization_architecture_boundary.md`.
 - `docs/local_persistence_implementation_readiness_checklist.md`.
+- `docs/local_persistence_storage_design_decision.md`.
 - `docs/sample_report.md` if report output changes.
 
 Documentation that references this Phase 4B-A2 planning document must not claim
@@ -239,7 +251,8 @@ project persistence. It does not approve implementation.
 
 A future runtime persistence implementation requires separate approval with:
 
-- Storage design.
+- Storage design, using the Phase 4B-A4 decision record as current planning
+  context unless a later approved decision supersedes it.
 - Retention and privacy policy.
 - Deletion behavior.
 - Secret-handling boundaries.

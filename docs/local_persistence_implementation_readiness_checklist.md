@@ -18,6 +18,12 @@ The current runtime remains bounded, offline, manually supplied, and based on th
 
 Phase 4B-A3 turns Phase 4B-A2 into an implementation-readiness and storage-design gate. It is a checklist for future review. It is not storage code, a storage contract, a migration format, or approval for a runtime persistence slice.
 
+[Phase 4B-A4 local persistence storage design decision](local_persistence_storage_design_decision.md)
+answers this checklist at design-decision level by recommending local
+single-user filesystem JSON with input references only as the safest first
+future implementation candidate. Phase 4B-A4 is still planning only. It does
+not approve storage code or runtime persistence behavior.
+
 ## Current runtime baseline
 
 Current runtime behavior supports:
@@ -220,6 +226,7 @@ Future persistence implementation should review and update affected docs in the 
 - `docs/phase3_acceptance_framework.md`.
 - `docs/productionization_architecture_boundary.md`.
 - `docs/local_project_persistence_planning.md`.
+- `docs/local_persistence_storage_design_decision.md`.
 - `docs/sample_report.md` only if report output changes.
 
 Documentation must not claim current persistence, project save/load behavior, project management UI, durable run history, storage manifests, CLI project commands, backend/API behavior, or deployment until a separately approved runtime implementation actually ships that behavior.
@@ -229,7 +236,7 @@ Documentation must not claim current persistence, project save/load behavior, pr
 Reviewer outcomes for a future persistence proposal:
 
 - `Accept for readiness planning only`: the checklist is useful planning context but does not approve implementation.
-- `Ready to scope a future implementation slice`: the proposal has a bounded storage design, privacy boundary, deletion behavior, schema/export position, test plan, documentation plan, and explicit non-goals.
+- `Ready to scope a future implementation slice`: the proposal has a bounded storage design, privacy boundary, deletion behavior, schema/export position, test plan, documentation plan, and explicit non-goals. Phase 4B-A4 suggests this outcome for a future minimal reference-only filesystem JSON slice, but only after explicit runtime approval.
 - `Require storage design correction`: storage choice, root, path policy, versioning, migration, failure behavior, or recovery behavior is unclear.
 - `Require privacy/retention correction`: retained objects, copied inputs, raw material boundaries, private-path handling, or secret handling is unclear.
 - `Require deletion behavior correction`: delete project, delete run, delete generated export, or hidden-persistence behavior is unclear.

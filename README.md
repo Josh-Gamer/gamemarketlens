@@ -75,8 +75,10 @@ collection is performed.
   current runtime. Phase 4B-A2 adds docs-only local single-user project
   persistence planning for future retained objects, privacy, deletion,
   schema/export, testing, and documentation gates, and Phase 4B-A3 adds a
-  docs-only local persistence implementation readiness checklist, without
-  adding current persistence behavior.
+  docs-only local persistence implementation readiness checklist. Phase 4B-A4
+  adds a docs-only local persistence storage design decision that recommends
+  reference-only filesystem JSON as the first future implementation candidate,
+  without adding current persistence behavior.
 
 ## Demo
 
@@ -176,6 +178,12 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   current project persistence, storage, project save/load behavior, Streamlit
   project management, CLI project commands, report changes, JSON/schema changes,
   or runtime behavior.
+- [Review the Phase 4B-A4 local persistence storage design decision](docs/local_persistence_storage_design_decision.md)
+  as optional planning context for the recommended first future local storage
+  shape. It is not current project persistence, storage implementation,
+  filesystem JSON code, SQLite, project save/load behavior, Streamlit project
+  management, CLI project commands, report changes, JSON/schema changes, or
+  runtime behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   as planning/review context. It is not current runtime behavior or a scoring
   product.
@@ -258,6 +266,18 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   and documentation gates. This does not add storage, project save/load
   behavior, Streamlit project management, CLI project commands, report changes,
   JSON/schema changes, or runtime behavior.
+- [Review the Phase 4B-A3 local persistence implementation readiness checklist](docs/local_persistence_implementation_readiness_checklist.md)
+  for docs-only readiness questions about future local storage design, retained
+  objects, copied-input policy, deletion, schema/export gates, tests, and docs.
+  This does not add storage, project save/load behavior, Streamlit project
+  management, CLI project commands, report changes, JSON/schema changes, or
+  runtime behavior.
+- [Review the Phase 4B-A4 local persistence storage design decision](docs/local_persistence_storage_design_decision.md)
+  for docs-only decision context that recommends a future reference-only
+  filesystem JSON storage candidate. This does not add filesystem JSON code,
+  SQLite, storage manifests, project save/load behavior, Streamlit project
+  management, CLI project commands, report changes, JSON/schema changes, or
+  runtime behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   for the Phase 3B-A2 docs-only reviewer checklist. This is planning/review
   only; it does not change report output, JSON schema, provider behavior, or
@@ -285,9 +305,10 @@ Steam API / SteamKit source-family feasibility, and Phase 4B-A0
 productionization architecture boundary are part of that planning path. Phase
 4B-A2 local project persistence planning narrows the future persistence part of
 that boundary into a local single-user planning artifact, and Phase 4B-A3 turns
-that persistence planning into a storage-design readiness checklist; these docs
-do not approve or implement source collection, persistence, backend/API
-behavior, deployment, or runtime behavior.
+that persistence planning into a storage-design readiness checklist. Phase
+4B-A4 records the storage design decision and first future implementation-scope
+proposal; these docs do not approve or implement source collection,
+persistence, backend/API behavior, deployment, or runtime behavior.
 
 ## Features
 
@@ -630,6 +651,12 @@ planning-only context for future local storage design review; it does not add
 project persistence, storage, project save/load behavior, Streamlit project
 management, CLI project commands, report changes, JSON/schema changes, provider
 changes, analyzer changes, tests, or runtime behavior.
+The Phase 4B-A4 local persistence storage design decision is planning-only
+context for a future reference-only filesystem JSON storage candidate; it does
+not add project persistence, storage implementation, filesystem JSON code,
+SQLite, project save/load behavior, Streamlit project management, CLI project
+commands, report changes, JSON/schema changes, provider changes, analyzer
+changes, tests, or runtime behavior.
 The Phase 3 acceptance framework is also planning/review-only; it does not add
 runtime scoring, diagnostics, report output, provider behavior, analyzer
 behavior, or JSON schema changes.

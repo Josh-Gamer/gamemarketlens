@@ -1036,9 +1036,30 @@ Bundled follow-through must still preserve the usual constraints:
   4B-A3 does not approve a runtime persistence implementation or any other
   runtime implementation slice.
 
+- Phase 4B-A4 completed on 2026-07-05 as a docs-only local persistence storage
+  design decision / implementation-scope proposal after Phase 4B-A3. It adds
+  `docs/local_persistence_storage_design_decision.md` and light documentation
+  references/status wording to recommend local single-user filesystem JSON with
+  input references only as the safest first future implementation candidate,
+  define storage root and path policy, conceptual storage-internal records,
+  retained objects v1, input reference versus copied input policy, run history
+  and export snapshots, deletion behavior, failure/recovery/migration policy,
+  schema/export impact, testing readiness, documentation readiness, approval
+  outcome, and explicit non-goals. It changes no runtime behavior, Python
+  source, tests, CLI, Streamlit, report output, JSON export shape, JSON/schema
+  behavior, provider behavior, analyzer rules, persistence implementation,
+  storage layers, project repository implementation, filesystem JSON code,
+  SQLite, project save/load behavior, backend/API, Docker/FastAPI, deployment,
+  source connectors, crawlers, URL fetching/validation, source freshness
+  tracking, scoring, diagnostics, packet import/parsing/validation, provider
+  expansion, runtime/upload templates, screenshots, example packs, or tags.
+  JSON schema remains `3c.3`; mock remains the default. Phase 4B-A4 does not
+  approve a runtime persistence implementation or any other runtime
+  implementation slice.
+
 ## Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-A3 unless
+No runtime implementation slice is currently approved after Phase 4B-A4 unless
 explicitly approved later. Future runtime or implementation work must be scoped
 and explicitly approved before code changes begin. Keep the offline mock provider
 as the default and do not add LangGraph, LangChain, LlamaIndex, vector databases,

@@ -71,10 +71,10 @@ intact:
   scoring, diagnostics, persistence, backend/API behavior, deployment, report
   changes, or JSON/schema behavior.
 - Phase 4B-A0 productionization architecture boundary planning, Phase 4B-A2
-  local project persistence planning, and Phase 4B-A3 local persistence
-  implementation readiness checklist remaining docs-only context, not current
-  persistence, storage, backend/API behavior, deployment, report changes, or
-  JSON/schema behavior.
+  local project persistence planning, Phase 4B-A3 local persistence
+  implementation readiness checklist, and Phase 4B-A4 local persistence storage
+  design decision remaining docs-only context, not current persistence, storage,
+  backend/API behavior, deployment, report changes, or JSON/schema behavior.
 
 ## Acceptance checklist for future slices
 
@@ -444,6 +444,19 @@ testing readiness, and documentation readiness separate from current runtime
 behavior. Do not treat it as project persistence, storage, project save/load
 behavior, Streamlit project management, CLI project commands, report output
 behavior, JSON/schema behavior, diagnostics, scoring, or runtime behavior.
+
+## Relationship to Phase 4B-A4 local persistence storage design decision
+
+Phase 4B-A4 defines the local persistence storage design decision in
+`docs/local_persistence_storage_design_decision.md`. Use it when reviewing
+whether a future minimal local single-user persistence implementation is ready
+to be scoped around reference-only filesystem JSON.
+
+The decision record should stay storage-internal and planning-only. Do not treat
+it as current project persistence, storage implementation, filesystem JSON code,
+SQLite, project save/load behavior, Streamlit project management, CLI project
+commands, report output behavior, JSON/schema behavior, diagnostics, scoring,
+or runtime behavior.
 
 ## Relationship to Phase 3B-A1 manual research packet format
 

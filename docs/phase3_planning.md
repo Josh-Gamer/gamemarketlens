@@ -19,8 +19,9 @@ source compliance casebook / source-family feasibility template refinement, and
 Phase 4A-A6 adds docs-only official Steam API / SteamKit source-family
 feasibility planning, Phase 4B-A0 adds docs-only productionization architecture
 boundary planning, Phase 4B-A2 adds docs-only local single-user project
-persistence planning, and Phase 4B-A3 adds a docs-only local persistence
-implementation readiness checklist. The current JSON schema is `3c.3`.
+persistence planning, Phase 4B-A3 adds a docs-only local persistence
+implementation readiness checklist, and Phase 4B-A4 adds a docs-only local
+persistence storage design decision. The current JSON schema is `3c.3`.
 
 The goal is to help future ChatGPT, Codex, and editor sessions reason about
 Phase 3 without confusing roadmap direction with current product behavior.
@@ -539,6 +540,31 @@ output changes, JSON export shape changes, JSON schema changes, tests,
 runtime/upload templates, screenshots, example packs, tags, or runtime behavior.
 The current JSON schema remains `3c.3`.
 
+## Phase 4B-A4 local persistence storage design decision slice
+
+Phase 4B-A4 is the docs-only local persistence storage design decision and
+implementation-scope proposal slice. It adds
+[docs/local_persistence_storage_design_decision.md](local_persistence_storage_design_decision.md)
+as the decision-record follow-on to Phase 4B-A3.
+
+This slice recommends local single-user filesystem JSON with input references
+only as the safest first future implementation candidate. It defines storage
+root and path policy, conceptual storage-internal records, retained objects v1,
+input reference versus copied input policy, run history and export snapshots,
+deletion behavior, failure/recovery/migration policy, schema/export impact,
+testing readiness, documentation readiness, approval outcome, and explicit
+non-goals.
+
+This slice does not add persistence, storage layers, project repository
+implementation, filesystem JSON code, SQLite, project save/load runtime
+behavior, Streamlit project management, CLI project commands, backend/API
+behavior, FastAPI, Docker, deployment, source connectors, crawlers, URL
+fetching, URL validation, source freshness tracking, scoring, diagnostics,
+packet import/parsing/validation, provider expansion, analyzer changes, report
+output changes, JSON export shape changes, JSON schema changes, tests,
+runtime/upload templates, screenshots, example packs, tags, or runtime behavior.
+The current JSON schema remains `3c.3`.
+
 ## Explicit non-goals
 
 Phase 3 planning continues to exclude these items from the current runtime:
@@ -634,9 +660,10 @@ should make future product direction easier to discuss without moving the
 existing tag, changing the current runtime behavior, or implying that the demo
 performs live research, representative market sizing, launch guidance, source
 freshness tracking, persistence, or production-grade workflow management.
-Phase 4B-A2 adds local project persistence planning context only, and Phase
-4B-A3 adds local persistence implementation readiness checklist context only;
-neither moves the tag or adds current project persistence.
+Phase 4B-A2 adds local project persistence planning context only, Phase
+4B-A3 adds local persistence implementation readiness checklist context only,
+and Phase 4B-A4 adds local persistence storage design decision context only;
+none moves the tag or adds current project persistence.
 
 The safest Phase 3 direction is additive and bounded: improve the manual
 research-packet decision framework and productization roadmap around the

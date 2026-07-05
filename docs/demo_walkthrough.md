@@ -61,13 +61,14 @@ current offline demo behavior; `v0.5-portfolio-demo` remains the latest tagged p
    [Phase 4A-A6 official Steam API / SteamKit source family feasibility](source_family_steam_official_api_steamkit_feasibility.md),
    [Phase 4B-A0 productionization architecture boundary](productionization_architecture_boundary.md),
    [Phase 4B-A2 local project persistence planning](local_project_persistence_planning.md),
-   and [Phase 4B-A3 local persistence implementation readiness checklist](local_persistence_implementation_readiness_checklist.md)
+   [Phase 4B-A3 local persistence implementation readiness checklist](local_persistence_implementation_readiness_checklist.md),
+   and [Phase 4B-A4 local persistence storage design decision](local_persistence_storage_design_decision.md)
    for future source-intake planning, review gates, Steam / store feasibility,
    derived third-party Steam source feasibility, reusable source decision
    patterns, future feasibility-template context, official API / SDK feasibility
    context, future productionization boundaries, future local single-user
-   persistence boundaries, and future local storage design readiness. These are
-   not part of the
+   persistence boundaries, future local storage design readiness, and the
+   recommended first future storage shape. These are not part of the
    current demo path and do not add crawler execution, source connectors,
    SteamDB support, third-party source support, official Steam API support,
    SteamKit support, API key handling, SDK dependencies, network behavior, Steam
@@ -195,15 +196,17 @@ Phase 4A-A3 Steam / store page source family feasibility document, Phase
 Phase 4A-A5 source compliance casebook / source-family feasibility template,
 Phase 4A-A6 official Steam API / SteamKit source family feasibility document,
 Phase 4B-A0 productionization architecture boundary document, Phase 4B-A2
-local project persistence planning document, and Phase 4B-A3 local persistence
-implementation readiness checklist are optional planning/review context. They
-do not change the current demo path and do not
+local project persistence planning document, Phase 4B-A3 local persistence
+implementation readiness checklist, and Phase 4B-A4 local persistence storage
+design decision are optional planning/review context. They do not change the
+current demo path and do not
 add Steam support, SteamDB support, third-party source support, official Steam
 API support, SteamKit support, API key handling, SDK dependencies, network
 behavior, source connectors, crawler execution, Steam API integration, URL
 fetching, URL validation, source freshness tracking, source scoring,
-diagnostics, persistence, backend/API behavior, deployment, report output, or
-JSON/schema behavior.
+diagnostics, persistence, storage implementation, filesystem JSON code,
+SQLite, project save/load behavior, backend/API behavior, deployment, report
+output, or JSON/schema behavior.
 
 The Phase 3 acceptance framework is also optional planning context. It does not
 change the current demo path and does not add acceptance scoring, diagnostics,
