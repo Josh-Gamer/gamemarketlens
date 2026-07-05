@@ -14,8 +14,10 @@ in this Phase 4B-A0 slice.
 The current user-facing runtime remains bounded, offline, manually supplied, and
 based on the existing Streamlit and CLI paths. Phase 4B-B1 later adds only a
 minimal internal reference-only storage foundation, and Phase 4B-B2 later adds
-only an internal project persistence service facade over that foundation. This
-document remains planning context for broader productionization.
+only an internal project persistence service facade over that foundation. Phase
+4B-C0 later adds docs-only UX contract planning for possible future Streamlit or
+CLI exposure over that foundation. This document remains planning context for
+broader productionization.
 
 It does not add Python source behavior, tests, Streamlit behavior, CLI
 behavior, report output, JSON export shape, JSON schema changes, provider
@@ -60,6 +62,11 @@ implements only that minimal internal storage foundation, and Phase 4B-B2 later
 implements only a thin internal service facade over it, without Streamlit/CLI
 project management or public export changes.
 
+[Phase 4B-C0 local project persistence UX contract](local_project_persistence_ux_contract.md)
+plans how future separately approved Streamlit or CLI layers could expose that
+foundation safely. It is docs-only planning and does not add user-facing
+persistence behavior.
+
 ## Current runtime baseline
 
 The current implementation is a modular monolith. Streamlit and the CLI are
@@ -101,7 +108,7 @@ implementation.
 | Layer | Current status | Future-only role | Required gate before implementation |
 | --- | --- | --- | --- |
 | Streamlit and CLI delivery | Implemented local delivery surfaces over the shared service. | Keep as thin user-facing entry points or become clients of a future service boundary. | Any behavior change must preserve current offline regressions and be separately approved. |
-| Project/persistence layer | Minimal internal Phase 4B-B1 filesystem JSON foundation implemented for explicit-root project manifests and run records, plus Phase 4B-B2 internal service facade over that foundation; no Streamlit/CLI save/load UX. | Store approved project metadata, input references, generated outputs, and run history under an explicit retention policy. | Any user-facing persistence, generated export snapshots, copied inputs, or broader project repository behavior needs separate persistence design, privacy review, export/schema impact review, and offline tests. |
+| Project/persistence layer | Minimal internal Phase 4B-B1 filesystem JSON foundation implemented for explicit-root project manifests and run records, plus Phase 4B-B2 internal service facade over that foundation; no Streamlit/CLI save/load UX. Phase 4B-C0 is UX contract planning only. | Store approved project metadata, input references, generated outputs, and run history under an explicit retention policy. | Any user-facing persistence, generated export snapshots, copied inputs, or broader project repository behavior needs separate UX approval, privacy review, export/schema impact review, and offline tests. |
 | Backend/API boundary | Not implemented. | Wrap existing service concepts without duplicating analysis logic or bypassing citation validation. | Separate API contract planning, auth/privacy boundary, error model, offline tests, and docs update. |
 | Source intake/connectors/crawlers | Not implemented. | Produce candidate source material before evidence normalization and human review. | Source-family feasibility, compliance review, connector contract, fake-client/fixture plan, schema/export review, and explicit runtime approval. |
 | Deployment/operations | Not implemented. | Package, configure, monitor, and operate a future productized service safely. | Secrets/privacy/ops review, environment model, logging policy, incident/error handling, and deployment-specific tests. |
@@ -158,8 +165,10 @@ not approve any implementation step.
    [Phase 4B-A4 local persistence storage design decision](local_persistence_storage_design_decision.md)
    for the recommended first storage shape. Phase 4B-B1 implements only the
    reference-only storage foundation, and Phase 4B-B2 implements only the
-   internal service facade over it; future user-facing persistence still needs
-   separate approval.
+   internal service facade over it. Use
+   [Phase 4B-C0 local project persistence UX contract](local_project_persistence_ux_contract.md)
+   for future Streamlit/CLI persistence UX planning; future user-facing
+   persistence still needs separate approval.
 3. Backend/API boundary planning before implementation.
    Define API responsibilities around existing service concepts, citation
    validation, errors, auth/privacy, and client behavior before adding routes or
@@ -187,6 +196,8 @@ input references only as the safest first future implementation candidate. It
 remains the design rationale for Phase 4B-B1, which implements only the minimal
 internal reference-only storage foundation. Phase 4B-B2 adds only the internal
 service facade over that foundation.
+[Phase 4B-C0 local project persistence UX contract](local_project_persistence_ux_contract.md)
+defines the future user-facing UX contract over B1/B2 as planning only.
 
 A future user-facing project/persistence layer could eventually store:
 
@@ -342,6 +353,8 @@ branch. At minimum, review:
   persistence implementation readiness slices;
 - `docs/local_persistence_storage_design_decision.md` for local persistence
   storage design or implementation-scope slices;
+- `docs/local_project_persistence_ux_contract.md` for future Streamlit or CLI
+  persistence UX slices;
 - any source-family, connector, readiness, or compliance doc affected by the
   change.
 
@@ -373,6 +386,7 @@ Phase 4B-A0 does not implement or approve:
 - Upload-template changes.
 - Screenshot changes.
 - Streamlit/CLI project persistence or full project management.
+- Streamlit or CLI project save/load UX beyond Phase 4B-C0 planning.
 - Storage layers beyond the minimal internal Phase 4B-B1 foundation and Phase 4B-B2 service facade.
 - Backend/API routes.
 - FastAPI.

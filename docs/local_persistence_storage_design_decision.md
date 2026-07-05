@@ -16,10 +16,12 @@ source changes, tests, screenshots, example packs, deployment, or tags.
 Phase 4B-B1 later implemented the separately approved subset of this decision:
 a minimal internal reference-only filesystem JSON storage foundation. Phase
 4B-B2 later added only an internal project persistence service facade over that
-foundation. The current user-facing runtime remains bounded, offline, manually
-supplied, and mock-default. It still runs through the existing Streamlit and CLI
-paths over the shared analysis service, with no project save/load controls or
-CLI project commands. The current public JSON schema remains `3c.3`.
+foundation. Phase 4B-C0 later plans only the future user-facing UX contract over
+that foundation. The current user-facing runtime remains bounded, offline,
+manually supplied, and mock-default. It still runs through the existing
+Streamlit and CLI paths over the shared analysis service, with no project
+save/load controls or CLI project commands. The current public JSON schema
+remains `3c.3`.
 
 ## Decision summary
 
@@ -30,6 +32,7 @@ At Phase 4B-A4 completion this was a planning recommendation, not
 implementation approval. Phase 4B-B1 later provided that explicit approval only
 for the minimal internal `storage/` foundation. Phase 4B-B2 later provided
 explicit approval only for a thin internal `services/projects.py` facade over
+that foundation. Phase 4B-C0 provides only docs-only UX contract planning over
 that foundation. These slices did not approve save/load behavior, Streamlit
 controls, CLI commands, copied raw inputs, generated export snapshots, or
 export/schema changes.
@@ -105,7 +108,9 @@ Phase 4B-B2 does not add Streamlit project management, CLI `projects` commands,
 project save/load UX, durable user-facing run history, generated export
 snapshots, copied raw inputs, backend/API behavior, report changes, JSON export
 shape changes, schema changes, provider changes, analyzer changes, source
-connectors, crawlers, diagnostics, scoring, or tags.
+connectors, crawlers, diagnostics, scoring, or tags. Phase 4B-C0 should be used
+as the future UX contract planning layer before any Streamlit or CLI persistence
+surface is proposed.
 
 ## Storage root and path policy
 
@@ -355,6 +360,8 @@ docs in the same branch. At minimum, review:
 - `docs/local_project_persistence_planning.md`;
 - `docs/local_persistence_implementation_readiness_checklist.md`;
 - `docs/local_persistence_storage_design_decision.md`;
+- `docs/local_project_persistence_ux_contract.md` for future user-facing
+  persistence UX slices;
 - `docs/sample_report.md` only if report output changes.
 
 Documentation must not claim Streamlit/CLI project persistence, project
@@ -393,6 +400,7 @@ Phase 4B-A4 does not add or approve:
 - project save/load behavior;
 - Streamlit project picker/save/load;
 - CLI `projects` commands;
+- Phase 4B-C0 UX contract behavior as runtime behavior;
 - backend/API;
 - FastAPI;
 - Docker;

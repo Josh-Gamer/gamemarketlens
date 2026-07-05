@@ -791,6 +791,17 @@ Completed milestones:
 
 ### Current approved next slice
 
+Phase 4B-C0 is the currently approved docs-only planning slice: Local project
+persistence UX contract planning over the existing Phase 4B-B1 internal storage
+foundation and Phase 4B-B2 internal service facade. It may add
+`docs/local_project_persistence_ux_contract.md` and planning/status references,
+but it must not change Python source, tests, Streamlit behavior, CLI behavior,
+project save/load UX, CLI `projects` commands, backend/API behavior, source
+collection, deployment, generated snapshots, copied raw inputs, report output,
+public JSON export shape, JSON schema `3c.3`, provider behavior, analyzer rules,
+or tags. Do not claim merge, push, tag, or completion status before those
+actions actually happen.
+
 No runtime implementation slice is currently approved after Phase 4B-B2 unless
 explicitly approved later. Future runtime work must be scoped and explicitly
 approved before code changes begin. Keep the offline mock provider as the default
@@ -1173,6 +1184,11 @@ Do not describe proposed or deferred items as current capabilities.
   wraps only with an internal service facade, not project save/load behavior,
   Streamlit project management, CLI project commands, backend/API behavior, or
   public export behavior.
+- `docs/local_project_persistence_ux_contract.md`: Phase 4B-C0 docs-only local
+  project persistence UX contract planning for possible future Streamlit or CLI
+  exposure over the B1/B2 foundation, not user-facing persistence behavior,
+  generated snapshots, copied raw inputs, backend/API behavior, or public export
+  behavior.
 - `docs/project-positioning.md`: interview framing, 60-second pitch, FAQ, and
   design trade-off framing.
 - `AGENTS.md`: contributor contract, architecture guardrails, and approval gate.

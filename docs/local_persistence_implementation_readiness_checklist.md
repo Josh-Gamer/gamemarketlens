@@ -33,6 +33,13 @@ internal reference-only filesystem JSON storage foundation with explicit-root
 manifest/run records and no Streamlit/CLI save/load behavior. Phase 4B-B2 later
 adds only an internal project persistence service facade over that foundation.
 
+[Phase 4B-C0 local project persistence UX contract](local_project_persistence_ux_contract.md)
+is the docs-only UX planning follow-up over the B1/B2 foundation. It should be
+used when a future proposal needs Streamlit or CLI persistence UX questions, but
+it does not approve project save/load behavior, CLI `projects` commands,
+generated snapshots, copied raw inputs, report changes, JSON/schema changes, or
+runtime behavior.
+
 ## Current runtime baseline
 
 Current runtime behavior supports:
@@ -203,6 +210,7 @@ A future runtime persistence implementation should define offline tests before a
 - Custom competitor CSV plus feedback TXT regression.
 - Custom competitor CSV plus feedback CSV regression.
 - Save/load behavior if approved.
+- Future Streamlit/CLI UX contract behavior if approved.
 - Delete project behavior.
 - Delete run behavior.
 - Delete generated Markdown export behavior.
@@ -234,6 +242,8 @@ Future persistence implementation should review and update affected docs in the 
 - `docs/productionization_architecture_boundary.md`.
 - `docs/local_project_persistence_planning.md`.
 - `docs/local_persistence_storage_design_decision.md`.
+- `docs/local_project_persistence_ux_contract.md` for future user-facing
+  persistence UX slices.
 - `docs/sample_report.md` only if report output changes.
 
 Documentation must not claim Streamlit/CLI project persistence, project save/load behavior, project management UI, durable user-facing run history, CLI project commands, backend/API behavior, or deployment until a separately approved runtime implementation actually ships that behavior.
@@ -268,6 +278,7 @@ Phase 4B-A3 does not add or approve:
 - Streamlit project picker.
 - Streamlit save/load behavior.
 - CLI `projects` commands.
+- Phase 4B-C0 UX contract behavior as runtime behavior.
 - Backend/API behavior.
 - FastAPI.
 - Docker.

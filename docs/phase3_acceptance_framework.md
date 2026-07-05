@@ -28,8 +28,9 @@ example-pack paths, bounded custom competitor CSV with optional source-type
 metadata plus feedback TXT/CSV inputs, deterministic mock-default analysis,
 optional OpenAI competitor-summary provider, Markdown report output, and JSON
 schema `3c.3`. Phase 4B-B1 adds only an internal reference-only storage
-foundation, and Phase 4B-B2 adds only an internal service facade over that
-foundation; neither changes those report/export contracts.
+foundation, Phase 4B-B2 adds only an internal service facade over that
+foundation, and Phase 4B-C0 adds only UX contract planning over that foundation;
+none changes those report/export contracts.
 
 ## What this framework evaluates
 
@@ -74,12 +75,13 @@ intact:
   changes, or JSON/schema behavior.
 - Phase 4B-A0 productionization architecture boundary planning, Phase 4B-A2
   local project persistence planning, Phase 4B-A3 local persistence
-  implementation readiness checklist, and Phase 4B-A4 local persistence storage
-  design decision remaining docs-only context. Phase 4B-B1 is the narrow
-  approved internal storage foundation follow-up, and Phase 4B-B2 is the narrow
-  approved internal service facade over that storage foundation; neither is
-  Streamlit/CLI project management, backend/API behavior, deployment, report
-  changes, or JSON/schema behavior.
+  implementation readiness checklist, Phase 4B-A4 local persistence storage
+  design decision, and Phase 4B-C0 local project persistence UX contract
+  planning remaining docs-only context. Phase 4B-B1 is the narrow approved
+  internal storage foundation follow-up, and Phase 4B-B2 is the narrow approved
+  internal service facade over that storage foundation; neither is Streamlit/CLI
+  project management, backend/API behavior, deployment, report changes, or
+  JSON/schema behavior.
 
 ## Acceptance checklist for future slices
 
@@ -233,9 +235,9 @@ handoff:
 - Phase 3 planning docs clearly mark planning and template artifacts as not
   current runtime behavior.
 - Phase 4 planning docs clearly mark source strategy, source connector
-  contracts, collection policy, readiness checklists, and source-family
-  feasibility planning as planning-only unless a separately approved runtime
-  slice implements them.
+  contracts, collection policy, readiness checklists, source-family feasibility
+  planning, productionization planning, and persistence UX planning as
+  planning-only unless a separately approved runtime slice implements them.
 
 If documentation changes are not needed, the final handoff should say which
 required docs were reviewed without changes and why.
@@ -304,7 +306,7 @@ This framework does not add or approve:
 - FastAPI.
 - Docker.
 - Production deployment.
-- User-facing persistence beyond the internal Phase 4B-B1 foundation and Phase 4B-B2 service facade.
+- User-facing persistence beyond the internal Phase 4B-B1 foundation, Phase 4B-B2 service facade, and Phase 4B-C0 planning-only UX contract.
 - Background jobs.
 - Multi-user auth.
 - GTM strategy.
@@ -467,6 +469,17 @@ implements its minimal reference-only filesystem JSON foundation, and Phase
 treated as project save/load behavior, Streamlit project management, CLI
 project commands, report output behavior, JSON/schema behavior, diagnostics,
 scoring, backend/API behavior, or production runtime.
+
+## Relationship to Phase 4B-C0 local project persistence UX contract
+
+Phase 4B-C0 defines the local project persistence UX contract in
+`docs/local_project_persistence_ux_contract.md`. Use it when reviewing future
+Streamlit or CLI persistence UX proposals over the Phase 4B-B1/B2 foundation.
+
+The UX contract remains docs-only planning. Do not treat it as Streamlit project
+save/load behavior, CLI `projects` commands, durable user-facing run history,
+generated snapshots, copied raw inputs, report output behavior, JSON/schema
+behavior, backend/API behavior, or runtime behavior.
 
 ## Relationship to Phase 3B-A1 manual research packet format
 

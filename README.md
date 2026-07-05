@@ -82,7 +82,9 @@ collection is performed.
   filesystem JSON storage foundation, and Phase 4B-B2 adds only an internal
   project persistence service facade over that storage foundation; neither adds
   Streamlit or CLI save/load behavior, project management UX, report changes,
-  or JSON/schema changes.
+  or JSON/schema changes. Phase 4B-C0 adds docs-only local project persistence
+  UX contract planning for future Streamlit or CLI exposure over that
+  foundation; it is not user-facing persistence behavior.
 
 ## Demo
 
@@ -187,6 +189,12 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   Streamlit or CLI project persistence, project save/load behavior, project
   management UX, SQLite, report changes, JSON/schema changes, or backend/API
   behavior.
+- [Review the Phase 4B-C0 local project persistence UX contract](docs/local_project_persistence_ux_contract.md)
+  as optional planning context for future Streamlit or CLI persistence UX over
+  the internal Phase 4B-B1/B2 foundation. It is not Streamlit or CLI project
+  save/load behavior, project commands, durable user-facing run history,
+  generated snapshots, copied raw inputs, report changes, JSON/schema changes,
+  backend/API behavior, or runtime behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   as planning/review context. It is not current runtime behavior or a scoring
   product.
@@ -280,6 +288,12 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   filesystem JSON storage foundation. This does not add SQLite, project
   save/load behavior, Streamlit project management, CLI project commands,
   report changes, JSON/schema changes, or backend/API behavior.
+- [Review the Phase 4B-C0 local project persistence UX contract](docs/local_project_persistence_ux_contract.md)
+  for docs-only planning about how future Streamlit or CLI persistence UX could
+  safely expose the Phase 4B-B1/B2 foundation. This does not add Streamlit or
+  CLI project save/load, project commands, durable user-facing run history,
+  generated snapshots, copied raw inputs, report changes, JSON/schema changes,
+  or backend/API behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   for the Phase 3B-A2 docs-only reviewer checklist. This is planning/review
   only; it does not change report output, JSON schema, provider behavior, or
@@ -297,10 +311,11 @@ full user-facing project persistence, backend/API separation, and production
 deployment remain roadmap and planning directions. Phase 4B-B1 now provides the
 first narrow internal storage foundation for explicit-root project manifests and
 run records, and Phase 4B-B2 adds a thin internal project persistence service
-facade over that foundation. Broader persistence, project management, crawler,
-connector, production, backend/API, or deployment work still requires
-separately approved vertical slices after planning, architecture, and
-compliance-boundary review.
+facade over that foundation. Phase 4B-C0 documents only the future UX contract
+for exposing that foundation safely in Streamlit or CLI. Broader persistence,
+project management, crawler, connector, production, backend/API, or deployment
+work still requires separately approved vertical slices after planning,
+architecture, and compliance-boundary review.
 The Phase 4-A0 data source strategy, Phase 4A-A1 source connector contract and
 collection policy, Phase 4A-A2 readiness checklist, Phase 4A-A3 Steam / store
 page source-family feasibility document, Phase 4A-A4 SteamDB / third-party
@@ -313,7 +328,8 @@ that boundary into a local single-user planning artifact, Phase 4B-A3 turns
 that persistence planning into a storage-design readiness checklist, and Phase
 4B-A4 records the storage design decision that Phase 4B-B1 implements only as
 internal reference-only infrastructure, with Phase 4B-B2 adding only the
-internal service facade over that infrastructure.
+internal service facade over that infrastructure. Phase 4B-C0 records the
+future user-facing UX contract over that foundation as planning only.
 
 ## Features
 
@@ -596,8 +612,11 @@ deployment, project save/load UX, background jobs, and multi-user
 authentication. Those are not current runtime capabilities. The Phase 4B-B1
 storage foundation and Phase 4B-B2 project persistence service facade are
 internal infrastructure only and do not add Streamlit or CLI project
-management. Broader capabilities may be considered only as future
-roadmap directions after separate planning, architecture, and compliance
+management. Phase 4B-C0 local project persistence UX contract planning does not
+add project save/load behavior, CLI project commands, durable user-facing run
+history, generated snapshots, copied raw inputs, backend/API behavior, report
+changes, or JSON/schema changes. Broader capabilities may be considered only as
+future roadmap directions after separate planning, architecture, and compliance
 boundary work.
 The manual research packet format contract is a planning/template document for
 human-prepared inputs; it does not add packet import, parsing, validation
@@ -671,6 +690,12 @@ thin internal project persistence service facade over that foundation. These
 slices do not add Streamlit project management, CLI project commands, project
 save/load UX, copied raw inputs, report changes, JSON/schema changes, provider
 changes, or analyzer changes.
+The Phase 4B-C0 local project persistence UX contract is planning-only context
+for future user-facing Streamlit or CLI persistence exposure over the internal
+B1/B2 foundation. It does not add project save/load UX, CLI project commands,
+durable user-facing run history, generated snapshots, copied raw inputs, report
+changes, JSON/schema changes, backend/API behavior, provider changes, analyzer
+changes, or runtime behavior.
 The Phase 3 acceptance framework is also planning/review-only; it does not add
 runtime scoring, diagnostics, report output, provider behavior, analyzer
 behavior, or JSON schema changes.

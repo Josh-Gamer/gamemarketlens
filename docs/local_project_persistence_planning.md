@@ -59,6 +59,18 @@ with explicit-root manifest/run records and no Streamlit/CLI save/load behavior.
 Phase 4B-B2 later adds only an internal project persistence service facade over
 that foundation.
 
+## Relationship to Phase 4B-C0 UX contract planning
+
+[Phase 4B-C0 local project persistence UX contract](local_project_persistence_ux_contract.md)
+plans how future separately approved Streamlit or CLI surfaces could expose the
+Phase 4B-B1/B2 foundation safely. It narrows this planning document into a
+future user-facing contract for project lists, save/load candidates, deletion,
+missing input references, path-safe errors, and schema/export boundaries.
+
+Phase 4B-C0 is docs-only planning. It does not add Streamlit or CLI project
+save/load, CLI `projects` commands, generated snapshots, copied raw inputs,
+backend/API behavior, report changes, JSON/schema changes, or runtime behavior.
+
 ## Relationship to current runtime
 
 Current runtime behavior still supports:
@@ -213,6 +225,7 @@ approval. The test plan should include:
 - Custom competitor CSV plus feedback TXT regressions.
 - Custom competitor CSV plus feedback CSV regressions.
 - Save/load or storage behavior if later approved.
+- Future Streamlit/CLI UX contract behavior if later approved.
 - Delete-project behavior.
 - Delete-run behavior.
 - Delete-generated-export behavior.
@@ -246,6 +259,8 @@ branch. At minimum, review:
 - `docs/productionization_architecture_boundary.md`.
 - `docs/local_persistence_implementation_readiness_checklist.md`.
 - `docs/local_persistence_storage_design_decision.md`.
+- `docs/local_project_persistence_ux_contract.md` for future user-facing
+  persistence UX slices.
 - `docs/sample_report.md` if report output changes.
 
 Documentation that references this Phase 4B-A2 planning document must not claim
@@ -290,6 +305,7 @@ Phase 4B-A2 does not add or approve:
 - Streamlit save button.
 - Streamlit load button.
 - CLI `projects` command.
+- Phase 4B-C0 UX contract behavior as runtime behavior.
 - Backend/API behavior.
 - FastAPI.
 - Docker.

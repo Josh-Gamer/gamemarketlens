@@ -30,7 +30,9 @@ reference-only filesystem JSON storage foundation. Phase 4B-B2 is limited to an
 internal project persistence service facade over that B1 storage foundation.
 Neither slice is Streamlit/CLI project management, project save/load UX,
 backend/API behavior, source collection, deployment, or a public export/schema
-change.
+change. Phase 4B-C0 is limited to docs-only local project persistence UX
+contract planning over the B1/B2 foundation; it is not runtime persistence or
+user-facing save/load behavior.
 
 ## Historical proposed MVP planning
 
@@ -1136,6 +1138,17 @@ Bundled follow-through must still preserve the usual constraints:
   moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Current approved next slice
+
+Phase 4B-C0 is the currently approved docs-only planning slice: Local project
+persistence UX contract planning over the existing Phase 4B-B1 internal storage
+foundation and Phase 4B-B2 internal service facade. It may add
+`docs/local_project_persistence_ux_contract.md` and planning/status references,
+but it must not change Python source, tests, Streamlit behavior, CLI behavior,
+project save/load UX, CLI `projects` commands, backend/API behavior, source
+collection, deployment, generated snapshots, copied raw inputs, report output,
+public JSON export shape, JSON schema `3c.3`, provider behavior, analyzer rules,
+or tags. Do not claim merge, push, tag, or completion status before those
+actions actually happen.
 
 No runtime implementation slice is currently approved after Phase 4B-B2 unless
 explicitly approved later. Future runtime or implementation work must be scoped

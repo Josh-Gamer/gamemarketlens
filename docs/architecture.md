@@ -42,8 +42,10 @@ reference-only filesystem JSON storage foundation for explicit-root project
 manifests and storage-internal run records. Phase 4B-B2 adds an internal
 project persistence service facade over that storage foundation so future
 delivery or API layers can call one application boundary. Neither slice is
-wired to Streamlit or CLI project management. The current JSON export schema is
-`3c.3`; provider scope and deterministic analyzer rules remain unchanged.
+wired to Streamlit or CLI project management. Phase 4B-C0 adds docs-only local
+project persistence UX contract planning over that foundation and is not a
+runtime node. The current JSON export schema is `3c.3`; provider scope and
+deterministic analyzer rules remain unchanged.
 
 ## Phase 3 planning artifacts
 
@@ -113,7 +115,10 @@ recommends reference-only filesystem JSON as the first future implementation
 candidate. Phase 4B-B1 implements that first candidate only as an internal
 `storage/` package for explicit-root project manifests and run records. Phase
 4B-B2 adds only an internal `services/projects.py` facade over that storage
-package.
+package. [docs/local_project_persistence_ux_contract.md](local_project_persistence_ux_contract.md)
+defines Phase 4B-C0 docs-only local project persistence UX contract planning
+for possible future Streamlit or CLI exposure over B1/B2; it is not user-facing
+persistence behavior.
 These planning docs are not shown in the runtime workflow because the current
 app does not execute crawlers, connectors, Steam API integration, SteamKit
 integration, API key handling, SDK dependencies, network behavior, URL fetching,
@@ -122,6 +127,11 @@ support, official Steam API support, source compliance automation, source
 freshness tracking, source credibility scoring, source ranking, diagnostics,
 Streamlit/CLI project persistence, backend/API behavior, production deployment,
 report changes, JSON schema changes, provider changes, or analyzer changes.
+Phase 4B-C0 local project persistence UX contract planning is also not shown in
+the runtime workflow because it does not add Streamlit project save/load, CLI
+project commands, durable user-facing run history, generated snapshots, copied
+raw inputs, report changes, JSON/schema changes, backend/API behavior, or
+runtime behavior.
 
 ## Why not a larger AI stack?
 
@@ -384,9 +394,10 @@ source-family feasibility template documentation, Phase 4A-A6 official Steam
 API / SteamKit source-family feasibility documentation, Phase 4B-A0
 productionization architecture boundary documentation, Phase 4B-A2 local
 project persistence planning documentation, Phase 4B-A3 local persistence
-implementation readiness checklist documentation, and Phase 4B-A4 local
-persistence storage design decision documentation are planning artifacts,
-not new runtime input, validation,
+implementation readiness checklist documentation, Phase 4B-A4 local persistence
+storage design decision documentation, and Phase 4B-C0 local project
+persistence UX contract documentation are planning artifacts, not new runtime
+input, validation,
 scoring, diagnostics, packet workflow execution, connector execution, crawler
 execution, official Steam API support, SteamKit support, API key handling, SDK
 dependencies, network behavior, URL fetching, URL validation, source freshness
