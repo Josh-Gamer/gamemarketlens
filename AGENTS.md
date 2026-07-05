@@ -1120,8 +1120,18 @@ Bundled follow-through must still preserve the usual constraints:
   tests, targeted `python -m pytest tests/unit/test_local_json_storage.py`
   reporting 12 passed tests, full `python -m pytest` reporting 122 passed tests
   after rerunning pytest outside the Windows temp-directory sandbox permission
-  issue, and `git diff --check`. Phase 4B-B2 has not been merged into `main` or
-  pushed to `origin/main` in this branch handoff. No Phase 4B-B2 tag has been
+  issue, and `git diff --check`. Phase 4B-B2 implementation commit:
+  `1b78dc81381f21cd2b4052e3c81a93a96d69a1e4`. Phase 4B-B2 has been
+  fast-forward merged into `main`; merge result: `Updating 54efd3a..1b78dc8` /
+  `Fast-forward`. It has been pushed to `origin/main`; first push result:
+  `54efd3a..1b78dc8 main -> main`. After the first push, local `main`, local
+  `origin/main`, and remote `origin/main` all pointed to
+  `1b78dc81381f21cd2b4052e3c81a93a96d69a1e4` before this docs/status correction
+  commit. Current JSON schema remains `3c.3`; mock remains the default. No
+  Streamlit behavior, CLI behavior, report output, public JSON export
+  shape/schema, provider behavior, analyzer rules, source connector/crawler
+  behavior, backend/API behavior, deployment, copied raw inputs, generated export
+  snapshots, or project save/load UX changed. No Phase 4B-B2 tag has been
   created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
   moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
