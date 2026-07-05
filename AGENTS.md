@@ -1071,13 +1071,14 @@ Bundled follow-through must still preserve the usual constraints:
   Phase 4B-A4 does not approve a runtime persistence implementation or any
   other runtime implementation slice.
 
-- Phase 4B-B1 implemented in the current working tree on 2026-07-05 as the
-  explicitly approved minimal reference-only filesystem JSON storage foundation.
-  It adds `src/game_market_intel/storage/` with storage-internal manifest/run
-  version `1`, explicit local storage root handling, project manifest
-  create/read/delete, run add/read/delete, deterministic JSON formatting, atomic
-  writes inside the approved root, future-version rejection, malformed-record
-  rejection, and path-safe typed storage errors. It also adds
+- Phase 4B-B1 completed on 2026-07-05 in branch
+  `codex/phase-4b-b1-local-json-storage` as the explicitly approved minimal
+  reference-only filesystem JSON storage foundation. It adds
+  `src/game_market_intel/storage/` with storage-internal manifest/run version
+  `1`, explicit local storage root handling, project manifest create/read/delete,
+  run add/read/delete, deterministic JSON formatting, atomic writes inside the
+  approved root, future-version rejection, malformed-record rejection, and
+  path-safe typed storage errors. It also adds
   `tests/unit/test_local_json_storage.py` for offline storage coverage and public
   JSON export boundary checks. Phase 4B-B1 keeps public JSON schema `3c.3`, mock
   default provider behavior, Markdown report output, Streamlit behavior, CLI
@@ -1088,17 +1089,23 @@ Bundled follow-through must still preserve the usual constraints:
   `python -m pytest tests/unit/test_local_json_storage.py` reporting 12 passed
   tests, full `python -m pytest` reporting 112 passed tests after rerunning
   pytest outside the Windows temp-directory sandbox permission issue, and
-  `git diff --check`. At this working-tree status point, no Phase 4B-B1 commit,
-  merge, push, or tag has been performed.
+  `git diff --check`. Phase 4B-B1 implementation commit:
+  `1a3fc3345d8410b0d9f7200debdf4f8df2e55149`. Phase 4B-B1 has been
+  fast-forward merged into `main`; merge result: `Updating d9cd3e7..1a3fc33` /
+  `Fast-forward`. It has been pushed to `origin/main`; first push result:
+  `d9cd3e7..1a3fc33 main -> main`. After the first push, local `main`, local
+  `origin/main`, and remote `origin/main` all pointed to
+  `1a3fc3345d8410b0d9f7200debdf4f8df2e55149` before this docs/status correction
+  commit. No Phase 4B-B1 tag has been created, moved, deleted, recreated, or
+  pushed; `v0.5-portfolio-demo` was not moved and still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Current approved next slice
 
-Phase 4B-B1 is the currently approved implementation slice and is limited to the
-minimal internal reference-only storage foundation described above. No broader
-runtime implementation slice is approved after Phase 4B-B1 unless explicitly
-approved later. Future runtime or implementation work must be scoped and
-explicitly approved before code changes begin. Keep the offline mock provider as
-the default and do not add LangGraph, LangChain, LlamaIndex, vector databases,
+No runtime implementation slice is currently approved after Phase 4B-B1 unless
+explicitly approved later. Future runtime or implementation work must be scoped
+and explicitly approved before code changes begin. Keep the offline mock provider
+as the default and do not add LangGraph, LangChain, LlamaIndex, vector databases,
 FastAPI, Docker, live scraping, crawler execution, source adapters, source
 connectors, SteamDB support, third-party source support, official Steam API
 support, SteamKit support, API key handling, SDK dependencies, network behavior,
