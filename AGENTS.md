@@ -1137,20 +1137,39 @@ Bundled follow-through must still preserve the usual constraints:
   created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
   moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- Phase 4B-C0 completed on 2026-07-05 in branch
+  `codex/phase-4b-c0-local-persistence-ux-contract` as a docs-only local
+  project persistence UX contract planning slice after Phase 4B-B1 internal
+  storage and Phase 4B-B2 internal service facade work. It adds
+  `docs/local_project_persistence_ux_contract.md` and planning/status
+  references that define possible future Streamlit and CLI persistence UX
+  candidates, project/run lifecycle boundaries, reference-only input retention,
+  missing-input-reference handling, path-safe errors, schema/export boundaries,
+  future runtime test readiness, documentation impact, approval decision
+  language, and explicit non-goals. It changes no Python source, tests,
+  Streamlit behavior, CLI behavior, project save/load UX, CLI `projects`
+  commands, durable user-facing run history, generated export snapshots, copied
+  raw inputs, backend/API behavior, source connector/crawler behavior,
+  deployment, Markdown report output, public JSON export shape/schema, provider
+  behavior, analyzer rules, example packs, screenshots, or tags. Current JSON
+  schema remains `3c.3`; mock remains the default. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, full `python -m pytest` reporting 122 passed tests
+  after rerunning outside the Windows temp-directory sandbox permission issue,
+  and `git diff --check`. Phase 4B-C0 implementation/docs commit:
+  `029d184eb7cba6b583302af70f2f9c52b74aac92`. Phase 4B-C0 has been
+  fast-forward merged into `main`; merge result: `Updating 1055713..029d184` /
+  `Fast-forward`. It has been pushed to `origin/main`; first push result:
+  `1055713..029d184 main -> main`. After the first push, local `main`, local
+  `origin/main`, and remote `origin/main` all pointed to
+  `029d184eb7cba6b583302af70f2f9c52b74aac92` before this docs/status
+  correction commit. No Phase 4B-C0 tag has been created, moved, deleted,
+  recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
 ## Current approved next slice
 
-Phase 4B-C0 is the currently approved docs-only planning slice: Local project
-persistence UX contract planning over the existing Phase 4B-B1 internal storage
-foundation and Phase 4B-B2 internal service facade. It may add
-`docs/local_project_persistence_ux_contract.md` and planning/status references,
-but it must not change Python source, tests, Streamlit behavior, CLI behavior,
-project save/load UX, CLI `projects` commands, backend/API behavior, source
-collection, deployment, generated snapshots, copied raw inputs, report output,
-public JSON export shape, JSON schema `3c.3`, provider behavior, analyzer rules,
-or tags. Do not claim merge, push, tag, or completion status before those
-actions actually happen.
-
-No runtime implementation slice is currently approved after Phase 4B-B2 unless
+No runtime implementation slice is currently approved after Phase 4B-C0 unless
 explicitly approved later. Future runtime or implementation work must be scoped
 and explicitly approved before code changes begin. Keep the offline mock provider
 as the default and do not add LangGraph, LangChain, LlamaIndex, vector databases,
