@@ -72,7 +72,10 @@ collection is performed.
   API / SteamKit source-family feasibility planning. Phase 4B-A0 adds docs-only
   productionization architecture boundary planning for future persistence,
   backend/API, source-intake, and deployment layers, without changing the
-  current runtime.
+  current runtime. Phase 4B-A2 adds docs-only local single-user project
+  persistence planning for future retained objects, privacy, deletion,
+  schema/export, testing, and documentation gates, without adding current
+  persistence behavior.
 
 ## Demo
 
@@ -162,6 +165,11 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   persistence, backend/API behavior, source connectors, crawler execution, URL
   fetching/validation, deployment, report changes, JSON/schema changes, or
   runtime behavior.
+- [Review the Phase 4B-A2 local project persistence planning](docs/local_project_persistence_planning.md)
+  as optional planning context for future local single-user persistence
+  boundaries. It is not current project persistence, storage, project
+  save/load behavior, Streamlit project management, CLI project commands,
+  report changes, JSON/schema changes, or runtime behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   as planning/review context. It is not current runtime behavior or a scoring
   product.
@@ -238,6 +246,12 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   and documentation gates. This does not add persistence, backend/API behavior,
   source connectors, crawlers, URL fetching, URL validation, deployment, report
   changes, JSON/schema changes, or runtime behavior.
+- [Review the Phase 4B-A2 local project persistence planning](docs/local_project_persistence_planning.md)
+  for docs-only planning about future local single-user project persistence
+  object boundaries, retention/deletion, privacy, schema/export gates, testing,
+  and documentation gates. This does not add storage, project save/load
+  behavior, Streamlit project management, CLI project commands, report changes,
+  JSON/schema changes, or runtime behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   for the Phase 3B-A2 docs-only reviewer checklist. This is planning/review
   only; it does not change report output, JSON schema, provider behavior, or
@@ -262,9 +276,11 @@ page source-family feasibility document, Phase 4A-A4 SteamDB / third-party
 Steam-derived source-family feasibility document, Phase 4A-A5 source
 compliance casebook / source-family feasibility template, Phase 4A-A6 official
 Steam API / SteamKit source-family feasibility, and Phase 4B-A0
-productionization architecture boundary are part of that planning path; they
-do not approve or implement source collection, persistence, backend/API
-behavior, deployment, or runtime behavior.
+productionization architecture boundary are part of that planning path. Phase
+4B-A2 local project persistence planning narrows the future persistence part of
+that boundary into a local single-user planning artifact; these docs do not
+approve or implement source collection, persistence, backend/API behavior,
+deployment, or runtime behavior.
 
 ## Features
 
@@ -597,6 +613,11 @@ official Steam API support, SteamKit support, API keys, SDK dependencies, source
 connectors, network behavior, URL fetching, URL validation, source freshness
 tracking, source scoring, diagnostics, report changes, JSON/schema changes,
 provider changes, analyzer changes, or runtime behavior.
+The Phase 4B-A2 local project persistence planning document is planning-only
+context for future local single-user persistence boundaries; it does not add
+project persistence, storage, project save/load behavior, Streamlit project
+management, CLI project commands, report changes, JSON/schema changes, provider
+changes, analyzer changes, or runtime behavior.
 The Phase 3 acceptance framework is also planning/review-only; it does not add
 runtime scoring, diagnostics, report output, provider behavior, analyzer
 behavior, or JSON schema changes.

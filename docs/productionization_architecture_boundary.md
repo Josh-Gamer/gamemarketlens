@@ -37,6 +37,11 @@ future persistence, future backend/API surfaces, and future deployment
 responsibilities. This boundary exists to keep those layers explicit before any
 future runtime implementation slice is proposed.
 
+[Phase 4B-A2 local project persistence planning](local_project_persistence_planning.md)
+uses this boundary as its parent architecture context and narrows only the
+future local single-user persistence layer. It is still planning only and does
+not add storage behavior.
+
 ## Current runtime baseline
 
 The current implementation is a modular monolith. Streamlit and the CLI are
@@ -119,8 +124,10 @@ not approve any implementation step.
    `analysis_trace`, `evidence_audit`, and `source_register` contracts.
 2. Local single-user project persistence planning, then implementation only
    after separate approval.
-   Define retained objects, retention policy, deletion behavior, privacy limits,
-   fixture strategy, and export/schema impact before any storage code exists.
+   Use [Phase 4B-A2 local project persistence planning](local_project_persistence_planning.md)
+   to define retained objects, retention policy, deletion behavior, privacy
+   limits, fixture strategy, and export/schema impact before any storage code
+   exists.
 3. Backend/API boundary planning before implementation.
    Define API responsibilities around existing service concepts, citation
    validation, errors, auth/privacy, and client behavior before adding routes or
@@ -135,6 +142,10 @@ not approve any implementation step.
    deployment work.
 
 ## Persistence boundary planning
+
+[Phase 4B-A2 local project persistence planning](local_project_persistence_planning.md)
+expands this section for local single-user project persistence. It remains a
+future-only planning document and does not approve storage implementation.
 
 A future project/persistence layer could eventually store:
 
@@ -281,6 +292,7 @@ branch. At minimum, review:
 - `docs/sample_report.md`;
 - `docs/project-positioning.md`;
 - `docs/demo_walkthrough.md`;
+- `docs/local_project_persistence_planning.md` for persistence-related slices;
 - any source-family, connector, readiness, or compliance doc affected by the
   change.
 

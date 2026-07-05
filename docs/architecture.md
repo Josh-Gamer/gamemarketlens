@@ -94,6 +94,10 @@ interoperability candidates.
 defines Phase 4B-A0 productionization architecture boundary planning for
 future-only persistence, backend/API, source-intake, deployment,
 secrets/privacy, schema/export, testing, and documentation gates.
+[docs/local_project_persistence_planning.md](local_project_persistence_planning.md)
+defines Phase 4B-A2 local single-user project persistence planning for future
+retained objects, privacy, retention/deletion, schema/export, testing, and
+documentation gates.
 These docs are not shown in the runtime workflow because the current app does
 not execute crawlers, connectors, Steam API integration, SteamKit integration,
 API key handling, SDK dependencies, network behavior, URL fetching, or URL
@@ -353,8 +357,9 @@ documentation, Phase 4A-A3 Steam / store page source-family feasibility
 documentation, Phase 4A-A4 SteamDB / third-party Steam-derived source-family
 feasibility documentation, Phase 4A-A5 source compliance casebook /
 source-family feasibility template documentation, Phase 4A-A6 official Steam
-API / SteamKit source-family feasibility documentation, and Phase 4B-A0
-productionization architecture boundary documentation are planning artifacts,
+API / SteamKit source-family feasibility documentation, Phase 4B-A0
+productionization architecture boundary documentation, and Phase 4B-A2 local
+project persistence planning documentation are planning artifacts,
 not new runtime input, validation,
 scoring, diagnostics, packet workflow execution, connector execution, crawler
 execution, official Steam API support, SteamKit support, API key handling, SDK

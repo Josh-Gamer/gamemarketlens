@@ -969,9 +969,32 @@ Bundled follow-through must still preserve the usual constraints:
   pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- Phase 4B-A2 completed on 2026-07-05 in branch
+  `codex/phase-4b-a2-local-persistence-planning` as a docs-only local
+  single-user project persistence planning slice after Phase 4B-A0 and Phase
+  4B-A1. It adds `docs/local_project_persistence_planning.md` and light
+  documentation references/status wording to define future-only local project
+  metadata, user-supplied context, manually supplied input references,
+  normalized evidence snapshots, generated Markdown/JSON export snapshots, run
+  history, safe `analysis_trace`, human review states and exclusion states as
+  future concepts only, raw source material / candidate excerpt retention
+  boundaries, privacy/deletion/local-path/secret-handling boundaries,
+  schema/export impact gates, future testing readiness, documentation impact,
+  approval decision language, and explicit non-goals. It changes no runtime
+  behavior, Python source, tests, CLI, Streamlit, report output, JSON export
+  shape, JSON/schema behavior, provider behavior, analyzer rules, persistence
+  implementation, storage layers, project repository implementation, filesystem
+  JSON persistence, SQLite, project save/load behavior, backend/API,
+  Docker/FastAPI, deployment, source connectors, crawlers, URL
+  fetching/validation, source freshness tracking, scoring, diagnostics, packet
+  import/parsing/validation, provider expansion, runtime/upload templates,
+  screenshots, example packs, or tags. JSON schema remains `3c.3`; mock remains
+  the default. Phase 4B-A2 does not approve a runtime persistence
+  implementation or any other runtime implementation slice.
+
 ## Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-A1 unless
+No runtime implementation slice is currently approved after Phase 4B-A2 unless
 explicitly approved later. Future runtime or implementation work must be scoped
 and explicitly approved before code changes begin. Keep the offline mock provider
 as the default and do not add LangGraph, LangChain, LlamaIndex, vector databases,

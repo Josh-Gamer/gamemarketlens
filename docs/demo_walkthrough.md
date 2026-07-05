@@ -59,11 +59,13 @@ current offline demo behavior; `v0.5-portfolio-demo` remains the latest tagged p
    [Phase 4A-A4 SteamDB / third-party Steam-derived source family feasibility](source_family_steamdb_third_party_feasibility.md),
    [Phase 4A-A5 source compliance casebook and source-family feasibility template](source_compliance_casebook.md),
    [Phase 4A-A6 official Steam API / SteamKit source family feasibility](source_family_steam_official_api_steamkit_feasibility.md),
-   and [Phase 4B-A0 productionization architecture boundary](productionization_architecture_boundary.md)
+   [Phase 4B-A0 productionization architecture boundary](productionization_architecture_boundary.md),
+   and [Phase 4B-A2 local project persistence planning](local_project_persistence_planning.md)
    for future source-intake planning, review gates, Steam / store feasibility,
    derived third-party Steam source feasibility, reusable source decision
    patterns, future feasibility-template context, official API / SDK feasibility
-   context, and future productionization boundaries. These are not part of the
+   context, future productionization boundaries, and future local single-user
+   persistence boundaries. These are not part of the
    current demo path and do not add crawler execution, source connectors,
    SteamDB support, third-party source support, official Steam API support,
    SteamKit support, API key handling, SDK dependencies, network behavior, Steam
@@ -190,8 +192,9 @@ Phase 4A-A3 Steam / store page source family feasibility document, Phase
 4A-A4 SteamDB / third-party Steam-derived source family feasibility document,
 Phase 4A-A5 source compliance casebook / source-family feasibility template,
 Phase 4A-A6 official Steam API / SteamKit source family feasibility document,
-and Phase 4B-A0 productionization architecture boundary document are optional
-planning/review context. They do not change the current demo path and do not
+Phase 4B-A0 productionization architecture boundary document, and Phase 4B-A2
+local project persistence planning document are optional planning/review
+context. They do not change the current demo path and do not
 add Steam support, SteamDB support, third-party source support, official Steam
 API support, SteamKit support, API key handling, SDK dependencies, network
 behavior, source connectors, crawler execution, Steam API integration, URL
@@ -243,8 +246,8 @@ Manual review checks:
 - README links to this walkthrough with `docs/demo_walkthrough.md`.
 - Walkthrough CLI commands match the README CLI usage.
 - The walkthrough does not imply live scraping, market sizing, GTM strategy,
-  localization advice, production deployment, persistence, upload diagnostics,
-  or dataset readiness scoring.
+  localization advice, production deployment, current persistence, upload
+  diagnostics, or dataset readiness scoring.
 - The research packet format contract is described as planning/template-only,
   not as current packet import or runtime behavior.
 - `PROJECT_HANDOFF.md` and `AGENTS.md` do not claim Phase 2T commit, merge,

@@ -70,6 +70,10 @@ intact:
   behavior, URL fetching, URL validation, source freshness tracking, source
   scoring, diagnostics, persistence, backend/API behavior, deployment, report
   changes, or JSON/schema behavior.
+- Phase 4B-A0 productionization architecture boundary planning and Phase 4B-A2
+  local project persistence planning remaining docs-only context, not current
+  persistence, storage, backend/API behavior, deployment, report changes, or
+  JSON/schema behavior.
 
 ## Acceptance checklist for future slices
 
@@ -411,6 +415,20 @@ support, API key handling, SDK dependencies, runtime connector support, network
 behavior, URL fetching, URL validation, source freshness tracking, source
 scoring, diagnostics, report output behavior, JSON/schema behavior,
 persistence, backend/API behavior, or production deployment.
+
+## Relationship to Phase 4B-A2 local project persistence planning
+
+Phase 4B-A2 defines local project persistence planning in
+`docs/local_project_persistence_planning.md`. Use it when reviewing future work
+that discusses local single-user project metadata, user-supplied context,
+input references, normalized evidence snapshots, generated export snapshots,
+run history, safe `analysis_trace`, review states, exclusion states, retention,
+deletion, privacy, storage manifests, or schema/export impact.
+
+Do not treat the planning document as current project persistence, storage,
+project save/load behavior, Streamlit project management, CLI project commands,
+backend/API behavior, report output behavior, JSON/schema behavior, or runtime
+behavior.
 
 ## Relationship to Phase 3B-A1 manual research packet format
 
