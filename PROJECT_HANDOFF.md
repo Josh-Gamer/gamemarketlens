@@ -754,9 +754,34 @@ Completed milestones:
   pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- **Phase 4B-B2:** completed on 2026-07-05 in branch
+  `codex/phase-4b-b2-project-service-boundary` as the explicitly approved
+  internal project persistence service boundary over Phase 4B-B1 storage. It
+  adds `src/game_market_intel/services/projects.py` with typed internal request
+  objects and a thin `ProjectPersistenceService` facade for project manifest
+  create/read/list/delete and storage-internal run add/read/list/delete. It also
+  adds `tests/unit/test_project_service.py` for offline boundary and leakage
+  coverage covering facade CRUD, reference-only input metadata, raw-byte
+  rejection, public export/report isolation, typed storage error propagation,
+  path-safe service-level errors, and Streamlit/CLI independence. This slice
+  keeps Markdown report output, public JSON export shape/schema `3c.3`,
+  Streamlit behavior, CLI behavior, provider behavior, analyzer rules, example
+  packs, source connectors, crawlers, backend/API behavior, deployment, copied
+  raw inputs, generated export snapshots, project save/load UX, and tags
+  unchanged. Verification passed with `python -m ruff format --check .`,
+  `python -m ruff check .`, `python -m mypy src`, targeted
+  `python -m pytest tests/unit/test_project_service.py` reporting 10 passed
+  tests, targeted `python -m pytest tests/unit/test_local_json_storage.py`
+  reporting 12 passed tests, full `python -m pytest` reporting 122 passed tests
+  after rerunning pytest outside the Windows temp-directory sandbox permission
+  issue, and `git diff --check`. Phase 4B-B2 has not been merged into `main` or
+  pushed to `origin/main` in this branch handoff. No Phase 4B-B2 tag has been
+  created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
+  moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
 ### Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-B1 unless
+No runtime implementation slice is currently approved after Phase 4B-B2 unless
 explicitly approved later. Future runtime work must be scoped and explicitly
 approved before code changes begin. Keep the offline mock provider as the default
 and do not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI,
@@ -1073,7 +1098,9 @@ Both delivery layers delegate to one typed orchestration core. Ingestion, custom
 context validation, normalization, provider selection, evidence validation,
 deterministic recommendation-candidate analysis, deterministic executive-snapshot
 derivation, citation coverage rendering, report rendering, and export remain
-separate modules with typed boundaries.
+separate modules with typed boundaries. Phase 4B-B1 storage records and the Phase
+4B-B2 project persistence service facade remain internal and are not wired into
+Streamlit/CLI project management or public exports.
 
 See [docs/architecture.md](docs/architecture.md) for the current runtime flow.
 
@@ -1132,9 +1159,10 @@ Do not describe proposed or deferred items as current capabilities.
   management UX, backend/API behavior, or public export behavior.
 - `docs/local_persistence_storage_design_decision.md`: Phase 4B-A4 docs-only
   local persistence storage design decision context that Phase 4B-B1 now
-  implements only as a minimal internal storage foundation, not project
-  save/load behavior, Streamlit project management, CLI project commands,
-  backend/API behavior, or public export behavior.
+  implements only as a minimal internal storage foundation and Phase 4B-B2 now
+  wraps only with an internal service facade, not project save/load behavior,
+  Streamlit project management, CLI project commands, backend/API behavior, or
+  public export behavior.
 - `docs/project-positioning.md`: interview framing, 60-second pitch, FAQ, and
   design trade-off framing.
 - `AGENTS.md`: contributor contract, architecture guardrails, and approval gate.

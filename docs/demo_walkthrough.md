@@ -199,8 +199,9 @@ Phase 4B-A0 productionization architecture boundary document, Phase 4B-A2
 local project persistence planning document, Phase 4B-A3 local persistence
 implementation readiness checklist, and Phase 4B-A4 local persistence storage
 design decision are optional planning/review context. Phase 4B-B1 adds an
-internal reference-only storage foundation, but it does not change the current
-demo path and does not add Steam support, SteamDB support, third-party source
+internal reference-only storage foundation, and Phase 4B-B2 adds only an
+internal project persistence service facade over that foundation, but neither
+changes the current demo path or adds Steam support, SteamDB support, third-party source
 support, official Steam API support, SteamKit support, API key handling, SDK
 dependencies, network behavior, source connectors, crawler execution, Steam API
 integration, URL fetching, URL validation, source freshness tracking, source

@@ -26,9 +26,11 @@ Broader long-term productization directions such as crawler architecture,
 source adapters, source freshness tracking, user-facing project persistence,
 backend/API separation, and production deployment remain roadmap/planning topics
 unless separately approved. Phase 4B-B1 is limited to an internal,
-reference-only filesystem JSON storage foundation; it is not Streamlit/CLI
-project management, project save/load UX, backend/API behavior, source
-collection, deployment, or a public export/schema change.
+reference-only filesystem JSON storage foundation. Phase 4B-B2 is limited to an
+internal project persistence service facade over that B1 storage foundation.
+Neither slice is Streamlit/CLI project management, project save/load UX,
+backend/API behavior, source collection, deployment, or a public export/schema
+change.
 
 ## Historical proposed MVP planning
 
@@ -1100,9 +1102,32 @@ Bundled follow-through must still preserve the usual constraints:
   pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- Phase 4B-B2 completed on 2026-07-05 in branch
+  `codex/phase-4b-b2-project-service-boundary` as the explicitly approved
+  internal project persistence service boundary over Phase 4B-B1 storage. It
+  adds `src/game_market_intel/services/projects.py` with typed internal request
+  objects and a thin `ProjectPersistenceService` facade for project manifest
+  create/read/list/delete and storage-internal run add/read/list/delete. It also
+  adds `tests/unit/test_project_service.py` for offline boundary and leakage
+  coverage. Phase 4B-B2 keeps public JSON schema `3c.3`, mock-default provider
+  behavior, Markdown report output, Streamlit behavior, CLI behavior, analyzer
+  rules, providers, example packs, source connectors, crawlers, backend/API
+  behavior, deployment, copied raw inputs, generated export snapshots, project
+  save/load UX, and tags unchanged. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, targeted
+  `python -m pytest tests/unit/test_project_service.py` reporting 10 passed
+  tests, targeted `python -m pytest tests/unit/test_local_json_storage.py`
+  reporting 12 passed tests, full `python -m pytest` reporting 122 passed tests
+  after rerunning pytest outside the Windows temp-directory sandbox permission
+  issue, and `git diff --check`. Phase 4B-B2 has not been merged into `main` or
+  pushed to `origin/main` in this branch handoff. No Phase 4B-B2 tag has been
+  created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
+  moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
 ## Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-B1 unless
+No runtime implementation slice is currently approved after Phase 4B-B2 unless
 explicitly approved later. Future runtime or implementation work must be scoped
 and explicitly approved before code changes begin. Keep the offline mock provider
 as the default and do not add LangGraph, LangChain, LlamaIndex, vector databases,

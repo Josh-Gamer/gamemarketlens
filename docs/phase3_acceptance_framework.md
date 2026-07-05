@@ -28,7 +28,8 @@ example-pack paths, bounded custom competitor CSV with optional source-type
 metadata plus feedback TXT/CSV inputs, deterministic mock-default analysis,
 optional OpenAI competitor-summary provider, Markdown report output, and JSON
 schema `3c.3`. Phase 4B-B1 adds only an internal reference-only storage
-foundation and does not change those report/export contracts.
+foundation, and Phase 4B-B2 adds only an internal service facade over that
+foundation; neither changes those report/export contracts.
 
 ## What this framework evaluates
 
@@ -75,9 +76,10 @@ intact:
   local project persistence planning, Phase 4B-A3 local persistence
   implementation readiness checklist, and Phase 4B-A4 local persistence storage
   design decision remaining docs-only context. Phase 4B-B1 is the narrow
-  approved internal storage foundation follow-up, not Streamlit/CLI project
-  management, backend/API behavior, deployment, report changes, or JSON/schema
-  behavior.
+  approved internal storage foundation follow-up, and Phase 4B-B2 is the narrow
+  approved internal service facade over that storage foundation; neither is
+  Streamlit/CLI project management, backend/API behavior, deployment, report
+  changes, or JSON/schema behavior.
 
 ## Acceptance checklist for future slices
 
@@ -302,7 +304,7 @@ This framework does not add or approve:
 - FastAPI.
 - Docker.
 - Production deployment.
-- User-facing persistence beyond the internal Phase 4B-B1 foundation.
+- User-facing persistence beyond the internal Phase 4B-B1 foundation and Phase 4B-B2 service facade.
 - Background jobs.
 - Multi-user auth.
 - GTM strategy.
@@ -433,7 +435,8 @@ deletion, privacy, storage manifests, or schema/export impact.
 Do not treat the planning document as current project save/load behavior,
 Streamlit project management, CLI project commands, backend/API behavior, report
 output behavior, JSON/schema behavior, or runtime behavior. Phase 4B-B1 adds
-only the separate internal storage foundation.
+only the separate internal storage foundation, and Phase 4B-B2 adds only the
+internal service facade over it.
 
 ## Relationship to Phase 4B-A3 local persistence implementation readiness
 
@@ -448,7 +451,8 @@ testing readiness, and documentation readiness separate from current runtime
 behavior. Do not treat it as project save/load behavior, Streamlit project
 management, CLI project commands, report output behavior, JSON/schema behavior,
 diagnostics, scoring, or runtime behavior. Phase 4B-B1 adds only the separate
-internal storage foundation.
+internal storage foundation, and Phase 4B-B2 adds only the internal service
+facade over it.
 
 ## Relationship to Phase 4B-A4 local persistence storage design decision
 
@@ -458,8 +462,9 @@ whether a future minimal local single-user persistence implementation is ready
 to be scoped around reference-only filesystem JSON.
 
 The decision record remains the storage-internal design rationale. Phase 4B-B1
-implements its minimal reference-only filesystem JSON foundation, but that must
-not be treated as project save/load behavior, Streamlit project management, CLI
+implements its minimal reference-only filesystem JSON foundation, and Phase
+4B-B2 implements a thin internal service facade over it, but those must not be
+treated as project save/load behavior, Streamlit project management, CLI
 project commands, report output behavior, JSON/schema behavior, diagnostics,
 scoring, backend/API behavior, or production runtime.
 

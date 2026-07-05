@@ -10,7 +10,8 @@ This document does not approve implementation. It does not add runtime persisten
 
 The current user-facing runtime remains bounded, offline, manually supplied,
 and based on the existing Streamlit and CLI paths. Phase 4B-B1 adds only an
-internal storage foundation used by code/tests; the current JSON schema remains
+internal storage foundation used by code/tests, and Phase 4B-B2 adds only an
+internal service facade over that foundation; the current JSON schema remains
 `3c.3`. Mock remains the default provider.
 
 ## Relationship to Phase 4B-A0 and Phase 4B-A2
@@ -29,7 +30,8 @@ not approve storage code or runtime persistence behavior.
 
 Phase 4B-B1 later implements the separately approved minimal subset: an
 internal reference-only filesystem JSON storage foundation with explicit-root
-manifest/run records and no Streamlit/CLI save/load behavior.
+manifest/run records and no Streamlit/CLI save/load behavior. Phase 4B-B2 later
+adds only an internal project persistence service facade over that foundation.
 
 ## Current runtime baseline
 
@@ -47,7 +49,7 @@ Current runtime behavior supports:
 Current user-facing runtime behavior does not include:
 
 - Streamlit or CLI project save/load;
-- a project repository service;
+- a user-facing project repository service;
 - durable user-facing run history;
 - copied raw input retention;
 - backend/API behavior;

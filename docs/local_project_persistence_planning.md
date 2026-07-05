@@ -56,6 +56,8 @@ management, CLI project commands, or any runtime persistence behavior.
 Phase 4B-B1 later implements the separately approved minimal subset of this
 planning path: an internal reference-only filesystem JSON storage foundation
 with explicit-root manifest/run records and no Streamlit/CLI save/load behavior.
+Phase 4B-B2 later adds only an internal project persistence service facade over
+that foundation.
 
 ## Relationship to current runtime
 
@@ -77,7 +79,8 @@ Current runtime behavior still supports:
 The current UI and CLI do not persist projects, expose a full project editor,
 save project records, load prior projects, maintain user-facing run history,
 manage review states, or store source-candidate material. Phase 4B-B1 adds only
-an internal storage foundation for code/tests.
+an internal storage foundation for code/tests, and Phase 4B-B2 adds only an
+internal service facade over that foundation.
 
 ## Future local single-user persistence intent
 
@@ -85,7 +88,8 @@ A future user-facing local single-user persistence layer could make the
 current offline workflow easier to resume by wiring approved project context,
 input references, generated outputs, and run history into a reviewed UI or CLI
 workflow. Phase 4B-B1 is not that user-facing layer; it is only the internal
-storage foundation.
+storage foundation. Phase 4B-B2 is also not that user-facing layer; it is only
+the internal service boundary over the storage foundation.
 
 That future layer should remain local-first and single-user unless a separate
 slice explicitly approves a broader product boundary. It should not introduce

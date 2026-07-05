@@ -13,8 +13,9 @@ in this Phase 4B-A0 slice.
 
 The current user-facing runtime remains bounded, offline, manually supplied, and
 based on the existing Streamlit and CLI paths. Phase 4B-B1 later adds only a
-minimal internal reference-only storage foundation. This document remains
-planning context for broader productionization.
+minimal internal reference-only storage foundation, and Phase 4B-B2 later adds
+only an internal project persistence service facade over that foundation. This
+document remains planning context for broader productionization.
 
 It does not add Python source behavior, tests, Streamlit behavior, CLI
 behavior, report output, JSON export shape, JSON schema changes, provider
@@ -55,7 +56,8 @@ storage behavior.
 answers that readiness gate at design-decision level by recommending
 reference-only filesystem JSON as the first future implementation candidate. It
 is still planning only and did not approve storage behavior. Phase 4B-B1 later
-implements only that minimal internal storage foundation, without Streamlit/CLI
+implements only that minimal internal storage foundation, and Phase 4B-B2 later
+implements only a thin internal service facade over it, without Streamlit/CLI
 project management or public export changes.
 
 ## Current runtime baseline
@@ -80,6 +82,8 @@ Current runtime behavior is:
 - stable `cmp-*` and `fb-*` evidence IDs assigned during ingestion;
 - a minimal internal reference-only filesystem JSON storage foundation for
   explicit-root project manifests and storage-internal run records;
+- a thin internal project persistence service facade over that storage
+  foundation;
 - no live research, scraping, source connectors, Streamlit/CLI project
   persistence, backend/API, or deployment.
 
@@ -97,7 +101,7 @@ implementation.
 | Layer | Current status | Future-only role | Required gate before implementation |
 | --- | --- | --- | --- |
 | Streamlit and CLI delivery | Implemented local delivery surfaces over the shared service. | Keep as thin user-facing entry points or become clients of a future service boundary. | Any behavior change must preserve current offline regressions and be separately approved. |
-| Project/persistence layer | Minimal internal Phase 4B-B1 filesystem JSON foundation implemented for explicit-root project manifests and run records; no Streamlit/CLI save/load UX. | Store approved project metadata, input references, generated outputs, and run history under an explicit retention policy. | Any user-facing persistence, generated export snapshots, copied inputs, or broader project repository behavior needs separate persistence design, privacy review, export/schema impact review, and offline tests. |
+| Project/persistence layer | Minimal internal Phase 4B-B1 filesystem JSON foundation implemented for explicit-root project manifests and run records, plus Phase 4B-B2 internal service facade over that foundation; no Streamlit/CLI save/load UX. | Store approved project metadata, input references, generated outputs, and run history under an explicit retention policy. | Any user-facing persistence, generated export snapshots, copied inputs, or broader project repository behavior needs separate persistence design, privacy review, export/schema impact review, and offline tests. |
 | Backend/API boundary | Not implemented. | Wrap existing service concepts without duplicating analysis logic or bypassing citation validation. | Separate API contract planning, auth/privacy boundary, error model, offline tests, and docs update. |
 | Source intake/connectors/crawlers | Not implemented. | Produce candidate source material before evidence normalization and human review. | Source-family feasibility, compliance review, connector contract, fake-client/fixture plan, schema/export review, and explicit runtime approval. |
 | Deployment/operations | Not implemented. | Package, configure, monitor, and operate a future productized service safely. | Secrets/privacy/ops review, environment model, logging policy, incident/error handling, and deployment-specific tests. |
@@ -142,7 +146,8 @@ not approve any implementation step.
    `analysis_trace`, `evidence_audit`, and `source_register` contracts.
 2. Local single-user project persistence planning, then implementation only
    after separate approval. Phase 4B-B1 is the first minimal internal approved
-   implementation subset.
+   implementation subset, and Phase 4B-B2 is the internal service-boundary
+   follow-up over that subset.
    Use [Phase 4B-A2 local project persistence planning](local_project_persistence_planning.md)
    to define retained objects, retention policy, deletion behavior, privacy
    limits, fixture strategy, and export/schema impact, then use
@@ -152,7 +157,8 @@ not approve any implementation step.
    storage code exists. Use
    [Phase 4B-A4 local persistence storage design decision](local_persistence_storage_design_decision.md)
    for the recommended first storage shape. Phase 4B-B1 implements only the
-   reference-only storage foundation; future user-facing persistence still needs
+   reference-only storage foundation, and Phase 4B-B2 implements only the
+   internal service facade over it; future user-facing persistence still needs
    separate approval.
 3. Backend/API boundary planning before implementation.
    Define API responsibilities around existing service concepts, citation
@@ -179,7 +185,8 @@ planning and does not approve storage implementation.
 records the planning recommendation: local single-user filesystem JSON with
 input references only as the safest first future implementation candidate. It
 remains the design rationale for Phase 4B-B1, which implements only the minimal
-internal reference-only storage foundation.
+internal reference-only storage foundation. Phase 4B-B2 adds only the internal
+service facade over that foundation.
 
 A future user-facing project/persistence layer could eventually store:
 
@@ -191,9 +198,11 @@ A future user-facing project/persistence layer could eventually store:
 - human review states for candidate material if an approved review workflow
   exists.
 
-Those are future concepts beyond the current Phase 4B-B1 foundation. The B1
-foundation stores only internal project manifests, input references, safe run
-metadata, and safe `analysis_trace`-style metadata.
+Those are future concepts beyond the current Phase 4B-B1 foundation and Phase
+4B-B2 service facade. The B1 foundation stores only internal project manifests,
+input references, safe run metadata, and safe `analysis_trace`-style metadata;
+the B2 service delegates to that foundation without adding public exports or
+user-facing persistence.
 
 Future persistence planning must distinguish:
 
@@ -364,7 +373,7 @@ Phase 4B-A0 does not implement or approve:
 - Upload-template changes.
 - Screenshot changes.
 - Streamlit/CLI project persistence or full project management.
-- Storage layers beyond the minimal internal Phase 4B-B1 foundation.
+- Storage layers beyond the minimal internal Phase 4B-B1 foundation and Phase 4B-B2 service facade.
 - Backend/API routes.
 - FastAPI.
 - Docker.

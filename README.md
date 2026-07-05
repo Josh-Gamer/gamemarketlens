@@ -79,9 +79,10 @@ collection is performed.
   4B-A4 adds a docs-only local persistence storage design decision that
   recommends reference-only filesystem JSON as the first future implementation
   candidate. Phase 4B-B1 implements only the minimal internal reference-only
-  filesystem JSON storage foundation; it does not add Streamlit or CLI
-  save/load behavior, project management UX, report changes, or JSON/schema
-  changes.
+  filesystem JSON storage foundation, and Phase 4B-B2 adds only an internal
+  project persistence service facade over that storage foundation; neither adds
+  Streamlit or CLI save/load behavior, project management UX, report changes,
+  or JSON/schema changes.
 
 ## Demo
 
@@ -295,9 +296,11 @@ Future source adapters, crawler architecture, source freshness tracking,
 full user-facing project persistence, backend/API separation, and production
 deployment remain roadmap and planning directions. Phase 4B-B1 now provides the
 first narrow internal storage foundation for explicit-root project manifests and
-run records, but broader persistence, project management, crawler, connector,
-production, backend/API, or deployment work still requires separately approved
-vertical slices after planning, architecture, and compliance-boundary review.
+run records, and Phase 4B-B2 adds a thin internal project persistence service
+facade over that foundation. Broader persistence, project management, crawler,
+connector, production, backend/API, or deployment work still requires
+separately approved vertical slices after planning, architecture, and
+compliance-boundary review.
 The Phase 4-A0 data source strategy, Phase 4A-A1 source connector contract and
 collection policy, Phase 4A-A2 readiness checklist, Phase 4A-A3 Steam / store
 page source-family feasibility document, Phase 4A-A4 SteamDB / third-party
@@ -309,7 +312,8 @@ productionization architecture boundary are part of that planning path. Phase
 that boundary into a local single-user planning artifact, Phase 4B-A3 turns
 that persistence planning into a storage-design readiness checklist, and Phase
 4B-A4 records the storage design decision that Phase 4B-B1 implements only as
-internal reference-only infrastructure.
+internal reference-only infrastructure, with Phase 4B-B2 adding only the
+internal service facade over that infrastructure.
 
 ## Features
 
@@ -355,14 +359,15 @@ internal reference-only infrastructure.
 - Provides a thin CLI for named example-pack discovery/runs and existing
   sample/custom runs over the same application service.
 - Includes a minimal internal storage package for explicit-root project
-  manifests and run records with reference-only input retention.
+  manifests and run records with reference-only input retention, plus a thin
+  internal project persistence service facade over that package.
 - Keeps automated tests offline, including fake-client tests for the optional
   OpenAI adapter.
 
 The UI does not provide project persistence or full project management. The CLI
 is intentionally non-interactive and only writes Markdown and JSON outputs. The
-internal storage foundation is not wired into Streamlit or CLI save/load
-controls.
+internal storage foundation and service facade are not wired into Streamlit or
+CLI save/load controls.
 
 ## Workflow
 
@@ -589,8 +594,9 @@ source adapters, source freshness tracking, input quality scoring, full strategy
 recommendations, GTM strategy, localization advice, market sizing, production
 deployment, project save/load UX, background jobs, and multi-user
 authentication. Those are not current runtime capabilities. The Phase 4B-B1
-storage foundation is internal infrastructure only and does not add Streamlit or
-CLI project management. Broader capabilities may be considered only as future
+storage foundation and Phase 4B-B2 project persistence service facade are
+internal infrastructure only and do not add Streamlit or CLI project
+management. Broader capabilities may be considered only as future
 roadmap directions after separate planning, architecture, and compliance
 boundary work.
 The manual research packet format contract is a planning/template document for
@@ -660,10 +666,11 @@ management UX, report changes, JSON/schema changes, provider changes, analyzer
 changes, or backend/API behavior.
 The Phase 4B-A4 local persistence storage design decision is planning-only
 context for the reference-only filesystem JSON candidate that Phase 4B-B1 now
-implements as a minimal internal storage foundation. Phase 4B-B1 does not add
-Streamlit project management, CLI project commands, project save/load UX, copied
-raw inputs, report changes, JSON/schema changes, provider changes, or analyzer
-changes.
+implements as a minimal internal storage foundation. Phase 4B-B2 adds only a
+thin internal project persistence service facade over that foundation. These
+slices do not add Streamlit project management, CLI project commands, project
+save/load UX, copied raw inputs, report changes, JSON/schema changes, provider
+changes, or analyzer changes.
 The Phase 3 acceptance framework is also planning/review-only; it does not add
 runtime scoring, diagnostics, report output, provider behavior, analyzer
 behavior, or JSON schema changes.

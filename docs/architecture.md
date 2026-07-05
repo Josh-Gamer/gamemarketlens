@@ -39,9 +39,11 @@ normalized competitor and player-feedback source metadata. Phase 3C-A4 adds
 optional competitor `source_type` metadata parity into normalized `cmp-*`
 records and the source register. Phase 4B-B1 adds a minimal internal
 reference-only filesystem JSON storage foundation for explicit-root project
-manifests and storage-internal run records; it is not wired to Streamlit or CLI
-project management. The current JSON export schema is `3c.3`; provider scope
-and deterministic analyzer rules remain unchanged.
+manifests and storage-internal run records. Phase 4B-B2 adds an internal
+project persistence service facade over that storage foundation so future
+delivery or API layers can call one application boundary. Neither slice is
+wired to Streamlit or CLI project management. The current JSON export schema is
+`3c.3`; provider scope and deterministic analyzer rules remain unchanged.
 
 ## Phase 3 planning artifacts
 
@@ -109,7 +111,9 @@ deletion behavior, schema/export impact, testing, and documentation gates.
 defines Phase 4B-A4 local persistence storage design decision planning and
 recommends reference-only filesystem JSON as the first future implementation
 candidate. Phase 4B-B1 implements that first candidate only as an internal
-`storage/` package for explicit-root project manifests and run records.
+`storage/` package for explicit-root project manifests and run records. Phase
+4B-B2 adds only an internal `services/projects.py` facade over that storage
+package.
 These planning docs are not shown in the runtime workflow because the current
 app does not execute crawlers, connectors, Steam API integration, SteamKit
 integration, API key handling, SDK dependencies, network behavior, URL fetching,
@@ -261,6 +265,7 @@ flowchart TD
 | `analysis/report.py` | Render cited Markdown from validated domain objects, including evidence audit and source register sections |
 | `analysis/export.py` | Build the explicit schema-versioned JSON export, including structured analysis trace, executive snapshot, evidence-audit rows, and source-register rows from validated outputs |
 | `storage/` | Store internal reference-only filesystem JSON project manifests and run records under an explicit local root; not part of Markdown or public JSON export |
+| `services/projects.py` | Provide an internal project persistence service facade over `storage/` for manifest and run-record CRUD; not wired to Streamlit/CLI project management and not part of Markdown or public JSON export |
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
 | `examples.py` | Define the small checked-in example-pack registry, stable CLI IDs, and shared-service routing |
 | `ui/streamlit_app.py` | Select example/custom input mode, expose custom upload starter template downloads, collect uploads, and display or download results |
@@ -354,6 +359,9 @@ and CLI error handling are tested without network access. The internal storage
 foundation has offline tests for manifest/run round trips, deletion, malformed
 records, future-version rejection, write-failure wrapping, path-safe errors, and
 confirmation that storage records do not change public JSON schema `3c.3`. The
+internal project persistence service has offline boundary tests for facade CRUD,
+reference-only input metadata, safe run metadata, typed storage-error
+propagation, public export/report isolation, and Streamlit/CLI independence. The
 OpenAI adapter uses fake clients in tests. Streamlit smoke tests
 exercise the Hades and Trails example-pack selector paths, custom upload mode,
 custom context fields, malformed uploads, the matrix display, the executive

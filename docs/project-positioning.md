@@ -53,8 +53,9 @@ boundaries, and the
 is optional planning context for future local storage design review, and the
 [Phase 4B-A4 local persistence storage design decision](local_persistence_storage_design_decision.md)
 is optional planning context for the recommended first local storage shape that
-Phase 4B-B1 now implements only as internal reference-only infrastructure; none
-of these Phase 4 docs are crawler execution, source connectors, SteamDB support,
+Phase 4B-B1 now implements only as internal reference-only infrastructure. Phase
+4B-B2 adds only an internal project persistence service facade over that
+foundation; none of these Phase 4 docs are crawler execution, source connectors, SteamDB support,
 third-party source support, official Steam API support, SteamKit support, API
 key handling, SDK dependencies, network behavior, Steam API integration, URL
 fetching/validation, scoring, diagnostics, Streamlit/CLI project persistence,
@@ -128,8 +129,9 @@ a scoring product.
   object, privacy, deletion, schema/export, testing, and documentation planning.
   Phase 4B-A3 turns that persistence planning into a storage-design readiness
   checklist, Phase 4B-A4 records the reference-only filesystem JSON decision,
-  and Phase 4B-B1 implements only the minimal internal storage foundation
-  without adding Streamlit/CLI project persistence or public export changes.
+  Phase 4B-B1 implements only the minimal internal storage foundation, and Phase
+  4B-B2 adds only an internal project persistence service facade without adding
+  Streamlit/CLI project persistence or public export changes.
 
 ## Productization direction
 
@@ -150,8 +152,10 @@ feasibility planning only, Phase 4B-A0 documents productionization architecture
 boundary planning only, Phase 4B-A2 documents local single-user project
 persistence planning only, Phase 4B-A3 documents local persistence
 implementation readiness planning only, Phase 4B-A4 documents local persistence
-storage design decision planning only, and Phase 4B-B1 implements only the
-minimal internal storage foundation; none approves or implements collectors,
+storage design decision planning only, Phase 4B-B1 implements only the
+minimal internal storage foundation, and Phase 4B-B2 implements only the
+internal service facade over that foundation; none approves or implements
+collectors,
 official Steam API support, SteamKit support, API key handling, SDK dependencies,
 network behavior, Streamlit/CLI project persistence, backend/API behavior, or
 deployment.

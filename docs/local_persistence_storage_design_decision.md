@@ -14,11 +14,12 @@ report output changes, JSON export shape changes, JSON schema changes, Python
 source changes, tests, screenshots, example packs, deployment, or tags.
 
 Phase 4B-B1 later implemented the separately approved subset of this decision:
-a minimal internal reference-only filesystem JSON storage foundation. The
-current user-facing runtime remains bounded, offline, manually supplied, and
-mock-default. It still runs through the existing Streamlit and CLI paths over
-the shared analysis service, with no project save/load controls or CLI project
-commands. The current public JSON schema remains `3c.3`.
+a minimal internal reference-only filesystem JSON storage foundation. Phase
+4B-B2 later added only an internal project persistence service facade over that
+foundation. The current user-facing runtime remains bounded, offline, manually
+supplied, and mock-default. It still runs through the existing Streamlit and CLI
+paths over the shared analysis service, with no project save/load controls or
+CLI project commands. The current public JSON schema remains `3c.3`.
 
 ## Decision summary
 
@@ -27,9 +28,11 @@ only as the safest first future implementation candidate.
 
 At Phase 4B-A4 completion this was a planning recommendation, not
 implementation approval. Phase 4B-B1 later provided that explicit approval only
-for the minimal internal `storage/` foundation. It did not approve project
-repository services, save/load behavior, Streamlit controls, CLI commands,
-copied raw inputs, generated export snapshots, or export/schema changes.
+for the minimal internal `storage/` foundation. Phase 4B-B2 later provided
+explicit approval only for a thin internal `services/projects.py` facade over
+that foundation. These slices did not approve save/load behavior, Streamlit
+controls, CLI commands, copied raw inputs, generated export snapshots, or
+export/schema changes.
 
 | Option | Fit for first future slice | Main benefit | Main risk | Decision |
 | --- | --- | --- | --- | --- |
@@ -41,7 +44,8 @@ The recommended first storage shape is a local single-user project directory
 with storage-internal JSON manifests and run records. Phase 4B-B1 implements
 that first shape as internal infrastructure retaining project metadata,
 user-supplied project context, input references, safe run metadata, and safe
-`analysis_trace`-style metadata. It does not copy raw inputs.
+`analysis_trace`-style metadata. Phase 4B-B2 adds the internal service facade
+that constructs and delegates those records. Neither slice copies raw inputs.
 
 ## Why this decision fits the current product
 
@@ -81,7 +85,27 @@ Phase 4B-B1 does not include a full project editor, source connectors,
 backend/API behavior, Streamlit project manager, CLI `projects` commands,
 schema/export changes, copied raw inputs, review states, exclusion states,
 scoring, diagnostics, source ranking, packet import/parsing/validation, or
-deployment. Those items still require separate approval.
+deployment. Phase 4B-B2 adds only an internal service facade over the B1 storage
+records and keeps those same non-goals. Those items still require separate
+approval.
+
+## Phase 4B-B2 service-boundary follow-up
+
+Phase 4B-B2 implements the next approved subset as:
+
+`Internal project persistence service boundary over B1 storage`.
+
+That slice stays internal. It includes a thin `services/projects.py` facade for
+creating, reading, listing, and deleting project manifests and run records
+through `LocalJsonStorage`; typed request objects for optional project context,
+reference-only input metadata, and safe run metadata; path-safe request
+validation wrapping; and offline boundary/leakage tests.
+
+Phase 4B-B2 does not add Streamlit project management, CLI `projects` commands,
+project save/load UX, durable user-facing run history, generated export
+snapshots, copied raw inputs, backend/API behavior, report changes, JSON export
+shape changes, schema changes, provider changes, analyzer changes, source
+connectors, crawlers, diagnostics, scoring, or tags.
 
 ## Storage root and path policy
 
@@ -346,7 +370,8 @@ after explicit approval`.
 This outcome meant the storage direction was bounded enough to discuss a future
 Phase 4B-B1 runtime slice. It did not approve that slice and did not approve any
 storage implementation in Phase 4B-A4; Phase 4B-B1 was separately approved later
-for the minimal internal foundation only.
+for the minimal internal foundation only, and Phase 4B-B2 was separately
+approved later for the internal service facade only.
 
 The recommended future implementation should stay reference-only, filesystem
 JSON, storage-internal, local single-user, and wrapped around the existing
