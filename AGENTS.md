@@ -1060,9 +1060,10 @@ Bundled follow-through must still preserve the usual constraints:
   `git diff --check`. Phase 4B-A4 implementation/docs commit: `748691e9b0a98f0818be7a8a7ec81eb820bf523a`.
   Phase 4B-A4 has been fast-forward merged into `main`; merge result:
   `Updating d6c5a4a..748691e` / `Fast-forward`. It has been pushed to
-  `origin/main`; first push result: `d6c5a4a..748691e main -> main`. After the
-  first push, local `main`, local `origin/main`, and remote `origin/main` all
-  pointed to `748691e9b0a98f0818be7a8a7ec81eb820bf523a` before this docs/status correction commit. No
+  `origin/main`; first push result: `d6c5a4a..748691e main -> main`. Phase
+  4B-A4 post-push docs/status correction commit and latest main at completion:
+  `662053d3017ff28ed36522054e008e71837e8c9c`. After the second push, final local `main`, local
+  `origin/main`, and remote `origin/main` all pointed to `662053d3017ff28ed36522054e008e71837e8c9c`. No
   Phase 4B-A4 tag has been created, moved, deleted, recreated, or pushed;
   `v0.5-portfolio-demo` was not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
   Phase 4B-A4 does not approve a runtime persistence implementation or any
