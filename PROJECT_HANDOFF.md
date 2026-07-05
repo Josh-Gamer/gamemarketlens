@@ -676,9 +676,20 @@ Completed milestones:
   fetching/validation, source freshness tracking, scoring, diagnostics, packet
   import/parsing/validation, provider expansion, runtime/upload templates,
   screenshots, example packs, or tags. JSON schema remains `3c.3`; mock remains
-  the default. No Phase 4B-A3 tag has been created, moved, deleted, recreated,
-  or pushed. Phase 4B-A3 does not approve a runtime persistence implementation
-  or any other runtime implementation slice.
+  the default. Verification passed with `python -m ruff format --check .`,
+  `python -m ruff check .`, `python -m mypy src`, `python -m pytest`
+  reporting 100 passed tests, and `git diff --check`. Phase 4B-A3
+  implementation/docs commit: `b3b15ce5c87e031a35ea55553a92b6b399b0407f`.
+  Phase 4B-A3 has been fast-forward merged into `main`; merge result:
+  `Updating 2134179..b3b15ce` / `Fast-forward`. It has been pushed to
+  `origin/main`; first push result: `2134179..b3b15ce main -> main`.
+  After the first push, local `main`, local `origin/main`, and remote
+  `origin/main` all pointed to `b3b15ce5c87e031a35ea55553a92b6b399b0407f`
+  before this docs/status correction commit. No Phase 4B-A3 tag has been
+  created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
+  moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`. Phase
+  4B-A3 does not approve a runtime persistence implementation or any other
+  runtime implementation slice.
 
 ### Current approved next slice
 
