@@ -46,7 +46,12 @@ consolidation and ChatGPT Project Sources budget policy over the existing
 source-intake planning docs; it does not approve source collection, connectors,
 crawlers, URL fetching/validation, source scoring, Streamlit persistence, CLI
 load/rerun, backend/API behavior, deployment, schema changes, or any runtime
-implementation slice.
+implementation slice. Phase 4B-D2 is limited to docs-only CLI persistence
+reviewer polish over the existing C2/C3 surface; it does not change runtime
+behavior, approve Streamlit persistence, CLI load/rerun, full project
+management, generated snapshots, copied raw inputs, backend/API behavior,
+source connectors, deployment, schema changes, or any runtime implementation
+slice.
 
 ## Historical proposed MVP planning
 
@@ -1348,23 +1353,36 @@ Next web conversation Sources to update/upload:
   implementation/docs commit: `67d52be1d90327f9502bb033bfe06607fddf231e`.
   Phase 4B-D1 has been fast-forward merged into `main`; merge result:
   `Updating ababae4..67d52be` / `Fast-forward`. It has been pushed to
-  `origin/main`; first push result: `ababae4..67d52be main -> main`. After the
-  first push, local `main`, local `origin/main`, and remote `origin/main` all
-  pointed to `67d52be1d90327f9502bb033bfe06607fddf231e` before this
-  docs/status correction commit. Current JSON schema remains `3c.3`; mock
-  remains the default. No Phase 4B-D1 tag has been created, moved, deleted,
-  recreated, or pushed; `v0.5-portfolio-demo` was not moved.
+  `origin/main`; first push result: `ababae4..67d52be main -> main`.
+  Phase 4B-D1 post-push docs/status correction commit and latest verified
+  pre-D2 main: `cf188a371a483a09c432a232da998f2711185f4d`. Before the D2
+  follow-through, local `main`, local `origin/main`, and remote `origin/main`
+  all pointed to `cf188a371a483a09c432a232da998f2711185f4d`. Current JSON schema
+  remains `3c.3`; mock remains the default. No Phase 4B-D1 tag has been created,
+  moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not moved.
+
+- Phase 4B-D2 is implemented in this working branch as docs-only CLI
+  persistence reviewer polish after D1. It refines README and demo walkthrough
+  guidance for the existing C2/C3 `custom --save-project
+  --project-storage-root <path>` plus `projects list/show/delete` path, records
+  the D0 Option C decision note, and keeps D2 as reviewer documentation only.
+  It changes no Python source, tests, runtime behavior, CLI behavior, Streamlit
+  behavior, Markdown report output, public JSON export shape/schema, provider
+  behavior, analyzer rules, storage behavior, source connector/crawler
+  behavior, backend/API behavior, deployment behavior, or tags. Current JSON
+  schema remains `3c.3`; mock remains the default. Phase 4B-D2 has not been
+  committed, merged, pushed, or tagged in this working branch.
 
 ## Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-D1 unless
-explicitly approved later. Phase 4B-D1 does not approve runtime work. Future
-runtime or implementation work must be scoped and explicitly approved before
-code changes begin. Keep the offline mock provider as the default and do not add
-LangGraph, LangChain, LlamaIndex, vector databases, FastAPI, Docker, live
-scraping, crawler execution, source adapters, source connectors, SteamDB
-support, third-party source support, official Steam API support, SteamKit
-support, API key handling, SDK dependencies, network behavior, Steam API
+No runtime implementation slice is currently approved after Phase 4B-D2 unless
+explicitly approved later. Phase 4B-D1 and Phase 4B-D2 do not approve runtime
+work. Future runtime or implementation work must be scoped and explicitly
+approved before code changes begin. Keep the offline mock provider as the
+default and do not add LangGraph, LangChain, LlamaIndex, vector databases,
+FastAPI, Docker, live scraping, crawler execution, source adapters, source
+connectors, SteamDB support, third-party source support, official Steam API
+support, SteamKit support, API key handling, SDK dependencies, network behavior, Steam API
 integration, source freshness tracking, URL fetching, URL validation, source
 credibility scoring, source ranking, production deployment, multi-user auth,
 background jobs, Streamlit project management, CLI project load/rerun or full

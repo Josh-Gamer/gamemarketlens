@@ -132,6 +132,27 @@ python -m game_market_intel.cli sample --markdown-out sample-report.md --json-ou
 python -m game_market_intel.cli custom --title "Custom Hades" --target-market "North America" --platforms "PC; Nintendo Switch; PlayStation; Xbox" --genre "Action roguelike" --audience "Players interested in replayable combat and narrative progression" --business-question "What positioning signals and risks should be considered for a premium roguelike launch?" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
 ```
 
+## Optional advanced CLI persistence path
+
+This path is outside the core 5-8 minute demo. Use it only when a reviewer wants
+to inspect the C2/C3 CLI persistence surface after seeing the normal CLI report
+export path:
+
+```powershell
+python -m game_market_intel.cli custom --title "Custom Hades" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json --save-project --project-storage-root .gmi-projects-demo
+python -m game_market_intel.cli projects list --project-storage-root .gmi-projects-demo
+python -m game_market_intel.cli projects show <project_id> --project-storage-root .gmi-projects-demo
+python -m game_market_intel.cli projects delete <project_id> --project-storage-root .gmi-projects-demo
+```
+
+The reviewer should notice that persistence is CLI-only, explicit opt-in, and
+local to the supplied storage root. Records retain display-safe metadata,
+user-supplied context, and reference-only input metadata; they do not copy raw
+input files or retain generated Markdown/JSON snapshots. Public Markdown and
+JSON exports remain isolated. This path does not add Streamlit save/load, CLI
+load/rerun, full project management, backend/API behavior, source connectors,
+deployment, or JSON/schema changes.
+
 ## What the Markdown report demonstrates
 
 The Markdown report is the human-readable brief. It shows supplied project
@@ -262,8 +283,14 @@ Manual review checks:
 - Walkthrough CLI commands match the README CLI usage.
 - The walkthrough does not imply live scraping, market sizing, GTM strategy,
   localization advice, production deployment, Streamlit project persistence,
-  CLI project load/rerun, upload diagnostics, or dataset readiness scoring.
+  CLI project load/rerun, generated snapshot retention, copied raw input
+  retention, upload diagnostics, or dataset readiness scoring.
+- The optional CLI persistence path requires both `--save-project` and
+  `--project-storage-root <path>`, uses `projects list/show/delete` only over
+  that explicit root, and does not imply Streamlit persistence, project
+  load/rerun, copied raw inputs, generated snapshots, backend/API behavior, or
+  schema changes.
 - The research packet format contract is described as planning/template-only,
   not as current packet import or runtime behavior.
-- `PROJECT_HANDOFF.md` and `AGENTS.md` do not claim Phase 2T commit, merge,
+- `PROJECT_HANDOFF.md` and `AGENTS.md` do not claim Phase 4B-D2 commit, merge,
   push, or tag completion before those actions happen.

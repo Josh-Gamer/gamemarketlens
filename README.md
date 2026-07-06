@@ -90,8 +90,11 @@ collection is performed.
   Streamlit persistence, load/rerun behavior, generated snapshots, copied raw
   inputs, report changes, or JSON/schema changes. Phase 4B-C3 adds test-only
   CLI persistence contract hardening over that C2 surface, and Phase 4B-D0 adds
-  docs-only post-C3 persistence/productization decision checkpoint context. D0
-  does not add runtime behavior or approve a next runtime slice.
+  docs-only post-C3 persistence/productization decision checkpoint context.
+  Phase 4B-D1 adds docs-only source-intake planning consolidation and ChatGPT
+  Project Sources budget policy, and Phase 4B-D2 adds docs-only reviewer polish
+  for the existing C2/C3 CLI persistence path. These docs-only slices do not add
+  runtime behavior or approve a next runtime slice.
 
 ## Demo
 
@@ -493,18 +496,28 @@ python -m game_market_intel.cli examples run trails-first-chapter --markdown-out
 python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
 python -m game_market_intel.cli custom --title "Custom Hades" --target-market "North America" --platforms "PC; Nintendo Switch; PlayStation; Xbox" --genre "Action roguelike" --audience "Players interested in replayable combat and narrative progression" --business-question "What positioning signals and risks should be considered for a premium roguelike launch?" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
 
-# Opt-in local project persistence for a completed custom run.
+```
+
+#### Optional reviewer mini-flow: opt-in local project persistence
+
+Use this path only when you want to inspect the shipped C2 CLI persistence
+surface. A completed `custom` run is saved only when both `--save-project` and
+`--project-storage-root <path>` are supplied:
+
+```powershell
 python -m game_market_intel.cli custom --title "Custom Hades" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json --save-project --project-storage-root .gmi-projects
 python -m game_market_intel.cli projects list --project-storage-root .gmi-projects
 python -m game_market_intel.cli projects show <project_id> --project-storage-root .gmi-projects
 python -m game_market_intel.cli projects delete <project_id> --project-storage-root .gmi-projects
 ```
 
-The project persistence commands store display-safe project metadata,
-user-supplied context, reference-only input metadata, and safe run metadata
-under the explicit local storage root. They do not copy raw input files, retain
-generated Markdown or JSON snapshots, add public export fields, load/rerun
-projects, or provide full project management.
+`projects list` returns the saved `project_id`; substitute that value in the
+`show` and `delete` commands. The project persistence commands store
+display-safe project/run metadata, user-supplied context, and reference-only
+input metadata under the explicit local storage root. They do not copy raw input
+files, retain generated Markdown or JSON snapshots, alter public Markdown or
+JSON exports, load/rerun projects, provide Streamlit persistence, or provide
+full project management.
 
 ### Custom upload format
 

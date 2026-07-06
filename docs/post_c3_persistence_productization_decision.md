@@ -24,6 +24,12 @@ runtime implementation, and it does not approve Streamlit persistence, CLI
 load/rerun, backend/API behavior, source connectors, deployment, schema
 changes, or other runtime work.
 
+Phase 4B-D2 selects the D0 Option C path after D1 as docs-only CLI persistence
+reviewer polish. It improves discovery of the existing C2/C3 CLI persistence
+commands without changing runtime behavior or approving Streamlit persistence,
+CLI load/rerun, backend/API behavior, source connectors, deployment, schema
+changes, or any runtime implementation slice.
+
 ## Current post-C3 baseline
 
 Phase 4B-B1 provides the internal reference-only filesystem JSON storage
@@ -121,15 +127,22 @@ source-intake planning index and ChatGPT Project Sources budget policy work.
 That D1 choice is compatible with the D0 recommendation because it does not
 proceed directly to runtime implementation.
 
+After D1, Phase 4B-D2 selects Option C as a small docs-only reviewer-polish
+slice for the existing CLI persistence path. That D2 choice is also compatible
+with the D0 recommendation because it documents how to try the existing C2/C3
+surface and does not add or approve new runtime behavior.
+
 A docs-only backend/API boundary planning slice could also be chosen later, but
 it should not be combined with Streamlit persistence, CLI load/rerun, source
 connectors, deployment, or any runtime implementation.
 
 ## Approval gate after D0
 
-Phase 4B-D0 did not itself approve Phase 4B-D1 and does not approve any
-runtime work. Phase 4B-D1 is approved only as a docs-only source-intake planning
-index and ChatGPT Project Sources budget policy follow-up.
+Phase 4B-D0 did not itself approve Phase 4B-D1 or Phase 4B-D2 and does not
+approve any runtime work. Phase 4B-D1 is approved only as a docs-only
+source-intake planning index and ChatGPT Project Sources budget policy
+follow-up. Phase 4B-D2 is approved only as docs-only CLI persistence reviewer
+polish over the existing C2/C3 surface.
 
 Any future runtime or implementation slice requires explicit user approval and
 a bounded scope. Implementation slices additionally require offline tests, docs

@@ -52,7 +52,9 @@ Do not claim all source-family detailed docs must be uploaded every time. The
 note should distinguish default required Sources from optional track-specific
 Sources. Keep the D0 approval gate intact: D1 does not approve runtime work,
 Streamlit persistence, CLI load/rerun, backend/API behavior, source connectors,
-deployment, schema changes, or any other runtime implementation slice.
+deployment, schema changes, or any other runtime implementation slice. D2 is
+docs-only CLI persistence reviewer polish over the existing C2/C3 surface and
+does not change that approval gate.
 
 ## Project goal
 
@@ -1004,18 +1006,32 @@ Completed milestones:
   implementation/docs commit: `67d52be1d90327f9502bb033bfe06607fddf231e`.
   Phase 4B-D1 has been fast-forward merged into `main`; merge result:
   `Updating ababae4..67d52be` / `Fast-forward`. It has been pushed to
-  `origin/main`; first push result: `ababae4..67d52be main -> main`. After the
-  first push, local `main`, local `origin/main`, and remote `origin/main` all
-  pointed to `67d52be1d90327f9502bb033bfe06607fddf231e` before this
-  docs/status correction commit. Current JSON schema remains `3c.3`; mock
-  remains the default. No Phase 4B-D1 tag has been created, moved, deleted,
-  recreated, or pushed; `v0.5-portfolio-demo` was not moved.
+  `origin/main`; first push result: `ababae4..67d52be main -> main`.
+  Phase 4B-D1 post-push docs/status correction commit and latest verified
+  pre-D2 main: `cf188a371a483a09c432a232da998f2711185f4d`. Before the D2
+  follow-through, local `main`, local `origin/main`, and remote `origin/main`
+  all pointed to `cf188a371a483a09c432a232da998f2711185f4d`. Current JSON schema
+  remains `3c.3`; mock remains the default. No Phase 4B-D1 tag has been created,
+  moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not moved.
+
+- **Phase 4B-D2:** implemented in this working branch as docs-only CLI
+  persistence reviewer polish after D1. It refines README and demo walkthrough
+  guidance for the existing C2/C3 `custom --save-project
+  --project-storage-root <path>` plus `projects list/show/delete` path, records
+  the D0 Option C decision note, and keeps D2 as reviewer documentation only.
+  It changes no Python source, tests, runtime behavior, CLI behavior, Streamlit
+  behavior, Markdown report output, public JSON export shape/schema, provider
+  behavior, analyzer rules, storage behavior, source connector/crawler behavior,
+  backend/API behavior, deployment behavior, or tags. Current JSON schema
+  remains `3c.3`; mock remains the default. Phase 4B-D2 has not been committed,
+  merged, pushed, or tagged in this working branch.
 
 ### Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-D1 unless
-explicitly approved later. Phase 4B-D1 does not approve runtime work. Future
-runtime work must be scoped and explicitly approved before code changes begin.
+No runtime implementation slice is currently approved after Phase 4B-D2 unless
+explicitly approved later. Phase 4B-D1 and Phase 4B-D2 do not approve runtime
+work. Future runtime work must be scoped and explicitly approved before code
+changes begin.
 Keep the offline mock provider as the default and do not add LangGraph,
 LangChain, LlamaIndex, vector databases, FastAPI, Docker, live scraping,
 crawler execution, source adapters, source connectors, SteamDB support,
@@ -1411,7 +1427,8 @@ Do not describe proposed or deferred items as current capabilities.
 - `docs/post_c3_persistence_productization_decision.md`: Phase 4B-D0 docs-only
   post-C3 persistence/productization decision checkpoint after the C2 CLI
   persistence UX and C3 contract hardening; it compares next directions without
-  approving runtime implementation.
+  approving runtime implementation. Phase 4B-D2 selects its Option C docs-only
+  CLI persistence reviewer-polish path after D1.
 - `docs/project-positioning.md`: interview framing, 60-second pitch, FAQ, and
   design trade-off framing.
 - `AGENTS.md`: contributor contract, architecture guardrails, and approval gate.
