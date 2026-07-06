@@ -1361,17 +1361,36 @@ Next web conversation Sources to update/upload:
   remains `3c.3`; mock remains the default. No Phase 4B-D1 tag has been created,
   moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not moved.
 
-- Phase 4B-D2 is implemented in this working branch as docs-only CLI
-  persistence reviewer polish after D1. It refines README and demo walkthrough
-  guidance for the existing C2/C3 `custom --save-project
-  --project-storage-root <path>` plus `projects list/show/delete` path, records
-  the D0 Option C decision note, and keeps D2 as reviewer documentation only.
-  It changes no Python source, tests, runtime behavior, CLI behavior, Streamlit
-  behavior, Markdown report output, public JSON export shape/schema, provider
-  behavior, analyzer rules, storage behavior, source connector/crawler
-  behavior, backend/API behavior, deployment behavior, or tags. Current JSON
-  schema remains `3c.3`; mock remains the default. Phase 4B-D2 has not been
-  committed, merged, pushed, or tagged in this working branch.
+- Phase 4B-D2 completed on 2026-07-07 as docs-only CLI persistence
+  reviewer polish after D1. It refines reviewer-facing guidance in `README.md`
+  and `docs/demo_walkthrough.md` for the existing C2/C3 `custom
+  --save-project --project-storage-root <path>` plus `projects
+  list/show/delete` path, records the D0 Option C decision note in
+  `docs/post_c3_persistence_productization_decision.md`, and updates D2 status
+  wording in `AGENTS.md` and `PROJECT_HANDOFF.md`. It changes no Python source,
+  tests, runtime behavior, CLI behavior, Streamlit behavior, Markdown report
+  output, public JSON export shape/schema, provider behavior, analyzer rules,
+  storage behavior, source connector/crawler behavior, backend/API behavior,
+  deployment behavior, copied raw input retention, generated snapshot retention,
+  load/rerun behavior, Streamlit persistence, full project management, or tags.
+  Verification passed with `python -m ruff format --check .`,
+  `python -m ruff check .`, `python -m mypy src`, `git diff --check`,
+  `git diff --stat`, and `git diff -- README.md AGENTS.md PROJECT_HANDOFF.md
+  docs/`. The first sandboxed `python -m pytest --basetemp
+  pytest-cache-files-d2-followthrough` run hit the known Windows temp-directory
+  permission issue during cleanup; the successful rerun used `python -m pytest
+  --basetemp C:\tmp\gmi-pytest-d2-followthrough` and reported 139 passed tests.
+  Phase 4B-D2 implementation/docs commit:
+  `391107923592809279f65258a969218140378f37`. Phase 4B-D2 has been
+  fast-forward merged into `main`; merge result: `Updating cf188a3..3911079` /
+  `Fast-forward`. It has been pushed to `origin/main`; first push result:
+  `cf188a3..3911079 main -> main`. After the first push and before this
+  docs/status correction commit, local `main`, local `origin/main`, and remote
+  `origin/main` all pointed to `391107923592809279f65258a969218140378f37`.
+  Current JSON schema remains `3c.3`; mock remains the default. No Phase 4B-D2
+  tag has been created, moved, deleted, recreated, or pushed;
+  `v0.5-portfolio-demo` was not moved and still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Current approved next slice
 
