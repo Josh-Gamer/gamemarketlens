@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-05
+Last updated: 2026-07-06
 
 ## Purpose and authority
 
@@ -860,7 +860,7 @@ Completed milestones:
   `cadd587c563d4c0af7eabece190b13a1dcdec899`. Phase 4B-C1 does not approve
   Streamlit/CLI project persistence or any other runtime implementation slice.
 
-- **Phase 4B-C2:** implemented on 2026-07-06 in branch
+- **Phase 4B-C2:** completed on 2026-07-06 in branch
   `codex/phase-4b-c2-cli-local-persistence-ux` as the explicitly approved
   CLI-first opt-in local project persistence UX over the Phase 4B-B1/B2
   foundation. It adds `custom --save-project --project-storage-root <path>`
@@ -871,9 +871,20 @@ Completed milestones:
   not copy raw input bytes, retain generated Markdown/JSON snapshots, alter
   public Markdown or JSON exports, change schema `3c.3`, add Streamlit
   persistence, add load/rerun behavior, add backend/API behavior, add source
-  connectors/crawlers, change providers/analyzers, or change tags. At this
-  documentation update, no Phase 4B-C2 commit, merge, push, or tag has been
-  created.
+  connectors/crawlers, change providers/analyzers, or change tags.
+  Verification passed with `python -m ruff format --check .`,
+  `python -m ruff check .`, `python -m mypy src`,
+  `python -m pytest --basetemp C:\tmp\gmi-pytest-c2-followthrough` reporting
+  134 passed tests, and `git diff --check`. Phase 4B-C2 implementation commit:
+  `049cf7730dfdfd608876c8b71e910a67faf8385c`. Phase 4B-C2 has been
+  fast-forward merged into `main`; merge result:
+  `Updating 57dbaeb..049cf77` / `Fast-forward`. It has been pushed to
+  `origin/main`; first push result: `57dbaeb..049cf77 main -> main`. After the
+  first push, local `main`, local `origin/main`, and remote `origin/main` all
+  pointed to `049cf7730dfdfd608876c8b71e910a67faf8385c` before this docs/status
+  correction commit. No Phase 4B-C2 tag has been created, moved, deleted,
+  recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ### Current approved next slice
 
