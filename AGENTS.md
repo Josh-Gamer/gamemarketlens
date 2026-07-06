@@ -1411,7 +1411,7 @@ Bundled follow-through must still preserve the usual constraints:
   confirmed the portfolio tag still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-- Phase 4B-D3 was implemented on 2026-07-07 in branch
+- Phase 4B-D3 completed on 2026-07-07 in branch
   `codex/phase-4b-d3-stop-consolidate-docs` as docs-only reviewer baseline
   consolidation after the verified D2 final status baseline. It consolidates
   README, reviewer walkthrough, architecture, positioning, source-intake index,
@@ -1425,8 +1425,16 @@ Bundled follow-through must still preserve the usual constraints:
   --check .`, `python -m ruff check .`, `python -m mypy src`, and escalated
   `python -m pytest --basetemp C:\tmp\gmi-pytest-d3-consolidation` reporting
   139 passed tests after the sandboxed pytest attempts hit the known Windows
-  `C:\tmp` basetemp permission issue. At this branch-status update point, D3 has
-  not been committed, merged, pushed, or tagged.
+  `C:\tmp` basetemp permission issue. Phase 4B-D3 implementation/docs commit:
+  `0709f592d4986b5590c9c2a1297fa3dca3fd05da`. Phase 4B-D3 has been
+  fast-forward merged into `main`; merge result: `Updating 6e9cfc2..0709f59` /
+  `Fast-forward`. It has been pushed to `origin/main`; first push result:
+  `6e9cfc2..0709f59 main -> main`. After the first push, local `origin/main`
+  resolved to `0709f592d4986b5590c9c2a1297fa3dca3fd05da`. Current JSON schema
+  remains `3c.3`; mock remains the default. No runtime implementation slice is
+  approved after D3. No Phase 4B-D3 tag has been created, moved, deleted,
+  recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Current approved next slice
 
