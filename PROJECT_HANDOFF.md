@@ -886,9 +886,37 @@ Completed milestones:
   recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- **Phase 4B-C3:** completed on 2026-07-06 in branch
+  `codex/phase-4b-c3-cli-persistence-contract-hardening` as a test-only
+  post-C2 CLI persistence contract hardening slice. It adds
+  `tests/integration/test_cli_local_persistence_contract.py` with offline
+  coverage for `custom --save-project --project-storage-root <path>`,
+  `projects list`, `projects show`, `projects delete`, explicit opt-in and
+  explicit-root failure behavior, public Markdown/JSON export isolation,
+  reference-only storage records, private-path leakage checks, and non-goal
+  guards. Phase 4B-C3 changes no runtime behavior, CLI behavior, Streamlit
+  behavior, Markdown report output, public JSON export shape/schema, provider
+  behavior, analyzer rules, source connector/crawler behavior, backend/API
+  behavior, deployment behavior, or tags. Current JSON schema remains `3c.3`;
+  mock remains the default. Verification passed with targeted C3 pytest reporting
+  5 passed
+  tests, `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, full
+  `python -m pytest --basetemp pytest-cache-files-c3` reporting 139 passed
+  tests, and `git diff --check`. Phase 4B-C3 implementation commit:
+  `12febf742f480098d78078c863a5566c07f16c17`. Phase 4B-C3 has been
+  fast-forward merged into `main`; merge result:
+  `Updating ad03a4a..12febf7` / `Fast-forward`. It has been pushed to
+  `origin/main`; first push result: `ad03a4a..12febf7 main -> main`. After the
+  first push, local `main`, local `origin/main`, and remote `origin/main` all
+  pointed to `12febf742f480098d78078c863a5566c07f16c17` before this docs/status
+  correction commit. No Phase 4B-C3 tag has been created, moved, deleted,
+  recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
 ### Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-C2 unless
+No runtime implementation slice is currently approved after Phase 4B-C3 unless
 explicitly approved later. Future runtime work must be scoped and explicitly
 approved before code changes begin. Keep the offline mock provider as the default
 and do not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI,
