@@ -361,15 +361,12 @@ Bundled follow-through must still preserve the usual constraints:
   `docs/architecture.md` are the default authority set.
 - `docs/source_intake_planning_index.md` is the compact source-intake planning
   entry point after Phase 4B-D1.
-- At the end of every project-related web conversation, the assistant should
-  include a short note:
-
-```text
-Next web conversation Sources to update/upload:
-- ...
-```
-
-- The note should be concise and track-specific.
+- Do not include a `Next web conversation Sources to update/upload:` reminder
+  after every project-related reply by default.
+- Include that reminder only after a slice has been pushed to GitHub /
+  `origin/main`, so the next web conversation can refresh Sources to the true
+  pushed state.
+- When included, the reminder should be concise and track-specific.
 - Do not recommend uploading the entire docs folder by default.
 - Distinguish default required Sources from optional track-specific Sources.
 - This policy does not change runtime behavior and does not approve any future
@@ -1384,10 +1381,13 @@ Next web conversation Sources to update/upload:
   `391107923592809279f65258a969218140378f37`. Phase 4B-D2 has been
   fast-forward merged into `main`; merge result: `Updating cf188a3..3911079` /
   `Fast-forward`. It has been pushed to `origin/main`; first push result:
-  `cf188a3..3911079 main -> main`. After the first push and before this
-  docs/status correction commit, local `main`, local `origin/main`, and remote
-  `origin/main` all pointed to `391107923592809279f65258a969218140378f37`.
-  Current JSON schema remains `3c.3`; mock remains the default. No Phase 4B-D2
+  `cf188a3..3911079 main -> main`. Phase 4B-D2 post-push docs/status
+  correction commit and latest main:
+  `56bbd729c7a98fbc182961c8e9b0904ad47d85f4`. Second push result:
+  `3911079..56bbd72 main -> main`. After the second push, final local `main`,
+  local `origin/main`, and remote `origin/main` all pointed to
+  `56bbd729c7a98fbc182961c8e9b0904ad47d85f4`. Current JSON schema remains
+  `3c.3`; mock remains the default. No Phase 4B-D2
   tag has been created, moved, deleted, recreated, or pushed;
   `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
