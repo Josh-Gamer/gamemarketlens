@@ -498,6 +498,18 @@ load/rerun behavior, generated snapshot retention, copied raw input retention,
 backend/API behavior, source connector behavior, deployment behavior, report
 output behavior, JSON/schema behavior, or implementation approval.
 
+## Relationship to Phase 4B-D1 source intake planning index / Sources budget policy
+
+Phase 4B-D1 defines docs-only governance and ChatGPT Project Sources-budget
+consolidation through `docs/source_intake_planning_index.md` and authority-doc
+policy. Use it when future web conversations need a compact source-intake entry
+point without uploading every detailed planning document.
+
+D1 does not add acceptance scoring, diagnostics, source validation, URL
+validation, runtime source collection, source connectors, report changes,
+JSON/schema changes, or implementation approval. Future slices still use this
+acceptance framework when they touch report/export/runtime boundaries.
+
 ## Relationship to Phase 3B-A1 manual research packet format
 
 Phase 3B-A1 defines the manual research packet format contract in

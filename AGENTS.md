@@ -41,8 +41,12 @@ retention, copied raw input retention, backend/API behavior, source collection,
 deployment, or a public export/schema change. Phase 4B-C3 is limited to
 test-only CLI persistence contract hardening over that C2 surface. Phase
 4B-D0 is limited to docs-only post-C3 persistence/productization decision
-checkpoint planning; it does not approve D1 or any runtime implementation
-slice.
+checkpoint planning. Phase 4B-D1 is limited to docs-only documentation
+consolidation and ChatGPT Project Sources budget policy over the existing
+source-intake planning docs; it does not approve source collection, connectors,
+crawlers, URL fetching/validation, source scoring, Streamlit persistence, CLI
+load/rerun, backend/API behavior, deployment, schema changes, or any runtime
+implementation slice.
 
 ## Historical proposed MVP planning
 
@@ -342,6 +346,29 @@ Bundled follow-through must still preserve the usual constraints:
 - Completed slice status should include the implementation commit,
   merge/push/tag state if known, JSON schema version if relevant, and
   verification results.
+
+### ChatGPT Project Sources budget policy
+
+- The web ChatGPT Project Sources file budget is limited, so contributors
+  should not assume every docs file will be uploaded in future web
+  conversations.
+- `PROJECT_HANDOFF.md`, `AGENTS.md`, `README.md`, and
+  `docs/architecture.md` are the default authority set.
+- `docs/source_intake_planning_index.md` is the compact source-intake planning
+  entry point after Phase 4B-D1.
+- At the end of every project-related web conversation, the assistant should
+  include a short note:
+
+```text
+Next web conversation Sources to update/upload:
+- ...
+```
+
+- The note should be concise and track-specific.
+- Do not recommend uploading the entire docs folder by default.
+- Distinguish default required Sources from optional track-specific Sources.
+- This policy does not change runtime behavior and does not approve any future
+  implementation slice.
 
 ## Approved MVP decisions
 
@@ -1301,20 +1328,25 @@ Bundled follow-through must still preserve the usual constraints:
 
 ## Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-D0 unless
-explicitly approved later. Phase 4B-D0 does not approve Phase 4B-D1 or any
-runtime work. Future runtime or implementation work must be scoped
-and explicitly approved before code changes begin. Keep the offline mock provider
-as the default and do not add LangGraph, LangChain, LlamaIndex, vector databases,
-FastAPI, Docker, live scraping, crawler execution, source adapters, source
-connectors, SteamDB support, third-party source support, official Steam API
-support, SteamKit support, API key handling, SDK dependencies, network behavior,
-Steam API integration, source freshness tracking, URL fetching, URL validation,
-source credibility scoring, source ranking, production deployment, multi-user
-auth, background jobs, Streamlit project management, CLI project load/rerun or
-full project management, copied raw input retention, generated export snapshot
-retention, input quality scoring, upload quality diagnostics, validation
-scoring, acceptance scoring, dataset readiness scoring, full strategy
-recommendations, GTM strategy, localization advice, market sizing, revenue
-forecasting, launch guidance, packet import, packet parsing, packet validation,
-provider expansion, analyzer changes, or other deferred capabilities.
+Phase 4B-D1 is currently approved only as a docs-only documentation
+consolidation and ChatGPT Project Sources budget policy slice. It may add the
+compact `docs/source_intake_planning_index.md` entry point and light policy or
+cross-link updates in authority and reviewer docs.
+
+No runtime implementation slice is currently approved after Phase 4B-D0 / D1
+unless explicitly approved later. Future runtime or implementation work must be
+scoped and explicitly approved before code changes begin. Keep the offline mock
+provider as the default and do not add LangGraph, LangChain, LlamaIndex, vector
+databases, FastAPI, Docker, live scraping, crawler execution, source adapters,
+source connectors, SteamDB support, third-party source support, official Steam
+API support, SteamKit support, API key handling, SDK dependencies, network
+behavior, Steam API integration, source freshness tracking, URL fetching, URL
+validation, source credibility scoring, source ranking, production deployment,
+multi-user auth, background jobs, Streamlit project management, CLI project
+load/rerun or full project management, copied raw input retention, generated
+export snapshot retention, input quality scoring, upload quality diagnostics,
+validation scoring, acceptance scoring, dataset readiness scoring, full
+strategy recommendations, GTM strategy, localization advice, market sizing,
+revenue forecasting, launch guidance, packet import, packet parsing, packet
+validation, provider expansion, analyzer changes, or other deferred
+capabilities.

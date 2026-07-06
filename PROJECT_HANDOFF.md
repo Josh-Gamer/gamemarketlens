@@ -13,6 +13,47 @@ Use this document for project context. Use `AGENTS.md` for contributor rules and
 approval state, and use the code and tests to verify detailed runtime behavior.
 Do not treat earlier proposed MVP items as completed features.
 
+## ChatGPT Project Sources budget policy
+
+Future web conversations should not require uploading every planning doc.
+After Phase 4B-D1, use a compact default Sources set and add only the relevant
+track-specific deep-dive docs.
+
+Default minimum Sources after D1:
+
+- `PROJECT_HANDOFF.md`
+- `AGENTS.md`
+- `README.md`
+- `docs/architecture.md`
+- `docs/post_c3_persistence_productization_decision.md`
+- `docs/source_intake_planning_index.md`
+
+Track-specific additions:
+
+- Source-intake / connector planning: `docs/source_connector_readiness_checklist.md`
+  plus the relevant detailed source-family doc.
+- Steam/store: `docs/source_family_steam_store_feasibility.md`.
+- SteamDB / third-party: `docs/source_family_steamdb_third_party_feasibility.md`.
+- Official Steam API / SteamKit: `docs/source_family_steam_official_api_steamkit_feasibility.md`.
+- Persistence/productization: `docs/local_project_persistence_ux_contract.md`
+  and/or `docs/local_persistence_storage_design_decision.md`.
+- Report/export/acceptance: `docs/phase3_acceptance_framework.md` and
+  optionally `docs/sample_report.md`.
+- Demo/reviewer polish: `docs/demo_walkthrough.md` and screenshot if needed.
+
+Every project-related web conversation should end with a short note:
+
+```text
+Next web conversation Sources to update/upload:
+- ...
+```
+
+Do not claim all source-family detailed docs must be uploaded every time. The
+note should distinguish default required Sources from optional track-specific
+Sources. Keep the D0 approval gate intact: D1 does not approve runtime work,
+Streamlit persistence, CLI load/rerun, backend/API behavior, source connectors,
+deployment, schema changes, or any other runtime implementation slice.
+
 ## Project goal
 
 Build a portfolio-grade and productizable game-market intelligence assistant
@@ -943,15 +984,19 @@ Completed milestones:
 
 ### Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-D0 unless
-explicitly approved later. Phase 4B-D0 does not approve Phase 4B-D1 or any
-runtime work. Future runtime work must be scoped and explicitly
-approved before code changes begin. Keep the offline mock provider as the default
-and do not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI,
-Docker, live scraping, crawler execution, source adapters, source connectors,
-SteamDB support, third-party source support, official Steam API support,
-SteamKit support, API key handling, SDK dependencies, network behavior, Steam
-API integration, source freshness tracking, URL fetching, URL validation,
+Phase 4B-D1 is currently approved only as a docs-only documentation
+consolidation and ChatGPT Project Sources budget policy slice. It may add the
+compact `docs/source_intake_planning_index.md` entry point and light policy or
+cross-link updates in authority and reviewer docs.
+
+No runtime implementation slice is currently approved after Phase 4B-D0 / D1
+unless explicitly approved later. Future runtime work must be scoped and
+explicitly approved before code changes begin. Keep the offline mock provider as
+the default and do not add LangGraph, LangChain, LlamaIndex, vector databases,
+FastAPI, Docker, live scraping, crawler execution, source adapters, source
+connectors, SteamDB support, third-party source support, official Steam API
+support, SteamKit support, API key handling, SDK dependencies, network behavior,
+Steam API integration, source freshness tracking, URL fetching, URL validation,
 source credibility scoring, source ranking, production deployment, multi-user
 auth, background jobs, Streamlit project management, CLI project load/rerun or
 full project management, copied raw input retention, generated export snapshot
@@ -1299,6 +1344,10 @@ Do not describe proposed or deferred items as current capabilities.
   candidates, and evidence audit.
 - `docs/assets/streamlit-demo.png`: default-mock UI screenshot.
 - `docs/demo_walkthrough.md`: reviewer-oriented 5-8 minute portfolio demo path.
+- `docs/source_intake_planning_index.md`: Phase 4B-D1 docs-only compact
+  source-intake planning index and ChatGPT Project Sources entry point; it is
+  not source collection, connector support, source scoring, report behavior, or
+  runtime behavior.
 - `docs/source_family_steamdb_third_party_feasibility.md`: Phase 4A-A4
   docs-only SteamDB / third-party Steam-derived source-family feasibility
   planning context, not runtime source support.

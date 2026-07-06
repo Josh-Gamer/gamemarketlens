@@ -233,6 +233,9 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   planning/showcase context only; it does not add packet import, parsing,
   validation, scoring, diagnostics, report changes, JSON/schema changes, or
   runtime behavior.
+- [Review the source intake planning index](docs/source_intake_planning_index.md)
+  as a compact planning index for source-intake docs when ChatGPT Project
+  Sources budget is limited. It is not source collection or runtime behavior.
 - [Review the Phase 4-A0 data source strategy](docs/phase4_data_source_strategy.md)
   for docs-only planning about which future source categories and collection
   modes should be considered under compliance and human-review boundaries. This

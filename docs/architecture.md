@@ -130,6 +130,13 @@ persistence behavior.
 defines Phase 4B-D0 docs-only post-C3 persistence/productization decision
 checkpoint planning after the C2 CLI persistence UX and C3 contract hardening;
 it does not add architecture behavior or approve runtime implementation.
+[docs/source_intake_planning_index.md](source_intake_planning_index.md)
+defines Phase 4B-D1 docs-only consolidation as a Sources-friendly
+source-intake planning index for future web conversations with limited ChatGPT
+Project Sources budget. It is not a runtime workflow node and does not add
+source connectors, crawlers, URL fetching/validation, source scoring, report
+changes, JSON/schema changes, backend/API behavior, deployment, provider
+changes, or analyzer changes.
 These planning docs are not shown in the runtime workflow because the current
 app does not execute crawlers, connectors, Steam API integration, SteamKit
 integration, API key handling, SDK dependencies, network behavior, URL fetching,
@@ -141,10 +148,12 @@ backend/API behavior, production deployment, report changes, JSON schema
 changes, provider changes, or analyzer changes. Phase 4B-C0 local project
 persistence UX contract planning is not shown in the runtime workflow because
 it is planning only. Phase 4B-D0 is also not shown because it is a docs-only
-decision checkpoint. Phase 4B-C2 is shown only as an optional CLI persistence
-side path after a successful custom run; it does not add Streamlit project
-save/load, project load/rerun, generated snapshots, copied raw inputs, report
-changes, JSON/schema changes, or backend/API behavior.
+decision checkpoint. Phase 4B-D1 is not shown because it is a docs-only
+planning index and Sources-budget policy. Phase 4B-C2 is shown only as an
+optional CLI persistence side path after a successful custom run; it does not
+add Streamlit project save/load, project load/rerun, generated snapshots,
+copied raw inputs, report changes, JSON/schema changes, or backend/API
+behavior.
 
 ## Why not a larger AI stack?
 
@@ -411,9 +420,10 @@ productionization architecture boundary documentation, Phase 4B-A2 local
 project persistence planning documentation, Phase 4B-A3 local persistence
 implementation readiness checklist documentation, Phase 4B-A4 local persistence
 storage design decision documentation, Phase 4B-C0 local project persistence UX
-contract documentation, and Phase 4B-D0 post-C3 persistence/productization
-decision checkpoint documentation are planning artifacts, not new runtime
-input, validation,
+contract documentation, Phase 4B-D0 post-C3 persistence/productization decision
+checkpoint documentation, and Phase 4B-D1 source-intake planning index / Sources
+budget policy documentation are planning artifacts, not new runtime input,
+validation,
 scoring, diagnostics, packet workflow execution, connector execution, crawler
 execution, official Steam API support, SteamKit support, API key handling, SDK
 dependencies, network behavior, URL fetching, URL validation, source freshness

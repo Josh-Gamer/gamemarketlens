@@ -14,8 +14,15 @@ behavior, report output, JSON export shape, JSON schema, provider behavior,
 analyzer behavior, source connectors, backend/API behavior, deployment, or tags.
 
 Phase 4B-D0 records the post-C3 baseline, compares reasonable next directions,
-and preserves the approval gate. It does not approve Phase 4B-D1 or any runtime
-implementation slice.
+and preserves the approval gate. D0 did not itself approve Phase 4B-D1 or any
+runtime implementation slice.
+
+Phase 4B-D1 was later chosen as a docs-only follow-up after D0. It consolidates
+source-intake planning references and codifies ChatGPT Project Sources budget
+policy. It does not change the D0 recommendation against proceeding directly to
+runtime implementation, and it does not approve Streamlit persistence, CLI
+load/rerun, backend/API behavior, source connectors, deployment, schema
+changes, or other runtime work.
 
 ## Current post-C3 baseline
 
@@ -103,15 +110,16 @@ provider.
 
 Do not proceed directly from C3 to runtime implementation.
 
-If the persistence track continues, the safest next step is a small docs-only
-slice such as:
+If the persistence track continues, the safest next step remains a small
+docs-only slice that evaluates whether Streamlit persistence is worth scoping,
+what it would and would not expose, how it would preserve the existing analysis
+path, and what runtime tests and documentation updates would be needed if
+implementation is later approved.
 
-`Phase 4B-D1 Streamlit local persistence UX feasibility refinement`.
-
-That future slice should evaluate whether Streamlit persistence is worth
-scoping, what it would and would not expose, how it would preserve the existing
-analysis path, and what runtime tests and documentation updates would be needed
-if implementation is later approved.
+After D0, the approved Phase 4B-D1 was instead selected as docs-only
+source-intake planning index and ChatGPT Project Sources budget policy work.
+That D1 choice is compatible with the D0 recommendation because it does not
+proceed directly to runtime implementation.
 
 A docs-only backend/API boundary planning slice could also be chosen later, but
 it should not be combined with Streamlit persistence, CLI load/rerun, source
@@ -119,10 +127,12 @@ connectors, deployment, or any runtime implementation.
 
 ## Approval gate after D0
 
-Phase 4B-D0 does not approve Phase 4B-D1 and does not approve any runtime work.
+Phase 4B-D0 did not itself approve Phase 4B-D1 and does not approve any
+runtime work. Phase 4B-D1 is approved only as a docs-only source-intake planning
+index and ChatGPT Project Sources budget policy follow-up.
 
-Any future D1 or implementation slice requires explicit user approval and a
-bounded scope. Implementation slices additionally require offline tests, docs
+Any future runtime or implementation slice requires explicit user approval and
+a bounded scope. Implementation slices additionally require offline tests, docs
 updates, privacy review, export/schema review, and the standard quality gates.
 
 Future work must continue to keep internal storage records, user-facing CLI

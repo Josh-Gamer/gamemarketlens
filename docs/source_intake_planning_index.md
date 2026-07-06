@@ -1,0 +1,303 @@
+# Source intake planning index
+
+## Purpose and status
+
+- Phase 4B-D1 docs-only consolidation.
+- This file is a compact ChatGPT Project Sources entry point for
+  source-intake and source-family feasibility planning.
+- It does not add runtime source collection, connectors, crawlers, URL
+  fetching, URL validation, source freshness tracking, source scoring,
+  diagnostics, report changes, JSON/schema changes, backend/API behavior,
+  deployment, or tags.
+- Detailed source-family docs remain authoritative for deep review,
+  source-specific implementation prompts, and future approval gates.
+
+## How to use this file in ChatGPT Project Sources
+
+- Use it when the web ChatGPT Project Sources budget cannot include every
+  detailed planning doc.
+- Upload it with `PROJECT_HANDOFF.md`, `AGENTS.md`, `README.md`, and
+  `docs/architecture.md`.
+- Add the relevant detailed source-family doc only when the next slice needs
+  deep source-specific context.
+- Do not upload the entire `docs/` folder by default.
+
+## Current runtime baseline
+
+- Bounded, offline, manually supplied inputs.
+- Hades and Trails checked-in example packs.
+- Custom competitor CSV with optional `source_type` metadata.
+- Player-feedback TXT or CSV with optional source metadata.
+- Optional user-supplied project context fields.
+- Mock provider remains the default.
+- Optional OpenAI remains limited to the competitor-summary boundary.
+- Markdown plus JSON export use public schema `3c.3`.
+- Current exports include `analysis_trace`, `executive_snapshot`,
+  `evidence_audit`, and `source_register`.
+- Phase 4B-C2 adds CLI-only, explicit opt-in local persistence for completed
+  `custom` runs plus `projects list`, `projects show`, and `projects delete`.
+- No live research, scraping, connectors, crawlers, URL fetching/validation,
+  source freshness tracking, source scoring, backend/API behavior, deployment,
+  or schema change exists in the current runtime.
+
+## Foundation docs map
+
+- `docs/phase4_data_source_strategy.md`: canonical planning bridge from the
+  manual research packet workflow to future source categories, collection
+  modes, lifecycle, compliance boundaries, and connector prerequisites.
+- `docs/source_connector_contract.md`: planning-level contract and collection
+  policy for candidate connector/review fields, collection modes, human review
+  states, exclusion states, evidence mapping, and future implementation
+  prerequisites.
+- `docs/source_connector_readiness_checklist.md`: source-specific readiness
+  questions for scope, compliance, collection mode, human review, evidence
+  mapping, export/schema impact, tests, documentation, and approval outcomes.
+- `docs/source_compliance_casebook.md`: reusable decision patterns, compliance
+  casebook examples, and a future source-family feasibility template.
+
+These docs are planning references. They are not runtime configs, import
+schemas, validators, source scoring systems, connectors, crawlers, or
+implementation approval.
+
+## Source-family decision summary
+
+### Steam / store app pages
+
+- Current decision: accepted for feasibility planning only. Future runtime
+  approval would require source-specific compliance review, architecture
+  boundary review, fake-client or fixture test planning, explicit
+  CLI/Streamlit/report/schema decisions, documentation updates, and explicit
+  user approval.
+- Plausible evidence value: store-visible positioning, app title, app ID,
+  developer/publisher labels, genres, tags, categories, supported platforms,
+  release timing/status, feature bullets, short descriptions, and bounded
+  public review snippets only when allowed and human-reviewed.
+- Allowed planning material: public Steam/store app pages and public
+  store-visible metadata, with region/language/date caveats where relevant.
+- Excluded material: logged-in areas, private account data, wishlist/library/
+  cart/purchase/billing pages, age-gated or moderation-gated material,
+  personalized recommendations, community profile data, private messages, full
+  review bodies at scale, media assets without a later approved policy, and
+  automated scraping or crawling.
+- Likely mapping: source-backed store facts may map to competitor CSV fields
+  after human review; bounded allowed public review snippets may map to
+  feedback TXT/CSV after human review; store URL/app ID/source type remain
+  metadata.
+- Compliance questions: Steam/Valve terms, Steam Store robots rules, Steam Web
+  API terms if API usage is considered, rate limits, privacy, copyright and
+  excerpt reuse, retention, attribution, and no-bypass constraints.
+- Future implementation gates: separate approval, compliance review, offline
+  fake-client or fixture tests, export/schema review, and docs updates.
+- Explicit non-goals: no Steam support, crawler execution, connector behavior,
+  Steam API integration, URL fetching/validation, source freshness tracking,
+  source scoring, report changes, JSON/schema changes, backend/API behavior,
+  deployment, or tags.
+
+### SteamDB / third-party Steam-derived sources
+
+- Current decision: accepted for feasibility planning only, with compliance
+  review before runtime consideration. Third-party estimates require rescoping
+  before any estimate-to-evidence mapping; paid dashboards require license /
+  paid-data review; SteamSpy-style high-caveat estimates are deferred by
+  default.
+- Plausible evidence value: directional app metadata, derived store metadata,
+  player-chart or concurrency observations as activity proxies, ranking or
+  discovery context, price/history-like observations as time-bounded context,
+  update/history-like observations as review context, third-party estimates as
+  caveated context, and paid benchmark signals only after license/export
+  review.
+- Allowed planning material: publicly visible third-party Steam-derived pages
+  or dashboards that can be manually reviewed, bounded source-labeled
+  observations, and clearly labeled analyst notes.
+- Excluded material: account-gated dashboards without license permission,
+  private account data, paywalled material without license review, login-gated
+  material, API scraping, automated crawling, full copied datasets, bulk review
+  bodies, personal data, credentials, and material requiring bypassed controls.
+- Likely mapping: source-backed store/catalog facts may map to competitor
+  evidence after review; third-party estimates, paid benchmarks, concurrency
+  observations, and review-derived rankings usually remain analyst notes or
+  caveated context rather than observed market facts.
+- Compliance questions: source-specific terms, robots rules, API/license terms,
+  paid dashboard terms, reuse constraints, retention limits, attribution,
+  dynamic values, estimate methodology, and no false precision.
+- Future implementation gates: separate approval, source-specific compliance
+  and license review where applicable, fake-client or fixture tests, explicit
+  export/schema review, and docs updates.
+- Explicit non-goals: no SteamDB support, third-party source support, crawler
+  execution, source connectors, URL fetching/validation, source freshness
+  tracking, source scoring, market sizing, revenue truth, report changes,
+  JSON/schema changes, backend/API behavior, deployment, or tags.
+
+### Official Steam API / SteamKit candidates
+
+- Current decision: official Steam API candidates are accepted for feasibility
+  planning only, require compliance review before runtime consideration, and
+  require schema-version discussion before field/export changes. SteamKit or
+  SDK/network-interoperability candidates are deferred or require rescoping
+  unless a clearly authorized path exists.
+- Plausible evidence value: structured official metadata, public app IDs,
+  documented API field context, endpoint family names, allowed-field notes,
+  rate-limit or terms caveats, and API-backed provenance where a future
+  approved connector records them safely.
+- Allowed planning material: documented official API metadata, official docs,
+  public terms/policy/support/developer documentation, endpoint or API family
+  names, clearly documented fields, public app IDs, and human-reviewed
+  observations.
+- Excluded material: private account data, partner-only data without explicit
+  authorization, credentials, cookies, tokens, API keys, login/session data,
+  purchase/billing/finance/payment data, user private data, bypassed controls,
+  undocumented scraping, reverse engineering, full datasets, and retained API
+  payload dumps.
+- Likely mapping: source-backed official app metadata or allowed fields may map
+  to competitor evidence after human review and conversion into current
+  competitor CSV shape or a future approved equivalent. Feedback evidence is
+  not a primary path unless a future approved API path exposes allowed bounded
+  review excerpts with clear reuse rights.
+- Compliance questions: official API terms, Steam/Valve terms, Steamworks or
+  SDK terms, authentication and API key rules, rate limits, allowed fields,
+  retention, attribution, privacy, reuse constraints, secrets handling, and
+  no-bypass boundaries.
+- Future implementation gates: separate runtime approval, compliance review,
+  authentication/secrets design, offline fake-client or fixture tests, explicit
+  CLI/Streamlit/report/schema decisions, and docs updates.
+- Explicit non-goals: no official Steam API support, SteamKit support, API key
+  handling, SDK dependencies, network behavior, source connectors, URL
+  fetching/validation, source freshness tracking, source scoring, report
+  changes, JSON/schema changes, backend/API behavior, deployment, or tags.
+
+## Reusable decision patterns
+
+- `Accept for feasibility planning only`: permits a docs-only source-specific
+  planning slice; does not permit runtime collection, connectors, crawlers,
+  URL fetching/validation, scoring, persistence, or schema changes.
+- `Require compliance review before runtime consideration`: use when terms,
+  robots rules, rate limits, privacy, quote reuse, retention, or access rules
+  need explicit review before any implementation.
+- `Require license / paid-data review`: use for paid dashboards, licensed
+  datasets, paid reports, seat-restricted products, and commercial data
+  vendors before any reuse, retention, or export discussion.
+- `Require schema-version discussion before proceeding`: use when a proposal
+  would change JSON export shape, normalized evidence fields, report sections,
+  source-register meaning, evidence-audit meaning, analysis-trace meaning, or
+  provider metadata.
+- `Require rescoping`: use when source material, collection mode, compliance
+  boundary, or mapping is too broad for safe review.
+- `Defer`: use when value is plausible but compliance, access, retention,
+  mapping, data quality, export impact, or testability is unclear.
+- `Reject as out of scope`: use when material requires private/account-gated
+  access, bypassed controls, sensitive personal data, unclear provenance,
+  unsupported reuse, or capabilities outside the approved project boundary.
+
+## Minimum Project Sources sets
+
+Default new project web conversation:
+
+- `PROJECT_HANDOFF.md`
+- `AGENTS.md`
+- `README.md`
+- `docs/architecture.md`
+- `docs/post_c3_persistence_productization_decision.md`
+- `docs/source_intake_planning_index.md`
+
+Source-intake / connector planning:
+
+- Default set above.
+- `docs/source_connector_readiness_checklist.md`
+- Relevant detailed source-family doc for the proposed track.
+
+Steam/store source-family work:
+
+- Default set above.
+- `docs/source_connector_readiness_checklist.md`
+- `docs/source_family_steam_store_feasibility.md`
+
+SteamDB / third-party source-family work:
+
+- Default set above.
+- `docs/source_connector_readiness_checklist.md`
+- `docs/source_family_steamdb_third_party_feasibility.md`
+
+Official Steam API / SteamKit work:
+
+- Default set above.
+- `docs/source_connector_readiness_checklist.md`
+- `docs/source_family_steam_official_api_steamkit_feasibility.md`
+
+Persistence/productization work:
+
+- Default set above.
+- `docs/local_project_persistence_ux_contract.md` and/or
+  `docs/local_persistence_storage_design_decision.md`, depending on whether
+  the next track is UX/product behavior or storage design.
+
+Report/export/acceptance work:
+
+- Default set above.
+- `docs/phase3_acceptance_framework.md`
+- Optionally `docs/sample_report.md` when report structure matters.
+
+Demo/reviewer polish:
+
+- Default set above.
+- `docs/demo_walkthrough.md`
+- Screenshot asset only when the conversation needs visual reviewer context.
+
+## Original docs retention policy
+
+- Do not delete the detailed source-intake or source-family docs.
+- This index is a compact entry point, not a replacement.
+- Detailed docs remain the source of truth for source-specific implementation
+  prompts, future approval gates, compliance questions, mapping constraints,
+  and documentation impact.
+- When the next slice needs deep source-specific context, upload the relevant
+  detailed doc in addition to this index.
+
+## Explicit non-goals
+
+Phase 4B-D1 and this index do not add or approve:
+
+- Runtime source collection.
+- Source adapters or connectors.
+- Crawler or scraper execution.
+- Steam support.
+- SteamDB support.
+- Third-party source support.
+- Official Steam API support.
+- SteamKit support.
+- API key handling.
+- SDK dependencies.
+- Network behavior.
+- URL fetching.
+- URL validation.
+- Source freshness tracking.
+- Source credibility scoring.
+- Source ranking.
+- Input quality scoring.
+- Upload diagnostics.
+- Validation scoring.
+- Acceptance scoring.
+- Dataset readiness scoring.
+- Packet import.
+- Packet parsing.
+- Packet validation.
+- Provider expansion.
+- Analyzer changes.
+- Report output changes.
+- Markdown report changes.
+- Public JSON export shape changes.
+- JSON schema changes.
+- Storage behavior changes.
+- Streamlit persistence.
+- CLI load/rerun.
+- Backend/API behavior.
+- FastAPI.
+- Docker.
+- Deployment.
+- Background jobs.
+- Multi-user auth.
+- Copied raw input retention.
+- Generated export snapshot retention.
+- Runtime/upload templates.
+- Screenshots.
+- Example packs.
+- Tags.

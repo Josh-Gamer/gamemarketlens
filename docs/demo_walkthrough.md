@@ -52,6 +52,9 @@ current offline demo behavior; `v0.5-portfolio-demo` remains the latest tagged p
    changes, JSON schema changes, Streamlit packet support, or CLI packet
    commands.
 9. Optional planning context: review the
+   [source intake planning index](source_intake_planning_index.md) as the
+   compact overview when ChatGPT Project Sources budget is limited, then use
+   the detailed deep-dive references as needed:
    [Phase 4-A0 data source strategy](phase4_data_source_strategy.md),
    [Phase 4A-A1 source connector contract and collection policy](source_connector_contract.md),
    [Phase 4A-A2 source connector readiness checklist](source_connector_readiness_checklist.md),
@@ -74,7 +77,9 @@ current offline demo behavior; `v0.5-portfolio-demo` remains the latest tagged p
    SteamKit support, API key handling, SDK dependencies, network behavior, Steam
    API integration, URL fetching, URL validation, source freshness tracking,
    scoring, diagnostics, persistence, backend/API behavior, deployment, report
-   changes, or JSON/schema changes.
+   changes, or JSON/schema changes. The source intake planning index is a
+   compact entry point for those docs; it is not a replacement for the detailed
+   source-family references.
 10. Optional planning context: review the
    [Phase 3 acceptance framework](phase3_acceptance_framework.md) to see the
    reviewer checklist for future slices. This is not part of the current demo
@@ -195,6 +200,7 @@ Phase 4A-A3 Steam / store page source family feasibility document, Phase
 4A-A4 SteamDB / third-party Steam-derived source family feasibility document,
 Phase 4A-A5 source compliance casebook / source-family feasibility template,
 Phase 4A-A6 official Steam API / SteamKit source family feasibility document,
+Phase 4B-D1 source intake planning index / Sources budget policy document,
 Phase 4B-A0 productionization architecture boundary document, Phase 4B-A2
 local project persistence planning document, Phase 4B-A3 local persistence
 implementation readiness checklist, and Phase 4B-A4 local persistence storage
