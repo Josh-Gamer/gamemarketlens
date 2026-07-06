@@ -14,58 +14,16 @@ clear roadmap toward a fuller Game Market Intelligence / Research Agent.
 Use the [portfolio demo walkthrough](demo_walkthrough.md) for a short GitHub
 review or interview path through the current offline demo.
 
-For optional Phase 3 planning context, use the
-[manual research packet format contract](research_packet_format.md). It explains
-how future human-prepared source notes could map to the existing bounded input
-workflow, but it is not current Streamlit, CLI, importer, or schema behavior.
-Use the [manual research packet workflow](research_packet_workflow.md) to see how
-manually gathered real research material can be prepared, reviewed, converted
-into current inputs, and reviewed again after app output; it is not live
-scraping, packet import, scoring, diagnostics, or production runtime. The
-[manual research packet showcase](manual_research_packet_showcase.md) is the
-v0.6 showcase closure for reviewers: it demonstrates workflow discipline and the
-bridge from manual research to the current evidence pipeline without adding
-runtime behavior. The [Phase 4-A0 data source strategy](phase4_data_source_strategy.md)
-is optional planning context for future approved source collectors, and the
-[Phase 4A-A1 source connector contract and collection policy](source_connector_contract.md)
-is optional planning context for future connector/review fields and source
-collection policy. The
-[Phase 4A-A2 source connector readiness checklist](source_connector_readiness_checklist.md)
-is optional planning/review context for future source-family feasibility and
-connector approval gates. The
-[Phase 4A-A3 Steam / store page source family feasibility](source_family_steam_store_feasibility.md)
-is optional planning context for the first concrete source-family
-application of those Phase 4 docs, and the
-[Phase 4A-A4 SteamDB / third-party Steam-derived source family feasibility](source_family_steamdb_third_party_feasibility.md)
-is optional planning context for derived third-party Steam source candidates,
-and the [Phase 4A-A5 source compliance casebook and source-family feasibility template](source_compliance_casebook.md)
-is optional planning context for reusable decision patterns and future
-source-family feasibility structure. The
-[Phase 4A-A6 official Steam API / SteamKit source family feasibility](source_family_steam_official_api_steamkit_feasibility.md)
-is optional planning context for official Steam API candidates and
-SteamKit-style SDK/network-interoperability candidates. The
-[Phase 4B-A0 productionization architecture boundary](productionization_architecture_boundary.md)
-is optional planning context for future productionization boundaries. The
-[Phase 4B-A2 local project persistence planning](local_project_persistence_planning.md)
-is optional planning context for future local single-user persistence
-boundaries, and the
-[Phase 4B-A3 local persistence implementation readiness checklist](local_persistence_implementation_readiness_checklist.md)
-is optional planning context for future local storage design review, and the
-[Phase 4B-A4 local persistence storage design decision](local_persistence_storage_design_decision.md)
-is optional planning context for the recommended first local storage shape that
-Phase 4B-B1 now implements only as internal reference-only infrastructure. Phase
-4B-B2 adds only an internal project persistence service facade over that
-foundation, and Phase 4B-C2 adds only CLI-first opt-in custom-run persistence
-plus `projects` list/show/delete over an explicit storage root. None of these
-Phase 4 docs or slices are crawler execution, source connectors, SteamDB
-support, third-party source support, official Steam API support, SteamKit
-support, API key handling, SDK dependencies, network behavior, Steam API
-integration, URL fetching/validation, scoring, diagnostics, Streamlit project
-persistence, CLI load/rerun, backend/API, production deployment, or broader
-public runtime behavior. The
-[Phase 3 acceptance framework](phase3_acceptance_framework.md) is another
-optional planning reference for future reviewers; it is not runtime behavior or
-a scoring product.
+For optional planning context, start with compact entry points instead of the
+full docs backlog. Use the [source intake planning index](source_intake_planning_index.md)
+for source-intake and source-family feasibility planning, and the
+[post-C3 persistence/productization decision checkpoint](post_c3_persistence_productization_decision.md)
+for persistence/productization context after the C2/C3 CLI persistence surface.
+Manual research packet and acceptance docs remain useful interview context, but
+they are planning/template/review artifacts rather than current packet import,
+source collection, scoring, diagnostics, or runtime behavior. Detailed
+source-family, productionization, and local-persistence docs are deep-dive
+references for future approved slices only.
 
 ## What this project demonstrates
 
@@ -88,82 +46,35 @@ a scoring product.
   outputs make claims inspectable.
 - Delivery discipline: the project was built as small vertical slices with
   offline tests, typed contracts, code review, and explicit exclusions.
-- Roadmap discipline: Phase 3B-A1 documents a manual research packet format
-  contract as planning-only context, keeping packet review separate from
-  runtime import, scoring, diagnostics, or representative market claims.
-- Runtime discipline: Phase 3C-A1 implements the first narrow Phase 3 runtime
-  step by preserving manually supplied feedback source metadata without scraping,
-  scoring, packet import, provider expansion, or analyzer changes; Phase 3C-A2
-  adds a source register derived from normalized evidence source metadata without
-  source scoring, diagnostics, packet import, or provider changes; Phase 3C-A4
-  adds optional competitor source-type metadata parity without changing those
-  boundaries.
-- Review discipline: Phase 3B-A2 documents an acceptance framework for future
-  slices as planning-only context, keeping review criteria separate from runtime
-  scoring, diagnostics, provider expansion, or schema changes.
-- Productization discipline: Phase 3D-A0 repositions the roadmap so future
-  crawler architecture, source adapters, source freshness tracking, persistence,
-  backend/API separation, and production deployment are visible long-term
-  directions, not current runtime capabilities.
-- Workflow discipline: Phase 3D-A1 clarifies how manually gathered real
-  research material can be prepared and reviewed before entering the current
-  evidence pipeline, without adding live scraping, packet import, scoring,
-  diagnostics, or production runtime.
-- Showcase discipline: Phase 3D-A2 closes the v0.6 manual research packet story
-  for reviewers by showing the bridge from human-prepared packet to current
-  Custom upload / CLI custom inputs, Source register, Evidence audit, Evidence
-  register, Markdown/JSON review, and acceptance review without adding runtime
-  behavior.
-- Source strategy discipline: Phase 4-A0 defines docs-only planning for future
-  source categories, collection modes, lifecycle, compliance boundaries, and
-  connector contract prerequisites, Phase 4A-A1 defines the docs-only source
-  connector contract and source collection policy planning layer, Phase
-  4A-A2 defines source-specific readiness questions, Phase 4A-A3 applies those
-  layers to Steam / store page source-family feasibility, Phase 4A-A4
-  applies them to SteamDB / third-party Steam-derived source-family
-  feasibility, Phase 4A-A5 adds a source compliance casebook plus reusable
-  feasibility template, and Phase 4A-A6 applies the template to official Steam
-  API / SteamKit feasibility, without adding source collection or runtime
-  behavior.
-- Productionization boundary discipline: Phase 4B-A0 defines docs-only
-  architecture boundaries for future persistence, backend/API, source-intake,
-  deployment, secrets/privacy, schema/export, testing, and documentation gates.
-  Phase 4B-A2 narrows the persistence portion into local single-user retained
-  object, privacy, deletion, schema/export, testing, and documentation planning.
-  Phase 4B-A3 turns that persistence planning into a storage-design readiness
-  checklist, Phase 4B-A4 records the reference-only filesystem JSON decision,
-  Phase 4B-B1 implements only the minimal internal storage foundation, Phase
-  4B-B2 adds only an internal project persistence service facade, and Phase
-  4B-C2 adds only CLI-first opt-in custom-run persistence plus `projects`
-  list/show/delete without adding Streamlit persistence, load/rerun, generated
-  snapshots, copied inputs, or public export changes.
+- Roadmap discipline: manual packet, acceptance, source-intake,
+  persistence/productization, and source-family docs are kept as planning-only
+  appendix context rather than current runtime behavior.
+- Runtime discipline: Phase 3C-A1, Phase 3C-A2, and Phase 3C-A4 add only narrow
+  manually supplied source metadata and source-register support without scraping,
+  source scoring, packet import, provider expansion, or analyzer changes.
+- Productization discipline: Phase 4B-B1/B2 provide internal reference-only
+  storage/service boundaries, Phase 4B-C2 exposes only CLI-first opt-in
+  custom-run persistence plus `projects` list/show/delete, and Phase 4B-D3
+  consolidates reviewer docs while freezing further source-intake and persistence
+  planning expansion until a separately approved backend/API planning slice or
+  source connector pre-approval slice is selected.
 
 ## Productization direction
 
-The current user-facing runtime remains bounded, offline, and based on manually
-supplied inputs. The project is not locked permanently as a portfolio-only demo,
-but future source adapters, crawler architecture, source freshness tracking,
-full user-facing persistence, backend/API separation, and production deployment
-require separate planning, architecture, compliance-boundary review, and bounded
-implementation slices before they become product behavior. Phase 4-A0 documents
-source strategy planning only, Phase 4A-A1 documents source connector contract
-and collection policy planning only, Phase 4A-A2 documents source-specific
-readiness checklist planning only, Phase 4A-A3 documents Steam / store page
-source-family feasibility planning only, Phase 4A-A4 documents SteamDB /
-third-party Steam-derived source-family feasibility planning only, Phase 4A-A5
-documents a source compliance casebook / source-family feasibility template
-only, and Phase 4A-A6 documents official Steam API / SteamKit source-family
-feasibility planning only, Phase 4B-A0 documents productionization architecture
-boundary planning only, Phase 4B-A2 documents local single-user project
-persistence planning only, Phase 4B-A3 documents local persistence
-implementation readiness planning only, Phase 4B-A4 documents local persistence
-storage design decision planning only, Phase 4B-B1 implements only the
-minimal internal storage foundation, Phase 4B-B2 implements only the internal
-service facade over that foundation, and Phase 4B-C2 implements only CLI-first
-opt-in custom-run persistence plus `projects` list/show/delete; none approves
-or implements collectors, official Steam API support, SteamKit support, API key
-handling, SDK dependencies, network behavior, Streamlit project persistence,
-CLI load/rerun, backend/API behavior, or deployment.
+The current user-facing runtime remains bounded, offline, and manually supplied.
+The project is not locked permanently as a portfolio-only demo, but future source
+adapters, crawler architecture, source freshness tracking, broader persistence,
+backend/API separation, and production deployment require separate planning,
+architecture, compliance-boundary review, and bounded implementation approval
+before they become product behavior.
+
+The compact planning entry points are the
+[source intake planning index](source_intake_planning_index.md) and the
+[post-C3 persistence/productization decision checkpoint](post_c3_persistence_productization_decision.md).
+Detailed planning docs stay available for future approved deep dives; they do not
+approve collectors, Steam/SteamDB/API/SteamKit support, API key handling, SDK
+dependencies, network behavior, Streamlit persistence, CLI load/rerun,
+backend/API behavior, deployment, schema changes, or runtime implementation.
 
 ## Key trade-off to explain
 

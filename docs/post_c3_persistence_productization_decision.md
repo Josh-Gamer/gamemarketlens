@@ -30,6 +30,16 @@ commands without changing runtime behavior or approving Streamlit persistence,
 CLI load/rerun, backend/API behavior, source connectors, deployment, schema
 changes, or any runtime implementation slice.
 
+Phase 4B-D3 selects the Route 3 stop/consolidate path after D2 as docs-only
+reviewer baseline consolidation. It is compatible with D0's recommendation not
+to proceed directly to runtime implementation. It reduces repeated planning-doc
+links, keeps detailed docs as deep-dive references, and freezes further
+source-intake and persistence planning expansion until a separately approved
+backend/API planning slice or source connector pre-approval slice is selected.
+It does not approve runtime behavior, backend/API behavior, source connectors,
+Streamlit persistence, CLI load/rerun, deployment, schema changes, or any other
+implementation slice.
+
 ## Current post-C3 baseline
 
 Phase 4B-B1 provides the internal reference-only filesystem JSON storage
@@ -132,17 +142,26 @@ slice for the existing CLI persistence path. That D2 choice is also compatible
 with the D0 recommendation because it documents how to try the existing C2/C3
 surface and does not add or approve new runtime behavior.
 
+After D2, Phase 4B-D3 selects Route 3: stop and consolidate. That D3 choice is
+compatible with the D0 recommendation because it improves reviewer clarity and
+freezes further source-intake and persistence planning expansion instead of
+proceeding to runtime implementation. Likely future priorities may be a
+backend/API boundary planning slice or a source connector pre-approval slice, but
+neither is approved by D3.
+
 A docs-only backend/API boundary planning slice could also be chosen later, but
 it should not be combined with Streamlit persistence, CLI load/rerun, source
 connectors, deployment, or any runtime implementation.
 
 ## Approval gate after D0
 
-Phase 4B-D0 did not itself approve Phase 4B-D1 or Phase 4B-D2 and does not
-approve any runtime work. Phase 4B-D1 is approved only as a docs-only
-source-intake planning index and ChatGPT Project Sources budget policy
+Phase 4B-D0 did not itself approve Phase 4B-D1, Phase 4B-D2, or Phase
+4B-D3 and does not approve any runtime work. Phase 4B-D1 is approved only as a
+docs-only source-intake planning index and ChatGPT Project Sources budget policy
 follow-up. Phase 4B-D2 is approved only as docs-only CLI persistence reviewer
-polish over the existing C2/C3 surface.
+polish over the existing C2/C3 surface. Phase 4B-D3 is approved only as
+docs-only reviewer baseline consolidation over the existing docs and runtime
+surface.
 
 Any future runtime or implementation slice requires explicit user approval and
 a bounded scope. Implementation slices additionally require offline tests, docs

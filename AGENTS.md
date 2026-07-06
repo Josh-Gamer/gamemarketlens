@@ -52,6 +52,13 @@ behavior, approve Streamlit persistence, CLI load/rerun, full project
 management, generated snapshots, copied raw inputs, backend/API behavior,
 source connectors, deployment, schema changes, or any runtime implementation
 slice.
+Phase 4B-D3 is limited to docs-only reviewer baseline consolidation over the
+existing docs and runtime surface. It does not change runtime behavior, approve
+source collection, connectors, crawlers, URL fetching/validation, source scoring,
+Streamlit persistence, CLI load/rerun, backend/API behavior, deployment, schema
+changes, or any runtime implementation slice. It freezes further source-intake
+and persistence planning expansion until a separately approved backend/API
+planning slice or source connector pre-approval slice is selected.
 
 ## Historical proposed MVP planning
 
@@ -1392,22 +1399,53 @@ Bundled follow-through must still preserve the usual constraints:
   `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- After Phase 4B-D2, a final D2 status and Sources reminder policy correction
+  was pushed to `origin/main` at
+  `6e9cfc242b84dd677d7479951f1d0d5c35a35cf9` with commit title
+  `Record D2 final status and Sources reminder policy`. Before the Phase 4B-D3
+  branch started, `git fetch origin` and `git rev-parse origin/main` verified
+  that fetched `origin/main` matched
+  `6e9cfc242b84dd677d7479951f1d0d5c35a35cf9`; `git log --oneline -5 origin/main`
+  showed that commit as the latest remote commit; `git tag -l`
+  listed the existing tags only; and `git rev-list -n 1 v0.5-portfolio-demo`
+  confirmed the portfolio tag still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
+- Phase 4B-D3 was implemented on 2026-07-07 in branch
+  `codex/phase-4b-d3-stop-consolidate-docs` as docs-only reviewer baseline
+  consolidation after the verified D2 final status baseline. It consolidates
+  README, reviewer walkthrough, architecture, positioning, source-intake index,
+  post-C3 persistence/productization checkpoint, and authority-doc guidance. It
+  changes no Python source, tests, runtime behavior, CLI behavior, Streamlit
+  behavior, Markdown report output, public JSON export shape/schema, provider
+  behavior, analyzer rules, storage behavior, source connector/crawler behavior,
+  backend/API behavior, deployment behavior, copied raw input retention,
+  generated snapshot retention, load/rerun behavior, Streamlit persistence, full
+  project management, or tags. Verification passed with `python -m ruff format
+  --check .`, `python -m ruff check .`, `python -m mypy src`, and escalated
+  `python -m pytest --basetemp C:\tmp\gmi-pytest-d3-consolidation` reporting
+  139 passed tests after the sandboxed pytest attempts hit the known Windows
+  `C:\tmp` basetemp permission issue. At this branch-status update point, D3 has
+  not been committed, merged, pushed, or tagged.
+
 ## Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-D2 unless
-explicitly approved later. Phase 4B-D1 and Phase 4B-D2 do not approve runtime
-work. Future runtime or implementation work must be scoped and explicitly
-approved before code changes begin. Keep the offline mock provider as the
-default and do not add LangGraph, LangChain, LlamaIndex, vector databases,
-FastAPI, Docker, live scraping, crawler execution, source adapters, source
-connectors, SteamDB support, third-party source support, official Steam API
-support, SteamKit support, API key handling, SDK dependencies, network behavior, Steam API
-integration, source freshness tracking, URL fetching, URL validation, source
-credibility scoring, source ranking, production deployment, multi-user auth,
-background jobs, Streamlit project management, CLI project load/rerun or full
-project management, copied raw input retention, generated export snapshot
-retention, input quality scoring, upload quality diagnostics, validation
-scoring, acceptance scoring, dataset readiness scoring, full strategy
-recommendations, GTM strategy, localization advice, market sizing, revenue
-forecasting, launch guidance, packet import, packet parsing, packet validation,
-provider expansion, analyzer changes, or other deferred capabilities.
+No runtime implementation slice is currently approved after Phase 4B-D3 unless
+explicitly approved later. Future runtime or implementation work must be scoped
+and explicitly approved before code changes begin. Route 3 / D3 freezes further
+source-intake and persistence planning expansion until a separately approved
+backend/API planning slice or source connector pre-approval slice is selected.
+Keep the offline mock provider as the default and do not add LangGraph,
+LangChain, LlamaIndex, vector databases, FastAPI, Docker, live scraping, crawler
+execution, source adapters, source connectors, SteamDB support, third-party
+source support, official Steam API support, SteamKit support, API key handling,
+SDK dependencies, network behavior, Steam API integration, source freshness
+tracking, URL fetching, URL validation, source credibility scoring, source
+ranking, production deployment, multi-user auth, background jobs, Streamlit
+project management, CLI project load/rerun or full project management, copied
+raw input retention, generated export snapshot retention, input quality scoring,
+upload quality diagnostics, validation scoring, acceptance scoring, dataset
+readiness scoring, full strategy recommendations, GTM strategy, localization
+advice, market sizing, revenue forecasting, launch guidance, packet import,
+packet parsing, packet validation, provider expansion, analyzer changes, or
+other deferred capabilities.

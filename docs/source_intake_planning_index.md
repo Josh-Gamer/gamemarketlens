@@ -3,6 +3,8 @@
 ## Purpose and status
 
 - Phase 4B-D1 docs-only consolidation.
+- Phase 4B-D3 reaffirms this file as the preferred compact source-intake entry
+  point for reviewer docs and future Project Sources use.
 - This file is a compact ChatGPT Project Sources entry point for
   source-intake and source-family feasibility planning.
 - It does not add runtime source collection, connectors, crawlers, URL
@@ -21,6 +23,9 @@
 - Add the relevant detailed source-family doc only when the next slice needs
   deep source-specific context.
 - Do not upload the entire `docs/` folder by default.
+- After Phase 4B-D3, treat source-intake planning as frozen unless the user
+  explicitly approves a new source connector pre-approval or source-family
+  planning slice.
 
 ## Current runtime baseline
 
@@ -245,16 +250,19 @@ Demo/reviewer polish:
 ## Original docs retention policy
 
 - Do not delete the detailed source-intake or source-family docs.
-- This index is a compact entry point, not a replacement.
+- This index is the preferred compact entry point after D1/D3, not a replacement
+  for deep review.
 - Detailed docs remain the source of truth for source-specific implementation
   prompts, future approval gates, compliance questions, mapping constraints,
   and documentation impact.
 - When the next slice needs deep source-specific context, upload the relevant
   detailed doc in addition to this index.
+- Do not expand source-intake planning further unless the user explicitly
+  approves a new source connector pre-approval or source-family planning slice.
 
 ## Explicit non-goals
 
-Phase 4B-D1 and this index do not add or approve:
+Phase 4B-D1, Phase 4B-D3, and this index do not add or approve:
 
 - Runtime source collection.
 - Source adapters or connectors.

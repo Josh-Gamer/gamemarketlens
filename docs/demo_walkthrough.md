@@ -32,62 +32,17 @@ current offline demo behavior; `v0.5-portfolio-demo` remains the latest tagged p
    delivery layers over one shared analysis service.
 5. Use the CLI commands below to confirm the named Hades and Trails example
    packs can be reproduced from the same service path.
-6. Optional planning context: review the
-   [manual research packet format contract](research_packet_format.md) to see
-   how future human-prepared source notes could map to the current competitor
-   CSV and feedback TXT/CSV workflow. This is not part of the current demo path
-   and does not add packet import in Streamlit or CLI.
-7. Optional planning context: review the
-   [manual research packet workflow](research_packet_workflow.md) to see the
-   human process from manually gathered research material to packet review,
-   conversion into current inputs, source register / evidence audit review, and
-   report acceptance review. This is not part of the 5-8 minute demo path and
-   does not add packet import, validation, diagnostics, scoring, report output
-   changes, or JSON schema changes.
-8. Optional planning/showcase context: review the
-   [manual research packet showcase](manual_research_packet_showcase.md) to see
-   the reviewer-facing closure from human-prepared packet to current inputs and
-   output review. This is not part of the 5-8 minute core demo path and does not
-   add packet import, parsing, validation, diagnostics, scoring, report output
-   changes, JSON schema changes, Streamlit packet support, or CLI packet
-   commands.
-9. Optional planning context: review the
-   [source intake planning index](source_intake_planning_index.md) as the
-   compact overview when ChatGPT Project Sources budget is limited, then use
-   the detailed deep-dive references as needed:
-   [Phase 4-A0 data source strategy](phase4_data_source_strategy.md),
-   [Phase 4A-A1 source connector contract and collection policy](source_connector_contract.md),
-   [Phase 4A-A2 source connector readiness checklist](source_connector_readiness_checklist.md),
-   [Phase 4A-A3 Steam / store page source family feasibility](source_family_steam_store_feasibility.md),
-   [Phase 4A-A4 SteamDB / third-party Steam-derived source family feasibility](source_family_steamdb_third_party_feasibility.md),
-   [Phase 4A-A5 source compliance casebook and source-family feasibility template](source_compliance_casebook.md),
-   [Phase 4A-A6 official Steam API / SteamKit source family feasibility](source_family_steam_official_api_steamkit_feasibility.md),
-   [Phase 4B-A0 productionization architecture boundary](productionization_architecture_boundary.md),
-   [Phase 4B-A2 local project persistence planning](local_project_persistence_planning.md),
-   [Phase 4B-A3 local persistence implementation readiness checklist](local_persistence_implementation_readiness_checklist.md),
-   and [Phase 4B-A4 local persistence storage design decision](local_persistence_storage_design_decision.md)
-   for future source-intake planning, review gates, Steam / store feasibility,
-   derived third-party Steam source feasibility, reusable source decision
-   patterns, future feasibility-template context, official API / SDK feasibility
-   context, future productionization boundaries, future local single-user
-   persistence boundaries, future local storage design readiness, and the
-   recommended first future storage shape. These are not part of the
-   current demo path and do not add crawler execution, source connectors,
-   SteamDB support, third-party source support, official Steam API support,
-   SteamKit support, API key handling, SDK dependencies, network behavior, Steam
-   API integration, URL fetching, URL validation, source freshness tracking,
-   scoring, diagnostics, persistence, backend/API behavior, deployment, report
-   changes, or JSON/schema changes. The source intake planning index is a
-   compact entry point for those docs; it is not a replacement for the detailed
-   source-family references.
-10. Optional planning context: review the
-   [Phase 3 acceptance framework](phase3_acceptance_framework.md) to see the
-   reviewer checklist for future slices. This is not part of the current demo
-   path and does not add runtime scoring, diagnostics, report output changes, or
-   JSON schema changes. Phase 3C-A1 is the separate runtime slice that adds
-   feedback CSV source metadata support; Phase 3C-A2 adds the current source
-   register over normalized evidence source metadata; Phase 3C-A4 adds optional
-   competitor `source_type` metadata parity for that register.
+6. Optional advanced CLI persistence: after the normal report/export path,
+   inspect `custom --save-project --project-storage-root <path>` plus `projects`
+   list/show/delete only if the reviewer wants to see the shipped C2/C3
+   CLI-only persistence surface.
+7. Optional appendix context: use the
+   [source intake planning index](source_intake_planning_index.md) for compact
+   source-intake planning, the
+   [post-C3 persistence/productization decision checkpoint](post_c3_persistence_productization_decision.md)
+   for persistence/productization context, and the manual packet / acceptance
+   docs only after the current runtime demo is understood. These are planning
+   references, not current demo behavior.
 
 ## Streamlit demo path
 
@@ -196,52 +151,6 @@ recommendation candidates, or the executive snapshot.
 
 ## What this project intentionally does not do
 
-The manual research packet format contract is optional reviewer reading for
-Phase 3 planning. It does not change the current Streamlit or CLI demo path and
-does not add input quality scoring, upload diagnostics, validation scoring, or
-dataset readiness scoring.
-
-The manual research packet workflow is optional post-demo product-direction
-context. It explains human review and conversion before current runtime inputs;
-it is not part of the current 5-8 minute demo path and does not add packet
-import, parsing, validation, scoring, diagnostics, Streamlit packet support, CLI
-packet support, report changes, JSON/schema changes, source adapters, or live
-collection.
-
-The manual research packet showcase is optional planning/showcase context. It
-shows a reviewer-facing closure from human-prepared packet to converted current
-inputs, current runtime output, and report acceptance review; it is not part of
-the current 5-8 minute demo path and does not add packet import, parsing,
-validation, scoring, diagnostics, Streamlit packet support, CLI packet commands,
-report changes, JSON/schema changes, source adapters, or live collection.
-
-The Phase 4-A0 data source strategy, Phase 4A-A1 source connector contract
-and collection policy, Phase 4A-A2 source connector readiness checklist,
-Phase 4A-A3 Steam / store page source family feasibility document, Phase
-4A-A4 SteamDB / third-party Steam-derived source family feasibility document,
-Phase 4A-A5 source compliance casebook / source-family feasibility template,
-Phase 4A-A6 official Steam API / SteamKit source family feasibility document,
-Phase 4B-D1 source intake planning index / Sources budget policy document,
-Phase 4B-A0 productionization architecture boundary document, Phase 4B-A2
-local project persistence planning document, Phase 4B-A3 local persistence
-implementation readiness checklist, and Phase 4B-A4 local persistence storage
-design decision are optional planning/review context. Phase 4B-B1 adds an
-internal reference-only storage foundation, Phase 4B-B2 adds only an internal
-project persistence service facade over that foundation, and Phase 4B-C2 adds
-only CLI-first opt-in custom-run persistence plus `projects` list/show/delete.
-These do not change the Streamlit demo path or add Steam support, SteamDB
-support, third-party source support, official Steam API support, SteamKit
-support, API key handling, SDK dependencies, network behavior, source
-connectors, crawler execution, Steam API integration, URL fetching, URL
-validation, source freshness tracking, source scoring, diagnostics, Streamlit
-project persistence, SQLite, project load/rerun behavior, backend/API behavior,
-deployment, report output, or JSON/schema behavior.
-
-The Phase 3 acceptance framework is also optional planning context. It does not
-change the current demo path and does not add acceptance scoring, diagnostics,
-packet validation, provider behavior, analyzer behavior, report output, or JSON
-schema behavior.
-
 The current demo does not include LangGraph, LangChain, LlamaIndex, a vector
 database, FastAPI, Docker, live scraping, production deployment, multi-user
 auth, background jobs, Streamlit project persistence, CLI project load/rerun,
@@ -249,6 +158,22 @@ full project management, copied raw inputs, generated snapshots, input quality
 scoring, upload diagnostics, dataset readiness scoring, GTM strategy,
 localization advice, market sizing, full strategy recommendations, launch
 guidance, or revenue forecasting.
+
+Planning docs remain optional appendix context. The
+[source intake planning index](source_intake_planning_index.md) is the compact
+entry point for source-intake and source-family feasibility planning; the
+[post-C3 persistence/productization decision checkpoint](post_c3_persistence_productization_decision.md)
+is the compact entry point for persistence/productization decisions after C2/C3.
+Detailed source-family, manual packet, acceptance, productionization, and
+local-persistence docs are deep-dive references only. They do not add packet
+import, source connectors, crawler execution, URL fetching/validation, source
+freshness tracking, source scoring, Streamlit persistence, CLI load/rerun,
+backend/API behavior, deployment, report output changes, or JSON/schema changes.
+
+Phase 4B-D3 is a docs-only Route 3 stop/consolidate slice. It reduces reviewer
+doc sprawl and freezes further source-intake and persistence planning expansion
+until a separately approved backend/API planning slice or source connector
+pre-approval slice is selected.
 
 ## Interview talking points
 
@@ -292,5 +217,5 @@ Manual review checks:
   schema changes.
 - The research packet format contract is described as planning/template-only,
   not as current packet import or runtime behavior.
-- `PROJECT_HANDOFF.md` and `AGENTS.md` do not claim Phase 4B-D2 commit, merge,
-  push, or tag completion before those actions happen.
+- `PROJECT_HANDOFF.md` and `AGENTS.md` record the D3 baseline and branch status
+  without claiming merge, push, or tag completion before those actions happen.

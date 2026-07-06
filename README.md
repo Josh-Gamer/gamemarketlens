@@ -1,44 +1,45 @@
 # Game Market Intelligence Agent
 
-A small, traceable game-market analysis MVP that turns bounded sample inputs
-into an evidence-backed brief. It currently ships as a stable portfolio-ready
-offline demo for AI product and game-market roles, with emphasis on explainable
-workflow design, validated outputs, and practical delivery rather than
-chatbot-style conversation. The long-term direction is to evolve the project
-toward a real Game Market Intelligence / Research Agent through separately
-approved, bounded future slices.
+A portfolio-grade, offline game-market analysis demo that turns bounded,
+manually supplied competitor and player-feedback inputs into an evidence-backed
+brief. It is built to show AI product judgment, game publishing context,
+traceable synthesis, typed provider boundaries, and practical delivery without
+presenting planning docs as current product behavior.
 
-The application runs without credentials in deterministic mock mode by default.
-Phase 2B also provides an optional, explicitly configured OpenAI provider for
-the competitor-summary step only. Phase 2E adds deterministic, evidence-backed
-opportunity and risk signals over the same bounded inputs. Phase 2F adds a thin
-CLI over the same analysis service. Phase 2G adds a deterministic competitor
-comparison matrix derived from normalized records. Phase 2H adds a deterministic
-evidence audit that maps rendered analysis outputs back to resolved `cmp-*` and
-`fb-*` evidence IDs. Phase 2I lets custom Streamlit and CLI runs supply bounded
-target market, platforms, genre, audience, and business question context through
-existing project fields. Phase 2J adds deterministic evidence-backed
-recommendation candidates derived from already validated findings. Phase 2K adds
-the same evidence audit / citation coverage map as a structured JSON export
-field. Phase 2L adds a deterministic executive snapshot near the top of the
-report and as a top-level JSON export field. Phase 2M adds structured
-`analysis_trace` JSON export parity for the existing Markdown Analysis trace
-and introduced schema version `2m.1`. Phase 2O adds a second offline JRPG
-remake example pack. Phase 2P exposes the Hades and Trails offline examples
-through a Streamlit example-pack selector. Phase 2Q adds starter template
-downloads for the existing Streamlit custom upload competitor CSV and feedback
-TXT formats. Phase 2R adds CLI parity for named example packs through
-non-interactive `examples list` and `examples run <id>` commands while keeping
-existing `sample` and `custom` commands. Phase 3C-A1 adds bounded
-player-feedback CSV support for manually supplied `source_url` and `source_type`
-metadata and preserves the existing TXT path. Phase 3C-A2 adds a deterministic
-source register derived from normalized competitor and feedback source metadata.
-Phase 3C-A4 adds optional competitor `source_type` metadata parity and bumps
-the current JSON schema to `3c.3`.
-Executive snapshot items and recommendation candidates are analysis/inference
-outputs, not GTM strategy, localization advice, market sizing, or guaranteed
-business recommendations. No live research, scraping, or external data
-collection is performed.
+The current runtime runs without credentials in deterministic mock mode by
+default. The optional OpenAI provider is explicitly configured and limited to the
+competitor-summary step. Executive snapshot items and recommendation candidates
+are bounded analysis/inference outputs, not GTM strategy, localization advice,
+market sizing, launch guidance, revenue forecasting, or guaranteed business
+recommendations. No live research, scraping, or external data collection is
+performed.
+
+## Current runtime at a glance
+
+- Streamlit runs the Hades bundled sample, the Trails checked-in offline example
+  pack, or bounded custom uploads.
+- The CLI supports `examples list`, `examples run <id>`, `sample`, and `custom`
+  over the same analysis service.
+- Custom runs accept competitor CSV plus player-feedback TXT or CSV, with
+  optional source metadata and user-supplied project context fields.
+- Markdown and JSON exports use schema `3c.3` and include structured
+  `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
+  `source_register`.
+- The mock provider is the default; optional OpenAI remains competitor-summary
+  only.
+- CLI persistence is an advanced opt-in path only for completed `custom` runs:
+  `--save-project --project-storage-root <path>` plus `projects`
+  list/show/delete.
+
+## Capability baseline
+
+| Area | Current status |
+| --- | --- |
+| Current runtime | Offline Streamlit and CLI demo over Hades, Trails, or bounded custom competitor and feedback inputs. |
+| Evidence contract | Stable `cmp-*` / `fb-*` IDs, citation validation, evidence audit, source register, and explicit `analysis/inference` labels. |
+| Narrow implemented boundary | Internal reference-only project storage/service plus CLI-only opt-in custom-run persistence with explicit storage root. |
+| Planning-only context | Manual research packet docs, source-intake docs, source-family feasibility docs, acceptance framework, and post-C3 persistence/productization checkpoint docs. |
+| Explicit non-goals | No live scraping, source connectors, backend/API, deployment, Streamlit persistence, CLI load/rerun, full project management, generated snapshot retention, copied raw input retention, source scoring, or dataset readiness scoring. |
 
 ## Portfolio snapshot
 
@@ -58,43 +59,15 @@ collection is performed.
 - **Delivery discipline:** mock mode works without credentials; optional OpenAI
   is limited to competitor summaries; automated tests stay offline.
 - **Product direction:** the project is not locked permanently as a
-  portfolio-only demo, but the current user-facing runtime remains bounded,
-  offline, and manually supplied. Future crawler architecture, source adapters,
-  source freshness tracking, user-facing project persistence, backend/API
-  separation, and production deployment are roadmap directions only. Phase
-  4-A0 adds docs-only data source strategy planning, Phase 4A-A1 adds docs-only
-  source connector contract and source collection policy planning, Phase
-  4A-A2 adds a docs-only source-specific readiness checklist, Phase 4A-A3 adds
-  docs-only Steam / store page source-family feasibility planning, Phase
-  4A-A4 adds docs-only SteamDB / third-party Steam-derived source-family
-  feasibility planning, and Phase 4A-A5 adds a docs-only source compliance
-  casebook / source-family feasibility template refinement. Phase 4A-A6 adds
-  docs-only official Steam API / SteamKit source-family feasibility planning.
-  Phase 4B-A0 adds docs-only productionization architecture boundary planning
-  for future persistence, backend/API, source-intake, and deployment layers,
-  without changing the current runtime. Phase 4B-A2 adds docs-only local
-  single-user project persistence planning for future retained objects, privacy,
-  deletion, schema/export, testing, and documentation gates, and Phase 4B-A3
-  adds a docs-only local persistence implementation readiness checklist. Phase
-  4B-A4 adds a docs-only local persistence storage design decision that
-  recommends reference-only filesystem JSON as the first future implementation
-  candidate. Phase 4B-B1 implements only the minimal internal reference-only
-  filesystem JSON storage foundation, and Phase 4B-B2 adds only an internal
-  project persistence service facade over that storage foundation; neither adds
-  Streamlit or CLI save/load behavior, project management UX, report changes,
-  or JSON/schema changes. Phase 4B-C0 adds docs-only local project persistence
-  UX contract planning for future Streamlit or CLI exposure over that
-  foundation. Phase 4B-C2 adds the first narrow CLI-only, explicit opt-in
-  persistence UX for completed `custom` runs and minimal `projects`
-  list/show/delete commands over the B1/B2 foundation; it does not add
-  Streamlit persistence, load/rerun behavior, generated snapshots, copied raw
-  inputs, report changes, or JSON/schema changes. Phase 4B-C3 adds test-only
-  CLI persistence contract hardening over that C2 surface, and Phase 4B-D0 adds
-  docs-only post-C3 persistence/productization decision checkpoint context.
-  Phase 4B-D1 adds docs-only source-intake planning consolidation and ChatGPT
-  Project Sources budget policy, and Phase 4B-D2 adds docs-only reviewer polish
-  for the existing C2/C3 CLI persistence path. These docs-only slices do not add
-  runtime behavior or approve a next runtime slice.
+  portfolio-only demo, but source collection, broader persistence, backend/API,
+  and deployment remain roadmap topics until separately approved. Use
+  [docs/source_intake_planning_index.md](docs/source_intake_planning_index.md)
+  as the compact source-intake entry point and
+  [docs/post_c3_persistence_productization_decision.md](docs/post_c3_persistence_productization_decision.md)
+  as the compact persistence/productization checkpoint. Phase 4B-D3 consolidates
+  reviewer docs and freezes further source-intake and persistence planning
+  expansion until a separately approved backend/API planning slice or source
+  connector pre-approval slice is selected.
 
 ## Demo
 
@@ -129,233 +102,61 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
 
 ![Streamlit demo](docs/assets/streamlit-demo.png)
 
+Core reviewer links:
+
 - [Follow the portfolio demo walkthrough](docs/demo_walkthrough.md)
 - [Read the sample Markdown report](docs/sample_report.md)
 - [Review the current architecture](docs/architecture.md)
 - [Review the interview positioning and FAQ](docs/project-positioning.md)
-- [Review the manual research packet format contract](docs/research_packet_format.md)
-  as Phase 3 planning context. It is not a current packet importer or runtime
-  workflow.
-- [Review the manual research packet workflow](docs/research_packet_workflow.md)
-  as Phase 3D-A1 planning/workflow context. It explains human review and
-  conversion into current inputs; it is not packet import, parsing, validation,
-  scoring, diagnostics, or runtime behavior.
-- [Review the manual research packet showcase](docs/manual_research_packet_showcase.md)
-  as Phase 3D-A2 planning/showcase context. It demonstrates the reviewer-facing
-  bridge from a human-prepared packet to current Custom upload / CLI custom
-  inputs and output review; it is not current runtime capability.
-- [Review the Phase 4-A0 data source strategy](docs/phase4_data_source_strategy.md)
-  as planning context for future approved source collectors. It is not crawler
-  execution, source connectors, URL fetching/validation, source scoring, source
-  ranking, persistence, backend/API, production deployment, or runtime behavior.
-- [Review the Phase 4A-A1 source connector contract and collection policy](docs/source_connector_contract.md)
-  as planning context for future source connector contracts and source
-  collection policy. It is not crawler execution, source adapters/connectors,
-  URL fetching/validation, source freshness tracking, scoring, diagnostics,
-  persistence, backend/API, deployment, or runtime behavior.
-- [Review the Phase 4A-A2 source connector readiness checklist](docs/source_connector_readiness_checklist.md)
-  as planning/review context for future source-family feasibility and connector
-  approval gates. It is not crawler execution, source adapters/connectors, URL
-  fetching/validation, source freshness tracking, scoring, diagnostics,
-  report changes, JSON/schema changes, or runtime behavior.
-- [Review the Phase 4A-A3 Steam / store page source family feasibility](docs/source_family_steam_store_feasibility.md)
-  as optional planning context for the first source-family application of the
-  Phase 4 source-intake strategy. It is not Steam support, crawler execution,
-  source connectors, Steam API integration, URL fetching/validation, scoring,
-  report changes, JSON/schema changes, or runtime behavior.
-- [Review the Phase 4A-A4 SteamDB / third-party Steam-derived source family feasibility](docs/source_family_steamdb_third_party_feasibility.md)
-  as optional planning context for SteamDB and other third-party /
-  Steam-derived source candidates. It is not SteamDB support, third-party
-  source support, source connectors, crawler execution, URL fetching,
-  source scoring, report changes, JSON/schema changes, or runtime behavior.
-- [Review the Phase 4A-A5 source compliance casebook and source-family feasibility template](docs/source_compliance_casebook.md)
-  as optional planning context for reusable source-family decision patterns and
-  feasibility-template guidance. It is not source collection, connector
-  support, crawler execution, URL fetching/validation, source scoring,
-  diagnostics, report changes, JSON/schema changes, or runtime behavior.
-- [Review the Phase 4A-A6 official Steam API / SteamKit source family feasibility](docs/source_family_steam_official_api_steamkit_feasibility.md)
-  as optional planning context for official Steam API candidates and
-  SteamKit-style SDK/network-interoperability candidates. It is not official
-  Steam API support, SteamKit support, API key handling, SDK dependencies,
-  source connectors, network behavior, URL fetching/validation, report changes,
-  JSON/schema changes, or runtime behavior.
-- [Review the Phase 4B-A0 productionization architecture boundary](docs/productionization_architecture_boundary.md)
-  as optional planning context for future productionization layers. It is not
-  persistence, backend/API behavior, source connectors, crawler execution, URL
-  fetching/validation, deployment, report changes, JSON/schema changes, or
-  runtime behavior.
-- [Review the Phase 4B-A2 local project persistence planning](docs/local_project_persistence_planning.md)
-  as optional planning context for future local single-user persistence
-  boundaries. By itself it is not Streamlit/CLI project persistence, project
-  save/load behavior, project management UX, report changes, JSON/schema
-  changes, or backend/API behavior.
-- [Review the Phase 4B-A3 local persistence implementation readiness checklist](docs/local_persistence_implementation_readiness_checklist.md)
-  as optional planning context for local storage design review. By itself it is
-  not Streamlit/CLI project persistence, project save/load behavior, project
-  management UX, report changes, JSON/schema changes, or backend/API behavior.
-- [Review the Phase 4B-A4 local persistence storage design decision](docs/local_persistence_storage_design_decision.md)
-  as optional planning context for the first local storage shape that Phase
-  4B-B1 now implements only as internal reference-only infrastructure. It is not
-  Streamlit or CLI project persistence, project save/load behavior, project
-  management UX, SQLite, report changes, JSON/schema changes, or backend/API
-  behavior.
-- [Review the Phase 4B-C0 local project persistence UX contract](docs/local_project_persistence_ux_contract.md)
-  as optional planning context for future Streamlit or CLI persistence UX over
-  the internal Phase 4B-B1/B2 foundation. It is not Streamlit or CLI project
-  save/load behavior, project commands, durable user-facing run history,
-  generated snapshots, copied raw inputs, report changes, JSON/schema changes,
-  backend/API behavior, or runtime behavior.
-- [Review the Phase 4B-D0 post-C3 persistence/productization decision checkpoint](docs/post_c3_persistence_productization_decision.md)
-  as optional planning/checkpoint context after the C2 CLI persistence UX and C3
-  contract hardening. It does not add runtime behavior or approve Streamlit
-  persistence, CLI load/rerun, backend/API behavior, source connectors,
-  deployment, or schema changes.
-- [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
-  as planning/review context. It is not current runtime behavior or a scoring
-  product.
 
-## Roadmap planning
+Optional deep-dive appendix:
 
-- [Review the Phase 3 planning memo](docs/phase3_planning.md) for the
-  post-`v0.5` product roadmap and decision framework. This is planning only,
-  not current runtime behavior.
-- [Review the manual research packet format contract](docs/research_packet_format.md)
-  for the Phase 3B-A1 docs/template-only packet shape. This is planning only;
-  Streamlit and CLI do not currently import packet files.
-- [Review the manual research packet workflow](docs/research_packet_workflow.md)
-  for the Phase 3D-A1 docs-only workflow layer from human-gathered material to
-  human-prepared packet, human review, current competitor CSV plus feedback
-  TXT/CSV inputs, source register, evidence audit, and report acceptance review.
-  This is planning/workflow context only; it does not add packet import,
-  parsing, validation, scoring, diagnostics, report changes, JSON/schema
-  changes, or runtime behavior. Current runtime remains Hades/Trails examples,
-  custom competitor CSV plus feedback TXT/CSV, Streamlit/CLI, and Markdown/JSON
-  `3c.3`.
-- [Review the manual research packet showcase](docs/manual_research_packet_showcase.md)
-  for the Phase 3D-A2 reviewer-facing showcase closure. This is
-  planning/showcase context only; it does not add packet import, parsing,
-  validation, scoring, diagnostics, report changes, JSON/schema changes, or
-  runtime behavior.
-- [Review the source intake planning index](docs/source_intake_planning_index.md)
-  as a compact planning index for source-intake docs when ChatGPT Project
-  Sources budget is limited. It is not source collection or runtime behavior.
-- [Review the Phase 4-A0 data source strategy](docs/phase4_data_source_strategy.md)
-  for docs-only planning about which future source categories and collection
-  modes should be considered under compliance and human-review boundaries. This
-  does not add connectors, crawlers, URL fetching, URL validation, source
-  freshness tracking, source credibility scoring, source ranking, report
-  changes, JSON/schema changes, or runtime behavior.
-- [Review the Phase 4A-A1 source connector contract and collection policy](docs/source_connector_contract.md)
-  for docs-only planning about future connector/review fields, source
-  collection policy principles, allowed collection mode categories, human review
-  states, exclusion states, and evidence mapping policy. This does not add
-  connectors, crawlers, URL fetching, URL validation, source freshness tracking,
-  source scoring, diagnostics, report changes, JSON/schema changes, or runtime
-  behavior.
-- [Review the Phase 4A-A2 source connector readiness checklist](docs/source_connector_readiness_checklist.md)
-  for docs-only planning/review questions that each future source family should
-  answer before feasibility planning or runtime connector approval. This does
-  not add connectors, crawlers, URL fetching, URL validation, source freshness
-  tracking, source scoring, diagnostics, report changes, JSON/schema changes,
-  or runtime behavior.
-- [Review the Phase 4A-A3 Steam / store page source family feasibility](docs/source_family_steam_store_feasibility.md)
-  for docs-only planning about how Steam / store page material could be
-  evaluated before any future approved source collection path. This does not
-  add Steam support, connectors, crawlers, Steam API integration, URL fetching,
-  URL validation, source freshness tracking, scoring, report changes,
-  JSON/schema changes, or runtime behavior.
-- [Review the Phase 4A-A4 SteamDB / third-party Steam-derived source family feasibility](docs/source_family_steamdb_third_party_feasibility.md)
-  for docs-only planning about how SteamDB and other third-party /
-  Steam-derived sources could be evaluated before any future approved source
-  collection path. This does not add SteamDB support, third-party source
-  support, connectors, crawlers, URL fetching, URL validation, source freshness
-  tracking, scoring, report changes, JSON/schema changes, or runtime behavior.
-- [Review the Phase 4A-A5 source compliance casebook and source-family feasibility template](docs/source_compliance_casebook.md)
-  for docs-only planning about reusable source compliance decision patterns and
-  a copyable future source-family feasibility template. This does not add
-  source collection, connectors, crawlers, URL fetching, URL validation, source
-  freshness tracking, scoring, diagnostics, report changes, JSON/schema
-  changes, or runtime behavior.
-- [Review the Phase 4A-A6 official Steam API / SteamKit source family feasibility](docs/source_family_steam_official_api_steamkit_feasibility.md)
-  for docs-only planning about official Steam API candidates and SteamKit-style
-  SDK/network-interoperability candidates. This does not add official Steam API
-  support, SteamKit support, API keys, SDK dependencies, source connectors,
-  network behavior, URL fetching, URL validation, source freshness tracking,
-  scoring, diagnostics, report changes, JSON/schema changes, or runtime
-  behavior.
-- [Review the Phase 4B-A0 productionization architecture boundary](docs/productionization_architecture_boundary.md)
-  for docs-only planning about future persistence, backend/API, source intake,
-  connector/crawler entry, secrets/privacy, deployment, schema/export, testing,
-  and documentation gates. This does not add persistence, backend/API behavior,
-  source connectors, crawlers, URL fetching, URL validation, deployment, report
-  changes, JSON/schema changes, or runtime behavior.
-- [Review the Phase 4B-A2 local project persistence planning](docs/local_project_persistence_planning.md)
-  for docs-only planning about future local single-user project persistence
-  object boundaries, retention/deletion, privacy, schema/export gates, testing,
-  and documentation gates. By itself this does not add Streamlit/CLI project
-  persistence, project save/load behavior, project management UX, report
-  changes, JSON/schema changes, or backend/API behavior.
-- [Review the Phase 4B-A3 local persistence implementation readiness checklist](docs/local_persistence_implementation_readiness_checklist.md)
-  for docs-only readiness questions about local storage design, retained
-  objects, copied-input policy, deletion, schema/export gates, tests, and docs.
-  By itself this does not add Streamlit/CLI project persistence, project
-  save/load behavior, project management UX, report changes, JSON/schema
-  changes, or backend/API behavior.
-- [Review the Phase 4B-A4 local persistence storage design decision](docs/local_persistence_storage_design_decision.md)
-  for the decision context behind Phase 4B-B1's internal reference-only
-  filesystem JSON storage foundation. Phase 4B-C2 uses that foundation only for
-  CLI opt-in custom-run metadata; it does not add SQLite, project load/rerun,
-  Streamlit project management, generated snapshots, copied raw inputs, report
-  changes, JSON/schema changes, or backend/API behavior.
-- [Review the Phase 4B-C0 local project persistence UX contract](docs/local_project_persistence_ux_contract.md)
-  for docs-only planning about how Streamlit or CLI persistence UX could safely
-  expose the Phase 4B-B1/B2 foundation. Phase 4B-C2 implements only the CLI
-  custom-run save plus `projects` list/show/delete subset; it does not add
-  Streamlit persistence, CLI project load/rerun, durable generated snapshots,
-  copied raw inputs, report changes, JSON/schema changes, or backend/API
-  behavior.
-- [Review the Phase 4B-D0 post-C3 persistence/productization decision checkpoint](docs/post_c3_persistence_productization_decision.md)
-  for docs-only decision context after the C2/C3 persistence checkpoint. It
-  compares next directions without approving runtime implementation.
-- [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
-  for the Phase 3B-A2 docs-only reviewer checklist. This is planning/review
-  only; it does not change report output, JSON schema, provider behavior, or
-  runtime acceptance scoring.
+- [Source intake planning index](docs/source_intake_planning_index.md): compact
+  source-intake entry point. Detailed source-family docs stay in `docs/` for
+  future approved source-connector or source-family planning, not the core demo
+  path.
+- [Post-C3 persistence/productization decision checkpoint](docs/post_c3_persistence_productization_decision.md):
+  compact persistence/productization checkpoint after the C2/C3 CLI persistence
+  work.
+- Manual research packet and acceptance docs remain optional planning context:
+  [planning memo](docs/phase3_planning.md),
+  [packet format](docs/research_packet_format.md),
+  [packet workflow](docs/research_packet_workflow.md),
+  [manual packet showcase](docs/manual_research_packet_showcase.md), and
+  [acceptance framework](docs/phase3_acceptance_framework.md).
+
+## Roadmap / deep-dive appendix
+
+Detailed planning docs remain in the repository, but they are intentionally out
+of the main demo path. Start with compact indexes before opening deep dives:
+
+- Source-intake and source-family planning starts at
+  [docs/source_intake_planning_index.md](docs/source_intake_planning_index.md).
+  It links the data-source strategy, connector contract, readiness checklist,
+  Steam/store, SteamDB/third-party, compliance casebook, and official Steam API /
+  SteamKit feasibility docs.
+- Persistence and productization planning starts at
+  [docs/post_c3_persistence_productization_decision.md](docs/post_c3_persistence_productization_decision.md).
+  It summarizes the B1/B2 internal storage/service foundation, the C2/C3 CLI-only
+  opt-in persistence surface, and what remains unapproved.
+- Manual research packet planning remains optional context for human-prepared
+  source notes and review discipline. It is not packet import, packet parsing,
+  source collection, scoring, diagnostics, or runtime behavior.
 
 ### Long-term productization direction
 
-The current runtime remains a bounded, offline, manually supplied input
-workflow. The longer-term product direction is to evolve toward a real Game
-Market Intelligence / Research Agent without weakening the current evidence
-contract.
+The current runtime remains a bounded, offline, manually supplied input workflow.
+The longer-term product direction is to evolve toward a real Game Market
+Intelligence / Research Agent without weakening the current evidence contract.
+Future source adapters, crawler architecture, source freshness tracking, broader
+project persistence, backend/API separation, and production deployment require
+separate planning, architecture, compliance-boundary review, and explicit slice
+approval before they become product behavior.
 
-Future source adapters, crawler architecture, source freshness tracking,
-full user-facing project persistence, backend/API separation, and production
-deployment remain roadmap and planning directions. Phase 4B-B1 now provides the
-first narrow internal storage foundation for explicit-root project manifests and
-run records, and Phase 4B-B2 adds a thin internal project persistence service
-facade over that foundation. Phase 4B-C0 documents only the future UX contract
-for exposing that foundation safely in Streamlit or CLI. Broader persistence,
-project management, crawler, connector, production, backend/API, or deployment
-work still requires separately approved vertical slices after planning,
-architecture, and compliance-boundary review.
-The Phase 4-A0 data source strategy, Phase 4A-A1 source connector contract and
-collection policy, Phase 4A-A2 readiness checklist, Phase 4A-A3 Steam / store
-page source-family feasibility document, Phase 4A-A4 SteamDB / third-party
-Steam-derived source-family feasibility document, Phase 4A-A5 source
-compliance casebook / source-family feasibility template, Phase 4A-A6 official
-Steam API / SteamKit source-family feasibility, and Phase 4B-A0
-productionization architecture boundary are part of that planning path. Phase
-4B-A2 local project persistence planning narrows the future persistence part of
-that boundary into a local single-user planning artifact, Phase 4B-A3 turns
-that persistence planning into a storage-design readiness checklist, and Phase
-4B-A4 records the storage design decision that Phase 4B-B1 implements only as
-internal reference-only infrastructure, with Phase 4B-B2 adding only the
-internal service facade over that infrastructure. Phase 4B-C0 records the
-future user-facing UX contract over that foundation as planning only. Phase
-4B-C2 implements only the CLI opt-in custom-run persistence subset, Phase 4B-C3
-hardens that CLI contract with tests, and Phase 4B-D0 records the post-C3
-decision checkpoint without approving further runtime implementation.
+Phase 4B-D3 is the current Route 3 stop/consolidate docs slice. It keeps the
+project reviewer-ready by reducing repeated planning links and freezing further
+source-intake and persistence planning expansion until the user explicitly
+selects a new backend/API planning slice or source connector pre-approval slice.
 
 ## Features
 
@@ -662,101 +463,29 @@ validation reports or dataset quality assessment.
 
 The current user-facing runtime intentionally excludes LangGraph, LangChain,
 LlamaIndex, vector databases, FastAPI, Docker, live scraping, crawler execution,
-source adapters, source freshness tracking, input quality scoring, full strategy
+source adapters/connectors, Steam support, SteamDB support, official Steam API
+support, SteamKit support, API key handling, SDK dependencies, network behavior,
+URL fetching/validation, source freshness tracking, source scoring, input quality
+scoring, upload diagnostics, dataset readiness scoring, full strategy
 recommendations, GTM strategy, localization advice, market sizing, production
-deployment, project save/load UX, background jobs, and multi-user
-authentication. Those are not current runtime capabilities. The Phase 4B-B1
-storage foundation and Phase 4B-B2 project persistence service facade remain the
-internal infrastructure behind the Phase 4B-C2 CLI-only opt-in persistence
-commands. Phase 4B-C2 does not add Streamlit project management, project
-load/rerun behavior, durable generated snapshot management, copied raw inputs,
-backend/API behavior, report changes, or JSON/schema changes. Broader
-capabilities may be considered only as future roadmap directions after separate
-planning, architecture, and compliance boundary work.
-The manual research packet format contract is a planning/template document for
-human-prepared inputs; it does not add packet import, parsing, validation
-scoring, upload diagnostics, dataset readiness scoring, or schema changes.
-The manual research packet workflow is a planning/workflow artifact for human
-review and conversion into current runtime inputs; it does not add packet
-import, parsing, validation, scoring, diagnostics, source adapters, report
-changes, JSON/schema changes, or live collection.
-The manual research packet showcase is a planning/showcase artifact for
-reviewers; it does not add packet import, parsing, validation, scoring,
-diagnostics, report changes, JSON/schema changes, Streamlit packet support, CLI
-packet commands, source adapters, or live collection.
-The Phase 4-A0 data source strategy is planning-only context for future source
-categories, collection modes, lifecycle, and connector contract prerequisites;
-it does not add crawler execution, source connectors, URL fetching/validation,
-source freshness tracking, source scoring, persistence, backend/API, production
-deployment, report changes, JSON/schema changes, or runtime behavior.
-The Phase 4A-A1 source connector contract and collection policy is
-planning-only context for future connector/review fields, source collection
-policy principles, allowed collection mode categories, human review states,
-exclusion states, and evidence mapping policy; it does not add crawler
-execution, source adapters/connectors, URL fetching/validation, source
-freshness tracking, source scoring, diagnostics, persistence, backend/API,
-deployment, report changes, JSON/schema changes, or runtime behavior.
-The Phase 4A-A2 source connector readiness checklist is planning/review-only
-context for future source-family feasibility and connector approval gates; it
-does not add source connectors, crawler execution, URL fetching, URL
-validation, source freshness tracking, source scoring, diagnostics, report
-changes, JSON/schema changes, provider changes, analyzer changes, or runtime
-behavior.
-The Phase 4A-A3 Steam / store page source family feasibility document is
-planning-only context for evaluating a future source family; it does not add
-Steam support, source connectors, crawler execution, Steam API integration, URL
-fetching, URL validation, source freshness tracking, source scoring, report
-changes, JSON/schema changes, provider changes, analyzer changes, or runtime
-behavior.
-The Phase 4A-A4 SteamDB / third-party Steam-derived source family feasibility
-document is planning-only context for evaluating SteamDB and other third-party /
-Steam-derived source candidates; it does not add SteamDB support, third-party
-source support, source connectors, crawler execution, URL fetching, URL
-validation, source freshness tracking, source scoring, report changes,
-JSON/schema changes, provider changes, analyzer changes, or runtime behavior.
-The Phase 4A-A5 source compliance casebook and source-family feasibility
-template is planning-only context for reusable source-family decision patterns
-and future feasibility-document structure; it does not add source collection,
-source connectors, crawler execution, API integration, URL fetching, URL
-validation, source freshness tracking, source scoring, diagnostics, report
-changes, JSON/schema changes, provider changes, analyzer changes,
-runtime/upload templates, or runtime behavior.
-The Phase 4A-A6 official Steam API / SteamKit source family feasibility
-document is planning-only context for evaluating official Steam API candidates
-and SteamKit-style SDK/network-interoperability candidates; it does not add
-official Steam API support, SteamKit support, API keys, SDK dependencies, source
-connectors, network behavior, URL fetching, URL validation, source freshness
-tracking, source scoring, diagnostics, report changes, JSON/schema changes,
-provider changes, analyzer changes, or runtime behavior.
-The Phase 4B-A2 local project persistence planning document is planning-only
-context for future local single-user persistence boundaries; by itself it does
-not add Streamlit/CLI project persistence, project save/load behavior, project
-management UX, report changes, JSON/schema changes, provider changes, analyzer
-changes, or backend/API behavior.
-The Phase 4B-A3 local persistence implementation readiness checklist is
-planning-only context for local storage design review; by itself it does not add
-Streamlit/CLI project persistence, project save/load behavior, project
-management UX, report changes, JSON/schema changes, provider changes, analyzer
-changes, or backend/API behavior.
-The Phase 4B-A4 local persistence storage design decision is planning-only
-context for the reference-only filesystem JSON candidate that Phase 4B-B1 now
-implements as a minimal internal storage foundation. Phase 4B-B2 adds only a
-thin internal project persistence service facade over that foundation, and Phase
-4B-C2 uses it only for CLI opt-in custom-run metadata and `projects`
-list/show/delete. These slices do not add Streamlit project management, project
-load/rerun UX, copied raw inputs, generated snapshots, report changes,
-JSON/schema changes, provider changes, or analyzer changes.
-The Phase 4B-C0 local project persistence UX contract is planning-only context
-for user-facing Streamlit or CLI persistence exposure over the internal B1/B2
-foundation. Phase 4B-C2 implements only the narrow CLI subset for explicit
-custom-run saving and `projects` list/show/delete. It does not add Streamlit
-persistence, project load/rerun UX, durable generated snapshot management,
-copied raw inputs, report changes, JSON/schema changes, backend/API behavior,
-provider changes, analyzer changes, or broader runtime behavior.
-The Phase 4B-D0 post-C3 persistence/productization decision checkpoint is
-planning/checkpoint context after C2/C3. It does not add runtime behavior and
-does not approve Streamlit persistence, CLI load/rerun, backend/API behavior,
-source connectors, deployment, or schema changes.
-The Phase 3 acceptance framework is also planning/review-only; it does not add
-runtime scoring, diagnostics, report output, provider behavior, analyzer
-behavior, or JSON schema changes.
+deployment, Streamlit persistence, CLI load/rerun, full project management,
+generated snapshot retention, copied raw input retention, background jobs, and
+multi-user authentication.
+
+Planning docs in `docs/` describe future questions and approval gates, not
+current product behavior. The preferred compact entry points are
+[docs/source_intake_planning_index.md](docs/source_intake_planning_index.md) for
+source-intake planning and
+[docs/post_c3_persistence_productization_decision.md](docs/post_c3_persistence_productization_decision.md)
+for persistence/productization planning. Detailed source-family, manual packet,
+acceptance, productionization, and local-persistence docs remain deep-dive
+references only.
+
+The Phase 4B-B1 storage foundation and Phase 4B-B2 project persistence service
+facade remain internal infrastructure behind the Phase 4B-C2 CLI-only opt-in
+persistence commands. Phase 4B-C2 does not add Streamlit project management,
+project load/rerun behavior, durable generated snapshot management, copied raw
+inputs, backend/API behavior, report changes, or JSON/schema changes. Phase
+4B-D3 consolidates reviewer docs and does not approve source connectors,
+backend/API work, Streamlit persistence, CLI load/rerun, or any runtime
+implementation slice.
