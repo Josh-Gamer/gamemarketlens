@@ -1288,9 +1288,16 @@ Bundled follow-through must still preserve the usual constraints:
   `python -m pytest --basetemp pytest-cache-files-d0` reporting 139 passed
   after rerunning outside the Windows temp-directory sandbox permission issue,
   `git diff --check`, and `git diff -- README.md AGENTS.md
-  PROJECT_HANDOFF.md docs/`. Current JSON schema remains `3c.3`; mock remains
-  the default. No Phase 4B-D0 merge, push, or tag has been performed in this
-  branch at the time of this local status update.
+  PROJECT_HANDOFF.md docs/`. Phase 4B-D0 implementation/docs commit:
+  `ac0407380c116f529c4c622cf07dcf2470e0b2ec`. Phase 4B-D0 has been
+  fast-forward merged into `main`; merge result: `Updating f8768c8..ac04073` /
+  `Fast-forward`. It has been pushed to `origin/main`; first push result:
+  `f8768c8..ac04073 main -> main`. After the first push, local `main`, local
+  `origin/main`, and remote `origin/main` all pointed to
+  `ac0407380c116f529c4c622cf07dcf2470e0b2ec` before this docs/status
+  correction commit. Current JSON schema remains `3c.3`; mock remains the
+  default. No Phase 4B-D0 tag has been created, moved, deleted, recreated, or
+  pushed; `v0.5-portfolio-demo` was not moved.
 
 ## Current approved next slice
 
