@@ -1429,9 +1429,15 @@ Bundled follow-through must still preserve the usual constraints:
   `0709f592d4986b5590c9c2a1297fa3dca3fd05da`. Phase 4B-D3 has been
   fast-forward merged into `main`; merge result: `Updating 6e9cfc2..0709f59` /
   `Fast-forward`. It has been pushed to `origin/main`; first push result:
-  `6e9cfc2..0709f59 main -> main`. After the first push, local `origin/main`
-  resolved to `0709f592d4986b5590c9c2a1297fa3dca3fd05da`. Current JSON schema
-  remains `3c.3`; mock remains the default. No runtime implementation slice is
+  `6e9cfc2..0709f59 main -> main`. Phase 4B-D3 post-push status correction
+  commit and final D3 follow-through pushed state before this status-authority
+  sync: `92b87a315bd22ed47386147ca160f1e85db6830e` (`Record Phase 4B-D3 push
+  status`). Second push result: `0709f59..92b87a3 main -> main`. After the D3
+  follow-through, final local `main`, local `origin/main`, and remote
+  `origin/main` all pointed to `92b87a315bd22ed47386147ca160f1e85db6830e`.
+  Current JSON schema remains `3c.3`; mock remains the default. No runtime
+  behavior, Python source, tests, public JSON export shape/schema, provider
+  behavior, or analyzer rules changed. No runtime implementation slice is
   approved after D3. No Phase 4B-D3 tag has been created, moved, deleted,
   recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
