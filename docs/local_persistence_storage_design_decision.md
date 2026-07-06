@@ -17,11 +17,14 @@ Phase 4B-B1 later implemented the separately approved subset of this decision:
 a minimal internal reference-only filesystem JSON storage foundation. Phase
 4B-B2 later added only an internal project persistence service facade over that
 foundation. Phase 4B-C0 later plans only the future user-facing UX contract over
-that foundation. The current user-facing runtime remains bounded, offline,
-manually supplied, and mock-default. It still runs through the existing
-Streamlit and CLI paths over the shared analysis service, with no project
-save/load controls or CLI project commands. The current public JSON schema
-remains `3c.3`.
+that foundation. Phase 4B-C2 later adds the first narrow CLI-only opt-in project
+persistence UX over that foundation. The current user-facing runtime remains
+bounded, offline, manually supplied, and mock-default. It still runs through the
+existing Streamlit and CLI analysis paths over the shared analysis service; only
+CLI `custom --save-project --project-storage-root <path>` and `projects`
+list/show/delete expose local storage records. There are no Streamlit project
+save/load controls, no project load/rerun behavior, no copied raw inputs, and no
+generated export snapshots. The current public JSON schema remains `3c.3`.
 
 ## Decision summary
 

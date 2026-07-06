@@ -32,7 +32,13 @@ Neither slice is Streamlit/CLI project management, project save/load UX,
 backend/API behavior, source collection, deployment, or a public export/schema
 change. Phase 4B-C0 is limited to docs-only local project persistence UX
 contract planning over the B1/B2 foundation; it is not runtime persistence or
-user-facing save/load behavior.
+user-facing save/load behavior. Phase 4B-C2 is limited to CLI-first, explicit
+opt-in local project persistence for completed `custom` runs through
+`--save-project --project-storage-root <path>` plus `projects list`,
+`projects show`, and `projects delete`. It is not Streamlit persistence,
+project load/rerun, full project management, generated export snapshot
+retention, copied raw input retention, backend/API behavior, source collection,
+deployment, or a public export/schema change.
 
 ## Historical proposed MVP planning
 
@@ -1208,9 +1214,24 @@ Bundled follow-through must still preserve the usual constraints:
   `cadd587c563d4c0af7eabece190b13a1dcdec899`. Phase 4B-C1 does not approve
   Streamlit/CLI project persistence or any other runtime implementation slice.
 
+- Phase 4B-C2 implemented on 2026-07-06 in branch
+  `codex/phase-4b-c2-cli-local-persistence-ux` as the explicitly approved
+  CLI-first opt-in local project persistence UX over the Phase 4B-B1/B2
+  foundation. It adds `custom --save-project --project-storage-root <path>`
+  for completed custom CLI runs, plus `projects list`, `projects show`, and
+  `projects delete`, all requiring explicit `--project-storage-root`. It stores
+  display-safe project metadata, user-supplied context, reference-only input
+  metadata, and safe run metadata through `ProjectPersistenceService`; it does
+  not copy raw input bytes, retain generated Markdown/JSON snapshots, alter
+  public Markdown or JSON exports, change schema `3c.3`, add Streamlit
+  persistence, add load/rerun behavior, add backend/API behavior, add source
+  connectors/crawlers, change providers/analyzers, or change tags. At this
+  documentation update, no Phase 4B-C2 commit, merge, push, or tag has been
+  created.
+
 ## Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-C1 unless
+No runtime implementation slice is currently approved after Phase 4B-C2 unless
 explicitly approved later. Future runtime or implementation work must be scoped
 and explicitly approved before code changes begin. Keep the offline mock provider
 as the default and do not add LangGraph, LangChain, LlamaIndex, vector databases,
@@ -1219,7 +1240,8 @@ connectors, SteamDB support, third-party source support, official Steam API
 support, SteamKit support, API key handling, SDK dependencies, network behavior,
 Steam API integration, source freshness tracking, URL fetching, URL validation,
 source credibility scoring, source ranking, production deployment, multi-user
-auth, background jobs, Streamlit/CLI project management, copied raw input
+auth, background jobs, Streamlit project management, CLI project load/rerun or
+full project management, copied raw input retention, generated export snapshot
 retention, input quality scoring, upload quality diagnostics, validation
 scoring, acceptance scoring, dataset readiness scoring, full strategy
 recommendations, GTM strategy, localization advice, market sizing, revenue

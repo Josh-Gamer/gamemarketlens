@@ -55,11 +55,14 @@ is optional planning context for future local storage design review, and the
 is optional planning context for the recommended first local storage shape that
 Phase 4B-B1 now implements only as internal reference-only infrastructure. Phase
 4B-B2 adds only an internal project persistence service facade over that
-foundation; none of these Phase 4 docs are crawler execution, source connectors, SteamDB support,
-third-party source support, official Steam API support, SteamKit support, API
-key handling, SDK dependencies, network behavior, Steam API integration, URL
-fetching/validation, scoring, diagnostics, Streamlit/CLI project persistence,
-backend/API, production deployment, or public runtime behavior. The
+foundation, and Phase 4B-C2 adds only CLI-first opt-in custom-run persistence
+plus `projects` list/show/delete over an explicit storage root. None of these
+Phase 4 docs or slices are crawler execution, source connectors, SteamDB
+support, third-party source support, official Steam API support, SteamKit
+support, API key handling, SDK dependencies, network behavior, Steam API
+integration, URL fetching/validation, scoring, diagnostics, Streamlit project
+persistence, CLI load/rerun, backend/API, production deployment, or broader
+public runtime behavior. The
 [Phase 3 acceptance framework](phase3_acceptance_framework.md) is another
 optional planning reference for future reviewers; it is not runtime behavior or
 a scoring product.
@@ -129,9 +132,11 @@ a scoring product.
   object, privacy, deletion, schema/export, testing, and documentation planning.
   Phase 4B-A3 turns that persistence planning into a storage-design readiness
   checklist, Phase 4B-A4 records the reference-only filesystem JSON decision,
-  Phase 4B-B1 implements only the minimal internal storage foundation, and Phase
-  4B-B2 adds only an internal project persistence service facade without adding
-  Streamlit/CLI project persistence or public export changes.
+  Phase 4B-B1 implements only the minimal internal storage foundation, Phase
+  4B-B2 adds only an internal project persistence service facade, and Phase
+  4B-C2 adds only CLI-first opt-in custom-run persistence plus `projects`
+  list/show/delete without adding Streamlit persistence, load/rerun, generated
+  snapshots, copied inputs, or public export changes.
 
 ## Productization direction
 
@@ -153,12 +158,12 @@ boundary planning only, Phase 4B-A2 documents local single-user project
 persistence planning only, Phase 4B-A3 documents local persistence
 implementation readiness planning only, Phase 4B-A4 documents local persistence
 storage design decision planning only, Phase 4B-B1 implements only the
-minimal internal storage foundation, and Phase 4B-B2 implements only the
-internal service facade over that foundation; none approves or implements
-collectors,
-official Steam API support, SteamKit support, API key handling, SDK dependencies,
-network behavior, Streamlit/CLI project persistence, backend/API behavior, or
-deployment.
+minimal internal storage foundation, Phase 4B-B2 implements only the internal
+service facade over that foundation, and Phase 4B-C2 implements only CLI-first
+opt-in custom-run persistence plus `projects` list/show/delete; none approves
+or implements collectors, official Steam API support, SteamKit support, API key
+handling, SDK dependencies, network behavior, Streamlit project persistence,
+CLI load/rerun, backend/API behavior, or deployment.
 
 ## Key trade-off to explain
 

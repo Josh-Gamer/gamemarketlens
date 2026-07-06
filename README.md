@@ -84,7 +84,11 @@ collection is performed.
   Streamlit or CLI save/load behavior, project management UX, report changes,
   or JSON/schema changes. Phase 4B-C0 adds docs-only local project persistence
   UX contract planning for future Streamlit or CLI exposure over that
-  foundation; it is not user-facing persistence behavior.
+  foundation. Phase 4B-C2 adds the first narrow CLI-only, explicit opt-in
+  persistence UX for completed `custom` runs and minimal `projects`
+  list/show/delete commands over the B1/B2 foundation; it does not add
+  Streamlit persistence, load/rerun behavior, generated snapshots, copied raw
+  inputs, report changes, or JSON/schema changes.
 
 ## Demo
 
@@ -285,15 +289,17 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   changes, or backend/API behavior.
 - [Review the Phase 4B-A4 local persistence storage design decision](docs/local_persistence_storage_design_decision.md)
   for the decision context behind Phase 4B-B1's internal reference-only
-  filesystem JSON storage foundation. This does not add SQLite, project
-  save/load behavior, Streamlit project management, CLI project commands,
-  report changes, JSON/schema changes, or backend/API behavior.
+  filesystem JSON storage foundation. Phase 4B-C2 uses that foundation only for
+  CLI opt-in custom-run metadata; it does not add SQLite, project load/rerun,
+  Streamlit project management, generated snapshots, copied raw inputs, report
+  changes, JSON/schema changes, or backend/API behavior.
 - [Review the Phase 4B-C0 local project persistence UX contract](docs/local_project_persistence_ux_contract.md)
-  for docs-only planning about how future Streamlit or CLI persistence UX could
-  safely expose the Phase 4B-B1/B2 foundation. This does not add Streamlit or
-  CLI project save/load, project commands, durable user-facing run history,
-  generated snapshots, copied raw inputs, report changes, JSON/schema changes,
-  or backend/API behavior.
+  for docs-only planning about how Streamlit or CLI persistence UX could safely
+  expose the Phase 4B-B1/B2 foundation. Phase 4B-C2 implements only the CLI
+  custom-run save plus `projects` list/show/delete subset; it does not add
+  Streamlit persistence, CLI project load/rerun, durable generated snapshots,
+  copied raw inputs, report changes, JSON/schema changes, or backend/API
+  behavior.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   for the Phase 3B-A2 docs-only reviewer checklist. This is planning/review
   only; it does not change report output, JSON schema, provider behavior, or
@@ -372,8 +378,9 @@ future user-facing UX contract over that foundation as planning only.
 - Displays the result in Streamlit and exports Markdown plus schema-versioned
   JSON (`3c.3`) with structured `analysis_trace`, `executive_snapshot`,
   `evidence_audit`, and `source_register`.
-- Provides a thin CLI for named example-pack discovery/runs and existing
-  sample/custom runs over the same application service.
+- Provides a thin CLI for named example-pack discovery/runs, existing
+  sample/custom runs, and explicit opt-in local project persistence for
+  completed custom runs.
 - Includes a minimal internal storage package for explicit-root project
   manifests and run records with reference-only input retention, plus a thin
   internal project persistence service facade over that package.
@@ -381,9 +388,12 @@ future user-facing UX contract over that foundation as planning only.
   OpenAI adapter.
 
 The UI does not provide project persistence or full project management. The CLI
-is intentionally non-interactive and only writes Markdown and JSON outputs. The
-internal storage foundation and service facade are not wired into Streamlit or
-CLI save/load controls.
+is intentionally non-interactive: by default it writes Markdown and JSON outputs,
+and only `custom --save-project --project-storage-root <path>` saves
+display-safe project/run metadata. CLI `projects list/show/delete` can inspect
+or remove those local storage records with the same explicit storage root. The
+CLI does not load or rerun saved projects, and the internal storage foundation
+and service facade are not wired into Streamlit save/load controls.
 
 ## Workflow
 
@@ -445,13 +455,17 @@ normalized evidence, and Markdown and JSON downloads.
 ### CLI usage
 
 The CLI is a thin delivery layer over the same application service. It adds no
-interactive prompts, persistence, scraping, or separate analysis logic. Named
-example-pack commands provide short, stable access to checked-in examples, while
-the existing `sample` and `custom` commands remain available for backward
-compatibility and explicit file-path runs. CLI outputs automatically include the
-executive snapshot, recommendation candidates, evidence audit, and source
-register in Markdown and JSON and include structured `analysis_trace`,
-`executive_snapshot`, `evidence_audit`, and `source_register` in JSON.
+interactive prompts, scraping, or separate analysis logic. Named example-pack
+commands provide short, stable access to checked-in examples, while the existing
+`sample` and `custom` commands remain available for backward compatibility and
+explicit file-path runs. Phase 4B-C2 adds explicit opt-in local persistence only
+for completed `custom` runs when both `--save-project` and
+`--project-storage-root <path>` are supplied, plus minimal `projects`
+list/show/delete commands over that explicit root. CLI outputs automatically
+include the executive snapshot, recommendation candidates, evidence audit, and
+source register in Markdown and JSON and include structured `analysis_trace`,
+`executive_snapshot`, `evidence_audit`, and `source_register` in JSON. Storage
+records are not added to public Markdown or JSON exports.
 
 ```powershell
 python -m game_market_intel.cli examples list
@@ -461,7 +475,19 @@ python -m game_market_intel.cli examples run trails-first-chapter --markdown-out
 # Backward-compatible explicit commands remain supported.
 python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
 python -m game_market_intel.cli custom --title "Custom Hades" --target-market "North America" --platforms "PC; Nintendo Switch; PlayStation; Xbox" --genre "Action roguelike" --audience "Players interested in replayable combat and narrative progression" --business-question "What positioning signals and risks should be considered for a premium roguelike launch?" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
+
+# Opt-in local project persistence for a completed custom run.
+python -m game_market_intel.cli custom --title "Custom Hades" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json --save-project --project-storage-root .gmi-projects
+python -m game_market_intel.cli projects list --project-storage-root .gmi-projects
+python -m game_market_intel.cli projects show <project_id> --project-storage-root .gmi-projects
+python -m game_market_intel.cli projects delete <project_id> --project-storage-root .gmi-projects
 ```
+
+The project persistence commands store display-safe project metadata,
+user-supplied context, reference-only input metadata, and safe run metadata
+under the explicit local storage root. They do not copy raw input files, retain
+generated Markdown or JSON snapshots, add public export fields, load/rerun
+projects, or provide full project management.
 
 ### Custom upload format
 
@@ -610,14 +636,13 @@ source adapters, source freshness tracking, input quality scoring, full strategy
 recommendations, GTM strategy, localization advice, market sizing, production
 deployment, project save/load UX, background jobs, and multi-user
 authentication. Those are not current runtime capabilities. The Phase 4B-B1
-storage foundation and Phase 4B-B2 project persistence service facade are
-internal infrastructure only and do not add Streamlit or CLI project
-management. Phase 4B-C0 local project persistence UX contract planning does not
-add project save/load behavior, CLI project commands, durable user-facing run
-history, generated snapshots, copied raw inputs, backend/API behavior, report
-changes, or JSON/schema changes. Broader capabilities may be considered only as
-future roadmap directions after separate planning, architecture, and compliance
-boundary work.
+storage foundation and Phase 4B-B2 project persistence service facade remain the
+internal infrastructure behind the Phase 4B-C2 CLI-only opt-in persistence
+commands. Phase 4B-C2 does not add Streamlit project management, project
+load/rerun behavior, durable generated snapshot management, copied raw inputs,
+backend/API behavior, report changes, or JSON/schema changes. Broader
+capabilities may be considered only as future roadmap directions after separate
+planning, architecture, and compliance boundary work.
 The manual research packet format contract is a planning/template document for
 human-prepared inputs; it does not add packet import, parsing, validation
 scoring, upload diagnostics, dataset readiness scoring, or schema changes.
@@ -686,16 +711,18 @@ changes, or backend/API behavior.
 The Phase 4B-A4 local persistence storage design decision is planning-only
 context for the reference-only filesystem JSON candidate that Phase 4B-B1 now
 implements as a minimal internal storage foundation. Phase 4B-B2 adds only a
-thin internal project persistence service facade over that foundation. These
-slices do not add Streamlit project management, CLI project commands, project
-save/load UX, copied raw inputs, report changes, JSON/schema changes, provider
-changes, or analyzer changes.
+thin internal project persistence service facade over that foundation, and Phase
+4B-C2 uses it only for CLI opt-in custom-run metadata and `projects`
+list/show/delete. These slices do not add Streamlit project management, project
+load/rerun UX, copied raw inputs, generated snapshots, report changes,
+JSON/schema changes, provider changes, or analyzer changes.
 The Phase 4B-C0 local project persistence UX contract is planning-only context
-for future user-facing Streamlit or CLI persistence exposure over the internal
-B1/B2 foundation. It does not add project save/load UX, CLI project commands,
-durable user-facing run history, generated snapshots, copied raw inputs, report
-changes, JSON/schema changes, backend/API behavior, provider changes, analyzer
-changes, or runtime behavior.
+for user-facing Streamlit or CLI persistence exposure over the internal B1/B2
+foundation. Phase 4B-C2 implements only the narrow CLI subset for explicit
+custom-run saving and `projects` list/show/delete. It does not add Streamlit
+persistence, project load/rerun UX, durable generated snapshot management,
+copied raw inputs, report changes, JSON/schema changes, backend/API behavior,
+provider changes, analyzer changes, or broader runtime behavior.
 The Phase 3 acceptance framework is also planning/review-only; it does not add
 runtime scoring, diagnostics, report output, provider behavior, analyzer
 behavior, or JSON schema changes.

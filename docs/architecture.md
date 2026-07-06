@@ -44,8 +44,12 @@ project persistence service facade over that storage foundation so future
 delivery or API layers can call one application boundary. Neither slice is
 wired to Streamlit or CLI project management. Phase 4B-C0 adds docs-only local
 project persistence UX contract planning over that foundation and is not a
-runtime node. The current JSON export schema is `3c.3`; provider scope and
-deterministic analyzer rules remain unchanged.
+runtime node. Phase 4B-C2 adds the first narrow runtime exposure over the B1/B2
+foundation: CLI `custom` can explicitly save a completed run with
+`--save-project --project-storage-root <path>`, and CLI `projects list`,
+`projects show`, and `projects delete` can inspect or remove those records. The
+current JSON export schema is `3c.3`; provider scope, report output, Streamlit
+behavior, and deterministic analyzer rules remain unchanged.
 
 ## Phase 3 planning artifacts
 
@@ -127,11 +131,11 @@ support, official Steam API support, source compliance automation, source
 freshness tracking, source credibility scoring, source ranking, diagnostics,
 Streamlit/CLI project persistence, backend/API behavior, production deployment,
 report changes, JSON schema changes, provider changes, or analyzer changes.
-Phase 4B-C0 local project persistence UX contract planning is also not shown in
-the runtime workflow because it does not add Streamlit project save/load, CLI
-project commands, durable user-facing run history, generated snapshots, copied
-raw inputs, report changes, JSON/schema changes, backend/API behavior, or
-runtime behavior.
+Phase 4B-C0 local project persistence UX contract planning is not shown in the
+runtime workflow because it is planning only. Phase 4B-C2 is shown only as an
+optional CLI persistence side path after a successful custom run; it does not
+add Streamlit project save/load, project load/rerun, generated snapshots, copied
+raw inputs, report changes, JSON/schema changes, or backend/API behavior.
 
 ## Why not a larger AI stack?
 
@@ -206,6 +210,8 @@ flowchart TD
     JSON --> UI
     REPORT --> CLI
     JSON --> CLI
+    CLI -->|"custom --save-project + explicit root"| PERSIST["ProjectPersistenceService"]
+    PERSIST --> STORAGE["storage/ reference-only project manifest + run record"]
 ```
 
 ## Execution sequence
@@ -275,11 +281,11 @@ flowchart TD
 | `analysis/report.py` | Render cited Markdown from validated domain objects, including evidence audit and source register sections |
 | `analysis/export.py` | Build the explicit schema-versioned JSON export, including structured analysis trace, executive snapshot, evidence-audit rows, and source-register rows from validated outputs |
 | `storage/` | Store internal reference-only filesystem JSON project manifests and run records under an explicit local root; not part of Markdown or public JSON export |
-| `services/projects.py` | Provide an internal project persistence service facade over `storage/` for manifest and run-record CRUD; not wired to Streamlit/CLI project management and not part of Markdown or public JSON export |
+| `services/projects.py` | Provide the project persistence service facade over `storage/` for manifest and run-record CRUD; wired only to the Phase 4B-C2 CLI opt-in save/list/show/delete path and not part of Markdown or public JSON export |
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
 | `examples.py` | Define the small checked-in example-pack registry, stable CLI IDs, and shared-service routing |
 | `ui/streamlit_app.py` | Select example/custom input mode, expose custom upload starter template downloads, collect uploads, and display or download results |
-| `cli.py` | Parse non-interactive sample/custom commands and named example-pack list/run commands, read/write files, and call the shared service |
+| `cli.py` | Parse non-interactive sample/custom commands, named example-pack list/run commands, and the Phase 4B-C2 opt-in `custom --save-project` plus `projects list/show/delete` commands over the shared service and project persistence facade |
 
 Domain and analysis modules do not import Streamlit or CLI code. Streamlit and
 the CLI are delivery layers over the application service rather than separate
@@ -404,12 +410,13 @@ dependencies, network behavior, URL fetching, URL validation, source freshness
 tracking, or source-collection surfaces.
 
 The current implementation does not include full project creation forms,
-Streamlit or CLI project persistence, full project management, durable
-user-facing run history, copied raw input retention, full strategy
-recommendations, GTM strategy, localization advice, market sizing, input
-quality scoring, upload quality diagnostics, dataset readiness scoring, live
-scraping, a vector database, LangGraph, LangChain, LlamaIndex, FastAPI, Docker,
-background jobs, multi-user authentication, or production deployment. Template
+Streamlit project persistence, CLI project load/rerun, full project management,
+durable generated snapshot management, copied raw input retention, full
+strategy recommendations, GTM strategy, localization advice, market sizing,
+input quality scoring, upload quality diagnostics, dataset readiness scoring,
+live scraping, a vector database, LangGraph, LangChain, LlamaIndex, FastAPI,
+Docker, background jobs, multi-user authentication, or production deployment.
+Template
 downloads are starter-format helpers only, not upload diagnostics, scoring,
 validation reports, or dataset readiness checks. Some appear in earlier MVP
 planning material, but they are not current runtime capabilities.

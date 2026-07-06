@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any, Literal
 
 from pydantic import ValidationError
 
@@ -14,12 +16,19 @@ from game_market_intel.examples import (
     get_example_pack_by_cli_id,
     run_example_pack_analysis,
 )
-from game_market_intel.models import AnalysisResult
+from game_market_intel.models import AnalysisResult, ProviderMode
 from game_market_intel.services.analysis import (
     AnalysisPipelineError,
     run_custom_analysis,
     run_sample_analysis,
 )
+from game_market_intel.services.projects import (
+    ProjectContextRequest,
+    ProjectInputReferenceRequest,
+    ProjectPersistenceService,
+    ProjectRunRequest,
+)
+from game_market_intel.storage import SafeAnalysisTrace, StorageError
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -81,6 +90,22 @@ def _build_parser() -> argparse.ArgumentParser:
         type=Path,
         help="Path to a UTF-8 player-feedback TXT or CSV file.",
     )
+    custom_parser.add_argument(
+        "--project-storage-root",
+        type=Path,
+        help=(
+            "Explicit local storage root for opt-in project persistence. "
+            "Use with --save-project."
+        ),
+    )
+    custom_parser.add_argument(
+        "--save-project",
+        action="store_true",
+        help=(
+            "After a successful custom run, save display-safe project and run "
+            "metadata through local project persistence."
+        ),
+    )
     _add_output_args(custom_parser)
 
     examples_parser = subparsers.add_parser(
@@ -105,6 +130,37 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     _add_output_args(examples_run_parser)
 
+    projects_parser = subparsers.add_parser(
+        "projects",
+        help="Inspect or delete opt-in local project persistence records.",
+    )
+    projects_subparsers = projects_parser.add_subparsers(
+        dest="projects_command",
+        required=True,
+    )
+    projects_list_parser = projects_subparsers.add_parser(
+        "list",
+        help="List display-safe saved project metadata.",
+    )
+    _add_project_storage_root_arg(projects_list_parser)
+
+    projects_show_parser = projects_subparsers.add_parser(
+        "show",
+        help="Show display-safe details for one saved project.",
+    )
+    projects_show_parser.add_argument("project_id", help="Local project ID to show.")
+    _add_project_storage_root_arg(projects_show_parser)
+
+    projects_delete_parser = projects_subparsers.add_parser(
+        "delete",
+        help="Delete one saved project record under the explicit storage root.",
+    )
+    projects_delete_parser.add_argument(
+        "project_id",
+        help="Local project ID to delete.",
+    )
+    _add_project_storage_root_arg(projects_delete_parser)
+
     return parser
 
 
@@ -120,6 +176,15 @@ def _add_output_args(parser: argparse.ArgumentParser) -> None:
         required=True,
         type=Path,
         help="Path where the schema-versioned JSON export should be written.",
+    )
+
+
+def _add_project_storage_root_arg(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--project-storage-root",
+        required=True,
+        type=Path,
+        help="Explicit local storage root containing project records.",
     )
 
 
@@ -149,6 +214,7 @@ def _run_sample(args: argparse.Namespace) -> None:
 
 
 def _run_custom(args: argparse.Namespace) -> None:
+    _validate_custom_persistence_args(args)
     competitor_csv = _read_required_bytes(args.competitors, "competitor CSV")
     feedback_txt = _read_required_bytes(args.feedback, "player-feedback file")
     result = run_custom_analysis(
@@ -164,6 +230,127 @@ def _run_custom(args: argparse.Namespace) -> None:
         business_question=args.business_question,
     )
     _write_result(result, args.markdown_out, args.json_out)
+    if args.save_project:
+        project_id = _save_custom_project(args, result)
+        print(f"Saved project: {project_id}")
+
+
+def _validate_custom_persistence_args(args: argparse.Namespace) -> None:
+    if args.save_project and args.project_storage_root is None:
+        raise RuntimeError(
+            "Saving a project requires --project-storage-root; rerun custom with "
+            "an explicit local storage root."
+        )
+    if args.project_storage_root is not None and not args.save_project:
+        raise RuntimeError(
+            "Project storage was provided without --save-project; add "
+            "--save-project to opt in, or omit --project-storage-root."
+        )
+
+
+def _save_custom_project(args: argparse.Namespace, result: AnalysisResult) -> str:
+    service = ProjectPersistenceService(args.project_storage_root)
+    feedback_kind = _feedback_input_kind(args.feedback)
+    manifest = service.create_project(
+        title=args.title,
+        context=ProjectContextRequest(
+            target_market=args.target_market,
+            platforms=_platform_context(args.platforms),
+            genre=args.genre,
+            audience=args.audience,
+            business_question=args.business_question,
+        ),
+        input_references=(
+            ProjectInputReferenceRequest(
+                reference_id="competitors",
+                kind="competitor_csv",
+                display_label="CLI competitor CSV input",
+                storage_internal_reference="inputs/competitors.csv",
+                last_known_safe_metadata={"extension": ".csv"},
+            ),
+            ProjectInputReferenceRequest(
+                reference_id="feedback",
+                kind=feedback_kind,
+                display_label=_feedback_display_label(feedback_kind),
+                storage_internal_reference=_feedback_storage_reference(feedback_kind),
+                last_known_safe_metadata={
+                    "extension": ".csv" if feedback_kind == "feedback_csv" else ".txt"
+                },
+            ),
+        ),
+    )
+    service.add_run(
+        manifest.project_id,
+        ProjectRunRequest(
+            input_reference_ids=("competitors", "feedback"),
+            provider_mode=_provider_mode(result),
+            safe_analysis_trace=_safe_analysis_trace(result),
+            public_json_schema_version=_public_schema_version(result),
+        ),
+    )
+    return manifest.project_id
+
+
+def _feedback_input_kind(path: Path) -> Literal["feedback_csv", "feedback_txt"]:
+    return "feedback_csv" if path.suffix.casefold() == ".csv" else "feedback_txt"
+
+
+def _feedback_display_label(
+    feedback_kind: Literal["feedback_csv", "feedback_txt"],
+) -> str:
+    suffix = "CSV" if feedback_kind == "feedback_csv" else "TXT"
+    return f"CLI player-feedback {suffix} input"
+
+
+def _feedback_storage_reference(
+    feedback_kind: Literal["feedback_csv", "feedback_txt"],
+) -> str:
+    return (
+        "inputs/player_feedback.csv"
+        if feedback_kind == "feedback_csv"
+        else "inputs/player_feedback.txt"
+    )
+
+
+def _platform_context(raw_platforms: str | None) -> tuple[str, ...] | None:
+    if raw_platforms is None:
+        return None
+    return tuple(
+        platform.strip() for platform in raw_platforms.split(";") if platform.strip()
+    )
+
+
+def _json_payload(result: AnalysisResult) -> dict[str, Any]:
+    payload = json.loads(result.json_export)
+    if not isinstance(payload, dict):
+        raise RuntimeError("JSON export is invalid; expected an object.")
+    return payload
+
+
+def _public_schema_version(result: AnalysisResult) -> str:
+    schema_version = _json_payload(result).get("schema_version")
+    if not isinstance(schema_version, str):
+        raise RuntimeError("JSON export is missing schema_version.")
+    return schema_version
+
+
+def _provider_mode(result: AnalysisResult) -> ProviderMode:
+    provider_metadata = _json_payload(result).get("provider_metadata")
+    if not isinstance(provider_metadata, dict):
+        raise RuntimeError("JSON export is missing provider_metadata.")
+    mode = provider_metadata.get("mode")
+    if mode == "offline":
+        return "offline"
+    if mode == "online":
+        return "online"
+    raise RuntimeError("JSON export provider mode is invalid.")
+
+
+def _safe_analysis_trace(result: AnalysisResult) -> SafeAnalysisTrace:
+    analysis_trace = _json_payload(result).get("analysis_trace")
+    if not isinstance(analysis_trace, dict):
+        raise RuntimeError("JSON export is missing analysis_trace.")
+    return SafeAnalysisTrace.model_validate(analysis_trace)
 
 
 def _list_examples() -> None:
@@ -190,6 +377,67 @@ def _run_examples(args: argparse.Namespace) -> None:
         raise ValueError(f"Unsupported examples command: {args.examples_command}")
 
 
+def _run_projects(args: argparse.Namespace) -> None:
+    service = ProjectPersistenceService(args.project_storage_root)
+    if args.projects_command == "list":
+        _list_projects(service)
+    elif args.projects_command == "show":
+        _show_project(service, args.project_id)
+    elif args.projects_command == "delete":
+        service.delete_project(args.project_id)
+        print(
+            f"Deleted project: {args.project_id}. "
+            "Original input files were not deleted."
+        )
+    else:
+        raise ValueError(f"Unsupported projects command: {args.projects_command}")
+
+
+def _list_projects(service: ProjectPersistenceService) -> None:
+    projects = service.list_projects()
+    if not projects:
+        print("No saved projects.")
+        return
+
+    print("Saved projects:")
+    for project in projects:
+        print(
+            f"- {project.project_id} | {project.title} | "
+            f"updated {project.updated_at.isoformat()} | runs {len(project.runs)}"
+        )
+
+
+def _show_project(service: ProjectPersistenceService, project_id: str) -> None:
+    project = service.read_project(project_id)
+    runs = service.list_runs(project_id)
+
+    print(f"Project ID: {project.project_id}")
+    print(f"Title: {project.title}")
+    print(f"Created: {project.created_at.isoformat()}")
+    print(f"Updated: {project.updated_at.isoformat()}")
+    print("Context:")
+    print(f"- Target market: {project.context.target_market}")
+    print(f"- Platforms: {', '.join(project.context.platforms)}")
+    print(f"- Genre: {project.context.genre}")
+    print(f"- Audience: {project.context.audience}")
+    print(f"- Business question: {project.context.business_question}")
+    print("Inputs:")
+    for reference in project.input_references:
+        print(
+            f"- {reference.reference_id} ({reference.kind}): {reference.display_label}"
+        )
+    print("Runs:")
+    if not runs:
+        print("- No runs saved.")
+        return
+    for run in runs:
+        print(
+            f"- {run.run_id} | created {run.created_at.isoformat()} | "
+            f"provider mode {run.provider_mode} | schema "
+            f"{run.public_json_schema_version} | model {run.safe_analysis_trace.model}"
+        )
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
@@ -201,9 +449,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             _run_custom(args)
         elif args.command == "examples":
             _run_examples(args)
+        elif args.command == "projects":
+            _run_projects(args)
         else:
             parser.error(f"Unsupported command: {args.command}")
-    except (AnalysisPipelineError, RuntimeError, ValueError, ValidationError) as exc:
+    except (
+        AnalysisPipelineError,
+        RuntimeError,
+        StorageError,
+        ValueError,
+        ValidationError,
+    ) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 

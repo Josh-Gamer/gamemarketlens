@@ -32,6 +32,9 @@ Phase 4B-B1 later implements the separately approved minimal subset: an
 internal reference-only filesystem JSON storage foundation with explicit-root
 manifest/run records and no Streamlit/CLI save/load behavior. Phase 4B-B2 later
 adds only an internal project persistence service facade over that foundation.
+Phase 4B-C2 later adds the first narrow CLI-only opt-in project persistence UX
+over that foundation without Streamlit persistence, load/rerun behavior,
+generated snapshots, copied raw inputs, or public Markdown/JSON export changes.
 
 [Phase 4B-C0 local project persistence UX contract](local_project_persistence_ux_contract.md)
 is the docs-only UX planning follow-up over the B1/B2 foundation. It should be

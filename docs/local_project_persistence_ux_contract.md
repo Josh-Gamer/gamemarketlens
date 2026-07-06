@@ -35,7 +35,9 @@ behavior.
 
 Phase 4B-C0 plans the future UX contract over that foundation. It answers what
 future Streamlit and CLI surfaces should and should not expose, but it does not
-implement those surfaces.
+implement those surfaces. Phase 4B-C2 later implements only the first narrow
+CLI subset of this contract: explicit custom-run saving plus `projects`
+list/show/delete over an explicit storage root.
 
 ## Current baseline
 
@@ -53,11 +55,14 @@ Current user-facing behavior supports:
 - Mock-default provider behavior and optional OpenAI behavior limited to
   competitor-summary generation.
 
-Current user-facing behavior does not include project persistence. Streamlit
-does not save, list, load, edit, or delete projects. The CLI does not provide
-`projects` commands. The app does not maintain durable user-facing run history,
-copy raw input files, manage generated export snapshots, or expose B1/B2
-storage records as report or public JSON fields.
+Current user-facing behavior includes only a narrow CLI persistence subset
+added after this C0 planning slice: `custom --save-project --project-storage-root
+<path>` stores display-safe project/run metadata for completed custom runs, and
+`projects list`, `projects show`, and `projects delete` inspect or remove those
+records with the same explicit root. Streamlit does not save, list, load, edit,
+or delete projects. The app does not load or rerun saved projects, maintain
+generated export snapshots, copy raw input files, or expose B1/B2 storage
+records as report or public JSON fields.
 
 `source_register` remains supplied-source metadata grouping, not scoring.
 `evidence_audit` remains citation coverage, not diagnostics or readiness
@@ -209,7 +214,8 @@ account-gated material.
 ## Schema and export boundary
 
 Phase 4B-C0 changes no Markdown report shape and no public JSON export shape.
-The current public JSON schema remains `3c.3`.
+Phase 4B-C2 also keeps Markdown report shape and public JSON export shape
+unchanged. The current public JSON schema remains `3c.3`.
 
 Storage-internal records, project manifests, run records, missing-input status,
 UX state, display labels, deletion state, and storage versions are not
@@ -263,11 +269,11 @@ the same branch. At minimum, review:
 - `docs/demo_walkthrough.md`.
 - `docs/sample_report.md` if report output changes.
 
-Documentation must keep current behavior separate from future behavior. Do not
-say Streamlit or CLI can save/load projects, that durable user-facing run
-history exists, that generated snapshots are retained, that raw inputs are
-copied, or that public JSON schema changed until a separately approved runtime
-slice actually ships those behaviors.
+Documentation must keep current behavior separate from future behavior. It may
+describe the Phase 4B-C2 CLI-only opt-in custom-run save and `projects`
+list/show/delete behavior, but must not say Streamlit can save/load projects,
+that CLI load/rerun exists, that durable generated snapshots are retained, that
+raw inputs are copied, or that public JSON schema changed.
 
 ## Approval decision
 

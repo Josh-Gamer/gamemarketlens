@@ -3,10 +3,13 @@ import os
 import re
 import subprocess
 import sys
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
 from pytest import MonkeyPatch
+
+from game_market_intel.services.projects import ProjectPersistenceService
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLE_DIR = ROOT / "data" / "sample"
@@ -30,6 +33,27 @@ SECRET_LIKE_MARKERS = (
     "raw_response",
 )
 SECRET_LIKE_PATTERNS = (re.compile(r"(?<![A-Za-z])sk-[A-Za-z0-9_-]{8,}"),)
+PERSISTENCE_EXPORT_KEYS = {
+    "copied_raw_input",
+    "copied_raw_inputs",
+    "durable_run_history",
+    "generated_snapshot",
+    "generated_snapshots",
+    "input_reference_id",
+    "input_reference_ids",
+    "input_references",
+    "manifest_version",
+    "project_id",
+    "project_manifest",
+    "project_persistence",
+    "project_storage",
+    "run_id",
+    "run_record",
+    "run_version",
+    "storage_internal_reference",
+    "storage_manifest",
+    "storage_root",
+}
 
 
 def _run_cli(
@@ -114,6 +138,48 @@ def _assert_no_source_scoring_or_diagnostic_fields(payload: dict[str, Any]) -> N
         }
         & keys
     )
+
+
+def _assert_no_persistence_metadata_in_outputs(
+    markdown: str,
+    payload: dict[str, Any],
+    *private_paths: Path,
+) -> None:
+    keys = {key.lower() for key in _payload_keys(payload)}
+    assert sorted(PERSISTENCE_EXPORT_KEYS & keys) == []
+
+    serialized = json.dumps(payload, ensure_ascii=False, sort_keys=True)
+    serialized_lower = serialized.lower()
+    markdown_lower = markdown.lower()
+    for marker in PERSISTENCE_EXPORT_KEYS:
+        assert marker not in serialized_lower
+        assert marker not in markdown_lower
+    for private_path in private_paths:
+        private_markers = (
+            str(private_path).lower(),
+            str(private_path).replace("\\", "\\\\").lower(),
+        )
+        for marker in private_markers:
+            assert marker not in serialized_lower
+            assert marker not in markdown_lower
+
+
+def _normalize_generated_markdown(markdown: str) -> str:
+    return re.sub(r"- Generated: .+", "- Generated: <generated>", markdown)
+
+
+def _normalized_payload_for_comparison(payload: dict[str, Any]) -> dict[str, Any]:
+    normalized = deepcopy(payload)
+    normalized["generated_at"] = "<generated>"
+    normalized["analysis_trace"]["generated_at"] = "<generated>"
+    normalized["markdown"] = _normalize_generated_markdown(normalized["markdown"])
+    return normalized
+
+
+def _parse_saved_project_id(stdout: str) -> str:
+    match = re.search(r"Saved project: ([A-Za-z0-9._-]+)", stdout)
+    assert match is not None, stdout
+    return match.group(1)
 
 
 def _assert_cli_markdown_export_contract(markdown: str) -> None:
@@ -436,6 +502,40 @@ def test_cli_sample_writes_markdown_and_json(
     assert payload["markdown"] == markdown
 
 
+def test_cli_custom_without_persistence_flags_does_not_create_storage(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    markdown_out = tmp_path / "custom.md"
+    json_out = tmp_path / "custom.json"
+    unused_storage_root = tmp_path / "project-storage"
+
+    completed = _run_cli(
+        [
+            "custom",
+            "--title",
+            "Custom Hades",
+            "--competitors",
+            str(SAMPLE_DIR / "competitors.csv"),
+            "--feedback",
+            str(SAMPLE_DIR / "player_feedback.txt"),
+            "--markdown-out",
+            str(markdown_out),
+            "--json-out",
+            str(json_out),
+        ],
+        monkeypatch,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stdout == ""
+    assert not unused_storage_root.exists()
+    markdown, payload = _load_cli_outputs(markdown_out, json_out)
+    _assert_cli_markdown_export_contract(markdown)
+    _assert_cli_json_export_contract(payload)
+    _assert_no_persistence_metadata_in_outputs(markdown, payload, unused_storage_root)
+
+
 def test_cli_custom_reuses_existing_analysis_service(
     monkeypatch: MonkeyPatch,
     tmp_path: Path,
@@ -505,6 +605,259 @@ def test_cli_custom_reuses_existing_analysis_service(
     assert payload["recommendation_candidates"]
     _assert_cli_json_export_contract(payload)
     assert payload["markdown"] == markdown
+
+
+def test_cli_custom_save_project_writes_reference_only_project_record(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    private_inputs = tmp_path / "private inputs"
+    private_inputs.mkdir()
+    competitor_path = private_inputs / "competitors.csv"
+    feedback_path = private_inputs / "player_feedback.txt"
+    competitor_path.write_bytes((SAMPLE_DIR / "competitors.csv").read_bytes())
+    feedback_path.write_bytes((SAMPLE_DIR / "player_feedback.txt").read_bytes())
+    storage_root = tmp_path / "project-storage"
+    no_save_markdown_out = tmp_path / "no-save.md"
+    no_save_json_out = tmp_path / "no-save.json"
+    saved_markdown_out = tmp_path / "saved.md"
+    saved_json_out = tmp_path / "saved.json"
+
+    no_save = _run_cli(
+        [
+            "custom",
+            "--title",
+            "Custom Hades",
+            "--target-market",
+            "North America",
+            "--platforms",
+            "PC; Nintendo Switch; PlayStation; Xbox",
+            "--genre",
+            "Action roguelike",
+            "--audience",
+            "Players interested in replayable combat and narrative progression",
+            "--business-question",
+            CUSTOM_BUSINESS_QUESTION,
+            "--competitors",
+            str(competitor_path),
+            "--feedback",
+            str(feedback_path),
+            "--markdown-out",
+            str(no_save_markdown_out),
+            "--json-out",
+            str(no_save_json_out),
+        ],
+        monkeypatch,
+    )
+    saved = _run_cli(
+        [
+            "custom",
+            "--title",
+            "Custom Hades",
+            "--target-market",
+            "North America",
+            "--platforms",
+            "PC; Nintendo Switch; PlayStation; Xbox",
+            "--genre",
+            "Action roguelike",
+            "--audience",
+            "Players interested in replayable combat and narrative progression",
+            "--business-question",
+            CUSTOM_BUSINESS_QUESTION,
+            "--competitors",
+            str(competitor_path),
+            "--feedback",
+            str(feedback_path),
+            "--markdown-out",
+            str(saved_markdown_out),
+            "--json-out",
+            str(saved_json_out),
+            "--save-project",
+            "--project-storage-root",
+            str(storage_root),
+        ],
+        monkeypatch,
+    )
+
+    assert no_save.returncode == 0, no_save.stderr
+    assert saved.returncode == 0, saved.stderr
+    project_id = _parse_saved_project_id(saved.stdout)
+    assert str(tmp_path) not in saved.stdout
+    no_save_markdown, no_save_payload = _load_cli_outputs(
+        no_save_markdown_out,
+        no_save_json_out,
+    )
+    saved_markdown, saved_payload = _load_cli_outputs(
+        saved_markdown_out,
+        saved_json_out,
+    )
+
+    assert _normalize_generated_markdown(no_save_markdown) == (
+        _normalize_generated_markdown(saved_markdown)
+    )
+    assert _normalized_payload_for_comparison(no_save_payload) == (
+        _normalized_payload_for_comparison(saved_payload)
+    )
+    _assert_cli_json_export_contract(saved_payload)
+    _assert_no_persistence_metadata_in_outputs(
+        saved_markdown,
+        saved_payload,
+        competitor_path,
+        feedback_path,
+        storage_root,
+    )
+
+    service = ProjectPersistenceService(storage_root)
+    manifest = service.read_project(project_id)
+    runs = service.list_runs(project_id)
+
+    assert manifest.title == "Custom Hades"
+    assert manifest.context.target_market == "North America"
+    assert manifest.context.platforms == (
+        "PC",
+        "Nintendo Switch",
+        "PlayStation",
+        "Xbox",
+    )
+    assert [reference.kind for reference in manifest.input_references] == [
+        "competitor_csv",
+        "feedback_txt",
+    ]
+    assert [reference.display_label for reference in manifest.input_references] == [
+        "CLI competitor CSV input",
+        "CLI player-feedback TXT input",
+    ]
+    assert [
+        reference.storage_internal_reference for reference in manifest.input_references
+    ] == ["inputs/competitors.csv", "inputs/player_feedback.txt"]
+    assert len(runs) == 1
+    assert runs[0].provider_mode == "offline"
+    assert runs[0].public_json_schema_version == "3c.3"
+    assert runs[0].safe_analysis_trace.provider == "mock"
+    assert runs[0].safe_analysis_trace.model == "deterministic-mock-v1"
+
+    serialized_storage = "\n".join(
+        path.read_text(encoding="utf-8")
+        for path in sorted(storage_root.rglob("*.json"))
+    )
+    assert feedback_path.read_text(encoding="utf-8") not in serialized_storage
+    assert str(competitor_path) not in serialized_storage
+    assert str(feedback_path) not in serialized_storage
+    assert "markdown" not in serialized_storage.lower()
+    assert "json_export" not in serialized_storage.lower()
+    assert "generated_snapshot" not in serialized_storage.lower()
+    assert "copied_raw_input" not in serialized_storage.lower()
+    storage_files = {
+        path.relative_to(storage_root).as_posix()
+        for path in storage_root.rglob("*")
+        if path.is_file()
+    }
+    assert storage_files == {
+        f"projects/{project_id}/manifest.json",
+        f"projects/{project_id}/runs/{runs[0].run_id}.json",
+    }
+
+
+def test_cli_projects_list_show_and_delete_are_display_safe(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    storage_root = tmp_path / "private storage root"
+    original_feedback_path = tmp_path / "private inputs" / "player_feedback.txt"
+    original_feedback_path.parent.mkdir()
+    original_feedback_path.write_text(
+        "Original input remains user-owned", encoding="utf-8"
+    )
+    create_markdown = tmp_path / "create.md"
+    create_json = tmp_path / "create.json"
+
+    created = _run_cli(
+        [
+            "custom",
+            "--title",
+            "Custom Hades",
+            "--competitors",
+            str(SAMPLE_DIR / "competitors.csv"),
+            "--feedback",
+            str(SAMPLE_DIR / "player_feedback.txt"),
+            "--markdown-out",
+            str(create_markdown),
+            "--json-out",
+            str(create_json),
+            "--save-project",
+            "--project-storage-root",
+            str(storage_root),
+        ],
+        monkeypatch,
+    )
+    assert created.returncode == 0, created.stderr
+    project_id = _parse_saved_project_id(created.stdout)
+
+    listed = _run_cli(
+        ["projects", "list", "--project-storage-root", str(storage_root)],
+        monkeypatch,
+    )
+    shown = _run_cli(
+        ["projects", "show", project_id, "--project-storage-root", str(storage_root)],
+        monkeypatch,
+    )
+    deleted = _run_cli(
+        [
+            "projects",
+            "delete",
+            project_id,
+            "--project-storage-root",
+            str(storage_root),
+        ],
+        monkeypatch,
+    )
+
+    assert listed.returncode == 0, listed.stderr
+    assert project_id in listed.stdout
+    assert "Custom Hades" in listed.stdout
+    assert "runs 1" in listed.stdout
+    assert shown.returncode == 0, shown.stderr
+    assert "CLI competitor CSV input" in shown.stdout
+    assert "CLI player-feedback TXT input" in shown.stdout
+    assert "provider mode offline" in shown.stdout
+    assert "schema 3c.3" in shown.stdout
+    assert "storage_internal_reference" not in shown.stdout
+    assert "inputs/competitors.csv" not in shown.stdout
+    assert str(storage_root) not in listed.stdout + shown.stdout
+    assert str(tmp_path) not in listed.stdout + shown.stdout
+    assert deleted.returncode == 0, deleted.stderr
+    assert "Original input files were not deleted." in deleted.stdout
+    assert original_feedback_path.exists()
+    assert ProjectPersistenceService(storage_root).list_projects() == ()
+
+
+def test_cli_projects_require_storage_root_and_reject_unsupported_commands(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    missing_root = _run_cli(["projects", "list"], monkeypatch)
+    missing_project = _run_cli(
+        [
+            "projects",
+            "show",
+            "missing-project",
+            "--project-storage-root",
+            str(tmp_path / "very private storage"),
+        ],
+        monkeypatch,
+    )
+
+    assert missing_root.returncode != 0
+    assert "--project-storage-root" in missing_root.stderr
+    assert str(tmp_path) not in missing_root.stderr
+    assert missing_project.returncode != 0
+    assert "Project 'missing-project' was not found" in missing_project.stderr
+    assert str(tmp_path) not in missing_project.stderr
+
+    for args in (["projects", "run"], ["projects", "load"]):
+        unsupported = _run_cli(args, monkeypatch)
+        assert unsupported.returncode != 0
+        assert "invalid choice" in unsupported.stderr
 
 
 def test_cli_custom_accepts_competitor_csv_with_source_type_metadata(

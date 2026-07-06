@@ -316,19 +316,66 @@ def test_cli_example_pack_outputs_keep_public_contract(
     _assert_public_export_boundary(markdown, payload)
 
 
-def test_cli_examples_list_still_works_and_projects_command_is_not_supported(
+def test_cli_projects_commands_are_supported_only_with_explicit_storage_root(
+    tmp_path: Path,
     monkeypatch: MonkeyPatch,
 ) -> None:
     completed = _run_cli(["examples", "list"], monkeypatch)
+    storage_root = tmp_path / "storage root"
+    service = ProjectPersistenceService(storage_root)
+    _create_internal_project(service)
 
     assert completed.returncode == 0, completed.stderr
     assert "Available example packs:" in completed.stdout
     assert "hades" in completed.stdout
     assert "trails-first-chapter" in completed.stdout
 
-    unsupported = _run_cli(["projects"], monkeypatch)
+    missing_root = _run_cli(["projects", "list"], monkeypatch)
+    listed = _run_cli(
+        ["projects", "list", "--project-storage-root", str(storage_root)],
+        monkeypatch,
+    )
+    shown = _run_cli(
+        [
+            "projects",
+            "show",
+            "project-alpha",
+            "--project-storage-root",
+            str(storage_root),
+        ],
+        monkeypatch,
+    )
+    deleted = _run_cli(
+        [
+            "projects",
+            "delete",
+            "project-alpha",
+            "--project-storage-root",
+            str(storage_root),
+        ],
+        monkeypatch,
+    )
 
-    assert unsupported.returncode != 0
+    assert missing_root.returncode != 0
+    assert "--project-storage-root" in missing_root.stderr
+    assert listed.returncode == 0, listed.stderr
+    assert "project-alpha" in listed.stdout
+    assert "Project Alpha" in listed.stdout
+    assert "runs 1" in listed.stdout
+    assert shown.returncode == 0, shown.stderr
+    assert "Project ID: project-alpha" in shown.stdout
+    assert "Competitor CSV upload" in shown.stdout
+    assert "provider mode offline" in shown.stdout
+    assert "inputs/competitors.csv" not in shown.stdout
+    assert str(storage_root) not in listed.stdout + shown.stdout
+    assert deleted.returncode == 0, deleted.stderr
+    assert "Original input files were not deleted." in deleted.stdout
+    assert service.list_projects() == ()
+
+    for args in (["projects", "run"], ["projects", "load"]):
+        unsupported = _run_cli(args, monkeypatch)
+        assert unsupported.returncode != 0
+        assert "invalid choice" in unsupported.stderr
 
 
 def test_internal_project_service_remains_reference_only_and_storage_internal(
@@ -423,16 +470,18 @@ def test_internal_service_path_errors_are_safe_and_not_public_export_fields(
     _assert_public_export_boundary(result.markdown, payload)
 
 
-def test_delivery_layers_do_not_wire_internal_persistence_service() -> None:
+def test_streamlit_remains_unwired_to_internal_persistence_service() -> None:
     cli_source = (ROOT / "src" / "game_market_intel" / "cli.py").read_text(
         encoding="utf-8"
     )
     streamlit_source = (
         ROOT / "src" / "game_market_intel" / "ui" / "streamlit_app.py"
     ).read_text(encoding="utf-8")
-    combined = f"{cli_source}\n{streamlit_source}"
 
-    assert "ProjectPersistenceService" not in combined
-    assert "LocalJsonStorage" not in combined
-    assert "game_market_intel.storage" not in combined
-    assert re.search(r'add_parser\(["\']projects["\']', cli_source) is None
+    assert "ProjectPersistenceService" in cli_source
+    assert re.search(r'add_parser\(\s*["\']projects["\']', cli_source) is not None
+    assert "LocalJsonStorage" not in cli_source
+
+    assert "ProjectPersistenceService" not in streamlit_source
+    assert "LocalJsonStorage" not in streamlit_source
+    assert "game_market_intel.storage" not in streamlit_source

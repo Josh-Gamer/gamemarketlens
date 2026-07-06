@@ -29,8 +29,9 @@ metadata plus feedback TXT/CSV inputs, deterministic mock-default analysis,
 optional OpenAI competitor-summary provider, Markdown report output, and JSON
 schema `3c.3`. Phase 4B-B1 adds only an internal reference-only storage
 foundation, Phase 4B-B2 adds only an internal service facade over that
-foundation, and Phase 4B-C0 adds only UX contract planning over that foundation;
-none changes those report/export contracts.
+foundation, Phase 4B-C0 adds only UX contract planning over that foundation,
+and Phase 4B-C2 adds CLI-only opt-in persistence for completed custom runs plus
+`projects` list/show/delete; none changes those report/export contracts.
 
 ## What this framework evaluates
 
@@ -306,7 +307,7 @@ This framework does not add or approve:
 - FastAPI.
 - Docker.
 - Production deployment.
-- User-facing persistence beyond the internal Phase 4B-B1 foundation, Phase 4B-B2 service facade, and Phase 4B-C0 planning-only UX contract.
+- User-facing persistence beyond the Phase 4B-C2 CLI-only opt-in custom-run save and `projects` list/show/delete boundary.
 - Background jobs.
 - Multi-user auth.
 - GTM strategy.
@@ -476,10 +477,11 @@ Phase 4B-C0 defines the local project persistence UX contract in
 `docs/local_project_persistence_ux_contract.md`. Use it when reviewing future
 Streamlit or CLI persistence UX proposals over the Phase 4B-B1/B2 foundation.
 
-The UX contract remains docs-only planning. Do not treat it as Streamlit project
-save/load behavior, CLI `projects` commands, durable user-facing run history,
-generated snapshots, copied raw inputs, report output behavior, JSON/schema
-behavior, backend/API behavior, or runtime behavior.
+The UX contract remains docs-only planning. Phase 4B-C2 implements only the
+CLI `projects` list/show/delete subset plus opt-in custom-run saving. Do not
+treat it as Streamlit project save/load behavior, CLI load/rerun, durable
+generated snapshot management, copied raw inputs, report output behavior,
+JSON/schema behavior, backend/API behavior, or broader runtime behavior.
 
 ## Relationship to Phase 3B-A1 manual research packet format
 

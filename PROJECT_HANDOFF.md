@@ -860,27 +860,42 @@ Completed milestones:
   `cadd587c563d4c0af7eabece190b13a1dcdec899`. Phase 4B-C1 does not approve
   Streamlit/CLI project persistence or any other runtime implementation slice.
 
+- **Phase 4B-C2:** implemented on 2026-07-06 in branch
+  `codex/phase-4b-c2-cli-local-persistence-ux` as the explicitly approved
+  CLI-first opt-in local project persistence UX over the Phase 4B-B1/B2
+  foundation. It adds `custom --save-project --project-storage-root <path>`
+  for completed custom CLI runs, plus `projects list`, `projects show`, and
+  `projects delete`, all requiring explicit `--project-storage-root`. It stores
+  display-safe project metadata, user-supplied context, reference-only input
+  metadata, and safe run metadata through `ProjectPersistenceService`; it does
+  not copy raw input bytes, retain generated Markdown/JSON snapshots, alter
+  public Markdown or JSON exports, change schema `3c.3`, add Streamlit
+  persistence, add load/rerun behavior, add backend/API behavior, add source
+  connectors/crawlers, change providers/analyzers, or change tags. At this
+  documentation update, no Phase 4B-C2 commit, merge, push, or tag has been
+  created.
+
 ### Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-C1 unless
+No runtime implementation slice is currently approved after Phase 4B-C2 unless
 explicitly approved later. Future runtime work must be scoped and explicitly
 approved before code changes begin. Keep the offline mock provider as the default
 and do not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI,
-Docker,
-live scraping, crawler execution, source adapters, source connectors, SteamDB
-support, third-party source support, official Steam API support, SteamKit
-support, API key handling, SDK dependencies, network behavior, Steam API
-integration, source freshness tracking, URL fetching, URL validation, source
-credibility scoring, source ranking, production deployment, multi-user auth,
-background jobs, Streamlit/CLI project management, copied raw input retention,
-input quality scoring, upload quality diagnostics, validation scoring,
-acceptance scoring, dataset readiness scoring, full strategy recommendations,
-GTM strategy, localization advice, market sizing, revenue forecasting, launch
-guidance, packet import, packet parsing, packet validation, provider expansion,
-analyzer changes, or other deferred capabilities. Future crawler, connector,
-broader persistence, backend/API, or production work must first go through
-planning, architecture, and compliance-boundary review before any implementation
-slice is approved.
+Docker, live scraping, crawler execution, source adapters, source connectors,
+SteamDB support, third-party source support, official Steam API support,
+SteamKit support, API key handling, SDK dependencies, network behavior, Steam
+API integration, source freshness tracking, URL fetching, URL validation,
+source credibility scoring, source ranking, production deployment, multi-user
+auth, background jobs, Streamlit project management, CLI project load/rerun or
+full project management, copied raw input retention, generated export snapshot
+retention, input quality scoring, upload quality diagnostics, validation
+scoring, acceptance scoring, dataset readiness scoring, full strategy
+recommendations, GTM strategy, localization advice, market sizing, revenue
+forecasting, launch guidance, packet import, packet parsing, packet validation,
+provider expansion, analyzer changes, or other deferred capabilities. Future
+crawler, connector, broader persistence, backend/API, or production work must
+first go through planning, architecture, and compliance-boundary review before
+any implementation slice is approved.
 
 Known tags:
 
@@ -1180,8 +1195,9 @@ context validation, normalization, provider selection, evidence validation,
 deterministic recommendation-candidate analysis, deterministic executive-snapshot
 derivation, citation coverage rendering, report rendering, and export remain
 separate modules with typed boundaries. Phase 4B-B1 storage records and the Phase
-4B-B2 project persistence service facade remain internal and are not wired into
-Streamlit/CLI project management or public exports.
+4B-B2 project persistence service facade remain storage-internal and are wired
+only to the Phase 4B-C2 CLI opt-in custom-run save plus `projects`
+list/show/delete path, not to Streamlit project management or public exports.
 
 See [docs/architecture.md](docs/architecture.md) for the current runtime flow.
 
@@ -1190,8 +1206,9 @@ See [docs/architecture.md](docs/architecture.md) for the current runtime flow.
 The repository does not currently implement:
 
 - a full project editor or unbounded arbitrary input;
-- Streamlit/CLI project save/load behavior, full project management, or durable
-  user-facing run history;
+- Streamlit project save/load behavior, CLI project load/rerun behavior, full
+  project management, copied raw inputs, generated snapshots, or durable
+  user-facing run history beyond the Phase 4B-C2 CLI metadata records;
 - input quality scoring, upload quality diagnostics, or dataset readiness scoring;
 - full strategy recommendations, GTM strategy, localization advice, or market sizing;
 - live scraping or paid data integrations;
@@ -1241,12 +1258,13 @@ Do not describe proposed or deferred items as current capabilities.
 - `docs/local_persistence_storage_design_decision.md`: Phase 4B-A4 docs-only
   local persistence storage design decision context that Phase 4B-B1 now
   implements only as a minimal internal storage foundation and Phase 4B-B2 now
-  wraps only with an internal service facade, not project save/load behavior,
-  Streamlit project management, CLI project commands, backend/API behavior, or
-  public export behavior.
+  wraps with an internal service facade used by the Phase 4B-C2 CLI opt-in
+  persistence path, not Streamlit project management, project load/rerun,
+  backend/API behavior, or public export behavior.
 - `docs/local_project_persistence_ux_contract.md`: Phase 4B-C0 docs-only local
-  project persistence UX contract planning for possible future Streamlit or CLI
-  exposure over the B1/B2 foundation, not user-facing persistence behavior,
+  project persistence UX contract planning for Streamlit or CLI exposure over
+  the B1/B2 foundation; Phase 4B-C2 implements only the CLI custom-run save plus
+  `projects` list/show/delete subset, not Streamlit persistence, load/rerun,
   generated snapshots, copied raw inputs, backend/API behavior, or public export
   behavior.
 - `docs/project-positioning.md`: interview framing, 60-second pitch, FAQ, and
