@@ -47,9 +47,12 @@ project persistence UX contract planning over that foundation and is not a
 runtime node. Phase 4B-C2 adds the first narrow runtime exposure over the B1/B2
 foundation: CLI `custom` can explicitly save a completed run with
 `--save-project --project-storage-root <path>`, and CLI `projects list`,
-`projects show`, and `projects delete` can inspect or remove those records. The
-current JSON export schema is `3c.3`; provider scope, report output, Streamlit
-behavior, and deterministic analyzer rules remain unchanged.
+`projects show`, and `projects delete` can inspect or remove those records.
+Phase 4B-C3 adds test-only hardening for that CLI persistence contract. Phase
+4B-D0 adds docs-only post-C3 persistence/productization decision checkpoint
+planning and is not a runtime node. The current JSON export schema is `3c.3`;
+provider scope, report output, Streamlit behavior, and deterministic analyzer
+rules remain unchanged.
 
 ## Phase 3 planning artifacts
 
@@ -123,19 +126,25 @@ package. [docs/local_project_persistence_ux_contract.md](local_project_persisten
 defines Phase 4B-C0 docs-only local project persistence UX contract planning
 for possible future Streamlit or CLI exposure over B1/B2; it is not user-facing
 persistence behavior.
+[docs/post_c3_persistence_productization_decision.md](post_c3_persistence_productization_decision.md)
+defines Phase 4B-D0 docs-only post-C3 persistence/productization decision
+checkpoint planning after the C2 CLI persistence UX and C3 contract hardening;
+it does not add architecture behavior or approve runtime implementation.
 These planning docs are not shown in the runtime workflow because the current
 app does not execute crawlers, connectors, Steam API integration, SteamKit
 integration, API key handling, SDK dependencies, network behavior, URL fetching,
 or URL validation, and does not provide SteamDB support, third-party source
 support, official Steam API support, source compliance automation, source
 freshness tracking, source credibility scoring, source ranking, diagnostics,
-Streamlit/CLI project persistence, backend/API behavior, production deployment,
-report changes, JSON schema changes, provider changes, or analyzer changes.
-Phase 4B-C0 local project persistence UX contract planning is not shown in the
-runtime workflow because it is planning only. Phase 4B-C2 is shown only as an
-optional CLI persistence side path after a successful custom run; it does not
-add Streamlit project save/load, project load/rerun, generated snapshots, copied
-raw inputs, report changes, JSON/schema changes, or backend/API behavior.
+Streamlit project persistence, CLI project load/rerun, full project management,
+backend/API behavior, production deployment, report changes, JSON schema
+changes, provider changes, or analyzer changes. Phase 4B-C0 local project
+persistence UX contract planning is not shown in the runtime workflow because
+it is planning only. Phase 4B-D0 is also not shown because it is a docs-only
+decision checkpoint. Phase 4B-C2 is shown only as an optional CLI persistence
+side path after a successful custom run; it does not add Streamlit project
+save/load, project load/rerun, generated snapshots, copied raw inputs, report
+changes, JSON/schema changes, or backend/API behavior.
 
 ## Why not a larger AI stack?
 
@@ -401,8 +410,9 @@ API / SteamKit source-family feasibility documentation, Phase 4B-A0
 productionization architecture boundary documentation, Phase 4B-A2 local
 project persistence planning documentation, Phase 4B-A3 local persistence
 implementation readiness checklist documentation, Phase 4B-A4 local persistence
-storage design decision documentation, and Phase 4B-C0 local project
-persistence UX contract documentation are planning artifacts, not new runtime
+storage design decision documentation, Phase 4B-C0 local project persistence UX
+contract documentation, and Phase 4B-D0 post-C3 persistence/productization
+decision checkpoint documentation are planning artifacts, not new runtime
 input, validation,
 scoring, diagnostics, packet workflow execution, connector execution, crawler
 execution, official Steam API support, SteamKit support, API key handling, SDK

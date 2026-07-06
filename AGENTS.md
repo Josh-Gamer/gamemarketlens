@@ -38,7 +38,11 @@ opt-in local project persistence for completed `custom` runs through
 `projects show`, and `projects delete`. It is not Streamlit persistence,
 project load/rerun, full project management, generated export snapshot
 retention, copied raw input retention, backend/API behavior, source collection,
-deployment, or a public export/schema change.
+deployment, or a public export/schema change. Phase 4B-C3 is limited to
+test-only CLI persistence contract hardening over that C2 surface. Phase
+4B-D0 is limited to docs-only post-C3 persistence/productization decision
+checkpoint planning; it does not approve D1 or any runtime implementation
+slice.
 
 ## Historical proposed MVP planning
 
@@ -1268,10 +1272,31 @@ Bundled follow-through must still preserve the usual constraints:
   recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- Phase 4B-D0 completed on 2026-07-06 in branch
+  `codex/phase-4b-d0-post-c3-decision-checkpoint` as a docs-only
+  post-C3 persistence/productization decision checkpoint. It adds
+  `docs/post_c3_persistence_productization_decision.md` and light
+  documentation references/status wording to record that C2/C3 put CLI
+  persistence into a safe bounded checkpoint state, compare candidate next
+  directions, recommend not proceeding directly to runtime implementation,
+  and preserve the approval gate. It changes no runtime behavior, Python
+  source, tests, CLI behavior, Streamlit behavior, Markdown report output,
+  public JSON export shape/schema, provider behavior, analyzer rules, source
+  connector/crawler behavior, backend/API behavior, deployment behavior, or
+  tags. Verification passed with `python -m ruff format --check .`,
+  `python -m ruff check .`, `python -m mypy src`, full
+  `python -m pytest --basetemp pytest-cache-files-d0` reporting 139 passed
+  after rerunning outside the Windows temp-directory sandbox permission issue,
+  `git diff --check`, and `git diff -- README.md AGENTS.md
+  PROJECT_HANDOFF.md docs/`. Current JSON schema remains `3c.3`; mock remains
+  the default. No Phase 4B-D0 merge, push, or tag has been performed in this
+  branch at the time of this local status update.
+
 ## Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-C3 unless
-explicitly approved later. Future runtime or implementation work must be scoped
+No runtime implementation slice is currently approved after Phase 4B-D0 unless
+explicitly approved later. Phase 4B-D0 does not approve Phase 4B-D1 or any
+runtime work. Future runtime or implementation work must be scoped
 and explicitly approved before code changes begin. Keep the offline mock provider
 as the default and do not add LangGraph, LangChain, LlamaIndex, vector databases,
 FastAPI, Docker, live scraping, crawler execution, source adapters, source

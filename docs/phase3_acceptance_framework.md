@@ -30,8 +30,10 @@ optional OpenAI competitor-summary provider, Markdown report output, and JSON
 schema `3c.3`. Phase 4B-B1 adds only an internal reference-only storage
 foundation, Phase 4B-B2 adds only an internal service facade over that
 foundation, Phase 4B-C0 adds only UX contract planning over that foundation,
-and Phase 4B-C2 adds CLI-only opt-in persistence for completed custom runs plus
-`projects` list/show/delete; none changes those report/export contracts.
+Phase 4B-C2 adds CLI-only opt-in persistence for completed custom runs plus
+`projects` list/show/delete, Phase 4B-C3 adds test-only CLI persistence
+contract hardening, and Phase 4B-D0 adds docs-only decision checkpoint
+planning; none changes those report/export contracts.
 
 ## What this framework evaluates
 
@@ -77,12 +79,13 @@ intact:
 - Phase 4B-A0 productionization architecture boundary planning, Phase 4B-A2
   local project persistence planning, Phase 4B-A3 local persistence
   implementation readiness checklist, Phase 4B-A4 local persistence storage
-  design decision, and Phase 4B-C0 local project persistence UX contract
-  planning remaining docs-only context. Phase 4B-B1 is the narrow approved
-  internal storage foundation follow-up, and Phase 4B-B2 is the narrow approved
-  internal service facade over that storage foundation; neither is Streamlit/CLI
-  project management, backend/API behavior, deployment, report changes, or
-  JSON/schema behavior.
+  design decision, Phase 4B-C0 local project persistence UX contract
+  planning, and Phase 4B-D0 post-C3 persistence/productization decision
+  checkpoint planning remaining docs-only context. Phase 4B-B1 is the narrow
+  approved internal storage foundation follow-up, and Phase 4B-B2 is the
+  narrow approved internal service facade over that storage foundation; neither
+  is Streamlit/CLI project management, backend/API behavior, deployment, report
+  changes, or JSON/schema behavior.
 
 ## Acceptance checklist for future slices
 
@@ -482,6 +485,18 @@ CLI `projects` list/show/delete subset plus opt-in custom-run saving. Do not
 treat it as Streamlit project save/load behavior, CLI load/rerun, durable
 generated snapshot management, copied raw inputs, report output behavior,
 JSON/schema behavior, backend/API behavior, or broader runtime behavior.
+
+## Relationship to Phase 4B-D0 post-C3 persistence/productization decision checkpoint
+
+Phase 4B-D0 defines the post-C3 persistence/productization decision checkpoint
+in `docs/post_c3_persistence_productization_decision.md`. Use it when reviewing
+future persistence or productionization proposals after the C2 CLI persistence
+UX and C3 contract hardening.
+
+Do not treat D0 as runtime scoring, diagnostics, Streamlit persistence, CLI
+load/rerun behavior, generated snapshot retention, copied raw input retention,
+backend/API behavior, source connector behavior, deployment behavior, report
+output behavior, JSON/schema behavior, or implementation approval.
 
 ## Relationship to Phase 3B-A1 manual research packet format
 

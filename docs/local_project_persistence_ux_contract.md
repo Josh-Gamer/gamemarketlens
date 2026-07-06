@@ -39,6 +39,18 @@ implement those surfaces. Phase 4B-C2 later implements only the first narrow
 CLI subset of this contract: explicit custom-run saving plus `projects`
 list/show/delete over an explicit storage root.
 
+## Relationship to Phase 4B-D0
+
+[Phase 4B-D0 post-C3 persistence/productization decision checkpoint](post_c3_persistence_productization_decision.md)
+records the post-C3 state after the C2 CLI persistence UX and C3 contract
+hardening. Use D0 before proposing further Streamlit or CLI persistence UX
+work so the next step remains a separate planning or implementation decision.
+
+D0 does not change the meaning of this C0 contract and does not broaden the C2
+CLI-only runtime surface. It does not approve Streamlit persistence, CLI
+load/rerun, generated snapshots, copied raw inputs, backend/API behavior,
+source connectors, deployment, or schema changes.
+
 ## Current baseline
 
 Current user-facing behavior supports:

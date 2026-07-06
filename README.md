@@ -88,7 +88,10 @@ collection is performed.
   persistence UX for completed `custom` runs and minimal `projects`
   list/show/delete commands over the B1/B2 foundation; it does not add
   Streamlit persistence, load/rerun behavior, generated snapshots, copied raw
-  inputs, report changes, or JSON/schema changes.
+  inputs, report changes, or JSON/schema changes. Phase 4B-C3 adds test-only
+  CLI persistence contract hardening over that C2 surface, and Phase 4B-D0 adds
+  docs-only post-C3 persistence/productization decision checkpoint context. D0
+  does not add runtime behavior or approve a next runtime slice.
 
 ## Demo
 
@@ -199,6 +202,11 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   save/load behavior, project commands, durable user-facing run history,
   generated snapshots, copied raw inputs, report changes, JSON/schema changes,
   backend/API behavior, or runtime behavior.
+- [Review the Phase 4B-D0 post-C3 persistence/productization decision checkpoint](docs/post_c3_persistence_productization_decision.md)
+  as optional planning/checkpoint context after the C2 CLI persistence UX and C3
+  contract hardening. It does not add runtime behavior or approve Streamlit
+  persistence, CLI load/rerun, backend/API behavior, source connectors,
+  deployment, or schema changes.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   as planning/review context. It is not current runtime behavior or a scoring
   product.
@@ -300,6 +308,9 @@ supplied sources contributed normalized `cmp-*` and `fb-*` evidence records.
   Streamlit persistence, CLI project load/rerun, durable generated snapshots,
   copied raw inputs, report changes, JSON/schema changes, or backend/API
   behavior.
+- [Review the Phase 4B-D0 post-C3 persistence/productization decision checkpoint](docs/post_c3_persistence_productization_decision.md)
+  for docs-only decision context after the C2/C3 persistence checkpoint. It
+  compares next directions without approving runtime implementation.
 - [Review the Phase 3 acceptance framework](docs/phase3_acceptance_framework.md)
   for the Phase 3B-A2 docs-only reviewer checklist. This is planning/review
   only; it does not change report output, JSON schema, provider behavior, or
@@ -335,7 +346,10 @@ that persistence planning into a storage-design readiness checklist, and Phase
 4B-A4 records the storage design decision that Phase 4B-B1 implements only as
 internal reference-only infrastructure, with Phase 4B-B2 adding only the
 internal service facade over that infrastructure. Phase 4B-C0 records the
-future user-facing UX contract over that foundation as planning only.
+future user-facing UX contract over that foundation as planning only. Phase
+4B-C2 implements only the CLI opt-in custom-run persistence subset, Phase 4B-C3
+hardens that CLI contract with tests, and Phase 4B-D0 records the post-C3
+decision checkpoint without approving further runtime implementation.
 
 ## Features
 
@@ -723,6 +737,10 @@ custom-run saving and `projects` list/show/delete. It does not add Streamlit
 persistence, project load/rerun UX, durable generated snapshot management,
 copied raw inputs, report changes, JSON/schema changes, backend/API behavior,
 provider changes, analyzer changes, or broader runtime behavior.
+The Phase 4B-D0 post-C3 persistence/productization decision checkpoint is
+planning/checkpoint context after C2/C3. It does not add runtime behavior and
+does not approve Streamlit persistence, CLI load/rerun, backend/API behavior,
+source connectors, deployment, or schema changes.
 The Phase 3 acceptance framework is also planning/review-only; it does not add
 runtime scoring, diagnostics, report output, provider behavior, analyzer
 behavior, or JSON schema changes.

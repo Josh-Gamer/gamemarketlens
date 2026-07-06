@@ -1,0 +1,149 @@
+# Post-C3 persistence/productization decision checkpoint
+
+## Purpose and status
+
+This document is the Phase 4B-D0 post-C3 persistence/productization decision
+checkpoint.
+
+It is a docs-only decision and checkpoint planning slice after the Phase 4B-C2
+CLI-first local persistence UX and the Phase 4B-C3 CLI persistence contract
+hardening tests.
+
+It changes no runtime behavior, Python source, tests, CLI behavior, Streamlit
+behavior, report output, JSON export shape, JSON schema, provider behavior,
+analyzer behavior, source connectors, backend/API behavior, deployment, or tags.
+
+Phase 4B-D0 records the post-C3 baseline, compares reasonable next directions,
+and preserves the approval gate. It does not approve Phase 4B-D1 or any runtime
+implementation slice.
+
+## Current post-C3 baseline
+
+Phase 4B-B1 provides the internal reference-only filesystem JSON storage
+foundation. It stores explicit-root project manifests and storage-internal run
+records for local single-user persistence infrastructure. It is not a Streamlit
+or CLI project management surface.
+
+Phase 4B-B2 provides the internal `ProjectPersistenceService` facade over the
+B1 storage foundation. It gives code one internal boundary for project manifest
+and run-record CRUD. It does not add user-facing project save/load UX, durable
+generated snapshot management, copied raw input retention, or public export
+fields.
+
+Phase 4B-C0 provides docs-only local project persistence UX contract planning.
+It defines how future separately approved Streamlit or CLI persistence UX could
+expose the B1/B2 foundation while preserving reference-only retention,
+path-safe errors, and schema/export boundaries.
+
+Phase 4B-C2 provides the first narrow user-facing persistence surface: CLI-only,
+explicit opt-in persistence for completed `custom` runs through
+`--save-project --project-storage-root <path>`, plus `projects list`,
+`projects show`, and `projects delete` over the same explicit storage root.
+
+Phase 4B-C3 provides test-only CLI persistence contract hardening over the C2
+surface. It confirms the explicit opt-in behavior, explicit storage-root
+requirement, public Markdown/JSON export isolation, reference-only stored
+records, path-safe privacy expectations, and non-goal guards.
+
+Streamlit persistence, project load/rerun, generated Markdown/JSON snapshot
+retention, copied raw input retention, backend/API behavior,
+crawlers/source connectors, source freshness tracking, source scoring, provider
+expansion, analyzer expansion, deployment, and public JSON/schema changes remain
+unimplemented.
+
+The current public JSON schema remains `3c.3`. Mock remains the default
+provider.
+
+## What C2/C3 now prove
+
+- CLI persistence is explicit opt-in behavior for completed `custom` runs.
+- CLI persistence requires an explicit `--project-storage-root <path>`.
+- Stored project records retain input references and display-safe metadata
+  rather than copied raw input bytes.
+- Project and run metadata can be displayed without exposing private raw
+  payloads, raw provider responses, complete prompts, credentials, or public
+  export fields.
+- Public Markdown and JSON exports remain isolated from storage-internal project
+  manifests and run records.
+- Path-safe and privacy-boundary expectations are part of the contract for
+  storage roots, project IDs, input references, errors, and displayed metadata.
+- Offline contract coverage protects the C2 CLI persistence surface and its
+  non-goals without live providers, network calls, source connectors, or
+  deployment.
+
+## What remains intentionally unapproved
+
+- Streamlit project save/load, project picker, or project management UI.
+- CLI project load/rerun or full project management.
+- Generated Markdown or JSON snapshot retention.
+- Copied raw input retention.
+- Review-state or exclusion-state workflows.
+- Backend/API behavior.
+- Source connectors, crawlers, scraping, source APIs, or third-party data
+  integrations.
+- Deployment, Docker, FastAPI, background jobs, multi-user auth, or production
+  operations.
+- Provider expansion or analyzer expansion.
+- Public Markdown report output changes.
+- Public JSON export shape or schema changes.
+- Tag creation, movement, deletion, recreation, or push.
+
+## Candidate next directions
+
+| Option | Benefit | Risk | Recommended decision |
+| --- | --- | --- | --- |
+| A: stop persistence work for now and do documentation/demo polish | Preserves the safe C2/C3 checkpoint and improves reviewer clarity without broadening runtime scope. | Does not advance project persistence UX beyond the CLI-only subset. | Acceptable if the next goal is portfolio clarity rather than productization depth. |
+| B: Streamlit local persistence UX feasibility refinement, docs-only | Clarifies whether Streamlit should expose project save/list/load concepts before any UI code exists. | Could blur C0 planning with implementation unless kept explicitly feasibility-only. | Safest next persistence-track planning slice if persistence continues. |
+| C: CLI persistence demo/readme polish, docs-only | Makes the shipped C2 CLI-only persistence surface easier for reviewers to discover and try. | Can overemphasize persistence relative to the bounded demo if wording is too broad. | Good small docs-only alternative when the goal is reviewer usability. |
+| D: backend/API boundary planning, docs-only | Separates future API contracts from current CLI/Streamlit delivery before any FastAPI or service split is proposed. | Too broad if combined with persistence implementation or source connectors. | Plausible later, but should remain separate from persistence implementation. |
+| E: source connector runtime pre-planning, docs-only | Prepares source-family/runtime approval questions without implementing collectors. | Higher risk of implying live collection, URL fetching, freshness tracking, or source scoring. | Defer unless the next track is source-intake planning rather than persistence. |
+| F: runtime implementation such as Streamlit persistence or load/rerun | Would increase local project UX depth. | Highest risk: could add new retention, privacy, schema/export, UI, and test obligations before the checkpoint is fully reviewed. | Do not proceed directly after D0 without a separately approved, tightly scoped slice. |
+
+## Recommended decision
+
+Do not proceed directly from C3 to runtime implementation.
+
+If the persistence track continues, the safest next step is a small docs-only
+slice such as:
+
+`Phase 4B-D1 Streamlit local persistence UX feasibility refinement`.
+
+That future slice should evaluate whether Streamlit persistence is worth
+scoping, what it would and would not expose, how it would preserve the existing
+analysis path, and what runtime tests and documentation updates would be needed
+if implementation is later approved.
+
+A docs-only backend/API boundary planning slice could also be chosen later, but
+it should not be combined with Streamlit persistence, CLI load/rerun, source
+connectors, deployment, or any runtime implementation.
+
+## Approval gate after D0
+
+Phase 4B-D0 does not approve Phase 4B-D1 and does not approve any runtime work.
+
+Any future D1 or implementation slice requires explicit user approval and a
+bounded scope. Implementation slices additionally require offline tests, docs
+updates, privacy review, export/schema review, and the standard quality gates.
+
+Future work must continue to keep internal storage records, user-facing CLI
+persistence, public Markdown/JSON exports, and future-only productization
+planning separate.
+
+## Documentation and verification expectations
+
+Documentation that references Phase 4B-D0 must keep current runtime behavior
+separate from planning and future-only behavior. It may describe C2/C3 as the
+safe CLI-only persistence checkpoint, but it must not claim Streamlit
+persistence, project load/rerun, generated snapshot retention, copied raw input
+retention, backend/API behavior, source connectors, deployment, or schema
+changes.
+
+The standard quality gate remains:
+
+```powershell
+python -m ruff format --check .
+python -m ruff check .
+python -m mypy src
+python -m pytest
+git diff --check
+```

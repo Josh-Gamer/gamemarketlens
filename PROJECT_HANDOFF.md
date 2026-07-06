@@ -914,10 +914,31 @@ Completed milestones:
   recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- **Phase 4B-D0:** completed on 2026-07-06 in branch
+  `codex/phase-4b-d0-post-c3-decision-checkpoint` as a docs-only
+  post-C3 persistence/productization decision checkpoint. It adds
+  `docs/post_c3_persistence_productization_decision.md` and light
+  documentation references/status wording to record that C2/C3 put CLI
+  persistence into a safe bounded checkpoint state, compare candidate next
+  directions, recommend not proceeding directly to runtime implementation,
+  and preserve the approval gate. It changes no runtime behavior, Python
+  source, tests, CLI behavior, Streamlit behavior, Markdown report output,
+  public JSON export shape/schema, provider behavior, analyzer rules, source
+  connector/crawler behavior, backend/API behavior, deployment behavior, or
+  tags. Verification passed with `python -m ruff format --check .`,
+  `python -m ruff check .`, `python -m mypy src`, full
+  `python -m pytest --basetemp pytest-cache-files-d0` reporting 139 passed
+  after rerunning outside the Windows temp-directory sandbox permission issue,
+  `git diff --check`, and `git diff -- README.md AGENTS.md
+  PROJECT_HANDOFF.md docs/`. Current JSON schema remains `3c.3`; mock remains
+  the default. No Phase 4B-D0 merge, push, or tag has been performed in this
+  branch at the time of this local status update.
+
 ### Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-C3 unless
-explicitly approved later. Future runtime work must be scoped and explicitly
+No runtime implementation slice is currently approved after Phase 4B-D0 unless
+explicitly approved later. Phase 4B-D0 does not approve Phase 4B-D1 or any
+runtime work. Future runtime work must be scoped and explicitly
 approved before code changes begin. Keep the offline mock provider as the default
 and do not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI,
 Docker, live scraping, crawler execution, source adapters, source connectors,
@@ -1306,6 +1327,10 @@ Do not describe proposed or deferred items as current capabilities.
   `projects` list/show/delete subset, not Streamlit persistence, load/rerun,
   generated snapshots, copied raw inputs, backend/API behavior, or public export
   behavior.
+- `docs/post_c3_persistence_productization_decision.md`: Phase 4B-D0 docs-only
+  post-C3 persistence/productization decision checkpoint after the C2 CLI
+  persistence UX and C3 contract hardening; it compares next directions without
+  approving runtime implementation.
 - `docs/project-positioning.md`: interview framing, 60-second pitch, FAQ, and
   design trade-off framing.
 - `AGENTS.md`: contributor contract, architecture guardrails, and approval gate.
