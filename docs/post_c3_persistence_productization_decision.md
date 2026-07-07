@@ -40,6 +40,10 @@ It does not approve runtime behavior, backend/API behavior, source connectors,
 Streamlit persistence, CLI load/rerun, deployment, schema changes, or any other
 implementation slice.
 
+After D3, the user selected the source connector pre-approval path for
+Steam/store planning as Phase 4C-A0. That selection does not expand persistence
+planning and does not approve runtime source connector implementation.
+
 ## Current post-C3 baseline
 
 Phase 4B-B1 provides the internal reference-only filesystem JSON storage
@@ -148,6 +152,11 @@ freezes further source-intake and persistence planning expansion instead of
 proceeding to runtime implementation. Likely future priorities may be a
 backend/API boundary planning slice or a source connector pre-approval slice, but
 neither is approved by D3.
+
+After D3, Phase 4C-A0 selects source connector pre-approval planning for public
+Steam / store app pages. It remains docs-only planning and does not approve
+source connector runtime behavior, backend/API behavior, or persistence
+expansion.
 
 A docs-only backend/API boundary planning slice could also be chosen later, but
 it should not be combined with Streamlit persistence, CLI load/rerun, source

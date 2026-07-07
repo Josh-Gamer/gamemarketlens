@@ -30,6 +30,10 @@ Default minimum Sources after D1:
 
 Track-specific additions:
 
+- Steam/store source connector pre-approval:
+  `docs/source_connector_preapproval_steam_store.md`,
+  `docs/source_connector_readiness_checklist.md`, and
+  `docs/source_family_steam_store_feasibility.md`.
 - Source-intake / connector planning: `docs/source_connector_readiness_checklist.md`
   plus the relevant detailed source-family doc.
 - Steam/store: `docs/source_family_steam_store_feasibility.md`.
@@ -60,7 +64,12 @@ URL fetching/validation, source scoring, Streamlit persistence, CLI load/rerun,
 backend/API behavior, deployment, schema changes, or any runtime implementation
 slice, and it freezes further source-intake and persistence planning expansion
 until a separately approved backend/API planning slice or source connector
-pre-approval slice is selected.
+pre-approval slice is selected. Phase 4C-A0 is docs-only Steam/store source
+connector pre-approval planning after the D3 freeze. It selects public Steam /
+store app pages as the first source family for Productization-first source
+connector pre-approval review, but it does not approve runtime connector
+implementation, source collection, URL fetching/validation, source scoring,
+backend/API behavior, schema changes, or any runtime behavior.
 
 ## Project goal
 
@@ -1097,13 +1106,37 @@ Completed milestones:
   recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- **Phase 4C-A0:** current docs-only Steam/store source connector
+  pre-approval planning slice, prepared from the Phase 4B-D3
+  status-authority sync baseline
+  `3df8d7591fc3406f285f4b866ad5550333d2fee6`. It adds
+  `docs/source_connector_preapproval_steam_store.md`, links it from
+  `docs/source_intake_planning_index.md`, and records public Steam / store app
+  pages as the selected first source family for Productization-first source
+  connector pre-approval planning. It keeps SteamDB / third-party and official
+  Steam API / SteamKit paths as comparison-only references. It changes no
+  Python source, tests, data, runtime behavior, CLI behavior, Streamlit
+  behavior, Markdown report output, public JSON export shape/schema, provider
+  behavior, analyzer rules, storage behavior, source connector/crawler behavior,
+  URL fetching/validation, source freshness tracking, source scoring,
+  backend/API behavior, deployment behavior, copied raw input retention,
+  generated snapshot retention, API key handling, SDK dependencies, or tags.
+  Current JSON schema remains `3c.3`; mock remains the default. No source
+  connector has been approved or implemented. No Phase 4C-A0 tag has been
+  created, moved, deleted, recreated, or pushed in this worktree at the time of
+  this docs update.
+
 ### Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-D3 unless
-explicitly approved later. Future runtime work must be scoped and explicitly
-approved before code changes begin. Route 3 / D3 freezes further source-intake
-and persistence planning expansion until a separately approved backend/API
-planning slice or source connector pre-approval slice is selected.
+Phase 4C-A0 is the currently selected docs-only source connector pre-approval
+planning slice for public Steam / store app pages. No runtime implementation
+slice is currently approved after Phase 4B-D3 or Phase 4C-A0 unless explicitly
+approved later. Future runtime work must be scoped and explicitly approved
+before code changes begin. Route 3 / D3 restrictions remain intact beyond this
+selected pre-approval path: no runtime source collection, connectors, crawlers,
+URL fetching/validation, source freshness tracking, source scoring, Streamlit
+persistence, CLI load/rerun, backend/API behavior, deployment, schema changes,
+or other runtime implementation slice is approved.
 Keep the offline mock provider as the default and do not add LangGraph,
 LangChain, LlamaIndex, vector databases, FastAPI, Docker, live scraping,
 crawler execution, source adapters, source connectors, SteamDB support,

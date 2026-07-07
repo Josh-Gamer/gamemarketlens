@@ -59,6 +59,15 @@ Streamlit persistence, CLI load/rerun, backend/API behavior, deployment, schema
 changes, or any runtime implementation slice. It freezes further source-intake
 and persistence planning expansion until a separately approved backend/API
 planning slice or source connector pre-approval slice is selected.
+Phase 4C-A0 is limited to docs-only Steam/store source connector pre-approval
+planning. It records the user's selection of public Steam / store app pages as
+the first source family for Productization-first source connector pre-approval
+review. It does not change runtime behavior, approve source collection,
+connectors, crawlers, URL fetching/validation, source freshness tracking,
+source scoring, Steam support, SteamDB support, official Steam API support,
+SteamKit support, API key handling, SDK dependencies, network behavior,
+Streamlit persistence, CLI load/rerun, backend/API behavior, deployment, schema
+changes, or any runtime implementation slice.
 
 ## Historical proposed MVP planning
 
@@ -1442,18 +1451,35 @@ Bundled follow-through must still preserve the usual constraints:
   recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- Phase 4C-A0 has been prepared in this worktree as docs-only Steam/store
+  source connector pre-approval planning after the Phase 4B-D3
+  status-authority sync baseline
+  `3df8d7591fc3406f285f4b866ad5550333d2fee6`. It adds
+  `docs/source_connector_preapproval_steam_store.md`, links it from
+  `docs/source_intake_planning_index.md`, and records public Steam / store app
+  pages as the selected first source family for Productization-first source
+  connector pre-approval planning. It changes no Python source, tests, data,
+  runtime behavior, CLI behavior, Streamlit behavior, Markdown report output,
+  public JSON export shape/schema, provider behavior, analyzer rules, storage
+  behavior, source connector/crawler behavior, URL fetching/validation, source
+  freshness tracking, source scoring, backend/API behavior, deployment behavior,
+  copied raw input retention, generated snapshot retention, API key handling,
+  SDK dependencies, or tags. Current JSON schema remains `3c.3`; mock remains
+  the default. Phase 4C-A0 has not been committed, merged, pushed, or tagged in
+  this worktree at the time of this docs update.
+
 ## Current approved next slice
 
-No runtime implementation slice is currently approved after Phase 4B-D3 unless
-explicitly approved later. Future runtime or implementation work must be scoped
-and explicitly approved before code changes begin. Route 3 / D3 freezes further
-source-intake and persistence planning expansion until a separately approved
-backend/API planning slice or source connector pre-approval slice is selected.
-Keep the offline mock provider as the default and do not add LangGraph,
-LangChain, LlamaIndex, vector databases, FastAPI, Docker, live scraping, crawler
-execution, source adapters, source connectors, SteamDB support, third-party
-source support, official Steam API support, SteamKit support, API key handling,
-SDK dependencies, network behavior, Steam API integration, source freshness
+Phase 4C-A0 is the currently selected docs-only source connector pre-approval
+planning slice for public Steam / store app pages. No runtime implementation
+slice is currently approved after Phase 4B-D3 or Phase 4C-A0 unless explicitly
+approved later. Future runtime or implementation work must be scoped and
+explicitly approved before code changes begin. Route 3 / D3 restrictions remain
+intact beyond this selected pre-approval path: do not add LangGraph, LangChain,
+LlamaIndex, vector databases, FastAPI, Docker, live scraping, crawler execution,
+source adapters, source connectors, SteamDB support, third-party source support,
+official Steam API support, SteamKit support, API key handling, SDK
+dependencies, network behavior, Steam API integration, source freshness
 tracking, URL fetching, URL validation, source credibility scoring, source
 ranking, production deployment, multi-user auth, background jobs, Streamlit
 project management, CLI project load/rerun or full project management, copied
@@ -1462,4 +1488,4 @@ upload quality diagnostics, validation scoring, acceptance scoring, dataset
 readiness scoring, full strategy recommendations, GTM strategy, localization
 advice, market sizing, revenue forecasting, launch guidance, packet import,
 packet parsing, packet validation, provider expansion, analyzer changes, or
-other deferred capabilities.
+other deferred capabilities. Keep the offline mock provider as the default.

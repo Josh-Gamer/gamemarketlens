@@ -5,6 +5,9 @@
 - Phase 4B-D1 docs-only consolidation.
 - Phase 4B-D3 reaffirms this file as the preferred compact source-intake entry
   point for reviewer docs and future Project Sources use.
+- Phase 4C-A0 selects
+  `docs/source_connector_preapproval_steam_store.md` as the current
+  Steam/store source connector pre-approval planning path.
 - This file is a compact ChatGPT Project Sources entry point for
   source-intake and source-family feasibility planning.
 - It does not add runtime source collection, connectors, crawlers, URL
@@ -23,8 +26,9 @@
 - Add the relevant detailed source-family doc only when the next slice needs
   deep source-specific context.
 - Do not upload the entire `docs/` folder by default.
-- After Phase 4B-D3, treat source-intake planning as frozen unless the user
-  explicitly approves a new source connector pre-approval or source-family
+- After Phase 4C-A0, treat source-intake planning as still frozen beyond the
+  selected Steam/store pre-approval path unless the user explicitly approves a
+  new backend/API planning, source connector pre-approval, or source-family
   planning slice.
 
 ## Current runtime baseline
@@ -63,6 +67,20 @@
 These docs are planning references. They are not runtime configs, import
 schemas, validators, source scoring systems, connectors, crawlers, or
 implementation approval.
+
+## Current selected pre-approval path
+
+- `docs/source_connector_preapproval_steam_store.md`: Phase 4C-A0 docs-only
+  Steam/store source connector pre-approval planning.
+- Selected source family: public Steam / store app pages and public
+  store-visible app metadata.
+- Approval decision: `Accept for source connector pre-approval planning only`.
+- Runtime impact: no runtime source collection, connectors, URL fetching,
+  URL validation, source freshness tracking, source scoring, report/schema
+  changes, backend/API behavior, deployment, or tags.
+- Comparison-only paths: SteamDB / third-party Steam-derived sources and
+  official Steam API / SteamKit candidates remain comparison references, not
+  selected runtime or implementation paths.
 
 ## Source-family decision summary
 
@@ -207,12 +225,15 @@ Default new project web conversation:
 Source-intake / connector planning:
 
 - Default set above.
+- `docs/source_connector_preapproval_steam_store.md` when the selected
+  Steam/store pre-approval path is the discussion topic.
 - `docs/source_connector_readiness_checklist.md`
 - Relevant detailed source-family doc for the proposed track.
 
 Steam/store source-family work:
 
 - Default set above.
+- `docs/source_connector_preapproval_steam_store.md`
 - `docs/source_connector_readiness_checklist.md`
 - `docs/source_family_steam_store_feasibility.md`
 
@@ -258,11 +279,12 @@ Demo/reviewer polish:
 - When the next slice needs deep source-specific context, upload the relevant
   detailed doc in addition to this index.
 - Do not expand source-intake planning further unless the user explicitly
-  approves a new source connector pre-approval or source-family planning slice.
+  approves a new backend/API planning, source connector pre-approval, or
+  source-family planning slice.
 
 ## Explicit non-goals
 
-Phase 4B-D1, Phase 4B-D3, and this index do not add or approve:
+Phase 4B-D1, Phase 4B-D3, Phase 4C-A0, and this index do not add or approve:
 
 - Runtime source collection.
 - Source adapters or connectors.
