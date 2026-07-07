@@ -87,7 +87,10 @@ service-wrapper boundary for possible backend/API work over the existing shared
 service concepts. It does not change runtime behavior or approve FastAPI,
 Docker, auth, deployment, routes, concrete API endpoints, API request/response
 schemas, source connectors, Streamlit persistence, CLI load/rerun, schema
-changes, or any runtime implementation slice.
+changes, or any runtime implementation slice. Phase 4C-A4 is docs-only
+reviewer/demo/portfolio polish after A3; it may clarify reviewer-facing docs
+but does not change runtime behavior, approve deferred capabilities, or
+authorize Git/tag actions.
 
 ## Project goal
 
@@ -1262,19 +1265,18 @@ Completed milestones:
 
 ### Current approved next slice
 
-Phase 4C-A3 is complete as a docs-only backend/API boundary planning slice after
-Phase 4C-A2. It records a future-only service-wrapper boundary: a future
-backend/API, if separately approved later, should wrap existing shared service
-concepts instead of creating a second analysis path or bypassing citation
-validation.
+Phase 4C-A4 is the current approved in-progress docs-only reviewer/demo/portfolio
+polish slice after Phase 4C-A3. Its scope is reviewer-facing clarification in
+README, walkthrough, architecture, positioning, and authority-doc framing. It
+must not claim Phase 4C-A4 completion, commit, merge, push, status-correction,
+or tag status before those actions actually happen.
 
-No runtime implementation slice is currently approved after Phase 4C-A3 unless
-explicitly approved later. Backend/API implementation remains separate from
-FastAPI, Docker, auth, deployment, routes, concrete API endpoints, API
-request/response schemas, source connector implementation, Streamlit
-persistence, CLI load/rerun, schema changes, and runtime implementation. Demo /
-reviewer / portfolio polish must not claim capabilities that are not
-implemented.
+No runtime implementation slice is currently approved by Phase 4C-A4.
+Backend/API implementation remains separate from FastAPI, Docker, auth,
+deployment, routes, concrete API endpoints, API request/response schemas,
+source connector implementation, Streamlit persistence, CLI load/rerun,
+schema changes, and runtime implementation. Demo / reviewer / portfolio
+polish must not claim capabilities that are not implemented.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
 Hades/Trails example packs, custom competitor CSV and feedback TXT/CSV, optional
@@ -1284,7 +1286,8 @@ Markdown/JSON schema `3c.3`, `analysis_trace`, `executive_snapshot`,
 
 Future runtime work must be scoped and explicitly approved before code changes
 begin. Route 3 / D3 / 4C restrictions remain intact beyond the 4C-A0/4C-A2
-pre-approval path and the 4C-A3 backend/API planning boundary: no runtime source
+pre-approval path, the 4C-A3 backend/API planning boundary, and the 4C-A4
+docs-only reviewer/demo polish slice: no runtime source
 collection, connectors, crawlers, URL fetching/validation, source freshness
 tracking, source scoring, Streamlit persistence, CLI load/rerun, backend/API
 runtime behavior, deployment, schema changes, or other runtime implementation

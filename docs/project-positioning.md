@@ -25,6 +25,27 @@ source collection, scoring, diagnostics, or runtime behavior. Detailed
 source-family, productionization, and local-persistence docs are deep-dive
 references for future approved slices only.
 
+## Interview answer map
+
+- 60-second pitch: this is an evidence-backed game-market intelligence
+  workflow that turns bounded supplied inputs into a cited Markdown/JSON brief,
+  with Hades and Trails demos plus custom uploads over one shared service.
+- Not a generic chatbot: it has structured inputs, typed contracts, citation
+  validation, deterministic analyzers, explicit limitations, and inspectable
+  exports rather than open-ended conversation.
+- Mock default: deterministic offline execution is a product and
+  reproducibility choice, so reviewers and tests do not need credentials,
+  network access, or live provider availability.
+- No Steam/source connectors/crawler yet: live collection raises compliance,
+  retention, mapping, test, and schema questions that must be approved before
+  implementation.
+- Backend/API after A3: Phase 4C-A3 is future service-wrapper planning only;
+  it does not add FastAPI, routes, deployment, concrete API schemas, or runtime
+  backend behavior.
+- Codex usage: AI-assisted implementation under developer-defined product
+  scope, architecture constraints, acceptance criteria, testing, delivery
+  review, and Git follow-through rules.
+
 ## What this project demonstrates
 
 - Product judgment: the scope targets a concrete game publishing and market
@@ -54,10 +75,10 @@ references for future approved slices only.
   source scoring, packet import, provider expansion, or analyzer changes.
 - Productization discipline: Phase 4B-B1/B2 provide internal reference-only
   storage/service boundaries, Phase 4B-C2 exposes only CLI-first opt-in
-  custom-run persistence plus `projects` list/show/delete, and Phase 4B-D3
-  consolidates reviewer docs while freezing further source-intake and persistence
-  planning expansion until a separately approved backend/API planning slice or
-  source connector pre-approval slice is selected.
+  custom-run persistence plus `projects` list/show/delete, Phase 4C-A3 records
+  only future backend/API service-wrapper planning, and Phase 4C-A4 polishes the
+  reviewer/demo narrative without changing runtime behavior or approving
+  deferred capabilities.
 
 ## Productization direction
 
@@ -74,7 +95,10 @@ The compact planning entry points are the
 Detailed planning docs stay available for future approved deep dives; they do not
 approve collectors, Steam/SteamDB/API/SteamKit support, API key handling, SDK
 dependencies, network behavior, Streamlit persistence, CLI load/rerun,
-backend/API behavior, deployment, schema changes, or runtime implementation.
+backend/API runtime behavior, deployment, schema changes, or runtime
+implementation. Phase 4C-A3 records only the future service-wrapper boundary
+for possible backend/API work; Phase 4C-A4 only clarifies reviewer/demo
+positioning over the current surface.
 
 ## Key trade-off to explain
 
@@ -125,18 +149,20 @@ derive deterministic analysis outputs, render/export the result. A broad agent
 or RAG framework would add conceptual and operational weight that the current
 evidence-backed workflow does not need.
 
-### Why not live scraping?
+### Why not source connectors, Steam support, or a crawler now?
 
 The project is designed around traceable, user-supplied inputs. Avoiding live
 scraping keeps the current runtime reproducible, offline-testable, and honest
-about the small dataset. Future crawler or source-adapter work is a roadmap
-direction only; it would need planning, architecture, compliance-boundary
-review, and separate approval before implementation.
+about the small dataset. Steam/store pages, source connectors, crawler
+architecture, URL fetching, source freshness, and source scoring all raise
+compliance, retention, evidence-mapping, schema, and test-planning questions.
+They remain roadmap planning only until separately approved.
 
 ### Why mock-default?
 
-Mock-default execution lets any reviewer run the demo without credentials,
-network access, or cost. It also makes tests deterministic. The optional OpenAI
+Mock-default execution is a product and reproducibility decision. Any reviewer
+can run the demo without credentials, network access, cost, or provider
+availability, and the automated tests stay deterministic. The optional OpenAI
 path proves the provider boundary exists without making the whole product depend
 on a live API.
 
@@ -148,20 +174,28 @@ evidence IDs. They identify supported signals for further evaluation from the
 bounded input set. They are not GTM strategy, localization advice, market
 sizing, launch guidance, revenue forecasting, or representative market claims.
 
+### Why does backend/API remain planning-only after Phase 4C-A3?
+
+Phase 4C-A3 deliberately stopped at a future service-wrapper boundary. A future
+backend/API should wrap the existing shared service and preserve citation
+validation, but no FastAPI code, routes, concrete API schemas, auth, deployment,
+or runtime backend behavior has been approved or implemented.
+
 ### How should AI-assisted development ownership be explained?
 
 Describe the project as AI-assisted development. Codex accelerated coding and
-iteration, but the product framing, scope boundaries, architecture constraints,
-acceptance criteria, review decisions, testing, and release workflow were owned
-by the developer.
+iteration under developer-defined product scope, architecture constraints,
+acceptance criteria, tests, review decisions, delivery checks, and Git workflow.
+Codex did not independently define the product or acceptance bar.
 
 ### How is this different from a generic chatbot?
 
-The app does not hold an open-ended conversation. It runs a bounded analysis
-workflow with structured inputs, typed data contracts, citation validation,
-explicit analysis/inference labels, and exportable Markdown/JSON outputs with
-structured analysis trace metadata, a structured executive snapshot, structured
-evidence audit coverage, and a structured source register.
+The app does not hold an open-ended conversation or browse for answers. It runs
+a bounded game-market intelligence workflow with structured inputs, typed data
+contracts, citation validation, explicit analysis/inference labels, and
+exportable Markdown/JSON outputs with structured analysis trace metadata, a
+structured executive snapshot, structured evidence audit coverage, and a
+structured source register.
 
 ## Accurate ownership statement
 

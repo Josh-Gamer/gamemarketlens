@@ -15,6 +15,9 @@
   unfreeze source-intake planning and does not approve connectors, URL fetching,
   source freshness tracking, source scoring, backend source ingestion, schema
   changes, or runtime behavior.
+- Phase 4C-A4 records docs-only reviewer/demo/portfolio polish after A3. It
+  does not unfreeze source-intake planning, approve connectors, or change
+  runtime behavior.
 - This file is a compact ChatGPT Project Sources entry point for
   source-intake and source-family feasibility planning.
 - It does not add runtime source collection, connectors, crawlers, URL
@@ -33,7 +36,7 @@
 - Add the relevant detailed source-family doc only when the next slice needs
   deep source-specific context.
 - Do not upload the entire `docs/` folder by default.
-- After Phase 4C-A3, treat source-intake planning as still frozen beyond the
+- After Phase 4C-A4, treat source-intake planning as still frozen beyond the
   paused Steam/store pre-approval path unless the user explicitly approves a new
   bounded planning slice.
 - Backend/API boundary planning is now documented in
@@ -306,8 +309,8 @@ Demo/reviewer polish:
 
 ## Explicit non-goals
 
-Phase 4B-D1, Phase 4B-D3, Phase 4C-A0, Phase 4C-A2, Phase 4C-A3, and this
-index do not add or approve:
+Phase 4B-D1, Phase 4B-D3, Phase 4C-A0, Phase 4C-A2, Phase 4C-A3, Phase
+4C-A4, and this index do not add or approve:
 
 - Runtime source collection.
 - Source adapters or connectors.

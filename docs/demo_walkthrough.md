@@ -3,8 +3,11 @@
 ## Who this walkthrough is for
 
 Use this guide when a GitHub reviewer or interviewer has 5-8 minutes to
-understand the current offline portfolio demo. It is a review path for the
-current offline demo behavior; `v0.5-portfolio-demo` remains the latest tagged portfolio-ready release, not a new runtime capability.
+understand the current offline portfolio demo after the Phase 4C-A3
+backend/API boundary planning slice. Phase 4C-A4 is docs-only
+reviewer/demo/portfolio polish over current behavior; `v0.5-portfolio-demo`
+remains the latest tagged portfolio-ready release, not a new runtime
+capability.
 
 ## What the reviewer should notice first
 
@@ -18,30 +21,37 @@ current offline demo behavior; `v0.5-portfolio-demo` remains the latest tagged p
   back to normalized `cmp-*` and `fb-*` evidence IDs.
 - Markdown and JSON exports are designed for inspection and reproducibility.
 
-## 5-8 minute GitHub review path
+## Recommended 5-8 minute GitHub review path
 
 1. Start with the [README](../README.md) to understand the product positioning,
    current demo paths, provider modes, output contract, and explicit
    limitations.
-2. Open the Streamlit screenshot:
-   [docs/assets/streamlit-demo.png](assets/streamlit-demo.png).
-3. Skim the [sample Markdown report](sample_report.md), focusing on the
-   Analysis trace, Scope and limitations, Executive snapshot, Recommendation
-   candidates, Evidence audit, Source register, and Evidence register sections.
-4. Check [docs/architecture.md](architecture.md) for the thin Streamlit/CLI
-   delivery layers over one shared analysis service.
-5. Use the CLI commands below to confirm the named Hades and Trails example
-   packs can be reproduced from the same service path.
-6. Optional advanced CLI persistence: after the normal report/export path,
-   inspect `custom --save-project --project-storage-root <path>` plus `projects`
-   list/show/delete only if the reviewer wants to see the shipped C2/C3
-   CLI-only persistence surface.
-7. Optional appendix context: use the
-   [source intake planning index](source_intake_planning_index.md) for compact
-   source-intake planning, the
-   [post-C3 persistence/productization decision checkpoint](post_c3_persistence_productization_decision.md)
-   for persistence/productization context, and the manual packet / acceptance
-   docs only after the current runtime demo is understood. These are planning
+2. Run Streamlit and keep **Example pack** on the default **Hades bundled
+   sample**. This is the fastest live path to the current evidence-backed
+   workflow.
+3. Switch the example selector to **Trails in the Sky 1st Chapter offline
+   example pack** to show the same pipeline over a second checked-in dataset.
+4. Inspect the executive snapshot, recommendation candidates, evidence audit,
+   source register, Analysis trace, and Markdown/JSON export framing. The
+   [sample Markdown report](sample_report.md) is the quickest static reference
+   for those sections.
+5. Briefly switch to **Custom upload** mode to show title/context fields,
+   competitor CSV upload, feedback TXT/CSV upload, and starter template
+   downloads. Do not present templates as diagnostics or data-quality scoring.
+6. Optionally run `examples list`, then `examples run hades` or
+   `examples run trails-first-chapter`, to prove the CLI uses the same service
+   path as Streamlit.
+7. Optionally show the CLI-only opt-in persistence mini-flow for completed
+   custom runs: `custom --save-project --project-storage-root <path>` plus
+   `projects list/show/delete`. Keep it outside the core demo path.
+8. Explain Phase 4C-A3 backend/API as future service-wrapper planning only:
+   no FastAPI, routes, concrete API schema, deployment, or backend runtime
+   behavior exists.
+9. Optional appendix context: use the
+   [source intake planning index](source_intake_planning_index.md), the
+   [post-C3 persistence/productization decision checkpoint](post_c3_persistence_productization_decision.md),
+   and the [backend/API boundary planning note](backend_api_boundary_planning.md)
+   only after the current runtime demo is understood. These are planning
    references, not current demo behavior.
 
 ## Streamlit demo path
@@ -149,10 +159,19 @@ is explicitly configured and limited to the competitor-summary boundary; it does
 not browse, scrape, or generate player themes, opportunities/risks,
 recommendation candidates, or the executive snapshot.
 
+## What not to claim
+
+Do not describe the current project as a crawler, Steam integration, live
+research agent, source connector, backend/API service, source scoring system,
+Streamlit persistence tool, CLI load/rerun workflow, market sizing model, GTM
+strategy generator, localization advisor, launch guidance system, or revenue
+forecaster. Those capabilities are not implemented or approved by Phase 4C-A4.
+
 ## What this project intentionally does not do
 
 The current demo does not include LangGraph, LangChain, LlamaIndex, a vector
-database, FastAPI, Docker, live scraping, production deployment, multi-user
+database, FastAPI, Docker, backend/API runtime, live scraping, source
+connectors, Steam support, source scoring, production deployment, multi-user
 auth, background jobs, Streamlit project persistence, CLI project load/rerun,
 full project management, copied raw inputs, generated snapshots, input quality
 scoring, upload diagnostics, dataset readiness scoring, GTM strategy,
@@ -217,5 +236,6 @@ Manual review checks:
   schema changes.
 - The research packet format contract is described as planning/template-only,
   not as current packet import or runtime behavior.
-- `PROJECT_HANDOFF.md` and `AGENTS.md` record the D3 baseline and branch status
-  without claiming merge, push, or tag completion before those actions happen.
+- `PROJECT_HANDOFF.md` and `AGENTS.md` record Phase 4C-A4 as the current
+  approved docs-only reviewer/demo polish slice without claiming completion,
+  commit, merge, push, or tag status before those actions happen.

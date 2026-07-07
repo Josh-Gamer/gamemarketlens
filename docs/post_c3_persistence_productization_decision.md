@@ -52,7 +52,10 @@ for now and does not approve runtime source connector implementation.
 
 Phase 4C-A3 later selects the D0 Option D path as docs-only backend/API boundary
 planning. It remains separate from persistence implementation, source connectors,
-FastAPI, Docker, auth, deployment, schema changes, and runtime work.
+FastAPI, Docker, auth, deployment, schema changes, and runtime work. Phase
+4C-A4 later selects docs-only reviewer/demo/portfolio polish after A3; it does
+not change the D0 recommendation against proceeding directly to runtime
+implementation.
 
 ## Current post-C3 baseline
 
@@ -179,8 +182,8 @@ planning. It records that a future backend/API, if separately approved later,
 should wrap existing shared service concepts rather than create a second
 analysis path. It remains separate from FastAPI, Docker, auth, deployment,
 Streamlit persistence, CLI load/rerun, source connectors, schema changes, and
-any runtime implementation. A docs-only demo / reviewer / portfolio polish slice
-could also be chosen later, but it must not claim capabilities that are not
+any runtime implementation. Phase 4C-A4 selects docs-only demo / reviewer /
+portfolio polish after A3, and it must not claim capabilities that are not
 implemented.
 
 ## Approval gate after D0
@@ -202,7 +205,11 @@ Phase 4C-A3 is approved only as docs-only backend/API boundary planning and does
 not approve FastAPI, Docker, auth, deployment, routes, concrete API endpoints,
 API request/response schemas, source connectors, Streamlit persistence, CLI
 load/rerun, schema changes, backend/API runtime behavior, or any runtime
-implementation.
+implementation. Phase 4C-A4 is approved only as docs-only
+reviewer/demo/portfolio polish and does not approve runtime behavior, source
+connectors, backend/API runtime behavior, schema changes, Streamlit
+persistence, CLI load/rerun, provider expansion, analyzer changes, or tag
+actions.
 
 Any future runtime or implementation slice requires explicit user approval and
 a bounded scope. Implementation slices additionally require offline tests, docs

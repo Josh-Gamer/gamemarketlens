@@ -51,7 +51,11 @@ approved slice needs them.
 Phase 4C-A3 is a docs-only backend/API boundary planning slice. It keeps the
 runtime workflow diagram unchanged and records that a future backend/API, if
 separately approved later, should wrap existing shared service concepts instead
-of becoming a second analysis path.
+of becoming a second analysis path. Phase 4C-A4 is docs-only
+reviewer/demo/portfolio polish after A3; it also leaves the runtime workflow
+diagram unchanged. No backend/API runtime node, FastAPI box, route diagram,
+source connector, crawler, deployment box, or concrete API schema belongs in
+the current architecture until separately approved and implemented.
 
 ## Why not a larger AI stack?
 
@@ -205,7 +209,9 @@ flowchart TD
 
 Domain and analysis modules do not import Streamlit or CLI code. Streamlit and
 the CLI are delivery layers over the application service rather than separate
-implementations of the workflow.
+implementations of the workflow. A future backend/API, if approved later,
+should follow the same pattern by wrapping the shared service boundary instead
+of duplicating analysis logic or bypassing citation validation.
 
 ## Provider boundary
 

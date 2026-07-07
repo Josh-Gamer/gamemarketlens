@@ -6,6 +6,12 @@ brief. It is built to show AI product judgment, game publishing context,
 traceable synthesis, typed provider boundaries, and practical delivery without
 presenting planning docs as current product behavior.
 
+This is not a generic chatbot wrapper. The current product path is a structured
+game-market intelligence workflow: supplied competitor and feedback records are
+normalized into stable evidence IDs, deterministic analyzers derive bounded
+signals, citations are validated before rendering/export, and reviewers can
+inspect the Markdown/JSON outputs back to the supplied inputs.
+
 The current runtime runs without credentials in deterministic mock mode by
 default. The optional OpenAI provider is explicitly configured and limited to the
 competitor-summary step. Executive snapshot items and recommendation candidates
@@ -38,8 +44,8 @@ performed.
 | Current runtime | Offline Streamlit and CLI demo over Hades, Trails, or bounded custom competitor and feedback inputs. |
 | Evidence contract | Stable `cmp-*` / `fb-*` IDs, citation validation, evidence audit, source register, and explicit `analysis/inference` labels. |
 | Narrow implemented boundary | Internal reference-only project storage/service plus CLI-only opt-in custom-run persistence with explicit storage root. |
-| Planning-only context | Manual research packet docs, source-intake docs, source-family feasibility docs, acceptance framework, and post-C3 persistence/productization checkpoint docs. |
-| Explicit non-goals | No live scraping, source connectors, backend/API, deployment, Streamlit persistence, CLI load/rerun, full project management, generated snapshot retention, copied raw input retention, source scoring, or dataset readiness scoring. |
+| Planning-only context | Manual research packet docs, source-intake docs, source-family feasibility docs, acceptance framework, post-C3 persistence/productization checkpoint docs, and Phase 4C-A3 backend/API service-wrapper boundary planning. |
+| Explicit non-goals | No live scraping, source connectors, backend/API runtime, deployment, Streamlit persistence, CLI load/rerun, full project management, generated snapshot retention, copied raw input retention, source scoring, dataset readiness scoring, or schema change. |
 
 ## Portfolio snapshot
 
@@ -59,8 +65,8 @@ performed.
 - **Delivery discipline:** mock mode works without credentials; optional OpenAI
   is limited to competitor summaries; automated tests stay offline.
 - **Product direction:** the project is not locked permanently as a
-  portfolio-only demo, but source collection, broader persistence, backend/API,
-  and deployment remain roadmap topics until separately approved. Use
+  portfolio-only demo, but source collection, broader persistence, backend/API
+  runtime, and deployment remain roadmap topics until separately approved. Use
   [docs/source_intake_planning_index.md](docs/source_intake_planning_index.md)
   as the compact source-intake entry point and
   [docs/post_c3_persistence_productization_decision.md](docs/post_c3_persistence_productization_decision.md)
@@ -68,6 +74,7 @@ performed.
   [docs/backend_api_boundary_planning.md](docs/backend_api_boundary_planning.md)
   as the docs-only backend/API boundary planning note. Phase 4C-A3 records only
   a future service-wrapper boundary and does not implement backend/API behavior.
+  Phase 4C-A4 is docs-only reviewer/demo/portfolio polish over that baseline.
 
 ## Demo
 
@@ -160,10 +167,13 @@ project persistence, backend/API separation, and production deployment require
 separate planning, architecture, compliance-boundary review, and explicit slice
 approval before they become product behavior.
 
-Phase 4C-A3 is the current docs-only backend/API boundary planning slice. It
-keeps backend/API as future planning only, states that any future backend/API
-should wrap existing shared service concepts, and does not approve FastAPI,
-Docker, auth, deployment, source connectors, schema changes, or runtime work.
+Phase 4C-A3 is docs-only backend/API boundary planning. It keeps backend/API as
+future planning only, states that any future backend/API should wrap existing
+shared service concepts, and does not approve FastAPI, Docker, auth, deployment,
+source connectors, schema changes, or runtime work. Phase 4C-A4 is docs-only
+reviewer/demo/portfolio polish after that A3 boundary; it clarifies the current
+demo narrative without changing runtime behavior or approving deferred
+capabilities.
 
 ## Features
 
