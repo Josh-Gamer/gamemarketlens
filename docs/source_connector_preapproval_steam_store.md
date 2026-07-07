@@ -11,6 +11,11 @@ fetching, URL validation, source freshness tracking, source scoring, backend/API
 behavior, CLI behavior, Streamlit behavior, storage behavior, report output, or
 any runtime behavior.
 
+Phase 4C-A2 later audits this boundary and pauses Steam/store planning at this
+source connector pre-approval level for now. The selected public Steam / store
+app pages path remains intact, but no Steam support or source connector is
+approved or implemented.
+
 The current public JSON schema remains `3c.3`. The mock provider remains the
 default provider. Optional OpenAI behavior remains limited to the existing
 competitor-summary boundary.
@@ -31,6 +36,11 @@ Related Phase 4B-D3 anchors:
 No runtime implementation slice is approved after D3. This document records only
 the selected source family for a Productization-first source connector
 pre-approval review.
+
+Phase 4C-A1 later adds only docs-only governance / workflow clarification for
+future ChatGPT web Git follow-through prompts. Phase 4C-A2 later adds only a
+docs-only scope-boundary / runtime-gate audit after Phase 4C-A0 and Phase
+4C-A1.
 
 ## Why This Slice Is Allowed
 
@@ -63,6 +73,29 @@ or network-interoperability review just to define the planning boundary.
 SteamDB / third-party Steam-derived sources remain comparison-only in this
 slice. Official Steam API / SteamKit candidates also remain comparison-only.
 Neither comparison path is selected for implementation or runtime approval.
+
+## Phase 4C-A2 Audit Note
+
+Phase 4C-A2 confirms that this Steam/store source-family planning is complete
+enough at the pre-approval level and is paused for now. This document should not
+be expanded into additional Steam/store planning by default.
+
+The next likely strategic directions are:
+
+- Backend/API boundary planning as a separate future docs-only slice.
+- Demo / reviewer / portfolio polish as a separate future docs-only slice.
+
+Backend/API planning must remain separate from FastAPI, Docker, auth,
+deployment, source connector implementation, Streamlit persistence, CLI
+load/rerun, schema changes, and runtime implementation.
+
+Demo / reviewer / portfolio polish must not claim capabilities that are not
+implemented. The current runtime remains bounded offline manual inputs,
+Hades/Trails example packs, custom competitor CSV and feedback TXT/CSV, optional
+project context, mock default, optional OpenAI competitor-summary only,
+Markdown/JSON schema `3c.3`, `analysis_trace`,
+`executive_snapshot`, `evidence_audit`,
+and `source_register`.
 
 ## Scope
 
@@ -225,8 +258,10 @@ must not imply public runtime Steam support.
 
 Decision: `Accept for source connector pre-approval planning only`.
 
-Phase 4C-A0 is explicitly not accepted for runtime implementation. It does not
-approve Steam support, connector behavior, live scraping, URL fetching, URL
-validation, source freshness tracking, source scoring, backend/API behavior,
-CLI behavior, Streamlit behavior, storage behavior, report changes, public JSON
-schema changes, provider changes, analyzer changes, or tags.
+Phase 4C-A0 is explicitly not accepted for runtime implementation. Phase 4C-A2
+does not change that decision; it pauses Steam/store planning at the
+pre-approval level for now. Neither Phase 4C-A0 nor Phase 4C-A2 approves Steam
+support, connector behavior, live scraping, URL fetching, URL validation, source
+freshness tracking, source scoring, backend/API behavior, CLI behavior,
+Streamlit behavior, storage behavior, report changes, public JSON schema
+changes, provider changes, analyzer changes, or tags.

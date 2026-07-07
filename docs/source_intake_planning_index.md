@@ -8,6 +8,9 @@
 - Phase 4C-A0 selects
   `docs/source_connector_preapproval_steam_store.md` as the current
   Steam/store source connector pre-approval planning path.
+- Phase 4C-A2 records a docs-only scope-boundary / runtime-gate audit after
+  Phase 4C-A0 and Phase 4C-A1. Steam/store planning is paused at the source
+  connector pre-approval level for now.
 - This file is a compact ChatGPT Project Sources entry point for
   source-intake and source-family feasibility planning.
 - It does not add runtime source collection, connectors, crawlers, URL
@@ -26,10 +29,16 @@
 - Add the relevant detailed source-family doc only when the next slice needs
   deep source-specific context.
 - Do not upload the entire `docs/` folder by default.
-- After Phase 4C-A0, treat source-intake planning as still frozen beyond the
-  selected Steam/store pre-approval path unless the user explicitly approves a
-  new backend/API planning, source connector pre-approval, or source-family
-  planning slice.
+- After Phase 4C-A2, treat source-intake planning as still frozen beyond the
+  paused Steam/store pre-approval path unless the user explicitly approves a new
+  bounded planning slice.
+- The next likely strategic directions are docs-only backend/API boundary
+  planning or docs-only demo / reviewer / portfolio polish.
+- Backend/API planning must stay separate from FastAPI, Docker, auth,
+  deployment, source connector implementation, Streamlit persistence, CLI
+  load/rerun, schema changes, and runtime implementation.
+- Demo / reviewer / portfolio polish must not claim capabilities that are not
+  implemented.
 
 ## Current runtime baseline
 
@@ -75,6 +84,8 @@ implementation approval.
 - Selected source family: public Steam / store app pages and public
   store-visible app metadata.
 - Approval decision: `Accept for source connector pre-approval planning only`.
+- Phase 4C-A2 audit result: pause Steam/store planning at this pre-approval
+  level for now; no Steam support or source connector exists.
 - Runtime impact: no runtime source collection, connectors, URL fetching,
   URL validation, source freshness tracking, source scoring, report/schema
   changes, backend/API behavior, deployment, or tags.
@@ -278,13 +289,13 @@ Demo/reviewer polish:
   and documentation impact.
 - When the next slice needs deep source-specific context, upload the relevant
   detailed doc in addition to this index.
-- Do not expand source-intake planning further unless the user explicitly
-  approves a new backend/API planning, source connector pre-approval, or
-  source-family planning slice.
+- Do not expand Steam/store or source-intake planning further unless the user
+  explicitly approves a new bounded planning slice.
 
 ## Explicit non-goals
 
-Phase 4B-D1, Phase 4B-D3, Phase 4C-A0, and this index do not add or approve:
+Phase 4B-D1, Phase 4B-D3, Phase 4C-A0, Phase 4C-A2, and this index do not add
+or approve:
 
 - Runtime source collection.
 - Source adapters or connectors.

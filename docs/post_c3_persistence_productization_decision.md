@@ -44,6 +44,12 @@ After D3, the user selected the source connector pre-approval path for
 Steam/store planning as Phase 4C-A0. That selection does not expand persistence
 planning and does not approve runtime source connector implementation.
 
+Phase 4C-A1 later adds only docs-only governance / workflow clarification for
+future ChatGPT web Git follow-through prompts. Phase 4C-A2 later adds a
+docs-only scope-boundary / runtime-gate audit after Phase 4C-A0 and Phase
+4C-A1. It pauses Steam/store planning at the source connector pre-approval level
+for now and does not approve runtime source connector implementation.
+
 ## Current post-C3 baseline
 
 Phase 4B-B1 provides the internal reference-only filesystem JSON storage
@@ -158,9 +164,17 @@ Steam / store app pages. It remains docs-only planning and does not approve
 source connector runtime behavior, backend/API behavior, or persistence
 expansion.
 
+After Phase 4C-A1, Phase 4C-A2 audits the 4C boundary and pauses Steam/store
+planning at the pre-approval level. Public Steam / store app pages remain the
+selected first source family for pre-approval planning, but no Steam support,
+source connector, source adapter, crawler, URL fetching/validation, source
+freshness tracking, or source scoring exists.
+
 A docs-only backend/API boundary planning slice could also be chosen later, but
-it should not be combined with Streamlit persistence, CLI load/rerun, source
-connectors, deployment, or any runtime implementation.
+it should not be combined with FastAPI, Docker, auth, deployment, Streamlit
+persistence, CLI load/rerun, source connectors, schema changes, or any runtime
+implementation. A docs-only demo / reviewer / portfolio polish slice could also
+be chosen later, but it must not claim capabilities that are not implemented.
 
 ## Approval gate after D0
 
@@ -171,6 +185,12 @@ follow-up. Phase 4B-D2 is approved only as docs-only CLI persistence reviewer
 polish over the existing C2/C3 surface. Phase 4B-D3 is approved only as
 docs-only reviewer baseline consolidation over the existing docs and runtime
 surface.
+
+Phase 4C-A0 is approved only as docs-only Steam/store source connector
+pre-approval planning. Phase 4C-A1 is approved only as docs-only governance /
+workflow clarification. Phase 4C-A2 is approved only as docs-only
+scope-boundary / runtime-gate audit and does not approve runtime source
+connector implementation, backend/API behavior, or any runtime implementation.
 
 Any future runtime or implementation slice requires explicit user approval and
 a bounded scope. Implementation slices additionally require offline tests, docs

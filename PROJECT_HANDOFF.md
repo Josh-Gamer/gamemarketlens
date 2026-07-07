@@ -70,6 +70,17 @@ store app pages as the first source family for Productization-first source
 connector pre-approval review, but it does not approve runtime connector
 implementation, source collection, URL fetching/validation, source scoring,
 backend/API behavior, schema changes, or any runtime behavior.
+Phase 4C-A1 is docs-only governance / workflow clarification for future
+ChatGPT web Git follow-through prompts. Phase 4C-A2 is docs-only
+scope-boundary / runtime-gate audit after Phase 4C-A0 and Phase 4C-A1. It
+pauses Steam/store planning at the source connector pre-approval level, confirms
+that no runtime source connector implementation is approved, and identifies the
+next likely strategic directions as either backend/API boundary planning as a
+future docs-only slice or demo / reviewer / portfolio polish as a future
+docs-only slice. Backend/API planning must remain separate from FastAPI, Docker,
+auth, deployment, source connector implementation, Streamlit persistence, CLI
+load/rerun, schema changes, and runtime implementation. Demo / reviewer /
+portfolio polish must not claim capabilities that are not implemented.
 
 ## Project goal
 
@@ -1163,33 +1174,50 @@ Completed milestones:
 
 ### Current approved next slice
 
-Phase 4C-A1 is complete as a docs-only governance / workflow clarification
-after Phase 4C-A0. Phase 4C-A0 remains the latest selected source connector
-pre-approval planning path for public Steam / store app pages, but no runtime
-implementation slice is currently approved after Phase 4C-A1 unless explicitly
-approved later. Future runtime work must be scoped and explicitly approved
-before code changes begin. Route 3 / D3 restrictions remain intact beyond this
-selected pre-approval path: no runtime source collection, connectors, crawlers,
-URL fetching/validation, source freshness tracking, source scoring, Streamlit
+Phase 4C-A2 is the current approved docs-only scope-boundary / runtime-gate
+audit after Phase 4C-A1. It keeps Phase 4C-A0's public Steam / store app pages
+path intact as the selected first source family for source connector
+pre-approval planning, but Steam/store planning is paused at the pre-approval
+level for now. No Steam support, source connector, source adapter, crawler, URL
+fetching/validation, source freshness tracking, or source scoring exists.
+
+The next likely strategic directions are either a backend/API boundary planning
+slice or a demo / reviewer / portfolio polish slice, both docs-only unless the
+user separately approves otherwise. Backend/API planning must remain separate
+from FastAPI, Docker, auth, deployment, source connector implementation,
+Streamlit persistence, CLI load/rerun, schema changes, and runtime
+implementation. Demo / reviewer / portfolio polish must not claim capabilities
+that are not implemented.
+
+Preserve the current runtime baseline: bounded offline manual inputs,
+Hades/Trails example packs, custom competitor CSV and feedback TXT/CSV, optional
+project context, mock default, optional OpenAI competitor-summary only,
+Markdown/JSON schema `3c.3`, `analysis_trace`,
+`executive_snapshot`, `evidence_audit`,
+and `source_register`.
+
+Future runtime work must be scoped and explicitly approved before code changes
+begin. Route 3 / D3 restrictions remain intact beyond the 4C-A0/4C-A2
+pre-approval path: no runtime source collection, connectors, crawlers, URL
+fetching/validation, source freshness tracking, source scoring, Streamlit
 persistence, CLI load/rerun, backend/API behavior, deployment, schema changes,
-or other runtime implementation slice is approved.
-Keep the offline mock provider as the default and do not add LangGraph,
-LangChain, LlamaIndex, vector databases, FastAPI, Docker, live scraping,
-crawler execution, source adapters, source connectors, SteamDB support,
-third-party source support, official Steam API support, SteamKit support, API
-key handling, SDK dependencies, network behavior, Steam API integration, source
-freshness tracking, URL fetching, URL validation, source credibility scoring,
-source ranking, production deployment, multi-user auth, background jobs,
-Streamlit project management, CLI project load/rerun or full project
-management, copied raw input retention, generated export snapshot retention,
-input quality scoring, upload quality diagnostics, validation scoring,
-acceptance scoring, dataset readiness scoring, full strategy recommendations,
-GTM strategy, localization advice, market sizing, revenue forecasting, launch
-guidance, packet import, packet parsing, packet validation, provider expansion,
-analyzer changes, or other deferred capabilities. Future crawler, connector,
-broader persistence, backend/API, or production work must first go through
-planning, architecture, and compliance-boundary review before any implementation
-slice is approved.
+or other runtime implementation slice is approved. Keep the offline mock
+provider as the default and do not add LangGraph, LangChain, LlamaIndex, vector
+databases, FastAPI, Docker, live scraping, crawler execution, source adapters,
+source connectors, SteamDB support, third-party source support, official Steam
+API support, SteamKit support, API key handling, SDK dependencies, network
+behavior, Steam API integration, source freshness tracking, URL fetching, URL
+validation, source credibility scoring, source ranking, production deployment,
+multi-user auth, background jobs, Streamlit project management, CLI project
+load/rerun or full project management, copied raw input retention, generated
+export snapshot retention, input quality scoring, upload quality diagnostics,
+validation scoring, acceptance scoring, dataset readiness scoring, full strategy
+recommendations, GTM strategy, localization advice, market sizing, revenue
+forecasting, launch guidance, packet import, packet parsing, packet validation,
+provider expansion, analyzer changes, or other deferred capabilities. Future
+crawler, connector, broader persistence, backend/API, or production work must
+first go through planning, architecture, and compliance-boundary review before
+any implementation slice is approved.
 
 Known tags:
 
