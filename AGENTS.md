@@ -1517,11 +1517,39 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   was supplied for this session. `v0.5-portfolio-demo` was not moved and still
   peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- Phase 4C-A1 completed on 2026-07-07 in branch
+  `codex/phase-4c-a1-web-followthrough-policy` as a docs-only governance /
+  workflow clarification for future ChatGPT web Git follow-through prompts. It
+  adds the web conversation Git follow-through prompt policy to `AGENTS.md` and
+  a companion note to `PROJECT_HANDOFF.md`, clarifying that future prompts
+  should explicitly name the two-push follow-through / post-push status
+  correction sequence when the user wants Codex to complete local edits with
+  Git actions. Phase 4C-A1 implementation/docs commit:
+  `fa9c79cf01a227ff67bc96fc94a6785800c702f2`. Phase 4C-A1 has been
+  fast-forward merged into `main`; merge result:
+  `Updating a67c958..fa9c79c` / `Fast-forward`. It has been
+  pushed to `origin/main`; first push result:
+  `a67c958..fa9c79c main -> main`. After the first push, local `main`, local
+  `origin/main`, and remote `origin/main` all pointed to
+  `fa9c79cf01a227ff67bc96fc94a6785800c702f2` before this docs/status
+  correction commit. It changes no Python source, tests, data, runtime
+  behavior, CLI behavior, Streamlit behavior, Markdown report output, public
+  JSON export shape/schema, provider behavior, analyzer rules, source
+  connector/crawler behavior, URL
+  fetching/validation, source freshness tracking, source scoring, backend/API
+  behavior, deployment behavior, API key handling, SDK dependencies, or tags.
+  Current JSON schema remains `3c.3`; mock remains the default. No source
+  connector has been approved or implemented. No Phase 4C-A1 tag has been
+  created, moved, deleted, recreated, or pushed; no exact tag name was supplied
+  for this session. `v0.5-portfolio-demo` was not moved and still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
 ## Current approved next slice
 
-Phase 4C-A0 is the currently selected docs-only source connector pre-approval
-planning slice for public Steam / store app pages. No runtime implementation
-slice is currently approved after Phase 4B-D3 or Phase 4C-A0 unless explicitly
+Phase 4C-A1 is complete as a docs-only governance / workflow clarification
+after Phase 4C-A0. Phase 4C-A0 remains the latest selected source connector
+pre-approval planning path for public Steam / store app pages, but no runtime
+implementation slice is currently approved after Phase 4C-A1 unless explicitly
 approved later. Future runtime or implementation work must be scoped and
 explicitly approved before code changes begin. Route 3 / D3 restrictions remain
 intact beyond this selected pre-approval path: do not add LangGraph, LangChain,
