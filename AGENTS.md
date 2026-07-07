@@ -1695,18 +1695,45 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- Phase 4C-B0 completed on 2026-07-08 in branch
+  `codex/phase-4c-b0-source-intake-decision` as docs-only A4 authority sync
+  and Source Intake / Evidence Review Layer productization decision checkpoint.
+  It records the final Phase 4C-A4 authority state and selects Source Intake /
+  Evidence Review Layer as the next productization direction after A4. It
+  changes no runtime behavior, Python source, tests, dependencies, CLI
+  behavior, Streamlit behavior, Markdown report output, public JSON export
+  shape/schema, provider behavior, analyzer behavior, source connector/crawler
+  behavior, backend/API behavior, deployment behavior, persistence behavior,
+  generated snapshot retention, copied raw input retention, or tag behavior.
+  Phase 4C-B0 implementation/docs commit:
+  `b644b284d6bbabbf996bd4e86e1e9d4f1bb45cc4`. Phase 4C-B0 has been
+  fast-forward merged into `main`; merge result:
+  `Updating 3114346..b644b28` / `Fast-forward`. It has been pushed to
+  `origin/main`; first push result:
+  `3114346..b644b28 main -> main`. After the first push, local `main`, local
+  `origin/main`, and pushed `origin/main` all pointed to
+  `b644b284d6bbabbf996bd4e86e1e9d4f1bb45cc4` before this docs/status
+  correction commit. Current JSON schema remains `3c.3`; mock remains the
+  default. No source connector has been approved or implemented. No
+  backend/API runtime behavior was implemented. B0 approves no runtime
+  implementation slice unless explicitly approved later. No Phase 4C-B0 tag
+  has been created, moved, deleted, recreated, or pushed;
+  `v0.5-portfolio-demo` was not moved and still
+  peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
 ## Current approved next slice
 
-Phase 4C-B0 is the current approved docs-only local decision checkpoint after
-Phase 4C-A4. It records the final A4 authority sync at
-`311434663f8d757ae1b2714105a40774bb44586c` and selects Source Intake /
-Evidence Review Layer as the next productization planning track.
+Phase 4C-B0 is complete as docs-only A4 authority sync and Source Intake /
+Evidence Review Layer productization decision checkpoint. It selected Source
+Intake / Evidence Review Layer as the next productization planning track after
+Phase 4C-A4.
 
-B0 does not approve runtime implementation. It keeps the long-term direction as
-a real Game Market Intelligence / Research Agent, but identifies the next
-productization bottleneck as the safe lifecycle for source-candidate material
-before it becomes accepted evidence. That bottleneck is not a backend/API
-wrapper or persistence expansion.
+No runtime implementation slice is currently approved after Phase 4C-B0 unless
+explicitly approved later. B0 keeps the long-term direction as a real Game
+Market Intelligence / Research Agent, but identifies the next productization
+bottleneck as the safe lifecycle for source-candidate material before it becomes
+accepted evidence. That bottleneck is not a backend/API wrapper or persistence
+expansion.
 
 The likely future B1 docs-only direction is Source Candidate Lifecycle /
 Evidence Review Planning. B1 would define only the conceptual lifecycle from
