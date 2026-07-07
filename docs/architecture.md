@@ -44,7 +44,7 @@ approved slice needs them.
 | Planning area | Compact entry point | Runtime status |
 | --- | --- | --- |
 | Manual packet and acceptance planning | [docs/phase3_planning.md](phase3_planning.md), [docs/research_packet_format.md](research_packet_format.md), [docs/research_packet_workflow.md](research_packet_workflow.md), [docs/manual_research_packet_showcase.md](manual_research_packet_showcase.md), [docs/phase3_acceptance_framework.md](phase3_acceptance_framework.md) | Planning/template/review context only; no packet import, parsing, scoring, diagnostics, or runtime acceptance scoring. |
-| Source intake and source-family planning | [docs/source_intake_planning_index.md](source_intake_planning_index.md) | Compact D1/D3 entry point; detailed source-family docs remain deep-dive references and do not add connectors, crawlers, URL fetching/validation, source scoring, or source freshness tracking. |
+| Source intake and source-family planning | [docs/source_intake_planning_index.md](source_intake_planning_index.md), [docs/source_candidate_lifecycle_evidence_review_planning.md](source_candidate_lifecycle_evidence_review_planning.md) | Compact source-intake entry point plus Phase 4C-B1 candidate-to-evidence review planning; detailed source-family docs remain deep-dive references and do not add connectors, crawlers, URL fetching/validation, source scoring, candidate registries, review queues, or source freshness tracking. |
 | Persistence/productization planning | [docs/post_c3_persistence_productization_decision.md](post_c3_persistence_productization_decision.md) | Compact checkpoint after C2/C3; describes unapproved future directions without adding Streamlit persistence, CLI load/rerun, backend/API behavior, deployment, or schema changes. |
 | Backend/API boundary planning | [docs/backend_api_boundary_planning.md](backend_api_boundary_planning.md) | Phase 4C-A3 planning context only; describes a future service-wrapper boundary without adding FastAPI, Docker, auth, routes, concrete API endpoints, deployment, schema changes, or runtime behavior. |
 
@@ -53,9 +53,12 @@ runtime workflow diagram unchanged and records that a future backend/API, if
 separately approved later, should wrap existing shared service concepts instead
 of becoming a second analysis path. Phase 4C-A4 is docs-only
 reviewer/demo/portfolio polish after A3; it also leaves the runtime workflow
-diagram unchanged. No backend/API runtime node, FastAPI box, route diagram,
-source connector, crawler, deployment box, or concrete API schema belongs in
-the current architecture until separately approved and implemented.
+diagram unchanged. Phase 4C-B0 selects Source Intake / Evidence Review Layer as
+the next productization planning track, and Phase 4C-B1 defines the docs-only
+source-candidate lifecycle before accepted evidence. No backend/API runtime node,
+FastAPI box, route diagram, source connector, crawler, candidate registry, review
+queue, deployment box, or concrete API schema belongs in the current architecture
+until separately approved and implemented.
 
 ## Why not a larger AI stack?
 
@@ -277,13 +280,15 @@ not become evidence IDs or evidence-audit rows. The top-level
 `source_register` groups normalized competitor and feedback evidence by supplied
 source metadata and resolved evidence IDs; it is not evidence-audit coverage,
 source credibility scoring, upload diagnostics, validation scoring, or dataset
-readiness assessment. The snapshot
-and audit exports are derived from already validated outputs and add no new
-market facts; the audit is not input quality scoring, upload diagnostics, or
-dataset readiness scoring. Project context remains stored through existing
-normalized game fields and rendered as user-supplied context. The export does
-not define fields for API keys, tokens, or `.env` contents, and the exporter
-does not read environment variables.
+readiness assessment. Phase 4C-B1 planning keeps source candidates outside this
+runtime and export contract until a reviewed candidate is manually mapped into
+the current approved input path and normalized into accepted `cmp-*` or `fb-*`
+evidence. The snapshot and audit exports are derived from already validated
+outputs and add no new market facts; the audit is not input quality scoring,
+upload diagnostics, validation scoring, or dataset readiness scoring. Project
+context remains stored through existing normalized game fields and rendered as
+user-supplied context. The export does not define fields for API keys, tokens, or
+`.env` contents, and the exporter does not read environment variables.
 
 ## Offline verification boundary
 
@@ -315,13 +320,14 @@ The current implementation does not include live scraping, source connectors,
 Steam support, SteamDB support, official Steam API support, SteamKit support, API
 key handling, SDK dependencies, network behavior, URL fetching/validation, source
 freshness tracking, source scoring, source ranking, source compliance automation,
-input quality scoring, upload diagnostics, validation scoring, acceptance
-scoring, dataset readiness scoring, packet import/parsing/validation, full
-project creation forms, Streamlit project persistence, CLI project load/rerun,
-full project management, durable generated snapshot management, copied raw input
-retention, full strategy recommendations, GTM strategy, localization advice,
-market sizing, a vector database, LangGraph, LangChain, LlamaIndex, FastAPI,
-Docker, background jobs, multi-user authentication, or production deployment.
+candidate registries, runtime review queues, input quality scoring, upload
+diagnostics, validation scoring, acceptance scoring, dataset readiness scoring,
+packet import/parsing/validation, full project creation forms, Streamlit project
+persistence, CLI project load/rerun, full project management, durable generated
+snapshot management, copied raw input retention, full strategy recommendations,
+GTM strategy, localization advice, market sizing, a vector database, LangGraph,
+LangChain, LlamaIndex, FastAPI, Docker, background jobs, multi-user
+authentication, or production deployment.
 
 Planning artifacts in `docs/` describe future approval questions and retained
 design context. They are not runtime configs, source adapters, validators,

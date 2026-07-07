@@ -63,6 +63,12 @@ with D0's recommendation not to proceed directly to runtime implementation. It
 does not approve persistence expansion, Streamlit persistence, CLI load/rerun,
 backend/API runtime, source connectors, deployment, schema changes, or tags.
 
+Phase 4C-B1 later adds docs-only Source Candidate Lifecycle / Evidence Review
+Planning. It clarifies that source candidates are not accepted evidence, accepted
+evidence still means normalized `cmp-*` / `fb-*` records, human review state is
+conceptual only, candidate mapping is manual / planning-level only, and current
+`source_register` and `evidence_audit` meanings remain unchanged.
+
 ## Current post-C3 baseline
 
 Phase 4B-B1 provides the internal reference-only filesystem JSON storage
@@ -193,9 +199,9 @@ portfolio polish after A3, and it must not claim capabilities that are not
 implemented.
 
 Phase 4C-B0 selects Source Intake / Evidence Review Layer as the next
-productization direction after A4. It keeps the next productization question on
-the source-candidate lifecycle before accepted evidence, not on persistence
-expansion or backend/API runtime implementation.
+productization direction after A4. Phase 4C-B1 narrows that direction to the
+source-candidate lifecycle before accepted evidence. This remains planning-only
+work, not persistence expansion or backend/API runtime implementation.
 
 ## Approval gate after D0
 
@@ -224,7 +230,12 @@ actions. Phase 4C-B0 is approved only as docs-only A4 authority sync and Source
 Intake / Evidence Review Layer productization decision checkpoint work. It does
 not approve runtime source collection, connectors, backend/API runtime,
 persistence expansion, schema changes, provider expansion, analyzer changes, or
-tag actions.
+tag actions. Phase 4C-B1 is approved only as docs-only Source Candidate
+Lifecycle / Evidence Review Planning. It does not approve runtime source
+collection, connectors, crawlers, URL fetching/validation, source scoring,
+backend/API runtime, persistence expansion, schema changes, provider expansion,
+analyzer changes, report output changes, public JSON export changes, or tag
+actions.
 
 Any future runtime or implementation slice requires explicit user approval and
 a bounded scope. Implementation slices additionally require offline tests, docs

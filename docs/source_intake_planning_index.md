@@ -22,6 +22,9 @@
   Intake / Evidence Review Layer as the next productization planning track
   after A4. It does not unpause runtime connector implementation or change
   runtime behavior.
+- Phase 4C-B1 adds docs-only Source Candidate Lifecycle / Evidence Review
+  Planning. It clarifies that source candidates are not accepted evidence and
+  that human review state and mapping remain planning-only concepts.
 - This file is a compact ChatGPT Project Sources entry point for
   source-intake and source-family feasibility planning.
 - It does not add runtime source collection, connectors, crawlers, URL
@@ -43,6 +46,9 @@
 - After Phase 4C-B0, treat Source Intake / Evidence Review Layer as the selected
   next productization planning track. This is still planning only; runtime
   connector implementation remains unapproved.
+- After Phase 4C-B1, use
+  `docs/source_candidate_lifecycle_evidence_review_planning.md` for the
+  candidate-to-evidence review boundary before opening deeper source-family docs.
 - Backend/API boundary planning is now documented in
   `docs/backend_api_boundary_planning.md` as future service-wrapper planning
   only. It does not approve source connectors, URL fetching, source freshness
@@ -72,6 +78,29 @@
   source freshness tracking, source scoring, backend/API behavior, deployment,
   or schema change exists in the current runtime.
 
+## Source candidate / accepted evidence boundary
+
+- `docs/source_candidate_lifecycle_evidence_review_planning.md` is the Phase
+  4C-B1 docs-only planning layer for candidate material before it can become
+  accepted evidence.
+- A source candidate is raw or analyst-collected material that may be useful but
+  is not yet accepted evidence.
+- Accepted evidence still means material that has entered the current approved
+  input path, been normalized, and received a stable `cmp-*` or `fb-*` evidence
+  ID.
+- Human review state is planning vocabulary only. It is not a runtime enum,
+  schema field, UI state, database record, source score, validation score, or
+  dataset readiness signal.
+- Mapping is manual / planning-level only: a reviewed candidate may be manually
+  converted into current competitor CSV, current feedback TXT/CSV, or kept out of
+  runtime as an analyst note / planning reference.
+- Current `source_register` remains supplied source metadata grouped on already
+  normalized `cmp-*` / `fb-*` evidence; it is not a candidate registry.
+- Current `evidence_audit` remains citation coverage for already validated
+  analysis outputs; it is not input quality scoring, upload diagnostics,
+  validation scoring, source credibility scoring, source ranking, acceptance
+  scoring, or dataset readiness scoring.
+
 ## Foundation docs map
 
 - `docs/phase4_data_source_strategy.md`: canonical planning bridge from the
@@ -89,6 +118,11 @@
 - `docs/source_intake_productization_decision_checkpoint.md`: Phase 4C-B0
   docs-only A4 authority sync and Source Intake / Evidence Review Layer
   productization decision checkpoint.
+- `docs/source_candidate_lifecycle_evidence_review_planning.md`: Phase 4C-B1
+  docs-only source-candidate lifecycle and evidence review planning. It defines
+  candidate provenance, compliance / boundary review, conceptual human review
+  states, exclusion / deferral reasons, and manual mapping policy before any
+  material can become accepted `cmp-*` / `fb-*` evidence.
 
 These docs are planning references. They are not runtime configs, import
 schemas, validators, source scoring systems, connectors, crawlers, or
@@ -319,7 +353,7 @@ Demo/reviewer polish:
 ## Explicit non-goals
 
 Phase 4B-D1, Phase 4B-D3, Phase 4C-A0, Phase 4C-A2, Phase 4C-A3, Phase
-4C-A4, Phase 4C-B0, and this index do not add or approve:
+4C-A4, Phase 4C-B0, Phase 4C-B1, and this index do not add or approve:
 
 - Runtime source collection.
 - Source adapters or connectors.

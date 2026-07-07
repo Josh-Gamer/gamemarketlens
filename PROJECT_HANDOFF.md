@@ -97,7 +97,13 @@ Source Intake / Evidence Review Layer productization decision checkpoint work.
 It records the final pushed A4 state and selects Source Intake / Evidence
 Review Layer as the next productization planning track without changing runtime
 behavior or approving source connectors, backend/API runtime, persistence
-expansion, schema changes, provider expansion, analyzer changes, or tags.
+expansion, schema changes, provider expansion, analyzer changes, or tags. Phase
+4C-B1 is docs-only Source Candidate Lifecycle / Evidence Review Planning. It
+clarifies the conceptual source-candidate lifecycle before accepted evidence and
+does not change runtime behavior or approve source collection, connectors,
+crawlers, URL fetching/validation, source scoring, backend/API runtime,
+persistence expansion, schema changes, provider expansion, analyzer changes, or
+tags.
 
 ## Project goal
 
@@ -1314,38 +1320,54 @@ Completed milestones:
   behavior, backend/API behavior, deployment behavior, persistence behavior,
   generated snapshot retention, copied raw input retention, or tag behavior.
   Phase 4C-B0 implementation/docs commit:
-  `b644b284d6bbabbf996bd4e86e1e9d4f1bb45cc4`. Phase 4C-B0 has been
+  `b644b284d6bbabbf996bd4e86e1e9d4f1bb45cc4`. Phase 4C-B0 post-push status
+  correction / latest main:
+  `58be55c3f2df718cfed11c49aeebeac17e92937a`. Phase 4C-B0 has been
   fast-forward merged into `main`; merge result:
-  `Updating 3114346..b644b28` / `Fast-forward`. It has been pushed to
-  `origin/main`; first push result:
-  `3114346..b644b28 main -> main`. After the first push, local `main`, local
-  `origin/main`, and pushed `origin/main` all pointed to
-  `b644b284d6bbabbf996bd4e86e1e9d4f1bb45cc4` before this docs/status
-  correction commit. Current JSON schema remains `3c.3`; mock remains the
-  default. No source connector has been approved or implemented. No
-  backend/API runtime behavior was implemented. B0 approves no runtime
-  implementation slice unless explicitly approved later. No Phase 4C-B0 tag
-  has been created, moved, deleted, recreated, or pushed;
+  `Updating 3114346..b644b28` / `Fast-forward`. First push result:
+  `3114346..b644b28 main -> main`. Second push result:
+  `b644b28..58be55c main -> main`. Final local `main`, local `origin/main`, and
+  remote `origin/main` all pointed to
+  `58be55c3f2df718cfed11c49aeebeac17e92937a`. Current JSON schema remains
+  `3c.3`; mock remains the default. No source connector has been approved or
+  implemented. No backend/API runtime behavior was implemented. B0 approves no
+  runtime implementation slice unless explicitly approved later. No Phase 4C-B0
+  tag has been created, moved, deleted, recreated, or pushed;
   `v0.5-portfolio-demo` was not moved and still
   peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- **Phase 4C-B1:** added on 2026-07-08 as docs-only Source Candidate Lifecycle /
+  Evidence Review Planning. It adds
+  `docs/source_candidate_lifecycle_evidence_review_planning.md` and clarifies
+  that source candidates are not accepted evidence; accepted evidence still
+  means normalized current-pipeline `cmp-*` / `fb-*` evidence; human review
+  state is conceptual planning vocabulary only; candidate mapping is manual and
+  planning-level only; and current `source_register` and `evidence_audit`
+  meanings remain unchanged. It changes no runtime behavior, Python source,
+  tests, dependencies, CLI behavior, Streamlit behavior, Markdown report output,
+  public JSON export shape/schema, provider behavior, analyzer behavior, storage
+  behavior, source connector/crawler behavior, backend/API behavior, deployment
+  behavior, persistence behavior, generated snapshot retention, copied raw input
+  retention, or tag behavior. Current JSON schema remains `3c.3`; mock remains
+  the default. No B1 commit, merge, push, or tag action has been performed in
+  this working-tree update.
+
 ### Current approved next slice
 
-Phase 4C-B0 is complete as docs-only A4 authority sync and Source Intake /
-Evidence Review Layer productization decision checkpoint. It selected Source
-Intake / Evidence Review Layer as the next productization planning track after
-Phase 4C-A4.
+Phase 4C-B1 is the current docs-only Source Candidate Lifecycle / Evidence
+Review Planning slice after B0. It defines only the conceptual lifecycle from
+source candidate, to provenance captured, to compliance / boundary check, to
+planning-only human review state, to excluded / deferred / approved mapping, to
+competitor / feedback evidence path, to accepted `cmp-*` / `fb-*` evidence, to
+current analysis / report / export.
 
-No runtime implementation slice is currently approved after Phase 4C-B0 unless
-explicitly approved later. The long-term direction remains a real Game Market
-Intelligence / Research Agent. B0 identifies the next productization bottleneck
-as the safe lifecycle for source-candidate material before it becomes accepted
-evidence, not a backend/API wrapper or persistence expansion.
-
-A possible future docs-only Phase 4C-B1 may define Source Candidate Lifecycle /
-Evidence Review Planning, but B1 would still not implement connectors, URL
-fetching, Steam support, schema changes, backend/API runtime, or persistence
-expansion.
+No runtime implementation slice is currently approved after Phase 4C-B1 unless
+explicitly approved later. Source candidates are not accepted evidence. Accepted
+evidence still means normalized current-pipeline `cmp-*` / `fb-*` evidence.
+Human review state is not a runtime enum, schema field, UI state, database
+record, or scoring system. Candidate mapping remains manual / planning-level
+only, and current `source_register` and `evidence_audit` meanings remain
+unchanged.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
 Hades/Trails example packs, custom competitor CSV and feedback TXT/CSV, optional
@@ -1356,8 +1378,9 @@ Markdown/JSON schema `3c.3`, `analysis_trace`, `executive_snapshot`,
 Future runtime work must be scoped and explicitly approved before code changes
 begin. Route 3 / D3 / 4C restrictions remain intact beyond the 4C-A0/4C-A2
 pre-approval path, the 4C-A3 backend/API planning boundary, the 4C-A4
-docs-only reviewer/demo polish slice, and the 4C-B0 docs-only Source Intake /
-Evidence Review Layer decision checkpoint: no runtime source
+docs-only reviewer/demo polish slice, the 4C-B0 docs-only Source Intake /
+Evidence Review Layer decision checkpoint, and the 4C-B1 docs-only
+source-candidate lifecycle planning slice: no runtime source
 collection, connectors, crawlers, URL fetching/validation, source freshness
 tracking, source scoring, Streamlit persistence, CLI load/rerun, backend/API
 runtime behavior, deployment, schema changes, or other runtime implementation
@@ -1719,6 +1742,10 @@ Do not describe proposed or deferred items as current capabilities.
   source-intake planning index and ChatGPT Project Sources entry point; it is
   not source collection, connector support, source scoring, report behavior, or
   runtime behavior.
+- `docs/source_candidate_lifecycle_evidence_review_planning.md`: Phase 4C-B1
+  docs-only source-candidate lifecycle and evidence review planning; it is not a
+  candidate registry, runtime review queue, source connector, source scoring
+  system, report/schema change, backend/API behavior, or runtime behavior.
 - `docs/source_family_steamdb_third_party_feasibility.md`: Phase 4A-A4
   docs-only SteamDB / third-party Steam-derived source-family feasibility
   planning context, not runtime source support.

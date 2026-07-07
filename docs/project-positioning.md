@@ -38,7 +38,9 @@ references for future approved slices only.
   network access, or live provider availability.
 - No Steam/source connectors/crawler yet: live collection raises compliance,
   retention, mapping, test, and schema questions that must be approved before
-  implementation.
+  implementation. Phase 4C-B1 keeps source candidates separate from accepted
+  evidence until reviewed and manually mapped into the current `cmp-*` / `fb-*`
+  evidence path.
 - Backend/API after A3: Phase 4C-A3 is future service-wrapper planning only;
   it does not add FastAPI, routes, deployment, concrete API schemas, or runtime
   backend behavior.
@@ -76,8 +78,9 @@ references for future approved slices only.
 - Productization discipline: Phase 4B-B1/B2 provide internal reference-only
   storage/service boundaries, Phase 4B-C2 exposes only CLI-first opt-in
   custom-run persistence plus `projects` list/show/delete, Phase 4C-A3 records
-  only future backend/API service-wrapper planning, and Phase 4C-A4 polishes the
-  reviewer/demo narrative without changing runtime behavior or approving
+  only future backend/API service-wrapper planning, Phase 4C-A4 polishes the
+  reviewer/demo narrative, and Phase 4C-B1 defines source-candidate lifecycle
+  planning without changing runtime behavior or approving
   deferred capabilities.
 
 ## Productization direction

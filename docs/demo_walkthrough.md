@@ -3,9 +3,9 @@
 ## Who this walkthrough is for
 
 Use this guide when a GitHub reviewer or interviewer has 5-8 minutes to
-understand the current offline portfolio demo after the Phase 4C-A3
-backend/API boundary planning slice. Phase 4C-A4 is docs-only
-reviewer/demo/portfolio polish over current behavior; `v0.5-portfolio-demo`
+understand the current offline portfolio demo after the Phase 4C-A4
+reviewer/demo/portfolio polish slice. Later Phase 4C-B0/B1 source-intake and
+source-candidate lifecycle planning remains docs-only; `v0.5-portfolio-demo`
 remains the latest tagged portfolio-ready release, not a new runtime
 capability.
 
@@ -236,6 +236,6 @@ Manual review checks:
   schema changes.
 - The research packet format contract is described as planning/template-only,
   not as current packet import or runtime behavior.
-- `PROJECT_HANDOFF.md` and `AGENTS.md` record Phase 4C-A4 as the current
-  approved docs-only reviewer/demo polish slice without claiming completion,
-  commit, merge, push, or tag status before those actions happen.
+- `PROJECT_HANDOFF.md` and `AGENTS.md` keep planning slices separate from
+  current demo behavior and do not claim completion, commit, merge, push, or tag
+  status before those actions happen.

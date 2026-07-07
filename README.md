@@ -44,7 +44,7 @@ performed.
 | Current runtime | Offline Streamlit and CLI demo over Hades, Trails, or bounded custom competitor and feedback inputs. |
 | Evidence contract | Stable `cmp-*` / `fb-*` IDs, citation validation, evidence audit, source register, and explicit `analysis/inference` labels. |
 | Narrow implemented boundary | Internal reference-only project storage/service plus CLI-only opt-in custom-run persistence with explicit storage root. |
-| Planning-only context | Manual research packet docs, source-intake docs, source-family feasibility docs, acceptance framework, post-C3 persistence/productization checkpoint docs, and Phase 4C-A3 backend/API service-wrapper boundary planning. |
+| Planning-only context | Manual research packet docs, source-intake docs, source-candidate lifecycle / evidence review planning, source-family feasibility docs, acceptance framework, post-C3 persistence/productization checkpoint docs, and Phase 4C-A3 backend/API service-wrapper boundary planning. |
 | Explicit non-goals | No live scraping, source connectors, backend/API runtime, deployment, Streamlit persistence, CLI load/rerun, full project management, generated snapshot retention, copied raw input retention, source scoring, dataset readiness scoring, or schema change. |
 
 ## Portfolio snapshot
@@ -68,13 +68,16 @@ performed.
   portfolio-only demo, but source collection, broader persistence, backend/API
   runtime, and deployment remain roadmap topics until separately approved. Use
   [docs/source_intake_planning_index.md](docs/source_intake_planning_index.md)
-  as the compact source-intake entry point and
+  as the compact source-intake entry point,
+  [docs/source_candidate_lifecycle_evidence_review_planning.md](docs/source_candidate_lifecycle_evidence_review_planning.md)
+  for the docs-only candidate-to-evidence review boundary,
   [docs/post_c3_persistence_productization_decision.md](docs/post_c3_persistence_productization_decision.md)
   as the compact persistence/productization checkpoint, and
   [docs/backend_api_boundary_planning.md](docs/backend_api_boundary_planning.md)
-  as the docs-only backend/API boundary planning note. Phase 4C-A3 records only
-  a future service-wrapper boundary and does not implement backend/API behavior.
-  Phase 4C-A4 is docs-only reviewer/demo/portfolio polish over that baseline.
+  as the docs-only backend/API boundary planning note. Phase 4C-B1 clarifies that
+  source candidates are not accepted evidence and does not implement source
+  collection, connectors, backend/API behavior, persistence expansion, schema
+  changes, or runtime behavior.
 
 ## Demo
 
@@ -442,12 +445,16 @@ deterministically derived from already validated analysis outputs and
 supporting evidence; it does not use project context as evidence or introduce
 new market facts. The `evidence_audit` field is a citation coverage map derived
 from already validated matrix rows and analysis outputs; it adds no new claims
-and is not input quality scoring, upload diagnostics, or dataset readiness
-scoring. The `source_register` field is derived from supplied source metadata on
-normalized competitor and feedback evidence records; it answers which supplied
-sources contributed `cmp-*` or `fb-*` records and is not source credibility
-scoring, source ranking, upload diagnostics, validation scoring, or dataset
-readiness assessment. The schema has no credential or secret fields.
+and is not input quality scoring, upload diagnostics, validation scoring, or
+dataset readiness scoring. The `source_register` field is derived from supplied
+source metadata on normalized competitor and feedback evidence records; it
+answers which supplied sources contributed `cmp-*` or `fb-*` records and is not
+source credibility scoring, source ranking, upload diagnostics, validation
+scoring, or dataset readiness assessment. Phase 4C-B1 planning keeps source
+candidates outside this export contract until a candidate is manually mapped
+into the current approved input path and normalized into accepted `cmp-*` or
+`fb-*` evidence. The schema remains `3c.3` and has no credential or secret
+fields.
 
 ## Quality checks
 
@@ -492,7 +499,9 @@ multi-user authentication.
 Planning docs in `docs/` describe future questions and approval gates, not
 current product behavior. The preferred compact entry points are
 [docs/source_intake_planning_index.md](docs/source_intake_planning_index.md) for
-source-intake planning and
+source-intake planning,
+[docs/source_candidate_lifecycle_evidence_review_planning.md](docs/source_candidate_lifecycle_evidence_review_planning.md)
+for source-candidate lifecycle / evidence review planning, and
 [docs/post_c3_persistence_productization_decision.md](docs/post_c3_persistence_productization_decision.md)
 for persistence/productization planning. Detailed source-family, manual packet,
 acceptance, productionization, and local-persistence docs remain deep-dive

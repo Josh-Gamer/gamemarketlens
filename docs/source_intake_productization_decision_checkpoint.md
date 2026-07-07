@@ -42,6 +42,30 @@ Current public JSON schema remains `3c.3`. Mock remains the default provider.
 
 No tag was created, moved, deleted, recreated, or pushed.
 
+## Phase 4C-B0 final pushed baseline
+
+Phase 4C-B0 final pushed state:
+
+- Latest pushed `origin/main`:
+  `58be55c3f2df718cfed11c49aeebeac17e92937a`.
+- Phase 4C-B0 implementation/docs commit:
+  `b644b284d6bbabbf996bd4e86e1e9d4f1bb45cc4`.
+- Phase 4C-B0 post-push status correction / latest main:
+  `58be55c3f2df718cfed11c49aeebeac17e92937a`.
+- Phase 4C-B0 fast-forward merge:
+  `Updating 3114346..b644b28` / `Fast-forward`.
+- First push: `3114346..b644b28 main -> main`.
+- Second push: `b644b28..58be55c main -> main`.
+- Final local `main`, local `origin/main`, and remote `origin/main` all point to
+  `58be55c3f2df718cfed11c49aeebeac17e92937a`.
+
+Current public JSON schema remains `3c.3`. Mock remains the default provider.
+
+`v0.5-portfolio-demo` was not moved and still peels to
+`cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
+No tag was created, moved, deleted, recreated, or pushed.
+
 ## Decision
 
 Select Source Intake / Evidence Review Layer as the next productization track
@@ -109,22 +133,31 @@ Phase 4C-B0 does not add or approve:
 - Public JSON export shape/schema changes.
 - Tag creation, movement, deletion, recreation, or push.
 
-## Recommended next slice after B0
+## Phase 4C-B1 follow-up
 
-A possible future docs-only Phase 4C-B1 is Source Candidate Lifecycle /
-Evidence Review Planning.
+Phase 4C-B1 has been added as docs-only Source Candidate Lifecycle / Evidence
+Review Planning in
+`docs/source_candidate_lifecycle_evidence_review_planning.md`.
 
-B1 would define the conceptual lifecycle only:
+B1 defines the conceptual lifecycle only:
 
 ```text
 source candidate
+-> provenance captured
 -> compliance / boundary check
 -> human review state
--> excluded or approved mapping
+-> excluded / deferred / approved for mapping
 -> competitor / feedback evidence path
 -> accepted cmp-* / fb-* evidence
--> analysis / report / export
+-> current analysis / report / export
 ```
 
-B1 would still not implement connectors, URL fetching, Steam support, schema
-changes, backend/API runtime, or persistence expansion.
+B1 clarifies that source candidates are not accepted evidence. Accepted evidence
+still means normalized current-pipeline `cmp-*` / `fb-*` evidence. Human review
+state is conceptual planning vocabulary only, candidate mapping is manual /
+planning-level only, and current `source_register` and `evidence_audit` meanings
+remain unchanged.
+
+B1 does not implement connectors, URL fetching, Steam support, schema changes,
+backend/API runtime, persistence expansion, provider expansion, analyzer changes,
+report output changes, public JSON export changes, or tags.
