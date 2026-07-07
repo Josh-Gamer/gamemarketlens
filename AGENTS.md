@@ -1451,22 +1451,31 @@ Bundled follow-through must still preserve the usual constraints:
   recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-- Phase 4C-A0 has been prepared in this worktree as docs-only Steam/store
-  source connector pre-approval planning after the Phase 4B-D3
-  status-authority sync baseline
-  `3df8d7591fc3406f285f4b866ad5550333d2fee6`. It adds
+- Phase 4C-A0 completed on 2026-07-07 in branch
+  `codex/phase-4c-a0-steam-store-preapproval` as docs-only Steam/store source
+  connector pre-approval planning after the Phase 4B-D3 status-authority sync
+  baseline `3df8d7591fc3406f285f4b866ad5550333d2fee6`. It adds
   `docs/source_connector_preapproval_steam_store.md`, links it from
   `docs/source_intake_planning_index.md`, and records public Steam / store app
   pages as the selected first source family for Productization-first source
-  connector pre-approval planning. It changes no Python source, tests, data,
-  runtime behavior, CLI behavior, Streamlit behavior, Markdown report output,
-  public JSON export shape/schema, provider behavior, analyzer rules, storage
-  behavior, source connector/crawler behavior, URL fetching/validation, source
-  freshness tracking, source scoring, backend/API behavior, deployment behavior,
-  copied raw input retention, generated snapshot retention, API key handling,
-  SDK dependencies, or tags. Current JSON schema remains `3c.3`; mock remains
-  the default. Phase 4C-A0 has not been committed, merged, pushed, or tagged in
-  this worktree at the time of this docs update.
+  connector pre-approval planning. Phase 4C-A0 implementation/docs commit:
+  `fc7279acf6de55552c81454de88e44390db81183`. Phase 4C-A0 has been
+  fast-forward merged into `main`; merge result: `Updating 3df8d75..fc7279a` /
+  `Fast-forward`. It has been pushed to `origin/main`; first push result:
+  `3df8d75..fc7279a main -> main`. After the first push, local `main`, local
+  `origin/main`, and remote `origin/main` all pointed to
+  `fc7279acf6de55552c81454de88e44390db81183` before this docs/status
+  correction commit. It changes no Python source, tests, data, runtime behavior,
+  CLI behavior, Streamlit behavior, Markdown report output, public JSON export
+  shape/schema, provider behavior, analyzer rules, storage behavior, source
+  connector/crawler behavior, URL fetching/validation, source freshness
+  tracking, source scoring, backend/API behavior, deployment behavior, copied
+  raw input retention, generated snapshot retention, API key handling, SDK
+  dependencies, or tags. Current JSON schema remains `3c.3`; mock remains the
+  default. No source connector has been approved or implemented. No Phase 4C-A0
+  tag has been created, moved, deleted, recreated, or pushed; no exact tag name
+  was supplied for this session. `v0.5-portfolio-demo` was not moved and still
+  peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Current approved next slice
 
