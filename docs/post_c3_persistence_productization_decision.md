@@ -57,6 +57,12 @@ FastAPI, Docker, auth, deployment, schema changes, and runtime work. Phase
 not change the D0 recommendation against proceeding directly to runtime
 implementation.
 
+Phase 4C-B0 later records the final A4 authority sync and selects Source Intake
+/ Evidence Review Layer as the next productization direction. B0 is compatible
+with D0's recommendation not to proceed directly to runtime implementation. It
+does not approve persistence expansion, Streamlit persistence, CLI load/rerun,
+backend/API runtime, source connectors, deployment, schema changes, or tags.
+
 ## Current post-C3 baseline
 
 Phase 4B-B1 provides the internal reference-only filesystem JSON storage
@@ -186,6 +192,11 @@ any runtime implementation. Phase 4C-A4 selects docs-only demo / reviewer /
 portfolio polish after A3, and it must not claim capabilities that are not
 implemented.
 
+Phase 4C-B0 selects Source Intake / Evidence Review Layer as the next
+productization direction after A4. It keeps the next productization question on
+the source-candidate lifecycle before accepted evidence, not on persistence
+expansion or backend/API runtime implementation.
+
 ## Approval gate after D0
 
 Phase 4B-D0 did not itself approve Phase 4B-D1, Phase 4B-D2, or Phase
@@ -209,7 +220,11 @@ implementation. Phase 4C-A4 is approved only as docs-only
 reviewer/demo/portfolio polish and does not approve runtime behavior, source
 connectors, backend/API runtime behavior, schema changes, Streamlit
 persistence, CLI load/rerun, provider expansion, analyzer changes, or tag
-actions.
+actions. Phase 4C-B0 is approved only as docs-only A4 authority sync and Source
+Intake / Evidence Review Layer productization decision checkpoint work. It does
+not approve runtime source collection, connectors, backend/API runtime,
+persistence expansion, schema changes, provider expansion, analyzer changes, or
+tag actions.
 
 Any future runtime or implementation slice requires explicit user approval and
 a bounded scope. Implementation slices additionally require offline tests, docs

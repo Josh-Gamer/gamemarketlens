@@ -97,6 +97,14 @@ authority-doc framing for reviewers and interviewers, but it changes no runtime
 behavior and does not approve source connectors, backend/API runtime, schema
 changes, Streamlit persistence, CLI load/rerun, provider expansion, analyzer
 changes, runtime implementation, or tag actions.
+Phase 4C-B0 is limited to docs-only A4 authority sync and Source Intake /
+Evidence Review Layer productization decision checkpoint work. It records the
+final pushed Phase 4C-A4 state and selects Source Intake / Evidence Review
+Layer as the next productization planning track after A4. It does not change
+runtime behavior, approve source collection, connectors, crawlers, URL
+fetching/validation, source scoring, backend/API runtime, persistence expansion,
+schema changes, provider expansion, analyzer changes, runtime implementation,
+or tag actions.
 
 ## Historical proposed MVP planning
 
@@ -1674,32 +1682,39 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   `40e02b3abc2b9cab9bd9af734155b37031f360df`. Phase 4C-A4 has been
   fast-forward merged into `main`; merge result:
   `Updating 0f2323d..40e02b3` / `Fast-forward`. It has been pushed to
-  `origin/main`; first push result: `0f2323d..40e02b3 main -> main`. After the
-  first push, local `main`, local `origin/main`, and remote `origin/main` all
-  pointed to `40e02b3abc2b9cab9bd9af734155b37031f360df` before this
-  docs/status correction commit. Current JSON schema remains `3c.3`; mock
-  remains the default. No source connector has been
-  approved or implemented. No backend/API runtime behavior was implemented. No
-  runtime implementation slice is approved after Phase 4C-A4 unless explicitly
-  approved later. No Phase 4C-A4 tag has been created, moved, deleted,
-  recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
+  `origin/main`; first push result: `0f2323d..40e02b3 main -> main`.
+  Phase 4C-A4 post-push status correction commit and latest pushed main:
+  `311434663f8d757ae1b2714105a40774bb44586c`. Second push result:
+  `40e02b3..3114346 main -> main`. After the second push, final local
+  `main`, local `origin/main`, and remote `origin/main` all pointed to
+  `311434663f8d757ae1b2714105a40774bb44586c`. Current JSON schema remains
+  `3c.3`; mock remains the default. No source connector has been approved or
+  implemented. No backend/API runtime behavior was implemented. No runtime
+  implementation slice is approved after Phase 4C-A4 unless explicitly approved
+  later. No Phase 4C-A4 tag has been created, moved, deleted, recreated, or
+  pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Current approved next slice
 
-Phase 4C-A4 is complete as docs-only reviewer/demo/portfolio polish after
-Phase 4C-A3. It clarifies the README, demo walkthrough, architecture,
-interview positioning, and authority-doc framing for reviewers and
-interviewers without changing runtime behavior or approving deferred
-capabilities.
+Phase 4C-B0 is the current approved docs-only local decision checkpoint after
+Phase 4C-A4. It records the final A4 authority sync at
+`311434663f8d757ae1b2714105a40774bb44586c` and selects Source Intake /
+Evidence Review Layer as the next productization planning track.
 
-No runtime implementation slice is currently approved after Phase 4C-A4 unless
-explicitly approved later.
-Backend/API implementation remains separate from FastAPI, Docker, auth,
-deployment, routes, concrete API endpoints, API request/response schemas,
-source connector implementation, Streamlit persistence, CLI load/rerun,
-schema changes, and runtime implementation. Demo / reviewer / portfolio
-polish must not claim capabilities that are not implemented.
+B0 does not approve runtime implementation. It keeps the long-term direction as
+a real Game Market Intelligence / Research Agent, but identifies the next
+productization bottleneck as the safe lifecycle for source-candidate material
+before it becomes accepted evidence. That bottleneck is not a backend/API
+wrapper or persistence expansion.
+
+The likely future B1 docs-only direction is Source Candidate Lifecycle /
+Evidence Review Planning. B1 would define only the conceptual lifecycle from
+source candidate, to compliance / boundary check, to human review state, to
+excluded or approved mapping, to competitor / feedback evidence path, to
+accepted `cmp-*` / `fb-*` evidence, to analysis / report / export. B1 would
+still not implement connectors, URL fetching, Steam support, schema changes,
+backend/API runtime, or persistence expansion.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
 Hades/Trails example packs, custom competitor CSV and feedback TXT/CSV, optional
@@ -1710,7 +1725,8 @@ Markdown/JSON schema `3c.3`, `analysis_trace`, `executive_snapshot`,
 Future runtime or implementation work must be scoped and explicitly approved
 before code changes begin. Route 3 / D3 / 4C restrictions remain intact beyond
 the 4C-A0/4C-A2 pre-approval path, the 4C-A3 backend/API planning boundary,
-and the 4C-A4 docs-only reviewer/demo polish slice:
+the 4C-A4 docs-only reviewer/demo polish slice, and the 4C-B0 docs-only Source
+Intake / Evidence Review Layer decision checkpoint:
 do not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI, Docker,
 live scraping, crawler execution, source adapters, source connectors, SteamDB
 support, third-party source support, official Steam API support, SteamKit

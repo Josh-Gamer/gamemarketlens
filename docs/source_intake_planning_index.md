@@ -18,6 +18,10 @@
 - Phase 4C-A4 records docs-only reviewer/demo/portfolio polish after A3. It
   does not unfreeze source-intake planning, approve connectors, or change
   runtime behavior.
+- Phase 4C-B0 records the final Phase 4C-A4 authority sync and selects Source
+  Intake / Evidence Review Layer as the next productization planning track
+  after A4. It does not unpause runtime connector implementation or change
+  runtime behavior.
 - This file is a compact ChatGPT Project Sources entry point for
   source-intake and source-family feasibility planning.
 - It does not add runtime source collection, connectors, crawlers, URL
@@ -36,9 +40,9 @@
 - Add the relevant detailed source-family doc only when the next slice needs
   deep source-specific context.
 - Do not upload the entire `docs/` folder by default.
-- After Phase 4C-A4, treat source-intake planning as still frozen beyond the
-  paused Steam/store pre-approval path unless the user explicitly approves a new
-  bounded planning slice.
+- After Phase 4C-B0, treat Source Intake / Evidence Review Layer as the selected
+  next productization planning track. This is still planning only; runtime
+  connector implementation remains unapproved.
 - Backend/API boundary planning is now documented in
   `docs/backend_api_boundary_planning.md` as future service-wrapper planning
   only. It does not approve source connectors, URL fetching, source freshness
@@ -82,6 +86,9 @@
   mapping, export/schema impact, tests, documentation, and approval outcomes.
 - `docs/source_compliance_casebook.md`: reusable decision patterns, compliance
   casebook examples, and a future source-family feasibility template.
+- `docs/source_intake_productization_decision_checkpoint.md`: Phase 4C-B0
+  docs-only A4 authority sync and Source Intake / Evidence Review Layer
+  productization decision checkpoint.
 
 These docs are planning references. They are not runtime configs, import
 schemas, validators, source scoring systems, connectors, crawlers, or
@@ -246,6 +253,8 @@ Default new project web conversation:
 Source-intake / connector planning:
 
 - Default set above.
+- `docs/source_intake_productization_decision_checkpoint.md` when the next
+  source-intake/productization track or B0 decision is the discussion topic.
 - `docs/source_connector_preapproval_steam_store.md` when the selected
   Steam/store pre-approval path is the discussion topic.
 - `docs/source_connector_readiness_checklist.md`
@@ -310,7 +319,7 @@ Demo/reviewer polish:
 ## Explicit non-goals
 
 Phase 4B-D1, Phase 4B-D3, Phase 4C-A0, Phase 4C-A2, Phase 4C-A3, Phase
-4C-A4, and this index do not add or approve:
+4C-A4, Phase 4C-B0, and this index do not add or approve:
 
 - Runtime source collection.
 - Source adapters or connectors.

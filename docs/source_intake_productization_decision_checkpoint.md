@@ -1,0 +1,130 @@
+# Source intake productization decision checkpoint
+
+## Purpose and status
+
+This document is Phase 4C-B0: A4 authority sync and Source Intake
+productization decision.
+
+It is docs-only. It records the final Phase 4C-A4 authority sync and selects
+Source Intake / Evidence Review Layer as the next productization direction after
+Phase 4C-A4.
+
+It changes no runtime behavior, Python source, tests, dependencies, CLI
+behavior, Streamlit behavior, Markdown report output, JSON export shape/schema,
+provider behavior, analyzer behavior, source connector/crawler behavior,
+backend/API behavior, deployment behavior, persistence behavior, or tags.
+
+## Baseline
+
+Phase 4C-A4 completed on 2026-07-07 in branch
+`codex/phase-4c-a4-reviewer-demo-polish` as docs-only reviewer/demo/portfolio
+polish after Phase 4C-A3.
+
+Final A4 pushed state:
+
+- Latest pushed `origin/main`:
+  `311434663f8d757ae1b2714105a40774bb44586c`.
+- Phase 4C-A4 implementation/docs commit:
+  `40e02b3abc2b9cab9bd9af734155b37031f360df`.
+- Phase 4C-A4 post-push status correction / latest main:
+  `311434663f8d757ae1b2714105a40774bb44586c`.
+- Phase 4C-A4 fast-forward merge:
+  `Updating 0f2323d..40e02b3` / `Fast-forward`.
+- First push: `0f2323d..40e02b3 main -> main`.
+- Second push: `40e02b3..3114346 main -> main`.
+- Final local `main`, local `origin/main`, and remote `origin/main` all point
+  to `311434663f8d757ae1b2714105a40774bb44586c`.
+
+Current public JSON schema remains `3c.3`. Mock remains the default provider.
+
+`v0.5-portfolio-demo` was not moved and still peels to
+`cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
+No tag was created, moved, deleted, recreated, or pushed.
+
+## Decision
+
+Select Source Intake / Evidence Review Layer as the next productization track
+after Phase 4C-A4.
+
+The project is not limited to portfolio or interview use. The long-term
+direction remains a real Game Market Intelligence / Research Agent, developed
+through separately approved, bounded slices.
+
+The next productization bottleneck is not a backend/API wrapper or persistence
+expansion. The next bottleneck is the safe lifecycle for source-candidate
+material before it becomes accepted evidence.
+
+## Rationale
+
+The current runtime already has a strong evidence contract:
+
+- Stable `cmp-*` and `fb-*` IDs.
+- Citation validation.
+- Evidence audit.
+- Source register.
+- `analysis_trace`.
+- `executive_snapshot`.
+- JSON schema `3c.3`.
+
+Future source material must not automatically become evidence.
+
+Source candidates need provenance, compliance/boundary checks, human review
+states, exclusion handling, and approved mapping before entering current
+competitor CSV / feedback TXT/CSV inputs or a future approved equivalent.
+
+Backend/API remains future service-wrapper planning. It should not be the next
+implementation focus before the source-candidate lifecycle is clearer.
+
+Streamlit persistence, CLI load/rerun, generated snapshots, and copied raw input
+retention remain unapproved.
+
+## Explicit non-goals
+
+Phase 4C-B0 does not add or approve:
+
+- Runtime source collection.
+- Source adapters/connectors.
+- Crawlers or scraping.
+- Steam support.
+- SteamDB support.
+- Official Steam API support.
+- SteamKit support.
+- API key handling or SDK dependencies.
+- Network behavior.
+- URL fetching or URL validation.
+- Source freshness tracking.
+- Source credibility scoring, source ranking, upload diagnostics, validation
+  scoring, or dataset readiness scoring.
+- Backend/API runtime behavior.
+- FastAPI, Docker, auth, deployment, background jobs, routes, endpoints, or
+  concrete API request/response schemas.
+- Streamlit persistence.
+- CLI load/rerun.
+- Generated snapshot retention.
+- Copied raw input retention.
+- Provider expansion.
+- Analyzer changes.
+- Markdown report output changes.
+- Public JSON export shape/schema changes.
+- Tag creation, movement, deletion, recreation, or push.
+
+## Recommended next slice after B0
+
+A possible future docs-only Phase 4C-B1 is Source Candidate Lifecycle /
+Evidence Review Planning.
+
+B1 would define the conceptual lifecycle only:
+
+```text
+source candidate
+-> compliance / boundary check
+-> human review state
+-> excluded or approved mapping
+-> competitor / feedback evidence path
+-> accepted cmp-* / fb-* evidence
+-> analysis / report / export
+```
+
+B1 would still not implement connectors, URL fetching, Steam support, schema
+changes, backend/API runtime, or persistence expansion.
