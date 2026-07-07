@@ -682,7 +682,8 @@ Completed milestones:
   `origin/main`, and remote `origin/main` all pointed to
   `38bd8acc2933c7bcbff5fb953a66d549123970a8` before the docs/status correction commit. No
   Phase 4B-A0 tag has been created, moved, deleted, recreated, or pushed;
-  `v0.5-portfolio-demo` was not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+  `v0.5-portfolio-demo` was not moved and still
+  peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 - **Phase 4B-A1:** completed on 2026-07-05 in branch
   `codex/phase-4b-a1-runtime-boundary-contract-tests` as a test-only runtime
@@ -1336,8 +1337,9 @@ Completed milestones:
   `v0.5-portfolio-demo` was not moved and still
   peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-- **Phase 4C-B1:** added on 2026-07-08 as docs-only Source Candidate Lifecycle /
-  Evidence Review Planning. It adds
+- **Phase 4C-B1:** completed on 2026-07-08 in branch
+  `codex/phase-4c-b1-source-candidate-lifecycle` as docs-only Source Candidate
+  Lifecycle / Evidence Review Planning. It adds
   `docs/source_candidate_lifecycle_evidence_review_planning.md` and clarifies
   that source candidates are not accepted evidence; accepted evidence still
   means normalized current-pipeline `cmp-*` / `fb-*` evidence; human review
@@ -1349,12 +1351,22 @@ Completed milestones:
   behavior, source connector/crawler behavior, backend/API behavior, deployment
   behavior, persistence behavior, generated snapshot retention, copied raw input
   retention, or tag behavior. Current JSON schema remains `3c.3`; mock remains
-  the default. No B1 commit, merge, push, or tag action has been performed in
-  this working-tree update.
+  the default. Phase 4C-B1 implementation/docs commit:
+  `d52811b888eaa68b60a7896dc49e5863ecfb92fc`. Phase 4C-B1 has been
+  fast-forward merged into
+  `main`; merge result: `Updating 58be55c..d52811b` / `Fast-forward`. First
+  push result: `58be55c..d52811b main -> main`. After the first push and fetch,
+  local `main`, local `origin/main`, and remote `origin/main` all pointed to
+  `d52811b888eaa68b60a7896dc49e5863ecfb92fc`. No source connector has been approved
+  or
+  implemented. No backend/API runtime behavior was implemented. B1 approves no
+  runtime implementation slice unless explicitly approved later. No Phase 4C-B1
+  tag has been created, moved, deleted, recreated, or pushed;
+  `v0.5-portfolio-demo` was not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ### Current approved next slice
 
-Phase 4C-B1 is the current docs-only Source Candidate Lifecycle / Evidence
+Phase 4C-B1 is completed as a docs-only Source Candidate Lifecycle / Evidence
 Review Planning slice after B0. It defines only the conceptual lifecycle from
 source candidate, to provenance captured, to compliance / boundary check, to
 planning-only human review state, to excluded / deferred / approved mapping, to
