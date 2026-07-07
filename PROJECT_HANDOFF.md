@@ -1809,6 +1809,16 @@ state before the corresponding action has actually happened. Tag actions remain
 excluded unless explicitly authorized, and `v0.5-portfolio-demo` must not be
 moved during ordinary Phase 3 work.
 
+For future ChatGPT web conversations, prompts that ask Codex to finish a slice
+with Git follow-through should name the intended sequence explicitly:
+implementation commit, fast-forward merge into `main`, first push, post-push
+status docs correction in `AGENTS.md` / `PROJECT_HANDOFF.md`, status correction
+commit, and second push. This two-push follow-through is meant to keep local
+branch state, pushed `origin/main`, and ChatGPT Project Sources aligned. It
+applies only when the user explicitly authorizes commit / merge / push actions;
+tag actions still require an exact tag name and separate explicit
+authorization.
+
 Documentation must be updated in the same branch when a slice changes CLI usage,
 Streamlit behavior, report output, JSON/schema behavior, provider behavior,
 architecture, public positioning, run commands, quality checks, or completed

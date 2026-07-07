@@ -338,6 +338,46 @@ Bundled follow-through must still preserve the usual constraints:
   `origin/main` diverge, tests fail, or fast-forward merge is not possible,
   stop and report instead of forcing the workflow.
 
+### Web conversation Git follow-through prompt policy
+
+For future ChatGPT web conversations, when the user wants Codex to complete a
+slice beyond local edits, prompts should explicitly name the intended Git
+follow-through sequence.
+
+For a normal slice with merge and push authorization, use this default two-push
+follow-through sequence:
+
+```text
+implementation commit
+-> fast-forward merge into main
+-> push main
+-> update AGENTS.md / PROJECT_HANDOFF.md with the true pushed state
+-> commit docs/status correction
+-> push main again
+```
+
+This is the two-push follow-through / post-push status correction protocol. It
+prevents documentation drift between local branch state, pushed `origin/main`,
+and ChatGPT Project Sources.
+
+This sequence applies only when the user explicitly authorizes commit,
+fast-forward merge, and push follow-through. It does not authorize runtime work,
+tag actions, merge commits, forced pushes, unrelated changes, schema changes,
+backend/API behavior, source connectors, or other deferred capabilities by
+itself.
+
+Status documentation must record only facts that have already happened. Do not
+claim a slice has been merged, pushed, tagged, or status-corrected before the
+corresponding action has actually succeeded.
+
+If fast-forward merge is not possible, tests fail, the working tree is dirty
+with unrelated changes, `main` and `origin/main` diverge, or the repository is
+in a detached state, stop and report instead of forcing the workflow.
+
+Tag creation, movement, deletion, recreation, or push remains excluded unless
+the user supplies an exact tag name and explicitly authorizes the tag action.
+Never move `v0.5-portfolio-demo` during ordinary follow-through.
+
 ### Windows sandbox editing constraints
 
 - In Windows Codex worktrees, the dedicated patch tool and `git apply` may fail because of sandbox writable-root handling, CRLF/LF line endings, or PowerShell quoting behavior. Treat this as an environment constraint, not as a repository problem.
