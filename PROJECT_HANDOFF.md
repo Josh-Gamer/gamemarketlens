@@ -1263,15 +1263,46 @@ Completed milestones:
   created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
   moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- **Phase 4C-A4:** completed on 2026-07-07 in branch
+  `codex/phase-4c-a4-reviewer-demo-polish` as docs-only
+  reviewer/demo/portfolio polish after Phase 4C-A3. It clarifies reviewer-facing
+  README, demo walkthrough, architecture, interview positioning, and
+  authority-doc framing. It changes no Python source, tests, dependencies,
+  templates, assets, screenshots, sample report output, runtime behavior, CLI
+  behavior, Streamlit behavior, Markdown report output, public JSON export
+  shape/schema, provider behavior, analyzer behavior, source connector/crawler
+  behavior, backend/API runtime behavior, deployment behavior, Streamlit
+  persistence, CLI load/rerun, copied raw input retention, generated snapshot
+  retention, or tag behavior. Verification passed with `python -m ruff format
+  --check .`, `python -m ruff check .`, `python -m mypy src`, escalated
+  `python -m pytest --basetemp C:\tmp\gmi-pytest-4c-a4-reviewer-demo-polish`
+  reporting 139 passed tests after normal/sandboxed pytest attempts hit the
+  known Windows temp-directory permission issue, `git diff --check`,
+  `git diff --stat`, and `git diff -- README.md AGENTS.md PROJECT_HANDOFF.md
+  docs/`. Phase 4C-A4 implementation/docs commit:
+  `40e02b3abc2b9cab9bd9af734155b37031f360df`. Phase 4C-A4 has been
+  fast-forward merged into `main`; merge result:
+  `Updating 0f2323d..40e02b3` / `Fast-forward`. It has been pushed to
+  `origin/main`; first push result: `0f2323d..40e02b3 main -> main`. After the
+  first push, local `main`, local `origin/main`, and remote `origin/main` all
+  pointed to `40e02b3abc2b9cab9bd9af734155b37031f360df` before this
+  docs/status correction commit. Current JSON schema remains `3c.3`; mock
+  remains the default. No source connector has been
+  approved or implemented. No backend/API runtime behavior was implemented. No
+  runtime implementation slice is approved after Phase 4C-A4 unless explicitly
+  approved later. No Phase 4C-A4 tag has been created, moved, deleted,
+  recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
 ### Current approved next slice
 
-Phase 4C-A4 is the current approved in-progress docs-only reviewer/demo/portfolio
-polish slice after Phase 4C-A3. Its scope is reviewer-facing clarification in
-README, walkthrough, architecture, positioning, and authority-doc framing. It
-must not claim Phase 4C-A4 completion, commit, merge, push, status-correction,
-or tag status before those actions actually happen.
+Phase 4C-A4 is complete as docs-only reviewer/demo/portfolio polish after
+Phase 4C-A3. It clarifies README, walkthrough, architecture, positioning, and
+authority-doc framing without changing runtime behavior or approving deferred
+capabilities.
 
-No runtime implementation slice is currently approved by Phase 4C-A4.
+No runtime implementation slice is currently approved after Phase 4C-A4 unless
+explicitly approved later.
 Backend/API implementation remains separate from FastAPI, Docker, auth,
 deployment, routes, concrete API endpoints, API request/response schemas,
 source connector implementation, Streamlit persistence, CLI load/rerun,
