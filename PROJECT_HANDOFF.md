@@ -1172,32 +1172,74 @@ Completed milestones:
   for this session. `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- **Phase 4C-A2:** completed on 2026-07-07 in branch
+  `codex/phase-4c-a2-scope-runtime-gate-audit` as a docs-only
+  scope-boundary / runtime-gate audit after Phase 4C-A0 and Phase 4C-A1. It
+  records that Steam/store planning is paused at the source connector
+  pre-approval level, keeps Phase 4C-A0's public Steam / store app pages path
+  intact as the selected first source family for pre-approval planning, and
+  identifies likely future docs-only directions as backend/API boundary planning
+  or demo / reviewer / portfolio polish. Backend/API planning remains separate
+  from FastAPI, Docker, auth, deployment, source connector implementation,
+  Streamlit persistence, CLI load/rerun, schema changes, and runtime
+  implementation. Demo / reviewer / portfolio polish must not claim
+  capabilities that are not implemented. Phase 4C-A2 changed only
+  `AGENTS.md`, `PROJECT_HANDOFF.md`, `docs/source_intake_planning_index.md`,
+  `docs/source_connector_preapproval_steam_store.md`, and
+  `docs/post_c3_persistence_productization_decision.md`. `README.md`,
+  `docs/architecture.md`, `docs/demo_walkthrough.md`, and
+  `docs/project-positioning.md` were reviewed and did not need changes because
+  no Steam/source connector/backend/API runtime overclaim was found. Verification
+  passed with `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, escalated `python -m pytest --basetemp C:\tmp\gmi-pytest-4c-a2-followthrough` reporting 139 passed tests after the
+  normal `python -m pytest` run hit the known Windows temp-directory permission
+  issue, `git diff --check`, `git diff --stat`, and `git diff -- AGENTS.md
+  PROJECT_HANDOFF.md README.md docs/`. Phase 4C-A2 implementation/docs commit:
+  `261baa4266d4cafd22c5da10b6f061458f31a45a`. Phase 4C-A2 has been
+  fast-forward merged into `main`; merge result: `Updating 7cc0912..261baa4` /
+  `Fast-forward`. It has been pushed to `origin/main`; first push result:
+  `7cc0912..261baa4 main -> main`. After the first push, local `main`, local
+  `origin/main`, and remote `origin/main` all pointed to
+  `261baa4266d4cafd22c5da10b6f061458f31a45a` before this docs/status correction
+  commit. It changes no Python source, tests, data, runtime behavior, CLI
+  behavior, Streamlit behavior, Markdown report output, public JSON export
+  shape/schema, provider behavior, analyzer rules, storage behavior, source
+  connector/crawler behavior, URL fetching/validation, source freshness
+  tracking, source scoring, backend/API behavior, deployment behavior, copied
+  raw input retention, generated snapshot retention, API key handling, SDK
+  dependencies, or tags. Current JSON schema remains `3c.3`; mock remains the
+  default. No source connector has been approved or implemented. No runtime
+  implementation slice is approved after Phase 4C-A2 unless explicitly approved
+  later. No Phase 4C-A2 tag has been created, moved, deleted, recreated, or
+  pushed; no exact tag name was supplied for this session. `v0.5-portfolio-demo`
+  was not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
 ### Current approved next slice
 
-Phase 4C-A2 is the current approved docs-only scope-boundary / runtime-gate
-audit after Phase 4C-A1. It keeps Phase 4C-A0's public Steam / store app pages
-path intact as the selected first source family for source connector
-pre-approval planning, but Steam/store planning is paused at the pre-approval
-level for now. No Steam support, source connector, source adapter, crawler, URL
-fetching/validation, source freshness tracking, or source scoring exists.
+Phase 4C-A2 is complete as a docs-only scope-boundary / runtime-gate audit
+after Phase 4C-A1. Steam/store planning is paused at the source connector
+pre-approval level; Phase 4C-A0's public Steam / store app pages path remains
+intact as the selected first source family for pre-approval planning, but no
+Steam support, source connector, source adapter, crawler, URL fetching/
+validation, source freshness tracking, or source scoring exists.
 
-The next likely strategic directions are either a backend/API boundary planning
-slice or a demo / reviewer / portfolio polish slice, both docs-only unless the
-user separately approves otherwise. Backend/API planning must remain separate
-from FastAPI, Docker, auth, deployment, source connector implementation,
-Streamlit persistence, CLI load/rerun, schema changes, and runtime
-implementation. Demo / reviewer / portfolio polish must not claim capabilities
-that are not implemented.
+No runtime implementation slice is currently approved after Phase 4C-A2 unless
+explicitly approved later. The next likely strategic directions are either a
+backend/API boundary planning slice or a demo / reviewer / portfolio polish
+slice, both docs-only unless the user separately approves otherwise. Backend/API
+planning must remain separate from FastAPI, Docker, auth, deployment, source
+connector implementation, Streamlit persistence, CLI load/rerun, schema changes,
+and runtime implementation. Demo / reviewer / portfolio polish must not claim
+capabilities that are not implemented.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
 Hades/Trails example packs, custom competitor CSV and feedback TXT/CSV, optional
 project context, mock default, optional OpenAI competitor-summary only,
-Markdown/JSON schema `3c.3`, `analysis_trace`,
-`executive_snapshot`, `evidence_audit`,
-and `source_register`.
+Markdown/JSON schema `3c.3`, `analysis_trace`, `executive_snapshot`,
+`evidence_audit`, and `source_register`.
 
 Future runtime work must be scoped and explicitly approved before code changes
-begin. Route 3 / D3 restrictions remain intact beyond the 4C-A0/4C-A2
+begin. Route 3 / D3 / 4C restrictions remain intact beyond the 4C-A0/4C-A2
 pre-approval path: no runtime source collection, connectors, crawlers, URL
 fetching/validation, source freshness tracking, source scoring, Streamlit
 persistence, CLI load/rerun, backend/API behavior, deployment, schema changes,
