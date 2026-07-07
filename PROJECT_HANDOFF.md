@@ -1221,7 +1221,8 @@ Completed milestones:
   pushed; no exact tag name was supplied for this session. `v0.5-portfolio-demo`
   was not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-- **Phase 4C-A3:** completed on 2026-07-07 as docs-only backend/API boundary
+- **Phase 4C-A3:** completed on 2026-07-07 in branch
+  `codex/phase-4c-a3-backend-api-boundary` as docs-only backend/API boundary
   planning. It adds `docs/backend_api_boundary_planning.md` and light
   references/status wording in `AGENTS.md`, `PROJECT_HANDOFF.md`, `README.md`,
   `docs/architecture.md`,
@@ -1237,16 +1238,27 @@ Completed milestones:
   connector/crawler behavior, URL fetching/validation, source freshness
   tracking, source scoring, backend/API runtime behavior, deployment behavior,
   copied raw input retention, generated snapshot retention, API key handling,
-  SDK dependencies, or tags. Mock remains the default. No source connector has
-  been approved or implemented. No runtime implementation slice is approved
-  after Phase 4C-A3 unless explicitly approved later. Verification passed with
-  `python -m ruff format --check .`, `python -m ruff check .`,
-  `python -m mypy src`, escalated
-  `python -m pytest --basetemp C:\tmp\gmi-pytest-4c-a3-backend-api-boundary`
-  reporting 139 passed tests after the normal pytest and sandboxed explicit
-  basetemp runs hit the known Windows temp-directory permission issue,
+  SDK dependencies, or tags. Phase 4C-A3 implementation/docs commit:
+  `b0b5bcdd6a982244a416d76e2493d850ff385a53`.
+  Phase 4C-A3 has been fast-forward merged into `main`; merge result:
+  `Updating 906644b..b0b5bcd` / `Fast-forward`. It has been pushed to
+  `origin/main`; first push result: `906644b..b0b5bcd main -> main`. After the
+  first push, local `main`, local `origin/main`, and remote `origin/main` all
+  pointed to `b0b5bcdd6a982244a416d76e2493d850ff385a53` before this
+  docs/status correction commit. Verification
+  passed with `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest --basetemp
+  C:\tmp\gmi-pytest-4c-a3-backend-api-boundary` reporting 139 passed tests,
   `git diff --check`, `git diff --stat`, and `git diff -- README.md AGENTS.md
-  PROJECT_HANDOFF.md docs/`.
+  PROJECT_HANDOFF.md docs/`. `docs/sample_report.md`, `docs/demo_walkthrough.md`,
+  `docs/project-positioning.md`, and
+  `docs/productionization_architecture_boundary.md` were reviewed without
+  changes. Current JSON schema remains `3c.3`; mock remains the default. No
+  source connector has been approved or implemented. No backend/API runtime
+  behavior was implemented. No runtime implementation slice is approved after
+  Phase 4C-A3 unless explicitly approved later. No Phase 4C-A3 tag has been
+  created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
+  moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ### Current approved next slice
 
