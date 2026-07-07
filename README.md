@@ -64,10 +64,10 @@ performed.
   [docs/source_intake_planning_index.md](docs/source_intake_planning_index.md)
   as the compact source-intake entry point and
   [docs/post_c3_persistence_productization_decision.md](docs/post_c3_persistence_productization_decision.md)
-  as the compact persistence/productization checkpoint. Phase 4B-D3 consolidates
-  reviewer docs and freezes further source-intake and persistence planning
-  expansion until a separately approved backend/API planning slice or source
-  connector pre-approval slice is selected.
+  as the compact persistence/productization checkpoint, and
+  [docs/backend_api_boundary_planning.md](docs/backend_api_boundary_planning.md)
+  as the docs-only backend/API boundary planning note. Phase 4C-A3 records only
+  a future service-wrapper boundary and does not implement backend/API behavior.
 
 ## Demo
 
@@ -118,6 +118,9 @@ Optional deep-dive appendix:
 - [Post-C3 persistence/productization decision checkpoint](docs/post_c3_persistence_productization_decision.md):
   compact persistence/productization checkpoint after the C2/C3 CLI persistence
   work.
+- [Backend/API boundary planning](docs/backend_api_boundary_planning.md):
+  docs-only future service-wrapper planning over existing shared service
+  concepts; not implemented backend/API behavior.
 - Manual research packet and acceptance docs remain optional planning context:
   [planning memo](docs/phase3_planning.md),
   [packet format](docs/research_packet_format.md),
@@ -139,6 +142,10 @@ of the main demo path. Start with compact indexes before opening deep dives:
   [docs/post_c3_persistence_productization_decision.md](docs/post_c3_persistence_productization_decision.md).
   It summarizes the B1/B2 internal storage/service foundation, the C2/C3 CLI-only
   opt-in persistence surface, and what remains unapproved.
+- Backend/API boundary planning starts at
+  [docs/backend_api_boundary_planning.md](docs/backend_api_boundary_planning.md).
+  It documents a future-only service-wrapper boundary and does not add routes,
+  endpoints, framework code, deployment, or runtime behavior.
 - Manual research packet planning remains optional context for human-prepared
   source notes and review discipline. It is not packet import, packet parsing,
   source collection, scoring, diagnostics, or runtime behavior.
@@ -153,10 +160,10 @@ project persistence, backend/API separation, and production deployment require
 separate planning, architecture, compliance-boundary review, and explicit slice
 approval before they become product behavior.
 
-Phase 4B-D3 is the current Route 3 stop/consolidate docs slice. It keeps the
-project reviewer-ready by reducing repeated planning links and freezing further
-source-intake and persistence planning expansion until the user explicitly
-selects a new backend/API planning slice or source connector pre-approval slice.
+Phase 4C-A3 is the current docs-only backend/API boundary planning slice. It
+keeps backend/API as future planning only, states that any future backend/API
+should wrap existing shared service concepts, and does not approve FastAPI,
+Docker, auth, deployment, source connectors, schema changes, or runtime work.
 
 ## Features
 

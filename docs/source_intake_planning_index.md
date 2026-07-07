@@ -11,6 +11,10 @@
 - Phase 4C-A2 records a docs-only scope-boundary / runtime-gate audit after
   Phase 4C-A0 and Phase 4C-A1. Steam/store planning is paused at the source
   connector pre-approval level for now.
+- Phase 4C-A3 records docs-only backend/API boundary planning. It does not
+  unfreeze source-intake planning and does not approve connectors, URL fetching,
+  source freshness tracking, source scoring, backend source ingestion, schema
+  changes, or runtime behavior.
 - This file is a compact ChatGPT Project Sources entry point for
   source-intake and source-family feasibility planning.
 - It does not add runtime source collection, connectors, crawlers, URL
@@ -29,11 +33,14 @@
 - Add the relevant detailed source-family doc only when the next slice needs
   deep source-specific context.
 - Do not upload the entire `docs/` folder by default.
-- After Phase 4C-A2, treat source-intake planning as still frozen beyond the
+- After Phase 4C-A3, treat source-intake planning as still frozen beyond the
   paused Steam/store pre-approval path unless the user explicitly approves a new
   bounded planning slice.
-- The next likely strategic directions are docs-only backend/API boundary
-  planning or docs-only demo / reviewer / portfolio polish.
+- Backend/API boundary planning is now documented in
+  `docs/backend_api_boundary_planning.md` as future service-wrapper planning
+  only. It does not approve source connectors, URL fetching, source freshness
+  tracking, source scoring, backend source ingestion, schema changes, or runtime
+  implementation.
 - Backend/API planning must stay separate from FastAPI, Docker, auth,
   deployment, source connector implementation, Streamlit persistence, CLI
   load/rerun, schema changes, and runtime implementation.
@@ -267,6 +274,11 @@ Persistence/productization work:
   `docs/local_persistence_storage_design_decision.md`, depending on whether
   the next track is UX/product behavior or storage design.
 
+Backend/API boundary planning:
+
+- Default set above.
+- `docs/backend_api_boundary_planning.md`
+
 Report/export/acceptance work:
 
 - Default set above.
@@ -294,8 +306,8 @@ Demo/reviewer polish:
 
 ## Explicit non-goals
 
-Phase 4B-D1, Phase 4B-D3, Phase 4C-A0, Phase 4C-A2, and this index do not add
-or approve:
+Phase 4B-D1, Phase 4B-D3, Phase 4C-A0, Phase 4C-A2, Phase 4C-A3, and this
+index do not add or approve:
 
 - Runtime source collection.
 - Source adapters or connectors.
@@ -331,6 +343,10 @@ or approve:
 - Streamlit persistence.
 - CLI load/rerun.
 - Backend/API behavior.
+- Backend source ingestion.
+- Backend routes.
+- Concrete API endpoints.
+- API request/response schemas.
 - FastAPI.
 - Docker.
 - Deployment.

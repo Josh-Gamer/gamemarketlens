@@ -85,6 +85,12 @@ source collection, connectors, crawlers, URL fetching/validation, source
 freshness tracking, source scoring, backend/API behavior, deployment, schema
 changes, provider expansion, analyzer changes, or any runtime implementation
 slice.
+Phase 4C-A3 is limited to docs-only backend/API boundary planning. It records a
+future-only service-wrapper boundary for possible backend/API work over the
+existing shared service concepts. It does not change runtime behavior, approve
+FastAPI, Docker, auth, deployment, routes, concrete API endpoints, API
+request/response schemas, source connectors, Streamlit persistence, CLI
+load/rerun, schema changes, or any runtime implementation slice.
 
 ## Historical proposed MVP planning
 
@@ -1603,23 +1609,48 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   pushed; no exact tag name was supplied for this session. `v0.5-portfolio-demo`
   was not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- Phase 4C-A3 completed on 2026-07-07 as docs-only backend/API boundary
+  planning. It adds `docs/backend_api_boundary_planning.md` and light
+  references/status wording in `AGENTS.md`, `PROJECT_HANDOFF.md`, `README.md`,
+  `docs/architecture.md`,
+  `docs/post_c3_persistence_productization_decision.md`, and
+  `docs/source_intake_planning_index.md`. It records that a future backend/API,
+  if separately approved later, should wrap existing shared service concepts
+  instead of creating a second analysis path. It preserves citation validation,
+  mock-default behavior, Markdown/JSON schema `3c.3`, `analysis_trace`,
+  `executive_snapshot`, `evidence_audit`, `source_register`, and the current
+  offline/runtime boundaries. It changes no Python source, tests, dependencies,
+  runtime behavior, CLI behavior, Streamlit behavior, Markdown report output,
+  public JSON export shape/schema, provider behavior, analyzer rules, source
+  connector/crawler behavior, URL fetching/validation, source freshness
+  tracking, source scoring, backend/API runtime behavior, deployment behavior,
+  copied raw input retention, generated snapshot retention, API key handling,
+  SDK dependencies, or tags. Mock remains the default. No source connector has
+  been approved or implemented. No runtime implementation slice is approved
+  after Phase 4C-A3 unless explicitly approved later. Verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, escalated
+  `python -m pytest --basetemp C:\tmp\gmi-pytest-4c-a3-backend-api-boundary`
+  reporting 139 passed tests after the normal pytest and sandboxed explicit
+  basetemp runs hit the known Windows temp-directory permission issue,
+  `git diff --check`, `git diff --stat`, and `git diff -- README.md AGENTS.md
+  PROJECT_HANDOFF.md docs/`.
+
 ## Current approved next slice
 
-Phase 4C-A2 is complete as a docs-only scope-boundary / runtime-gate audit
-after Phase 4C-A1. Steam/store planning is paused at the source connector
-pre-approval level; Phase 4C-A0's public Steam / store app pages path remains
-intact as the selected first source family for pre-approval planning, but no
-Steam support, source connector, source adapter, crawler, URL fetching/
-validation, source freshness tracking, or source scoring exists.
+Phase 4C-A3 is complete as a docs-only backend/API boundary planning slice after
+Phase 4C-A2. It records a future-only service-wrapper boundary: a future
+backend/API, if separately approved later, should wrap existing shared service
+concepts instead of creating a second analysis path or bypassing citation
+validation.
 
-No runtime implementation slice is currently approved after Phase 4C-A2 unless
-explicitly approved later. The next likely strategic directions are either a
-backend/API boundary planning slice or a demo / reviewer / portfolio polish
-slice, both docs-only unless the user separately approves otherwise. Backend/API
-planning must remain separate from FastAPI, Docker, auth, deployment, source
-connector implementation, Streamlit persistence, CLI load/rerun, schema changes,
-and runtime implementation. Demo / reviewer / portfolio polish must not claim
-capabilities that are not implemented.
+No runtime implementation slice is currently approved after Phase 4C-A3 unless
+explicitly approved later. Backend/API implementation remains separate from
+FastAPI, Docker, auth, deployment, routes, concrete API endpoints, API
+request/response schemas, source connector implementation, Streamlit
+persistence, CLI load/rerun, schema changes, and runtime implementation. Demo /
+reviewer / portfolio polish must not claim capabilities that are not
+implemented.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
 Hades/Trails example packs, custom competitor CSV and feedback TXT/CSV, optional
@@ -1629,17 +1660,19 @@ Markdown/JSON schema `3c.3`, `analysis_trace`, `executive_snapshot`,
 
 Future runtime or implementation work must be scoped and explicitly approved
 before code changes begin. Route 3 / D3 / 4C restrictions remain intact beyond
-the 4C-A0/4C-A2 pre-approval path: do not add LangGraph, LangChain, LlamaIndex,
-vector databases, FastAPI, Docker, live scraping, crawler execution, source
-adapters, source connectors, SteamDB support, third-party source support,
-official Steam API support, SteamKit support, API key handling, SDK
-dependencies, network behavior, Steam API integration, source freshness
-tracking, URL fetching, URL validation, source credibility scoring, source
-ranking, production deployment, multi-user auth, background jobs, Streamlit
-project management, CLI project load/rerun or full project management, copied
-raw input retention, generated export snapshot retention, input quality scoring,
-upload quality diagnostics, validation scoring, acceptance scoring, dataset
-readiness scoring, full strategy recommendations, GTM strategy, localization
-advice, market sizing, revenue forecasting, launch guidance, packet import,
-packet parsing, packet validation, provider expansion, analyzer changes, or
-other deferred capabilities. Keep the offline mock provider as the default.
+the 4C-A0/4C-A2 pre-approval path and the 4C-A3 backend/API planning boundary:
+do not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI, Docker,
+live scraping, crawler execution, source adapters, source connectors, SteamDB
+support, third-party source support, official Steam API support, SteamKit
+support, API key handling, SDK dependencies, network behavior, Steam API
+integration, source freshness tracking, URL fetching, URL validation, source
+credibility scoring, source ranking, production deployment, multi-user auth,
+background jobs, backend routes, concrete API endpoints, API request/response
+schemas, Streamlit project management, CLI project load/rerun or full project
+management, copied raw input retention, generated export snapshot retention,
+input quality scoring, upload quality diagnostics, validation scoring,
+acceptance scoring, dataset readiness scoring, full strategy recommendations,
+GTM strategy, localization advice, market sizing, revenue forecasting, launch
+guidance, packet import, packet parsing, packet validation, provider expansion,
+analyzer changes, or other deferred capabilities. Keep the offline mock provider
+as the default.

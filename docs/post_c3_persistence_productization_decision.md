@@ -50,6 +50,10 @@ docs-only scope-boundary / runtime-gate audit after Phase 4C-A0 and Phase
 4C-A1. It pauses Steam/store planning at the source connector pre-approval level
 for now and does not approve runtime source connector implementation.
 
+Phase 4C-A3 later selects the D0 Option D path as docs-only backend/API boundary
+planning. It remains separate from persistence implementation, source connectors,
+FastAPI, Docker, auth, deployment, schema changes, and runtime work.
+
 ## Current post-C3 baseline
 
 Phase 4B-B1 provides the internal reference-only filesystem JSON storage
@@ -170,11 +174,14 @@ selected first source family for pre-approval planning, but no Steam support,
 source connector, source adapter, crawler, URL fetching/validation, source
 freshness tracking, or source scoring exists.
 
-A docs-only backend/API boundary planning slice could also be chosen later, but
-it should not be combined with FastAPI, Docker, auth, deployment, Streamlit
-persistence, CLI load/rerun, source connectors, schema changes, or any runtime
-implementation. A docs-only demo / reviewer / portfolio polish slice could also
-be chosen later, but it must not claim capabilities that are not implemented.
+Phase 4C-A3 selects the D0 Option D path as docs-only backend/API boundary
+planning. It records that a future backend/API, if separately approved later,
+should wrap existing shared service concepts rather than create a second
+analysis path. It remains separate from FastAPI, Docker, auth, deployment,
+Streamlit persistence, CLI load/rerun, source connectors, schema changes, and
+any runtime implementation. A docs-only demo / reviewer / portfolio polish slice
+could also be chosen later, but it must not claim capabilities that are not
+implemented.
 
 ## Approval gate after D0
 
@@ -191,6 +198,11 @@ pre-approval planning. Phase 4C-A1 is approved only as docs-only governance /
 workflow clarification. Phase 4C-A2 is approved only as docs-only
 scope-boundary / runtime-gate audit and does not approve runtime source
 connector implementation, backend/API behavior, or any runtime implementation.
+Phase 4C-A3 is approved only as docs-only backend/API boundary planning and does
+not approve FastAPI, Docker, auth, deployment, routes, concrete API endpoints,
+API request/response schemas, source connectors, Streamlit persistence, CLI
+load/rerun, schema changes, backend/API runtime behavior, or any runtime
+implementation.
 
 Any future runtime or implementation slice requires explicit user approval and
 a bounded scope. Implementation slices additionally require offline tests, docs

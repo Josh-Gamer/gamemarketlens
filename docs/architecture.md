@@ -46,11 +46,12 @@ approved slice needs them.
 | Manual packet and acceptance planning | [docs/phase3_planning.md](phase3_planning.md), [docs/research_packet_format.md](research_packet_format.md), [docs/research_packet_workflow.md](research_packet_workflow.md), [docs/manual_research_packet_showcase.md](manual_research_packet_showcase.md), [docs/phase3_acceptance_framework.md](phase3_acceptance_framework.md) | Planning/template/review context only; no packet import, parsing, scoring, diagnostics, or runtime acceptance scoring. |
 | Source intake and source-family planning | [docs/source_intake_planning_index.md](source_intake_planning_index.md) | Compact D1/D3 entry point; detailed source-family docs remain deep-dive references and do not add connectors, crawlers, URL fetching/validation, source scoring, or source freshness tracking. |
 | Persistence/productization planning | [docs/post_c3_persistence_productization_decision.md](post_c3_persistence_productization_decision.md) | Compact checkpoint after C2/C3; describes unapproved future directions without adding Streamlit persistence, CLI load/rerun, backend/API behavior, deployment, or schema changes. |
+| Backend/API boundary planning | [docs/backend_api_boundary_planning.md](backend_api_boundary_planning.md) | Phase 4C-A3 planning context only; describes a future service-wrapper boundary without adding FastAPI, Docker, auth, routes, concrete API endpoints, deployment, schema changes, or runtime behavior. |
 
-Phase 4B-D3 is a docs-only Route 3 stop/consolidate slice. It keeps the runtime
-workflow unchanged, reduces repeated planning links, and freezes further
-source-intake and persistence planning expansion until a separately approved
-backend/API planning slice or source connector pre-approval slice is selected.
+Phase 4C-A3 is a docs-only backend/API boundary planning slice. It keeps the
+runtime workflow diagram unchanged and records that a future backend/API, if
+separately approved later, should wrap existing shared service concepts instead
+of becoming a second analysis path.
 
 ## Why not a larger AI stack?
 
@@ -318,6 +319,8 @@ Docker, background jobs, multi-user authentication, or production deployment.
 
 Planning artifacts in `docs/` describe future approval questions and retained
 design context. They are not runtime configs, source adapters, validators,
-scoring systems, backend/API contracts, deployment plans, or implementation
-approval. Template downloads are starter-format helpers only, not upload
-diagnostics, scoring, validation reports, or dataset readiness checks.
+scoring systems, concrete backend/API contracts, deployment plans, or
+implementation approval. The backend/API boundary planning note is not a runtime
+node and defines no routes, endpoints, framework choice, or concrete schemas.
+Template downloads are starter-format helpers only, not upload diagnostics,
+scoring, validation reports, or dataset readiness checks.
