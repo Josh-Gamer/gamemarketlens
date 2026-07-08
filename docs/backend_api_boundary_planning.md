@@ -6,7 +6,7 @@ This document is the Phase 4C-A3 docs-only backend/API boundary planning slice.
 It records a future-only service-wrapper boundary for possible backend/API work.
 
 Phase 4C-A3 changes no runtime behavior. It does not approve FastAPI, Docker,
-auth, deployment, routes, source connectors, Streamlit persistence, CLI
+auth, deployment, routes, source connectors, Streamlit load/rerun, CLI
 load/rerun, schema changes, or any runtime implementation.
 
 The goal is to keep future backend/API planning aligned with the existing
@@ -27,6 +27,8 @@ The current runtime remains bounded, offline, and manually supplied:
   `evidence_audit`, and `source_register`.
 - Phase 4B-C2 adds CLI-only, explicit opt-in local persistence for completed
   `custom` runs plus `projects list`, `projects show`, and `projects delete`.
+- Phase 4C-C1 adds Streamlit Custom upload-only, explicit-root local project
+  record save/list/view/delete metadata for completed runs.
 
 The current runtime has no source collection, source connectors, crawlers, URL
 fetching/validation, source freshness tracking, source scoring, backend/API
@@ -157,8 +159,8 @@ Phase 4C-A3 does not add or approve:
   validation, source freshness tracking, source scoring, Steam support, SteamDB
   support, official Steam API support, SteamKit support, API key handling, SDK
   dependencies, or network behavior.
-- Streamlit persistence.
-- CLI load/rerun.
+- Streamlit load/rerun or broader persistence beyond the C1 metadata panel.
+- CLI load/rerun beyond the C2 metadata commands.
 - Generated snapshot retention.
 - Copied raw input retention.
 - Markdown report output changes.

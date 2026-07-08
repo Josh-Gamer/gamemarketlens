@@ -96,7 +96,9 @@ Current runtime behavior is:
 - CLI-only opt-in local project persistence for completed custom runs through
   `--save-project --project-storage-root <path>` plus `projects`
   list/show/delete;
-- no live research, scraping, source connectors, Streamlit project persistence,
+- Streamlit Custom upload-only, explicit-root local project record
+  save/list/view/delete metadata for completed runs;
+- no live research, scraping, source connectors, Streamlit project load/rerun,
   CLI project load/rerun, backend/API, or deployment.
 
 The current runtime accepts manually supplied inputs and produces cited outputs.
@@ -113,7 +115,7 @@ implementation.
 | Layer | Current status | Future-only role | Required gate before implementation |
 | --- | --- | --- | --- |
 | Streamlit and CLI delivery | Implemented local delivery surfaces over the shared service. | Keep as thin user-facing entry points or become clients of a future service boundary. | Any behavior change must preserve current offline regressions and be separately approved. |
-| Project/persistence layer | Minimal internal Phase 4B-B1 filesystem JSON foundation implemented for explicit-root project manifests and run records, Phase 4B-B2 internal service facade over that foundation, and Phase 4B-C2 CLI-only opt-in custom-run save plus `projects` list/show/delete; no Streamlit save/load UX, CLI load/rerun, generated snapshots, or copied inputs. | Store approved project metadata, input references, generated outputs, and run history under an explicit retention policy. | Any broader user-facing persistence, generated export snapshots, copied inputs, or broader project repository behavior needs separate UX approval, privacy review, export/schema impact review, and offline tests. |
+| Project/persistence layer | Minimal internal Phase 4B-B1 filesystem JSON foundation implemented for explicit-root project manifests and run records, Phase 4B-B2 internal service facade over that foundation, Phase 4B-C2 CLI-only opt-in custom-run save plus `projects` list/show/delete, and Phase 4C-C1 Streamlit Custom upload-only save/list/view/delete metadata; no load/rerun UX, generated snapshots, or copied inputs. | Store approved project metadata, input references, generated outputs, and run history under an explicit retention policy. | Any broader user-facing persistence, generated export snapshots, copied inputs, or broader project repository behavior needs separate UX approval, privacy review, export/schema impact review, and offline tests. |
 | Backend/API boundary | Not implemented. | Wrap existing service concepts without duplicating analysis logic or bypassing citation validation. | Separate API contract planning, auth/privacy boundary, error model, offline tests, and docs update. |
 | Source intake/connectors/crawlers | Not implemented. | Produce candidate source material before evidence normalization and human review. | Source-family feasibility, compliance review, connector contract, fake-client/fixture plan, schema/export review, and explicit runtime approval. |
 | Deployment/operations | Not implemented. | Package, configure, monitor, and operate a future productized service safely. | Secrets/privacy/ops review, environment model, logging policy, incident/error handling, and deployment-specific tests. |

@@ -670,7 +670,8 @@ def test_cli_persistence_non_goal_guards_remain_unwired() -> None:
     ]
 
     assert "ProjectPersistenceService" in cli_source
-    assert "ProjectPersistenceService" not in streamlit_source
+    assert "ProjectPersistenceService" in streamlit_source
+    assert "streamlit-upload-labels" in streamlit_source
     assert "LocalJsonStorage" not in streamlit_source
     assert "game_market_intel.storage" not in streamlit_source
     assert "--save-project" not in streamlit_source

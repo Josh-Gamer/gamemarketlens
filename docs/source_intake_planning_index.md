@@ -62,7 +62,7 @@
   tracking, source scoring, backend source ingestion, schema changes, or runtime
   implementation.
 - Backend/API planning must stay separate from FastAPI, Docker, auth,
-  deployment, source connector implementation, Streamlit persistence, CLI
+  deployment, source connector implementation, Streamlit load/rerun, CLI
   load/rerun, schema changes, and runtime implementation.
 - Demo / reviewer / portfolio polish must not claim capabilities that are not
   implemented.
@@ -81,6 +81,8 @@
   `evidence_audit`, and `source_register`.
 - Phase 4B-C2 adds CLI-only, explicit opt-in local persistence for completed
   `custom` runs plus `projects list`, `projects show`, and `projects delete`.
+- Phase 4C-C1 adds Streamlit Custom upload-only, explicit-root local project
+  record save/list/view/delete metadata for completed runs.
 - No live research, scraping, connectors, crawlers, URL fetching/validation,
   source freshness tracking, source scoring, backend/API behavior, deployment,
   or schema change exists in the current runtime.
@@ -406,8 +408,8 @@ approve:
 - Public JSON export shape changes.
 - JSON schema changes.
 - Storage behavior changes.
-- Streamlit persistence.
-- CLI load/rerun.
+- Streamlit load/rerun or broader persistence beyond the C1 metadata panel.
+- CLI load/rerun beyond the C2 metadata commands.
 - Backend/API behavior.
 - Backend source ingestion.
 - Backend routes.

@@ -1,7 +1,9 @@
 """Runnable Streamlit interface for bundled and custom bounded inputs."""
 
+import json
 import re
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
+from typing import Any, Literal
 
 import streamlit as st
 from pydantic import ValidationError
@@ -17,11 +19,18 @@ from game_market_intel.services.analysis import (
     AnalysisPipelineError,
     run_custom_analysis,
 )
+from game_market_intel.services.projects import (
+    ProjectContextRequest,
+    ProjectInputReferenceRequest,
+    ProjectPersistenceService,
+    ProjectRunRequest,
+)
 
 _TEMPLATE_DIR = Path(__file__).resolve().parents[3] / "data" / "templates"
 _COMPETITOR_TEMPLATE_PATH = _TEMPLATE_DIR / "competitors_template.csv"
 _FEEDBACK_TXT_TEMPLATE_PATH = _TEMPLATE_DIR / "player_feedback_template.txt"
 _FEEDBACK_CSV_TEMPLATE_PATH = _TEMPLATE_DIR / "player_feedback_template.csv"
+_CUSTOM_UPLOAD_LABELS_STATE_KEY = "analysis_result_custom_upload_labels"
 
 
 def _download_stem(title: str) -> str:
@@ -33,6 +42,314 @@ def _clear_analysis_result() -> None:
     st.session_state.pop("analysis_result", None)
     st.session_state.pop("analysis_result_mode", None)
     st.session_state.pop("analysis_result_example_key", None)
+    st.session_state.pop(_CUSTOM_UPLOAD_LABELS_STATE_KEY, None)
+
+
+def _explicit_storage_root(storage_root_text: str) -> Path:
+    normalized = storage_root_text.strip()
+    if not normalized:
+        raise ValueError(
+            "Enter an explicit local project storage root before using local "
+            "project records."
+        )
+    return Path(normalized)
+
+
+def _safe_uploaded_filename(filename: str, fallback: str) -> str:
+    windows_name = PureWindowsPath(filename).name
+    posix_name = PurePosixPath(windows_name).name
+    normalized = " ".join(posix_name.split())
+    return normalized or fallback
+
+
+def _feedback_input_kind_from_filename(
+    filename: str,
+) -> Literal["feedback_csv", "feedback_txt"]:
+    return (
+        "feedback_csv" if Path(filename).suffix.casefold() == ".csv" else "feedback_txt"
+    )
+
+
+def _file_extension(filename: str, fallback: str) -> str:
+    suffix = Path(filename).suffix.casefold()
+    return suffix or fallback
+
+
+def _streamlit_input_references(
+    *,
+    competitor_filename: str,
+    feedback_filename: str,
+) -> tuple[ProjectInputReferenceRequest, ProjectInputReferenceRequest]:
+    competitor_label = _safe_uploaded_filename(competitor_filename, "competitors.csv")
+    feedback_label = _safe_uploaded_filename(feedback_filename, "player_feedback.txt")
+    feedback_kind = _feedback_input_kind_from_filename(feedback_label)
+    feedback_extension = ".csv" if feedback_kind == "feedback_csv" else ".txt"
+    return (
+        ProjectInputReferenceRequest(
+            reference_id="competitors",
+            kind="competitor_csv",
+            display_label=f"Streamlit browser upload: {competitor_label}",
+            storage_internal_reference="streamlit-upload-labels/competitors",
+            last_known_safe_metadata={
+                "filename": competitor_label,
+                "input_kind": "browser_upload",
+                "extension": _file_extension(competitor_label, ".csv"),
+            },
+        ),
+        ProjectInputReferenceRequest(
+            reference_id="feedback",
+            kind=feedback_kind,
+            display_label=f"Streamlit browser upload: {feedback_label}",
+            storage_internal_reference="streamlit-upload-labels/player-feedback",
+            last_known_safe_metadata={
+                "filename": feedback_label,
+                "input_kind": "browser_upload",
+                "extension": feedback_extension,
+            },
+        ),
+    )
+
+
+def _json_payload(result: AnalysisResult) -> dict[str, Any]:
+    payload = json.loads(result.json_export)
+    if not isinstance(payload, dict):
+        raise ValueError("JSON export is invalid; expected an object.")
+    return payload
+
+
+def _public_schema_version(result: AnalysisResult) -> str:
+    schema_version = _json_payload(result).get("schema_version")
+    if not isinstance(schema_version, str):
+        raise ValueError("JSON export is missing schema_version.")
+    return schema_version
+
+
+def _provider_mode(result: AnalysisResult) -> Literal["offline", "online"]:
+    provider_metadata = _json_payload(result).get("provider_metadata")
+    if not isinstance(provider_metadata, dict):
+        raise ValueError("JSON export is missing provider_metadata.")
+    mode = provider_metadata.get("mode")
+    if mode == "offline":
+        return "offline"
+    if mode == "online":
+        return "online"
+    raise ValueError("JSON export provider mode is invalid.")
+
+
+def _safe_analysis_trace_payload(result: AnalysisResult) -> Any:
+    analysis_trace = _json_payload(result).get("analysis_trace")
+    if not isinstance(analysis_trace, dict):
+        raise ValueError("JSON export is missing analysis_trace.")
+    return analysis_trace
+
+
+def _save_streamlit_custom_project(
+    *,
+    storage_root: Path,
+    result: AnalysisResult,
+    competitor_filename: str,
+    feedback_filename: str,
+) -> str:
+    service = ProjectPersistenceService(storage_root)
+    manifest = service.create_project(
+        title=result.project.game.name,
+        context=ProjectContextRequest(
+            target_market=result.project.game.target_market,
+            platforms=result.project.game.platforms,
+            genre=result.project.game.genre,
+            audience=result.project.game.audience,
+            business_question=result.project.game.business_question,
+        ),
+        input_references=_streamlit_input_references(
+            competitor_filename=competitor_filename,
+            feedback_filename=feedback_filename,
+        ),
+    )
+    service.add_run(
+        manifest.project_id,
+        ProjectRunRequest(
+            input_reference_ids=("competitors", "feedback"),
+            provider_mode=_provider_mode(result),
+            safe_analysis_trace=_safe_analysis_trace_payload(result),
+            public_json_schema_version=_public_schema_version(result),
+        ),
+    )
+    return manifest.project_id
+
+
+def _project_summary_rows(
+    service: ProjectPersistenceService,
+) -> list[dict[str, str]]:
+    return [
+        {
+            "Project ID": project.project_id,
+            "Title": project.title,
+            "Updated": project.updated_at.isoformat(),
+            "Runs": str(len(project.runs)),
+        }
+        for project in service.list_projects()
+    ]
+
+
+def _project_detail_tables(
+    service: ProjectPersistenceService,
+    project_id: str,
+) -> dict[str, list[dict[str, str]]]:
+    project = service.read_project(project_id)
+    runs = service.list_runs(project_id)
+    return {
+        "context": [
+            {"Field": "Project ID", "Value": project.project_id},
+            {"Field": "Title", "Value": project.title},
+            {"Field": "Created", "Value": project.created_at.isoformat()},
+            {"Field": "Updated", "Value": project.updated_at.isoformat()},
+            {"Field": "Target market", "Value": project.context.target_market},
+            {"Field": "Platforms", "Value": ", ".join(project.context.platforms)},
+            {"Field": "Genre", "Value": project.context.genre},
+            {"Field": "Audience", "Value": project.context.audience},
+            {
+                "Field": "Business question",
+                "Value": project.context.business_question,
+            },
+        ],
+        "inputs": [
+            {
+                "Input": reference.reference_id,
+                "Kind": reference.kind,
+                "Display label": reference.display_label,
+                "Safe metadata": ", ".join(
+                    f"{key}: {value}"
+                    for key, value in sorted(reference.last_known_safe_metadata.items())
+                )
+                or "Not supplied",
+            }
+            for reference in project.input_references
+        ],
+        "runs": [
+            {
+                "Run ID": run.run_id,
+                "Created": run.created_at.isoformat(),
+                "Provider mode": run.provider_mode,
+                "Schema": run.public_json_schema_version,
+                "Provider": run.safe_analysis_trace.provider,
+                "Model": run.safe_analysis_trace.model,
+                "Prompt": run.safe_analysis_trace.prompt_version,
+            }
+            for run in runs
+        ],
+    }
+
+
+def _render_project_record_details(
+    service: ProjectPersistenceService,
+    project_id: str,
+) -> None:
+    details = _project_detail_tables(service, project_id)
+    st.markdown("**Saved project details**")
+    st.table(details["context"])
+    st.markdown("**Display-safe input labels**")
+    st.table(details["inputs"])
+    st.markdown("**Saved run metadata**")
+    st.table(details["runs"] or [{"Run ID": "No runs saved."}])
+
+
+def _render_local_project_records_panel(result: AnalysisResult | None) -> None:
+    with st.expander("Optional local project records"):
+        st.caption(
+            "Local single-user metadata storage for completed Custom upload runs. "
+            "Original uploaded files are not copied, saved records cannot be "
+            "loaded or rerun, and public Markdown/JSON exports are unchanged."
+        )
+        storage_root_text = st.text_input(
+            "Local project storage root",
+            key="local_project_storage_root",
+            help="Required explicit local folder for save/list/view/delete records.",
+        )
+
+        save_clicked = False
+        if result is None:
+            st.caption("Run a Custom upload analysis to enable saving the current run.")
+        else:
+            save_clicked = st.button(
+                "Save current custom run record",
+                key="save_current_custom_project",
+            )
+
+        if not storage_root_text.strip():
+            if save_clicked:
+                st.error(
+                    "Enter an explicit local project storage root before saving a "
+                    "project record."
+                )
+            else:
+                st.info(
+                    "Enter an explicit local project storage root to save, list, "
+                    "view, or delete project records."
+                )
+            return
+
+        try:
+            storage_root = _explicit_storage_root(storage_root_text)
+            service = ProjectPersistenceService(storage_root)
+            if save_clicked and result is not None:
+                labels = st.session_state.get(_CUSTOM_UPLOAD_LABELS_STATE_KEY, {})
+                competitor_filename = str(
+                    labels.get("competitor_filename", "competitors.csv")
+                )
+                feedback_filename = str(
+                    labels.get("feedback_filename", "player_feedback.txt")
+                )
+                project_id = _save_streamlit_custom_project(
+                    storage_root=storage_root,
+                    result=result,
+                    competitor_filename=competitor_filename,
+                    feedback_filename=feedback_filename,
+                )
+                st.success(f"Saved local project record: {project_id}")
+
+            project_rows = _project_summary_rows(service)
+        except (RuntimeError, ValueError, ValidationError) as exc:
+            st.error(f"Local project records could not be read or saved: {exc}")
+            return
+
+        if not project_rows:
+            st.info("No saved project records were found under this storage root.")
+            return
+
+        st.table(project_rows)
+        project_options = {row["Project ID"]: row for row in project_rows}
+        selected_project_id = st.selectbox(
+            "Saved project",
+            tuple(project_options),
+            format_func=lambda project_id: (
+                f"{project_options[project_id]['Title']} ({project_id})"
+            ),
+        )
+        if selected_project_id:
+            try:
+                _render_project_record_details(service, selected_project_id)
+            except (RuntimeError, ValueError, ValidationError) as exc:
+                st.error(f"Saved project details could not be read: {exc}")
+                return
+
+            confirm_delete = st.checkbox(
+                "Confirm deletion of the selected local project record",
+                key=f"delete_project_confirm_{selected_project_id}",
+            )
+            if st.button(
+                "Delete selected project record",
+                key=f"delete_project_{selected_project_id}",
+                disabled=not confirm_delete,
+            ):
+                try:
+                    service.delete_project(selected_project_id)
+                except (RuntimeError, ValueError, ValidationError) as exc:
+                    st.error(f"Local project record could not be deleted: {exc}")
+                    return
+                st.success(
+                    "Deleted the selected local project record. Original uploaded "
+                    "files were not deleted."
+                )
 
 
 def _render_result(result: AnalysisResult, input_mode: str) -> None:
@@ -347,6 +664,10 @@ def main() -> None:
                         business_question=business_question,
                     )
                     st.session_state["analysis_result_mode"] = input_mode
+                    st.session_state[_CUSTOM_UPLOAD_LABELS_STATE_KEY] = {
+                        "competitor_filename": competitor_upload.name,
+                        "feedback_filename": feedback_upload.name,
+                    }
                 except (
                     OSError,
                     ValueError,
@@ -358,11 +679,16 @@ def main() -> None:
     result = st.session_state.get("analysis_result")
     result_mode = st.session_state.get("analysis_result_mode")
     result_example_key = st.session_state.get("analysis_result_example_key")
-    if (
-        result is None
-        or result_mode != input_mode
-        or (input_mode == "Example pack" and result_example_key != selected_example_key)
-    ):
+    has_current_result = (
+        isinstance(result, AnalysisResult)
+        and result_mode == input_mode
+        and (input_mode != "Example pack" or result_example_key == selected_example_key)
+    )
+
+    if input_mode == "Custom upload":
+        _render_local_project_records_panel(result if has_current_result else None)
+
+    if not has_current_result:
         if input_mode == "Example pack":
             st.info("Run the selected offline example pack to generate a cited brief.")
         else:
@@ -372,6 +698,7 @@ def main() -> None:
             )
         return
 
+    assert isinstance(result, AnalysisResult)
     _render_result(result, input_mode)
 
 

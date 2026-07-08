@@ -41,9 +41,12 @@ capability.
 6. Optionally run `examples list`, then `examples run hades` or
    `examples run trails-first-chapter`, to prove the CLI uses the same service
    path as Streamlit.
-7. Optionally show the CLI-only opt-in persistence mini-flow for completed
-   custom runs: `custom --save-project --project-storage-root <path>` plus
-   `projects list/show/delete`. Keep it outside the core demo path.
+7. Optionally show the local persistence metadata mini-flow for completed
+   custom runs. In Streamlit Custom upload mode, expand **Optional local
+   project records** and use an explicit storage root to save/list/view/delete
+   metadata. In CLI, use `custom --save-project --project-storage-root
+   <path>` plus `projects list/show/delete`. Keep both outside the core demo
+   path.
 8. Explain Phase 4C-A3 backend/API as future service-wrapper planning only:
    no FastAPI, routes, concrete API schema, deployment, or backend runtime
    behavior exists.
@@ -75,9 +78,11 @@ as illustrative supplied data, not live research or representative market data.
 
 Finally, switch to **Custom upload** mode. Notice the title/context fields,
 competitor CSV upload, player-feedback TXT/CSV upload, and starter template
-downloads for all supported custom formats. The templates are starter-format
-helpers only; they are not upload diagnostics, validation scoring, or dataset
-readiness reports.
+downloads for all supported custom formats. After a completed custom run, the
+**Optional local project records** panel can save/list/view/delete
+display-safe metadata under an explicit local storage root. The templates are
+starter-format helpers only; they are not upload diagnostics, validation
+scoring, or dataset readiness reports.
 
 ## CLI demo path
 
@@ -97,11 +102,13 @@ python -m game_market_intel.cli sample --markdown-out sample-report.md --json-ou
 python -m game_market_intel.cli custom --title "Custom Hades" --target-market "North America" --platforms "PC; Nintendo Switch; PlayStation; Xbox" --genre "Action roguelike" --audience "Players interested in replayable combat and narrative progression" --business-question "What positioning signals and risks should be considered for a premium roguelike launch?" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
 ```
 
-## Optional advanced CLI persistence path
+## Optional advanced local persistence path
 
 This path is outside the core 5-8 minute demo. Use it only when a reviewer wants
-to inspect the C2/C3 CLI persistence surface after seeing the normal CLI report
-export path:
+to inspect the local metadata persistence surfaces after seeing the normal
+report/export path. In Streamlit, run a Custom upload analysis, expand
+**Optional local project records**, enter an explicit storage root, and use
+save/list/view/delete there. The CLI equivalent is:
 
 ```powershell
 python -m game_market_intel.cli custom --title "Custom Hades" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json --save-project --project-storage-root .gmi-projects-demo
@@ -110,13 +117,13 @@ python -m game_market_intel.cli projects show <project_id> --project-storage-roo
 python -m game_market_intel.cli projects delete <project_id> --project-storage-root .gmi-projects-demo
 ```
 
-The reviewer should notice that persistence is CLI-only, explicit opt-in, and
-local to the supplied storage root. Records retain display-safe metadata,
-user-supplied context, and reference-only input metadata; they do not copy raw
-input files or retain generated Markdown/JSON snapshots. Public Markdown and
-JSON exports remain isolated. This path does not add Streamlit save/load, CLI
-load/rerun, full project management, backend/API behavior, source connectors,
-deployment, or JSON/schema changes.
+The reviewer should notice that persistence is explicit opt-in and local to the
+supplied storage root. Records retain display-safe metadata, user-supplied
+context, and reference-only input metadata; they do not copy raw input files or
+retain generated Markdown/JSON snapshots. Public Markdown and JSON exports
+remain isolated. This path does not add Streamlit load/rerun, CLI load/rerun,
+full project management, backend/API behavior, source connectors, deployment,
+or JSON/schema changes.
 
 ## What the Markdown report demonstrates
 
@@ -163,7 +170,7 @@ recommendation candidates, or the executive snapshot.
 
 Do not describe the current project as a crawler, Steam integration, live
 research agent, source connector, backend/API service, source scoring system,
-Streamlit persistence tool, CLI load/rerun workflow, market sizing model, GTM
+Streamlit load/rerun tool, CLI load/rerun workflow, market sizing model, GTM
 strategy generator, localization advisor, launch guidance system, or revenue
 forecaster. Those capabilities are not implemented or approved by Phase 4C-A4.
 
@@ -172,8 +179,8 @@ forecaster. Those capabilities are not implemented or approved by Phase 4C-A4.
 The current demo does not include LangGraph, LangChain, LlamaIndex, a vector
 database, FastAPI, Docker, backend/API runtime, live scraping, source
 connectors, Steam support, source scoring, production deployment, multi-user
-auth, background jobs, Streamlit project persistence, CLI project load/rerun,
-full project management, copied raw inputs, generated snapshots, input quality
+auth, background jobs, Streamlit load/rerun, CLI project load/rerun, full
+project management, copied raw inputs, generated snapshots, input quality
 scoring, upload diagnostics, dataset readiness scoring, GTM strategy,
 localization advice, market sizing, full strategy recommendations, launch
 guidance, or revenue forecasting.
@@ -186,7 +193,7 @@ is the compact entry point for persistence/productization decisions after C2/C3.
 Detailed source-family, manual packet, acceptance, productionization, and
 local-persistence docs are deep-dive references only. They do not add packet
 import, source connectors, crawler execution, URL fetching/validation, source
-freshness tracking, source scoring, Streamlit persistence, CLI load/rerun,
+freshness tracking, source scoring, Streamlit load/rerun, CLI load/rerun,
 backend/API behavior, deployment, report output changes, or JSON/schema changes.
 
 Phase 4B-D3 is a docs-only Route 3 stop/consolidate slice. It reduces reviewer
@@ -226,14 +233,15 @@ Manual review checks:
 - README links to this walkthrough with `docs/demo_walkthrough.md`.
 - Walkthrough CLI commands match the README CLI usage.
 - The walkthrough does not imply live scraping, market sizing, GTM strategy,
-  localization advice, production deployment, Streamlit project persistence,
+  localization advice, production deployment, Streamlit load/rerun,
   CLI project load/rerun, generated snapshot retention, copied raw input
   retention, upload diagnostics, or dataset readiness scoring.
-- The optional CLI persistence path requires both `--save-project` and
-  `--project-storage-root <path>`, uses `projects list/show/delete` only over
-  that explicit root, and does not imply Streamlit persistence, project
-  load/rerun, copied raw inputs, generated snapshots, backend/API behavior, or
-  schema changes.
+- The optional local persistence path requires an explicit storage root. The
+  Streamlit C1 panel is Custom-only save/list/view/delete metadata, while the
+  CLI path requires both `--save-project` and `--project-storage-root <path>`
+  and uses `projects list/show/delete`. Neither implies project load/rerun,
+  copied raw inputs, generated snapshots, backend/API behavior, or schema
+  changes.
 - The research packet format contract is described as planning/template-only,
   not as current packet import or runtime behavior.
 - `PROJECT_HANDOFF.md` and `AGENTS.md` keep planning slices separate from

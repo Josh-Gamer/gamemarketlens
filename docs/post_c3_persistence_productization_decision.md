@@ -20,13 +20,13 @@ runtime implementation slice.
 Phase 4B-D1 was later chosen as a docs-only follow-up after D0. It consolidates
 source-intake planning references and codifies ChatGPT Project Sources budget
 policy. It does not change the D0 recommendation against proceeding directly to
-runtime implementation, and it does not approve Streamlit persistence, CLI
+runtime implementation, and it does not approve Streamlit load/rerun, CLI
 load/rerun, backend/API behavior, source connectors, deployment, schema
 changes, or other runtime work.
 
 Phase 4B-D2 selects the D0 Option C path after D1 as docs-only CLI persistence
 reviewer polish. It improves discovery of the existing C2/C3 CLI persistence
-commands without changing runtime behavior or approving Streamlit persistence,
+commands without changing runtime behavior or approving Streamlit load/rerun,
 CLI load/rerun, backend/API behavior, source connectors, deployment, schema
 changes, or any runtime implementation slice.
 
@@ -37,7 +37,7 @@ links, keeps detailed docs as deep-dive references, and freezes further
 source-intake and persistence planning expansion until a separately approved
 backend/API planning slice or source connector pre-approval slice is selected.
 It does not approve runtime behavior, backend/API behavior, source connectors,
-Streamlit persistence, CLI load/rerun, deployment, schema changes, or any other
+Streamlit load/rerun, CLI load/rerun, deployment, schema changes, or any other
 implementation slice.
 
 After D3, the user selected the source connector pre-approval path for
@@ -60,7 +60,7 @@ implementation.
 Phase 4C-B0 later records the final A4 authority sync and selects Source Intake
 / Evidence Review Layer as the next productization direction. B0 is compatible
 with D0's recommendation not to proceed directly to runtime implementation. It
-does not approve persistence expansion, Streamlit persistence, CLI load/rerun,
+does not approve persistence expansion, Streamlit load/rerun, CLI load/rerun,
 backend/API runtime, source connectors, deployment, schema changes, or tags.
 
 Phase 4C-B1 later adds docs-only Source Candidate Lifecycle / Evidence Review
@@ -68,6 +68,13 @@ Planning. It clarifies that source candidates are not accepted evidence, accepte
 evidence still means normalized `cmp-*` / `fb-*` records, human review state is
 conceptual only, candidate mapping is manual / planning-level only, and current
 `source_register` and `evidence_audit` meanings remain unchanged.
+
+Phase 4C-C1 later approves and implements only the first narrow Streamlit local
+project records subset: Custom upload-only, explicit-root save/list/view/delete
+metadata for completed runs through the existing project persistence service. It
+does not approve Streamlit load/rerun, full project management, generated
+snapshots, copied raw inputs, backend/API behavior, source connectors, report
+changes, public JSON export changes, schema changes, or tags.
 
 ## Current post-C3 baseline
 
@@ -87,7 +94,7 @@ It defines how future separately approved Streamlit or CLI persistence UX could
 expose the B1/B2 foundation while preserving reference-only retention,
 path-safe errors, and schema/export boundaries.
 
-Phase 4B-C2 provides the first narrow user-facing persistence surface: CLI-only,
+Phase 4B-C2 provides the first narrow user-facing persistence surface: CLI,
 explicit opt-in persistence for completed `custom` runs through
 `--save-project --project-storage-root <path>`, plus `projects list`,
 `projects show`, and `projects delete` over the same explicit storage root.
@@ -97,7 +104,11 @@ surface. It confirms the explicit opt-in behavior, explicit storage-root
 requirement, public Markdown/JSON export isolation, reference-only stored
 records, path-safe privacy expectations, and non-goal guards.
 
-Streamlit persistence, project load/rerun, generated Markdown/JSON snapshot
+Phase 4C-C1 provides the first narrow Streamlit metadata persistence surface: a Custom
+upload-only optional local project records panel for explicit-root
+save/list/view/delete metadata after a completed run.
+
+Project load/rerun, full project management, generated Markdown/JSON snapshot
 retention, copied raw input retention, backend/API behavior,
 crawlers/source connectors, source freshness tracking, source scoring, provider
 expansion, analyzer expansion, deployment, and public JSON/schema changes remain
@@ -123,10 +134,14 @@ provider.
   non-goals without live providers, network calls, source connectors, or
   deployment.
 
+Phase 4C-C1 later proves the same metadata-retention principle can be exposed in
+Streamlit Custom upload mode without creating a second analysis path, retaining
+raw uploads, storing generated exports, or changing public report/JSON output.
+
 ## What remains intentionally unapproved
 
-- Streamlit project save/load, project picker, or project management UI.
-- CLI project load/rerun or full project management.
+- Streamlit project load/rerun or full project management beyond the C1 metadata panel.
+- CLI project load/rerun or full project management beyond the C2 metadata commands.
 - Generated Markdown or JSON snapshot retention.
 - Copied raw input retention.
 - Review-state or exclusion-state workflows.
@@ -144,22 +159,22 @@ provider.
 
 | Option | Benefit | Risk | Recommended decision |
 | --- | --- | --- | --- |
-| A: stop persistence work for now and do documentation/demo polish | Preserves the safe C2/C3 checkpoint and improves reviewer clarity without broadening runtime scope. | Does not advance project persistence UX beyond the CLI-only subset. | Acceptable if the next goal is portfolio clarity rather than productization depth. |
+| A: stop persistence work for now and do documentation/demo polish | Preserves the safe C2/C3/C1 checkpoint and improves reviewer clarity without broadening runtime scope. | Does not advance project persistence UX beyond the approved metadata subsets. | Acceptable if the next goal is portfolio clarity rather than productization depth. |
 | B: Streamlit local persistence UX feasibility refinement, docs-only | Clarifies whether Streamlit should expose project save/list/load concepts before any UI code exists. | Could blur C0 planning with implementation unless kept explicitly feasibility-only. | Safest next persistence-track planning slice if persistence continues. |
-| C: CLI persistence demo/readme polish, docs-only | Makes the shipped C2 CLI-only persistence surface easier for reviewers to discover and try. | Can overemphasize persistence relative to the bounded demo if wording is too broad. | Good small docs-only alternative when the goal is reviewer usability. |
+| C: CLI persistence demo/readme polish, docs-only | Makes the shipped C2 CLI persistence surface easier for reviewers to discover and try. | Can overemphasize persistence relative to the bounded demo if wording is too broad. | Good small docs-only alternative when the goal is reviewer usability. |
 | D: backend/API boundary planning, docs-only | Separates future API contracts from current CLI/Streamlit delivery before any FastAPI or service split is proposed. | Too broad if combined with persistence implementation or source connectors. | Plausible later, but should remain separate from persistence implementation. |
 | E: source connector runtime pre-planning, docs-only | Prepares source-family/runtime approval questions without implementing collectors. | Higher risk of implying live collection, URL fetching, freshness tracking, or source scoring. | Defer unless the next track is source-intake planning rather than persistence. |
-| F: runtime implementation such as Streamlit persistence or load/rerun | Would increase local project UX depth. | Highest risk: could add new retention, privacy, schema/export, UI, and test obligations before the checkpoint is fully reviewed. | Do not proceed directly after D0 without a separately approved, tightly scoped slice. |
+| F: runtime implementation such as Streamlit load/rerun or broader project management | Would increase local project UX depth. | Highest risk: could add new retention, privacy, schema/export, UI, and test obligations before the checkpoint is fully reviewed. | Do not proceed directly from the approved metadata subsets without a separately approved, tightly scoped slice. |
 
 ## Recommended decision
 
 Do not proceed directly from C3 to runtime implementation.
 
-If the persistence track continues, the safest next step remains a small
-docs-only slice that evaluates whether Streamlit persistence is worth scoping,
-what it would and would not expose, how it would preserve the existing analysis
-path, and what runtime tests and documentation updates would be needed if
-implementation is later approved.
+If the persistence track continues beyond C1, the safest next step is a small
+scoping slice that evaluates whether Streamlit load/rerun or broader project
+management is worth implementing, what it would and would not expose, how it
+would preserve the existing analysis path, and what runtime tests and
+documentation updates would be needed if implementation is later approved.
 
 After D0, the approved Phase 4B-D1 was instead selected as docs-only
 source-intake planning index and ChatGPT Project Sources budget policy work.
@@ -193,7 +208,7 @@ Phase 4C-A3 selects the D0 Option D path as docs-only backend/API boundary
 planning. It records that a future backend/API, if separately approved later,
 should wrap existing shared service concepts rather than create a second
 analysis path. It remains separate from FastAPI, Docker, auth, deployment,
-Streamlit persistence, CLI load/rerun, source connectors, schema changes, and
+Streamlit load/rerun, CLI load/rerun, source connectors, schema changes, and
 any runtime implementation. Phase 4C-A4 selects docs-only demo / reviewer /
 portfolio polish after A3, and it must not claim capabilities that are not
 implemented.
@@ -220,12 +235,12 @@ scope-boundary / runtime-gate audit and does not approve runtime source
 connector implementation, backend/API behavior, or any runtime implementation.
 Phase 4C-A3 is approved only as docs-only backend/API boundary planning and does
 not approve FastAPI, Docker, auth, deployment, routes, concrete API endpoints,
-API request/response schemas, source connectors, Streamlit persistence, CLI
+API request/response schemas, source connectors, Streamlit load/rerun, CLI
 load/rerun, schema changes, backend/API runtime behavior, or any runtime
 implementation. Phase 4C-A4 is approved only as docs-only
 reviewer/demo/portfolio polish and does not approve runtime behavior, source
 connectors, backend/API runtime behavior, schema changes, Streamlit
-persistence, CLI load/rerun, provider expansion, analyzer changes, or tag
+load/rerun, CLI load/rerun, provider expansion, analyzer changes, or tag
 actions. Phase 4C-B0 is approved only as docs-only A4 authority sync and Source
 Intake / Evidence Review Layer productization decision checkpoint work. It does
 not approve runtime source collection, connectors, backend/API runtime,
@@ -233,26 +248,25 @@ persistence expansion, schema changes, provider expansion, analyzer changes, or
 tag actions. Phase 4C-B1 is approved only as docs-only Source Candidate
 Lifecycle / Evidence Review Planning. It does not approve runtime source
 collection, connectors, crawlers, URL fetching/validation, source scoring,
-backend/API runtime, persistence expansion, schema changes, provider expansion,
-analyzer changes, report output changes, public JSON export changes, or tag
-actions.
+backend/API runtime, persistence expansion beyond C1/C2 metadata surfaces,
+schema changes, provider expansion, analyzer changes, report output changes,
+public JSON export changes, or tag actions.
 
 Any future runtime or implementation slice requires explicit user approval and
 a bounded scope. Implementation slices additionally require offline tests, docs
 updates, privacy review, export/schema review, and the standard quality gates.
 
-Future work must continue to keep internal storage records, user-facing CLI
-persistence, public Markdown/JSON exports, and future-only productization
-planning separate.
+Future work must continue to keep internal storage records, user-facing
+metadata persistence surfaces, public Markdown/JSON exports, and future-only
+productization planning separate.
 
 ## Documentation and verification expectations
 
 Documentation that references Phase 4B-D0 must keep current runtime behavior
-separate from planning and future-only behavior. It may describe C2/C3 as the
-safe CLI-only persistence checkpoint, but it must not claim Streamlit
-persistence, project load/rerun, generated snapshot retention, copied raw input
-retention, backend/API behavior, source connectors, deployment, or schema
-changes.
+separate from planning and future-only behavior. It may describe C2/C3/C1 as
+safe metadata persistence checkpoints, but it must not claim project load/rerun,
+generated snapshot retention, copied raw input retention, backend/API behavior,
+source connectors, deployment, or schema changes.
 
 The standard quality gate remains:
 

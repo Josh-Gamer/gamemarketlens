@@ -33,8 +33,11 @@ performed.
   `source_register`.
 - The mock provider is the default; optional OpenAI remains competitor-summary
   only.
-- CLI persistence is an advanced opt-in path only for completed `custom` runs:
-  `--save-project --project-storage-root <path>` plus `projects`
+- Streamlit Custom upload mode includes optional explicit-root local project
+  records for completed runs: save current run metadata, list saved records,
+  view display-safe details, and delete records.
+- CLI persistence remains an advanced opt-in path only for completed `custom`
+  runs: `--save-project --project-storage-root <path>` plus `projects`
   list/show/delete.
 
 ## Capability baseline
@@ -43,9 +46,9 @@ performed.
 | --- | --- |
 | Current runtime | Offline Streamlit and CLI demo over Hades, Trails, or bounded custom competitor and feedback inputs. |
 | Evidence contract | Stable `cmp-*` / `fb-*` IDs, citation validation, evidence audit, source register, and explicit `analysis/inference` labels. |
-| Narrow implemented boundary | Internal reference-only project storage/service plus CLI-only opt-in custom-run persistence with explicit storage root. |
+| Narrow implemented boundary | Internal reference-only project storage/service plus explicit-root metadata persistence for completed custom runs in CLI and Streamlit Custom upload mode. |
 | Planning-only context | Manual research packet docs, source-intake docs, source-candidate lifecycle / evidence review planning, assisted manual source intake / review workbench planning, source-family feasibility docs, acceptance framework, post-C3 persistence/productization checkpoint docs, and Phase 4C-A3 backend/API service-wrapper boundary planning. |
-| Explicit non-goals | No live scraping, source connectors, backend/API runtime, deployment, Streamlit persistence, CLI load/rerun, full project management, generated snapshot retention, copied raw input retention, source scoring, dataset readiness scoring, or schema change. |
+| Explicit non-goals | No live scraping, source connectors, backend/API runtime, deployment, Streamlit or CLI load/rerun, full project management, generated snapshot retention, copied raw input retention, source scoring, dataset readiness scoring, or schema change. |
 
 ## Portfolio snapshot
 
@@ -157,8 +160,9 @@ of the main demo path. Start with compact indexes before opening deep dives:
   feasibility docs.
 - Persistence and productization planning starts at
   [docs/post_c3_persistence_productization_decision.md](docs/post_c3_persistence_productization_decision.md).
-  It summarizes the B1/B2 internal storage/service foundation, the C2/C3 CLI-only
-  opt-in persistence surface, and what remains unapproved.
+  It summarizes the B1/B2 internal storage/service foundation, the C2/C3 CLI
+  opt-in persistence surface, the C1 Streamlit Custom upload metadata surface,
+  and what remains unapproved.
 - Backend/API boundary planning starts at
   [docs/backend_api_boundary_planning.md](docs/backend_api_boundary_planning.md).
   It documents a future-only service-wrapper boundary and does not add routes,
@@ -229,19 +233,26 @@ capabilities.
 - Provides a thin CLI for named example-pack discovery/runs, existing
   sample/custom runs, and explicit opt-in local project persistence for
   completed custom runs.
+- Adds an optional Streamlit Custom upload local project records panel for
+  completed custom runs, requiring an explicit storage root and storing only
+  display-safe metadata.
 - Includes a minimal internal storage package for explicit-root project
   manifests and run records with reference-only input retention, plus a thin
   internal project persistence service facade over that package.
 - Keeps automated tests offline, including fake-client tests for the optional
   OpenAI adapter.
 
-The UI does not provide project persistence or full project management. The CLI
+Streamlit now provides a minimal explicit-root local project records surface for
+completed Custom upload runs only: save current run metadata, list saved
+records, view display-safe details, and delete a storage-owned project record.
+It does not load or rerun saved projects, copy raw uploaded files, retain
+generated Markdown/JSON snapshots, or provide full project management. The CLI
 is intentionally non-interactive: by default it writes Markdown and JSON outputs,
 and only `custom --save-project --project-storage-root <path>` saves
 display-safe project/run metadata. CLI `projects list/show/delete` can inspect
 or remove those local storage records with the same explicit storage root. The
-CLI does not load or rerun saved projects, and the internal storage foundation
-and service facade are not wired into Streamlit save/load controls.
+internal storage foundation and service facade remain outside public Markdown
+and JSON exports.
 
 ## Workflow
 
@@ -270,6 +281,7 @@ Custom title/context + uploaded competitor CSV and feedback TXT/CSV or CLI file 
     -> derive source register from supplied source metadata on normalized evidence records
     -> render cited Markdown with user-supplied context, executive snapshot, recommendation candidates, evidence audit, source register, and validated JSON 3c.3 with structured analysis_trace, executive_snapshot, evidence_audit, source_register, and competitor/feedback source metadata
     -> Streamlit review/download or CLI file output
+    -> optional Custom-only explicit-root local project record save/list/view/delete metadata path
 ```
 
 This structure keeps the delivery layers thin and makes the analysis service,
@@ -294,7 +306,9 @@ Keep **Example pack** selected and use the default **Hades bundled sample**, or
 choose **Trails in the Sky 1st Chapter offline example pack** to run the second
 checked-in offline example without manual uploads. Select **Custom upload** to
 download starter templates or provide a title, optional project context fields,
-and two UTF-8 files. Both paths show the executive
+and two UTF-8 files. After a successful Custom upload run, an optional local
+project records panel can save/list/view/delete display-safe metadata under an
+explicit storage root. Both paths show the executive
 snapshot, competitor comparison matrix, cited competitor summary, deterministic
 player-feedback themes, evidence-backed opportunities and risks, recommendation
 candidates, an evidence audit / citation coverage map, a source register,
@@ -328,9 +342,11 @@ python -m game_market_intel.cli custom --title "Custom Hades" --target-market "N
 
 #### Optional reviewer mini-flow: opt-in local project persistence
 
-Use this path only when you want to inspect the shipped C2 CLI persistence
-surface. A completed `custom` run is saved only when both `--save-project` and
-`--project-storage-root <path>` are supplied:
+Use this path only when you want to inspect the shipped local persistence
+metadata surfaces. In Streamlit, run **Custom upload**, expand **Optional local
+project records**, enter an explicit local storage root, and save/list/view or
+delete the completed run record. A CLI completed `custom` run is saved only
+when both `--save-project` and `--project-storage-root <path>` are supplied:
 
 ```powershell
 python -m game_market_intel.cli custom --title "Custom Hades" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json --save-project --project-storage-root .gmi-projects
@@ -340,12 +356,11 @@ python -m game_market_intel.cli projects delete <project_id> --project-storage-r
 ```
 
 `projects list` returns the saved `project_id`; substitute that value in the
-`show` and `delete` commands. The project persistence commands store
-display-safe project/run metadata, user-supplied context, and reference-only
-input metadata under the explicit local storage root. They do not copy raw input
-files, retain generated Markdown or JSON snapshots, alter public Markdown or
-JSON exports, load/rerun projects, provide Streamlit persistence, or provide
-full project management.
+`show` and `delete` commands. The Streamlit panel and CLI project persistence commands store display-safe
+project/run metadata, user-supplied context, and reference-only input metadata
+under the explicit local storage root. They do not copy raw input files, retain
+generated Markdown or JSON snapshots, alter public Markdown or JSON exports,
+load/rerun projects, or provide full project management.
 
 ### Custom upload format
 
@@ -501,7 +516,7 @@ support, SteamKit support, API key handling, SDK dependencies, network behavior,
 URL fetching/validation, source freshness tracking, source scoring, input quality
 scoring, upload diagnostics, dataset readiness scoring, full strategy
 recommendations, GTM strategy, localization advice, market sizing, production
-deployment, Streamlit persistence, CLI load/rerun, full project management,
+deployment, Streamlit or CLI load/rerun, full project management,
 generated snapshot retention, copied raw input retention, background jobs, and
 multi-user authentication.
 
@@ -519,10 +534,10 @@ acceptance, productionization, and local-persistence docs remain deep-dive
 references only.
 
 The Phase 4B-B1 storage foundation and Phase 4B-B2 project persistence service
-facade remain internal infrastructure behind the Phase 4B-C2 CLI-only opt-in
-persistence commands. Phase 4B-C2 does not add Streamlit project management,
-project load/rerun behavior, durable generated snapshot management, copied raw
-inputs, backend/API behavior, report changes, or JSON/schema changes. Phase
-4B-D3 consolidates reviewer docs and does not approve source connectors,
-backend/API work, Streamlit persistence, CLI load/rerun, or any runtime
-implementation slice.
+facade remain internal infrastructure behind the Phase 4B-C2 CLI opt-in
+persistence commands and the Phase 4C-C1 Streamlit Custom upload metadata
+panel. These surfaces do not add project load/rerun behavior, durable
+generated snapshot management, copied raw inputs, backend/API behavior, report
+changes, or JSON/schema changes. Phase 4B-D3 consolidates reviewer docs and
+does not approve source connectors, backend/API work, load/rerun, or any
+runtime implementation beyond separately approved slices.

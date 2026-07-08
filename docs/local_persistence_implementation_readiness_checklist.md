@@ -10,8 +10,10 @@ This document does not approve implementation. It does not add runtime persisten
 
 The current user-facing runtime remains bounded, offline, manually supplied,
 and based on the existing Streamlit and CLI paths. Phase 4B-B1 adds only an
-internal storage foundation used by code/tests, and Phase 4B-B2 adds only an
-internal service facade over that foundation; the current JSON schema remains
+internal storage foundation used by code/tests, Phase 4B-B2 adds only an
+internal service facade over that foundation, Phase 4B-C2 adds narrow CLI
+metadata persistence for completed custom runs, and Phase 4C-C1 adds narrow
+Streamlit Custom upload metadata persistence. The current JSON schema remains
 `3c.3`. Mock remains the default provider.
 
 ## Relationship to Phase 4B-A0 and Phase 4B-A2
@@ -32,16 +34,18 @@ Phase 4B-B1 later implements the separately approved minimal subset: an
 internal reference-only filesystem JSON storage foundation with explicit-root
 manifest/run records and no Streamlit/CLI save/load behavior. Phase 4B-B2 later
 adds only an internal project persistence service facade over that foundation.
-Phase 4B-C2 later adds the first narrow CLI-only opt-in project persistence UX
-over that foundation without Streamlit persistence, load/rerun behavior,
-generated snapshots, copied raw inputs, or public Markdown/JSON export changes.
+Phase 4B-C2 later adds the first narrow CLI opt-in project persistence UX
+over that foundation without load/rerun behavior, generated snapshots, copied
+raw inputs, or public Markdown/JSON export changes. Phase 4C-C1 later adds the
+first narrow Streamlit Custom upload metadata panel with the same export and
+retention boundaries.
 
 [Phase 4B-C0 local project persistence UX contract](local_project_persistence_ux_contract.md)
 is the docs-only UX planning follow-up over the B1/B2 foundation. It should be
 used when a future proposal needs Streamlit or CLI persistence UX questions, but
-it does not approve project save/load behavior, CLI `projects` commands,
-generated snapshots, copied raw inputs, report changes, JSON/schema changes, or
-runtime behavior.
+it does not approve project load/rerun behavior, generated snapshots, copied
+raw inputs, report changes, JSON/schema changes, or runtime behavior beyond the
+separately approved C2 CLI and C1 Streamlit metadata subsets.
 
 ## Current runtime baseline
 
@@ -56,11 +60,16 @@ Current runtime behavior supports:
 - Stable `cmp-*` and `fb-*` evidence IDs assigned during ingestion.
 - Mock-default provider behavior and optional OpenAI behavior limited to competitor-summary generation.
 
+Current user-facing runtime behavior includes only narrow persistence metadata
+surfaces: C2 CLI completed-custom-run save/list/show/delete over an explicit
+root and C1 Streamlit Custom upload save/list/view/delete metadata over an
+explicit root.
+
 Current user-facing runtime behavior does not include:
 
-- Streamlit or CLI project save/load;
-- a user-facing project repository service;
-- durable user-facing run history;
+- Streamlit or CLI project load/rerun;
+- full project management beyond the C1/C2 metadata surfaces;
+- durable generated snapshot history;
 - copied raw input retention;
 - backend/API behavior;
 - source connectors;
@@ -249,7 +258,7 @@ Future persistence implementation should review and update affected docs in the 
   persistence UX slices.
 - `docs/sample_report.md` only if report output changes.
 
-Documentation must not claim Streamlit/CLI project persistence, project save/load behavior, project management UI, durable user-facing run history, CLI project commands, backend/API behavior, or deployment until a separately approved runtime implementation actually ships that behavior.
+Documentation may describe the approved C2 CLI and C1 Streamlit metadata surfaces, but it must not claim project load/rerun behavior, full project management UI, durable generated snapshot history, copied raw input retention, backend/API behavior, or deployment until a separately approved runtime implementation actually ships that behavior.
 
 ## Approval decision outcomes
 
@@ -277,10 +286,10 @@ Phase 4B-A3 does not add or approve:
 - Project repository implementation.
 - Filesystem JSON persistence.
 - SQLite.
-- Project save/load.
-- Streamlit project picker.
-- Streamlit save/load behavior.
-- CLI `projects` commands.
+- Project load/rerun.
+- Streamlit project picker beyond the C1 metadata selector.
+- Streamlit load/rerun behavior.
+- CLI load/rerun behavior beyond the C2 metadata commands.
 - Phase 4B-C0 UX contract behavior as runtime behavior.
 - Backend/API behavior.
 - FastAPI.

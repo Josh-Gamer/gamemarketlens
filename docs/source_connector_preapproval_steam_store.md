@@ -86,7 +86,7 @@ The next likely strategic directions are:
 - Demo / reviewer / portfolio polish as a separate future docs-only slice.
 
 Backend/API planning must remain separate from FastAPI, Docker, auth,
-deployment, source connector implementation, Streamlit persistence, CLI
+deployment, source connector implementation, Streamlit load/rerun, CLI
 load/rerun, schema changes, and runtime implementation.
 
 Demo / reviewer / portfolio polish must not claim capabilities that are not

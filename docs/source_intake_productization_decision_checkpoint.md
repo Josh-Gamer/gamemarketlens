@@ -106,8 +106,9 @@ competitor CSV / feedback TXT/CSV inputs or a future approved equivalent.
 Backend/API remains future service-wrapper planning. It should not be the next
 implementation focus before the source-candidate lifecycle is clearer.
 
-Streamlit persistence, CLI load/rerun, generated snapshots, and copied raw input
-retention remain unapproved.
+Streamlit load/rerun or broader persistence beyond the C1 metadata panel, CLI
+load/rerun beyond the C2 metadata commands, generated snapshots, and copied raw
+input retention remain unapproved.
 
 ## Explicit non-goals
 
@@ -129,8 +130,8 @@ Phase 4C-B0 does not add or approve:
 - Backend/API runtime behavior.
 - FastAPI, Docker, auth, deployment, background jobs, routes, endpoints, or
   concrete API request/response schemas.
-- Streamlit persistence.
-- CLI load/rerun.
+- Streamlit load/rerun or broader persistence beyond the C1 metadata panel.
+- CLI load/rerun beyond the C2 metadata commands.
 - Generated snapshot retention.
 - Copied raw input retention.
 - Provider expansion.

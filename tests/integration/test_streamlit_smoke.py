@@ -37,6 +37,10 @@ def _download_button_labels(app: AppTest) -> list[str]:
     return [button.label for button in app.get("download_button")]
 
 
+def _text_input_labels(app: AppTest) -> list[str]:
+    return [text_input.label for text_input in app.text_input]
+
+
 def _assert_streamlit_result_sections(app: AppTest) -> None:
     assert [metric.value for metric in app.metric] == ["2", "4", "4", "4", "4"]
     assert [item.value for item in app.subheader] == [
@@ -74,6 +78,7 @@ def test_streamlit_default_hades_example_smoke(monkeypatch: MonkeyPatch) -> None
         TRAILS_EXAMPLE_LABEL,
     ]
     assert not (TEMPLATE_DOWNLOAD_LABELS & set(_download_button_labels(app)))
+    assert "Local project storage root" not in _text_input_labels(app)
 
     app.button[0].click().run(timeout=10)
 
@@ -124,6 +129,10 @@ def test_streamlit_custom_upload_exposes_template_downloads_only_in_custom_mode(
     download_labels = set(_download_button_labels(app))
     assert TEMPLATE_DOWNLOAD_LABELS <= download_labels
     assert not (EXPORT_DOWNLOAD_LABELS & download_labels)
+    assert "Local project storage root" in _text_input_labels(app)
+    assert any(
+        "Local single-user metadata storage" in item.value for item in app.caption
+    )
 
 
 def _run_custom_app(

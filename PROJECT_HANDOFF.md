@@ -113,6 +113,13 @@ feedback TXT/CSV paths. It does not change runtime behavior, implement a
 workbench, candidate registry, review queue, persistence layer, source
 collection, connectors, backend/API behavior, schema changes, report/export
 behavior, provider behavior, analyzer behavior, or tags.
+Phase 4C-C1 is the approved Streamlit Local Project Save/List/Delete MVP
+runtime slice for completed Custom upload runs only. It adds an optional
+explicit-root local project records panel for save/list/view/delete metadata
+through the existing project persistence service. It does not add load/rerun,
+full project management, generated snapshot retention, copied raw input
+retention, source connectors, backend/API behavior, schema changes, report
+changes, provider behavior, analyzer behavior, or tags.
 
 ## Project goal
 
@@ -128,6 +135,33 @@ is to evolve toward a real Game Market Intelligence / Research Agent through
 separately approved future slices.
 
 Repository: <https://github.com/Josh-Gamer/game-market-intelligence-agent>
+
+## Productization operating mode
+
+The project is allowed to continue toward a usable product through small,
+approved, verifiable runtime slices. Approval gates prevent scope creep; they
+are not a default preference for docs-only work. After a runtime slice is
+explicitly approved, contributors should proceed to implementation planning or
+implementation within that approved scope instead of adding another docs-only
+decision layer by default.
+
+Future ChatGPT/Codex recommendations should include at least one plausible
+runtime candidate unless the user explicitly asks for docs-only discussion.
+Docs-only slices should be reserved for blocking uncertainty such as
+compliance, schema/export semantics, retention/privacy boundaries, or unclear
+architecture ownership. Runtime candidates should be framed with in-scope
+behavior, out-of-scope behavior, tests, and documentation impact.
+
+Low-risk runtime candidates include UI/CLI usability, import experience,
+local persistence UX, template/error/report review improvements. Medium-risk
+runtime candidates include load/relink/rerun, generated snapshot retention,
+and assisted manual workbench helper behavior. High-risk runtime candidates
+include source connectors, URL fetching, crawlers, backend/API, source
+freshness, API keys, schema/report/provider/analyzer expansion. High-risk
+work may be discussed and recommended for user judgment, but must not be
+smuggled into a small slice. Real product usability is now preferred over
+portfolio polish unless the user explicitly switches back to
+interview/reviewer polish.
 
 ## Current status
 
@@ -1403,41 +1437,61 @@ Completed milestones:
   Phase 4C-B2 tag has been created, moved, deleted, recreated, or pushed;
   `v0.5-portfolio-demo` was not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- **Phase 4C-C1:** implemented in this working branch as Streamlit Local
+  Project Save/List/Delete MVP. It adds a Custom upload-only optional local
+  project records panel after / alongside completed custom runs: explicit
+  storage root, save current run metadata, list saved projects, view
+  display-safe details, and delete storage-owned project records through
+  `ProjectPersistenceService`. Stored records keep only title/context,
+  display-safe browser-upload labels, input kind metadata, safe
+  provider/schema/analysis-trace run metadata, and storage-owned IDs. It
+  does not copy raw uploaded files, retain generated Markdown or JSON
+  snapshots, load/rerun saved projects, change public Markdown/JSON exports,
+  change schema `3c.3`, change mock-default behavior, add source connectors,
+  add backend/API behavior, or touch tags. This working branch documentation
+  does not claim commit, merge, push, or tag status.
+
 ### Current approved next slice
 
-Phase 4C-B2 is complete as a docs-only Assisted Manual Source Intake / Review
-Workbench Planning slice after B1. It defines only a future assisted manual
-source intake / review workbench concept for organizing source candidate
-notes/cards before any human conversion into the current competitor CSV or
-feedback TXT/CSV paths.
+Phase 4C-C1 is implemented in this working branch as the approved Streamlit
+Local Project Save/List/Delete MVP slice. It adds only a Custom upload-only,
+explicit-root local project records surface for completed runs: save current
+run metadata, list saved records, view display-safe details, and delete a
+storage-owned project record. It stores display-safe browser-upload labels and
+safe run metadata through `ProjectPersistenceService`; it does not copy raw
+uploads, retain generated Markdown/JSON snapshots, expose storage records in
+public exports, or load/rerun saved projects.
 
-No runtime implementation slice is currently approved after Phase 4C-B2 unless
-explicitly approved later. Source candidates are not accepted evidence. Accepted
-evidence still means normalized current-pipeline `cmp-*` / `fb-*` evidence.
-Human review state and workbench review decisions are not runtime enums, schema
-fields, UI states, database records, source scores, validation scores,
-acceptance scores, or dataset readiness signals. Candidate mapping remains
-manual / planning-level only, approval for mapping is not accepted evidence, and
-current `source_register` and `evidence_audit` meanings remain unchanged.
+No runtime implementation slice is currently approved after Phase 4C-C1
+unless explicitly approved later. Source candidates are not accepted evidence.
+Accepted evidence still means normalized current-pipeline `cmp-*` / `fb-*`
+evidence. Human review state and workbench review decisions are not runtime
+enums, schema fields, UI states, database records, source scores, validation
+scores, acceptance scores, or dataset readiness signals. Candidate mapping
+remains manual / planning-level only, approval for mapping is not accepted
+evidence, and current `source_register` and `evidence_audit` meanings remain
+unchanged.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
-Hades/Trails example packs, custom competitor CSV and feedback TXT/CSV, optional
-project context, mock default, optional OpenAI competitor-summary only,
-Markdown/JSON schema `3c.3`, `analysis_trace`, `executive_snapshot`,
-`evidence_audit`, and `source_register`.
+Hades/Trails example packs, custom competitor CSV and feedback TXT/CSV,
+optional project context, mock default, optional OpenAI competitor-summary
+only, Markdown/JSON schema `3c.3`, `analysis_trace`, `executive_snapshot`,
+`evidence_audit`, `source_register`, CLI C2 explicit-root custom-run
+persistence, and C1 Streamlit explicit-root custom-run project records.
 
-Future runtime work must be scoped and explicitly approved before code changes
-begin. Route 3 / D3 / 4C restrictions remain intact beyond the 4C-A0/4C-A2
-pre-approval path, the 4C-A3 backend/API planning boundary, the 4C-A4
-docs-only reviewer/demo polish slice, the 4C-B0 docs-only Source Intake /
-Evidence Review Layer decision checkpoint, the 4C-B1 docs-only
-source-candidate lifecycle planning slice, and the 4C-B2 docs-only assisted
-manual source intake / review workbench planning slice: no runtime source
-collection, runtime workbench behavior, connectors, crawlers, URL
-fetching/validation, source freshness tracking, source scoring, Streamlit
-persistence, CLI load/rerun, backend/API
-runtime behavior, deployment, schema changes, or other runtime implementation
-slice is approved. Keep the offline mock provider as the default and do not add
+Future runtime work must be scoped and explicitly approved before code
+changes begin. Route 3 / D3 / 4C restrictions remain intact beyond the
+4C-A0/4C-A2 pre-approval path, the 4C-A3 backend/API planning boundary, the
+4C-A4 docs-only reviewer/demo polish slice, the 4C-B0 docs-only Source
+Intake / Evidence Review Layer decision checkpoint, the 4C-B1 docs-only
+source-candidate lifecycle planning slice, the 4C-B2 docs-only assisted
+manual source intake / review workbench planning slice, and the C1 Streamlit
+metadata-only persistence slice: no runtime source collection, runtime
+workbench behavior, connectors, crawlers, URL fetching/validation, source
+freshness tracking, source scoring, Streamlit load/rerun or full project
+management beyond C1, CLI load/rerun, backend/API runtime behavior,
+deployment, schema changes, or other runtime implementation slice is
+approved. Keep the offline mock provider as the default and do not add
 LangGraph, LangChain, LlamaIndex, vector databases, FastAPI, Docker, live
 scraping, crawler execution, source adapters, source connectors, SteamDB
 support, third-party source support, official Steam API support, SteamKit
@@ -1445,16 +1499,15 @@ support, API key handling, SDK dependencies, network behavior, Steam API
 integration, source freshness tracking, URL fetching, URL validation, source
 credibility scoring, source ranking, production deployment, multi-user auth,
 background jobs, backend routes, concrete API endpoints, API request/response
-schemas, Streamlit project management, CLI project load/rerun or full project
-management, copied raw input retention, generated export snapshot retention,
+schemas, copied raw input retention, generated export snapshot retention,
 input quality scoring, upload quality diagnostics, validation scoring,
 acceptance scoring, dataset readiness scoring, full strategy recommendations,
 GTM strategy, localization advice, market sizing, revenue forecasting, launch
-guidance, packet import, packet parsing, packet validation, provider expansion,
-analyzer changes, or other deferred capabilities. Future crawler, connector,
-broader persistence, backend/API, or production work must first go through
-planning, architecture, and compliance-boundary review before any implementation
-slice is approved.
+guidance, packet import, packet parsing, packet validation, provider
+expansion, analyzer changes, or other deferred capabilities. Future crawler,
+connector, broader persistence, backend/API, or production work must first go
+through planning, architecture, and compliance-boundary review before any
+implementation slice is approved.
 
 Known tags:
 
@@ -1755,8 +1808,10 @@ deterministic recommendation-candidate analysis, deterministic executive-snapsho
 derivation, citation coverage rendering, report rendering, and export remain
 separate modules with typed boundaries. Phase 4B-B1 storage records and the Phase
 4B-B2 project persistence service facade remain storage-internal and are wired
-only to the Phase 4B-C2 CLI opt-in custom-run save plus `projects`
-list/show/delete path, not to Streamlit project management or public exports.
+to the Phase 4B-C2 CLI opt-in custom-run save plus `projects` list/show/delete
+path and the Phase 4C-C1 Streamlit Custom upload metadata panel, not to project
+load/rerun, full project management, generated snapshots, copied raw inputs, or
+public exports.
 
 See [docs/architecture.md](docs/architecture.md) for the current runtime flow.
 
@@ -1765,9 +1820,10 @@ See [docs/architecture.md](docs/architecture.md) for the current runtime flow.
 The repository does not currently implement:
 
 - a full project editor or unbounded arbitrary input;
-- Streamlit project save/load behavior, CLI project load/rerun behavior, full
+- Streamlit project load/rerun behavior, CLI project load/rerun behavior, full
   project management, copied raw inputs, generated snapshots, or durable
-  user-facing run history beyond the Phase 4B-C2 CLI metadata records;
+  user-facing run history beyond the Phase 4B-C2 CLI metadata records and Phase
+  4C-C1 Streamlit metadata panel;
 - input quality scoring, upload quality diagnostics, or dataset readiness scoring;
 - full strategy recommendations, GTM strategy, localization advice, or market sizing;
 - live scraping or paid data integrations;
@@ -1835,14 +1891,14 @@ Do not describe proposed or deferred items as current capabilities.
   local persistence storage design decision context that Phase 4B-B1 now
   implements only as a minimal internal storage foundation and Phase 4B-B2 now
   wraps with an internal service facade used by the Phase 4B-C2 CLI opt-in
-  persistence path, not Streamlit project management, project load/rerun,
-  backend/API behavior, or public export behavior.
+  persistence path and Phase 4C-C1 Streamlit metadata panel, not project
+  load/rerun, backend/API behavior, or public export behavior.
 - `docs/local_project_persistence_ux_contract.md`: Phase 4B-C0 docs-only local
   project persistence UX contract planning for Streamlit or CLI exposure over
   the B1/B2 foundation; Phase 4B-C2 implements only the CLI custom-run save plus
-  `projects` list/show/delete subset, not Streamlit persistence, load/rerun,
-  generated snapshots, copied raw inputs, backend/API behavior, or public export
-  behavior.
+  `projects` list/show/delete subset, and Phase 4C-C1 implements only the
+  Streamlit Custom upload metadata panel, not load/rerun, generated snapshots,
+  copied raw inputs, backend/API behavior, or public export behavior.
 - `docs/post_c3_persistence_productization_decision.md`: Phase 4B-D0 docs-only
   post-C3 persistence/productization decision checkpoint after the C2 CLI
   persistence UX and C3 contract hardening; it compares next directions without

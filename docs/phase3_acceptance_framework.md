@@ -30,10 +30,11 @@ optional OpenAI competitor-summary provider, Markdown report output, and JSON
 schema `3c.3`. Phase 4B-B1 adds only an internal reference-only storage
 foundation, Phase 4B-B2 adds only an internal service facade over that
 foundation, Phase 4B-C0 adds only UX contract planning over that foundation,
-Phase 4B-C2 adds CLI-only opt-in persistence for completed custom runs plus
+Phase 4B-C2 adds CLI opt-in persistence for completed custom runs plus
 `projects` list/show/delete, Phase 4B-C3 adds test-only CLI persistence
-contract hardening, and Phase 4B-D0 adds docs-only decision checkpoint
-planning; none changes those report/export contracts.
+contract hardening, Phase 4B-D0 adds docs-only decision checkpoint planning,
+and Phase 4C-C1 adds Streamlit Custom upload opt-in save/list/view/delete
+metadata; none changes those report/export contracts.
 
 ## What this framework evaluates
 
@@ -310,7 +311,7 @@ This framework does not add or approve:
 - FastAPI.
 - Docker.
 - Production deployment.
-- User-facing persistence beyond the Phase 4B-C2 CLI-only opt-in custom-run save and `projects` list/show/delete boundary.
+- User-facing persistence beyond the Phase 4B-C2 CLI metadata boundary and the Phase 4C-C1 Streamlit Custom upload metadata boundary.
 - Background jobs.
 - Multi-user auth.
 - GTM strategy.
@@ -438,11 +439,12 @@ input references, normalized evidence snapshots, generated export snapshots,
 run history, safe `analysis_trace`, review states, exclusion states, retention,
 deletion, privacy, storage manifests, or schema/export impact.
 
-Do not treat the planning document as current project save/load behavior,
-Streamlit project management, CLI project commands, backend/API behavior, report
-output behavior, JSON/schema behavior, or runtime behavior. Phase 4B-B1 adds
-only the separate internal storage foundation, and Phase 4B-B2 adds only the
-internal service facade over it.
+Do not treat the planning document as current project load/rerun behavior,
+full Streamlit project management, CLI load/rerun behavior, backend/API
+behavior, report output behavior, JSON/schema behavior, or runtime behavior
+beyond the later approved C2 and C1 metadata subsets. Phase 4B-B1 adds only the
+separate internal storage foundation, and Phase 4B-B2 adds only the internal
+service facade over it.
 
 ## Relationship to Phase 4B-A3 local persistence implementation readiness
 
@@ -454,9 +456,10 @@ to be scoped, deferred, or rescoped.
 The checklist should keep future storage design, storage root policy, copied
 input policy, retained object policy, deletion behavior, schema/export impact,
 testing readiness, and documentation readiness separate from current runtime
-behavior. Do not treat it as project save/load behavior, Streamlit project
-management, CLI project commands, report output behavior, JSON/schema behavior,
-diagnostics, scoring, or runtime behavior. Phase 4B-B1 adds only the separate
+behavior. Do not treat it as project load/rerun behavior, full Streamlit
+project management, CLI load/rerun behavior, report output behavior,
+JSON/schema behavior, diagnostics, scoring, or runtime behavior beyond the
+later approved C2 and C1 metadata subsets. Phase 4B-B1 adds only the separate
 internal storage foundation, and Phase 4B-B2 adds only the internal service
 facade over it.
 
@@ -469,10 +472,11 @@ to be scoped around reference-only filesystem JSON.
 
 The decision record remains the storage-internal design rationale. Phase 4B-B1
 implements its minimal reference-only filesystem JSON foundation, and Phase
-4B-B2 implements a thin internal service facade over it, but those must not be
-treated as project save/load behavior, Streamlit project management, CLI
-project commands, report output behavior, JSON/schema behavior, diagnostics,
-scoring, backend/API behavior, or production runtime.
+4B-B2 implements a thin internal service facade over it. Later C2 and C1
+metadata surfaces wrap that foundation, but they must not be treated as project
+load/rerun behavior, full Streamlit project management, CLI load/rerun behavior,
+report output behavior, JSON/schema behavior, diagnostics, scoring, backend/API
+behavior, or production runtime.
 
 ## Relationship to Phase 4B-C0 local project persistence UX contract
 
@@ -480,9 +484,10 @@ Phase 4B-C0 defines the local project persistence UX contract in
 `docs/local_project_persistence_ux_contract.md`. Use it when reviewing future
 Streamlit or CLI persistence UX proposals over the Phase 4B-B1/B2 foundation.
 
-The UX contract remains docs-only planning. Phase 4B-C2 implements only the
-CLI `projects` list/show/delete subset plus opt-in custom-run saving. Do not
-treat it as Streamlit project save/load behavior, CLI load/rerun, durable
+The UX contract began as docs-only planning. Phase 4B-C2 implements only the
+CLI `projects` list/show/delete subset plus opt-in custom-run saving, and Phase
+4C-C1 implements only the Streamlit Custom upload metadata panel. Do not treat
+those subsets as Streamlit project load/rerun behavior, CLI load/rerun, durable
 generated snapshot management, copied raw inputs, report output behavior,
 JSON/schema behavior, backend/API behavior, or broader runtime behavior.
 
@@ -493,7 +498,7 @@ in `docs/post_c3_persistence_productization_decision.md`. Use it when reviewing
 future persistence or productionization proposals after the C2 CLI persistence
 UX and C3 contract hardening.
 
-Do not treat D0 as runtime scoring, diagnostics, Streamlit persistence, CLI
+Do not treat D0 as runtime scoring, diagnostics, Streamlit load/rerun, CLI
 load/rerun behavior, generated snapshot retention, copied raw input retention,
 backend/API behavior, source connector behavior, deployment behavior, report
 output behavior, JSON/schema behavior, or implementation approval.

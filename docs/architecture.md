@@ -25,15 +25,17 @@ boundaries, and clear failure behavior. The current runtime includes:
   `executive_snapshot`, `evidence_audit`, and `source_register`.
 - Mock-default provider behavior, with optional OpenAI limited to competitor
   summary generation.
-- CLI-only opt-in persistence for completed `custom` runs through
+- CLI opt-in persistence for completed `custom` runs through
   `--save-project --project-storage-root <path>` plus `projects`
   list/show/delete over that explicit root.
+- Streamlit Custom upload opt-in local project records for completed runs:
+  explicit-root save/list/view/delete of display-safe metadata only.
 
 The Phase 4B-B1 storage foundation and Phase 4B-B2 project service are internal
-infrastructure behind the C2 CLI persistence path. They are not Streamlit
-persistence, project load/rerun, generated snapshot retention, copied raw input
-retention, backend/API behavior, report output changes, or public JSON schema
-changes.
+infrastructure behind the C2 CLI persistence path and C1 Streamlit Custom
+upload metadata panel. They are not project load/rerun, generated snapshot
+retention, copied raw input retention, backend/API behavior, report output
+changes, or public JSON schema changes.
 
 ## Planning artifacts (not runtime nodes)
 
@@ -45,7 +47,7 @@ approved slice needs them.
 | --- | --- | --- |
 | Manual packet and acceptance planning | [docs/phase3_planning.md](phase3_planning.md), [docs/research_packet_format.md](research_packet_format.md), [docs/research_packet_workflow.md](research_packet_workflow.md), [docs/manual_research_packet_showcase.md](manual_research_packet_showcase.md), [docs/phase3_acceptance_framework.md](phase3_acceptance_framework.md) | Planning/template/review context only; no packet import, parsing, scoring, diagnostics, or runtime acceptance scoring. |
 | Source intake and source-family planning | [docs/source_intake_planning_index.md](source_intake_planning_index.md), [docs/source_candidate_lifecycle_evidence_review_planning.md](source_candidate_lifecycle_evidence_review_planning.md), [docs/assisted_manual_source_intake_review_workbench_planning.md](assisted_manual_source_intake_review_workbench_planning.md) | Compact source-intake entry point plus Phase 4C-B1 candidate-to-evidence review planning and Phase 4C-B2 assisted manual workbench planning; detailed source-family docs remain deep-dive references and do not add connectors, crawlers, URL fetching/validation, source scoring, runtime workbenches, candidate registries, review queues, or source freshness tracking. |
-| Persistence/productization planning | [docs/post_c3_persistence_productization_decision.md](post_c3_persistence_productization_decision.md) | Compact checkpoint after C2/C3; describes unapproved future directions without adding Streamlit persistence, CLI load/rerun, backend/API behavior, deployment, or schema changes. |
+| Persistence/productization planning | [docs/post_c3_persistence_productization_decision.md](post_c3_persistence_productization_decision.md) | Compact checkpoint after C2/C3; now superseded only for the narrow approved C1 Streamlit metadata panel while broader load/rerun, generated snapshots, backend/API behavior, deployment, and schema changes remain unapproved. |
 | Backend/API boundary planning | [docs/backend_api_boundary_planning.md](backend_api_boundary_planning.md) | Phase 4C-A3 planning context only; describes a future service-wrapper boundary without adding FastAPI, Docker, auth, routes, concrete API endpoints, deployment, schema changes, or runtime behavior. |
 
 Phase 4C-A3 is a docs-only backend/API boundary planning slice. It keeps the
@@ -90,6 +92,7 @@ flowchart TD
     TRAILSUI --> CUSTOMAPI["run_custom_analysis"]
     TRAILSCLI --> CUSTOMAPI
     CUSTOM --> CUSTOMAPI["run_custom_analysis"]
+    CUSTOM -->|"completed run + explicit root"| UIPERSIST["Streamlit optional local project records"]
     SAMPLEAPI --> LOAD["Shared load and context validation"]
     CUSTOMAPI --> LOAD
     LOAD --> NORM["Normalize and assign cmp-* / fb-* IDs"]
@@ -133,6 +136,7 @@ flowchart TD
     SOURCE --> JSON
     REPORT --> UI
     JSON --> UI
+    UIPERSIST --> PERSIST
     REPORT --> CLI
     JSON --> CLI
     CLI -->|"custom --save-project + explicit root"| PERSIST["ProjectPersistenceService"]
@@ -186,8 +190,12 @@ flowchart TD
     `executive_snapshot`, `evidence_audit`, `source_register`, and optional
     competitor and feedback source metadata.
 15. Streamlit displays the snapshot, matrix, analysis, recommendation candidates,
-    evidence audit, source register, and download controls; the CLI writes the
-    same Markdown and JSON strings to the requested output paths.
+    evidence audit, source register, and download controls; in Custom upload
+    mode, a completed run can also be saved/listed/viewed/deleted as
+    display-safe local project metadata under an explicit storage root. The
+    CLI writes the same Markdown and JSON strings to requested output paths and
+    can also use its C2 explicit-root persistence commands for completed
+    custom runs.
 
 ## Module responsibilities
 
@@ -206,10 +214,10 @@ flowchart TD
 | `analysis/report.py` | Render cited Markdown from validated domain objects, including evidence audit and source register sections |
 | `analysis/export.py` | Build the explicit schema-versioned JSON export, including structured analysis trace, executive snapshot, evidence-audit rows, and source-register rows from validated outputs |
 | `storage/` | Store internal reference-only filesystem JSON project manifests and run records under an explicit local root; not part of Markdown or public JSON export |
-| `services/projects.py` | Provide the project persistence service facade over `storage/` for manifest and run-record CRUD; wired only to the Phase 4B-C2 CLI opt-in save/list/show/delete path and not part of Markdown or public JSON export |
+| `services/projects.py` | Provide the project persistence service facade over `storage/` for manifest and run-record CRUD; wired to the Phase 4B-C2 CLI opt-in path and Phase 4C-C1 Streamlit Custom upload metadata panel, and not part of Markdown or public JSON export |
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
 | `examples.py` | Define the small checked-in example-pack registry, stable CLI IDs, and shared-service routing |
-| `ui/streamlit_app.py` | Select example/custom input mode, expose custom upload starter template downloads, collect uploads, and display or download results |
+| `ui/streamlit_app.py` | Select example/custom input mode, expose custom upload starter template downloads, collect uploads, display/download results, and optionally save/list/view/delete display-safe local project records for completed Custom upload runs under an explicit storage root |
 | `cli.py` | Parse non-interactive sample/custom commands, named example-pack list/run commands, and the Phase 4B-C2 opt-in `custom --save-project` plus `projects list/show/delete` commands over the shared service and project persistence facade |
 
 Domain and analysis modules do not import Streamlit or CLI code. Streamlit and
@@ -310,8 +318,10 @@ confirmation that storage records do not change public JSON schema `3c.3`. The
 internal project persistence service has offline boundary tests for facade CRUD,
 reference-only input metadata, safe run metadata, typed storage-error
 propagation, public export/report isolation, and Streamlit/CLI independence. The
-OpenAI adapter uses fake clients in tests. Streamlit smoke tests
-exercise the Hades and Trails example-pack selector paths, custom upload mode,
+OpenAI adapter uses fake clients in tests. Streamlit local persistence tests
+cover C1 display-safe metadata save/list/detail/delete behavior, explicit-root
+handling, public export isolation, and no raw upload or snapshot retention.
+Streamlit smoke tests exercise the Hades and Trails example-pack selector paths, custom upload mode,
 custom context fields, malformed uploads, the matrix display, the executive
 snapshot section, the opportunities/risks section, the recommendation-candidates
 section, the evidence audit section, the source register section, no-candidate
@@ -327,9 +337,10 @@ key handling, SDK dependencies, network behavior, URL fetching/validation, sourc
 freshness tracking, source scoring, source ranking, source compliance automation,
 candidate registries, runtime review queues, input quality scoring, upload
 diagnostics, validation scoring, acceptance scoring, dataset readiness scoring,
-packet import/parsing/validation, full project creation forms, Streamlit project
-persistence, CLI project load/rerun, full project management, durable generated
-snapshot management, copied raw input retention, full strategy recommendations,
+packet import/parsing/validation, full project creation forms, Streamlit
+load/rerun or full project management beyond the C1 metadata panel, CLI
+project load/rerun, full project management, durable generated snapshot
+management, copied raw input retention, full strategy recommendations,
 GTM strategy, localization advice, market sizing, a vector database, LangGraph,
 LangChain, LlamaIndex, FastAPI, Docker, background jobs, multi-user
 authentication, or production deployment.

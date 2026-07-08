@@ -17,14 +17,17 @@ Phase 4B-B1 later implemented the separately approved subset of this decision:
 a minimal internal reference-only filesystem JSON storage foundation. Phase
 4B-B2 later added only an internal project persistence service facade over that
 foundation. Phase 4B-C0 later plans only the future user-facing UX contract over
-that foundation. Phase 4B-C2 later adds the first narrow CLI-only opt-in project
-persistence UX over that foundation. The current user-facing runtime remains
-bounded, offline, manually supplied, and mock-default. It still runs through the
-existing Streamlit and CLI analysis paths over the shared analysis service; only
-CLI `custom --save-project --project-storage-root <path>` and `projects`
-list/show/delete expose local storage records. There are no Streamlit project
-save/load controls, no project load/rerun behavior, no copied raw inputs, and no
-generated export snapshots. The current public JSON schema remains `3c.3`.
+that foundation. Phase 4B-C2 later adds the first narrow CLI opt-in project
+persistence UX over that foundation, and Phase 4C-C1 later adds the first narrow
+Streamlit Custom upload metadata panel over the same service. The current
+user-facing runtime remains bounded, offline, manually supplied, and
+mock-default. It still runs through the existing Streamlit and CLI analysis
+paths over the shared analysis service; CLI `custom --save-project
+--project-storage-root <path>` plus `projects` list/show/delete and the
+Streamlit Custom upload explicit-root save/list/view/delete metadata panel
+expose local storage records. There is no project load/rerun behavior, no full
+project management, no copied raw inputs, and no generated export snapshots. The
+current public JSON schema remains `3c.3`.
 
 ## Decision summary
 
@@ -36,9 +39,10 @@ implementation approval. Phase 4B-B1 later provided that explicit approval only
 for the minimal internal `storage/` foundation. Phase 4B-B2 later provided
 explicit approval only for a thin internal `services/projects.py` facade over
 that foundation. Phase 4B-C0 provides only docs-only UX contract planning over
-that foundation. These slices did not approve save/load behavior, Streamlit
-controls, CLI commands, copied raw inputs, generated export snapshots, or
-export/schema changes.
+that foundation. Those early slices did not approve save/load behavior,
+Streamlit controls, CLI commands, copied raw inputs, generated export snapshots,
+or export/schema changes. Phase 4B-C2 and Phase 4C-C1 later approved only the
+narrow CLI and Streamlit metadata surfaces described above.
 
 | Option | Fit for first future slice | Main benefit | Main risk | Decision |
 | --- | --- | --- | --- | --- |
@@ -367,10 +371,11 @@ docs in the same branch. At minimum, review:
   persistence UX slices;
 - `docs/sample_report.md` only if report output changes.
 
-Documentation must not claim Streamlit/CLI project persistence, project
-save/load behavior, project management UI, CLI project commands, copied raw
-input retention, durable user-facing run history, backend/API behavior,
-deployment, or schema/export changes until those capabilities actually ship.
+Documentation may describe the approved C2 CLI and C1 Streamlit metadata
+surfaces, but it must not claim project load/rerun behavior, full project
+management UI, copied raw input retention, generated snapshot retention,
+backend/API behavior, deployment, or schema/export changes until those
+capabilities actually ship.
 
 ## Approval outcome
 
@@ -383,11 +388,11 @@ storage implementation in Phase 4B-A4; Phase 4B-B1 was separately approved later
 for the minimal internal foundation only, and Phase 4B-B2 was separately
 approved later for the internal service facade only.
 
-The recommended future implementation should stay reference-only, filesystem
-JSON, storage-internal, local single-user, and wrapped around the existing
-analysis service. Broader project management, copied input retention, review
-workflow, source connector, backend/API, Streamlit manager, CLI `projects`
-commands, or public export changes need their own approval gates.
+The implemented foundation and metadata surfaces stay reference-only,
+filesystem JSON, storage-internal, local single-user, and wrapped around the
+existing analysis service. Broader project management, copied input retention,
+review workflow, source connector, backend/API behavior, Streamlit load/rerun,
+CLI load/rerun, or public export changes need their own approval gates.
 
 ## Explicit non-goals
 

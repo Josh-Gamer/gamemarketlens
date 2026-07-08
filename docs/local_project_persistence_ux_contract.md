@@ -2,20 +2,22 @@
 
 ## Purpose and status
 
-This document is the Phase 4B-C0 docs-only planning slice for future
+This document began as the Phase 4B-C0 docs-only planning slice for future
 user-facing local project persistence UX contracts.
 
-It defines how a future separately approved Streamlit or CLI layer could safely
-expose local project persistence after Phase 4B-B1 internal storage and Phase
-4B-B2 internal service facade work. It does not wire that foundation into
-Streamlit or CLI.
+It defined how a future separately approved Streamlit or CLI layer could
+safely expose local project persistence after Phase 4B-B1 internal storage and
+Phase 4B-B2 internal service facade work. Phase 4B-C2 later implemented the
+first narrow CLI subset. Phase 4C-C1 later implemented the first narrow
+Streamlit subset: Custom upload-only, explicit-root save/list/view/delete
+metadata for completed runs.
 
-This slice does not add Streamlit project save/load, CLI project commands,
-project manager UI, backend/API behavior, report changes, Markdown output
+C0 itself did not add runtime behavior. C1 now adds only the approved
+Streamlit metadata surface and still does not add project load/rerun, full
+project management, backend/API behavior, report changes, Markdown output
 changes, JSON export shape changes, JSON schema changes, generated export
 snapshots, copied raw inputs, source connectors, crawler behavior, deployment,
-or tags. It does not change Python source, tests, providers, analyzers, example
-packs, upload templates, screenshots, or runtime behavior.
+or tags.
 
 The current runtime remains bounded, offline, manually supplied, mock-default,
 and based on the existing Streamlit and CLI paths. The current public JSON
@@ -34,10 +36,11 @@ user-facing run history, generated export snapshot management, or public export
 behavior.
 
 Phase 4B-C0 plans the future UX contract over that foundation. It answers what
-future Streamlit and CLI surfaces should and should not expose, but it does not
-implement those surfaces. Phase 4B-C2 later implements only the first narrow
-CLI subset of this contract: explicit custom-run saving plus `projects`
-list/show/delete over an explicit storage root.
+future Streamlit and CLI surfaces should and should not expose. Phase 4B-C2
+later implements only the first narrow CLI subset of this contract: explicit
+custom-run saving plus `projects` list/show/delete over an explicit storage
+root. Phase 4C-C1 later implements only the first narrow Streamlit subset:
+explicit-root Custom upload save/list/view/delete metadata for completed runs.
 
 ## Relationship to Phase 4B-D0
 
@@ -46,10 +49,11 @@ records the post-C3 state after the C2 CLI persistence UX and C3 contract
 hardening. Use D0 before proposing further Streamlit or CLI persistence UX
 work so the next step remains a separate planning or implementation decision.
 
-D0 does not change the meaning of this C0 contract and does not broaden the C2
-CLI-only runtime surface. It does not approve Streamlit persistence, CLI
-load/rerun, generated snapshots, copied raw inputs, backend/API behavior,
-source connectors, deployment, or schema changes.
+D0 does not change the meaning of this C0 contract. Its recommendation not to
+proceed directly to runtime implementation is now superseded only for the
+explicitly approved narrow C1 Streamlit metadata slice. D0 still does not
+approve Streamlit load/rerun, CLI load/rerun, generated snapshots, copied raw
+inputs, backend/API behavior, source connectors, deployment, or schema changes.
 
 ## Current baseline
 
@@ -67,35 +71,44 @@ Current user-facing behavior supports:
 - Mock-default provider behavior and optional OpenAI behavior limited to
   competitor-summary generation.
 
-Current user-facing behavior includes only a narrow CLI persistence subset
-added after this C0 planning slice: `custom --save-project --project-storage-root
-<path>` stores display-safe project/run metadata for completed custom runs, and
-`projects list`, `projects show`, and `projects delete` inspect or remove those
-records with the same explicit root. Streamlit does not save, list, load, edit,
-or delete projects. The app does not load or rerun saved projects, maintain
-generated export snapshots, copy raw input files, or expose B1/B2 storage
-records as report or public JSON fields.
+Current user-facing behavior includes two narrow persistence metadata surfaces
+added after this C0 planning slice. CLI C2: `custom --save-project
+--project-storage-root <path>` stores display-safe project/run metadata for
+completed custom runs, and `projects list`, `projects show`, and `projects
+delete` inspect or remove those records with the same explicit root. Streamlit
+C1: Custom upload mode shows an optional local project records panel that can
+save a completed run, list saved records, view display-safe details, and delete
+a storage-owned project record under an explicit root. The app does not load or
+rerun saved projects, maintain generated export snapshots, copy raw input
+files, or expose B1/B2 storage records as report or public JSON fields.
 
 `source_register` remains supplied-source metadata grouping, not scoring.
 `evidence_audit` remains citation coverage, not diagnostics or readiness
 scoring. `analysis_trace` remains safe reproducibility metadata, not evidence.
 Project context remains user-supplied scope, not observed market fact.
 
-## Future Streamlit UX contract candidates
+## Streamlit UX contract
 
-A future separately approved Streamlit persistence slice could consider:
+Phase 4C-C1 implements this narrow Streamlit subset:
 
-- A local project picker or project list that shows display-safe project
-  metadata, such as title, updated timestamp, and safe run count.
-- A save-current-project action that records project metadata, user-supplied
-  context, and reference-only input metadata through the B2 service boundary.
+- A Custom upload-only optional local project records panel.
+- An explicit local project storage root; no hidden default root.
+- A save-current-run action that records project metadata, user-supplied
+  context, browser-upload display labels, input kinds, and safe run metadata
+  through the B2 service boundary.
+- A project list showing display-safe project metadata such as ID, title,
+  updated timestamp, and safe run count.
+- A display-safe detail view for project context, input labels/kinds, and safe
+  run metadata.
+- A delete-project action that removes storage-owned records and explains that
+  original uploaded files are not deleted in the reference-only design.
+
+A future separately approved broader Streamlit persistence slice could consider:
+
 - A load-project action that restores project metadata and input references for
   review before any rerun.
-- A run list for a selected project if run-list behavior is explicitly approved.
-- A delete-project action that explains what storage-owned records will be
-  deleted and that original user input files are not deleted in a
-  reference-only design.
-- A delete-run action if run deletion is explicitly approved.
+- A run list or delete-run action beyond the minimal C1 latest-run detail if
+  run-list or run-deletion behavior is explicitly approved.
 - Missing-input-reference messaging that shows display-safe labels and recovery
   actions instead of private absolute paths.
 
@@ -115,28 +128,35 @@ Future Streamlit UX must not expose the following without later approval:
 - Credentials, `.env` values, tokens, cookies, private paths, raw provider
   payloads, or full prompts.
 
-## Future CLI UX contract candidates
+## CLI UX contract
 
-A future separately approved CLI persistence slice could consider:
+Phase 4B-C2 implements this narrow CLI subset:
 
+- `custom --save-project --project-storage-root <path>` for explicit opt-in
+  metadata persistence after a completed custom run.
 - `projects list` for display-safe project metadata.
 - `projects show <id>` for display-safe project details, input-reference labels,
   and safe run metadata.
 - `projects delete <id>` for deterministic project deletion under the approved
   local storage root.
+
+C2 preserves existing `examples`, `sample`, and `custom` behavior unless the
+user opts in to saving a completed custom run.
+
+A future separately approved CLI persistence slice could consider:
+
 - `projects runs list <id>` if run listing is explicitly approved.
+- Project load or rerun commands after missing-input-reference behavior and
+  rerun semantics are scoped.
+- Generated snapshot management, full project editing, input-copy management,
+  or review-state management if each behavior is separately approved.
 
-The first CLI persistence UX should preserve existing `examples`, `sample`, and
-`custom` commands unless a later approved slice explicitly changes them.
+Those future behaviors carry higher risk because they can blur current runtime
+inputs, storage-owned records, public exports, and user-owned raw files.
 
-Defer `projects run`, generated snapshot management, full project editing,
-input-copy management, and review-state management unless separately approved.
-Those behaviors carry higher risk because they can blur current runtime inputs,
-storage-owned records, public exports, and user-owned raw files.
-
-CLI errors should be path-safe and actionable. They should name the affected
-project or display label and explain the recovery action without printing
-private absolute paths in public surfaces.
+CLI errors should remain path-safe and actionable. They should name the
+affected project or display label and explain the recovery action without
+printing private absolute paths in public surfaces.
 
 ## Project and run lifecycle contract
 
@@ -282,20 +302,23 @@ the same branch. At minimum, review:
 - `docs/sample_report.md` if report output changes.
 
 Documentation must keep current behavior separate from future behavior. It may
-describe the Phase 4B-C2 CLI-only opt-in custom-run save and `projects`
-list/show/delete behavior, but must not say Streamlit can save/load projects,
-that CLI load/rerun exists, that durable generated snapshots are retained, that
-raw inputs are copied, or that public JSON schema changed.
+describe the Phase 4B-C2 CLI opt-in custom-run save and `projects`
+list/show/delete behavior plus the Phase 4C-C1 Streamlit Custom upload
+save/list/view/delete metadata panel, but must not say Streamlit can load/rerun
+projects, that CLI load/rerun exists, that durable generated snapshots are
+retained, that raw inputs are copied, or that public JSON schema changed.
 
 ## Approval decision
 
-Suggested decision: `Accept for UX contract planning only`.
+Original C0 decision: `Accept for UX contract planning only`.
 
-Phase 4B-C0 is suitable as planning context for future Streamlit or CLI local
-project persistence UX. It does not approve user-facing persistence
-implementation.
+Phase 4B-C0 remains planning context for Streamlit or CLI local project
+persistence UX. Phase 4B-C2 and Phase 4C-C1 are the separately approved
+implemented subsets. C1 approves only Streamlit Custom upload
+save/list/view/delete metadata and does not approve load/rerun, generated
+snapshots, copied raw inputs, backend/API behavior, or schema changes.
 
-Future Streamlit or CLI persistence requires separate explicit approval with:
+Future persistence beyond C1/C2 requires separate explicit approval with:
 
 - Bounded runtime scope.
 - Offline tests.
@@ -312,10 +335,9 @@ Phase 4B-C0 does not add or approve:
 - Runtime behavior changes.
 - Python source changes.
 - Tests.
-- Streamlit project save/load.
-- Streamlit project picker.
-- Streamlit project manager UI.
-- CLI `projects` commands.
+- Streamlit project load/rerun.
+- Streamlit full project manager UI beyond the C1 metadata panel.
+- CLI project load/rerun beyond existing C2 commands.
 - Project save/load UX.
 - Durable user-facing run history.
 - Generated Markdown snapshots.

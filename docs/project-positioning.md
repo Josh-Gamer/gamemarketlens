@@ -77,11 +77,12 @@ references for future approved slices only.
   source scoring, packet import, provider expansion, or analyzer changes.
 - Productization discipline: Phase 4B-B1/B2 provide internal reference-only
   storage/service boundaries, Phase 4B-C2 exposes only CLI-first opt-in
-  custom-run persistence plus `projects` list/show/delete, Phase 4C-A3 records
-  only future backend/API service-wrapper planning, Phase 4C-A4 polishes the
-  reviewer/demo narrative, and Phase 4C-B1 defines source-candidate lifecycle
-  planning without changing runtime behavior or approving
-  deferred capabilities.
+  custom-run persistence plus `projects` list/show/delete, Phase 4C-C1 exposes
+  only Streamlit Custom upload explicit-root save/list/view/delete metadata,
+  Phase 4C-A3 records only future backend/API service-wrapper planning, Phase
+  4C-A4 polishes the reviewer/demo narrative, and Phase 4C-B1 defines
+  source-candidate lifecycle planning without changing runtime behavior or
+  approving deferred capabilities.
 
 ## Productization direction
 
@@ -97,9 +98,9 @@ The compact planning entry points are the
 [post-C3 persistence/productization decision checkpoint](post_c3_persistence_productization_decision.md).
 Detailed planning docs stay available for future approved deep dives; they do not
 approve collectors, Steam/SteamDB/API/SteamKit support, API key handling, SDK
-dependencies, network behavior, Streamlit persistence, CLI load/rerun,
-backend/API runtime behavior, deployment, schema changes, or runtime
-implementation. Phase 4C-A3 records only the future service-wrapper boundary
+dependencies, network behavior, Streamlit load/rerun or broader persistence,
+CLI load/rerun, backend/API runtime behavior, deployment, schema changes, or
+runtime implementation. Phase 4C-A3 records only the future service-wrapper boundary
 for possible backend/API work; Phase 4C-A4 only clarifies reviewer/demo
 positioning over the current surface.
 

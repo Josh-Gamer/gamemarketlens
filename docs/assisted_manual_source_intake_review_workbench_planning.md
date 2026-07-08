@@ -204,8 +204,8 @@ Phase 4C-B2 does not implement or approve:
 - Dataset readiness scoring.
 - Backend/API runtime.
 - FastAPI, Docker, auth, routes, endpoints, or API schemas.
-- Streamlit persistence.
-- CLI load/rerun.
+- Streamlit load/rerun or broader persistence beyond the C1 metadata panel.
+- CLI load/rerun beyond the C2 metadata commands.
 - Generated snapshot retention.
 - Copied raw input retention.
 - Provider expansion.

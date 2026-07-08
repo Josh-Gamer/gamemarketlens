@@ -58,7 +58,8 @@ planning path: an internal reference-only filesystem JSON storage foundation
 with explicit-root manifest/run records and no Streamlit/CLI save/load behavior.
 Phase 4B-B2 later adds only an internal project persistence service facade over
 that foundation. Phase 4B-C2 later adds the first narrow CLI-only opt-in
-project persistence UX over that foundation without Streamlit persistence,
+project persistence UX over that foundation, and Phase 4C-C1 later adds the
+first narrow Streamlit Custom upload metadata panel. Neither surface adds
 load/rerun behavior, generated snapshots, copied raw inputs, or public
 Markdown/JSON export changes.
 
@@ -91,11 +92,14 @@ Current runtime behavior still supports:
 - Mock-default provider behavior and optional OpenAI behavior limited to
   competitor-summary generation.
 
-The current UI and CLI do not persist projects, expose a full project editor,
-save project records, load prior projects, maintain user-facing run history,
-manage review states, or store source-candidate material. Phase 4B-B1 adds only
-an internal storage foundation for code/tests, and Phase 4B-B2 adds only an
-internal service facade over that foundation.
+The current UI and CLI expose only narrow metadata persistence: C2 CLI
+completed-custom-run save/list/show/delete over an explicit root and C1
+Streamlit Custom upload save/list/view/delete metadata over an explicit root.
+They do not load prior projects, rerun saved projects, expose a full project
+editor, maintain generated snapshot history, manage review states, copy raw
+inputs, or store source-candidate material. Phase 4B-B1 adds only an internal
+storage foundation for code/tests, and Phase 4B-B2 adds only an internal service
+facade over that foundation.
 
 ## Future local single-user persistence intent
 
