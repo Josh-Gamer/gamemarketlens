@@ -1770,8 +1770,9 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   tag has been created, moved, deleted, recreated, or pushed;
   `v0.5-portfolio-demo` was not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-- Phase 4C-B2 added locally as docs-only Assisted Manual Source Intake / Review
-  Workbench Planning. It adds
+- Phase 4C-B2 completed on 2026-07-08 in branch
+  `codex/phase-4c-b2-assisted-manual-workbench` as docs-only Assisted Manual
+  Source Intake / Review Workbench Planning. It adds
   `docs/assisted_manual_source_intake_review_workbench_planning.md` and
   clarifies a future assisted manual workbench concept for organizing source
   candidates before any human conversion into the current competitor CSV or
@@ -1785,15 +1786,26 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   behavior, storage behavior, source connector/crawler behavior, backend/API
   behavior, deployment behavior, persistence behavior, generated snapshot
   retention, copied raw input retention, or tag behavior. Current JSON schema
-  remains `3c.3`; mock remains the default. Merge, push,
-  and tag status should be recorded only after those actions occur.
+  remains `3c.3`; mock remains the default. Phase 4C-B2 implementation/docs
+  commit: `12cfe59d5f3859cad3d509ef5c83ca37e9e54f8b`. Phase 4C-B2 has
+  been fast-forward merged into `main`; merge result:
+  `Updating 504313e..12cfe59` / `Fast-forward`. First push output:
+  `To https://github.com/Josh-Gamer/game-market-intelligence-agent.git` /
+  `504313e..12cfe59  main -> main`. After the first push and fetch, local
+  `main`, local `origin/main`, and remote `origin/main` all pointed to
+  `12cfe59d5f3859cad3d509ef5c83ca37e9e54f8b`. No source connector has been
+  approved or implemented. No backend/API runtime behavior was implemented. B2
+  approves no runtime implementation slice unless explicitly approved later. No
+  Phase 4C-B2 tag has been created, moved, deleted, recreated, or pushed;
+  `v0.5-portfolio-demo` was not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Current approved next slice
 
-Phase 4C-B2 is the current local docs-only planning slice after B1. It defines
-only a future assisted manual source intake / review workbench concept for
-organizing source candidate notes/cards before any human conversion into the
-current competitor CSV or feedback TXT/CSV paths.
+Phase 4C-B2 is complete as a docs-only Assisted Manual Source Intake / Review
+Workbench Planning slice after B1. It defines only a future assisted manual
+source intake / review workbench concept for organizing source candidate
+notes/cards before any human conversion into the current competitor CSV or
+feedback TXT/CSV paths.
 
 No runtime implementation slice is currently approved after Phase 4C-B2 unless
 explicitly approved later. Source candidates are not accepted evidence. Accepted
