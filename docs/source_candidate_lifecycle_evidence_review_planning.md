@@ -15,6 +15,9 @@ backend/API behavior, deployment behavior, or tags.
 Phase 4C-B1 follows the Phase 4C-B0 Source Intake / Evidence Review Layer
 productization decision checkpoint. B0 selected this area as the next planning
 track; B1 narrows that track to the candidate-to-evidence review boundary.
+Phase 4C-B2 builds on this boundary with docs-only Assisted Manual Source Intake
+/ Review Workbench Planning. B2 does not change the B1 accepted-evidence rule or
+approve runtime implementation.
 
 ## Current baseline
 
@@ -183,6 +186,22 @@ conditions hold:
 Until that happens, the material remains a source candidate or analyst note, not
 accepted evidence.
 
+## Forward reference: assisted manual workbench planning
+
+Phase 4C-B2 is documented in
+`docs/assisted_manual_source_intake_review_workbench_planning.md`.
+
+B2 describes a future assisted manual workbench concept for organizing source
+candidate notes/cards, provenance context, boundary / reuse / quote notes,
+planning-only review states, mapping decisions, and exclusion / deferral
+reasons.
+
+That concept is not a runtime workflow, UI state machine, persistence model,
+candidate registry, review queue, enum, validator, scoring system, report
+section, or JSON export contract. It does not let candidate material bypass the
+current competitor CSV or feedback TXT/CSV paths, and it does not make approval
+for mapping equivalent to accepted evidence.
+
 ## Explicit non-goals
 
 Phase 4C-B1 does not implement or approve:
@@ -222,3 +241,6 @@ Docs that cite Phase 4C-B1 should preserve these facts:
 8. No runtime connector, crawler, URL fetching, backend/API runtime, persistence
    expansion, provider expansion, analyzer change, schema change, or tag action
    is approved.
+9. Phase 4C-B2 assisted manual workbench planning may organize candidates before
+   manual mapping, but it does not create accepted evidence, runtime workbench
+   behavior, candidate-card schema, report sections, or JSON export fields.

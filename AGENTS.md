@@ -116,6 +116,15 @@ URL fetching/validation, source freshness tracking, source scoring, backend/API
 runtime, persistence expansion, schema changes, provider expansion, analyzer
 changes, Markdown report output changes, public JSON export changes, runtime
 implementation, or tag actions.
+Phase 4C-B2 is limited to docs-only Assisted Manual Source Intake / Review
+Workbench Planning. It defines a future assisted manual source intake / review
+workbench concept for organizing source candidates before human mapping into
+the current competitor CSV or feedback TXT/CSV paths. It does not change runtime
+behavior, implement a workbench, candidate registry, review queue, persistence
+layer, source collection, connectors, crawlers, URL fetching/validation, source
+freshness tracking, source scoring, backend/API runtime, schema changes,
+provider expansion, analyzer changes, Markdown report output changes, public
+JSON export changes, runtime implementation, or tag actions.
 
 ## Historical proposed MVP planning
 
@@ -1761,22 +1770,39 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   tag has been created, moved, deleted, recreated, or pushed;
   `v0.5-portfolio-demo` was not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- Phase 4C-B2 added locally as docs-only Assisted Manual Source Intake / Review
+  Workbench Planning. It adds
+  `docs/assisted_manual_source_intake_review_workbench_planning.md` and
+  clarifies a future assisted manual workbench concept for organizing source
+  candidates before any human conversion into the current competitor CSV or
+  feedback TXT/CSV paths. It preserves the B1 boundary: source candidates are
+  not accepted evidence, accepted evidence still means normalized `cmp-*` /
+  `fb-*` evidence, review states are planning-only vocabulary, approval for
+  mapping is not evidence acceptance, and current `source_register` and
+  `evidence_audit` meanings remain unchanged. It changes no runtime behavior,
+  Python source, tests, dependencies, CLI behavior, Streamlit behavior, Markdown
+  report output, public JSON export shape/schema, provider behavior, analyzer
+  behavior, storage behavior, source connector/crawler behavior, backend/API
+  behavior, deployment behavior, persistence behavior, generated snapshot
+  retention, copied raw input retention, or tag behavior. Current JSON schema
+  remains `3c.3`; mock remains the default. Merge, push,
+  and tag status should be recorded only after those actions occur.
+
 ## Current approved next slice
 
-Phase 4C-B1 is completed as a docs-only Source Candidate Lifecycle / Evidence
-Review Planning slice after B0. It defines only the conceptual lifecycle from
-source candidate, to provenance captured, to compliance / boundary check, to
-planning-only human review state, to excluded / deferred / approved mapping, to
-competitor / feedback evidence path, to accepted `cmp-*` / `fb-*` evidence, to
-current analysis / report / export.
+Phase 4C-B2 is the current local docs-only planning slice after B1. It defines
+only a future assisted manual source intake / review workbench concept for
+organizing source candidate notes/cards before any human conversion into the
+current competitor CSV or feedback TXT/CSV paths.
 
-No runtime implementation slice is currently approved after Phase 4C-B1 unless
+No runtime implementation slice is currently approved after Phase 4C-B2 unless
 explicitly approved later. Source candidates are not accepted evidence. Accepted
 evidence still means normalized current-pipeline `cmp-*` / `fb-*` evidence.
-Human review state is not a runtime enum, schema field, UI state, database
-record, or scoring system. Candidate mapping remains manual / planning-level
-only, and current `source_register` and `evidence_audit` meanings remain
-unchanged.
+Human review state and workbench review decisions are not runtime enums, schema
+fields, UI states, database records, source scores, validation scores,
+acceptance scores, or dataset readiness signals. Candidate mapping remains
+manual / planning-level only, approval for mapping is not accepted evidence, and
+current `source_register` and `evidence_audit` meanings remain unchanged.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
 Hades/Trails example packs, custom competitor CSV and feedback TXT/CSV, optional
@@ -1788,8 +1814,9 @@ Future runtime or implementation work must be scoped and explicitly approved
 before code changes begin. Route 3 / D3 / 4C restrictions remain intact beyond
 the 4C-A0/4C-A2 pre-approval path, the 4C-A3 backend/API planning boundary,
 the 4C-A4 docs-only reviewer/demo polish slice, the 4C-B0 docs-only Source
-Intake / Evidence Review Layer decision checkpoint, and the 4C-B1 docs-only
-source-candidate lifecycle planning slice:
+Intake / Evidence Review Layer decision checkpoint, the 4C-B1 docs-only
+source-candidate lifecycle planning slice, and the 4C-B2 docs-only assisted
+manual source intake / review workbench planning slice:
 do not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI, Docker,
 live scraping, crawler execution, source adapters, source connectors, SteamDB
 support, third-party source support, official Steam API support, SteamKit

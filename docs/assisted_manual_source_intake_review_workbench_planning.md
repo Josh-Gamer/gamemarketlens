@@ -1,0 +1,228 @@
+# Assisted manual source intake / review workbench planning
+
+## Purpose and status
+
+This document is Phase 4C-B2: Assisted Manual Source Intake / Review Workbench
+Planning.
+
+It is docs-only product / architecture planning. It defines a future assisted
+manual source intake / review workbench concept that could help a human analyst
+organize manually observed or pasted source candidates before they become
+accepted evidence.
+
+This is not a runtime workbench, candidate registry, review queue, source
+connector, crawler, persistence layer, backend/API feature, scoring system,
+report section, or JSON export contract.
+
+Phase 4C-B2 preserves the Phase 4C-B1 boundary: source candidates are not
+accepted evidence. Accepted evidence still means records that enter the current
+approved input path and are normalized into stable `cmp-*` or `fb-*` evidence
+IDs.
+
+## Current baseline
+
+The current runtime baseline remains unchanged:
+
+- Inputs are bounded, offline, and manually supplied.
+- Accepted evidence is normalized `cmp-*` / `fb-*` evidence.
+- Current accepted input paths are competitor CSV and feedback TXT/CSV.
+- Public JSON schema remains `3c.3`.
+- Mock remains the default provider.
+- Optional OpenAI remains limited to the competitor-summary boundary.
+- `source_register` remains supplied source metadata grouped on already
+  normalized `cmp-*` / `fb-*` evidence.
+- `evidence_audit` remains citation coverage for already validated analysis
+  outputs.
+
+Phase 4C-B2 does not change source collection, ingestion, normalization,
+analysis, report rendering, export, provider behavior, storage behavior, CLI
+behavior, or Streamlit behavior.
+
+## Product goal
+
+The future workbench concept would help a human analyst organize source
+candidates before they become evidence.
+
+Planning goals:
+
+- Capture provenance, boundary notes, reuse / quote notes, and analyst review
+  notes.
+- Help an analyst decide whether candidate material is excluded, deferred,
+  approved for competitor mapping, or approved for feedback mapping.
+- Keep approval for mapping separate from accepted evidence.
+- Preserve the current requirement that evidence acceptance happens only after
+  human conversion into the current approved input path and normalization into
+  stable `cmp-*` or `fb-*` evidence IDs.
+
+Approval for mapping is not accepted evidence. It is only a planning decision
+that the analyst may manually convert the material into the current competitor
+CSV or feedback TXT/CSV path.
+
+## Conceptual workbench flow
+
+The conceptual future flow is:
+
+```text
+human analyst observes or pastes source material
+-> create source candidate note/card
+-> capture provenance context
+-> add boundary / reuse / quote notes
+-> assign planning-only review state
+-> decide exclusion, deferral, competitor mapping, or feedback mapping
+-> manually convert approved material into current competitor CSV or feedback TXT/CSV
+-> current pipeline normalizes records into cmp-* / fb-* evidence
+-> existing analysis / source_register / evidence_audit / report / JSON export
+```
+
+This is not a runtime workflow, UI state machine, persistence model, enum,
+validator, or export contract.
+
+## Conceptual candidate card / row attributes
+
+These are planning-level candidate attributes only. They are not a runtime
+schema, database model, import format, validator, UI form, report section, or
+JSON export shape.
+
+Possible planning-level attributes:
+
+- Source label / source origin.
+- Optional source URL or location.
+- Source type / source family.
+- Observed material summary.
+- Bounded copied excerpt only when allowed.
+- Date observed.
+- Region / language caveat.
+- Access method note.
+- Reuse / quote caveat.
+- Analyst review note.
+- Planning-only review state.
+- Mapping decision.
+- Exclusion or deferral reason.
+
+Candidate attributes can help a human reviewer understand provenance and
+boundaries. They do not create an evidence ID, score, citation, accepted fact,
+source-register row, evidence-audit row, report output, or JSON export field by
+themselves.
+
+## Review decisions
+
+Phase 4C-B2 reuses the Phase 4C-B1 planning-only review vocabulary:
+
+- `candidate`
+- `needs_boundary_review`
+- `needs_mapping_review`
+- `approved_for_competitor_mapping`
+- `approved_for_feedback_mapping`
+- `deferred`
+- `excluded`
+
+These are not runtime enums, schema fields, UI states, database records, source
+scores, validation scores, acceptance scores, or dataset readiness signals.
+
+## Mapping rules
+
+Mapping must preserve the current accepted-evidence boundary:
+
+- Store-visible competitor facts may be manually converted into current
+  competitor CSV rows after review.
+- Bounded allowed public review excerpts may be manually converted into feedback
+  TXT/CSV after review.
+- Third-party estimates, rankings, methodology-dependent metrics, or
+  paid-source observations should usually remain analyst notes or be deferred
+  unless a later approved slice defines safe handling.
+- Candidate metadata may inform review, but it does not become an evidence ID,
+  score, citation, accepted fact, source-register row, or evidence-audit row by
+  itself.
+- Current `source_register` remains supplied source metadata grouped on already
+  normalized `cmp-*` / `fb-*` evidence.
+- Current `evidence_audit` remains citation coverage for already validated
+  analysis outputs.
+
+Approved-for-mapping material still requires human conversion into the current
+manual input path before runtime ingestion can normalize it into accepted
+evidence.
+
+## Relationship to current competitor CSV / feedback TXT/CSV
+
+The future workbench concept should feed the current manual input paths only
+through human conversion.
+
+It should not:
+
+- Bypass ingestion or normalization.
+- Create accepted evidence directly.
+- Change the competitor CSV shape in this slice.
+- Change the feedback TXT/CSV shape in this slice.
+- Change runtime templates in this slice.
+- Change report output.
+- Change JSON export.
+
+The workbench concept is an upstream planning aid. The current runtime remains
+the authority for accepted evidence, citation validation, source-register rows,
+evidence-audit rows, report rendering, and JSON export.
+
+## Future implementation gates
+
+Any runtime implementation would need separate approval before work begins.
+That approval should decide at least:
+
+- Exact surface: external spreadsheet/docs workflow, repo template, Streamlit
+  helper, CLI helper, or deferred.
+- Retention policy and whether candidate material is stored at all.
+- Whether raw candidate text may be retained.
+- Whether outputs are temporary helper exports or current CSV/TXT/CSV files.
+- Tests and docs impact.
+- Schema/export review.
+- Privacy and source reuse review.
+
+Future implementation approval would also need to preserve the Phase 4C-B1
+accepted-evidence boundary unless a separate approved slice explicitly changes
+that boundary and updates the export contract.
+
+## Explicit non-goals
+
+Phase 4C-B2 does not implement or approve:
+
+- Live source collection.
+- Source adapters/connectors.
+- Crawlers or scraping.
+- Steam support.
+- SteamDB support.
+- Official Steam API support.
+- SteamKit support.
+- API key handling.
+- SDK dependencies.
+- Network behavior.
+- URL fetching.
+- URL validation.
+- Source freshness tracking.
+- Source credibility scoring.
+- Source ranking.
+- Upload diagnostics.
+- Validation scoring.
+- Acceptance scoring.
+- Dataset readiness scoring.
+- Backend/API runtime.
+- FastAPI, Docker, auth, routes, endpoints, or API schemas.
+- Streamlit persistence.
+- CLI load/rerun.
+- Generated snapshot retention.
+- Copied raw input retention.
+- Provider expansion.
+- Analyzer changes.
+- Markdown report output changes.
+- Public JSON export shape/schema changes.
+- Tag actions.
+
+## Recommended conclusion
+
+The safest next step after Phase 4C-B2 would be a separate docs-only
+implementation-scope decision, not immediate runtime implementation.
+
+Suggested future slice name:
+
+`Phase 4C-B3: Manual Review Workbench Implementation-Scope Decision`
+
+Phase 4C-B3 is not approved by Phase 4C-B2. It would need separate user approval
+and should remain docs-only unless the user explicitly approves a bounded
+runtime implementation slice later.

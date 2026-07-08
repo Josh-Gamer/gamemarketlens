@@ -25,6 +25,9 @@
 - Phase 4C-B1 adds docs-only Source Candidate Lifecycle / Evidence Review
   Planning. It clarifies that source candidates are not accepted evidence and
   that human review state and mapping remain planning-only concepts.
+- Phase 4C-B2 adds docs-only Assisted Manual Source Intake / Review Workbench
+  Planning. It defines a future assisted manual workbench concept for organizing
+  source candidates before human mapping, without implementing runtime behavior.
 - This file is a compact ChatGPT Project Sources entry point for
   source-intake and source-family feasibility planning.
 - It does not add runtime source collection, connectors, crawlers, URL
@@ -49,6 +52,10 @@
 - After Phase 4C-B1, use
   `docs/source_candidate_lifecycle_evidence_review_planning.md` for the
   candidate-to-evidence review boundary before opening deeper source-family docs.
+- After Phase 4C-B2, use
+  `docs/assisted_manual_source_intake_review_workbench_planning.md` for the
+  assisted manual workbench concept before considering any implementation-scope
+  decision.
 - Backend/API boundary planning is now documented in
   `docs/backend_api_boundary_planning.md` as future service-wrapper planning
   only. It does not approve source connectors, URL fetching, source freshness
@@ -100,6 +107,10 @@
   analysis outputs; it is not input quality scoring, upload diagnostics,
   validation scoring, source credibility scoring, source ranking, acceptance
   scoring, or dataset readiness scoring.
+- Phase 4C-B2 builds on this boundary as assisted manual workbench planning
+  only. Candidate cards, review decisions, and approval for mapping do not
+  create accepted evidence, source-register rows, evidence-audit rows, report
+  sections, or JSON export fields.
 
 ## Foundation docs map
 
@@ -123,6 +134,10 @@
   candidate provenance, compliance / boundary review, conceptual human review
   states, exclusion / deferral reasons, and manual mapping policy before any
   material can become accepted `cmp-*` / `fb-*` evidence.
+- `docs/assisted_manual_source_intake_review_workbench_planning.md`: Phase
+  4C-B2 docs-only assisted manual source intake / review workbench planning. It
+  defines a future concept for organizing source candidate notes/cards before
+  human conversion into current competitor CSV or feedback TXT/CSV paths.
 
 These docs are planning references. They are not runtime configs, import
 schemas, validators, source scoring systems, connectors, crawlers, or
@@ -289,6 +304,9 @@ Source-intake / connector planning:
 - Default set above.
 - `docs/source_intake_productization_decision_checkpoint.md` when the next
   source-intake/productization track or B0 decision is the discussion topic.
+- `docs/assisted_manual_source_intake_review_workbench_planning.md` when the
+  assisted manual review workbench concept or B2 boundary is the discussion
+  topic.
 - `docs/source_connector_preapproval_steam_store.md` when the selected
   Steam/store pre-approval path is the discussion topic.
 - `docs/source_connector_readiness_checklist.md`
@@ -353,9 +371,11 @@ Demo/reviewer polish:
 ## Explicit non-goals
 
 Phase 4B-D1, Phase 4B-D3, Phase 4C-A0, Phase 4C-A2, Phase 4C-A3, Phase
-4C-A4, Phase 4C-B0, Phase 4C-B1, and this index do not add or approve:
+4C-A4, Phase 4C-B0, Phase 4C-B1, Phase 4C-B2, and this index do not add or
+approve:
 
 - Runtime source collection.
+- Runtime assisted manual workbench behavior.
 - Source adapters or connectors.
 - Crawler or scraper execution.
 - Steam support.

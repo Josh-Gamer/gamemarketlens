@@ -44,7 +44,7 @@ performed.
 | Current runtime | Offline Streamlit and CLI demo over Hades, Trails, or bounded custom competitor and feedback inputs. |
 | Evidence contract | Stable `cmp-*` / `fb-*` IDs, citation validation, evidence audit, source register, and explicit `analysis/inference` labels. |
 | Narrow implemented boundary | Internal reference-only project storage/service plus CLI-only opt-in custom-run persistence with explicit storage root. |
-| Planning-only context | Manual research packet docs, source-intake docs, source-candidate lifecycle / evidence review planning, source-family feasibility docs, acceptance framework, post-C3 persistence/productization checkpoint docs, and Phase 4C-A3 backend/API service-wrapper boundary planning. |
+| Planning-only context | Manual research packet docs, source-intake docs, source-candidate lifecycle / evidence review planning, assisted manual source intake / review workbench planning, source-family feasibility docs, acceptance framework, post-C3 persistence/productization checkpoint docs, and Phase 4C-A3 backend/API service-wrapper boundary planning. |
 | Explicit non-goals | No live scraping, source connectors, backend/API runtime, deployment, Streamlit persistence, CLI load/rerun, full project management, generated snapshot retention, copied raw input retention, source scoring, dataset readiness scoring, or schema change. |
 
 ## Portfolio snapshot
@@ -71,11 +71,14 @@ performed.
   as the compact source-intake entry point,
   [docs/source_candidate_lifecycle_evidence_review_planning.md](docs/source_candidate_lifecycle_evidence_review_planning.md)
   for the docs-only candidate-to-evidence review boundary,
+  [docs/assisted_manual_source_intake_review_workbench_planning.md](docs/assisted_manual_source_intake_review_workbench_planning.md)
+  for the docs-only assisted manual source intake / review workbench concept,
   [docs/post_c3_persistence_productization_decision.md](docs/post_c3_persistence_productization_decision.md)
   as the compact persistence/productization checkpoint, and
   [docs/backend_api_boundary_planning.md](docs/backend_api_boundary_planning.md)
   as the docs-only backend/API boundary planning note. Phase 4C-B1 clarifies that
-  source candidates are not accepted evidence and does not implement source
+  source candidates are not accepted evidence, and Phase 4C-B2 keeps assisted
+  manual workbench planning outside runtime behavior; neither implements source
   collection, connectors, backend/API behavior, persistence expansion, schema
   changes, or runtime behavior.
 
@@ -125,6 +128,9 @@ Optional deep-dive appendix:
   source-intake entry point. Detailed source-family docs stay in `docs/` for
   future approved source-connector or source-family planning, not the core demo
   path.
+- [Assisted manual source intake / review workbench planning](docs/assisted_manual_source_intake_review_workbench_planning.md):
+  docs-only future workbench concept for organizing source candidates before
+  manual mapping; not implemented runtime behavior.
 - [Post-C3 persistence/productization decision checkpoint](docs/post_c3_persistence_productization_decision.md):
   compact persistence/productization checkpoint after the C2/C3 CLI persistence
   work.
@@ -145,9 +151,10 @@ of the main demo path. Start with compact indexes before opening deep dives:
 
 - Source-intake and source-family planning starts at
   [docs/source_intake_planning_index.md](docs/source_intake_planning_index.md).
-  It links the data-source strategy, connector contract, readiness checklist,
-  Steam/store, SteamDB/third-party, compliance casebook, and official Steam API /
-  SteamKit feasibility docs.
+  It links the data-source strategy, candidate lifecycle, assisted manual
+  workbench planning, connector contract, readiness checklist, Steam/store,
+  SteamDB/third-party, compliance casebook, and official Steam API / SteamKit
+  feasibility docs.
 - Persistence and productization planning starts at
   [docs/post_c3_persistence_productization_decision.md](docs/post_c3_persistence_productization_decision.md).
   It summarizes the B1/B2 internal storage/service foundation, the C2/C3 CLI-only
@@ -453,8 +460,10 @@ source credibility scoring, source ranking, upload diagnostics, validation
 scoring, or dataset readiness assessment. Phase 4C-B1 planning keeps source
 candidates outside this export contract until a candidate is manually mapped
 into the current approved input path and normalized into accepted `cmp-*` or
-`fb-*` evidence. The schema remains `3c.3` and has no credential or secret
-fields.
+`fb-*` evidence. Phase 4C-B2 assisted manual workbench planning is also outside
+the export contract and does not add candidate-card fields, review states,
+report sections, or JSON fields. The schema remains `3c.3` and has no
+credential or secret fields.
 
 ## Quality checks
 
@@ -501,7 +510,9 @@ current product behavior. The preferred compact entry points are
 [docs/source_intake_planning_index.md](docs/source_intake_planning_index.md) for
 source-intake planning,
 [docs/source_candidate_lifecycle_evidence_review_planning.md](docs/source_candidate_lifecycle_evidence_review_planning.md)
-for source-candidate lifecycle / evidence review planning, and
+for source-candidate lifecycle / evidence review planning,
+[docs/assisted_manual_source_intake_review_workbench_planning.md](docs/assisted_manual_source_intake_review_workbench_planning.md)
+for assisted manual source intake / review workbench planning, and
 [docs/post_c3_persistence_productization_decision.md](docs/post_c3_persistence_productization_decision.md)
 for persistence/productization planning. Detailed source-family, manual packet,
 acceptance, productionization, and local-persistence docs remain deep-dive

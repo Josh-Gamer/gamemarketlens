@@ -14,6 +14,12 @@ behavior, Streamlit behavior, Markdown report output, JSON export shape/schema,
 provider behavior, analyzer behavior, source connector/crawler behavior,
 backend/API behavior, deployment behavior, persistence behavior, or tags.
 
+Phase 4C-B2 follows B1 as docs-only Assisted Manual Source Intake / Review
+Workbench Planning. It keeps B0/B1 boundaries intact and does not approve
+runtime workbench behavior, source collection, connectors, backend/API runtime,
+schema changes, report/export changes, provider expansion, analyzer changes, or
+tags.
+
 ## Baseline
 
 Phase 4C-A4 completed on 2026-07-07 in branch
@@ -161,3 +167,33 @@ remain unchanged.
 B1 does not implement connectors, URL fetching, Steam support, schema changes,
 backend/API runtime, persistence expansion, provider expansion, analyzer changes,
 report output changes, public JSON export changes, or tags.
+
+## Phase 4C-B2 follow-up
+
+Phase 4C-B2 has been added as docs-only Assisted Manual Source Intake / Review
+Workbench Planning in
+`docs/assisted_manual_source_intake_review_workbench_planning.md`.
+
+B2 defines a future assisted manual workbench concept only:
+
+```text
+human analyst observes or pastes source material
+-> create source candidate note/card
+-> capture provenance context
+-> add boundary / reuse / quote notes
+-> assign planning-only review state
+-> decide exclusion, deferral, competitor mapping, or feedback mapping
+-> manually convert approved material into current competitor CSV or feedback TXT/CSV
+-> current pipeline normalizes records into cmp-* / fb-* evidence
+-> existing analysis / source_register / evidence_audit / report / JSON export
+```
+
+B2 preserves the B1 rule that source candidates are not accepted evidence.
+Approval for mapping is not evidence acceptance, candidate attributes are not a
+runtime schema, and current `source_register` and `evidence_audit` meanings
+remain unchanged.
+
+B2 does not implement a runtime workbench, candidate registry, review queue,
+persistence layer, connectors, URL fetching, Steam support, schema changes,
+backend/API runtime, provider expansion, analyzer changes, report output
+changes, public JSON export changes, or tags.
