@@ -1841,7 +1841,8 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   Phase 4C-B2 tag has been created, moved, deleted, recreated, or pushed;
   `v0.5-portfolio-demo` was not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-- Phase 4C-C1 implemented in this working branch as Streamlit Local Project
+- Phase 4C-C1 completed on 2026-07-09 in branch
+  `codex/phase-4c-c1-streamlit-local-persistence` as Streamlit Local Project
   Save/List/Delete MVP. It adds a Custom upload-only optional local project
   records panel after / alongside completed custom runs: explicit storage root,
   save current run metadata, list saved projects, view display-safe details,
@@ -1851,19 +1852,31 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   storage-owned IDs. It does not copy raw uploaded files, retain generated
   Markdown or JSON snapshots, load/rerun saved projects, change public
   Markdown/JSON exports, change schema `3c.3`, change mock-default behavior,
-  add source connectors, add backend/API behavior, or touch tags. This working
-  branch documentation does not claim commit, merge, push, or tag status.
+  add source connectors, add backend/API behavior, or touch tags. Phase 4C-C1
+  implementation commit: `e15be434f76cfd274baa49306b3ea681724373ad`.
+  Phase 4C-C1 was fast-forward merged into `main` (`e1f2482..e15be43`) and
+  pushed to `origin/main`; implementation push result:
+  `e1f2482..e15be43 main -> main`. At the time of this post-push status
+  update, local `main` and `origin/main` both pointed to
+  `e15be434f76cfd274baa49306b3ea681724373ad` before the docs/status
+  correction commit. Post-merge verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`,
+  `python -m mypy src`, `python -m pytest --basetemp
+  C:\tmp\gmi-pytest-4c-c1-post-merge` (141 passed), and
+  `git diff --check`. No Phase 4C-C1 tag has been created, moved, deleted,
+  recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels
+  to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Current approved next slice
 
-Phase 4C-C1 is implemented in this working branch as the approved Streamlit
-Local Project Save/List/Delete MVP slice. It adds only a Custom upload-only,
-explicit-root local project records surface for completed runs: save current
-run metadata, list saved records, view display-safe details, and delete a
-storage-owned project record. It stores display-safe browser-upload labels and
-safe run metadata through `ProjectPersistenceService`; it does not copy raw
-uploads, retain generated Markdown/JSON snapshots, expose storage records in
-public exports, or load/rerun saved projects.
+Phase 4C-C1 is complete as the Streamlit Local Project Save/List/Delete MVP
+slice. It adds only a Custom upload-only, explicit-root local project records
+surface for completed runs: save current run metadata, list saved records,
+view display-safe details, and delete a storage-owned project record. It stores
+display-safe browser-upload labels and safe run metadata through
+`ProjectPersistenceService`; it does not copy raw uploads, retain generated
+Markdown/JSON snapshots, expose storage records in public exports, or
+load/rerun saved projects.
 
 No runtime implementation slice is currently approved after Phase 4C-C1 unless
 explicitly approved later. Source candidates are not accepted evidence.
