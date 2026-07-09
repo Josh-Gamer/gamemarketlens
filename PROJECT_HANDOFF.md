@@ -31,6 +31,8 @@ Default minimum Sources after D1:
 Track-specific additions:
 
 - Backend/API boundary planning: `docs/backend_api_boundary_planning.md`.
+- Backend API / React contract boundary planning:
+  `docs/backend_api_react_contract_boundary_planning.md`.
 - Steam/store source connector pre-approval:
   `docs/source_connector_preapproval_steam_store.md`,
   `docs/source_connector_readiness_checklist.md`, and
@@ -197,6 +199,18 @@ connectors, backend/API behavior, provider/analyzer changes, Markdown/JSON
 export changes, schema changes, or tag actions. No Phase 4C-C6 tag has been
 created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
 moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
+Phase 4C-C7 is the approved docs-only Backend API / React Frontend Contract
+Boundary Planning slice. It adds planning around future React + TypeScript
+frontend needs and future Python backend wrapper operation families, payload
+categories, response envelope principles, error taxonomy, file upload and
+download boundaries, C6 re-link / re-upload rerun contracts, storage/privacy
+retention, evidence-contract preservation, future test expectations, and
+candidate next paths. It does not change runtime behavior, approve backend/API
+runtime, implement React, define routes, endpoint paths, HTTP methods, concrete
+schemas, FastAPI, Docker, auth, deployment, source connectors, provider/analyzer
+changes, generated snapshot retention, raw input retention, schema changes,
+public Markdown/JSON export changes, or tag actions.
 
 ## Project goal
 Build a portfolio-grade and productizable game-market intelligence assistant
@@ -1671,7 +1685,7 @@ Completed milestones:
   pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-### Current status after Phase 4C-C6
+### Current status after Phase 4C-C6 and approved Phase 4C-C7 planning
 Phase 4C-C6 is complete and pushed to `origin/main` as Streamlit Saved Custom
 Run Re-link / Re-upload Rerun MVP. Implementation commit
 `6a99f78a286b013d7aecf722464526e81deade89` was fast-forward merged into
@@ -1690,7 +1704,9 @@ behavior, provider/analyzer changes, Markdown/JSON export changes, schema
 changes, or tag actions. No Phase 4C-C6 tag has been created, moved, deleted,
 recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
 `cadd587c563d4c0af7eabece190b13a1dcdec899`. No runtime implementation slice is
-currently approved after Phase 4C-C6 unless explicitly approved later. Source
+currently approved after Phase 4C-C6 unless explicitly approved later. Phase
+4C-C7 is approved only as docs-only Backend API / React Frontend Contract
+Boundary Planning and adds no backend/API or React runtime behavior. Source
 candidates are not accepted evidence.
 Accepted evidence still means normalized current-pipeline `cmp-*` / `fb-*`
 evidence. Human review state and workbench review decisions are not runtime
@@ -1717,7 +1733,8 @@ the 4C-A0/4C-A2 pre-approval path, the 4C-A3 backend/API planning boundary,
 the 4C-A4 docs-only reviewer/demo polish slice, the 4C-B0 docs-only Source
 Intake / Evidence Review Layer decision checkpoint, the 4C-B1 docs-only
 source-candidate lifecycle planning slice, the 4C-B2 docs-only assisted manual
-source intake / review workbench planning slice, and the C1/C2/C5/C6
+source intake / review workbench planning slice, the 4C-C7 docs-only Backend
+API / React Frontend Contract Boundary Planning slice, and the C1/C2/C5/C6
 metadata-only and re-link / re-upload persistence surfaces: no runtime source
 collection, runtime source connectors, crawlers, URL fetching/validation,
 source freshness tracking, source scoring, automatic Streamlit load/rerun from

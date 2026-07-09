@@ -1,0 +1,321 @@
+# Backend API / React Frontend Contract Boundary Planning
+
+## C7 purpose and authority
+
+Phase 4C-C7 is a docs-only high-risk-boundary planning slice. It clarifies how a
+future React + TypeScript frontend and a future Python backend wrapper could
+meet at a contract boundary without approving or implementing that runtime.
+
+C7 changes no runtime behavior. It does not approve FastAPI, Docker, auth,
+deployment, concrete routes, endpoint paths, HTTP methods, concrete
+request/response schemas, Pydantic models, source connectors, crawlers, URL
+fetching, source scoring, schema changes, provider expansion, analyzer changes,
+generated snapshot retention, raw input retention, or tag actions.
+
+The authority of this document is conceptual. Future implementation must still
+come through a separately approved bounded slice.
+
+## Current runtime baseline to preserve
+
+The current implemented baseline remains:
+
+- Bounded offline manual inputs.
+- Streamlit Hades and Trails example packs.
+- Streamlit Custom upload with competitor CSV plus feedback TXT/CSV.
+- Streamlit Custom upload display-safe input preview/review.
+- CLI `custom-preview` display-safe input review.
+- Optional user-supplied project context.
+- CLI `examples list`, `examples run <id>`, `sample`, `custom`, and
+  `custom-preview`.
+- Mock default; optional OpenAI competitor-summary only.
+- Markdown/JSON export schema `3c.3`.
+- Structured `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
+  `source_register`.
+- CLI explicit-root custom-run metadata persistence through
+  `custom --save-project --project-storage-root <path>` plus `projects list`,
+  `projects show`, and `projects delete`.
+- Streamlit Custom upload-only explicit-root local project records for completed
+  runs: save/list/view/delete display-safe metadata through
+  `ProjectPersistenceService`.
+- Phase 4C-C5 completed-run review metadata: completed Custom local project
+  records can store/display compact display-safe input review facts in
+  Streamlit saved-record details and CLI `projects show`, with older-record
+  fallback.
+- Phase 4C-C6 Streamlit saved Custom run re-link / re-upload rerun MVP:
+  selected saved Streamlit records can restore display-safe title/context fields
+  and show saved C5 input review metadata, but fresh competitor CSV and
+  player-feedback TXT/CSV uploads are required before rerun; saved metadata is
+  not analysis input.
+
+## Product goal and user-facing purpose
+
+A future React frontend could make the product feel more like a focused work
+surface than a Streamlit demo: users could choose an example pack, upload custom
+inputs, review recognized input facts, run analysis, inspect evidence-backed
+results, manage display-safe local project records, re-link saved context with
+fresh uploads, and download outputs through clearer state separation.
+
+A future Python backend wrapper could keep delivery concerns separate from
+domain behavior. Its job would be to wrap the existing shared service concepts,
+not to create a second analysis path. The wrapper would preserve citation
+validation, mock-default offline behavior, the current JSON schema, and the
+same evidence-backed workflow that Streamlit and the CLI already use.
+
+## Explicit non-goals and approval boundary
+
+C7 does not define or approve:
+
+- Backend/API runtime behavior.
+- React runtime behavior.
+- FastAPI, Docker, auth, deployment, background jobs, or queues.
+- Concrete routes, endpoint paths, HTTP methods, status-code mapping, or
+  framework-specific request handling.
+- Concrete request/response schemas, Pydantic models, TypeScript interfaces, or
+  generated clients.
+- Source collection, source connectors, crawlers, scraping, URL
+  fetching/validation, source freshness tracking, or source scoring.
+- Provider expansion, analyzer changes, report-output changes, public JSON
+  export changes, or JSON schema changes.
+- Generated Markdown/JSON snapshot retention.
+- Raw upload copying, raw input retention, full local file path retention, raw
+  feedback excerpt retention, or raw competitor row retention.
+- Source candidates, candidate registries, review queues, assisted manual
+  workbench runtime behavior, or accepted-evidence expansion.
+
+Source candidates are not accepted evidence. Accepted evidence still means
+normalized current-pipeline `cmp-*` and `fb-*` records. `source_register`
+remains supplied source metadata grouping. `evidence_audit` remains citation
+coverage.
+
+## Future React + TypeScript user flows
+
+Future React work, if separately approved, should keep UI state separated by
+purpose:
+
+- Example pack selector: lists checked-in examples and lets the user select a
+  fixture-backed run path.
+- Custom upload form: collects title, optional project context, competitor CSV,
+  and feedback TXT/CSV.
+- Input review panel: displays factual recognition of uploaded files and
+  supplied/missing context before analysis.
+- Analysis run state: tracks idle, review-ready, running, completed, and
+  failed states without duplicating analysis logic.
+- Report/result view: renders the returned analysis result and preserves the
+  distinction between observed inputs and analysis/inference outputs.
+- Evidence audit/source register display: shows citation coverage and supplied
+  source metadata grouping without source scoring.
+- Project records panel: lists, opens, and deletes display-safe local metadata
+  records through the backend wrapper.
+- C6-style re-link / re-upload rerun panel: restores saved title/context fields
+  and displays saved input review metadata, while requiring fresh competitor and
+  feedback uploads before rerun.
+- Export/download actions: downloads the current Markdown/JSON outputs without
+  implying generated snapshot retention.
+- Error banner / field error display: presents safe user-facing errors without
+  raw uploads, full local paths, secrets, stack traces, or raw provider payloads.
+
+React must not duplicate analysis logic. React must not treat input preview
+metadata as evidence. React must not treat saved local project metadata as
+analysis input. React should keep input review state, analysis result state,
+project record state, and export state separate.
+
+## Future Python backend operation families
+
+These operation families are conceptual only. They are not endpoints, routes, or
+HTTP methods.
+
+| Operation family | User-facing purpose | Existing service concept to wrap | Payload category | Response envelope principle | Boundary and test expectations |
+| --- | --- | --- | --- | --- | --- |
+| Examples catalogue | Show available checked-in example packs. | Example registry. | Catalogue/filter controls only. | Return display-ready example summaries with safe metadata and no analysis result. | Must remain offline and fixture-backed; no source collection. |
+| Example run | Run a selected checked-in example pack. | Existing sample/custom analysis service path through example registry routing. | Example selection plus export preference signals. | Return completed analysis data, rendered outputs, safe run metadata, and safe warnings/errors. | Must use mock-default behavior and the shared service; no second analysis path. |
+| Custom input preview | Recognize custom competitor CSV and feedback TXT/CSV before analysis. | Existing custom input preview and ingestion helpers. | Fresh uploaded file data plus optional project context. | Return factual display-safe input review facts and field-level errors. | Must not call a provider, write report files, save records, or treat preview facts as evidence. |
+| Custom analysis with file upload | Run a completed Custom analysis from fresh files. | Existing `run_custom_analysis()` service path. | Fresh competitor and feedback files plus title/context and explicit run options. | Return validated analysis result, Markdown/JSON output strings, safe trace metadata, and safe diagnostics. | Must preserve citation validation, mock default, JSON schema `3c.3`, and public export shape. |
+| Project records list/show/delete | Manage local display-safe metadata records. | `ProjectPersistenceService`. | Explicit storage-root selection and record identifiers managed by storage. | Return display-safe record summaries/details or deletion confirmation with safe errors. | Must not expose raw inputs, full paths, raw excerpts, generated snapshots, or analysis input from saved metadata. |
+| Saved-record context restore for React re-link / re-upload rerun | Let users start a rerun from saved context without saved raw inputs. | Existing C6 Streamlit context restoration concept over saved records. | Saved record identifier plus fresh replacement uploads when analysis is requested. | Return restored display-safe context and saved review metadata separately from fresh-upload review and analysis results. | Must require fresh competitor CSV and feedback TXT/CSV before rerun; saved metadata remains display-only. |
+| Markdown/JSON export/download | Let users download the current generated outputs. | Existing report renderer and JSON export assembly returned by analysis service. | Current completed analysis result reference in active interaction state. | Return downloadable Markdown/JSON output generated from the current result. | Must not imply durable generated snapshot retention unless separately approved. |
+| Error handling and safe diagnostics | Give users actionable recovery guidance. | Existing application, ingestion, provider, storage, and validation error boundaries. | Safe context about the attempted operation family. | Return stable error category, user-facing message, optional field pointers, and sanitized diagnostic hints. | Must not leak raw uploads, full paths, secrets, stack traces, complete prompts, or raw provider responses. |
+
+## Conceptual payload categories and response envelope principles
+
+Future contracts should describe payload categories before schemas:
+
+- Catalogue payloads for example discovery.
+- Fresh-upload payloads for preview and custom analysis.
+- Context payloads for user-supplied title, target market, platform, genre,
+  audience, and business question values.
+- Record-reference payloads for display-safe local project metadata operations.
+- Export payloads for the current completed result.
+- Safe-diagnostic payloads for user-facing errors and recovery guidance.
+
+Response envelope principles should be stable even if the implementation
+framework changes:
+
+- Separate data, warnings, and errors.
+- Include only display-safe metadata by default.
+- Keep input review facts separate from accepted evidence.
+- Keep analysis result state separate from project record state.
+- Keep export/download state separate from generated snapshot retention.
+- Include safe traceability metadata without exposing raw provider payloads,
+  prompts, secrets, or full local paths.
+- Preserve deterministic offline behavior for mock-default examples and tests.
+
+## Error taxonomy
+
+Future backend/frontend contracts should use an error taxonomy that is stable
+enough for React to render consistently without exposing implementation details:
+
+| Error category | Meaning | Safe UI behavior |
+| --- | --- | --- |
+| Input recognition | The uploaded file type or structure cannot be recognized. | Show field-level guidance and accepted format expectations. |
+| Input validation | Recognized input is missing required fields or contains invalid values. | Show display-safe missing/present facts and recovery steps. |
+| Project context | User-supplied title or optional context fields are missing or too long. | Highlight affected fields without treating context as evidence. |
+| Provider configuration | Optional provider mode is misconfigured. | Explain required configuration without leaking secrets. |
+| Provider execution | Optional provider call failed. | Show actionable failure guidance without raw provider responses. |
+| Citation validation | Generated or derived output references unresolved evidence IDs. | Stop render/export and report that citation validation failed. |
+| Persistence root | Explicit storage root is missing, inaccessible, or invalid. | Ask the user to choose a valid local root without showing full paths when unsafe. |
+| Project record | A saved metadata record is missing, malformed, or unsupported. | Show safe not-found/unsupported guidance and avoid using it as analysis input. |
+| Export availability | Markdown/JSON output is not available because analysis has not completed. | Ask the user to complete analysis first. |
+| Privacy boundary | A diagnostic would include unsafe data. | Return a generic safe diagnostic and retain the privacy boundary. |
+| Unexpected internal | The operation failed outside known categories. | Show a generic recovery message without stack traces. |
+
+## File upload and export/download contract principles
+
+Future file upload behavior should preserve the current bounded manual-input
+contract:
+
+- Fresh uploads are required for custom analysis and C6-style re-link / re-upload
+  reruns.
+- Uploaded bytes may be used during the active preview or analysis operation but
+  must not be retained as saved project metadata.
+- Full local file paths must not be stored or exposed as display metadata.
+- Preview facts are factual recognition of current inputs, not analysis,
+  accepted evidence, source scoring, upload diagnostics scoring, validation
+  scoring, acceptance scoring, or dataset readiness scoring.
+- Analysis must still pass through the existing custom ingestion and
+  `run_custom_analysis()` path.
+
+Future export/download behavior should preserve the current public export
+contract:
+
+- Markdown and JSON outputs remain products of the completed analysis result.
+- JSON schema remains `3c.3` unless a separately approved schema slice changes
+  it.
+- Download actions should not imply generated Markdown/JSON snapshot retention.
+- Durable generated snapshot retention requires separate approval because it
+  changes storage, privacy, and lifecycle expectations.
+
+## Project records and C6 re-link / re-upload rerun contract
+
+Future React/backend planning should carry forward the C6 rule:
+
+- A saved completed Custom record may restore display-safe title/context fields.
+- A saved completed Custom record may show compact C5 input review metadata.
+- Saved input review metadata is display-only context.
+- Saved input review metadata is not evidence.
+- Saved input review metadata is not analysis input.
+- Saved local project metadata is not analysis input.
+- Fresh competitor CSV and feedback TXT/CSV uploads are required before rerun.
+- Rerun must use the existing Custom upload ingestion and
+  `run_custom_analysis()` service path.
+
+The user-facing contract should make this distinction obvious: restored context
+helps the user re-enter a workflow; fresh uploads supply the only data used for
+the next analysis.
+
+## Storage, privacy, and retention matrix
+
+| Item | Retained? | Can retained data be analysis input? | Contract note |
+| --- | --- | --- | --- |
+| Display-safe project context | Yes, in local metadata records when explicitly saved. | No. | May prefill user-editable fields for re-link / re-upload, but fresh analysis uses current submitted context and files. |
+| Local metadata records | Yes, under an explicit local storage root. | No. | Records support list/show/delete and display-safe continuity only. |
+| Compact C5 input review metadata | Yes, when saved with a completed Custom record. | No. | Display-only facts; not evidence, scoring, or analysis input. |
+| Raw uploaded bytes beyond active operation | No. | No. | Fresh uploads can be used for the active preview/analysis operation only. |
+| Raw competitor rows | No. | No. | Normalized current-run records become accepted evidence only through the existing ingestion path. |
+| Raw feedback excerpts | No. | No. | Normalized current-run feedback becomes accepted evidence only through the existing ingestion path. |
+| Full local file paths | No. | No. | Avoid privacy leakage and machine-specific state. |
+| Generated Markdown/JSON snapshots | No. | No. | Downloads are generated from current completed results; retention requires separate approval. |
+| Credentials/secrets | No. | No. | Provider configuration must not leak into records, exports, logs, or diagnostics. |
+| Source candidates/review queue states | No. | No. | Candidate registries and runtime review queues are not approved. |
+
+## Evidence contract preservation
+
+The future contract boundary must preserve the current evidence model:
+
+- Accepted evidence is only normalized current-pipeline `cmp-*` and `fb-*`
+  evidence.
+- Source candidates are not accepted evidence.
+- Input preview metadata is not accepted evidence.
+- Saved local project metadata is not accepted evidence.
+- Saved C5/C6 review metadata is not accepted evidence and must not become
+  analysis input.
+- `source_register` remains supplied source metadata grouping over normalized
+  evidence records; it is not source scoring, source credibility assessment,
+  source ranking, upload diagnostics, validation scoring, or dataset readiness
+  assessment.
+- `evidence_audit` remains citation coverage over generated outputs; it is not
+  source scoring, diagnostics, validation scoring, acceptance scoring, or source
+  readiness scoring.
+- Citation validation must happen before report rendering and JSON export.
+
+## Future implementation test checklist
+
+A future implementation slice should include tests proving:
+
+- The backend wrapper calls the existing shared service and does not create a
+  second analysis path.
+- Example run remains offline and mock-default.
+- Custom preview does not call a provider, write report files, or save project
+  records.
+- Custom analysis preserves citation validation and JSON schema `3c.3`.
+- Project records APIs return display-safe metadata only.
+- Re-link / re-upload rerun requires fresh competitor CSV and feedback TXT/CSV.
+- Saved metadata is display-only and not analysis input.
+- Error responses do not leak raw uploads, full local paths, secrets, stack
+  traces, complete prompts, or raw provider responses.
+- No source connector, crawler, URL fetching, source scoring, provider
+  expansion, analyzer expansion, schema change, or generated snapshot retention
+  appears in the future implementation by accident.
+
+## Candidate next implementation paths after C7
+
+These are candidates only and approve nothing by themselves:
+
+| Candidate path | Risk | Why it may be useful | Boundary |
+| --- | --- | --- | --- |
+| Contract fixtures / view-model fixtures only | Low | Lets React/backend concepts be reviewed without runtime behavior. | No backend runtime, no React runtime, no source collection, no schema change. |
+| Backend wrapper spike over existing service | High-risk runtime | Tests whether a wrapper can preserve the shared service boundary. | Requires separate approval; no source connectors, no provider expansion, no schema change. |
+| React mock-client prototype using static fixtures | Low-to-medium, depending on scope | Lets UI state separation be evaluated before backend runtime. | Static fixtures only; no live backend, no analysis duplication. |
+| Backend runtime contract tests | Medium-to-high, depending on whether runtime exists | Proves wrapper behavior and privacy/error boundaries. | Requires approved backend runtime scope or fixture-only contract harness. |
+| Later FastAPI implementation | High-risk runtime | Could provide a real backend surface after contract review. | Requires separate approval for framework, routes, errors, deployment implications, and tests. |
+| Later generated snapshot retention | Medium-risk runtime | Could support durable downloads/history. | Requires separate retention, privacy, storage, and export lifecycle approval. |
+| Later source connector/source intake runtime | High-risk runtime | Could move toward real research-agent behavior. | Requires separate compliance, source mapping, evidence, storage, and testing approval. |
+
+C7 itself is docs-only high-risk-boundary planning, controlled because no
+runtime is implemented. Future backend/API runtime is high-risk runtime. A
+future React mock-client over static fixtures is low-to-medium risk depending on
+scope. Future generated snapshot retention is medium-risk runtime. Future
+source connector / URL fetching / crawler work is high-risk runtime.
+
+## C7 acceptance checklist
+
+- The new planning boundary is documented without routes, endpoint paths, HTTP
+  methods, concrete schemas, Pydantic examples, or implementation-style code.
+- The document uses conceptual operation families, payload categories, response
+  envelope principles, and error taxonomy language.
+- The current C6 runtime baseline remains intact.
+- The React boundary keeps input review state, analysis result state, project
+  record state, and export state separate.
+- Saved C5/C6 input review metadata remains display-only and is not analysis
+  input.
+- Accepted evidence remains limited to normalized current-pipeline `cmp-*` and
+  `fb-*` evidence.
+- `source_register` remains supplied source metadata grouping, not source
+  scoring.
+- `evidence_audit` remains citation coverage, not validation scoring or dataset
+  readiness scoring.
+- Storage/privacy/retention expectations distinguish retained display-safe
+  metadata from unretained raw inputs, full paths, generated snapshots, secrets,
+  and source-candidate state.
+- Candidate next paths are framed as options requiring separate approval.
+- Authority docs and planning indexes link to this document without presenting
+  backend/API or React behavior as implemented.

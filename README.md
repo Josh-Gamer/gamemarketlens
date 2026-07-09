@@ -86,9 +86,12 @@ performed.
   [docs/assisted_manual_source_intake_review_workbench_planning.md](docs/assisted_manual_source_intake_review_workbench_planning.md)
   for the docs-only assisted manual source intake / review workbench concept,
   [docs/post_c3_persistence_productization_decision.md](docs/post_c3_persistence_productization_decision.md)
-  as the compact persistence/productization checkpoint, and
+  as the compact persistence/productization checkpoint,
   [docs/backend_api_boundary_planning.md](docs/backend_api_boundary_planning.md)
-  as the docs-only backend/API boundary planning note. Phase 4C-B1 clarifies that
+  as the docs-only backend/API boundary planning note, and
+  [docs/backend_api_react_contract_boundary_planning.md](docs/backend_api_react_contract_boundary_planning.md)
+  as the docs-only future React/backend contract boundary note. Phase 4C-B1
+  clarifies that
   source candidates are not accepted evidence, and Phase 4C-B2 keeps assisted
   manual workbench planning outside runtime behavior; neither implements source
   collection, connectors, backend/API behavior, persistence expansion, schema
@@ -149,6 +152,9 @@ Optional deep-dive appendix:
 - [Backend/API boundary planning](docs/backend_api_boundary_planning.md):
   docs-only future service-wrapper planning over existing shared service
   concepts; not implemented backend/API behavior.
+- [Backend API / React frontend contract boundary planning](docs/backend_api_react_contract_boundary_planning.md):
+  docs-only future React + TypeScript frontend and Python backend wrapper
+  contract planning; not implemented React or backend/API behavior.
 - Manual research packet and acceptance docs remain optional planning context:
   [planning memo](docs/phase3_planning.md),
   [packet format](docs/research_packet_format.md),
@@ -176,6 +182,12 @@ of the main demo path. Start with compact indexes before opening deep dives:
   [docs/backend_api_boundary_planning.md](docs/backend_api_boundary_planning.md).
   It documents a future-only service-wrapper boundary and does not add routes,
   endpoints, framework code, deployment, or runtime behavior.
+- Backend API / React contract planning continues at
+  [docs/backend_api_react_contract_boundary_planning.md](docs/backend_api_react_contract_boundary_planning.md).
+  It clarifies future operation families, payload categories, response envelope
+  principles, error taxonomy, and retention boundaries without adding React,
+  backend/API runtime, routes, endpoint paths, HTTP methods, concrete schemas,
+  deployment, or runtime behavior.
 - Manual research packet planning remains optional context for human-prepared
   source notes and review discipline. It is not packet import, packet parsing,
   source collection, scoring, diagnostics, or runtime behavior.
@@ -193,7 +205,11 @@ approval before they become product behavior.
 Phase 4C-A3 is docs-only backend/API boundary planning. It keeps backend/API as
 future planning only, states that any future backend/API should wrap existing
 shared service concepts, and does not approve FastAPI, Docker, auth, deployment,
-source connectors, schema changes, or runtime work. Phase 4C-A4 is docs-only
+source connectors, schema changes, or runtime work. Phase 4C-C7 is docs-only
+Backend API / React Frontend Contract Boundary Planning; it clarifies future
+React/backend contract concepts without approving React, backend/API runtime,
+routes, endpoint paths, HTTP methods, concrete schemas, deployment, generated
+snapshot retention, or raw input retention. Phase 4C-A4 is docs-only
 reviewer/demo/portfolio polish after that A3 boundary; it clarifies the current
 demo narrative without changing runtime behavior or approving deferred
 capabilities.

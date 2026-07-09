@@ -65,15 +65,22 @@ approved slice needs them.
 | Manual packet and acceptance planning | [docs/phase3_planning.md](phase3_planning.md), [docs/research_packet_format.md](research_packet_format.md), [docs/research_packet_workflow.md](research_packet_workflow.md), [docs/manual_research_packet_showcase.md](manual_research_packet_showcase.md), [docs/phase3_acceptance_framework.md](phase3_acceptance_framework.md) | Planning/template/review context only; no packet import, parsing, scoring, diagnostics, or runtime acceptance scoring. |
 | Source intake and source-family planning | [docs/source_intake_planning_index.md](source_intake_planning_index.md), [docs/source_candidate_lifecycle_evidence_review_planning.md](source_candidate_lifecycle_evidence_review_planning.md), [docs/assisted_manual_source_intake_review_workbench_planning.md](assisted_manual_source_intake_review_workbench_planning.md) | Compact source-intake entry point plus Phase 4C-B1 candidate-to-evidence review planning and Phase 4C-B2 assisted manual workbench planning; detailed source-family docs remain deep-dive references and do not add connectors, crawlers, URL fetching/validation, source scoring, runtime workbenches, candidate registries, review queues, or source freshness tracking. |
 | Persistence/productization planning | [docs/post_c3_persistence_productization_decision.md](post_c3_persistence_productization_decision.md) | Compact checkpoint after C2/C3; now superseded only for the narrow approved C1 Streamlit metadata panel, C2 Streamlit/CLI wording/test hardening, C5 display-safe input review metadata, and C6 Streamlit re-link / re-upload context restoration while automatic load/rerun from saved inputs, generated snapshots, backend/API behavior, deployment, and schema changes remain unapproved. |
-| Backend/API boundary planning | [docs/backend_api_boundary_planning.md](backend_api_boundary_planning.md) | Phase 4C-A3 planning context only; describes a future service-wrapper boundary without adding FastAPI, Docker, auth, routes, concrete API endpoints, deployment, schema changes, or runtime behavior. |
+| Backend/API and React contract boundary planning | [docs/backend_api_boundary_planning.md](backend_api_boundary_planning.md), [docs/backend_api_react_contract_boundary_planning.md](backend_api_react_contract_boundary_planning.md) | Phase 4C-A3 and Phase 4C-C7 planning context only; describes future service-wrapper and React/frontend contract boundaries without adding FastAPI, Docker, auth, routes, concrete API endpoints, endpoint paths, HTTP methods, concrete schemas, deployment, React runtime, schema changes, or runtime behavior. |
 
 Phase 4C-A3 is a docs-only backend/API boundary planning slice. It keeps the
 runtime workflow diagram unchanged and records that a future backend/API, if
 separately approved later, should wrap existing shared service concepts instead
 of becoming a second analysis path. Phase 4C-A4 is docs-only
 reviewer/demo/portfolio polish after A3; it also leaves the runtime workflow
-diagram unchanged. Phase 4C-B0 selects Source Intake / Evidence Review Layer as
-the next productization planning track, and Phase 4C-B1 defines the docs-only
+diagram unchanged. Phase 4C-C7 is docs-only Backend API / React Frontend
+Contract Boundary Planning. It clarifies future operation families, payload
+categories, response envelope principles, error taxonomy, upload/download
+principles, C6 re-link / re-upload boundaries, storage/privacy retention, and
+evidence preservation without adding backend/API runtime, React runtime, routes,
+endpoint paths, HTTP methods, concrete schemas, generated snapshot retention,
+raw input retention, or runtime behavior. Phase 4C-B0 selects Source Intake /
+Evidence Review Layer as the next productization planning track, and Phase
+4C-B1 defines the docs-only
 source-candidate lifecycle before accepted evidence. Phase 4C-B2 defines a
 docs-only future assisted manual workbench concept for organizing source
 candidates before human mapping. No backend/API runtime node, FastAPI box, route
@@ -393,7 +400,9 @@ authentication, or production deployment.
 Planning artifacts in `docs/` describe future approval questions and retained
 design context. They are not runtime configs, source adapters, validators,
 scoring systems, concrete backend/API contracts, deployment plans, or
-implementation approval. The backend/API boundary planning note is not a runtime
-node and defines no routes, endpoints, framework choice, or concrete schemas.
+implementation approval. The backend/API boundary planning note and the Backend
+API / React contract boundary planning note are not runtime nodes and define no
+routes, endpoint paths, HTTP methods, framework choice, concrete schemas, or
+runtime behavior.
 Template downloads are starter-format helpers only, not upload diagnostics,
 scoring, validation reports, or dataset readiness checks.

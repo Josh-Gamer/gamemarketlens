@@ -49,6 +49,11 @@ references for future approved slices only.
 - Backend/API after A3: Phase 4C-A3 is future service-wrapper planning only;
   it does not add FastAPI, routes, deployment, concrete API schemas, or runtime
   backend behavior.
+- Backend/API + React after C7: Phase 4C-C7 clarifies future React/frontend
+  and Python backend wrapper contract planning only; it does not add React,
+  backend/API runtime, routes, endpoint paths, HTTP methods, concrete schemas,
+  deployment, generated snapshot retention, raw input retention, or source
+  connectors.
 - Codex usage: AI-assisted implementation under developer-defined product
   scope, architecture constraints, acceptance criteria, testing, delivery
   review, and Git follow-through rules.
@@ -102,7 +107,9 @@ references for future approved slices only.
   Phase 4C-A3 records only future backend/API service-wrapper planning, Phase
   4C-A4 polishes the reviewer/demo narrative, and Phase 4C-B1 defines
   source-candidate lifecycle planning without changing runtime behavior or
-  approving deferred capabilities.
+  approving deferred capabilities, and Phase 4C-C7 clarifies future React and
+  backend wrapper contract boundaries without implementing React or backend/API
+  runtime.
 
 ## Productization direction
 
@@ -122,8 +129,10 @@ dependencies, network behavior, automatic Streamlit load/rerun from saved
 inputs or broader persistence, CLI load/rerun, backend/API runtime behavior,
 deployment, schema changes, or
 runtime implementation. Phase 4C-A3 records only the future service-wrapper
-boundary for possible backend/API work; Phase 4C-A4 only clarifies reviewer/demo
-positioning over the current surface.
+boundary for possible backend/API work; Phase 4C-C7 records future React +
+TypeScript frontend and Python backend wrapper contract planning without
+approving React or backend/API runtime; Phase 4C-A4 only clarifies
+reviewer/demo positioning over the current surface.
 
 ## Key trade-off to explain
 
@@ -205,10 +214,13 @@ sizing, launch guidance, revenue forecasting, or representative market claims.
 
 ### Why does backend/API remain planning-only after Phase 4C-A3?
 
-Phase 4C-A3 deliberately stopped at a future service-wrapper boundary. A future
-backend/API should wrap the existing shared service and preserve citation
-validation, but no FastAPI code, routes, concrete API schemas, auth, deployment,
-or runtime backend behavior has been approved or implemented.
+Phase 4C-A3 deliberately stopped at a future service-wrapper boundary, and
+Phase 4C-C7 stays at future React/frontend and backend wrapper contract
+planning. A future backend/API should wrap the existing shared service and
+preserve citation validation, but no FastAPI code, React runtime, routes,
+endpoint paths, HTTP methods, concrete API schemas, auth, deployment, generated
+snapshot retention, raw input retention, or runtime backend behavior has been
+approved or implemented.
 
 ### How should AI-assisted development ownership be explained?
 

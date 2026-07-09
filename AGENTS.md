@@ -248,6 +248,24 @@ changes, public JSON export changes, public JSON schema changes,
 `evidence_audit` changes, `source_register` changes, accepted-evidence
 expansion, or tag actions. Saved input review metadata must remain display-only
 and must not be treated as analysis input.
+Phase 4C-C7 is limited to docs-only Backend API / React Frontend Contract
+Boundary Planning. It may clarify future React + TypeScript frontend needs and
+future Python backend wrapper contract concepts, including operation families,
+payload categories, response envelope principles, error taxonomy,
+upload/download boundaries, C6-style re-link / re-upload rerun contract
+principles, storage/privacy/retention expectations, evidence-contract
+preservation, future implementation test expectations, and candidate next paths.
+It does not change runtime behavior, approve backend/API runtime, implement
+React, FastAPI, Docker, auth, deployment, routes, endpoint paths, HTTP methods,
+concrete request/response schemas, Pydantic models, source connectors, crawlers,
+URL fetching/validation, source freshness tracking, source scoring, generated
+Markdown/JSON snapshot retention, raw input retention, schema changes,
+provider expansion, analyzer changes, public Markdown/JSON export changes,
+accepted-evidence expansion, or tag actions. Saved C5/C6 input review metadata
+remains display-only and must not be treated as analysis input. Accepted
+evidence remains normalized current-pipeline `cmp-*` / `fb-*` evidence;
+`source_register` remains supplied source metadata grouping; `evidence_audit`
+remains citation coverage.
 
 ## Historical proposed MVP planning
 
@@ -2066,7 +2084,7 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-## Current status after Phase 4C-C6
+## Current status after Phase 4C-C6 and approved Phase 4C-C7 planning
 Phase 4C-C6 is complete and pushed to `origin/main` as Streamlit Saved Custom
 Run Re-link / Re-upload Rerun MVP. Implementation commit
 `6a99f78a286b013d7aecf722464526e81deade89` was fast-forward merged into
@@ -2084,7 +2102,9 @@ provider expansion, analyzer changes, or tag actions. No Phase 4C-C6 tag has
 been created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was
 not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 No runtime implementation slice is currently approved after Phase 4C-C6 unless
-explicitly approved later. Source candidates are not accepted evidence.
+explicitly approved later. Phase 4C-C7 is approved only as docs-only Backend
+API / React Frontend Contract Boundary Planning and adds no backend/API or
+React runtime behavior. Source candidates are not accepted evidence.
 Accepted evidence still means normalized current-pipeline `cmp-*` / `fb-*`
 evidence. Human review state and workbench review decisions are not runtime
 enums, schema fields, UI states, database records, source scores, validation
@@ -2111,7 +2131,9 @@ boundary, the 4C-A4 docs-only reviewer/demo polish slice, the 4C-B0
 docs-only Source Intake / Evidence Review Layer decision checkpoint, the
 4C-B1 docs-only source-candidate lifecycle planning slice, the 4C-B2
 docs-only assisted manual source intake / review workbench planning slice,
-and the C1/C2/C5/C6 metadata-only and re-link / re-upload persistence surfaces:
+the 4C-C7 docs-only Backend API / React Frontend Contract Boundary
+Planning slice, and the C1/C2/C5/C6 metadata-only and re-link / re-upload
+persistence surfaces:
 do not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI, Docker,
 live scraping, crawler execution, source adapters, source connectors, SteamDB
 support, third-party source support, official Steam API support, SteamKit

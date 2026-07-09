@@ -41,6 +41,13 @@ This document is a child extension of
 It narrows that broader productionization boundary to the future backend/API
 wrapper question only.
 
+[`docs/backend_api_react_contract_boundary_planning.md`](backend_api_react_contract_boundary_planning.md)
+continues this planning line for Phase 4C-C7 by clarifying future React +
+TypeScript frontend and Python backend wrapper contract concepts. It remains
+docs-only and does not add React, backend/API runtime, routes, endpoint paths,
+HTTP methods, concrete schemas, deployment, generated snapshot retention, raw
+input retention, or runtime behavior.
+
 It follows Option D from
 [`docs/post_c3_persistence_productization_decision.md`](post_c3_persistence_productization_decision.md)
 as a docs-only planning path. It stays separate from persistence
