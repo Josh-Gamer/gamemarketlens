@@ -131,15 +131,18 @@ tests only. It does not add load/rerun, full project management, generated
 snapshot retention, copied raw input retention, source connectors, backend/API
 behavior, schema changes, report changes, provider behavior, analyzer behavior,
 or tags.
-Phase 4C-C3 is the current implementation branch for Streamlit Custom Input
-Review Preview. It adds a Streamlit Custom upload-only, display-safe input
-preview/review surface for recognized competitor CSV and player-feedback TXT/CSV
-inputs, source-metadata presence, source-label coverage, record counts, required
-competitor columns, and user-supplied project context. It does not add a CLI
-preview command, load/rerun, full project management, raw input copying,
-generated snapshot retention, source candidates, source scoring or readiness
-scoring, backend/API behavior, schema changes, report changes, provider
-behavior, analyzer behavior, or tags.
+Phase 4C-C3 is complete as Streamlit Custom Input Review Preview.
+Implementation commit `3ee517fabd3382451bd6495ec354df152551e250` was
+fast-forward merged into
+`main` (`c925cba..3ee517f`) and pushed to `origin/main`; first push result:
+`c925cba..3ee517f main -> main`. It adds a Streamlit Custom upload-only,
+display-safe input preview/review surface for recognized competitor CSV and
+player-feedback TXT/CSV inputs, source-metadata presence, source-label coverage,
+record counts, required competitor columns, and user-supplied project context.
+It does not add a CLI preview command, load/rerun, full project management, raw
+input copying, generated snapshot retention, source candidates, source scoring
+or readiness scoring, backend/API behavior, schema changes, report changes,
+provider behavior, analyzer behavior, or tags.
 
 ## Project goal
 
@@ -1509,19 +1512,40 @@ Completed milestones:
   recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- **Phase 4C-C3:** completed on 2026-07-09 in branch
+  `codex/phase-4c-c3-custom-input-preview` as Streamlit Custom Input Review
+  Preview. It adds a Streamlit Custom upload-only, display-safe preview/review
+  surface for recognized competitor CSV and player-feedback TXT/CSV inputs,
+  record counts, required competitor columns, optional source metadata presence,
+  source-label coverage, and user-supplied project context before or alongside
+  analysis. It preserves the existing `run_custom_analysis()` service path and
+  changes no public Markdown/JSON export shape, no JSON schema (`3c.3`), no
+  mock-default behavior, no provider/analyzer behavior, no source
+  connector/backend/API behavior, and no tag state. It does not add a CLI
+  preview command, load/rerun behavior, full project management, raw upload
+  copying, generated Markdown/JSON snapshot retention, source candidates,
+  source scoring, validation scoring, acceptance scoring, or dataset readiness
+  scoring. Phase 4C-C3 implementation commit:
+  `3ee517fabd3382451bd6495ec354df152551e250`.
+  Phase 4C-C3 was fast-forward merged into
+  `main` (`c925cba..3ee517f`) and pushed to `origin/main`; first push result:
+  `c925cba..3ee517f main -> main`. At the time of this post-push status update,
+  local `main`, local `origin/main`, and remote `origin/main` all pointed to
+  `3ee517fabd3382451bd6495ec354df152551e250` before the docs/status
+  correction commit.
+  Verification passed with `python -m ruff format --check .`,
+  `python -m ruff check .`, `python -m mypy src`, full `python -m pytest`
+  rerun as `python -m pytest --basetemp C:\tmp\gmi-pytest-4c-c3-full`
+  outside the sandbox after Windows temp permission failures (146 passed), and
+  `git diff --check`. No Phase 4C-C3 tag has been created, moved, deleted,
+  recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
 ### Current approved next slice
 
-Phase 4C-C3 is the current approved runtime slice in this branch as
-Streamlit Custom Input Review Preview. It adds a Streamlit Custom upload-only
-input preview/review surface that shows display-safe recognition of uploaded
-competitor CSV and player-feedback TXT/CSV inputs, record counts, required
-competitor columns, optional source metadata presence, source-label coverage,
-and user-supplied project context before or alongside analysis. It preserves the
-existing `run_custom_analysis()` service path and does not change public
-Markdown or JSON exports.
-
-No runtime implementation slice is currently approved after Phase 4C-C3
-unless explicitly approved later. Source candidates are not accepted evidence.
+Phase 4C-C3 is complete as Streamlit Custom Input Review Preview. No runtime
+implementation slice is currently approved after Phase 4C-C3 unless explicitly
+approved later. Source candidates are not accepted evidence.
 Accepted evidence still means normalized current-pipeline `cmp-*` / `fb-*`
 evidence. Human review state and workbench review decisions are not runtime
 enums, schema fields, UI states, database records, source scores, validation
