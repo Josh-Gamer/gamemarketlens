@@ -160,21 +160,25 @@ fast-forward merged into `main` with merge result `Updating 6962161..15472f2` /
 No Phase 4C-C4 tag was created, moved, deleted, recreated, or pushed;
 `v0.5-portfolio-demo` was not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-Phase 4C-C5 is implemented locally in this worktree as Completed Custom Run
-Review Metadata. It stores optional display-safe custom input review metadata on
-completed Custom local project run records and displays it in Streamlit
-saved-record details and CLI `projects show`. The metadata is limited to
-recognized input kinds, record counts, required competitor columns
+Phase 4C-C5 is complete and pushed to `origin/main` as Completed Custom Run
+Review Metadata. Implementation commit:
+`1ef67c61265e714cb28dfb85b2695000074b0193`; fast-forward merge result:
+`Updating a396315..1ef67c6` / `Fast-forward`; first push result:
+`a396315..1ef67c6 main -> main`. It stores optional display-safe custom input
+review metadata on completed Custom local project run records and displays it in
+Streamlit saved-record details and CLI `projects show`. The metadata is limited
+to recognized input kinds, record counts, required competitor columns
 present/missing, optional source metadata status, source-label coverage counts,
 and supplied/missing project context field names. Older saved records without
 this metadata remain readable and show a clear not-stored state. Phase 4C-C5
 changes no public Markdown/JSON export shape, no JSON schema (`3c.3`), no
 mock-default behavior, no provider/analyzer behavior, no source-register or
 evidence-audit semantics, no source connector/backend/API behavior, and no tag
-state. This local handoff update does not claim a commit, merge, push, or tag.
+state. No Phase 4C-C5 tag has been created, moved, deleted, recreated, or pushed;
+`v0.5-portfolio-demo` was not moved and still peels to
+`cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Project goal
-
 Build a portfolio-grade and productizable game-market intelligence assistant
 that turns a small, traceable set of market and player inputs into a
 decision-ready brief. The project demonstrates AI product thinking, game
@@ -1599,7 +1603,7 @@ Completed milestones:
   created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
   moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-- **Phase 4C-C5:** implemented locally in this worktree as Completed Custom Run
+- **Phase 4C-C5:** complete and pushed to `origin/main` as Completed Custom Run
   Review Metadata. It adds optional display-safe custom input review metadata to
   completed Custom local project run records and displays it in Streamlit
   saved-record details and CLI `projects show`. Stored facts are limited to
@@ -1612,22 +1616,30 @@ Completed milestones:
   semantics, no source connector/backend/API behavior, and no tag state. It does
   not add load/rerun, full project management, raw input copying, generated
   Markdown/JSON snapshot retention, source candidates, source scoring,
-  validation scoring, acceptance scoring, or dataset readiness scoring. Local
-  verification passed with `python -m ruff format --check .`, `python -m ruff
-  check .`, `python -m mypy src`, targeted storage/service/preview/CLI/Streamlit
-  persistence tests (`60 passed` outside the sandbox after Windows temp-directory
-  permission failures), full `python -m pytest --basetemp
-  C:\tmp\gmi-pytest-4c-c5-full` (`157 passed` outside the sandbox after
-  normal pytest hit the same Windows temp permission issue), and `git diff
-  --check` with Windows LF/CRLF warnings only. This local state has not been
-  committed, merged, pushed, or tagged.
+  validation scoring, acceptance scoring, or dataset readiness scoring.
+  Verification passed with `python -m ruff format --check .`, `python -m ruff
+  check .`, `python -m mypy src`, full `python -m pytest --basetemp
+  C:\tmp\gmi-pytest-4c-c5-followthrough-2` (`157 passed` outside the sandbox
+  after normal pytest and sandboxed explicit-basetemp reruns hit Windows
+  temp-directory permission failures), and `git diff --check` with Windows
+  LF/CRLF warnings only. Phase 4C-C5 implementation commit:
+  `1ef67c61265e714cb28dfb85b2695000074b0193`. It was fast-forward merged into
+  `main`; merge result: `Updating a396315..1ef67c6` / `Fast-forward`. It has
+  been pushed to `origin/main`; first push result:
+  `a396315..1ef67c6 main -> main`. At the time of this post-push status
+  correction, local `main`, local `origin/main`, and remote `origin/main` all
+  pointed to `1ef67c61265e714cb28dfb85b2695000074b0193` before this status
+  correction commit. Current JSON schema remains `3c.3`; mock remains the
+  default. No Phase 4C-C5 tag has been created, moved, deleted, recreated, or
+  pushed; `v0.5-portfolio-demo` was not moved and still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ### Current approved next slice
-
-Phase 4C-C5 is implemented locally as Completed Custom Run Review Metadata. No
-runtime implementation slice is currently approved after Phase 4C-C5 unless
-explicitly approved later. This local state has not been committed, merged,
-pushed, or tagged. Source candidates are not accepted evidence.
+Phase 4C-C5 is complete and pushed to `origin/main` as Completed Custom Run
+Review Metadata through implementation commit
+`1ef67c61265e714cb28dfb85b2695000074b0193`. No runtime implementation slice is
+currently approved after Phase 4C-C5 unless explicitly approved later. Source
+candidates are not accepted evidence.
 Accepted evidence still means normalized current-pipeline `cmp-*` / `fb-*`
 evidence. Human review state and workbench review decisions are not runtime
 enums, schema fields, UI states, database records, source scores, validation

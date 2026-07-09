@@ -2014,7 +2014,7 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
   moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-- Phase 4C-C5 is implemented locally in this worktree as Completed Custom Run
+- Phase 4C-C5 is complete and pushed to `origin/main` as Completed Custom Run
   Review Metadata. It adds optional storage-internal custom input review
   metadata to completed Custom local project run records and displays it in
   Streamlit saved-record details and CLI `projects show`. The stored metadata is
@@ -2028,22 +2028,30 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   behavior, and no tag state. It does not add Streamlit load/rerun, CLI
   load/rerun, full project management, raw input copying, generated Markdown/JSON
   snapshot retention, source candidates, source scoring, validation scoring,
-  acceptance scoring, or dataset readiness scoring. Local verification passed with
+  acceptance scoring, or dataset readiness scoring. Verification passed with
   `python -m ruff format --check .`, `python -m ruff check .`, `python -m mypy
-  src`, targeted storage/service/preview/CLI/Streamlit persistence tests (`60
-  passed` outside the sandbox after Windows temp-directory permission failures),
-  full `python -m pytest --basetemp C:\tmp\gmi-pytest-4c-c5-full` (`157
-  passed` outside the sandbox after normal pytest hit the same Windows temp
-  permission issue), and `git diff --check` with Windows LF/CRLF warnings only.
-  This local C5 documentation update does not claim a commit, merge, push, or
-  tag.
+  src`, full `python -m pytest --basetemp
+  C:\tmp\gmi-pytest-4c-c5-followthrough-2` (`157 passed` outside the sandbox
+  after normal pytest and sandboxed explicit-basetemp reruns hit Windows
+  temp-directory permission failures), and `git diff --check` with Windows
+  LF/CRLF warnings only. Phase 4C-C5 implementation commit:
+  `1ef67c61265e714cb28dfb85b2695000074b0193`. It was fast-forward merged into
+  `main`; merge result: `Updating a396315..1ef67c6` / `Fast-forward`. It has
+  been pushed to `origin/main`; first push result:
+  `a396315..1ef67c6 main -> main`. At the time of this post-push status
+  correction, local `main`, local `origin/main`, and remote `origin/main` all
+  pointed to `1ef67c61265e714cb28dfb85b2695000074b0193` before this status
+  correction commit. Current JSON schema remains `3c.3`; mock remains the
+  default. No Phase 4C-C5 tag has been created, moved, deleted, recreated, or
+  pushed; `v0.5-portfolio-demo` was not moved and still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Current approved next slice
-
-Phase 4C-C5 is implemented locally as Completed Custom Run Review Metadata. No
-runtime implementation slice is currently approved after Phase 4C-C5 unless
-explicitly approved later. This local state has not been committed, merged,
-pushed, or tagged in this worktree. Source candidates are not accepted evidence.
+Phase 4C-C5 is complete and pushed to `origin/main` as Completed Custom Run
+Review Metadata through implementation commit
+`1ef67c61265e714cb28dfb85b2695000074b0193`. No runtime implementation slice is
+currently approved after Phase 4C-C5 unless explicitly approved later. Source
+candidates are not accepted evidence.
 Accepted evidence still means normalized current-pipeline `cmp-*` / `fb-*`
 evidence. Human review state and workbench review decisions are not runtime
 enums, schema fields, UI states, database records, source scores, validation
