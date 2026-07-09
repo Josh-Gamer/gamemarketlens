@@ -178,19 +178,25 @@ state. No Phase 4C-C5 tag has been created, moved, deleted, recreated, or pushed
 `v0.5-portfolio-demo` was not moved and still peels to
 `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-Phase 4C-C6 is implemented in this working tree as Streamlit Saved Custom Run
-Re-link / Rerun MVP. It adds a Streamlit-only re-link / re-upload entry point
-over the existing Custom upload local project records panel: a saved completed
-Custom record can restore display-safe title/context fields and show C5 input
-review metadata, but the user must re-upload / re-link the competitor CSV and
-player-feedback TXT/CSV before analysis can run again. Rerun still uses the
-existing Custom upload ingestion and `run_custom_analysis()` service path. It
-does not add CLI load/rerun, automatic analysis from saved metadata, raw input
-copying, generated Markdown/JSON snapshot retention, full project management,
-source candidates, source connectors, backend/API behavior, provider/analyzer
-changes, Markdown/JSON export changes, schema changes, or tag actions. No C6
-commit, merge, push, or tag action is recorded unless separately authorized
-later.
+Phase 4C-C6 is complete and pushed to `origin/main` as Streamlit Saved Custom
+Run Re-link / Re-upload Rerun MVP. Implementation commit
+`6a99f78a286b013d7aecf722464526e81deade89` was fast-forward merged into
+`main` with merge result `Updating 19e0c92..6a99f78` / `Fast-forward`; first
+push result was `19e0c92..6a99f78 main -> main`. It adds a Streamlit-only
+re-link / re-upload entry point over the existing Custom upload local project
+records panel: a saved completed Custom record can restore display-safe
+title/context fields and show C5 input review metadata, but the user must
+re-upload / re-link the competitor CSV and player-feedback TXT/CSV before
+analysis can run again. Rerun still uses the existing Custom upload ingestion
+and `run_custom_analysis()` service path. Public Markdown/JSON exports remain
+unchanged; JSON schema remains `3c.3`; mock remains default; OpenAI remains
+optional and competitor-summary only. It does not add CLI load/rerun, automatic
+analysis from saved metadata, raw input copying, generated Markdown/JSON
+snapshot retention, full project management, source candidates, source
+connectors, backend/API behavior, provider/analyzer changes, Markdown/JSON
+export changes, schema changes, or tag actions. No Phase 4C-C6 tag has been
+created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
+moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Project goal
 Build a portfolio-grade and productizable game-market intelligence assistant
@@ -1647,28 +1653,45 @@ Completed milestones:
   default. No Phase 4C-C5 tag has been created, moved, deleted, recreated, or
   pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
-- **Phase 4C-C6:** implemented in this working tree as Streamlit Saved Custom
-  Run Re-link / Rerun MVP. It lets the Streamlit Custom upload local records
-  panel restore display-safe title/context fields from a saved completed Custom
-  record and show saved C5 input review metadata while still requiring fresh
-  competitor CSV and feedback TXT/CSV uploads before rerun through the existing
-  `run_custom_analysis()` path. It does not add CLI load/rerun, automatic
-  analysis from saved metadata, raw input copying, generated snapshots, public
-  Markdown/JSON export changes, schema changes, source connectors, backend/API
-  behavior, provider/analyzer changes, or tag actions. No C6 commit, merge,
-  push, or tag action is recorded unless separately authorized later.
+- **Phase 4C-C6:** complete and pushed to `origin/main` as Streamlit Saved
+  Custom Run Re-link / Re-upload Rerun MVP. Implementation commit
+  `6a99f78a286b013d7aecf722464526e81deade89` was fast-forward merged into
+  `main` with merge result `Updating 19e0c92..6a99f78` / `Fast-forward`; first
+  push result was `19e0c92..6a99f78 main -> main`. It lets the Streamlit Custom
+  upload local records panel restore display-safe title/context fields from a
+  saved completed Custom record and show saved C5 input review metadata while
+  still requiring fresh competitor CSV and feedback TXT/CSV uploads before rerun
+  through the existing `run_custom_analysis()` path. Public Markdown/JSON
+  exports remain unchanged; JSON schema remains `3c.3`; mock remains default;
+  OpenAI remains optional and competitor-summary only. It does not add CLI
+  load/rerun, automatic analysis from saved metadata, raw input copying,
+  generated snapshots, public Markdown/JSON export changes, schema changes,
+  source connectors, backend/API behavior, provider/analyzer changes, or tag
+  actions. No Phase 4C-C6 tag has been created, moved, deleted, recreated, or
+  pushed; `v0.5-portfolio-demo` was not moved and still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-### Current approved next slice
-Phase 4C-C6 is the current approved runtime slice in this working tree as
-Streamlit Saved Custom Run Re-link / Rerun MVP. It adds a Streamlit-only
+### Current status after Phase 4C-C6
+Phase 4C-C6 is complete and pushed to `origin/main` as Streamlit Saved Custom
+Run Re-link / Re-upload Rerun MVP. Implementation commit
+`6a99f78a286b013d7aecf722464526e81deade89` was fast-forward merged into
+`main` with merge result `Updating 19e0c92..6a99f78` / `Fast-forward`; first
+push result was `19e0c92..6a99f78 main -> main`. It adds a Streamlit-only
 re-link / re-upload entry point over the existing Custom upload local project
 records panel: a saved completed Custom record can restore display-safe
 title/context fields and show C5 input review metadata, but the user must
 re-upload / re-link the competitor CSV and player-feedback TXT/CSV before
-analysis can run again. No Git commit, merge, push, or tag action is recorded
-for this C6 local pass unless separately authorized later. No runtime
-implementation slice is currently approved after Phase 4C-C6 unless explicitly
-approved later. Source candidates are not accepted evidence.
+analysis can run again. Public Markdown/JSON exports remain unchanged; JSON
+schema remains `3c.3`; mock remains default; OpenAI remains optional and
+competitor-summary only. It does not add CLI load/rerun, automatic analysis from
+saved metadata, raw input copying, generated Markdown/JSON snapshot retention,
+full project management, source candidates, source connectors, backend/API
+behavior, provider/analyzer changes, Markdown/JSON export changes, schema
+changes, or tag actions. No Phase 4C-C6 tag has been created, moved, deleted,
+recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
+`cadd587c563d4c0af7eabece190b13a1dcdec899`. No runtime implementation slice is
+currently approved after Phase 4C-C6 unless explicitly approved later. Source
+candidates are not accepted evidence.
 Accepted evidence still means normalized current-pipeline `cmp-*` / `fb-*`
 evidence. Human review state and workbench review decisions are not runtime
 enums, schema fields, UI states, database records, source scores, validation
