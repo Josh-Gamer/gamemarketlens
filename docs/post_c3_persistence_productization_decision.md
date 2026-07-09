@@ -74,7 +74,9 @@ project records subset: Custom upload-only, explicit-root save/list/view/delete
 metadata for completed runs through the existing project persistence service. It
 does not approve Streamlit load/rerun, full project management, generated
 snapshots, copied raw inputs, backend/API behavior, source connectors, report
-changes, public JSON export changes, schema changes, or tags.
+changes, public JSON export changes, schema changes, or tags. Phase 4C-C2 later
+hardens Streamlit/CLI local-records wording and tests over the existing C1/C2
+metadata-only surfaces without expanding persistence behavior.
 
 ## Current post-C3 baseline
 
@@ -106,7 +108,9 @@ records, path-safe privacy expectations, and non-goal guards.
 
 Phase 4C-C1 provides the first narrow Streamlit metadata persistence surface: a Custom
 upload-only optional local project records panel for explicit-root
-save/list/view/delete metadata after a completed run.
+save/list/view/delete metadata after a completed run. Phase 4C-C2 provides a
+small UX/parity hardening pass over C1 Streamlit wording and C2 CLI terminology
+for the same metadata-only records.
 
 Project load/rerun, full project management, generated Markdown/JSON snapshot
 retention, copied raw input retention, backend/API behavior,
@@ -137,6 +141,9 @@ provider.
 Phase 4C-C1 later proves the same metadata-retention principle can be exposed in
 Streamlit Custom upload mode without creating a second analysis path, retaining
 raw uploads, storing generated exports, or changing public report/JSON output.
+Phase 4C-C2 later tightens the user-facing language and offline tests around
+that boundary; it remains metadata-only hardening rather than load/rerun or
+snapshot retention.
 
 ## What remains intentionally unapproved
 
@@ -258,7 +265,8 @@ updates, privacy review, export/schema review, and the standard quality gates.
 
 Future work must continue to keep internal storage records, user-facing
 metadata persistence surfaces, public Markdown/JSON exports, and future-only
-productization planning separate.
+productization planning separate. Phase 4C-C2 does not change that separation;
+it only makes the existing metadata-only surfaces clearer and better tested.
 
 ## Documentation and verification expectations
 

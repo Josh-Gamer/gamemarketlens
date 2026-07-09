@@ -130,9 +130,13 @@ def test_streamlit_custom_upload_exposes_template_downloads_only_in_custom_mode(
     assert TEMPLATE_DOWNLOAD_LABELS <= download_labels
     assert not (EXPORT_DOWNLOAD_LABELS & download_labels)
     assert "Local project storage root" in _text_input_labels(app)
-    assert any(
-        "Local single-user metadata storage" in item.value for item in app.caption
-    )
+    captions = "\n".join(item.value for item in app.caption)
+    assert "display-safe metadata storage" in captions
+    assert "explicit storage root" in captions
+    assert "No raw uploads are copied" in captions
+    assert "no generated Markdown/JSON snapshots are retained" in captions
+    assert "cannot be loaded or rerun" in captions
+    assert any("metadata-only project records" in item.value for item in app.info)
 
 
 def _run_custom_app(

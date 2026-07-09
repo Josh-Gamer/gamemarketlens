@@ -245,33 +245,42 @@ def _render_project_record_details(
     project_id: str,
 ) -> None:
     details = _project_detail_tables(service, project_id)
-    st.markdown("**Saved project details**")
+    st.markdown("**Saved local project record details**")
     st.table(details["context"])
-    st.markdown("**Display-safe input labels**")
+    st.markdown("**Reference-only input metadata**")
     st.table(details["inputs"])
-    st.markdown("**Saved run metadata**")
+    st.markdown("**Completed custom run metadata**")
     st.table(details["runs"] or [{"Run ID": "No runs saved."}])
 
 
 def _render_local_project_records_panel(result: AnalysisResult | None) -> None:
     with st.expander("Optional local project records"):
         st.caption(
-            "Local single-user metadata storage for completed Custom upload runs. "
-            "Original uploaded files are not copied, saved records cannot be "
-            "loaded or rerun, and public Markdown/JSON exports are unchanged."
+            "Local single-user display-safe metadata storage for completed "
+            "Custom upload runs. Enter an explicit storage root; no hidden "
+            "default is used. Saved records keep only project/run metadata and "
+            "reference-only browser-upload labels. No raw uploads are copied, "
+            "no generated Markdown/JSON snapshots are retained, saved records "
+            "cannot be loaded or rerun, and public exports are unchanged."
         )
         storage_root_text = st.text_input(
             "Local project storage root",
             key="local_project_storage_root",
-            help="Required explicit local folder for save/list/view/delete records.",
+            help=(
+                "Required explicit local folder for metadata-only "
+                "save/list/view/delete records."
+            ),
         )
 
         save_clicked = False
         if result is None:
-            st.caption("Run a Custom upload analysis to enable saving the current run.")
+            st.caption(
+                "Run a completed Custom upload analysis to enable saving the "
+                "current run metadata."
+            )
         else:
             save_clicked = st.button(
-                "Save current custom run record",
+                "Save completed custom run metadata",
                 key="save_current_custom_project",
             )
 
@@ -279,12 +288,12 @@ def _render_local_project_records_panel(result: AnalysisResult | None) -> None:
             if save_clicked:
                 st.error(
                     "Enter an explicit local project storage root before saving a "
-                    "project record."
+                    "display-safe project record."
                 )
             else:
                 st.info(
                     "Enter an explicit local project storage root to save, list, "
-                    "view, or delete project records."
+                    "view, or delete metadata-only project records."
                 )
             return
 
@@ -305,15 +314,24 @@ def _render_local_project_records_panel(result: AnalysisResult | None) -> None:
                     competitor_filename=competitor_filename,
                     feedback_filename=feedback_filename,
                 )
-                st.success(f"Saved local project record: {project_id}")
+                st.success(
+                    f"Saved local project record: {project_id}. Metadata only; "
+                    "no raw uploads or generated Markdown/JSON exports were copied."
+                )
 
             project_rows = _project_summary_rows(service)
         except (RuntimeError, ValueError, ValidationError) as exc:
-            st.error(f"Local project records could not be read or saved: {exc}")
+            st.error(
+                "Local project records could not be read or saved. Check the "
+                f"explicit storage root permissions and retry. Details: {exc}"
+            )
             return
 
         if not project_rows:
-            st.info("No saved project records were found under this storage root.")
+            st.info(
+                "No saved local project records were found under this explicit "
+                "storage root."
+            )
             return
 
         st.table(project_rows)
@@ -332,8 +350,14 @@ def _render_local_project_records_panel(result: AnalysisResult | None) -> None:
                 st.error(f"Saved project details could not be read: {exc}")
                 return
 
+            st.caption(
+                "Delete removes storage-owned metadata records only. Original "
+                "uploaded files are not deleted because raw uploads were never "
+                "copied, and this panel does not retain generated Markdown/JSON "
+                "snapshots."
+            )
             confirm_delete = st.checkbox(
-                "Confirm deletion of the selected local project record",
+                "Confirm deletion of the selected storage-owned project record",
                 key=f"delete_project_confirm_{selected_project_id}",
             )
             if st.button(
@@ -347,8 +371,9 @@ def _render_local_project_records_panel(result: AnalysisResult | None) -> None:
                     st.error(f"Local project record could not be deleted: {exc}")
                     return
                 st.success(
-                    "Deleted the selected local project record. Original uploaded "
-                    "files were not deleted."
+                    "Deleted the selected storage-owned project record. Original "
+                    "uploaded files were not deleted, and no generated "
+                    "Markdown/JSON snapshots were retained by this panel."
                 )
 
 

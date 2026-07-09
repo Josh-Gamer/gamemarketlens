@@ -167,6 +167,19 @@ connectors, crawlers, URL fetching/validation, source freshness tracking,
 source scoring, backend/API runtime, schema changes, provider expansion,
 analyzer changes, Markdown report output changes, public JSON export changes,
 or tag actions.
+Phase 4C-C2 is limited to Streamlit/CLI Local Records UX Parity
+Hardening over the existing C1 Streamlit Custom upload local project records
+panel and the existing Phase 4B-C2 CLI metadata commands. It may improve
+user-facing wording, empty states, success messages, error messages, delete
+confirmation copy, CLI terminology, and offline tests for the already shipped
+metadata-only save/list/view/delete surfaces. It does not implement Streamlit
+load/rerun, CLI load/rerun, full project management, generated Markdown or JSON
+snapshot retention, copied raw upload/input retention, source candidates, a
+candidate registry, a review queue, source collection, connectors, crawlers, URL
+fetching/validation, source freshness tracking, source scoring, backend/API
+runtime, schema changes, provider expansion, analyzer changes, Markdown report
+output changes, public JSON export changes, runtime source-intake behavior, or
+tag actions.
 
 ## Historical proposed MVP planning
 
@@ -1867,18 +1880,32 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels
   to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- Phase 4C-C2 implemented locally on 2026-07-09 in branch
+  `codex/phase-4c-c2-local-records-ux-parity` as Streamlit/CLI Local Records UX
+  Parity Hardening. It tightens Streamlit Custom upload local project records
+  wording, empty states, save/delete success messages, error guidance, and
+  delete confirmation copy around explicit-root, completed-custom-run,
+  display-safe metadata-only behavior. It aligns CLI save/list/show/delete
+  terminology with the same metadata-only local project record language and adds
+  focused offline regression coverage. It keeps `ProjectPersistenceService` as
+  the only persistence boundary and does not copy raw uploads or CLI input
+  files, retain generated Markdown/JSON snapshots, add load/rerun behavior,
+  change public Markdown/JSON exports, change schema `3c.3`, change
+  mock-default behavior, add source connectors, add backend/API behavior,
+  expand providers/analyzers, or touch tags. No Phase 4C-C2 commit, merge,
+  push, or tag action has been performed in this local implementation branch.
+
 ## Current approved next slice
 
-Phase 4C-C1 is complete as the Streamlit Local Project Save/List/Delete MVP
-slice. It adds only a Custom upload-only, explicit-root local project records
-surface for completed runs: save current run metadata, list saved records,
-view display-safe details, and delete a storage-owned project record. It stores
-display-safe browser-upload labels and safe run metadata through
-`ProjectPersistenceService`; it does not copy raw uploads, retain generated
-Markdown/JSON snapshots, expose storage records in public exports, or
-load/rerun saved projects.
+Phase 4C-C2 is the current local runtime hardening slice over the C1
+Streamlit Custom upload local project records panel and the Phase 4B-C2 CLI
+metadata commands. It keeps the same explicit-root, completed-custom-run,
+metadata-only persistence surfaces while making Streamlit and CLI wording safer
+and more consistent: display-safe metadata, reference-only input metadata, no
+raw input copying, no generated Markdown/JSON snapshot retention, and no
+load/rerun behavior.
 
-No runtime implementation slice is currently approved after Phase 4C-C1 unless
+No runtime implementation slice is currently approved after Phase 4C-C2 unless
 explicitly approved later. Source candidates are not accepted evidence.
 Accepted evidence still means normalized current-pipeline `cmp-*` / `fb-*`
 evidence. Human review state and workbench review decisions are not runtime
@@ -1893,7 +1920,8 @@ Hades/Trails example packs, custom competitor CSV and feedback TXT/CSV,
 optional project context, mock default, optional OpenAI competitor-summary
 only, Markdown/JSON schema `3c.3`, `analysis_trace`, `executive_snapshot`,
 `evidence_audit`, `source_register`, CLI C2 explicit-root custom-run
-persistence, and C1 Streamlit explicit-root custom-run project records.
+persistence, C1 Streamlit explicit-root custom-run project records, and C2
+local-records UX/parity hardening over those metadata-only surfaces.
 
 Future runtime or implementation work must be scoped and explicitly approved
 before code changes begin. Route 3 / D3 / 4C restrictions remain intact
@@ -1902,7 +1930,7 @@ boundary, the 4C-A4 docs-only reviewer/demo polish slice, the 4C-B0
 docs-only Source Intake / Evidence Review Layer decision checkpoint, the
 4C-B1 docs-only source-candidate lifecycle planning slice, the 4C-B2
 docs-only assisted manual source intake / review workbench planning slice,
-and the C1 Streamlit metadata-only persistence slice: do not add LangGraph,
+and the C1/C2 metadata-only persistence surfaces: do not add LangGraph,
 LangChain, LlamaIndex, vector databases, FastAPI, Docker, live scraping,
 crawler execution, source adapters, source connectors, SteamDB support,
 third-party source support, official Steam API support, SteamKit support, API
@@ -1910,7 +1938,7 @@ key handling, SDK dependencies, network behavior, Steam API integration,
 source freshness tracking, URL fetching, URL validation, source credibility
 scoring, source ranking, production deployment, multi-user auth, background
 jobs, backend routes, concrete API endpoints, API request/response schemas,
-Streamlit load/rerun or full project management beyond C1, CLI project
+Streamlit load/rerun or full project management beyond C1/C2, CLI project
 load/rerun or full project management, copied raw input retention, generated
 export snapshot retention, input quality scoring, upload quality diagnostics,
 validation scoring, acceptance scoring, dataset readiness scoring, full

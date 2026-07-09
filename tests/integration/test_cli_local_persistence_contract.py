@@ -313,6 +313,11 @@ def test_cli_save_list_show_delete_happy_path_is_reference_only_and_display_safe
         competitor_path,
         feedback_path,
     )
+    assert "Stored display-safe metadata only" in saved.stdout
+    assert (
+        "original input files and generated Markdown/JSON outputs were not copied"
+        in (saved.stdout)
+    )
     project_id = _parse_saved_project_id(saved.stdout)
     markdown, payload = _load_outputs(markdown_out, json_out)
     _assert_public_export_isolation(
@@ -393,7 +398,7 @@ def test_cli_save_list_show_delete_happy_path_is_reference_only_and_display_safe
     )
 
     assert listed.returncode == 0, listed.stderr
-    assert "Saved projects:" in listed.stdout
+    assert "Saved project records:" in listed.stdout
     assert project_id in listed.stdout
     assert "Custom Hades" in listed.stdout
     assert "runs 1" in listed.stdout
@@ -404,8 +409,10 @@ def test_cli_save_list_show_delete_happy_path_is_reference_only_and_display_safe
     assert shown.returncode == 0, shown.stderr
     assert f"Project ID: {project_id}" in shown.stdout
     assert "Title: Custom Hades" in shown.stdout
+    assert "Reference-only inputs:" in shown.stdout
     assert "CLI competitor CSV input" in shown.stdout
     assert "CLI player-feedback TXT input" in shown.stdout
+    assert "Completed custom run metadata:" in shown.stdout
     assert "provider mode offline" in shown.stdout
     assert "schema 3c.3" in shown.stdout
     assert "storage_internal_reference" not in shown.stdout
@@ -415,7 +422,9 @@ def test_cli_save_list_show_delete_happy_path_is_reference_only_and_display_safe
 
     assert deleted.returncode == 0, deleted.stderr
     assert f"Deleted project: {project_id}" in deleted.stdout
+    assert "Removed storage-owned metadata records only" in deleted.stdout
     assert "Original input files were not deleted." in deleted.stdout
+    assert "Generated Markdown/JSON outputs were not retained" in deleted.stdout
     _assert_no_private_paths(
         deleted.stdout, storage_root, competitor_path, feedback_path
     )
@@ -503,15 +512,18 @@ def test_cli_persistence_requires_explicit_opt_in_and_explicit_root(
     assert not storage_root.exists()
 
     assert missing_root.returncode != 0
-    assert "Saving a project requires --project-storage-root" in missing_root.stderr
+    assert "Saving completed custom run metadata requires --project-storage-root" in (
+        missing_root.stderr
+    )
     assert not missing_root_markdown.exists()
     assert not missing_root_json.exists()
     assert not storage_root.exists()
 
     assert root_without_save.returncode != 0
-    assert "Project storage was provided without --save-project" in (
+    assert "Project storage root was provided without --save-project" in (
         root_without_save.stderr
     )
+    assert "metadata-only local records" in root_without_save.stderr
     _assert_no_private_paths(root_without_save.stderr, storage_root)
     assert not root_without_save_markdown.exists()
     assert not root_without_save_json.exists()

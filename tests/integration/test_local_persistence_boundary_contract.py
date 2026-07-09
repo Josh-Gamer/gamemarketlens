@@ -369,7 +369,9 @@ def test_cli_projects_commands_are_supported_only_with_explicit_storage_root(
     assert "inputs/competitors.csv" not in shown.stdout
     assert str(storage_root) not in listed.stdout + shown.stdout
     assert deleted.returncode == 0, deleted.stderr
+    assert "Removed storage-owned metadata records only" in deleted.stdout
     assert "Original input files were not deleted." in deleted.stdout
+    assert "Generated Markdown/JSON outputs were not retained" in deleted.stdout
     assert service.list_projects() == ()
 
     for args in (["projects", "run"], ["projects", "load"]):

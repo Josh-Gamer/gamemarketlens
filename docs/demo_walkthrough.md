@@ -4,10 +4,10 @@
 
 Use this guide when a GitHub reviewer or interviewer has 5-8 minutes to
 understand the current offline portfolio demo after the Phase 4C-A4
-reviewer/demo/portfolio polish slice. Later Phase 4C-B0/B1 source-intake and
-source-candidate lifecycle planning remains docs-only; `v0.5-portfolio-demo`
-remains the latest tagged portfolio-ready release, not a new runtime
-capability.
+reviewer/demo/portfolio polish slice and the Phase 4C-C2 local-records UX
+parity hardening. Later Phase 4C-B0/B1 source-intake and source-candidate
+lifecycle planning remains docs-only; `v0.5-portfolio-demo` remains the latest
+tagged portfolio-ready release, not a new runtime capability.
 
 ## What the reviewer should notice first
 
@@ -44,9 +44,9 @@ capability.
 7. Optionally show the local persistence metadata mini-flow for completed
    custom runs. In Streamlit Custom upload mode, expand **Optional local
    project records** and use an explicit storage root to save/list/view/delete
-   metadata. In CLI, use `custom --save-project --project-storage-root
-   <path>` plus `projects list/show/delete`. Keep both outside the core demo
-   path.
+   display-safe metadata. In CLI, use `custom --save-project
+   --project-storage-root <path>` plus `projects list/show/delete`. Keep both
+   outside the core demo path.
 8. Explain Phase 4C-A3 backend/API as future service-wrapper planning only:
    no FastAPI, routes, concrete API schema, deployment, or backend runtime
    behavior exists.
@@ -80,9 +80,12 @@ Finally, switch to **Custom upload** mode. Notice the title/context fields,
 competitor CSV upload, player-feedback TXT/CSV upload, and starter template
 downloads for all supported custom formats. After a completed custom run, the
 **Optional local project records** panel can save/list/view/delete
-display-safe metadata under an explicit local storage root. The templates are
-starter-format helpers only; they are not upload diagnostics, validation
-scoring, or dataset readiness reports.
+display-safe metadata under an explicit local storage root. Phase 4C-C2 aligns
+that panel and the CLI project commands around the same metadata-only language:
+reference-only input metadata, no copied raw inputs, no generated Markdown/JSON
+snapshots, and no load/rerun. The templates are starter-format helpers only;
+they are not upload diagnostics, validation scoring, or dataset readiness
+reports.
 
 ## CLI demo path
 
@@ -120,10 +123,11 @@ python -m game_market_intel.cli projects delete <project_id> --project-storage-r
 The reviewer should notice that persistence is explicit opt-in and local to the
 supplied storage root. Records retain display-safe metadata, user-supplied
 context, and reference-only input metadata; they do not copy raw input files or
-retain generated Markdown/JSON snapshots. Public Markdown and JSON exports
-remain isolated. This path does not add Streamlit load/rerun, CLI load/rerun,
-full project management, backend/API behavior, source connectors, deployment,
-or JSON/schema changes.
+retain generated Markdown/JSON snapshots. Delete removes storage-owned metadata
+records only, not original uploaded or CLI input files. Public Markdown and JSON
+exports remain isolated. This path does not add Streamlit load/rerun, CLI
+load/rerun, full project management, backend/API behavior, source connectors,
+deployment, or JSON/schema changes.
 
 ## What the Markdown report demonstrates
 
@@ -239,9 +243,9 @@ Manual review checks:
 - The optional local persistence path requires an explicit storage root. The
   Streamlit C1 panel is Custom-only save/list/view/delete metadata, while the
   CLI path requires both `--save-project` and `--project-storage-root <path>`
-  and uses `projects list/show/delete`. Neither implies project load/rerun,
-  copied raw inputs, generated snapshots, backend/API behavior, or schema
-  changes.
+  and uses `projects list/show/delete`. Phase 4C-C2 aligns wording between the
+  two surfaces. Neither implies project load/rerun, copied raw inputs,
+  generated snapshots, backend/API behavior, or schema changes.
 - The research packet format contract is described as planning/template-only,
   not as current packet import or runtime behavior.
 - `PROJECT_HANDOFF.md` and `AGENTS.md` keep planning slices separate from

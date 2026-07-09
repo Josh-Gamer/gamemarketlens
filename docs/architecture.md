@@ -30,12 +30,15 @@ boundaries, and clear failure behavior. The current runtime includes:
   list/show/delete over that explicit root.
 - Streamlit Custom upload opt-in local project records for completed runs:
   explicit-root save/list/view/delete of display-safe metadata only.
+- Phase 4C-C2 local-records UX/parity hardening aligns Streamlit and CLI
+  terminology for those metadata-only surfaces without adding new persistence
+  capability.
 
 The Phase 4B-B1 storage foundation and Phase 4B-B2 project service are internal
-infrastructure behind the C2 CLI persistence path and C1 Streamlit Custom
-upload metadata panel. They are not project load/rerun, generated snapshot
-retention, copied raw input retention, backend/API behavior, report output
-changes, or public JSON schema changes.
+infrastructure behind the C2 CLI persistence path, C1 Streamlit Custom upload
+metadata panel, and C2 local-records UX/parity hardening. They are not project
+load/rerun, generated snapshot retention, copied raw input retention,
+backend/API behavior, report output changes, or public JSON schema changes.
 
 ## Planning artifacts (not runtime nodes)
 
@@ -47,7 +50,7 @@ approved slice needs them.
 | --- | --- | --- |
 | Manual packet and acceptance planning | [docs/phase3_planning.md](phase3_planning.md), [docs/research_packet_format.md](research_packet_format.md), [docs/research_packet_workflow.md](research_packet_workflow.md), [docs/manual_research_packet_showcase.md](manual_research_packet_showcase.md), [docs/phase3_acceptance_framework.md](phase3_acceptance_framework.md) | Planning/template/review context only; no packet import, parsing, scoring, diagnostics, or runtime acceptance scoring. |
 | Source intake and source-family planning | [docs/source_intake_planning_index.md](source_intake_planning_index.md), [docs/source_candidate_lifecycle_evidence_review_planning.md](source_candidate_lifecycle_evidence_review_planning.md), [docs/assisted_manual_source_intake_review_workbench_planning.md](assisted_manual_source_intake_review_workbench_planning.md) | Compact source-intake entry point plus Phase 4C-B1 candidate-to-evidence review planning and Phase 4C-B2 assisted manual workbench planning; detailed source-family docs remain deep-dive references and do not add connectors, crawlers, URL fetching/validation, source scoring, runtime workbenches, candidate registries, review queues, or source freshness tracking. |
-| Persistence/productization planning | [docs/post_c3_persistence_productization_decision.md](post_c3_persistence_productization_decision.md) | Compact checkpoint after C2/C3; now superseded only for the narrow approved C1 Streamlit metadata panel while broader load/rerun, generated snapshots, backend/API behavior, deployment, and schema changes remain unapproved. |
+| Persistence/productization planning | [docs/post_c3_persistence_productization_decision.md](post_c3_persistence_productization_decision.md) | Compact checkpoint after C2/C3; now superseded only for the narrow approved C1 Streamlit metadata panel and C2 Streamlit/CLI wording/test hardening while broader load/rerun, generated snapshots, backend/API behavior, deployment, and schema changes remain unapproved. |
 | Backend/API boundary planning | [docs/backend_api_boundary_planning.md](backend_api_boundary_planning.md) | Phase 4C-A3 planning context only; describes a future service-wrapper boundary without adding FastAPI, Docker, auth, routes, concrete API endpoints, deployment, schema changes, or runtime behavior. |
 
 Phase 4C-A3 is a docs-only backend/API boundary planning slice. It keeps the
@@ -214,7 +217,7 @@ flowchart TD
 | `analysis/report.py` | Render cited Markdown from validated domain objects, including evidence audit and source register sections |
 | `analysis/export.py` | Build the explicit schema-versioned JSON export, including structured analysis trace, executive snapshot, evidence-audit rows, and source-register rows from validated outputs |
 | `storage/` | Store internal reference-only filesystem JSON project manifests and run records under an explicit local root; not part of Markdown or public JSON export |
-| `services/projects.py` | Provide the project persistence service facade over `storage/` for manifest and run-record CRUD; wired to the Phase 4B-C2 CLI opt-in path and Phase 4C-C1 Streamlit Custom upload metadata panel, and not part of Markdown or public JSON export |
+| `services/projects.py` | Provide the project persistence service facade over `storage/` for manifest and run-record CRUD; wired to the Phase 4B-C2 CLI opt-in path, Phase 4C-C1 Streamlit Custom upload metadata panel, and Phase 4C-C2 wording/test hardening, and not part of Markdown or public JSON export |
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
 | `examples.py` | Define the small checked-in example-pack registry, stable CLI IDs, and shared-service routing |
 | `ui/streamlit_app.py` | Select example/custom input mode, expose custom upload starter template downloads, collect uploads, display/download results, and optionally save/list/view/delete display-safe local project records for completed Custom upload runs under an explicit storage root |
@@ -320,8 +323,10 @@ reference-only input metadata, safe run metadata, typed storage-error
 propagation, public export/report isolation, and Streamlit/CLI independence. The
 OpenAI adapter uses fake clients in tests. Streamlit local persistence tests
 cover C1 display-safe metadata save/list/detail/delete behavior, explicit-root
-handling, public export isolation, and no raw upload or snapshot retention.
-Streamlit smoke tests exercise the Hades and Trails example-pack selector paths, custom upload mode,
+handling, public export isolation, no raw upload or snapshot retention, and C2
+metadata-only wording. CLI persistence contract tests cover the matching
+explicit-root metadata-only save/list/show/delete wording. Streamlit smoke tests
+exercise the Hades and Trails example-pack selector paths, custom upload mode,
 custom context fields, malformed uploads, the matrix display, the executive
 snapshot section, the opportunities/risks section, the recommendation-candidates
 section, the evidence audit section, the source register section, no-candidate

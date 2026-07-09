@@ -28,6 +28,9 @@
 - Phase 4C-B2 adds docs-only Assisted Manual Source Intake / Review Workbench
   Planning. It defines a future assisted manual workbench concept for organizing
   source candidates before human mapping, without implementing runtime behavior.
+- Phase 4C-C2 hardens Streamlit/CLI local project record wording and tests over
+  existing metadata-only persistence surfaces. It does not change source-intake
+  behavior or approve source candidates as runtime data.
 - This file is a compact ChatGPT Project Sources entry point for
   source-intake and source-family feasibility planning.
 - It does not add runtime source collection, connectors, crawlers, URL
@@ -83,6 +86,9 @@
   `custom` runs plus `projects list`, `projects show`, and `projects delete`.
 - Phase 4C-C1 adds Streamlit Custom upload-only, explicit-root local project
   record save/list/view/delete metadata for completed runs.
+- Phase 4C-C2 aligns Streamlit/CLI local-records terminology and tests for
+  display-safe metadata, reference-only inputs, no copied raw inputs, no
+  generated snapshots, and no load/rerun behavior.
 - No live research, scraping, connectors, crawlers, URL fetching/validation,
   source freshness tracking, source scoring, backend/API behavior, deployment,
   or schema change exists in the current runtime.
@@ -426,3 +432,6 @@ approve:
 - Screenshots.
 - Example packs.
 - Tags.
+
+Phase 4C-C2 changes only existing local-records UX wording/tests and does not
+unfreeze source-intake planning or add source-candidate runtime behavior.

@@ -94,16 +94,16 @@ def _build_parser() -> argparse.ArgumentParser:
         "--project-storage-root",
         type=Path,
         help=(
-            "Explicit local storage root for opt-in project persistence. "
-            "Use with --save-project."
+            "Explicit local storage root for metadata-only project records. "
+            "Use with --save-project; no hidden default is used."
         ),
     )
     custom_parser.add_argument(
         "--save-project",
         action="store_true",
         help=(
-            "After a successful custom run, save display-safe project and run "
-            "metadata through local project persistence."
+            "After a successful completed custom run, save display-safe project "
+            "and run metadata only; raw inputs and generated exports are not copied."
         ),
     )
     _add_output_args(custom_parser)
@@ -132,7 +132,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     projects_parser = subparsers.add_parser(
         "projects",
-        help="Inspect or delete opt-in local project persistence records.",
+        help="Inspect or delete explicit-root local project record metadata.",
     )
     projects_subparsers = projects_parser.add_subparsers(
         dest="projects_command",
@@ -140,20 +140,20 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     projects_list_parser = projects_subparsers.add_parser(
         "list",
-        help="List display-safe saved project metadata.",
+        help="List display-safe saved local project record metadata.",
     )
     _add_project_storage_root_arg(projects_list_parser)
 
     projects_show_parser = projects_subparsers.add_parser(
         "show",
-        help="Show display-safe details for one saved project.",
+        help="Show display-safe details for one saved local project record.",
     )
     projects_show_parser.add_argument("project_id", help="Local project ID to show.")
     _add_project_storage_root_arg(projects_show_parser)
 
     projects_delete_parser = projects_subparsers.add_parser(
         "delete",
-        help="Delete one saved project record under the explicit storage root.",
+        help="Delete one storage-owned project record under the explicit storage root.",
     )
     projects_delete_parser.add_argument(
         "project_id",
@@ -184,7 +184,7 @@ def _add_project_storage_root_arg(parser: argparse.ArgumentParser) -> None:
         "--project-storage-root",
         required=True,
         type=Path,
-        help="Explicit local storage root containing project records.",
+        help="Explicit local storage root containing metadata-only project records.",
     )
 
 
@@ -233,18 +233,23 @@ def _run_custom(args: argparse.Namespace) -> None:
     if args.save_project:
         project_id = _save_custom_project(args, result)
         print(f"Saved project: {project_id}")
+        print(
+            "Stored display-safe metadata only; original input files and generated "
+            "Markdown/JSON outputs were not copied."
+        )
 
 
 def _validate_custom_persistence_args(args: argparse.Namespace) -> None:
     if args.save_project and args.project_storage_root is None:
         raise RuntimeError(
-            "Saving a project requires --project-storage-root; rerun custom with "
-            "an explicit local storage root."
+            "Saving completed custom run metadata requires --project-storage-root; "
+            "rerun custom with an explicit local storage root."
         )
     if args.project_storage_root is not None and not args.save_project:
         raise RuntimeError(
-            "Project storage was provided without --save-project; add "
-            "--save-project to opt in, or omit --project-storage-root."
+            "Project storage root was provided without --save-project; add "
+            "--save-project to opt in to metadata-only local records, or omit "
+            "--project-storage-root."
         )
 
 
@@ -386,8 +391,9 @@ def _run_projects(args: argparse.Namespace) -> None:
     elif args.projects_command == "delete":
         service.delete_project(args.project_id)
         print(
-            f"Deleted project: {args.project_id}. "
-            "Original input files were not deleted."
+            f"Deleted project: {args.project_id}. Removed storage-owned metadata "
+            "records only. Original input files were not deleted. Generated "
+            "Markdown/JSON outputs were not retained by local project records."
         )
     else:
         raise ValueError(f"Unsupported projects command: {args.projects_command}")
@@ -396,10 +402,10 @@ def _run_projects(args: argparse.Namespace) -> None:
 def _list_projects(service: ProjectPersistenceService) -> None:
     projects = service.list_projects()
     if not projects:
-        print("No saved projects.")
+        print("No saved local project records under this explicit storage root.")
         return
 
-    print("Saved projects:")
+    print("Saved project records:")
     for project in projects:
         print(
             f"- {project.project_id} | {project.title} | "
@@ -421,12 +427,12 @@ def _show_project(service: ProjectPersistenceService, project_id: str) -> None:
     print(f"- Genre: {project.context.genre}")
     print(f"- Audience: {project.context.audience}")
     print(f"- Business question: {project.context.business_question}")
-    print("Inputs:")
+    print("Reference-only inputs:")
     for reference in project.input_references:
         print(
             f"- {reference.reference_id} ({reference.kind}): {reference.display_label}"
         )
-    print("Runs:")
+    print("Completed custom run metadata:")
     if not runs:
         print("- No runs saved.")
         return

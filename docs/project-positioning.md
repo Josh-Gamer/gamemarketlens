@@ -18,8 +18,9 @@ For optional planning context, start with compact entry points instead of the
 full docs backlog. Use the [source intake planning index](source_intake_planning_index.md)
 for source-intake and source-family feasibility planning, and the
 [post-C3 persistence/productization decision checkpoint](post_c3_persistence_productization_decision.md)
-for persistence/productization context after the C2/C3 CLI persistence surface.
-Manual research packet and acceptance docs remain useful interview context, but
+for persistence/productization context after the C2/C3 CLI persistence surface
+and the C1/C2 local-records metadata surfaces. Manual research packet and
+acceptance docs remain useful interview context, but
 they are planning/template/review artifacts rather than current packet import,
 source collection, scoring, diagnostics, or runtime behavior. Detailed
 source-family, productionization, and local-persistence docs are deep-dive
@@ -79,7 +80,9 @@ references for future approved slices only.
   storage/service boundaries, Phase 4B-C2 exposes only CLI-first opt-in
   custom-run persistence plus `projects` list/show/delete, Phase 4C-C1 exposes
   only Streamlit Custom upload explicit-root save/list/view/delete metadata,
-  Phase 4C-A3 records only future backend/API service-wrapper planning, Phase
+  Phase 4C-C2 aligns Streamlit/CLI local-records wording and tests without
+  expanding persistence behavior, Phase 4C-A3 records only future backend/API
+  service-wrapper planning, Phase
   4C-A4 polishes the reviewer/demo narrative, and Phase 4C-B1 defines
   source-candidate lifecycle planning without changing runtime behavior or
   approving deferred capabilities.

@@ -826,7 +826,9 @@ def test_cli_projects_list_show_and_delete_are_display_safe(
     assert str(storage_root) not in listed.stdout + shown.stdout
     assert str(tmp_path) not in listed.stdout + shown.stdout
     assert deleted.returncode == 0, deleted.stderr
+    assert "Removed storage-owned metadata records only" in deleted.stdout
     assert "Original input files were not deleted." in deleted.stdout
+    assert "Generated Markdown/JSON outputs were not retained" in deleted.stdout
     assert original_feedback_path.exists()
     assert ProjectPersistenceService(storage_root).list_projects() == ()
 

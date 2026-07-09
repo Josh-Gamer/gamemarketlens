@@ -10,14 +10,15 @@ safely expose local project persistence after Phase 4B-B1 internal storage and
 Phase 4B-B2 internal service facade work. Phase 4B-C2 later implemented the
 first narrow CLI subset. Phase 4C-C1 later implemented the first narrow
 Streamlit subset: Custom upload-only, explicit-root save/list/view/delete
-metadata for completed runs.
+metadata for completed runs. Phase 4C-C2 later hardened Streamlit/CLI wording
+and tests around those existing metadata-only surfaces.
 
 C0 itself did not add runtime behavior. C1 now adds only the approved
-Streamlit metadata surface and still does not add project load/rerun, full
-project management, backend/API behavior, report changes, Markdown output
-changes, JSON export shape changes, JSON schema changes, generated export
-snapshots, copied raw inputs, source connectors, crawler behavior, deployment,
-or tags.
+Streamlit metadata surface, and C2 adds only UX/parity hardening over C1/C2
+metadata records. They still do not add project load/rerun, full project
+management, backend/API behavior, report changes, Markdown output changes, JSON
+export shape changes, JSON schema changes, generated export snapshots, copied
+raw inputs, source connectors, crawler behavior, deployment, or tags.
 
 The current runtime remains bounded, offline, manually supplied, mock-default,
 and based on the existing Streamlit and CLI paths. The current public JSON
@@ -41,6 +42,8 @@ later implements only the first narrow CLI subset of this contract: explicit
 custom-run saving plus `projects` list/show/delete over an explicit storage
 root. Phase 4C-C1 later implements only the first narrow Streamlit subset:
 explicit-root Custom upload save/list/view/delete metadata for completed runs.
+Phase 4C-C2 hardens terminology and tests across those two implemented subsets
+without expanding their behavior.
 
 ## Relationship to Phase 4B-D0
 
@@ -78,9 +81,12 @@ completed custom runs, and `projects list`, `projects show`, and `projects
 delete` inspect or remove those records with the same explicit root. Streamlit
 C1: Custom upload mode shows an optional local project records panel that can
 save a completed run, list saved records, view display-safe details, and delete
-a storage-owned project record under an explicit root. The app does not load or
-rerun saved projects, maintain generated export snapshots, copy raw input
-files, or expose B1/B2 storage records as report or public JSON fields.
+a storage-owned project record under an explicit root. Phase 4C-C2 aligns their
+wording around completed custom runs, display-safe metadata, reference-only
+input metadata, no raw input copying, no generated Markdown/JSON snapshots, and
+no load/rerun behavior. The app does not load or rerun saved projects, maintain
+generated export snapshots, copy raw input files, or expose B1/B2 storage
+records as report or public JSON fields.
 
 `source_register` remains supplied-source metadata grouping, not scoring.
 `evidence_audit` remains citation coverage, not diagnostics or readiness
@@ -102,6 +108,10 @@ Phase 4C-C1 implements this narrow Streamlit subset:
   run metadata.
 - A delete-project action that removes storage-owned records and explains that
   original uploaded files are not deleted in the reference-only design.
+- Phase 4C-C2 wording that makes the explicit storage root, metadata-only
+  retention, no copied uploads, no generated Markdown/JSON snapshots, and no
+  load/rerun behavior clear in empty states, success messages, errors, and
+  delete confirmation copy.
 
 A future separately approved broader Streamlit persistence slice could consider:
 
@@ -141,7 +151,10 @@ Phase 4B-C2 implements this narrow CLI subset:
   local storage root.
 
 C2 preserves existing `examples`, `sample`, and `custom` behavior unless the
-user opts in to saving a completed custom run.
+user opts in to saving a completed custom run. Phase 4C-C2 aligns CLI wording
+with the Streamlit panel by describing saved records as explicit-root,
+metadata-only local project records with reference-only input metadata and no
+raw input or generated export copying.
 
 A future separately approved CLI persistence slice could consider:
 
@@ -303,10 +316,11 @@ the same branch. At minimum, review:
 
 Documentation must keep current behavior separate from future behavior. It may
 describe the Phase 4B-C2 CLI opt-in custom-run save and `projects`
-list/show/delete behavior plus the Phase 4C-C1 Streamlit Custom upload
-save/list/view/delete metadata panel, but must not say Streamlit can load/rerun
-projects, that CLI load/rerun exists, that durable generated snapshots are
-retained, that raw inputs are copied, or that public JSON schema changed.
+list/show/delete behavior, the Phase 4C-C1 Streamlit Custom upload
+save/list/view/delete metadata panel, and the Phase 4C-C2 local-records wording
+and test hardening, but must not say Streamlit can load/rerun projects, that CLI
+load/rerun exists, that durable generated snapshots are retained, that raw
+inputs are copied, or that public JSON schema changed.
 
 ## Approval decision
 
@@ -314,9 +328,11 @@ Original C0 decision: `Accept for UX contract planning only`.
 
 Phase 4B-C0 remains planning context for Streamlit or CLI local project
 persistence UX. Phase 4B-C2 and Phase 4C-C1 are the separately approved
-implemented subsets. C1 approves only Streamlit Custom upload
-save/list/view/delete metadata and does not approve load/rerun, generated
-snapshots, copied raw inputs, backend/API behavior, or schema changes.
+implemented subsets. Phase 4C-C2 is a separately approved hardening pass over
+those subsets. C1 approves only Streamlit Custom upload save/list/view/delete
+metadata, and C2 hardening approves only wording/test alignment; neither
+approves load/rerun, generated snapshots, copied raw inputs, backend/API
+behavior, or schema changes.
 
 Future persistence beyond C1/C2 requires separate explicit approval with:
 

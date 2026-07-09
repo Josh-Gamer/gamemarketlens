@@ -34,11 +34,11 @@ performed.
 - The mock provider is the default; optional OpenAI remains competitor-summary
   only.
 - Streamlit Custom upload mode includes optional explicit-root local project
-  records for completed runs: save current run metadata, list saved records,
-  view display-safe details, and delete records.
+  records for completed runs: save completed run metadata, list saved records,
+  view display-safe details, and delete storage-owned records.
 - CLI persistence remains an advanced opt-in path only for completed `custom`
   runs: `--save-project --project-storage-root <path>` plus `projects`
-  list/show/delete.
+  list/show/delete using the same metadata-only local records terminology.
 
 ## Capability baseline
 
@@ -245,14 +245,17 @@ capabilities.
 Streamlit now provides a minimal explicit-root local project records surface for
 completed Custom upload runs only: save current run metadata, list saved
 records, view display-safe details, and delete a storage-owned project record.
-It does not load or rerun saved projects, copy raw uploaded files, retain
-generated Markdown/JSON snapshots, or provide full project management. The CLI
-is intentionally non-interactive: by default it writes Markdown and JSON outputs,
-and only `custom --save-project --project-storage-root <path>` saves
-display-safe project/run metadata. CLI `projects list/show/delete` can inspect
-or remove those local storage records with the same explicit storage root. The
-internal storage foundation and service facade remain outside public Markdown
-and JSON exports.
+Phase 4C-C2 hardens the Streamlit and CLI wording around that surface so both
+paths consistently describe explicit-root, completed-custom-run, display-safe
+metadata-only records. They do not load or rerun saved projects, copy raw
+uploaded or CLI input files, retain generated Markdown/JSON snapshots, or
+provide full project management. The CLI is intentionally non-interactive: by
+default it writes Markdown and JSON outputs, and only the
+`custom --save-project --project-storage-root <path>` path saves display-safe
+project/run metadata. CLI
+`projects list/show/delete` can inspect or remove those local storage records
+with the same explicit storage root. The internal storage foundation and service
+facade remain outside public Markdown and JSON exports.
 
 ## Workflow
 
@@ -356,11 +359,13 @@ python -m game_market_intel.cli projects delete <project_id> --project-storage-r
 ```
 
 `projects list` returns the saved `project_id`; substitute that value in the
-`show` and `delete` commands. The Streamlit panel and CLI project persistence commands store display-safe
-project/run metadata, user-supplied context, and reference-only input metadata
-under the explicit local storage root. They do not copy raw input files, retain
-generated Markdown or JSON snapshots, alter public Markdown or JSON exports,
-load/rerun projects, or provide full project management.
+`show` and `delete` commands. The Streamlit panel and CLI project persistence
+commands store display-safe project/run metadata, user-supplied context, and
+reference-only input metadata under the explicit local storage root. Delete
+removes storage-owned metadata records only; original uploaded or CLI input
+files are not deleted because raw inputs are not copied. These surfaces do not
+retain generated Markdown or JSON snapshots, alter public Markdown or JSON
+exports, load/rerun projects, or provide full project management.
 
 ### Custom upload format
 
@@ -535,9 +540,10 @@ references only.
 
 The Phase 4B-B1 storage foundation and Phase 4B-B2 project persistence service
 facade remain internal infrastructure behind the Phase 4B-C2 CLI opt-in
-persistence commands and the Phase 4C-C1 Streamlit Custom upload metadata
-panel. These surfaces do not add project load/rerun behavior, durable
-generated snapshot management, copied raw inputs, backend/API behavior, report
-changes, or JSON/schema changes. Phase 4B-D3 consolidates reviewer docs and
-does not approve source connectors, backend/API work, load/rerun, or any
+persistence commands, the Phase 4C-C1 Streamlit Custom upload metadata panel,
+and the Phase 4C-C2 local-records UX/parity hardening. These surfaces do not
+add project load/rerun behavior, durable generated snapshot management, copied
+raw inputs, backend/API behavior, report changes, or JSON/schema changes. Phase
+4B-D3 consolidates reviewer docs and does not approve source connectors,
+backend/API work, load/rerun, or any
 runtime implementation beyond separately approved slices.
