@@ -160,7 +160,8 @@ load/rerun/raw-copy/snapshot/scoring behavior, or touch tags. It was
 fast-forward merged into `main` with merge result `Updating 6962161..15472f2` /
 `Fast-forward` and pushed to `origin/main` with first push result `6962161..15472f2 main -> main`.
 No Phase 4C-C4 tag was created, moved, deleted, recreated, or pushed;
-`v0.5-portfolio-demo` was not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+`v0.5-portfolio-demo` was not moved and still peels to
+`cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 Phase 4C-C5 is complete and pushed to `origin/main` as Completed Custom Run
 Review Metadata. Implementation commit:
@@ -200,16 +201,18 @@ export changes, schema changes, or tag actions. No Phase 4C-C6 tag has been
 created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
 moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-Phase 4C-C7 is the approved docs-only Backend API / React Frontend Contract
-Boundary Planning slice. It adds planning around future React + TypeScript
-frontend needs and future Python backend wrapper operation families, payload
-categories, response envelope principles, error taxonomy, file upload and
-download boundaries, C6 re-link / re-upload rerun contracts, storage/privacy
-retention, evidence-contract preservation, future test expectations, and
-candidate next paths. It does not change runtime behavior, approve backend/API
-runtime, implement React, define routes, endpoint paths, HTTP methods, concrete
-schemas, FastAPI, Docker, auth, deployment, source connectors, provider/analyzer
-changes, generated snapshot retention, raw input retention, schema changes,
+Phase 4C-C7 is complete and pushed to `origin/main` as docs-only Backend
+API / React Frontend Contract Boundary Planning. Implementation commit:
+`d1522fe6b915a8e35d3ed47922362ef84787b553`; fast-forward merge result:
+`Updating 6a0655a..d1522fe` / `Fast-forward`; first push result:
+`6a0655a..d1522fe main -> main`. It adds
+`docs/backend_api_react_contract_boundary_planning.md` and light references
+for future React + TypeScript frontend and Python backend wrapper contract
+planning. It changes no runtime behavior; JSON schema remains `3c.3`; mock
+remains default; OpenAI remains optional and competitor-summary only. It does
+not approve or implement backend/API runtime, FastAPI, React runtime, routes,
+endpoint paths, HTTP methods, concrete schemas, source connectors,
+provider/analyzer changes, generated snapshot retention, raw input retention,
 public Markdown/JSON export changes, or tag actions.
 
 ## Project goal
@@ -1495,7 +1498,8 @@ Completed milestones:
   implemented. No backend/API runtime behavior was implemented. B1 approves no
   runtime implementation slice unless explicitly approved later. No Phase 4C-B1
   tag has been created, moved, deleted, recreated, or pushed;
-  `v0.5-portfolio-demo` was not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+  `v0.5-portfolio-demo` was not moved and still peels to
+`cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 - **Phase 4C-B2:** completed on 2026-07-08 in branch
   `codex/phase-4c-b2-assisted-manual-workbench` as docs-only Assisted Manual
@@ -1525,7 +1529,8 @@ Completed milestones:
   approved or implemented. No backend/API runtime behavior was implemented. B2
   approves no runtime implementation slice unless explicitly approved later. No
   Phase 4C-B2 tag has been created, moved, deleted, recreated, or pushed;
-  `v0.5-portfolio-demo` was not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+  `v0.5-portfolio-demo` was not moved and still peels to
+`cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 - **Phase 4C-C1:** completed on 2026-07-09 in branch
   `codex/phase-4c-c1-streamlit-local-persistence` as Streamlit Local Project
@@ -1685,29 +1690,35 @@ Completed milestones:
   pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-### Current status after Phase 4C-C6 and approved Phase 4C-C7 planning
-Phase 4C-C6 is complete and pushed to `origin/main` as Streamlit Saved Custom
-Run Re-link / Re-upload Rerun MVP. Implementation commit
-`6a99f78a286b013d7aecf722464526e81deade89` was fast-forward merged into
-`main` with merge result `Updating 19e0c92..6a99f78` / `Fast-forward`; first
-push result was `19e0c92..6a99f78 main -> main`. It adds a Streamlit-only
-re-link / re-upload entry point over the existing Custom upload local project
-records panel: a saved completed Custom record can restore display-safe
-title/context fields and show C5 input review metadata, but the user must
-re-upload / re-link the competitor CSV and player-feedback TXT/CSV before
-analysis can run again. Public Markdown/JSON exports remain unchanged; JSON
-schema remains `3c.3`; mock remains default; OpenAI remains optional and
-competitor-summary only. It does not add CLI load/rerun, automatic analysis from
-saved metadata, raw input copying, generated Markdown/JSON snapshot retention,
-full project management, source candidates, source connectors, backend/API
-behavior, provider/analyzer changes, Markdown/JSON export changes, schema
-changes, or tag actions. No Phase 4C-C6 tag has been created, moved, deleted,
-recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
-`cadd587c563d4c0af7eabece190b13a1dcdec899`. No runtime implementation slice is
-currently approved after Phase 4C-C6 unless explicitly approved later. Phase
-4C-C7 is approved only as docs-only Backend API / React Frontend Contract
-Boundary Planning and adds no backend/API or React runtime behavior. Source
-candidates are not accepted evidence.
+### Current status after Phase 4C-C7
+Phase 4C-C7 is complete and pushed to `origin/main` as docs-only Backend
+API / React Frontend Contract Boundary Planning. Implementation commit
+`d1522fe6b915a8e35d3ed47922362ef84787b553` was fast-forward merged into
+`main` with merge result `Updating 6a0655a..d1522fe` / `Fast-forward`;
+first push result was `6a0655a..d1522fe main -> main`. It adds
+`docs/backend_api_react_contract_boundary_planning.md` plus light references
+in the authority, architecture, README, positioning, and A3 backend/API
+planning docs. It clarifies future React + TypeScript frontend needs and
+future Python backend wrapper operation families, payload categories, response
+envelope principles, error taxonomy, upload/download boundaries, C6 re-link /
+re-upload rerun contracts, storage/privacy retention, evidence-contract
+preservation, future test expectations, and candidate next paths.
+
+Phase 4C-C7 changes no runtime behavior. JSON schema remains `3c.3`; mock
+remains default; OpenAI remains optional and competitor-summary only. It does
+not add backend/API runtime, FastAPI, React runtime, routes, endpoint paths,
+HTTP methods, concrete request/response schemas, source connectors, crawlers,
+URL fetching/validation, source scoring, schema changes, provider/analyzer
+changes, generated Markdown/JSON snapshot retention, raw input retention,
+public Markdown/JSON export changes, or tag actions. At the time of this
+post-push status correction, local `main`, local `origin/main`, and remote
+`origin/main` all pointed to
+`d1522fe6b915a8e35d3ed47922362ef84787b553` before this status correction commit.
+No Phase 4C-C7 tag has been created, moved, deleted, recreated, or pushed;
+`v0.5-portfolio-demo` was not moved and still peels to
+`cadd587c563d4c0af7eabece190b13a1dcdec899`.
+No runtime implementation slice is currently approved after Phase 4C-C7 unless
+explicitly approved later. Source candidates are not accepted evidence.
 Accepted evidence still means normalized current-pipeline `cmp-*` / `fb-*`
 evidence. Human review state and workbench review decisions are not runtime
 enums, schema fields, UI states, database records, source scores, validation
