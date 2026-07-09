@@ -266,6 +266,24 @@ remains display-only and must not be treated as analysis input. Accepted
 evidence remains normalized current-pipeline `cmp-*` / `fb-*` evidence;
 `source_register` remains supplied source metadata grouping; `evidence_audit`
 remains citation coverage.
+Phase 4C-C8 is limited to the Backend Wrapper MVP Runtime Slice. It adds a
+local-only FastAPI backend wrapper for `GET /api/health`, `GET /api/examples`,
+and `POST /api/examples/{example_id}/run` over the existing checked-in Hades and
+Trails example registry and shared analysis service path. It may return a safe
+response/error envelope containing rendered Markdown, the existing public JSON
+export object with schema `3c.3`, safe run/provider/schema metadata, and
+structured `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
+`source_register` copied from the existing export path. It does not implement or
+approve React runtime, custom upload APIs, custom input preview APIs, project
+records APIs, C6 re-link / re-upload rerun APIs, run history, generated clients,
+auth, Docker, deployment, source connectors, crawlers, URL fetching/validation,
+source freshness tracking, source scoring, generated Markdown/JSON snapshot
+retention, raw input retention, full local path retention/display, source
+candidates, candidate registries, review queues, provider expansion, analyzer
+changes, Markdown report output changes, public JSON export changes, public JSON
+schema changes, accepted-evidence expansion, or tag actions. Mock remains the
+default; OpenAI remains optional and competitor-summary only for the existing
+provider boundary.
 
 ## Historical proposed MVP planning
 
@@ -2087,7 +2105,7 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-## Current status after Phase 4C-C7
+## Current status after Phase 4C-C8 local implementation
 Phase 4C-C7 is complete and pushed to `origin/main` as docs-only Backend
 API / React Frontend Contract Boundary Planning. Implementation commit
 `d1522fe6b915a8e35d3ed47922362ef84787b553` was fast-forward merged into
@@ -2095,69 +2113,70 @@ API / React Frontend Contract Boundary Planning. Implementation commit
 first push result was `6a0655a..d1522fe main -> main`. It adds
 `docs/backend_api_react_contract_boundary_planning.md` plus light references
 in the authority, architecture, README, positioning, and A3 backend/API
-planning docs. It clarifies future React + TypeScript frontend needs and
-future Python backend wrapper operation families, payload categories, response
-envelope principles, error taxonomy, upload/download boundaries, C6 re-link /
-re-upload rerun contracts, storage/privacy retention, evidence-contract
-preservation, future test expectations, and candidate next paths.
+planning docs.
 
-Phase 4C-C7 changes no runtime behavior. JSON schema remains `3c.3`; mock
-remains default; OpenAI remains optional and competitor-summary only. It does
-not add backend/API runtime, FastAPI, React runtime, routes, endpoint paths,
-HTTP methods, concrete request/response schemas, source connectors, crawlers,
-URL fetching/validation, source scoring, schema changes, provider/analyzer
-changes, generated Markdown/JSON snapshot retention, raw input retention,
-public Markdown/JSON export changes, or tag actions. At the time of this
-post-push status correction, local `main`, local `origin/main`, and remote
-`origin/main` all pointed to
-`d1522fe6b915a8e35d3ed47922362ef84787b553` before this status correction commit.
-No Phase 4C-C7 tag has been created, moved, deleted, recreated, or pushed;
-`v0.5-portfolio-demo` was not moved and still peels to
-`cadd587c563d4c0af7eabece190b13a1dcdec899`.
-No runtime implementation slice is currently approved after Phase 4C-C7 unless
-explicitly approved later. Source candidates are not accepted evidence.
-Accepted evidence still means normalized current-pipeline `cmp-*` / `fb-*`
-evidence. Human review state and workbench review decisions are not runtime
-enums, schema fields, UI states, database records, source scores, validation
-scores, acceptance scores, or dataset readiness signals. Candidate mapping
-remains manual / planning-level only, approval for mapping is not accepted
-evidence, and current `source_register` and `evidence_audit` meanings remain
-unchanged.
+Phase 4C-C8 is implemented locally in this worktree as the Backend Wrapper MVP
+Runtime Slice. It adds `src/game_market_intel/api/` with a local-only FastAPI
+app factory and app object. The local MVP paths are `GET /api/health`,
+`GET /api/examples`, and `POST /api/examples/{example_id}/run` for the checked-
+in Hades and Trails examples. The wrapper uses the existing `examples.py`
+registry and `run_example_pack_analysis()` shared service path, returns a safe
+`data` / `warnings` / `errors` envelope, and includes rendered Markdown, the
+existing public JSON export object, safe run/provider/schema metadata, and
+structured `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
+`source_register` from the current export path. Focused offline backend tests
+cover app creation without credentials, safe catalogue metadata, Hades and
+Trails run envelopes, unknown example ID errors, and shared-service routing.
+
+Phase 4C-C8 changes no public Markdown report shape and no public JSON export shape. JSON
+schema remains `3c.3`; mock remains default; OpenAI remains optional and
+competitor-summary only. Phase 4C-C8 does not add React runtime, custom upload APIs,
+custom input preview APIs, project records APIs, C6 re-link/rerun APIs, run
+history, generated clients, auth, Docker, deployment, source connectors,
+crawlers, URL fetching/validation, source freshness tracking, source scoring,
+generated Markdown/JSON snapshot retention, raw input retention, provider
+expansion, analyzer changes, accepted-evidence expansion, public export changes,
+or tag actions. At the time of this implementation commit, Phase 4C-C8 has not
+yet been fast-forward merged into `main`, pushed to `origin/main`, post-push
+status-corrected, tagged, or had any tag creation, tag movement, tag deletion,
+tag recreation, or tag push performed. The pushed baseline remains `origin/main`
+`e06b0220f119714414cb5f09408768390ae195f3`, and `v0.5-portfolio-demo` remains
+unchanged and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
-Hades/Trails example packs, custom competitor CSV and feedback TXT/CSV,
-Streamlit Custom upload input preview/review, CLI `custom-preview` input review,
-optional project context, mock default, optional OpenAI competitor-summary only,
-Markdown/JSON schema `3c.3`, `analysis_trace`, `executive_snapshot`,
-`evidence_audit`, `source_register`, CLI C2 explicit-root custom-run
-persistence, C1 Streamlit explicit-root custom-run project records, C2
-local-records UX/parity hardening, C5 display-safe completed-run input review
-metadata, and C6 Streamlit saved-record context restoration for re-link /
+Hades/Trails example packs, Phase 4C-C8 local examples backend wrapper, custom competitor
+CSV and feedback TXT/CSV, Streamlit Custom upload input preview/review, CLI
+`custom-preview` input review, optional project context, mock default, optional
+OpenAI competitor-summary only, Markdown/JSON schema `3c.3`, `analysis_trace`,
+`executive_snapshot`, `evidence_audit`, `source_register`, CLI C2 explicit-root
+custom-run persistence, C1 Streamlit explicit-root custom-run project records,
+C2 local-records UX/parity hardening, C5 display-safe completed-run input
+review metadata, and C6 Streamlit saved-record context restoration for re-link /
 re-upload reruns over those metadata-only local record surfaces.
 
 Future runtime or implementation work must be scoped and explicitly approved
-before code changes begin. Route 3 / D3 / 4C restrictions remain intact
-beyond the 4C-A0/4C-A2 pre-approval path, the 4C-A3 backend/API planning
-boundary, the 4C-A4 docs-only reviewer/demo polish slice, the 4C-B0
-docs-only Source Intake / Evidence Review Layer decision checkpoint, the
-4C-B1 docs-only source-candidate lifecycle planning slice, the 4C-B2
-docs-only assisted manual source intake / review workbench planning slice,
-the 4C-C7 docs-only Backend API / React Frontend Contract Boundary
-Planning slice, and the C1/C2/C5/C6 metadata-only and re-link / re-upload
-persistence surfaces:
-do not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI, Docker,
-live scraping, crawler execution, source adapters, source connectors, SteamDB
-support, third-party source support, official Steam API support, SteamKit
-support, API key handling, SDK dependencies, network behavior, Steam API
-integration, source freshness tracking, URL fetching, URL validation, source
-credibility scoring, source ranking, production deployment, multi-user auth,
-background jobs, backend routes, concrete API endpoints, API request/response
-schemas, automatic Streamlit load/rerun from saved inputs or full project
-management beyond C1/C6, CLI project load/rerun or full project management,
-copied raw input retention, generated export snapshot retention, input quality
-scoring, upload quality diagnostics, validation scoring, acceptance scoring,
-dataset readiness scoring, full strategy recommendations, GTM strategy,
-localization advice, market sizing, revenue forecasting, launch guidance,
-packet import, packet parsing, packet validation, provider expansion, analyzer
-changes, or other deferred capabilities. Keep the offline mock provider as the
-default.
+before code changes begin. Route 3 / D3 / 4C restrictions remain intact beyond
+the 4C-A0/4C-A2 pre-approval path, the 4C-A3 backend/API planning boundary, the
+4C-A4 docs-only reviewer/demo polish slice, the 4C-B0 docs-only Source Intake /
+Evidence Review Layer decision checkpoint, the 4C-B1 docs-only source-candidate
+lifecycle planning slice, the 4C-B2 docs-only assisted manual source intake /
+review workbench planning slice, the 4C-C7 docs-only Backend API / React
+Frontend Contract Boundary Planning slice, the Phase 4C-C8 local examples wrapper, and
+the C1/C2/C5/C6 metadata-only and re-link / re-upload persistence surfaces: do
+not add LangGraph, LangChain, LlamaIndex, vector databases, Docker, React
+runtime, custom upload APIs, custom input preview APIs, project records APIs,
+C6 re-link/rerun APIs, run history, generated clients, live scraping, crawler
+execution, source adapters, source connectors, SteamDB support, third-party
+source support, official Steam API support, SteamKit support, API key handling,
+SDK dependencies, network behavior, Steam API integration, source freshness
+tracking, URL fetching, URL validation, source credibility scoring, source
+ranking, production deployment, multi-user auth, background jobs, broader
+backend/API behavior, concrete production API contracts, automatic Streamlit
+load/rerun from saved inputs or full project management beyond C1/C6, CLI
+project load/rerun or full project management, copied raw input retention,
+generated export snapshot retention, input quality scoring, upload quality
+diagnostics, validation scoring, acceptance scoring, dataset readiness scoring,
+full strategy recommendations, GTM strategy, localization advice, market sizing,
+revenue forecasting, launch guidance, packet import, packet parsing, packet
+validation, provider expansion, analyzer changes, or other deferred
+capabilities. Keep the offline mock provider as the default.

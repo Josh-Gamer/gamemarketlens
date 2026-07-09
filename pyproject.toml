@@ -9,10 +9,12 @@ description = "A traceable, evidence-backed game market intelligence MVP"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 dependencies = [
+    "fastapi>=0.115,<1",
     "openai>=2.43,<3",
     "pydantic>=2.10,<3",
     "pydantic-settings>=2.7,<3",
     "streamlit>=1.42,<2",
+    "uvicorn>=0.34,<1",
 ]
 
 [project.optional-dependencies]

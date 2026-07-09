@@ -15,6 +15,22 @@ generated snapshot retention, raw input retention, or tag actions.
 The authority of this document is conceptual. Future implementation must still
 come through a separately approved bounded slice.
 
+## Phase 4C-C8 implementation note
+
+Phase 4C-C8 is the separately approved local backend wrapper MVP after C7. It
+implements only health, examples catalogue, and checked-in Hades/Trails example
+run paths over the existing example registry and shared service. The Phase 4C-C8 envelope
+separates `data`, `warnings`, and `errors`; example runs return rendered
+Markdown, the current public JSON export object, safe run/provider/schema
+metadata, and structured `analysis_trace`, `executive_snapshot`,
+`evidence_audit`, and `source_register` copied from the existing export path.
+
+Phase 4C-C8 does not implement React, custom upload APIs, custom input preview APIs,
+project records APIs, C6 re-link/rerun APIs, run history, generated clients,
+generated Markdown/JSON snapshot retention, raw input retention, auth, Docker,
+deployment, source connectors, crawlers, URL fetching, source scoring, provider
+expansion, analyzer changes, public export changes, or schema changes.
+
 ## Current runtime baseline to preserve
 
 The current implemented baseline remains:
@@ -27,6 +43,8 @@ The current implemented baseline remains:
 - Optional user-supplied project context.
 - CLI `examples list`, `examples run <id>`, `sample`, `custom`, and
   `custom-preview`.
+- Phase 4C-C8 local FastAPI wrapper paths for health, examples catalogue, and checked-in
+  Hades/Trails example runs over the existing shared service path.
 - Mock default; optional OpenAI competitor-summary only.
 - Markdown/JSON export schema `3c.3`.
 - Structured `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
@@ -63,15 +81,17 @@ same evidence-backed workflow that Streamlit and the CLI already use.
 
 ## Explicit non-goals and approval boundary
 
-C7 does not define or approve:
+C7 itself did not define or approve the broader items below. Phase 4C-C8 narrows only the
+local FastAPI examples-wrapper subset described above; the rest remains out of
+scope:
 
-- Backend/API runtime behavior.
+- Backend/API runtime behavior beyond the Phase 4C-C8 local examples wrapper.
 - React runtime behavior.
-- FastAPI, Docker, auth, deployment, background jobs, or queues.
-- Concrete routes, endpoint paths, HTTP methods, status-code mapping, or
-  framework-specific request handling.
-- Concrete request/response schemas, Pydantic models, TypeScript interfaces, or
-  generated clients.
+- Docker, auth, deployment, background jobs, or queues.
+- Concrete production routes, custom upload endpoints, project records endpoints,
+  status-code mapping, or broader framework-specific request handling.
+- Concrete production request/response schemas, Pydantic models, TypeScript
+  interfaces, or generated clients.
 - Source collection, source connectors, crawlers, scraping, URL
   fetching/validation, source freshness tracking, or source scoring.
 - Provider expansion, analyzer changes, report-output changes, public JSON
@@ -126,8 +146,8 @@ HTTP methods.
 
 | Operation family | User-facing purpose | Existing service concept to wrap | Payload category | Response envelope principle | Boundary and test expectations |
 | --- | --- | --- | --- | --- | --- |
-| Examples catalogue | Show available checked-in example packs. | Example registry. | Catalogue/filter controls only. | Return display-ready example summaries with safe metadata and no analysis result. | Must remain offline and fixture-backed; no source collection. |
-| Example run | Run a selected checked-in example pack. | Existing sample/custom analysis service path through example registry routing. | Example selection plus export preference signals. | Return completed analysis data, rendered outputs, safe run metadata, and safe warnings/errors. | Must use mock-default behavior and the shared service; no second analysis path. |
+| Examples catalogue | Show available checked-in example packs. | Example registry. | Catalogue/filter controls only. | Return display-ready example summaries with safe metadata and no analysis result. | Implemented only in Phase 4C-C8 as local MVP `GET /api/examples`; remains offline and fixture-backed; no source collection. |
+| Example run | Run a selected checked-in example pack. | Existing sample/custom analysis service path through example registry routing. | Example selection plus export preference signals. | Return completed analysis data, rendered outputs, safe run metadata, and safe warnings/errors. | Implemented only in Phase 4C-C8 as local MVP `POST /api/examples/{example_id}/run`; uses mock-default behavior and the shared service; no second analysis path. |
 | Custom input preview | Recognize custom competitor CSV and feedback TXT/CSV before analysis. | Existing custom input preview and ingestion helpers. | Fresh uploaded file data plus optional project context. | Return factual display-safe input review facts and field-level errors. | Must not call a provider, write report files, save records, or treat preview facts as evidence. |
 | Custom analysis with file upload | Run a completed Custom analysis from fresh files. | Existing `run_custom_analysis()` service path. | Fresh competitor and feedback files plus title/context and explicit run options. | Return validated analysis result, Markdown/JSON output strings, safe trace metadata, and safe diagnostics. | Must preserve citation validation, mock default, JSON schema `3c.3`, and public export shape. |
 | Project records list/show/delete | Manage local display-safe metadata records. | `ProjectPersistenceService`. | Explicit storage-root selection and record identifiers managed by storage. | Return display-safe record summaries/details or deletion confirmation with safe errors. | Must not expose raw inputs, full paths, raw excerpts, generated snapshots, or analysis input from saved metadata. |
@@ -283,18 +303,19 @@ These are candidates only and approve nothing by themselves:
 | Candidate path | Risk | Why it may be useful | Boundary |
 | --- | --- | --- | --- |
 | Contract fixtures / view-model fixtures only | Low | Lets React/backend concepts be reviewed without runtime behavior. | No backend runtime, no React runtime, no source collection, no schema change. |
-| Backend wrapper spike over existing service | High-risk runtime | Tests whether a wrapper can preserve the shared service boundary. | Requires separate approval; no source connectors, no provider expansion, no schema change. |
+| Backend wrapper spike over existing service | High-risk runtime | Phase 4C-C8 now proves this narrowly for examples catalogue and checked-in example runs. | Further backend wrapper scope still requires separate approval; no source connectors, no provider expansion, no schema change. |
 | React mock-client prototype using static fixtures | Low-to-medium, depending on scope | Lets UI state separation be evaluated before backend runtime. | Static fixtures only; no live backend, no analysis duplication. |
 | Backend runtime contract tests | Medium-to-high, depending on whether runtime exists | Proves wrapper behavior and privacy/error boundaries. | Requires approved backend runtime scope or fixture-only contract harness. |
-| Later FastAPI implementation | High-risk runtime | Could provide a real backend surface after contract review. | Requires separate approval for framework, routes, errors, deployment implications, and tests. |
+| Later broader FastAPI/API implementation | High-risk runtime | Could extend beyond the Phase 4C-C8 local examples wrapper. | Requires separate approval for custom uploads, project records, routes, errors, deployment implications, and tests. |
 | Later generated snapshot retention | Medium-risk runtime | Could support durable downloads/history. | Requires separate retention, privacy, storage, and export lifecycle approval. |
 | Later source connector/source intake runtime | High-risk runtime | Could move toward real research-agent behavior. | Requires separate compliance, source mapping, evidence, storage, and testing approval. |
 
-C7 itself is docs-only high-risk-boundary planning, controlled because no
-runtime is implemented. Future backend/API runtime is high-risk runtime. A
-future React mock-client over static fixtures is low-to-medium risk depending on
-scope. Future generated snapshot retention is medium-risk runtime. Future
-source connector / URL fetching / crawler work is high-risk runtime.
+C7 itself was docs-only high-risk-boundary planning. Phase 4C-C8 is the narrow local
+backend wrapper runtime subset for examples only. Future backend/API runtime
+beyond Phase 4C-C8 remains high-risk runtime. A future React mock-client over static
+fixtures is low-to-medium risk depending on scope. Future generated snapshot
+retention is medium-risk runtime. Future source connector / URL fetching /
+crawler work is high-risk runtime.
 
 ## C7 acceptance checklist
 
@@ -317,5 +338,6 @@ source connector / URL fetching / crawler work is high-risk runtime.
   metadata from unretained raw inputs, full paths, generated snapshots, secrets,
   and source-candidate state.
 - Candidate next paths are framed as options requiring separate approval.
-- Authority docs and planning indexes link to this document without presenting
-  backend/API or React behavior as implemented.
+- Authority docs and planning indexes link to this document while presenting only
+  the Phase 4C-C8 examples wrapper subset as implemented; React and broader backend/API
+  behavior remain unimplemented.

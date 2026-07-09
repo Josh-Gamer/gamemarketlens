@@ -8,8 +8,10 @@ Trails JRPG remake example pack through the Streamlit example-pack selector or
 named CLI example-pack commands, the existing CLI `sample`/`custom` paths, or a
 bounded custom title/context, competitor CSV, and player-feedback TXT or CSV.
 The CLI can also run `custom-preview` to review custom input structure before
-analysis. Streamlit and the CLI are thin delivery layers over the same
-application service and shared ingestion boundary.
+analysis. The Phase 4C-C8 local FastAPI backend wrapper can list checked-in examples and
+run Hades or Trails through the same example registry and shared service path.
+Streamlit, the CLI, and the local backend wrapper are thin delivery layers over
+the same application service and shared ingestion boundary.
 
 The design favors a short, explicit pipeline over a general agent framework.
 The main engineering goals are traceability, offline reproducibility, typed
@@ -18,6 +20,9 @@ boundaries, and clear failure behavior. The current runtime includes:
 - Streamlit Hades and Trails example packs plus bounded custom uploads.
 - CLI `examples list`, `examples run <id>`, `sample`, `custom`, and
   `custom-preview` commands over the same service and ingestion boundary.
+- Local-only FastAPI backend wrapper for `GET /api/health`, `GET /api/examples`,
+  and `POST /api/examples/{example_id}/run` over the checked-in Hades and Trails
+  example packs.
 - Custom competitor CSV plus player-feedback TXT/CSV, optional source metadata,
   optional user-supplied project context, Streamlit Custom upload input
   preview/review, and CLI `custom-preview` input review.
@@ -65,7 +70,7 @@ approved slice needs them.
 | Manual packet and acceptance planning | [docs/phase3_planning.md](phase3_planning.md), [docs/research_packet_format.md](research_packet_format.md), [docs/research_packet_workflow.md](research_packet_workflow.md), [docs/manual_research_packet_showcase.md](manual_research_packet_showcase.md), [docs/phase3_acceptance_framework.md](phase3_acceptance_framework.md) | Planning/template/review context only; no packet import, parsing, scoring, diagnostics, or runtime acceptance scoring. |
 | Source intake and source-family planning | [docs/source_intake_planning_index.md](source_intake_planning_index.md), [docs/source_candidate_lifecycle_evidence_review_planning.md](source_candidate_lifecycle_evidence_review_planning.md), [docs/assisted_manual_source_intake_review_workbench_planning.md](assisted_manual_source_intake_review_workbench_planning.md) | Compact source-intake entry point plus Phase 4C-B1 candidate-to-evidence review planning and Phase 4C-B2 assisted manual workbench planning; detailed source-family docs remain deep-dive references and do not add connectors, crawlers, URL fetching/validation, source scoring, runtime workbenches, candidate registries, review queues, or source freshness tracking. |
 | Persistence/productization planning | [docs/post_c3_persistence_productization_decision.md](post_c3_persistence_productization_decision.md) | Compact checkpoint after C2/C3; now superseded only for the narrow approved C1 Streamlit metadata panel, C2 Streamlit/CLI wording/test hardening, C5 display-safe input review metadata, and C6 Streamlit re-link / re-upload context restoration while automatic load/rerun from saved inputs, generated snapshots, backend/API behavior, deployment, and schema changes remain unapproved. |
-| Backend/API and React contract boundary planning | [docs/backend_api_boundary_planning.md](backend_api_boundary_planning.md), [docs/backend_api_react_contract_boundary_planning.md](backend_api_react_contract_boundary_planning.md) | Phase 4C-A3 and Phase 4C-C7 planning context only; describes future service-wrapper and React/frontend contract boundaries without adding FastAPI, Docker, auth, routes, concrete API endpoints, endpoint paths, HTTP methods, concrete schemas, deployment, React runtime, schema changes, or runtime behavior. |
+| Backend/API and React contract boundary planning | [docs/backend_api_boundary_planning.md](backend_api_boundary_planning.md), [docs/backend_api_react_contract_boundary_planning.md](backend_api_react_contract_boundary_planning.md) | Phase 4C-A3 and Phase 4C-C7 planning context now has a narrow Phase 4C-C8 runtime subset: local-only FastAPI health, examples catalogue, and checked-in example-run paths. React runtime, custom upload APIs, project records APIs, generated clients, auth, Docker, deployment, schema changes, and broader backend/API behavior remain unapproved. |
 
 Phase 4C-A3 is a docs-only backend/API boundary planning slice. It keeps the
 runtime workflow diagram unchanged and records that a future backend/API, if
@@ -78,21 +83,24 @@ categories, response envelope principles, error taxonomy, upload/download
 principles, C6 re-link / re-upload boundaries, storage/privacy retention, and
 evidence preservation without adding backend/API runtime, React runtime, routes,
 endpoint paths, HTTP methods, concrete schemas, generated snapshot retention,
-raw input retention, or runtime behavior. Phase 4C-B0 selects Source Intake /
+raw input retention, or runtime behavior. Phase 4C-C8 now implements only the
+local examples-wrapper subset: health, examples catalogue, and checked-in
+example run paths over the existing service. Phase 4C-B0 selects Source Intake /
 Evidence Review Layer as the next productization planning track, and Phase
-4C-B1 defines the docs-only
-source-candidate lifecycle before accepted evidence. Phase 4C-B2 defines a
-docs-only future assisted manual workbench concept for organizing source
-candidates before human mapping. No backend/API runtime node, FastAPI box, route
-diagram, source connector, crawler, runtime workbench, candidate registry,
-review queue, deployment box, or concrete API schema belongs in the current
-architecture until separately approved and implemented.
+4C-B1 defines the docs-only source-candidate lifecycle before accepted evidence.
+Phase 4C-B2 defines a docs-only future assisted manual workbench concept for
+organizing source candidates before human mapping. No React runtime, custom
+upload API, project records API, source connector, crawler, runtime workbench,
+candidate registry, review queue, deployment box, concrete production API
+schema, or broader backend/API platform belongs in the current architecture
+until separately approved and implemented.
 
 ## Why not a larger AI stack?
 
 Phase 2M intentionally uses plain Python orchestration instead of LangChain,
-LangGraph, LlamaIndex, a vector database, live scraping, FastAPI, Docker, or
-production infrastructure. The core product question is whether a bounded game
+LangGraph, LlamaIndex, a vector database, live scraping, Docker, or production
+infrastructure; Phase 4C-C8 adds only a thin local FastAPI delivery layer over the same
+plain-Python service boundary. The core product question is whether a bounded game
 market-analysis workflow can preserve evidence, validate citations, and produce
 an inspectable brief. Typed models, explicit provider boundaries, deterministic
 analyzers, thin delivery layers, and offline tests answer that question with
@@ -107,6 +115,11 @@ flowchart TD
     EXAMPLES --> TRAILSUI["Trails checked-in example pack"]
     UI --> CUSTOM["Custom title/context + competitor CSV + feedback TXT/CSV uploads"]
     CLI["CLI command"] --> CLIEXAMPLES["examples run named ID"]
+    API["Local FastAPI backend wrapper"] --> APILIST["GET /api/examples"]
+    API --> APIEXAMPLES["POST /api/examples/{example_id}/run"]
+    APIEXAMPLES --> SAMPLE
+    APIEXAMPLES --> TRAILSAPI["Trails checked-in example pack"]
+    TRAILSAPI --> CUSTOMAPI
     CLI --> SAMPLE
     CLI --> CUSTOMFILES["Custom title/context + competitor CSV + feedback TXT/CSV paths"]
     CLI --> CLIPREVIEW["custom-preview custom file paths"]
@@ -167,6 +180,8 @@ flowchart TD
     UIPERSIST --> PERSIST
     REPORT --> CLI
     JSON --> CLI
+    REPORT --> APIRESULT["Safe local backend envelope"]
+    JSON --> APIRESULT
     CLI -->|"custom --save-project + explicit root"| PERSIST["ProjectPersistenceService"]
     PERSIST --> STORAGE["storage/ reference-only project manifest + run record"]
 ```
@@ -176,9 +191,11 @@ flowchart TD
 1. The user keeps **Example pack** selected in Streamlit and runs the default
    **Hades bundled sample**, chooses the **Trails in the Sky 1st Chapter offline
    example pack**, chooses **Custom upload**, invokes CLI `examples list`, runs
-   CLI `examples run hades` or `examples run trails-first-chapter`, runs CLI
-   `custom-preview` for display-safe custom input review, or uses the
-   backward-compatible CLI `sample`/`custom` commands.
+   CLI `examples run hades` or `examples run trails-first-chapter`, calls the
+   local backend wrapper `GET /api/examples` or
+   `POST /api/examples/{example_id}/run`, runs CLI `custom-preview` for
+   display-safe custom input review, or uses the backward-compatible CLI
+   `sample`/`custom` commands.
 2. The sample entry point loads the repository fixtures. In Streamlit
    **Custom upload** mode, users can download starter competitor CSV and
    feedback TXT/CSV templates before supplying files. The custom entry point
@@ -232,12 +249,14 @@ flowchart TD
     display-safe local project metadata under an explicit storage root, with
     compact input review metadata when available. A selected saved Streamlit
     record can restore display-safe project context for a re-link / re-upload
-    rerun, but saved metadata is not used as analysis input. The CLI writes the
-    same
-    Markdown and JSON strings to requested output paths and can also use its C2
-    explicit-root persistence commands for completed custom runs; CLI `projects show`
-    displays the saved input review metadata when present and a not-stored state
-    for older records.
+    rerun, but saved metadata is not used as analysis input. The CLI writes the same Markdown and JSON strings to requested output paths
+    and can also use its C2 explicit-root persistence commands for completed
+    custom runs; CLI `projects show` displays the saved input review metadata
+    when present and a not-stored state for older records. The local backend
+    wrapper returns checked-in example results in a safe envelope with rendered
+    Markdown, the existing JSON export object, and copied structured
+    `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
+    `source_register` fields for frontend rendering.
 
 ## Module responsibilities
 
@@ -260,14 +279,16 @@ flowchart TD
 | `services/input_review.py` | Convert existing custom input preview facts into compact storage-safe completed-run review metadata |
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
 | `examples.py` | Define the small checked-in example-pack registry, stable CLI IDs, and shared-service routing |
+| `api/` | Provide the Phase 4C-C8 local-only FastAPI wrapper for health, examples catalogue, and checked-in Hades/Trails example runs over `examples.py` and the shared analysis service; not a production API platform |
 | `ui/streamlit_app.py` | Select example/custom input mode, expose custom upload starter template downloads, show Custom upload input preview/review, collect uploads, display/download results, and optionally save/list/view/delete display-safe local project records with input review metadata for completed Custom upload runs under an explicit storage root; saved records may prefill display-safe title/context fields for re-link / re-upload reruns, but fresh uploads are required before analysis |
 | `cli.py` | Parse non-interactive sample/custom commands, `custom-preview` input review, named example-pack list/run commands, and the Phase 4B-C2 opt-in `custom --save-project` plus `projects list/show/delete` commands over the shared service and project persistence facade, including display of saved input review metadata when available |
 
-Domain and analysis modules do not import Streamlit or CLI code. Streamlit and
-the CLI are delivery layers over the application service rather than separate
-implementations of the workflow. A future backend/API, if approved later,
-should follow the same pattern by wrapping the shared service boundary instead
-of duplicating analysis logic or bypassing citation validation.
+Domain and analysis modules do not import Streamlit, CLI, or FastAPI code.
+Streamlit, the CLI, and the Phase 4C-C8 local backend wrapper are delivery layers over
+the application service rather than separate implementations of the workflow.
+Any broader backend/API, if approved later, should follow the same pattern by
+wrapping the shared service boundary instead of duplicating analysis logic or
+bypassing citation validation.
 
 ## Provider boundary
 
@@ -371,7 +392,9 @@ requirement, explicit-root handling, public export isolation, no raw upload or
 snapshot retention, and C2 metadata-only wording. CLI persistence
 contract tests cover the matching explicit-root metadata-only save/list/show/delete
 wording, C5 input review metadata display, older-record fallback, and public
-export isolation. Streamlit smoke tests
+export isolation. FastAPI backend tests cover app creation without credentials, health, examples
+catalogue metadata, Hades and Trails example-run envelopes, safe unknown-ID
+errors, and shared example-registry/service routing. Streamlit smoke tests
 exercise the Hades and Trails example-pack selector paths, custom upload mode,
 custom input preview/review, custom context fields, malformed uploads, the matrix
 display, the executive snapshot section, the opportunities/risks section, the
@@ -391,18 +414,20 @@ diagnostics, validation scoring, acceptance scoring, dataset readiness scoring,
 packet import/parsing/validation, full project creation forms, Streamlit
 automatic Streamlit load/rerun from saved inputs or full project management
 beyond the C1/C6 metadata and re-link surfaces, CLI project load/rerun, full
-project management, durable generated snapshot
-management, copied raw input retention, full strategy recommendations,
-GTM strategy, localization advice, market sizing, a vector database, LangGraph,
-LangChain, LlamaIndex, FastAPI, Docker, background jobs, multi-user
-authentication, or production deployment.
+project management, durable generated snapshot management, copied raw input
+retention, full strategy recommendations, GTM strategy, localization advice,
+market sizing, a vector database, LangGraph, LangChain, LlamaIndex, Docker,
+React runtime, custom upload APIs, project records APIs, background jobs,
+multi-user authentication, production deployment, or broader backend/API
+behavior beyond the Phase 4C-C8 local examples wrapper.
 
 Planning artifacts in `docs/` describe future approval questions and retained
 design context. They are not runtime configs, source adapters, validators,
 scoring systems, concrete backend/API contracts, deployment plans, or
-implementation approval. The backend/API boundary planning note and the Backend
-API / React contract boundary planning note are not runtime nodes and define no
-routes, endpoint paths, HTTP methods, framework choice, concrete schemas, or
-runtime behavior.
+implementation approval. The backend/API boundary planning note and the Backend API / React contract
+boundary planning note remain planning context except for the Phase 4C-C8 local examples
+wrapper subset. They do not define a production API contract, React runtime,
+custom upload API, project records API, generated client, deployment plan, or
+broader backend/API behavior.
 Template downloads are starter-format helpers only, not upload diagnostics,
 scoring, validation reports, or dataset readiness checks.

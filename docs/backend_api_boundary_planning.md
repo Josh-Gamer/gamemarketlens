@@ -12,6 +12,21 @@ load/rerun, schema changes, or any runtime implementation.
 The goal is to keep future backend/API planning aligned with the existing
 shared service concepts instead of creating a second analysis path.
 
+## Phase 4C-C8 implementation note
+
+Phase 4C-C8 implements only a minimal local FastAPI wrapper subset after this
+A3 planning boundary: `GET /api/health`, `GET /api/examples`, and
+`POST /api/examples/{example_id}/run` for the checked-in Hades and Trails
+example packs. It wraps the existing example registry and shared analysis
+service path, returns a safe response/error envelope, preserves the public JSON
+export schema `3c.3`, and remains local-only.
+
+Phase 4C-C8 does not implement React, custom upload APIs, custom input preview APIs,
+project records APIs, C6 re-link/rerun APIs, run history, generated snapshot
+retention, raw input retention, auth, Docker, deployment, source connectors,
+URL fetching, source scoring, provider expansion, analyzer changes, public
+export changes, or schema changes.
+
 ## Current runtime baseline
 
 The current runtime remains bounded, offline, and manually supplied:
@@ -29,10 +44,14 @@ The current runtime remains bounded, offline, and manually supplied:
   `custom` runs plus `projects list`, `projects show`, and `projects delete`.
 - Phase 4C-C1 adds Streamlit Custom upload-only, explicit-root local project
   record save/list/view/delete metadata for completed runs.
+- Phase 4C-C8 adds only the local FastAPI examples wrapper for health,
+  examples catalogue, and checked-in Hades/Trails example runs over the existing
+  service path.
 
 The current runtime has no source collection, source connectors, crawlers, URL
-fetching/validation, source freshness tracking, source scoring, backend/API
-behavior, deployment, or schema change.
+fetching/validation, source freshness tracking, source scoring, React runtime,
+broader backend/API behavior beyond the Phase 4C-C8 local examples wrapper, deployment,
+or schema change.
 
 ## Relationship to existing planning docs
 
@@ -43,16 +62,17 @@ wrapper question only.
 
 [`docs/backend_api_react_contract_boundary_planning.md`](backend_api_react_contract_boundary_planning.md)
 continues this planning line for Phase 4C-C7 by clarifying future React +
-TypeScript frontend and Python backend wrapper contract concepts. It remains
-docs-only and does not add React, backend/API runtime, routes, endpoint paths,
-HTTP methods, concrete schemas, deployment, generated snapshot retention, raw
-input retention, or runtime behavior.
+TypeScript frontend and Python backend wrapper contract concepts. Phase 4C-C8 now
+implements only the examples catalogue and checked-in example-run subset as
+local MVP paths; React, custom upload APIs, project records APIs, generated
+clients, deployment, generated snapshot retention, raw input retention, and
+broader backend/API behavior remain unapproved.
 
 It follows Option D from
 [`docs/post_c3_persistence_productization_decision.md`](post_c3_persistence_productization_decision.md)
-as a docs-only planning path. It stays separate from persistence
-implementation, source connectors, FastAPI, Docker, auth, deployment, schema
-changes, and runtime work.
+as a docs-only planning path. Phase 4C-C8 is the only narrow runtime exception and
+stays separate from persistence implementation, source connectors, Docker, auth,
+deployment, schema changes, and broader backend/API work.
 
 It does not unpause or expand source-intake planning from
 [`docs/source_intake_planning_index.md`](source_intake_planning_index.md).
@@ -60,8 +80,8 @@ Steam/store planning remains paused at the source connector pre-approval level.
 
 ## Service wrapper contract
 
-A future backend/API should wrap existing service concepts, not duplicate
-analysis logic.
+The Phase 4C-C8 local backend wrapper and any future broader backend/API should wrap
+existing service concepts, not duplicate analysis logic.
 
 The shared service boundary remains responsible for:
 
@@ -72,13 +92,14 @@ The shared service boundary remains responsible for:
 - Markdown report rendering;
 - JSON export assembly.
 
-Streamlit and the CLI remain the current delivery layers. Future API clients
-must not bypass citation validation, reinterpret source metadata as evidence,
-or construct alternate report/export behavior outside the shared service
-boundary.
+Streamlit, the CLI, and the Phase 4C-C8 local FastAPI wrapper are delivery layers.
+Future API clients must not bypass citation validation, reinterpret source
+metadata as evidence, or construct alternate report/export behavior outside the
+shared service boundary.
 
-This section is conceptual only. It defines no routes, endpoints, HTTP methods,
-path names, concrete request/response schemas, or framework choices.
+Beyond the Phase 4C-C8 local MVP paths, this section remains conceptual only. It defines
+no production routes, deployment contract, custom upload endpoints, project
+records endpoints, generated clients, or broader request/response schema.
 
 ## Evidence and source-candidate boundary
 
@@ -118,55 +139,57 @@ designed separately before implementation.
 
 ## Schema and export impact
 
-Phase 4C-A3 changes no Markdown report shape and no public JSON export shape.
-The current JSON schema remains `3c.3`.
+Phase 4C-A3 and Phase 4C-C8 change no Markdown report shape and no public JSON export
+shape. The current JSON schema remains `3c.3`.
 
-Future API contracts, if implemented later, require separate schema/export
-review if they affect public exports, evidence concepts, source metadata,
-report sections, persistence records, or compatibility expectations.
+Future API contracts beyond the Phase 4C-C8 examples wrapper require separate
+schema/export review if they affect public exports, evidence concepts, source
+metadata, report sections, persistence records, or compatibility expectations.
 
 ## Testing readiness for future API implementation
 
-Future backend/API implementation would need offline tests before approval.
-Those tests should cover:
+Phase 4C-C8 adds offline FastAPI wrapper tests for app creation without credentials,
+examples catalogue metadata, Hades and Trails example-run envelopes, safe
+unknown-ID errors, and proof that the backend uses the existing example registry
+and shared service path.
 
-- wrapper behavior over the shared service boundary;
-- citation validation before render/export;
-- error and privacy boundaries;
-- fake-client or fixture-only behavior;
-- no live provider calls;
-- no live source calls;
-- documentation review for changed behavior.
-
-Phase 4C-A3 adds no tests because it changes no runtime behavior.
+Future backend/API implementation beyond Phase 4C-C8 would need offline tests before
+approval. Those tests should cover wrapper behavior over the shared service
+boundary, citation validation before render/export, error and privacy
+boundaries, no live provider calls, no live source calls, and documentation
+review for changed behavior.
 
 ## Approval gate
 
-Future backend/API implementation requires separate explicit approval and a
-bounded scope. Approval must happen before adding framework code, routes,
-runtime behavior, deployment behavior, source connector behavior, API contracts,
-or schema/export changes.
+Future backend/API implementation beyond the Phase 4C-C8 local examples wrapper requires
+separate explicit approval and a bounded scope. Approval must happen before
+adding React, custom upload APIs, project records APIs, generated clients,
+deployment behavior, source connector behavior, broader API contracts, or
+schema/export changes.
 
 ## Explicit non-goals
 
-Phase 4C-A3 does not add or approve:
+Phase 4C-C8 still does not add or approve:
 
-- Python source changes.
-- Tests.
-- Dependencies.
-- FastAPI.
+- React runtime.
+- Custom upload APIs.
+- Custom input preview APIs.
+- Project records APIs.
+- C6 re-link / re-upload rerun APIs.
+- Run history.
+- Generated clients.
 - Docker.
 - Auth.
 - Deployment config.
-- Backend routes.
-- Concrete API endpoints.
-- API request/response schemas.
+- Production backend routes.
+- Concrete production API contracts.
 - Background jobs or queues.
 - Source connectors, source adapters, crawlers, scraping, URL fetching, URL
   validation, source freshness tracking, source scoring, Steam support, SteamDB
   support, official Steam API support, SteamKit support, API key handling, SDK
   dependencies, or network behavior.
-- Streamlit load/rerun or broader persistence beyond the C1 metadata panel.
+- Streamlit load/rerun or broader persistence beyond the C1/C6 metadata and
+  re-link surfaces.
 - CLI load/rerun beyond the C2 metadata commands.
 - Generated snapshot retention.
 - Copied raw input retention.
@@ -175,5 +198,5 @@ Phase 4C-A3 does not add or approve:
 - JSON schema changes.
 - Provider behavior changes.
 - Analyzer behavior changes.
-- Runtime behavior changes.
+- Runtime behavior changes beyond the Phase 4C-C8 local examples wrapper.
 - Tag creation, movement, deletion, recreation, or push.

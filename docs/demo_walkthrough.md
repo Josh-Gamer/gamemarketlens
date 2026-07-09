@@ -7,10 +7,11 @@ understand the current offline portfolio demo after the Phase 4C-A4
 reviewer/demo/portfolio polish slice, the Phase 4C-C2 local-records UX parity
 hardening, the Phase 4C-C3 Custom upload input preview, the Phase 4C-C4 CLI
 custom input preview, the local Phase 4C-C5 completed-run input review
-metadata surface, and the Phase 4C-C6 Streamlit re-link / re-upload rerun aid.
-Later Phase 4C-B0/B1 source-intake and source-candidate
-lifecycle planning remains docs-only; `v0.5-portfolio-demo` remains the latest
-tagged portfolio-ready release, not a new runtime capability.
+metadata surface, the Phase 4C-C6 Streamlit re-link / re-upload rerun aid, and
+the Phase 4C-C8 local backend examples wrapper. Later Phase 4C-B0/B1
+source-intake and source-candidate lifecycle planning remains docs-only;
+`v0.5-portfolio-demo` remains the latest tagged portfolio-ready release, not a
+new runtime capability.
 
 ## What the reviewer should notice first
 
@@ -57,9 +58,10 @@ tagged portfolio-ready release, not a new runtime capability.
    analysis. In CLI, use `custom --save-project --project-storage-root <path>`
    plus `projects list/show/delete`; CLI load/rerun is not implemented. Keep
    both outside the core demo path.
-8. Explain Phase 4C-A3 backend/API as future service-wrapper planning only:
-   no FastAPI, routes, concrete API schema, deployment, or backend runtime
-   behavior exists.
+8. Optionally run the Phase 4C-C8 local backend wrapper and call `GET /api/examples` or
+   `POST /api/examples/hades/run` to show a safe envelope over the same example
+   registry and service path. Do not present it as React, production API,
+   custom upload API, project records API, source connector, or deployment work.
 9. Optional appendix context: use the
    [source intake planning index](source_intake_planning_index.md), the
    [post-C3 persistence/productization decision checkpoint](post_c3_persistence_productization_decision.md),
@@ -136,6 +138,31 @@ presence, source-label coverage, and supplied/missing project context. It does
 not require `--markdown-out` or `--json-out`, does not write report files, does
 not save local project records, and does not call the provider.
 
+## Local backend wrapper path
+
+The Phase 4C-C8 local backend wrapper is optional for reviewers who want to see a Python
+backend delivery layer over the existing examples. Run it locally with:
+
+```powershell
+python -m uvicorn game_market_intel.api.app:app --reload
+```
+
+Then call:
+
+```text
+GET /api/health
+GET /api/examples
+POST /api/examples/hades/run
+POST /api/examples/trails-first-chapter/run
+```
+
+The reviewer should notice that the catalogue returns safe example metadata only
+and example runs return a safe envelope with rendered Markdown, the existing JSON
+export object, and structured `analysis_trace`, `executive_snapshot`,
+`evidence_audit`, and `source_register` from the same export path. This is not a
+React runtime, custom upload API, project records API, run history, generated
+snapshot retention, source connector, auth, deployment, or production API.
+
 ## Optional advanced local persistence path
 
 This path is outside the core 5-8 minute demo. Use it only when a reviewer wants
@@ -163,8 +190,9 @@ snapshots, treat saved input metadata as analysis input, or add
 source-candidate review. Delete removes storage-owned metadata records only, not
 original uploaded or CLI input files. Public Markdown and JSON exports remain
 isolated. This path does not add automatic Streamlit load/rerun from saved
-inputs, CLI load/rerun, full project management, backend/API behavior, source
-connectors, deployment, or JSON/schema changes.
+inputs, CLI load/rerun, full project management, broader backend/API behavior
+beyond the Phase 4C-C8 local examples wrapper, source connectors, deployment, or
+JSON/schema changes.
 
 ## What the Markdown report demonstrates
 
@@ -210,23 +238,24 @@ recommendation candidates, or the executive snapshot.
 ## What not to claim
 
 Do not describe the current project as a crawler, Steam integration, live
-research agent, source connector, backend/API service, source scoring system,
-input diagnostics/scoring system, automatic Streamlit load/rerun tool, CLI
-load/rerun workflow, market sizing model, GTM
-strategy generator, localization advisor, launch guidance system, or revenue
-forecaster. Those capabilities are not implemented or approved by Phase 4C-A4.
+research agent, source connector, production backend/API service, full API
+platform, React app, custom upload API, project records API, source scoring
+system, input diagnostics/scoring system, automatic Streamlit load/rerun tool,
+CLI load/rerun workflow, market sizing model, GTM strategy generator,
+localization advisor, launch guidance system, or revenue forecaster. Those
+capabilities are not implemented or approved by Phase 4C-C8.
 
 ## What this project intentionally does not do
 
 The current demo does not include LangGraph, LangChain, LlamaIndex, a vector
-database, FastAPI, Docker, backend/API runtime, live scraping, source
-connectors, Steam support, source scoring, production deployment, multi-user
-auth, background jobs, automatic Streamlit load/rerun from saved inputs, CLI
-project load/rerun, full project management, copied raw inputs, generated
-snapshots, input quality
-scoring, upload diagnostics, dataset readiness scoring, GTM strategy,
-localization advice, market sizing, full strategy recommendations, launch
-guidance, or revenue forecasting.
+database, Docker, React runtime, custom upload APIs, project records APIs,
+broader backend/API runtime beyond the Phase 4C-C8 local examples wrapper, live scraping,
+source connectors, Steam support, source scoring, production deployment,
+multi-user auth, background jobs, automatic Streamlit load/rerun from saved
+inputs, CLI project load/rerun, full project management, copied raw inputs,
+generated snapshots, input quality scoring, upload diagnostics, dataset
+readiness scoring, GTM strategy, localization advice, market sizing, full
+strategy recommendations, launch guidance, or revenue forecasting.
 
 Planning docs remain optional appendix context. The
 [source intake planning index](source_intake_planning_index.md) is the compact
@@ -237,8 +266,8 @@ Detailed source-family, manual packet, acceptance, productionization, and
 local-persistence docs are deep-dive references only. They do not add packet
 import, source connectors, crawler execution, URL fetching/validation, source
 freshness tracking, source scoring, automatic Streamlit load/rerun from saved
-inputs, CLI load/rerun, backend/API behavior, deployment, report output changes,
-or JSON/schema changes.
+inputs, CLI load/rerun, broader backend/API behavior beyond the Phase 4C-C8 local
+examples wrapper, deployment, report output changes, or JSON/schema changes.
 
 Phase 4B-D3 is a docs-only Route 3 stop/consolidate slice. It reduces reviewer
 doc sprawl and freezes further source-intake and persistence planning expansion
@@ -252,7 +281,7 @@ pre-approval slice is selected.
 - The engineering value is the explicit pipeline: typed contracts, provider
   boundary, citation validation, deterministic analyzers, and offline tests.
 - The demo is intentionally reproducible: reviewers can run Hades or Trails
-  from Streamlit or CLI without credentials.
+  from Streamlit, CLI, or the local backend wrapper without credentials.
 - The main trade-off is deliberate simplicity. The project validates the
   portfolio workflow before adding heavier frameworks, scraping, persistence,
   or production infrastructure.
@@ -289,7 +318,8 @@ Manual review checks:
   and uses `projects list/show/delete`. Phase 4C-C2 aligns wording between the
   two surfaces. Streamlit saved context restore is re-link / re-upload only;
   neither surface implies automatic project load/rerun, copied raw inputs,
-  generated snapshots, backend/API behavior, or schema changes.
+  generated snapshots, broader backend/API behavior beyond the Phase 4C-C8 local examples
+  wrapper, or schema changes.
 - The research packet format contract is described as planning/template-only,
   not as current packet import or runtime behavior.
 - `PROJECT_HANDOFF.md` and `AGENTS.md` keep planning slices separate from
