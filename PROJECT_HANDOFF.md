@@ -215,18 +215,23 @@ endpoint paths, HTTP methods, concrete schemas, source connectors,
 provider/analyzer changes, generated snapshot retention, raw input retention,
 public Markdown/JSON export changes, or tag actions.
 
-Phase 4C-C8 is implemented locally in this worktree as the Backend Wrapper MVP
-Runtime Slice. It adds a local-only FastAPI backend wrapper for health, examples
-catalogue, and checked-in Hades/Trails example runs over the existing
-`examples.py` registry and shared `run_example_pack_analysis()` service path. It
-returns a safe `data` / `warnings` / `errors` envelope with rendered Markdown,
-the current public JSON export object, safe run/provider/schema metadata, and
-structured `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
-`source_register` from the existing export path. It changes no public Markdown
-or JSON export shape; JSON schema remains `3c.3`; mock remains default; OpenAI
-remains optional and competitor-summary only. At the time of this implementation
-commit, Phase 4C-C8 has not yet been fast-forward merged into `main`, pushed to
-`origin/main`, post-push status-corrected, or tagged.
+Phase 4C-C8 is complete and pushed to `origin/main` as the Backend Wrapper MVP
+Runtime Slice. Implementation commit `d82d9de441cebdc2b4645f04c3e3f4d7543b4c87` was
+fast-forward merged into `main` with merge result `Updating e06b022..d82d9de` /
+`Fast-forward`; first push result was `e06b022..d82d9de main -> main`. It adds a
+local-only FastAPI backend wrapper for health, examples catalogue, and checked-in
+Hades/Trails example runs over the existing `examples.py` registry and shared
+`run_example_pack_analysis()` service path. It returns a safe `data` / `warnings`
+/ `errors` envelope with rendered Markdown, the current public JSON export object,
+safe run/provider/schema metadata, and structured `analysis_trace`,
+`executive_snapshot`, `evidence_audit`, and `source_register` from the existing
+export path. It changes no public Markdown or JSON export shape; JSON schema
+remains `3c.3`; mock remains default; OpenAI remains optional and
+competitor-summary only. At the time of this post-push status correction, local
+`main`, local `origin/main`, and remote `origin/main` all pointed to
+`d82d9de441cebdc2b4645f04c3e3f4d7543b4c87` before this status correction commit. No Phase 4C-C8 tag
+was created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
+moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Project goal
 Build a portfolio-grade and productizable game-market intelligence assistant
@@ -1703,40 +1708,43 @@ Completed milestones:
   pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-### Current status after Phase 4C-C8 local implementation
+### Current status after Phase 4C-C8 push
 Phase 4C-C7 is complete and pushed to `origin/main` as docs-only Backend
 API / React Frontend Contract Boundary Planning. Implementation commit
 `d1522fe6b915a8e35d3ed47922362ef84787b553` was fast-forward merged into
 `main` with merge result `Updating 6a0655a..d1522fe` / `Fast-forward`;
 first push result was `6a0655a..d1522fe main -> main`.
 
-Phase 4C-C8 is implemented locally in this worktree as the Backend Wrapper MVP
-Runtime Slice. It adds `src/game_market_intel/api/` with a local-only FastAPI
-app factory and app object. The local MVP paths are `GET /api/health`,
-`GET /api/examples`, and `POST /api/examples/{example_id}/run` for the checked-
-in Hades and Trails examples. The wrapper uses the existing `examples.py`
-registry and `run_example_pack_analysis()` shared service path, returns a safe
-`data` / `warnings` / `errors` envelope, and includes rendered Markdown, the
-existing public JSON export object, safe run/provider/schema metadata, and
-structured `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
-`source_register` from the current export path. Focused offline backend tests
-cover app creation without credentials, safe catalogue metadata, Hades and
-Trails run envelopes, unknown example ID errors, and shared-service routing.
+Phase 4C-C8 is complete and pushed to `origin/main` as the Backend Wrapper MVP
+Runtime Slice. Implementation commit: `d82d9de441cebdc2b4645f04c3e3f4d7543b4c87`. Fast-forward
+merge result: `Updating e06b022..d82d9de` / `Fast-forward`. First push result:
+`e06b022..d82d9de main -> main`.
 
-Phase 4C-C8 changes no public Markdown report shape and no public JSON export shape. JSON
-schema remains `3c.3`; mock remains default; OpenAI remains optional and
-competitor-summary only. Phase 4C-C8 does not add React runtime, custom upload APIs,
-custom input preview APIs, project records APIs, C6 re-link/rerun APIs, run
-history, generated clients, auth, Docker, deployment, source connectors,
-crawlers, URL fetching/validation, source freshness tracking, source scoring,
-generated Markdown/JSON snapshot retention, raw input retention, provider
-expansion, analyzer changes, accepted-evidence expansion, public export changes,
-or tag actions. At the time of this implementation commit, Phase 4C-C8 has not
-yet been fast-forward merged into `main`, pushed to `origin/main`, post-push
-status-corrected, tagged, or had any tag creation, tag movement, tag deletion,
-tag recreation, or tag push performed. The pushed baseline remains `origin/main`
-`e06b0220f119714414cb5f09408768390ae195f3`, and `v0.5-portfolio-demo` remains
-unchanged and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+Phase 4C-C8 adds `src/game_market_intel/api/` with a local-only FastAPI app
+factory and app object. The local MVP paths are `GET /api/health`,
+`GET /api/examples`, and `POST /api/examples/{example_id}/run` for the checked-in
+Hades and Trails examples. The wrapper uses the existing `examples.py` registry
+and `run_example_pack_analysis()` shared service path, returns a safe `data` /
+`warnings` / `errors` envelope, and includes rendered Markdown, the existing
+public JSON export object, safe run/provider/schema metadata, and structured
+`analysis_trace`, `executive_snapshot`, `evidence_audit`, and `source_register`
+from the current export path. Focused offline backend tests cover app creation
+without credentials, safe catalogue metadata, Hades and Trails run envelopes,
+unknown example ID errors, and shared-service routing.
+
+Phase 4C-C8 changes no public Markdown report shape and no public JSON export
+shape. JSON schema remains `3c.3`; mock remains default; OpenAI remains optional
+and competitor-summary only. Phase 4C-C8 does not add React runtime, custom
+upload APIs, custom input preview APIs, project records APIs, C6 re-link/rerun
+APIs, run history, generated clients, auth, Docker, deployment, source
+connectors, crawlers, URL fetching/validation, source freshness tracking, source
+scoring, generated Markdown/JSON snapshot retention, raw input retention,
+provider expansion, analyzer changes, accepted-evidence expansion, public export
+changes, or tag actions. At the time of this post-push status correction, local
+`main`, local `origin/main`, and remote `origin/main` all pointed to
+`d82d9de441cebdc2b4645f04c3e3f4d7543b4c87` before this status correction commit. No Phase 4C-C8
+tag was created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was
+not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
 Hades/Trails example packs, Phase 4C-C8 local examples backend wrapper, custom competitor
