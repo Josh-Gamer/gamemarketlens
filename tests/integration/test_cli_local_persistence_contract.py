@@ -46,6 +46,7 @@ _FORBIDDEN_PUBLIC_KEYS = {
     "input_reference_id",
     "input_reference_ids",
     "input_references",
+    "input_review_metadata",
     "manifest_version",
     "project_id",
     "project_manifest",
@@ -352,6 +353,19 @@ def test_cli_save_list_show_delete_happy_path_is_reference_only_and_display_safe
     assert runs[0].provider_mode == "offline"
     assert runs[0].public_json_schema_version == DEFAULT_PUBLIC_JSON_SCHEMA_VERSION
     assert runs[0].safe_analysis_trace.provider == "mock"
+    assert runs[0].input_review_metadata is not None
+    assert runs[0].input_review_metadata.competitor_input_kind == "CSV"
+    assert runs[0].input_review_metadata.feedback_input_kind == "TXT"
+    assert runs[0].input_review_metadata.competitor_record_count == 2
+    assert runs[0].input_review_metadata.feedback_record_count == 4
+    assert runs[0].input_review_metadata.required_competitor_columns_missing == ()
+    assert runs[0].input_review_metadata.supplied_project_context_fields == (
+        "Target market",
+        "Platforms",
+        "Genre",
+        "Audience",
+        "Business question",
+    )
 
     manifest_path = storage_root / "projects" / project_id / "manifest.json"
     run_path = (
@@ -415,6 +429,13 @@ def test_cli_save_list_show_delete_happy_path_is_reference_only_and_display_safe
     assert "Completed custom run metadata:" in shown.stdout
     assert "provider mode offline" in shown.stdout
     assert "schema 3c.3" in shown.stdout
+    assert "Input review metadata:" in shown.stdout
+    assert "Competitor input: CSV, 2 records" in shown.stdout
+    assert "Required competitor columns missing: None" in shown.stdout
+    assert "Competitor source-label coverage: 2/2 records" in shown.stdout
+    assert "Player-feedback input: TXT, 4 records" in shown.stdout
+    assert "Player-feedback source-label coverage: 4/4 records" in shown.stdout
+    assert "Project context missing: None" in shown.stdout
     assert "storage_internal_reference" not in shown.stdout
     assert "inputs/competitors.csv" not in shown.stdout
     assert "inputs/player_feedback.txt" not in shown.stdout
@@ -446,6 +467,51 @@ def test_cli_save_list_show_delete_happy_path_is_reference_only_and_display_safe
     )
     with pytest.raises(StorageNotFoundError):
         service.read_project(project_id)
+
+
+def test_cli_projects_show_handles_records_without_input_review_metadata(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    competitor_path, feedback_path = _private_input_paths(tmp_path)
+    storage_root = tmp_path / f"{_PRIVATE_MARKER}_storage"
+    markdown_out = tmp_path / "saved.md"
+    json_out = tmp_path / "saved.json"
+
+    saved = _run_cli(
+        [
+            *_custom_args(
+                competitor_path=competitor_path,
+                feedback_path=feedback_path,
+                markdown_out=markdown_out,
+                json_out=json_out,
+            ),
+            "--save-project",
+            "--project-storage-root",
+            str(storage_root),
+        ],
+        monkeypatch,
+    )
+    assert saved.returncode == 0, saved.stderr
+    project_id = _parse_saved_project_id(saved.stdout)
+    runs = ProjectPersistenceService(storage_root).list_runs(project_id)
+    assert len(runs) == 1
+    run_path = (
+        storage_root / "projects" / project_id / "runs" / f"{runs[0].run_id}.json"
+    )
+    payload = json.loads(run_path.read_text(encoding="utf-8"))
+    payload.pop("input_review_metadata", None)
+    run_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+    shown = _run_cli(
+        ["projects", "show", project_id, "--project-storage-root", str(storage_root)],
+        monkeypatch,
+    )
+
+    assert shown.returncode == 0, shown.stderr
+    assert "Input review metadata:" in shown.stdout
+    assert "Not stored for this record." in shown.stdout
+    _assert_no_private_paths(shown.stdout, storage_root, competitor_path, feedback_path)
 
 
 def test_cli_persistence_requires_explicit_opt_in_and_explicit_root(

@@ -23,13 +23,21 @@ from game_market_intel.services.analysis import (
     run_custom_analysis,
     run_sample_analysis,
 )
+from game_market_intel.services.input_review import (
+    custom_input_review_metadata_from_preview,
+)
 from game_market_intel.services.projects import (
     ProjectContextRequest,
     ProjectInputReferenceRequest,
     ProjectPersistenceService,
     ProjectRunRequest,
 )
-from game_market_intel.storage import SafeAnalysisTrace, StorageError
+from game_market_intel.storage import (
+    CustomInputReviewMetadata,
+    SafeAnalysisTrace,
+    SourceLabelCoverage,
+    StorageError,
+)
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -255,7 +263,22 @@ def _run_custom(args: argparse.Namespace) -> None:
     )
     _write_result(result, args.markdown_out, args.json_out)
     if args.save_project:
-        project_id = _save_custom_project(args, result)
+        preview = preview_custom_inputs(
+            project_title=args.title,
+            competitor_csv=competitor_csv,
+            competitor_filename=_path_display_label(
+                args.competitors, "competitors.csv"
+            ),
+            feedback_txt=feedback_txt,
+            feedback_filename=_path_display_label(args.feedback, "player_feedback.txt"),
+            target_market=args.target_market,
+            platforms=args.platforms,
+            genre=args.genre,
+            audience=args.audience,
+            business_question=args.business_question,
+        )
+        input_review_metadata = custom_input_review_metadata_from_preview(preview)
+        project_id = _save_custom_project(args, result, input_review_metadata)
         print(f"Saved project: {project_id}")
         print(
             "Stored display-safe metadata only; original input files and generated "
@@ -385,7 +408,11 @@ def _validate_custom_persistence_args(args: argparse.Namespace) -> None:
         )
 
 
-def _save_custom_project(args: argparse.Namespace, result: AnalysisResult) -> str:
+def _save_custom_project(
+    args: argparse.Namespace,
+    result: AnalysisResult,
+    input_review_metadata: CustomInputReviewMetadata,
+) -> str:
     service = ProjectPersistenceService(args.project_storage_root)
     feedback_kind = _feedback_input_kind(args.feedback)
     manifest = service.create_project(
@@ -422,6 +449,7 @@ def _save_custom_project(args: argparse.Namespace, result: AnalysisResult) -> st
             input_reference_ids=("competitors", "feedback"),
             provider_mode=_provider_mode(result),
             safe_analysis_trace=_safe_analysis_trace(result),
+            input_review_metadata=input_review_metadata,
             public_json_schema_version=_public_schema_version(result),
         ),
     )
@@ -488,6 +516,91 @@ def _safe_analysis_trace(result: AnalysisResult) -> SafeAnalysisTrace:
     if not isinstance(analysis_trace, dict):
         raise RuntimeError("JSON export is missing analysis_trace.")
     return SafeAnalysisTrace.model_validate(analysis_trace)
+
+
+def _format_review_coverage(coverage: SourceLabelCoverage) -> str:
+    return f"{coverage.present_count}/{coverage.total_count} records"
+
+
+def _format_metadata_values(values: Sequence[str]) -> str:
+    return ", ".join(values) if values else "None"
+
+
+def _format_competitor_source_type_status(
+    metadata: CustomInputReviewMetadata,
+) -> str:
+    labels = {
+        "values_present": "Present",
+        "column_recognized_no_values": "Column recognized; no values supplied",
+        "not_supplied": "Not supplied",
+    }
+    return labels[metadata.competitor_source_type_status]
+
+
+def _format_feedback_source_metadata_status(
+    metadata: CustomInputReviewMetadata,
+) -> str:
+    labels = {
+        "values_present": "Present",
+        "columns_recognized_no_values": "Columns recognized; no values supplied",
+        "not_supplied": "Not supplied",
+        "not_applicable_for_txt": "Not applicable for TXT input",
+    }
+    return labels[metadata.feedback_source_metadata_status]
+
+
+def _print_input_review_metadata(
+    metadata: CustomInputReviewMetadata | None,
+) -> None:
+    print("Input review metadata:")
+    if metadata is None:
+        print("- Not stored for this record.")
+        return
+
+    print(
+        f"- Competitor input: {metadata.competitor_input_kind}, "
+        f"{metadata.competitor_record_count} records"
+    )
+    print(
+        "- Required competitor columns present: "
+        f"{_format_metadata_values(metadata.required_competitor_columns_present)}"
+    )
+    print(
+        "- Required competitor columns missing: "
+        f"{_format_metadata_values(metadata.required_competitor_columns_missing)}"
+    )
+    print(
+        "- Competitor source-label coverage: "
+        f"{_format_review_coverage(metadata.competitor_source_label_coverage)}"
+    )
+    print(
+        "- Competitor optional source metadata: source_type: "
+        f"{_format_competitor_source_type_status(metadata)}"
+    )
+    print(
+        f"- Player-feedback input: {metadata.feedback_input_kind}, "
+        f"{metadata.feedback_record_count} records"
+    )
+    print(
+        "- Player-feedback metadata columns present: "
+        f"{_format_metadata_values(metadata.feedback_source_metadata_columns_present)}"
+    )
+    print(
+        "- Player-feedback source-label coverage: "
+        f"{_format_review_coverage(metadata.feedback_source_label_coverage)}"
+    )
+    print(
+        "- Player-feedback optional source metadata: "
+        f"{_format_feedback_source_metadata_status(metadata)}"
+    )
+    print(
+        "- Project context supplied: "
+        f"{_format_metadata_values(metadata.supplied_project_context_fields)}"
+    )
+    print(
+        "- Project context missing: "
+        f"{_format_metadata_values(metadata.missing_project_context_fields)}"
+    )
 
 
 def _list_examples() -> None:
@@ -574,6 +687,7 @@ def _show_project(service: ProjectPersistenceService, project_id: str) -> None:
             f"provider mode {run.provider_mode} | schema "
             f"{run.public_json_schema_version} | model {run.safe_analysis_trace.model}"
         )
+        _print_input_review_metadata(run.input_review_metadata)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

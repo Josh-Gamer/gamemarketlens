@@ -14,6 +14,7 @@ from pydantic import ValidationError
 from game_market_intel.models import ProviderMode
 from game_market_intel.storage import (
     DEFAULT_PUBLIC_JSON_SCHEMA_VERSION,
+    CustomInputReviewMetadata,
     InputReference,
     LocalJsonStorage,
     ProjectContext,
@@ -55,6 +56,7 @@ class ProjectRunRequest:
     input_reference_ids: Sequence[str]
     provider_mode: ProviderMode
     safe_analysis_trace: SafeAnalysisTrace
+    input_review_metadata: CustomInputReviewMetadata | None = None
     run_id: str | None = None
     created_at: datetime | None = None
     public_json_schema_version: str = DEFAULT_PUBLIC_JSON_SCHEMA_VERSION
@@ -124,6 +126,7 @@ class ProjectPersistenceService:
                 provider_mode=request.provider_mode,
                 public_json_schema_version=request.public_json_schema_version,
                 safe_analysis_trace=request.safe_analysis_trace,
+                input_review_metadata=request.input_review_metadata,
             )
         except (TypeError, ValueError, ValidationError) as exc:
             raise StorageValidationError(

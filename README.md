@@ -40,10 +40,12 @@ performed.
   only.
 - Streamlit Custom upload mode includes optional explicit-root local project
   records for completed runs: save completed run metadata, list saved records,
-  view display-safe details, and delete storage-owned records.
+  view display-safe details including input review metadata when available, and
+  delete storage-owned records.
 - CLI persistence remains an advanced opt-in path only for completed `custom`
   runs: `--save-project --project-storage-root <path>` plus `projects`
-  list/show/delete using the same metadata-only local records terminology.
+  list/show/delete using the same metadata-only local records terminology and
+  display-safe input review metadata when available.
 
 ## Capability baseline
 
@@ -51,7 +53,7 @@ performed.
 | --- | --- |
 | Current runtime | Offline Streamlit and CLI demo over Hades, Trails, or bounded custom competitor and feedback inputs. |
 | Evidence contract | Stable `cmp-*` / `fb-*` IDs, citation validation, evidence audit, source register, and explicit `analysis/inference` labels. |
-| Narrow implemented boundary | Internal reference-only project storage/service plus explicit-root metadata persistence for completed custom runs in CLI and Streamlit Custom upload mode. |
+| Narrow implemented boundary | Internal reference-only project storage/service plus explicit-root metadata persistence for completed custom runs in CLI and Streamlit Custom upload mode, including optional display-safe input review metadata. |
 | Planning-only context | Manual research packet docs, source-intake docs, source-candidate lifecycle / evidence review planning, assisted manual source intake / review workbench planning, source-family feasibility docs, acceptance framework, post-C3 persistence/productization checkpoint docs, and Phase 4C-A3 backend/API service-wrapper boundary planning. |
 | Explicit non-goals | No live scraping, source connectors, backend/API runtime, deployment, Streamlit or CLI load/rerun, full project management, generated snapshot retention, copied raw input retention, source scoring, dataset readiness scoring, or schema change. |
 
@@ -239,9 +241,9 @@ capabilities.
 - Provides a thin CLI for named example-pack discovery/runs, existing
   sample/custom runs, and explicit opt-in local project persistence for
   completed custom runs.
-- Adds an optional Streamlit Custom upload local project records panel for
-  completed custom runs, requiring an explicit storage root and storing only
-  display-safe metadata.
+- Adds optional explicit-root local project records for completed custom runs,
+  storing only display-safe metadata, including compact input review metadata
+  when available.
 - Includes a minimal internal storage package for explicit-root project
   manifests and run records with reference-only input retention, plus a thin
   internal project persistence service facade over that package.
@@ -251,17 +253,22 @@ capabilities.
 Streamlit now provides a minimal explicit-root local project records surface for
 completed Custom upload runs only: save current run metadata, list saved
 records, view display-safe details, and delete a storage-owned project record.
-Phase 4C-C2 hardens the Streamlit and CLI wording around that surface so both
-paths consistently describe explicit-root, completed-custom-run, display-safe
-metadata-only records. They do not load or rerun saved projects, copy raw
-uploaded or CLI input files, retain generated Markdown/JSON snapshots, or
-provide full project management. The CLI is intentionally non-interactive: by
-default it writes Markdown and JSON outputs, and only the
+Phase 4C-C5 lets those saved details include the same class of compact custom
+input review metadata already shown by Streamlit Custom upload preview and CLI
+`custom-preview`: recognized input kinds, record counts, required competitor
+columns present/missing, optional source metadata status, source-label coverage
+counts, and supplied/missing project context field names. Phase 4C-C2 hardens
+the Streamlit and CLI wording around that surface so both paths consistently
+describe explicit-root, completed-custom-run, display-safe metadata-only
+records. They do not load or rerun saved projects, copy raw uploaded or CLI
+input files, retain generated Markdown/JSON snapshots, store raw feedback text
+or competitor rows, or provide full project management. The CLI is intentionally
+non-interactive: by default it writes Markdown and JSON outputs, and only the
 `custom --save-project --project-storage-root <path>` path saves display-safe
-project/run metadata. CLI
-`projects list/show/delete` can inspect or remove those local storage records
-with the same explicit storage root. The internal storage foundation and service
-facade remain outside public Markdown and JSON exports.
+project/run metadata. CLI `projects list/show/delete` can inspect or remove
+those local storage records with the same explicit storage root. The internal
+storage foundation and service facade remain outside public Markdown and JSON
+exports.
 
 ## Workflow
 
@@ -290,7 +297,7 @@ Custom title/context + uploaded competitor CSV and feedback TXT/CSV or CLI file 
     -> derive source register from supplied source metadata on normalized evidence records
     -> render cited Markdown with user-supplied context, executive snapshot, recommendation candidates, evidence audit, source register, and validated JSON 3c.3 with structured analysis_trace, executive_snapshot, evidence_audit, source_register, and competitor/feedback source metadata
     -> Streamlit review/download or CLI file output
-    -> optional Custom-only explicit-root local project record save/list/view/delete metadata path
+    -> optional Custom-only explicit-root local project record save/list/view/delete metadata path, including display-safe input review metadata when saved
 ```
 
 This structure keeps the delivery layers thin and makes the analysis service,
@@ -318,8 +325,9 @@ download starter templates or provide a title, optional project context fields,
 and two UTF-8 files; the app previews recognized input kinds, record counts,
 source metadata presence, source-label coverage, and user-supplied context before
 or alongside analysis. After a successful Custom upload run, an optional local
-project records panel can save/list/view/delete display-safe metadata under an
-explicit storage root. Both paths show the executive
+project records panel can save/list/view/delete display-safe metadata,
+including input review metadata when available, under an explicit storage root.
+Both paths show the executive
 snapshot, competitor comparison matrix, cited competitor summary, deterministic
 player-feedback themes, evidence-backed opportunities and risks, recommendation
 candidates, an evidence audit / citation coverage map, a source register,
@@ -337,7 +345,9 @@ competitor CSV and feedback TXT/CSV inputs without requiring `--markdown-out` or
 provider call. Phase 4B-C2 adds explicit opt-in local persistence only for
 completed `custom` runs when both `--save-project` and
 `--project-storage-root <path>` are supplied, plus minimal `projects`
-list/show/delete commands over that explicit root. CLI outputs automatically
+list/show/delete commands over that explicit root. Phase 4C-C5 lets CLI
+`projects show` display saved display-safe input review metadata when available,
+while older records remain readable. CLI outputs automatically
 include the executive snapshot, recommendation candidates, evidence audit, and
 source register in Markdown and JSON and include structured `analysis_trace`,
 `executive_snapshot`, `evidence_audit`, and `source_register` in JSON. Storage
@@ -372,12 +382,13 @@ python -m game_market_intel.cli projects delete <project_id> --project-storage-r
 
 `projects list` returns the saved `project_id`; substitute that value in the
 `show` and `delete` commands. The Streamlit panel and CLI project persistence
-commands store display-safe project/run metadata, user-supplied context, and
-reference-only input metadata under the explicit local storage root. Delete
-removes storage-owned metadata records only; original uploaded or CLI input
-files are not deleted because raw inputs are not copied. These surfaces do not
-retain generated Markdown or JSON snapshots, alter public Markdown or JSON
-exports, load/rerun projects, or provide full project management.
+commands store display-safe project/run metadata, user-supplied context,
+reference-only input metadata, and compact input review metadata when available
+under the explicit local storage root. Delete removes storage-owned metadata
+records only; original uploaded or CLI input files are not deleted because raw
+inputs are not copied. These surfaces do not store raw feedback text, raw
+competitor rows, generated Markdown or JSON snapshots, alter public Markdown or
+JSON exports, load/rerun projects, or provide full project management.
 
 ### Custom upload format
 

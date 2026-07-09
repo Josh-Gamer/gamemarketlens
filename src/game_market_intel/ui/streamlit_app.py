@@ -23,6 +23,9 @@ from game_market_intel.services.analysis import (
     AnalysisPipelineError,
     run_custom_analysis,
 )
+from game_market_intel.services.input_review import (
+    custom_input_review_metadata_from_preview,
+)
 from game_market_intel.services.projects import (
     ProjectContextRequest,
     ProjectInputReferenceRequest,
@@ -35,6 +38,7 @@ _COMPETITOR_TEMPLATE_PATH = _TEMPLATE_DIR / "competitors_template.csv"
 _FEEDBACK_TXT_TEMPLATE_PATH = _TEMPLATE_DIR / "player_feedback_template.txt"
 _FEEDBACK_CSV_TEMPLATE_PATH = _TEMPLATE_DIR / "player_feedback_template.csv"
 _CUSTOM_UPLOAD_LABELS_STATE_KEY = "analysis_result_custom_upload_labels"
+_CUSTOM_INPUT_REVIEW_METADATA_STATE_KEY = "analysis_result_custom_input_review"
 
 
 def _download_stem(title: str) -> str:
@@ -47,6 +51,7 @@ def _clear_analysis_result() -> None:
     st.session_state.pop("analysis_result_mode", None)
     st.session_state.pop("analysis_result_example_key", None)
     st.session_state.pop(_CUSTOM_UPLOAD_LABELS_STATE_KEY, None)
+    st.session_state.pop(_CUSTOM_INPUT_REVIEW_METADATA_STATE_KEY, None)
 
 
 def _explicit_storage_root(storage_root_text: str) -> Path:
@@ -234,6 +239,7 @@ def _save_streamlit_custom_project(
     result: AnalysisResult,
     competitor_filename: str,
     feedback_filename: str,
+    input_review_metadata: Any | None = None,
 ) -> str:
     service = ProjectPersistenceService(storage_root)
     manifest = service.create_project(
@@ -256,6 +262,7 @@ def _save_streamlit_custom_project(
             input_reference_ids=("competitors", "feedback"),
             provider_mode=_provider_mode(result),
             safe_analysis_trace=_safe_analysis_trace_payload(result),
+            input_review_metadata=input_review_metadata,
             public_json_schema_version=_public_schema_version(result),
         ),
     )
@@ -274,6 +281,139 @@ def _project_summary_rows(
         }
         for project in service.list_projects()
     ]
+
+
+def _format_review_coverage(coverage: Any) -> str:
+    return f"{coverage.present_count}/{coverage.total_count} records"
+
+
+def _format_metadata_values(values: tuple[str, ...]) -> str:
+    return ", ".join(values) if values else "None"
+
+
+def _format_competitor_source_type_status(metadata: Any) -> str:
+    labels = {
+        "values_present": "Present",
+        "column_recognized_no_values": "Column recognized; no values supplied",
+        "not_supplied": "Not supplied",
+    }
+    return labels[metadata.competitor_source_type_status]
+
+
+def _format_feedback_source_metadata_status(metadata: Any) -> str:
+    labels = {
+        "values_present": "Present",
+        "columns_recognized_no_values": "Columns recognized; no values supplied",
+        "not_supplied": "Not supplied",
+        "not_applicable_for_txt": "Not applicable for TXT input",
+    }
+    return labels[metadata.feedback_source_metadata_status]
+
+
+def _input_review_rows(runs: tuple[Any, ...]) -> list[dict[str, str]]:
+    rows: list[dict[str, str]] = []
+    if not runs:
+        return [
+            {
+                "Run ID": "No runs saved.",
+                "Fact": "Input review metadata",
+                "Value": "Not stored for this record.",
+            }
+        ]
+
+    for run in runs:
+        metadata = run.input_review_metadata
+        if metadata is None:
+            rows.append(
+                {
+                    "Run ID": run.run_id,
+                    "Fact": "Input review metadata",
+                    "Value": "Not stored for this record.",
+                }
+            )
+            continue
+
+        rows.extend(
+            [
+                {
+                    "Run ID": run.run_id,
+                    "Fact": "Competitor input",
+                    "Value": (
+                        f"{metadata.competitor_input_kind}, "
+                        f"{metadata.competitor_record_count} records"
+                    ),
+                },
+                {
+                    "Run ID": run.run_id,
+                    "Fact": "Required competitor columns present",
+                    "Value": _format_metadata_values(
+                        metadata.required_competitor_columns_present
+                    ),
+                },
+                {
+                    "Run ID": run.run_id,
+                    "Fact": "Required competitor columns missing",
+                    "Value": _format_metadata_values(
+                        metadata.required_competitor_columns_missing
+                    ),
+                },
+                {
+                    "Run ID": run.run_id,
+                    "Fact": "Competitor source-label coverage",
+                    "Value": _format_review_coverage(
+                        metadata.competitor_source_label_coverage
+                    ),
+                },
+                {
+                    "Run ID": run.run_id,
+                    "Fact": "Competitor optional source metadata",
+                    "Value": "source_type: "
+                    + _format_competitor_source_type_status(metadata),
+                },
+                {
+                    "Run ID": run.run_id,
+                    "Fact": "Player-feedback input",
+                    "Value": (
+                        f"{metadata.feedback_input_kind}, "
+                        f"{metadata.feedback_record_count} records"
+                    ),
+                },
+                {
+                    "Run ID": run.run_id,
+                    "Fact": "Player-feedback metadata columns present",
+                    "Value": _format_metadata_values(
+                        metadata.feedback_source_metadata_columns_present
+                    ),
+                },
+                {
+                    "Run ID": run.run_id,
+                    "Fact": "Player-feedback source-label coverage",
+                    "Value": _format_review_coverage(
+                        metadata.feedback_source_label_coverage
+                    ),
+                },
+                {
+                    "Run ID": run.run_id,
+                    "Fact": "Player-feedback optional source metadata",
+                    "Value": _format_feedback_source_metadata_status(metadata),
+                },
+                {
+                    "Run ID": run.run_id,
+                    "Fact": "Project context supplied",
+                    "Value": _format_metadata_values(
+                        metadata.supplied_project_context_fields
+                    ),
+                },
+                {
+                    "Run ID": run.run_id,
+                    "Fact": "Project context missing",
+                    "Value": _format_metadata_values(
+                        metadata.missing_project_context_fields
+                    ),
+                },
+            ]
+        )
+    return rows
 
 
 def _project_detail_tables(
@@ -322,6 +462,7 @@ def _project_detail_tables(
             }
             for run in runs
         ],
+        "input_review": _input_review_rows(runs),
     }
 
 
@@ -336,6 +477,8 @@ def _render_project_record_details(
     st.table(details["inputs"])
     st.markdown("**Completed custom run metadata**")
     st.table(details["runs"] or [{"Run ID": "No runs saved."}])
+    st.markdown("**Input review metadata**")
+    st.table(details["input_review"])
 
 
 def _render_local_project_records_panel(result: AnalysisResult | None) -> None:
@@ -393,11 +536,15 @@ def _render_local_project_records_panel(result: AnalysisResult | None) -> None:
                 feedback_filename = str(
                     labels.get("feedback_filename", "player_feedback.txt")
                 )
+                input_review_metadata = st.session_state.get(
+                    _CUSTOM_INPUT_REVIEW_METADATA_STATE_KEY
+                )
                 project_id = _save_streamlit_custom_project(
                     storage_root=storage_root,
                     result=result,
                     competitor_filename=competitor_filename,
                     feedback_filename=feedback_filename,
+                    input_review_metadata=input_review_metadata,
                 )
                 st.success(
                     f"Saved local project record: {project_id}. Metadata only; "
@@ -750,6 +897,7 @@ def main() -> None:
         feedback_bytes: bytes | None = None
         competitor_label: str | None = None
         feedback_label: str | None = None
+        preview: CustomInputPreview | None = None
         preview_error: ValueError | ValidationError | None = None
 
         if competitor_upload is not None:
@@ -820,11 +968,15 @@ def main() -> None:
                         audience=audience,
                         business_question=business_question,
                     )
+                    assert preview is not None
                     st.session_state["analysis_result_mode"] = input_mode
                     st.session_state[_CUSTOM_UPLOAD_LABELS_STATE_KEY] = {
                         "competitor_filename": competitor_label,
                         "feedback_filename": feedback_label,
                     }
+                    st.session_state[_CUSTOM_INPUT_REVIEW_METADATA_STATE_KEY] = (
+                        custom_input_review_metadata_from_preview(preview)
+                    )
                 except (
                     OSError,
                     ValueError,

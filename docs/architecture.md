@@ -33,15 +33,19 @@ boundaries, and clear failure behavior. The current runtime includes:
   list/show/delete over that explicit root.
 - Streamlit Custom upload opt-in local project records for completed runs:
   explicit-root save/list/view/delete of display-safe metadata only.
+- Phase 4C-C5 completed-run review metadata for those local records: compact
+  display-safe input review facts shown in Streamlit saved-record details and
+  CLI `projects show` when available.
 - Phase 4C-C2 local-records UX/parity hardening aligns Streamlit and CLI
-  terminology for those metadata-only surfaces without adding new persistence
-  capability.
+  terminology for those metadata-only surfaces without adding load/rerun, raw
+  input copying, generated snapshots, or full project management.
 
 The Phase 4B-B1 storage foundation and Phase 4B-B2 project service are internal
 infrastructure behind the C2 CLI persistence path, C1 Streamlit Custom upload
-metadata panel, and C2 local-records UX/parity hardening. They are not project
-load/rerun, generated snapshot retention, copied raw input retention,
-backend/API behavior, report output changes, or public JSON schema changes.
+metadata panel, C2 local-records UX/parity hardening, and C5 completed-run
+review metadata. They are not project load/rerun, generated snapshot retention,
+copied raw input retention, backend/API behavior, report output changes, or
+public JSON schema changes.
 
 ## Planning artifacts (not runtime nodes)
 
@@ -207,10 +211,12 @@ flowchart TD
 15. Streamlit displays the snapshot, matrix, analysis, recommendation candidates,
     evidence audit, source register, and download controls; in Custom upload
     mode, a completed run can also be saved/listed/viewed/deleted as
-    display-safe local project metadata under an explicit storage root. The
-    CLI writes the same Markdown and JSON strings to requested output paths and
-    can also use its C2 explicit-root persistence commands for completed
-    custom runs.
+    display-safe local project metadata under an explicit storage root, with
+    compact input review metadata when available. The CLI writes the same
+    Markdown and JSON strings to requested output paths and can also use its C2
+    explicit-root persistence commands for completed custom runs; CLI `projects show`
+    displays the saved input review metadata when present and a not-stored state
+    for older records.
 
 ## Module responsibilities
 
@@ -228,12 +234,13 @@ flowchart TD
 | `analysis/source_register.py` | Derive source-register rows from normalized competitor and feedback evidence source metadata |
 | `analysis/report.py` | Render cited Markdown from validated domain objects, including evidence audit and source register sections |
 | `analysis/export.py` | Build the explicit schema-versioned JSON export, including structured analysis trace, executive snapshot, evidence-audit rows, and source-register rows from validated outputs |
-| `storage/` | Store internal reference-only filesystem JSON project manifests and run records under an explicit local root; not part of Markdown or public JSON export |
-| `services/projects.py` | Provide the project persistence service facade over `storage/` for manifest and run-record CRUD; wired to the Phase 4B-C2 CLI opt-in path, Phase 4C-C1 Streamlit Custom upload metadata panel, and Phase 4C-C2 wording/test hardening, and not part of Markdown or public JSON export |
+| `storage/` | Store internal reference-only filesystem JSON project manifests and run records under an explicit local root, including optional display-safe input review metadata; not part of Markdown or public JSON export |
+| `services/projects.py` | Provide the project persistence service facade over `storage/` for manifest and run-record CRUD; wired to the Phase 4B-C2 CLI opt-in path, Phase 4C-C1 Streamlit Custom upload metadata panel, C2 wording/test hardening, and C5 completed-run review metadata, and not part of Markdown or public JSON export |
+| `services/input_review.py` | Convert existing custom input preview facts into compact storage-safe completed-run review metadata |
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
 | `examples.py` | Define the small checked-in example-pack registry, stable CLI IDs, and shared-service routing |
-| `ui/streamlit_app.py` | Select example/custom input mode, expose custom upload starter template downloads, show Custom upload input preview/review, collect uploads, display/download results, and optionally save/list/view/delete display-safe local project records for completed Custom upload runs under an explicit storage root |
-| `cli.py` | Parse non-interactive sample/custom commands, `custom-preview` input review, named example-pack list/run commands, and the Phase 4B-C2 opt-in `custom --save-project` plus `projects list/show/delete` commands over the shared service and project persistence facade |
+| `ui/streamlit_app.py` | Select example/custom input mode, expose custom upload starter template downloads, show Custom upload input preview/review, collect uploads, display/download results, and optionally save/list/view/delete display-safe local project records with input review metadata for completed Custom upload runs under an explicit storage root |
+| `cli.py` | Parse non-interactive sample/custom commands, `custom-preview` input review, named example-pack list/run commands, and the Phase 4B-C2 opt-in `custom --save-project` plus `projects list/show/delete` commands over the shared service and project persistence facade, including display of saved input review metadata when available |
 
 Domain and analysis modules do not import Streamlit or CLI code. Streamlit and
 the CLI are delivery layers over the application service rather than separate
@@ -329,16 +336,20 @@ commands, CLI custom-preview input review, CLI example-pack list/run commands,
 custom project context handling, and CLI error handling are tested without
 network access. The internal storage
 foundation has offline tests for manifest/run round trips, deletion, malformed
-records, future-version rejection, write-failure wrapping, path-safe errors, and
-confirmation that storage records do not change public JSON schema `3c.3`. The
-internal project persistence service has offline boundary tests for facade CRUD,
+records, future-version rejection, write-failure wrapping, path-safe errors,
+optional input review metadata, older-record compatibility, and confirmation
+that storage records do not change public JSON schema `3c.3`. The internal
+project persistence service has offline boundary tests for facade CRUD,
 reference-only input metadata, safe run metadata, typed storage-error
-propagation, public export/report isolation, and Streamlit/CLI independence. The
-OpenAI adapter uses fake clients in tests. Streamlit local persistence tests
-cover C1 display-safe metadata save/list/detail/delete behavior, explicit-root
-handling, public export isolation, no raw upload or snapshot retention, and C2
-metadata-only wording. CLI persistence contract tests cover the matching
-explicit-root metadata-only save/list/show/delete wording. Streamlit smoke tests
+propagation, input review metadata, public export/report isolation, and
+Streamlit/CLI independence. The OpenAI adapter uses fake clients in tests.
+Streamlit local persistence tests cover C1 display-safe metadata
+save/list/detail/delete behavior, C5 input review metadata display and
+not-stored fallback, explicit-root handling, public export isolation, no raw
+upload or snapshot retention, and C2 metadata-only wording. CLI persistence
+contract tests cover the matching explicit-root metadata-only save/list/show/delete
+wording, C5 input review metadata display, older-record fallback, and public
+export isolation. Streamlit smoke tests
 exercise the Hades and Trails example-pack selector paths, custom upload mode,
 custom input preview/review, custom context fields, malformed uploads, the matrix
 display, the executive snapshot section, the opportunities/risks section, the

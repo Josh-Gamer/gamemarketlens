@@ -79,6 +79,84 @@ class SafeAnalysisTrace(StorageModel):
         return _require_timezone(value)
 
 
+class SourceLabelCoverage(StorageModel):
+    present_count: int = Field(ge=0)
+    total_count: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def _validate_present_count(self) -> Self:
+        if self.present_count > self.total_count:
+            raise ValueError("present_count must not exceed total_count")
+        return self
+
+
+def _validate_safe_metadata_labels(values: tuple[str, ...]) -> tuple[str, ...]:
+    for value in values:
+        if not value:
+            raise ValueError("metadata labels must be non-empty")
+        if any(marker in value for marker in ("/", "\\", "://")):
+            raise ValueError("metadata labels must not include paths or URLs")
+        if len(value) >= 2 and value[1] == ":":
+            raise ValueError("metadata labels must not include drive prefixes")
+    return values
+
+
+class CustomInputReviewMetadata(StorageModel):
+    """Display-safe custom input review facts stored with completed run metadata."""
+
+    competitor_input_kind: Literal["CSV"]
+    feedback_input_kind: Literal["TXT", "CSV"]
+    competitor_record_count: int = Field(ge=0)
+    feedback_record_count: int = Field(ge=0)
+    required_competitor_columns_present: tuple[str, ...] = ()
+    required_competitor_columns_missing: tuple[str, ...] = ()
+    competitor_source_type_status: Literal[
+        "values_present",
+        "column_recognized_no_values",
+        "not_supplied",
+    ]
+    competitor_source_label_coverage: SourceLabelCoverage
+    feedback_source_metadata_columns_present: tuple[str, ...] = ()
+    feedback_source_metadata_status: Literal[
+        "values_present",
+        "columns_recognized_no_values",
+        "not_supplied",
+        "not_applicable_for_txt",
+    ]
+    feedback_source_label_coverage: SourceLabelCoverage
+    supplied_project_context_fields: tuple[str, ...] = ()
+    missing_project_context_fields: tuple[str, ...] = ()
+
+    @field_validator(
+        "required_competitor_columns_present",
+        "required_competitor_columns_missing",
+        "feedback_source_metadata_columns_present",
+        "supplied_project_context_fields",
+        "missing_project_context_fields",
+        mode="before",
+    )
+    @classmethod
+    def _reject_byte_labels(cls, values: object) -> object:
+        if isinstance(values, bytes | bytearray | memoryview):
+            raise ValueError("metadata labels must not contain raw bytes")
+        if isinstance(values, list | tuple | set) and any(
+            isinstance(value, bytes | bytearray | memoryview) for value in values
+        ):
+            raise ValueError("metadata labels must not contain raw bytes")
+        return values
+
+    @field_validator(
+        "required_competitor_columns_present",
+        "required_competitor_columns_missing",
+        "feedback_source_metadata_columns_present",
+        "supplied_project_context_fields",
+        "missing_project_context_fields",
+    )
+    @classmethod
+    def _validate_safe_labels(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        return _validate_safe_metadata_labels(values)
+
+
 class RunRecord(StorageModel):
     run_version: Literal[1] = CURRENT_RUN_VERSION
     run_id: StorageId
@@ -91,6 +169,7 @@ class RunRecord(StorageModel):
         min_length=1,
     )
     safe_analysis_trace: SafeAnalysisTrace
+    input_review_metadata: CustomInputReviewMetadata | None = None
 
     @field_validator("created_at")
     @classmethod

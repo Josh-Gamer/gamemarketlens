@@ -7,12 +7,14 @@ from pytest import MonkeyPatch
 
 from game_market_intel.services.analysis import run_sample_analysis
 from game_market_intel.storage import (
+    CustomInputReviewMetadata,
     InputReference,
     LocalJsonStorage,
     ProjectContext,
     ProjectManifest,
     RunRecord,
     SafeAnalysisTrace,
+    SourceLabelCoverage,
     StorageNotFoundError,
     StorageValidationError,
     StorageVersionError,
@@ -76,6 +78,42 @@ def _safe_trace() -> SafeAnalysisTrace:
             "deterministic-recommendation-candidate-rules-v1"
         ),
         executive_snapshot_analyzer_version="deterministic-executive-snapshot-v1",
+    )
+
+
+def _input_review_metadata() -> CustomInputReviewMetadata:
+    return CustomInputReviewMetadata(
+        competitor_input_kind="CSV",
+        feedback_input_kind="TXT",
+        competitor_record_count=2,
+        feedback_record_count=4,
+        required_competitor_columns_present=(
+            "name",
+            "genre",
+            "platforms",
+            "positioning",
+            "differentiators",
+            "source_label",
+            "source_url",
+        ),
+        required_competitor_columns_missing=(),
+        competitor_source_type_status="not_supplied",
+        competitor_source_label_coverage=SourceLabelCoverage(
+            present_count=2,
+            total_count=2,
+        ),
+        feedback_source_metadata_columns_present=(),
+        feedback_source_metadata_status="not_applicable_for_txt",
+        feedback_source_label_coverage=SourceLabelCoverage(
+            present_count=4,
+            total_count=4,
+        ),
+        supplied_project_context_fields=("Target market", "Platforms"),
+        missing_project_context_fields=(
+            "Genre",
+            "Audience",
+            "Business question",
+        ),
     )
 
 
@@ -149,6 +187,7 @@ def test_add_read_and_delete_run_record(tmp_path: Path) -> None:
     assert added == _run_record()
     assert read_back.safe_analysis_trace.provider == "mock"
     assert read_back.public_json_schema_version == "3c.3"
+    assert read_back.input_review_metadata is None
     assert storage.read_project("project-alpha").runs == ("run-001",)
 
     updated_manifest = storage.delete_run("project-alpha", "run-001")
@@ -156,6 +195,70 @@ def test_add_read_and_delete_run_record(tmp_path: Path) -> None:
     assert updated_manifest.runs == ()
     with pytest.raises(StorageNotFoundError):
         storage.read_run("project-alpha", "run-001")
+
+
+def test_add_read_run_record_with_custom_input_review_metadata(
+    tmp_path: Path,
+) -> None:
+    storage = LocalJsonStorage(tmp_path / "storage")
+    storage.create_project(_manifest())
+    run = RunRecord(
+        run_id="run-with-review",
+        project_id="project-alpha",
+        created_at=_timestamp(9),
+        input_reference_ids=("competitors", "feedback"),
+        provider_mode="offline",
+        public_json_schema_version="3c.3",
+        safe_analysis_trace=_safe_trace(),
+        input_review_metadata=_input_review_metadata(),
+    )
+
+    added = storage.add_run("project-alpha", run)
+    read_back = storage.read_run("project-alpha", "run-with-review")
+
+    assert added.input_review_metadata == _input_review_metadata()
+    assert read_back.input_review_metadata is not None
+    assert read_back.input_review_metadata.competitor_record_count == 2
+    assert read_back.input_review_metadata.feedback_record_count == 4
+    assert read_back.input_review_metadata.required_competitor_columns_missing == ()
+
+
+def test_old_run_record_without_input_review_metadata_remains_readable(
+    tmp_path: Path,
+) -> None:
+    storage_root = tmp_path / "storage"
+    storage = LocalJsonStorage(storage_root)
+    storage.create_project(_manifest())
+    storage.add_run("project-alpha", _run_record())
+    run_path = storage_root / "projects" / "project-alpha" / "runs" / "run-001.json"
+    payload = json.loads(run_path.read_text(encoding="utf-8"))
+    payload.pop("input_review_metadata", None)
+    run_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+    read_back = storage.read_run("project-alpha", "run-001")
+
+    assert read_back.input_review_metadata is None
+
+
+def test_input_review_metadata_rejects_raw_bytes_paths_and_urls() -> None:
+    safe_metadata = _input_review_metadata().model_dump()
+
+    with pytest.raises(ValueError, match="raw bytes"):
+        CustomInputReviewMetadata.model_validate(
+            safe_metadata | {"supplied_project_context_fields": (b"raw",)}
+        )
+
+    with pytest.raises(ValueError, match="paths or URLs"):
+        CustomInputReviewMetadata.model_validate(
+            safe_metadata
+            | {"required_competitor_columns_present": ("C:/Users/private.csv",)}
+        )
+
+    with pytest.raises(ValueError, match="paths or URLs"):
+        CustomInputReviewMetadata.model_validate(
+            safe_metadata
+            | {"feedback_source_metadata_columns_present": ("https://source",)}
+        )
 
 
 def test_delete_project_removes_storage_owned_records_under_root(

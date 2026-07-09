@@ -211,6 +211,23 @@ diagnostics scoring, validation scoring, acceptance scoring, dataset readiness
 scoring, Streamlit load/rerun, CLI load/rerun, full project management,
 backend/API runtime, schema changes, provider expansion, analyzer changes,
 Markdown report output changes, public JSON export changes, or tag actions.
+Phase 4C-C5 is limited to Completed Custom Run Review Metadata. It may add
+optional, display-safe custom input review metadata to completed Custom run
+local project records and show that metadata in Streamlit saved-record details
+and CLI `projects show`, reusing the existing custom input preview / ingestion
+boundary where practical. The metadata is limited to compact facts such as
+recognized input kinds, record counts, required competitor columns
+present/missing, optional source metadata presence/status, source-label coverage
+counts, and supplied/missing project context fields. It does not store raw
+uploaded bytes, full local file paths, raw feedback excerpts, raw competitor CSV
+rows, source URLs as preview metadata, generated Markdown or JSON snapshots,
+load/rerun state, source candidates, candidate registries, review queues,
+source collection, connectors, crawlers, URL fetching/validation, source
+freshness tracking, source scoring, upload diagnostics scoring, validation
+scoring, acceptance scoring, dataset readiness scoring, backend/API runtime,
+schema changes, provider expansion, analyzer changes, Markdown report output
+changes, public JSON export changes, `evidence_audit` changes,
+`source_register` changes, accepted-evidence expansion, or tag actions.
 
 ## Historical proposed MVP planning
 
@@ -1997,11 +2014,36 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
   moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- Phase 4C-C5 is implemented locally in this worktree as Completed Custom Run
+  Review Metadata. It adds optional storage-internal custom input review
+  metadata to completed Custom local project run records and displays it in
+  Streamlit saved-record details and CLI `projects show`. The stored metadata is
+  display-safe: recognized input kinds, record counts, required competitor
+  columns present/missing, optional source metadata status, source-label coverage
+  counts, and supplied/missing project context field names. Older saved records
+  without this optional metadata remain readable and display a clear not-stored
+  state. It changes no public Markdown/JSON export shape, no JSON schema
+  (`3c.3`), no mock-default behavior, no provider/analyzer behavior, no
+  source-register/evidence-audit semantics, no source connector/backend/API
+  behavior, and no tag state. It does not add Streamlit load/rerun, CLI
+  load/rerun, full project management, raw input copying, generated Markdown/JSON
+  snapshot retention, source candidates, source scoring, validation scoring,
+  acceptance scoring, or dataset readiness scoring. Local verification passed with
+  `python -m ruff format --check .`, `python -m ruff check .`, `python -m mypy
+  src`, targeted storage/service/preview/CLI/Streamlit persistence tests (`60
+  passed` outside the sandbox after Windows temp-directory permission failures),
+  full `python -m pytest --basetemp C:\tmp\gmi-pytest-4c-c5-full` (`157
+  passed` outside the sandbox after normal pytest hit the same Windows temp
+  permission issue), and `git diff --check` with Windows LF/CRLF warnings only.
+  This local C5 documentation update does not claim a commit, merge, push, or
+  tag.
+
 ## Current approved next slice
 
-Phase 4C-C4 is complete as CLI Custom Input Preview Parity. No runtime
-implementation slice is currently approved after Phase 4C-C4 unless explicitly
-approved later. Source candidates are not accepted evidence.
+Phase 4C-C5 is implemented locally as Completed Custom Run Review Metadata. No
+runtime implementation slice is currently approved after Phase 4C-C5 unless
+explicitly approved later. This local state has not been committed, merged,
+pushed, or tagged in this worktree. Source candidates are not accepted evidence.
 Accepted evidence still means normalized current-pipeline `cmp-*` / `fb-*`
 evidence. Human review state and workbench review decisions are not runtime
 enums, schema fields, UI states, database records, source scores, validation
@@ -2016,8 +2058,9 @@ Streamlit Custom upload input preview/review, CLI `custom-preview` input review,
 optional project context, mock default, optional OpenAI competitor-summary only,
 Markdown/JSON schema `3c.3`, `analysis_trace`, `executive_snapshot`,
 `evidence_audit`, `source_register`, CLI C2 explicit-root custom-run
-persistence, C1 Streamlit explicit-root custom-run project records, and C2
-local-records UX/parity hardening over those metadata-only surfaces.
+persistence, C1 Streamlit explicit-root custom-run project records, C2
+local-records UX/parity hardening, and C5 display-safe completed-run input
+review metadata over those metadata-only local record surfaces.
 
 Future runtime or implementation work must be scoped and explicitly approved
 before code changes begin. Route 3 / D3 / 4C restrictions remain intact

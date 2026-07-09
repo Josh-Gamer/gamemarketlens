@@ -218,7 +218,7 @@ class LocalJsonStorage:
         )
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
-            payload = record.model_dump(mode="json")
+            payload = record.model_dump(mode="json", exclude_none=True)
             with temp_path.open("w", encoding="utf-8", newline="\n") as handle:
                 json.dump(payload, handle, ensure_ascii=False, indent=2, sort_keys=True)
                 handle.write("\n")

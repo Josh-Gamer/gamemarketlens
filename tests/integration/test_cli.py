@@ -943,6 +943,11 @@ def test_cli_custom_save_project_writes_reference_only_project_record(
     assert runs[0].public_json_schema_version == "3c.3"
     assert runs[0].safe_analysis_trace.provider == "mock"
     assert runs[0].safe_analysis_trace.model == "deterministic-mock-v1"
+    assert runs[0].input_review_metadata is not None
+    assert runs[0].input_review_metadata.competitor_input_kind == "CSV"
+    assert runs[0].input_review_metadata.feedback_input_kind == "TXT"
+    assert runs[0].input_review_metadata.competitor_record_count == 2
+    assert runs[0].input_review_metadata.feedback_record_count == 4
 
     serialized_storage = "\n".join(
         path.read_text(encoding="utf-8")
@@ -1029,6 +1034,9 @@ def test_cli_projects_list_show_and_delete_are_display_safe(
     assert "CLI player-feedback TXT input" in shown.stdout
     assert "provider mode offline" in shown.stdout
     assert "schema 3c.3" in shown.stdout
+    assert "Input review metadata:" in shown.stdout
+    assert "Competitor input: CSV, 2 records" in shown.stdout
+    assert "Player-feedback input: TXT, 4 records" in shown.stdout
     assert "storage_internal_reference" not in shown.stdout
     assert "inputs/competitors.csv" not in shown.stdout
     assert str(storage_root) not in listed.stdout + shown.stdout

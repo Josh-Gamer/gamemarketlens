@@ -14,7 +14,9 @@ from game_market_intel.services.projects import (
     ProjectRunRequest,
 )
 from game_market_intel.storage import (
+    CustomInputReviewMetadata,
     SafeAnalysisTrace,
+    SourceLabelCoverage,
     StorageNotFoundError,
     StorageValidationError,
     StorageVersionError,
@@ -69,7 +71,46 @@ def _safe_trace() -> SafeAnalysisTrace:
     )
 
 
-def _run_request(run_id: str = "run-001") -> ProjectRunRequest:
+def _input_review_metadata() -> CustomInputReviewMetadata:
+    return CustomInputReviewMetadata(
+        competitor_input_kind="CSV",
+        feedback_input_kind="TXT",
+        competitor_record_count=2,
+        feedback_record_count=4,
+        required_competitor_columns_present=(
+            "name",
+            "genre",
+            "platforms",
+            "positioning",
+            "differentiators",
+            "source_label",
+            "source_url",
+        ),
+        required_competitor_columns_missing=(),
+        competitor_source_type_status="not_supplied",
+        competitor_source_label_coverage=SourceLabelCoverage(
+            present_count=2,
+            total_count=2,
+        ),
+        feedback_source_metadata_columns_present=(),
+        feedback_source_metadata_status="not_applicable_for_txt",
+        feedback_source_label_coverage=SourceLabelCoverage(
+            present_count=4,
+            total_count=4,
+        ),
+        supplied_project_context_fields=("Target market", "Platforms"),
+        missing_project_context_fields=(
+            "Genre",
+            "Audience",
+            "Business question",
+        ),
+    )
+
+
+def _run_request(
+    run_id: str = "run-001",
+    input_review_metadata: CustomInputReviewMetadata | None = None,
+) -> ProjectRunRequest:
     return ProjectRunRequest(
         run_id=run_id,
         created_at=_timestamp(9),
@@ -77,6 +118,7 @@ def _run_request(run_id: str = "run-001") -> ProjectRunRequest:
         provider_mode="offline",
         public_json_schema_version="3c.3",
         safe_analysis_trace=_safe_trace(),
+        input_review_metadata=input_review_metadata,
     )
 
 
@@ -159,6 +201,7 @@ def test_service_adds_reads_lists_and_deletes_run_record(tmp_path: Path) -> None
     assert added == read_back
     assert added.safe_analysis_trace.provider == "mock"
     assert added.public_json_schema_version == "3c.3"
+    assert added.input_review_metadata is None
     assert service.list_runs("project-alpha") == (added,)
     assert service.read_project("project-alpha").runs == ("run-001",)
 
@@ -168,6 +211,26 @@ def test_service_adds_reads_lists_and_deletes_run_record(tmp_path: Path) -> None
     assert service.list_runs("project-alpha") == ()
     with pytest.raises(StorageNotFoundError):
         service.read_run("project-alpha", "run-001")
+
+
+def test_service_adds_run_with_input_review_metadata(tmp_path: Path) -> None:
+    service = ProjectPersistenceService(tmp_path / "storage")
+    _create_project(service)
+
+    added = service.add_run(
+        "project-alpha",
+        _run_request(
+            run_id="run-with-review",
+            input_review_metadata=_input_review_metadata(),
+        ),
+    )
+    read_back = service.read_run("project-alpha", "run-with-review")
+
+    assert added.input_review_metadata == _input_review_metadata()
+    assert read_back.input_review_metadata is not None
+    assert read_back.input_review_metadata.competitor_input_kind == "CSV"
+    assert read_back.input_review_metadata.feedback_input_kind == "TXT"
+    assert read_back.input_review_metadata.feedback_record_count == 4
 
 
 def test_service_retains_input_references_without_raw_input_contents(
@@ -255,7 +318,10 @@ def test_service_keeps_storage_records_out_of_public_exports_and_reports(
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
     service = ProjectPersistenceService(tmp_path / "storage")
     _create_project(service)
-    service.add_run("project-alpha", _run_request())
+    service.add_run(
+        "project-alpha",
+        _run_request(input_review_metadata=_input_review_metadata()),
+    )
 
     result = run_sample_analysis()
     payload = json.loads(result.json_export)
@@ -266,6 +332,7 @@ def test_service_keeps_storage_records_out_of_public_exports_and_reports(
     assert "run_version" not in serialized
     assert "project_storage" not in serialized
     assert "storage_internal_reference" not in serialized
+    assert "input_review_metadata" not in serialized
     assert "manifest_version" not in result.markdown
     assert "storage_internal_reference" not in result.markdown
 

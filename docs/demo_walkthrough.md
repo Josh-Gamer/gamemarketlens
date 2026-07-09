@@ -5,10 +5,10 @@
 Use this guide when a GitHub reviewer or interviewer has 5-8 minutes to
 understand the current offline portfolio demo after the Phase 4C-A4
 reviewer/demo/portfolio polish slice, the Phase 4C-C2 local-records UX parity
-hardening, the Phase 4C-C3 Custom upload input preview, and the Phase 4C-C4 CLI
-custom input preview. Later Phase 4C-B0/B1 source-intake and source-candidate
-lifecycle planning remains
-docs-only; `v0.5-portfolio-demo` remains the latest
+hardening, the Phase 4C-C3 Custom upload input preview, the Phase 4C-C4 CLI
+custom input preview, and the local Phase 4C-C5 completed-run input review
+metadata surface. Later Phase 4C-B0/B1 source-intake and source-candidate
+lifecycle planning remains docs-only; `v0.5-portfolio-demo` remains the latest
 tagged portfolio-ready release, not a new runtime capability.
 
 ## What the reviewer should notice first
@@ -89,8 +89,9 @@ preview/review once a title and both files are supplied. The preview recognizes
 input kinds, record counts, source metadata presence, source-label coverage,
 required competitor columns, and user-supplied scope; it is not diagnostics,
 scoring, source-candidate review, load/rerun, or retention behavior. After a
-completed custom run, the **Optional local project records** panel can save/list/view/delete
-display-safe metadata under an explicit local storage root. Phase 4C-C2 aligns
+completed custom run, the **Optional local project records** panel can
+save/list/view/delete display-safe metadata under an explicit local storage
+root, including compact input review metadata when available. Phase 4C-C2 aligns
 that panel and the CLI project commands around the same metadata-only language:
 reference-only input metadata, no copied raw inputs, no generated Markdown/JSON
 snapshots, and no load/rerun. The templates are starter-format helpers only;
@@ -143,12 +144,14 @@ python -m game_market_intel.cli projects delete <project_id> --project-storage-r
 
 The reviewer should notice that persistence is explicit opt-in and local to the
 supplied storage root. Records retain display-safe metadata, user-supplied
-context, and reference-only input metadata; they do not copy raw input files or
-retain generated Markdown/JSON snapshots. Delete removes storage-owned metadata
-records only, not original uploaded or CLI input files. Public Markdown and JSON
-exports remain isolated. This path does not add Streamlit load/rerun, CLI
-load/rerun, full project management, backend/API behavior, source connectors,
-deployment, or JSON/schema changes.
+context, reference-only input metadata, and compact input review metadata when
+available; older records without that optional C5 field display a not-stored
+state. They do not copy raw input files, store raw feedback text or competitor
+rows, retain generated Markdown/JSON snapshots, or add source-candidate review.
+Delete removes storage-owned metadata records only, not original uploaded or CLI
+input files. Public Markdown and JSON exports remain isolated. This path does
+not add Streamlit load/rerun, CLI load/rerun, full project management,
+backend/API behavior, source connectors, deployment, or JSON/schema changes.
 
 ## What the Markdown report demonstrates
 

@@ -4,11 +4,12 @@
 
 An evidence-backed game-market analysis MVP that demonstrates how bounded
 inputs, typed AI boundaries, display-safe Custom upload and CLI custom input
-preview, deterministic analysis, an executive snapshot, recommendation candidates,
-structured analysis-trace, evidence-audit, and source-register exports,
-optional competitor and feedback source metadata, and inspectable citations can
-support a practical research workflow while leaving a clear roadmap toward a
-fuller Game Market Intelligence / Research Agent.
+preview, metadata-only completed-run review records, deterministic analysis, an
+executive snapshot, recommendation candidates, structured analysis-trace,
+evidence-audit, and source-register exports, optional competitor and feedback
+source metadata, and inspectable citations can support a practical research
+workflow while leaving a clear roadmap toward a fuller Game Market Intelligence
+/ Research Agent.
 
 ## Reviewer walkthrough
 
@@ -59,7 +60,8 @@ references for future approved slices only.
   named CLI example-pack commands, while bounded custom uploads provide starter
   templates for competitor CSV and feedback TXT/CSV, show factual input
   preview/review in Streamlit and through CLI `custom-preview`, keep optional
-  project context, and reuse the same validation, competitor matrix,
+  project context, show display-safe input review metadata in completed local
+  records when saved, and reuse the same validation, competitor matrix,
   executive-snapshot, recommendation-candidate, and evidence contracts.
 - AI application design: a mock-default provider boundary supports an optional
   OpenAI competitor summary without making credentials or network access a
@@ -87,8 +89,11 @@ references for future approved slices only.
   input preview/review without report/export/schema or persistence expansion,
   Phase 4C-C4 adds only CLI custom input preview parity without analysis,
   report/export/schema, provider/analyzer, scoring, persistence, load/rerun, or
-  source-connector/backend/API expansion, Phase 4C-A3 records only future
-  backend/API service-wrapper planning, Phase
+  source-connector/backend/API expansion, Phase 4C-C5 adds only display-safe
+  completed-run input review metadata to existing local record details without
+  raw input copying, generated snapshots, load/rerun, report/export/schema
+  changes, scoring, provider/analyzer expansion, or backend/API behavior, Phase
+  4C-A3 records only future backend/API service-wrapper planning, Phase
   4C-A4 polishes the reviewer/demo narrative, and Phase 4C-B1 defines
   source-candidate lifecycle planning without changing runtime behavior or
   approving deferred capabilities.
