@@ -1968,10 +1968,9 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-- Phase 4C-C4 implemented locally on 2026-07-09 in the current detached
-  implementation worktree as CLI Custom Input Preview Parity. It adds a
-  non-interactive `custom-preview` command for custom competitor CSV and
-  player-feedback TXT/CSV file paths, reusing the existing
+- Phase 4C-C4 completed on 2026-07-09 as CLI Custom Input Preview
+  Parity. It adds a non-interactive `custom-preview` command for custom
+  competitor CSV and player-feedback TXT/CSV file paths, reusing the existing
   `preview_custom_inputs()` / custom ingestion boundary to print display-safe
   factual recognition: input kinds, record counts, required competitor columns
   present/missing, optional source metadata presence, source-label coverage, and
@@ -1984,17 +1983,23 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   tag state. It does not add Streamlit load/rerun, CLI load/rerun, full project
   management, raw input copying, generated Markdown/JSON snapshot retention,
   source candidates, source scoring, validation scoring, acceptance scoring, or
-  dataset readiness scoring. No commit, merge, push, or tag action was
-  authorized or performed in this implementation-only pass. Verification passed
-  with `python -m ruff format --check .`, `python -m ruff check .` (with a
-  non-blocking `.ruff_cache` write warning), `python -m mypy src`, targeted CLI
-  preview regression tests (`8 passed`), full `python -m pytest` outside the
-  sandbox after Windows temp permission failures (`151 passed`), and
-  `git diff --check`.
+  dataset readiness scoring. Verification passed with `python -m ruff format
+  --check .`, `python -m ruff check .`, `python -m mypy src`, targeted CLI
+  preview regression tests (`8 passed` outside the sandbox after Windows
+  `WinError 5` temp-directory setup failures), full `python -m pytest` (`151
+  passed` outside the sandbox after Windows temp permission failures), and
+  `git diff --check`. Phase 4C-C4 implementation commit: `15472f2ea054dbf8df11e6182399b65f979f5a55`.
+  It has been fast-forward merged into `main`; merge result: `Updating
+  6962161..15472f2` / `Fast-forward`. It has been pushed to `origin/main`; first
+  push result: `6962161..15472f2 main -> main`. After the first push, local `main`, local
+  `origin/main`, and remote `origin/main` all pointed to `15472f2ea054dbf8df11e6182399b65f979f5a55`
+  before this post-push status correction commit. No Phase 4C-C4 tag has been
+  created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
+  moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Current approved next slice
 
-Phase 4C-C4 is implemented locally as CLI Custom Input Preview Parity. No runtime
+Phase 4C-C4 is complete as CLI Custom Input Preview Parity. No runtime
 implementation slice is currently approved after Phase 4C-C4 unless explicitly
 approved later. Source candidates are not accepted evidence.
 Accepted evidence still means normalized current-pipeline `cmp-*` / `fb-*`
