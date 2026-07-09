@@ -59,8 +59,10 @@ PERSISTENCE_EXPORT_KEYS = {
 def _run_cli(
     args: list[str],
     monkeypatch: MonkeyPatch,
+    *,
+    provider: str = "mock",
 ) -> subprocess.CompletedProcess[str]:
-    monkeypatch.setenv("GMI_PROVIDER", "mock")
+    monkeypatch.setenv("GMI_PROVIDER", provider)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
     env = os.environ.copy()
@@ -534,6 +536,212 @@ def test_cli_custom_without_persistence_flags_does_not_create_storage(
     _assert_cli_markdown_export_contract(markdown)
     _assert_cli_json_export_contract(payload)
     _assert_no_persistence_metadata_in_outputs(markdown, payload, unused_storage_root)
+
+
+def test_cli_custom_preview_succeeds_for_feedback_txt_without_outputs_or_provider(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    private_inputs = tmp_path / "private inputs"
+    private_inputs.mkdir()
+    competitor_path = private_inputs / "competitors.csv"
+    feedback_path = private_inputs / "player_feedback.txt"
+    competitor_path.write_bytes((SAMPLE_DIR / "competitors.csv").read_bytes())
+    feedback_path.write_bytes((SAMPLE_DIR / "player_feedback.txt").read_bytes())
+    markdown_out = tmp_path / "should-not-exist.md"
+    json_out = tmp_path / "should-not-exist.json"
+    storage_root = tmp_path / "should-not-exist-storage"
+
+    completed = _run_cli(
+        [
+            "custom-preview",
+            "--title",
+            "Custom Hades",
+            "--target-market",
+            "North America",
+            "--platforms",
+            "PC; Nintendo Switch",
+            "--competitors",
+            str(competitor_path),
+            "--feedback",
+            str(feedback_path),
+        ],
+        monkeypatch,
+        provider="openai",
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stderr == ""
+    assert "Custom input review preview" in completed.stdout
+    assert "not analysis" in completed.stdout
+    assert "provider calls" in completed.stdout
+    assert "upload diagnostics scoring" in completed.stdout
+    assert "dataset readiness scoring" in completed.stdout
+    assert "source-candidate review" in completed.stdout
+    assert "local project persistence" in completed.stdout
+    assert "Project title: Custom Hades" in completed.stdout
+    assert "Competitor input:" in completed.stdout
+    assert "- Display label: competitors.csv" in completed.stdout
+    assert "- Recognized kind: CSV" in completed.stdout
+    assert "- Records: 2" in completed.stdout
+    assert "- Missing required columns: None" in completed.stdout
+    assert "- Source-label coverage: 2/2 records" in completed.stdout
+    assert "- Optional source metadata: source_type: Not supplied" in completed.stdout
+    assert "Player-feedback input:" in completed.stdout
+    assert "- Display label: player_feedback.txt" in completed.stdout
+    assert "- Recognized kind: TXT" in completed.stdout
+    assert "- Records: 4" in completed.stdout
+    assert (
+        "- Optional source metadata: Not applicable for TXT input" in completed.stdout
+    )
+    assert "- Source-label coverage: 4/4 records" in completed.stdout
+    assert "- Target market: Supplied - North America" in completed.stdout
+    assert "- Platforms: Supplied - PC, Nintendo Switch" in completed.stdout
+    assert "- Genre: Not supplied - Not supplied by custom upload" in completed.stdout
+    assert str(tmp_path) not in completed.stdout
+    assert "Responsive combat" not in completed.stdout
+    assert not markdown_out.exists()
+    assert not json_out.exists()
+    assert not storage_root.exists()
+
+
+def test_cli_custom_preview_succeeds_for_feedback_csv_and_source_metadata(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    competitor_csv = tmp_path / "competitors-with-source-type.csv"
+    competitor_csv.write_text(
+        "name,genre,platforms,positioning,differentiators,source_label,"
+        "source_url,source_type\n"
+        "Comparable Rival,Action roguelike,PC; Switch,Fast combat,"
+        "Weapon variety,Comparable source,https://example.com/rival,store page\n"
+        "Second Rival,Action RPG,PC,Narrative-heavy runs,Story,"
+        "Second source,https://example.com/second,\n",
+        encoding="utf-8",
+    )
+    feedback_csv = tmp_path / "player_feedback.csv"
+    feedback_csv.write_text(
+        "source_label,source_url,source_type,feedback\n"
+        "CSV row 1,https://example.com/reviews/1,store review,"
+        "Combat feels responsive and weapon variety keeps runs interesting.\n"
+        "CSV row 2,,forum excerpt,"
+        "Dialogue makes failed runs feel like story progress.\n",
+        encoding="utf-8",
+    )
+
+    completed = _run_cli(
+        [
+            "custom-preview",
+            "--title",
+            "Custom Hades",
+            "--genre",
+            "Action roguelike",
+            "--business-question",
+            CUSTOM_BUSINESS_QUESTION,
+            "--competitors",
+            str(competitor_csv),
+            "--feedback",
+            str(feedback_csv),
+        ],
+        monkeypatch,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    assert "- Display label: competitors-with-source-type.csv" in completed.stdout
+    assert "- Optional source metadata: source_type: Present" in completed.stdout
+    assert "Player-feedback input:" in completed.stdout
+    assert "- Display label: player_feedback.csv" in completed.stdout
+    assert "- Recognized kind: CSV" in completed.stdout
+    assert "- Optional source metadata columns recognized: source_url, source_type" in (
+        completed.stdout
+    )
+    assert "- Optional source metadata: Present" in completed.stdout
+    assert "- Source-label coverage: 2/2 records" in completed.stdout
+    assert "- Genre: Supplied - Action roguelike" in completed.stdout
+    assert f"- Business question: Supplied - {CUSTOM_BUSINESS_QUESTION}" in (
+        completed.stdout
+    )
+    assert "https://example.com/reviews/1" not in completed.stdout
+    assert "Combat feels responsive" not in completed.stdout
+
+
+def test_cli_custom_preview_rejects_local_persistence_flags(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    storage_root = tmp_path / "project-storage"
+
+    completed = _run_cli(
+        [
+            "custom-preview",
+            "--title",
+            "Custom Hades",
+            "--competitors",
+            str(SAMPLE_DIR / "competitors.csv"),
+            "--feedback",
+            str(SAMPLE_DIR / "player_feedback.txt"),
+            "--save-project",
+            "--project-storage-root",
+            str(storage_root),
+        ],
+        monkeypatch,
+    )
+
+    assert completed.returncode != 0
+    assert "does not save local project records" in completed.stderr
+    assert "--save-project" in completed.stderr
+    assert "--project-storage-root" in completed.stderr
+    assert not storage_root.exists()
+
+
+def test_cli_custom_preview_bad_input_path_is_actionable(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    missing_csv = tmp_path / "missing.csv"
+
+    completed = _run_cli(
+        [
+            "custom-preview",
+            "--title",
+            "Missing CSV",
+            "--competitors",
+            str(missing_csv),
+            "--feedback",
+            str(SAMPLE_DIR / "player_feedback.txt"),
+        ],
+        monkeypatch,
+    )
+
+    assert completed.returncode != 0
+    assert "Could not read competitor CSV" in completed.stderr
+    assert str(missing_csv) in completed.stderr
+
+
+def test_cli_custom_preview_malformed_competitor_csv_is_actionable(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    malformed_csv = tmp_path / "malformed.csv"
+    malformed_csv.write_text("name,genre\n", encoding="utf-8")
+
+    completed = _run_cli(
+        [
+            "custom-preview",
+            "--title",
+            "Malformed CSV",
+            "--competitors",
+            str(malformed_csv),
+            "--feedback",
+            str(SAMPLE_DIR / "player_feedback.txt"),
+        ],
+        monkeypatch,
+    )
+
+    assert completed.returncode != 0
+    assert "missing columns" in completed.stderr
+    assert "malformed.csv" in completed.stderr
+    assert "source_label" in completed.stderr
 
 
 def test_cli_custom_reuses_existing_analysis_service(

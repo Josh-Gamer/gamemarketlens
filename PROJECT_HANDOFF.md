@@ -144,6 +144,19 @@ input copying, generated snapshot retention, source candidates, source scoring
 or readiness scoring, backend/API behavior, schema changes, report changes,
 provider behavior, analyzer behavior, or tags.
 
+Phase 4C-C4 is implemented locally in this worktree as CLI Custom Input Preview
+Parity. It adds `custom-preview` for display-safe review of custom competitor
+CSV and player-feedback TXT/CSV file paths before analysis: recognized input
+kinds, record counts, required competitor columns present/missing, optional
+source metadata presence, source-label coverage, and supplied/missing project
+context. It does not require Markdown/JSON output paths, write report files,
+save local project records, call providers during preview, change
+`run_custom_analysis()`, change schema `3c.3`, change mock-default behavior,
+change provider/analyzer behavior, add source connectors/backend/API behavior,
+add load/rerun/raw-copy/snapshot/scoring behavior, or touch tags. No commit,
+merge, push, or tag action was authorized or performed for C4 in this local
+implementation pass.
+
 ## Project goal
 
 Build a portfolio-grade and productizable game-market intelligence assistant
@@ -1541,10 +1554,33 @@ Completed milestones:
   recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- **Phase 4C-C4:** implemented locally on 2026-07-09 in the current detached
+  implementation worktree as CLI Custom Input Preview Parity. It adds
+  non-interactive `custom-preview` for custom competitor CSV and player-feedback
+  TXT/CSV file paths, reusing the existing `preview_custom_inputs()` / custom
+  ingestion boundary to print display-safe factual recognition: input kinds,
+  record counts, required competitor columns present/missing, optional source
+  metadata presence, source-label coverage, and supplied/missing project
+  context. It does not require `--markdown-out` or `--json-out`, does not write
+  report files, does not save local project records, does not call the provider
+  during preview, preserves the existing `run_custom_analysis()` service path,
+  and changes no public Markdown/JSON export shape, no JSON schema (`3c.3`), no
+  mock-default behavior, no provider/analyzer behavior, no source
+  connector/backend/API behavior, and no tag state. It does not add Streamlit
+  load/rerun, CLI load/rerun, full project management, raw input copying,
+  generated Markdown/JSON snapshot retention, source candidates, source scoring,
+  validation scoring, acceptance scoring, or dataset readiness scoring. No
+  commit, merge, push, or tag action was authorized or performed in this
+  implementation-only pass. Verification passed with `python -m ruff format
+  --check .`, `python -m ruff check .` (with a non-blocking `.ruff_cache` write
+  warning), `python -m mypy src`, targeted CLI preview regression tests (`8
+  passed`), full `python -m pytest` outside the sandbox after Windows temp
+  permission failures (`151 passed`), and `git diff --check`.
+
 ### Current approved next slice
 
-Phase 4C-C3 is complete as Streamlit Custom Input Review Preview. No runtime
-implementation slice is currently approved after Phase 4C-C3 unless explicitly
+Phase 4C-C4 is implemented locally as CLI Custom Input Preview Parity. No runtime
+implementation slice is currently approved after Phase 4C-C4 unless explicitly
 approved later. Source candidates are not accepted evidence.
 Accepted evidence still means normalized current-pipeline `cmp-*` / `fb-*`
 evidence. Human review state and workbench review decisions are not runtime
@@ -1556,12 +1592,12 @@ unchanged.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
 Hades/Trails example packs, custom competitor CSV and feedback TXT/CSV,
-Streamlit Custom upload input preview/review, optional project context, mock
-default, optional OpenAI competitor-summary only, Markdown/JSON schema `3c.3`,
-`analysis_trace`, `executive_snapshot`, `evidence_audit`, `source_register`, CLI
-C2 explicit-root custom-run persistence, C1 Streamlit explicit-root custom-run
-project records, and C2 local-records UX/parity hardening over those
-metadata-only surfaces.
+Streamlit Custom upload input preview/review, CLI `custom-preview` input review,
+optional project context, mock default, optional OpenAI competitor-summary only,
+Markdown/JSON schema `3c.3`, `analysis_trace`, `executive_snapshot`,
+`evidence_audit`, `source_register`, CLI C2 explicit-root custom-run
+persistence, C1 Streamlit explicit-root custom-run project records, and C2
+local-records UX/parity hardening over those metadata-only surfaces.
 
 Future runtime work must be scoped and explicitly approved before code
 changes begin. Route 3 / D3 / 4C restrictions remain intact beyond the
@@ -1777,6 +1813,7 @@ Bundled Hades sample CSV/TXT through the Streamlit example selector, CLI `exampl
 Checked-in Trails JRPG remake example CSV/TXT through the Streamlit example selector, CLI `examples run trails-first-chapter`, or CLI `custom`
         or
 Custom title/context + bounded competitor CSV and feedback TXT/CSV uploads or CLI file paths
+    -> optional display-safe input preview/review in Streamlit or CLI `custom-preview`
     -> shared load and validation
     -> normalize into stable cmp-* and fb-* evidence IDs
     -> shared analysis service
@@ -1805,10 +1842,11 @@ sample** selected, also exposes **Trails in the Sky 1st Chapter offline example
 pack**, and still accepts a project/game title, optional target market,
 platforms, genre, audience, business question, competitor CSV with optional
 `source_type`, and player-feedback TXT or CSV in **Custom upload** mode, with
-starter template downloads for competitor CSV and feedback TXT/CSV formats. The CLI supports
-named example-pack listing and runs for Hades and Trails, the existing
-bundled-sample path, the existing `custom` command for explicit competitor CSV
-and feedback TXT/CSV file paths, and equivalent optional context flags for
+starter template downloads for competitor CSV and feedback TXT/CSV formats.
+The CLI supports named example-pack listing and runs for Hades and Trails, the
+existing bundled-sample path, `custom-preview` for display-safe custom input
+review before analysis, the existing `custom` command for explicit competitor
+CSV and feedback TXT/CSV file paths, and equivalent optional context flags for
 bounded custom runs. Both delivery layers include
 project context, the executive snapshot, the competitor matrix,
 recommendation candidates, evidence audit, and source register through shared
@@ -2025,6 +2063,7 @@ python -m game_market_intel.cli examples run trails-first-chapter --markdown-out
 
 # Backward-compatible explicit commands remain supported.
 python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
+python -m game_market_intel.cli custom-preview --title "Custom Hades" --target-market "North America" --platforms "PC; Nintendo Switch; PlayStation; Xbox" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt
 python -m game_market_intel.cli custom --title "Custom Hades" --target-market "North America" --platforms "PC; Nintendo Switch; PlayStation; Xbox" --genre "Action roguelike" --audience "Players interested in replayable combat and narrative progression" --business-question "What positioning signals and risks should be considered for a premium roguelike launch?" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
 ```
 

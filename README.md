@@ -24,13 +24,15 @@ performed.
 
 - Streamlit runs the Hades bundled sample, the Trails checked-in offline example
   pack, or bounded custom uploads.
-- The CLI supports `examples list`, `examples run <id>`, `sample`, and `custom`
-  over the same analysis service.
+- The CLI supports `examples list`, `examples run <id>`, `sample`, `custom`,
+  and `custom-preview` over the same analysis service and shared ingestion
+  boundary.
 - Custom runs accept competitor CSV plus player-feedback TXT or CSV, with
   optional source metadata and user-supplied project context fields.
-- Streamlit Custom upload mode shows a display-safe input preview/review before
-  or alongside analysis, covering recognized input kinds, record counts, source
-  metadata presence, source-label coverage, and user-supplied context.
+- Streamlit Custom upload mode and CLI `custom-preview` show display-safe input
+  preview/review facts, covering recognized input kinds, record counts, required
+  competitor columns present/missing, source metadata presence, source-label
+  coverage, and user-supplied context.
 - Markdown and JSON exports use schema `3c.3` and include structured
   `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
   `source_register`.
@@ -199,9 +201,9 @@ capabilities.
   example pack.
 - Keeps bounded custom upload as a separate Streamlit mode, with starter
   template downloads for the competitor CSV and feedback TXT/CSV formats, plus
-  a display-safe input preview/review before or alongside analysis, and keeps
-  the existing `custom` CLI path available for explicit competitor CSV and
-  feedback TXT/CSV file inputs.
+  a display-safe input preview/review before or alongside analysis, and adds CLI
+  `custom-preview` input review for explicit competitor CSV and feedback TXT/CSV
+  file paths while keeping the existing `custom` CLI analysis path available.
 - Accepts a project/game title, optional target market, platforms, genre,
   audience, business question, competitor CSV, and player-feedback TXT or CSV for
   custom analysis.
@@ -329,8 +331,11 @@ The CLI is a thin delivery layer over the same application service. It adds no
 interactive prompts, scraping, or separate analysis logic. Named example-pack
 commands provide short, stable access to checked-in examples, while the existing
 `sample` and `custom` commands remain available for backward compatibility and
-explicit file-path runs. Phase 4B-C2 adds explicit opt-in local persistence only
-for completed `custom` runs when both `--save-project` and
+explicit file-path runs. The `custom-preview` command reviews the same custom
+competitor CSV and feedback TXT/CSV inputs without requiring `--markdown-out` or
+`--json-out`, without writing report files, and without running analysis or a
+provider call. Phase 4B-C2 adds explicit opt-in local persistence only for
+completed `custom` runs when both `--save-project` and
 `--project-storage-root <path>` are supplied, plus minimal `projects`
 list/show/delete commands over that explicit root. CLI outputs automatically
 include the executive snapshot, recommendation candidates, evidence audit, and
@@ -345,6 +350,7 @@ python -m game_market_intel.cli examples run trails-first-chapter --markdown-out
 
 # Backward-compatible explicit commands remain supported.
 python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
+python -m game_market_intel.cli custom-preview --title "Custom Hades" --target-market "North America" --platforms "PC; Nintendo Switch; PlayStation; Xbox" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt
 python -m game_market_intel.cli custom --title "Custom Hades" --target-market "North America" --platforms "PC; Nintendo Switch; PlayStation; Xbox" --genre "Action roguelike" --audience "Players interested in replayable combat and narrative progression" --business-question "What positioning signals and risks should be considered for a premium roguelike launch?" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
 
 ```
@@ -383,9 +389,12 @@ template downloads at
 `data/templates/player_feedback_template.txt`, and
 `data/templates/player_feedback_template.csv`; they are format helpers only.
 When both Custom upload files and a title are supplied, Streamlit shows a
-factual input preview/review. It is not upload diagnostics, validation scoring,
-source scoring, dataset readiness scoring, source-candidate review, load/rerun,
-raw input copying, generated snapshot retention, or a public export change.
+factual input preview/review. CLI `custom-preview` prints the same kind of
+factual recognition summary for explicit file paths before analysis. These
+previews are not analysis, upload diagnostics, validation scoring, source
+scoring, dataset readiness scoring, source-candidate review, load/rerun, raw
+input copying, generated snapshot retention, local project persistence, or a
+public export change.
 
 The competitor CSV keeps the existing required columns:
 
@@ -521,8 +530,10 @@ market claims. The evidence audit is a citation coverage map, not input quality
 scoring, upload diagnostics, or dataset readiness scoring. The source register
 is supplied-source metadata grouping, not source credibility scoring, source
 ranking, upload diagnostics, validation scoring, or dataset readiness
-assessment. The custom upload templates are starter-format helpers only, not
-validation reports or dataset quality assessment.
+assessment. The custom upload templates and CLI `custom-preview` output are
+starter-format and display-safe review helpers only, not validation reports,
+analysis output, upload diagnostics, source scoring, or dataset quality
+assessment.
 
 The current user-facing runtime intentionally excludes LangGraph, LangChain,
 LlamaIndex, vector databases, FastAPI, Docker, live scraping, crawler execution,

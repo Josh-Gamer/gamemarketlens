@@ -135,6 +135,7 @@ def test_custom_input_preview_summarizes_feedback_txt_and_legacy_csv() -> None:
         "source_label",
         "source_url",
     )
+    assert preview.required_competitor_columns_missing == ()
     assert preview.competitor_source_type_column_present is False
     assert preview.competitor_source_type_values_present is False
     assert preview.competitor_source_label_count == 2

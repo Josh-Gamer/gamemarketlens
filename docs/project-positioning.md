@@ -3,8 +3,8 @@
 ## One-line description
 
 An evidence-backed game-market analysis MVP that demonstrates how bounded
-inputs, typed AI boundaries, display-safe Custom upload input preview,
-deterministic analysis, an executive snapshot, recommendation candidates,
+inputs, typed AI boundaries, display-safe Custom upload and CLI custom input
+preview, deterministic analysis, an executive snapshot, recommendation candidates,
 structured analysis-trace, evidence-audit, and source-register exports,
 optional competitor and feedback source metadata, and inspectable citations can
 support a practical research workflow while leaving a clear roadmap toward a
@@ -57,10 +57,10 @@ references for future approved slices only.
 - Workflow design: users can compare the reproducible Hades demo and the
   offline Trails JRPG remake example pack from a Streamlit example selector or
   named CLI example-pack commands, while bounded custom uploads provide starter
-  templates for competitor CSV and feedback TXT/CSV, show a factual input
-  preview/review in Streamlit, keep optional project context, and reuse the same
-  validation, competitor matrix, executive-snapshot, recommendation-candidate,
-  and evidence contracts.
+  templates for competitor CSV and feedback TXT/CSV, show factual input
+  preview/review in Streamlit and through CLI `custom-preview`, keep optional
+  project context, and reuse the same validation, competitor matrix,
+  executive-snapshot, recommendation-candidate, and evidence contracts.
 - AI application design: a mock-default provider boundary supports an optional
   OpenAI competitor summary without making credentials or network access a
   requirement.
@@ -85,7 +85,10 @@ references for future approved slices only.
   Phase 4C-C2 aligns Streamlit/CLI local-records wording and tests without
   expanding persistence behavior, Phase 4C-C3 adds only Streamlit Custom upload
   input preview/review without report/export/schema or persistence expansion,
-  Phase 4C-A3 records only future backend/API service-wrapper planning, Phase
+  Phase 4C-C4 adds only CLI custom input preview parity without analysis,
+  report/export/schema, provider/analyzer, scoring, persistence, load/rerun, or
+  source-connector/backend/API expansion, Phase 4C-A3 records only future
+  backend/API service-wrapper planning, Phase
   4C-A4 polishes the reviewer/demo narrative, and Phase 4C-B1 defines
   source-candidate lifecycle planning without changing runtime behavior or
   approving deferred capabilities.
@@ -131,8 +134,9 @@ chatbot. The Streamlit demo lets reviewers choose either bounded Hades sample
 data or a second offline Trails JRPG remake example pack without manual uploads,
 and the CLI can list and run those same checked-in example packs by stable IDs.
 Custom uploads still expose starter template downloads, a display-safe
-Streamlit input preview/review, and explicit competitor CSV plus feedback
-TXT/CSV file paths. These paths normalize records into stable evidence IDs and
+Streamlit input preview/review, CLI `custom-preview` input review, and explicit
+competitor CSV plus feedback TXT/CSV file paths. The analysis paths normalize
+records into stable evidence IDs and
 produce a cited Markdown and schema-versioned JSON `3c.3` brief with structured
 analysis trace metadata, optional competitor and feedback
 source metadata, and a structured source register. Mock mode is deterministic

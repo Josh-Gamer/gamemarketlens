@@ -194,6 +194,23 @@ diagnostics scoring, validation scoring, acceptance scoring, dataset readiness
 scoring, backend/API runtime, schema changes, provider expansion, analyzer
 changes, Markdown report output changes, public JSON export changes, or tag
 actions.
+Phase 4C-C4 is limited to CLI Custom Input Preview Parity for custom
+competitor CSV and player-feedback TXT/CSV file paths. It may add a
+non-interactive CLI preview/review path that reuses existing custom input
+parsing/validation helpers to report display-safe factual recognition:
+recognized input kinds, record counts, required competitor columns
+present/missing, optional source metadata presence, source-label coverage, and
+supplied/missing project context. It does not change Streamlit behavior beyond
+shared-helper compatibility, alter the existing `run_custom_analysis()` service
+path, require Markdown/JSON output paths, write report files, save local project
+records, copy raw inputs, retain generated snapshots, call providers during
+preview, add source candidates, candidate registries, review queues, assisted
+manual workbench runtime behavior, source collection, connectors, crawlers, URL
+fetching/validation, source freshness tracking, source scoring, upload
+diagnostics scoring, validation scoring, acceptance scoring, dataset readiness
+scoring, Streamlit load/rerun, CLI load/rerun, full project management,
+backend/API runtime, schema changes, provider expansion, analyzer changes,
+Markdown report output changes, public JSON export changes, or tag actions.
 
 ## Historical proposed MVP planning
 
@@ -1951,10 +1968,34 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+- Phase 4C-C4 implemented locally on 2026-07-09 in the current detached
+  implementation worktree as CLI Custom Input Preview Parity. It adds a
+  non-interactive `custom-preview` command for custom competitor CSV and
+  player-feedback TXT/CSV file paths, reusing the existing
+  `preview_custom_inputs()` / custom ingestion boundary to print display-safe
+  factual recognition: input kinds, record counts, required competitor columns
+  present/missing, optional source metadata presence, source-label coverage, and
+  supplied/missing project context. It does not require `--markdown-out` or
+  `--json-out`, does not write report files, does not save local project
+  records, does not call the provider during preview, preserves the existing
+  `run_custom_analysis()` service path, and changes no public Markdown/JSON
+  export shape, no JSON schema (`3c.3`), no mock-default behavior, no
+  provider/analyzer behavior, no source connector/backend/API behavior, and no
+  tag state. It does not add Streamlit load/rerun, CLI load/rerun, full project
+  management, raw input copying, generated Markdown/JSON snapshot retention,
+  source candidates, source scoring, validation scoring, acceptance scoring, or
+  dataset readiness scoring. No commit, merge, push, or tag action was
+  authorized or performed in this implementation-only pass. Verification passed
+  with `python -m ruff format --check .`, `python -m ruff check .` (with a
+  non-blocking `.ruff_cache` write warning), `python -m mypy src`, targeted CLI
+  preview regression tests (`8 passed`), full `python -m pytest` outside the
+  sandbox after Windows temp permission failures (`151 passed`), and
+  `git diff --check`.
+
 ## Current approved next slice
 
-Phase 4C-C3 is complete as Streamlit Custom Input Review Preview. No runtime
-implementation slice is currently approved after Phase 4C-C3 unless explicitly
+Phase 4C-C4 is implemented locally as CLI Custom Input Preview Parity. No runtime
+implementation slice is currently approved after Phase 4C-C4 unless explicitly
 approved later. Source candidates are not accepted evidence.
 Accepted evidence still means normalized current-pipeline `cmp-*` / `fb-*`
 evidence. Human review state and workbench review decisions are not runtime
@@ -1966,12 +2007,12 @@ unchanged.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
 Hades/Trails example packs, custom competitor CSV and feedback TXT/CSV,
-Streamlit Custom upload input preview/review, optional project context, mock
-default, optional OpenAI competitor-summary only, Markdown/JSON schema `3c.3`,
-`analysis_trace`, `executive_snapshot`, `evidence_audit`, `source_register`, CLI
-C2 explicit-root custom-run persistence, C1 Streamlit explicit-root custom-run
-project records, and C2 local-records UX/parity hardening over those
-metadata-only surfaces.
+Streamlit Custom upload input preview/review, CLI `custom-preview` input review,
+optional project context, mock default, optional OpenAI competitor-summary only,
+Markdown/JSON schema `3c.3`, `analysis_trace`, `executive_snapshot`,
+`evidence_audit`, `source_register`, CLI C2 explicit-root custom-run
+persistence, C1 Streamlit explicit-root custom-run project records, and C2
+local-records UX/parity hardening over those metadata-only surfaces.
 
 Future runtime or implementation work must be scoped and explicitly approved
 before code changes begin. Route 3 / D3 / 4C restrictions remain intact

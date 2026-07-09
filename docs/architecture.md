@@ -7,18 +7,20 @@ current runnable path analyzes either the bundled Hades sample, the offline
 Trails JRPG remake example pack through the Streamlit example-pack selector or
 named CLI example-pack commands, the existing CLI `sample`/`custom` paths, or a
 bounded custom title/context, competitor CSV, and player-feedback TXT or CSV.
-Streamlit and the CLI are thin delivery layers over the same application service.
+The CLI can also run `custom-preview` to review custom input structure before
+analysis. Streamlit and the CLI are thin delivery layers over the same
+application service and shared ingestion boundary.
 
 The design favors a short, explicit pipeline over a general agent framework.
 The main engineering goals are traceability, offline reproducibility, typed
 boundaries, and clear failure behavior. The current runtime includes:
 
 - Streamlit Hades and Trails example packs plus bounded custom uploads.
-- CLI `examples list`, `examples run <id>`, `sample`, and `custom` commands over
-  the same service.
+- CLI `examples list`, `examples run <id>`, `sample`, `custom`, and
+  `custom-preview` commands over the same service and ingestion boundary.
 - Custom competitor CSV plus player-feedback TXT/CSV, optional source metadata,
-  optional user-supplied project context, and Streamlit Custom upload input
-  preview/review.
+  optional user-supplied project context, Streamlit Custom upload input
+  preview/review, and CLI `custom-preview` input review.
 - Deterministic competitor matrix, feedback themes, opportunities/risks,
   recommendation candidates, executive snapshot, evidence audit, and source
   register.
@@ -89,9 +91,11 @@ flowchart TD
     CLI["CLI command"] --> CLIEXAMPLES["examples run named ID"]
     CLI --> SAMPLE
     CLI --> CUSTOMFILES["Custom title/context + competitor CSV + feedback TXT/CSV paths"]
+    CLI --> CLIPREVIEW["custom-preview custom file paths"]
     CLIEXAMPLES --> SAMPLE
     CLIEXAMPLES --> TRAILSCLI["Trails checked-in example pack"]
     CUSTOMFILES --> CUSTOM
+    CLIPREVIEW --> PREVIEW
     SAMPLE --> SAMPLEAPI["run_sample_analysis"]
     TRAILSUI --> CUSTOMAPI["run_custom_analysis"]
     TRAILSCLI --> CUSTOMAPI
@@ -153,7 +157,8 @@ flowchart TD
 1. The user keeps **Example pack** selected in Streamlit and runs the default
    **Hades bundled sample**, chooses the **Trails in the Sky 1st Chapter offline
    example pack**, chooses **Custom upload**, invokes CLI `examples list`, runs
-   CLI `examples run hades` or `examples run trails-first-chapter`, or uses the
+   CLI `examples run hades` or `examples run trails-first-chapter`, runs CLI
+   `custom-preview` for display-safe custom input review, or uses the
    backward-compatible CLI `sample`/`custom` commands.
 2. The sample entry point loads the repository fixtures. In Streamlit
    **Custom upload** mode, users can download starter competitor CSV and
@@ -163,8 +168,10 @@ flowchart TD
    1 MiB. Streamlit Custom upload mode also shows a display-safe input
    preview/review with recognized input kinds, record counts, source metadata
    presence, source-label coverage, required competitor columns, and
-   user-supplied context. Streamlit supplies uploaded bytes; the CLI reads bytes
-   from explicit file paths.
+   user-supplied context. CLI `custom-preview` prints the same class of
+   display-safe facts for explicit file paths without running analysis, provider
+   selection, report/export writing, or local project persistence. Streamlit
+   supplies uploaded bytes; the CLI reads bytes from explicit file paths.
 3. Both entry points pass typed inputs into one shared analysis core.
 4. Deterministic normalization builds a typed project and stable evidence IDs.
 5. Matrix rows are derived from the normalized competitor records and retain the
@@ -226,7 +233,7 @@ flowchart TD
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
 | `examples.py` | Define the small checked-in example-pack registry, stable CLI IDs, and shared-service routing |
 | `ui/streamlit_app.py` | Select example/custom input mode, expose custom upload starter template downloads, show Custom upload input preview/review, collect uploads, display/download results, and optionally save/list/view/delete display-safe local project records for completed Custom upload runs under an explicit storage root |
-| `cli.py` | Parse non-interactive sample/custom commands, named example-pack list/run commands, and the Phase 4B-C2 opt-in `custom --save-project` plus `projects list/show/delete` commands over the shared service and project persistence facade |
+| `cli.py` | Parse non-interactive sample/custom commands, `custom-preview` input review, named example-pack list/run commands, and the Phase 4B-C2 opt-in `custom --save-project` plus `projects list/show/delete` commands over the shared service and project persistence facade |
 
 Domain and analysis modules do not import Streamlit or CLI code. Streamlit and
 the CLI are delivery layers over the application service rather than separate
@@ -318,8 +325,9 @@ deterministic competitor matrix derivation, deterministic opportunity/risk
 analysis, deterministic recommendation-candidate analysis, deterministic
 executive-snapshot derivation, deterministic citation coverage rendering, deterministic source-register
 derivation, report rendering, export, provider selection, CLI sample/custom
-commands, CLI example-pack list/run commands, custom project context handling,
-and CLI error handling are tested without network access. The internal storage
+commands, CLI custom-preview input review, CLI example-pack list/run commands,
+custom project context handling, and CLI error handling are tested without
+network access. The internal storage
 foundation has offline tests for manifest/run round trips, deletion, malformed
 records, future-version rejection, write-failure wrapping, path-safe errors, and
 confirmation that storage records do not change public JSON schema `3c.3`. The

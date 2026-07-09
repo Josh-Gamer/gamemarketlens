@@ -44,7 +44,7 @@ class CustomContextPreviewField:
 
 @dataclass(frozen=True)
 class CustomInputPreview:
-    """Display-safe recognition summary for Streamlit Custom upload inputs."""
+    """Display-safe recognition summary for custom competitor/feedback inputs."""
 
     project_title: str
     competitor_display_label: str
@@ -54,6 +54,7 @@ class CustomInputPreview:
     competitor_record_count: int
     feedback_record_count: int
     required_competitor_columns_recognized: tuple[str, ...]
+    required_competitor_columns_missing: tuple[str, ...]
     competitor_source_type_column_present: bool
     competitor_source_type_values_present: bool
     competitor_source_label_count: int
@@ -333,6 +334,11 @@ def preview_custom_inputs(
             column
             for column in _REQUIRED_COMPETITOR_COLUMN_ORDER
             if column in competitor_columns
+        ),
+        required_competitor_columns_missing=tuple(
+            column
+            for column in _REQUIRED_COMPETITOR_COLUMN_ORDER
+            if column not in competitor_columns
         ),
         competitor_source_type_column_present="source_type" in competitor_columns,
         competitor_source_type_values_present=any(

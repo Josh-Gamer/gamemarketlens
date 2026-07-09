@@ -16,6 +16,7 @@ from game_market_intel.examples import (
     get_example_pack_by_cli_id,
     run_example_pack_analysis,
 )
+from game_market_intel.ingestion import CustomInputPreview, preview_custom_inputs
 from game_market_intel.models import AnalysisResult, ProviderMode
 from game_market_intel.services.analysis import (
     AnalysisPipelineError,
@@ -48,48 +49,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "custom",
         help="Analyze a bounded custom title, competitor CSV, and feedback TXT or CSV.",
     )
-    custom_parser.add_argument(
-        "--title",
-        required=True,
-        help="Project or game title for the custom analysis.",
-    )
-    custom_parser.add_argument(
-        "--target-market",
-        help="Optional user-supplied target market context.",
-    )
-    custom_parser.add_argument(
-        "--platforms",
-        help=(
-            "Optional semicolon-separated platform context, for example: "
-            "PC; Nintendo Switch."
-        ),
-    )
-    custom_parser.add_argument(
-        "--genre",
-        help="Optional user-supplied genre context.",
-    )
-    custom_parser.add_argument(
-        "--audience",
-        help="Optional user-supplied audience context.",
-    )
-    custom_parser.add_argument(
-        "--business-question",
-        help=(
-            "Optional user-supplied business question to display as project context."
-        ),
-    )
-    custom_parser.add_argument(
-        "--competitors",
-        required=True,
-        type=Path,
-        help="Path to a UTF-8 competitor CSV using the documented columns.",
-    )
-    custom_parser.add_argument(
-        "--feedback",
-        required=True,
-        type=Path,
-        help="Path to a UTF-8 player-feedback TXT or CSV file.",
-    )
+    _add_custom_input_args(custom_parser)
     custom_parser.add_argument(
         "--project-storage-root",
         type=Path,
@@ -107,6 +67,25 @@ def _build_parser() -> argparse.ArgumentParser:
         ),
     )
     _add_output_args(custom_parser)
+
+    custom_preview_parser = subparsers.add_parser(
+        "custom-preview",
+        help=(
+            "Review custom competitor CSV and feedback TXT/CSV inputs without "
+            "running analysis."
+        ),
+    )
+    _add_custom_input_args(custom_preview_parser)
+    custom_preview_parser.add_argument(
+        "--project-storage-root",
+        type=Path,
+        help="Not supported for preview; preview does not save local project records.",
+    )
+    custom_preview_parser.add_argument(
+        "--save-project",
+        action="store_true",
+        help="Not supported for preview; preview does not save local project records.",
+    )
 
     examples_parser = subparsers.add_parser(
         "examples",
@@ -162,6 +141,51 @@ def _build_parser() -> argparse.ArgumentParser:
     _add_project_storage_root_arg(projects_delete_parser)
 
     return parser
+
+
+def _add_custom_input_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--title",
+        required=True,
+        help="Project or game title for the custom input set.",
+    )
+    parser.add_argument(
+        "--target-market",
+        help="Optional user-supplied target market context.",
+    )
+    parser.add_argument(
+        "--platforms",
+        help=(
+            "Optional semicolon-separated platform context, for example: "
+            "PC; Nintendo Switch."
+        ),
+    )
+    parser.add_argument(
+        "--genre",
+        help="Optional user-supplied genre context.",
+    )
+    parser.add_argument(
+        "--audience",
+        help="Optional user-supplied audience context.",
+    )
+    parser.add_argument(
+        "--business-question",
+        help=(
+            "Optional user-supplied business question to display as project context."
+        ),
+    )
+    parser.add_argument(
+        "--competitors",
+        required=True,
+        type=Path,
+        help="Path to a UTF-8 competitor CSV using the documented columns.",
+    )
+    parser.add_argument(
+        "--feedback",
+        required=True,
+        type=Path,
+        help="Path to a UTF-8 player-feedback TXT or CSV file.",
+    )
 
 
 def _add_output_args(parser: argparse.ArgumentParser) -> None:
@@ -237,6 +261,114 @@ def _run_custom(args: argparse.Namespace) -> None:
             "Stored display-safe metadata only; original input files and generated "
             "Markdown/JSON outputs were not copied."
         )
+
+
+def _run_custom_preview(args: argparse.Namespace) -> None:
+    _validate_custom_preview_args(args)
+    competitor_csv = _read_required_bytes(args.competitors, "competitor CSV")
+    feedback_txt = _read_required_bytes(args.feedback, "player-feedback file")
+    preview = preview_custom_inputs(
+        project_title=args.title,
+        competitor_csv=competitor_csv,
+        competitor_filename=_path_display_label(args.competitors, "competitors.csv"),
+        feedback_txt=feedback_txt,
+        feedback_filename=_path_display_label(args.feedback, "player_feedback.txt"),
+        target_market=args.target_market,
+        platforms=args.platforms,
+        genre=args.genre,
+        audience=args.audience,
+        business_question=args.business_question,
+    )
+    _print_custom_preview(preview)
+
+
+def _validate_custom_preview_args(args: argparse.Namespace) -> None:
+    if args.save_project or args.project_storage_root is not None:
+        raise RuntimeError(
+            "CLI custom input preview does not save local project records; omit "
+            "--save-project and --project-storage-root."
+        )
+
+
+def _path_display_label(path: Path, fallback: str) -> str:
+    normalized = " ".join(path.name.split())
+    return normalized or fallback
+
+
+def _format_preview_values(values: Sequence[str]) -> str:
+    return ", ".join(values) if values else "None"
+
+
+def _source_label_coverage(present: int, total: int) -> str:
+    return f"{present}/{total} records"
+
+
+def _competitor_source_type_summary(preview: CustomInputPreview) -> str:
+    if preview.competitor_source_type_values_present:
+        return "Present"
+    if preview.competitor_source_type_column_present:
+        return "Column recognized; no values supplied"
+    return "Not supplied"
+
+
+def _feedback_source_metadata_summary(preview: CustomInputPreview) -> str:
+    if preview.feedback_input_kind == "TXT":
+        return "Not applicable for TXT input"
+    if preview.feedback_source_metadata_values_present:
+        return "Present"
+    if preview.feedback_source_metadata_columns_recognized:
+        return "Columns recognized; no values supplied"
+    return "Not supplied"
+
+
+def _print_custom_preview(preview: CustomInputPreview) -> None:
+    print("Custom input review preview")
+    print(
+        "Factual input recognition only; not analysis, provider calls, upload "
+        "diagnostics scoring, validation scoring, source scoring, dataset "
+        "readiness scoring, source-candidate review, load/rerun, raw input "
+        "copying, generated snapshot retention, or local project persistence."
+    )
+    print(f"Project title: {preview.project_title}")
+    print("Competitor input:")
+    print(f"- Display label: {preview.competitor_display_label}")
+    print(f"- Recognized kind: {preview.competitor_input_kind}")
+    print(f"- Records: {preview.competitor_record_count}")
+    print(
+        "- Required columns recognized: "
+        f"{_format_preview_values(preview.required_competitor_columns_recognized)}"
+    )
+    print(
+        "- Missing required columns: "
+        f"{_format_preview_values(preview.required_competitor_columns_missing)}"
+    )
+    competitor_source_label_coverage = _source_label_coverage(
+        preview.competitor_source_label_count,
+        preview.competitor_record_count,
+    )
+    print(f"- Source-label coverage: {competitor_source_label_coverage}")
+    print(
+        "- Optional source metadata: source_type: "
+        f"{_competitor_source_type_summary(preview)}"
+    )
+    print("Player-feedback input:")
+    print(f"- Display label: {preview.feedback_display_label}")
+    print(f"- Recognized kind: {preview.feedback_input_kind}")
+    print(f"- Records: {preview.feedback_record_count}")
+    print(
+        "- Optional source metadata columns recognized: "
+        f"{_format_preview_values(preview.feedback_source_metadata_columns_recognized)}"
+    )
+    feedback_source_label_coverage = _source_label_coverage(
+        preview.feedback_source_label_count,
+        preview.feedback_record_count,
+    )
+    print(f"- Source-label coverage: {feedback_source_label_coverage}")
+    print(f"- Optional source metadata: {_feedback_source_metadata_summary(preview)}")
+    print("Project context fields:")
+    for field in preview.context_fields:
+        status = "Supplied" if field.supplied else "Not supplied"
+        print(f"- {field.label}: {status} - {field.value}")
 
 
 def _validate_custom_persistence_args(args: argparse.Namespace) -> None:
@@ -453,6 +585,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             _run_sample(args)
         elif args.command == "custom":
             _run_custom(args)
+        elif args.command == "custom-preview":
+            _run_custom_preview(args)
         elif args.command == "examples":
             _run_examples(args)
         elif args.command == "projects":

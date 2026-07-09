@@ -5,8 +5,9 @@
 Use this guide when a GitHub reviewer or interviewer has 5-8 minutes to
 understand the current offline portfolio demo after the Phase 4C-A4
 reviewer/demo/portfolio polish slice, the Phase 4C-C2 local-records UX parity
-hardening, and the Phase 4C-C3 Custom upload input preview. Later Phase
-4C-B0/B1 source-intake and source-candidate lifecycle planning remains
+hardening, the Phase 4C-C3 Custom upload input preview, and the Phase 4C-C4 CLI
+custom input preview. Later Phase 4C-B0/B1 source-intake and source-candidate
+lifecycle planning remains
 docs-only; `v0.5-portfolio-demo` remains the latest
 tagged portfolio-ready release, not a new runtime capability.
 
@@ -43,7 +44,9 @@ tagged portfolio-ready release, not a new runtime capability.
    readiness scoring.
 6. Optionally run `examples list`, then `examples run hades` or
    `examples run trails-first-chapter`, to prove the CLI uses the same service
-   path as Streamlit.
+   path as Streamlit. Run `custom-preview` with sample custom file paths to show
+   display-safe input review without analysis, report output, provider calls, or
+   persistence.
 7. Optionally show the local persistence metadata mini-flow for completed
    custom runs. In Streamlit Custom upload mode, expand **Optional local
    project records** and use an explicit storage root to save/list/view/delete
@@ -92,7 +95,10 @@ that panel and the CLI project commands around the same metadata-only language:
 reference-only input metadata, no copied raw inputs, no generated Markdown/JSON
 snapshots, and no load/rerun. The templates are starter-format helpers only;
 they are not upload diagnostics, validation scoring, or dataset readiness
-reports.
+reports. CLI `custom-preview` provides the same style of display-safe input
+review for explicit file paths; it is also not diagnostics, scoring,
+source-candidate review, load/rerun, raw input copying, generated snapshot
+retention, local project persistence, or analysis.
 
 ## CLI demo path
 
@@ -105,12 +111,20 @@ python -m game_market_intel.cli examples run trails-first-chapter --markdown-out
 ```
 
 Backward-compatible explicit commands remain available for reviewers who want
-to see the older sample/custom paths:
+to see the older sample/custom paths. Use `custom-preview` first when the goal is
+only to inspect whether custom files are recognized before running analysis:
 
 ```powershell
 python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
+python -m game_market_intel.cli custom-preview --title "Custom Hades" --target-market "North America" --platforms "PC; Nintendo Switch; PlayStation; Xbox" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt
 python -m game_market_intel.cli custom --title "Custom Hades" --target-market "North America" --platforms "PC; Nintendo Switch; PlayStation; Xbox" --genre "Action roguelike" --audience "Players interested in replayable combat and narrative progression" --business-question "What positioning signals and risks should be considered for a premium roguelike launch?" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
 ```
+
+`custom-preview` prints recognized competitor/feedback input kinds, record
+counts, required competitor column presence/missing status, source metadata
+presence, source-label coverage, and supplied/missing project context. It does
+not require `--markdown-out` or `--json-out`, does not write report files, does
+not save local project records, and does not call the provider.
 
 ## Optional advanced local persistence path
 
@@ -181,7 +195,8 @@ recommendation candidates, or the executive snapshot.
 
 Do not describe the current project as a crawler, Steam integration, live
 research agent, source connector, backend/API service, source scoring system,
-Streamlit load/rerun tool, CLI load/rerun workflow, market sizing model, GTM
+input diagnostics/scoring system, Streamlit load/rerun tool, CLI load/rerun
+workflow, market sizing model, GTM
 strategy generator, localization advisor, launch guidance system, or revenue
 forecaster. Those capabilities are not implemented or approved by Phase 4C-A4.
 
@@ -242,7 +257,8 @@ git diff --check
 Manual review checks:
 
 - README links to this walkthrough with `docs/demo_walkthrough.md`.
-- Walkthrough CLI commands match the README CLI usage.
+- Walkthrough CLI commands match the README CLI usage, including
+  `custom-preview` as input review only.
 - The walkthrough does not imply live scraping, market sizing, GTM strategy,
   localization advice, production deployment, Streamlit load/rerun,
   CLI project load/rerun, generated snapshot retention, copied raw input
