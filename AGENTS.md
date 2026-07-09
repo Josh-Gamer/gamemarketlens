@@ -1880,7 +1880,7 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels
   to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-- Phase 4C-C2 implemented locally on 2026-07-09 in branch
+- Phase 4C-C2 completed on 2026-07-09 in branch
   `codex/phase-4c-c2-local-records-ux-parity` as Streamlit/CLI Local Records UX
   Parity Hardening. It tightens Streamlit Custom upload local project records
   wording, empty states, save/delete success messages, error guidance, and
@@ -1892,14 +1892,27 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   files, retain generated Markdown/JSON snapshots, add load/rerun behavior,
   change public Markdown/JSON exports, change schema `3c.3`, change
   mock-default behavior, add source connectors, add backend/API behavior,
-  expand providers/analyzers, or touch tags. No Phase 4C-C2 commit, merge,
-  push, or tag action has been performed in this local implementation branch.
+  expand providers/analyzers, or touch tags. Phase 4C-C2 implementation commit:
+  `2b1d65fd317ee75f4a77ed85f01c9b3501eaac0f`. Phase 4C-C2 was
+  fast-forward merged into `main` (`759396d..2b1d65f`) and pushed to
+  `origin/main`; implementation push result: `759396d..2b1d65f main -> main`.
+  At the time of this post-push status update, local `main`, local
+  `origin/main`, and remote `origin/main` all pointed to
+  `2b1d65fd317ee75f4a77ed85f01c9b3501eaac0f` before the docs/status correction
+  commit. Verification passed with `python -m ruff format --check .`,
+  `python -m ruff check .`, `python -m mypy src`, targeted persistence/CLI/
+  Streamlit tests with `--basetemp C:\tmp\gmi-pytest-4c-c2-followthrough-targeted`
+  (59 passed after the sandbox `WinError 5` rerun), full `python -m pytest
+  --basetemp C:\tmp\gmi-pytest-4c-c2-followthrough` (141 passed), and
+  `git diff --check`. No Phase 4C-C2 tag has been created, moved, deleted,
+  recreated, or pushed; `v0.5-portfolio-demo` was not moved and still peels to
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Current approved next slice
 
-Phase 4C-C2 is the current local runtime hardening slice over the C1
-Streamlit Custom upload local project records panel and the Phase 4B-C2 CLI
-metadata commands. It keeps the same explicit-root, completed-custom-run,
+Phase 4C-C2 is complete as the local records UX/parity hardening slice over
+the C1 Streamlit Custom upload local project records panel and the Phase 4B-C2
+CLI metadata commands. It keeps the same explicit-root, completed-custom-run,
 metadata-only persistence surfaces while making Streamlit and CLI wording safer
 and more consistent: display-safe metadata, reference-only input metadata, no
 raw input copying, no generated Markdown/JSON snapshot retention, and no
