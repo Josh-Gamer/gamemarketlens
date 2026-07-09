@@ -1962,11 +1962,16 @@ Confirm current Git branch and tag state separately in each future session.
 ## Current implemented workflow
 
 ```text
-Bundled Hades sample CSV/TXT through the Streamlit example selector, CLI `examples run hades`, or CLI `sample`
+Bundled Hades sample CSV/TXT through the Streamlit example selector,
+CLI `examples run hades`, CLI `sample`, or local FastAPI
+`POST /api/examples/hades/run`
         or
-Checked-in Trails JRPG remake example CSV/TXT through the Streamlit example selector, CLI `examples run trails-first-chapter`, or CLI `custom`
+Checked-in Trails JRPG remake example CSV/TXT through the Streamlit example
+selector, CLI `examples run trails-first-chapter`, CLI `custom`, or local
+FastAPI `POST /api/examples/trails-first-chapter/run`
         or
-Custom title/context + bounded competitor CSV and feedback TXT/CSV uploads or CLI file paths
+Custom title/context + bounded competitor CSV and feedback TXT/CSV uploads
+or CLI file paths
     -> optional display-safe input preview/review in Streamlit or CLI `custom-preview`
     -> shared load and validation
     -> normalize into stable cmp-* and fb-* evidence IDs
@@ -1988,7 +1993,8 @@ Custom title/context + bounded competitor CSV and feedback TXT/CSV uploads or CL
     -> derive source register from supplied source metadata on normalized evidence records
     -> render cited Markdown with user-supplied project context, executive snapshot, competitor matrix, recommendation candidates, evidence audit, and source register
     -> serialize validated JSON 3c.3 with structured analysis_trace, executive_snapshot, evidence_audit, source_register, and competitor/feedback source metadata
-    -> display/download in Streamlit or write files from the CLI
+    -> display/download in Streamlit, write files from the CLI, or return through
+       the Phase 4C-C8 local backend safe response/error envelope for checked-in examples
 ```
 
 The current Streamlit UI defaults to **Example pack** mode with **Hades bundled
@@ -2001,11 +2007,11 @@ The CLI supports named example-pack listing and runs for Hades and Trails, the
 existing bundled-sample path, `custom-preview` for display-safe custom input
 review before analysis, the existing `custom` command for explicit competitor
 CSV and feedback TXT/CSV file paths, and equivalent optional context flags for
-bounded custom runs. Both delivery layers include
-project context, the executive snapshot, the competitor matrix,
-recommendation candidates, evidence audit, and source register through shared
-analysis/report helpers. Neither delivery layer persists projects or provides a
-full project editor.
+bounded custom runs. The Phase 4C-C8 local FastAPI backend wrapper is a thin
+delivery layer over the existing example registry and shared service path. It is
+limited to checked-in example catalogue/run operations and is not React, a
+custom upload API, project records API, run history, generated snapshot
+retention, deployment, or broader backend/API behavior.
 
 ## Provider behavior
 
