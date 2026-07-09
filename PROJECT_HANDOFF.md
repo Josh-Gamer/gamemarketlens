@@ -131,6 +131,15 @@ tests only. It does not add load/rerun, full project management, generated
 snapshot retention, copied raw input retention, source connectors, backend/API
 behavior, schema changes, report changes, provider behavior, analyzer behavior,
 or tags.
+Phase 4C-C3 is the current implementation branch for Streamlit Custom Input
+Review Preview. It adds a Streamlit Custom upload-only, display-safe input
+preview/review surface for recognized competitor CSV and player-feedback TXT/CSV
+inputs, source-metadata presence, source-label coverage, record counts, required
+competitor columns, and user-supplied project context. It does not add a CLI
+preview command, load/rerun, full project management, raw input copying,
+generated snapshot retention, source candidates, source scoring or readiness
+scoring, backend/API behavior, schema changes, report changes, provider
+behavior, analyzer behavior, or tags.
 
 ## Project goal
 
@@ -1502,14 +1511,16 @@ Completed milestones:
 
 ### Current approved next slice
 
-Phase 4C-C2 is complete as the local records UX/parity hardening slice over
-the C1 Streamlit Custom upload local project records panel and the Phase 4B-C2
-CLI metadata commands. It preserves the explicit-root, completed-custom-run,
-metadata-only persistence surfaces while clarifying display-safe metadata,
-reference-only input metadata, no raw input copying, no generated Markdown/JSON
-snapshot retention, no public export changes, and no load/rerun behavior.
+Phase 4C-C3 is the current approved runtime slice in this branch as
+Streamlit Custom Input Review Preview. It adds a Streamlit Custom upload-only
+input preview/review surface that shows display-safe recognition of uploaded
+competitor CSV and player-feedback TXT/CSV inputs, record counts, required
+competitor columns, optional source metadata presence, source-label coverage,
+and user-supplied project context before or alongside analysis. It preserves the
+existing `run_custom_analysis()` service path and does not change public
+Markdown or JSON exports.
 
-No runtime implementation slice is currently approved after Phase 4C-C2
+No runtime implementation slice is currently approved after Phase 4C-C3
 unless explicitly approved later. Source candidates are not accepted evidence.
 Accepted evidence still means normalized current-pipeline `cmp-*` / `fb-*`
 evidence. Human review state and workbench review decisions are not runtime
@@ -1521,11 +1532,12 @@ unchanged.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
 Hades/Trails example packs, custom competitor CSV and feedback TXT/CSV,
-optional project context, mock default, optional OpenAI competitor-summary
-only, Markdown/JSON schema `3c.3`, `analysis_trace`, `executive_snapshot`,
-`evidence_audit`, `source_register`, CLI C2 explicit-root custom-run
-persistence, C1 Streamlit explicit-root custom-run project records, and C2
-local-records UX/parity hardening over those metadata-only surfaces.
+Streamlit Custom upload input preview/review, optional project context, mock
+default, optional OpenAI competitor-summary only, Markdown/JSON schema `3c.3`,
+`analysis_trace`, `executive_snapshot`, `evidence_audit`, `source_register`, CLI
+C2 explicit-root custom-run persistence, C1 Streamlit explicit-root custom-run
+project records, and C2 local-records UX/parity hardening over those
+metadata-only surfaces.
 
 Future runtime work must be scoped and explicitly approved before code
 changes begin. Route 3 / D3 / 4C restrictions remain intact beyond the

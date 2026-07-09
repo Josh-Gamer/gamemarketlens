@@ -3,11 +3,12 @@
 ## One-line description
 
 An evidence-backed game-market analysis MVP that demonstrates how bounded
-inputs, typed AI boundaries, deterministic analysis, an executive snapshot,
-recommendation candidates, structured analysis-trace, evidence-audit, and
-source-register exports, optional competitor and feedback source metadata, and
-inspectable citations can support a practical research workflow while leaving a
-clear roadmap toward a fuller Game Market Intelligence / Research Agent.
+inputs, typed AI boundaries, display-safe Custom upload input preview,
+deterministic analysis, an executive snapshot, recommendation candidates,
+structured analysis-trace, evidence-audit, and source-register exports,
+optional competitor and feedback source metadata, and inspectable citations can
+support a practical research workflow while leaving a clear roadmap toward a
+fuller Game Market Intelligence / Research Agent.
 
 ## Reviewer walkthrough
 
@@ -56,9 +57,10 @@ references for future approved slices only.
 - Workflow design: users can compare the reproducible Hades demo and the
   offline Trails JRPG remake example pack from a Streamlit example selector or
   named CLI example-pack commands, while bounded custom uploads provide starter
-  templates for competitor CSV and feedback TXT/CSV, keep optional project
-  context, and reuse the same validation, competitor matrix, executive-snapshot,
-  recommendation-candidate, and evidence contracts.
+  templates for competitor CSV and feedback TXT/CSV, show a factual input
+  preview/review in Streamlit, keep optional project context, and reuse the same
+  validation, competitor matrix, executive-snapshot, recommendation-candidate,
+  and evidence contracts.
 - AI application design: a mock-default provider boundary supports an optional
   OpenAI competitor summary without making credentials or network access a
   requirement.
@@ -81,8 +83,9 @@ references for future approved slices only.
   custom-run persistence plus `projects` list/show/delete, Phase 4C-C1 exposes
   only Streamlit Custom upload explicit-root save/list/view/delete metadata,
   Phase 4C-C2 aligns Streamlit/CLI local-records wording and tests without
-  expanding persistence behavior, Phase 4C-A3 records only future backend/API
-  service-wrapper planning, Phase
+  expanding persistence behavior, Phase 4C-C3 adds only Streamlit Custom upload
+  input preview/review without report/export/schema or persistence expansion,
+  Phase 4C-A3 records only future backend/API service-wrapper planning, Phase
   4C-A4 polishes the reviewer/demo narrative, and Phase 4C-B1 defines
   source-candidate lifecycle planning without changing runtime behavior or
   approving deferred capabilities.
@@ -103,8 +106,8 @@ Detailed planning docs stay available for future approved deep dives; they do no
 approve collectors, Steam/SteamDB/API/SteamKit support, API key handling, SDK
 dependencies, network behavior, Streamlit load/rerun or broader persistence,
 CLI load/rerun, backend/API runtime behavior, deployment, schema changes, or
-runtime implementation. Phase 4C-A3 records only the future service-wrapper boundary
-for possible backend/API work; Phase 4C-A4 only clarifies reviewer/demo
+runtime implementation. Phase 4C-A3 records only the future service-wrapper
+boundary for possible backend/API work; Phase 4C-A4 only clarifies reviewer/demo
 positioning over the current surface.
 
 ## Key trade-off to explain
@@ -127,10 +130,11 @@ publishing and market research without turning the workflow into a generic
 chatbot. The Streamlit demo lets reviewers choose either bounded Hades sample
 data or a second offline Trails JRPG remake example pack without manual uploads,
 and the CLI can list and run those same checked-in example packs by stable IDs.
-Custom uploads still expose starter template downloads and explicit competitor
-CSV plus feedback TXT/CSV file paths. These paths normalize records into stable
-evidence IDs and produce a cited Markdown and schema-versioned JSON `3c.3` brief
-with structured analysis trace metadata, optional competitor and feedback
+Custom uploads still expose starter template downloads, a display-safe
+Streamlit input preview/review, and explicit competitor CSV plus feedback
+TXT/CSV file paths. These paths normalize records into stable evidence IDs and
+produce a cited Markdown and schema-versioned JSON `3c.3` brief with structured
+analysis trace metadata, optional competitor and feedback
 source metadata, and a structured source register. Mock mode is deterministic
 and offline by default; an optional OpenAI provider handles only the
 competitor-summary step behind the same typed
@@ -139,8 +143,9 @@ normalized records, an executive snapshot surfaces the primary supported signals
 near the top of the report, an evidence audit maps matrix rows and analysis
 outputs back to resolved citations, and a source register shows which supplied
 sources contributed normalized evidence records in both the rendered report and
-structured JSON export. Player-feedback themes, opportunity/risk signals, recommendation
-candidates, and the executive snapshot remain deterministic, cited, and clearly
+structured JSON export. Player-feedback themes, opportunity/risk signals,
+recommendation candidates, and the executive snapshot remain deterministic,
+cited, and clearly
 labeled as analysis/inference rather than observed facts, GTM strategy,
 localization advice, or market sizing. I used Codex to accelerate
 implementation, while I controlled product scope, architecture constraints,

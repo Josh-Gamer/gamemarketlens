@@ -17,7 +17,8 @@ boundaries, and clear failure behavior. The current runtime includes:
 - CLI `examples list`, `examples run <id>`, `sample`, and `custom` commands over
   the same service.
 - Custom competitor CSV plus player-feedback TXT/CSV, optional source metadata,
-  and optional user-supplied project context.
+  optional user-supplied project context, and Streamlit Custom upload input
+  preview/review.
 - Deterministic competitor matrix, feedback themes, opportunities/risks,
   recommendation candidates, executive snapshot, evidence audit, and source
   register.
@@ -94,6 +95,7 @@ flowchart TD
     SAMPLE --> SAMPLEAPI["run_sample_analysis"]
     TRAILSUI --> CUSTOMAPI["run_custom_analysis"]
     TRAILSCLI --> CUSTOMAPI
+    CUSTOM --> PREVIEW["Display-safe input preview/review"]
     CUSTOM --> CUSTOMAPI["run_custom_analysis"]
     CUSTOM -->|"completed run + explicit root"| UIPERSIST["Streamlit optional local project records"]
     SAMPLEAPI --> LOAD["Shared load and context validation"]
@@ -158,8 +160,11 @@ flowchart TD
    feedback TXT/CSV templates before supplying files. The custom entry point
    validates a title, optional project context fields limited to 500 characters,
    and UTF-8 competitor CSV and feedback TXT/CSV input, each upload limited to
-   1 MiB. Streamlit supplies uploaded bytes; the CLI reads bytes from explicit
-   file paths.
+   1 MiB. Streamlit Custom upload mode also shows a display-safe input
+   preview/review with recognized input kinds, record counts, source metadata
+   presence, source-label coverage, required competitor columns, and
+   user-supplied context. Streamlit supplies uploaded bytes; the CLI reads bytes
+   from explicit file paths.
 3. Both entry points pass typed inputs into one shared analysis core.
 4. Deterministic normalization builds a typed project and stable evidence IDs.
 5. Matrix rows are derived from the normalized competitor records and retain the
@@ -220,7 +225,7 @@ flowchart TD
 | `services/projects.py` | Provide the project persistence service facade over `storage/` for manifest and run-record CRUD; wired to the Phase 4B-C2 CLI opt-in path, Phase 4C-C1 Streamlit Custom upload metadata panel, and Phase 4C-C2 wording/test hardening, and not part of Markdown or public JSON export |
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
 | `examples.py` | Define the small checked-in example-pack registry, stable CLI IDs, and shared-service routing |
-| `ui/streamlit_app.py` | Select example/custom input mode, expose custom upload starter template downloads, collect uploads, display/download results, and optionally save/list/view/delete display-safe local project records for completed Custom upload runs under an explicit storage root |
+| `ui/streamlit_app.py` | Select example/custom input mode, expose custom upload starter template downloads, show Custom upload input preview/review, collect uploads, display/download results, and optionally save/list/view/delete display-safe local project records for completed Custom upload runs under an explicit storage root |
 | `cli.py` | Parse non-interactive sample/custom commands, named example-pack list/run commands, and the Phase 4B-C2 opt-in `custom --save-project` plus `projects list/show/delete` commands over the shared service and project persistence facade |
 
 Domain and analysis modules do not import Streamlit or CLI code. Streamlit and
@@ -327,12 +332,12 @@ handling, public export isolation, no raw upload or snapshot retention, and C2
 metadata-only wording. CLI persistence contract tests cover the matching
 explicit-root metadata-only save/list/show/delete wording. Streamlit smoke tests
 exercise the Hades and Trails example-pack selector paths, custom upload mode,
-custom context fields, malformed uploads, the matrix display, the executive
-snapshot section, the opportunities/risks section, the recommendation-candidates
-section, the evidence audit section, the source register section, no-candidate
-messaging, custom upload template download controls, competitor source-type metadata
-handling, feedback CSV upload metadata handling, and the Markdown/JSON export
-controls in default mock mode.
+custom input preview/review, custom context fields, malformed uploads, the matrix
+display, the executive snapshot section, the opportunities/risks section, the
+recommendation-candidates section, the evidence audit section, the source
+register section, no-candidate messaging, custom upload template download
+controls, competitor source-type metadata handling, feedback CSV upload metadata
+handling, and the Markdown/JSON export controls in default mock mode.
 
 ## Explicit non-goals
 

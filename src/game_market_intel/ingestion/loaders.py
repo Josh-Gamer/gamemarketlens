@@ -3,9 +3,10 @@
 import csv
 import json
 from collections.abc import Sequence
+from dataclasses import dataclass
 from io import StringIO
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import ValidationError
 
@@ -15,7 +16,7 @@ MAX_UPLOAD_BYTES = 1024 * 1024
 MAX_CUSTOM_CONTEXT_CHARS = 500
 _NOT_SUPPLIED = "Not supplied by custom upload"
 
-_REQUIRED_COMPETITOR_COLUMNS = {
+_REQUIRED_COMPETITOR_COLUMN_ORDER = (
     "name",
     "genre",
     "platforms",
@@ -23,11 +24,43 @@ _REQUIRED_COMPETITOR_COLUMNS = {
     "differentiators",
     "source_label",
     "source_url",
-}
+)
+_REQUIRED_COMPETITOR_COLUMNS = set(_REQUIRED_COMPETITOR_COLUMN_ORDER)
 _REQUIRED_FEEDBACK_CSV_COLUMNS = {
     "source_label",
     "feedback",
 }
+_FEEDBACK_SOURCE_METADATA_COLUMNS = ("source_url", "source_type")
+
+
+@dataclass(frozen=True)
+class CustomContextPreviewField:
+    """Display-safe summary of one user-supplied custom context field."""
+
+    label: str
+    value: str
+    supplied: bool
+
+
+@dataclass(frozen=True)
+class CustomInputPreview:
+    """Display-safe recognition summary for Streamlit Custom upload inputs."""
+
+    project_title: str
+    competitor_display_label: str
+    feedback_display_label: str
+    competitor_input_kind: Literal["CSV"]
+    feedback_input_kind: Literal["TXT", "CSV"]
+    competitor_record_count: int
+    feedback_record_count: int
+    required_competitor_columns_recognized: tuple[str, ...]
+    competitor_source_type_column_present: bool
+    competitor_source_type_values_present: bool
+    competitor_source_label_count: int
+    feedback_source_metadata_columns_recognized: tuple[str, ...]
+    feedback_source_metadata_values_present: bool
+    feedback_source_label_count: int
+    context_fields: tuple[CustomContextPreviewField, ...]
 
 
 def _split_list(value: str) -> tuple[str, ...]:
@@ -76,6 +109,11 @@ def _load_game(path: Path) -> GameInput:
     if not isinstance(payload, dict):
         raise ValueError(f"Expected a JSON object in {path}")
     return GameInput.model_validate(payload)
+
+
+def _csv_fieldnames(text: str) -> tuple[str, ...]:
+    reader = csv.DictReader(StringIO(text, newline=""), strict=True)
+    return tuple(reader.fieldnames or ())
 
 
 def _validation_fields(exc: ValidationError) -> str:
@@ -223,6 +261,98 @@ def _parse_feedback_upload(
     if is_csv:
         return _parse_feedback_csv(text, source_name)
     return _parse_feedback_txt(text, source_name)
+
+
+def _context_preview_fields(game: GameInput) -> tuple[CustomContextPreviewField, ...]:
+    context_values = (
+        ("Target market", game.target_market),
+        ("Platforms", ", ".join(game.platforms)),
+        ("Genre", game.genre),
+        ("Audience", game.audience),
+        ("Business question", game.business_question),
+    )
+    return tuple(
+        CustomContextPreviewField(
+            label=label,
+            value=value,
+            supplied=value != _NOT_SUPPLIED,
+        )
+        for label, value in context_values
+    )
+
+
+def preview_custom_inputs(
+    project_title: str,
+    competitor_csv: bytes,
+    feedback_txt: bytes,
+    *,
+    target_market: str | None = None,
+    platforms: str | Sequence[str] | None = None,
+    genre: str | None = None,
+    audience: str | None = None,
+    business_question: str | None = None,
+    competitor_filename: str = "uploaded competitors.csv",
+    feedback_filename: str = "uploaded player feedback.txt",
+) -> CustomInputPreview:
+    """Build a display-safe recognition preview using custom upload validation."""
+
+    game, competitors, feedback = load_custom_inputs(
+        project_title,
+        competitor_csv,
+        feedback_txt,
+        competitor_filename=competitor_filename,
+        feedback_filename=feedback_filename,
+        target_market=target_market,
+        platforms=platforms,
+        genre=genre,
+        audience=audience,
+        business_question=business_question,
+    )
+    competitor_text = _decode_upload(
+        competitor_csv, competitor_filename, "Competitor CSV"
+    )
+    feedback_is_csv = Path(feedback_filename).suffix.casefold() == ".csv"
+    feedback_input_kind: Literal["TXT", "CSV"] = "CSV" if feedback_is_csv else "TXT"
+    feedback_text = _decode_upload(
+        feedback_txt,
+        feedback_filename,
+        "Feedback CSV" if feedback_is_csv else "Feedback TXT",
+    )
+    competitor_columns = set(_csv_fieldnames(competitor_text))
+    feedback_columns = set(_csv_fieldnames(feedback_text)) if feedback_is_csv else set()
+
+    return CustomInputPreview(
+        project_title=game.name,
+        competitor_display_label=competitor_filename,
+        feedback_display_label=feedback_filename,
+        competitor_input_kind="CSV",
+        feedback_input_kind=feedback_input_kind,
+        competitor_record_count=len(competitors),
+        feedback_record_count=len(feedback),
+        required_competitor_columns_recognized=tuple(
+            column
+            for column in _REQUIRED_COMPETITOR_COLUMN_ORDER
+            if column in competitor_columns
+        ),
+        competitor_source_type_column_present="source_type" in competitor_columns,
+        competitor_source_type_values_present=any(
+            competitor.source_type is not None for competitor in competitors
+        ),
+        competitor_source_label_count=sum(
+            1 for competitor in competitors if competitor.source_label
+        ),
+        feedback_source_metadata_columns_recognized=tuple(
+            column
+            for column in _FEEDBACK_SOURCE_METADATA_COLUMNS
+            if column in feedback_columns
+        ),
+        feedback_source_metadata_values_present=any(
+            item.source_url is not None or item.source_type is not None
+            for item in feedback
+        ),
+        feedback_source_label_count=sum(1 for item in feedback if item.source_label),
+        context_fields=_context_preview_fields(game),
+    )
 
 
 def load_custom_inputs(

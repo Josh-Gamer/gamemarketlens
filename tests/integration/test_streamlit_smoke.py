@@ -3,12 +3,14 @@ from pathlib import Path
 from pytest import MonkeyPatch
 from streamlit.testing.v1 import AppTest
 
+from game_market_intel.ingestion import preview_custom_inputs
 from game_market_intel.models import (
     AnalysisResult,
     NormalizedProject,
     OpportunityRiskItem,
     RecommendationCandidate,
 )
+from game_market_intel.ui import streamlit_app as ui
 
 APP_PATH = (
     Path(__file__).resolve().parents[2]
@@ -39,6 +41,46 @@ def _download_button_labels(app: AppTest) -> list[str]:
 
 def _text_input_labels(app: AppTest) -> list[str]:
     return [text_input.label for text_input in app.text_input]
+
+
+def _table_text(app: AppTest) -> str:
+    rendered: list[str] = []
+    for table in app.table:
+        value = table.value
+        if hasattr(value, "to_csv"):
+            rendered.append(value.to_csv(index=False))
+        else:
+            rendered.append(str(value))
+    return "\n".join(rendered)
+
+
+def _assert_custom_input_preview(
+    app: AppTest,
+    *,
+    feedback_kind: str,
+    feedback_metadata: str,
+) -> None:
+    markdown_values = [item.value for item in app.markdown]
+    captions = "\n".join(item.value for item in app.caption)
+    tables = _table_text(app)
+
+    assert "**Custom input review preview**" in markdown_values
+    assert "**Project context (user-supplied scope)**" in markdown_values
+    assert "Factual input recognition only" in captions
+    assert "no source scoring" in captions
+    assert "dataset readiness scoring" in captions
+    assert "source candidates" in captions
+    assert "generated snapshot retention" in captions
+    assert "competitors.csv" in tables
+    assert "player_feedback" in tables
+    assert "Competitor file" in tables
+    assert "Player-feedback file" in tables
+    assert "Required columns recognized" in tables
+    assert "2/2 records" in tables
+    assert "4/4 records" in tables
+    assert feedback_kind in tables
+    assert feedback_metadata in tables
+    assert "Project context (user-supplied)" not in tables
 
 
 def _assert_streamlit_result_sections(app: AppTest) -> None:
@@ -175,6 +217,11 @@ def test_streamlit_custom_upload_smoke(monkeypatch: MonkeyPatch) -> None:
 
     assert not app.exception
     assert not app.error
+    _assert_custom_input_preview(
+        app,
+        feedback_kind="TXT",
+        feedback_metadata="Not applicable for TXT input",
+    )
     _assert_streamlit_result_sections(app)
     result = app.session_state["analysis_result"]
     assert result.project.game.name == "Custom Hades"
@@ -221,6 +268,11 @@ def test_streamlit_custom_upload_accepts_feedback_csv(
 
     assert not app.exception
     assert not app.error
+    _assert_custom_input_preview(
+        app,
+        feedback_kind="CSV",
+        feedback_metadata="Present",
+    )
     _assert_streamlit_result_sections(app)
     result = app.session_state["analysis_result"]
     assert result.project.player_feedback[0].source_type == "store review"
@@ -231,6 +283,39 @@ def test_streamlit_custom_upload_accepts_feedback_csv(
     assert "Source type: store review" in result.markdown
     assert "Source URL: https://example.com/reviews/1" in result.markdown
     _assert_streamlit_export_contract(result)
+
+
+def test_streamlit_custom_upload_preview_uses_display_safe_upload_labels() -> None:
+    competitor_csv = (
+        APP_PATH.parents[3] / "data" / "sample" / "competitors.csv"
+    ).read_bytes()
+    feedback_txt = (
+        APP_PATH.parents[3] / "data" / "sample" / "player_feedback.txt"
+    ).read_bytes()
+    competitor_label = ui._safe_uploaded_filename(
+        r"C:\Users\Private\competitors.csv",
+        "competitors.csv",
+    )
+    feedback_label = ui._safe_uploaded_filename(
+        "/Users/private/player_feedback.txt",
+        "player_feedback.txt",
+    )
+
+    preview = preview_custom_inputs(
+        "Custom Hades",
+        competitor_csv,
+        feedback_txt,
+        competitor_filename=competitor_label,
+        feedback_filename=feedback_label,
+    )
+
+    assert preview.competitor_display_label == "competitors.csv"
+    assert preview.feedback_display_label == "player_feedback.txt"
+    serialized = repr(preview)
+    assert "C:\\Users\\Private" not in serialized
+    assert "/Users/private" not in serialized
+    assert ".env" not in serialized
+    assert "raw_provider" not in serialized
 
 
 def test_streamlit_custom_upload_handles_no_recommendation_candidates(

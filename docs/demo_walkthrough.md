@@ -4,9 +4,10 @@
 
 Use this guide when a GitHub reviewer or interviewer has 5-8 minutes to
 understand the current offline portfolio demo after the Phase 4C-A4
-reviewer/demo/portfolio polish slice and the Phase 4C-C2 local-records UX
-parity hardening. Later Phase 4C-B0/B1 source-intake and source-candidate
-lifecycle planning remains docs-only; `v0.5-portfolio-demo` remains the latest
+reviewer/demo/portfolio polish slice, the Phase 4C-C2 local-records UX parity
+hardening, and the Phase 4C-C3 Custom upload input preview. Later Phase
+4C-B0/B1 source-intake and source-candidate lifecycle planning remains
+docs-only; `v0.5-portfolio-demo` remains the latest
 tagged portfolio-ready release, not a new runtime capability.
 
 ## What the reviewer should notice first
@@ -36,8 +37,10 @@ tagged portfolio-ready release, not a new runtime capability.
    [sample Markdown report](sample_report.md) is the quickest static reference
    for those sections.
 5. Briefly switch to **Custom upload** mode to show title/context fields,
-   competitor CSV upload, feedback TXT/CSV upload, and starter template
-   downloads. Do not present templates as diagnostics or data-quality scoring.
+   competitor CSV upload, feedback TXT/CSV upload, starter template downloads,
+   and the display-safe input preview/review. Do not present templates or the
+   preview as diagnostics, validation scoring, source scoring, or dataset
+   readiness scoring.
 6. Optionally run `examples list`, then `examples run hades` or
    `examples run trails-first-chapter`, to prove the CLI uses the same service
    path as Streamlit.
@@ -77,9 +80,13 @@ second checked-in example without manual upload fields. Treat the Trails pack
 as illustrative supplied data, not live research or representative market data.
 
 Finally, switch to **Custom upload** mode. Notice the title/context fields,
-competitor CSV upload, player-feedback TXT/CSV upload, and starter template
-downloads for all supported custom formats. After a completed custom run, the
-**Optional local project records** panel can save/list/view/delete
+competitor CSV upload, player-feedback TXT/CSV upload, starter template
+downloads for all supported custom formats, and the factual input
+preview/review once a title and both files are supplied. The preview recognizes
+input kinds, record counts, source metadata presence, source-label coverage,
+required competitor columns, and user-supplied scope; it is not diagnostics,
+scoring, source-candidate review, load/rerun, or retention behavior. After a
+completed custom run, the **Optional local project records** panel can save/list/view/delete
 display-safe metadata under an explicit local storage root. Phase 4C-C2 aligns
 that panel and the CLI project commands around the same metadata-only language:
 reference-only input metadata, no copied raw inputs, no generated Markdown/JSON
@@ -239,7 +246,8 @@ Manual review checks:
 - The walkthrough does not imply live scraping, market sizing, GTM strategy,
   localization advice, production deployment, Streamlit load/rerun,
   CLI project load/rerun, generated snapshot retention, copied raw input
-  retention, upload diagnostics, or dataset readiness scoring.
+  retention, upload diagnostics, source scoring, validation scoring,
+  source-candidate review, or dataset readiness scoring.
 - The optional local persistence path requires an explicit storage root. The
   Streamlit C1 panel is Custom-only save/list/view/delete metadata, while the
   CLI path requires both `--save-project` and `--project-storage-root <path>`

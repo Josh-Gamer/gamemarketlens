@@ -28,6 +28,9 @@ performed.
   over the same analysis service.
 - Custom runs accept competitor CSV plus player-feedback TXT or CSV, with
   optional source metadata and user-supplied project context fields.
+- Streamlit Custom upload mode shows a display-safe input preview/review before
+  or alongside analysis, covering recognized input kinds, record counts, source
+  metadata presence, source-label coverage, and user-supplied context.
 - Markdown and JSON exports use schema `3c.3` and include structured
   `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
   `source_register`.
@@ -195,9 +198,10 @@ capabilities.
   example-pack commands: the Hades bundled sample or the Trails JRPG remake
   example pack.
 - Keeps bounded custom upload as a separate Streamlit mode, with starter
-  template downloads for the competitor CSV and feedback TXT/CSV formats, and keeps the existing
-  `custom` CLI path available for explicit competitor CSV and feedback TXT/CSV
-  file inputs.
+  template downloads for the competitor CSV and feedback TXT/CSV formats, plus
+  a display-safe input preview/review before or alongside analysis, and keeps
+  the existing `custom` CLI path available for explicit competitor CSV and
+  feedback TXT/CSV file inputs.
 - Accepts a project/game title, optional target market, platforms, genre,
   audience, business question, competitor CSV, and player-feedback TXT or CSV for
   custom analysis.
@@ -309,7 +313,9 @@ Keep **Example pack** selected and use the default **Hades bundled sample**, or
 choose **Trails in the Sky 1st Chapter offline example pack** to run the second
 checked-in offline example without manual uploads. Select **Custom upload** to
 download starter templates or provide a title, optional project context fields,
-and two UTF-8 files. After a successful Custom upload run, an optional local
+and two UTF-8 files; the app previews recognized input kinds, record counts,
+source metadata presence, source-label coverage, and user-supplied context before
+or alongside analysis. After a successful Custom upload run, an optional local
 project records panel can save/list/view/delete display-safe metadata under an
 explicit storage root. Both paths show the executive
 snapshot, competitor comparison matrix, cited competitor summary, deterministic
@@ -376,6 +382,10 @@ template downloads at
 `data/templates/competitors_template.csv`,
 `data/templates/player_feedback_template.txt`, and
 `data/templates/player_feedback_template.csv`; they are format helpers only.
+When both Custom upload files and a title are supplied, Streamlit shows a
+factual input preview/review. It is not upload diagnostics, validation scoring,
+source scoring, dataset readiness scoring, source-candidate review, load/rerun,
+raw input copying, generated snapshot retention, or a public export change.
 
 The competitor CSV keeps the existing required columns:
 

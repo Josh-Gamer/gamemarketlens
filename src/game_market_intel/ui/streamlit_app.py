@@ -13,7 +13,11 @@ from game_market_intel.analysis import (
     build_evidence_citation_audit,
 )
 from game_market_intel.examples import EXAMPLE_PACKS, run_example_pack_analysis
-from game_market_intel.ingestion import MAX_CUSTOM_CONTEXT_CHARS
+from game_market_intel.ingestion import (
+    MAX_CUSTOM_CONTEXT_CHARS,
+    CustomInputPreview,
+    preview_custom_inputs,
+)
 from game_market_intel.models import AnalysisResult
 from game_market_intel.services.analysis import (
     AnalysisPipelineError,
@@ -73,6 +77,87 @@ def _feedback_input_kind_from_filename(
 def _file_extension(filename: str, fallback: str) -> str:
     suffix = Path(filename).suffix.casefold()
     return suffix or fallback
+
+
+def _source_label_coverage(present: int, total: int) -> str:
+    return f"{present}/{total} records"
+
+
+def _competitor_source_type_summary(preview: CustomInputPreview) -> str:
+    if preview.competitor_source_type_values_present:
+        return "Present"
+    if preview.competitor_source_type_column_present:
+        return "Column recognized; no values supplied"
+    return "Not supplied"
+
+
+def _feedback_source_metadata_summary(preview: CustomInputPreview) -> str:
+    if preview.feedback_input_kind == "TXT":
+        return "Not applicable for TXT input"
+    if preview.feedback_source_metadata_values_present:
+        return "Present"
+    if preview.feedback_source_metadata_columns_recognized:
+        return "Columns recognized; no values supplied"
+    return "Not supplied"
+
+
+def _render_custom_input_preview(preview: CustomInputPreview) -> None:
+    st.markdown("**Custom input review preview**")
+    st.caption(
+        "Factual input recognition only; no source scoring, upload diagnostics, "
+        "validation scoring, dataset readiness scoring, source candidates, "
+        "load/rerun, copied raw inputs, or generated snapshot retention."
+    )
+    st.table(
+        [
+            {
+                "Input": "Competitor file",
+                "Display label": preview.competitor_display_label,
+                "Recognized as": preview.competitor_input_kind,
+                "Records": str(preview.competitor_record_count),
+                "Columns / metadata": (
+                    "Required columns recognized: "
+                    + ", ".join(preview.required_competitor_columns_recognized)
+                ),
+                "Source labels": _source_label_coverage(
+                    preview.competitor_source_label_count,
+                    preview.competitor_record_count,
+                ),
+                "Source metadata": (
+                    "source_type: " + _competitor_source_type_summary(preview)
+                ),
+            },
+            {
+                "Input": "Player-feedback file",
+                "Display label": preview.feedback_display_label,
+                "Recognized as": preview.feedback_input_kind,
+                "Records": str(preview.feedback_record_count),
+                "Columns / metadata": (
+                    "Metadata columns recognized: "
+                    + (
+                        ", ".join(preview.feedback_source_metadata_columns_recognized)
+                        or "Not supplied"
+                    )
+                ),
+                "Source labels": _source_label_coverage(
+                    preview.feedback_source_label_count,
+                    preview.feedback_record_count,
+                ),
+                "Source metadata": _feedback_source_metadata_summary(preview),
+            },
+        ]
+    )
+    st.markdown("**Project context (user-supplied scope)**")
+    st.table(
+        [
+            {
+                "Field": field.label,
+                "Status": "Supplied" if field.supplied else "Not supplied",
+                "Value": field.value,
+            }
+            for field in preview.context_fields
+        ]
+    )
 
 
 def _streamlit_input_references(
@@ -660,6 +745,51 @@ def main() -> None:
             type=("txt", "csv"),
             help="UTF-8 TXT or CSV, up to 1 MiB.",
         )
+
+        competitor_bytes: bytes | None = None
+        feedback_bytes: bytes | None = None
+        competitor_label: str | None = None
+        feedback_label: str | None = None
+        preview_error: ValueError | ValidationError | None = None
+
+        if competitor_upload is not None:
+            competitor_bytes = competitor_upload.getvalue()
+            competitor_label = _safe_uploaded_filename(
+                competitor_upload.name, "competitors.csv"
+            )
+        if feedback_upload is not None:
+            feedback_bytes = feedback_upload.getvalue()
+            feedback_label = _safe_uploaded_filename(
+                feedback_upload.name, "player_feedback.txt"
+            )
+
+        if competitor_bytes is not None and feedback_bytes is not None:
+            if project_title.strip():
+                assert competitor_label is not None
+                assert feedback_label is not None
+                try:
+                    preview = preview_custom_inputs(
+                        project_title=project_title,
+                        competitor_csv=competitor_bytes,
+                        competitor_filename=competitor_label,
+                        feedback_txt=feedback_bytes,
+                        feedback_filename=feedback_label,
+                        target_market=target_market,
+                        platforms=platforms,
+                        genre=genre,
+                        audience=audience,
+                        business_question=business_question,
+                    )
+                except (ValueError, ValidationError) as exc:
+                    preview_error = exc
+                    st.error(f"Input preview could not be prepared: {exc}")
+                else:
+                    _render_custom_input_preview(preview)
+            else:
+                st.info(
+                    "Enter a project/game title to review the recognized custom inputs."
+                )
+
         if st.button("Run custom analysis", type="primary"):
             _clear_analysis_result()
             missing: list[str] = []
@@ -672,16 +802,18 @@ def main() -> None:
 
             if missing:
                 st.error("Custom analysis requires " + ", ".join(missing) + ".")
-            else:
-                assert competitor_upload is not None
-                assert feedback_upload is not None
+            elif preview_error is None:
+                assert competitor_bytes is not None
+                assert feedback_bytes is not None
+                assert competitor_label is not None
+                assert feedback_label is not None
                 try:
                     st.session_state["analysis_result"] = run_custom_analysis(
                         project_title=project_title,
-                        competitor_csv=competitor_upload.getvalue(),
-                        competitor_filename=competitor_upload.name,
-                        feedback_txt=feedback_upload.getvalue(),
-                        feedback_filename=feedback_upload.name,
+                        competitor_csv=competitor_bytes,
+                        competitor_filename=competitor_label,
+                        feedback_txt=feedback_bytes,
+                        feedback_filename=feedback_label,
                         target_market=target_market,
                         platforms=platforms,
                         genre=genre,
@@ -690,8 +822,8 @@ def main() -> None:
                     )
                     st.session_state["analysis_result_mode"] = input_mode
                     st.session_state[_CUSTOM_UPLOAD_LABELS_STATE_KEY] = {
-                        "competitor_filename": competitor_upload.name,
-                        "feedback_filename": feedback_upload.name,
+                        "competitor_filename": competitor_label,
+                        "feedback_filename": feedback_label,
                     }
                 except (
                     OSError,

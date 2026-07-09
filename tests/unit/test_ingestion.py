@@ -8,6 +8,7 @@ from game_market_intel.ingestion import (
     load_custom_inputs,
     load_sample_inputs,
     normalize_inputs,
+    preview_custom_inputs,
 )
 
 SAMPLE_DIR = Path(__file__).resolve().parents[2] / "data" / "sample"
@@ -103,6 +104,130 @@ def test_custom_uploads_accept_supplied_project_context() -> None:
         project.game.business_question
         == "What positioning signals should be considered?"
     )
+
+
+def test_custom_input_preview_summarizes_feedback_txt_and_legacy_csv() -> None:
+    competitor_csv, feedback_txt = _sample_uploads()
+
+    preview = preview_custom_inputs(
+        " Custom Hades ",
+        competitor_csv,
+        feedback_txt,
+        target_market="North America",
+        platforms="PC; Nintendo Switch",
+        competitor_filename="competitors.csv",
+        feedback_filename="player_feedback.txt",
+    )
+
+    assert preview.project_title == "Custom Hades"
+    assert preview.competitor_display_label == "competitors.csv"
+    assert preview.feedback_display_label == "player_feedback.txt"
+    assert preview.competitor_input_kind == "CSV"
+    assert preview.feedback_input_kind == "TXT"
+    assert preview.competitor_record_count == 2
+    assert preview.feedback_record_count == 4
+    assert preview.required_competitor_columns_recognized == (
+        "name",
+        "genre",
+        "platforms",
+        "positioning",
+        "differentiators",
+        "source_label",
+        "source_url",
+    )
+    assert preview.competitor_source_type_column_present is False
+    assert preview.competitor_source_type_values_present is False
+    assert preview.competitor_source_label_count == 2
+    assert preview.feedback_source_metadata_columns_recognized == ()
+    assert preview.feedback_source_metadata_values_present is False
+    assert preview.feedback_source_label_count == 4
+    assert preview.context_fields[0].label == "Target market"
+    assert preview.context_fields[0].supplied is True
+    assert preview.context_fields[1].value == "PC, Nintendo Switch"
+
+
+def test_custom_input_preview_summarizes_optional_source_metadata() -> None:
+    _, feedback_txt = _sample_uploads()
+    competitor_csv = (
+        b"name,genre,platforms,positioning,differentiators,source_label,"
+        b"source_url,source_type\n"
+        b"Comparable Rival,Action roguelike,PC; Switch,Fast combat,"
+        b"Weapon variety,Comparable source,"
+        b"https://example.com/comparable-rival,store page\n"
+        b"Second Rival,Action RPG,PC,Narrative-heavy runs,Story,"
+        b"Second source,https://example.com/second-rival,\n"
+    )
+    feedback_csv = (
+        b"source_label,source_url,source_type,feedback\n"
+        b"CSV row 1,https://example.com/reviews/1,store review,"
+        b"Responsive combat keeps runs interesting.\n"
+        b"CSV row 2,,,Dialogue keeps story momentum.\n"
+    )
+
+    competitor_preview = preview_custom_inputs(
+        "Custom Hades",
+        competitor_csv,
+        feedback_txt,
+        competitor_filename="competitors.csv",
+        feedback_filename="player_feedback.txt",
+    )
+    feedback_preview = preview_custom_inputs(
+        "Custom Hades",
+        competitor_csv,
+        feedback_csv,
+        competitor_filename="competitors.csv",
+        feedback_filename="player_feedback.csv",
+    )
+
+    assert competitor_preview.competitor_source_type_column_present is True
+    assert competitor_preview.competitor_source_type_values_present is True
+    assert feedback_preview.feedback_input_kind == "CSV"
+    assert feedback_preview.feedback_source_metadata_columns_recognized == (
+        "source_url",
+        "source_type",
+    )
+    assert feedback_preview.feedback_source_metadata_values_present is True
+    assert feedback_preview.feedback_source_label_count == 2
+
+
+def test_custom_input_preview_errors_remain_actionable() -> None:
+    _, feedback_txt = _sample_uploads()
+
+    with pytest.raises(ValueError, match="missing columns") as exc_info:
+        preview_custom_inputs(
+            "Custom Hades",
+            b"name,genre\n",
+            feedback_txt,
+            competitor_filename="competitors.csv",
+            feedback_filename="player_feedback.txt",
+        )
+
+    assert "source_label" in str(exc_info.value)
+
+
+def test_custom_input_preview_has_no_project_storage_fields() -> None:
+    competitor_csv, feedback_txt = _sample_uploads()
+
+    preview = preview_custom_inputs(
+        "Custom Hades",
+        competitor_csv,
+        feedback_txt,
+        competitor_filename="competitors.csv",
+        feedback_filename="player_feedback.txt",
+    )
+    serialized = repr(preview).lower()
+
+    for forbidden in (
+        "project_id",
+        "storage_root",
+        "manifest",
+        "run_id",
+        "markdown",
+        "json_export",
+        "generated_snapshot",
+        "copied_raw_input",
+    ):
+        assert forbidden not in serialized
 
 
 def test_custom_competitor_csv_preserves_optional_source_type_without_id_churn() -> (
