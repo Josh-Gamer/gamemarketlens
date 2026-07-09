@@ -27,6 +27,7 @@ from game_market_intel.services.input_review import (
     custom_input_review_metadata_from_preview,
 )
 from game_market_intel.services.projects import (
+    NOT_SUPPLIED_PROJECT_CONTEXT,
     ProjectContextRequest,
     ProjectInputReferenceRequest,
     ProjectPersistenceService,
@@ -39,6 +40,18 @@ _FEEDBACK_TXT_TEMPLATE_PATH = _TEMPLATE_DIR / "player_feedback_template.txt"
 _FEEDBACK_CSV_TEMPLATE_PATH = _TEMPLATE_DIR / "player_feedback_template.csv"
 _CUSTOM_UPLOAD_LABELS_STATE_KEY = "analysis_result_custom_upload_labels"
 _CUSTOM_INPUT_REVIEW_METADATA_STATE_KEY = "analysis_result_custom_input_review"
+_CUSTOM_PROJECT_TITLE_STATE_KEY = "custom_project_title"
+_CUSTOM_TARGET_MARKET_STATE_KEY = "custom_target_market"
+_CUSTOM_PLATFORMS_STATE_KEY = "custom_platforms"
+_CUSTOM_GENRE_STATE_KEY = "custom_genre"
+_CUSTOM_AUDIENCE_STATE_KEY = "custom_audience"
+_CUSTOM_BUSINESS_QUESTION_STATE_KEY = "custom_business_question"
+_CUSTOM_RELINK_NOTICE_STATE_KEY = "custom_relink_notice"
+_CUSTOM_NOT_SUPPLIED_CONTEXT = "Not supplied by custom upload"
+_CONTEXT_NOT_SUPPLIED_VALUES = {
+    _CUSTOM_NOT_SUPPLIED_CONTEXT,
+    NOT_SUPPLIED_PROJECT_CONTEXT,
+}
 
 
 def _download_stem(title: str) -> str:
@@ -52,6 +65,7 @@ def _clear_analysis_result() -> None:
     st.session_state.pop("analysis_result_example_key", None)
     st.session_state.pop(_CUSTOM_UPLOAD_LABELS_STATE_KEY, None)
     st.session_state.pop(_CUSTOM_INPUT_REVIEW_METADATA_STATE_KEY, None)
+    st.session_state.pop(_CUSTOM_RELINK_NOTICE_STATE_KEY, None)
 
 
 def _explicit_storage_root(storage_root_text: str) -> Path:
@@ -317,7 +331,9 @@ def _input_review_rows(runs: tuple[Any, ...]) -> list[dict[str, str]]:
             {
                 "Run ID": "No runs saved.",
                 "Fact": "Input review metadata",
-                "Value": "Not stored for this record.",
+                "Value": (
+                    "Input review metadata was not stored for this older record."
+                ),
             }
         ]
 
@@ -328,7 +344,9 @@ def _input_review_rows(runs: tuple[Any, ...]) -> list[dict[str, str]]:
                 {
                     "Run ID": run.run_id,
                     "Fact": "Input review metadata",
-                    "Value": "Not stored for this record.",
+                    "Value": (
+                        "Input review metadata was not stored for this older record."
+                    ),
                 }
             )
             continue
@@ -466,6 +484,52 @@ def _project_detail_tables(
     }
 
 
+def _restore_context_text(value: str) -> str:
+    if value in _CONTEXT_NOT_SUPPLIED_VALUES:
+        return ""
+    return value
+
+
+def _restore_platforms_text(platforms: tuple[str, ...]) -> str:
+    if not platforms or all(
+        value in _CONTEXT_NOT_SUPPLIED_VALUES for value in platforms
+    ):
+        return ""
+    return "; ".join(platforms)
+
+
+def _custom_relink_context_values(
+    service: ProjectPersistenceService,
+    project_id: str,
+) -> dict[str, str]:
+    project = service.read_project(project_id)
+    return {
+        _CUSTOM_PROJECT_TITLE_STATE_KEY: project.title,
+        _CUSTOM_TARGET_MARKET_STATE_KEY: _restore_context_text(
+            project.context.target_market
+        ),
+        _CUSTOM_PLATFORMS_STATE_KEY: _restore_platforms_text(project.context.platforms),
+        _CUSTOM_GENRE_STATE_KEY: _restore_context_text(project.context.genre),
+        _CUSTOM_AUDIENCE_STATE_KEY: _restore_context_text(project.context.audience),
+        _CUSTOM_BUSINESS_QUESTION_STATE_KEY: _restore_context_text(
+            project.context.business_question
+        ),
+    }
+
+
+def _restore_custom_relink_context(storage_root: Path, project_id: str) -> None:
+    service = ProjectPersistenceService(storage_root)
+    values = _custom_relink_context_values(service, project_id)
+    _clear_analysis_result()
+    for key, value in values.items():
+        st.session_state[key] = value
+    st.session_state[_CUSTOM_RELINK_NOTICE_STATE_KEY] = (
+        "Saved context restored for a re-link / re-upload rerun. Re-upload the "
+        "competitor CSV and player-feedback TXT/CSV before running analysis; "
+        "saved input review metadata is display-only and is not analysis input."
+    )
+
+
 def _render_project_record_details(
     service: ProjectPersistenceService,
     project_id: str,
@@ -488,8 +552,10 @@ def _render_local_project_records_panel(result: AnalysisResult | None) -> None:
             "Custom upload runs. Enter an explicit storage root; no hidden "
             "default is used. Saved records keep only project/run metadata and "
             "reference-only browser-upload labels. No raw uploads are copied, "
-            "no generated Markdown/JSON snapshots are retained, saved records "
-            "cannot be loaded or rerun, and public exports are unchanged."
+            "no generated Markdown/JSON snapshots are retained, and public "
+            "exports are unchanged. A saved record can restore display-safe "
+            "project context for a re-link / re-upload rerun, but it cannot run "
+            "analysis from saved metadata."
         )
         storage_root_text = st.text_input(
             "Local project storage root",
@@ -581,6 +647,23 @@ def _render_local_project_records_panel(result: AnalysisResult | None) -> None:
             except (RuntimeError, ValueError, ValidationError) as exc:
                 st.error(f"Saved project details could not be read: {exc}")
                 return
+
+            st.caption(
+                "Use the selected saved record only to prefill display-safe "
+                "project context. You must re-upload the competitor CSV and "
+                "player-feedback TXT/CSV before rerun; saved input review "
+                "metadata is not treated as analysis input."
+            )
+            if st.button(
+                "Use saved context for re-link / re-upload rerun",
+                key=f"restore_custom_context_{selected_project_id}",
+                on_click=_restore_custom_relink_context,
+                args=(storage_root, selected_project_id),
+            ):
+                st.success(
+                    "Saved context restored. Re-upload the competitor CSV and "
+                    "player-feedback TXT/CSV to rerun analysis."
+                )
 
             st.caption(
                 "Delete removes storage-owned metadata records only. Original "
@@ -822,7 +905,10 @@ def main() -> None:
             ) as exc:
                 st.error(f"The example analysis could not be completed: {exc}")
     else:
-        project_title = st.text_input("Project/game title")
+        project_title = st.text_input(
+            "Project/game title",
+            key=_CUSTOM_PROJECT_TITLE_STATE_KEY,
+        )
         st.caption(
             "Optional project context below is used only to scope the report; "
             "it is displayed as user-supplied context, not observed market facts."
@@ -830,24 +916,32 @@ def main() -> None:
         target_market = st.text_input(
             "Target market (optional)",
             max_chars=MAX_CUSTOM_CONTEXT_CHARS,
+            key=_CUSTOM_TARGET_MARKET_STATE_KEY,
         )
         platforms = st.text_input(
             "Platforms (optional)",
             help="Separate platforms with semicolons, for example: PC; Switch.",
             max_chars=MAX_CUSTOM_CONTEXT_CHARS,
+            key=_CUSTOM_PLATFORMS_STATE_KEY,
         )
         genre = st.text_input(
             "Genre (optional)",
             max_chars=MAX_CUSTOM_CONTEXT_CHARS,
+            key=_CUSTOM_GENRE_STATE_KEY,
         )
         audience = st.text_input(
             "Audience (optional)",
             max_chars=MAX_CUSTOM_CONTEXT_CHARS,
+            key=_CUSTOM_AUDIENCE_STATE_KEY,
         )
         business_question = st.text_area(
             "Business question (optional)",
             max_chars=MAX_CUSTOM_CONTEXT_CHARS,
+            key=_CUSTOM_BUSINESS_QUESTION_STATE_KEY,
         )
+        relink_notice = st.session_state.get(_CUSTOM_RELINK_NOTICE_STATE_KEY)
+        if isinstance(relink_notice, str):
+            st.info(relink_notice)
         st.caption(
             "Competitor CSV columns: name, genre, platforms, positioning, "
             "differentiators, source_label, source_url. Player-feedback uploads "

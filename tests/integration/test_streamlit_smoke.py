@@ -177,7 +177,8 @@ def test_streamlit_custom_upload_exposes_template_downloads_only_in_custom_mode(
     assert "explicit storage root" in captions
     assert "No raw uploads are copied" in captions
     assert "no generated Markdown/JSON snapshots are retained" in captions
-    assert "cannot be loaded or rerun" in captions
+    assert "re-link / re-upload rerun" in captions
+    assert "cannot run analysis from saved metadata" in captions
     assert any("metadata-only project records" in item.value for item in app.info)
 
 

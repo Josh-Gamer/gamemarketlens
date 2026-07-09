@@ -4,8 +4,9 @@
 
 An evidence-backed game-market analysis MVP that demonstrates how bounded
 inputs, typed AI boundaries, display-safe Custom upload and CLI custom input
-preview, metadata-only completed-run review records, deterministic analysis, an
-executive snapshot, recommendation candidates, structured analysis-trace,
+preview, metadata-only completed-run review records with Streamlit re-link /
+re-upload context restoration, deterministic analysis, an executive snapshot,
+recommendation candidates, structured analysis-trace,
 evidence-audit, and source-register exports, optional competitor and feedback
 source metadata, and inspectable citations can support a practical research
 workflow while leaving a clear roadmap toward a fuller Game Market Intelligence
@@ -21,7 +22,8 @@ full docs backlog. Use the [source intake planning index](source_intake_planning
 for source-intake and source-family feasibility planning, and the
 [post-C3 persistence/productization decision checkpoint](post_c3_persistence_productization_decision.md)
 for persistence/productization context after the C2/C3 CLI persistence surface
-and the C1/C2 local-records metadata surfaces. Manual research packet and
+and the C1/C2/C5/C6 local-records metadata and re-link surfaces. Manual
+research packet and
 acceptance docs remain useful interview context, but
 they are planning/template/review artifacts rather than current packet import,
 source collection, scoring, diagnostics, or runtime behavior. Detailed
@@ -93,7 +95,11 @@ references for future approved slices only.
   completed-run input review metadata to existing local record details without
   raw input copying, generated snapshots, load/rerun, report/export/schema
   changes, scoring, provider/analyzer expansion, or backend/API behavior, Phase
-  4C-A3 records only future backend/API service-wrapper planning, Phase
+  4C-C6 adds only Streamlit saved context restoration for re-link / re-upload
+  reruns, requiring fresh competitor and feedback uploads before analysis and
+  leaving CLI load/rerun, raw input copying, snapshots, reports/exports/schema,
+  providers/analyzers, source connectors, and backend/API behavior unchanged,
+  Phase 4C-A3 records only future backend/API service-wrapper planning, Phase
   4C-A4 polishes the reviewer/demo narrative, and Phase 4C-B1 defines
   source-candidate lifecycle planning without changing runtime behavior or
   approving deferred capabilities.
@@ -112,8 +118,9 @@ The compact planning entry points are the
 [post-C3 persistence/productization decision checkpoint](post_c3_persistence_productization_decision.md).
 Detailed planning docs stay available for future approved deep dives; they do not
 approve collectors, Steam/SteamDB/API/SteamKit support, API key handling, SDK
-dependencies, network behavior, Streamlit load/rerun or broader persistence,
-CLI load/rerun, backend/API runtime behavior, deployment, schema changes, or
+dependencies, network behavior, automatic Streamlit load/rerun from saved
+inputs or broader persistence, CLI load/rerun, backend/API runtime behavior,
+deployment, schema changes, or
 runtime implementation. Phase 4C-A3 records only the future service-wrapper
 boundary for possible backend/API work; Phase 4C-A4 only clarifies reviewer/demo
 positioning over the current surface.
@@ -139,8 +146,9 @@ chatbot. The Streamlit demo lets reviewers choose either bounded Hades sample
 data or a second offline Trails JRPG remake example pack without manual uploads,
 and the CLI can list and run those same checked-in example packs by stable IDs.
 Custom uploads still expose starter template downloads, a display-safe
-Streamlit input preview/review, CLI `custom-preview` input review, and explicit
-competitor CSV plus feedback TXT/CSV file paths. The analysis paths normalize
+Streamlit input preview/review, CLI `custom-preview` input review, explicit
+competitor CSV plus feedback TXT/CSV file paths, and optional Streamlit saved
+context restoration for re-link / re-upload reruns. The analysis paths normalize
 records into stable evidence IDs and
 produce a cited Markdown and schema-versioned JSON `3c.3` brief with structured
 analysis trace metadata, optional competitor and feedback

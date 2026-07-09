@@ -32,20 +32,27 @@ boundaries, and clear failure behavior. The current runtime includes:
   `--save-project --project-storage-root <path>` plus `projects`
   list/show/delete over that explicit root.
 - Streamlit Custom upload opt-in local project records for completed runs:
-  explicit-root save/list/view/delete of display-safe metadata only.
+  explicit-root save/list/view/delete of display-safe metadata only, plus
+  Streamlit-only saved context restoration for re-link / re-upload reruns.
 - Phase 4C-C5 completed-run review metadata for those local records: compact
   display-safe input review facts shown in Streamlit saved-record details and
   CLI `projects show` when available.
+- Phase 4C-C6 saved Custom run re-link / rerun MVP: selected Streamlit saved
+  records can prefill display-safe title/context fields, but fresh competitor CSV
+  and feedback TXT/CSV uploads are required before rerun and saved metadata is
+  not analysis input.
 - Phase 4C-C2 local-records UX/parity hardening aligns Streamlit and CLI
-  terminology for those metadata-only surfaces without adding load/rerun, raw
-  input copying, generated snapshots, or full project management.
+  terminology for those metadata-only surfaces without adding automatic
+  load/rerun from saved inputs, raw input copying, generated snapshots, or full
+  project management.
 
 The Phase 4B-B1 storage foundation and Phase 4B-B2 project service are internal
 infrastructure behind the C2 CLI persistence path, C1 Streamlit Custom upload
-metadata panel, C2 local-records UX/parity hardening, and C5 completed-run
-review metadata. They are not project load/rerun, generated snapshot retention,
-copied raw input retention, backend/API behavior, report output changes, or
-public JSON schema changes.
+metadata panel, C2 local-records UX/parity hardening, C5 completed-run
+review metadata, and C6 Streamlit saved-context restoration for re-link /
+re-upload reruns. They are not automatic project load/rerun from saved inputs,
+generated snapshot retention, copied raw input retention, backend/API behavior,
+report output changes, or public JSON schema changes.
 
 ## Planning artifacts (not runtime nodes)
 
@@ -57,7 +64,7 @@ approved slice needs them.
 | --- | --- | --- |
 | Manual packet and acceptance planning | [docs/phase3_planning.md](phase3_planning.md), [docs/research_packet_format.md](research_packet_format.md), [docs/research_packet_workflow.md](research_packet_workflow.md), [docs/manual_research_packet_showcase.md](manual_research_packet_showcase.md), [docs/phase3_acceptance_framework.md](phase3_acceptance_framework.md) | Planning/template/review context only; no packet import, parsing, scoring, diagnostics, or runtime acceptance scoring. |
 | Source intake and source-family planning | [docs/source_intake_planning_index.md](source_intake_planning_index.md), [docs/source_candidate_lifecycle_evidence_review_planning.md](source_candidate_lifecycle_evidence_review_planning.md), [docs/assisted_manual_source_intake_review_workbench_planning.md](assisted_manual_source_intake_review_workbench_planning.md) | Compact source-intake entry point plus Phase 4C-B1 candidate-to-evidence review planning and Phase 4C-B2 assisted manual workbench planning; detailed source-family docs remain deep-dive references and do not add connectors, crawlers, URL fetching/validation, source scoring, runtime workbenches, candidate registries, review queues, or source freshness tracking. |
-| Persistence/productization planning | [docs/post_c3_persistence_productization_decision.md](post_c3_persistence_productization_decision.md) | Compact checkpoint after C2/C3; now superseded only for the narrow approved C1 Streamlit metadata panel and C2 Streamlit/CLI wording/test hardening while broader load/rerun, generated snapshots, backend/API behavior, deployment, and schema changes remain unapproved. |
+| Persistence/productization planning | [docs/post_c3_persistence_productization_decision.md](post_c3_persistence_productization_decision.md) | Compact checkpoint after C2/C3; now superseded only for the narrow approved C1 Streamlit metadata panel, C2 Streamlit/CLI wording/test hardening, C5 display-safe input review metadata, and C6 Streamlit re-link / re-upload context restoration while automatic load/rerun from saved inputs, generated snapshots, backend/API behavior, deployment, and schema changes remain unapproved. |
 | Backend/API boundary planning | [docs/backend_api_boundary_planning.md](backend_api_boundary_planning.md) | Phase 4C-A3 planning context only; describes a future service-wrapper boundary without adding FastAPI, Docker, auth, routes, concrete API endpoints, deployment, schema changes, or runtime behavior. |
 
 Phase 4C-A3 is a docs-only backend/API boundary planning slice. It keeps the
@@ -106,6 +113,7 @@ flowchart TD
     CUSTOM --> PREVIEW["Display-safe input preview/review"]
     CUSTOM --> CUSTOMAPI["run_custom_analysis"]
     CUSTOM -->|"completed run + explicit root"| UIPERSIST["Streamlit optional local project records"]
+    UIPERSIST -->|"restore safe context only; re-upload files"| CUSTOM
     SAMPLEAPI --> LOAD["Shared load and context validation"]
     CUSTOMAPI --> LOAD
     LOAD --> NORM["Normalize and assign cmp-* / fb-* IDs"]
@@ -175,7 +183,10 @@ flowchart TD
    user-supplied context. CLI `custom-preview` prints the same class of
    display-safe facts for explicit file paths without running analysis, provider
    selection, report/export writing, or local project persistence. Streamlit
-   supplies uploaded bytes; the CLI reads bytes from explicit file paths.
+   supplies uploaded bytes; the CLI reads bytes from explicit file paths. A
+   selected Streamlit saved record can prefill display-safe title/context fields
+   for a re-link / re-upload rerun, but the competitor CSV and feedback TXT/CSV
+   must be supplied again before analysis.
 3. Both entry points pass typed inputs into one shared analysis core.
 4. Deterministic normalization builds a typed project and stable evidence IDs.
 5. Matrix rows are derived from the normalized competitor records and retain the
@@ -212,7 +223,10 @@ flowchart TD
     evidence audit, source register, and download controls; in Custom upload
     mode, a completed run can also be saved/listed/viewed/deleted as
     display-safe local project metadata under an explicit storage root, with
-    compact input review metadata when available. The CLI writes the same
+    compact input review metadata when available. A selected saved Streamlit
+    record can restore display-safe project context for a re-link / re-upload
+    rerun, but saved metadata is not used as analysis input. The CLI writes the
+    same
     Markdown and JSON strings to requested output paths and can also use its C2
     explicit-root persistence commands for completed custom runs; CLI `projects show`
     displays the saved input review metadata when present and a not-stored state
@@ -235,11 +249,11 @@ flowchart TD
 | `analysis/report.py` | Render cited Markdown from validated domain objects, including evidence audit and source register sections |
 | `analysis/export.py` | Build the explicit schema-versioned JSON export, including structured analysis trace, executive snapshot, evidence-audit rows, and source-register rows from validated outputs |
 | `storage/` | Store internal reference-only filesystem JSON project manifests and run records under an explicit local root, including optional display-safe input review metadata; not part of Markdown or public JSON export |
-| `services/projects.py` | Provide the project persistence service facade over `storage/` for manifest and run-record CRUD; wired to the Phase 4B-C2 CLI opt-in path, Phase 4C-C1 Streamlit Custom upload metadata panel, C2 wording/test hardening, and C5 completed-run review metadata, and not part of Markdown or public JSON export |
+| `services/projects.py` | Provide the project persistence service facade over `storage/` for manifest and run-record CRUD; wired to the Phase 4B-C2 CLI opt-in path, Phase 4C-C1 Streamlit Custom upload metadata panel, C2 wording/test hardening, C5 completed-run review metadata, and C6 Streamlit saved-context restoration, and not part of Markdown or public JSON export |
 | `services/input_review.py` | Convert existing custom input preview facts into compact storage-safe completed-run review metadata |
 | `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
 | `examples.py` | Define the small checked-in example-pack registry, stable CLI IDs, and shared-service routing |
-| `ui/streamlit_app.py` | Select example/custom input mode, expose custom upload starter template downloads, show Custom upload input preview/review, collect uploads, display/download results, and optionally save/list/view/delete display-safe local project records with input review metadata for completed Custom upload runs under an explicit storage root |
+| `ui/streamlit_app.py` | Select example/custom input mode, expose custom upload starter template downloads, show Custom upload input preview/review, collect uploads, display/download results, and optionally save/list/view/delete display-safe local project records with input review metadata for completed Custom upload runs under an explicit storage root; saved records may prefill display-safe title/context fields for re-link / re-upload reruns, but fresh uploads are required before analysis |
 | `cli.py` | Parse non-interactive sample/custom commands, `custom-preview` input review, named example-pack list/run commands, and the Phase 4B-C2 opt-in `custom --save-project` plus `projects list/show/delete` commands over the shared service and project persistence facade, including display of saved input review metadata when available |
 
 Domain and analysis modules do not import Streamlit or CLI code. Streamlit and
@@ -345,8 +359,9 @@ propagation, input review metadata, public export/report isolation, and
 Streamlit/CLI independence. The OpenAI adapter uses fake clients in tests.
 Streamlit local persistence tests cover C1 display-safe metadata
 save/list/detail/delete behavior, C5 input review metadata display and
-not-stored fallback, explicit-root handling, public export isolation, no raw
-upload or snapshot retention, and C2 metadata-only wording. CLI persistence
+not-stored fallback, C6 saved-record context restoration and re-upload
+requirement, explicit-root handling, public export isolation, no raw upload or
+snapshot retention, and C2 metadata-only wording. CLI persistence
 contract tests cover the matching explicit-root metadata-only save/list/show/delete
 wording, C5 input review metadata display, older-record fallback, and public
 export isolation. Streamlit smoke tests
@@ -367,8 +382,9 @@ freshness tracking, source scoring, source ranking, source compliance automation
 candidate registries, runtime review queues, input quality scoring, upload
 diagnostics, validation scoring, acceptance scoring, dataset readiness scoring,
 packet import/parsing/validation, full project creation forms, Streamlit
-load/rerun or full project management beyond the C1 metadata panel, CLI
-project load/rerun, full project management, durable generated snapshot
+automatic Streamlit load/rerun from saved inputs or full project management
+beyond the C1/C6 metadata and re-link surfaces, CLI project load/rerun, full
+project management, durable generated snapshot
 management, copied raw input retention, full strategy recommendations,
 GTM strategy, localization advice, market sizing, a vector database, LangGraph,
 LangChain, LlamaIndex, FastAPI, Docker, background jobs, multi-user

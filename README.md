@@ -40,8 +40,10 @@ performed.
   only.
 - Streamlit Custom upload mode includes optional explicit-root local project
   records for completed runs: save completed run metadata, list saved records,
-  view display-safe details including input review metadata when available, and
-  delete storage-owned records.
+  view display-safe details including input review metadata when available,
+  restore display-safe project context for a re-link / re-upload rerun, and
+  delete storage-owned records. Fresh competitor CSV and feedback TXT/CSV
+  uploads are still required before rerun.
 - CLI persistence remains an advanced opt-in path only for completed `custom`
   runs: `--save-project --project-storage-root <path>` plus `projects`
   list/show/delete using the same metadata-only local records terminology and
@@ -53,9 +55,9 @@ performed.
 | --- | --- |
 | Current runtime | Offline Streamlit and CLI demo over Hades, Trails, or bounded custom competitor and feedback inputs. |
 | Evidence contract | Stable `cmp-*` / `fb-*` IDs, citation validation, evidence audit, source register, and explicit `analysis/inference` labels. |
-| Narrow implemented boundary | Internal reference-only project storage/service plus explicit-root metadata persistence for completed custom runs in CLI and Streamlit Custom upload mode, including optional display-safe input review metadata. |
+| Narrow implemented boundary | Internal reference-only project storage/service plus explicit-root metadata persistence for completed custom runs in CLI and Streamlit Custom upload mode, including optional display-safe input review metadata and Streamlit-only saved context restoration for re-link / re-upload reruns. |
 | Planning-only context | Manual research packet docs, source-intake docs, source-candidate lifecycle / evidence review planning, assisted manual source intake / review workbench planning, source-family feasibility docs, acceptance framework, post-C3 persistence/productization checkpoint docs, and Phase 4C-A3 backend/API service-wrapper boundary planning. |
-| Explicit non-goals | No live scraping, source connectors, backend/API runtime, deployment, Streamlit or CLI load/rerun, full project management, generated snapshot retention, copied raw input retention, source scoring, dataset readiness scoring, or schema change. |
+| Explicit non-goals | No live scraping, source connectors, backend/API runtime, deployment, automatic Streamlit load/rerun from saved inputs, CLI load/rerun, full project management, generated snapshot retention, copied raw input retention, source scoring, dataset readiness scoring, or schema change. |
 
 ## Portfolio snapshot
 
@@ -243,7 +245,9 @@ capabilities.
   completed custom runs.
 - Adds optional explicit-root local project records for completed custom runs,
   storing only display-safe metadata, including compact input review metadata
-  when available.
+  when available, and lets Streamlit restore saved title/context fields for a
+  re-link / re-upload rerun that still requires fresh competitor and feedback
+  uploads.
 - Includes a minimal internal storage package for explicit-root project
   manifests and run records with reference-only input retention, plus a thin
   internal project persistence service facade over that package.
@@ -260,9 +264,13 @@ columns present/missing, optional source metadata status, source-label coverage
 counts, and supplied/missing project context field names. Phase 4C-C2 hardens
 the Streamlit and CLI wording around that surface so both paths consistently
 describe explicit-root, completed-custom-run, display-safe metadata-only
-records. They do not load or rerun saved projects, copy raw uploaded or CLI
-input files, retain generated Markdown/JSON snapshots, store raw feedback text
-or competitor rows, or provide full project management. The CLI is intentionally
+records. They do not automatically load or rerun saved projects, copy raw
+uploaded or CLI input files, retain generated Markdown/JSON snapshots, store raw
+feedback text or competitor rows, or provide full project management. Phase
+4C-C6 adds only a Streamlit re-link / re-upload rerun aid: a selected saved
+record can prefill display-safe title/context fields, but competitor CSV and
+feedback TXT/CSV must be supplied again and saved metadata is not analysis
+input. The CLI is intentionally
 non-interactive: by default it writes Markdown and JSON outputs, and only the
 `custom --save-project --project-storage-root <path>` path saves display-safe
 project/run metadata. CLI `projects list/show/delete` can inspect or remove
@@ -298,6 +306,7 @@ Custom title/context + uploaded competitor CSV and feedback TXT/CSV or CLI file 
     -> render cited Markdown with user-supplied context, executive snapshot, recommendation candidates, evidence audit, source register, and validated JSON 3c.3 with structured analysis_trace, executive_snapshot, evidence_audit, source_register, and competitor/feedback source metadata
     -> Streamlit review/download or CLI file output
     -> optional Custom-only explicit-root local project record save/list/view/delete metadata path, including display-safe input review metadata when saved
+    -> optional Streamlit saved-record context restore for re-link / re-upload rerun; fresh competitor and feedback uploads still required
 ```
 
 This structure keeps the delivery layers thin and makes the analysis service,
@@ -327,7 +336,9 @@ source metadata presence, source-label coverage, and user-supplied context befor
 or alongside analysis. After a successful Custom upload run, an optional local
 project records panel can save/list/view/delete display-safe metadata,
 including input review metadata when available, under an explicit storage root.
-Both paths show the executive
+A saved Streamlit record can also prefill display-safe title/context fields for
+a re-link / re-upload rerun, but the user must provide the competitor CSV and
+feedback TXT/CSV again before analysis. Both paths show the executive
 snapshot, competitor comparison matrix, cited competitor summary, deterministic
 player-feedback themes, evidence-backed opportunities and risks, recommendation
 candidates, an evidence audit / citation coverage map, a source register,
@@ -388,7 +399,10 @@ under the explicit local storage root. Delete removes storage-owned metadata
 records only; original uploaded or CLI input files are not deleted because raw
 inputs are not copied. These surfaces do not store raw feedback text, raw
 competitor rows, generated Markdown or JSON snapshots, alter public Markdown or
-JSON exports, load/rerun projects, or provide full project management.
+JSON exports, automatically load/rerun projects from saved inputs, or provide
+full project management. Streamlit saved records can only restore display-safe
+context for re-link / re-upload reruns; CLI project load/rerun is not
+implemented.
 
 ### Custom upload format
 
@@ -403,9 +417,9 @@ When both Custom upload files and a title are supplied, Streamlit shows a
 factual input preview/review. CLI `custom-preview` prints the same kind of
 factual recognition summary for explicit file paths before analysis. These
 previews are not analysis, upload diagnostics, validation scoring, source
-scoring, dataset readiness scoring, source-candidate review, load/rerun, raw
-input copying, generated snapshot retention, local project persistence, or a
-public export change.
+scoring, dataset readiness scoring, source-candidate review, automatic
+load/rerun from saved inputs, raw input copying, generated snapshot retention,
+local project persistence, or a public export change.
 
 The competitor CSV keeps the existing required columns:
 
@@ -553,8 +567,9 @@ support, SteamKit support, API key handling, SDK dependencies, network behavior,
 URL fetching/validation, source freshness tracking, source scoring, input quality
 scoring, upload diagnostics, dataset readiness scoring, full strategy
 recommendations, GTM strategy, localization advice, market sizing, production
-deployment, Streamlit or CLI load/rerun, full project management,
-generated snapshot retention, copied raw input retention, background jobs, and
+deployment, automatic Streamlit load/rerun from saved inputs, CLI load/rerun,
+full project management, generated snapshot retention, copied raw input
+retention, background jobs, and
 multi-user authentication.
 
 Planning docs in `docs/` describe future questions and approval gates, not
@@ -574,8 +589,9 @@ The Phase 4B-B1 storage foundation and Phase 4B-B2 project persistence service
 facade remain internal infrastructure behind the Phase 4B-C2 CLI opt-in
 persistence commands, the Phase 4C-C1 Streamlit Custom upload metadata panel,
 and the Phase 4C-C2 local-records UX/parity hardening. These surfaces do not
-add project load/rerun behavior, durable generated snapshot management, copied
-raw inputs, backend/API behavior, report changes, or JSON/schema changes. Phase
+add automatic project load/rerun from saved inputs, durable generated snapshot
+management, copied raw inputs, backend/API behavior, report changes, or
+JSON/schema changes. Phase
 4B-D3 consolidates reviewer docs and does not approve source connectors,
 backend/API work, load/rerun, or any
 runtime implementation beyond separately approved slices.

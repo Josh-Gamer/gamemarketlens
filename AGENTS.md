@@ -228,6 +228,26 @@ scoring, acceptance scoring, dataset readiness scoring, backend/API runtime,
 schema changes, provider expansion, analyzer changes, Markdown report output
 changes, public JSON export changes, `evidence_audit` changes,
 `source_register` changes, accepted-evidence expansion, or tag actions.
+Phase 4C-C6 is limited to Streamlit Saved Custom Run Re-link / Rerun
+MVP. It may let the existing Streamlit Custom upload local project records panel
+select a saved completed Custom record, restore display-safe project context
+fields, and show saved C5 input review metadata as display-only review context
+before the user re-uploads / re-links the competitor CSV and player-feedback
+TXT/CSV. Rerun must use the existing Custom upload ingestion and
+`run_custom_analysis()` service path. It does not add automatic project
+load/rerun from saved inputs, CLI load/rerun, example-pack changes, full project
+management, generated Markdown or JSON snapshot retention, raw upload copying,
+full local file path retention/display, raw feedback excerpts, raw competitor
+CSV rows, source URLs as preview metadata, source candidates, candidate
+registries, review queues, assisted manual workbench runtime behavior, source
+collection, connectors, crawlers, URL fetching/validation, source freshness
+tracking, source scoring, upload diagnostics scoring, validation scoring,
+acceptance scoring, dataset readiness scoring, backend/API runtime,
+FastAPI/Docker, provider expansion, analyzer changes, Markdown report output
+changes, public JSON export changes, public JSON schema changes,
+`evidence_audit` changes, `source_register` changes, accepted-evidence
+expansion, or tag actions. Saved input review metadata must remain display-only
+and must not be treated as analysis input.
 
 ## Historical proposed MVP planning
 
@@ -2047,11 +2067,16 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 ## Current approved next slice
-Phase 4C-C5 is complete and pushed to `origin/main` as Completed Custom Run
-Review Metadata through implementation commit
-`1ef67c61265e714cb28dfb85b2695000074b0193`. No runtime implementation slice is
-currently approved after Phase 4C-C5 unless explicitly approved later. Source
-candidates are not accepted evidence.
+Phase 4C-C6 is the current approved runtime slice in this working tree as
+Streamlit Saved Custom Run Re-link / Rerun MVP. It adds a Streamlit-only
+re-link / re-upload entry point over the existing Custom upload local project
+records panel: a saved completed Custom record can restore display-safe
+title/context fields and show C5 input review metadata, but the user must
+re-upload / re-link the competitor CSV and player-feedback TXT/CSV before
+analysis can run again. No Git commit, merge, push, or tag action is recorded
+for this C6 local pass unless separately authorized later. No runtime
+implementation slice is currently approved after Phase 4C-C6 unless explicitly
+approved later. Source candidates are not accepted evidence.
 Accepted evidence still means normalized current-pipeline `cmp-*` / `fb-*`
 evidence. Human review state and workbench review decisions are not runtime
 enums, schema fields, UI states, database records, source scores, validation
@@ -2067,8 +2092,9 @@ optional project context, mock default, optional OpenAI competitor-summary only,
 Markdown/JSON schema `3c.3`, `analysis_trace`, `executive_snapshot`,
 `evidence_audit`, `source_register`, CLI C2 explicit-root custom-run
 persistence, C1 Streamlit explicit-root custom-run project records, C2
-local-records UX/parity hardening, and C5 display-safe completed-run input
-review metadata over those metadata-only local record surfaces.
+local-records UX/parity hardening, C5 display-safe completed-run input review
+metadata, and C6 Streamlit saved-record context restoration for re-link /
+re-upload reruns over those metadata-only local record surfaces.
 
 Future runtime or implementation work must be scoped and explicitly approved
 before code changes begin. Route 3 / D3 / 4C restrictions remain intact
@@ -2077,19 +2103,20 @@ boundary, the 4C-A4 docs-only reviewer/demo polish slice, the 4C-B0
 docs-only Source Intake / Evidence Review Layer decision checkpoint, the
 4C-B1 docs-only source-candidate lifecycle planning slice, the 4C-B2
 docs-only assisted manual source intake / review workbench planning slice,
-and the C1/C2 metadata-only persistence surfaces: do not add LangGraph,
-LangChain, LlamaIndex, vector databases, FastAPI, Docker, live scraping,
-crawler execution, source adapters, source connectors, SteamDB support,
-third-party source support, official Steam API support, SteamKit support, API
-key handling, SDK dependencies, network behavior, Steam API integration,
-source freshness tracking, URL fetching, URL validation, source credibility
-scoring, source ranking, production deployment, multi-user auth, background
-jobs, backend routes, concrete API endpoints, API request/response schemas,
-Streamlit load/rerun or full project management beyond C1/C2, CLI project
-load/rerun or full project management, copied raw input retention, generated
-export snapshot retention, input quality scoring, upload quality diagnostics,
-validation scoring, acceptance scoring, dataset readiness scoring, full
-strategy recommendations, GTM strategy, localization advice, market sizing,
-revenue forecasting, launch guidance, packet import, packet parsing, packet
-validation, provider expansion, analyzer changes, or other deferred
-capabilities. Keep the offline mock provider as the default.
+and the C1/C2/C5/C6 metadata-only and re-link / re-upload persistence surfaces:
+do not add LangGraph, LangChain, LlamaIndex, vector databases, FastAPI, Docker,
+live scraping, crawler execution, source adapters, source connectors, SteamDB
+support, third-party source support, official Steam API support, SteamKit
+support, API key handling, SDK dependencies, network behavior, Steam API
+integration, source freshness tracking, URL fetching, URL validation, source
+credibility scoring, source ranking, production deployment, multi-user auth,
+background jobs, backend routes, concrete API endpoints, API request/response
+schemas, automatic Streamlit load/rerun from saved inputs or full project
+management beyond C1/C6, CLI project load/rerun or full project management,
+copied raw input retention, generated export snapshot retention, input quality
+scoring, upload quality diagnostics, validation scoring, acceptance scoring,
+dataset readiness scoring, full strategy recommendations, GTM strategy,
+localization advice, market sizing, revenue forecasting, launch guidance,
+packet import, packet parsing, packet validation, provider expansion, analyzer
+changes, or other deferred capabilities. Keep the offline mock provider as the
+default.
