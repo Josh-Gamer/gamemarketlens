@@ -249,19 +249,33 @@ provider/analyzer expansion, schema change, later-slice approval, or tag action
 was added. `v0.5-portfolio-demo` still peels to
 `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-Phase 4C-C10A is implemented in the current feature branch as the backend-only
-custom preview / custom run wrapper. It adds `POST /api/custom/preview` and
-`POST /api/custom/run` to the existing local FastAPI app, using request-scoped
-multipart fields `title`, optional `target_market`, `platforms`, `genre`,
-`audience`, `business_question`, and fresh `competitors` / `feedback` uploads.
-Preview reuses `preview_custom_inputs()` and returns only display-safe review
-facts; custom run reuses `run_custom_analysis()` and returns the same Markdown,
-public JSON `3c.3` export object, run metadata, `analysis_trace`,
-`executive_snapshot`, `evidence_audit`, and `source_register` semantics as the
-existing export path. This handoff state does not claim merge or push status;
-the post-push status correction must record the true implementation commit,
-merge result, push result, and final remote state after those actions actually
-happen.
+Phase 4C-C10A is implemented and pushed on `main` as commit
+`8b1672fe94a052d23f802d60b474d45a95992891` after a fast-forward merge from branch
+`codex/phase-4c-c10a-backend-custom-analysis`. The first push advanced
+GitHub `main` from `7801fe42f1236afbfb7f9f7c786889a952473f30` to
+`8b1672fe94a052d23f802d60b474d45a95992891`; local `main`, local `origin/main`, and
+`git ls-remote origin refs/heads/main` all
+verified `8b1672fe94a052d23f802d60b474d45a95992891` immediately after that push.
+
+Phase 4C-C10A is the backend-only custom preview / custom run wrapper. It adds
+`POST /api/custom/preview` and `POST /api/custom/run` to the existing local
+FastAPI app, using request-scoped multipart fields `title`, optional
+`target_market`, `platforms`, `genre`, `audience`, `business_question`, and
+fresh `competitors` / `feedback` uploads. Preview reuses
+`preview_custom_inputs()` and returns only display-safe review facts; custom run
+reuses `run_custom_analysis()` and returns the same Markdown, public JSON
+`3c.3` export object, run metadata, `analysis_trace`, `executive_snapshot`,
+`evidence_audit`, and `source_register` semantics as the existing export path.
+
+Pre-merge verification passed targeted backend tests, broader related Python
+tests, API smoke checks, full ruff format/lint, mypy, full pytest (`188
+passed`), `git diff --check`, frontend typecheck, frontend tests (`10 passed`),
+and frontend build. Post-merge verification on `main` repeated ruff
+format/lint, mypy, full pytest (`188 passed`), `git diff --check`, frontend
+typecheck, frontend tests (`10 passed`), and frontend build. Sandboxed pytest
+and Vite/Vitest attempts hit known Windows temp/spawn permission limits and
+were rerun with the explicit approved outside-sandbox commands. Browser visual
+automation was not run.
 
 Phase 4C-C10A changes no public Markdown report shape and no public JSON export
 shape. JSON schema remains `3c.3`; mock remains default; OpenAI remains optional
@@ -1832,19 +1846,33 @@ expansion, analyzer expansion, accepted-evidence expansion, raw input retention,
 or tag action. `v0.5-portfolio-demo` was not moved and still peels to
 `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-Phase 4C-C10A is implemented in the current feature branch as the backend-only
-custom preview / custom run wrapper. It adds `POST /api/custom/preview` and
-`POST /api/custom/run` to the existing local FastAPI app, using request-scoped
-multipart fields `title`, optional `target_market`, `platforms`, `genre`,
-`audience`, `business_question`, and fresh `competitors` / `feedback` uploads.
-Preview reuses `preview_custom_inputs()` and returns only display-safe review
-facts; custom run reuses `run_custom_analysis()` and returns the same Markdown,
-public JSON `3c.3` export object, run metadata, `analysis_trace`,
-`executive_snapshot`, `evidence_audit`, and `source_register` semantics as the
-existing export path. This handoff state does not claim merge or push status;
-the post-push status correction must record the true implementation commit,
-merge result, push result, and final remote state after those actions actually
-happen.
+Phase 4C-C10A is implemented and pushed on `main` as commit
+`8b1672fe94a052d23f802d60b474d45a95992891` after a fast-forward merge from branch
+`codex/phase-4c-c10a-backend-custom-analysis`. The first push advanced
+GitHub `main` from `7801fe42f1236afbfb7f9f7c786889a952473f30` to
+`8b1672fe94a052d23f802d60b474d45a95992891`; local `main`, local `origin/main`, and
+`git ls-remote origin refs/heads/main` all
+verified `8b1672fe94a052d23f802d60b474d45a95992891` immediately after that push.
+
+Phase 4C-C10A is the backend-only custom preview / custom run wrapper. It adds
+`POST /api/custom/preview` and `POST /api/custom/run` to the existing local
+FastAPI app, using request-scoped multipart fields `title`, optional
+`target_market`, `platforms`, `genre`, `audience`, `business_question`, and
+fresh `competitors` / `feedback` uploads. Preview reuses
+`preview_custom_inputs()` and returns only display-safe review facts; custom run
+reuses `run_custom_analysis()` and returns the same Markdown, public JSON
+`3c.3` export object, run metadata, `analysis_trace`, `executive_snapshot`,
+`evidence_audit`, and `source_register` semantics as the existing export path.
+
+Pre-merge verification passed targeted backend tests, broader related Python
+tests, API smoke checks, full ruff format/lint, mypy, full pytest (`188
+passed`), `git diff --check`, frontend typecheck, frontend tests (`10 passed`),
+and frontend build. Post-merge verification on `main` repeated ruff
+format/lint, mypy, full pytest (`188 passed`), `git diff --check`, frontend
+typecheck, frontend tests (`10 passed`), and frontend build. Sandboxed pytest
+and Vite/Vitest attempts hit known Windows temp/spawn permission limits and
+were rerun with the explicit approved outside-sandbox commands. Browser visual
+automation was not run.
 
 Phase 4C-C10A changes no public Markdown report shape and no public JSON export
 shape. JSON schema remains `3c.3`; mock remains default; OpenAI remains optional
