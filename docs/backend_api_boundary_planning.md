@@ -46,6 +46,26 @@ generated clients, auth, Docker, deployment, source connectors, URL fetching,
 source scoring, provider expansion, analyzer changes, public export changes, or
 schema changes.
 
+
+## Phase 4C-C10A implementation note
+
+Phase 4C-C10A implements only backend-only custom preview and custom run
+operations after the C8/C9 examples subset: `POST /api/custom/preview` and
+`POST /api/custom/run`. Both paths accept fresh request-scoped multipart
+uploads for title/context, competitor CSV, and feedback TXT/CSV. Preview reuses
+the existing custom input preview/ingestion boundary and returns display-safe
+recognition facts without calling a provider, running analysis, saving records,
+or producing report/export output. Custom run reuses `run_custom_analysis()`
+and returns the existing Markdown plus public JSON export schema `3c.3` with
+safe run metadata and structured `analysis_trace`, `executive_snapshot`,
+`evidence_audit`, and `source_register`.
+
+Phase 4C-C10A does not implement React Custom Analysis integration, project
+records APIs, C6 re-link/rerun APIs, generated clients, run history, generated
+snapshot retention, raw upload retention, full local path retention/display,
+auth, Docker, deployment, source connectors, URL fetching, source scoring,
+provider expansion, analyzer changes, public export changes, or schema changes.
+
 ## Current runtime baseline
 
 The current runtime remains bounded, offline, and manually supplied:
@@ -67,11 +87,14 @@ The current runtime remains bounded, offline, and manually supplied:
   examples catalogue, and checked-in Hades/Trails example runs over the existing
   service path.
 - Phase 4C-C9 adds only the local React examples shell over those C8 paths.
+- Phase 4C-C10A adds only backend custom preview/run operations for fresh
+  multipart uploads over the existing preview and custom-analysis boundaries.
 
 The current runtime has no source collection, source connectors, crawlers, URL
 fetching/validation, source freshness tracking, source scoring, broader React
-runtime beyond the Phase 4C-C9 local examples shell, broader backend/API behavior
-beyond the Phase 4C-C8 local examples wrapper, deployment,
+runtime beyond the Phase 4C-C9 local examples shell, React Custom Analysis
+integration, broader backend/API behavior beyond the Phase 4C-C8 examples
+wrapper and Phase 4C-C10A backend custom operations, deployment,
 or schema change.
 
 ## Relationship to existing planning docs
@@ -83,16 +106,19 @@ wrapper question only.
 
 [`docs/backend_api_react_contract_boundary_planning.md`](backend_api_react_contract_boundary_planning.md)
 continues this planning line for Phase 4C-C7 by clarifying future React +
-TypeScript frontend and Python backend wrapper contract concepts. Phase 4C-C8 now implements only the examples catalogue and checked-in example-run
-subset as local MVP paths, and Phase 4C-C9 implements only a local React shell
-over that subset. Custom upload APIs, project records APIs, generated clients,
-deployment, generated snapshot retention, raw input retention, broader React
-runtime, and broader backend/API behavior remain unapproved.
+TypeScript frontend and Python backend wrapper contract concepts. Phase 4C-C8 now implements only the examples catalogue and checked-in
+example-run subset as local MVP paths, Phase 4C-C9 implements only a local
+React shell over that subset, and Phase 4C-C10A implements only backend custom
+preview/run multipart operations. React Custom Analysis integration, project
+records APIs, generated clients, deployment, generated snapshot retention, raw
+input retention, broader React runtime, and broader backend/API behavior remain
+unapproved.
 
 It follows Option D from
 [`docs/post_c3_persistence_productization_decision.md`](post_c3_persistence_productization_decision.md)
-as a docs-only planning path. Phase 4C-C8 is the only narrow runtime exception and
-stays separate from persistence implementation, source connectors, Docker, auth,
+as a docs-only planning path. Phase 4C-C8 and Phase 4C-C10A are the
+narrow local backend runtime exceptions and stay separate from persistence
+implementation, source connectors, Docker, auth,
 deployment, schema changes, and broader backend/API work.
 
 It does not unpause or expand source-intake planning from
@@ -101,8 +127,9 @@ Steam/store planning remains paused at the source connector pre-approval level.
 
 ## Service wrapper contract
 
-The Phase 4C-C8 local backend wrapper, the Phase 4C-C9 React shell, and any future broader backend/API should wrap
-existing service concepts, not duplicate analysis logic.
+The Phase 4C-C8/C10A local backend wrapper, the Phase 4C-C9 React shell, and
+any future broader backend/API should wrap existing service concepts, not
+duplicate analysis logic.
 
 The shared service boundary remains responsible for:
 
@@ -113,14 +140,16 @@ The shared service boundary remains responsible for:
 - Markdown report rendering;
 - JSON export assembly.
 
-Streamlit, the CLI, the Phase 4C-C8 local FastAPI wrapper, and the Phase 4C-C9 React shell are delivery layers.
+Streamlit, the CLI, the Phase 4C-C8/C10A local FastAPI wrapper, and the Phase
+4C-C9 React shell are delivery layers.
 Future API clients must not bypass citation validation, reinterpret source
 metadata as evidence, or construct alternate report/export behavior outside the
 shared service boundary.
 
-Beyond the Phase 4C-C8 local MVP paths, this section remains conceptual only. It defines
-no production routes, deployment contract, custom upload endpoints, project
-records endpoints, generated clients, or broader request/response schema.
+Beyond the Phase 4C-C8/C10A local MVP paths, this section remains conceptual
+only. It defines no production routes, deployment contract, React Custom
+Analysis integration, project records endpoints, generated clients, or broader
+request/response schema.
 
 ## Evidence and source-candidate boundary
 
@@ -160,11 +189,11 @@ designed separately before implementation.
 
 ## Schema and export impact
 
-Phase 4C-A3, Phase 4C-C8, and Phase 4C-C9 change no Markdown report shape and
-no public JSON export shape. The current JSON schema remains `3c.3`.
+Phase 4C-A3, Phase 4C-C8, Phase 4C-C9, and Phase 4C-C10A change no Markdown
+report shape and no public JSON export shape. The current JSON schema remains `3c.3`.
 
-Future API contracts beyond the Phase 4C-C8 examples wrapper require separate
-schema/export review if they affect public exports, evidence concepts, source
+Future API contracts beyond the Phase 4C-C8 examples wrapper and Phase 4C-C10A
+backend custom operations require separate schema/export review if they affect public exports, evidence concepts, source
 metadata, report sections, persistence records, or compatibility expectations.
 
 ## Testing readiness for future API implementation
@@ -175,29 +204,34 @@ unknown-ID errors, and proof that the backend uses the existing example registry
 and shared service path. Phase 4C-C9 adds frontend tests with mocked `fetch` for
 health success/failure, examples catalogue rendering, run success, warnings,
 errors, unknown-example handling, envelope separation, and absence of unapproved
-custom upload, project-records, run-history, or snapshot-retention UI.
+custom upload, project-records, run-history, or snapshot-retention UI. Phase
+4C-C10A adds offline backend tests for custom preview/run multipart operations,
+bounded upload handling, display-safe preview facts, shared-service reuse, safe
+error envelopes, provider/citation failure mapping, unchanged public export
+schema, and absence of persistence or frontend behavior.
 
-Future backend/API implementation beyond Phase 4C-C8/C9 would need offline tests before
-approval. Those tests should cover wrapper behavior over the shared service
+Future backend/API implementation beyond Phase 4C-C8/C9/C10A would need
+offline tests before approval. Those tests should cover wrapper behavior over the shared service
 boundary, citation validation before render/export, error and privacy
 boundaries, no live provider calls, no live source calls, and documentation
 review for changed behavior.
 
 ## Approval gate
 
-Future backend/API or React implementation beyond the Phase 4C-C8/C9 local examples wrapper requires
-separate explicit approval and a bounded scope. Approval must happen before
-adding broader React runtime, custom upload APIs, project records APIs, generated clients,
+Future backend/API or React implementation beyond the Phase 4C-C8 examples
+wrapper, Phase 4C-C9 React examples shell, and Phase 4C-C10A backend custom
+operations requires separate explicit approval and a bounded scope. Approval
+must happen before adding React Custom Analysis integration, project records
+APIs, generated clients,
 deployment behavior, source connector behavior, broader API contracts, or
 schema/export changes.
 
 ## Explicit non-goals
 
-Phase 4C-C8/C9 still do not add or approve:
+Phase 4C-C8/C9/C10A still do not add or approve:
 
 - Broader React runtime beyond the Phase 4C-C9 local examples shell.
-- Custom upload APIs.
-- Custom input preview APIs.
+- React Custom Analysis integration over the C10A backend custom endpoints.
 - Project records APIs.
 - C6 re-link / re-upload rerun APIs.
 - Run history.
@@ -222,5 +256,6 @@ Phase 4C-C8/C9 still do not add or approve:
 - JSON schema changes.
 - Provider behavior changes.
 - Analyzer behavior changes.
-- Runtime behavior changes beyond the Phase 4C-C8 backend wrapper and Phase 4C-C9 React examples shell.
+- Runtime behavior changes beyond the Phase 4C-C8 examples wrapper, Phase
+  4C-C9 React examples shell, and Phase 4C-C10A backend custom operations.
 - Tag creation, movement, deletion, recreation, or push.

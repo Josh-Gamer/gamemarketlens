@@ -5,8 +5,9 @@
 An evidence-backed game-market analysis MVP that demonstrates how bounded
 inputs, typed AI boundaries, display-safe Custom upload and CLI custom input
 preview, metadata-only completed-run review records with Streamlit re-link /
-re-upload context restoration, a local backend examples wrapper, a local React examples shell, deterministic
-analysis, an executive snapshot, recommendation candidates, structured
+re-upload context restoration, a local backend examples/custom wrapper, a local
+React examples shell, deterministic analysis, an executive snapshot,
+recommendation candidates, structured
 analysis-trace, evidence-audit, and source-register exports, optional competitor
 and feedback source metadata, and inspectable citations can support a practical
 research workflow while leaving a clear roadmap toward a fuller Game Market
@@ -46,15 +47,18 @@ references for future approved slices only.
   implementation. Phase 4C-B1 keeps source candidates separate from accepted
   evidence until reviewed and manually mapped into the current `cmp-*` / `fb-*`
   evidence path.
-- Backend/API after Phase 4C-A3 / Phase 4C-C7 / Phase 4C-C8 / Phase 4C-C9:
-  Phase 4C-A3 and Phase 4C-C7 established the service-wrapper and React/backend
-  contract boundary; Phase 4C-C8 implements only a local FastAPI examples
-  wrapper for health, examples catalogue, and Hades/Trails example runs over the
-  existing service path; Phase 4C-C9 implements only a local React shell over
-  those endpoints.
-- Backend/API + React boundary: Phase 4C-C9 adds only the local examples shell.
-  It does not add custom upload APIs, project records APIs, generated clients,
-  auth, deployment, source connectors, generated snapshot retention, raw input
+- Backend/API after Phase 4C-A3 / Phase 4C-C7 / Phase 4C-C8 / Phase 4C-C9 /
+  Phase 4C-C10A: Phase 4C-A3 and Phase 4C-C7 established the service-wrapper
+  and React/backend contract boundary; Phase 4C-C8 implements only a local
+  FastAPI examples wrapper for health, examples catalogue, and Hades/Trails
+  example runs over the existing service path; Phase 4C-C9 implements only a
+  local React shell over those example endpoints; Phase 4C-C10A implements only
+  backend custom preview/run multipart operations over the existing custom
+  preview and analysis boundaries.
+- Backend/API + React boundary: Phase 4C-C9 adds only the local examples shell
+  and does not call the C10A custom endpoints. C10A does not add React Custom
+  Analysis integration, project records APIs, generated clients, auth,
+  deployment, source connectors, generated snapshot retention, raw input
   retention, schema changes, provider expansion, analyzer changes, or a
   production API platform.
 - Codex usage: AI-assisted implementation under developer-defined product
@@ -67,8 +71,10 @@ references for future approved slices only.
   analysis job instead of a general chatbot.
 - Workflow design: users can compare the reproducible Hades demo and the
   offline Trails JRPG remake example pack from a Streamlit example selector,
-  named CLI example-pack commands, the Phase 4C-C8 local backend examples wrapper, or the Phase 4C-C9 React examples shell,
-  while bounded custom uploads provide starter
+  named CLI example-pack commands, the Phase 4C-C8 local backend examples
+  wrapper, or the Phase 4C-C9 React examples shell, while bounded custom
+  uploads can also use the Phase 4C-C10A backend-only preview/run wrapper and
+  provide starter
   templates for competitor CSV and feedback TXT/CSV, show factual input
   preview/review in Streamlit and through CLI `custom-preview`, keep optional
   project context, show display-safe input review metadata in completed local
@@ -113,17 +119,20 @@ references for future approved slices only.
   planning without changing runtime behavior or approving deferred capabilities,
   Phase 4C-C7 clarifies future React and backend wrapper contract boundaries,
   Phase 4C-C8 implements only the local backend examples wrapper over the existing
-  service, and Phase 4C-C9 implements only the local React examples shell without
-  adding custom upload APIs, project records APIs, retention, provider/analyzer
-  expansion, source connectors, or public export changes.
+  service, Phase 4C-C9 implements only the local React examples shell, and Phase
+  4C-C10A implements only backend custom preview/run operations without adding
+  React custom UI, project records APIs, retention, provider/analyzer expansion,
+  source connectors, or public export changes.
 
 ## Productization direction
 
 The current user-facing runtime remains bounded, offline, and manually supplied.
 The project is not locked permanently as a portfolio-only demo, but future source
 adapters, crawler architecture, source freshness tracking, broader persistence,
-backend/API separation beyond the Phase 4C-C8 local examples wrapper, broader React runtime beyond the Phase 4C-C9 examples shell, and
-production deployment require separate planning, architecture,
+backend/API separation beyond the Phase 4C-C8 examples wrapper and Phase
+4C-C10A backend custom operations, broader React runtime beyond the Phase
+4C-C9 examples shell, and production deployment require separate planning,
+architecture,
 compliance-boundary review, and bounded implementation approval before they
 become product behavior.
 
@@ -134,13 +143,15 @@ Detailed planning docs stay available for future approved deep dives; they do no
 approve collectors, Steam/SteamDB/API/SteamKit support, API key handling, SDK
 dependencies, network behavior, automatic Streamlit load/rerun from saved
 inputs or broader persistence, CLI load/rerun, backend/API runtime behavior
-beyond the Phase 4C-C8 local examples wrapper, broader React runtime beyond the Phase 4C-C9 examples shell, deployment, schema changes, or runtime
-implementation. Phase 4C-A3 records the service-wrapper boundary for possible
+beyond the Phase 4C-C8 examples wrapper and Phase 4C-C10A backend custom
+operations, broader React runtime beyond the Phase 4C-C9 examples shell,
+deployment, schema changes, or runtime implementation. Phase 4C-A3 records the service-wrapper boundary for possible
 backend/API work; Phase 4C-C7 records future React + TypeScript frontend and
 Python backend wrapper contract planning; Phase 4C-C8 implements only the local
 backend examples wrapper subset; Phase 4C-C9 implements only the local React
-examples shell over that subset; Phase 4C-A4 only clarifies reviewer/demo
-positioning over the current surface.
+examples shell over that subset; Phase 4C-C10A implements only backend custom
+preview/run operations over fresh uploads; Phase 4C-A4 only clarifies
+reviewer/demo positioning over the current surface.
 
 ## Key trade-off to explain
 
@@ -162,9 +173,10 @@ publishing and market research without turning the workflow into a generic
 chatbot. The Streamlit demo lets reviewers choose either bounded Hades sample
 data or a second offline Trails JRPG remake example pack without manual uploads,
 the CLI can list and run those same checked-in example packs by stable IDs, the
-Phase 4C-C8 local backend wrapper exposes the same checked-in examples through a
-safe response/error envelope, and the Phase 4C-C9 React shell displays that
-envelope through a local examples UI.
+Phase 4C-C8 local backend wrapper exposes the same checked-in examples
+through a safe response/error envelope, the Phase 4C-C9 React shell displays
+that envelope through a local examples UI, and the Phase 4C-C10A backend wrapper
+accepts fresh custom uploads for backend-only preview/run operations.
 Custom uploads still expose starter template downloads, a display-safe
 Streamlit input preview/review, CLI `custom-preview` input review, explicit
 competitor CSV plus feedback TXT/CSV file paths, and optional Streamlit saved
@@ -223,18 +235,21 @@ evidence IDs. They identify supported signals for further evaluation from the
 bounded input set. They are not GTM strategy, localization advice, market
 sizing, launch guidance, revenue forecasting, or representative market claims.
 
-### What do the Phase 4C-C8 backend wrapper and Phase 4C-C9 React shell prove?
+### What do the Phase 4C-C8/C10A backend wrapper and Phase 4C-C9 React shell prove?
 
 Phase 4C-C8 proves a narrow local backend delivery layer can wrap the existing
 example registry and shared analysis service without duplicating analysis logic.
 It exposes health, examples catalogue, and Hades/Trails example-run paths with a
-safe response/error envelope. Phase 4C-C9 proves a small React + TypeScript shell
-can consume only those endpoints and render backend health, example runs,
-warnings/errors, Markdown, JSON, run metadata, and structured result sections
-without becoming a broader product surface. They do not add custom upload APIs,
-project records APIs, generated clients, auth, deployment, generated snapshot
-retention, raw input retention, source connectors, schema changes, provider
-expansion, analyzer changes, or a production API platform.
+safe response/error envelope. Phase 4C-C10A proves that the same backend wrapper
+can accept fresh custom uploads for preview/run operations while still using the
+existing preview and custom-analysis boundaries. Phase 4C-C9 proves a small
+React + TypeScript shell can consume only the example endpoints and render
+backend health, example runs, warnings/errors, Markdown, JSON, run metadata, and
+structured result sections without becoming a broader product surface. They do
+not add React custom UI, project records APIs, generated clients, auth,
+deployment, generated snapshot retention, raw input retention, source
+connectors, schema changes, provider expansion, analyzer changes, or a
+production API platform.
 
 ### How should AI-assisted development ownership be explained?
 

@@ -1,13 +1,16 @@
-"""Local-only FastAPI wrapper over the existing example-pack service path."""
+"""Local-only FastAPI wrapper over the existing shared service paths."""
 
 from __future__ import annotations
 
 import json
-from typing import Any, Literal
+from collections.abc import Sequence
+from contextlib import suppress
+from dataclasses import dataclass
+from typing import Annotated, Any, Literal
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from game_market_intel.config import AppSettings, load_settings
 from game_market_intel.examples import (
@@ -16,15 +19,50 @@ from game_market_intel.examples import (
     get_example_pack_by_cli_id,
     run_example_pack_analysis,
 )
+from game_market_intel.ingestion import (
+    MAX_UPLOAD_BYTES,
+    CustomInputPreview,
+    preview_custom_inputs,
+)
 from game_market_intel.models import AnalysisResult
-from game_market_intel.services.analysis import AnalysisPipelineError
+from game_market_intel.services.analysis import (
+    AnalysisPipelineError,
+    run_custom_analysis,
+)
 
 type ErrorCategory = Literal[
     "unknown_example_id",
     "analysis_failed",
     "invalid_export",
+    "input_recognition",
+    "input_validation",
+    "upload_limit",
+    "project_context",
+    "provider_configuration",
+    "provider_execution",
+    "citation_validation",
     "unexpected_internal",
 ]
+
+
+@dataclass(frozen=True)
+class _UploadedBytes:
+    contents: bytes
+    filename: str
+
+
+@dataclass(frozen=True)
+class _CustomRequestFiles:
+    competitor: _UploadedBytes
+    feedback: _UploadedBytes
+
+
+@dataclass(frozen=True)
+class _ApiRequestError(Exception):
+    category: ErrorCategory
+    message: str
+    status_code: int
+    field: str | None = None
 
 
 class ApiWarning(BaseModel):
@@ -103,7 +141,7 @@ def _str_field(payload: dict[str, Any], field_name: str) -> str:
     return value
 
 
-def _run_data(example_pack: ExamplePack, result: AnalysisResult) -> dict[str, Any]:
+def _completed_run_data(result: AnalysisResult) -> dict[str, Any]:
     export_payload = _json_export_payload(result)
     provider_metadata = _dict_field(export_payload, "provider_metadata")
     analysis_trace = _dict_field(export_payload, "analysis_trace")
@@ -114,7 +152,6 @@ def _run_data(example_pack: ExamplePack, result: AnalysisResult) -> dict[str, An
     generated_at = _str_field(export_payload, "generated_at")
 
     return {
-        "example": _example_summary(example_pack),
         "rendered_markdown": result.markdown,
         "json_export": export_payload,
         "run_metadata": {
@@ -130,6 +167,301 @@ def _run_data(example_pack: ExamplePack, result: AnalysisResult) -> dict[str, An
         "evidence_audit": evidence_audit,
         "source_register": source_register,
     }
+
+
+def _run_data(example_pack: ExamplePack, result: AnalysisResult) -> dict[str, Any]:
+    return {
+        "example": _example_summary(example_pack),
+        **_completed_run_data(result),
+    }
+
+
+def _custom_run_data(result: AnalysisResult) -> dict[str, Any]:
+    return {
+        "operation": "custom_run",
+        **_completed_run_data(result),
+    }
+
+
+def _safe_upload_filename(upload: UploadFile, fallback: str) -> str:
+    raw_filename = upload.filename or ""
+    normalized = raw_filename.replace("\\", "/").rsplit("/", maxsplit=1)[-1]
+    display_name = " ".join(normalized.split())
+    return display_name or fallback
+
+
+def _source_metadata_status_for_competitors(preview: CustomInputPreview) -> str:
+    if preview.competitor_source_type_values_present:
+        return "Present"
+    if preview.competitor_source_type_column_present:
+        return "Column recognized; no values supplied"
+    return "Not supplied"
+
+
+def _source_metadata_status_for_feedback(preview: CustomInputPreview) -> str:
+    if preview.feedback_input_kind == "TXT":
+        return "Not applicable for TXT input"
+    if preview.feedback_source_metadata_values_present:
+        return "Present"
+    if preview.feedback_source_metadata_columns_recognized:
+        return "Columns recognized; no values supplied"
+    return "Not supplied"
+
+
+def _preview_data(preview: CustomInputPreview) -> dict[str, Any]:
+    context_fields = [
+        {
+            "label": field.label,
+            "value": field.value,
+            "supplied": field.supplied,
+        }
+        for field in preview.context_fields
+    ]
+    return {
+        "operation": "custom_preview",
+        "input_review": {
+            "project_title": preview.project_title,
+            "competitor": {
+                "display_label": preview.competitor_display_label,
+                "input_kind": preview.competitor_input_kind,
+                "record_count": preview.competitor_record_count,
+                "required_columns": {
+                    "present": list(preview.required_competitor_columns_recognized),
+                    "missing": list(preview.required_competitor_columns_missing),
+                },
+                "source_label_coverage": {
+                    "present_count": preview.competitor_source_label_count,
+                    "total_count": preview.competitor_record_count,
+                },
+                "source_metadata": {
+                    "source_type_column_present": (
+                        preview.competitor_source_type_column_present
+                    ),
+                    "source_type_values_present": (
+                        preview.competitor_source_type_values_present
+                    ),
+                    "status": _source_metadata_status_for_competitors(preview),
+                },
+            },
+            "feedback": {
+                "display_label": preview.feedback_display_label,
+                "input_kind": preview.feedback_input_kind,
+                "record_count": preview.feedback_record_count,
+                "source_label_coverage": {
+                    "present_count": preview.feedback_source_label_count,
+                    "total_count": preview.feedback_record_count,
+                },
+                "source_metadata": {
+                    "columns_recognized": list(
+                        preview.feedback_source_metadata_columns_recognized
+                    ),
+                    "values_present": preview.feedback_source_metadata_values_present,
+                    "status": _source_metadata_status_for_feedback(preview),
+                },
+            },
+            "context": {
+                "fields": context_fields,
+                "supplied_fields": [
+                    field["label"] for field in context_fields if field["supplied"]
+                ],
+                "missing_fields": [
+                    field["label"] for field in context_fields if not field["supplied"]
+                ],
+            },
+        },
+        "metadata": {
+            "upload_lifecycle": "request_scoped",
+            "analysis_executed": False,
+            "provider_called": False,
+            "persistence": "none",
+        },
+    }
+
+
+async def _close_uploads(uploads: Sequence[UploadFile | None]) -> None:
+    for upload in uploads:
+        if upload is not None:
+            with suppress(Exception):
+                await upload.close()
+
+
+async def _read_limited_upload(
+    upload: UploadFile,
+    *,
+    field: Literal["competitors", "feedback"],
+) -> _UploadedBytes:
+    contents = await upload.read(MAX_UPLOAD_BYTES + 1)
+    if len(contents) > MAX_UPLOAD_BYTES:
+        label = "Competitor file" if field == "competitors" else "Feedback file"
+        raise _ApiRequestError(
+            "upload_limit",
+            f"{label} exceeds the 1 MiB upload limit.",
+            status_code=413,
+            field=field,
+        )
+    return _UploadedBytes(
+        contents=contents,
+        filename=_safe_upload_filename(
+            upload,
+            "competitors.csv" if field == "competitors" else "player_feedback.txt",
+        ),
+    )
+
+
+async def _read_custom_request_files(
+    competitors: UploadFile | None,
+    feedback: UploadFile | None,
+) -> _CustomRequestFiles:
+    try:
+        if competitors is None:
+            raise _ApiRequestError(
+                "input_recognition",
+                "A competitor CSV upload is required.",
+                status_code=400,
+                field="competitors",
+            )
+        if feedback is None:
+            raise _ApiRequestError(
+                "input_recognition",
+                "A player-feedback TXT or CSV upload is required.",
+                status_code=400,
+                field="feedback",
+            )
+        competitor_upload = await _read_limited_upload(
+            competitors,
+            field="competitors",
+        )
+        feedback_upload = await _read_limited_upload(feedback, field="feedback")
+        return _CustomRequestFiles(
+            competitor=competitor_upload,
+            feedback=feedback_upload,
+        )
+    finally:
+        await _close_uploads((competitors, feedback))
+
+
+def _require_project_title(title: str | None) -> str:
+    if title is None or not title.strip():
+        raise _ApiRequestError(
+            "project_context",
+            "Project/game title is required for custom analysis.",
+            status_code=400,
+            field="title",
+        )
+    return title
+
+
+def _context_field_from_message(message: str) -> str | None:
+    lowered = message.lower()
+    if "target market" in lowered:
+        return "target_market"
+    if "platform" in lowered:
+        return "platforms"
+    if "genre" in lowered:
+        return "genre"
+    if "audience" in lowered:
+        return "audience"
+    if "business question" in lowered:
+        return "business_question"
+    return None
+
+
+def _upload_field_from_message(message: str) -> str | None:
+    lowered = message.lower()
+    if "competitor" in lowered:
+        return "competitors"
+    if "feedback" in lowered or "player-feedback" in lowered:
+        return "feedback"
+    return None
+
+
+def _api_error_from_value_error(exc: ValueError) -> _ApiRequestError:
+    message = str(exc)
+    if "Project/game title is required" in message:
+        return _ApiRequestError(
+            "project_context",
+            "Project/game title is required for custom analysis.",
+            status_code=400,
+            field="title",
+        )
+    if "character limit" in message:
+        return _ApiRequestError(
+            "project_context",
+            message,
+            status_code=400,
+            field=_context_field_from_message(message),
+        )
+    if "1 MiB upload limit" in message:
+        return _ApiRequestError(
+            "upload_limit",
+            message,
+            status_code=413,
+            field=_upload_field_from_message(message),
+        )
+    if "must be UTF-8 encoded" in message:
+        return _ApiRequestError(
+            "input_recognition",
+            message,
+            status_code=400,
+            field=_upload_field_from_message(message),
+        )
+    return _ApiRequestError(
+        "input_validation",
+        message,
+        status_code=400,
+        field=_upload_field_from_message(message),
+    )
+
+
+def _api_error_from_validation_error(_exc: ValidationError) -> _ApiRequestError:
+    return _ApiRequestError(
+        "input_validation",
+        "The submitted custom input could not be validated.",
+        status_code=400,
+    )
+
+
+def _api_error_from_pipeline_error(exc: AnalysisPipelineError) -> _ApiRequestError:
+    message = str(exc)
+    if "GMI_PROVIDER=openai requires" in message:
+        return _ApiRequestError(
+            "provider_configuration",
+            (
+                "The configured provider is unavailable. Check server-side "
+                "provider settings and rerun."
+            ),
+            status_code=500,
+        )
+    if "OpenAI" in message:
+        return _ApiRequestError(
+            "provider_execution",
+            ("The configured provider could not complete the competitor summary step."),
+            status_code=502,
+        )
+    if "unknown" in message.lower() and "evidence" in message.lower():
+        return _ApiRequestError(
+            "citation_validation",
+            "Citation validation failed; report and export output were not returned.",
+            status_code=500,
+        )
+    if "Evidence audit contained" in message:
+        return _ApiRequestError(
+            "citation_validation",
+            "Citation validation failed; report and export output were not returned.",
+            status_code=500,
+        )
+    return _ApiRequestError(
+        "input_validation",
+        message,
+        status_code=400,
+    )
+
+
+def _api_request_error_response(error: _ApiRequestError) -> JSONResponse:
+    return _json_response(
+        _error(error.category, error.message, field=error.field),
+        status_code=error.status_code,
+    )
 
 
 def create_app(settings: AppSettings | None = None) -> FastAPI:
@@ -163,7 +495,12 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             {
                 "status": "ok",
                 "runtime": "local-only",
-                "capabilities": ["examples_catalogue", "example_run"],
+                "capabilities": [
+                    "examples_catalogue",
+                    "example_run",
+                    "custom_preview",
+                    "custom_run",
+                ],
             }
         )
 
@@ -225,6 +562,88 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
                 _error(
                     "invalid_export",
                     "The selected example completed but returned an invalid export.",
+                ),
+                status_code=500,
+            )
+
+    @backend.post("/api/custom/preview", response_model=ApiEnvelope)
+    async def preview_custom(
+        title: Annotated[str | None, Form()] = None,
+        target_market: Annotated[str | None, Form()] = None,
+        platforms: Annotated[str | None, Form()] = None,
+        genre: Annotated[str | None, Form()] = None,
+        audience: Annotated[str | None, Form()] = None,
+        business_question: Annotated[str | None, Form()] = None,
+        competitors: Annotated[UploadFile | None, File()] = None,
+        feedback: Annotated[UploadFile | None, File()] = None,
+    ) -> JSONResponse | ApiEnvelope:
+        try:
+            request_title = _require_project_title(title)
+            request_files = await _read_custom_request_files(competitors, feedback)
+            preview = preview_custom_inputs(
+                project_title=request_title,
+                competitor_csv=request_files.competitor.contents,
+                competitor_filename=request_files.competitor.filename,
+                feedback_txt=request_files.feedback.contents,
+                feedback_filename=request_files.feedback.filename,
+                target_market=target_market,
+                platforms=platforms,
+                genre=genre,
+                audience=audience,
+                business_question=business_question,
+            )
+        except _ApiRequestError as exc:
+            return _api_request_error_response(exc)
+        except ValueError as exc:
+            return _api_request_error_response(_api_error_from_value_error(exc))
+        except ValidationError as exc:
+            return _api_request_error_response(_api_error_from_validation_error(exc))
+
+        return _success(_preview_data(preview))
+
+    @backend.post("/api/custom/run", response_model=ApiEnvelope)
+    async def run_custom(
+        title: Annotated[str | None, Form()] = None,
+        target_market: Annotated[str | None, Form()] = None,
+        platforms: Annotated[str | None, Form()] = None,
+        genre: Annotated[str | None, Form()] = None,
+        audience: Annotated[str | None, Form()] = None,
+        business_question: Annotated[str | None, Form()] = None,
+        competitors: Annotated[UploadFile | None, File()] = None,
+        feedback: Annotated[UploadFile | None, File()] = None,
+    ) -> JSONResponse | ApiEnvelope:
+        try:
+            request_title = _require_project_title(title)
+            request_files = await _read_custom_request_files(competitors, feedback)
+            result = run_custom_analysis(
+                project_title=request_title,
+                competitor_csv=request_files.competitor.contents,
+                competitor_filename=request_files.competitor.filename,
+                feedback_txt=request_files.feedback.contents,
+                feedback_filename=request_files.feedback.filename,
+                target_market=target_market,
+                platforms=platforms,
+                genre=genre,
+                audience=audience,
+                business_question=business_question,
+                settings=runtime_settings,
+            )
+        except _ApiRequestError as exc:
+            return _api_request_error_response(exc)
+        except ValueError as exc:
+            return _api_request_error_response(_api_error_from_value_error(exc))
+        except ValidationError as exc:
+            return _api_request_error_response(_api_error_from_validation_error(exc))
+        except AnalysisPipelineError as exc:
+            return _api_request_error_response(_api_error_from_pipeline_error(exc))
+
+        try:
+            return _success(_custom_run_data(result))
+        except (AnalysisPipelineError, json.JSONDecodeError):
+            return _json_response(
+                _error(
+                    "invalid_export",
+                    "The custom analysis completed but returned an invalid export.",
                 ),
                 status_code=500,
             )

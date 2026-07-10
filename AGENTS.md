@@ -309,6 +309,30 @@ analysis input. Accepted evidence remains normalized current-pipeline `cmp-*` /
 `evidence_audit` remains citation coverage. Mock remains the default; OpenAI
 remains optional and competitor-summary only for the existing provider boundary.
 
+Phase 4C-C10A is limited to the Backend Custom Preview + Custom Analysis Wrapper
+runtime slice. It adds exactly two local-only FastAPI operations over fresh
+multipart uploads: `POST /api/custom/preview` and `POST /api/custom/run`.
+The preview operation reuses the existing custom input preview / ingestion
+boundary to return display-safe factual input review facts and must not call a
+provider, run analysis, create evidence, write report/export files, persist
+records, create history, create snapshots, copy raw uploads, or return raw input
+content or source URLs as preview metadata. The run operation wraps the existing
+`run_custom_analysis()` shared service path for the current request's fresh
+competitor CSV, feedback TXT/CSV, title, and optional context; it returns the
+existing rendered Markdown, existing public JSON export object with schema
+`3c.3`, safe run/provider/schema metadata, and structured `analysis_trace`,
+`executive_snapshot`, `evidence_audit`, and `source_register` copied from the
+existing export path. C10A does not implement or approve React Custom Analysis
+integration, project records APIs, C6 re-link/rerun APIs, run history, generated
+clients, auth, Docker, deployment, source connectors, crawlers, URL
+fetching/validation, source freshness tracking, source scoring, generated
+Markdown/JSON snapshot retention, raw input retention, full local path
+retention/display, source candidates, candidate registries, review queues,
+provider expansion, analyzer changes, Markdown report output changes, public
+JSON export changes, public JSON schema changes, accepted-evidence expansion,
+C11/C12/C13 work, or tag actions. React remains limited to the C9 examples shell
+until a separate C10B slice is explicitly approved.
+
 ## Historical proposed MVP planning
 
 The MVP, architecture, dependency, and first-implementation sections below
@@ -2209,15 +2233,38 @@ API, project records API, C6 rerun API, run history, generated client,
 generated snapshot retention, auth, Docker, deployment, source connector,
 crawler, URL fetching/validation, source freshness tracking, source scoring,
 provider expansion, analyzer expansion, accepted-evidence expansion, raw input
-retention, or tag action. No C10, C11, C12, or C13 work is approved by this
-status correction. `v0.5-portfolio-demo` was not moved and still peels to
+retention, or tag action. `v0.5-portfolio-demo` was not moved and still peels to
 `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
+Phase 4C-C10A is implemented in the current feature branch as the backend-only
+custom preview / custom run wrapper. It adds `POST /api/custom/preview` and
+`POST /api/custom/run` to the existing local FastAPI app, using request-scoped
+multipart fields `title`, optional `target_market`, `platforms`, `genre`,
+`audience`, `business_question`, and fresh `competitors` / `feedback` uploads.
+Preview reuses `preview_custom_inputs()` and returns only display-safe review
+facts; custom run reuses `run_custom_analysis()` and returns the same Markdown,
+public JSON `3c.3` export object, run metadata, `analysis_trace`,
+`executive_snapshot`, `evidence_audit`, and `source_register` semantics as the
+existing export path. This implementation doc state does not claim merge or push
+status; the post-push status correction must record the true implementation
+commit, merge result, push result, and final remote state after those actions
+actually happen.
+
+Phase 4C-C10A changes no public Markdown report shape and no public JSON export
+shape. JSON schema remains `3c.3`; mock remains default; OpenAI remains optional
+and competitor-summary only. C10A adds no React Custom UI, project records API,
+C6 rerun API, run history, generated client, generated snapshot retention, auth,
+Docker, deployment, source connector, crawler, URL fetching/validation, source
+freshness tracking, source scoring, provider expansion, analyzer expansion,
+accepted-evidence expansion, raw input retention, or tag action. C10B, C11,
+C12, and C13 work remain unapproved.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
 Hades/Trails example packs, Phase 4C-C8 local examples backend wrapper, Phase
-4C-C9 local React examples shell, custom competitor CSV and feedback TXT/CSV,
-Streamlit Custom upload input preview/review, CLI
-`custom-preview` input review, optional project context, mock default, optional
+4C-C9 local React examples shell, Phase 4C-C10A backend custom preview/run
+operations, custom competitor CSV and feedback TXT/CSV, Streamlit Custom upload
+input preview/review, CLI `custom-preview` input review, optional project
+context, mock default, optional
 OpenAI competitor-summary only, Markdown/JSON schema `3c.3`, `analysis_trace`,
 `executive_snapshot`, `evidence_audit`, `source_register`, CLI C2 explicit-root
 custom-run persistence, C1 Streamlit explicit-root custom-run project records,
@@ -2233,11 +2280,12 @@ Evidence Review Layer decision checkpoint, the 4C-B1 docs-only source-candidate
 lifecycle planning slice, the 4C-B2 docs-only assisted manual source intake /
 review workbench planning slice, the 4C-C7 docs-only Backend API / React
 Frontend Contract Boundary Planning slice, the Phase 4C-C8 local examples
-wrapper, the Phase 4C-C9 local React examples shell, and the C1/C2/C5/C6
-metadata-only and re-link / re-upload persistence surfaces: do
-not add LangGraph, LangChain, LlamaIndex, vector databases, Docker, broader
-React runtime beyond the Phase 4C-C9 local examples shell, custom upload APIs,
-custom input preview APIs, project records APIs,
+wrapper, the Phase 4C-C9 local React examples shell, the Phase 4C-C10A
+backend custom preview/run operations, and the C1/C2/C5/C6 metadata-only and
+re-link / re-upload persistence surfaces: do not add LangGraph, LangChain,
+LlamaIndex, vector databases, Docker, broader React runtime beyond the Phase
+4C-C9 local examples shell, React Custom Analysis integration, project records
+APIs,
 C6 re-link/rerun APIs, run history, generated clients, live scraping, crawler
 execution, source adapters, source connectors, SteamDB support, third-party
 source support, official Steam API support, SteamKit support, API key handling,

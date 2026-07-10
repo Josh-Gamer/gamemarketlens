@@ -48,6 +48,26 @@ auth, Docker, deployment, source connectors, crawlers, URL fetching, source
 scoring, provider expansion, analyzer changes, public export changes, schema
 changes, or generated Markdown/JSON snapshot retention.
 
+
+## Phase 4C-C10A implementation note
+
+Phase 4C-C10A is the separately approved backend-only custom preview and custom
+analysis wrapper after C8/C9. It implements `POST /api/custom/preview` and
+`POST /api/custom/run` for fresh multipart uploads over the existing custom
+input preview helpers and `run_custom_analysis()` service path. Preview returns
+display-safe input review facts without analysis, provider calls, persistence,
+or report/export output. Custom run returns the same Markdown and public JSON
+export schema `3c.3` already produced by the service, plus safe run metadata
+and structured `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
+`source_register`.
+
+Phase 4C-C10A does not implement React Custom Analysis integration, project
+records APIs, C6 re-link/rerun APIs, run history, generated clients, auth,
+Docker, deployment, source connectors, crawlers, URL fetching, source scoring,
+provider expansion, analyzer changes, public export changes, schema changes,
+raw upload retention, generated Markdown/JSON snapshot retention, or frontend
+behavior.
+
 ## Current runtime baseline to preserve
 
 The current implemented baseline remains:
@@ -63,6 +83,8 @@ The current implemented baseline remains:
 - Phase 4C-C8 local FastAPI wrapper paths for health, examples catalogue, and checked-in
   Hades/Trails example runs over the existing shared service path.
 - Phase 4C-C9 local React shell over only those C8 paths.
+- Phase 4C-C10A backend-only custom preview/run paths over fresh multipart
+  uploads and the existing custom preview/analysis boundaries.
 - Mock default; optional OpenAI competitor-summary only.
 - Markdown/JSON export schema `3c.3`.
 - Structured `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
@@ -90,26 +112,31 @@ work surface than raw backend calls: users can see backend health, choose a
 checked-in example pack, run Hades or Trails through the C8 wrapper, inspect safe
 warnings/errors, view rendered Markdown and JSON result data, review key
 structured sections, and download the current in-memory Markdown/JSON response.
-Broader custom upload, project records, re-link/rerun, and history workflows
-remain future work requiring separate approval.
+The C10A backend custom operations extend that wrapper to fresh request-scoped
+custom uploads without adding React custom UI, project records, re-link/rerun,
+history, or retention workflows. Those broader workflows remain future work
+requiring separate approval.
 
-The C8 Python backend wrapper keeps delivery concerns separate from
-domain behavior. Its job would be to wrap the existing shared service concepts,
-not to create a second analysis path. The wrapper would preserve citation
-validation, mock-default offline behavior, the current JSON schema, and the
-same evidence-backed workflow that Streamlit and the CLI already use.
+The C8/C10A Python backend wrapper keeps delivery concerns separate from domain
+behavior. Its job is to wrap the existing shared service concepts, not to
+create a second analysis path. The wrapper preserves citation validation,
+mock-default offline behavior, the current JSON schema, and the same
+evidence-backed workflow that Streamlit and the CLI already use.
 
 ## Explicit non-goals and approval boundary
 
 C7 itself did not define or approve the broader items below. Phase 4C-C8 narrows only the
-local FastAPI examples-wrapper subset described above; the rest remains out of
-scope:
+local FastAPI examples-wrapper subset described above, and Phase 4C-C10A
+adds only backend custom preview/run operations; the rest remains out of scope:
 
-- Backend/API runtime behavior beyond the Phase 4C-C8 local examples wrapper.
+- Backend/API runtime behavior beyond the Phase 4C-C8 examples wrapper and
+  Phase 4C-C10A backend custom operations.
 - Broader React runtime behavior beyond the Phase 4C-C9 examples shell.
+- React Custom Analysis integration over the C10A backend custom endpoints.
 - Docker, auth, deployment, background jobs, or queues.
-- Concrete production routes, custom upload endpoints, project records endpoints,
-  status-code mapping, or broader framework-specific request handling.
+- Concrete production routes beyond the approved local endpoints, project
+  records endpoints, status-code mapping, or broader framework-specific request
+  handling.
 - Concrete production request/response schemas, Pydantic models, TypeScript
   interfaces, or generated clients.
 - Source collection, source connectors, crawlers, scraping, URL
@@ -129,8 +156,9 @@ coverage.
 
 ## Future React + TypeScript user flows
 
-Phase 4C-C9 implements only the example catalogue/run/result subset below. Future React work, if separately approved, should keep UI state separated by
-purpose:
+Phase 4C-C9 implements only the example catalogue/run/result subset below and
+does not call the C10A custom endpoints. Future React work, if separately
+approved, should keep UI state separated by purpose:
 
 - Example pack selector: lists checked-in examples and lets the user select a
   fixture-backed run path.
@@ -168,8 +196,8 @@ HTTP methods.
 | --- | --- | --- | --- | --- | --- |
 | Examples catalogue | Show available checked-in example packs. | Example registry. | Catalogue/filter controls only. | Return display-ready example summaries with safe metadata and no analysis result. | Implemented in Phase 4C-C8 as local MVP `GET /api/examples` and consumed by the C9 React shell; remains offline and fixture-backed; no source collection. |
 | Example run | Run a selected checked-in example pack. | Existing sample/custom analysis service path through example registry routing. | Example selection plus export preference signals. | Return completed analysis data, rendered outputs, safe run metadata, and safe warnings/errors. | Implemented in Phase 4C-C8 as local MVP `POST /api/examples/{example_id}/run` and consumed by the C9 React shell; uses mock-default behavior and the shared service; no second analysis path. |
-| Custom input preview | Recognize custom competitor CSV and feedback TXT/CSV before analysis. | Existing custom input preview and ingestion helpers. | Fresh uploaded file data plus optional project context. | Return factual display-safe input review facts and field-level errors. | Must not call a provider, write report files, save records, or treat preview facts as evidence. |
-| Custom analysis with file upload | Run a completed Custom analysis from fresh files. | Existing `run_custom_analysis()` service path. | Fresh competitor and feedback files plus title/context and explicit run options. | Return validated analysis result, Markdown/JSON output strings, safe trace metadata, and safe diagnostics. | Must preserve citation validation, mock default, JSON schema `3c.3`, and public export shape. |
+| Custom input preview | Recognize custom competitor CSV and feedback TXT/CSV before analysis. | Existing custom input preview and ingestion helpers. | Fresh uploaded file data plus optional project context. | Return factual display-safe input review facts and field-level errors. | Implemented in Phase 4C-C10A as local backend-only `POST /api/custom/preview`; must not call a provider, write report files, save records, retain uploads, or treat preview facts as evidence. |
+| Custom analysis with file upload | Run a completed Custom analysis from fresh files. | Existing `run_custom_analysis()` service path. | Fresh competitor and feedback files plus title/context. | Return validated analysis result, Markdown/JSON output strings, safe trace metadata, and safe diagnostics. | Implemented in Phase 4C-C10A as local backend-only `POST /api/custom/run`; preserves citation validation, mock default, JSON schema `3c.3`, and public export shape. |
 | Project records list/show/delete | Manage local display-safe metadata records. | `ProjectPersistenceService`. | Explicit storage-root selection and record identifiers managed by storage. | Return display-safe record summaries/details or deletion confirmation with safe errors. | Must not expose raw inputs, full paths, raw excerpts, generated snapshots, or analysis input from saved metadata. |
 | Saved-record context restore for React re-link / re-upload rerun | Let users start a rerun from saved context without saved raw inputs. | Existing C6 Streamlit context restoration concept over saved records. | Saved record identifier plus fresh replacement uploads when analysis is requested. | Return restored display-safe context and saved review metadata separately from fresh-upload review and analysis results. | Must require fresh competitor CSV and feedback TXT/CSV before rerun; saved metadata remains display-only. |
 | Markdown/JSON export/download | Let users download the current generated outputs. | Existing report renderer and JSON export assembly returned by analysis service. | Current completed analysis result reference in active interaction state. | Return downloadable Markdown/JSON output generated from the current result. | Must not imply durable generated snapshot retention unless separately approved. |
@@ -299,7 +327,10 @@ The future contract boundary must preserve the current evidence model:
 
 ## Future implementation test checklist
 
-A future implementation slice should include tests proving:
+A future implementation slice should include tests proving the relevant
+boundaries. Phase 4C-C8/C9/C10A now cover the examples wrapper, React examples
+shell, and backend custom preview/run subset; future slices should preserve and
+extend that coverage as needed:
 
 - The backend wrapper calls the existing shared service and does not create a
   second analysis path.
@@ -326,18 +357,19 @@ These are candidates only and approve nothing by themselves:
 | Backend wrapper spike over existing service | High-risk runtime | Phase 4C-C8 now proves this narrowly for examples catalogue and checked-in example runs. | Further backend wrapper scope still requires separate approval; no source connectors, no provider expansion, no schema change. |
 | React mock-client prototype using static fixtures | Low-to-medium, depending on scope | Lets UI state separation be evaluated before backend runtime. | Static fixtures only; no live backend, no analysis duplication. |
 | Backend runtime contract tests | Medium-to-high, depending on whether runtime exists | Proves wrapper behavior and privacy/error boundaries. | Requires approved backend runtime scope or fixture-only contract harness. |
-| Later broader FastAPI/API implementation | High-risk runtime | Could extend beyond the Phase 4C-C8 local examples wrapper. | Requires separate approval for custom uploads, project records, routes, errors, deployment implications, and tests. |
+| Later broader FastAPI/API implementation | High-risk runtime | Could extend beyond the Phase 4C-C8 local examples wrapper and Phase 4C-C10A backend custom operations. | Requires separate approval for React custom integration, project records, broader routes, errors, deployment implications, and tests. |
 | Later generated snapshot retention | Medium-risk runtime | Could support durable downloads/history. | Requires separate retention, privacy, storage, and export lifecycle approval. |
 | Later source connector/source intake runtime | High-risk runtime | Could move toward real research-agent behavior. | Requires separate compliance, source mapping, evidence, storage, and testing approval. |
 
-C7 itself was docs-only high-risk-boundary planning. Phase 4C-C8 is the narrow
-local backend wrapper runtime subset for examples only, and Phase 4C-C9 is the
-narrow local React shell over that subset. Future backend/API runtime beyond
-Phase 4C-C8/C9 remains high-risk runtime. Future broader React work is
+C7 itself was docs-only high-risk-boundary planning. Phase 4C-C8 is the
+narrow local backend wrapper runtime subset for examples, Phase 4C-C9 is the
+narrow local React shell over that subset, and Phase 4C-C10A is the
+backend-only custom preview/run subset. Future backend/API runtime beyond
+Phase 4C-C8/C9/C10A remains high-risk runtime. Future broader React work is
 low-to-high risk depending on whether it stays fixture/example-only or adds
-custom upload, project records, persistence, or new backend behavior. Future generated snapshot
-retention is medium-risk runtime. Future source connector / URL fetching /
-crawler work is high-risk runtime.
+custom upload, project records, persistence, or new backend behavior. Future
+generated snapshot retention is medium-risk runtime. Future source connector /
+URL fetching / crawler work is high-risk runtime.
 
 ## C7 acceptance checklist
 
@@ -361,5 +393,6 @@ crawler work is high-risk runtime.
   and source-candidate state.
 - Candidate next paths are framed as options requiring separate approval.
 - Authority docs and planning indexes link to this document while presenting only
-  the Phase 4C-C8 examples wrapper subset and Phase 4C-C9 local React shell as
-  implemented; broader React and broader backend/API behavior remain unimplemented.
+  the Phase 4C-C8 examples wrapper subset, Phase 4C-C9 local React shell, and
+  Phase 4C-C10A backend custom operations as implemented; broader React and
+  broader backend/API behavior remain unimplemented.

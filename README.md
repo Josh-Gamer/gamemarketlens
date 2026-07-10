@@ -28,11 +28,13 @@ performed.
   and `custom-preview` over the same analysis service and shared ingestion
   boundary.
 - A local-only FastAPI backend wrapper exposes health, examples catalogue,
-  and checked-in Hades/Trails example-run operations over the same example
-  registry and shared service path.
-- A local React + TypeScript shell under `frontend/` consumes only those C8
+  checked-in Hades/Trails example-run operations, and backend-only custom
+  preview/run operations for fresh multipart custom uploads over the same
+  preview, ingestion, and shared analysis boundaries.
+- A local React + TypeScript shell under `frontend/` consumes only the C8
   example endpoints for backend health, example discovery, example runs, safe
-  envelope inspection, Markdown/JSON viewing, and current-result downloads.
+  envelope inspection, Markdown/JSON viewing, and current-result downloads; it
+  does not call the C10A custom endpoints.
 - Custom runs accept competitor CSV plus player-feedback TXT or CSV, with
   optional source metadata and user-supplied project context fields.
 - Streamlit Custom upload mode and CLI `custom-preview` show display-safe input
@@ -59,11 +61,11 @@ performed.
 
 | Area | Current status |
 | --- | --- |
-| Current runtime | Offline Streamlit, CLI, local-only FastAPI examples wrapper, and narrow React examples shell over Hades, Trails, or bounded custom competitor and feedback inputs. |
+| Current runtime | Offline Streamlit, CLI, local-only FastAPI examples/custom wrapper, and narrow React examples shell over Hades, Trails, or bounded custom competitor and feedback inputs. |
 | Evidence contract | Stable `cmp-*` / `fb-*` IDs, citation validation, evidence audit, source register, and explicit `analysis/inference` labels. |
 | Narrow implemented boundary | Internal reference-only project storage/service plus explicit-root metadata persistence for completed custom runs in CLI and Streamlit Custom upload mode, including optional display-safe input review metadata and Streamlit-only saved context restoration for re-link / re-upload reruns. |
 | Planning-only context | Manual research packet docs, source-intake docs, source-candidate lifecycle / evidence review planning, assisted manual source intake / review workbench planning, source-family feasibility docs, acceptance framework, post-C3 persistence/productization checkpoint docs, and Phase 4C-A3 backend/API service-wrapper boundary planning. |
-| Explicit non-goals | No live scraping, source connectors, production deployment, broader React runtime beyond the Phase 4C-C9 examples shell, broader backend/API behavior beyond the Phase 4C-C8 local examples wrapper, automatic Streamlit load/rerun from saved inputs, CLI load/rerun, full project management, generated snapshot retention, copied raw input retention, source scoring, dataset readiness scoring, or schema change. |
+| Explicit non-goals | No live scraping, source connectors, production deployment, React Custom Analysis integration, broader React runtime beyond the Phase 4C-C9 examples shell, broader backend/API behavior beyond the Phase 4C-C8 examples wrapper and Phase 4C-C10A backend custom operations, project records APIs, automatic Streamlit load/rerun from saved inputs, CLI load/rerun, full project management, generated snapshot retention, copied raw input retention, source scoring, dataset readiness scoring, or schema change. |
 
 ## Portfolio snapshot
 
@@ -377,12 +379,22 @@ GET /api/health
 GET /api/examples
 POST /api/examples/hades/run
 POST /api/examples/trails-first-chapter/run
+POST /api/custom/preview
+POST /api/custom/run
 ```
 
-These paths are local development wrapper paths over the existing example
-registry and shared analysis service. They are not a production API contract and
-do not add custom upload APIs, project records APIs, run history, generated
-snapshot retention, source connectors, auth, or deployment.
+The example paths are local development wrapper paths over the existing example
+registry and shared analysis service. The custom paths are local-only multipart
+operations for fresh custom uploads: `POST /api/custom/preview` returns
+display-safe input review facts from the existing preview boundary, and
+`POST /api/custom/run` wraps `run_custom_analysis()` for the current request.
+Both require `title`, `competitors`, and `feedback`; optional text fields are
+`target_market`, `platforms`, `genre`, `audience`, and `business_question`. They
+do not accept storage roots, project IDs, saved run IDs, provider credentials,
+model parameters, or local file paths. They do not add project records APIs, run
+history, generated snapshot retention, copied raw upload retention, source
+connectors, auth, Docker, deployment, public Markdown changes, public JSON
+changes, or schema changes.
 
 For the Phase 4C-C9 local React shell, keep the backend running and start Vite
 from a second terminal:
@@ -397,8 +409,9 @@ Vite serves the shell at `http://127.0.0.1:5173` and proxies `/api` to
 `http://127.0.0.1:8000` by default. Set `VITE_GMI_BACKEND_ORIGIN` for a
 non-default backend origin, or `VITE_GMI_API_BASE` when serving a built frontend
 against an explicit API base. The React shell calls only `GET /api/health`,
-`GET /api/examples`, and `POST /api/examples/{example_id}/run`; it does not add
-custom upload APIs, project records APIs, run history, generated snapshot
+`GET /api/examples`, and `POST /api/examples/{example_id}/run`; it does not call
+`POST /api/custom/preview` or `POST /api/custom/run` and does not add React
+Custom Analysis UI, project records APIs, run history, generated snapshot
 retention, source connectors, generated clients, auth, Docker, or deployment.
 
 Keep **Example pack** selected and use the default **Hades bundled sample**, or
@@ -641,8 +654,10 @@ SteamKit support, API key handling, SDK dependencies, network behavior, URL
 fetching/validation, source freshness tracking, source scoring, input quality
 scoring, upload diagnostics, dataset readiness scoring, full strategy
 recommendations, GTM strategy, localization advice, market sizing, production
-deployment, broader React runtime beyond the Phase 4C-C9 examples shell, custom upload APIs, project records APIs, broader
-backend/API behavior beyond the Phase 4C-C8 local examples wrapper, automatic Streamlit
+deployment, broader React runtime beyond the Phase 4C-C9 examples shell, React
+Custom Analysis integration, project records APIs, broader backend/API behavior
+beyond the Phase 4C-C8 examples wrapper and Phase 4C-C10A backend custom
+operations, automatic Streamlit
 load/rerun from saved inputs, CLI load/rerun, full project management, generated
 snapshot retention, copied raw input retention, background jobs, and multi-user
 authentication.

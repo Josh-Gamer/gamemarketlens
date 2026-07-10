@@ -8,8 +8,9 @@ reviewer/demo/portfolio polish slice, the Phase 4C-C2 local-records UX parity
 hardening, the Phase 4C-C3 Custom upload input preview, the Phase 4C-C4 CLI
 custom input preview, the local Phase 4C-C5 completed-run input review
 metadata surface, the Phase 4C-C6 Streamlit re-link / re-upload rerun aid, and
-the Phase 4C-C8 local backend examples wrapper, and the Phase 4C-C9 local React
-examples shell. Later Phase 4C-B0/B1
+the Phase 4C-C8 local backend examples wrapper, the Phase 4C-C9 local React
+examples shell, and the Phase 4C-C10A backend-only custom preview/run wrapper.
+Later Phase 4C-B0/B1
 source-intake and source-candidate lifecycle planning remains docs-only;
 `v0.5-portfolio-demo` remains the latest tagged portfolio-ready release, not a
 new runtime capability.
@@ -59,12 +60,12 @@ new runtime capability.
    analysis. In CLI, use `custom --save-project --project-storage-root <path>`
    plus `projects list/show/delete`; CLI load/rerun is not implemented. Keep
    both outside the core demo path.
-8. Optionally run the Phase 4C-C8 local backend wrapper and the Phase 4C-C9
-   React shell to show backend health, the examples catalogue, and Hades/Trails
-   example results over the same safe envelope and service path. Do not present
-   this as a production API, custom upload API, project records API, run history,
-   source connector, generated snapshot retention, auth, Docker, or deployment
-   work.
+8. Optionally run the Phase 4C-C8/C10A local backend wrapper and the Phase
+   4C-C9 React shell to show backend health, the examples catalogue, Hades/Trails
+   example results, and backend-only custom preview/run operations over the same
+   safe envelope and service path. Do not present this as a production API,
+   React Custom Analysis UI, project records API, run history, source connector,
+   generated snapshot retention, auth, Docker, or deployment work.
 9. Optional appendix context: use the
    [source intake planning index](source_intake_planning_index.md), the
    [post-C3 persistence/productization decision checkpoint](post_c3_persistence_productization_decision.md),
@@ -158,12 +159,18 @@ GET /api/health
 GET /api/examples
 POST /api/examples/hades/run
 POST /api/examples/trails-first-chapter/run
+POST /api/custom/preview
+POST /api/custom/run
 ```
 
 The reviewer should notice that the catalogue returns safe example metadata only
 and example runs return a safe envelope with rendered Markdown, the existing JSON
 export object, and structured `analysis_trace`, `executive_snapshot`,
-`evidence_audit`, and `source_register` from the same export path.
+`evidence_audit`, and `source_register` from the same export path. The custom
+preview/run operations are backend-only multipart paths for fresh title/context,
+competitor CSV, and feedback TXT/CSV uploads; preview returns display-safe input
+review facts without analysis or provider calls, while custom run reuses
+`run_custom_analysis()` and the existing export contract.
 
 With the backend still running, the React shell can be started from another
 terminal:
@@ -176,9 +183,10 @@ npm run dev
 
 The React shell displays backend health, the returned Hades/Trails examples,
 run state, warnings/errors, Markdown, JSON, run metadata, and structured result
-sections from only the C8 endpoints. It is not a custom upload API, project
-records API, run history, generated snapshot retention, source connector, auth,
-Docker, deployment, generated client, or production API.
+sections from only the C8 example endpoints. It does not call the C10A custom
+endpoints and is not a React Custom Analysis UI, project records API, run
+history, generated snapshot retention, source connector, auth, Docker,
+deployment, generated client, or production API.
 
 ## Optional advanced local persistence path
 
@@ -208,8 +216,8 @@ source-candidate review. Delete removes storage-owned metadata records only, not
 original uploaded or CLI input files. Public Markdown and JSON exports remain
 isolated. This path does not add automatic Streamlit load/rerun from saved
 inputs, CLI load/rerun, full project management, broader backend/API behavior
-beyond the Phase 4C-C8 local examples wrapper, source connectors, deployment, or
-JSON/schema changes.
+beyond the Phase 4C-C8 examples wrapper and Phase 4C-C10A backend custom
+operations, source connectors, deployment, or JSON/schema changes.
 
 ## What the Markdown report demonstrates
 
@@ -256,20 +264,21 @@ recommendation candidates, or the executive snapshot.
 
 Do not describe the current project as a crawler, Steam integration, live
 research agent, source connector, production backend/API service, full API
-platform, custom upload API, project records API, broader React product surface,
-source scoring
-system, input diagnostics/scoring system, automatic Streamlit load/rerun tool,
-CLI load/rerun workflow, market sizing model, GTM strategy generator,
-localization advisor, launch guidance system, or revenue forecaster. Those
-capabilities are not implemented or approved by Phase 4C-C9.
+platform, React Custom Analysis UI, project records API, broader React product
+surface, source scoring system, input diagnostics/scoring system, automatic
+Streamlit load/rerun tool, CLI load/rerun workflow, market sizing model, GTM
+strategy generator, localization advisor, launch guidance system, or revenue
+forecaster. Those capabilities are not implemented or approved by Phase
+4C-C10A.
 
 ## What this project intentionally does not do
 
 The current demo does not include LangGraph, LangChain, LlamaIndex, a vector
 database, Docker, broader React runtime beyond the Phase 4C-C9 examples shell,
-custom upload APIs, project records APIs, broader backend/API runtime beyond the
-Phase 4C-C8 local examples wrapper, live scraping,
-source connectors, Steam support, source scoring, production deployment,
+React Custom Analysis integration, project records APIs, broader backend/API
+runtime beyond the Phase 4C-C8 examples wrapper and Phase 4C-C10A backend
+custom operations, live scraping, source connectors, Steam support, source
+scoring, production deployment,
 multi-user auth, background jobs, automatic Streamlit load/rerun from saved
 inputs, CLI project load/rerun, full project management, copied raw inputs,
 generated snapshots, input quality scoring, upload diagnostics, dataset
@@ -285,8 +294,9 @@ Detailed source-family, manual packet, acceptance, productionization, and
 local-persistence docs are deep-dive references only. They do not add packet
 import, source connectors, crawler execution, URL fetching/validation, source
 freshness tracking, source scoring, automatic Streamlit load/rerun from saved
-inputs, CLI load/rerun, broader backend/API behavior beyond the Phase 4C-C8 local
-examples wrapper, deployment, report output changes, or JSON/schema changes.
+inputs, CLI load/rerun, broader backend/API behavior beyond the Phase 4C-C8
+examples wrapper and Phase 4C-C10A backend custom operations, deployment,
+report output changes, or JSON/schema changes.
 
 Phase 4B-D3 is a docs-only Route 3 stop/consolidate slice. It reduces reviewer
 doc sprawl and freezes further source-intake and persistence planning expansion
