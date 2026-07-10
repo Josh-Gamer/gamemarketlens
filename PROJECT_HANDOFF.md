@@ -1708,7 +1708,7 @@ Completed milestones:
   pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-### Current status after Phase 4C-C8 push
+### Current status after Phase 4C-C8 push and local Phase 4C-C9 implementation
 Phase 4C-C7 is complete and pushed to `origin/main` as docs-only Backend
 API / React Frontend Contract Boundary Planning. Implementation commit
 `d1522fe6b915a8e35d3ed47922362ef84787b553` was fast-forward merged into
@@ -1745,9 +1745,35 @@ changes, or tag actions. At the time of this post-push status correction, local
 `d82d9de441cebdc2b4645f04c3e3f4d7543b4c87` before this status correction commit. No Phase 4C-C8
 tag was created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was
 not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+Phase 4C-C9 is implemented locally in this worktree as the React Shell over C8
+Backend MVP. It adds a minimal Vite React + TypeScript app under `frontend/`
+with a handwritten fetch client for only `GET /api/health`, `GET /api/examples`,
+and `POST /api/examples/{example_id}/run`. The shell displays backend health,
+the checked-in Hades/Trails examples catalogue, run state, safe envelope
+warnings/errors, rendered Markdown, the current public JSON export object, safe
+run/provider/schema metadata, and structured `analysis_trace`,
+`executive_snapshot`, `evidence_audit`, and `source_register`; optional Markdown
+and JSON downloads are client-side only from the current in-memory response.
+Frontend tests mock `fetch` and cover health success/failure, catalogue render,
+successful run rendering, warning/error envelopes, unknown-example API handling,
+out-of-scope UI absence, and envelope separation. This request did not authorize
+or perform commits, merges, pushes, status-correction follow-through, or tag
+actions, so C9 is not recorded here as pushed to `origin/main`.
+
+Phase 4C-C9 changes no backend endpoints, public Markdown report shape, public
+JSON export shape, JSON schema, provider behavior, analyzer behavior, accepted
+evidence semantics, `source_register` semantics, or `evidence_audit` semantics.
+JSON schema remains `3c.3`; mock remains default; OpenAI remains optional and
+competitor-summary only. C9 does not add custom upload APIs, custom input preview
+APIs, project records APIs, C6 re-link/rerun APIs, run history, generated
+clients, auth, Docker, deployment, source connectors, crawlers, URL
+fetching/validation, source freshness tracking, source scoring, generated
+Markdown/JSON snapshot retention, raw input retention, provider expansion,
+analyzer changes, accepted-evidence expansion, public export changes, or tag
+actions.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
-Hades/Trails example packs, Phase 4C-C8 local examples backend wrapper, custom competitor
+Hades/Trails example packs, Phase 4C-C8 local examples backend wrapper, Phase 4C-C9 local React examples shell, custom competitor
 CSV and feedback TXT/CSV, Streamlit Custom upload input preview/review, CLI
 `custom-preview` input review, optional project context, mock default, optional
 OpenAI competitor-summary only, Markdown/JSON schema `3c.3`, `analysis_trace`,
@@ -1763,9 +1789,9 @@ before code changes begin. Route 3 / D3 / 4C restrictions remain intact beyond
 docs-only reviewer/demo polish, 4C-B0 Source Intake / Evidence Review Layer
 decision checkpoint, 4C-B1 source-candidate lifecycle planning, 4C-B2 assisted
 manual source intake / review workbench planning, 4C-C7 Backend API / React
-Frontend Contract Boundary Planning, the Phase 4C-C8 local examples wrapper, and the
+Frontend Contract Boundary Planning, the Phase 4C-C8 local examples wrapper, the Phase 4C-C9 local React examples shell, and the
 C1/C2/C5/C6 metadata-only and re-link / re-upload persistence surfaces: do not
-add LangGraph, LangChain, LlamaIndex, vector databases, Docker, React runtime,
+add LangGraph, LangChain, LlamaIndex, vector databases, Docker, broader React runtime beyond the Phase 4C-C9 local examples shell,
 custom upload APIs, custom input preview APIs, project records APIs, C6
 re-link/rerun APIs, run history, generated clients, live scraping, crawler
 execution, source adapters, source connectors, SteamDB support, third-party
@@ -2112,9 +2138,10 @@ The repository does not currently implement:
 - live scraping or paid data integrations;
 - LangGraph, LangChain, or LlamaIndex;
 - a vector database or general-purpose RAG infrastructure;
-- React runtime, custom upload APIs, project records APIs, generated clients,
-  Docker, broader backend/API behavior beyond the Phase 4C-C8 local examples wrapper, or
-  production deployment;
+- broader React runtime beyond the Phase 4C-C9 local examples shell, custom upload
+  APIs, project records APIs, generated clients, Docker, broader backend/API
+  behavior beyond the Phase 4C-C8 local examples wrapper, or production
+  deployment;
 - background jobs, scheduling, or notifications;
 - multi-user authentication, roles, teams, or cloud synchronization.
 

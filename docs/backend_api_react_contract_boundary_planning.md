@@ -31,6 +31,23 @@ generated Markdown/JSON snapshot retention, raw input retention, auth, Docker,
 deployment, source connectors, crawlers, URL fetching, source scoring, provider
 expansion, analyzer changes, public export changes, or schema changes.
 
+## Phase 4C-C9 implementation note
+
+Phase 4C-C9 is the separately approved local React shell over the C8 backend
+subset. It implements a minimal Vite React + TypeScript app under `frontend/`
+that calls only the C8 health, examples catalogue, and checked-in example-run
+paths. It renders backend health, the returned Hades/Trails examples, run state,
+safe warnings/errors, rendered Markdown, the current public JSON export object,
+safe run/provider/schema metadata, structured `analysis_trace`,
+`executive_snapshot`, `evidence_audit`, and `source_register`, and optional
+client-side Markdown/JSON downloads from the current in-memory response.
+
+Phase 4C-C9 does not implement custom upload APIs, custom input preview APIs,
+project records APIs, C6 re-link/rerun APIs, run history, generated clients,
+auth, Docker, deployment, source connectors, crawlers, URL fetching, source
+scoring, provider expansion, analyzer changes, public export changes, schema
+changes, or generated Markdown/JSON snapshot retention.
+
 ## Current runtime baseline to preserve
 
 The current implemented baseline remains:
@@ -45,6 +62,7 @@ The current implemented baseline remains:
   `custom-preview`.
 - Phase 4C-C8 local FastAPI wrapper paths for health, examples catalogue, and checked-in
   Hades/Trails example runs over the existing shared service path.
+- Phase 4C-C9 local React shell over only those C8 paths.
 - Mock default; optional OpenAI competitor-summary only.
 - Markdown/JSON export schema `3c.3`.
 - Structured `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
@@ -67,13 +85,15 @@ The current implemented baseline remains:
 
 ## Product goal and user-facing purpose
 
-A future React frontend could make the product feel more like a focused work
-surface than a Streamlit demo: users could choose an example pack, upload custom
-inputs, review recognized input facts, run analysis, inspect evidence-backed
-results, manage display-safe local project records, re-link saved context with
-fresh uploads, and download outputs through clearer state separation.
+The Phase 4C-C9 React shell makes the C8 examples subset feel more like a focused
+work surface than raw backend calls: users can see backend health, choose a
+checked-in example pack, run Hades or Trails through the C8 wrapper, inspect safe
+warnings/errors, view rendered Markdown and JSON result data, review key
+structured sections, and download the current in-memory Markdown/JSON response.
+Broader custom upload, project records, re-link/rerun, and history workflows
+remain future work requiring separate approval.
 
-A future Python backend wrapper could keep delivery concerns separate from
+The C8 Python backend wrapper keeps delivery concerns separate from
 domain behavior. Its job would be to wrap the existing shared service concepts,
 not to create a second analysis path. The wrapper would preserve citation
 validation, mock-default offline behavior, the current JSON schema, and the
@@ -86,7 +106,7 @@ local FastAPI examples-wrapper subset described above; the rest remains out of
 scope:
 
 - Backend/API runtime behavior beyond the Phase 4C-C8 local examples wrapper.
-- React runtime behavior.
+- Broader React runtime behavior beyond the Phase 4C-C9 examples shell.
 - Docker, auth, deployment, background jobs, or queues.
 - Concrete production routes, custom upload endpoints, project records endpoints,
   status-code mapping, or broader framework-specific request handling.
@@ -109,7 +129,7 @@ coverage.
 
 ## Future React + TypeScript user flows
 
-Future React work, if separately approved, should keep UI state separated by
+Phase 4C-C9 implements only the example catalogue/run/result subset below. Future React work, if separately approved, should keep UI state separated by
 purpose:
 
 - Example pack selector: lists checked-in examples and lets the user select a
@@ -146,8 +166,8 @@ HTTP methods.
 
 | Operation family | User-facing purpose | Existing service concept to wrap | Payload category | Response envelope principle | Boundary and test expectations |
 | --- | --- | --- | --- | --- | --- |
-| Examples catalogue | Show available checked-in example packs. | Example registry. | Catalogue/filter controls only. | Return display-ready example summaries with safe metadata and no analysis result. | Implemented only in Phase 4C-C8 as local MVP `GET /api/examples`; remains offline and fixture-backed; no source collection. |
-| Example run | Run a selected checked-in example pack. | Existing sample/custom analysis service path through example registry routing. | Example selection plus export preference signals. | Return completed analysis data, rendered outputs, safe run metadata, and safe warnings/errors. | Implemented only in Phase 4C-C8 as local MVP `POST /api/examples/{example_id}/run`; uses mock-default behavior and the shared service; no second analysis path. |
+| Examples catalogue | Show available checked-in example packs. | Example registry. | Catalogue/filter controls only. | Return display-ready example summaries with safe metadata and no analysis result. | Implemented in Phase 4C-C8 as local MVP `GET /api/examples` and consumed by the C9 React shell; remains offline and fixture-backed; no source collection. |
+| Example run | Run a selected checked-in example pack. | Existing sample/custom analysis service path through example registry routing. | Example selection plus export preference signals. | Return completed analysis data, rendered outputs, safe run metadata, and safe warnings/errors. | Implemented in Phase 4C-C8 as local MVP `POST /api/examples/{example_id}/run` and consumed by the C9 React shell; uses mock-default behavior and the shared service; no second analysis path. |
 | Custom input preview | Recognize custom competitor CSV and feedback TXT/CSV before analysis. | Existing custom input preview and ingestion helpers. | Fresh uploaded file data plus optional project context. | Return factual display-safe input review facts and field-level errors. | Must not call a provider, write report files, save records, or treat preview facts as evidence. |
 | Custom analysis with file upload | Run a completed Custom analysis from fresh files. | Existing `run_custom_analysis()` service path. | Fresh competitor and feedback files plus title/context and explicit run options. | Return validated analysis result, Markdown/JSON output strings, safe trace metadata, and safe diagnostics. | Must preserve citation validation, mock default, JSON schema `3c.3`, and public export shape. |
 | Project records list/show/delete | Manage local display-safe metadata records. | `ProjectPersistenceService`. | Explicit storage-root selection and record identifiers managed by storage. | Return display-safe record summaries/details or deletion confirmation with safe errors. | Must not expose raw inputs, full paths, raw excerpts, generated snapshots, or analysis input from saved metadata. |
@@ -310,10 +330,12 @@ These are candidates only and approve nothing by themselves:
 | Later generated snapshot retention | Medium-risk runtime | Could support durable downloads/history. | Requires separate retention, privacy, storage, and export lifecycle approval. |
 | Later source connector/source intake runtime | High-risk runtime | Could move toward real research-agent behavior. | Requires separate compliance, source mapping, evidence, storage, and testing approval. |
 
-C7 itself was docs-only high-risk-boundary planning. Phase 4C-C8 is the narrow local
-backend wrapper runtime subset for examples only. Future backend/API runtime
-beyond Phase 4C-C8 remains high-risk runtime. A future React mock-client over static
-fixtures is low-to-medium risk depending on scope. Future generated snapshot
+C7 itself was docs-only high-risk-boundary planning. Phase 4C-C8 is the narrow
+local backend wrapper runtime subset for examples only, and Phase 4C-C9 is the
+narrow local React shell over that subset. Future backend/API runtime beyond
+Phase 4C-C8/C9 remains high-risk runtime. Future broader React work is
+low-to-high risk depending on whether it stays fixture/example-only or adds
+custom upload, project records, persistence, or new backend behavior. Future generated snapshot
 retention is medium-risk runtime. Future source connector / URL fetching /
 crawler work is high-risk runtime.
 
@@ -339,5 +361,5 @@ crawler work is high-risk runtime.
   and source-candidate state.
 - Candidate next paths are framed as options requiring separate approval.
 - Authority docs and planning indexes link to this document while presenting only
-  the Phase 4C-C8 examples wrapper subset as implemented; React and broader backend/API
-  behavior remain unimplemented.
+  the Phase 4C-C8 examples wrapper subset and Phase 4C-C9 local React shell as
+  implemented; broader React and broader backend/API behavior remain unimplemented.

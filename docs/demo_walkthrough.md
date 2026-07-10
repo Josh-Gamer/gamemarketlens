@@ -8,7 +8,8 @@ reviewer/demo/portfolio polish slice, the Phase 4C-C2 local-records UX parity
 hardening, the Phase 4C-C3 Custom upload input preview, the Phase 4C-C4 CLI
 custom input preview, the local Phase 4C-C5 completed-run input review
 metadata surface, the Phase 4C-C6 Streamlit re-link / re-upload rerun aid, and
-the Phase 4C-C8 local backend examples wrapper. Later Phase 4C-B0/B1
+the Phase 4C-C8 local backend examples wrapper, and the Phase 4C-C9 local React
+examples shell. Later Phase 4C-B0/B1
 source-intake and source-candidate lifecycle planning remains docs-only;
 `v0.5-portfolio-demo` remains the latest tagged portfolio-ready release, not a
 new runtime capability.
@@ -58,10 +59,12 @@ new runtime capability.
    analysis. In CLI, use `custom --save-project --project-storage-root <path>`
    plus `projects list/show/delete`; CLI load/rerun is not implemented. Keep
    both outside the core demo path.
-8. Optionally run the Phase 4C-C8 local backend wrapper and call `GET /api/examples` or
-   `POST /api/examples/hades/run` to show a safe envelope over the same example
-   registry and service path. Do not present it as React, production API,
-   custom upload API, project records API, source connector, or deployment work.
+8. Optionally run the Phase 4C-C8 local backend wrapper and the Phase 4C-C9
+   React shell to show backend health, the examples catalogue, and Hades/Trails
+   example results over the same safe envelope and service path. Do not present
+   this as a production API, custom upload API, project records API, run history,
+   source connector, generated snapshot retention, auth, Docker, or deployment
+   work.
 9. Optional appendix context: use the
    [source intake planning index](source_intake_planning_index.md), the
    [post-C3 persistence/productization decision checkpoint](post_c3_persistence_productization_decision.md),
@@ -138,10 +141,11 @@ presence, source-label coverage, and supplied/missing project context. It does
 not require `--markdown-out` or `--json-out`, does not write report files, does
 not save local project records, and does not call the provider.
 
-## Local backend wrapper path
+## Local backend and React examples-shell path
 
-The Phase 4C-C8 local backend wrapper is optional for reviewers who want to see a Python
-backend delivery layer over the existing examples. Run it locally with:
+The Phase 4C-C8 local backend wrapper and Phase 4C-C9 React shell are optional
+for reviewers who want to see a backend/frontend delivery layer over the existing
+checked-in examples. Run the backend locally with:
 
 ```powershell
 python -m uvicorn game_market_intel.api.app:app --reload
@@ -159,9 +163,22 @@ POST /api/examples/trails-first-chapter/run
 The reviewer should notice that the catalogue returns safe example metadata only
 and example runs return a safe envelope with rendered Markdown, the existing JSON
 export object, and structured `analysis_trace`, `executive_snapshot`,
-`evidence_audit`, and `source_register` from the same export path. This is not a
-React runtime, custom upload API, project records API, run history, generated
-snapshot retention, source connector, auth, deployment, or production API.
+`evidence_audit`, and `source_register` from the same export path.
+
+With the backend still running, the React shell can be started from another
+terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+The React shell displays backend health, the returned Hades/Trails examples,
+run state, warnings/errors, Markdown, JSON, run metadata, and structured result
+sections from only the C8 endpoints. It is not a custom upload API, project
+records API, run history, generated snapshot retention, source connector, auth,
+Docker, deployment, generated client, or production API.
 
 ## Optional advanced local persistence path
 
@@ -239,17 +256,19 @@ recommendation candidates, or the executive snapshot.
 
 Do not describe the current project as a crawler, Steam integration, live
 research agent, source connector, production backend/API service, full API
-platform, React app, custom upload API, project records API, source scoring
+platform, custom upload API, project records API, broader React product surface,
+source scoring
 system, input diagnostics/scoring system, automatic Streamlit load/rerun tool,
 CLI load/rerun workflow, market sizing model, GTM strategy generator,
 localization advisor, launch guidance system, or revenue forecaster. Those
-capabilities are not implemented or approved by Phase 4C-C8.
+capabilities are not implemented or approved by Phase 4C-C9.
 
 ## What this project intentionally does not do
 
 The current demo does not include LangGraph, LangChain, LlamaIndex, a vector
-database, Docker, React runtime, custom upload APIs, project records APIs,
-broader backend/API runtime beyond the Phase 4C-C8 local examples wrapper, live scraping,
+database, Docker, broader React runtime beyond the Phase 4C-C9 examples shell,
+custom upload APIs, project records APIs, broader backend/API runtime beyond the
+Phase 4C-C8 local examples wrapper, live scraping,
 source connectors, Steam support, source scoring, production deployment,
 multi-user auth, background jobs, automatic Streamlit load/rerun from saved
 inputs, CLI project load/rerun, full project management, copied raw inputs,
@@ -281,7 +300,8 @@ pre-approval slice is selected.
 - The engineering value is the explicit pipeline: typed contracts, provider
   boundary, citation validation, deterministic analyzers, and offline tests.
 - The demo is intentionally reproducible: reviewers can run Hades or Trails
-  from Streamlit, CLI, or the local backend wrapper without credentials.
+  from Streamlit, CLI, the local backend wrapper, or the React examples shell
+  without credentials.
 - The main trade-off is deliberate simplicity. The project validates the
   portfolio workflow before adding heavier frameworks, scraping, persistence,
   or production infrastructure.
@@ -319,7 +339,8 @@ Manual review checks:
   two surfaces. Streamlit saved context restore is re-link / re-upload only;
   neither surface implies automatic project load/rerun, copied raw inputs,
   generated snapshots, broader backend/API behavior beyond the Phase 4C-C8 local examples
-  wrapper, or schema changes.
+  wrapper, broader React runtime beyond the Phase 4C-C9 examples shell, or schema
+  changes.
 - The research packet format contract is described as planning/template-only,
   not as current packet import or runtime behavior.
 - `PROJECT_HANDOFF.md` and `AGENTS.md` keep planning slices separate from

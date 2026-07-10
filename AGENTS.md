@@ -285,6 +285,30 @@ schema changes, accepted-evidence expansion, or tag actions. Mock remains the
 default; OpenAI remains optional and competitor-summary only for the existing
 provider boundary.
 
+Phase 4C-C9 is limited to the React Shell over C8 Backend MVP. It adds a local
+React + TypeScript shell under `frontend/` that consumes only the existing C8
+backend endpoints: `GET /api/health`, `GET /api/examples`, and
+`POST /api/examples/{example_id}/run`. It may show backend health, the checked-in
+Hades/Trails examples catalogue, example run states, safe `data` / `warnings` /
+`errors` envelope messages, rendered Markdown, the current public JSON export
+object, safe run/provider/schema metadata, structured `analysis_trace`,
+`executive_snapshot`, `evidence_audit`, and `source_register`, plus client-side
+Markdown/JSON downloads from the current in-memory response only. It does not
+add or approve new backend endpoints, custom upload APIs, custom input preview
+APIs, project records APIs, C6 re-link / re-upload rerun APIs, run history,
+generated clients, auth, Docker, deployment, source connectors, crawlers, URL
+fetching/validation, source freshness tracking, source scoring, generated
+Markdown/JSON snapshot retention, raw input retention, full local path
+retention/display, source candidates, candidate registries, review queues,
+provider expansion, analyzer changes, Markdown report output changes, public
+JSON export changes, public JSON schema changes, accepted-evidence expansion, or
+tag actions. React must not duplicate analysis logic, reinterpret source
+metadata as evidence, or treat preview/local-record metadata as evidence or
+analysis input. Accepted evidence remains normalized current-pipeline `cmp-*` /
+`fb-*` evidence; `source_register` remains supplied source metadata grouping;
+`evidence_audit` remains citation coverage. Mock remains the default; OpenAI
+remains optional and competitor-summary only for the existing provider boundary.
+
 ## Historical proposed MVP planning
 
 The MVP, architecture, dependency, and first-implementation sections below
