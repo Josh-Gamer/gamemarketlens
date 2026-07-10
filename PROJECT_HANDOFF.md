@@ -233,6 +233,22 @@ competitor-summary only. At the time of this post-push status correction, local
 was created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was not
 moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+Phase 4C-C9 is complete and pushed to `origin/main` as the React Shell over C8
+Backend MVP. Implementation commit
+`7eb2b1ce077eacdc2c7a2a6392f5cc3041466b57` was fast-forward merged into
+`main` with merge result `Updating 3a8c803..7eb2b1c` / `Fast-forward`; first
+push result was `3a8c803..7eb2b1c main -> main`. It adds only the local React
+examples shell over the three C8 endpoints, with frontend typecheck, 10 tests,
+production build, Python static gates, full pytest (`170 passed, 1 warning`),
+and `git diff --check` passing before commit and again after merge. Browser
+visual automation was not run. Public Markdown/JSON exports remain unchanged;
+JSON schema remains `3c.3`; mock remains default; OpenAI remains optional and
+competitor-summary only. No backend endpoint, custom upload/project records API,
+run history, generated snapshot retention/client, source connector,
+provider/analyzer expansion, schema change, later-slice approval, or tag action
+was added. `v0.5-portfolio-demo` still peels to
+`cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
 ## Project goal
 Build a portfolio-grade and productizable game-market intelligence assistant
 that turns a small, traceable set of market and player inputs into a
@@ -1708,7 +1724,7 @@ Completed milestones:
   pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-### Current status after Phase 4C-C8 push and local Phase 4C-C9 implementation
+### Current status after Phase 4C-C9 first push
 Phase 4C-C7 is complete and pushed to `origin/main` as docs-only Backend
 API / React Frontend Contract Boundary Planning. Implementation commit
 `d1522fe6b915a8e35d3ed47922362ef84787b553` was fast-forward merged into
@@ -1745,32 +1761,54 @@ changes, or tag actions. At the time of this post-push status correction, local
 `d82d9de441cebdc2b4645f04c3e3f4d7543b4c87` before this status correction commit. No Phase 4C-C8
 tag was created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was
 not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
-Phase 4C-C9 is implemented locally in this worktree as the React Shell over C8
-Backend MVP. It adds a minimal Vite React + TypeScript app under `frontend/`
-with a handwritten fetch client for only `GET /api/health`, `GET /api/examples`,
-and `POST /api/examples/{example_id}/run`. The shell displays backend health,
-the checked-in Hades/Trails examples catalogue, run state, safe envelope
-warnings/errors, rendered Markdown, the current public JSON export object, safe
+
+Phase 4C-C9 is complete and pushed to `origin/main` as the React Shell over C8
+Backend MVP. Implementation commit:
+`7eb2b1ce077eacdc2c7a2a6392f5cc3041466b57` (`Add React shell over local
+examples backend`). Fast-forward merge result: `Updating 3a8c803..7eb2b1c` /
+`Fast-forward`. First push result: `3a8c803..7eb2b1c main -> main`. After the
+first push, local `main`, local `origin/main`, and remote `origin/main` all
+pointed to `7eb2b1ce077eacdc2c7a2a6392f5cc3041466b57` before this status
+correction commit.
+
+The shell is a minimal Vite React + TypeScript app under `frontend/` with a
+handwritten fetch client for only `GET /api/health`, `GET /api/examples`, and
+`POST /api/examples/{example_id}/run`. It displays backend health, the checked-in
+Hades/Trails examples catalogue, run state, safe envelope warnings/errors,
+rendered Markdown, the current public JSON export object, safe
 run/provider/schema metadata, and structured `analysis_trace`,
 `executive_snapshot`, `evidence_audit`, and `source_register`; optional Markdown
 and JSON downloads are client-side only from the current in-memory response.
 Frontend tests mock `fetch` and cover health success/failure, catalogue render,
 successful run rendering, warning/error envelopes, unknown-example API handling,
-out-of-scope UI absence, and envelope separation. This request did not authorize
-or perform commits, merges, pushes, status-correction follow-through, or tag
-actions, so C9 is not recorded here as pushed to `origin/main`.
+out-of-scope UI absence, and envelope separation.
 
-Phase 4C-C9 changes no backend endpoints, public Markdown report shape, public
+Pre-commit verification passed with frontend typecheck, `10 passed` frontend
+tests, the production frontend build, ruff format check, ruff lint, mypy,
+full pytest (`170 passed, 1 warning`), and `git diff --check`. The sandboxed
+Vitest and Vite build attempts hit `spawn EPERM`; outside-sandbox reruns
+passed. The sandboxed pytest attempt reached `111 passed` and `59 errors`
+because Windows denied the explicit basetemp and temporary-directory cleanup;
+the outside-sandbox rerun with `C:\tmp\gmi-pytest-c9-followthrough` passed.
+Post-merge verification on `main` again passed frontend typecheck, all 10
+frontend tests, the production build, ruff format check, ruff lint, mypy, full
+pytest with `C:\tmp\gmi-pytest-c9-post-merge` (`170 passed, 1 warning`), and
+`git diff --check`. The primary `main` venv was refreshed from declared
+dependencies after its first mypy attempt lacked FastAPI. Browser visual
+automation was not run.
+
+Phase 4C-C9 changes no backend endpoint, public Markdown report shape, public
 JSON export shape, JSON schema, provider behavior, analyzer behavior, accepted
 evidence semantics, `source_register` semantics, or `evidence_audit` semantics.
 JSON schema remains `3c.3`; mock remains default; OpenAI remains optional and
-competitor-summary only. C9 does not add custom upload APIs, custom input preview
-APIs, project records APIs, C6 re-link/rerun APIs, run history, generated
-clients, auth, Docker, deployment, source connectors, crawlers, URL
-fetching/validation, source freshness tracking, source scoring, generated
-Markdown/JSON snapshot retention, raw input retention, provider expansion,
-analyzer changes, accepted-evidence expansion, public export changes, or tag
-actions.
+competitor-summary only. C9 adds no custom upload API, custom input preview API,
+project records API, C6 rerun API, run history, generated client, generated
+snapshot retention, auth, Docker, deployment, source connector, crawler, URL
+fetching/validation, source freshness tracking, source scoring, provider
+expansion, analyzer expansion, accepted-evidence expansion, raw input retention,
+or tag action. No C10, C11, C12, or C13 work is approved by this status
+correction. `v0.5-portfolio-demo` was not moved and still peels to
+`cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
 Hades/Trails example packs, Phase 4C-C8 local examples backend wrapper, Phase 4C-C9 local React examples shell, custom competitor

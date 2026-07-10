@@ -2129,7 +2129,7 @@ Never move `v0.5-portfolio-demo` during ordinary follow-through.
   pushed; `v0.5-portfolio-demo` was not moved and still peels to
   `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-## Current status after Phase 4C-C8 push
+## Current status after Phase 4C-C9 first push
 Phase 4C-C7 is complete and pushed to `origin/main` as docs-only Backend
 API / React Frontend Contract Boundary Planning. Implementation commit
 `d1522fe6b915a8e35d3ed47922362ef84787b553` was fast-forward merged into
@@ -2167,9 +2167,56 @@ changes, or tag actions. At the time of this post-push status correction, local
 tag was created, moved, deleted, recreated, or pushed; `v0.5-portfolio-demo` was
 not moved and still peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
+Phase 4C-C9 is complete and pushed to `origin/main` as the React Shell over C8
+Backend MVP. Implementation commit:
+`7eb2b1ce077eacdc2c7a2a6392f5cc3041466b57` (`Add React shell over local
+examples backend`). Fast-forward merge result: `Updating 3a8c803..7eb2b1c` /
+`Fast-forward`. First push result: `3a8c803..7eb2b1c main -> main`. After the
+first push, local `main`, local `origin/main`, and remote `origin/main` all
+pointed to `7eb2b1ce077eacdc2c7a2a6392f5cc3041466b57` before this status
+correction commit.
+
+Phase 4C-C9 adds only the local Vite React + TypeScript shell under
+`frontend/` over `GET /api/health`, `GET /api/examples`, and
+`POST /api/examples/{example_id}/run`. It displays backend health, the
+checked-in Hades/Trails examples catalogue, run state, safe `data` /
+`warnings` / `errors` envelope messages, rendered Markdown, the current
+public JSON export object, safe run/provider/schema metadata,
+`analysis_trace`, `executive_snapshot`, `evidence_audit`, and
+`source_register`. Markdown/JSON downloads are client-side only from the
+current in-memory response.
+
+Pre-commit verification passed with frontend typecheck, `10 passed` frontend
+tests, the production frontend build, ruff format check, ruff lint, mypy,
+full pytest (`170 passed, 1 warning`), and `git diff --check`. The sandboxed
+Vitest and Vite build attempts hit `spawn EPERM`; outside-sandbox reruns
+passed. The sandboxed pytest attempt reached `111 passed` and `59 errors`
+because Windows denied the explicit basetemp and temporary-directory cleanup;
+the outside-sandbox rerun with `C:\tmp\gmi-pytest-c9-followthrough` passed.
+Post-merge verification on `main` again passed frontend typecheck, all 10
+frontend tests, the production build, ruff format check, ruff lint, mypy,
+full pytest with `C:\tmp\gmi-pytest-c9-post-merge` (`170 passed, 1 warning`),
+and `git diff --check`. The primary `main` venv was refreshed from declared
+dependencies after its first mypy attempt lacked FastAPI. Browser visual
+automation was not run.
+
+Phase 4C-C9 changes no backend endpoint, public Markdown report shape, public
+JSON export shape, JSON schema, provider behavior, analyzer behavior, accepted
+evidence semantics, `source_register` semantics, or `evidence_audit` semantics.
+JSON schema remains `3c.3`; mock remains default; OpenAI remains optional and
+competitor-summary only. C9 adds no custom upload API, custom input preview
+API, project records API, C6 rerun API, run history, generated client,
+generated snapshot retention, auth, Docker, deployment, source connector,
+crawler, URL fetching/validation, source freshness tracking, source scoring,
+provider expansion, analyzer expansion, accepted-evidence expansion, raw input
+retention, or tag action. No C10, C11, C12, or C13 work is approved by this
+status correction. `v0.5-portfolio-demo` was not moved and still peels to
+`cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
 Preserve the current runtime baseline: bounded offline manual inputs,
-Hades/Trails example packs, Phase 4C-C8 local examples backend wrapper, custom competitor
-CSV and feedback TXT/CSV, Streamlit Custom upload input preview/review, CLI
+Hades/Trails example packs, Phase 4C-C8 local examples backend wrapper, Phase
+4C-C9 local React examples shell, custom competitor CSV and feedback TXT/CSV,
+Streamlit Custom upload input preview/review, CLI
 `custom-preview` input review, optional project context, mock default, optional
 OpenAI competitor-summary only, Markdown/JSON schema `3c.3`, `analysis_trace`,
 `executive_snapshot`, `evidence_audit`, `source_register`, CLI C2 explicit-root
@@ -2185,10 +2232,12 @@ the 4C-A0/4C-A2 pre-approval path, the 4C-A3 backend/API planning boundary, the
 Evidence Review Layer decision checkpoint, the 4C-B1 docs-only source-candidate
 lifecycle planning slice, the 4C-B2 docs-only assisted manual source intake /
 review workbench planning slice, the 4C-C7 docs-only Backend API / React
-Frontend Contract Boundary Planning slice, the Phase 4C-C8 local examples wrapper, and
-the C1/C2/C5/C6 metadata-only and re-link / re-upload persistence surfaces: do
-not add LangGraph, LangChain, LlamaIndex, vector databases, Docker, React
-runtime, custom upload APIs, custom input preview APIs, project records APIs,
+Frontend Contract Boundary Planning slice, the Phase 4C-C8 local examples
+wrapper, the Phase 4C-C9 local React examples shell, and the C1/C2/C5/C6
+metadata-only and re-link / re-upload persistence surfaces: do
+not add LangGraph, LangChain, LlamaIndex, vector databases, Docker, broader
+React runtime beyond the Phase 4C-C9 local examples shell, custom upload APIs,
+custom input preview APIs, project records APIs,
 C6 re-link/rerun APIs, run history, generated clients, live scraping, crawler
 execution, source adapters, source connectors, SteamDB support, third-party
 source support, official Steam API support, SteamKit support, API key handling,
