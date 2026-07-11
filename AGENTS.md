@@ -2244,6 +2244,23 @@ GitHub `main` from `7801fe42f1236afbfb7f9f7c786889a952473f30` to
 `git ls-remote origin refs/heads/main` all
 verified `8b1672fe94a052d23f802d60b474d45a95992891` immediately after that push.
 
+Phase 4C-C10A post-completion authority wording correction is commit
+`2da74cbf4b98b5762ed54a4e6d402b1f303f4501` (`Correct C10A authority wording`).
+It was fast-forward merged from the same C10A branch into `main` and pushed to
+`origin/main`; the first correction push advanced GitHub `main` from
+`ef5addf2568be86c606329168b2b907b7673025f` to
+`2da74cbf4b98b5762ed54a4e6d402b1f303f4501`. Immediately after that push,
+local `main`, local `origin/main`, and `git ls-remote origin refs/heads/main`
+all verified `2da74cbf4b98b5762ed54a4e6d402b1f303f4501`.
+
+That correction commit changed only `README.md` and `PROJECT_HANDOFF.md` to
+align authority wording with the true Sources state: C8 remains the examples
+backend wrapper, C9 React still consumes only the C8 examples endpoints, and
+C10A is backend-only custom multipart preview/run. It changed no source, tests,
+dependencies, frontend code, runtime behavior, schema/export shape, provider
+behavior, analyzer behavior, evidence semantics, or tags. C10B / React Custom
+Analysis remains unimplemented and unapproved.
+
 Phase 4C-C10A is the backend-only custom preview / custom run wrapper. It adds
 `POST /api/custom/preview` and `POST /api/custom/run` to the existing local
 FastAPI app, using request-scoped multipart fields `title`, optional
