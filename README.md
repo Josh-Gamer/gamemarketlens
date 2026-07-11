@@ -85,9 +85,11 @@ performed.
 - **Delivery discipline:** mock mode works without credentials; optional OpenAI
   is limited to competitor summaries; automated tests stay offline.
 - **Product direction:** the project is not locked permanently as a
-  portfolio-only demo, but source collection, broader persistence, broader backend/API
-  behavior beyond the Phase 4C-C8 local examples wrapper, broader React runtime beyond the Phase 4C-C9 examples shell, and deployment
-  remain roadmap topics until separately approved. Use
+  portfolio-only demo, but source collection, broader persistence, broader
+  backend/API behavior beyond the Phase 4C-C8 examples wrapper and Phase
+  4C-C10A backend custom operations, broader React runtime beyond the Phase
+  4C-C9 examples shell, and deployment remain roadmap topics until separately
+  approved. Use
   [docs/source_intake_planning_index.md](docs/source_intake_planning_index.md)
   as the compact source-intake entry point,
   [docs/source_candidate_lifecycle_evidence_review_planning.md](docs/source_candidate_lifecycle_evidence_review_planning.md)
@@ -97,11 +99,14 @@ performed.
   [docs/post_c3_persistence_productization_decision.md](docs/post_c3_persistence_productization_decision.md)
   as the compact persistence/productization checkpoint,
   [docs/backend_api_boundary_planning.md](docs/backend_api_boundary_planning.md)
-  as the backend/API boundary planning note now superseded only by the narrow
-  Phase 4C-C8 local examples wrapper, and
+  as the backend/API boundary planning note now narrowly implemented by the
+  Phase 4C-C8 examples wrapper and Phase 4C-C10A backend custom operations,
+  and
   [docs/backend_api_react_contract_boundary_planning.md](docs/backend_api_react_contract_boundary_planning.md)
   as the future React/backend contract boundary note now implemented only for
-  the Phase 4C-C8/C9 examples catalogue and example-run subset. Phase 4C-B1
+  the Phase 4C-C8 examples backend subset, Phase 4C-C9 React examples shell,
+  and Phase 4C-C10A backend custom operations; React Custom Analysis remains
+  future separately approved work. Phase 4C-B1
   clarifies that
   source candidates are not accepted evidence, and Phase 4C-B2 keeps assisted
   manual workbench planning outside runtime behavior; neither implements source
@@ -194,17 +199,19 @@ of the main demo path. Start with compact indexes before opening deep dives:
   and what remains unapproved.
 - Backend/API boundary planning starts at
   [docs/backend_api_boundary_planning.md](docs/backend_api_boundary_planning.md).
-  It documents the service-wrapper boundary that Phase 4C-C8 now applies only to a
-  local examples catalogue and checked-in example-run wrapper; broader API
-  operations, deployment, and production behavior remain unapproved.
+  It documents the service-wrapper boundary now narrowly implemented by the
+  Phase 4C-C8 examples wrapper and Phase 4C-C10A backend custom operations;
+  React Custom Analysis, project records APIs, broader API operations,
+  deployment, and production behavior remain unapproved.
 - Backend API / React contract planning continues at
   [docs/backend_api_react_contract_boundary_planning.md](docs/backend_api_react_contract_boundary_planning.md).
   It clarifies future operation families, payload categories, response envelope
   principles, error taxonomy, and retention boundaries. Phase 4C-C8 implements
-  only the examples catalogue and example-run subset as local MVP paths, and
-  Phase 4C-C9 implements only a local React shell over those endpoints; custom
-  upload APIs, project-record APIs, generated clients, deployment, broader React
-  runtime, and broader backend/API behavior remain unapproved.
+  the examples catalogue and example-run subset as local MVP paths, Phase
+  4C-C9 implements only a local React shell over those endpoints, and Phase
+  4C-C10A implements backend-only custom preview/run operations; React Custom
+  Analysis integration, project-record APIs, generated clients, deployment,
+  broader React runtime, and broader backend/API behavior remain unapproved.
 - Manual research packet planning remains optional context for human-prepared
   source notes and review discipline. It is not packet import, packet parsing,
   source collection, scoring, diagnostics, or runtime behavior.
@@ -215,11 +222,11 @@ The current runtime remains a bounded, offline, manually supplied input workflow
 The longer-term product direction is to evolve toward a real Game Market
 Intelligence / Research Agent without weakening the current evidence contract.
 Future source adapters, crawler architecture, source freshness tracking, broader
-project persistence, backend/API separation beyond the Phase 4C-C8 local examples
-wrapper, broader React runtime beyond the Phase 4C-C9 examples shell, and
-production deployment require separate planning,
-architecture, compliance-boundary review, and explicit slice approval before
-they become product behavior.
+project persistence, backend/API separation beyond the Phase 4C-C8 examples
+wrapper and Phase 4C-C10A backend custom operations, broader React runtime
+beyond the Phase 4C-C9 examples shell, and production deployment require
+separate planning, architecture, compliance-boundary review, and explicit slice
+approval before they become product behavior.
 
 Phase 4C-A3 is docs-only backend/API boundary planning. It records that any
 future backend/API should wrap existing shared service concepts. Phase 4C-C7 is
@@ -227,10 +234,12 @@ docs-only Backend API / React Frontend Contract Boundary Planning. Phase 4C-C8
 now implements only the local FastAPI wrapper subset for health, examples
 catalogue, and checked-in Hades/Trails example runs over the existing service
 path. Phase 4C-C9 adds only a local React examples shell over those endpoints.
-Custom upload APIs, project records APIs, generated clients, auth, Docker,
-deployment, source connectors, schema changes, generated snapshot retention, raw
-input retention, broader React runtime, and broader backend/API behavior remain
-unapproved. Phase 4C-A4 is docs-only reviewer/demo/portfolio polish after that
+Phase 4C-C10A adds backend-only custom preview/run operations over fresh
+request-scoped uploads. React Custom Analysis integration, project records APIs,
+generated clients, auth, Docker, deployment, source connectors, schema changes,
+generated snapshot retention, raw input retention, broader React runtime, and
+broader backend/API behavior remain unapproved. Phase 4C-A4 is docs-only
+reviewer/demo/portfolio polish after that
 A3 boundary; it clarifies the current demo narrative without changing runtime
 behavior or approving deferred capabilities.
 
@@ -680,7 +689,8 @@ facade remain internal infrastructure behind the Phase 4B-C2 CLI opt-in
 persistence commands, the Phase 4C-C1 Streamlit Custom upload metadata panel,
 and the Phase 4C-C2 local-records UX/parity hardening. These surfaces do not
 add automatic project load/rerun from saved inputs, durable generated snapshot
-management, copied raw inputs, broader backend/API behavior beyond the Phase 4C-C8 local examples wrapper, report
+management, copied raw inputs, broader backend/API behavior beyond the Phase
+4C-C8 examples wrapper and Phase 4C-C10A backend custom operations, report
 changes, or JSON/schema changes. Phase
 4B-D3 consolidates reviewer docs and does not approve source connectors,
 backend/API work, load/rerun, or any

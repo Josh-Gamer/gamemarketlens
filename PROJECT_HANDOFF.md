@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-10
+Last updated: 2026-07-11
 
 ## Purpose and authority
 
@@ -2255,10 +2255,11 @@ The repository does not currently implement:
 - live scraping or paid data integrations;
 - LangGraph, LangChain, or LlamaIndex;
 - a vector database or general-purpose RAG infrastructure;
-- broader React runtime beyond the Phase 4C-C9 local examples shell, custom upload
-  APIs, project records APIs, generated clients, Docker, broader backend/API
-  behavior beyond the Phase 4C-C8 local examples wrapper, or production
-  deployment;
+- broader React runtime beyond the Phase 4C-C9 local examples shell, React
+  Custom Analysis integration over the C10A custom endpoints, project records
+  APIs, generated clients, Docker, broader backend/API behavior beyond the
+  Phase 4C-C8 examples wrapper and Phase 4C-C10A backend custom operations, or
+  production deployment;
 - background jobs, scheduling, or notifications;
 - multi-user authentication, roles, teams, or cloud synchronization.
 
@@ -2269,9 +2270,10 @@ Do not describe proposed or deferred items as current capabilities.
 - `README.md`: public project overview, demo, setup, CLI usage, provider modes,
   and scope.
 - `docs/architecture.md`: current runtime workflow, CLI example-pack routing,
-  Phase 4C-C8 local backend examples-wrapper routing, custom context handling,
-  recommendation candidates, executive snapshot, structured evidence audit
-  export, and module boundaries.
+  Phase 4C-C8 local backend examples-wrapper routing, Phase 4C-C10A custom
+  preview/run backend routing, Phase 4C-C9 React examples-shell boundary,
+  custom context handling, recommendation candidates, executive snapshot,
+  structured evidence audit export, and module boundaries.
 - `docs/sample_report.md`: canonical default-mock Markdown output example with
   the user-supplied project context section, executive snapshot, recommendation
   candidates, and evidence audit.
@@ -2307,9 +2309,15 @@ Do not describe proposed or deferred items as current capabilities.
   runtime behavior.
 - `docs/backend_api_boundary_planning.md`: Phase 4C-A3 backend/API boundary
   planning context for a possible service wrapper over shared service concepts;
-  Phase 4C-C8 now implements only the local examples wrapper subset, not React, custom
-  upload APIs, project records APIs, generated clients, source connectors,
-  deployment, schema changes, or broader backend/API behavior.
+  it is now narrowly implemented by the Phase 4C-C8 examples wrapper and Phase
+  4C-C10A backend custom operations. React Custom Analysis, project records APIs,
+  generated clients, source connectors, deployment, schema changes, and broader
+  backend/API behavior remain unapproved.
+- `docs/backend_api_react_contract_boundary_planning.md`: Phase 4C-C7 React /
+  backend contract planning context; Phase 4C-C8 implements the examples
+  backend subset, Phase 4C-C9 implements only the React examples shell, and
+  Phase 4C-C10A implements backend-only custom operations. Phase 4C-C10B React
+  Custom Analysis integration remains unimplemented and unapproved.
 - `docs/local_project_persistence_planning.md`: Phase 4B-A2 docs-only local
   single-user project persistence planning context, not by itself Streamlit/CLI
   project persistence, project save/load behavior, project management UX,
