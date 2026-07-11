@@ -32,6 +32,10 @@ from game_market_intel.models import (
 _EVIDENCE_ID_PATTERN = re.compile(r"^(cmp|fb)-[0-9a-f]{12}$")
 
 
+class EvidenceAuditValidationError(ValueError):
+    """Citation-coverage export validation failed at the analysis boundary."""
+
+
 def _validate_evidence_audit_rows(
     project: NormalizedProject,
     rows: tuple[EvidenceCitationAuditRow, ...],
@@ -46,7 +50,7 @@ def _validate_evidence_audit_rows(
         if _EVIDENCE_ID_PATTERN.fullmatch(evidence_id) is None
     }
     if invalid:
-        raise ValueError(
+        raise EvidenceAuditValidationError(
             "Evidence audit contained invalid evidence IDs: "
             + ", ".join(sorted(invalid))
         )
@@ -58,7 +62,7 @@ def _validate_evidence_audit_rows(
         if evidence_id not in available
     }
     if unknown:
-        raise ValueError(
+        raise EvidenceAuditValidationError(
             "Evidence audit contained unknown evidence IDs: "
             + ", ".join(sorted(unknown))
         )

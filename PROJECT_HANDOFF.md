@@ -303,6 +303,18 @@ freshness tracking, source scoring, provider expansion, analyzer expansion,
 accepted-evidence expansion, raw input retention, or tag action. C10B, C11,
 C12, and C13 work remain unapproved.
 
+Phase 4C-C10A.1 is implemented in the current feature branch
+`codex/phase-4c-c10a1-backend-contract-hardening` from verified baseline
+`7fde5fe893f335a2419b3880add7fa1e0f64d4f4` and is pending review. It hardens
+only the existing C10A custom routes with safe framework request-validation
+envelopes, full validation through the existing `AnalysisExport` contract,
+structured non-spoofable input/pipeline error kinds, request-local upload-close
+proof, and the selected ignored-but-not-recognized undeclared-field contract.
+It is not committed, merged, or pushed and changes no endpoint, valid success
+shape, public Markdown/JSON output, schema `3c.3`, provider/analyzer capability,
+persistence/history/snapshot behavior, frontend, or tag state. C10B remains
+paused and unapproved.
+
 ## Project goal
 Build a portfolio-grade and productizable game-market intelligence assistant
 that turns a small, traceable set of market and player inputs into a

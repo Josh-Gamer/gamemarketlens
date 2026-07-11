@@ -404,12 +404,23 @@ operations for fresh custom uploads: `POST /api/custom/preview` returns
 display-safe input review facts from the existing preview boundary, and
 `POST /api/custom/run` wraps `run_custom_analysis()` for the current request.
 Both require `title`, `competitors`, and `feedback`; optional text fields are
-`target_market`, `platforms`, `genre`, `audience`, and `business_question`. They
-do not accept storage roots, project IDs, saved run IDs, provider credentials,
-model parameters, or local file paths. They do not add project records APIs, run
-history, generated snapshot retention, copied raw upload retention, source
-connectors, auth, Docker, deployment, public Markdown changes, public JSON
-changes, or schema changes.
+`target_market`, `platforms`, `genre`, `audience`, and `business_question`. Only
+those declared fields are recognized or used by these endpoints. Undeclared
+multipart fields may be ignored by the framework; they do not affect analysis,
+persistence, provider configuration, or output and are not passed to the shared
+preview/analysis services or returned. The endpoints do not add project records
+APIs, run history, generated snapshot retention, copied raw upload retention,
+source connectors, auth, Docker, deployment, public Markdown changes, public
+JSON changes, or schema changes.
+
+Phase 4C-C10A.1 is implemented in the current feature branch and pending review.
+It gives malformed custom requests the same safe `data` / `warnings` / `errors`
+envelope without returning framework raw-input details, validates completed
+results through the existing `AnalysisExport` model (including Markdown equality)
+before HTTP 200 assembly, preserves structured input/provider/citation/export
+error categories, and proves request-local upload closing. It adds no endpoint,
+success-shape, schema, provider, analyzer, persistence, retention, or frontend
+capability.
 
 For the Phase 4C-C9 local React shell, keep the backend running and start Vite
 from a second terminal:

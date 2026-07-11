@@ -66,6 +66,19 @@ snapshot retention, raw upload retention, full local path retention/display,
 auth, Docker, deployment, source connectors, URL fetching, source scoring,
 provider expansion, analyzer changes, public export changes, or schema changes.
 
+## Phase 4C-C10A.1 branch-local hardening note
+
+Phase 4C-C10A.1 is implemented in the current feature branch and pending review.
+It hardens only the existing C10A contract: malformed custom requests receive a
+fixed safe envelope, ingestion and pipeline errors carry controlled kinds and
+fields instead of message-derived classification, completed runs are validated
+with the existing `AnalysisExport` model before success assembly, and focused
+tests prove bounded request-local upload closing. Undeclared multipart fields
+may be ignored but are not recognized, used, forwarded, retained, or returned.
+C10A.1 adds no route, response field, schema, provider/analyzer capability,
+persistence, retention, frontend behavior, deployment surface, or connector.
+It is not yet committed, merged, or pushed.
+
 ## Current runtime baseline
 
 The current runtime remains bounded, offline, and manually supplied:

@@ -333,6 +333,18 @@ JSON export changes, public JSON schema changes, accepted-evidence expansion,
 C11/C12/C13 work, or tag actions. React remains limited to the C9 examples shell
 until a separate C10B slice is explicitly approved.
 
+Phase 4C-C10A.1 is limited to backend-only contract hardening over the existing
+C10A operations. It may add a safe custom-route request-validation envelope,
+validate completed responses with the existing `AnalysisExport` model before
+HTTP 200 assembly, preserve structured custom-input/provider/citation/export
+error kinds, prove request-local upload closing, and clarify that undeclared
+multipart fields are not recognized or used even when the framework ignores
+them. It does not add endpoints, change multipart field design, change the valid
+success response, Markdown output, public JSON fields or schema `3c.3`, expand
+providers or analyzers, wire persistence/history/snapshots, retain raw uploads,
+modify frontend behavior, implement C10B, or authorize commits, merges, pushes,
+or tag actions. C10B remains paused and unapproved during C10A.1 review.
+
 ## Historical proposed MVP planning
 
 The MVP, architecture, dependency, and first-implementation sections below

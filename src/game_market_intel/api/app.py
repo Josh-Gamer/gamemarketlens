@@ -9,8 +9,15 @@ from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi.exception_handlers import (
+    http_exception_handler,
+    request_validation_exception_handler,
+)
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, ValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.responses import Response
 
 from game_market_intel.config import AppSettings, load_settings
 from game_market_intel.examples import (
@@ -21,14 +28,31 @@ from game_market_intel.examples import (
 )
 from game_market_intel.ingestion import (
     MAX_UPLOAD_BYTES,
+    CustomInputError,
     CustomInputPreview,
     preview_custom_inputs,
 )
-from game_market_intel.models import AnalysisResult
+from game_market_intel.models import AnalysisExport, AnalysisResult
 from game_market_intel.services.analysis import (
     AnalysisPipelineError,
     run_custom_analysis,
 )
+
+_CUSTOM_PATHS = frozenset({"/api/custom/preview", "/api/custom/run"})
+_MULTIPART_BODY_PARSE_DETAIL = "There was an error parsing the body"
+_CUSTOM_FIELDS = frozenset(
+    {
+        "title",
+        "target_market",
+        "platforms",
+        "genre",
+        "audience",
+        "business_question",
+        "competitors",
+        "feedback",
+    }
+)
+
 
 type ErrorCategory = Literal[
     "unknown_example_id",
@@ -113,59 +137,46 @@ def _example_summary(example_pack: ExamplePack) -> dict[str, str]:
     }
 
 
-def _json_export_payload(result: AnalysisResult) -> dict[str, Any]:
-    payload: Any = json.loads(result.json_export)
+def _invalid_export_error(message: str) -> AnalysisPipelineError:
+    return AnalysisPipelineError(message, kind="invalid_export")
+
+
+def _validated_export(result: AnalysisResult) -> AnalysisExport:
+    try:
+        payload: Any = json.loads(result.json_export)
+    except (json.JSONDecodeError, TypeError):
+        raise _invalid_export_error("JSON export could not be parsed.") from None
     if not isinstance(payload, dict):
-        raise AnalysisPipelineError("JSON export is invalid; expected an object.")
-    return payload
-
-
-def _dict_field(payload: dict[str, Any], field_name: str) -> dict[str, Any]:
-    value = payload.get(field_name)
-    if not isinstance(value, dict):
-        raise AnalysisPipelineError(f"JSON export is missing {field_name}.")
-    return value
-
-
-def _list_field(payload: dict[str, Any], field_name: str) -> list[Any]:
-    value = payload.get(field_name)
-    if not isinstance(value, list):
-        raise AnalysisPipelineError(f"JSON export is missing {field_name}.")
-    return value
-
-
-def _str_field(payload: dict[str, Any], field_name: str) -> str:
-    value = payload.get(field_name)
-    if not isinstance(value, str):
-        raise AnalysisPipelineError(f"JSON export is missing {field_name}.")
-    return value
+        raise _invalid_export_error("JSON export is invalid; expected an object.")
+    try:
+        export = AnalysisExport.model_validate(payload)
+    except ValidationError:
+        raise _invalid_export_error("JSON export failed contract validation.") from None
+    if export.markdown != result.markdown:
+        raise _invalid_export_error("JSON export Markdown does not match the result.")
+    return export
 
 
 def _completed_run_data(result: AnalysisResult) -> dict[str, Any]:
-    export_payload = _json_export_payload(result)
-    provider_metadata = _dict_field(export_payload, "provider_metadata")
-    analysis_trace = _dict_field(export_payload, "analysis_trace")
-    executive_snapshot = _dict_field(export_payload, "executive_snapshot")
-    evidence_audit = _list_field(export_payload, "evidence_audit")
-    source_register = _list_field(export_payload, "source_register")
-    schema_version = _str_field(export_payload, "schema_version")
-    generated_at = _str_field(export_payload, "generated_at")
+    export = _validated_export(result)
+    export_payload = export.model_dump(mode="json")
+    provider_metadata = export.provider_metadata
 
     return {
-        "rendered_markdown": result.markdown,
+        "rendered_markdown": export.markdown,
         "json_export": export_payload,
         "run_metadata": {
-            "schema_version": schema_version,
-            "generated_at": generated_at,
-            "provider": provider_metadata.get("provider"),
-            "model": provider_metadata.get("model"),
-            "prompt_version": provider_metadata.get("prompt_version"),
-            "provider_mode": provider_metadata.get("mode"),
+            "schema_version": export.schema_version,
+            "generated_at": export_payload["generated_at"],
+            "provider": provider_metadata.provider,
+            "model": provider_metadata.model,
+            "prompt_version": provider_metadata.prompt_version,
+            "provider_mode": provider_metadata.mode,
         },
-        "analysis_trace": analysis_trace,
-        "executive_snapshot": executive_snapshot,
-        "evidence_audit": evidence_audit,
-        "source_register": source_register,
+        "analysis_trace": export_payload["analysis_trace"],
+        "executive_snapshot": export_payload["executive_snapshot"],
+        "evidence_audit": export_payload["evidence_audit"],
+        "source_register": export_payload["source_register"],
     }
 
 
@@ -308,11 +319,13 @@ async def _read_limited_upload(
     )
 
 
-async def _read_custom_request_files(
+async def _read_custom_request(
+    title: str | None,
     competitors: UploadFile | None,
     feedback: UploadFile | None,
-) -> _CustomRequestFiles:
+) -> tuple[str, _CustomRequestFiles]:
     try:
+        request_title = _require_project_title(title)
         if competitors is None:
             raise _ApiRequestError(
                 "input_recognition",
@@ -332,9 +345,12 @@ async def _read_custom_request_files(
             field="competitors",
         )
         feedback_upload = await _read_limited_upload(feedback, field="feedback")
-        return _CustomRequestFiles(
-            competitor=competitor_upload,
-            feedback=feedback_upload,
+        return (
+            request_title,
+            _CustomRequestFiles(
+                competitor=competitor_upload,
+                feedback=feedback_upload,
+            ),
         )
     finally:
         await _close_uploads((competitors, feedback))
@@ -351,65 +367,20 @@ def _require_project_title(title: str | None) -> str:
     return title
 
 
-def _context_field_from_message(message: str) -> str | None:
-    lowered = message.lower()
-    if "target market" in lowered:
-        return "target_market"
-    if "platform" in lowered:
-        return "platforms"
-    if "genre" in lowered:
-        return "genre"
-    if "audience" in lowered:
-        return "audience"
-    if "business question" in lowered:
-        return "business_question"
-    return None
+def _api_error_from_custom_input_error(exc: CustomInputError) -> _ApiRequestError:
+    return _ApiRequestError(
+        exc.kind,
+        exc.api_message,
+        status_code=413 if exc.kind == "upload_limit" else 400,
+        field=exc.field,
+    )
 
 
-def _upload_field_from_message(message: str) -> str | None:
-    lowered = message.lower()
-    if "competitor" in lowered:
-        return "competitors"
-    if "feedback" in lowered or "player-feedback" in lowered:
-        return "feedback"
-    return None
-
-
-def _api_error_from_value_error(exc: ValueError) -> _ApiRequestError:
-    message = str(exc)
-    if "Project/game title is required" in message:
-        return _ApiRequestError(
-            "project_context",
-            "Project/game title is required for custom analysis.",
-            status_code=400,
-            field="title",
-        )
-    if "character limit" in message:
-        return _ApiRequestError(
-            "project_context",
-            message,
-            status_code=400,
-            field=_context_field_from_message(message),
-        )
-    if "1 MiB upload limit" in message:
-        return _ApiRequestError(
-            "upload_limit",
-            message,
-            status_code=413,
-            field=_upload_field_from_message(message),
-        )
-    if "must be UTF-8 encoded" in message:
-        return _ApiRequestError(
-            "input_recognition",
-            message,
-            status_code=400,
-            field=_upload_field_from_message(message),
-        )
+def _api_error_from_value_error(_exc: ValueError) -> _ApiRequestError:
     return _ApiRequestError(
         "input_validation",
-        message,
+        "The submitted custom input could not be validated.",
         status_code=400,
-        field=_upload_field_from_message(message),
     )
 
 
@@ -422,8 +393,13 @@ def _api_error_from_validation_error(_exc: ValidationError) -> _ApiRequestError:
 
 
 def _api_error_from_pipeline_error(exc: AnalysisPipelineError) -> _ApiRequestError:
-    message = str(exc)
-    if "GMI_PROVIDER=openai requires" in message:
+    if exc.kind == "input_validation":
+        return _ApiRequestError(
+            "input_validation",
+            exc.api_message or "The supplied custom input could not be analyzed.",
+            status_code=400,
+        )
+    if exc.kind == "provider_configuration":
         return _ApiRequestError(
             "provider_configuration",
             (
@@ -432,29 +408,46 @@ def _api_error_from_pipeline_error(exc: AnalysisPipelineError) -> _ApiRequestErr
             ),
             status_code=500,
         )
-    if "OpenAI" in message:
+    if exc.kind == "provider_execution":
         return _ApiRequestError(
             "provider_execution",
-            ("The configured provider could not complete the competitor summary step."),
+            "The configured provider could not complete the competitor summary step.",
             status_code=502,
         )
-    if "unknown" in message.lower() and "evidence" in message.lower():
+    if exc.kind == "citation_validation":
         return _ApiRequestError(
             "citation_validation",
             "Citation validation failed; report and export output were not returned.",
             status_code=500,
         )
-    if "Evidence audit contained" in message:
+    if exc.kind == "invalid_export":
         return _ApiRequestError(
-            "citation_validation",
-            "Citation validation failed; report and export output were not returned.",
+            "invalid_export",
+            "The analysis completed but returned an invalid export.",
             status_code=500,
         )
     return _ApiRequestError(
-        "input_validation",
-        message,
-        status_code=400,
+        "unexpected_internal",
+        "The local backend wrapper encountered an unexpected error.",
+        status_code=500,
     )
+
+
+def _framework_upload_field(exc: RequestValidationError) -> str | None:
+    fields: set[str] = set()
+    for error in exc.errors():
+        location = error.get("loc")
+        if not isinstance(location, tuple):
+            continue
+        fields.update(
+            part
+            for part in location
+            if isinstance(part, str) and part in _CUSTOM_FIELDS
+        )
+    for field in ("competitors", "feedback"):
+        if field in fields:
+            return field
+    return None
 
 
 def _api_request_error_response(error: _ApiRequestError) -> JSONResponse:
@@ -475,6 +468,52 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         redoc_url=None,
         openapi_url=None,
     )
+
+    @backend.exception_handler(RequestValidationError)
+    async def _request_validation_error_handler(
+        request: Request,
+        exc: RequestValidationError,
+    ) -> Response:
+        if request.method != "POST" or request.url.path not in _CUSTOM_PATHS:
+            return await request_validation_exception_handler(request, exc)
+        field = _framework_upload_field(exc)
+        if field is not None:
+            label = "competitors" if field == "competitors" else "feedback"
+            return _json_response(
+                _error(
+                    "input_recognition",
+                    f"The {label} field must be a file upload.",
+                    field=field,
+                ),
+                status_code=400,
+            )
+        return _json_response(
+            _error(
+                "input_validation",
+                "The submitted custom request could not be validated.",
+            ),
+            status_code=400,
+        )
+
+    @backend.exception_handler(StarletteHTTPException)
+    async def _http_error_handler(
+        request: Request,
+        exc: StarletteHTTPException,
+    ) -> Response:
+        if (
+            request.method == "POST"
+            and request.url.path in _CUSTOM_PATHS
+            and exc.status_code == 400
+            and exc.detail == _MULTIPART_BODY_PARSE_DETAIL
+        ):
+            return _json_response(
+                _error(
+                    "input_validation",
+                    "The submitted multipart request could not be parsed.",
+                ),
+                status_code=400,
+            )
+        return await http_exception_handler(request, exc)
 
     @backend.exception_handler(Exception)
     async def _unexpected_error_handler(
@@ -557,7 +596,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
 
         try:
             return _success(_run_data(example_pack, result))
-        except (AnalysisPipelineError, json.JSONDecodeError):
+        except AnalysisPipelineError:
             return _json_response(
                 _error(
                     "invalid_export",
@@ -578,8 +617,9 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         feedback: Annotated[UploadFile | None, File()] = None,
     ) -> JSONResponse | ApiEnvelope:
         try:
-            request_title = _require_project_title(title)
-            request_files = await _read_custom_request_files(competitors, feedback)
+            request_title, request_files = await _read_custom_request(
+                title, competitors, feedback
+            )
             preview = preview_custom_inputs(
                 project_title=request_title,
                 competitor_csv=request_files.competitor.contents,
@@ -594,6 +634,8 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             )
         except _ApiRequestError as exc:
             return _api_request_error_response(exc)
+        except CustomInputError as exc:
+            return _api_request_error_response(_api_error_from_custom_input_error(exc))
         except ValueError as exc:
             return _api_request_error_response(_api_error_from_value_error(exc))
         except ValidationError as exc:
@@ -613,8 +655,9 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         feedback: Annotated[UploadFile | None, File()] = None,
     ) -> JSONResponse | ApiEnvelope:
         try:
-            request_title = _require_project_title(title)
-            request_files = await _read_custom_request_files(competitors, feedback)
+            request_title, request_files = await _read_custom_request(
+                title, competitors, feedback
+            )
             result = run_custom_analysis(
                 project_title=request_title,
                 competitor_csv=request_files.competitor.contents,
@@ -630,6 +673,8 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             )
         except _ApiRequestError as exc:
             return _api_request_error_response(exc)
+        except CustomInputError as exc:
+            return _api_request_error_response(_api_error_from_custom_input_error(exc))
         except ValueError as exc:
             return _api_request_error_response(_api_error_from_value_error(exc))
         except ValidationError as exc:
@@ -639,7 +684,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
 
         try:
             return _success(_custom_run_data(result))
-        except (AnalysisPipelineError, json.JSONDecodeError):
+        except AnalysisPipelineError:
             return _json_response(
                 _error(
                     "invalid_export",

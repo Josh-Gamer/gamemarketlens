@@ -6,7 +6,10 @@ from typing import Any
 from pytest import MonkeyPatch, raises
 
 from game_market_intel.config import AppSettings
-from game_market_intel.llm import MockCompetitorSummaryProvider
+from game_market_intel.llm import (
+    MockCompetitorSummaryProvider,
+    ProviderExecutionError,
+)
 from game_market_intel.models import (
     CompetitorSummary,
     ExecutiveSnapshot,
@@ -389,8 +392,10 @@ def test_explicit_openai_selection_without_key_is_actionable() -> None:
         openai_model="unit-test-model",
     )
 
-    with raises(AnalysisPipelineError, match="OPENAI_API_KEY"):
+    with raises(AnalysisPipelineError, match="OPENAI_API_KEY") as exc_info:
         run_sample_analysis(settings=settings)
+
+    assert exc_info.value.kind == "provider_configuration"
 
 
 def _custom_uploads() -> tuple[bytes, bytes]:
@@ -518,7 +523,7 @@ def test_custom_analysis_renders_supplied_project_context(
 def test_custom_analysis_rejects_unknown_competitor_citation() -> None:
     competitor_csv, feedback_txt = _custom_uploads()
 
-    with raises(AnalysisPipelineError, match="cmp-unknown"):
+    with raises(AnalysisPipelineError, match="cmp-unknown") as exc_info:
         run_custom_analysis(
             project_title="Custom Hades",
             competitor_csv=competitor_csv,
@@ -527,6 +532,8 @@ def test_custom_analysis_rejects_unknown_competitor_citation() -> None:
             feedback_filename="player_feedback.txt",
             provider=_UnknownCompetitorCitationProvider(),
         )
+
+    assert exc_info.value.kind == "citation_validation"
 
 
 def test_custom_analysis_rejects_unknown_feedback_citation(
@@ -709,7 +716,9 @@ def test_custom_analysis_allows_no_supported_opportunity_risk_findings(
 def test_custom_analysis_reports_no_matching_feedback_theme() -> None:
     competitor_csv, _ = _custom_uploads()
 
-    with raises(AnalysisPipelineError, match="No deterministic player-feedback"):
+    with raises(
+        AnalysisPipelineError, match="No deterministic player-feedback"
+    ) as exc_info:
         run_custom_analysis(
             project_title="Custom Hades",
             competitor_csv=competitor_csv,
@@ -718,3 +727,26 @@ def test_custom_analysis_reports_no_matching_feedback_theme() -> None:
             feedback_filename="player_feedback.txt",
             provider=MockCompetitorSummaryProvider(),
         )
+
+    assert exc_info.value.kind == "input_validation"
+
+
+class _ProviderExecutionFailure:
+    def summarize(self, project: NormalizedProject) -> CompetitorSummary:
+        raise ProviderExecutionError("Safe provider execution failure.")
+
+
+def test_analysis_service_preserves_provider_execution_kind() -> None:
+    competitor_csv, feedback_txt = _custom_uploads()
+
+    with raises(AnalysisPipelineError, match="provider execution") as exc_info:
+        run_custom_analysis(
+            project_title="Custom Hades",
+            competitor_csv=competitor_csv,
+            competitor_filename="competitors.csv",
+            feedback_txt=feedback_txt,
+            feedback_filename="player_feedback.txt",
+            provider=_ProviderExecutionFailure(),
+        )
+
+    assert exc_info.value.kind == "provider_execution"

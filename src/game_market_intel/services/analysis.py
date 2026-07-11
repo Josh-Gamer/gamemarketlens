@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Literal
 
 from game_market_intel.analysis import (
     analyze_opportunities_and_risks,
@@ -13,6 +14,7 @@ from game_market_intel.analysis import (
     render_json_export,
     render_markdown_report,
 )
+from game_market_intel.analysis.export import EvidenceAuditValidationError
 from game_market_intel.config import AppSettings, load_settings
 from game_market_intel.ingestion import (
     load_custom_inputs,
@@ -21,7 +23,9 @@ from game_market_intel.ingestion import (
 )
 from game_market_intel.llm import (
     CompetitorSummaryProvider,
+    ProviderConfigurationError,
     ProviderError,
+    ProviderExecutionError,
     create_competitor_summary_provider,
 )
 from game_market_intel.models import (
@@ -44,8 +48,33 @@ CUSTOM_INPUT_LIMITATION = (
 DEFAULT_SAMPLE_DIR = Path(__file__).resolve().parents[3] / "data" / "sample"
 
 
+type AnalysisPipelineErrorKind = Literal[
+    "input_validation",
+    "provider_configuration",
+    "provider_execution",
+    "citation_validation",
+    "invalid_export",
+    "unknown_internal",
+]
+
+
 class AnalysisPipelineError(RuntimeError):
-    """A safe, actionable failure at the application-service boundary."""
+    """Structured failure at the shared analysis-service boundary."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        kind: AnalysisPipelineErrorKind = "unknown_internal",
+        api_message: str | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.kind = kind
+        self.api_message = api_message
+
+
+def _citation_validation_error(message: str) -> AnalysisPipelineError:
+    return AnalysisPipelineError(message, kind="citation_validation")
 
 
 def _validated_evidence_ids(project: NormalizedProject) -> set[str]:
@@ -65,7 +94,7 @@ def _validate_competitor_citations(
         if evidence_id not in available
     }
     if unknown:
-        raise AnalysisPipelineError(
+        raise _citation_validation_error(
             "Provider returned unknown competitor evidence IDs: "
             + ", ".join(sorted(unknown))
         )
@@ -82,7 +111,7 @@ def _validate_feedback_citations(
         if evidence_id not in available
     }
     if unknown:
-        raise AnalysisPipelineError(
+        raise _citation_validation_error(
             "Theme analysis returned unknown player-feedback evidence IDs: "
             + ", ".join(sorted(unknown))
         )
@@ -100,7 +129,7 @@ def _validate_opportunity_risk_citations(
         if evidence_id not in available
     }
     if unknown:
-        raise AnalysisPipelineError(
+        raise _citation_validation_error(
             "Opportunity/risk analysis returned unknown evidence IDs: "
             + ", ".join(sorted(unknown))
         )
@@ -118,7 +147,7 @@ def _validate_recommendation_candidate_citations(
         if evidence_id not in available
     }
     if unknown:
-        raise AnalysisPipelineError(
+        raise _citation_validation_error(
             "Recommendation candidate analysis returned unknown evidence IDs: "
             + ", ".join(sorted(unknown))
         )
@@ -136,7 +165,7 @@ def _validate_executive_snapshot_citations(
         if evidence_id not in available
     }
     if unknown:
-        raise AnalysisPipelineError(
+        raise _citation_validation_error(
             "Executive snapshot returned unknown evidence IDs: "
             + ", ".join(sorted(unknown))
         )
@@ -160,17 +189,26 @@ def _run_analysis(
                 settings or load_settings()
             )
         summary = selected_provider.summarize(project)
+    except ProviderConfigurationError as exc:
+        raise AnalysisPipelineError(str(exc), kind="provider_configuration") from None
+    except ProviderExecutionError as exc:
+        raise AnalysisPipelineError(str(exc), kind="provider_execution") from None
     except ProviderError as exc:
-        raise AnalysisPipelineError(str(exc)) from None
+        raise AnalysisPipelineError(str(exc), kind="unknown_internal") from None
 
     themes = analyze_player_feedback(project.player_feedback)
     _validate_competitor_citations(project, summary)
     _validate_feedback_citations(project, themes)
     if not themes:
-        raise AnalysisPipelineError(
+        message = (
             "No deterministic player-feedback themes matched the supplied text. "
             "The current analyzer recognizes combat or weapons, narrative or "
             "dialogue, upgrade clarity, and room repetition."
+        )
+        raise AnalysisPipelineError(
+            message,
+            kind="input_validation",
+            api_message=message,
         )
     opportunities_and_risks = analyze_opportunities_and_risks(project, themes)
     _validate_opportunity_risk_citations(project, opportunities_and_risks)
@@ -184,40 +222,45 @@ def _run_analysis(
     _validate_executive_snapshot_citations(project, executive_snapshot)
     source_register = build_source_register(project)
     generated_at = datetime.now(UTC)
-    markdown = render_markdown_report(
-        project,
-        summary,
-        themes,
-        opportunities_and_risks,
-        recommendation_candidates,
-        executive_snapshot,
-        source_register,
-        generated_at,
-        input_limitation=input_limitation,
-    )
-    json_export = render_json_export(
-        project,
-        summary,
-        themes,
-        opportunities_and_risks,
-        recommendation_candidates,
-        executive_snapshot,
-        source_register,
-        generated_at,
-        markdown,
-    )
-    return AnalysisResult(
-        project=project,
-        summary=summary,
-        player_feedback_themes=themes,
-        opportunities_and_risks=opportunities_and_risks,
-        recommendation_candidates=recommendation_candidates,
-        executive_snapshot=executive_snapshot,
-        source_register=source_register,
-        generated_at=generated_at,
-        markdown=markdown,
-        json_export=json_export,
-    )
+    try:
+        markdown = render_markdown_report(
+            project,
+            summary,
+            themes,
+            opportunities_and_risks,
+            recommendation_candidates,
+            executive_snapshot,
+            source_register,
+            generated_at,
+            input_limitation=input_limitation,
+        )
+        json_export = render_json_export(
+            project,
+            summary,
+            themes,
+            opportunities_and_risks,
+            recommendation_candidates,
+            executive_snapshot,
+            source_register,
+            generated_at,
+            markdown,
+        )
+        return AnalysisResult(
+            project=project,
+            summary=summary,
+            player_feedback_themes=themes,
+            opportunities_and_risks=opportunities_and_risks,
+            recommendation_candidates=recommendation_candidates,
+            executive_snapshot=executive_snapshot,
+            source_register=source_register,
+            generated_at=generated_at,
+            markdown=markdown,
+            json_export=json_export,
+        )
+    except EvidenceAuditValidationError as exc:
+        raise AnalysisPipelineError(str(exc), kind="citation_validation") from None
+    except ValueError as exc:
+        raise AnalysisPipelineError(str(exc), kind="invalid_export") from None
 
 
 def run_sample_analysis(

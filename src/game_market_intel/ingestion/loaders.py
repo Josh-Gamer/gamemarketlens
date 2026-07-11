@@ -16,6 +16,23 @@ MAX_UPLOAD_BYTES = 1024 * 1024
 MAX_CUSTOM_CONTEXT_CHARS = 500
 _NOT_SUPPLIED = "Not supplied by custom upload"
 
+type CustomInputErrorKind = Literal[
+    "input_recognition",
+    "input_validation",
+    "upload_limit",
+    "project_context",
+]
+type CustomInputField = Literal[
+    "title",
+    "target_market",
+    "platforms",
+    "genre",
+    "audience",
+    "business_question",
+    "competitors",
+    "feedback",
+]
+
 _REQUIRED_COMPETITOR_COLUMN_ORDER = (
     "name",
     "genre",
@@ -31,6 +48,23 @@ _REQUIRED_FEEDBACK_CSV_COLUMNS = {
     "feedback",
 }
 _FEEDBACK_SOURCE_METADATA_COLUMNS = ("source_url", "source_type")
+
+
+class CustomInputError(ValueError):
+    """Structured custom-input failure with a controlled API-safe projection."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        kind: CustomInputErrorKind,
+        field: CustomInputField,
+        api_message: str,
+    ) -> None:
+        super().__init__(message)
+        self.kind = kind
+        self.field = field
+        self.api_message = api_message
 
 
 @dataclass(frozen=True)
@@ -68,13 +102,23 @@ def _split_list(value: str) -> tuple[str, ...]:
     return tuple(item.strip() for item in value.split(";") if item.strip())
 
 
-def _clean_custom_context(value: str | None, field_label: str) -> str:
+def _clean_custom_context(
+    value: str | None,
+    field_label: str,
+    field: CustomInputField,
+) -> str:
     if value is None or not value.strip():
         return _NOT_SUPPLIED
     cleaned = " ".join(value.split())
     if len(cleaned) > MAX_CUSTOM_CONTEXT_CHARS:
-        raise ValueError(
+        message = (
             f"{field_label} exceeds the {MAX_CUSTOM_CONTEXT_CHARS} character limit"
+        )
+        raise CustomInputError(
+            message,
+            kind="project_context",
+            field=field,
+            api_message=message,
         )
     return cleaned
 
@@ -96,8 +140,12 @@ def _clean_custom_platforms(platforms: str | Sequence[str] | None) -> tuple[str,
         return (_NOT_SUPPLIED,)
     joined = "; ".join(cleaned_items)
     if len(joined) > MAX_CUSTOM_CONTEXT_CHARS:
-        raise ValueError(
-            f"Platforms exceeds the {MAX_CUSTOM_CONTEXT_CHARS} character limit"
+        message = f"Platforms exceeds the {MAX_CUSTOM_CONTEXT_CHARS} character limit"
+        raise CustomInputError(
+            message,
+            kind="project_context",
+            field="platforms",
+            api_message=message,
         )
     return cleaned_items
 
@@ -241,24 +289,59 @@ def _parse_feedback_csv(text: str, source_name: str) -> tuple[PlayerFeedbackInpu
     return tuple(records)
 
 
-def _decode_upload(contents: bytes, source_name: str, input_kind: str) -> str:
+def _decode_upload(
+    contents: bytes,
+    source_name: str,
+    input_kind: str,
+    *,
+    field: Literal["competitors", "feedback"] | None = None,
+) -> str:
     if not contents:
-        raise ValueError(f"{input_kind} {source_name} is empty")
+        message = f"{input_kind} {source_name} is empty"
+        if field is not None:
+            label = "competitors" if field == "competitors" else "feedback"
+            raise CustomInputError(
+                message,
+                kind="input_recognition",
+                field=field,
+                api_message=f"The {label} file is empty.",
+            )
+        raise ValueError(message)
     if len(contents) > MAX_UPLOAD_BYTES:
-        raise ValueError(f"{input_kind} {source_name} exceeds the 1 MiB upload limit")
+        message = f"{input_kind} {source_name} exceeds the 1 MiB upload limit"
+        if field is not None:
+            label = "Competitor" if field == "competitors" else "Feedback"
+            raise CustomInputError(
+                message,
+                kind="upload_limit",
+                field=field,
+                api_message=f"{label} file exceeds the 1 MiB upload limit.",
+            )
+        raise ValueError(message)
     try:
         return contents.decode("utf-8-sig")
     except UnicodeDecodeError:
-        raise ValueError(f"{input_kind} {source_name} must be UTF-8 encoded") from None
+        message = f"{input_kind} {source_name} must be UTF-8 encoded"
+        if field is not None:
+            label = "competitor CSV" if field == "competitors" else "feedback file"
+            raise CustomInputError(
+                message,
+                kind="input_recognition",
+                field=field,
+                api_message=f"The {label} must be UTF-8 encoded.",
+            ) from None
+        raise ValueError(message) from None
 
 
 def _parse_feedback_upload(
     contents: bytes,
     source_name: str,
+    *,
+    field: Literal["feedback"] | None = None,
 ) -> tuple[PlayerFeedbackInput, ...]:
     is_csv = Path(source_name).suffix.casefold() == ".csv"
     input_kind = "Feedback CSV" if is_csv else "Feedback TXT"
-    text = _decode_upload(contents, source_name, input_kind)
+    text = _decode_upload(contents, source_name, input_kind, field=field)
     if is_csv:
         return _parse_feedback_csv(text, source_name)
     return _parse_feedback_txt(text, source_name)
@@ -310,7 +393,10 @@ def preview_custom_inputs(
         business_question=business_question,
     )
     competitor_text = _decode_upload(
-        competitor_csv, competitor_filename, "Competitor CSV"
+        competitor_csv,
+        competitor_filename,
+        "Competitor CSV",
+        field="competitors",
     )
     feedback_is_csv = Path(feedback_filename).suffix.casefold() == ".csv"
     feedback_input_kind: Literal["TXT", "CSV"] = "CSV" if feedback_is_csv else "TXT"
@@ -318,6 +404,7 @@ def preview_custom_inputs(
         feedback_txt,
         feedback_filename,
         "Feedback CSV" if feedback_is_csv else "Feedback TXT",
+        field="feedback",
     )
     competitor_columns = set(_csv_fieldnames(competitor_text))
     feedback_columns = set(_csv_fieldnames(feedback_text)) if feedback_is_csv else set()
@@ -378,22 +465,58 @@ def load_custom_inputs(
 
     title = project_title.strip()
     if not title:
-        raise ValueError("Project/game title is required for a custom analysis")
+        message = "Project/game title is required for a custom analysis"
+        raise CustomInputError(
+            message,
+            kind="project_context",
+            field="title",
+            api_message="Project/game title is required for custom analysis.",
+        )
 
     game = GameInput(
         name=title,
-        genre=_clean_custom_context(genre, "Genre"),
+        genre=_clean_custom_context(genre, "Genre", "genre"),
         platforms=_clean_custom_platforms(platforms),
-        target_market=_clean_custom_context(target_market, "Target market"),
-        audience=_clean_custom_context(audience, "Audience"),
-        business_question=_clean_custom_context(business_question, "Business question"),
+        target_market=_clean_custom_context(
+            target_market, "Target market", "target_market"
+        ),
+        audience=_clean_custom_context(audience, "Audience", "audience"),
+        business_question=_clean_custom_context(
+            business_question, "Business question", "business_question"
+        ),
         source_label="Custom upload project title",
     )
-    competitors = _parse_competitors(
-        _decode_upload(competitor_csv, competitor_filename, "Competitor CSV"),
+    competitor_text = _decode_upload(
+        competitor_csv,
         competitor_filename,
+        "Competitor CSV",
+        field="competitors",
     )
-    feedback = _parse_feedback_upload(feedback_txt, feedback_filename)
+    try:
+        competitors = _parse_competitors(competitor_text, competitor_filename)
+    except ValueError as exc:
+        raise CustomInputError(
+            str(exc),
+            kind="input_validation",
+            field="competitors",
+            api_message="The competitor CSV could not be validated.",
+        ) from None
+
+    try:
+        feedback = _parse_feedback_upload(
+            feedback_txt,
+            feedback_filename,
+            field="feedback",
+        )
+    except CustomInputError:
+        raise
+    except ValueError as exc:
+        raise CustomInputError(
+            str(exc),
+            kind="input_validation",
+            field="feedback",
+            api_message="The player-feedback upload could not be validated.",
+        ) from None
     return game, competitors, feedback
 
 

@@ -5,6 +5,7 @@ import pytest
 from game_market_intel.ingestion import (
     MAX_CUSTOM_CONTEXT_CHARS,
     MAX_UPLOAD_BYTES,
+    CustomInputError,
     load_custom_inputs,
     load_sample_inputs,
     normalize_inputs,
@@ -462,3 +463,43 @@ def test_custom_validation_error_does_not_echo_raw_row_content() -> None:
 
     assert "invalid fields: source_url" in str(exc_info.value)
     assert sensitive_marker.decode() not in str(exc_info.value)
+
+
+def test_custom_input_error_preserves_cli_detail_and_controls_api_projection() -> None:
+    _, feedback_txt = _sample_uploads()
+    filename = "feedback character limit 1 MiB upload limit UTF-8.csv"
+
+    with pytest.raises(CustomInputError) as exc_info:
+        load_custom_inputs(
+            "Custom Hades",
+            b"name,genre\n",
+            feedback_txt,
+            competitor_filename=filename,
+            feedback_filename="feedback.txt",
+        )
+
+    error = exc_info.value
+    assert filename in str(error)
+    assert error.kind == "input_validation"
+    assert error.field == "competitors"
+    assert error.api_message == "The competitor CSV could not be validated."
+    assert filename not in error.api_message
+
+
+def test_custom_context_error_has_exact_structured_field() -> None:
+    competitor_csv, feedback_txt = _sample_uploads()
+
+    with pytest.raises(CustomInputError) as exc_info:
+        load_custom_inputs(
+            "Custom Hades",
+            competitor_csv,
+            feedback_txt,
+            business_question="x" * (MAX_CUSTOM_CONTEXT_CHARS + 1),
+            competitor_filename="custom.csv",
+            feedback_filename="custom.txt",
+        )
+
+    error = exc_info.value
+    assert error.kind == "project_context"
+    assert error.field == "business_question"
+    assert error.api_message == str(error)

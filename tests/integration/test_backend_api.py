@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from pytest import MonkeyPatch
+from starlette.datastructures import UploadFile as StarletteUploadFile
 
 from game_market_intel.config import AppSettings, load_settings
 from game_market_intel.examples import (
@@ -774,7 +775,7 @@ def test_custom_preview_returns_feedback_csv_metadata_without_source_urls(
             400,
             "input_validation",
             "competitors",
-            "missing columns",
+            "could not be validated",
         ),
         (
             {
@@ -784,7 +785,7 @@ def test_custom_preview_returns_feedback_csv_metadata_without_source_urls(
             400,
             "input_validation",
             "feedback",
-            "must use",
+            "could not be validated",
         ),
         (
             {
@@ -794,7 +795,7 @@ def test_custom_preview_returns_feedback_csv_metadata_without_source_urls(
             400,
             "input_validation",
             "feedback",
-            "missing columns",
+            "could not be validated",
         ),
         (
             {"feedback_bytes": b"\xff", "feedback_filename": "player_feedback.txt"},
@@ -930,7 +931,10 @@ def test_custom_run_provider_execution_failure_is_safe(
     )
 
     def fail_run_custom_analysis(**_kwargs: Any) -> Any:
-        raise api_app.AnalysisPipelineError(unsafe_message)
+        raise api_app.AnalysisPipelineError(
+            unsafe_message,
+            kind="provider_execution",
+        )
 
     monkeypatch.setattr(api_app, "run_custom_analysis", fail_run_custom_analysis)
 
@@ -953,7 +957,10 @@ def test_custom_run_citation_validation_failure_stops_success_output(
     )
 
     def fail_run_custom_analysis(**_kwargs: Any) -> Any:
-        raise api_app.AnalysisPipelineError(unsafe_message)
+        raise api_app.AnalysisPipelineError(
+            unsafe_message,
+            kind="citation_validation",
+        )
 
     monkeypatch.setattr(api_app, "run_custom_analysis", fail_run_custom_analysis)
 
@@ -968,3 +975,847 @@ def test_custom_run_citation_validation_failure_stops_success_output(
     assert "rendered_markdown" not in serialized
     assert "json_export" not in serialized
     assert "fb-000000000000" not in serialized
+
+
+_FRAMEWORK_RAW_SENTINEL = (
+    r"RAW_CSV_SENTINEL,RAW_FEEDBACK_SENTINEL C:\Users\private\secret.env "
+    "/home/private/input.csv OPENAI_API_KEY=sk-framework-secret "
+    "prompt raw provider payload token secret"
+)
+
+
+def _raw_multipart_body(
+    parts: list[tuple[str, bytes, str | None]],
+) -> tuple[bytes, str]:
+    boundary = "gmi-c10a1-boundary"
+    chunks: list[bytes] = []
+    for name, contents, filename in parts:
+        disposition = f'Content-Disposition: form-data; name="{name}"'
+        if filename is not None:
+            disposition += f'; filename="{filename}"'
+        chunks.extend(
+            (
+                f"--{boundary}\r\n".encode(),
+                f"{disposition}\r\n".encode(),
+                b"Content-Type: application/octet-stream\r\n\r\n",
+                contents,
+                b"\r\n",
+            )
+        )
+    chunks.append(f"--{boundary}--\r\n".encode())
+    return b"".join(chunks), boundary
+
+
+def _exact_competitor_csv() -> bytes:
+    target = api_app.MAX_UPLOAD_BYTES
+    header = (
+        b"name,genre,platforms,positioning,differentiators,source_label,source_url\n"
+    )
+    repeated = b"N,G,PC,P,D," + (b"A" * 900) + b",https://example.com\n"
+    parts = [header]
+    while sum(map(len, parts)) + len(repeated) + 40 <= target:
+        parts.append(repeated)
+    remaining = target - sum(map(len, parts))
+    prefix = b"N,G,PC,P,D,"
+    suffix = b",https://example.com\n"
+    parts.append(prefix + (b"B" * (remaining - len(prefix) - len(suffix))) + suffix)
+    payload = b"".join(parts)
+    assert len(payload) == target
+    return payload
+
+
+def _exact_feedback_txt() -> bytes:
+    prefix = b"Audit row\tCombat feels responsive. "
+    payload = prefix + (b"A" * (api_app.MAX_UPLOAD_BYTES - len(prefix)))
+    assert len(payload) == api_app.MAX_UPLOAD_BYTES
+    return payload
+
+
+@pytest.fixture(scope="module")
+def completed_custom_result() -> Any:
+    return api_app.run_custom_analysis(
+        project_title="Custom Hades",
+        competitor_csv=_sample_competitors(),
+        competitor_filename="competitors.csv",
+        feedback_txt=_sample_feedback_txt(),
+        feedback_filename="player_feedback.txt",
+        target_market="North America",
+        platforms="PC; Nintendo Switch",
+        genre="Action roguelike",
+        audience="Players interested in replayable combat",
+        business_question="What positioning signals should be considered?",
+        settings=load_settings(env_file=None),
+    )
+
+
+def _invalid_export_result(result: Any, case: str) -> Any:
+    if case == "malformed_json":
+        return result.model_copy(update={"json_export": "{"})
+    if case == "non_object":
+        return result.model_copy(update={"json_export": "[]"})
+
+    payload = json.loads(result.json_export)
+    if case == "missing_required":
+        payload.pop("normalized_inputs")
+    elif case == "extra_field":
+        payload["unexpected"] = "not allowed"
+    elif case == "wrong_nested_type":
+        payload["normalized_inputs"]["competitors"][0]["source_url"] = 42
+    elif case == "wrong_schema":
+        payload["schema_version"] = "9.9"
+    elif case == "null_provider_metadata":
+        payload["provider_metadata"] = None
+    elif case == "malformed_provider_metadata":
+        payload["provider_metadata"]["provider"] = "unsupported"
+    elif case == "missing_markdown":
+        payload.pop("markdown")
+    elif case == "markdown_mismatch":
+        payload["markdown"] = "different markdown"
+    elif case == "malformed_analysis_trace":
+        payload["analysis_trace"] = None
+    elif case == "malformed_executive_snapshot":
+        payload["executive_snapshot"] = None
+    elif case == "malformed_evidence_audit":
+        payload["evidence_audit"] = None
+    elif case == "malformed_source_register":
+        payload["source_register"] = None
+    else:
+        raise AssertionError(f"Unknown export case: {case}")
+    return result.model_copy(update={"json_export": json.dumps(payload)})
+
+
+def _install_upload_close_spy(monkeypatch: MonkeyPatch) -> list[str]:
+    closed: list[str] = []
+    original_close = StarletteUploadFile.close
+
+    async def tracked_close(upload: StarletteUploadFile) -> None:
+        closed.append(upload.filename or "")
+        await original_close(upload)
+
+    monkeypatch.setattr(StarletteUploadFile, "close", tracked_close)
+    return closed
+
+
+@pytest.mark.parametrize("path", ("/api/custom/preview", "/api/custom/run"))
+@pytest.mark.parametrize("field", ("competitors", "feedback"))
+def test_custom_file_parts_submitted_as_text_use_safe_envelope(
+    monkeypatch: MonkeyPatch,
+    path: str,
+    field: str,
+) -> None:
+    data = _custom_form_data()
+    data[field] = _FRAMEWORK_RAW_SENTINEL
+    files = {
+        "feedback": ("feedback.txt", _sample_feedback_txt(), "text/plain")
+        if field == "competitors"
+        else None,
+        "competitors": ("competitors.csv", _sample_competitors(), "text/csv")
+        if field == "feedback"
+        else None,
+    }
+    response = _client(monkeypatch).post(
+        path,
+        data=data,
+        files={key: value for key, value in files.items() if value is not None},
+    )
+
+    payload = _assert_error_response(
+        response,
+        status_code=400,
+        category="input_recognition",
+        field=field,
+    )
+    serialized = json.dumps(payload, ensure_ascii=False)
+    assert "detail" not in payload
+    assert _FRAMEWORK_RAW_SENTINEL not in serialized
+    _assert_safe_error_payload(payload)
+
+
+@pytest.mark.parametrize("field", ("competitors", "feedback"))
+def test_custom_file_part_without_filename_does_not_echo_contents(
+    monkeypatch: MonkeyPatch,
+    field: str,
+) -> None:
+    parts = [("title", b"Custom Hades", None)]
+    if field == "competitors":
+        parts.extend(
+            (
+                ("competitors", _FRAMEWORK_RAW_SENTINEL.encode(), None),
+                ("feedback", _sample_feedback_txt(), "feedback.txt"),
+            )
+        )
+    else:
+        parts.extend(
+            (
+                ("competitors", _sample_competitors(), "competitors.csv"),
+                ("feedback", _FRAMEWORK_RAW_SENTINEL.encode(), None),
+            )
+        )
+    body, boundary = _raw_multipart_body(parts)
+
+    response = _client(monkeypatch).post(
+        "/api/custom/preview",
+        content=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+    )
+
+    payload = _assert_error_response(
+        response,
+        status_code=400,
+        category="input_recognition",
+        field=field,
+    )
+    serialized = json.dumps(payload, ensure_ascii=False)
+    assert _FRAMEWORK_RAW_SENTINEL not in serialized
+    assert "detail" not in payload
+
+
+def test_multiple_malformed_file_fields_choose_allowlisted_safe_field(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    response = _client(monkeypatch).post(
+        "/api/custom/preview",
+        data={
+            "title": "Custom Hades",
+            "competitors": _FRAMEWORK_RAW_SENTINEL,
+            "feedback": _FRAMEWORK_RAW_SENTINEL,
+        },
+        files={"unknown": ("ignored.bin", b"ignored", "application/octet-stream")},
+    )
+
+    payload = _assert_error_response(
+        response,
+        status_code=400,
+        category="input_recognition",
+        field="competitors",
+    )
+    assert _FRAMEWORK_RAW_SENTINEL not in json.dumps(payload, ensure_ascii=False)
+
+
+def test_other_custom_request_validation_uses_generic_safe_fallback(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    response = _client(monkeypatch).post(
+        "/api/custom/preview",
+        files={
+            "title": ("title.txt", _FRAMEWORK_RAW_SENTINEL.encode(), "text/plain"),
+            "competitors": ("competitors.csv", _sample_competitors(), "text/csv"),
+            "feedback": ("feedback.txt", _sample_feedback_txt(), "text/plain"),
+        },
+    )
+
+    payload = _assert_error_response(
+        response,
+        status_code=400,
+        category="input_validation",
+    )
+    assert _FRAMEWORK_RAW_SENTINEL not in json.dumps(payload, ensure_ascii=False)
+
+
+def test_malformed_multipart_body_uses_safe_custom_envelope(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    response = _client(monkeypatch).post(
+        "/api/custom/preview",
+        content=_FRAMEWORK_RAW_SENTINEL.encode(),
+        headers={"Content-Type": "multipart/form-data; boundary=broken-boundary"},
+    )
+
+    payload = _assert_error_response(
+        response,
+        status_code=400,
+        category="input_validation",
+    )
+    assert _FRAMEWORK_RAW_SENTINEL not in json.dumps(payload, ensure_ascii=False)
+
+
+def test_custom_http_handler_does_not_convert_non_post_method(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    response = _client(monkeypatch).put(
+        "/api/custom/preview",
+        content=_FRAMEWORK_RAW_SENTINEL.encode(),
+        headers={"Content-Type": "multipart/form-data; boundary=broken-boundary"},
+    )
+
+    assert response.status_code == 405
+    assert response.json() == {"detail": "Method Not Allowed"}
+
+
+def test_custom_http_handler_does_not_convert_unrelated_route(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    response = _client(monkeypatch).post(
+        "/api/not-a-custom-operation",
+        content=_FRAMEWORK_RAW_SENTINEL.encode(),
+        headers={"Content-Type": "multipart/form-data; boundary=broken-boundary"},
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Not Found"}
+
+
+def test_custom_http_handler_does_not_hide_endpoint_http_400(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    async def fail(*_args: Any, **_kwargs: Any) -> Any:
+        raise api_app.StarletteHTTPException(
+            status_code=400,
+            detail="Endpoint HTTP 400",
+        )
+
+    monkeypatch.setattr(api_app, "_read_custom_request", fail)
+    response = _post_custom(_client(monkeypatch), "/api/custom/preview")
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": "Endpoint HTTP 400"}
+
+
+@pytest.mark.parametrize("title", (None, "", "   "))
+def test_custom_preview_rejects_all_missing_title_forms(
+    monkeypatch: MonkeyPatch,
+    title: str | None,
+) -> None:
+    response = _post_custom(
+        _client(monkeypatch),
+        "/api/custom/preview",
+        form_overrides={"title": title},
+    )
+    _assert_error_response(
+        response,
+        status_code=400,
+        category="project_context",
+        field="title",
+    )
+
+
+@pytest.mark.parametrize(
+    "field",
+    ("target_market", "platforms", "genre", "audience", "business_question"),
+)
+def test_each_optional_context_field_accepts_exactly_500_characters(
+    monkeypatch: MonkeyPatch,
+    field: str,
+) -> None:
+    response = _post_custom(
+        _client(monkeypatch),
+        "/api/custom/preview",
+        form_overrides={field: "A" * 500},
+    )
+    assert response.status_code == 200
+    assert _envelope(response.json())["errors"] == []
+
+
+@pytest.mark.parametrize(
+    "field",
+    ("target_market", "platforms", "genre", "audience", "business_question"),
+)
+def test_each_optional_context_field_maps_501_characters_exactly(
+    monkeypatch: MonkeyPatch,
+    field: str,
+) -> None:
+    response = _post_custom(
+        _client(monkeypatch),
+        "/api/custom/preview",
+        form_overrides={field: "A" * 501},
+    )
+    _assert_error_response(
+        response,
+        status_code=400,
+        category="project_context",
+        field=field,
+    )
+
+
+@pytest.mark.parametrize(
+    ("include_competitors", "include_feedback", "field"),
+    ((False, True, "competitors"), (True, False, "feedback")),
+)
+def test_custom_preview_maps_each_missing_required_upload(
+    monkeypatch: MonkeyPatch,
+    include_competitors: bool,
+    include_feedback: bool,
+    field: str,
+) -> None:
+    response = _post_custom(
+        _client(monkeypatch),
+        "/api/custom/preview",
+        include_competitors=include_competitors,
+        include_feedback=include_feedback,
+    )
+    _assert_error_response(
+        response,
+        status_code=400,
+        category="input_recognition",
+        field=field,
+    )
+
+
+@pytest.mark.parametrize(
+    ("field", "filename", "payload"),
+    (
+        ("competitors", "competitors.csv", _exact_competitor_csv()),
+        ("feedback", "feedback.txt", _exact_feedback_txt()),
+    ),
+    ids=("competitors", "feedback"),
+)
+def test_custom_preview_accepts_each_exact_1_mib_upload(
+    monkeypatch: MonkeyPatch,
+    field: str,
+    filename: str,
+    payload: bytes,
+) -> None:
+    kwargs: dict[str, Any] = {}
+    if field == "competitors":
+        kwargs.update(competitor_bytes=payload, competitor_filename=filename)
+    else:
+        kwargs.update(feedback_bytes=payload, feedback_filename=filename)
+    response = _post_custom(_client(monkeypatch), "/api/custom/preview", **kwargs)
+    assert response.status_code == 200
+    assert _envelope(response.json())["errors"] == []
+
+
+@pytest.mark.parametrize(
+    ("field", "kwargs"),
+    (
+        ("competitors", {"competitor_bytes": b"\xff"}),
+        (
+            "feedback",
+            {"feedback_bytes": b"\xff", "feedback_filename": "feedback.txt"},
+        ),
+    ),
+)
+def test_custom_preview_maps_utf8_failure_to_exact_upload_field(
+    monkeypatch: MonkeyPatch,
+    field: str,
+    kwargs: Mapping[str, Any],
+) -> None:
+    response = _post_custom(_client(monkeypatch), "/api/custom/preview", **dict(kwargs))
+    _assert_error_response(
+        response,
+        status_code=400,
+        category="input_recognition",
+        field=field,
+    )
+
+
+@pytest.mark.parametrize(
+    ("field", "filename", "payload"),
+    (
+        (
+            "competitors",
+            "feedback character limit 1 MiB upload limit UTF-8.csv",
+            b"name,genre\n",
+        ),
+        (
+            "feedback",
+            "competitor OpenAI unknown evidence.txt",
+            b"No tab separator",
+        ),
+    ),
+)
+def test_adversarial_filename_words_cannot_spoof_error_mapping(
+    monkeypatch: MonkeyPatch,
+    field: str,
+    filename: str,
+    payload: bytes,
+) -> None:
+    kwargs: dict[str, Any] = {}
+    if field == "competitors":
+        kwargs.update(competitor_bytes=payload, competitor_filename=filename)
+    else:
+        kwargs.update(feedback_bytes=payload, feedback_filename=filename)
+    response = _post_custom(_client(monkeypatch), "/api/custom/preview", **kwargs)
+
+    result = _assert_error_response(
+        response,
+        status_code=400,
+        category="input_validation",
+        field=field,
+    )
+    assert filename not in json.dumps(result, ensure_ascii=False)
+
+
+@pytest.mark.parametrize("filename", ("", "   "))
+def test_empty_or_whitespace_filenames_use_safe_fallback(
+    monkeypatch: MonkeyPatch,
+    filename: str,
+) -> None:
+    parts = [
+        ("title", b"Custom Hades", None),
+        ("competitors", _sample_competitors(), filename),
+        ("feedback", _sample_feedback_txt(), filename),
+    ]
+    body, boundary = _raw_multipart_body(parts)
+    response = _client(monkeypatch).post(
+        "/api/custom/preview",
+        content=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+    )
+
+    assert response.status_code == 200
+    review = _envelope(response.json())["data"]["input_review"]
+    assert review["competitor"]["display_label"] == "competitors.csv"
+    assert review["feedback"]["display_label"] == "player_feedback.txt"
+
+
+def test_preview_stays_isolated_from_analysis_export_provider_and_persistence(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    analysis_service = importlib.import_module("game_market_intel.services.analysis")
+    project_service = importlib.import_module("game_market_intel.services.projects")
+
+    def fail(*_args: Any, **_kwargs: Any) -> Any:
+        raise AssertionError("preview crossed an out-of-scope runtime boundary")
+
+    monkeypatch.setattr(analysis_service, "normalize_inputs", fail)
+    monkeypatch.setattr(analysis_service, "create_competitor_summary_provider", fail)
+    monkeypatch.setattr(analysis_service, "render_markdown_report", fail)
+    monkeypatch.setattr(analysis_service, "render_json_export", fail)
+    monkeypatch.setattr(project_service.ProjectPersistenceService, "__init__", fail)
+
+    response = _post_custom(_client(monkeypatch), "/api/custom/preview")
+    assert response.status_code == 200
+    data = _envelope(response.json())["data"]
+    assert data["metadata"] == {
+        "upload_lifecycle": "request_scoped",
+        "analysis_executed": False,
+        "provider_called": False,
+        "persistence": "none",
+    }
+    serialized = json.dumps(data, ensure_ascii=False)
+    assert "evidence_id" not in serialized
+    assert "rendered_markdown" not in serialized
+    assert "json_export" not in serialized
+
+
+@pytest.mark.parametrize(
+    "case",
+    (
+        "malformed_json",
+        "non_object",
+        "missing_required",
+        "extra_field",
+        "wrong_nested_type",
+        "wrong_schema",
+        "null_provider_metadata",
+        "malformed_provider_metadata",
+        "missing_markdown",
+        "markdown_mismatch",
+        "malformed_analysis_trace",
+        "malformed_executive_snapshot",
+        "malformed_evidence_audit",
+        "malformed_source_register",
+    ),
+)
+def test_every_invalid_export_returns_no_partial_result(
+    monkeypatch: MonkeyPatch,
+    completed_custom_result: Any,
+    case: str,
+) -> None:
+    invalid_result = _invalid_export_result(completed_custom_result, case)
+    monkeypatch.setattr(
+        api_app,
+        "run_custom_analysis",
+        lambda **_kwargs: invalid_result,
+    )
+
+    response = _post_custom(_client(monkeypatch), "/api/custom/run")
+    payload = _assert_error_response(
+        response,
+        status_code=500,
+        category="invalid_export",
+    )
+    serialized = json.dumps(payload, ensure_ascii=False)
+    for forbidden in (
+        "rendered_markdown",
+        "json_export",
+        "run_metadata",
+        "analysis_trace",
+        "executive_snapshot",
+        "evidence_audit",
+        "source_register",
+        "different markdown",
+    ):
+        assert forbidden not in serialized
+
+
+@pytest.mark.parametrize(
+    ("exception", "status_code", "category"),
+    (
+        (ValueError(_FRAMEWORK_RAW_SENTINEL), 400, "input_validation"),
+        (
+            api_app.AnalysisPipelineError(_FRAMEWORK_RAW_SENTINEL),
+            500,
+            "unexpected_internal",
+        ),
+        (
+            api_app.AnalysisPipelineError(
+                _FRAMEWORK_RAW_SENTINEL,
+                kind="provider_configuration",
+            ),
+            500,
+            "provider_configuration",
+        ),
+        (
+            api_app.AnalysisPipelineError(
+                _FRAMEWORK_RAW_SENTINEL,
+                kind="provider_execution",
+            ),
+            502,
+            "provider_execution",
+        ),
+        (
+            api_app.AnalysisPipelineError(
+                _FRAMEWORK_RAW_SENTINEL,
+                kind="citation_validation",
+            ),
+            500,
+            "citation_validation",
+        ),
+        (
+            api_app.AnalysisPipelineError(
+                _FRAMEWORK_RAW_SENTINEL,
+                kind="invalid_export",
+            ),
+            500,
+            "invalid_export",
+        ),
+    ),
+)
+def test_custom_error_taxonomy_uses_structured_kind_and_fixed_safe_message(
+    monkeypatch: MonkeyPatch,
+    exception: Exception,
+    status_code: int,
+    category: str,
+) -> None:
+    def fail(**_kwargs: Any) -> Any:
+        raise exception
+
+    monkeypatch.setattr(api_app, "run_custom_analysis", fail)
+    response = _post_custom(_client(monkeypatch), "/api/custom/run")
+    payload = _assert_error_response(
+        response,
+        status_code=status_code,
+        category=category,
+    )
+    assert _FRAMEWORK_RAW_SENTINEL not in json.dumps(payload, ensure_ascii=False)
+
+
+def test_project_context_is_scope_not_evidence(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    response = _post_custom(_client(monkeypatch), "/api/custom/run")
+    assert response.status_code == 200
+    export = _envelope(response.json())["data"]["json_export"]
+    assert export["normalized_inputs"]["game"]["target_market"] == "North America"
+    evidence_ids = {
+        item["evidence_id"]
+        for collection in ("competitors", "player_feedback")
+        for item in export["normalized_inputs"][collection]
+    }
+    assert evidence_ids
+    assert all(value.startswith(("cmp-", "fb-")) for value in evidence_ids)
+    assert "Custom Hades" not in evidence_ids
+    assert "North America" not in evidence_ids
+
+
+def test_uploads_are_closed_before_preview_helper_on_success(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    closed = _install_upload_close_spy(monkeypatch)
+    real_preview = api_app.preview_custom_inputs
+
+    def checked_preview(**kwargs: Any) -> Any:
+        assert {"competitors.csv", "player_feedback.txt"} <= set(closed)
+        return real_preview(**kwargs)
+
+    monkeypatch.setattr(api_app, "preview_custom_inputs", checked_preview)
+    response = _post_custom(_client(monkeypatch), "/api/custom/preview")
+    assert response.status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "status_code", "category", "field"),
+    (
+        ({"competitor_bytes": b""}, 400, "input_recognition", "competitors"),
+        (
+            {"competitor_bytes": b"name,genre\n"},
+            400,
+            "input_validation",
+            "competitors",
+        ),
+        (
+            {"competitor_bytes": b"x" * (api_app.MAX_UPLOAD_BYTES + 1)},
+            413,
+            "upload_limit",
+            "competitors",
+        ),
+        (
+            {"form_overrides": {"title": "   "}},
+            400,
+            "project_context",
+            "title",
+        ),
+    ),
+)
+def test_uploads_are_closed_before_preview_input_failure(
+    monkeypatch: MonkeyPatch,
+    kwargs: Mapping[str, Any],
+    status_code: int,
+    category: str,
+    field: str,
+) -> None:
+    closed = _install_upload_close_spy(monkeypatch)
+    real_preview = api_app.preview_custom_inputs
+
+    def checked_preview(**call_kwargs: Any) -> Any:
+        assert {"competitors.csv", "player_feedback.txt"} <= set(closed)
+        return real_preview(**call_kwargs)
+
+    monkeypatch.setattr(api_app, "preview_custom_inputs", checked_preview)
+    response = _post_custom(_client(monkeypatch), "/api/custom/preview", **dict(kwargs))
+    _assert_error_response(
+        response, status_code=status_code, category=category, field=field
+    )
+    assert {"competitors.csv", "player_feedback.txt"} <= set(closed)
+
+
+@pytest.mark.parametrize(
+    ("kind", "status_code", "category"),
+    (
+        ("input_validation", 400, "input_validation"),
+        ("provider_configuration", 500, "provider_configuration"),
+        ("provider_execution", 502, "provider_execution"),
+        ("citation_validation", 500, "citation_validation"),
+        ("unknown_internal", 500, "unexpected_internal"),
+    ),
+)
+def test_uploads_are_closed_before_pipeline_error(
+    monkeypatch: MonkeyPatch,
+    kind: str,
+    status_code: int,
+    category: str,
+) -> None:
+    closed = _install_upload_close_spy(monkeypatch)
+
+    def fail(**_kwargs: Any) -> Any:
+        assert {"competitors.csv", "player_feedback.txt"} <= set(closed)
+        raise api_app.AnalysisPipelineError("safe internal detail", kind=kind)
+
+    monkeypatch.setattr(api_app, "run_custom_analysis", fail)
+    response = _post_custom(_client(monkeypatch), "/api/custom/run")
+    _assert_error_response(response, status_code=status_code, category=category)
+
+
+def test_uploads_are_closed_before_export_validation(
+    monkeypatch: MonkeyPatch,
+    completed_custom_result: Any,
+) -> None:
+    closed = _install_upload_close_spy(monkeypatch)
+    invalid_result = completed_custom_result.model_copy(update={"json_export": "{"})
+
+    def return_invalid(**_kwargs: Any) -> Any:
+        assert {"competitors.csv", "player_feedback.txt"} <= set(closed)
+        return invalid_result
+
+    monkeypatch.setattr(api_app, "run_custom_analysis", return_invalid)
+    response = _post_custom(_client(monkeypatch), "/api/custom/run")
+    _assert_error_response(response, status_code=500, category="invalid_export")
+
+
+def test_existing_upload_is_closed_when_other_required_file_is_missing(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    closed = _install_upload_close_spy(monkeypatch)
+    response = _post_custom(
+        _client(monkeypatch),
+        "/api/custom/preview",
+        include_feedback=False,
+    )
+    _assert_error_response(
+        response,
+        status_code=400,
+        category="input_recognition",
+        field="feedback",
+    )
+    assert "competitors.csv" in closed
+
+
+def test_undeclared_multipart_fields_are_ignored_and_never_reach_service(
+    monkeypatch: MonkeyPatch,
+    tmp_path: Path,
+    completed_custom_result: Any,
+) -> None:
+    storage_root = tmp_path / "must-not-exist"
+    sentinel = "UNDECLARED_FIELD_SENTINEL"
+    calls: list[dict[str, Any]] = []
+
+    def checked_run(**kwargs: Any) -> Any:
+        calls.append(kwargs)
+        assert kwargs["settings"].provider == "mock"
+        return completed_custom_result
+
+    monkeypatch.setattr(api_app, "run_custom_analysis", checked_run)
+    data = _custom_form_data()
+    data.update(
+        {
+            "storage_root": str(storage_root),
+            "project_id": sentinel,
+            "saved_run_id": sentinel,
+            "provider": "openai",
+            "model": sentinel,
+            "provider_key": "sk-undeclared-secret",
+            "arbitrary_unknown": sentinel,
+        }
+    )
+    files = {
+        "competitors": ("competitors.csv", _sample_competitors(), "text/csv"),
+        "feedback": ("feedback.txt", _sample_feedback_txt(), "text/plain"),
+        "unknown_file": ("unknown.bin", sentinel.encode(), "application/octet-stream"),
+    }
+
+    response = _client(monkeypatch).post(
+        "/api/custom/run",
+        data=data,
+        files=files,
+    )
+
+    assert response.status_code == 200
+    assert len(calls) == 1
+    assert set(calls[0]) == {
+        "project_title",
+        "competitor_csv",
+        "competitor_filename",
+        "feedback_txt",
+        "feedback_filename",
+        "target_market",
+        "platforms",
+        "genre",
+        "audience",
+        "business_question",
+        "settings",
+    }
+    serialized = json.dumps(response.json(), ensure_ascii=False)
+    assert sentinel not in serialized
+    assert "sk-undeclared-secret" not in serialized
+    assert not storage_root.exists()
+
+
+def test_example_and_custom_runs_share_full_export_validation(
+    monkeypatch: MonkeyPatch,
+    completed_custom_result: Any,
+) -> None:
+    invalid_result = completed_custom_result.model_copy(update={"json_export": "[]"})
+    monkeypatch.setattr(
+        api_app,
+        "run_example_pack_analysis",
+        lambda _pack, *, settings: invalid_result,
+    )
+
+    response = _client(monkeypatch).post("/api/examples/hades/run")
+    _assert_error_response(
+        response,
+        status_code=500,
+        category="invalid_export",
+    )
