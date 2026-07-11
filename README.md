@@ -413,14 +413,17 @@ APIs, run history, generated snapshot retention, copied raw upload retention,
 source connectors, auth, Docker, deployment, public Markdown changes, public
 JSON changes, or schema changes.
 
-Phase 4C-C10A.1 is implemented in the current feature branch and pending review.
-It gives malformed custom requests the same safe `data` / `warnings` / `errors`
-envelope without returning framework raw-input details, validates completed
-results through the existing `AnalysisExport` model (including Markdown equality)
-before HTTP 200 assembly, preserves structured input/provider/citation/export
-error categories, and proves request-local upload closing. It adds no endpoint,
-success-shape, schema, provider, analyzer, persistence, retention, or frontend
-capability.
+Phase 4C-C10A.1 is complete and pushed on `main` as commit
+`8e275ec9af0fbb294c7353d6645a288e4424c6c8` (`Harden backend custom API
+contracts`). It gives malformed custom requests the same safe
+`data` / `warnings` / `errors` envelope without returning FastAPI raw
+`detail[].input`, validates the complete existing `AnalysisExport` and exact
+Markdown equality before HTTP 200 assembly, and preserves structured
+input/provider/citation/export error categories. Known uploads use bounded reads
+and project-controlled close on endpoint-executed paths; pre-endpoint cleanup
+remains framework-owned. It adds no endpoint, success-shape, schema, provider,
+analyzer, persistence, retention, dependency, or frontend capability. C10B
+remains paused and unapproved.
 
 For the Phase 4C-C9 local React shell, keep the backend running and start Vite
 from a second terminal:

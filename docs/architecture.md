@@ -28,11 +28,12 @@ boundaries, and clear failure behavior. The current runtime includes:
 - Local-only FastAPI backend wrapper for `GET /api/health`, `GET /api/examples`,
   `POST /api/examples/{example_id}/run`, `POST /api/custom/preview`, and
   `POST /api/custom/run`; custom operations use fresh multipart uploads and the
-  existing preview/custom-analysis boundaries. The branch-local C10A.1
+  existing preview/custom-analysis boundaries. The completed and pushed C10A.1
   hardening maps malformed custom requests to a fixed safe envelope, closes
   known uploads after bounded request-local reads and before shared helper/service
-  execution, and validates the complete existing `AnalysisExport` plus Markdown
-  equality before assembling a successful run response.
+  execution on endpoint-executed paths, leaves pre-endpoint cleanup under
+  framework ownership, and validates the complete existing `AnalysisExport`
+  plus Markdown equality before assembling a successful run response.
 - Local React + TypeScript shell under `frontend/` for backend health, examples
   catalogue, checked-in example runs, safe envelope messages, rendered Markdown,
   JSON export inspection, structured result sections, and current-result

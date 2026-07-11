@@ -68,17 +68,19 @@ provider expansion, analyzer changes, public export changes, schema changes,
 raw upload retention, generated Markdown/JSON snapshot retention, or frontend
 behavior.
 
-## Phase 4C-C10A.1 branch-local hardening note
+## Phase 4C-C10A.1 completed hardening note
 
-Phase 4C-C10A.1 is implemented in the current feature branch and pending review.
-It keeps the C10A success contract unchanged while providing stable safe error
-categories for malformed requests, custom-input validation, provider
-configuration/execution, citation validation, invalid exports, and unexpected
-internal failures. It also validates completed data with the existing
-`AnalysisExport` model before success assembly and preserves request-local upload
-closing. These categories are suitable for a future React client to display, but
-C10A.1 does not implement that client or approve C10B. C10B remains paused and
-unapproved; no frontend, endpoint, schema, persistence, retention, provider, or
+Phase 4C-C10A.1 is complete and pushed on `main` as commit
+`8e275ec9af0fbb294c7353d6645a288e4424c6c8`. It keeps the C10A success
+contract unchanged while providing stable safe error categories for malformed
+requests, custom-input validation, provider configuration/execution, citation
+validation, invalid exports, and unexpected internal failures. It validates the
+complete existing `AnalysisExport` plus exact Markdown equality before success
+assembly. Known uploads use bounded reads and project-controlled close only on
+endpoint-executed paths; pre-endpoint cleanup remains framework-owned. These
+categories are suitable for a future React client to display, but C10A.1 does
+not implement that client or approve C10B. C10B remains paused and unapproved;
+no frontend, endpoint, schema, persistence, retention, dependency, provider, or
 analyzer behavior is added.
 
 ## Current runtime baseline to preserve

@@ -343,7 +343,7 @@ them. It does not add endpoints, change multipart field design, change the valid
 success response, Markdown output, public JSON fields or schema `3c.3`, expand
 providers or analyzers, wire persistence/history/snapshots, retain raw uploads,
 modify frontend behavior, implement C10B, or authorize commits, merges, pushes,
-or tag actions. C10B remains paused and unapproved during C10A.1 review.
+or tag actions. C10B remains paused and unapproved after C10A.1 completion.
 
 ## Historical proposed MVP planning
 
@@ -2301,6 +2301,41 @@ Docker, deployment, source connector, crawler, URL fetching/validation, source
 freshness tracking, source scoring, provider expansion, analyzer expansion,
 accepted-evidence expansion, raw input retention, or tag action. C10B, C11,
 C12, and C13 work remain unapproved.
+
+Phase 4C-C10A.1 is complete and pushed on `main` as implementation commit
+`8e275ec9af0fbb294c7353d6645a288e4424c6c8` (`Harden backend custom API
+contracts`) after a fast-forward from
+`codex/phase-4c-c10a1-backend-contract-hardening`. The first push advanced
+GitHub `main` from `7fde5fe893f335a2419b3880add7fa1e0f64d4f4` to
+`8e275ec9af0fbb294c7353d6645a288e4424c6c8`; local `main`, local
+`origin/main`, and `git ls-remote origin refs/heads/main` all verified the
+implementation commit immediately after that push.
+
+C10A.1 gives malformed custom multipart requests the safe
+`data` / `warnings` / `errors` envelope without returning FastAPI raw
+`detail[].input`, validates the complete existing `AnalysisExport` and exact
+Markdown equality before success assembly, and carries structured
+input/provider/citation/export error classifications. Known declared uploads use
+bounded request-local reads and project-controlled close on endpoint-executed
+paths; cleanup for requests rejected before endpoint execution remains
+framework-owned. Undeclared multipart fields may be ignored by the framework but
+are not recognized, used, passed to services, retained, or returned.
+
+Pre-commit verification passed backend tests (`98 passed`), the focused
+backend/analysis/ingestion set (`138 passed`), full pytest (`262 passed`), ruff
+format/lint, mypy, `git diff --check`, frontend typecheck, frontend tests
+(`10 passed`), and frontend build. Post-merge verification on `main` repeated
+backend tests (`98 passed`), full pytest (`262 passed`), ruff format/lint, mypy,
+`git diff --check`, frontend typecheck, frontend tests (`10 passed`), and
+frontend build. No Windows permission or spawn fallback was required.
+
+C10A.1 changes no endpoint, valid success shape, public Markdown, public JSON
+shape or schema `3c.3`, provider/analyzer/evidence behavior, persistence,
+project records, history, snapshots, raw-upload retention, frontend, or
+dependency. Mock remains default; OpenAI remains optional and
+competitor-summary only. No tag action occurred; `v0.5-portfolio-demo` still
+peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`. C10B remains paused and
+unapproved.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
 Hades/Trails example packs, Phase 4C-C8 local examples backend wrapper, Phase
