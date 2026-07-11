@@ -166,14 +166,20 @@ Optional deep-dive appendix:
   compact persistence/productization checkpoint after the C2/C3 CLI persistence
   work.
 - [Backend/API boundary planning](docs/backend_api_boundary_planning.md):
-  docs-only future service-wrapper planning over existing shared service
-  concepts; Phase 4C-C8 implements only a local backend examples wrapper subset and Phase 4C-C9 adds only a local React shell over that subset.
+  docs-only service-wrapper planning over existing shared service concepts;
+  Phase 4C-C8 implements the local examples wrapper and Phase 4C-C10A
+  implements backend-only custom preview/run operations, while Phase 4C-C9
+  remains a React examples shell. React Custom Analysis integration, project
+  records APIs, generated clients, deployment, and broader backend/API behavior
+  remain unapproved.
 - [Backend API / React frontend contract boundary planning](docs/backend_api_react_contract_boundary_planning.md):
   future React + TypeScript frontend and Python backend wrapper contract
-  planning; Phase 4C-C8 implements only examples catalogue and checked-in
-  example runs, and Phase 4C-C9 implements only a local React shell over those
-  endpoints, not custom uploads, project records, generated clients, or broader
-  backend/API behavior.
+  planning; Phase 4C-C8 implements the examples catalogue and checked-in
+  example runs, Phase 4C-C9 implements the React examples shell, and Phase
+  4C-C10A implements backend-only custom preview/run operations. React still
+  does not call the C10A custom endpoints. React Custom Analysis integration,
+  project records APIs, generated clients, and broader backend/API behavior
+  remain unapproved.
 - Manual research packet and acceptance docs remain optional planning context:
   [planning memo](docs/phase3_planning.md),
   [packet format](docs/research_packet_format.md),
