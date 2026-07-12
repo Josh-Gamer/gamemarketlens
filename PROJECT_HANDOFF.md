@@ -11,10 +11,10 @@ Authoritative repository state must be resolved directly from GitHub pushed
 repository files at that SHA as the source of truth.
 
 Baseline used to prepare this handoff:
-`a6209bc5355cce5b534f81c3513571e5c36257c5`
+`8418c0068ec4e5cd758c38bb324b1d446f20f1fd`
 
 Latest docs/governance implementation:
-`2b6191a2f21418e3b0233ce62a092825e6c3122c` (Phase 4C-D0)
+`199714d75c752bf548962a095ab98b8714b72139` (Phase 4C-D1)
 
 Last runtime implementation:
 `733f1d2e67692ff1042eb975fdc4aefda31a40f2` (Phase 4C-C10B v2)
@@ -50,6 +50,24 @@ dependencies, commands, report/export behavior, data, assets, or configuration.
 The final status-maintenance commit SHA is reported in the completion response
 and must be resolved from GitHub in the next session rather than self-recorded
 inside this commit.
+
+### Phase 4C-D1 pushed status
+
+Phase 4C-D1 Current Public and Reviewer Documentation Consolidation is complete.
+Implementation commit `199714d75c752bf548962a095ab98b8714b72139`
+consolidated `README.md`, `docs/architecture.md`, `docs/demo_walkthrough.md`, and
+`docs/project-positioning.md`, was fast-forward merged into `main`, and was
+pushed to `origin/main`. After the first push, local `main`, local
+`origin/main`, and remote `main` all resolved to the implementation commit.
+
+The slice changed only those four Markdown files. Link, heading/anchor, Mermaid,
+terminology, stale-phrase, encoding, EOL, compression, complete-diff, and
+`git diff --check` reviews passed. Ruff, mypy, pytest, frontend typecheck/tests,
+and frontend build were intentionally omitted because runtime, tests,
+dependencies, command contracts, report/export behavior, data, assets, and
+configuration did not change. Public schema `3c.3`, mock-default, optional
+OpenAI competitor-summary-only behavior, provider/analyzer/evidence/storage
+contracts, and tag state remain unchanged.
 
 ## Current product state
 
@@ -355,16 +373,14 @@ not runtime approval:
 
 ## Current approval state and next decision
 
-Phase 4C-D0 is complete and pushed as a docs-only governance slice. No C11,
-C12, C13, source connector, broader backend/API, React project records,
-persistence expansion, schema, provider, analyzer, deployment, or tag work is
-approved.
+Phase 4C-D0 and Phase 4C-D1 are complete and pushed. D1 consolidated the
+current public and reviewer documentation without changing runtime behavior or
+contracts.
 
-Phase 4C-D1 - Current Public and Reviewer Documentation Consolidation is a
-discussion-only candidate for a separately approved future docs slice covering
-`README.md`, `docs/architecture.md`, `docs/demo_walkthrough.md`, and
-`docs/project-positioning.md`. It is not implemented or approved by this
-handoff.
+No C11, C12, C13, source connector, broader backend/API, React project records,
+persistence expansion, schema, provider, analyzer, deployment, tag work, or
+additional documentation slice is currently approved. The next slice requires
+separate explicit authorization.
 
 ## History
 
