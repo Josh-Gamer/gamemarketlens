@@ -84,6 +84,8 @@ scoring, source scoring, dataset readiness scoring, persistence, or retention.
 
 ## Optional React flow
 
+[React workspace screenshot](assets/react-workspace.png)
+
 Start the local-only FastAPI delivery wrapper:
 
 ```powershell

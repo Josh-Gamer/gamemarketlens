@@ -187,7 +187,13 @@ The fastest reviewer path is Streamlit in default mock mode:
    recommendation candidates, evidence audit, source register, and current
    Markdown/JSON downloads.
 
-![Streamlit demo](docs/assets/streamlit-demo.png)
+![Streamlit primary demo](docs/assets/streamlit-demo.png)
+
+The local React workspace exposes checked-in Examples, fresh-file Custom
+Analysis, and display-safe Project Records over the same shared application
+boundaries.
+
+![React local analysis workspace](docs/assets/react-workspace.png)
 
 For a guided five-to-eight-minute review, follow the
 [portfolio demo walkthrough](docs/demo_walkthrough.md). Historical phase
