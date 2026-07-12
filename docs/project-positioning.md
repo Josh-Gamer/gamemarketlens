@@ -1,276 +1,188 @@
 # Interview Positioning
 
-## One-line description
+## One-line pitch
 
-An evidence-backed game-market analysis MVP that demonstrates how bounded
-inputs, typed AI boundaries, display-safe Custom upload and CLI custom input
-preview, metadata-only completed-run review records with Streamlit re-link /
-re-upload context restoration, a local backend examples/custom wrapper, a local
-React Examples/Custom Analysis workspace (pushed C10B v2, review closed and
-user-performed manual browser smoke reported passed), deterministic analysis, an
-executive snapshot, recommendation candidates, structured
-analysis-trace, evidence-audit, and source-register exports, optional competitor
-and feedback source metadata, and inspectable citations can support a practical
-research workflow while leaving a clear roadmap toward a fuller Game Market
-Intelligence / Research Agent.
-
-## Reviewer walkthrough
-
-Use the [portfolio demo walkthrough](demo_walkthrough.md) for a short GitHub
-review or interview path through the current offline demo.
-
-For optional planning context, start with compact entry points instead of the
-full docs backlog. Use the [source intake planning index](source_intake_planning_index.md)
-for source-intake and source-family feasibility planning, and the
-[post-C3 persistence/productization decision checkpoint](post_c3_persistence_productization_decision.md)
-for persistence/productization context after the C2/C3 CLI persistence surface
-and the C1/C2/C5/C6 local-records metadata and re-link surfaces. Manual
-research packet and
-acceptance docs remain useful interview context, but
-they are planning/template/review artifacts rather than current packet import,
-source collection, scoring, diagnostics, or runtime behavior. Detailed
-source-family, productionization, and local-persistence docs are deep-dive
-references for future approved slices only.
-
-## Interview answer map
-
-- 60-second pitch: this is an evidence-backed game-market intelligence
-  workflow that turns bounded supplied inputs into a cited Markdown/JSON brief,
-  with Hades and Trails demos plus custom uploads over one shared service.
-- Not a generic chatbot: it has structured inputs, typed contracts, citation
-  validation, deterministic analyzers, explicit limitations, and inspectable
-  exports rather than open-ended conversation.
-- Mock default: deterministic offline execution is a product and
-  reproducibility choice, so reviewers and tests do not need credentials,
-  network access, or live provider availability.
-- No Steam/source connectors/crawler yet: live collection raises compliance,
-  retention, mapping, test, and schema questions that must be approved before
-  implementation. Phase 4C-B1 keeps source candidates separate from accepted
-  evidence until reviewed and manually mapped into the current `cmp-*` / `fb-*`
-  evidence path.
-- Backend/API after Phase 4C-A3 / Phase 4C-C7 / Phase 4C-C8 / Phase 4C-C9 /
-  Phase 4C-C10A: Phase 4C-A3 and Phase 4C-C7 established the service-wrapper
-  and React/backend contract boundary; Phase 4C-C8 implements only a local
-  FastAPI examples wrapper for health, examples catalogue, and Hades/Trails
-  example runs over the existing service path; Phase 4C-C9 implements only a
-  local React shell over those example endpoints; Phase 4C-C10A implements only
-  backend custom preview/run multipart operations over the existing custom
-  preview and analysis boundaries; pushed C10B v2 adds the React Custom
-  consumer with factual preview gating and no storage/history.
-- Backend/API + React boundary: pushed C10B v2 consumes only the five current
-  local operations. Review closure and the user-performed manual browser smoke
-  are complete. It adds no project
-  records APIs, generated clients, auth, deployment, source connectors, snapshot
-  or raw-input retention, schema/provider/analyzer changes, or production API
-  platform.
-- Codex usage: AI-assisted implementation under developer-defined product
-  scope, architecture constraints, acceptance criteria, testing, delivery
-  review, and Git follow-through rules.
-
-## What this project demonstrates
-
-- Product judgment: the scope targets a concrete game publishing and market
-  analysis job instead of a general chatbot.
-- Workflow design: users can compare the reproducible Hades demo and the
-  offline Trails JRPG remake example pack from a Streamlit example selector,
-  named CLI example-pack commands, the Phase 4C-C8 local backend examples
-  wrapper, or the Phase 4C-C9 React examples shell, while bounded custom
-  uploads can also use the Phase 4C-C10A backend-only preview/run wrapper and
-  provide starter
-  templates for competitor CSV and feedback TXT/CSV, show factual input
-  preview/review in Streamlit and through CLI `custom-preview`, keep optional
-  project context, show display-safe input review metadata in completed local
-  records when saved, and reuse the same validation, competitor matrix,
-  executive-snapshot, recommendation-candidate, and evidence contracts.
-- AI application design: a mock-default provider boundary supports an optional
-  OpenAI competitor summary without making credentials or network access a
-  requirement.
-- Trust and traceability: stable evidence IDs, citation validation, explicit
-  `analysis/inference` labels, optional competitor and feedback source metadata,
-  a deterministic executive snapshot, deterministic recommendation candidates, a
-  citation coverage map, a source register, structured `executive_snapshot`,
-  `evidence_audit`, and `source_register` JSON exports, and schema-versioned
-  outputs make claims inspectable.
-- Delivery discipline: the project was built as small vertical slices with
-  offline tests, typed contracts, code review, and explicit exclusions.
-- Roadmap discipline: manual packet, acceptance, source-intake,
-  persistence/productization, and source-family docs are kept as planning-only
-  appendix context rather than current runtime behavior.
-- Runtime discipline: Phase 3C-A1, Phase 3C-A2, and Phase 3C-A4 add only narrow
-  manually supplied source metadata and source-register support without scraping,
-  source scoring, packet import, provider expansion, or analyzer changes.
-- Productization discipline: Phase 4B-B1/B2 provide internal reference-only
-  storage/service boundaries, Phase 4B-C2 exposes only CLI-first opt-in
-  custom-run persistence plus `projects` list/show/delete, Phase 4C-C1 exposes
-  only Streamlit Custom upload explicit-root save/list/view/delete metadata,
-  Phase 4C-C2 aligns Streamlit/CLI local-records wording and tests without
-  expanding persistence behavior, Phase 4C-C3 adds only Streamlit Custom upload
-  input preview/review without report/export/schema or persistence expansion,
-  Phase 4C-C4 adds only CLI custom input preview parity without analysis,
-  report/export/schema, provider/analyzer, scoring, persistence, load/rerun, or
-  source-connector/backend/API expansion, Phase 4C-C5 adds only display-safe
-  completed-run input review metadata to existing local record details without
-  raw input copying, generated snapshots, load/rerun, report/export/schema
-  changes, scoring, provider/analyzer expansion, or backend/API behavior, Phase
-  4C-C6 adds only Streamlit saved context restoration for re-link / re-upload
-  reruns, requiring fresh competitor and feedback uploads before analysis and
-  leaving CLI load/rerun, raw input copying, snapshots, reports/exports/schema,
-  providers/analyzers and source connectors unchanged, Phase 4C-A3 records the
-  future backend/API service-wrapper boundary, Phase 4C-A4 polishes the
-  reviewer/demo narrative, Phase 4C-B1 defines source-candidate lifecycle
-  planning without changing runtime behavior or approving deferred capabilities,
-  Phase 4C-C7 clarifies future React and backend wrapper contract boundaries,
-  Phase 4C-C8 implements the local backend examples wrapper over the existing
-  service, Phase 4C-C9 the historical React examples shell, Phase 4C-C10A/C10A.1
-  the backend custom operations, and pushed Phase 4C-C10B v2 the React
-  Custom preview/run consumer without project records, retention,
-  provider/analyzer expansion, source connectors, or public export changes.
-
-## Productization direction
-
-The current user-facing runtime remains bounded, offline, and manually supplied.
-The project is not locked permanently as a portfolio-only demo, but future source
-adapters, crawler architecture, source freshness tracking, broader persistence,
-backend/API separation beyond the Phase 4C-C8 examples wrapper and Phase
-4C-C10A backend custom operations, broader React runtime beyond the Phase
-4C-C9 examples shell, and production deployment require separate planning,
-architecture,
-compliance-boundary review, and bounded implementation approval before they
-become product behavior.
-
-The compact planning entry points are the
-[source intake planning index](source_intake_planning_index.md) and the
-[post-C3 persistence/productization decision checkpoint](post_c3_persistence_productization_decision.md).
-Detailed planning docs stay available for future approved deep dives; they do not
-approve collectors, Steam/SteamDB/API/SteamKit support, API key handling, SDK
-dependencies, network behavior, automatic Streamlit load/rerun from saved
-inputs or broader persistence, CLI load/rerun, backend/API runtime behavior
-beyond the Phase 4C-C8 examples wrapper and Phase 4C-C10A backend custom
-operations, broader React runtime beyond the Phase 4C-C9 examples shell,
-deployment, schema changes, or runtime implementation. Phase 4C-A3 records the service-wrapper boundary for possible
-backend/API work; Phase 4C-C7 records future React + TypeScript frontend and
-Python backend wrapper contract planning; Phase 4C-C8 implements only the local
-backend examples wrapper subset; Phase 4C-C9 implements only the local React
-examples shell over that subset; Phase 4C-C10A implements only backend custom
-preview/run operations over fresh uploads; Phase 4C-A4 only clarifies
-reviewer/demo positioning over the current surface.
-
-## Key trade-off to explain
-
-The workflow deliberately uses plain Python orchestration and deterministic
-analysis rules. This keeps the current system easy to test and explain while
-validating the business workflow first. Frameworks, scraping, full user-facing
-persistence, and production infrastructure remain future roadmap topics, not
-current runtime capabilities, because each would need its own planning and
-compliance boundary before implementation. The executive snapshot and
-recommendation candidates
-stay bounded: they are evidence-backed analysis/inference outputs, not GTM
-strategy, localization advice, market sizing, or guaranteed business
-recommendations.
+An evidence-backed game-market intelligence workflow that turns bounded,
+manually supplied competitor and player-feedback inputs into a cited,
+reproducible decision-support brief through shared Streamlit, CLI, local FastAPI,
+and React delivery layers, with offline-default execution and inspectable trust
+boundaries.
 
 ## 60-second pitch
 
-I built a Game Market Intelligence Agent MVP to explore how AI can support game
-publishing and market research without turning the workflow into a generic
-chatbot. The Streamlit demo lets reviewers choose either bounded Hades sample
-data or a second offline Trails JRPG remake example pack without manual uploads,
-the CLI can list and run those same checked-in example packs by stable IDs, the
-Phase 4C-C8 local backend wrapper exposes the same checked-in examples
-through a safe response/error envelope, the Phase 4C-C9 React shell displays
-that envelope through a local examples UI, and the Phase 4C-C10A backend wrapper
-accepts fresh custom uploads for backend-only preview/run operations.
-Custom uploads still expose starter template downloads, a display-safe
-Streamlit input preview/review, CLI `custom-preview` input review, explicit
-competitor CSV plus feedback TXT/CSV file paths, and optional Streamlit saved
-context restoration for re-link / re-upload reruns. The analysis paths normalize
-records into stable evidence IDs and
-produce a cited Markdown and schema-versioned JSON `3c.3` brief with structured
-analysis trace metadata, optional competitor and feedback
-source metadata, and a structured source register. Mock mode is deterministic
-and offline by default; an optional OpenAI provider handles only the
-competitor-summary step behind the same typed
-interface. A deterministic competitor comparison matrix is derived from
-normalized records, an executive snapshot surfaces the primary supported signals
-near the top of the report, an evidence audit maps matrix rows and analysis
-outputs back to resolved citations, and a source register shows which supplied
-sources contributed normalized evidence records in both the rendered report and
-structured JSON export. Player-feedback themes, opportunity/risk signals,
-recommendation candidates, and the executive snapshot remain deterministic,
-cited, and clearly
-labeled as analysis/inference rather than observed facts, GTM strategy,
-localization advice, or market sizing. I used Codex to accelerate
-implementation, while I controlled product scope, architecture constraints,
-acceptance criteria, review, testing, and delivery.
+I built Game Market Intelligence Agent to explore how AI can support a real game
+publishing and market-analysis workflow without becoming a generic chatbot or
+pretending that small inputs are representative research.
+
+The product runs offline in deterministic mock mode by default. Reviewers can
+run checked-in Hades and Trails examples or supply a bounded title/context,
+competitor CSV, and player-feedback TXT/CSV. The workflow normalizes accepted
+records into stable `cmp-*` and `fb-*` evidence, derives deterministic
+analysis signals, validates citations, and exports inspectable Markdown plus
+public JSON schema `3c.3`.
+
+The React Examples and Custom Analysis workspace supports both checked-in
+Examples and fresh-file Custom preview/run. The backend still owns File content,
+ingestion, provider execution, analysis, citation validation, and outputs.
+Custom run requires current successful preview gating; edits make the prior
+preview stale. React adds no storage, history, project records, C6 rerun, copied
+inputs, or retained snapshots.
+
+Mock remains default. Optional OpenAI is explicitly configured and limited to
+competitor-summary generation. Player themes, opportunities/risks,
+recommendation candidates, and the executive snapshot remain deterministic.
+
+The architectural story is a modular monolith with thin delivery layers, typed
+contracts, explicit privacy boundaries, and offline tests. Codex accelerated
+implementation, while product scope, architecture constraints, acceptance
+criteria, review, testing, and delivery decisions remained developer-controlled.
+
+## What the project demonstrates
+
+### Product and workflow judgment
+
+- A concrete game publishing and market-analysis job replaces open-ended chat.
+- Hades, Trails, and Custom inputs demonstrate repeatable paths over one service.
+- Small supplied datasets are framed honestly with visible limitations.
+- Recommendation candidates and the executive snapshot remain bounded signals,
+  not final strategy or representative market conclusions.
+
+### Trust and traceability
+
+- accepted evidence is normalized into stable `cmp-*` / `fb-*` IDs;
+- provider and deterministic outputs must cite resolvable evidence;
+- project context, preview facts, and saved metadata do not become evidence;
+- `evidence_audit` reports citation coverage;
+- `source_register` groups supplied source metadata without scoring;
+- public Markdown/JSON schema `3c.3` remains explicit and inspectable;
+- mock-default execution makes the demo and tests reproducible.
+
+### Architecture and delivery discipline
+
+- the modular monolith keeps domain logic independent of delivery layers;
+- Streamlit, CLI, local FastAPI, and React reuse shared services;
+- React never duplicates analysis or reads browser File contents;
+- C10B v2 stays frontend-only over unchanged backend contracts;
+- optional OpenAI is narrow, typed, structured, and competitor-summary only;
+- deterministic analyzers remain provider-independent;
+- local records are explicit-root and metadata-only;
+- automated tests remain offline and use fake clients or mocked fetch.
+
+## Key product and architecture trade-offs
+
+**Bounded inputs over live collection.** Manual inputs keep the workflow
+reproducible and evidence mapping explicit. Source connectors, URL fetching,
+freshness, and scoring add compliance, retention, mapping, and test risk and
+therefore require separate approval.
+
+**Plain orchestration over a large agent stack.** The current pipeline is short
+and typed. LangChain, LangGraph, LlamaIndex, vector storage, and general RAG
+would add operational surface without improving the bounded workflow.
+
+**Mock default over provider dependency.** Any reviewer can run the product
+without credentials, cost, or provider availability. Optional OpenAI proves the
+adapter boundary without controlling the entire analysis.
+
+**Metadata continuity over raw retention.** Streamlit/CLI local records improve
+continuity without copying uploads or retaining report snapshots. The trade-off
+is that Streamlit rerun requires fresh files and React/CLI saved-record rerun is
+not available.
+
+**Local wrapper over production platform.** Five current backend operations are
+enough to prove thin HTTP and React delivery. Auth, deployment, broader APIs,
+generated clients, history, and multi-user infrastructure remain outside scope.
+
+## Interview answer map
+
+- **What is the product?** A bounded game-market workflow that converts supplied
+  competitor and player-feedback inputs into an evidence-backed brief.
+- **Why is it not a chatbot wrapper?** Structured inputs, typed contracts,
+  deterministic analyzers, citation validation, and exportable outputs define
+  the interaction.
+- **What does React support now?** Checked-in Examples plus fresh-file Custom
+  preview/run with current successful preview gating.
+- **Where is File content read?** In the backend; browser code reads metadata
+  only.
+- **What persists?** Optional explicit-root metadata-only records in implemented
+  Streamlit/CLI boundaries, not raw inputs or generated snapshots.
+- **What does OpenAI do?** Optional competitor-summary generation only.
+- **What is accepted evidence?** Normalized current-run `cmp-*` and `fb-*`
+  records, not preview facts, saved metadata, or source candidates.
+- **Why no source connectors yet?** They require separate compliance, evidence,
+  retention, schema, and testing decisions.
+- **How was AI used?** Codex accelerated implementation under
+  developer-controlled scope, architecture, acceptance, review, testing, and
+  delivery decisions.
 
 ## Interview FAQ
 
-### Why not LangChain, LangGraph, or LlamaIndex?
+### Why not a larger agent or RAG framework?
 
 The current workflow is a short, explicit pipeline: ingest bounded inputs,
 normalize evidence, call one optional provider boundary, validate citations,
-derive deterministic analysis outputs, render/export the result. A broad agent
-or RAG framework would add conceptual and operational weight that the current
-evidence-backed workflow does not need.
+derive deterministic analysis outputs, and render/export the result. A broad
+agent or RAG framework would add operational surface without improving this
+bounded evidence-backed workflow. The design can evolve later if an approved
+use case actually needs retrieval, long-running state, or tool orchestration.
 
-### Why not source connectors, Steam support, or a crawler now?
+### Why is deterministic mock mode the default?
 
-The project is designed around traceable, user-supplied inputs. Avoiding live
-scraping keeps the current runtime reproducible, offline-testable, and honest
-about the small dataset. Steam/store pages, source connectors, crawler
-architecture, URL fetching, source freshness, and source scoring all raise
-compliance, retention, evidence-mapping, schema, and test-planning questions.
-They remain roadmap planning only until separately approved.
+Any reviewer can run the product without credentials, network access, provider
+availability, or cost. Offline tests remain reliable, and behavior is easier to
+inspect. Optional OpenAI proves the provider boundary while remaining limited
+to competitor-summary generation; it does not control player-theme analysis,
+opportunities/risks, recommendation candidates, or the executive snapshot.
 
-### Why mock-default?
+### Why are there no source connectors, Steam integration, or crawlers?
 
-Mock-default execution is a product and reproducibility decision. Any reviewer
-can run the demo without credentials, network access, cost, or provider
-availability, and the automated tests stay deterministic. The optional OpenAI
-path proves the provider boundary exists without making the whole product depend
-on a live API.
+The product currently treats traceable user-supplied files as its evidence
+boundary. Live collection introduces compliance, retention, freshness,
+normalization, evidence-mapping, schema, and testing decisions. Those choices
+need separate approval and should not be hidden inside an otherwise small UI or
+backend change. Current `source_register` data groups supplied metadata; it is
+not connector output, verification, ranking, or credibility scoring.
 
-### Are recommendation candidates and the executive snapshot strategy recommendations?
+### What do FastAPI and React prove?
 
-No. Phase 2J recommendation candidates and the Phase 2L executive snapshot are
-bounded `analysis/inference` outputs that cite supplied `cmp-*` or `fb-*`
-evidence IDs. They identify supported signals for further evaluation from the
-bounded input set. They are not GTM strategy, localization advice, market
-sizing, launch guidance, revenue forecasting, or representative market claims.
+The local FastAPI wrapper proves that a thin HTTP delivery layer can expose the
+existing services through five current operations: health, examples catalogue,
+example run, custom preview, and custom run. React proves that a typed local UI
+can consume those operations for Examples and Custom Analysis without creating
+a second analysis path.
 
-### What do the C8/C10A backend wrapper and C9/C10B React workspace prove?
+For Custom Analysis, the browser submits fresh multipart files. Backend code
+reads content and owns ingestion, provider execution, analysis, citation
+validation, and outputs. React reads only browser `File` metadata, requires a
+current successful preview before run, and marks that preview stale when inputs
+change. It adds no storage, history, project records, C6 re-link/rerun, copied
+raw inputs, or generated snapshots.
 
-Phase 4C-C8 proves a narrow local backend delivery layer can wrap the existing
-example registry and shared analysis service without duplicating analysis logic.
-It exposes health, examples catalogue, and Hades/Trails example-run paths with a
-safe response/error envelope. Phase 4C-C10A/C10A.1 proves that the same backend
-wrapper can accept fresh custom uploads for preview/run operations while still
-using the existing preview and custom-analysis boundaries. Phase 4C-C9 proves a
-small React + TypeScript examples shell can consume the example endpoints, and
-pushed Phase 4C-C10B v2 adds the frontend-only Custom preview/run consumer
-over the unchanged backend contracts. The workspace adds no project records
-APIs, generated clients, auth, deployment, generated snapshot retention, raw
-input retention, source connectors, schema changes, provider/analyzer expansion,
-or production API platform.
+### Are recommendation candidates or the executive snapshot business strategy?
 
-### How should AI-assisted development ownership be explained?
-
-Describe the project as AI-assisted development. Codex accelerated coding and
-iteration under developer-defined product scope, architecture constraints,
-acceptance criteria, tests, review decisions, delivery checks, and Git workflow.
-Codex did not independently define the product or acceptance bar.
+No. They are bounded `analysis/inference` outputs supported by supplied
+`cmp-*` or `fb-*` evidence. They surface signals for further evaluation from a
+small input set. They are not GTM strategy, localization advice, market sizing,
+launch guidance, revenue forecasting, or representative market claims.
 
 ### How is this different from a generic chatbot?
 
-The app does not hold an open-ended conversation or browse for answers. It runs
-a bounded game-market intelligence workflow with structured inputs, typed data
-contracts, citation validation, explicit analysis/inference labels, and
-exportable Markdown/JSON outputs with structured analysis trace metadata, a
-structured executive snapshot, structured evidence audit coverage, and a
-structured source register.
+The application does not hold an open-ended conversation or browse for answers.
+It uses structured inputs, typed contracts, stable evidence IDs, deterministic
+analyzers, citation validation, explicit limitations, and exportable Markdown
+and JSON. A reviewer can inspect how supplied records become analysis and how
+substantive claims resolve back to evidence.
+
+### What does the `v0.5-portfolio-demo` tag represent?
+
+It is a historical Phase 2 portfolio milestone, not the current product tip. It
+does not include later Phase 4C FastAPI, React, Custom Analysis, or C10B v2
+work. Current repository `main` is the authority for present capabilities.
 
 ## Accurate ownership statement
 
 Describe the work as **AI-assisted development**, not as manually authored line
-by line. The portfolio value is the product framing, bounded architecture,
-evidence contract, verification discipline, and ability to explain the design
-trade-offs.
+by line. Codex accelerated implementation, while product scope, architecture
+constraints, acceptance criteria, review, testing, and delivery decisions
+remained developer-controlled. The portfolio value is the developer-controlled product framing, bounded
+architecture, evidence contract, verification discipline, and ability to explain
+the current design trade-offs clearly.

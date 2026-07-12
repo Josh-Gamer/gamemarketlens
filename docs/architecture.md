@@ -1,471 +1,417 @@
 # Current Architecture
 
-## Current system
+## System overview
 
-The Game Market Intelligence Agent is a small Python modular monolith. Its
-current runnable path analyzes either the bundled Hades sample, the offline
-Trails JRPG remake example pack through the Streamlit example-pack selector or
-named CLI example-pack commands, the existing CLI `sample`/`custom` paths, or a
-bounded custom title/context, competitor CSV, and player-feedback TXT or CSV.
-The CLI can also run `custom-preview` to review custom input structure before
-analysis. The Phase 4C-C8 local FastAPI backend wrapper can list checked-in
-examples and run Hades or Trails through the same example registry and shared
-service path. Phase 4C-C10A adds backend-only custom preview/run operations for
-fresh multipart uploads, reusing the existing custom input preview helper and
-`run_custom_analysis()` service path. The Phase 4C-C9 local React shell consumes
-the C8 examples subset. The pushed C10B v2 frontend adds Custom preview/run
-over the unchanged C10A/C10A.1 operations with mandatory current-preview gating,
-request snapshots, and no browser File content reads or storage. Streamlit, the
-CLI, backend wrapper, and React workspace remain thin delivery layers over the
-same application service and shared ingestion boundary.
+Game Market Intelligence Agent is a Python modular monolith with four thin
+delivery surfaces over shared application, ingestion, analysis, validation,
+report, and export boundaries:
 
-The design favors a short, explicit pipeline over a general agent framework.
-The main engineering goals are traceability, offline reproducibility, typed
-boundaries, and clear failure behavior. The current runtime includes:
+- Streamlit Examples and Custom workflows;
+- CLI `examples`, `sample`, `custom`, and `custom-preview`;
+- a local-only FastAPI delivery wrapper;
+- the React Examples and Custom Analysis workspace.
 
-- Streamlit Hades and Trails example packs plus bounded custom uploads.
-- CLI `examples list`, `examples run <id>`, `sample`, `custom`, and
-  `custom-preview` commands over the same service and ingestion boundary.
-- Local-only FastAPI backend wrapper for `GET /api/health`, `GET /api/examples`,
-  `POST /api/examples/{example_id}/run`, `POST /api/custom/preview`, and
-  `POST /api/custom/run`; custom operations use fresh multipart uploads and the
-  existing preview/custom-analysis boundaries. The completed and pushed C10A.1
-  hardening maps malformed custom requests to a fixed safe envelope, closes
-  known uploads after bounded request-local reads and before shared helper/service
-  execution on endpoint-executed paths, leaves pre-endpoint cleanup under
-  framework ownership, and validates the complete existing `AnalysisExport`
-  plus Markdown equality before assembling a successful run response.
-- Local React + TypeScript shell under `frontend/` for backend health, examples
-  catalogue, checked-in example runs, safe envelope messages, rendered Markdown,
-  JSON export inspection, structured result sections, and current-result
-  downloads over those C8 endpoints only.
-- Custom competitor CSV plus player-feedback TXT/CSV, optional source metadata,
-  optional user-supplied project context, Streamlit Custom upload input
-  preview/review, and CLI `custom-preview` input review.
-- Deterministic competitor matrix, feedback themes, opportunities/risks,
-  recommendation candidates, executive snapshot, evidence audit, and source
-  register.
-- Markdown and JSON `3c.3` exports with structured `analysis_trace`,
-  `executive_snapshot`, `evidence_audit`, and `source_register`.
-- Mock-default provider behavior, with optional OpenAI limited to competitor
-  summary generation.
-- CLI opt-in persistence for completed `custom` runs through
-  `--save-project --project-storage-root <path>` plus `projects`
-  list/show/delete over that explicit root.
-- Streamlit Custom upload opt-in local project records for completed runs:
-  explicit-root save/list/view/delete of display-safe metadata only, plus
-  Streamlit-only saved context restoration for re-link / re-upload reruns.
-- Phase 4C-C5 completed-run review metadata for those local records: compact
-  display-safe input review facts shown in Streamlit saved-record details and
-  CLI `projects show` when available.
-- Phase 4C-C6 saved Custom run re-link / rerun MVP: selected Streamlit saved
-  records can prefill display-safe title/context fields, but fresh competitor CSV
-  and feedback TXT/CSV uploads are required before rerun and saved metadata is
-  not analysis input.
-- Phase 4C-C2 local-records UX/parity hardening aligns Streamlit and CLI
-  terminology for those metadata-only surfaces without adding automatic
-  load/rerun from saved inputs, raw input copying, generated snapshots, or full
-  project management.
+The runtime accepts the checked-in Hades and Trails example packs or bounded,
+manually supplied title/context, competitor CSV, and player-feedback TXT/CSV.
+It remains offline-default and performs no live research, scraping, connector
+execution, URL fetching, freshness checks, or source scoring.
 
-The Phase 4B-B1 storage foundation and Phase 4B-B2 project service are internal
-infrastructure behind the C2 CLI persistence path, C1 Streamlit Custom upload
-metadata panel, C2 local-records UX/parity hardening, C5 completed-run
-review metadata, and C6 Streamlit saved-context restoration for re-link /
-re-upload reruns. They are not automatic project load/rerun from saved inputs,
-generated snapshot retention, copied raw input retention, backend/API behavior,
-report output changes, or public JSON schema changes.
+All completed analysis paths normalize accepted records into stable `cmp-*`
+and `fb-*` evidence, derive the competitor matrix, invoke the narrow
+competitor-summary provider, run deterministic analyzers, validate citations,
+and produce Markdown plus public JSON schema `3c.3`.
 
-## Planning artifacts (not runtime nodes)
+## Delivery layers
 
-Planning docs are intentionally separated from the runtime workflow diagram. Use
-compact entry points first, then open detailed deep dives only when a future
-approved slice needs them.
+### Streamlit and CLI
 
-| Planning area | Compact entry point | Runtime status |
-| --- | --- | --- |
-| Manual packet and acceptance planning | [docs/phase3_planning.md](phase3_planning.md), [docs/research_packet_format.md](research_packet_format.md), [docs/research_packet_workflow.md](research_packet_workflow.md), [docs/manual_research_packet_showcase.md](manual_research_packet_showcase.md), [docs/phase3_acceptance_framework.md](phase3_acceptance_framework.md) | Planning/template/review context only; no packet import, parsing, scoring, diagnostics, or runtime acceptance scoring. |
-| Source intake and source-family planning | [docs/source_intake_planning_index.md](source_intake_planning_index.md), [docs/source_candidate_lifecycle_evidence_review_planning.md](source_candidate_lifecycle_evidence_review_planning.md), [docs/assisted_manual_source_intake_review_workbench_planning.md](assisted_manual_source_intake_review_workbench_planning.md) | Compact source-intake entry point plus Phase 4C-B1 candidate-to-evidence review planning and Phase 4C-B2 assisted manual workbench planning; detailed source-family docs remain deep-dive references and do not add connectors, crawlers, URL fetching/validation, source scoring, runtime workbenches, candidate registries, review queues, or source freshness tracking. |
-| Persistence/productization planning | [docs/post_c3_persistence_productization_decision.md](post_c3_persistence_productization_decision.md) | Compact checkpoint after C2/C3; now superseded only for the narrow approved C1 Streamlit metadata panel, C2 Streamlit/CLI wording/test hardening, C5 display-safe input review metadata, and C6 Streamlit re-link / re-upload context restoration while automatic load/rerun from saved inputs, generated snapshots, backend/API behavior, deployment, and schema changes remain unapproved. |
-| Backend/API and React contract boundary planning | [docs/backend_api_boundary_planning.md](backend_api_boundary_planning.md), [docs/backend_api_react_contract_boundary_planning.md](backend_api_react_contract_boundary_planning.md) | Narrow runtime subset: C8 local FastAPI examples paths; C9 historical React examples shell; C10A/C10A.1 backend custom operations; and pushed C10B v2 React Custom preview/run. Project records APIs, generated clients, auth, Docker, deployment, schema changes, persistence/history, and broader backend/API behavior remain unapproved. |
+Streamlit runs Hades, Trails, or Custom uploads. Custom mode provides starter
+templates, display-safe preview facts, completed-result presentation,
+current-response Markdown/JSON downloads, and optional explicit-root,
+metadata-only local project records.
 
-Phase 4C-A3 is a docs-only backend/API boundary planning slice. It keeps the
-runtime workflow diagram unchanged and records that a future backend/API, if
-separately approved later, should wrap existing shared service concepts instead
-of becoming a second analysis path. Phase 4C-A4 is docs-only
-reviewer/demo/portfolio polish after A3; it also leaves the runtime workflow
-diagram unchanged. Phase 4C-C7 is docs-only Backend API / React Frontend Contract Boundary
-Planning. It clarifies future operation families, payload categories, response
-envelope principles, error taxonomy, upload/download principles, C6 re-link /
-re-upload boundaries, storage/privacy retention, and evidence preservation
-without adding backend/API runtime, routes, endpoint paths, HTTP methods,
-concrete schemas, generated snapshot retention, raw input retention, or runtime
-behavior. C8 implements the local examples-wrapper subset, C9 the historical
-examples-only React shell, C10A/C10A.1 the backend custom operations, and
-pushed C10B v2 the React Custom consumer. Phase 4C-B0/B1/B2 remain
-planning-only source-intake/workbench context. No project records API, source
-connector, crawler, runtime workbench, candidate registry, review queue,
-deployment box, production API schema, persistence/history, or broader backend
-platform belongs in the current architecture.
+The CLI reuses the same boundaries through `examples list`,
+`examples run <id>`, `sample`, `custom`, and `custom-preview`.
+Completed `custom` runs may be saved only with explicit opt-in flags and an
+explicit storage root. CLI project operations are list/show/delete only.
 
-## Why not a larger AI stack?
+Streamlit-only saved context restoration can prefill display-safe title/context
+fields, but fresh competitor and feedback uploads are required before rerun.
+Saved metadata is not accepted evidence or analysis input.
 
-Phase 2M intentionally uses plain Python orchestration instead of LangChain,
-LangGraph, LlamaIndex, a vector database, live scraping, Docker, or production
-infrastructure; Phase 4C-C8 adds only a thin local FastAPI delivery layer over the
-same plain-Python service boundary, and Phase 4C-C9 adds only a thin React
-examples shell over that local backend subset. The core product question is whether a bounded game
-market-analysis workflow can preserve evidence, validate citations, and produce
-an inspectable brief. Typed models, explicit provider boundaries, deterministic
-analyzers, thin delivery layers, and offline tests answer that question with
-less operational surface area than a general agent or RAG stack.
+### Local FastAPI delivery wrapper
 
-## Runtime workflow
+The wrapper exposes five current backend operations:
+
+```text
+GET /api/health
+GET /api/examples
+POST /api/examples/{example_id}/run
+POST /api/custom/preview
+POST /api/custom/run
+```
+
+It reuses the example registry, custom preview/ingestion helpers, and shared
+analysis service. The fixed safe envelope separates `data`, `warnings`, and
+`errors`. C10A/C10A.1 multipart fields, error categories, bounded upload
+handling, and valid success contract remain unchanged.
+
+Preview returns display-safe preview facts without provider execution,
+analysis, persistence, or report/export assembly. Custom run uses fresh
+multipart uploads and the existing `run_custom_analysis()` path.
+
+### React workspace
+
+The React Examples and Custom Analysis workspace uses those five operations for
+backend health, examples catalogue, example runs, Custom preview, and Custom
+run. C10B v2 is frontend-only and does not change backend routes, multipart
+fields, envelopes, errors, or valid success data.
+
+React Custom uses fresh multipart uploads and current successful preview gating.
+The successful preview is tied to the reviewed title, context, and exact File
+references. Any edit makes it stale. Browser code reads File metadata only, not
+browser File contents; the backend remains content and analysis authority.
+
+Completed example and Custom runs share result presentation and
+current-response-only Markdown/JSON downloads. React adds no project records,
+C6 saved-record re-link/rerun, run history, persistence, browser storage, copied
+raw inputs, or generated snapshot retention.
+
+## Shared service boundaries
+
+`run_sample_analysis()` and `run_custom_analysis()` converge on one
+citation-validating application core. Example registry routing, Custom preview,
+input ingestion, normalization, provider selection, deterministic analysis,
+citation validation, Markdown rendering, and JSON export remain independently
+testable without duplicating domain logic in a delivery layer.
+
+The plain-Python orchestration is intentional: the bounded workflow does not
+need LangChain, LangGraph, LlamaIndex, a vector database, live scraping, Docker,
+or production infrastructure to prove its product and trust model. Typed
+models, explicit providers, deterministic analyzers, thin delivery layers, and
+offline tests keep the system inspectable.
+
+This split also makes failures legible. Delivery layers translate user input and
+present safe errors; ingestion rejects malformed files; providers return typed
+summaries; analyzers derive deterministic outputs; citation validation prevents
+unresolved substantive claims from reaching render/export. The application
+service coordinates those responsibilities but does not own UI state, HTTP
+transport, storage layout, or provider SDK details. That separation lets tests
+replace delivery clients and provider calls while exercising the same domain
+path used by the running product.
+
+The shared boundary is deliberately asymmetric: every delivery layer may call
+the application services, but domain modules do not import Streamlit, FastAPI,
+React, CLI parsing, or storage presentation concerns. Likewise, React consumes
+backend envelopes rather than reimplementing evidence normalization, analysis,
+or export logic in TypeScript. This keeps one authoritative path from supplied
+input to validated output.
+
+Planning documents describe possible future boundaries, not runtime nodes or
+approval. Historical chronology is maintained in
+[the milestone history](history/milestone_history.md). Backend/API and React
+planning remain useful for deferred operation families, project records,
+retention, deployment, and production questions, but the current architecture
+ends at the five local backend operations and the shipped delivery surfaces.
+
+## Current runtime flow
 
 ```mermaid
 flowchart TD
-    UI["Streamlit input mode selector"] --> EXAMPLES["Example pack selector"]
-    EXAMPLES --> SAMPLE["Hades bundled sample"]
-    EXAMPLES --> TRAILSUI["Trails checked-in example pack"]
-    UI --> CUSTOM["Custom title/context + competitor CSV + feedback TXT/CSV uploads"]
-    CLI["CLI command"] --> CLIEXAMPLES["examples run named ID"]
-    API["Local FastAPI backend wrapper"] --> APIHEALTH["GET /api/health"]
-    API --> APILIST["GET /api/examples"]
-    REACT["React local examples shell"] --> APIHEALTH
-    REACT --> APILIST
-    API --> APIEXAMPLES["POST /api/examples/{example_id}/run"]
-    API --> APICUSTOMPREVIEW["POST /api/custom/preview"]
-    API --> APICUSTOMRUN["POST /api/custom/run"]
-    REACT --> APIEXAMPLES
-    APICUSTOMPREVIEW --> PREVIEW
-    APICUSTOMRUN --> CUSTOMAPI
-    APIEXAMPLES --> SAMPLE
-    APIEXAMPLES --> TRAILSAPI["Trails checked-in example pack"]
-    TRAILSAPI --> CUSTOMAPI
-    CLI --> SAMPLE
-    CLI --> CUSTOMFILES["Custom title/context + competitor CSV + feedback TXT/CSV paths"]
-    CLI --> CLIPREVIEW["custom-preview custom file paths"]
-    CLIEXAMPLES --> SAMPLE
-    CLIEXAMPLES --> TRAILSCLI["Trails checked-in example pack"]
-    CUSTOMFILES --> CUSTOM
-    CLIPREVIEW --> PREVIEW
-    SAMPLE --> SAMPLEAPI["run_sample_analysis"]
-    TRAILSUI --> CUSTOMAPI["run_custom_analysis"]
-    TRAILSCLI --> CUSTOMAPI
-    CUSTOM --> PREVIEW["Display-safe input preview/review"]
-    CUSTOM --> CUSTOMAPI["run_custom_analysis"]
-    CUSTOM -->|"completed run + explicit root"| UIPERSIST["Streamlit optional local project records"]
-    UIPERSIST -->|"restore safe context only; re-upload files"| CUSTOM
-    SAMPLEAPI --> LOAD["Shared load and context validation"]
-    CUSTOMAPI --> LOAD
-    LOAD --> NORM["Normalize and assign cmp-* / fb-* IDs"]
-    NORM --> MATRIX["Deterministic competitor comparison matrix"]
-    NORM --> CORE["Shared analysis core"]
-    CORE --> FACTORY["Provider factory"]
-    SETTINGS["Typed environment settings"] --> FACTORY
-    FACTORY -->|default| MOCK["Deterministic mock provider"]
-    FACTORY -->|explicit configuration| OPENAI["OpenAI competitor-summary provider"]
-    MOCK --> SUMMARY["Structured competitor summary"]
-    OPENAI --> SUMMARY
-    SUMMARY --> CVALID["Validate cmp-* citations"]
-    CORE --> FEEDBACK["Deterministic feedback theme analysis"]
-    FEEDBACK --> FVALID["Validate fb-* citations"]
-    CORE --> ORISK["Deterministic opportunities/risks analysis"]
-    FVALID --> ORISK
-    ORISK --> ORVALID["Validate cmp-* / fb-* citations"]
-    ORVALID --> REC["Deterministic recommendation candidates"]
-    REC --> RECVALID["Validate cmp-* / fb-* citations"]
-    RECVALID --> SNAP["Deterministic executive snapshot"]
-    SNAP --> SNAPVALID["Validate cmp-* / fb-* citations"]
-    CVALID --> AUDIT["Evidence audit / citation coverage map"]
-    FVALID --> AUDIT
-    ORVALID --> AUDIT
-    RECVALID --> AUDIT
-    SNAPVALID --> AUDIT
-    MATRIX --> AUDIT
-    NORM --> SOURCE["Source register from supplied source metadata"]
-    CVALID --> REPORT["Markdown report renderer"]
-    ORVALID --> REPORT
-    RECVALID --> REPORT
-    SNAPVALID --> REPORT
-    MATRIX --> REPORT
-    AUDIT --> REPORT
-    SOURCE --> REPORT
-    CVALID --> JSON["Validated JSON export 3c.3 with competitor/feedback metadata + analysis_trace + executive_snapshot + evidence_audit + source_register"]
-    ORVALID --> JSON
-    RECVALID --> JSON
-    SNAPVALID --> JSON
-    AUDIT --> JSON
-    SOURCE --> JSON
-    REPORT --> UI
-    JSON --> UI
-    UIPERSIST --> PERSIST
-    REPORT --> CLI
-    JSON --> CLI
-    REPORT --> APIRESULT["Safe local backend envelope"]
-    JSON --> APIRESULT
-    APIRESULT --> REACTRESULT["React result views"]
-    CLI -->|"custom --save-project + explicit root"| PERSIST["ProjectPersistenceService"]
-    PERSIST --> STORAGE["storage/ reference-only project manifest + run record"]
+    subgraph SL["Streamlit"]
+        SLEX["Examples: Hades or Trails"]
+        SLCU["Custom: title/context + fresh uploads"]
+        SLPRE["Display-safe preview facts"]
+        SLREC["Optional metadata-only local project records"]
+        SLREST["Streamlit-only saved context restore"]
+        SLEX --> EXROUTE
+        SLCU --> PREVIEW
+        SLCU --> CURUN
+        SLCU -->|"completed Custom run + explicit root"| SLREC
+        SLREC --> SLREST
+        SLREST -->|"restore context only; fresh re-upload required"| SLCU
+    end
+
+    subgraph CL["CLI"]
+        CLEX["examples list / examples run"]
+        CLSAMPLE["sample"]
+        CLCUSTOM["custom"]
+        CLPRE["custom-preview"]
+        CLREC["optional metadata-only local project records"]
+        CLEX --> EXROUTE
+        CLSAMPLE --> EXROUTE
+        CLCUSTOM --> CURUN
+        CLPRE --> PREVIEW
+        CLCUSTOM -->|"--save-project + explicit root"| CLREC
+    end
+
+    subgraph HTTP["Local-only FastAPI delivery wrapper: five current backend operations"]
+        HEALTH["GET /api/health"]
+        CATALOG["GET /api/examples"]
+        EXRUN["POST /api/examples/{example_id}/run"]
+        CUPRE["POST /api/custom/preview"]
+        CURHTTP["POST /api/custom/run"]
+        EXRUN --> EXROUTE
+        CUPRE --> PREVIEW
+        CURHTTP --> CURUN
+    end
+
+    subgraph RX["React Examples and Custom Analysis workspace"]
+        REACT["React workspace"]
+        RXEX["Examples catalogue and selection"]
+        RXFILES["Custom title/context + File metadata"]
+        RXGATE["Current successful preview gating"]
+        RXRESULT["Shared completed-result views"]
+        REACT --> HEALTH
+        REACT --> CATALOG
+        REACT --> RXEX
+        RXEX --> EXRUN
+        REACT --> RXFILES
+        RXFILES -->|"fresh multipart uploads"| CUPRE
+        CUPRE --> RXGATE
+        RXGATE -->|"unchanged reviewed request"| CURHTTP
+        RXFILES -->|"edit makes preview stale"| RXGATE
+    end
+
+    subgraph APP["Shared application and analysis services"]
+        EXROUTE["Shared example analysis route"]
+        PREVIEW["Shared custom preview / ingestion route"]
+        CURUN["Shared custom analysis route"]
+        NORM["Normalize accepted cmp-* / fb-* evidence"]
+        MATRIX["Deterministic competitor matrix"]
+        PROVIDER["Competitor-summary provider boundary"]
+        MOCK["Mock default"]
+        OPENAI["Optional OpenAI: competitor-summary only"]
+        DET["Deterministic themes, opportunities/risks, recommendations, snapshot"]
+        CITE["Citation validation"]
+        AUDIT["evidence_audit: citation coverage"]
+        SOURCES["source_register: supplied metadata grouping"]
+        MARKDOWN["Markdown report"]
+        JSON["Public JSON schema 3c.3"]
+        EXROUTE --> NORM
+        CURUN --> NORM
+        PREVIEW --> SLPRE
+        NORM --> MATRIX
+        NORM --> PROVIDER
+        PROVIDER --> MOCK
+        PROVIDER --> OPENAI
+        NORM --> DET
+        MATRIX --> CITE
+        MOCK --> CITE
+        OPENAI --> CITE
+        DET --> CITE
+        CITE --> AUDIT
+        NORM --> SOURCES
+        CITE --> MARKDOWN
+        AUDIT --> MARKDOWN
+        SOURCES --> MARKDOWN
+        CITE --> JSON
+        AUDIT --> JSON
+        SOURCES --> JSON
+    end
+
+    MARKDOWN --> SLRETURN["Return to Streamlit"]
+    JSON --> SLRETURN
+    MARKDOWN --> CLRETURN["Return/write through CLI"]
+    JSON --> CLRETURN
+    MARKDOWN --> ENVELOPE["Safe FastAPI envelope"]
+    JSON --> ENVELOPE
+    ENVELOPE --> RXRESULT
 ```
 
-## Execution sequence
+The diagram intentionally has no React project-record, persistence, history,
+C6 rerun, generated-snapshot, source-connector, deployment, or production API
+node. Browser File content is not read by React; fresh uploads cross the local
+HTTP boundary only for the active backend preview or run request.
 
-1. The user keeps **Example pack** selected in Streamlit and runs the default
-   **Hades bundled sample**, chooses the **Trails in the Sky 1st Chapter offline
-   example pack**, chooses **Custom upload**, invokes CLI `examples list`, runs
-   CLI `examples run hades` or `examples run trails-first-chapter`, calls the
-   local backend wrapper or React examples shell for `GET /api/examples` or
-   `POST /api/examples/{example_id}/run`, runs CLI `custom-preview` for
-   display-safe custom input review, or uses the backward-compatible CLI
-   `sample`/`custom` commands.
-2. The sample entry point loads the repository fixtures. In Streamlit
-   **Custom upload** mode, users can download starter competitor CSV and
-   feedback TXT/CSV templates before supplying files. The custom entry point
-   validates a title, optional project context fields limited to 500 characters,
-   and UTF-8 competitor CSV and feedback TXT/CSV input, each upload limited to
-   1 MiB. Streamlit Custom upload mode also shows a display-safe input
-   preview/review with recognized input kinds, record counts, source metadata
-   presence, source-label coverage, required competitor columns, and
-   user-supplied context. CLI `custom-preview` prints the same class of
-   display-safe facts for explicit file paths without running analysis, provider
-   selection, report/export writing, or local project persistence. Streamlit
-   supplies uploaded bytes; the CLI reads bytes from explicit file paths. A
-   selected Streamlit saved record can prefill display-safe title/context fields
-   for a re-link / re-upload rerun, but the competitor CSV and feedback TXT/CSV
-   must be supplied again before analysis.
-3. Both entry points pass typed inputs into one shared analysis core.
-4. Deterministic normalization builds a typed project and stable evidence IDs.
-5. Matrix rows are derived from the normalized competitor records and retain the
-   corresponding `cmp-*` evidence IDs.
-6. Typed settings select the competitor-summary provider. With no `.env` or
-   provider variables, the factory selects mock mode.
-7. The selected provider returns a structured competitor summary whose claims
-   cite `cmp-*` evidence IDs.
-8. A deterministic rule-based analyzer derives player-feedback themes and cites
-   `fb-*` evidence IDs.
-9. A deterministic opportunity/risk analyzer derives supported findings from the
-   normalized competitor records and generated feedback themes.
-10. A deterministic recommendation-candidate analyzer derives bounded candidates
-    from already validated opportunity/risk findings and their supporting
-    evidence.
-11. A deterministic executive-snapshot analyzer selects the first supported
-    opportunity, the first supported risk, and a preferred research follow-up
-    candidate from already validated outputs. It does not call OpenAI, does not
-    use project context as evidence, and does not introduce market facts.
-12. The application service rejects unknown competitor, feedback,
-    opportunity/risk, recommendation-candidate, or executive-snapshot citations
-    before report rendering or export.
-13. A deterministic source register groups normalized competitor and feedback
-    evidence by supplied `source_label`, optional `source_type`, and optional
-    `source_url`, preserving resolved `cmp-*` and `fb-*` IDs without scoring or
-    URL validation.
-14. The validated result is rendered as cited Markdown with user-supplied
-    project context, an executive snapshot, a competitor matrix, recommendation
-    candidates, evidence audit, and source register, then serialized through the
-    JSON `3c.3` export contract with structured `analysis_trace`,
-    `executive_snapshot`, `evidence_audit`, `source_register`, and optional
-    competitor and feedback source metadata.
-15. Streamlit displays the snapshot, matrix, analysis, recommendation candidates,
-    evidence audit, source register, and download controls; in Custom upload
-    mode, a completed run can also be saved/listed/viewed/deleted as
-    display-safe local project metadata under an explicit storage root, with
-    compact input review metadata when available. A selected saved Streamlit
-    record can restore display-safe project context for a re-link / re-upload
-    rerun, but saved metadata is not used as analysis input. The CLI writes the same Markdown and JSON strings to requested output paths
-    and can also use its C2 explicit-root persistence commands for completed
-    custom runs; CLI `projects show` displays the saved input review metadata
-    when present and a not-stored state for older records. The local backend
-    wrapper returns checked-in example results in a safe envelope with rendered
-    Markdown, the existing JSON export object, and copied structured
-    `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
-    `source_register` fields for frontend rendering.
+## Current execution sequence
+
+1. A delivery layer selects Hades or Trails, or supplies a Custom title/context
+   with competitor CSV and feedback TXT/CSV. React sends fresh multipart
+   uploads; its browser code reads only File metadata.
+2. Example routing loads checked-in fixtures. Custom preview parses bounded
+   inputs into display-safe preview facts without provider execution, analysis,
+   persistence, or report/export assembly.
+3. Custom run validates the current request and uses the shared ingestion path.
+   React permits it only after current successful preview gating; input edits
+   make the prior preview stale.
+4. Normalization creates the typed project and accepted `cmp-*` / `fb-*`
+   evidence. User-supplied context, preview facts, and saved metadata stay
+   outside accepted evidence.
+5. The application derives the competitor matrix, selects the mock-default or
+   optional OpenAI competitor-summary provider, and runs deterministic themes,
+   opportunities/risks, recommendation candidates, and executive snapshot.
+6. Citation validation rejects unresolved evidence IDs. The application derives
+   `evidence_audit` citation coverage and `source_register` supplied source
+   metadata grouping only after the underlying result is valid.
+7. The validated result is rendered as Markdown and serialized as public JSON
+   schema `3c.3`, including safe trace, snapshot, audit, register, provider,
+   timestamp, and normalized input metadata.
+8. The exact outputs return to Streamlit, CLI, or the safe FastAPI envelope.
+   React renders the envelope through shared result views. Optional Streamlit/CLI
+   local records store metadata only; Streamlit restored context still requires
+   fresh uploads before rerun.
 
 ## Module responsibilities
 
 | Area | Current responsibility |
 | --- | --- |
-| `ingestion/` | Parse bundled files or bounded uploads, including feedback TXT/CSV, and normalize stable evidence records |
-| `models.py` | Define domain, provider-output, result, opportunity/risk, recommendation-candidate, executive-snapshot, analysis-trace, evidence-audit export, and export schemas |
-| `llm/` | Define the provider protocol, mock provider, factory, OpenAI adapter, and versioned prompt |
-| `analysis/competitors.py` | Derive display-ready competitor matrix rows from normalized records |
-| `analysis/evidence_audit.py` | Derive citation coverage rows from matrix rows, summary claims, themes, opportunity/risk findings, recommendation candidates, and executive snapshot items |
-| `analysis/executive_snapshot.py` | Derive a bounded executive snapshot from validated findings/candidates without provider calls |
-| `analysis/feedback.py` | Produce deterministic feedback themes from bounded supplied text |
-| `analysis/opportunities.py` | Produce deterministic opportunity/risk findings from supported evidence |
-| `analysis/recommendations.py` | Produce deterministic recommendation candidates from validated opportunity/risk findings |
-| `analysis/source_register.py` | Derive source-register rows from normalized competitor and feedback evidence source metadata |
-| `analysis/report.py` | Render cited Markdown from validated domain objects, including evidence audit and source register sections |
-| `analysis/export.py` | Build the explicit schema-versioned JSON export, including structured analysis trace, executive snapshot, evidence-audit rows, and source-register rows from validated outputs |
-| `storage/` | Store internal reference-only filesystem JSON project manifests and run records under an explicit local root, including optional display-safe input review metadata; not part of Markdown or public JSON export |
-| `services/projects.py` | Provide the project persistence service facade over `storage/` for manifest and run-record CRUD; wired to the Phase 4B-C2 CLI opt-in path, Phase 4C-C1 Streamlit Custom upload metadata panel, C2 wording/test hardening, C5 completed-run review metadata, and C6 Streamlit saved-context restoration, and not part of Markdown or public JSON export |
-| `services/input_review.py` | Convert existing custom input preview facts into compact storage-safe completed-run review metadata |
-| `services/analysis.py` | Provide sample/custom entry points over one citation-validating core |
-| `examples.py` | Define the small checked-in example-pack registry, stable CLI IDs, and shared-service routing |
-| `api/` | Provide the Phase 4C-C8/C10A local-only FastAPI wrapper for health, examples catalogue, checked-in Hades/Trails example runs over `examples.py`, and backend-only custom preview/run multipart operations over `preview_custom_inputs()` and `run_custom_analysis()`; not a production API platform, project records API, history API, or snapshot-retention surface |
-| `frontend/` | Provide the local React + TypeScript Examples/Custom Analysis workspace over the five current local endpoints, with factual preview gating and shared current-response results; not generated clients, project records APIs, run history, persistence, deployment, or a broader React product surface |
-| `ui/streamlit_app.py` | Select example/custom input mode, expose custom upload starter template downloads, show Custom upload input preview/review, collect uploads, display/download results, and optionally save/list/view/delete display-safe local project records with input review metadata for completed Custom upload runs under an explicit storage root; saved records may prefill display-safe title/context fields for re-link / re-upload reruns, but fresh uploads are required before analysis |
-| `cli.py` | Parse non-interactive sample/custom commands, `custom-preview` input review, named example-pack list/run commands, and the Phase 4B-C2 opt-in `custom --save-project` plus `projects list/show/delete` commands over the shared service and project persistence facade, including display of saved input review metadata when available |
+| `ingestion/` | Parse checked-in or bounded Custom inputs and normalize accepted evidence |
+| `models.py` | Define typed domain, provider, result, trace, audit, register, and export contracts |
+| `llm/` | Provider protocol, mock default, OpenAI adapter, factory, and versioned prompt |
+| `analysis/competitors.py` | Derive the competitor comparison matrix from normalized records |
+| `analysis/feedback.py` | Derive deterministic player-feedback themes |
+| `analysis/opportunities.py` | Derive supported opportunity/risk findings |
+| `analysis/recommendations.py` | Derive bounded recommendation candidates |
+| `analysis/executive_snapshot.py` | Derive the provider-independent executive snapshot |
+| `analysis/evidence_audit.py` | Derive citation-coverage rows from validated outputs |
+| `analysis/source_register.py` | Group accepted evidence by supplied source metadata |
+| `analysis/report.py` | Render cited Markdown with explicit analysis/inference labels |
+| `analysis/export.py` | Assemble public JSON schema `3c.3` from validated results |
+| `services/analysis.py` | Sample/Custom entry points over one citation-validating core |
+| `services/input_review.py` | Convert preview facts to compact display-safe record metadata |
+| `storage/`, `services/projects.py` | Explicit-root, metadata-only internal records and CRUD facade |
+| `examples.py` | Checked-in example catalogue and shared-service routing |
+| `api/` | Five-operation local-only FastAPI delivery wrapper |
+| `frontend/` | React Examples and Custom Analysis workspace over the local wrapper |
+| `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
+| `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
 
-Domain and analysis modules do not import Streamlit, CLI, or FastAPI code.
-Streamlit, the CLI, the Phase 4C-C8/C10A local backend wrapper, and the
-Phase 4C-C9 React shell are delivery layers over the application service rather
-than
-separate implementations of the workflow.
-Any broader backend/API, if approved later, should follow the same pattern by
-wrapping the shared service boundary instead of duplicating analysis logic or
-bypassing citation validation.
+Domain and analysis modules do not import delivery-layer code. The shared
+application service owns provider selection, deterministic analyzer sequencing,
+citation validation, and output assembly. The same validated result object feeds
+Markdown, JSON, FastAPI response data, Streamlit rendering, CLI output, and React
+result views.
+
+Delivery layers are responsible only for transport and presentation concerns.
+Streamlit manages widgets, uploads, downloads, and optional metadata records.
+The CLI parses explicit commands and file paths. FastAPI maps local requests to
+existing helpers/services and returns the safe envelope. React manages browser
+form state, preview staleness, cancellation/races, safe messages, and result
+presentation. None may reinterpret evidence, bypass citation validation, or
+assemble an alternate public report/export contract.
+
+The FastAPI wrapper maps controlled input, provider, citation, and export
+failures into stable display-safe categories. Successful Custom responses are
+assembled only after the existing complete `AnalysisExport` and Markdown
+equality checks pass. Undeclared multipart fields are not recognized as project
+context or analysis inputs.
+
+React keeps example selection, Custom input state, preview state, run state, and
+completed results separate. Preview facts can enable a reviewed request but do
+not authorize the browser to read content or treat metadata as evidence. A stale
+preview cannot gate a changed run. Current downloads are derived from the active
+completed response and disappear with that interaction state.
+
+Storage and project-service modules remain internal continuity infrastructure.
+They are not public export storage, input-copying services, run-history engines,
+or automatic project-load mechanisms. Any future delivery layer expansion must
+wrap these same service boundaries or receive separate approval for a real
+contract change.
 
 ## Provider boundary
 
 Both provider modes implement the same competitor-summary protocol.
 
-- **Mock is the default.** It is deterministic, credential-free, and makes no
-  network calls.
-- **OpenAI is optional.** It requires explicit `GMI_PROVIDER=openai`, an API
-  key, and a model. It operates only on the bounded normalized competitor
-  inputs.
-- **There is no silent fallback.** Invalid OpenAI configuration or provider
-  failure becomes an actionable application error.
-- **Player-feedback themes are not provider-generated.** They remain the same
-  deterministic rule-based analysis in both modes.
-- **Opportunities and risks are not provider-generated.** They remain the same
-  deterministic rule-based analysis in both modes.
-- **Recommendation candidates are not provider-generated.** They are derived by
-  deterministic rules from validated opportunity/risk findings and supporting
-  `cmp-*` / `fb-*` evidence IDs.
-- **The executive snapshot is not provider-generated.** It is derived by
-  deterministic rules from validated opportunities/risks, recommendation
-  candidates, and supporting `cmp-*` / `fb-*` evidence IDs.
+- Mock is the deterministic, credential-free, offline default.
+- OpenAI requires explicit provider, API-key, and model configuration.
+- Missing configuration or provider failure does not silently fall back.
+- OpenAI receives bounded normalized competitor records only.
+- Imported content is treated as untrusted data in a versioned prompt.
+- Structured output is validated before crossing the provider boundary.
+- Player themes, opportunities/risks, recommendation candidates, and executive
+  snapshot remain deterministic and provider-independent.
 
-Imported content is treated as untrusted data in the versioned OpenAI prompt.
-The adapter requests structured output validated by Pydantic before the result
-crosses the provider boundary. Custom uploads, CLI file inputs, and optional
-project context fields are parsed as data, never executed as instructions.
-Custom context fields that are omitted use the explicit value
-`Not supplied by custom upload` and are rendered only as user-supplied context,
-not observed market facts.
+## Evidence and output boundaries
 
-## Traceability and output safety
+Accepted evidence is limited to normalized current-pipeline `cmp-*` and
+`fb-*` records. User-supplied project context, display-safe preview facts,
+saved-record review metadata, source candidates, and local project metadata are
+not accepted evidence.
 
-Normalization assigns stable `cmp-*` IDs to competitors and `fb-*` IDs to
-feedback records. Provider claims, feedback themes, opportunity/risk findings,
-recommendation candidates, and executive snapshot items retain those IDs so each
-report statement can be traced to the evidence register. The competitor
-comparison matrix is derived from normalized competitor records and displays the
-same `cmp-*` IDs that resolve in the evidence register. The evidence audit maps
-each matrix row, competitor-summary claim, player-feedback theme,
-opportunity/risk finding, recommendation candidate, and executive snapshot item
-back to its already validated `cmp-*` or `fb-*` citations.
+Provider claims and deterministic outputs retain citations. Unknown competitor,
+feedback, opportunity/risk, recommendation, or snapshot references fail before
+render/export. The competitor matrix displays the same `cmp-*` IDs that
+resolve in the evidence register.
 
-The report explicitly distinguishes supplied records and project context from
-analysis/inference. Project context is rendered as user-supplied scoping
-information, not observed market facts. Opportunity/risk findings are bounded
-evidence signals, not recommendations, GTM strategy, localization advice, or
-market sizing. Recommendation candidates and the executive snapshot are bounded
-analysis/inference outputs, not GTM strategy, localization advice, market
-sizing, guaranteed business recommendations, launch guidance, revenue
-forecasting, or representative market claims. The export schema stores safe
-provider metadata: provider, model, prompt version, and offline/online mode. In
-schema `3c.3`, `analysis_trace` is a structured top-level export field for
-safe reproducibility metadata already shown in Markdown: provider, model,
-prompt version, deterministic analyzer versions, and generation timestamp.
-`executive_snapshot` remains a structured top-level export field and
-`evidence_audit` remains structured citation coverage with `analysis_output`,
-`item`, `evidence_scope`, and `resolved_evidence_ids`. The analysis trace is not
-evidence and is not included in `evidence_audit`. Competitor CSV
-`source_type` values and feedback CSV `source_url` / `source_type` values are
-preserved as source metadata on normalized `cmp-*` or `fb-*` records; they do
-not become evidence IDs or evidence-audit rows. The top-level
-`source_register` groups normalized competitor and feedback evidence by supplied
-source metadata and resolved evidence IDs; it is not evidence-audit coverage,
-source credibility scoring, upload diagnostics, validation scoring, or dataset
-readiness assessment. Phase 4C-B1 planning keeps source candidates outside this
-runtime and export contract until a reviewed candidate is manually mapped into
-the current approved input path and normalized into accepted `cmp-*` or `fb-*`
-evidence. Phase 4C-B2 assisted manual workbench planning remains outside runtime
-and export contracts; candidate-card attributes and review decisions do not
-become report sections, source-register rows, evidence-audit rows, or JSON
-fields. The snapshot and audit exports are derived from already validated
-outputs and add no new market facts; the audit is not input quality scoring,
-upload diagnostics, validation scoring, or dataset readiness scoring. Project
-context remains stored through existing normalized game fields and rendered as
-user-supplied context. The export does not define fields for API keys, tokens, or
-`.env` contents, and the exporter does not read environment variables.
+`analysis_trace` is safe reproducibility metadata, not evidence.
+`executive_snapshot` is derived from already validated outputs.
+`evidence_audit` is citation coverage, not input, source, validation,
+acceptance, or readiness scoring. `source_register` groups supplied source
+metadata attached to accepted evidence; it is not credibility scoring, ranking,
+URL validation, or freshness assessment.
 
-## Offline verification boundary
+Markdown distinguishes supplied context from analysis/inference, records dataset
+size and limitations, and preserves citations and the evidence register. Public
+JSON schema `3c.3` contains normalized inputs, safe provider metadata,
+rendered Markdown, `analysis_trace`, `executive_snapshot`,
+`evidence_audit`, and `source_register`. It contains no API key, token,
+cookie, `.env`, raw provider response, or secret field.
 
-Core ingestion, normalization, evidence mapping, deterministic feedback analysis,
-deterministic competitor matrix derivation, deterministic opportunity/risk
-analysis, deterministic recommendation-candidate analysis, deterministic
-executive-snapshot derivation, deterministic citation coverage rendering, deterministic source-register
-derivation, report rendering, export, provider selection, CLI sample/custom
-commands, CLI custom-preview input review, CLI example-pack list/run commands,
-custom project context handling, and CLI error handling are tested without
-network access. The internal storage
-foundation has offline tests for manifest/run round trips, deletion, malformed
-records, future-version rejection, write-failure wrapping, path-safe errors,
-optional input review metadata, older-record compatibility, and confirmation
-that storage records do not change public JSON schema `3c.3`. The internal
-project persistence service has offline boundary tests for facade CRUD,
-reference-only input metadata, safe run metadata, typed storage-error
-propagation, input review metadata, public export/report isolation, and
-Streamlit/CLI independence. The OpenAI adapter uses fake clients in tests.
-Streamlit local persistence tests cover C1 display-safe metadata
-save/list/detail/delete behavior, C5 input review metadata display and
-not-stored fallback, C6 saved-record context restoration and re-upload
-requirement, explicit-root handling, public export isolation, no raw upload or
-snapshot retention, and C2 metadata-only wording. CLI persistence
-contract tests cover the matching explicit-root metadata-only save/list/show/delete
-wording, C5 input review metadata display, older-record fallback, and public
-export isolation. FastAPI backend tests cover app creation without credentials, health, examples
-catalogue metadata, Hades and Trails example-run envelopes, safe unknown-ID
-errors, and shared example-registry/service routing. Frontend tests cover the
-React API client and UI states with mocked `fetch`,
-including health success/failure, examples catalogue and runs, pushed C10B
-Custom preview/run, staleness and race guards, shared result tabs, warnings/
-errors, envelope separation, and the absence of project-records, run-history,
-persistence, or snapshot-retention UI. Streamlit smoke tests
-exercise the Hades and Trails example-pack selector paths, custom upload mode,
-custom input preview/review, custom context fields, malformed uploads, the matrix
-display, the executive snapshot section, the opportunities/risks section, the
-recommendation-candidates section, the evidence audit section, the source
-register section, no-candidate messaging, custom upload template download
-controls, competitor source-type metadata handling, feedback CSV upload metadata
-handling, and the Markdown/JSON export controls in default mock mode.
+## Persistence and privacy boundary
 
-## Explicit non-goals
+`LocalJsonStorage` and `ProjectPersistenceService` support explicit-root,
+metadata-only local records for implemented Streamlit and CLI surfaces. Records
+may contain display-safe project/run context, reference-only input metadata, and
+compact input review metadata.
 
-The pushed C10B v2 implementation on `origin/main` provides the frontend-only
-React Custom form, metadata-only client validation, mandatory backend preview,
-revision-based preview staleness, custom run from the reviewed snapshot and
-exact File references, shared completed-result presentation, and
-current-response-only downloads over unchanged C10A/C10A.1 contracts. It reads
-no browser File content and adds no persistence or history. Documentation and
-the user-performed manual browser smoke are complete.
+They do not retain:
 
-Remaining non-goals include live scraping, source connectors/crawlers, Steam
-support, SteamDB support, official Steam API support, SteamKit support, SDK
-dependencies, network collection, URL fetching/validation, source freshness,
-source scoring/ranking/compliance automation, candidate registries, runtime
-review queues, input quality/validation/acceptance/readiness scoring, packet
-import/parsing, full project creation, automatic Streamlit load/rerun beyond the
-C1/C6 metadata and re-link surfaces, CLI project load/rerun, React project-record
-APIs/UI, React C6 saved-record re-link/rerun, run history, browser/server
-persistence, durable generated snapshots, copied raw-input retention,
-provider/model/API-key UI, broader C11/C12/C13 runtime, full strategy/GTM/
-localization/market-sizing behavior, vector databases, LangGraph, LangChain,
-LlamaIndex, Docker, background jobs, multi-user authentication, production
-deployment, or backend/API behavior beyond the five current local operations.
+- raw upload bytes or copied input files;
+- raw competitor rows or feedback excerpts as record metadata;
+- full local paths in display-safe review metadata;
+- generated Markdown/JSON snapshots;
+- browser storage or server run history;
+- secrets or raw provider responses.
 
-Planning artifacts in `docs/` describe future approval questions and retained
-design context. They are not runtime configs, source adapters, validators,
-scoring systems, production backend/API contracts, or deployment plans. The
-backend/API and Backend API / React boundary notes remain planning context except
-for the C8 local examples wrapper, C9 pushed React examples shell, C10A/C10A.1
-backend custom operations, and pushed C10B v2 frontend Custom consumer. The
-user-performed manual browser smoke was reported passed.
-The planning notes do not define a production API, React project-record API,
-generated client, deployment plan, persistence/history surface, broader React
-runtime beyond C10B v2, or broader backend/API behavior.
-Template downloads are starter-format helpers only, not upload diagnostics,
-scoring, validation reports, or dataset readiness checks.
+Streamlit-only saved context restoration requires fresh competitor and feedback
+uploads and routes the new run through ordinary ingestion and analysis. CLI has
+no project load/rerun. React has no project records, persistence, history, C6
+rerun, or snapshot retention. Current-response downloads are not durable
+storage.
+
+## Verification boundary
+
+All automated verification remains offline. Coverage is organized by contract:
+
+- ingestion, normalization, stable evidence IDs, and bounded input errors;
+- deterministic matrix, themes, opportunities/risks, recommendations, snapshot,
+  evidence audit, source register, report, and export;
+- mock-default and fake-client OpenAI provider behavior;
+- Streamlit Examples, Custom preview/run, results, downloads, and metadata-only
+  records;
+- CLI Examples, Custom, preview, output, and explicit-root record commands;
+- FastAPI app creation, five current operations, safe envelopes, shared-service
+  reuse, multipart limits, and export validation;
+- React API/UI states with mocked fetch, including Examples and Custom preview,
+  gating, staleness, races, results, downloads, errors, and absence of
+  project-record/history/persistence/snapshot UI;
+- storage/project-service isolation from public Markdown and JSON schema
+  `3c.3`.
+
+Live provider calls, live source calls, and production services are excluded
+from tests.
+
+## Future boundaries and history
+
+The following remain outside the current architecture: live scraping, source
+connectors/crawlers, URL fetching or validation, freshness, source scoring,
+candidate registries, runtime review queues, packet import, React project
+records, React C6 saved-record rerun, CLI load/rerun, durable run history,
+generated snapshot retention, copied raw inputs, broader backend/API operations,
+generated clients, auth, Docker, deployment, background jobs, multi-user
+features, provider/analyzer expansion, accepted-evidence expansion, report/JSON
+changes, and schema changes.
+
+Future work must arrive through separately approved bounded slices and keep
+delivery layers thin over shared services. Planning references include the
+[backend/API boundary](backend_api_boundary_planning.md),
+[Backend API / React contract boundary](backend_api_react_contract_boundary_planning.md),
+[source-intake index](source_intake_planning_index.md), and
+[persistence/productization checkpoint](post_c3_persistence_productization_decision.md).
+Historical implementation chronology belongs in
+[the milestone history](history/milestone_history.md).
+
+`v0.5-portfolio-demo` remains the historical Phase 2 portfolio release and
+does not contain Phase 4C, the local-only FastAPI delivery wrapper, React, or
+C10B.
