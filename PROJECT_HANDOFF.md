@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-12
+Last updated: 2026-07-13
 
 ## Authority and repository baseline
 
@@ -11,13 +11,13 @@ Authoritative repository state must be resolved directly from GitHub pushed
 repository files at that SHA as the source of truth.
 
 Baseline used to prepare this handoff:
-`8418c0068ec4e5cd758c38bb324b1d446f20f1fd`
+`30117e96e9293464c4462b6766569bda84519013`
 
 Latest docs/governance implementation:
-`199714d75c752bf548962a095ab98b8714b72139` (Phase 4C-D1)
+`30117e96e9293464c4462b6766569bda84519013` (Phase 4C-D2)
 
 Last runtime implementation:
-`733f1d2e67692ff1042eb975fdc4aefda31a40f2` (Phase 4C-C10B v2)
+`718196ae41b628f088f2334786e2a56e77329639` (Phase 4C-C11A)
 
 The final status-maintenance commit is reported in the completion handoff and
 must be resolved from GitHub in the next session rather than self-recorded
@@ -68,6 +68,25 @@ dependencies, command contracts, report/export behavior, data, assets, and
 configuration did not change. Public schema `3c.3`, mock-default, optional
 OpenAI competitor-summary-only behavior, provider/analyzer/evidence/storage
 contracts, and tag state remain unchanged.
+
+### Phase 4C-D2 pushed status
+
+Phase 4C-D2 Reviewer Asset and v0.6 Release Readiness is complete.
+Implementation commit `30117e96e9293464c4462b6766569bda84519013` added
+a real-browser React workspace capture, aligned the Streamlit-first README, and
+linked the asset from the demo walkthrough. It was fast-forward merged into
+`main` and pushed to `origin/main`; after that first push, local `main`, local
+`origin/main`, and remote `main` all resolved to the implementation commit.
+
+The implementation changed only `README.md`, `docs/assets/react-workspace.png`,
+and `docs/demo_walkthrough.md`. Real-browser Custom preview/run in deterministic
+mock mode, screenshot privacy/visual review, Ruff format/lint, mypy, 271 Python
+tests, frontend typecheck, 63 frontend tests, production build, and diff checks
+passed. Runtime behavior, public schema `3c.3`, mock-default and optional OpenAI
+competitor-summary-only behavior, provider/analyzer/evidence/storage contracts,
+and the historical `v0.5-portfolio-demo` target remain unchanged. No tag or
+GitHub Release was created. The final status-maintenance commit SHA is reported
+in the completion response rather than self-recorded here.
 
 ## Current product state
 
@@ -386,9 +405,10 @@ not runtime approval:
 
 ## Current approval state and next decision
 
-Phase 4C-D0 and Phase 4C-D1 are complete and pushed. D1 consolidated the
-current public and reviewer documentation without changing runtime behavior or
-contracts.
+Phase 4C-D0, Phase 4C-D1, and the Phase 4C-D2 implementation are complete
+and pushed. D2 adds the React reviewer asset and release-readiness proof without
+changing runtime behavior or contracts. A future v0.6 tag or GitHub Release
+still requires separate authorization naming the exact final pushed target.
 
 Phase 4C-C11A is complete and pushed. React Project Records list/show/delete
 and the three matching backend operations are current runtime behavior. No C11B,
