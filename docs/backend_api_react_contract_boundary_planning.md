@@ -83,9 +83,9 @@ not implement that client or approve C10B; at C10A.1 completion no frontend,
 endpoint, schema, persistence, retention, dependency, provider, or analyzer
 behavior was added.
 
-## Phase 4C-C10B v2 local implementation note
+## Phase 4C-C10B v2 pushed implementation note
 
-C10B v2 is implemented locally. React preserves the C9 examples flow while
+C10B v2 is implemented and pushed. React preserves the C9 examples flow while
 consuming the unchanged custom preview/run contracts with metadata-only
 validation, mandatory current-preview gating, request snapshots, abort/race
 guards, shared result presentation, and no browser storage, raw upload reading,
@@ -93,7 +93,7 @@ persistence, history, or snapshot retention. The narrow fix pass restores C9
 Examples semantics and five-tab result views, guards body-consumption aborts and
 late async state writes, and passes 54 frontend tests across five files. Review
 closure is complete, and the user-performed manual browser smoke was reported
-passed. The slice remains uncommitted.
+passed. The slice is part of pushed `main`.
 
 ## Current runtime baseline to preserve
 
@@ -112,7 +112,7 @@ The current implemented baseline remains:
 - Phase 4C-C9 local React shell over only those C8 paths.
 - Phase 4C-C10A backend-only custom preview/run paths over fresh multipart
   uploads and the existing custom preview/analysis boundaries.
-- Branch-local Phase 4C-C10B v2 React Custom preview/run integration over those
+- Pushed Phase 4C-C10B v2 React Custom preview/run integration over those
   unchanged operations, with review closure complete and user-performed manual
   browser smoke reported passed; no storage/history/retention is added.
 - Mock default; optional OpenAI competitor-summary only.
@@ -142,7 +142,7 @@ work surface than raw backend calls: users can see backend health, choose a
 checked-in example pack, run Hades or Trails, inspect safe warnings/errors,
 review structured results, and download the current in-memory response. The
 C10A/C10A.1 backend custom operations extend the wrapper to fresh request-scoped
-uploads. Branch-local C10B v2 adds the frontend-only Custom preview/run consumer
+uploads. Pushed C10B v2 adds the frontend-only Custom preview/run consumer
 with no project records, re-link/rerun, history, persistence, or retention.
 
 The C8/C10A/C10A.1 Python backend wrapper keeps delivery concerns separate from
@@ -155,7 +155,7 @@ JSON schema, and the evidence-backed workflow remain unchanged.
 
 C7 itself did not define or approve the broader items below. Phase 4C-C8 narrows
 the local FastAPI examples-wrapper subset, Phase 4C-C10A/C10A.1 adds backend
-custom preview/run, and branch-local Phase 4C-C10B v2 adds only the React Custom
+custom preview/run, and pushed Phase 4C-C10B v2 adds only the React Custom
 consumer; the rest remains out of scope:
 
 - Backend/API runtime behavior beyond the five C8/C10A/C10A.1 operations.
@@ -392,7 +392,7 @@ These are candidates only and approve nothing by themselves:
 C7 itself was docs-only high-risk-boundary planning. Phase 4C-C8 is the narrow
 local backend wrapper runtime subset for examples, Phase 4C-C9 the historical
 React examples shell, Phase 4C-C10A/C10A.1 the backend custom preview/run
-subset, and branch-local Phase 4C-C10B v2 the frontend Custom consumer. Future
+subset, and pushed Phase 4C-C10B v2 the frontend Custom consumer. Future
 backend/API runtime beyond the five current operations remains high-risk. Future
 React work beyond C10B v2 is low-to-high risk depending on whether it adds
 project records, persistence, or new backend behavior. Future

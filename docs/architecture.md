@@ -13,7 +13,7 @@ examples and run Hades or Trails through the same example registry and shared
 service path. Phase 4C-C10A adds backend-only custom preview/run operations for
 fresh multipart uploads, reusing the existing custom input preview helper and
 `run_custom_analysis()` service path. The Phase 4C-C9 local React shell consumes
-the C8 examples subset. The branch-local C10B v2 frontend adds Custom preview/run
+the C8 examples subset. The pushed C10B v2 frontend adds Custom preview/run
 over the unchanged C10A/C10A.1 operations with mandatory current-preview gating,
 request snapshots, and no browser File content reads or storage. Streamlit, the
 CLI, backend wrapper, and React workspace remain thin delivery layers over the
@@ -86,7 +86,7 @@ approved slice needs them.
 | Manual packet and acceptance planning | [docs/phase3_planning.md](phase3_planning.md), [docs/research_packet_format.md](research_packet_format.md), [docs/research_packet_workflow.md](research_packet_workflow.md), [docs/manual_research_packet_showcase.md](manual_research_packet_showcase.md), [docs/phase3_acceptance_framework.md](phase3_acceptance_framework.md) | Planning/template/review context only; no packet import, parsing, scoring, diagnostics, or runtime acceptance scoring. |
 | Source intake and source-family planning | [docs/source_intake_planning_index.md](source_intake_planning_index.md), [docs/source_candidate_lifecycle_evidence_review_planning.md](source_candidate_lifecycle_evidence_review_planning.md), [docs/assisted_manual_source_intake_review_workbench_planning.md](assisted_manual_source_intake_review_workbench_planning.md) | Compact source-intake entry point plus Phase 4C-B1 candidate-to-evidence review planning and Phase 4C-B2 assisted manual workbench planning; detailed source-family docs remain deep-dive references and do not add connectors, crawlers, URL fetching/validation, source scoring, runtime workbenches, candidate registries, review queues, or source freshness tracking. |
 | Persistence/productization planning | [docs/post_c3_persistence_productization_decision.md](post_c3_persistence_productization_decision.md) | Compact checkpoint after C2/C3; now superseded only for the narrow approved C1 Streamlit metadata panel, C2 Streamlit/CLI wording/test hardening, C5 display-safe input review metadata, and C6 Streamlit re-link / re-upload context restoration while automatic load/rerun from saved inputs, generated snapshots, backend/API behavior, deployment, and schema changes remain unapproved. |
-| Backend/API and React contract boundary planning | [docs/backend_api_boundary_planning.md](backend_api_boundary_planning.md), [docs/backend_api_react_contract_boundary_planning.md](backend_api_react_contract_boundary_planning.md) | Narrow runtime subset: C8 local FastAPI examples paths; C9 historical React examples shell; C10A/C10A.1 backend custom operations; and branch-local C10B v2 React Custom preview/run. Project records APIs, generated clients, auth, Docker, deployment, schema changes, persistence/history, and broader backend/API behavior remain unapproved. |
+| Backend/API and React contract boundary planning | [docs/backend_api_boundary_planning.md](backend_api_boundary_planning.md), [docs/backend_api_react_contract_boundary_planning.md](backend_api_react_contract_boundary_planning.md) | Narrow runtime subset: C8 local FastAPI examples paths; C9 historical React examples shell; C10A/C10A.1 backend custom operations; and pushed C10B v2 React Custom preview/run. Project records APIs, generated clients, auth, Docker, deployment, schema changes, persistence/history, and broader backend/API behavior remain unapproved. |
 
 Phase 4C-A3 is a docs-only backend/API boundary planning slice. It keeps the
 runtime workflow diagram unchanged and records that a future backend/API, if
@@ -101,7 +101,7 @@ without adding backend/API runtime, routes, endpoint paths, HTTP methods,
 concrete schemas, generated snapshot retention, raw input retention, or runtime
 behavior. C8 implements the local examples-wrapper subset, C9 the historical
 examples-only React shell, C10A/C10A.1 the backend custom operations, and
-branch-local C10B v2 the React Custom consumer. Phase 4C-B0/B1/B2 remain
+pushed C10B v2 the React Custom consumer. Phase 4C-B0/B1/B2 remain
 planning-only source-intake/workbench context. No project records API, source
 connector, crawler, runtime workbench, candidate registry, review queue,
 deployment box, production API schema, persistence/history, or broader backend
@@ -421,7 +421,7 @@ export isolation. FastAPI backend tests cover app creation without credentials, 
 catalogue metadata, Hades and Trails example-run envelopes, safe unknown-ID
 errors, and shared example-registry/service routing. Frontend tests cover the
 React API client and UI states with mocked `fetch`,
-including health success/failure, examples catalogue and runs, branch-local
+including health success/failure, examples catalogue and runs, pushed C10B
 Custom preview/run, staleness and race guards, shared result tabs, warnings/
 errors, envelope separation, and the absence of project-records, run-history,
 persistence, or snapshot-retention UI. Streamlit smoke tests
@@ -435,15 +435,13 @@ handling, and the Markdown/JSON export controls in default mock mode.
 
 ## Explicit non-goals
 
-The branch-local C10B v2 working tree, not `origin/main`, implements the
-frontend-only React Custom form, metadata-only client validation, mandatory
-backend preview, revision-based preview staleness, custom run from the reviewed
-snapshot and exact File references, shared completed-result presentation, and
+The pushed C10B v2 implementation on `origin/main` provides the frontend-only
+React Custom form, metadata-only client validation, mandatory backend preview,
+revision-based preview staleness, custom run from the reviewed snapshot and
+exact File references, shared completed-result presentation, and
 current-response-only downloads over unchanged C10A/C10A.1 contracts. It reads
-no browser File content and adds no persistence or history. The work remains
-uncommitted and unstaged, but documentation closure is complete and the
-user-performed manual browser smoke was reported passed; it is not merged or
-pushed.
+no browser File content and adds no persistence or history. Documentation and
+the user-performed manual browser smoke are complete.
 
 Remaining non-goals include live scraping, source connectors/crawlers, Steam
 support, SteamDB support, official Steam API support, SteamKit support, SDK
@@ -464,10 +462,8 @@ design context. They are not runtime configs, source adapters, validators,
 scoring systems, production backend/API contracts, or deployment plans. The
 backend/API and Backend API / React boundary notes remain planning context except
 for the C8 local examples wrapper, C9 pushed React examples shell, C10A/C10A.1
-backend custom operations, and branch-local C10B v2 frontend Custom consumer.
-That C10B implementation remains uncommitted and unstaged and is not on
-`origin/main`, merged, or pushed. The user-performed manual browser smoke was
-reported passed.
+backend custom operations, and pushed C10B v2 frontend Custom consumer. The
+user-performed manual browser smoke was reported passed.
 The planning notes do not define a production API, React project-record API,
 generated client, deployment plan, persistence/history surface, broader React
 runtime beyond C10B v2, or broader backend/API behavior.

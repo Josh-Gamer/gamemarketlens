@@ -31,15 +31,12 @@ performed.
   checked-in Hades/Trails example-run operations, and backend-only custom
   preview/run operations for fresh multipart custom uploads over the same
   preview, ingestion, and shared analysis boundaries.
-- A local React + TypeScript workspace under `frontend/` preserves the C9
-  examples experience and, in the local uncommitted C10B v2 branch, integrates
-  fresh Custom Analysis preview/run over the existing C10A/C10A.1 endpoints.
-  Custom requires a successful current factual preview before run and stores
-  no files or history. Independent re-review and findings closure are complete.
-  The user performed the manual browser smoke on 2026-07-12 and reported all
-  requested scenarios passed; Codex did not perform that browser smoke. The
-  slice remains uncommitted, unmerged, and unpushed and is ready for Git
-  follow-through.
+- The pushed local React + TypeScript workspace under `frontend/` preserves the
+  C9 examples experience and adds the frontend-only C10B v2 fresh Custom
+  Analysis preview/run workflow over unchanged C10A/C10A.1 endpoints. Custom
+  requires a successful current factual preview before run and stores no files
+  or history. The user-performed manual real-browser Custom smoke passed; Codex
+  did not perform that browser smoke.
 - Custom runs accept competitor CSV plus player-feedback TXT or CSV, with
   optional source metadata and user-supplied project context fields.
 - Streamlit Custom upload mode and CLI `custom-preview` show display-safe input
@@ -66,7 +63,7 @@ performed.
 
 | Area | Current status |
 | --- | --- |
-| Current runtime | Offline Streamlit, CLI, local-only FastAPI examples/custom wrapper, and a branch-local React workspace for examples plus fresh-file Custom preview/run. |
+| Current runtime | Offline Streamlit, CLI, local-only FastAPI examples/custom wrapper, and a pushed React workspace for examples plus fresh-file Custom preview/run. |
 | Evidence contract | Stable `cmp-*` / `fb-*` IDs, citation validation, evidence audit, source register, and explicit `analysis/inference` labels. |
 | Narrow implemented boundary | Internal reference-only project storage/service plus explicit-root metadata persistence for completed custom runs in CLI and Streamlit Custom upload mode, including optional display-safe input review metadata and Streamlit-only saved context restoration for re-link / re-upload reruns. |
 | Planning-only context | Manual research packet docs, source-intake docs, source-candidate lifecycle / evidence review planning, assisted manual source intake / review workbench planning, source-family feasibility docs, acceptance framework, post-C3 persistence/productization checkpoint docs, and Phase 4C-A3 backend/API service-wrapper boundary planning. |
@@ -110,11 +107,9 @@ performed.
   [docs/backend_api_react_contract_boundary_planning.md](docs/backend_api_react_contract_boundary_planning.md)
   as the React/backend contract boundary note whose pushed baseline covers the
   C8 examples backend subset, C9 React examples shell, and C10A/C10A.1 backend
-  custom operations. The branch-local C10B v2 working tree now adds the
-  frontend-only React Custom preview/run consumer over those unchanged backend
-  contracts. It remains uncommitted and unstaged, but documentation closure is
-  complete and the user-performed manual browser smoke was reported passed; it
-  is not merged or pushed. React project
+  custom operations. The pushed C10B v2 frontend adds the React Custom
+  preview/run consumer over those unchanged backend contracts; documentation
+  and user-performed manual browser smoke are complete. React project
   records, saved-record re-link/rerun, history, persistence, snapshot retention,
   source connectors, and deployment remain future work. Phase 4C-B1
   clarifies that
@@ -179,14 +174,14 @@ Optional deep-dive appendix:
   docs-only service-wrapper planning over existing shared service concepts;
   Phase 4C-C8 implements the local examples wrapper, Phase 4C-C9 the historical
   examples shell, Phase 4C-C10A/C10A.1 the backend custom operations, and the
-  branch-local C10B v2 frontend integrates Custom preview/run. Project records
+  pushed C10B v2 frontend integrates Custom preview/run. Project records
   APIs, generated clients, deployment, and broader backend/API behavior remain
   unapproved.
 - [Backend API / React frontend contract boundary planning](docs/backend_api_react_contract_boundary_planning.md):
   future React + TypeScript frontend and Python backend wrapper contract
   planning; Phase 4C-C8 implements the examples catalogue and checked-in runs,
   Phase 4C-C9 the historical React examples shell, Phase 4C-C10A/C10A.1 the
-  backend custom operations, and branch-local C10B v2 the React Custom consumer.
+  backend custom operations, and pushed C10B v2 the React Custom consumer.
   Project records APIs, generated clients, and broader backend/API behavior
   remain unapproved.
 - Manual research packet and acceptance docs remain optional planning context:
@@ -216,21 +211,18 @@ of the main demo path. Start with compact indexes before opening deep dives:
   [docs/backend_api_boundary_planning.md](docs/backend_api_boundary_planning.md).
   It documents the service-wrapper boundary implemented on `origin/main` by
   the Phase 4C-C8 examples wrapper and Phase 4C-C10A/C10A.1 backend custom
-  operations. The branch-local C10B v2 frontend now consumes those unchanged
-  custom preview/run contracts locally. It remains uncommitted and unstaged, but
-  documentation closure is complete and the user-performed manual browser smoke
-  was reported passed; it is not merged or pushed. Project records APIs, broader
+  operations. The pushed C10B v2 frontend consumes those unchanged custom
+  preview/run contracts; documentation and user-performed manual browser smoke
+  are complete. Project records APIs, broader
   API operations, deployment, and production behavior remain unapproved.
 - Backend API / React contract planning continues at
   [docs/backend_api_react_contract_boundary_planning.md](docs/backend_api_react_contract_boundary_planning.md).
   It clarifies future operation families, payload categories, response envelope
   principles, error taxonomy, and retention boundaries. The pushed baseline on
   `origin/main` contains the C8 examples paths, C9 React examples shell, and
-  C10A/C10A.1 backend custom operations. The branch-local C10B v2 working tree
-  adds frontend-only React Custom preview/run over those unchanged operations.
-  It remains uncommitted and unstaged, but documentation closure is complete and
-  the user-performed manual browser smoke was reported passed; it is not merged
-  or pushed. React project-record APIs,
+  C10A/C10A.1 backend custom operations. The pushed C10B v2 frontend adds React
+  Custom preview/run over those unchanged operations; documentation and
+  user-performed manual browser smoke are complete. React project-record APIs,
   saved-record re-link/rerun, generated clients, deployment, persistence,
   history, snapshot retention, and broader backend/API behavior remain
   unapproved.
@@ -246,13 +238,13 @@ Intelligence / Research Agent without weakening the current evidence contract.
 Future source adapters, crawler architecture, source freshness tracking, broader
 project persistence, backend/API separation beyond the Phase 4C-C8 examples
 wrapper and Phase 4C-C10A/C10A.1 backend custom operations, broader React runtime
-beyond the branch-local C10B v2 Custom preview/run consumer, and production
+beyond the pushed C10B v2 Custom preview/run consumer, and production
 deployment require separate planning, architecture, compliance-boundary review,
 and explicit slice approval before they become product behavior.
 
 Phase 4C-A3 and C7 remain historical planning boundaries. C8 implements the local
 FastAPI examples subset, C9 the historical examples-only React shell, and
-C10A/C10A.1 the backend custom operations. Branch-local C10B v2 now integrates
+C10A/C10A.1 the backend custom operations. Pushed C10B v2 now integrates
 React Custom preview/run over those unchanged operations. Project records APIs,
 generated clients, auth, Docker, deployment, source connectors, schema changes,
 generated snapshot retention, raw input retention, and broader backend/API
@@ -435,9 +427,8 @@ input/provider/citation/export error categories. Known uploads use bounded reads
 and project-controlled close on endpoint-executed paths; pre-endpoint cleanup
 remains framework-owned. It adds no endpoint, success-shape, schema, provider,
 analyzer, persistence, retention, dependency, or frontend capability. C10B v2 is
-implemented locally as a frontend-only slice. Review closure is complete, the
-user-performed manual browser smoke was reported passed, and the slice remains
-uncommitted.
+implemented and pushed as a frontend-only slice. Review closure and the
+user-performed manual browser smoke are complete.
 
 For the local React workspace, keep the backend running and start Vite
 from a second terminal:
@@ -451,7 +442,7 @@ npm run dev
 Vite serves the shell at `http://127.0.0.1:5173` and proxies `/api` to
 `http://127.0.0.1:8000` by default. Set `VITE_GMI_BACKEND_ORIGIN` for a
 non-default backend origin, or `VITE_GMI_API_BASE` when serving a built frontend
-against an explicit API base. The branch-local C10B v2 workspace calls the five
+against an explicit API base. The pushed C10B v2 workspace calls the five
 current local operations, including `POST /api/custom/preview` and
 `POST /api/custom/run`. It reads browser File metadata only; the backend remains
 the content authority. Preview is factual recognition, not evidence or analysis
@@ -691,11 +682,10 @@ starter-format and display-safe review helpers only, not validation reports,
 analysis output, upload diagnostics, source scoring, or dataset quality
 assessment.
 
-The pushed `origin/main` user-facing frontend remains the C9 Examples shell,
-while the branch-local C10B v2 working tree adds frontend-only React Custom
-preview/run over unchanged C10A/C10A.1 contracts. C10B remains uncommitted and
-unstaged, but documentation closure is complete and the user-performed manual
-browser smoke was reported passed; it is not merged or pushed. Remaining
+The pushed `origin/main` user-facing frontend now includes the C9 Examples flow
+and the frontend-only C10B v2 React Custom preview/run workflow over unchanged
+C10A/C10A.1 contracts. Documentation and user-performed manual browser smoke
+are complete. Remaining
 exclusions include LangGraph, LangChain, LlamaIndex,
 vector databases, Docker, live scraping, crawlers, source adapters/connectors,
 Steam support, SteamDB support, official Steam API support, SteamKit support,

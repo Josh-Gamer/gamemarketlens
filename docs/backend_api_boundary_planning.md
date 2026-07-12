@@ -84,9 +84,9 @@ C10A.1 adds no route, response field, schema, provider/analyzer capability,
 persistence, retention, dependency, frontend behavior, deployment surface, or
 connector. At C10A.1 completion, C10B was still paused and unapproved.
 
-## Phase 4C-C10B v2 local implementation note
+## Phase 4C-C10B v2 pushed implementation note
 
-C10B v2 is implemented locally as a frontend-only consumer of the unchanged
+C10B v2 is implemented and pushed as a frontend-only consumer of the unchanged
 C10A/C10A.1 custom operations. Review closure is complete, and the
 user-performed manual browser smoke was reported passed. It adds fresh-file
 form, factual preview, staleness, run, safe messages, shared completed results,
@@ -116,15 +116,15 @@ The current runtime remains bounded, offline, and manually supplied:
 - Phase 4C-C9 adds only the local React examples shell over those C8 paths.
 - Phase 4C-C10A adds only backend custom preview/run operations for fresh
   multipart uploads over the existing preview and custom-analysis boundaries.
-- Branch-local Phase 4C-C10B v2 adds only the React consumer of those unchanged
+- Phase 4C-C10B v2 adds only the pushed React consumer of those unchanged
   custom operations, with no persistence, history, retention, or backend change.
 
-The branch-local C10B v2 runtime includes frontend-only React Custom preview/run
-over unchanged C10A/C10A.1 contracts. It remains uncommitted and unstaged, but
-documentation closure is complete and the user-performed manual browser smoke
-was reported passed; it is not merged or pushed. The runtime still has no source
+The pushed C10B v2 runtime includes frontend-only React Custom preview/run over
+unchanged C10A/C10A.1 contracts. Documentation and the user-performed manual
+browser smoke are complete. The runtime still has no source
 collection, connectors, crawlers, URL fetching/validation, freshness/scoring,
-React project records or C6 saved-record re-link/rerun, run history, persistence, snapshots, provider/model/key UI,
+React project records or C6 saved-record re-link/rerun, run history,
+persistence, snapshots, provider/model/key UI,
 broader React runtime beyond C10B v2, backend/API behavior beyond the five
 current local operations, deployment, or schema change.
 
@@ -139,11 +139,10 @@ wrapper question only.
 continues this planning line for Phase 4C-C7 by clarifying future React +
 TypeScript frontend and Python backend wrapper concepts. The pushed baseline
 contains the C8 examples paths, C9 React examples shell, and C10A/C10A.1 backend
-custom preview/run. The branch-local C10B v2 working tree integrates those
-unchanged custom endpoints in React without changing any backend route,
-envelope, multipart field, error category, or success contract. It remains
-uncommitted and unstaged; the user-performed manual browser smoke was reported
-passed, and the slice is not merged or pushed. React project records, C6
+custom preview/run. The pushed C10B v2 frontend integrates those unchanged
+custom endpoints in React without changing any backend route, envelope,
+multipart field, error category, or success contract. The user-performed manual
+browser smoke was reported passed. React project records, C6
 saved-record re-link/rerun, history, persistence, generated clients/snapshots,
 deployment, source connectors,
 provider/model/key configuration, and broader backend/API behavior remain
@@ -176,13 +175,13 @@ The shared service boundary remains responsible for:
 - JSON export assembly.
 
 Streamlit, the CLI, the Phase 4C-C8/C10A/C10A.1 local FastAPI wrapper, the
-pushed Phase 4C-C9 React examples shell, and the branch-local C10B v2 React
+pushed Phase 4C-C9 React examples shell, and the pushed C10B v2 React
 Custom consumer are delivery layers. Future broader clients must not bypass
 citation validation, reinterpret source metadata as evidence, or construct
 alternate report/export behavior outside the shared service boundary.
 
 Beyond the five current C8/C10A/C10A.1 local backend operations and the
-branch-local C10B v2 frontend consumer, this section remains conceptual only.
+pushed C10B v2 frontend consumer, this section remains conceptual only.
 C10B changes no backend route, envelope, multipart field, error category, or
 success contract. The document defines no production routes, deployment
 contract, project-record endpoints, generated clients, persistence/history
@@ -239,7 +238,7 @@ Phase 4C-C8 adds offline FastAPI wrapper tests for app creation without credenti
 examples catalogue metadata, Hades and Trails example-run envelopes, safe
 unknown-ID errors, and proof that the backend uses the existing example registry
 and shared service path. Phase 4C-C9 added frontend tests with mocked `fetch`
-for the Examples flow. Branch-local C10B v2 adds direct mocked-fetch coverage
+for the Examples flow. C10B v2 adds direct mocked-fetch coverage
 for Custom preview/run, snapshots, staleness and race guards, result tabs,
 downloads, safe errors, and the absence of project-records, run-history,
 persistence, or snapshot-retention UI. Phase
@@ -248,30 +247,29 @@ bounded upload handling, display-safe preview facts, shared-service reuse, safe
 error envelopes, provider/citation failure mapping, unchanged public export
 schema, and absence of persistence or frontend behavior.
 
-Future backend/API or React implementation beyond the C8/C9/C10A/C10A.1
-pushed baseline and branch-local C10B v2 preview/run consumer would need offline
-tests before approval. Those tests should cover wrapper behavior over the shared service
-boundary, citation validation before render/export, error and privacy
-boundaries, no live provider calls, no live source calls, and documentation
-review for changed behavior.
+Future backend/API or React implementation beyond the pushed
+C8/C9/C10A/C10A.1/C10B v2 baseline would need offline tests before approval.
+Those tests should cover wrapper behavior over the shared service boundary,
+citation validation before render/export, error and privacy boundaries, no live
+provider calls, no live source calls, and documentation review for changed
+behavior.
 
 ## Approval gate
 
 Future backend/API or React implementation beyond the C8 examples wrapper, C9
 pushed React examples shell, C10A/C10A.1 backend custom operations, and
-branch-local C10B v2 React Custom preview/run requires separate explicit
-approval and a bounded scope. C10B v2 itself is already implemented locally but
-remains uncommitted and unstaged. The user-performed manual browser smoke was
-reported passed, and the slice is not merged or pushed. Separate approval remains
-required for React project records, C6 saved-record re-link/rerun, history,
-persistence, snapshots, generated clients,
+pushed C10B v2 React Custom preview/run requires separate explicit approval and
+a bounded scope for any further expansion. C10B v2 itself is complete and
+pushed; the user-performed manual browser smoke was reported passed. Separate
+approval remains required for React project records, C6 saved-record re-link/rerun,
+history, persistence, snapshots, generated clients,
 deployment, source connectors, provider/model/key configuration, broader API
 contracts, or schema/export changes.
 
 ## Explicit non-goals
 
-Beyond the C8/C9/C10A/C10A.1 pushed baseline and branch-local C10B v2
-preview/run consumer, the following remain unimplemented and unapproved:
+Beyond the pushed C8/C9/C10A/C10A.1/C10B v2 baseline, the following remain
+unimplemented and unapproved:
 
 - Broader React runtime beyond C10B v2.
 - React project-record APIs/UI.

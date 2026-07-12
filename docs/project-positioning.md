@@ -6,7 +6,7 @@ An evidence-backed game-market analysis MVP that demonstrates how bounded
 inputs, typed AI boundaries, display-safe Custom upload and CLI custom input
 preview, metadata-only completed-run review records with Streamlit re-link /
 re-upload context restoration, a local backend examples/custom wrapper, a local
-React Examples/Custom Analysis workspace (branch-local C10B v2, review closed and
+React Examples/Custom Analysis workspace (pushed C10B v2, review closed and
 user-performed manual browser smoke reported passed), deterministic analysis, an
 executive snapshot, recommendation candidates, structured
 analysis-trace, evidence-audit, and source-register exports, optional competitor
@@ -55,11 +55,11 @@ references for future approved slices only.
   example runs over the existing service path; Phase 4C-C9 implements only a
   local React shell over those example endpoints; Phase 4C-C10A implements only
   backend custom preview/run multipart operations over the existing custom
-  preview and analysis boundaries; branch-local C10B v2 adds the React Custom
+  preview and analysis boundaries; pushed C10B v2 adds the React Custom
   consumer with factual preview gating and no storage/history.
-- Backend/API + React boundary: C10B v2 consumes only the five current local
-  operations and remains uncommitted. Review closure is complete, and the
-  user-performed manual browser smoke was reported passed. It adds no project
+- Backend/API + React boundary: pushed C10B v2 consumes only the five current
+  local operations. Review closure and the user-performed manual browser smoke
+  are complete. It adds no project
   records APIs, generated clients, auth, deployment, source connectors, snapshot
   or raw-input retention, schema/provider/analyzer changes, or production API
   platform.
@@ -122,7 +122,7 @@ references for future approved slices only.
   Phase 4C-C7 clarifies future React and backend wrapper contract boundaries,
   Phase 4C-C8 implements the local backend examples wrapper over the existing
   service, Phase 4C-C9 the historical React examples shell, Phase 4C-C10A/C10A.1
-  the backend custom operations, and branch-local Phase 4C-C10B v2 the React
+  the backend custom operations, and pushed Phase 4C-C10B v2 the React
   Custom preview/run consumer without project records, retention,
   provider/analyzer expansion, source connectors, or public export changes.
 
@@ -246,7 +246,7 @@ safe response/error envelope. Phase 4C-C10A/C10A.1 proves that the same backend
 wrapper can accept fresh custom uploads for preview/run operations while still
 using the existing preview and custom-analysis boundaries. Phase 4C-C9 proves a
 small React + TypeScript examples shell can consume the example endpoints, and
-branch-local Phase 4C-C10B v2 adds the frontend-only Custom preview/run consumer
+pushed Phase 4C-C10B v2 adds the frontend-only Custom preview/run consumer
 over the unchanged backend contracts. The workspace adds no project records
 APIs, generated clients, auth, deployment, generated snapshot retention, raw
 input retention, source connectors, schema changes, provider/analyzer expansion,

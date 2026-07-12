@@ -337,20 +337,21 @@ dependency. Mock remains default; OpenAI remains optional and
 competitor-summary only. No tag action occurred; `v0.5-portfolio-demo` still
 peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
 
-Phase 4C-C10B v2 is implemented locally on
-`codex/phase-4c-c10b-v2-react-custom-analysis` and remains uncommitted at this
-pre-follow-through checkpoint. The frontend-only slice adds Examples/Custom
-Analysis modes, fresh-file metadata validation, mandatory current preview and
-staleness, custom run, safe field/operation errors, abort/race protection,
-shared completed-result views, current-response-only downloads, and reset. It
-changes no backend contract, public Markdown/JSON, schema `3c.3`,
-provider/analyzer/evidence behavior, persistence/history/retention, project
-records, or tag state. The narrow review-finding fix pass preserves
-body-consumption aborts, guards late preview/run state writes, restores the C9
-five-tab Examples presentation, and passes 54 frontend tests across five files.
-The user performed the manual browser smoke on 2026-07-12 and reported all
-requested scenarios passed; Codex did not perform that browser smoke. The slice
-is not merged or pushed and is ready for Git follow-through.
+Phase 4C-C10B v2 is complete and pushed on `main`. Implementation commit:
+`733f1d2e67692ff1042eb975fdc4aefda31a40f2` (`Add React custom analysis
+workflow`). Fast-forward merge result: `Updating 1e6d28e..733f1d2` /
+`Fast-forward`. First push result: `1e6d28e..733f1d2  main -> main`. Immediately
+after that push, local `main`, local `origin/main`, and remote `origin/main` all
+pointed to `733f1d2e67692ff1042eb975fdc4aefda31a40f2`. The frontend-only
+slice adds Examples/Custom Analysis modes, fresh-file metadata validation,
+mandatory current preview and staleness, custom run, safe field/operation
+errors, abort/race protection, shared completed-result views,
+current-response-only downloads, and reset. It changes no C10A/C10A.1 backend
+contract, public Markdown/JSON, schema `3c.3`, provider/analyzer/evidence
+behavior, persistence/history/retention, project records, or tag state. The
+user performed the manual real-browser Custom smoke and reported the full
+checklist passed; Codex did not perform that browser smoke. No tag action
+occurred.
 
 ## Project goal
 Build a portfolio-grade and productizable game-market intelligence assistant
@@ -2394,20 +2395,18 @@ Do not describe proposed or deferred items as current capabilities.
 - `docs/backend_api_boundary_planning.md`: Phase 4C-A3 backend/API boundary
   planning context for a possible service wrapper over shared service concepts;
   it is now narrowly implemented by the Phase 4C-C8 examples wrapper and Phase
-  4C-C10A/C10A.1 backend custom operations. Branch-local Phase 4C-C10B v2 is an
-  uncommitted frontend-only consumer of those unchanged contracts. Independent
-  findings-closure review is complete, and the user-performed manual browser
-  smoke was reported passed; the slice is not merged or pushed. Project records
-  APIs, generated clients, source connectors, deployment, schema changes, and
-  broader backend/API behavior remain unapproved.
+  4C-C10A/C10A.1 backend custom operations. Phase 4C-C10B v2 is now the pushed
+  frontend-only React consumer of those unchanged contracts; independent review
+  closure and the user-performed manual browser smoke are complete. Project
+  records APIs, generated clients, source connectors, deployment, schema changes,
+  and broader backend/API behavior remain unapproved.
 - `docs/backend_api_react_contract_boundary_planning.md`: Phase 4C-C7 React /
   backend contract planning context; Phase 4C-C8 implements the examples
   backend subset, Phase 4C-C9 implements the React examples shell, and Phase
-  4C-C10A/C10A.1 implements backend-only custom operations. Branch-local Phase
-  4C-C10B v2 implements the React Custom Analysis consumer locally without
-  changing those backend contracts. It remains uncommitted; independent
-  findings-closure review is complete, the user-performed manual browser smoke
-  was reported passed, and the slice is not merged or pushed.
+  4C-C10A/C10A.1 implements backend-only custom operations. Phase 4C-C10B v2
+  now implements the pushed React Custom Analysis consumer without changing
+  those backend contracts; independent review closure and the user-performed
+  manual browser smoke are complete.
 - `docs/local_project_persistence_planning.md`: Phase 4B-A2 docs-only local
   single-user project persistence planning context, not by itself Streamlit/CLI
   project persistence, project save/load behavior, project management UX,

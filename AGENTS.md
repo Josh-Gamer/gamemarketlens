@@ -2345,13 +2345,18 @@ shape or schema `3c.3`, provider/analyzer/evidence behavior, persistence,
 project records, history, snapshots, raw-upload retention, frontend, or
 dependency. Mock remains default; OpenAI remains optional and
 competitor-summary only. No tag action occurred; `v0.5-portfolio-demo` still
-peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`. Phase 4C-C10B v2 is
-implemented in the feature worktree within its approved frontend-only boundary
-and remains uncommitted and unmerged at this pre-follow-through checkpoint. The
-user performed the manual browser smoke on 2026-07-12 and reported all requested
-scenarios passed; Codex did not perform that browser smoke. The implementation
-is ready for Git follow-through. C11/C12/C13 remain
-unapproved.
+peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
+Phase 4C-C10B v2 is complete and pushed on `main`. Implementation commit:
+`733f1d2e67692ff1042eb975fdc4aefda31a40f2` (`Add React custom analysis
+workflow`). Fast-forward merge result: `Updating 1e6d28e..733f1d2` /
+`Fast-forward`. First push result: `1e6d28e..733f1d2  main -> main`. Immediately
+after that push, local `main`, local `origin/main`, and remote `origin/main` all
+pointed to `733f1d2e67692ff1042eb975fdc4aefda31a40f2`. The user performed
+the manual real-browser Custom smoke and reported the full checklist passed;
+Codex did not perform that browser smoke. C10B v2 remains frontend-only; the
+C10A/C10A.1 backend contracts and public JSON schema `3c.3` are unchanged. No
+tag action occurred. C11/C12/C13 remain unapproved.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
 Hades/Trails example packs, Phase 4C-C8 local examples backend wrapper, Phase
