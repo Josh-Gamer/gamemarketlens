@@ -13,7 +13,10 @@ repository files at that SHA as the source of truth.
 Baseline used to prepare this handoff:
 `a6209bc5355cce5b534f81c3513571e5c36257c5`
 
-Last material implementation:
+Latest docs/governance implementation:
+`2b6191a2f21418e3b0233ce62a092825e6c3122c` (Phase 4C-D0)
+
+Last runtime implementation:
 `733f1d2e67692ff1042eb975fdc4aefda31a40f2` (Phase 4C-C10B v2)
 
 The final status-maintenance commit is reported in the completion handoff and
@@ -25,6 +28,28 @@ Windows verification, Git, documentation-review, and GitHub-first Project
 Sources policy. Use
 [docs/history/milestone_history.md](docs/history/milestone_history.md) for
 completed milestones and original MVP planning history.
+
+### Phase 4C-D0 pushed status
+
+Phase 4C-D0 Authority Truth Extraction and GitHub-First Sources Policy is
+complete. Implementation commit
+`2b6191a2f21418e3b0233ce62a092825e6c3122c` was fast-forward merged into
+`main` and the first push to `origin/main` succeeded. Immediately after that
+push, local `main`, local `origin/main`, and remote `main` all resolved to the
+implementation commit.
+
+The authority hierarchy and historical ledger are now the pushed design.
+GitHub-first repository authority and the Project Sources fallback policy are
+active. Runtime behavior, schema `3c.3`, mock-default, optional OpenAI
+competitor-summary-only behavior, provider/analyzer/evidence/storage contracts,
+and tag state did not change. Ruff, mypy, pytest, frontend typecheck, frontend
+tests, and frontend build were intentionally omitted because this slice changed
+only Markdown authority/history documentation and no runtime, tests,
+dependencies, commands, report/export behavior, data, assets, or configuration.
+
+The final status-maintenance commit SHA is reported in the completion response
+and must be resolved from GitHub in the next session rather than self-recorded
+inside this commit.
 
 ## Current product state
 
@@ -330,9 +355,10 @@ not runtime approval:
 
 ## Current approval state and next decision
 
-Phase 4C-C10B v2 is complete and pushed. No C11, C12, C13, source connector,
-broader backend/API, React project records, persistence expansion, schema,
-provider, analyzer, deployment, or tag work is approved.
+Phase 4C-D0 is complete and pushed as a docs-only governance slice. No C11,
+C12, C13, source connector, broader backend/API, React project records,
+persistence expansion, schema, provider, analyzer, deployment, or tag work is
+approved.
 
 Phase 4C-D1 - Current Public and Reviewer Documentation Consolidation is a
 discussion-only candidate for a separately approved future docs slice covering
