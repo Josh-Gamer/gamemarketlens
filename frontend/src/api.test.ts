@@ -93,4 +93,21 @@ describe("api client", () => {
 
     expect(result).toEqual(expected);
   });
+
+  it("rethrows a deliberate abort from fetch", async () => {
+    const abort = new DOMException("cancelled", "AbortError");
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(abort));
+
+    await expect(getHealth()).rejects.toBe(abort);
+  });
+
+  it("rethrows a deliberate abort while consuming the response body", async () => {
+    const abort = new DOMException("cancelled", "AbortError");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: vi.fn().mockRejectedValue(abort)
+    }));
+
+    await expect(getHealth()).rejects.toBe(abort);
+  });
 });

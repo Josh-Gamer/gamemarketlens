@@ -60,12 +60,19 @@ new runtime capability.
    analysis. In CLI, use `custom --save-project --project-storage-root <path>`
    plus `projects list/show/delete`; CLI load/rerun is not implemented. Keep
    both outside the core demo path.
-8. Optionally run the Phase 4C-C8/C10A local backend wrapper and the Phase
-   4C-C9 React shell to show backend health, the examples catalogue, Hades/Trails
-   example results, and backend-only custom preview/run operations over the same
-   safe envelope and service path. Do not present this as a production API,
-   React Custom Analysis UI, project records API, run history, source connector,
-   generated snapshot retention, auth, Docker, or deployment work.
+8. For the pushed `origin/main` baseline, optionally run the Phase 4C-C8/C10A
+   local backend wrapper and the Phase 4C-C9 React shell to show backend health,
+   the examples catalogue, Hades/Trails results, and backend-only custom
+   preview/run operations; do not present that pushed baseline as containing
+   merged C10B behavior. In the branch-local C10B v2 worktree, review the
+   frontend-only React Custom preview/run consumer over the unchanged C10A/C10A.1
+   endpoints. The user-performed manual browser smoke covered TXT/CSV selection,
+   preview, re-preview after staleness, run, result tabs, downloads, and reset;
+   all requested scenarios were reported passed. Codex did not perform that
+   browser smoke. C10B v2 remains uncommitted and unstaged, is not merged or
+   pushed, and must not be presented as a production API, project records API,
+   run history, persistence, snapshot retention, source connector, auth, Docker,
+   or deployment work.
 9. Optional appendix context: use the
    [source intake planning index](source_intake_planning_index.md), the
    [post-C3 persistence/productization decision checkpoint](post_c3_persistence_productization_decision.md),
@@ -142,7 +149,7 @@ presence, source-label coverage, and supplied/missing project context. It does
 not require `--markdown-out` or `--json-out`, does not write report files, does
 not save local project records, and does not call the provider.
 
-## Local backend and React examples-shell path
+## Local backend and React Examples / Custom Analysis path
 
 The Phase 4C-C8 local backend wrapper and Phase 4C-C9 React shell are optional
 for reviewers who want to see a backend/frontend delivery layer over the existing
@@ -181,12 +188,13 @@ npm install
 npm run dev
 ```
 
-The React shell displays backend health, the returned Hades/Trails examples,
-run state, warnings/errors, Markdown, JSON, run metadata, and structured result
-sections from only the C8 example endpoints. It does not call the C10A custom
-endpoints and is not a React Custom Analysis UI, project records API, run
-history, generated snapshot retention, source connector, auth, Docker,
-deployment, generated client, or production API.
+The branch-local React workspace preserves Hades/Trails examples and adds fresh
+Custom Analysis files/context, factual preview, mandatory re-preview after edits,
+custom run, shared result views, and current-response downloads over C10A/C10A.1.
+The browser validates metadata only and never reads file contents. Review closure
+is complete, and the user-performed manual browser smoke was reported passed.
+This is not a project records API, run history, snapshot retention, source
+connector, auth, Docker, deployment, generated client, or production API.
 
 ## Optional advanced local persistence path
 
@@ -264,26 +272,34 @@ recommendation candidates, or the executive snapshot.
 
 Do not describe the current project as a crawler, Steam integration, live
 research agent, source connector, production backend/API service, full API
-platform, React Custom Analysis UI, project records API, broader React product
-surface, source scoring system, input diagnostics/scoring system, automatic
-Streamlit load/rerun tool, CLI load/rerun workflow, market sizing model, GTM
-strategy generator, localization advisor, launch guidance system, or revenue
-forecaster. Those capabilities are not implemented or approved by Phase
-4C-C10A.
+platform, project records API, broader React product beyond the branch-local
+C10B v2 preview/run consumer, source scoring system, input diagnostics/scoring
+system, automatic Streamlit load/rerun tool, CLI load/rerun workflow, market
+sizing model, GTM strategy generator, localization advisor, launch guidance
+system, or revenue forecaster. Those broader capabilities are not implemented
+or approved. The C10B v2 React Custom Analysis UI is implemented locally as an
+uncommitted, unstaged frontend-only consumer of unchanged C10A/C10A.1 contracts.
+It is not on `origin/main`, merged, or pushed; the user-performed manual browser
+smoke was reported passed.
 
 ## What this project intentionally does not do
 
-The current demo does not include LangGraph, LangChain, LlamaIndex, a vector
-database, Docker, broader React runtime beyond the Phase 4C-C9 examples shell,
-React Custom Analysis integration, project records APIs, broader backend/API
-runtime beyond the Phase 4C-C8 examples wrapper and Phase 4C-C10A backend
-custom operations, live scraping, source connectors, Steam support, source
-scoring, production deployment,
-multi-user auth, background jobs, automatic Streamlit load/rerun from saved
-inputs, CLI project load/rerun, full project management, copied raw inputs,
-generated snapshots, input quality scoring, upload diagnostics, dataset
-readiness scoring, GTM strategy, localization advice, market sizing, full
-strategy recommendations, launch guidance, or revenue forecasting.
+The pushed `origin/main` demo does not yet contain C10B v2 React Custom
+integration; it remains the C9 Examples-focused frontend over the C8/C10A/C10A.1
+backend baseline. The branch-local C10B v2 worktree does include frontend-only
+React Custom preview/run, but it remains uncommitted and unstaged and is not
+merged or pushed. The user-performed manual browser smoke was reported passed.
+Neither state includes
+LangGraph, LangChain, LlamaIndex, a vector database, Docker, React project
+records or C6 saved-record re-link/rerun, run history, browser/server
+persistence, broader backend/API runtime beyond the current five local
+operations, live scraping, source connectors, Steam support, source scoring,
+production deployment, multi-user auth, background jobs, automatic Streamlit
+load/rerun from saved inputs, CLI project load/rerun, full project management,
+copied raw inputs, generated snapshots, input quality scoring, upload
+diagnostics, dataset readiness scoring, GTM strategy, localization advice,
+market sizing, full strategy recommendations, launch guidance, or revenue
+forecasting.
 
 Planning docs remain optional appendix context. The
 [source intake planning index](source_intake_planning_index.md) is the compact
@@ -347,10 +363,11 @@ Manual review checks:
   CLI path requires both `--save-project` and `--project-storage-root <path>`
   and uses `projects list/show/delete`. Phase 4C-C2 aligns wording between the
   two surfaces. Streamlit saved context restore is re-link / re-upload only;
-  neither surface implies automatic project load/rerun, copied raw inputs,
-  generated snapshots, broader backend/API behavior beyond the Phase 4C-C8 local examples
-  wrapper, broader React runtime beyond the Phase 4C-C9 examples shell, or schema
-  changes.
+  neither persistence surface implies automatic project load/rerun, copied raw
+  inputs, generated snapshots, broader backend/API behavior beyond the Phase
+  4C-C8/C10A/C10A.1 local operations, React project records or C6 re-link/rerun,
+  broader React runtime beyond the branch-local C10B v2 preview/run consumer, or
+  schema changes.
 - The research packet format contract is described as planning/template-only,
   not as current packet import or runtime behavior.
 - `PROJECT_HANDOFF.md` and `AGENTS.md` keep planning slices separate from

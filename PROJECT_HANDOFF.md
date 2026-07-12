@@ -335,8 +335,22 @@ shape or schema `3c.3`, provider/analyzer/evidence behavior, persistence,
 project records, history, snapshots, raw-upload retention, frontend, or
 dependency. Mock remains default; OpenAI remains optional and
 competitor-summary only. No tag action occurred; `v0.5-portfolio-demo` still
-peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`. C10B remains paused and
-unapproved.
+peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`.
+
+Phase 4C-C10B v2 is implemented locally on
+`codex/phase-4c-c10b-v2-react-custom-analysis` and remains uncommitted at this
+pre-follow-through checkpoint. The frontend-only slice adds Examples/Custom
+Analysis modes, fresh-file metadata validation, mandatory current preview and
+staleness, custom run, safe field/operation errors, abort/race protection,
+shared completed-result views, current-response-only downloads, and reset. It
+changes no backend contract, public Markdown/JSON, schema `3c.3`,
+provider/analyzer/evidence behavior, persistence/history/retention, project
+records, or tag state. The narrow review-finding fix pass preserves
+body-consumption aborts, guards late preview/run state writes, restores the C9
+five-tab Examples presentation, and passes 54 frontend tests across five files.
+The user performed the manual browser smoke on 2026-07-12 and reported all
+requested scenarios passed; Codex did not perform that browser smoke. The slice
+is not merged or pushed and is ready for Git follow-through.
 
 ## Project goal
 Build a portfolio-grade and productizable game-market intelligence assistant
@@ -1953,9 +1967,10 @@ accepted-evidence expansion, raw input retention, or tag action. C10B, C11,
 C12, and C13 work remain unapproved.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
-Hades/Trails example packs, Phase 4C-C8 local examples backend wrapper, Phase 4C-C9 local React examples shell, Phase
-4C-C10A backend custom preview/run operations, custom competitor CSV and
-feedback TXT/CSV, Streamlit Custom upload input preview/review, CLI
+Hades/Trails example packs, Phase 4C-C8 local examples backend wrapper, Phase
+4C-C9 historical React examples shell, Phase 4C-C10A/C10A.1 backend custom
+preview/run operations, Phase 4C-C10B v2 React Custom preview/run consumer,
+custom competitor CSV and feedback TXT/CSV, Streamlit Custom upload input preview/review, CLI
 `custom-preview` input review, optional project context, mock default, optional
 OpenAI competitor-summary only, Markdown/JSON schema `3c.3`, `analysis_trace`,
 `executive_snapshot`, `evidence_audit`, `source_register`, CLI C2 explicit-root
@@ -1970,13 +1985,13 @@ before code changes begin. Route 3 / D3 / 4C restrictions remain intact beyond
 docs-only reviewer/demo polish, 4C-B0 Source Intake / Evidence Review Layer
 decision checkpoint, 4C-B1 source-candidate lifecycle planning, 4C-B2 assisted
 manual source intake / review workbench planning, 4C-C7 Backend API / React
-Frontend Contract Boundary Planning, the Phase 4C-C8 local examples wrapper, the Phase 4C-C9 local React examples shell, the
-Phase 4C-C10A backend custom preview/run operations, and the C1/C2/C5/C6
-metadata-only and re-link / re-upload persistence surfaces: do not add
-LangGraph, LangChain, LlamaIndex, vector databases, Docker, broader React
-runtime beyond the Phase 4C-C9 local examples shell, React Custom Analysis
-integration, project records APIs, C6
-re-link/rerun APIs, run history, generated clients, live scraping, crawler
+Frontend Contract Boundary Planning, the Phase 4C-C8 local examples wrapper,
+the Phase 4C-C9 historical React examples shell, the Phase 4C-C10A/C10A.1
+backend custom preview/run operations, the Phase 4C-C10B v2 React Custom
+preview/run consumer, and the C1/C2/C5/C6 metadata-only and re-link / re-upload
+persistence surfaces: do not add LangGraph, LangChain, LlamaIndex, vector
+databases, Docker, broader React runtime beyond C10B v2, React project records
+or C6 saved-record re-link/rerun, run history, generated clients, live scraping, crawler
 execution, source adapters, source connectors, SteamDB support, third-party
 source support, official Steam API support, SteamKit support, API key handling,
 SDK dependencies, network behavior, Steam API integration, source freshness
@@ -2379,14 +2394,20 @@ Do not describe proposed or deferred items as current capabilities.
 - `docs/backend_api_boundary_planning.md`: Phase 4C-A3 backend/API boundary
   planning context for a possible service wrapper over shared service concepts;
   it is now narrowly implemented by the Phase 4C-C8 examples wrapper and Phase
-  4C-C10A backend custom operations. React Custom Analysis, project records APIs,
-  generated clients, source connectors, deployment, schema changes, and broader
-  backend/API behavior remain unapproved.
+  4C-C10A/C10A.1 backend custom operations. Branch-local Phase 4C-C10B v2 is an
+  uncommitted frontend-only consumer of those unchanged contracts. Independent
+  findings-closure review is complete, and the user-performed manual browser
+  smoke was reported passed; the slice is not merged or pushed. Project records
+  APIs, generated clients, source connectors, deployment, schema changes, and
+  broader backend/API behavior remain unapproved.
 - `docs/backend_api_react_contract_boundary_planning.md`: Phase 4C-C7 React /
   backend contract planning context; Phase 4C-C8 implements the examples
-  backend subset, Phase 4C-C9 implements only the React examples shell, and
-  Phase 4C-C10A implements backend-only custom operations. Phase 4C-C10B React
-  Custom Analysis integration remains unimplemented and unapproved.
+  backend subset, Phase 4C-C9 implements the React examples shell, and Phase
+  4C-C10A/C10A.1 implements backend-only custom operations. Branch-local Phase
+  4C-C10B v2 implements the React Custom Analysis consumer locally without
+  changing those backend contracts. It remains uncommitted; independent
+  findings-closure review is complete, the user-performed manual browser smoke
+  was reported passed, and the slice is not merged or pushed.
 - `docs/local_project_persistence_planning.md`: Phase 4B-A2 docs-only local
   single-user project persistence planning context, not by itself Streamlit/CLI
   project persistence, project save/load behavior, project management UX,

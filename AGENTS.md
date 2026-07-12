@@ -343,7 +343,18 @@ them. It does not add endpoints, change multipart field design, change the valid
 success response, Markdown output, public JSON fields or schema `3c.3`, expand
 providers or analyzers, wire persistence/history/snapshots, retain raw uploads,
 modify frontend behavior, implement C10B, or authorize commits, merges, pushes,
-or tag actions. C10B remains paused and unapproved after C10A.1 completion.
+or tag actions.
+
+Phase 4C-C10B v2 is limited to the frontend-only React Custom Preview + Run
+Integration MVP over the existing C10A/C10A.1 operations. It may add the
+Examples/Custom Analysis mode switch, fresh browser File selection, metadata-only
+local validation, mandatory current-preview gating and staleness, custom run,
+safe operation/field errors, cancellation/race protection, shared completed
+result rendering, current-response-only downloads, reset behavior, frontend
+tests, and directly necessary docs. It does not change backend endpoints,
+multipart fields, public Markdown/JSON or schema `3c.3`, provider/analyzer/evidence
+behavior, persistence/history/snapshots, raw input retention, project records,
+source collection, auth, Docker, deployment, C11/C12/C13, or tag actions.
 
 ## Historical proposed MVP planning
 
@@ -2334,13 +2345,19 @@ shape or schema `3c.3`, provider/analyzer/evidence behavior, persistence,
 project records, history, snapshots, raw-upload retention, frontend, or
 dependency. Mock remains default; OpenAI remains optional and
 competitor-summary only. No tag action occurred; `v0.5-portfolio-demo` still
-peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`. C10B remains paused and
+peels to `cadd587c563d4c0af7eabece190b13a1dcdec899`. Phase 4C-C10B v2 is
+implemented in the feature worktree within its approved frontend-only boundary
+and remains uncommitted and unmerged at this pre-follow-through checkpoint. The
+user performed the manual browser smoke on 2026-07-12 and reported all requested
+scenarios passed; Codex did not perform that browser smoke. The implementation
+is ready for Git follow-through. C11/C12/C13 remain
 unapproved.
 
 Preserve the current runtime baseline: bounded offline manual inputs,
 Hades/Trails example packs, Phase 4C-C8 local examples backend wrapper, Phase
-4C-C9 local React examples shell, Phase 4C-C10A backend custom preview/run
-operations, custom competitor CSV and feedback TXT/CSV, Streamlit Custom upload
+4C-C9 historical React examples shell, Phase 4C-C10A/C10A.1 backend custom
+preview/run operations, Phase 4C-C10B v2 React Custom preview/run consumer,
+custom competitor CSV and feedback TXT/CSV, Streamlit Custom upload
 input preview/review, CLI `custom-preview` input review, optional project
 context, mock default, optional
 OpenAI competitor-summary only, Markdown/JSON schema `3c.3`, `analysis_trace`,
@@ -2358,13 +2375,12 @@ Evidence Review Layer decision checkpoint, the 4C-B1 docs-only source-candidate
 lifecycle planning slice, the 4C-B2 docs-only assisted manual source intake /
 review workbench planning slice, the 4C-C7 docs-only Backend API / React
 Frontend Contract Boundary Planning slice, the Phase 4C-C8 local examples
-wrapper, the Phase 4C-C9 local React examples shell, the Phase 4C-C10A
-backend custom preview/run operations, and the C1/C2/C5/C6 metadata-only and
-re-link / re-upload persistence surfaces: do not add LangGraph, LangChain,
-LlamaIndex, vector databases, Docker, broader React runtime beyond the Phase
-4C-C9 local examples shell, React Custom Analysis integration, project records
-APIs,
-C6 re-link/rerun APIs, run history, generated clients, live scraping, crawler
+wrapper, the Phase 4C-C9 historical React examples shell, the Phase
+4C-C10A/C10A.1 backend custom preview/run operations, the Phase 4C-C10B v2
+React Custom preview/run consumer, and the C1/C2/C5/C6 metadata-only and re-link
+/ re-upload persistence surfaces: do not add LangGraph, LangChain, LlamaIndex,
+vector databases, Docker, broader React runtime beyond C10B v2, React project
+records or C6 saved-record re-link/rerun, run history, generated clients, live scraping, crawler
 execution, source adapters, source connectors, SteamDB support, third-party
 source support, official Steam API support, SteamKit support, API key handling,
 SDK dependencies, network behavior, Steam API integration, source freshness

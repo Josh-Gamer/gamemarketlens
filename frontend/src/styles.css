@@ -323,3 +323,35 @@ dd {
     grid-template-columns: 1fr;
   }
 }
+
+[hidden] { display: none !important; }
+.mode-switch { display: flex; gap: 8px; margin-bottom: 18px; }
+.mode-tab { border-color: #aebdc2; font-weight: 700; min-width: 140px; }
+.mode-tab.active { background: #24535d; border-color: #24535d; color: #fff; }
+#mode-panel-custom > .panel { margin-bottom: 14px; }
+.custom-workspace { margin-top: 14px; }
+.custom-form-panel { min-width: 0; }
+.form-grid { display: grid; gap: 12px; }
+.form-grid label { display: grid; font-weight: 700; gap: 5px; }
+.form-grid input:not([type="file"]), .form-grid textarea {
+  border: 1px solid #b9c3c8; border-radius: 6px; font: inherit; padding: 0.6rem;
+}
+.form-grid textarea { min-height: 82px; resize: vertical; }
+.field-group, .file-field { display: grid; gap: 5px; }
+.character-count { color: #53636b; font-size: 0.78rem; justify-self: end; }
+.character-count.over { color: #812e27; font-weight: 700; }
+.field-errors { color: #812e27; display: grid; font-size: 0.84rem; gap: 3px; }
+.file-summary { align-items: center; background: #eef4f5; border-radius: 6px; display: flex; gap: 8px; justify-content: space-between; padding: 8px; }
+.workflow-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.workflow-status { color: #53636b; font-size: 0.84rem; }
+.custom-results { display: grid; gap: 14px; min-width: 0; }
+.preview-panel { min-height: 260px; }
+.preview-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.preview-grid div { border-left: 3px solid #63949e; padding-left: 10px; }
+.boundary-note { background: #e8f1f3; border-left: 4px solid #37656f; padding: 10px; }
+.preview-lifecycle { color: #46565d; font-size: 0.86rem; }
+small { color: #53636b; }
+input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #a33c33 !important; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #78aeba; outline-offset: 2px; }
+@media (max-width: 980px) { .preview-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .mode-switch, .file-summary { align-items: stretch; flex-direction: column; } }

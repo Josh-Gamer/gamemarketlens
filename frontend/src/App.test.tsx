@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import App from "./App";
@@ -14,7 +14,7 @@ const healthEnvelope: ApiEnvelope<HealthData> = {
   data: {
     status: "ok",
     runtime: "local-only",
-    capabilities: ["examples_catalogue", "example_run"]
+    capabilities: ["examples_catalogue", "example_run", "custom_preview", "custom_run"]
   },
   warnings: [],
   errors: []
@@ -121,6 +121,17 @@ function installFetchMock(
         );
       }
 
+      if (path === "/api/examples/trails-first-chapter/run") {
+        const data = runEnvelope.data ? {
+          ...runEnvelope.data,
+          example: examplesEnvelope.data!.examples[1],
+          rendered_markdown: "# Trails report\n\nEvidence-backed Trails summary."
+        } : null;
+        return Promise.resolve(
+          jsonResponse({ ...runEnvelope, data }, data ? 200 : 500)
+        );
+      }
+
       return Promise.resolve(
         jsonResponse(
           {
@@ -149,6 +160,9 @@ describe("App", () => {
 
     expect(await screen.findByText("Backend ok")).toBeInTheDocument();
     expect(screen.getByText("Hades bundled sample")).toBeInTheDocument();
+    expect(screen.getByText(
+      "examples_catalogue, example_run, custom_preview, custom_run"
+    )).toBeInTheDocument();
     expect(
       screen.getByText("Trails in the Sky 1st Chapter offline example pack")
     ).toBeInTheDocument();
@@ -195,11 +209,13 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("tab", { name: "JSON" }));
     expect(screen.getByText(/"schema_version": "3c.3"/)).toBeInTheDocument();
 
+    expect(screen.getAllByRole("tab", { name: /Markdown|JSON|Trace|Audit|Sources/ })).toHaveLength(5);
+    expect(screen.queryByRole("tab", { name: "Executive Snapshot" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "Trace" }));
+    expect(screen.getByRole("heading", { name: "Analysis Trace" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Executive Snapshot" })).toBeInTheDocument();
     expect(screen.getByText(/"provider": "mock"/)).toBeInTheDocument();
-    expect(
-      screen.getByText(/"classification": "analysis\/inference"/)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/"classification": "analysis\/inference"/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("tab", { name: "Audit" }));
     expect(screen.getByText(/"resolved_evidence_ids"/)).toBeInTheDocument();
@@ -210,6 +226,7 @@ describe("App", () => {
 
   it("renders warning envelopes from example runs", async () => {
     installFetchMock({
+
       data: runData,
       warnings: [
         {
@@ -227,6 +244,48 @@ describe("App", () => {
 
     expect(await screen.findByText("review_note")).toBeInTheDocument();
     expect(screen.getByText("Check citation coverage.")).toBeInTheDocument();
+  });
+
+  it("runs the Trails example through the existing Examples flow", async () => {
+    installFetchMock();
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", {
+      name: /run trails in the sky 1st chapter offline example pack/i
+    }));
+    expect(await screen.findByRole("heading", {
+      name: "Trails in the Sky 1st Chapter offline example pack"
+    })).toBeInTheDocument();
+    expect(screen.getByText(/Evidence-backed Trails summary/)).toBeInTheDocument();
+  });
+
+  it("clears a completed Example result while a rerun is pending", async () => {
+    let runCount = 0;
+    let resolveRerun!: (response: Response) => void;
+    const rerun = new Promise<Response>((resolve) => { resolveRerun = resolve; });
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
+      const path = String(input);
+      if (path === "/api/health") return Promise.resolve(jsonResponse(healthEnvelope));
+      if (path === "/api/examples") return Promise.resolve(jsonResponse(examplesEnvelope));
+      if (path === "/api/examples/hades/run") {
+        runCount += 1;
+        if (runCount === 1) {
+          return Promise.resolve(jsonResponse({ data: runData, warnings: [], errors: [] }));
+        }
+        return rerun;
+      }
+      return Promise.resolve(jsonResponse({ data: null, warnings: [], errors: [] }, 404));
+    }));
+    render(<App />);
+    const runButton = await screen.findByRole("button", { name: /run hades bundled sample/i });
+    fireEvent.click(runButton);
+    expect(await screen.findByText(/Evidence-backed summary/)).toBeInTheDocument();
+    fireEvent.click(runButton);
+    expect(await screen.findByText("Running example")).toBeInTheDocument();
+    expect(screen.queryByText(/Evidence-backed summary/)).not.toBeInTheDocument();
+    await act(async () => {
+      resolveRerun(jsonResponse({ data: runData, warnings: [], errors: [] }));
+    });
+    expect(await screen.findByText(/Evidence-backed summary/)).toBeInTheDocument();
   });
 
   it("renders failed example envelopes without unsafe details", async () => {

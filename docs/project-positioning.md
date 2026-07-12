@@ -6,8 +6,9 @@ An evidence-backed game-market analysis MVP that demonstrates how bounded
 inputs, typed AI boundaries, display-safe Custom upload and CLI custom input
 preview, metadata-only completed-run review records with Streamlit re-link /
 re-upload context restoration, a local backend examples/custom wrapper, a local
-React examples shell, deterministic analysis, an executive snapshot,
-recommendation candidates, structured
+React Examples/Custom Analysis workspace (branch-local C10B v2, review closed and
+user-performed manual browser smoke reported passed), deterministic analysis, an
+executive snapshot, recommendation candidates, structured
 analysis-trace, evidence-audit, and source-register exports, optional competitor
 and feedback source metadata, and inspectable citations can support a practical
 research workflow while leaving a clear roadmap toward a fuller Game Market
@@ -54,13 +55,14 @@ references for future approved slices only.
   example runs over the existing service path; Phase 4C-C9 implements only a
   local React shell over those example endpoints; Phase 4C-C10A implements only
   backend custom preview/run multipart operations over the existing custom
-  preview and analysis boundaries.
-- Backend/API + React boundary: Phase 4C-C9 adds only the local examples shell
-  and does not call the C10A custom endpoints. C10A does not add React Custom
-  Analysis integration, project records APIs, generated clients, auth,
-  deployment, source connectors, generated snapshot retention, raw input
-  retention, schema changes, provider expansion, analyzer changes, or a
-  production API platform.
+  preview and analysis boundaries; branch-local C10B v2 adds the React Custom
+  consumer with factual preview gating and no storage/history.
+- Backend/API + React boundary: C10B v2 consumes only the five current local
+  operations and remains uncommitted. Review closure is complete, and the
+  user-performed manual browser smoke was reported passed. It adds no project
+  records APIs, generated clients, auth, deployment, source connectors, snapshot
+  or raw-input retention, schema/provider/analyzer changes, or production API
+  platform.
 - Codex usage: AI-assisted implementation under developer-defined product
   scope, architecture constraints, acceptance criteria, testing, delivery
   review, and Git follow-through rules.
@@ -118,11 +120,11 @@ references for future approved slices only.
   reviewer/demo narrative, Phase 4C-B1 defines source-candidate lifecycle
   planning without changing runtime behavior or approving deferred capabilities,
   Phase 4C-C7 clarifies future React and backend wrapper contract boundaries,
-  Phase 4C-C8 implements only the local backend examples wrapper over the existing
-  service, Phase 4C-C9 implements only the local React examples shell, and Phase
-  4C-C10A implements only backend custom preview/run operations without adding
-  React custom UI, project records APIs, retention, provider/analyzer expansion,
-  source connectors, or public export changes.
+  Phase 4C-C8 implements the local backend examples wrapper over the existing
+  service, Phase 4C-C9 the historical React examples shell, Phase 4C-C10A/C10A.1
+  the backend custom operations, and branch-local Phase 4C-C10B v2 the React
+  Custom preview/run consumer without project records, retention,
+  provider/analyzer expansion, source connectors, or public export changes.
 
 ## Productization direction
 
@@ -235,21 +237,20 @@ evidence IDs. They identify supported signals for further evaluation from the
 bounded input set. They are not GTM strategy, localization advice, market
 sizing, launch guidance, revenue forecasting, or representative market claims.
 
-### What do the Phase 4C-C8/C10A backend wrapper and Phase 4C-C9 React shell prove?
+### What do the C8/C10A backend wrapper and C9/C10B React workspace prove?
 
 Phase 4C-C8 proves a narrow local backend delivery layer can wrap the existing
 example registry and shared analysis service without duplicating analysis logic.
 It exposes health, examples catalogue, and Hades/Trails example-run paths with a
-safe response/error envelope. Phase 4C-C10A proves that the same backend wrapper
-can accept fresh custom uploads for preview/run operations while still using the
-existing preview and custom-analysis boundaries. Phase 4C-C9 proves a small
-React + TypeScript shell can consume only the example endpoints and render
-backend health, example runs, warnings/errors, Markdown, JSON, run metadata, and
-structured result sections without becoming a broader product surface. They do
-not add React custom UI, project records APIs, generated clients, auth,
-deployment, generated snapshot retention, raw input retention, source
-connectors, schema changes, provider expansion, analyzer changes, or a
-production API platform.
+safe response/error envelope. Phase 4C-C10A/C10A.1 proves that the same backend
+wrapper can accept fresh custom uploads for preview/run operations while still
+using the existing preview and custom-analysis boundaries. Phase 4C-C9 proves a
+small React + TypeScript examples shell can consume the example endpoints, and
+branch-local Phase 4C-C10B v2 adds the frontend-only Custom preview/run consumer
+over the unchanged backend contracts. The workspace adds no project records
+APIs, generated clients, auth, deployment, generated snapshot retention, raw
+input retention, source connectors, schema changes, provider/analyzer expansion,
+or production API platform.
 
 ### How should AI-assisted development ownership be explained?
 
