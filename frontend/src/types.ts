@@ -142,6 +142,83 @@ export interface CustomRequestSnapshot {
   feedback: File;
 }
 
+export interface ProjectSummary {
+  project_id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  run_count: number;
+}
+
+export interface ProjectListData {
+  operation: "project_list";
+  projects: ProjectSummary[];
+}
+
+export interface ProjectContext {
+  target_market: string;
+  platforms: string[];
+  genre: string;
+  audience: string;
+  business_question: string;
+}
+
+export interface ProjectInputReference {
+  reference_id: string;
+  kind: "competitor_csv" | "feedback_txt" | "feedback_csv";
+  display_label: string;
+  last_known_safe_metadata: Record<string, string>;
+}
+
+export interface ProjectInputReviewMetadata {
+  competitor_input_kind: "CSV";
+  feedback_input_kind: "TXT" | "CSV";
+  competitor_record_count: number;
+  feedback_record_count: number;
+  required_competitor_columns_present: string[];
+  required_competitor_columns_missing: string[];
+  competitor_source_type_status: string;
+  competitor_source_label_coverage: SourceLabelCoverage;
+  feedback_source_metadata_columns_present: string[];
+  feedback_source_metadata_status: string;
+  feedback_source_label_coverage: SourceLabelCoverage;
+  supplied_project_context_fields: string[];
+  missing_project_context_fields: string[];
+}
+
+export interface ProjectRunRecord {
+  run_id: string;
+  created_at: string;
+  provider_mode: string;
+  public_json_schema_version: string;
+  provider: string;
+  model: string;
+  prompt_version: string;
+  input_review_metadata: ProjectInputReviewMetadata | null;
+}
+
+export interface ProjectDetail {
+  project_id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  context: ProjectContext;
+  inputs: ProjectInputReference[];
+  runs: ProjectRunRecord[];
+}
+
+export interface ProjectShowData {
+  operation: "project_show";
+  project: ProjectDetail;
+}
+
+export interface ProjectDeleteData {
+  operation: "project_delete";
+  project_id: string;
+  deleted: true;
+  deleted_scope: "storage_owned_project_metadata_and_run_records_only";
+}
+
 export interface CustomPreviewSuccess {
   revision: number;
   snapshot: CustomRequestSnapshot;

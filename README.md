@@ -20,9 +20,9 @@ Python services. The checked-in Hades and Trails examples make the whole path
 runnable without credentials or manual data preparation.
 
 The implementation deliberately stays a modular monolith. Streamlit, the CLI,
-the local-only FastAPI delivery wrapper, and the React Examples and Custom
-Analysis workspace present the same underlying workflow instead of introducing
-separate analysis logic or separate evidence semantics.
+the local-only FastAPI delivery wrapper, and the React Examples, Custom
+Analysis, and Project Records workspace present the same underlying workflow
+instead of introducing separate analysis logic or separate evidence semantics.
 
 ## Current capabilities
 
@@ -60,7 +60,7 @@ CLI project load/rerun is not implemented. Saved metadata never becomes
 accepted evidence or automatic analysis input.
 
 **Local FastAPI** is a delivery wrapper, not a separate backend analysis
-platform. It exposes five current backend operations:
+platform. It exposes eight current backend operations:
 
 ```text
 GET /api/health
@@ -68,34 +68,33 @@ GET /api/examples
 POST /api/examples/{example_id}/run
 POST /api/custom/preview
 POST /api/custom/run
+GET /api/projects
+GET /api/projects/{project_id}
+DELETE /api/projects/{project_id}
 ```
 
-The wrapper reuses the example registry, custom preview/ingestion helpers, and
-shared analysis service. Responses use the existing safe
-`data` / `warnings` / `errors` envelope. Example and Custom results carry
-the existing rendered Markdown, public JSON export object, safe run metadata,
-and structured fields already produced by the shared export path.
+The wrapper reuses the example registry, custom preview/ingestion helpers,
+shared analysis service, and `ProjectPersistenceService`. Responses use the
+existing safe `data` / `warnings` / `errors` envelope. Project operations are
+disabled unless the backend starts with an explicit `GMI_PROJECT_STORAGE_ROOT`;
+the browser neither selects nor receives that root.
 
-C10A/C10A.1 multipart fields, envelopes, safe error categories, bounded upload
-handling, and success contracts remain unchanged. The wrapper adds no project
-records endpoints, history endpoints, generated snapshot retention, auth,
-deployment behavior, or production API guarantees.
+C10A/C10A.1 multipart fields, bounded upload handling, and valid Example/Custom
+success contracts remain unchanged. C11A adds only display-safe metadata list,
+show, and delete views. It adds no history endpoint, generated snapshot
+retention, auth, deployment behavior, or production API guarantee.
 
-**React** is the current React Examples and Custom Analysis workspace. It
-supports:
+**React** is the current React Examples, Custom Analysis, and Project Records
+workspace. It supports:
 
 - local backend health;
-- the checked-in examples catalogue;
-- Hades and Trails example runs;
-- fresh-file Custom title/context entry;
-- competitor CSV plus feedback TXT/CSV selection;
-- backend Custom preview;
-- current successful preview gating;
-- Custom analysis run;
-- shared completed-result tabs;
-- safe warnings, operation errors, and field errors;
-- current-response-only Markdown/JSON downloads;
-- reset, cancellation, and race-safe state handling.
+- the checked-in examples catalogue and Hades/Trails runs;
+- fresh-file Custom preview/run with current successful preview gating;
+- shared completed-result tabs and current-response-only downloads;
+- Project Records refresh, empty/root-error states, metadata-only list/show;
+- display-safe context, reference labels, run metadata, and C5 review metadata;
+- explicit confirmed deletion of storage-owned project/run metadata;
+- safe warnings/errors plus cancellation and race-safe state handling.
 
 React Custom uses fresh multipart uploads. A successful preview is valid only
 for the current title, context, and exact File references; editing any of those
@@ -104,11 +103,9 @@ Browser code reads File metadata only, not browser File contents. The backend
 owns content reading, ingestion, provider execution, citation validation,
 analysis, and output assembly.
 
-C10B v2 is frontend-only. It changes no C10A/C10A.1 backend route, multipart
-field, response envelope, error category, or valid success contract. React adds
-no project records, C6 saved-record re-link/rerun, run history, browser storage,
-server persistence, copied raw input retention, or generated snapshot
-retention.
+React Project Records cannot create or save a record, restore context, re-link,
+rerun, select fresh files, download saved outputs, or expose the configured
+storage root. No raw inputs or generated Markdown/JSON snapshots are retained.
 
 ### Shared analysis and outputs
 
@@ -219,7 +216,13 @@ Start the local-only FastAPI delivery wrapper:
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-In a second terminal, start the React Examples and Custom Analysis workspace.
+To enable Project Records, set `GMI_PROJECT_STORAGE_ROOT` to an explicit local
+directory in the backend process before startup. Blank or unset keeps only the
+three project operations disabled; the root is never supplied by or returned
+to the browser.
+
+In a second terminal, start the React Examples, Custom Analysis, and Project
+Records workspace.
 Vite serves `http://127.0.0.1:5173` and proxies `/api` to
 `http://127.0.0.1:8000` by default. `VITE_GMI_BACKEND_ORIGIN` can select a
 different development origin; `VITE_GMI_API_BASE` can configure an explicit
@@ -353,11 +356,12 @@ source-candidate review, persistence, or retention. They never replace the real
 ingestion and citation-validation path used by analysis.
 
 Optional local records remain separate from preview and analysis. Streamlit and
-CLI may store completed-run metadata only under an explicit root. They do not
-copy raw input files, retain raw rows or excerpts, preserve full local paths,
-or store generated Markdown/JSON snapshots. Streamlit saved context restoration
-still requires fresh competitor and feedback uploads; React and CLI do not
-provide saved-record rerun.
+CLI may store completed-run metadata only under an explicit root. The backend
+may expose display-safe list/show/delete views only from its startup-configured
+root, and React may consume only those views. No surface copies raw input files,
+retains raw rows/excerpts or full local paths, or stores generated Markdown/JSON
+snapshots. Streamlit saved context restoration still requires fresh uploads;
+React and CLI do not provide saved-record rerun.
 
 ## Provider and output boundaries
 
@@ -438,9 +442,9 @@ revenue forecasting, launch guidance, or guaranteed recommendations.
 The current product does not include:
 
 - live research, scraping, crawlers, source connectors, URL fetching or validation, freshness, or source scoring/ranking;
-- React project records, React C6 saved-record re-link/rerun, run history, browser/server persistence, or generated snapshot retention;
+- React record create/save, context restore, C6 re-link/rerun, run-history downloads, browser storage, or generated snapshot retention;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
-- backend/API behavior beyond the five current backend operations;
+- backend/API behavior beyond the eight current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;
 - provider expansion, analyzer changes, accepted-evidence expansion, report or public JSON changes, or a schema change.
 

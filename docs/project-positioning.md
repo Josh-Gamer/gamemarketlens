@@ -21,12 +21,11 @@ records into stable `cmp-*` and `fb-*` evidence, derives deterministic
 analysis signals, validates citations, and exports inspectable Markdown plus
 public JSON schema `3c.3`.
 
-The React Examples and Custom Analysis workspace supports both checked-in
-Examples and fresh-file Custom preview/run. The backend still owns File content,
-ingestion, provider execution, analysis, citation validation, and outputs.
-Custom run requires current successful preview gating; edits make the prior
-preview stale. React adds no storage, history, project records, C6 rerun, copied
-inputs, or retained snapshots.
+The React Examples, Custom Analysis, and Project Records workspace supports
+checked-in Examples, fresh-file Custom preview/run, and display-safe metadata
+list/show/delete. The backend still owns File content, analysis, and the
+startup-configured project root. React cannot save/create records, restore or
+rerun from them, expose paths, or retain raw inputs/generated snapshots.
 
 Mock remains default. Optional OpenAI is explicitly configured and limited to
 competitor-summary generation. Player themes, opportunities/risks,
@@ -62,7 +61,8 @@ criteria, review, testing, and delivery decisions remained developer-controlled.
 - the modular monolith keeps domain logic independent of delivery layers;
 - Streamlit, CLI, local FastAPI, and React reuse shared services;
 - React never duplicates analysis or reads browser File contents;
-- C10B v2 stays frontend-only over unchanged backend contracts;
+- C11A adds only three project metadata operations and reuses the persistence
+  service;
 - optional OpenAI is narrow, typed, structured, and competitor-summary only;
 - deterministic analyzers remain provider-independent;
 - local records are explicit-root and metadata-only;
@@ -84,13 +84,14 @@ without credentials, cost, or provider availability. Optional OpenAI proves the
 adapter boundary without controlling the entire analysis.
 
 **Metadata continuity over raw retention.** Streamlit/CLI local records improve
-continuity without copying uploads or retaining report snapshots. The trade-off
-is that Streamlit rerun requires fresh files and React/CLI saved-record rerun is
-not available.
+continuity without copying uploads or retaining report snapshots. React can
+inspect/delete safe metadata, but only Streamlit can restore context and still
+requires fresh files; React/CLI saved-record rerun remains unavailable.
 
-**Local wrapper over production platform.** Five current backend operations are
-enough to prove thin HTTP and React delivery. Auth, deployment, broader APIs,
-generated clients, history, and multi-user infrastructure remain outside scope.
+**Local wrapper over production platform.** Eight current backend operations
+prove thin HTTP/React delivery for analysis plus bounded metadata continuity.
+Auth, deployment, broader APIs, generated clients, history, and multi-user
+infrastructure remain outside scope.
 
 ## Interview answer map
 
@@ -99,12 +100,13 @@ generated clients, history, and multi-user infrastructure remain outside scope.
 - **Why is it not a chatbot wrapper?** Structured inputs, typed contracts,
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.
-- **What does React support now?** Checked-in Examples plus fresh-file Custom
-  preview/run with current successful preview gating.
+- **What does React support now?** Examples, fresh-file Custom preview/run, and
+  display-safe Project Records list/show/delete with explicit confirmation.
 - **Where is File content read?** In the backend; browser code reads metadata
   only.
-- **What persists?** Optional explicit-root metadata-only records in implemented
-  Streamlit/CLI boundaries, not raw inputs or generated snapshots.
+- **What persists?** Optional explicit-root metadata-only records written by
+  Streamlit/CLI and safely viewed/deleted through backend/React, never raw inputs
+  or generated snapshots.
 - **What does OpenAI do?** Optional competitor-summary generation only.
 - **What is accepted evidence?** Normalized current-run `cmp-*` and `fb-*`
   records, not preview facts, saved metadata, or source candidates.
@@ -144,18 +146,17 @@ not connector output, verification, ranking, or credibility scoring.
 
 ### What do FastAPI and React prove?
 
-The local FastAPI wrapper proves that a thin HTTP delivery layer can expose the
-existing services through five current operations: health, examples catalogue,
-example run, custom preview, and custom run. React proves that a typed local UI
-can consume those operations for Examples and Custom Analysis without creating
-a second analysis path.
+The local FastAPI wrapper proves that a thin HTTP delivery layer can expose five
+analysis operations plus three metadata-only project operations without a
+second persistence implementation. The project root exists only in backend
+startup configuration, and explicit display models prevent internal storage
+records from becoming public payloads.
 
-For Custom Analysis, the browser submits fresh multipart files. Backend code
-reads content and owns ingestion, provider execution, analysis, citation
-validation, and outputs. React reads only browser `File` metadata, requires a
-current successful preview before run, and marks that preview stale when inputs
-change. It adds no storage, history, project records, C6 re-link/rerun, copied
-raw inputs, or generated snapshots.
+React proves that a typed local UI can keep Examples, Custom Analysis, and
+Project Records state separate. Custom still uses fresh multipart files and
+preview staleness; Project Records only lists, shows, and deletes safe metadata.
+It adds no save/create, restore/rerun, raw retention, snapshots, history, or
+browser-selected path.
 
 ### Are recommendation candidates or the executive snapshot business strategy?
 

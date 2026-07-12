@@ -151,39 +151,40 @@ The CLI does not provide project load/rerun or full project management.
 
 ### Local FastAPI wrapper
 
-The local-only FastAPI wrapper exposes exactly five current operations:
+The local-only FastAPI wrapper exposes exactly eight current operations:
 
 - `GET /api/health`;
 - `GET /api/examples`;
 - `POST /api/examples/{example_id}/run`;
 - `POST /api/custom/preview`;
-- `POST /api/custom/run`.
+- `POST /api/custom/run`;
+- `GET /api/projects`;
+- `GET /api/projects/{project_id}`;
+- `DELETE /api/projects/{project_id}`.
 
-The wrapper reuses the example registry, custom preview helper, ingestion, and
-shared analysis service. It returns a fixed safe `data` / `warnings` / `errors`
-envelope. C10A.1 hardens malformed-request errors, validates the complete
-existing `AnalysisExport` and Markdown equality before HTTP 200 assembly, and
-uses bounded request-local upload reads with project-controlled close on
-endpoint-executed paths. Pre-endpoint cleanup remains framework-owned.
+The first five retain their existing contracts. The three project operations
+require an explicit backend startup `GMI_PROJECT_STORAGE_ROOT`, reuse
+`ProjectPersistenceService`, and return only explicit display-safe views in the
+same `data` / `warnings` / `errors` envelope. Blank/unset returns
+`persistence_root`; controlled record failures return `project_record`.
 
 ### React workspace
 
-The pushed Vite React + TypeScript workspace under `frontend/` contains:
+The Vite React + TypeScript workspace under `frontend/` contains three separate
+top-level modes:
 
-- the C9 backend health, examples catalogue, and Hades/Trails run flow;
-- the frontend-only C10B v2 Custom Analysis mode;
-- fresh browser File selection with metadata-only local validation;
-- mandatory current backend preview and revision-based staleness;
-- custom run from the reviewed request snapshot and exact File references;
-- safe field and operation errors;
-- cancellation and race protection;
-- shared five-tab completed-result rendering;
-- current-response-only Markdown/JSON downloads;
-- reset behavior.
+- Examples health/catalogue/Hades/Trails runs and shared result views;
+- Custom Analysis fresh-file preview/run, staleness, downloads, and reset;
+- Project Records refresh/list/show/delete for display-safe local metadata;
+- safe context, reference labels/metadata, completed-run metadata, and C5 review
+  metadata with an older-record not-stored fallback;
+- explicit deletion confirmation, post-delete refresh/selection cleanup, strict
+  response guards, and list/show/delete abort/race protection.
 
-The browser does not read File contents and adds no storage, history,
-persistence, project records, or snapshot retention. The backend remains the
-content authority.
+The browser does not read File contents or receive the configured root, full
+paths, internal references, raw inputs, or generated outputs. Project Records
+cannot save/create, restore context, re-link/rerun, select fresh files, or
+retain browser state/snapshots.
 
 ## Current architecture boundaries
 
@@ -199,14 +200,16 @@ Streamlit / CLI / FastAPI
         -> Markdown renderer + JSON 3c.3 export
 
 React
-        -> five current local FastAPI operations only
-        -> no duplicated analysis or evidence interpretation
+        -> eight current local FastAPI operations only
+        -> analysis paths or display-safe Project Records mappings
+        -> no duplicated analysis, evidence interpretation, or persistence
 ```
 
 Storage remains internal behind `LocalJsonStorage` and
-`ProjectPersistenceService`. Those boundaries support explicit-root,
-metadata-only CLI and Streamlit records; they are not public export storage,
-raw input storage, generated snapshot storage, or a project load engine.
+`ProjectPersistenceService`. CLI/Streamlit may write explicit-root metadata;
+FastAPI/React may only list/show/delete display-safe views from the configured
+root. These boundaries are not public export storage, raw input storage,
+generated snapshot storage, or a project load engine.
 
 See [docs/architecture.md](docs/architecture.md) for the current module and
 execution flow.
@@ -238,6 +241,8 @@ Implemented local persistence is explicit-root and metadata-only:
 - internal reference-only JSON storage and project service boundaries;
 - CLI save/list/show/delete for completed custom runs;
 - Streamlit Custom upload save/list/view/delete;
+- backend-configured display-safe project list/show/delete operations;
+- React Project Records metadata review and confirmed deletion;
 - optional compact display-safe input review metadata;
 - Streamlit saved context restoration followed by mandatory fresh re-upload.
 
@@ -268,19 +273,24 @@ Saved review metadata remains display-only and cannot become analysis evidence.
 
 ## Current verification state
 
-Phase 4C-C10B v2 is the latest material implementation:
+Phase 4C-C11A implementation verification completed on the feature branch:
 
-- implementation commit:
-  `733f1d2e67692ff1042eb975fdc4aefda31a40f2`;
-- frontend-only React Custom preview/run over unchanged C10A/C10A.1 operations;
-- 54 frontend tests across five files passed;
-- full Python regression passed;
-- documentation review and independent review closure completed;
-- the user performed the real-browser Custom smoke checklist and reported it
-  passed;
-- Codex did not perform that browser smoke;
-- backend contracts, public Markdown/JSON, schema `3c.3`, mock-default,
-  provider/analyzer/evidence/storage boundaries, and tag state did not change.
+- exactly eight local FastAPI operations, including display-safe project
+  list/show/delete over `ProjectPersistenceService`;
+- React keeps Examples, Custom Analysis, and Project Records state separate;
+- focused backend tests: 107 passed; full offline Python suite: 271 passed;
+- frontend typecheck, 63 tests across six files, and production build passed;
+- Codex performed the real-browser Hades/Trails, Custom TXT/CSV, staleness,
+  tabs, download-control, reset, and Project Records deletion checklist;
+- the Project Records browser/API payloads exposed no configured root, full
+  paths, internal references, raw inputs, or generated outputs;
+- deletion removed only storage-owned metadata and preserved original inputs;
+- documentation review completed; `docs/sample_report.md` and the Streamlit
+  screenshot remain accurate without changes;
+- public Markdown/JSON and schema `3c.3` remain unchanged; mock remains
+  default and optional OpenAI remains competitor-summary only;
+- implementation commit, merge, push, status correction, and tag state are
+  intentionally resolved by the authorized Git follow-through.
 
 Known tag anchors:
 
@@ -304,11 +314,11 @@ The repository does not currently implement or approve:
 
 - live research, scraping, source connectors/adapters, crawlers, Steam support,
   URL fetching/validation, freshness, or source scoring/ranking;
-- React project records, React C6 saved-record re-link/rerun, CLI load/rerun,
-  full project management, durable run history, or generated clients;
+- React record create/save, context restore, C6 saved-record re-link/rerun, CLI
+  load/rerun, full project management, durable run history, or generated clients;
 - copied raw input retention, full local path retention/display, generated
   export snapshot retention, browser storage, or broader server persistence;
-- backend/API behavior beyond the five current local operations;
+- backend/API behavior beyond the eight current local operations;
 - auth, Docker, deployment, queues, schedules, notifications, or multi-user
   behavior;
 - provider expansion, analyzer changes, evidence expansion, Markdown report
@@ -318,7 +328,7 @@ The repository does not currently implement or approve:
 - packet import/parsing/validation;
 - GTM strategy, localization advice, market sizing, revenue forecasting, launch
   guidance, or statistically representative claims;
-- C11, C12, or C13 implementation;
+- C11B, C12, or C13 implementation;
 - tag actions.
 
 ## Development and Git workflow
@@ -359,7 +369,7 @@ Current public/runtime documentation:
 - [docs/backend_api_boundary_planning.md](docs/backend_api_boundary_planning.md):
   backend wrapper boundary and narrow implemented subset.
 - [docs/backend_api_react_contract_boundary_planning.md](docs/backend_api_react_contract_boundary_planning.md):
-  React/backend boundary and C8-C10B evolution.
+  React/backend boundary and C8-C11A evolution.
 
 Planning indexes and deep dives remain planning authority for their subjects,
 not runtime approval:
@@ -377,10 +387,11 @@ Phase 4C-D0 and Phase 4C-D1 are complete and pushed. D1 consolidated the
 current public and reviewer documentation without changing runtime behavior or
 contracts.
 
-No C11, C12, C13, source connector, broader backend/API, React project records,
-persistence expansion, schema, provider, analyzer, deployment, tag work, or
-additional documentation slice is currently approved. The next slice requires
-separate explicit authorization.
+Phase 4C-C11A is the approved bounded implementation for React Project Records
+list/show/delete and the three matching backend operations. C11B, C12, C13,
+source connectors, record save/restore/rerun, broader backend/API, persistence
+expansion, schema, provider, analyzer, deployment, and tag work remain
+unapproved and require separate explicit authorization.
 
 ## History
 

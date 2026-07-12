@@ -19,6 +19,11 @@ from pydantic import BaseModel, Field, ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import Response
 
+from game_market_intel.api.project_records import (
+    delete_project_data,
+    list_projects_data,
+    show_project_data,
+)
 from game_market_intel.config import AppSettings, load_settings
 from game_market_intel.examples import (
     EXAMPLE_PACKS,
@@ -36,6 +41,13 @@ from game_market_intel.models import AnalysisExport, AnalysisResult
 from game_market_intel.services.analysis import (
     AnalysisPipelineError,
     run_custom_analysis,
+)
+from game_market_intel.services.projects import ProjectPersistenceService
+from game_market_intel.storage import (
+    StorageNotFoundError,
+    StorageValidationError,
+    StorageVersionError,
+    StorageWriteError,
 )
 
 _CUSTOM_PATHS = frozenset({"/api/custom/preview", "/api/custom/run"})
@@ -65,6 +77,8 @@ type ErrorCategory = Literal[
     "provider_configuration",
     "provider_execution",
     "citation_validation",
+    "persistence_root",
+    "project_record",
     "unexpected_internal",
 ]
 
@@ -457,6 +471,42 @@ def _api_request_error_response(error: _ApiRequestError) -> JSONResponse:
     )
 
 
+def _configured_project_service(settings: AppSettings) -> ProjectPersistenceService:
+    if settings.project_storage_root is None:
+        raise _ApiRequestError(
+            category="persistence_root",
+            message=(
+                "Project Records requires restarting the local backend with an "
+                "explicit project storage root."
+            ),
+            status_code=503,
+        )
+    return ProjectPersistenceService(settings.project_storage_root)
+
+
+def _project_record_error_response(
+    error: StorageNotFoundError
+    | StorageValidationError
+    | StorageVersionError
+    | StorageWriteError,
+    *,
+    field: str | None = None,
+) -> JSONResponse:
+    if isinstance(error, StorageNotFoundError):
+        message = "The requested project record was not found."
+        status_code = 404
+    elif isinstance(error, StorageWriteError):
+        message = "The project record could not be deleted safely."
+        status_code = 500
+    else:
+        message = "The requested project record is invalid or unsupported."
+        status_code = 422
+    return _json_response(
+        _error("project_record", message, field=field),
+        status_code=status_code,
+    )
+
+
 def create_app(settings: AppSettings | None = None) -> FastAPI:
     """Create the local backend wrapper without requiring credentials."""
 
@@ -539,6 +589,9 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
                     "example_run",
                     "custom_preview",
                     "custom_run",
+                    "project_list",
+                    "project_show",
+                    "project_delete",
                 ],
             }
         )
@@ -552,6 +605,51 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
                 ]
             }
         )
+
+    @backend.get("/api/projects", response_model=ApiEnvelope)
+    def list_projects() -> JSONResponse | ApiEnvelope:
+        try:
+            service = _configured_project_service(runtime_settings)
+            return _success(list_projects_data(service))
+        except _ApiRequestError as exc:
+            return _api_request_error_response(exc)
+        except (
+            StorageNotFoundError,
+            StorageValidationError,
+            StorageVersionError,
+            StorageWriteError,
+        ) as exc:
+            return _project_record_error_response(exc)
+
+    @backend.get("/api/projects/{project_id}", response_model=ApiEnvelope)
+    def show_project(project_id: str) -> JSONResponse | ApiEnvelope:
+        try:
+            service = _configured_project_service(runtime_settings)
+            return _success(show_project_data(service, project_id))
+        except _ApiRequestError as exc:
+            return _api_request_error_response(exc)
+        except (
+            StorageNotFoundError,
+            StorageValidationError,
+            StorageVersionError,
+            StorageWriteError,
+        ) as exc:
+            return _project_record_error_response(exc, field="project_id")
+
+    @backend.delete("/api/projects/{project_id}", response_model=ApiEnvelope)
+    def delete_project(project_id: str) -> JSONResponse | ApiEnvelope:
+        try:
+            service = _configured_project_service(runtime_settings)
+            return _success(delete_project_data(service, project_id))
+        except _ApiRequestError as exc:
+            return _api_request_error_response(exc)
+        except (
+            StorageNotFoundError,
+            StorageValidationError,
+            StorageVersionError,
+            StorageWriteError,
+        ) as exc:
+            return _project_record_error_response(exc, field="project_id")
 
     @backend.post("/api/examples/{example_id}/run", response_model=ApiEnvelope)
     def run_example(example_id: str) -> JSONResponse | ApiEnvelope:

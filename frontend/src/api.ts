@@ -1,6 +1,7 @@
 import type {
   ApiEnvelope, ApiError, ApiWarning, CustomPreviewData, CustomRequestSnapshot,
-  CustomRunData, ExampleRunData, ExamplesData, HealthData
+  CustomRunData, ExampleRunData, ExamplesData, HealthData, ProjectDeleteData,
+  ProjectListData, ProjectShowData
 } from "./types";
 
 const API_BASE = (import.meta.env.VITE_GMI_API_BASE ?? "").replace(/\/$/, "");
@@ -76,6 +77,71 @@ function isCustomPreviewData(value: unknown): value is CustomPreviewData {
     value.metadata.analysis_executed === false && value.metadata.provider_called === false &&
     value.metadata.persistence === "none";
 }
+function hasExactKeys(value: unknown, keys: readonly string[]): value is Record<string, unknown> {
+  return isRecord(value) && Object.keys(value).length === keys.length &&
+    keys.every((key) => Object.prototype.hasOwnProperty.call(value, key));
+}
+function isStringRecord(value: unknown): value is Record<string, string> {
+  return isRecord(value) && Object.values(value).every((item) => typeof item === "string");
+}
+function isProjectSummary(value: unknown): boolean {
+  return hasExactKeys(value, ["project_id", "title", "created_at", "updated_at", "run_count"]) &&
+    typeof value.project_id === "string" && typeof value.title === "string" &&
+    typeof value.created_at === "string" && typeof value.updated_at === "string" &&
+    Number.isInteger(value.run_count) && (value.run_count as number) >= 0;
+}
+function isProjectContext(value: unknown): boolean {
+  return hasExactKeys(value, ["target_market", "platforms", "genre", "audience", "business_question"]) &&
+    typeof value.target_market === "string" && isStringArray(value.platforms) &&
+    typeof value.genre === "string" && typeof value.audience === "string" &&
+    typeof value.business_question === "string";
+}
+function isProjectInput(value: unknown): boolean {
+  return hasExactKeys(value, ["reference_id", "kind", "display_label", "last_known_safe_metadata"]) &&
+    typeof value.reference_id === "string" &&
+    ["competitor_csv", "feedback_txt", "feedback_csv"].includes(String(value.kind)) &&
+    typeof value.display_label === "string" && isStringRecord(value.last_known_safe_metadata);
+}
+function isProjectReview(value: unknown): boolean {
+  if (!hasExactKeys(value, [
+    "competitor_input_kind", "feedback_input_kind", "competitor_record_count", "feedback_record_count",
+    "required_competitor_columns_present", "required_competitor_columns_missing", "competitor_source_type_status",
+    "competitor_source_label_coverage", "feedback_source_metadata_columns_present", "feedback_source_metadata_status",
+    "feedback_source_label_coverage", "supplied_project_context_fields", "missing_project_context_fields"
+  ])) return false;
+  return value.competitor_input_kind === "CSV" && ["TXT", "CSV"].includes(String(value.feedback_input_kind)) &&
+    Number.isInteger(value.competitor_record_count) && Number.isInteger(value.feedback_record_count) &&
+    isStringArray(value.required_competitor_columns_present) && isStringArray(value.required_competitor_columns_missing) &&
+    typeof value.competitor_source_type_status === "string" && isCoverage(value.competitor_source_label_coverage) &&
+    isStringArray(value.feedback_source_metadata_columns_present) && typeof value.feedback_source_metadata_status === "string" &&
+    isCoverage(value.feedback_source_label_coverage) && isStringArray(value.supplied_project_context_fields) &&
+    isStringArray(value.missing_project_context_fields);
+}
+function isProjectRun(value: unknown): boolean {
+  return hasExactKeys(value, ["run_id", "created_at", "provider_mode", "public_json_schema_version", "provider", "model", "prompt_version", "input_review_metadata"]) &&
+    typeof value.run_id === "string" && typeof value.created_at === "string" &&
+    typeof value.provider_mode === "string" && typeof value.public_json_schema_version === "string" &&
+    typeof value.provider === "string" && typeof value.model === "string" && typeof value.prompt_version === "string" &&
+    (value.input_review_metadata === null || isProjectReview(value.input_review_metadata));
+}
+function isProjectListData(value: unknown): value is ProjectListData {
+  return hasExactKeys(value, ["operation", "projects"]) && value.operation === "project_list" &&
+    Array.isArray(value.projects) && value.projects.every(isProjectSummary);
+}
+function isProjectShowData(value: unknown): value is ProjectShowData {
+  if (!hasExactKeys(value, ["operation", "project"]) || value.operation !== "project_show" ||
+      !hasExactKeys(value.project, ["project_id", "title", "created_at", "updated_at", "context", "inputs", "runs"])) return false;
+  const project = value.project;
+  return typeof project.project_id === "string" && typeof project.title === "string" &&
+    typeof project.created_at === "string" && typeof project.updated_at === "string" &&
+    isProjectContext(project.context) && Array.isArray(project.inputs) && project.inputs.every(isProjectInput) &&
+    Array.isArray(project.runs) && project.runs.every(isProjectRun);
+}
+function isProjectDeleteData(value: unknown): value is ProjectDeleteData {
+  return hasExactKeys(value, ["operation", "project_id", "deleted", "deleted_scope"]) &&
+    value.operation === "project_delete" && typeof value.project_id === "string" && value.deleted === true &&
+    value.deleted_scope === "storage_owned_project_metadata_and_run_records_only";
+}
 export function isAbortError(error: unknown): boolean {
   return error instanceof DOMException ? error.name === "AbortError" :
     isRecord(error) && error.name === "AbortError";
@@ -122,6 +188,17 @@ export function buildCustomFormData(snapshot: CustomRequestSnapshot): FormData {
 export function previewCustom(snapshot: CustomRequestSnapshot, signal?: AbortSignal) {
   return apiRequest<CustomPreviewData>("/api/custom/preview",
     { method: "POST", body: buildCustomFormData(snapshot), signal }, isCustomPreviewData);
+}
+export function listProjects(signal?: AbortSignal) {
+  return apiRequest<ProjectListData>("/api/projects", { signal }, isProjectListData);
+}
+export function showProject(projectId: string, signal?: AbortSignal) {
+  return apiRequest<ProjectShowData>(`/api/projects/${encodeURIComponent(projectId)}`,
+    { signal }, isProjectShowData);
+}
+export function deleteProject(projectId: string, signal?: AbortSignal) {
+  return apiRequest<ProjectDeleteData>(`/api/projects/${encodeURIComponent(projectId)}`,
+    { method: "DELETE", signal }, isProjectDeleteData);
 }
 export function runCustom(snapshot: CustomRequestSnapshot, signal?: AbortSignal) {
   return apiRequest<CustomRunData>("/api/custom/run",

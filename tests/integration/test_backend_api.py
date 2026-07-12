@@ -325,6 +325,9 @@ def test_backend_app_imports_and_reports_local_health(
             "example_run",
             "custom_preview",
             "custom_run",
+            "project_list",
+            "project_show",
+            "project_delete",
         ],
     }
 
@@ -344,6 +347,8 @@ def test_backend_exposes_only_approved_local_mvp_paths(
         "/api/examples/{example_id}/run",
         "/api/custom/preview",
         "/api/custom/run",
+        "/api/projects",
+        "/api/projects/{project_id}",
     }
 
 

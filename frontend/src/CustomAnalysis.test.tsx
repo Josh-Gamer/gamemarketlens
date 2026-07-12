@@ -488,7 +488,8 @@ describe("Custom Analysis workflow", () => {
     expect(storageGet).not.toHaveBeenCalled(); expect(storageSet).not.toHaveBeenCalled(); expect(indexedOpen).not.toHaveBeenCalled();
     const allowed = new Set(["/api/health", "/api/examples", "/api/custom/preview", "/api/custom/run"]);
     expect(fetchMock.mock.calls.every(([path]) => allowed.has(String(path)))).toBe(true);
-    for (const name of [/project records/i, /run history/i, /provider selector/i, /model selector/i, /api key/i, /connector/i]) {
+    expect(screen.getByRole("tab", { name: "Project Records" })).toBeInTheDocument();
+    for (const name of [/run history/i, /provider selector/i, /model selector/i, /api key/i, /connector/i]) {
       expect(screen.queryByText(name)).not.toBeInTheDocument();
     }
     await waitFor(() => expect(screen.getByRole("heading", { name: "Custom test" })).toBeInTheDocument());

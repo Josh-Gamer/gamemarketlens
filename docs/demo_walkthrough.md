@@ -7,11 +7,11 @@ understand the current product. The goal is to demonstrate a bounded,
 evidence-backed game-market workflow, not to recount implementation phases.
 
 The current runtime includes Streamlit, CLI, a local-only FastAPI delivery
-wrapper with five current backend operations, and the React Examples and Custom
-Analysis workspace. React supports checked-in Examples plus fresh-file Custom
-preview/run with current successful preview gating. Mock remains the offline
-default; optional OpenAI is competitor-summary only; public schema remains
-`3c.3`.
+wrapper with eight current backend operations, and the React Examples, Custom
+Analysis, and Project Records workspace. Project Records is metadata-only and
+requires a backend-configured explicit root; the browser never selects or sees
+that root. Mock remains the offline default; optional OpenAI is
+competitor-summary only; public schema remains `3c.3`.
 
 ## 5-8 minute core path
 
@@ -90,7 +90,7 @@ Start the local-only FastAPI delivery wrapper:
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-The five current backend operations are:
+The eight current backend operations are:
 
 ```text
 GET /api/health
@@ -98,9 +98,16 @@ GET /api/examples
 POST /api/examples/{example_id}/run
 POST /api/custom/preview
 POST /api/custom/run
+GET /api/projects
+GET /api/projects/{project_id}
+DELETE /api/projects/{project_id}
 ```
 
-In a second terminal, start the React Examples and Custom Analysis workspace:
+Set `GMI_PROJECT_STORAGE_ROOT` to an explicit local directory in the backend
+process before startup when demonstrating Project Records. Do not enter or show
+the root in the browser.
+
+In a second terminal, start the React three-mode workspace:
 
 ```powershell
 cd frontend
@@ -108,20 +115,22 @@ npm install
 npm run dev
 ```
 
-Show backend health, the examples catalogue, a Hades or Trails run, and the
-shared completed-result tabs. Then select Custom files and explain that React
-reads File metadata only. Preview sends fresh multipart uploads to the backend
-and returns display-safe facts. Run requires current successful preview gating;
-editing title, context, or either file makes preview stale.
+Show backend health, an Example run, and the Custom preview/run flow. Then open
+Project Records, refresh summaries, select a record, inspect context, reference
+labels, completed-run metadata, and C5 review metadata (or the older-record
+fallback). Confirm that delete is disabled until explicit confirmation, delete
+the metadata record, and verify the original input files remain.
 
-C10B v2 is frontend-only over unchanged C10A/C10A.1 routes, multipart fields,
-envelopes, error categories, and valid success contract. Downloads are generated
-from the current response only. React adds no project records, C6 saved-record
-re-link/rerun, run history, persistence, copied raw inputs, or retained
-snapshots.
+Explain that React cannot save/create records, restore context, re-link/rerun,
+select files from Project Records, or download saved reports. The browser never
+receives the configured root, full paths, internal references, raw inputs, or
+generated outputs.
 
-The user performed the requested real-browser Custom smoke and reported it
-passed. Codex did not perform that browser smoke.
+Codex performed the requested real-browser smoke on 2026-07-12, covering
+Hades/Trails, Custom TXT/CSV preview and run, staleness, result tabs,
+download controls, reset, and Project Records list/show/confirmed delete.
+Frontend tests separately verify the current-response Blob, filename, and
+URL-revoke download contract.
 
 ## Optional CLI flow
 
@@ -165,8 +174,8 @@ python -m game_market_intel.cli projects delete <project_id> --project-storage-r
 
 Records are metadata-only and explicit-root. They do not copy inputs, retain raw
 rows/excerpts or full paths, store generated Markdown/JSON snapshots, become
-analysis input, or provide CLI load/rerun, React project records, durable
-history, or full project management.
+analysis input, or provide CLI load/rerun, React record save/restore/rerun,
+durable history, or full project management.
 
 ## What to inspect
 
@@ -201,11 +210,11 @@ source connector, production backend/API platform, deployed multi-user product,
 source scoring system, input quality/readiness scoring system, market-sizing
 model, GTM generator, localization advisor, or representative research study.
 
-Do not imply React project records, React C6 saved-record re-link/rerun, durable
-run history, browser/server persistence, generated snapshot retention, copied
-raw inputs, or backend/API behavior beyond the five current operations. React
-Custom is a frontend-only fresh-file preview/run consumer with current successful
-preview gating over unchanged C10A/C10A.1 contracts.
+Do not imply React record create/save, context restore, C6 re-link/rerun, durable
+run history, browser storage, generated snapshot retention, copied raw inputs,
+or backend/API behavior beyond the eight current operations. React Project
+Records is display/delete only over a backend-configured root; Custom retains
+fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
 
 Do not imply automatic analysis from saved metadata. Streamlit-only saved
 context restoration requires fresh competitor and feedback uploads; CLI has no

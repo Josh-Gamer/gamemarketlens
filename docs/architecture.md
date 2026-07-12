@@ -9,7 +9,7 @@ report, and export boundaries:
 - Streamlit Examples and Custom workflows;
 - CLI `examples`, `sample`, `custom`, and `custom-preview`;
 - a local-only FastAPI delivery wrapper;
-- the React Examples and Custom Analysis workspace.
+- the React Examples, Custom Analysis, and Project Records workspace.
 
 The runtime accepts the checked-in Hades and Trails example packs or bounded,
 manually supplied title/context, competitor CSV, and player-feedback TXT/CSV.
@@ -41,7 +41,7 @@ Saved metadata is not accepted evidence or analysis input.
 
 ### Local FastAPI delivery wrapper
 
-The wrapper exposes five current backend operations:
+The wrapper exposes eight current backend operations:
 
 ```text
 GET /api/health
@@ -49,33 +49,39 @@ GET /api/examples
 POST /api/examples/{example_id}/run
 POST /api/custom/preview
 POST /api/custom/run
+GET /api/projects
+GET /api/projects/{project_id}
+DELETE /api/projects/{project_id}
 ```
 
-It reuses the example registry, custom preview/ingestion helpers, and shared
-analysis service. The fixed safe envelope separates `data`, `warnings`, and
-`errors`. C10A/C10A.1 multipart fields, error categories, bounded upload
-handling, and valid success contract remain unchanged.
+It reuses the example registry, custom preview/ingestion helpers, shared
+analysis service, and `ProjectPersistenceService`. The fixed safe envelope
+separates `data`, `warnings`, and `errors`. The three project operations require
+an explicit backend startup `GMI_PROJECT_STORAGE_ROOT`; blank or unset produces
+a safe `persistence_root` error without revealing a path.
 
-Preview returns display-safe preview facts without provider execution,
-analysis, persistence, or report/export assembly. Custom run uses fresh
-multipart uploads and the existing `run_custom_analysis()` path.
+Preview and Custom run retain the C10A/C10A.1 multipart, upload, error, and
+success contracts. Project list/show/delete use explicit display-safe mappings,
+never serialize storage models directly, and never return the root,
+`storage_internal_reference`, raw inputs, or generated outputs.
 
 ### React workspace
 
-The React Examples and Custom Analysis workspace uses those five operations for
-backend health, examples catalogue, example runs, Custom preview, and Custom
-run. C10B v2 is frontend-only and does not change backend routes, multipart
-fields, envelopes, errors, or valid success data.
+The React Examples, Custom Analysis, and Project Records workspace consumes the
+eight operations while keeping all three mode states separate. React Custom
+retains fresh multipart uploads and current successful preview gating; browser
+code reads File metadata only and the backend remains content/analysis
+authority.
 
-React Custom uses fresh multipart uploads and current successful preview gating.
-The successful preview is tied to the reviewed title, context, and exact File
-references. Any edit makes it stale. Browser code reads File metadata only, not
-browser File contents; the backend remains content and analysis authority.
+Project Records loads summaries, opens display-safe context/input/run metadata,
+shows C5 review metadata or an older-record not-stored fallback, and deletes
+storage-owned metadata only after explicit confirmation. Runtime guards reject
+unknown payloads, and abort/sequence protection prevents late list/show/delete
+responses from replacing newer state.
 
-Completed example and Custom runs share result presentation and
-current-response-only Markdown/JSON downloads. React adds no project records,
-C6 saved-record re-link/rerun, run history, persistence, browser storage, copied
-raw inputs, or generated snapshot retention.
+React cannot create/save a project, restore context, re-link/rerun, select fresh
+files from Project Records, download saved reports, expose the storage root, or
+retain browser state, raw inputs, or generated snapshots.
 
 ## Shared service boundaries
 
@@ -112,7 +118,7 @@ approval. Historical chronology is maintained in
 [the milestone history](history/milestone_history.md). Backend/API and React
 planning remain useful for deferred operation families, project records,
 retention, deployment, and production questions, but the current architecture
-ends at the five local backend operations and the shipped delivery surfaces.
+ends at the eight local backend operations and the shipped delivery surfaces.
 
 ## Current runtime flow
 
@@ -145,23 +151,27 @@ flowchart TD
         CLCUSTOM -->|"--save-project + explicit root"| CLREC
     end
 
-    subgraph HTTP["Local-only FastAPI delivery wrapper: five current backend operations"]
+    subgraph HTTP["Local-only FastAPI delivery wrapper: eight current backend operations"]
         HEALTH["GET /api/health"]
         CATALOG["GET /api/examples"]
         EXRUN["POST /api/examples/{example_id}/run"]
         CUPRE["POST /api/custom/preview"]
         CURHTTP["POST /api/custom/run"]
+        PLIST["GET /api/projects"]
+        PSHOW["GET /api/projects/{project_id}"]
+        PDELETE["DELETE /api/projects/{project_id}"]
         EXRUN --> EXROUTE
         CUPRE --> PREVIEW
         CURHTTP --> CURUN
     end
 
-    subgraph RX["React Examples and Custom Analysis workspace"]
+    subgraph RX["React Examples, Custom Analysis, and Project Records workspace"]
         REACT["React workspace"]
         RXEX["Examples catalogue and selection"]
         RXFILES["Custom title/context + File metadata"]
         RXGATE["Current successful preview gating"]
         RXRESULT["Shared completed-result views"]
+        RXPROJECTS["Display-safe Project Records list/show/delete"]
         REACT --> HEALTH
         REACT --> CATALOG
         REACT --> RXEX
@@ -171,6 +181,19 @@ flowchart TD
         CUPRE --> RXGATE
         RXGATE -->|"unchanged reviewed request"| CURHTTP
         RXFILES -->|"edit makes preview stale"| RXGATE
+        REACT --> RXPROJECTS
+        RXPROJECTS --> PLIST
+        RXPROJECTS --> PSHOW
+        RXPROJECTS --> PDELETE
+    end
+
+    subgraph STORE["Explicit-root metadata-only persistence"]
+        PROJECTS["ProjectPersistenceService"]
+        LOCALJSON["LocalJsonStorage"]
+        PROJECTS --> LOCALJSON
+        PLIST --> PROJECTS
+        PSHOW --> PROJECTS
+        PDELETE --> PROJECTS
     end
 
     subgraph APP["Shared application and analysis services"]
@@ -219,10 +242,11 @@ flowchart TD
     ENVELOPE --> RXRESULT
 ```
 
-The diagram intentionally has no React project-record, persistence, history,
-C6 rerun, generated-snapshot, source-connector, deployment, or production API
-node. Browser File content is not read by React; fresh uploads cross the local
-HTTP boundary only for the active backend preview or run request.
+The diagram exposes metadata-only project record access without exposing a root
+or adding save/restore/rerun, history, generated snapshots, source connectors,
+deployment, or production API nodes. Browser File content is not read by React;
+fresh uploads cross the local HTTP boundary only for active preview/run
+requests.
 
 ## Current execution sequence
 
@@ -272,8 +296,8 @@ HTTP boundary only for the active backend preview or run request.
 | `services/input_review.py` | Convert preview facts to compact display-safe record metadata |
 | `storage/`, `services/projects.py` | Explicit-root, metadata-only internal records and CRUD facade |
 | `examples.py` | Checked-in example catalogue and shared-service routing |
-| `api/` | Five-operation local-only FastAPI delivery wrapper |
-| `frontend/` | React Examples and Custom Analysis workspace over the local wrapper |
+| `api/` | Eight-operation local-only FastAPI wrapper with explicit project display mappings |
+| `frontend/` | React Examples, Custom Analysis, and Project Records workspace |
 | `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
 
@@ -286,10 +310,11 @@ result views.
 Delivery layers are responsible only for transport and presentation concerns.
 Streamlit manages widgets, uploads, downloads, and optional metadata records.
 The CLI parses explicit commands and file paths. FastAPI maps local requests to
-existing helpers/services and returns the safe envelope. React manages browser
-form state, preview staleness, cancellation/races, safe messages, and result
-presentation. None may reinterpret evidence, bypass citation validation, or
-assemble an alternate public report/export contract.
+existing helpers/services, uses only its startup-configured project root, and
+returns the safe envelope. React manages browser form state, preview staleness,
+Project Records state, cancellation/races, safe messages, and presentation.
+None may reinterpret evidence, bypass citation validation, expose internal
+storage references, or assemble an alternate public report/export contract.
 
 The FastAPI wrapper maps controlled input, provider, citation, and export
 failures into stable display-safe categories. Successful Custom responses are
@@ -297,11 +322,11 @@ assembled only after the existing complete `AnalysisExport` and Markdown
 equality checks pass. Undeclared multipart fields are not recognized as project
 context or analysis inputs.
 
-React keeps example selection, Custom input state, preview state, run state, and
-completed results separate. Preview facts can enable a reviewed request but do
-not authorize the browser to read content or treat metadata as evidence. A stale
-preview cannot gate a changed run. Current downloads are derived from the active
-completed response and disappear with that interaction state.
+React keeps Examples, Custom input/preview/run/result, and Project Records state
+separate. Preview and saved review facts remain display-only and never become
+evidence or analysis input. A stale preview cannot gate a changed run. Current
+downloads are derived only from active analysis responses; Project Records has
+no saved-output download surface.
 
 Storage and project-service modules remain internal continuity infrastructure.
 They are not public export storage, input-copying services, run-history engines,
@@ -366,9 +391,9 @@ They do not retain:
 
 Streamlit-only saved context restoration requires fresh competitor and feedback
 uploads and routes the new run through ordinary ingestion and analysis. CLI has
-no project load/rerun. React has no project records, persistence, history, C6
-rerun, or snapshot retention. Current-response downloads are not durable
-storage.
+no project load/rerun. React Project Records is a display/delete surface only:
+it has no create/save, restore, re-link/rerun, history, or snapshot retention.
+Current-response downloads are not durable storage.
 
 ## Verification boundary
 
@@ -381,11 +406,10 @@ All automated verification remains offline. Coverage is organized by contract:
 - Streamlit Examples, Custom preview/run, results, downloads, and metadata-only
   records;
 - CLI Examples, Custom, preview, output, and explicit-root record commands;
-- FastAPI app creation, five current operations, safe envelopes, shared-service
-  reuse, multipart limits, and export validation;
-- React API/UI states with mocked fetch, including Examples and Custom preview,
-  gating, staleness, races, results, downloads, errors, and absence of
-  project-record/history/persistence/snapshot UI;
+- FastAPI app creation, eight current operations, safe envelopes, shared-service
+  reuse, multipart limits, project-record leakage controls, and export validation;
+- React API/UI states with mocked fetch, including Examples, Custom, Project
+  Records, invalid responses, races/abort, confirmed deletion, and regressions;
 - storage/project-service isolation from public Markdown and JSON schema
   `3c.3`.
 
@@ -396,12 +420,12 @@ from tests.
 
 The following remain outside the current architecture: live scraping, source
 connectors/crawlers, URL fetching or validation, freshness, source scoring,
-candidate registries, runtime review queues, packet import, React project
-records, React C6 saved-record rerun, CLI load/rerun, durable run history,
-generated snapshot retention, copied raw inputs, broader backend/API operations,
-generated clients, auth, Docker, deployment, background jobs, multi-user
-features, provider/analyzer expansion, accepted-evidence expansion, report/JSON
-changes, and schema changes.
+candidate registries, runtime review queues, packet import, React record
+create/save, context restore, C6 re-link/rerun, CLI load/rerun, durable run
+history, generated snapshot retention, copied raw inputs, backend/API operations
+beyond the current eight, generated clients, auth, Docker, deployment,
+background jobs, multi-user features, provider/analyzer expansion,
+accepted-evidence expansion, report/JSON changes, and schema changes.
 
 Future work must arrive through separately approved bounded slices and keep
 delivery layers thin over shared services. Planning references include the

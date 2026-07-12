@@ -314,15 +314,24 @@ describe("App", () => {
     expect(document.body.textContent).not.toContain("OPENAI_API_KEY");
   });
 
-  it("does not present unapproved workflow surfaces", async () => {
+  it("provides accessible three-mode keyboard navigation without unapproved controls", async () => {
     installFetchMock();
 
     render(<App />);
 
     await screen.findByText("Hades bundled sample");
-    expect(screen.queryByText(/custom upload/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/project records/i)).not.toBeInTheDocument();
+    const examplesTab = screen.getByRole("tab", { name: "Examples" });
+    const customTab = screen.getByRole("tab", { name: "Custom Analysis" });
+    const projectsTab = screen.getByRole("tab", { name: "Project Records" });
+    expect(examplesTab).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(examplesTab, { key: "End" });
+    expect(projectsTab).toHaveAttribute("aria-selected", "true");
+    expect(projectsTab).toHaveFocus();
+    fireEvent.keyDown(projectsTab, { key: "ArrowLeft" });
+    expect(customTab).toHaveAttribute("aria-selected", "true");
+    expect(customTab).toHaveFocus();
     expect(screen.queryByText(/run history/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/snapshot retention/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/save current run/i)).not.toBeInTheDocument();
   });
 });

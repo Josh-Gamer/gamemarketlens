@@ -93,6 +93,19 @@ form, factual preview, staleness, run, safe messages, shared completed results,
 and current-response downloads. It adds no route, backend field, schema, provider,
 persistence, retention, history, project-record, deployment, or connector work.
 
+## Phase 4C-C11A implementation note
+
+C11A adds exactly `GET /api/projects`, `GET /api/projects/{project_id}`, and
+`DELETE /api/projects/{project_id}` plus the React Project Records mode. The
+backend uses only an explicit startup `GMI_PROJECT_STORAGE_ROOT`, reuses
+`ProjectPersistenceService`, and maps storage records into display-safe API
+views. React can refresh, list, show, and explicitly confirm deletion; it cannot
+save/create, restore, re-link/rerun, or receive the root.
+
+The slice does not change storage version 1, public schema `3c.3`, analysis,
+providers, accepted evidence, raw-input retention, generated snapshots, auth,
+Docker, deployment, or source connectors.
+
 ## Current runtime baseline
 
 The current runtime remains bounded, offline, and manually supplied:
@@ -118,15 +131,15 @@ The current runtime remains bounded, offline, and manually supplied:
   multipart uploads over the existing preview and custom-analysis boundaries.
 - Phase 4C-C10B v2 adds only the pushed React consumer of those unchanged
   custom operations, with no persistence, history, retention, or backend change.
+- Phase 4C-C11A adds three backend-configured project metadata operations and
+  the React list/show/delete workspace over the existing persistence service.
 
-The pushed C10B v2 runtime includes frontend-only React Custom preview/run over
-unchanged C10A/C10A.1 contracts. Documentation and the user-performed manual
-browser smoke are complete. The runtime still has no source
-collection, connectors, crawlers, URL fetching/validation, freshness/scoring,
-React project records or C6 saved-record re-link/rerun, run history,
-persistence, snapshots, provider/model/key UI,
-broader React runtime beyond C10B v2, backend/API behavior beyond the five
-current local operations, deployment, or schema change.
+The runtime now includes eight local operations and a React Project Records
+list/show/delete surface. It still has no source collection, connectors,
+crawlers, URL fetching/validation, freshness/scoring, React record save/create,
+context restore or C6 re-link/rerun, durable run history, generated snapshots,
+provider/model/key UI, backend/API behavior beyond the eight current operations,
+deployment, or schema change.
 
 ## Relationship to existing planning docs
 
@@ -137,16 +150,13 @@ wrapper question only.
 
 [`docs/backend_api_react_contract_boundary_planning.md`](backend_api_react_contract_boundary_planning.md)
 continues this planning line for Phase 4C-C7 by clarifying future React +
-TypeScript frontend and Python backend wrapper concepts. The pushed baseline
-contains the C8 examples paths, C9 React examples shell, and C10A/C10A.1 backend
-custom preview/run. The pushed C10B v2 frontend integrates those unchanged
-custom endpoints in React without changing any backend route, envelope,
-multipart field, error category, or success contract. The user-performed manual
-browser smoke was reported passed. React project records, C6
-saved-record re-link/rerun, history, persistence, generated clients/snapshots,
-deployment, source connectors,
-provider/model/key configuration, and broader backend/API behavior remain
-unapproved.
+TypeScript frontend and Python backend wrapper concepts. The implemented line
+now includes C8/C9 Examples, C10A/C10A.1/C10B Custom, and C11A Project Records.
+C11A adds only three backend-configured metadata operations and their React
+consumer while preserving earlier Example/Custom contracts. React record
+save/create, C6 re-link/rerun, history, generated clients/snapshots, deployment,
+source connectors, provider/model/key configuration, and backend/API behavior
+beyond the current eight remain unapproved.
 
 It follows Option D from
 [`docs/post_c3_persistence_productization_decision.md`](post_c3_persistence_productization_decision.md)
@@ -161,9 +171,9 @@ Steam/store planning remains paused at the source connector pre-approval level.
 
 ## Service wrapper contract
 
-The Phase 4C-C8/C10A local backend wrapper, the Phase 4C-C9 React shell, and
-any future broader backend/API should wrap existing service concepts, not
-duplicate analysis logic.
+The C8/C10A/C11A local backend wrapper and C9/C10B/C11A React workspace wrap
+existing analysis and persistence service concepts rather than duplicating
+logic. Any future broader backend/API must preserve that rule.
 
 The shared service boundary remains responsible for:
 
@@ -174,18 +184,15 @@ The shared service boundary remains responsible for:
 - Markdown report rendering;
 - JSON export assembly.
 
-Streamlit, the CLI, the Phase 4C-C8/C10A/C10A.1 local FastAPI wrapper, the
-pushed Phase 4C-C9 React examples shell, and the pushed C10B v2 React
-Custom consumer are delivery layers. Future broader clients must not bypass
-citation validation, reinterpret source metadata as evidence, or construct
-alternate report/export behavior outside the shared service boundary.
+Streamlit, CLI, the eight-operation local FastAPI wrapper, and the React
+three-mode workspace are delivery layers. C11A project operations reuse the
+existing persistence facade; future clients must not bypass citation validation,
+reinterpret metadata as evidence, or construct alternate storage/analysis paths.
 
-Beyond the five current C8/C10A/C10A.1 local backend operations and the
-pushed C10B v2 frontend consumer, this section remains conceptual only.
-C10B changes no backend route, envelope, multipart field, error category, or
-success contract. The document defines no production routes, deployment
-contract, project-record endpoints, generated clients, persistence/history
-surface, or broader request/response schema.
+Beyond the eight current operations and Project Records list/show/delete, this
+section remains conceptual. The document defines no production routes,
+deployment contract, record create/save, C6 re-link/rerun, generated clients,
+history/snapshot surface, or broader request/response schema.
 
 ## Evidence and source-candidate boundary
 
@@ -234,45 +241,31 @@ metadata, report sections, persistence records, or compatibility expectations.
 
 ## Testing readiness for future API implementation
 
-Phase 4C-C8 adds offline FastAPI wrapper tests for app creation without credentials,
-examples catalogue metadata, Hades and Trails example-run envelopes, safe
-unknown-ID errors, and proof that the backend uses the existing example registry
-and shared service path. Phase 4C-C9 added frontend tests with mocked `fetch`
-for the Examples flow. C10B v2 adds direct mocked-fetch coverage
-for Custom preview/run, snapshots, staleness and race guards, result tabs,
-downloads, safe errors, and the absence of project-records, run-history,
-persistence, or snapshot-retention UI. Phase
-4C-C10A adds offline backend tests for custom preview/run multipart operations,
-bounded upload handling, display-safe preview facts, shared-service reuse, safe
-error envelopes, provider/citation failure mapping, unchanged public export
-schema, and absence of persistence or frontend behavior.
+C8-C10B tests cover the five analysis operations and Examples/Custom React
+flows. C11A adds offline tests for root-not-configured, empty/populated list,
+safe show mappings, older records, invalid/malformed/future records, confirmed
+delete, original-file preservation, leakage prevention, strict TypeScript
+guards, network errors, races, abort, and existing flow regressions.
 
-Future backend/API or React implementation beyond the pushed
-C8/C9/C10A/C10A.1/C10B v2 baseline would need offline tests before approval.
-Those tests should cover wrapper behavior over the shared service boundary,
-citation validation before render/export, error and privacy boundaries, no live
-provider calls, no live source calls, and documentation review for changed
-behavior.
+Future backend/API or React implementation beyond the C11A eight-operation
+baseline needs separately approved offline contract/privacy/regression tests.
+Live provider/source calls remain prohibited.
 
 ## Approval gate
 
-Future backend/API or React implementation beyond the C8 examples wrapper, C9
-pushed React examples shell, C10A/C10A.1 backend custom operations, and
-pushed C10B v2 React Custom preview/run requires separate explicit approval and
-a bounded scope for any further expansion. C10B v2 itself is complete and
-pushed; the user-performed manual browser smoke was reported passed. Separate
-approval remains required for React project records, C6 saved-record re-link/rerun,
-history, persistence, snapshots, generated clients,
-deployment, source connectors, provider/model/key configuration, broader API
-contracts, or schema/export changes.
+C11A is the approved Project Records list/show/delete exception. Separate
+approval remains required for record create/save, context restore, C6
+re-link/rerun, durable history, generated snapshots/clients, deployment, source
+connectors, provider/model/key controls, broader API contracts, C11B, C12, C13,
+or schema/export changes.
 
 ## Explicit non-goals
 
-Beyond the pushed C8/C9/C10A/C10A.1/C10B v2 baseline, the following remain
+Beyond the C11A eight-operation and three-mode baseline, the following remain
 unimplemented and unapproved:
 
-- Broader React runtime beyond C10B v2.
-- React project-record APIs/UI.
+- React project create/save, context restore, or saved-record rerun.
+- Backend/API behavior beyond the eight current operations.
 - C6 re-link / re-upload rerun APIs.
 - Run history.
 - Generated clients.
@@ -296,6 +289,6 @@ unimplemented and unapproved:
 - JSON schema changes.
 - Provider behavior changes.
 - Analyzer behavior changes.
-- Runtime behavior changes beyond the Phase 4C-C8 examples wrapper, Phase
-  4C-C9 React examples shell, and Phase 4C-C10A backend custom operations.
+- Runtime behavior changes beyond the C11A eight-operation backend and React
+  Examples, Custom Analysis, and Project Records workspace.
 - Tag creation, movement, deletion, recreation, or push.

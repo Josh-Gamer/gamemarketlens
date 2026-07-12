@@ -24,8 +24,17 @@ class AppSettings(BaseSettings):
         default=None, validation_alias="OPENAI_API_KEY"
     )
     openai_model: str | None = Field(default=None, validation_alias="OPENAI_MODEL")
+    project_storage_root: Path | None = Field(
+        default=None,
+        validation_alias="GMI_PROJECT_STORAGE_ROOT",
+    )
 
-    @field_validator("openai_api_key", "openai_model", mode="before")
+    @field_validator(
+        "openai_api_key",
+        "openai_model",
+        "project_storage_root",
+        mode="before",
+    )
     @classmethod
     def empty_string_is_unset(cls, value: object) -> object:
         """Treat blank optional values in .env.example as unconfigured."""

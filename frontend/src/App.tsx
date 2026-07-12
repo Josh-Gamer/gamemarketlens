@@ -3,10 +3,11 @@ import { getHealth, listExamples, runExample } from "./api";
 import { CompletedResultPanel, type ResultTab } from "./CompletedResultPanel";
 import { CustomAnalysisWorkspace } from "./CustomAnalysisWorkspace";
 import { EnvelopeMessages } from "./EnvelopeMessages";
+import { ProjectRecordsWorkspace } from "./ProjectRecordsWorkspace";
 import type { ApiEnvelope, ExampleRunData, ExampleSummary, ExamplesData, HealthData } from "./types";
 
 type ViewStatus = "idle" | "loading_catalogue" | "ready" | "running" | "completed" | "failed";
-type AppMode = "examples" | "custom";
+type AppMode = "examples" | "custom" | "projects";
 function statusLabel(status: ViewStatus): string {
   if (status === "loading_catalogue") return "Loading catalogue";
   if (status === "ready") return "Ready";
@@ -81,10 +82,15 @@ export default function App() {
   function modeKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") return;
     event.preventDefault();
+    const modes: AppMode[] = ["examples", "custom", "projects"];
+    const currentIndex = modes.indexOf(mode);
     let next: AppMode;
-    if (event.key === "Home") next = "examples";
-    else if (event.key === "End") next = "custom";
-    else next = mode === "examples" ? "custom" : "examples";
+    if (event.key === "Home") next = modes[0];
+    else if (event.key === "End") next = modes[modes.length - 1];
+    else {
+      const offset = event.key === "ArrowRight" ? 1 : -1;
+      next = modes[(currentIndex + offset + modes.length) % modes.length];
+    }
     setMode(next); document.getElementById(`mode-${next}`)?.focus();
   }
   const examples = examplesEnvelope?.data?.examples ?? [];
@@ -92,9 +98,9 @@ export default function App() {
     <header className="app-header"><div><p className="eyebrow">Local analysis workspace</p><h1>Game Market Intelligence</h1></div>
       <span className={status === "failed" ? "pill danger" : "pill ok"}>{statusLabel(status)}</span></header>
     <div aria-label="Analysis modes" className="mode-switch" role="tablist">
-      {(["examples", "custom"] as AppMode[]).map((item) => <button aria-controls={`mode-panel-${item}`} aria-selected={mode === item}
+      {(["examples", "custom", "projects"] as AppMode[]).map((item) => <button aria-controls={`mode-panel-${item}`} aria-selected={mode === item}
         className={mode === item ? "mode-tab active" : "mode-tab"} id={`mode-${item}`} key={item} onClick={() => setMode(item)}
-        onKeyDown={modeKeyDown} role="tab" tabIndex={mode === item ? 0 : -1} type="button">{item === "examples" ? "Examples" : "Custom Analysis"}</button>)}
+        onKeyDown={modeKeyDown} role="tab" tabIndex={mode === item ? 0 : -1} type="button">{item === "examples" ? "Examples" : item === "custom" ? "Custom Analysis" : "Project Records"}</button>)}
     </div>
     <div className="global-health"><HealthPanel healthEnvelope={healthEnvelope} /></div>
     <section aria-labelledby="mode-examples" hidden={mode !== "examples"} id="mode-panel-examples" role="tabpanel">
@@ -105,6 +111,9 @@ export default function App() {
     </section>
     <section aria-labelledby="mode-custom" hidden={mode !== "custom"} id="mode-panel-custom" role="tabpanel">
       <CustomAnalysisWorkspace />
+    </section>
+    <section aria-labelledby="mode-projects" hidden={mode !== "projects"} id="mode-panel-projects" role="tabpanel">
+      {mode === "projects" ? <ProjectRecordsWorkspace /> : null}
     </section>
   </main>;
 }

@@ -95,6 +95,20 @@ late async state writes, and passes 54 frontend tests across five files. Review
 closure is complete, and the user-performed manual browser smoke was reported
 passed. The slice is part of pushed `main`.
 
+## Phase 4C-C11A implementation note
+
+C11A adds a third top-level React Project Records mode over exactly three new
+local operations: project list, show, and delete. `GMI_PROJECT_STORAGE_ROOT` is
+backend startup configuration only; blank/unset returns a safe root error and no
+request or response carries the root. Explicit API view models exclude internal
+storage references, raw inputs, paths, and generated outputs.
+
+React uses strict response guards plus abort/sequence protection and requires
+explicit deletion confirmation. It cannot create/save, restore, re-link/rerun,
+select files, retain browser state, or download saved outputs. Storage version
+1, public JSON `3c.3`, analysis/provider/evidence contracts, and earlier
+Example/Custom operations stay unchanged.
+
 ## Current runtime baseline to preserve
 
 The current implemented baseline remains:
@@ -115,6 +129,8 @@ The current implemented baseline remains:
 - Pushed Phase 4C-C10B v2 React Custom preview/run integration over those
   unchanged operations, with review closure complete and user-performed manual
   browser smoke reported passed; no storage/history/retention is added.
+- Phase 4C-C11A adds three backend-configured project metadata operations and
+  the React Project Records list/show/delete mode with strict safe views.
 - Mock default; optional OpenAI competitor-summary only.
 - Markdown/JSON export schema `3c.3`.
 - Structured `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
@@ -137,34 +153,28 @@ The current implemented baseline remains:
 
 ## Product goal and user-facing purpose
 
-The Phase 4C-C9 React shell makes the C8 examples subset feel more like a focused
-work surface than raw backend calls: users can see backend health, choose a
-checked-in example pack, run Hades or Trails, inspect safe warnings/errors,
-review structured results, and download the current in-memory response. The
-C10A/C10A.1 backend custom operations extend the wrapper to fresh request-scoped
-uploads. Pushed C10B v2 adds the frontend-only Custom preview/run consumer
-with no project records, re-link/rerun, history, persistence, or retention.
+C9/C10B make Examples and fresh-file Custom Analysis focused React workspaces.
+C11A adds bounded metadata continuity: users can list/show/delete existing local
+project records without giving the browser a root or creating a second storage
+implementation. It deliberately stops before save/create, restore, or rerun.
 
-The C8/C10A/C10A.1 Python backend wrapper keeps delivery concerns separate from
-domain behavior. Its job is to wrap the existing shared service concepts, not
-to create a second analysis path. The C10B frontend remains another thin
-delivery layer. Citation validation, mock-default offline behavior, the current
-JSON schema, and the evidence-backed workflow remain unchanged.
+The eight-operation Python wrapper keeps delivery concerns separate from domain
+and storage behavior by reusing shared analysis services and
+`ProjectPersistenceService`. React remains a thin typed consumer. Citation
+validation, mock-default behavior, public JSON `3c.3`, accepted evidence, and
+analysis output stay unchanged.
 
 ## Explicit non-goals and approval boundary
 
-C7 itself did not define or approve the broader items below. Phase 4C-C8 narrows
-the local FastAPI examples-wrapper subset, Phase 4C-C10A/C10A.1 adds backend
-custom preview/run, and pushed Phase 4C-C10B v2 adds only the React Custom
-consumer; the rest remains out of scope:
+C11A is the bounded list/show/delete exception after C8-C10B; the broader items
+below remain out of scope:
 
-- Backend/API runtime behavior beyond the five C8/C10A/C10A.1 operations.
-- Broader React runtime behavior beyond C10B v2.
-- React project records or C6 saved-record re-link/rerun integration.
+- Backend/API runtime behavior beyond the eight current operations.
+- React record create/save, context restore, or C6 saved-record re-link/rerun.
+- C11B, C12, or C13 implementation.
 - Docker, auth, deployment, background jobs, or queues.
-- Concrete production routes beyond the approved local endpoints, project
-  records endpoints, status-code mapping, or broader framework-specific request
-  handling.
+- Production routes, broader status-code mapping, or framework-specific request
+  handling beyond the local wrapper.
 - Concrete production request/response schemas, Pydantic models, TypeScript
   interfaces, or generated clients.
 - Source collection, source connectors, crawlers, scraping, URL
@@ -385,19 +395,17 @@ These are candidates only and approve nothing by themselves:
 | Backend wrapper spike over existing service | High-risk runtime | Phase 4C-C8 now proves this narrowly for examples catalogue and checked-in example runs. | Further backend wrapper scope still requires separate approval; no source connectors, no provider expansion, no schema change. |
 | React mock-client prototype using static fixtures | Low-to-medium, depending on scope | Lets UI state separation be evaluated before backend runtime. | Static fixtures only; no live backend, no analysis duplication. |
 | Backend runtime contract tests | Medium-to-high, depending on whether runtime exists | Proves wrapper behavior and privacy/error boundaries. | Requires approved backend runtime scope or fixture-only contract harness. |
-| Later broader FastAPI/API implementation | High-risk runtime | Could extend beyond the Phase 4C-C8 local examples wrapper and Phase 4C-C10A backend custom operations. | Requires separate approval for React custom integration, project records, broader routes, errors, deployment implications, and tests. |
+| Later broader FastAPI/API implementation | High-risk runtime | Could extend beyond the C11A eight-operation local wrapper. | Requires separate approval for new routes, contracts, retention, deployment implications, and tests. |
 | Later generated snapshot retention | Medium-risk runtime | Could support durable downloads/history. | Requires separate retention, privacy, storage, and export lifecycle approval. |
 | Later source connector/source intake runtime | High-risk runtime | Could move toward real research-agent behavior. | Requires separate compliance, source mapping, evidence, storage, and testing approval. |
 
-C7 itself was docs-only high-risk-boundary planning. Phase 4C-C8 is the narrow
-local backend wrapper runtime subset for examples, Phase 4C-C9 the historical
-React examples shell, Phase 4C-C10A/C10A.1 the backend custom preview/run
-subset, and pushed Phase 4C-C10B v2 the frontend Custom consumer. Future
-backend/API runtime beyond the five current operations remains high-risk. Future
-React work beyond C10B v2 is low-to-high risk depending on whether it adds
-project records, persistence, or new backend behavior. Future
-generated snapshot retention is medium-risk runtime. Future source connector /
-URL fetching / crawler work is high-risk runtime.
+C7 itself was docs-only high-risk-boundary planning. C8-C10B implement Examples
+and Custom Analysis; C11A adds the bounded project metadata list/show/delete
+surface. Backend/API runtime beyond the eight current operations remains
+high-risk. React work beyond C11A ranges from medium risk for restore/rerun to
+high risk when it requires new retention or backend contracts. Generated
+snapshots remain medium-risk; connectors, URL fetching, and crawlers remain
+high-risk runtime.
 
 ## C7 acceptance checklist
 
@@ -420,7 +428,6 @@ URL fetching / crawler work is high-risk runtime.
   metadata from unretained raw inputs, full paths, generated snapshots, secrets,
   and source-candidate state.
 - Candidate next paths are framed as options requiring separate approval.
-- Authority docs and planning indexes link to this document while presenting only
-  the Phase 4C-C8 examples wrapper subset, Phase 4C-C9 local React shell, and
-  Phase 4C-C10A backend custom operations as implemented; broader React and
-  broader backend/API behavior remain unimplemented.
+- Authority docs and planning indexes distinguish the implemented C8-C11A
+  eight-operation/three-mode baseline from broader unapproved backend and React
+  behavior.
