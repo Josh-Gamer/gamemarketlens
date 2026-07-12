@@ -1,0 +1,267 @@
+# Game Market Intelligence Agent - Milestone History
+
+## Purpose and authority
+
+This file is the single historical ledger for completed project slices and the
+original MVP planning context. It preserves project evolution without making
+historical timelines part of the stable contributor contract or current
+operational handoff.
+
+This file is historical, not current runtime authority.
+
+- Current repository truth is GitHub pushed `main` at an explicitly resolved
+  commit SHA.
+- Current operational state is in
+  [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md).
+- Stable contributor and coding-agent rules are in
+  [AGENTS.md](../../AGENTS.md).
+- Historical statements do not grant current approval.
+- Older branch-local, uncommitted, unmerged, unpushed, or "at the time" states
+  are superseded by later verified pushed facts.
+- Proposed planning does not become runtime behavior without a separately
+  approved implementation slice.
+
+## Current authority pointers
+
+1. Resolve the repository and fetch GitHub.
+2. Resolve the exact pushed `main` SHA.
+3. Read [AGENTS.md](../../AGENTS.md) for contributor rules.
+4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
+5. Use this file only for historical milestones and original planning context.
+
+## Release anchors
+
+| Tag | Peeled target | Historical meaning |
+| --- | --- | --- |
+| `v0.1-mvp` | `dd349a2e718183c3444bbf7da50c491f7b80620b` | First offline MVP portfolio checkpoint. |
+| `v0.2-feedback-json` | `644946b81b75435f23bd5ebece150ba606c91220` | Player-feedback themes and JSON export checkpoint. |
+| `v0.3-openai-provider` | `da027aa66e76ddd9d92c2784ca259ff6ab821b96` | Optional OpenAI competitor-summary provider checkpoint. |
+| `v0.4-opportunities-risks` | `886fa413717bf91669f968a94a0e4e5fc0edee5d` | Evidence-backed opportunities/risks portfolio checkpoint. |
+| `v0.5-portfolio-demo` | `cadd587c563d4c0af7eabece190b13a1dcdec899` | Phase 2 offline portfolio demo after report/export hardening and release polish. |
+
+`v0.5-portfolio-demo` does not contain Phase 4C, the FastAPI wrapper, React, or
+C10B. Later milestones did not move this tag.
+
+## Milestone ledger
+
+The controlled change classes are `runtime`, `frontend-only runtime`,
+`backend-only runtime`, `test-only`, `docs-only`, `release`, and `governance`.
+A dash means the current authority documents and verified Git history did not
+support a safer value. Final pushed/status SHAs record the later milestone
+status commit when one was identifiable; they are not temporary branch-local
+states.
+
+### Phase 1 and Phase 2
+
+| Phase | Date | Class | One-line outcome | Implementation SHA | Final pushed/status SHA | Schema | Tag impact | Compact verification | Boundary flags |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Phase 1 | 2026-06-22 | runtime | First sample ingestion, stable evidence IDs, mock cited summary, Streamlit, and Markdown slice. | `5de43d5caf1f10e0a3a3b384b15ca1f2a98ddb5f` | `dd349a2e718183c3444bbf7da50c491f7b80620b` | - | `v0.1-mvp` | Offline MVP checks recorded. | mock-default; bounded inputs |
+| Phase 2A | 2026-06-23 | runtime | Added deterministic feedback themes, `fb-*` citations, JSON, and dual downloads. | `644946b81b75435f23bd5ebece150ba606c91220` | `361856cb4d619497148d79642bc36c275ca22f32` | - | `v0.2-feedback-json` | Offline gates recorded passed. | evidence-backed; no live calls |
+| Phase 2B | 2026-06-24 | runtime | Added typed provider configuration and optional OpenAI behind mock default. | `da027aa66e76ddd9d92c2784ca259ff6ab821b96` | `dd9ab94723c2c1e51c626034e0459bb97f522f83` | `2b.1` | `v0.3-openai-provider` | Fake-client and offline gates recorded passed. | mock-default; OpenAI competitor-summary only |
+| Phase 2C | 2026-06-24 | docs-only | Hardened public portfolio, architecture, positioning, and handoff docs. | `39835af303b4cfba8fb2190dff76e72961bb5afb` | `39835af303b4cfba8fb2190dff76e72961bb5afb` | `2b.1` | unchanged | Documentation and offline checks recorded. | no runtime change |
+| Phase 2D | 2026-06-24 | runtime | Added bounded Streamlit custom CSV/TXT upload mode and shared orchestration. | `f9890ef9c6c95b350756a9965c1e4f63c8087e5a` | `f9890ef9c6c95b350756a9965c1e4f63c8087e5a` | `2b.1` | unchanged | Offline gates and upload errors recorded passed. | bounded custom input |
+| Phase 2E | 2026-06-26 | runtime | Added deterministic cited opportunities and risks. | `abb860980c8267a614d18ec32d92a208f6ea11c5` | `886fa413717bf91669f968a94a0e4e5fc0edee5d` | `2e.1` | `v0.4-opportunities-risks` | Offline gates and UI acceptance recorded passed. | mock-default preserved |
+| Phase 2F | 2026-06-27 | runtime | Added thin CLI sample/custom paths and Markdown/JSON file output. | `fc8d1c9730fcd4eb80f38cddb9355e291e786471` | `5e1e6df5c2c378d4d28e2adff13ae2366dd6af4f` | `2e.1` | unchanged | Offline gates and CLI smoke recorded passed. | thin CLI; no schema change |
+| Phase 2G | 2026-06-27 | runtime | Added deterministic competitor comparison matrix with `cmp-*` references. | `4a19039739653fcba93c86005519637bd37751f9` | `1396b7c7ff45554ab6ce22079684c6e3c010a86c` | `2e.1` | unchanged | Offline gates recorded passed. | deterministic; no schema change |
+| Phase 2H | 2026-06-27 | runtime | Added evidence audit / citation coverage in Markdown and Streamlit. | `155a74c69df3d9148ff7a35628a15cfa73061e08` | `438eed7c39977012744e5a7d3c260bd39e9ea6ff` | `2e.1` | unchanged | Offline gates recorded passed. | citation coverage only |
+| Phase 2I | 2026-06-28 | runtime | Added bounded custom project context as user-supplied scope. | `df572eead939b727607d225166f4cc235909f43a` | `10367439cbbc6c4d2acc736e0dc4ce5617c0d1a1` | `2e.1` | unchanged | Offline gates recorded passed. | context is not evidence |
+| Phase 2J | 2026-06-29 | runtime | Added deterministic cited recommendation candidates. | `b4fd4f697295fa24b56c284512c4f69c7799b43e` | `8864009380558ddb34a58ce4f65729132a383397` | `2j.1` | unchanged | Offline gates recorded passed. | deterministic; mock-default |
+| Phase 2K | 2026-06-29 | runtime | Added structured JSON `evidence_audit` parity. | `51b76403bfb5922fc0db11ae57ae257e85c80802` | `05dec19dc11a3d97b747b30f5b3571d52684f4d7` | `2k.1` | unchanged | Offline export-contract gates recorded passed. | citation coverage only |
+| Phase 2L | 2026-06-30 | runtime | Added deterministic executive snapshot and structured export. | `fd01ef4939ba70030395581f401487c0ac83b145` | `1dda721b90b4f2d72a01b5ba41fe56ade057fd59` | `2l.1` | unchanged | Offline gates recorded passed. | provider-independent |
+| Phase 2M | 2026-06-30 | runtime | Added structured safe `analysis_trace` export metadata. | `e77784091d7b6710452396b4281911a507f8aafc` | `90476af1bd51f5cf49aee7866ef483ae8e0f9d83` | `2m.1` | unchanged | Offline gates recorded passed. | trace is not evidence |
+| Phase 2N | 2026-06-30 | test-only | Hardened CLI/export contract regression coverage. | `a56a6042f95ba5b0da4fdc26e6cfb267fe42faa5` | `58a6f49990c7909ba14d93c3c16e1a2ef35efd3e` | `2m.1` | unchanged | Contract tests and full offline gates passed. | no runtime change |
+| Phase 2O | 2026-07-01 | runtime | Added checked-in Trails JRPG remake example pack. | `86bf08cdfb768cf08644f14ecfa1e69e1b12d459` | `22c4a684428263756b78dd8474d51aa925d351ba` | `2m.1` | unchanged | CLI and offline gates recorded passed. | offline example only |
+| Phase 2P | 2026-07-01 | runtime | Added Streamlit Hades/Trails example selector. | `f0b5c3b6fba6c5cd3d7b819bdf0bf3571110fda9` | `9a0e89be0a4938ec60e871ebf992c23438f0153e` | `2m.1` | unchanged | UI and offline gates recorded passed. | Streamlit-only selection |
+| Phase 2Q | 2026-07-01 | runtime | Added checked-in custom upload starter templates and downloads. | `ddd4d850dc34ab128ee058533445947e06d6eccf` | `9e153faf746bda8db8b70b3d42e6d24ee91d775f` | `2m.1` | unchanged | Offline gates recorded passed. | templates are not scoring |
+| Phase 2R | 2026-07-02 | runtime | Added CLI named example-pack list/run parity. | `09be8d988ef0c5bb9556f60075c8004417949d6e` | `4abd2aebf67811211dd8dbe4a8ec5b07b27ef472` | `2m.1` | unchanged | CLI smoke and offline gates passed. | shared registry; no schema change |
+| Phase 2S | 2026-07-02 | test-only | Hardened Hades/Trails Markdown and JSON report/export contracts. | `62d23aa36e47d0ab395ee9970b5b42fa76e5badb` | `cadd587c563d4c0af7eabece190b13a1dcdec899` | `2m.1` | led to `v0.5-portfolio-demo` | Focused and full offline tests passed. | no runtime change |
+| Phase 2T | 2026-07-02 | docs-only | Added portfolio demo walkthrough and reviewer routing. | `a4a58ff72bee248f5d0ee8e499e35aa5511ee716` | `53b3c6781975ee8023c6db67ec8d17ba8f7a9e19` | `2m.1` | unchanged | Documentation checks recorded passed. | no runtime change |
+
+### Phase 3
+
+| Phase | Date | Class | One-line outcome | Implementation SHA | Final pushed/status SHA | Schema | Tag impact | Compact verification | Boundary flags |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Phase 3A | 2026-07-02 | docs-only | Added post-v0.5 roadmap and decision planning. | `5ec83a50eee9938cf2c76745118f877606fd8049` | `4e81502e1d066235b5a51c8335f27f91fceb14e1` | `2m.1` | unchanged | Documentation/offline gates recorded passed. | no runtime change |
+| Phase 3B-A1 | 2026-07-02 | docs-only | Added manual research packet format contract. | `a71671e065e650dd80398fa67fa764ac440e5d2f` | `6491e4fb3fa1cb93f0aaaecf0924b9b175f69440` | `2m.1` | unchanged | 80-test offline gate recorded. | planning/template only |
+| Phase 3B-A2 | 2026-07-02 | docs-only | Added evaluation and acceptance framework. | `8857b3a545f9cfa5f8168af8b6ddae0d54b5182e` | `102acb8dbf956ed198d2f47a5f4dd3ebdec24adb` | `2m.1` | unchanged | 80-test offline gate recorded. | no runtime scoring |
+| Phase 3C-A1 | 2026-07-02 | runtime | Added feedback CSV source metadata support. | `7ca16770c0c7175458f86ec04ef17cb303dc9d9b` | `eaec06da81dd958401d078e9e5b16cdfce2d230d` | `3c.1` | unchanged | 90-test offline gate recorded. | no collection/scoring |
+| Phase 3C-A2 | 2026-07-03 | runtime | Added deterministic `source_register` export and rendering. | `37546ebe0941bffc639b29c7faf45b98278e59f9` | `26bdefcefd449f459459d0fd812ee804f78568a5` | `3c.2` | unchanged | 92-test and CLI smoke recorded. | source metadata, not evidence |
+| Phase 3C-A4 | 2026-07-03 | runtime | Added optional competitor `source_type` metadata parity. | `386c6d4f668865c5fcf9b3e0c9552ef9321852f2` | `2aa1a7050e9a825d02abb7c625a090cb5d257ffe` | `3c.3` | unchanged | 94-test, CLI, and export inspection recorded. | no ID hashing change |
+| Phase 3D-A0 | 2026-07-03 | docs-only | Repositioned roadmap toward bounded productization. | `ca95ab43021a2c33e8d820accb3239c8349f0215` | `9d481a385dd0f07e5bd642ea091938443f8d413c` | `3c.3` | unchanged | Documentation/offline gates recorded passed. | no runtime change |
+| Phase 3D-A1 | 2026-07-03 | docs-only | Consolidated manual research packet workflow planning. | `1209514eab99fcea685f628ca6a11bfcf3420d76` | `68f4f1f90d80f5a880f8462286982fa0181d6bed` | `3c.3` | unchanged | 94-test offline gate recorded. | no runtime change |
+| Phase 3D-A2 | 2026-07-03 | docs-only | Added manual research packet showcase closure. | `a7bb69a5f5cb5b7feff3a3cee6f0ee1faf818f18` | `2e77c2533367cd019e91fb6aa0bd0b071cc0c66f` | `3c.3` | unchanged | 94-test offline gate recorded. | no runtime change |
+
+### Phase 4A and 4B
+
+| Phase | Date | Class | One-line outcome | Implementation SHA | Final pushed/status SHA | Schema | Tag impact | Compact verification | Boundary flags |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Phase 4-A0 | 2026-07-04 | docs-only | Added future data-source strategy planning. | `e3bbcdc0f2d264dec618ed9d424ab13b60506a1f` | `3f974069663be2b501f45ddc9298b5bc6844da93` | `3c.3` | unchanged | Documentation/offline gates recorded passed. | no collection/runtime |
+| Phase 4A-A1 | 2026-07-04 | docs-only | Added source connector contract and collection policy planning. | `6be1a414987dbe6d3bafee6faa87c9d25e1cd87d` | `0755f238a814addde0f81c0286813af98897a287` | `3c.3` | unchanged | Documentation/offline gates recorded passed. | no connector runtime |
+| Phase 4A-A2 | 2026-07-04 | docs-only | Added source connector readiness checklist. | `49f6f0275dcc5456501f18dfb56af909e6914cd1` | `85840ea705dbab15ab5e631cab9f91c7a3302e6f` | `3c.3` | unchanged | Documentation/offline gates recorded passed. | no connector runtime |
+| Phase 4A-A3 | 2026-07-04 | docs-only | Added Steam/store source-family feasibility planning. | `c48632046dbb35c494998b7e800ce038db55d9a5` | `69bd2b959292a646c9364c4b6d5d5cb29d60058a` | `3c.3` | unchanged | Documentation/offline gates recorded passed. | no Steam support |
+| Phase 4A-A4 | 2026-07-04 | docs-only | Added SteamDB/third-party feasibility planning. | `2b9370823a1840ccb5e0c8ad75e52957a6d10f37` | `5b4a1facd08c9902dd7bd20d72b49234be25ef95` | `3c.3` | unchanged | Documentation/offline gates recorded passed. | no third-party support |
+| Phase 4A-A5 | 2026-07-04 | docs-only | Added source compliance casebook and feasibility template. | `537b0734f8ac8a68f984b45355c112601f519cba` | `b2b00de2a726fc390734a7bbfc31bad778b202f4` | `3c.3` | unchanged | Documentation/offline gates recorded passed. | no compliance automation |
+| Phase 4A-A6 | 2026-07-05 | docs-only | Added official Steam API / SteamKit feasibility planning. | `304e33092282ad504b7f06721a0718a88ca6c71f` | `9b8bbb240737f0cd2c0edf5a81c653d948096247` | `3c.3` | unchanged | Documentation/offline gates recorded passed. | no SDK/key/network behavior |
+| Phase 4B-A0 | 2026-07-05 | docs-only | Added productionization architecture boundary planning. | `38bd8acc2933c7bcbff5fb953a66d549123970a8` | `edfbd04ac3b10a850ce3b317e694b2dfaf009fb4` | `3c.3` | unchanged | Documentation/offline gates recorded passed. | no runtime change |
+| Phase 4B-A1 | 2026-07-05 | test-only | Added runtime boundary contract regression tests. | `22bb79649d8eaf6d309549ec6578f31e83c6fd8d` | `86c4125793d935e4104ee3e1510e00cb0374124f` | `3c.3` | unchanged | Offline contract/full gates recorded passed. | no runtime change |
+| Phase 4B-A2 | 2026-07-05 | docs-only | Added local single-user persistence planning. | `587566418096e01ad110fd462bb2d48b2c66a972` | `21341796218efa2a01b7773e07baca2e4a144456` | `3c.3` | unchanged | Documentation/offline gates recorded passed. | planning only |
+| Phase 4B-A3 | 2026-07-05 | docs-only | Added persistence implementation readiness checklist. | `b3b15ce5c87e031a35ea55553a92b6b399b0407f` | `d6c5a4a707225b7996691744180ad3fe6b279aa7` | `3c.3` | unchanged | 100-test offline gate recorded. | planning only |
+| Phase 4B-A4 | 2026-07-05 | docs-only | Recorded local JSON storage design decision and bounded proposal. | `748691e9b0a98f0818be7a8a7ec81eb820bf523a` | `d9cd3e763a56ccf04291a03db15049aa397e2e7f` | `3c.3` | unchanged | Documentation/offline gates recorded passed. | no runtime approval |
+| Phase 4B-B1 | 2026-07-05 | runtime | Added internal reference-only filesystem JSON storage foundation. | `1a3fc3345d8410b0d9f7200debdf4f8df2e55149` | `54efd3afabaf20a13108f582e986e84e785344f5` | `3c.3` | unchanged | Storage-focused and full offline tests passed. | internal; no UX/export |
+| Phase 4B-B2 | 2026-07-05 | runtime | Added internal project persistence service facade. | `1b78dc81381f21cd2b4052e3c81a93a96d69a1e4` | `1055713728147b5b36c461853ffc605b2ccf0436` | `3c.3` | unchanged | Service/storage and full offline tests passed. | internal; no public UX |
+| Phase 4B-C0 | 2026-07-05 | docs-only | Added local project persistence UX contract planning. | `029d184eb7cba6b583302af70f2f9c52b74aac92` | `fe4e54f0173bd658c6396393cc0cc669b3311de9` | `3c.3` | unchanged | Documentation/offline gates recorded passed. | no runtime behavior |
+| Phase 4B-C1 | 2026-07-05 | test-only | Hardened internal persistence boundary contracts. | `55d04e541acaba1fd2011b98f444d40e00743a13` | `57dbaeb006c08886564e47dfb62a2423690a88b2` | `3c.3` | unchanged | Focused/full offline tests passed. | no UX/runtime expansion |
+| Phase 4B-C2 | 2026-07-06 | runtime | Added CLI opt-in metadata persistence and projects list/show/delete. | `049cf7730dfdfd608876c8b71e910a67faf8385c` | `ad03a4a954913e31c56a0a3023902d069979bb31` | `3c.3` | unchanged | CLI persistence and full offline gates passed. | CLI-only; explicit root |
+| Phase 4B-C3 | 2026-07-06 | test-only | Hardened CLI persistence contract tests. | `12febf742f480098d78078c863a5566c07f16c17` | `f8768c86597850bd6c9fcebd35abd13084ea8e7d` | `3c.3` | unchanged | 139-test offline gate recorded. | no runtime change |
+| Phase 4B-D0 | 2026-07-06 | docs-only | Added post-C3 persistence/productization decision checkpoint. | `ac0407380c116f529c4c622cf07dcf2470e0b2ec` | `ababae44329b37b4962c345ef7fcc72182689372` | `3c.3` | unchanged | Documentation/offline gates recorded passed. | no runtime approval |
+| Phase 4B-D1 | 2026-07-07 | docs-only | Added source-intake index and historical Sources budget policy. | `67d52be1d90327f9502bb033bfe06607fddf231e` | `cf188a371a483a09c432a232da998f2711185f4d` | `3c.3` | unchanged | Documentation checks recorded passed. | no runtime change |
+| Phase 4B-D2 | 2026-07-07 | docs-only | Polished reviewer guidance for existing CLI persistence. | `391107923592809279f65258a969218140378f37` | `6e9cfc242b84dd677d7479951f1d0d5c35a35cf9` | `3c.3` | unchanged | Markdown checks and 139-test gate recorded. | no runtime change |
+| Phase 4B-D3 | 2026-07-07 | governance | Consolidated reviewer baseline and froze further planning sprawl. | `0709f592d4986b5590c9c2a1297fa3dca3fd05da` | `3df8d7591fc3406f285f4b866ad5550333d2fee6` | `3c.3` | unchanged | Documentation checks recorded passed. | no runtime change |
+
+### Phase 4C
+
+| Phase | Date | Class | One-line outcome | Implementation SHA | Final pushed/status SHA | Schema | Tag impact | Compact verification | Boundary flags |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Phase 4C-A0 | 2026-07-07 | docs-only | Added Steam/store connector pre-approval planning. | `fc7279acf6de55552c81454de88e44390db81183` | `a67c95820659561af82ca4170b98f1a28782b14a` | `3c.3` | unchanged | Documentation checks recorded passed. | no connector approval |
+| Phase 4C-A1 | 2026-07-07 | governance | Documented web Git follow-through prompt policy. | `fa9c79cf01a227ff67bc96fc94a6785800c702f2` | `7cc09122948f1c378dc0795c16a4788b4263ab34` | `3c.3` | unchanged | Documentation checks recorded passed. | no runtime change |
+| Phase 4C-A2 | 2026-07-07 | governance | Audited scope boundaries and paused Steam planning at pre-approval. | `261baa4266d4cafd22c5da10b6f061458f31a45a` | `906644bca5e4dc6d7b0f2bf3722e05f15756b702` | `3c.3` | unchanged | Documentation and 139-test gate recorded. | no runtime approval |
+| Phase 4C-A3 | 2026-07-07 | docs-only | Added future backend/API service-wrapper boundary planning. | `b0b5bcdd6a982244a416d76e2493d850ff385a53` | `0f2323d7ce3e6c13b05c340bff22f0e6b81e0810` | `3c.3` | unchanged | Documentation and 139-test gate recorded. | no backend runtime |
+| Phase 4C-A4 | 2026-07-07 | docs-only | Polished reviewer/demo/portfolio documentation. | `40e02b3abc2b9cab9bd9af734155b37031f360df` | `311434663f8d757ae1b2714105a40774bb44586c` | `3c.3` | unchanged | Documentation checks recorded passed. | no runtime change |
+| Phase 4C-B0 | 2026-07-08 | governance | Selected Source Intake / Evidence Review as the next planning track. | `b644b284d6bbabbf996bd4e86e1e9d4f1bb45cc4` | `58be55c3f2df718cfed11c49aeebeac17e92937a` | `3c.3` | unchanged | Documentation checks recorded passed. | no runtime change |
+| Phase 4C-B1 | 2026-07-08 | docs-only | Added source-candidate lifecycle / evidence review planning. | `d52811b888eaa68b60a7896dc49e5863ecfb92fc` | `504313e34577bf3400f0d948ee8f69820d7d392b` | `3c.3` | unchanged | Documentation checks recorded passed. | candidates are not evidence |
+| Phase 4C-B2 | 2026-07-08 | docs-only | Added assisted manual source-intake workbench planning. | `12cfe59d5f3859cad3d509ef5c83ca37e9e54f8b` | `e1f248206801bc25be856ab78b7da2cd72eb6618` | `3c.3` | unchanged | Documentation checks recorded passed. | no runtime workbench |
+| Phase 4C-C1 | 2026-07-09 | runtime | Added Streamlit explicit-root metadata save/list/view/delete. | `e15be434f76cfd274baa49306b3ea681724373ad` | `759396d3d271ec5432b383fdf858f494700e45f6` | `3c.3` | unchanged | 141-test and Streamlit checks recorded passed. | metadata-only; no load |
+| Phase 4C-C2 | 2026-07-09 | runtime | Hardened Streamlit/CLI local-record wording and focused tests. | `2b1d65fd317ee75f4a77ed85f01c9b3501eaac0f` | `c925cba32126d55eab278d15e0cebc0186b54e46` | `3c.3` | unchanged | 141-test offline gate recorded. | no new persistence capability |
+| Phase 4C-C3 | 2026-07-09 | runtime | Added Streamlit factual Custom input review preview. | `3ee517fabd3382451bd6495ec354df152551e250` | `696216195b625bae791a45f6720dd37b9d10cc9d` | `3c.3` | unchanged | Preview tests and full offline gates passed. | display-only; no scoring |
+| Phase 4C-C4 | 2026-07-09 | runtime | Added CLI `custom-preview` parity without analysis or writes. | `15472f2ea054dbf8df11e6182399b65f979f5a55` | `a3963153b80bc4c1cfba948f113f572f6c7e7ef2` | `3c.3` | unchanged | CLI preview and full offline gates passed. | no provider/report/persistence |
+| Phase 4C-C5 | 2026-07-09 | runtime | Added display-safe completed-run input review metadata. | `1ef67c61265e714cb28dfb85b2695000074b0193` | `19e0c9251c360a6ddec9b3f7a205e24a0d7a65c7` | `3c.3` | unchanged | 157-test widened run and docs checks passed. | no raw data/export change |
+| Phase 4C-C6 | 2026-07-09 | runtime | Added Streamlit saved-context restore for required re-link/re-upload rerun. | `6a99f78a286b013d7aecf722464526e81deade89` | `6a0655a96de6b03ec755d3502f50e3f2b6916b32` | `3c.3` | unchanged | Offline and Streamlit checks recorded passed. | saved metadata display-only |
+| Phase 4C-C7 | 2026-07-09 | docs-only | Added backend API / React contract boundary planning. | `d1522fe6b915a8e35d3ed47922362ef84787b553` | `e06b0220f119714414cb5f09408768390ae195f3` | `3c.3` | unchanged | Documentation checks recorded passed. | no runtime change |
+| Phase 4C-C8 | 2026-07-10 | backend-only runtime | Added local FastAPI health, examples catalogue, and example-run wrapper. | `d82d9de441cebdc2b4645f04c3e3f4d7543b4c87` | `3a8c803c811e740231ef68f60ddc02469b242d51` | `3c.3` | unchanged | Backend and full offline gates passed. | backend-only; three operations |
+| Phase 4C-C9 | 2026-07-10 | frontend-only runtime | Added React examples shell over C8. | `7eb2b1ce077eacdc2c7a2a6392f5cc3041466b57` | `7801fe42f1236afbfb7f9f7c786889a952473f30` | `3c.3` | unchanged | 10 frontend tests, build, and Python gates passed. | frontend-only; examples |
+| Phase 4C-C10A | 2026-07-11 | backend-only runtime | Added fresh-upload custom preview and custom run operations. | `8b1672fe94a052d23f802d60b474d45a95992891` | `7fde5fe893f335a2419b3880add7fa1e0f64d4f4` | `3c.3` | unchanged | Backend, API smoke, frontend regression, and 188-test gates passed. | backend-only; five operations total |
+| Phase 4C-C10A.1 | 2026-07-11 | backend-only runtime | Hardened safe custom request, export validation, and upload-close contracts. | `8e275ec9af0fbb294c7353d6645a288e4424c6c8` | `1e6d28e4957418c81648c57ea4ae144a12e88f7e` | `3c.3` | unchanged | 98 backend, 262 full Python, and frontend gates passed. | no success-shape change |
+| Phase 4C-C10B v2 | 2026-07-12 | frontend-only runtime | Added React Custom preview/run with gating, race protection, results, downloads, and reset. | `733f1d2e67692ff1042eb975fdc4aefda31a40f2` | `a6209bc5355cce5b534f81c3513571e5c36257c5` | `3c.3` | unchanged | 54 frontend tests across five files; full Python regression; user browser smoke passed. | frontend-only; Codex did not run browser smoke |
+
+## Original MVP planning context
+
+The following material preserves the approved 2026-06-22 planning intent. It is
+historical context, not standing approval for persistence expansion, source
+collection, backend/API expansion, deployment, provider/analyzer changes, or
+other deferred work.
+
+### Primary user and job
+
+The intended user was a game product, publishing, or market analyst evaluating
+a game concept or existing title. They needed a concise, defensible brief
+without manually reconciling competitor facts, player feedback, and regional
+context.
+
+### Proposed MVP workflow
+
+1. Create an analysis project and enter target game/concept, market, platforms,
+   genre, audience, and business question.
+2. Add competitor records and bounded player reviews or research notes through
+   CSV and text.
+3. Validate and normalize inputs while preserving source labels and URLs.
+4. Produce competitor positioning, player themes, opportunities/risks, bounded
+   recommendations, and an executive summary with evidence links.
+5. Review evidence and export Markdown plus reproducible JSON.
+
+### Initial boundaries
+
+The plan included one local user, local project storage, manual CSV/TXT input, a
+single configurable provider behind an interface, deterministic preprocessing,
+schema-validated output, evidence citations, Streamlit, an optional thin CLI,
+sample data, tests, and Markdown/JSON export.
+
+The plan deferred autonomous crawling or scraping, paid data integrations,
+multi-user auth and cloud sync, queues and notifications, vector databases and
+general RAG infrastructure, fine-tuning and multilingual evaluation, PDF/slide
+export, interactive dashboards, production deployment, and statistically
+representative market-sizing claims from small datasets.
+
+Those initial inclusions were a plan, not blanket approval. Current implemented
+state must be read from `PROJECT_HANDOFF.md`.
+
+### Initial success criteria
+
+- A new user could run the bundled demo in under five minutes after setup.
+- Substantive recommendations would contain inspectable evidence or be labeled
+  as inference.
+- CLI and UI would reuse the same normalized input and service path.
+- Missing credentials, malformed input, empty data, and provider failures would
+  produce actionable errors without losing project data.
+- Core normalization, schemas, evidence mapping, and report assembly would be
+  covered offline.
+
+### Modular-monolith rationale
+
+The proposed architecture kept domain and analysis logic independent of
+Streamlit. Delivery layers would remain thin over one application service.
+Ingestion, normalization, analyzers, provider adapters, report rendering, and
+storage would have typed boundaries. Empty scaffolding was not authorized before
+an approved slice required it.
+
+This rationale remains visible in the current modular monolith, but the current
+module tree and runtime surfaces are authoritative only in
+`PROJECT_HANDOFF.md` and `docs/architecture.md`.
+
+### Initial dependency philosophy
+
+The plan favored Python 3.12, Streamlit, Pydantic/settings, one official provider
+SDK, Typer or a similarly thin CLI, pandas only if justified, Jinja2, and narrow
+retry handling. Development tools included pytest, coverage/mocking support,
+ruff, mypy, and pre-commit.
+
+It explicitly rejected adopting LangChain/LlamaIndex, a vector database,
+SQLAlchemy, a web framework, or orchestration infrastructure without a
+demonstrated requirement. Later approved slices could and did alter concrete
+dependencies; this paragraph is historical philosophy, not the current lockfile
+or dependency authority.
+
+### Original implementation sequence
+
+1. Record architecture decisions and bootstrap packaging.
+2. Define data contracts.
+3. Build deterministic ingestion and stable evidence IDs.
+4. Establish a fake-first provider boundary.
+5. Deliver one end-to-end input-to-cited-Markdown slice in Streamlit.
+6. Add local persistence and JSON export when separately approved.
+7. Add feedback themes, recommendations, and localization-related analysis only
+   through bounded approved slices.
+8. Add a thin CLI over the shared service.
+9. Add demo data, error UX, and safe observability.
+
+### Approved MVP decisions
+
+1. Start with a mock provider so Phase 1 runs without credentials.
+2. Local JSON/filesystem persistence was acceptable in principle, subject to
+   bounded implementation approval.
+3. Pasted/imported CSV and TXT were sufficient; no live collection.
+4. Markdown plus JSON satisfied the MVP deliverable.
+5. The primary demo analyzed an existing game.
+6. CLI was optional for Phase 1; runnable Streamlit was prioritized.
+7. The first slice was limited to sample inputs, normalization/evidence IDs,
+   mock cited competitor summary, Streamlit rendering, and Markdown export.
+
+## Historical verification notes
+
+- Milestone rows intentionally omit full merge/push transcripts and temporary
+  branch-local states.
+- Verification summaries are compact records from the former authority docs and
+  Git history; they are not claims that those commands were rerun for this
+  historical consolidation.
+- Public schema evolved through `2b.1`, `2e.1`, `2j.1`, `2k.1`, `2l.1`,
+  `2m.1`, `3c.1`, `3c.2`, and `3c.3`. Current schema is `3c.3`.
+- Mock remained the default as OpenAI stayed optional and competitor-summary
+  only.
+- Accepted evidence remained normalized `cmp-*` / `fb-*`; `source_register`
+  remained source metadata grouping and `evidence_audit` citation coverage.
+- Windows verification later standardized widened execution for known
+  Vitest/Vite spawn, pytest temp, mypy cache, and TypeScript build-info
+  restrictions.
+- C10B v2 preserved unchanged backend, export, provider, analyzer, evidence,
+  persistence, and tag boundaries. It passed 54 frontend tests across five
+  files and the full Python regression. The user, not Codex, performed the
+  successful real-browser Custom smoke.
