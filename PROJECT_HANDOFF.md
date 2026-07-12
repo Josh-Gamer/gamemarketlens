@@ -273,24 +273,27 @@ Saved review metadata remains display-only and cannot become analysis evidence.
 
 ## Current verification state
 
-Phase 4C-C11A implementation verification completed on the feature branch:
+Phase 4C-C11A is the latest pushed material implementation:
 
+- implementation commit:
+  `718196ae41b628f088f2334786e2a56e77329639`;
+- fast-forward merged and first pushed to `main` at that exact SHA;
 - exactly eight local FastAPI operations, including display-safe project
   list/show/delete over `ProjectPersistenceService`;
 - React keeps Examples, Custom Analysis, and Project Records state separate;
-- focused backend tests: 107 passed; full offline Python suite: 271 passed;
-- frontend typecheck, 63 tests across six files, and production build passed;
-- Codex performed the real-browser Hades/Trails, Custom TXT/CSV, staleness,
+- feature and post-merge gates each passed Ruff, mypy, 107 focused backend
+  tests, 271 full offline Python tests, frontend typecheck, 63 frontend tests,
+  and the production build;
+- Codex completed the real-browser Hades/Trails, Custom TXT/CSV, staleness,
   tabs, download-control, reset, and Project Records deletion checklist;
-- the Project Records browser/API payloads exposed no configured root, full
-  paths, internal references, raw inputs, or generated outputs;
-- deletion removed only storage-owned metadata and preserved original inputs;
-- documentation review completed; `docs/sample_report.md` and the Streamlit
-  screenshot remain accurate without changes;
-- public Markdown/JSON and schema `3c.3` remain unchanged; mock remains
-  default and optional OpenAI remains competitor-summary only;
-- implementation commit, merge, push, status correction, and tag state are
-  intentionally resolved by the authorized Git follow-through.
+- Project Records payloads exposed no root, paths, internal references, raw
+  inputs, or generated outputs, and deletion preserved original inputs;
+- `docs/sample_report.md` and the Streamlit screenshot remain accurate without
+  changes; public schema `3c.3` and provider/analyzer boundaries are unchanged;
+- `v0.5-portfolio-demo` remains at
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`;
+- this compact status correction is docs/status-only; resolve its final pushed
+  `main` SHA directly rather than recursively recording the commit here.
 
 Known tag anchors:
 
@@ -387,11 +390,11 @@ Phase 4C-D0 and Phase 4C-D1 are complete and pushed. D1 consolidated the
 current public and reviewer documentation without changing runtime behavior or
 contracts.
 
-Phase 4C-C11A is the approved bounded implementation for React Project Records
-list/show/delete and the three matching backend operations. C11B, C12, C13,
-source connectors, record save/restore/rerun, broader backend/API, persistence
-expansion, schema, provider, analyzer, deployment, and tag work remain
-unapproved and require separate explicit authorization.
+Phase 4C-C11A is complete and pushed. React Project Records list/show/delete
+and the three matching backend operations are current runtime behavior. No C11B,
+C12, C13, source connector, record save/restore/rerun, broader backend/API,
+persistence expansion, schema, provider, analyzer, deployment, or tag work is
+currently approved; each requires separate explicit authorization.
 
 ## History
 
