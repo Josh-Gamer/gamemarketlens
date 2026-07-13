@@ -41,7 +41,7 @@ Saved metadata is not accepted evidence or analysis input.
 
 ### Local FastAPI delivery wrapper
 
-The wrapper exposes eight current backend operations:
+The wrapper exposes nine current backend operations:
 
 ```text
 GET /api/health
@@ -49,6 +49,7 @@ GET /api/examples
 POST /api/examples/{example_id}/run
 POST /api/custom/preview
 POST /api/custom/run
+POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}
 DELETE /api/projects/{project_id}
@@ -56,39 +57,49 @@ DELETE /api/projects/{project_id}
 
 It reuses the example registry, custom preview/ingestion helpers, shared
 analysis service, and `ProjectPersistenceService`. The fixed safe envelope
-separates `data`, `warnings`, and `errors`. The three project operations require
+separates `data`, `warnings`, and `errors`. The four project operations require
 an explicit backend startup `GMI_PROJECT_STORAGE_ROOT`; blank or unset produces
 a safe `persistence_root` error without revealing a path.
 
 Preview and Custom run retain the C10A/C10A.1 multipart, upload, error, and
-success contracts. Project list/show/delete use explicit display-safe mappings,
-never serialize storage models directly, and never return the root,
-`storage_internal_reference`, raw inputs, or generated outputs.
+success contracts. Project create accepts only title/context, display-safe input
+labels, input-review facts, and safe run metadata. The service derives stable
+storage IDs from one capture UUID, recognizes exact replay, rejects conflicting
+replay, and atomically publishes the manifest/run pair. Create/list/show/delete
+use explicit display-safe mappings, never serialize storage models directly, and
+never return the root, `storage_internal_reference`, raw inputs, or generated
+outputs.
 
 ### React workspace
 
 The React Examples, Custom Analysis, and Project Records workspace consumes the
-eight operations while keeping all three mode states separate. React Custom
+nine operations while keeping all three mode states separate. React Custom
 retains fresh multipart uploads and current successful preview gating; browser
 code reads File metadata only and the backend remains content/analysis
 authority.
+
+After a successful Custom run, React freezes one metadata capture and sends only
+title/context, display-safe upload labels, C5 review facts, and safe run
+metadata. Duplicate submission is blocked; safe failure retains the completed
+result and reuses the same capture for retry. While a save is pending, edit,
+reset, and saved-context replacement are unavailable.
 
 Project Records loads summaries, opens display-safe context/input/run metadata,
 shows C5 review metadata or an older-record not-stored fallback, and deletes
 storage-owned metadata only after explicit confirmation. A guarded current
 detail can also produce a typed one-time handoff containing only title/context
 and the most recent saved review summary. Runtime guards reject unknown payloads,
-and abort/sequence protection prevents late list/show/delete responses from
-replacing newer state.
+and abort/sequence protection prevents late create/list/show/delete responses
+from replacing newer state.
 
 App owns only cross-mode coordination and accessible overwrite confirmation.
 Custom remains the owner of values, File references, preview/run state, results,
 and the compact historical notice. Applying a handoff aborts and invalidates old
 requests, clears both File controls plus preview/result/download state, and
-requires fresh files and a new current preview. React still cannot create/save a
-project, recover saved files or outputs, run automatically from saved metadata,
-expose the storage root, or retain browser state, raw inputs, or generated
-snapshots.
+requires fresh files and a new current preview. React still cannot edit
+arbitrary projects, recover saved files or outputs, run automatically from
+saved metadata, expose the storage root, or retain browser state, raw inputs, or
+generated snapshots.
 
 ## Shared service boundaries
 
@@ -125,7 +136,7 @@ approval. Historical chronology is maintained in
 [the milestone history](history/milestone_history.md). Backend/API and React
 planning remain useful for deferred operation families, project records,
 retention, deployment, and production questions, but the current architecture
-ends at the eight local backend operations and the shipped delivery surfaces.
+ends at the nine local backend operations and the shipped delivery surfaces.
 
 ## Current runtime flow
 
@@ -158,12 +169,13 @@ flowchart TD
         CLCUSTOM -->|"--save-project + explicit root"| CLREC
     end
 
-    subgraph HTTP["Local-only FastAPI delivery wrapper: eight current backend operations"]
+    subgraph HTTP["Local-only FastAPI delivery wrapper: nine current backend operations"]
         HEALTH["GET /api/health"]
         CATALOG["GET /api/examples"]
         EXRUN["POST /api/examples/{example_id}/run"]
         CUPRE["POST /api/custom/preview"]
         CURHTTP["POST /api/custom/run"]
+        PCREATE["POST /api/projects"]
         PLIST["GET /api/projects"]
         PSHOW["GET /api/projects/{project_id}"]
         PDELETE["DELETE /api/projects/{project_id}"]
@@ -178,6 +190,7 @@ flowchart TD
         RXFILES["Custom title/context + File metadata"]
         RXGATE["Current successful preview gating"]
         RXRESULT["Shared completed-result views"]
+        RXSAVE["Completed-run metadata-only save"]
         RXPROJECTS["Display-safe Project Records list/show/delete"]
         RXHANDOFF["Typed display-safe saved-context handoff"]
         REACT --> HEALTH
@@ -189,6 +202,8 @@ flowchart TD
         CUPRE --> RXGATE
         RXGATE -->|"unchanged reviewed request"| CURHTTP
         RXFILES -->|"edit makes preview stale"| RXGATE
+        RXRESULT --> RXSAVE
+        RXSAVE -->|"frozen safe metadata"| PCREATE
         REACT --> RXPROJECTS
         RXPROJECTS --> PLIST
         RXPROJECTS --> PSHOW
@@ -252,11 +267,11 @@ flowchart TD
     ENVELOPE --> RXRESULT
 ```
 
-The diagram exposes metadata-only project record access without exposing a root
-or adding save/restore/rerun, history, generated snapshots, source connectors,
-deployment, or production API nodes. Browser File content is not read by React;
-fresh uploads cross the local HTTP boundary only for active preview/run
-requests.
+The diagram exposes strict metadata-only project creation and record access
+without exposing a root or adding saved-file restore/rerun, history, generated
+snapshots, source connectors, deployment, or production API nodes. Browser File
+content is not read by React; fresh uploads cross the local HTTP boundary only
+for active preview/run requests.
 
 ## Current execution sequence
 
@@ -282,9 +297,10 @@ requests.
    schema `3c.3`, including safe trace, snapshot, audit, register, provider,
    timestamp, and normalized input metadata.
 8. The exact outputs return to Streamlit, CLI, or the safe FastAPI envelope.
-   React renders the envelope through shared result views. Optional Streamlit/CLI
-   local records store metadata only; Streamlit restored context still requires
-   fresh uploads before rerun.
+   React renders the envelope through shared result views and may save one frozen,
+   metadata-only completed-run capture. Optional Streamlit/CLI local records also
+   store metadata only; any restored context still requires fresh uploads before
+   rerun.
 
 ## Module responsibilities
 
@@ -306,7 +322,7 @@ requests.
 | `services/input_review.py` | Convert preview facts to compact display-safe record metadata |
 | `storage/`, `services/projects.py` | Explicit-root, metadata-only internal records and CRUD facade |
 | `examples.py` | Checked-in example catalogue and shared-service routing |
-| `api/` | Eight-operation local-only FastAPI wrapper with explicit project display mappings |
+| `api/` | Nine-operation local-only FastAPI wrapper with strict project create/display mappings |
 | `frontend/` | React Examples, Custom Analysis, and Project Records workspace |
 | `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
@@ -403,9 +419,10 @@ Streamlit and React saved-context flows require fresh competitor and feedback
 uploads and route the new run through ordinary ingestion and analysis. React
 copies only display-safe title/context from the already loaded guarded detail;
 it does not restore File references, old preview/evidence/results, or saved
-outputs. CLI has no project load/rerun. React has no create/save, saved-file
-recovery, automatic rerun, history, or snapshot retention. Current-response
-downloads are not durable storage.
+outputs. Its completed-run save retains only the strict metadata capture, never
+the current files or generated outputs. CLI has no project load/rerun. React has
+no arbitrary project editing, saved-file recovery, automatic rerun, history, or
+snapshot retention. Current-response downloads are not durable storage.
 
 ## Verification boundary
 
@@ -418,12 +435,13 @@ All automated verification remains offline. Coverage is organized by contract:
 - Streamlit Examples, Custom preview/run, results, downloads, and metadata-only
   records;
 - CLI Examples, Custom, preview, output, and explicit-root record commands;
-- FastAPI app creation, eight current operations, safe envelopes, shared-service
-  reuse, multipart limits, project-record leakage controls, and export validation;
-- React API/UI states with mocked fetch, including Examples, Custom, Project
-  Records, guarded saved-context handoff, overwrite cancellation/confirmation,
-  fresh-preview gating, late-response invalidation, confirmed deletion, and
-  regressions;
+- FastAPI app creation, nine current operations, safe envelopes, shared-service
+  reuse, multipart limits, project-create idempotency/no-orphan behavior,
+  project-record leakage controls, and export validation;
+- React API/UI states with mocked fetch, including Examples, Custom, completed-run
+  metadata save/retry/locking, Project Records, guarded saved-context handoff,
+  overwrite cancellation/confirmation, fresh-preview gating, late-response
+  invalidation, confirmed deletion, and regressions;
 - storage/project-service isolation from public Markdown and JSON schema
   `3c.3`.
 
@@ -434,10 +452,10 @@ from tests.
 
 The following remain outside the current architecture: live scraping, source
 connectors/crawlers, URL fetching or validation, freshness, source scoring,
-candidate registries, runtime review queues, packet import, React record
-create/save, saved-file recovery, automatic saved-record rerun, CLI load/rerun,
-durable run history, generated snapshot retention, copied raw inputs,
-backend/API operations beyond the current eight, generated clients, auth,
+candidate registries, runtime review queues, packet import, arbitrary React
+project editing, saved-file recovery, automatic saved-record rerun, CLI
+load/rerun, durable run history, generated snapshot retention, copied raw inputs,
+backend/API operations beyond the current nine, generated clients, auth,
 Docker, deployment, background jobs, multi-user features, provider/analyzer
 expansion, accepted-evidence expansion, report/JSON changes, and schema changes.
 

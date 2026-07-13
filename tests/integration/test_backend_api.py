@@ -325,6 +325,7 @@ def test_backend_app_imports_and_reports_local_health(
             "example_run",
             "custom_preview",
             "custom_run",
+            "project_create",
             "project_list",
             "project_show",
             "project_delete",

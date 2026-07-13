@@ -70,7 +70,7 @@ export default function App() {
   const [exampleTab, setExampleTab] = useState<ResultTab>("markdown");
   const [pendingHandoff, setPendingHandoff] = useState<SavedProjectContextHandoff | null>(null);
   const [handoffConfirmation, setHandoffConfirmation] = useState<SavedProjectContextHandoff | null>(null);
-  const [customState, setCustomState] = useState<CustomWorkspaceStateDescriptor>({ hasContent: false, busy: false });
+  const [customState, setCustomState] = useState<CustomWorkspaceStateDescriptor>({ hasContent: false, busy: false, saveBlocking: false });
   const nextHandoffId = useRef(0);
   const handoffRequestFocus = useRef<HTMLElement | null>(null);
   const confirmReplacementButton = useRef<HTMLButtonElement>(null);
@@ -86,8 +86,8 @@ export default function App() {
   }, []);
 
   const handleCustomStateDescriptor = useCallback((descriptor: CustomWorkspaceStateDescriptor) => {
-    setCustomState((current) => current.hasContent === descriptor.hasContent && current.busy === descriptor.busy
-      ? current : descriptor);
+    setCustomState((current) => current.hasContent === descriptor.hasContent && current.busy === descriptor.busy &&
+      current.saveBlocking === descriptor.saveBlocking ? current : descriptor);
   }, []);
   const acknowledgeHandoff = useCallback((handoffId: number) => {
     setPendingHandoff((current) => current?.handoffId === handoffId ? null : current);
@@ -98,6 +98,7 @@ export default function App() {
   }, [handoffConfirmation]);
 
   function requestContextHandoff(project: ProjectDetail): void {
+    if (customState.saveBlocking) return;
     handoffRequestFocus.current = document.activeElement instanceof HTMLElement && document.activeElement !== document.body
       ? document.activeElement : document.getElementById("project-context-handoff-trigger");
     const handoff = buildSavedProjectContextHandoff(project, ++nextHandoffId.current);
@@ -110,7 +111,7 @@ export default function App() {
     queueMicrotask(() => { if (focusTarget?.isConnected) focusTarget.focus(); });
   }
   function confirmContextHandoff(): void {
-    if (!handoffConfirmation) return;
+    if (!handoffConfirmation || customState.saveBlocking) return;
     setPendingHandoff(handoffConfirmation); setHandoffConfirmation(null); setMode("custom");
     handoffRequestFocus.current = null;
   }
@@ -150,7 +151,7 @@ export default function App() {
         <ul><li>Cancel any active preview or run.</li><li>Clear selected files, preview state, completed results, and current-response downloads.</li>
           <li>Copy only the display-safe title and project context. Fresh files and a new successful preview will still be required.</li></ul>
         <div className="dialog-actions">
-          <button className="primary-button" onClick={confirmContextHandoff} ref={confirmReplacementButton} type="button">Confirm replacement</button>
+          <button className="primary-button" disabled={customState.saveBlocking} onClick={confirmContextHandoff} ref={confirmReplacementButton} type="button">Confirm replacement</button>
           <button onClick={cancelContextHandoff} type="button">Cancel</button>
         </div>
       </section>
@@ -166,7 +167,9 @@ export default function App() {
       <CustomAnalysisWorkspace onHandoffApplied={acknowledgeHandoff} onStateDescriptorChange={handleCustomStateDescriptor} savedContextHandoff={pendingHandoff} />
     </section>
     <section aria-labelledby="mode-projects" hidden={mode !== "projects"} id="mode-panel-projects" role="tabpanel">
-      {mode === "projects" ? <ProjectRecordsWorkspace onRequestContextHandoff={requestContextHandoff} /> : null}
+      {mode === "projects" ? <ProjectRecordsWorkspace handoffDisabled={customState.saveBlocking}
+        handoffDisabledReason="Finish the in-progress metadata save before replacing Custom Analysis context."
+        onRequestContextHandoff={requestContextHandoff} /> : null}
     </section>
   </main>;
 }

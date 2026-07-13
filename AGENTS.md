@@ -78,9 +78,11 @@ The durable runtime baseline is:
 - bounded, manually supplied competitor CSV and player-feedback TXT/CSV;
 - checked-in Hades and Trails example packs;
 - thin Streamlit and CLI delivery layers over shared services;
-- a local-only FastAPI wrapper with eight current operations;
+- a local-only FastAPI wrapper with nine current operations;
 - a local React + TypeScript Examples, Custom Analysis, and Project Records
-  workspace;
+  workspace, including explicit save of a successfully completed Custom run as a
+  new metadata-only project record with exactly one metadata run and no raw
+  upload or generated Markdown/JSON snapshot retention;
 - deterministic mock provider by default;
 - optional OpenAI limited to competitor-summary generation;
 - public Markdown/JSON export schema `3c.3`;
@@ -94,9 +96,11 @@ the current product boundary:
 
 - source connectors, crawlers, scraping, URL fetching/validation, freshness,
   source scoring/ranking, or live research;
-- React project create/save, React C6 re-link/rerun, CLI load/rerun, automatic
-  analysis from saved metadata, full project management, or durable run
-  history;
+- arbitrary React project creation or editing, project rename/edit workflows,
+  append-to-existing-project behavior, multi-run durable history, browser
+  storage, CLI load/rerun, saved-file recovery, automatic analysis/rerun from
+  stored metadata, React C6-style re-link/rerun beyond the current display-safe
+  context handoff, or full project management;
 - copied raw input retention, generated Markdown/JSON snapshot retention, or
   full local path retention/display;
 - broader backend/API behavior, generated clients, auth, Docker, deployment,

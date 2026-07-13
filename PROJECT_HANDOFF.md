@@ -170,22 +170,26 @@ The CLI does not provide project load/rerun or full project management.
 
 ### Local FastAPI wrapper
 
-The local-only FastAPI wrapper exposes exactly eight current operations:
+The local-only FastAPI wrapper exposes exactly nine current operations:
 
 - `GET /api/health`;
 - `GET /api/examples`;
 - `POST /api/examples/{example_id}/run`;
 - `POST /api/custom/preview`;
 - `POST /api/custom/run`;
+- `POST /api/projects`;
 - `GET /api/projects`;
 - `GET /api/projects/{project_id}`;
 - `DELETE /api/projects/{project_id}`.
 
-The first five retain their existing contracts. The three project operations
-require an explicit backend startup `GMI_PROJECT_STORAGE_ROOT`, reuse
-`ProjectPersistenceService`, and return only explicit display-safe views in the
-same `data` / `warnings` / `errors` envelope. Blank/unset returns
-`persistence_root`; controlled record failures return `project_record`.
+The first five retain their existing contracts. The four project operations
+require an explicit backend startup `GMI_PROJECT_STORAGE_ROOT` and reuse
+`ProjectPersistenceService`. Create accepts only completed-run metadata, is
+idempotent by one client-generated capture UUID, and publishes the manifest/run
+pair without a visible partial record. All project responses remain explicit
+display-safe views in the same `data` / `warnings` / `errors` envelope.
+Blank/unset returns `persistence_root`; controlled record failures return
+`project_record`.
 
 ### React workspace
 
@@ -193,21 +197,27 @@ The Vite React + TypeScript workspace under `frontend/` contains three separate
 top-level modes:
 
 - Examples health/catalogue/Hades/Trails runs and shared result views;
-- Custom Analysis fresh-file preview/run, staleness, downloads, and reset;
+- Custom Analysis fresh-file preview/run, staleness, downloads, reset, and
+  explicit completed-run metadata save;
 - Project Records refresh/list/show/delete for display-safe local metadata;
 - safe context, reference labels/metadata, completed-run metadata, and C5 review
   metadata with an older-record not-stored fallback;
 - an explicit saved-context handoff that copies only title/context into a new
   editable Custom draft, confirms overwrite of non-empty state, clears prior
   files/preview/results, and requires fresh files plus a new current preview;
+- one frozen capture UUID per completed result, duplicate-submit protection, and
+  retry with the same capture after safe failure;
+- save-pending edit/reset/handoff guards while completed results and current
+  response downloads remain available;
 - explicit deletion confirmation, post-delete refresh/selection cleanup, strict
-  response guards, and list/show/delete/handoff abort/race protection.
+  response guards, and create/list/show/delete/handoff abort/race protection.
 
 The browser does not read File contents or receive the configured root, full
-paths, internal references, raw inputs, or generated outputs. The handoff is not
-project load, saved-file recovery, automatic preview/run, or snapshot restore.
-React still cannot save/create records, retain browser state/snapshots, or
-recover/download saved outputs.
+paths, internal references, raw inputs, or generated outputs. Completed-run save
+sends only title/context, display-safe upload labels, C5 review facts, and safe
+run metadata. The handoff is not project load, saved-file recovery, automatic
+preview/run, or snapshot restore. React still cannot edit arbitrary records,
+retain browser state/snapshots, or recover/download saved outputs.
 
 ## Current architecture boundaries
 
@@ -223,16 +233,17 @@ Streamlit / CLI / FastAPI
         -> Markdown renderer + JSON 3c.3 export
 
 React
-        -> eight current local FastAPI operations only
-        -> analysis paths or display-safe Project Records mappings
-        -> no duplicated analysis, evidence interpretation, or persistence
+        -> nine current local FastAPI operations only
+        -> analysis paths or strict metadata create/display mappings
+        -> no duplicated analysis, evidence interpretation, or storage path
 ```
 
 Storage remains internal behind `LocalJsonStorage` and
 `ProjectPersistenceService`. CLI/Streamlit may write explicit-root metadata;
-FastAPI/React may only list/show/delete display-safe views from the configured
-root. These boundaries are not public export storage, raw input storage,
-generated snapshot storage, or a project load engine.
+FastAPI/React may create one strict completed-run metadata capture and consume
+display-safe list/show/delete views from the configured root. These boundaries
+are not public export storage, raw input storage, generated snapshot storage, or
+a project load engine.
 
 See [docs/architecture.md](docs/architecture.md) for the current module and
 execution flow.
@@ -264,8 +275,10 @@ Implemented local persistence is explicit-root and metadata-only:
 - internal reference-only JSON storage and project service boundaries;
 - CLI save/list/show/delete for completed custom runs;
 - Streamlit Custom upload save/list/view/delete;
-- backend-configured display-safe project list/show/delete operations;
-- React Project Records metadata review and confirmed deletion;
+- backend-configured metadata-only create and display-safe list/show/delete
+  operations;
+- React completed-run metadata save, Project Records review, and confirmed
+  deletion;
 - optional compact display-safe input review metadata;
 - Streamlit saved context restoration followed by mandatory fresh re-upload.
 
@@ -295,6 +308,27 @@ Saved review metadata remains display-only and cannot become analysis evidence.
 6. Tests use fake clients and remain offline.
 
 ## Current verification state
+
+Post-C11B React completed-run metadata save is the next local implementation
+and remains unmerged and unpushed:
+
+- adds exactly `POST /api/projects` as the ninth local FastAPI operation;
+- preserves metadata-only retention, schema `3c.3`, mock-default behavior,
+  optional OpenAI competitor-summary-only scope, and accepted `cmp-*` / `fb-*`
+  evidence boundaries;
+- freezes one capture per completed Custom result, retries that capture
+  idempotently, rejects mismatched replays, and publishes project/run metadata
+  atomically with no orphan records;
+- passed Ruff format/check, mypy over 37 source files, 176 focused backend
+  tests, 12 focused frontend tests, 318 full Python tests, frontend typecheck,
+  85 frontend tests, production build, and diff checks;
+- passed a real Chrome-extension local-file upload via
+  `filechooser.setFiles(...)` browser smoke covering current preview/run,
+  Markdown/JSON downloads, metadata save, Project Records refresh/detail,
+  saved-context handoff, result preservation, privacy, and direct storage
+  inspection;
+- Native Windows file-picker interaction was not verified because Computer Use
+  could not safely attach to Chrome-owned native dialogs.
 
 Phase 4C-C11B is the latest pushed material implementation:
 
@@ -350,12 +384,12 @@ The repository does not currently implement or approve:
 
 - live research, scraping, source connectors/adapters, crawlers, Steam support,
   URL fetching/validation, freshness, or source scoring/ranking;
-- React record create/save, saved-file recovery, automatic analysis from saved
-  metadata, CLI load/rerun, full project management, durable run history, or
-  generated clients;
+- React arbitrary project editing, saved-file recovery, automatic analysis from
+  saved metadata, CLI load/rerun, full project management, durable run history,
+  or generated clients;
 - copied raw input retention, full local path retention/display, generated
   export snapshot retention, browser storage, or broader server persistence;
-- backend/API behavior beyond the eight current local operations;
+- backend/API behavior beyond the nine current local operations;
 - auth, Docker, deployment, queues, schedules, notifications, or multi-user
   behavior;
 - provider expansion, analyzer changes, evidence expansion, Markdown report
@@ -428,8 +462,11 @@ still requires separate authorization naming the exact final pushed target.
 Phase 4C-C11A and Phase 4C-C11B are complete and pushed. C11B adds an
 explicit display-safe context handoff into a reset, editable Custom draft
 without adding a backend operation or treating saved metadata as analysis
-input. No C12, C13, source connector, record create/save, saved-file recovery,
-automatic rerun, broader backend/API, persistence expansion, schema, provider,
+input. The next local Post-C11B implementation adds exactly one metadata-only
+completed-run create operation and its React save flow; it remains unmerged and
+unpushed and does not treat saved metadata as analysis input. No C12, C13,
+source connector, arbitrary record editing, saved-file recovery, automatic
+rerun, additional backend/API, persistence expansion, schema, provider,
 analyzer, deployment, or tag work is currently approved.
 
 ## History

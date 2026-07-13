@@ -1,6 +1,7 @@
 import json
+import os
 from datetime import UTC, datetime
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import pytest
 from pytest import MonkeyPatch
@@ -19,6 +20,9 @@ from game_market_intel.storage import (
     StorageValidationError,
     StorageVersionError,
     StorageWriteError,
+)
+from game_market_intel.storage.local_json import (
+    _relative_windows_path_for_containment,
 )
 
 
@@ -141,6 +145,148 @@ def _assert_error_omits_private_path(exc: BaseException, private_path: Path) -> 
         ".codex",
     }
     assert all(marker not in message for marker in private_markers)
+
+
+def test_equivalent_windows_namespace_forms_are_contained() -> None:
+    expected = PureWindowsPath("projects/project-alpha")
+    cases = (
+        (
+            PureWindowsPath(r"\\?\c:\approved root\projects\project-alpha"),
+            PureWindowsPath(r"C:\Approved Root"),
+        ),
+        (
+            PureWindowsPath(r"C:\Approved Root\projects\project-alpha"),
+            PureWindowsPath(r"\\?\c:\approved root"),
+        ),
+        (
+            PureWindowsPath(r"\\?\UNC\server\share\approved\projects\project-alpha"),
+            PureWindowsPath(r"\\Server\Share\Approved"),
+        ),
+        (
+            PureWindowsPath(r"\\Server\Share\Approved\projects\project-alpha"),
+            PureWindowsPath(r"\\?\UNC\server\share\approved"),
+        ),
+    )
+
+    for candidate, root in cases:
+        assert _relative_windows_path_for_containment(candidate, root) == expected
+
+
+def test_windows_containment_rejects_outside_and_unsupported_namespaces() -> None:
+    volume_namespace = r"\\?\Volume{01234567-89ab-cdef-0123-456789abcdef}\approved"
+    cases = (
+        (
+            "common-prefix sibling",
+            PureWindowsPath(r"C:\approved-root-evil\project"),
+            PureWindowsPath(r"C:\approved-root"),
+        ),
+        (
+            "different drive",
+            PureWindowsPath(r"D:\approved-root\project"),
+            PureWindowsPath(r"C:\approved-root"),
+        ),
+        (
+            "different UNC share",
+            PureWindowsPath(r"\\server\other\approved\project"),
+            PureWindowsPath(r"\\server\share\approved"),
+        ),
+        (
+            "outside parent",
+            PureWindowsPath(r"C:\outside\project"),
+            PureWindowsPath(r"C:\approved-root"),
+        ),
+        (
+            "volume namespace candidate",
+            PureWindowsPath(volume_namespace + r"\project"),
+            PureWindowsPath(r"C:\approved-root"),
+        ),
+        (
+            "volume namespace root",
+            PureWindowsPath(volume_namespace + r"\project"),
+            PureWindowsPath(volume_namespace),
+        ),
+        (
+            "device namespace",
+            PureWindowsPath(r"\\.\PhysicalDrive0"),
+            PureWindowsPath(r"C:\approved-root"),
+        ),
+        (
+            "NT object-manager namespace",
+            PureWindowsPath(r"\Device\HarddiskVolume1\approved-root\project"),
+            PureWindowsPath(r"C:\approved-root"),
+        ),
+    )
+
+    for label, candidate, root in cases:
+        try:
+            _relative_windows_path_for_containment(candidate, root)
+        except ValueError:
+            continue
+        pytest.fail(f"{label} was accepted as storage-root-contained")
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows namespace lifecycle regression")
+def test_windows_containment_reresolves_root_and_preserves_resolved_io_path(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "approved-root"
+    assert not root.exists()
+    storage = LocalJsonStorage(root)
+    candidate = root / "projects" / "project-alpha"
+    candidate.mkdir(parents=True)
+    expected_resolved_candidate = candidate.resolve(strict=False)
+
+    actual = storage._ensure_under_root(candidate)
+
+    assert str(actual) == str(expected_resolved_candidate)
+    with pytest.raises(StorageValidationError, match="escaped the approved root"):
+        storage._ensure_under_root(root.parent / "approved-root-evil")
+    with pytest.raises(StorageValidationError, match="escaped the approved root"):
+        storage._ensure_under_root(root / ".." / "outside")
+    with pytest.raises(StorageValidationError, match="Project ID is invalid"):
+        storage.read_project("../outside")
+
+
+def test_containment_resolves_symlink_before_namespace_comparison(
+    tmp_path: Path,
+    monkeypatch: MonkeyPatch,
+) -> None:
+    root = tmp_path / "approved-root"
+    outside = tmp_path / "outside"
+    root.mkdir()
+    outside.mkdir()
+    outside_manifest = outside / "manifest.json"
+    outside_manifest.write_text("{}", encoding="utf-8")
+    link = root / "outside-link"
+    storage = LocalJsonStorage(root)
+    try:
+        link.symlink_to(outside, target_is_directory=True)
+    except (NotImplementedError, OSError):
+        candidate = link / "manifest.json"
+        resolved_outside = outside_manifest.resolve(strict=True)
+        resolved_root = storage._root.resolve(strict=True)
+        original_resolve = Path.resolve
+        resolve_calls: list[Path] = []
+
+        def controlled_resolve(path: Path, *, strict: bool = False) -> Path:
+            resolve_calls.append(path)
+            if path == candidate:
+                return resolved_outside
+            if path == storage._root:
+                return resolved_root
+            return original_resolve(path, strict=strict)
+
+        monkeypatch.setattr(Path, "resolve", controlled_resolve)
+        with pytest.raises(StorageValidationError, match="escaped the approved root"):
+            storage._ensure_under_root(candidate)
+        assert resolve_calls[:2] == [candidate, storage._root]
+        return
+
+    assert (link / "manifest.json").resolve(strict=True) == outside_manifest.resolve(
+        strict=True
+    )
+    with pytest.raises(StorageValidationError, match="escaped the approved root"):
+        storage._ensure_under_root(link / "manifest.json")
 
 
 def test_create_and_read_project_manifest_round_trip(tmp_path: Path) -> None:

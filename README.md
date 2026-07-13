@@ -60,7 +60,7 @@ CLI project load/rerun is not implemented. Saved metadata never becomes
 accepted evidence or automatic analysis input.
 
 **Local FastAPI** is a delivery wrapper, not a separate backend analysis
-platform. It exposes eight current backend operations:
+platform. It exposes nine current backend operations:
 
 ```text
 GET /api/health
@@ -68,6 +68,7 @@ GET /api/examples
 POST /api/examples/{example_id}/run
 POST /api/custom/preview
 POST /api/custom/run
+POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}
 DELETE /api/projects/{project_id}
@@ -80,9 +81,10 @@ disabled unless the backend starts with an explicit `GMI_PROJECT_STORAGE_ROOT`;
 the browser neither selects nor receives that root.
 
 C10A/C10A.1 multipart fields, bounded upload handling, and valid Example/Custom
-success contracts remain unchanged. C11A adds only display-safe metadata list,
-show, and delete views. It adds no history endpoint, generated snapshot
-retention, auth, deployment behavior, or production API guarantee.
+success contracts remain unchanged. The project surface now adds one strict
+metadata-only create operation to the display-safe list/show/delete views. It
+adds no history endpoint, generated snapshot retention, raw-input retention,
+auth, deployment behavior, or production API guarantee.
 
 **React** is the current React Examples, Custom Analysis, and Project Records
 workspace. It supports:
@@ -91,6 +93,7 @@ workspace. It supports:
 - the checked-in examples catalogue and Hades/Trails runs;
 - fresh-file Custom preview/run with current successful preview gating;
 - shared completed-result tabs and current-response-only downloads;
+- an explicit completed-run action that saves one new metadata-only record;
 - Project Records refresh, empty/root-error states, metadata-only list/show;
 - display-safe context, reference labels, run metadata, and C5 review metadata;
 - an explicit saved-context handoff into a new editable Custom draft;
@@ -108,10 +111,11 @@ current preview. Historical saved review facts stay display-only.
 
 Browser code reads File metadata only, not browser File contents. The backend
 owns content reading, ingestion, provider execution, citation validation,
-analysis, and output assembly. React Project Records still cannot create/save a
-record, recover saved files or outputs, run automatically from saved metadata,
-or expose the configured storage root. No raw inputs or generated Markdown/JSON
-snapshots are retained.
+analysis, and output assembly. After a successful Custom run, React can save
+only title/context, display-safe input labels, input-review facts, and safe run
+metadata as one new record. It cannot recover saved files or outputs, run
+automatically from saved metadata, or expose the configured storage root. No raw
+inputs or generated Markdown/JSON snapshots are retained.
 
 ### Shared analysis and outputs
 
@@ -369,10 +373,11 @@ ingestion and citation-validation path used by analysis.
 
 Optional local records remain separate from preview and analysis. Streamlit and
 CLI may store completed-run metadata only under an explicit root. The backend
-may expose display-safe list/show/delete views only from its startup-configured
-root, and React may consume only those views. React can copy a guarded record's
-safe title/context into a new draft, but saved review metadata never satisfies
-local validation or preview gating and is never appended to multipart requests.
+now exposes strict metadata-only create plus display-safe list/show/delete from
+its startup-configured root. React may create one new record only from a
+successful completed Custom run or copy a guarded record's safe title/context
+into a new draft. Saved review metadata never satisfies local validation or
+preview gating and is never appended to multipart requests.
 No surface copies raw input files, retains raw rows/excerpts or full local paths,
 or stores generated Markdown/JSON snapshots. Streamlit and React saved-context
 flows require fresh uploads; CLI does not provide saved-record rerun.
@@ -456,9 +461,9 @@ revenue forecasting, launch guidance, or guaranteed recommendations.
 The current product does not include:
 
 - live research, scraping, crawlers, source connectors, URL fetching or validation, freshness, or source scoring/ranking;
-- React record create/save, saved-file recovery, automatic saved-record rerun, run-history downloads, browser storage, or generated snapshot retention;
+- React arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, browser storage, or generated snapshot retention;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
-- backend/API behavior beyond the eight current backend operations;
+- backend/API behavior beyond the nine current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;
 - provider expansion, analyzer changes, accepted-evidence expansion, report or public JSON changes, or a schema change.
 

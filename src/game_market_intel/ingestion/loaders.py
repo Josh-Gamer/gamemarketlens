@@ -102,7 +102,22 @@ def _split_list(value: str) -> tuple[str, ...]:
     return tuple(item.strip() for item in value.split(";") if item.strip())
 
 
-def _clean_custom_context(
+def normalize_custom_title(project_title: str) -> str:
+    """Normalize and validate a title for the shared Custom workflow."""
+
+    title = project_title.strip()
+    if not title:
+        message = "Project/game title is required for a custom analysis"
+        raise CustomInputError(
+            message,
+            kind="project_context",
+            field="title",
+            api_message="Project/game title is required for custom analysis.",
+        )
+    return title
+
+
+def normalize_custom_context(
     value: str | None,
     field_label: str,
     field: CustomInputField,
@@ -129,7 +144,9 @@ def _clean_optional_metadata(value: str | None) -> str | None:
     return " ".join(value.split())
 
 
-def _clean_custom_platforms(platforms: str | Sequence[str] | None) -> tuple[str, ...]:
+def normalize_custom_platforms(
+    platforms: str | Sequence[str] | None,
+) -> tuple[str, ...]:
     if platforms is None:
         return (_NOT_SUPPLIED,)
     raw_items = platforms.split(";") if isinstance(platforms, str) else platforms
@@ -463,25 +480,17 @@ def load_custom_inputs(
 ) -> tuple[GameInput, tuple[CompetitorInput, ...], tuple[PlayerFeedbackInput, ...]]:
     """Load bounded custom uploads without depending on a delivery framework."""
 
-    title = project_title.strip()
-    if not title:
-        message = "Project/game title is required for a custom analysis"
-        raise CustomInputError(
-            message,
-            kind="project_context",
-            field="title",
-            api_message="Project/game title is required for custom analysis.",
-        )
+    title = normalize_custom_title(project_title)
 
     game = GameInput(
         name=title,
-        genre=_clean_custom_context(genre, "Genre", "genre"),
-        platforms=_clean_custom_platforms(platforms),
-        target_market=_clean_custom_context(
+        genre=normalize_custom_context(genre, "Genre", "genre"),
+        platforms=normalize_custom_platforms(platforms),
+        target_market=normalize_custom_context(
             target_market, "Target market", "target_market"
         ),
-        audience=_clean_custom_context(audience, "Audience", "audience"),
-        business_question=_clean_custom_context(
+        audience=normalize_custom_context(audience, "Audience", "audience"),
+        business_question=normalize_custom_context(
             business_question, "Business question", "business_question"
         ),
         source_label="Custom upload project title",

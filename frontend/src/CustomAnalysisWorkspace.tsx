@@ -1,10 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import { isAbortError, previewCustom, runCustom } from "./api";
+import {
+  buildProjectCreateRequest,
+  createProjectMetadata,
+  isAbortError,
+  previewCustom,
+  runCustom
+} from "./api";
 import { CompletedResultPanel, type ResultTab } from "./CompletedResultPanel";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import type {
-  ApiError, ApiWarning, CustomFormValues, CustomPreviewData, CustomPreviewSuccess,
-  CustomRequestSnapshot, CustomRunData, CustomWorkspaceStateDescriptor,
+  ApiEnvelope, ApiError, ApiWarning, CustomFormValues, CustomPreviewData,
+  CustomPreviewSuccess, CustomRequestSnapshot, CustomRunData,
+  CustomWorkspaceStateDescriptor, ProjectCreateData, ProjectCreateRequest,
   SavedProjectContextHandoff
 } from "./types";
 
@@ -22,6 +29,7 @@ const INVALIDATING_CATEGORIES = new Set(["input_recognition", "input_validation"
 const MAX_FILE_BYTES = 1024 * 1024;
 type PreviewStatus = "idle" | "locally_invalid" | "previewing" | "current" | "stale" | "failed";
 type RunStatus = "idle" | "running" | "failed";
+type SaveStatus = "idle" | "saving" | "saved" | "failed";
 type FieldErrors = Record<string, string>;
 
 function safeFilename(file: File): string {
@@ -111,6 +119,9 @@ export function CustomAnalysisWorkspace({
   const [runErrors, setRunErrors] = useState<ApiError[]>([]);
   const [runWarnings, setRunWarnings] = useState<ApiWarning[]>([]);
   const [completed, setCompleted] = useState<{ data: CustomRunData; title: string; warnings: ApiWarning[] } | null>(null);
+  const [saveCapture, setSaveCapture] = useState<ProjectCreateRequest | null>(null);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  const [saveEnvelope, setSaveEnvelope] = useState<ApiEnvelope<ProjectCreateData> | null>(null);
   const [resultTab, setResultTab] = useState<ResultTab>("markdown");
   const [savedReference, setSavedReference] = useState<SavedProjectContextHandoff | null>(null);
   const competitorInput = useRef<HTMLInputElement>(null);
@@ -118,16 +129,22 @@ export function CustomAnalysisWorkspace({
   const savedReferenceNotice = useRef<HTMLElement>(null);
   const previewController = useRef<AbortController | null>(null);
   const runController = useRef<AbortController | null>(null);
+  const saveController = useRef<AbortController | null>(null);
   const previewRequestId = useRef(0);
   const runRequestId = useRef(0);
+  const saveRequestId = useRef(0);
+  const saveStatusRef = useRef<SaveStatus>("idle");
   const lastAppliedHandoffId = useRef(0);
   const busy = runStatus === "running";
+  const saveBlocking = saveStatus === "saving";
+  const formBusy = busy || saveBlocking;
   const stateDescriptor = useMemo<CustomWorkspaceStateDescriptor>(() => ({
     hasContent: Object.values(values).some((value) => value.trim() !== "") ||
       competitors !== null || feedback !== null || previewStatus !== "idle" || runStatus !== "idle" ||
-      completed !== null || savedReference !== null,
-    busy: previewStatus === "previewing" || runStatus === "running"
-  }), [values, competitors, feedback, previewStatus, runStatus, completed, savedReference]);
+      completed !== null || saveCapture !== null || savedReference !== null,
+    busy: previewStatus === "previewing" || runStatus === "running",
+    saveBlocking
+  }), [values, competitors, feedback, previewStatus, runStatus, completed, saveCapture, savedReference, saveBlocking]);
 
   useEffect(() => {
     onStateDescriptorChange(stateDescriptor);
@@ -137,12 +154,17 @@ export function CustomAnalysisWorkspace({
     if (savedReference) savedReferenceNotice.current?.focus();
   }, [savedReference]);
 
+  useEffect(() => {
+    saveStatusRef.current = saveStatus;
+  }, [saveStatus]);
+
   useEffect(() => () => {
-    previewController.current?.abort(); runController.current?.abort();
-    previewRequestId.current += 1; runRequestId.current += 1;
+    previewController.current?.abort(); runController.current?.abort(); saveController.current?.abort();
+    previewRequestId.current += 1; runRequestId.current += 1; saveRequestId.current += 1;
   }, []);
 
   function invalidateDraft(): void {
+    if (saveStatusRef.current === "saving") return;
     previewController.current?.abort();
     previewRequestId.current += 1;
     const next = revisionRef.current + 1;
@@ -178,6 +200,7 @@ export function CustomAnalysisWorkspace({
     return { revision: revisionRef.current, values: { ...values }, competitors, feedback };
   }
   async function reviewInputs(): Promise<void> {
+    if (saveStatusRef.current === "saving") return;
     const snapshot = validate(); if (!snapshot) return;
     previewController.current?.abort();
     const controller = new AbortController(); previewController.current = controller;
@@ -201,7 +224,7 @@ export function CustomAnalysisWorkspace({
     }
   }
   async function runAnalysis(): Promise<void> {
-    if (!previewSuccess || previewSuccess.revision !== revisionRef.current || busy) return;
+    if (!previewSuccess || previewSuccess.revision !== revisionRef.current || busy || saveStatusRef.current === "saving") return;
     runController.current?.abort();
     const controller = new AbortController(); runController.current = controller;
     const requestId = ++runRequestId.current;
@@ -210,8 +233,19 @@ export function CustomAnalysisWorkspace({
       const envelope = await runCustom(previewSuccess.snapshot, controller.signal);
       if (requestId !== runRequestId.current) return;
       if (envelope.data) {
-      setRunWarnings(envelope.warnings);
+        const captureResult = buildProjectCreateRequest(
+          globalThis.crypto.randomUUID(),
+          previewSuccess.snapshot,
+          previewSuccess.data,
+          envelope.data
+        );
+        const nextSaveStatus: SaveStatus = captureResult.error ? "failed" : "idle";
+        setRunWarnings(envelope.warnings);
         setCompleted({ data: envelope.data, title: previewSuccess.snapshot.values.title.trim(), warnings: envelope.warnings });
+        setSaveCapture(captureResult.request); setSaveStatus(nextSaveStatus); saveStatusRef.current = nextSaveStatus;
+        setSaveEnvelope(captureResult.error
+          ? { data: null, warnings: [], errors: [captureResult.error] }
+          : null);
         setResultTab("markdown"); setRunStatus("idle"); setRunErrors([]); setRunWarnings([]);
       } else {
         setRunStatus("failed"); setRunErrors(envelope.errors);
@@ -224,35 +258,59 @@ export function CustomAnalysisWorkspace({
       if (!isAbortError(error)) setRunStatus("failed"); else setRunStatus("idle");
     }
   }
+  async function saveCompletedMetadata(): Promise<void> {
+    if (!saveCapture || saveStatusRef.current === "saving" || saveStatusRef.current === "saved" ||
+        busy || previewStatus === "previewing") return;
+    saveController.current?.abort();
+    const controller = new AbortController(); saveController.current = controller;
+    const requestId = ++saveRequestId.current;
+    saveStatusRef.current = "saving"; setSaveStatus("saving"); setSaveEnvelope(null);
+    try {
+      const envelope = await createProjectMetadata(saveCapture, controller.signal);
+      if (requestId !== saveRequestId.current) return;
+      setSaveEnvelope(envelope);
+      const nextStatus: SaveStatus = envelope.data ? "saved" : "failed";
+      saveStatusRef.current = nextStatus; setSaveStatus(nextStatus);
+    } catch (error) {
+      if (requestId !== saveRequestId.current || isAbortError(error)) return;
+      saveStatusRef.current = "failed"; setSaveStatus("failed");
+    }
+  }
+
   function applySavedContext(handoff: SavedProjectContextHandoff): void {
-    previewController.current?.abort(); runController.current?.abort();
-    previewRequestId.current += 1; runRequestId.current += 1;
+    if (saveStatusRef.current === "saving") return;
+    previewController.current?.abort(); runController.current?.abort(); saveController.current?.abort();
+    previewRequestId.current += 1; runRequestId.current += 1; saveRequestId.current += 1;
     const next = revisionRef.current + 1; revisionRef.current = next; setRevision(next);
     setValues({ ...handoff.values }); setCompetitors(null); setFeedback(null);
     if (competitorInput.current) competitorInput.current.value = "";
     if (feedbackInput.current) feedbackInput.current.value = "";
     setLocalErrors({}); setPreviewStatus("idle"); setPreviewSuccess(null);
     setPreviewWarnings([]); setPreviewErrors([]); setRunStatus("idle"); setRunErrors([]); setRunWarnings([]);
-    setCompleted(null); setResultTab("markdown"); setSavedReference(handoff);
+    setCompleted(null); setSaveCapture(null); setSaveStatus("idle"); saveStatusRef.current = "idle"; setSaveEnvelope(null);
+    setResultTab("markdown"); setSavedReference(handoff);
   }
 
   useEffect(() => {
-    if (!savedContextHandoff || savedContextHandoff.handoffId <= lastAppliedHandoffId.current) return;
+    if (!savedContextHandoff || savedContextHandoff.handoffId <= lastAppliedHandoffId.current ||
+        saveStatusRef.current === "saving") return;
     lastAppliedHandoffId.current = savedContextHandoff.handoffId;
     applySavedContext(savedContextHandoff);
     onHandoffApplied(savedContextHandoff.handoffId);
-  }, [savedContextHandoff, onHandoffApplied]);
+  }, [savedContextHandoff, onHandoffApplied, saveBlocking]);
 
   function reset(): void {
-    previewController.current?.abort(); runController.current?.abort();
-    previewRequestId.current += 1; runRequestId.current += 1;
+    if (saveStatusRef.current === "saving") return;
+    previewController.current?.abort(); runController.current?.abort(); saveController.current?.abort();
+    previewRequestId.current += 1; runRequestId.current += 1; saveRequestId.current += 1;
     const next = revisionRef.current + 1; revisionRef.current = next; setRevision(next);
     setValues(EMPTY_VALUES); setCompetitors(null); setFeedback(null);
     if (competitorInput.current) competitorInput.current.value = "";
     if (feedbackInput.current) feedbackInput.current.value = "";
     setLocalErrors({}); setPreviewStatus("idle"); setPreviewSuccess(null);
     setPreviewWarnings([]); setPreviewErrors([]); setRunStatus("idle"); setRunErrors([]); setRunWarnings([]);
-    setCompleted(null); setResultTab("markdown"); setSavedReference(null);
+    setCompleted(null); setSaveCapture(null); setSaveStatus("idle"); saveStatusRef.current = "idle"; setSaveEnvelope(null);
+    setResultTab("markdown"); setSavedReference(null);
   }
 
   const currentPreview = previewSuccess?.revision === revision;
@@ -278,31 +336,31 @@ export function CustomAnalysisWorkspace({
           <p>Only saved title and project context were copied. No previous files, preview, evidence, or analysis result was restored. Select a fresh competitor CSV and player-feedback TXT/CSV, then review the current inputs before running analysis.</p>
         </section> : null}
         <div className="form-grid">
-          <label>Title <input aria-invalid={Boolean(localErrors.title || fieldErrors("title").length)} disabled={busy} value={values.title} onChange={(e) => changeValue("title", e.target.value)} /></label>
+          <label>Title <input aria-invalid={Boolean(localErrors.title || fieldErrors("title").length)} disabled={formBusy} value={values.title} onChange={(e) => changeValue("title", e.target.value)} /></label>
           <FieldMessages backend={fieldErrors("title")} local={localErrors.title} />
           {OPTIONAL_FIELDS.map(([field, label]) => <div className="field-group" key={field}>
-            <label>{label}<textarea aria-invalid={Boolean(localErrors[field] || fieldErrors(field).length)} disabled={busy} value={values[field]} onChange={(e) => changeValue(field, e.target.value)} /></label>
+            <label>{label}<textarea aria-invalid={Boolean(localErrors[field] || fieldErrors(field).length)} disabled={formBusy} value={values[field]} onChange={(e) => changeValue(field, e.target.value)} /></label>
             <span className={values[field].length > 500 ? "character-count over" : "character-count"}>{values[field].length}/500</span>
             {field === "platforms" ? <small>Use semicolon-separated values, for example: PC; Nintendo Switch.</small> : null}
             <FieldMessages backend={fieldErrors(field)} local={localErrors[field]} />
           </div>)}
-          <div className="file-field"><label>Competitor CSV<input accept=".csv" disabled={busy} ref={competitorInput} type="file" onChange={(e) => changeFile("competitors", e)} /></label>
+          <div className="file-field"><label>Competitor CSV<input accept=".csv" disabled={formBusy} ref={competitorInput} type="file" onChange={(e) => changeFile("competitors", e)} /></label>
             <small>Required columns: name, genre, platforms, positioning, differentiators, source_label, source_url. Optional: source_type.</small>
-            {competitors ? <div className="file-summary"><span>{safeFilename(competitors)} — {formatFileSize(competitors.size)}</span><button disabled={busy} type="button" onClick={() => removeFile("competitors")}>Remove competitor file</button></div> : null}
+            {competitors ? <div className="file-summary"><span>{safeFilename(competitors)} — {formatFileSize(competitors.size)}</span><button disabled={formBusy} type="button" onClick={() => removeFile("competitors")}>Remove competitor file</button></div> : null}
             <FieldMessages backend={fieldErrors("competitors")} local={localErrors.competitors} /></div>
-          <div className="file-field"><label>Player feedback TXT or CSV<input accept=".txt,.csv" disabled={busy} ref={feedbackInput} type="file" onChange={(e) => changeFile("feedback", e)} /></label>
+          <div className="file-field"><label>Player feedback TXT or CSV<input accept=".txt,.csv" disabled={formBusy} ref={feedbackInput} type="file" onChange={(e) => changeFile("feedback", e)} /></label>
             <small>TXT: &lt;source label&gt;&lt;TAB&gt;&lt;feedback&gt;. CSV requires source_label and feedback; source_url and source_type are optional.</small>
-            {feedback ? <div className="file-summary"><span>{safeFilename(feedback)} — {formatFileSize(feedback.size)}</span><button disabled={busy} type="button" onClick={() => removeFile("feedback")}>Remove feedback file</button></div> : null}
+            {feedback ? <div className="file-summary"><span>{safeFilename(feedback)} — {formatFileSize(feedback.size)}</span><button disabled={formBusy} type="button" onClick={() => removeFile("feedback")}>Remove feedback file</button></div> : null}
             <FieldMessages backend={fieldErrors("feedback")} local={localErrors.feedback} /></div>
         </div>
         <div className="workflow-actions">
-          <button className="primary-button" disabled={busy || previewStatus === "previewing"} type="button" onClick={() => void reviewInputs()}>
+          <button className="primary-button" disabled={formBusy || previewStatus === "previewing"} type="button" onClick={() => void reviewInputs()}>
             {previewStatus === "previewing" ? "Reviewing…" : previewSuccess ? "Review inputs again" : "Review inputs"}</button>
           {previewStatus === "previewing" ? <button type="button" onClick={() => { previewController.current?.abort(); previewRequestId.current += 1; setPreviewStatus(previewSuccess?.revision === revisionRef.current ? "current" : previewSuccess ? "stale" : "idle"); }}>Cancel review</button> : null}
-          <button className="primary-button" disabled={!currentPreview || busy || previewStatus === "previewing"} type="button" onClick={() => void runAnalysis()}>
+          <button className="primary-button" disabled={!currentPreview || formBusy || previewStatus === "previewing"} type="button" onClick={() => void runAnalysis()}>
             {busy ? "Running…" : "Run analysis"}</button>
           {busy ? <button type="button" onClick={() => { runController.current?.abort(); runRequestId.current += 1; setRunStatus("idle"); }}>Cancel run</button> : null}
-          <button type="button" onClick={reset}>Start new analysis</button>
+          <button disabled={saveBlocking} type="button" onClick={reset}>Start new analysis</button>
         </div>
         <p aria-live="polite" className="workflow-status">Preview: {previewStatus}. Run: {runStatus}.</p>
         <EnvelopeMessages errors={previewSplit.operation} label="Custom preview messages" warnings={previewWarnings} />
@@ -310,9 +368,34 @@ export function CustomAnalysisWorkspace({
       </section>
       <div className="custom-results">
         {previewSuccess ? <PreviewPanel data={previewSuccess.data} stale={!currentPreview} /> : <section className="panel empty-state"><span className="pill muted">Review inputs to unlock Run</span></section>}
-        {completed ? <CompletedResultPanel activeTab={resultTab} busy={busy} data={completed.data}
-          errors={[]} identity={{ eyebrow: "Custom analysis", title: completed.title, markdownFilename: "custom-analysis-report.md", jsonFilename: "custom-analysis-export.json", idPrefix: "custom-result" }}
-          onTabChange={setResultTab} warnings={completed.warnings} /> : null}
+        {completed ? <>
+          <CompletedResultPanel activeTab={resultTab} busy={busy} data={completed.data}
+            errors={[]} identity={{ eyebrow: "Custom analysis", title: completed.title, markdownFilename: "custom-analysis-report.md", jsonFilename: "custom-analysis-export.json", idPrefix: "custom-result" }}
+            onTabChange={setResultTab} warnings={completed.warnings} />
+          <section aria-labelledby="save-metadata-heading" className="panel save-panel">
+            <div className="section-heading"><h2 id="save-metadata-heading">Save completed run metadata</h2>
+              <span className={saveStatus === "saved" ? "pill ok" : saveStatus === "failed" ? "pill danger" : "pill muted"}>{saveStatus}</span>
+            </div>
+            <p>This saves title/context, display-safe input labels, input-review facts, and safe run metadata only. Files and generated Markdown/JSON are not retained.</p>
+            <button className="primary-button" disabled={!saveCapture || saveStatus === "saving" || saveStatus === "saved" || busy || previewStatus === "previewing"} type="button" onClick={() => void saveCompletedMetadata()}>
+              {saveStatus === "saving" ? "Saving…" : saveStatus === "failed"
+                ? saveCapture ? "Retry metadata save" : "Metadata unavailable"
+                : saveStatus === "saved" ? "Metadata saved" : "Save metadata record"}
+            </button>
+            {saveStatus === "saving" ? <p aria-live="polite">Metadata save in progress. Editing, reset, and saved-context replacement are temporarily unavailable.</p> : null}
+            {saveStatus === "saved" && saveEnvelope?.data ? <div className="save-success" role="status">
+              <p><strong>Metadata saved.</strong> Project ID: <code>{saveEnvelope.data.project.project_id}</code></p>
+              <ul><li>Files not retained.</li><li>Generated outputs not retained.</li></ul>
+              <p>Refresh Project Records to inspect this record.</p>
+            </div> : null}
+            {saveStatus === "failed" ? <>
+              <p role="alert">{saveCapture
+                ? "Metadata was not saved. The completed result and downloads remain available; retry uses the same capture."
+                : "Metadata cannot be saved because the completed run returned inconsistent safe metadata. The completed result and downloads remain available."}</p>
+              <EnvelopeMessages errors={saveEnvelope?.errors ?? []} label="Metadata save messages" warnings={saveEnvelope?.warnings ?? []} />
+            </> : null}
+          </section>
+        </> : null}
       </div>
     </div>
   </div>;

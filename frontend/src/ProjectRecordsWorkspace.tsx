@@ -74,10 +74,16 @@ function ProjectDetailPanel({ project }: { project: ProjectDetail }) {
 }
 
 interface ProjectRecordsWorkspaceProps {
+  handoffDisabled?: boolean;
+  handoffDisabledReason?: string;
   onRequestContextHandoff?: (project: ProjectDetail) => void;
 }
 
-export function ProjectRecordsWorkspace({ onRequestContextHandoff }: ProjectRecordsWorkspaceProps) {
+export function ProjectRecordsWorkspace({
+  handoffDisabled = false,
+  handoffDisabledReason,
+  onRequestContextHandoff
+}: ProjectRecordsWorkspaceProps) {
   const [listEnvelope, setListEnvelope] = useState<ApiEnvelope<ProjectListData> | null>(null);
   const [detailEnvelope, setDetailEnvelope] = useState<ApiEnvelope<ProjectShowData> | null>(null);
   const [deleteEnvelope, setDeleteEnvelope] = useState<ApiEnvelope<ProjectDeleteData> | null>(null);
@@ -186,7 +192,8 @@ export function ProjectRecordsWorkspace({ onRequestContextHandoff }: ProjectReco
       {guardedProject && onRequestContextHandoff && !deleting ? <section aria-labelledby="project-handoff-heading" className="handoff-panel">
         <h3 id="project-handoff-heading">Continue with fresh files</h3>
         <p>Copy only this record's display-safe title and project context into a new editable Custom Analysis draft.</p>
-        <button className="primary-button" id="project-context-handoff-trigger" onClick={() => onRequestContextHandoff(guardedProject)} type="button">Use context in Custom Analysis</button>
+        <button className="primary-button" disabled={handoffDisabled} id="project-context-handoff-trigger" onClick={() => onRequestContextHandoff(guardedProject)} type="button">Use context in Custom Analysis</button>
+        {handoffDisabled && handoffDisabledReason ? <p className="boundary-note" role="status">{handoffDisabledReason}</p> : null}
       </section> : null}
       {guardedProject ? <section aria-labelledby="delete-project-heading" className="delete-panel"><h3 id="delete-project-heading">Delete metadata record</h3>
         <p>This removes only storage-owned project and run metadata. Original input files are not deleted.</p>

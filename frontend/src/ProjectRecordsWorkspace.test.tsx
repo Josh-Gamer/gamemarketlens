@@ -95,6 +95,19 @@ describe("Project Records workspace", () => {
     }
   });
 
+  it("disables saved-context handoff while another metadata save is pending", async () => {
+    installHappyFetch(); const onHandoff = vi.fn();
+    render(<ProjectRecordsWorkspace handoffDisabled handoffDisabledReason="Finish the metadata save first."
+      onRequestContextHandoff={onHandoff} />);
+    fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
+    await screen.findByRole("heading", { name: "Project Alpha" });
+    const handoff = screen.getByRole("button", { name: "Use context in Custom Analysis" });
+    expect(handoff).toBeDisabled();
+    expect(screen.getByText("Finish the metadata save first.")).toBeInTheDocument();
+    fireEvent.click(handoff);
+    expect(onHandoff).not.toHaveBeenCalled();
+  });
+
   it("renders the older-record not-stored fallback", async () => {
     installHappyFetch(false);
     render(<ProjectRecordsWorkspace />);

@@ -125,6 +125,21 @@ preview/result/download state, and requires fresh files plus a new current
 preview. It neither restores saved inputs/output nor adds a field to the existing
 eight-field multipart request.
 
+## Post-C11B React completed-run metadata save implementation note
+
+The post-C11B slice adds exactly `POST /api/projects` and keeps the two Custom
+multipart contracts unchanged. React freezes one capture per successful Custom
+run from the reviewed request, leaf display labels, input-review facts, and safe
+run trace, then submits only that strict JSON metadata. The backend derives
+stable project/run IDs from the capture UUID and constructs the internal
+references.
+
+Exact replay is idempotent; mismatched replay conflicts safely. Atomic
+create-with-run publication leaves no visible empty project, orphan run, or
+manifest pointing at a missing run. Save pending blocks Custom mutation and C11B
+handoff replacement; failure retains the immutable capture, result, and current
+downloads for retry.
+
 ## Current runtime baseline to preserve
 
 The current implemented baseline remains:
@@ -149,6 +164,8 @@ The current implemented baseline remains:
   the React Project Records list/show/delete mode with strict safe views.
 - Phase 4C-C11B adds the frontend-only guarded saved-context handoff, complete
   Custom reset, and mandatory fresh-file/current-preview rerun gate.
+- The post-C11B slice adds the ninth local operation and one explicit React
+  completed-run metadata save with idempotent, no-orphan create semantics.
 - Mock default; optional OpenAI competitor-summary only.
 - Markdown/JSON export schema `3c.3`.
 - Structured `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
@@ -172,11 +189,12 @@ The current implemented baseline remains:
 ## Product goal and user-facing purpose
 
 C9/C10B make Examples and fresh-file Custom Analysis focused React workspaces.
-C11A adds bounded metadata continuity: users can list/show/delete existing local
-project records without giving the browser a root or creating a second storage
-implementation. It deliberately stops before save/create, restore, or rerun.
+C11A adds bounded metadata continuity through list/show/delete, and C11B adds
+display-safe context handoff. The post-C11B slice closes the loop with one
+create-new metadata capture from a successful completed run, without exposing a
+root, saved files, or generated outputs.
 
-The eight-operation Python wrapper keeps delivery concerns separate from domain
+The nine-operation Python wrapper keeps delivery concerns separate from domain
 and storage behavior by reusing shared analysis services and
 `ProjectPersistenceService`. React remains a thin typed consumer. Citation
 validation, mock-default behavior, public JSON `3c.3`, accepted evidence, and
@@ -184,12 +202,13 @@ analysis output stay unchanged.
 
 ## Explicit non-goals and approval boundary
 
-C11A is the bounded list/show/delete exception after C8-C10B; the broader items
-below remain out of scope:
+The post-C11B create-new metadata capture is the only approved widening after
+C11A/C11B; the broader items below remain out of scope:
 
-- Backend/API runtime behavior beyond the eight current operations.
-- React record create/save, context restore, or C6 saved-record re-link/rerun.
-- C11B, C12, or C13 implementation.
+- Backend/API runtime behavior beyond the nine current operations.
+- Arbitrary React project editing, saved-file restore, or automatic saved-record
+  re-link/rerun.
+- C12 or C13 implementation.
 - Docker, auth, deployment, background jobs, or queues.
 - Production routes, broader status-code mapping, or framework-specific request
   handling beyond the local wrapper.
@@ -212,9 +231,10 @@ coverage.
 
 ## Implemented and future React + TypeScript user flows
 
-C9-C11B now implement the Examples, Custom, Project Records, and bounded
-saved-context handoff subsets below. Future React work, if separately approved,
-should keep UI state separated by purpose:
+C9 through the post-C11B slice now implement Examples, Custom, Project Records,
+bounded saved-context handoff, and completed-run metadata save subsets below.
+Future React work, if separately approved, should keep UI state separated by
+purpose:
 
 - Example pack selector: lists checked-in examples and lets the user select a
   fixture-backed run path.
@@ -233,6 +253,9 @@ should keep UI state separated by purpose:
 - C11B saved-context handoff: copies approved title/context from the guarded
   current detail, shows compact historical review facts, clears current Files and
   analysis state, and requires fresh uploads plus a new preview before rerun.
+- Completed-run metadata save: freezes safe metadata at successful-run time,
+  blocks duplicate/pending mutation, and retains result/downloads across safe
+  failure or success without storing the outputs.
 - Export/download actions: downloads the current Markdown/JSON outputs without
   implying generated snapshot retention.
 - Error banner / field error display: presents safe user-facing errors without
@@ -254,6 +277,7 @@ HTTP methods.
 | Example run | Run a selected checked-in example pack. | Existing sample/custom analysis service path through example registry routing. | Example selection plus export preference signals. | Return completed analysis data, rendered outputs, safe run metadata, and safe warnings/errors. | Implemented in Phase 4C-C8 as local MVP `POST /api/examples/{example_id}/run` and consumed by the C9 React shell; uses mock-default behavior and the shared service; no second analysis path. |
 | Custom input preview | Recognize custom competitor CSV and feedback TXT/CSV before analysis. | Existing custom input preview and ingestion helpers. | Fresh uploaded file data plus optional project context. | Return factual display-safe input review facts and field-level errors. | Implemented in Phase 4C-C10A as local backend-only `POST /api/custom/preview`; must not call a provider, write report files, save records, retain uploads, or treat preview facts as evidence. |
 | Custom analysis with file upload | Run a completed Custom analysis from fresh files. | Existing `run_custom_analysis()` service path. | Fresh competitor and feedback files plus title/context. | Return validated analysis result, Markdown/JSON output strings, safe trace metadata, and safe diagnostics. | Implemented in Phase 4C-C10A as local backend-only `POST /api/custom/run`; preserves citation validation, mock default, JSON schema `3c.3`, and public export shape. |
+| Completed-run metadata create | Save one new metadata-only record after a successful React Custom run. | `ProjectPersistenceService`. | Frozen title/context, display-safe labels, review facts, safe run metadata, and capture UUID only. | Return a display-safe project summary with created/replay flags. | Implemented post-C11B as strict JSON `POST /api/projects`; idempotent and atomic; no raw inputs, outputs, paths, root, or internal references in the public contract. |
 | Project records list/show/delete | Manage local display-safe metadata records. | `ProjectPersistenceService`. | Explicit storage-root selection and record identifiers managed by storage. | Return display-safe record summaries/details or deletion confirmation with safe errors. | Must not expose raw inputs, full paths, raw excerpts, generated snapshots, or analysis input from saved metadata. |
 | Frontend saved-context handoff | Let users start a fresh-file run from saved display-safe context. | Already loaded guarded `ProjectDetail` plus existing Custom state. | No new backend payload; handoff is a typed local event. | No new response; Custom resets locally before ordinary preview/run requests. | Implemented in C11B without a backend operation; fresh competitor CSV and feedback TXT/CSV plus a new preview remain mandatory, and saved metadata remains display-only. |
 | Markdown/JSON export/download | Let users download the current generated outputs. | Existing report renderer and JSON export assembly returned by analysis service. | Current completed analysis result reference in active interaction state. | Return downloadable Markdown/JSON output generated from the current result. | Must not imply durable generated snapshot retention unless separately approved. |
@@ -267,6 +291,7 @@ Future contracts should describe payload categories before schemas:
 - Fresh-upload payloads for preview and custom analysis.
 - Context payloads for user-supplied title, target market, platform, genre,
   audience, and business question values.
+- Frozen metadata-capture payloads for one completed-run project create.
 - Record-reference payloads for display-safe local project metadata operations.
 - Export payloads for the current completed result.
 - Safe-diagnostic payloads for user-facing errors and recovery guidance.
@@ -351,7 +376,7 @@ the next analysis.
 | Item | Retained? | Can retained data be analysis input? | Contract note |
 | --- | --- | --- | --- |
 | Display-safe project context | Yes, in local metadata records when explicitly saved. | No. | May prefill user-editable fields for re-link / re-upload, but fresh analysis uses current submitted context and files. |
-| Local metadata records | Yes, under an explicit local storage root. | No. | Records support list/show/delete and display-safe continuity only. |
+| Local metadata records | Yes, under an explicit local storage root. | No. | Records support strict completed-run metadata create, list/show/delete, and display-safe continuity only. |
 | Compact C5 input review metadata | Yes, when saved with a completed Custom record. | No. | Display-only facts; not evidence, scoring, or analysis input. |
 | Raw uploaded bytes beyond active operation | No. | No. | Fresh uploads can be used for the active preview/analysis operation only. |
 | Raw competitor rows | No. | No. | Normalized current-run records become accepted evidence only through the existing ingestion path. |
@@ -413,15 +438,15 @@ These are candidates only and approve nothing by themselves:
 | Backend wrapper spike over existing service | High-risk runtime | Phase 4C-C8 now proves this narrowly for examples catalogue and checked-in example runs. | Further backend wrapper scope still requires separate approval; no source connectors, no provider expansion, no schema change. |
 | React mock-client prototype using static fixtures | Low-to-medium, depending on scope | Lets UI state separation be evaluated before backend runtime. | Static fixtures only; no live backend, no analysis duplication. |
 | Backend runtime contract tests | Medium-to-high, depending on whether runtime exists | Proves wrapper behavior and privacy/error boundaries. | Requires approved backend runtime scope or fixture-only contract harness. |
-| Later broader FastAPI/API implementation | High-risk runtime | Could extend beyond the C11A eight-operation local wrapper. | Requires separate approval for new routes, contracts, retention, deployment implications, and tests. |
+| Later broader FastAPI/API implementation | High-risk runtime | Could extend beyond the post-C11B nine-operation local wrapper. | Requires separate approval for new routes, contracts, retention, deployment implications, and tests. |
 | Later generated snapshot retention | Medium-risk runtime | Could support durable downloads/history. | Requires separate retention, privacy, storage, and export lifecycle approval. |
 | Later source connector/source intake runtime | High-risk runtime | Could move toward real research-agent behavior. | Requires separate compliance, source mapping, evidence, storage, and testing approval. |
 
 C7 itself was docs-only high-risk-boundary planning. C8-C10B implement Examples
-and Custom Analysis; C11A adds the bounded project metadata list/show/delete
-surface; C11B adds the frontend-only saved-context handoff. Backend/API runtime
-beyond the eight current operations remains high-risk. React work beyond C11B
-ranges from medium risk for deeper continuity to high risk when it requires new
+and Custom Analysis; C11A adds project metadata list/show/delete; C11B adds
+saved-context handoff; and the post-C11B slice adds strict completed-run metadata
+create. Backend/API runtime beyond the nine current operations remains high-risk.
+Deeper React continuity ranges from medium risk to high risk when it requires new
 retention or backend contracts. Generated snapshots remain medium-risk;
 connectors, URL fetching, and crawlers remain high-risk runtime.
 
@@ -446,6 +471,5 @@ connectors, URL fetching, and crawlers remain high-risk runtime.
   metadata from unretained raw inputs, full paths, generated snapshots, secrets,
   and source-candidate state.
 - Candidate next paths are framed as options requiring separate approval.
-- Authority docs and planning indexes distinguish the implemented C8-C11B
-  eight-operation/three-mode baseline from broader unapproved backend and React
-  behavior.
+- Authority docs distinguish the implemented post-C11B nine-operation/
+  three-mode baseline from broader unapproved backend and React behavior.

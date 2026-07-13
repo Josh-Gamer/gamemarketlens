@@ -20,6 +20,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import Response
 
 from game_market_intel.api.project_records import (
+    ProjectCreateRequest,
+    create_project_data,
     delete_project_data,
     list_projects_data,
     show_project_data,
@@ -42,7 +44,10 @@ from game_market_intel.services.analysis import (
     AnalysisPipelineError,
     run_custom_analysis,
 )
-from game_market_intel.services.projects import ProjectPersistenceService
+from game_market_intel.services.projects import (
+    ProjectCaptureConflictError,
+    ProjectPersistenceService,
+)
 from game_market_intel.storage import (
     StorageNotFoundError,
     StorageValidationError,
@@ -51,6 +56,7 @@ from game_market_intel.storage import (
 )
 
 _CUSTOM_PATHS = frozenset({"/api/custom/preview", "/api/custom/run"})
+_PROJECT_CREATE_PATH = "/api/projects"
 _MULTIPART_BODY_PARSE_DETAIL = "There was an error parsing the body"
 _CUSTOM_FIELDS = frozenset(
     {
@@ -490,13 +496,18 @@ def _project_record_error_response(
     | StorageVersionError
     | StorageWriteError,
     *,
+    action: Literal["read", "create", "delete"] = "read",
     field: str | None = None,
 ) -> JSONResponse:
     if isinstance(error, StorageNotFoundError):
         message = "The requested project record was not found."
         status_code = 404
     elif isinstance(error, StorageWriteError):
-        message = "The project record could not be deleted safely."
+        message = (
+            "The project metadata could not be saved safely."
+            if action == "create"
+            else "The project record could not be deleted safely."
+        )
         status_code = 500
     else:
         message = "The requested project record is invalid or unsupported."
@@ -524,6 +535,14 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         request: Request,
         exc: RequestValidationError,
     ) -> Response:
+        if request.method == "POST" and request.url.path == _PROJECT_CREATE_PATH:
+            return _json_response(
+                _error(
+                    "project_record",
+                    "The project metadata request could not be validated.",
+                ),
+                status_code=422,
+            )
         if request.method != "POST" or request.url.path not in _CUSTOM_PATHS:
             return await request_validation_exception_handler(request, exc)
         field = _framework_upload_field(exc)
@@ -589,6 +608,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
                     "example_run",
                     "custom_preview",
                     "custom_run",
+                    "project_create",
                     "project_list",
                     "project_show",
                     "project_delete",
@@ -605,6 +625,32 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
                 ]
             }
         )
+
+    @backend.post("/api/projects", response_model=ApiEnvelope)
+    def create_project(
+        request: ProjectCreateRequest,
+    ) -> JSONResponse | ApiEnvelope:
+        try:
+            service = _configured_project_service(runtime_settings)
+            return _success(create_project_data(service, request))
+        except _ApiRequestError as exc:
+            return _api_request_error_response(exc)
+        except ProjectCaptureConflictError:
+            return _json_response(
+                _error(
+                    "project_record",
+                    "The capture ID conflicts with different project metadata.",
+                    field="capture_id",
+                ),
+                status_code=409,
+            )
+        except (
+            StorageNotFoundError,
+            StorageValidationError,
+            StorageVersionError,
+            StorageWriteError,
+        ) as exc:
+            return _project_record_error_response(exc, action="create")
 
     @backend.get("/api/projects", response_model=ApiEnvelope)
     def list_projects() -> JSONResponse | ApiEnvelope:

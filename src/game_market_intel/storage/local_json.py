@@ -8,7 +8,7 @@ import re
 import shutil
 import uuid
 from datetime import UTC, datetime
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 from pydantic import ValidationError
@@ -27,6 +27,44 @@ from game_market_intel.storage.models import (
 )
 
 _STORAGE_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
+_WINDOWS_EXTENDED_PATH_PREFIX = "\\\\?\\"
+_WINDOWS_EXTENDED_UNC_PREFIX = "\\\\?\\UNC\\"
+_WINDOWS_UNSUPPORTED_PATH_PREFIXES = ("\\\\.\\", "\\??\\", "\\Device\\")
+
+
+def _windows_path_for_containment(path: PureWindowsPath) -> PureWindowsPath:
+    """Normalize only equivalent Windows namespace forms for comparison."""
+
+    path_text = str(path)
+    folded_path = path_text.casefold()
+    if folded_path.startswith(_WINDOWS_EXTENDED_UNC_PREFIX.casefold()):
+        return PureWindowsPath("\\\\" + path_text[len(_WINDOWS_EXTENDED_UNC_PREFIX) :])
+    if folded_path.startswith(_WINDOWS_EXTENDED_PATH_PREFIX.casefold()):
+        ordinary_path = path_text[len(_WINDOWS_EXTENDED_PATH_PREFIX) :]
+        if (
+            len(ordinary_path) >= 3
+            and ordinary_path[0].isascii()
+            and ordinary_path[0].isalpha()
+            and ordinary_path[1] == ":"
+            and ordinary_path[2] in {"\\", "/"}
+        ):
+            return PureWindowsPath(ordinary_path)
+        raise ValueError("Unsupported Windows path namespace.")
+    if any(
+        folded_path.startswith(prefix.casefold())
+        for prefix in _WINDOWS_UNSUPPORTED_PATH_PREFIXES
+    ):
+        raise ValueError("Unsupported Windows path namespace.")
+    return path
+
+
+def _relative_windows_path_for_containment(
+    candidate: PureWindowsPath,
+    root: PureWindowsPath,
+) -> PureWindowsPath:
+    return _windows_path_for_containment(candidate).relative_to(
+        _windows_path_for_containment(root)
+    )
 
 
 class LocalJsonStorage:
@@ -46,6 +84,73 @@ class LocalJsonStorage:
             )
         self._atomic_write(manifest_path, manifest)
         return self.read_project(project_id)
+
+    def create_project_with_run(
+        self,
+        manifest: ProjectManifest,
+        run_record: RunRecord,
+    ) -> tuple[ProjectManifest, RunRecord]:
+        """Publish one complete project/run pair from a private staging directory."""
+
+        project_id = self._validate_storage_id(manifest.project_id, "Project")
+        run_id = self._validate_storage_id(run_record.run_id, "Run")
+        if run_record.project_id != project_id:
+            raise StorageValidationError(
+                "Completed run metadata belongs to a different project."
+            )
+        if manifest.runs != (run_id,):
+            raise StorageValidationError(
+                "Completed project metadata must reference exactly its one run."
+            )
+        reference_ids = {
+            reference.reference_id for reference in manifest.input_references
+        }
+        if set(run_record.input_reference_ids) != reference_ids:
+            raise StorageValidationError(
+                "Completed run metadata must reference exactly the project inputs."
+            )
+
+        project_dir = self._project_dir(project_id)
+        transaction_root = self._ensure_under_root(self._root / ".transactions")
+        staging_dir = self._ensure_under_root(
+            transaction_root / f".{project_id}.{uuid.uuid4().hex}.tmp"
+        )
+        if project_dir.exists():
+            raise StorageValidationError(
+                f"Project '{project_id}' already exists; replay it through the service."
+            )
+        try:
+            self._projects_root.mkdir(parents=True, exist_ok=True)
+            transaction_root.mkdir(parents=True, exist_ok=True)
+            self._atomic_write(
+                staging_dir / "runs" / f"{run_id}.json",
+                run_record,
+            )
+            self._atomic_write(staging_dir / "manifest.json", manifest)
+            if project_dir.exists():
+                raise StorageValidationError(
+                    f"Project '{project_id}' already exists; replay it through "
+                    "the service."
+                )
+            staging_dir.replace(project_dir)
+        except StorageValidationError:
+            shutil.rmtree(staging_dir, ignore_errors=True)
+            raise
+        except StorageWriteError:
+            shutil.rmtree(staging_dir, ignore_errors=True)
+            raise
+        except OSError as exc:
+            shutil.rmtree(staging_dir, ignore_errors=True)
+            raise StorageWriteError(
+                "Could not create the completed project record; check storage "
+                "permissions and retry."
+            ) from exc
+        finally:
+            try:
+                transaction_root.rmdir()
+            except OSError:
+                pass
+        return self.read_project(project_id), self.read_run(project_id, run_id)
 
     def read_project(self, project_id: str) -> ProjectManifest:
         project_id = self._validate_storage_id(project_id, "Project")
@@ -202,8 +307,15 @@ class LocalJsonStorage:
 
     def _ensure_under_root(self, path: Path) -> Path:
         resolved = path.resolve(strict=False)
+        resolved_root = self._root.resolve(strict=False)
         try:
-            resolved.relative_to(self._root)
+            if os.name == "nt":
+                _relative_windows_path_for_containment(
+                    PureWindowsPath(resolved),
+                    PureWindowsPath(resolved_root),
+                )
+            else:
+                resolved.relative_to(resolved_root)
         except ValueError as exc:
             raise StorageValidationError(
                 "Storage path escaped the approved root; check the storage "

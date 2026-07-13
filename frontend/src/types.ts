@@ -67,6 +67,17 @@ export interface CustomRunData extends CompletedRunData {
   operation: "custom_run";
 }
 
+export interface SafeAnalysisTraceMetadata {
+  generated_at: string;
+  provider: "mock" | "openai";
+  model: string;
+  prompt_version: string;
+  feedback_analyzer_version: string;
+  opportunity_risk_analyzer_version: string;
+  recommendation_candidate_analyzer_version: string;
+  executive_snapshot_analyzer_version: string;
+}
+
 export interface SourceLabelCoverage {
   present_count: number;
   total_count: number;
@@ -146,6 +157,7 @@ export interface SavedProjectContextHandoff {
 export interface CustomWorkspaceStateDescriptor {
   hasContent: boolean;
   busy: boolean;
+  saveBlocking: boolean;
 }
 
 export interface CustomRequestSnapshot {
@@ -197,6 +209,39 @@ export interface ProjectInputReviewMetadata {
   feedback_source_label_coverage: SourceLabelCoverage;
   supplied_project_context_fields: string[];
   missing_project_context_fields: string[];
+}
+
+export interface ProjectCreateContext {
+  target_market?: string;
+  platforms: string[];
+  genre?: string;
+  audience?: string;
+  business_question?: string;
+}
+
+export interface ProjectCreateRunMetadata {
+  provider_mode: "offline" | "online";
+  public_json_schema_version: "3c.3";
+  safe_analysis_trace: SafeAnalysisTraceMetadata;
+}
+
+export interface ProjectCreateRequest {
+  capture_id: string;
+  title: string;
+  context: ProjectCreateContext;
+  competitor_display_label: string;
+  feedback_display_label: string;
+  feedback_kind: "feedback_txt" | "feedback_csv";
+  input_review_metadata: ProjectInputReviewMetadata;
+  run_metadata: ProjectCreateRunMetadata;
+}
+
+export interface ProjectCreateData {
+  operation: "project_create";
+  project: ProjectSummary;
+  created: boolean;
+  idempotent_replay: boolean;
+  retention: "metadata_only";
 }
 
 export interface ProjectRunRecord {

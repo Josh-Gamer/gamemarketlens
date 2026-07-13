@@ -22,12 +22,12 @@ analysis signals, validates citations, and exports inspectable Markdown plus
 public JSON schema `3c.3`.
 
 The React Examples, Custom Analysis, and Project Records workspace supports
-checked-in Examples, fresh-file Custom preview/run, display-safe metadata
-list/show/delete, and an explicit saved-context handoff into a new Custom draft.
-The backend still owns File content, analysis, and the startup-configured project
-root. React cannot save/create records, recover saved files/outputs, run
-automatically from saved metadata, expose paths, or retain raw inputs/generated
-snapshots.
+checked-in Examples, fresh-file Custom preview/run, explicit completed-run
+metadata save, display-safe metadata list/show/delete, and a saved-context
+handoff into a new Custom draft. The backend still owns File content, analysis,
+and the startup-configured project root. React cannot edit arbitrary records,
+recover saved files/outputs, run automatically from saved metadata, expose
+paths, or retain raw inputs/generated snapshots.
 
 Mock remains default. Optional OpenAI is explicitly configured and limited to
 competitor-summary generation. Player themes, opportunities/risks,
@@ -63,8 +63,8 @@ criteria, review, testing, and delivery decisions remained developer-controlled.
 - the modular monolith keeps domain logic independent of delivery layers;
 - Streamlit, CLI, local FastAPI, and React reuse shared services;
 - React never duplicates analysis or reads browser File contents;
-- C11A adds only three project metadata operations and reuses the persistence
-  service;
+- the ninth operation adds strict, idempotent metadata capture through the
+  existing persistence service, with no visible partial record;
 - optional OpenAI is narrow, typed, structured, and competitor-summary only;
 - deterministic analyzers remain provider-independent;
 - local records are explicit-root and metadata-only;
@@ -85,16 +85,16 @@ would add operational surface without improving the bounded workflow.
 without credentials, cost, or provider availability. Optional OpenAI proves the
 adapter boundary without controlling the entire analysis.
 
-**Metadata continuity over raw retention.** Streamlit/CLI local records improve
-continuity without copying uploads or retaining report snapshots. Streamlit and
-React can copy saved display-safe context into a new draft, but both require
-fresh files and a new review before rerun. React does not recover saved files,
-preview, evidence, outputs, or history; CLI saved-record rerun remains
-unavailable.
+**Metadata continuity over raw retention.** Streamlit/CLI local records and the
+React completed-run save improve continuity without copying uploads or retaining
+report snapshots. Streamlit and React can copy saved display-safe context into a
+new draft, but both require fresh files and a new review before rerun. React
+does not recover saved files, preview, evidence, outputs, or history; CLI
+saved-record rerun remains unavailable.
 
-**Local wrapper over production platform.** Eight current backend operations
-prove thin HTTP/React delivery for analysis plus bounded metadata continuity.
-Auth, deployment, broader APIs, generated clients, history, and multi-user
+**Local wrapper over production platform.** Nine current backend operations prove
+thin HTTP/React delivery for analysis plus bounded metadata continuity. Auth,
+deployment, broader APIs, generated clients, history, and multi-user
 infrastructure remain outside scope.
 
 ## Interview answer map
@@ -104,13 +104,14 @@ infrastructure remain outside scope.
 - **Why is it not a chatbot wrapper?** Structured inputs, typed contracts,
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.
-- **What does React support now?** Examples, fresh-file Custom preview/run, and
-  display-safe Project Records list/show/delete with explicit confirmation.
+- **What does React support now?** Examples, fresh-file Custom preview/run,
+  completed-run metadata save, and display-safe Project Records
+  list/show/delete with explicit confirmation.
 - **Where is File content read?** In the backend; browser code reads metadata
   only.
 - **What persists?** Optional explicit-root metadata-only records written by
-  Streamlit/CLI and safely viewed/deleted through backend/React, never raw inputs
-  or generated snapshots.
+  Streamlit/CLI or a completed React run, never raw inputs or generated
+  snapshots.
 - **What does OpenAI do?** Optional competitor-summary generation only.
 - **What is accepted evidence?** Normalized current-run `cmp-*` and `fb-*`
   records, not preview facts, saved metadata, or source candidates.
@@ -151,18 +152,18 @@ not connector output, verification, ranking, or credibility scoring.
 ### What do FastAPI and React prove?
 
 The local FastAPI wrapper proves that a thin HTTP delivery layer can expose five
-analysis operations plus three metadata-only project operations without a
-second persistence implementation. The project root exists only in backend
-startup configuration, and explicit display models prevent internal storage
-records from becoming public payloads.
+analysis operations plus four metadata-only project operations without a second
+persistence implementation. The project root exists only in backend startup
+configuration, and explicit display models prevent internal storage records
+from becoming public payloads.
 
 React proves that a typed local UI can keep Examples, Custom Analysis, and
-Project Records state separate. Custom still owns fresh multipart files and
-preview staleness; App coordinates only the typed one-time handoff and overwrite
-confirmation. Project Records lists/shows/deletes safe metadata and can copy
-approved title/context into a reset draft. It adds no save/create, saved-file
-recovery, automatic rerun, raw retention, snapshots, history, or browser-selected
-path.
+Project Records state separate. Custom owns fresh multipart files, preview
+staleness, and one frozen completed-run metadata capture; App coordinates only
+the typed one-time handoff and overwrite confirmation. Project Records
+lists/shows/deletes safe metadata and can copy approved title/context into a
+reset draft. The product adds no arbitrary project editing, saved-file recovery,
+automatic rerun, raw retention, snapshots, history, or browser-selected path.
 
 ### Are recommendation candidates or the executive snapshot business strategy?
 

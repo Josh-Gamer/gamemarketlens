@@ -74,19 +74,19 @@ Current user-facing behavior supports:
 - Mock-default provider behavior and optional OpenAI behavior limited to
   competitor-summary generation.
 
-Current user-facing behavior includes two narrow persistence metadata surfaces
-added after this C0 planning slice. CLI C2: `custom --save-project
---project-storage-root <path>` stores display-safe project/run metadata for
-completed custom runs, and `projects list`, `projects show`, and `projects
-delete` inspect or remove those records with the same explicit root. Streamlit
-C1: Custom upload mode shows an optional local project records panel that can
-save a completed run, list saved records, view display-safe details, and delete
-a storage-owned project record under an explicit root. Phase 4C-C2 aligns their
-wording around completed custom runs, display-safe metadata, reference-only
-input metadata, no raw input copying, no generated Markdown/JSON snapshots, and
-no load/rerun behavior. The app does not load or rerun saved projects, maintain
-generated export snapshots, copy raw input files, or expose B1/B2 storage
-records as report or public JSON fields.
+Current user-facing behavior includes three narrow persistence metadata surfaces
+added after this C0 planning slice. CLI C2 stores completed Custom metadata and
+provides explicit-root list/show/delete. Streamlit C1 provides completed-run
+save/list/view/delete under an explicit root. The post-C11B React slice sends
+one frozen completed-run metadata capture through strict JSON
+`POST /api/projects`; the backend root remains startup-only and Project Records
+handles later list/show/handoff/delete.
+
+All three surfaces align on completed Custom runs, display-safe metadata,
+reference-only inputs, no raw input copying, no full paths, no generated
+Markdown/JSON snapshots, and no automatic load/rerun. Exact React capture replay
+is idempotent, and atomic create-with-run publication prevents visible partial
+records. Saved storage data is not exposed as report or public JSON fields.
 
 `source_register` remains supplied-source metadata grouping, not scoring.
 `evidence_audit` remains citation coverage, not diagnostics or readiness
@@ -315,26 +315,25 @@ the same branch. At minimum, review:
 - `docs/sample_report.md` if report output changes.
 
 Documentation must keep current behavior separate from future behavior. It may
-describe the Phase 4B-C2 CLI opt-in custom-run save and `projects`
-list/show/delete behavior, the Phase 4C-C1 Streamlit Custom upload
-save/list/view/delete metadata panel, and the Phase 4C-C2 local-records wording
-and test hardening, but must not say Streamlit can load/rerun projects, that CLI
-load/rerun exists, that durable generated snapshots are retained, that raw
-inputs are copied, or that public JSON schema changed.
+describe CLI opt-in save/list/show/delete, the Streamlit Custom metadata panel,
+and the post-C11B React completed-run metadata create plus Project Records
+list/show/handoff/delete. It must not say any surface restores saved files,
+automatically reruns, retains generated snapshots, copies raw inputs, exposes
+full paths/root/internal references, or changes public JSON schema.
 
 ## Approval decision
 
 Original C0 decision: `Accept for UX contract planning only`.
 
-Phase 4B-C0 remains planning context for Streamlit or CLI local project
-persistence UX. Phase 4B-C2 and Phase 4C-C1 are the separately approved
-implemented subsets. Phase 4C-C2 is a separately approved hardening pass over
-those subsets. C1 approves only Streamlit Custom upload save/list/view/delete
-metadata, and C2 hardening approves only wording/test alignment; neither
-approves load/rerun, generated snapshots, copied raw inputs, backend/API
-behavior, or schema changes.
+Phase 4B-C2, Phase 4C-C1/C2, C11A/C11B, and the post-C11B slice are separately
+approved bounded implementations. The latest widening is only create-new
+metadata capture from one successful React Custom run through the ninth local
+operation. It does not approve arbitrary project editing, automatic load/rerun,
+generated snapshots, copied raw inputs, broader backend/API behavior, or schema
+changes.
 
-Future persistence beyond C1/C2 requires separate explicit approval with:
+Future persistence beyond the current bounded surfaces requires separate
+explicit approval with:
 
 - Bounded runtime scope.
 - Offline tests.

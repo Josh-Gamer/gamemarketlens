@@ -120,6 +120,19 @@ successful current preview before the unchanged `POST /api/custom/run` path.
 Saved review metadata remains historical display only and never becomes
 validation, preview gating, multipart data, accepted evidence, or analysis input.
 
+## Post-C11B React completed-run metadata save implementation note
+
+The post-C11B slice adds exactly `POST /api/projects` as the ninth local
+operation. It accepts one strict JSON capture from a successful React Custom run
+and reuses `ProjectPersistenceService` to create one new manifest and one run.
+The capture is idempotent by client UUID, rejects mismatched replay, and is
+published atomically so a failed write leaves no visible partial record.
+
+The request contains only title/context, display-safe input labels, C5 review
+facts, and safe run metadata. The backend constructs fixed internal references.
+Neither request, response, nor stored record retains raw inputs, full paths,
+generated outputs, public export bodies, evidence, or provider responses.
+
 ## Current runtime baseline
 
 The current runtime remains bounded, offline, and manually supplied:
@@ -149,13 +162,16 @@ The current runtime remains bounded, offline, and manually supplied:
   the React list/show/delete workspace over the existing persistence service.
 - Phase 4C-C11B adds frontend-only guarded context handoff into a reset Custom
   draft with fresh-file and new-preview requirements.
+- The post-C11B slice adds the strict metadata-only project create operation and
+  explicit React completed-run save.
 
-The runtime still includes exactly eight local operations. React Project Records
-can list/show/delete and hand off approved display-safe context, but there is no
-source collection, connector, crawler, URL fetching/validation,
-freshness/scoring, record save/create, saved-file recovery, automatic rerun,
-durable run history, generated snapshot, provider/model/key UI, backend/API
-behavior beyond the eight current operations, deployment, or schema change.
+The runtime includes exactly nine local operations. React can save one frozen
+completed-run metadata capture, then list/show/delete it or hand off approved
+display-safe context. There is no source collection, connector, crawler, URL
+fetching/validation, freshness/scoring, arbitrary project editing, saved-file
+recovery, automatic rerun, durable run history, generated snapshot,
+provider/model/key UI, backend/API behavior beyond the nine current operations,
+deployment, or schema change.
 
 ## Relationship to existing planning docs
 
@@ -167,12 +183,12 @@ wrapper question only.
 [`docs/backend_api_react_contract_boundary_planning.md`](backend_api_react_contract_boundary_planning.md)
 continues this planning line for Phase 4C-C7 by clarifying future React +
 TypeScript frontend and Python backend wrapper concepts. The implemented line
-now includes C8/C9 Examples, C10A/C10A.1/C10B Custom, and C11A Project Records.
-C11A adds only three backend-configured metadata operations and their React
-consumer while preserving earlier Example/Custom contracts. React record
-save/create, C6 re-link/rerun, history, generated clients/snapshots, deployment,
-source connectors, provider/model/key configuration, and backend/API behavior
-beyond the current eight remain unapproved.
+now includes C8/C9 Examples, C10A/C10A.1/C10B Custom, C11A Project Records,
+C11B context handoff, and the post-C11B completed-run metadata save. Arbitrary
+project editing, C6 automatic re-link/rerun, history, generated
+clients/snapshots, deployment, source connectors, provider/model/key
+configuration, and backend/API behavior beyond the current nine remain
+unapproved.
 
 It follows Option D from
 [`docs/post_c3_persistence_productization_decision.md`](post_c3_persistence_productization_decision.md)
@@ -200,15 +216,15 @@ The shared service boundary remains responsible for:
 - Markdown report rendering;
 - JSON export assembly.
 
-Streamlit, CLI, the eight-operation local FastAPI wrapper, and the React
-three-mode workspace are delivery layers. C11A project operations reuse the
-existing persistence facade; future clients must not bypass citation validation,
+Streamlit, CLI, the nine-operation local FastAPI wrapper, and the React
+three-mode workspace are delivery layers. All four project operations reuse the
+existing persistence facade; clients must not bypass citation validation,
 reinterpret metadata as evidence, or construct alternate storage/analysis paths.
 
-Beyond the eight current operations and Project Records list/show/delete, this
-section remains conceptual. The document defines no production routes,
-deployment contract, record create/save, C6 re-link/rerun, generated clients,
-history/snapshot surface, or broader request/response schema.
+Beyond the nine current operations and strict create/list/show/delete surface,
+this section remains conceptual. The document defines no production routes,
+deployment contract, arbitrary project editing, C6 automatic re-link/rerun,
+generated clients, history/snapshot surface, or broader request/response schema.
 
 ## Evidence and source-candidate boundary
 
@@ -263,27 +279,29 @@ safe show mappings, older records, invalid/malformed/future records, confirmed
 delete, original-file preservation, leakage prevention, strict TypeScript
 guards, network errors, races, abort, and existing flow regressions.
 
-Future backend/API implementation beyond the C11B eight-operation baseline and
-future React behavior beyond this bounded handoff need separately approved
-offline contract/privacy/regression tests. Live provider/source calls remain
+The post-C11B slice adds offline create-contract, privacy, idempotency,
+no-orphan, strict frontend response, save-state, retry, abort, and regression
+coverage. Future backend/API behavior beyond the nine-operation baseline still
+requires separately approved offline tests. Live provider/source calls remain
 prohibited.
 
 ## Approval gate
 
-C11A is the approved Project Records list/show/delete backend exception; C11B is
-the approved frontend-only context handoff over that unchanged backend. Separate
-approval remains required for record create/save, saved-file recovery, automatic
-rerun, durable history, generated snapshots/clients, deployment, source
-connectors, provider/model/key controls, broader API contracts, C12, C13, or
-schema/export changes.
+C11A approved list/show/delete, C11B approved frontend-only context handoff, and
+the post-C11B slice approves only create-new metadata capture from a successful
+React Custom run. Separate approval remains required for arbitrary project
+editing, saved-file recovery, automatic rerun, durable history, generated
+snapshots/clients, deployment, source connectors, provider/model/key controls,
+broader API contracts, C12, C13, or schema/export changes.
 
 ## Explicit non-goals
 
-Beyond the C11B eight-operation and three-mode baseline, the following remain
+Beyond the post-C11B nine-operation and three-mode baseline, the following remain
 unimplemented and unapproved:
 
-- React project create/save, saved-file recovery, or automatic saved-record rerun.
-- Backend/API behavior beyond the eight current operations.
+- Arbitrary React project editing, saved-file recovery, or automatic saved-record
+  rerun.
+- Backend/API behavior beyond the nine current operations.
 - C6 re-link / re-upload rerun APIs.
 - Run history.
 - Generated clients.
@@ -307,6 +325,6 @@ unimplemented and unapproved:
 - JSON schema changes.
 - Provider behavior changes.
 - Analyzer behavior changes.
-- Runtime behavior changes beyond the C11B eight-operation backend and React
+- Runtime behavior changes beyond the post-C11B nine-operation backend and React
   Examples, Custom Analysis, and Project Records workspace.
 - Tag creation, movement, deletion, recreation, or push.

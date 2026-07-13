@@ -21,10 +21,17 @@ from game_market_intel.storage import (
     ProjectManifest,
     RunRecord,
     SafeAnalysisTrace,
+    StorageNotFoundError,
     StorageValidationError,
+    StorageVersionError,
+    StorageWriteError,
 )
 
 NOT_SUPPLIED_PROJECT_CONTEXT = "Not supplied by project persistence service"
+_COMPLETED_CAPTURE_NAMESPACE = uuid.uuid5(
+    uuid.NAMESPACE_URL,
+    "https://github.com/Josh-Gamer/game-market-intelligence-agent/react-completed-run",
+)
 
 
 @dataclass(frozen=True)
@@ -60,6 +67,36 @@ class ProjectRunRequest:
     run_id: str | None = None
     created_at: datetime | None = None
     public_json_schema_version: str = DEFAULT_PUBLIC_JSON_SCHEMA_VERSION
+
+
+@dataclass(frozen=True)
+class CompletedProjectRequest:
+    """Metadata-only capture of one completed React Custom Analysis result."""
+
+    capture_id: str
+    title: str
+    context: ProjectContextRequest
+    competitor_display_label: str
+    feedback_display_label: str
+    feedback_kind: Literal["feedback_txt", "feedback_csv"]
+    input_review_metadata: CustomInputReviewMetadata
+    provider_mode: ProviderMode
+    public_json_schema_version: str
+    safe_analysis_trace: SafeAnalysisTrace
+
+
+@dataclass(frozen=True)
+class CompletedProjectResult:
+    """Outcome of an atomic completed-project capture."""
+
+    project: ProjectManifest
+    run: RunRecord
+    created: bool
+    idempotent_replay: bool
+
+
+class ProjectCaptureConflictError(StorageValidationError):
+    """Raised when a capture ID is replayed with different metadata."""
 
 
 class ProjectPersistenceService:
@@ -135,6 +172,99 @@ class ProjectPersistenceService:
             ) from exc
         return self._storage.add_run(project_id, run_record)
 
+    def create_completed_project(
+        self,
+        request: CompletedProjectRequest,
+    ) -> CompletedProjectResult:
+        """Atomically create one metadata-only project and completed run."""
+
+        capture_uuid = self._capture_uuid(request.capture_id)
+        project_id = self._capture_storage_id("project", capture_uuid)
+        run_id = self._capture_storage_id("run", capture_uuid)
+        timestamp = request.safe_analysis_trace.generated_at
+        competitor_label = self._safe_capture_label(
+            request.competitor_display_label,
+            label="competitor input label",
+        )
+        feedback_label = self._safe_capture_label(
+            request.feedback_display_label,
+            label="feedback input label",
+        )
+        try:
+            manifest = ProjectManifest(
+                project_id=project_id,
+                title=self._safe_capture_text(request.title, label="project title"),
+                created_at=timestamp,
+                updated_at=timestamp,
+                context=self._project_context(
+                    self._safe_capture_context(request.context)
+                ),
+                input_references=(
+                    self._input_reference(
+                        ProjectInputReferenceRequest(
+                            reference_id="competitors",
+                            kind="competitor_csv",
+                            display_label=competitor_label,
+                            storage_internal_reference=(
+                                "react-upload-labels/competitors"
+                            ),
+                        )
+                    ),
+                    self._input_reference(
+                        ProjectInputReferenceRequest(
+                            reference_id="feedback",
+                            kind=request.feedback_kind,
+                            display_label=feedback_label,
+                            storage_internal_reference=(
+                                "react-upload-labels/player-feedback"
+                            ),
+                        )
+                    ),
+                ),
+                runs=(run_id,),
+            )
+            run_record = RunRecord(
+                run_id=run_id,
+                project_id=project_id,
+                created_at=timestamp,
+                input_reference_ids=("competitors", "feedback"),
+                provider_mode=request.provider_mode,
+                public_json_schema_version=request.public_json_schema_version,
+                safe_analysis_trace=request.safe_analysis_trace,
+                input_review_metadata=request.input_review_metadata,
+            )
+        except (TypeError, ValueError, ValidationError) as exc:
+            raise StorageValidationError(
+                "Completed project metadata is invalid; check the capture ID, "
+                "context, display labels, review facts, and safe run metadata."
+            ) from exc
+
+        try:
+            existing = self._storage.read_project(project_id)
+        except StorageNotFoundError:
+            try:
+                created_project, created_run = self._storage.create_project_with_run(
+                    manifest,
+                    run_record,
+                )
+            except (StorageValidationError, StorageWriteError) as exc:
+                return self._reconcile_completed_publication(
+                    manifest,
+                    run_record,
+                    exc,
+                )
+            return CompletedProjectResult(
+                project=created_project,
+                run=created_run,
+                created=True,
+                idempotent_replay=False,
+            )
+        if existing != manifest:
+            raise ProjectCaptureConflictError(
+                "The completed-result capture ID already belongs to different metadata."
+            )
+        return self._matching_completed_capture(manifest, run_record)
+
     def read_run(self, project_id: str, run_id: str) -> RunRecord:
         """Read a storage-internal run record."""
 
@@ -152,6 +282,148 @@ class ProjectPersistenceService:
         """Delete a storage-internal run record from one project."""
 
         return self._storage.delete_run(project_id, run_id)
+
+    def _reconcile_completed_publication(
+        self,
+        manifest: ProjectManifest,
+        run_record: RunRecord,
+        publication_error: StorageValidationError | StorageWriteError,
+    ) -> CompletedProjectResult:
+        """Reconcile only a complete stable pair after a publication exception."""
+
+        try:
+            existing_manifest = self._storage.read_project(manifest.project_id)
+            existing_run = self._storage.read_run(
+                manifest.project_id,
+                run_record.run_id,
+            )
+        except (
+            StorageNotFoundError,
+            StorageValidationError,
+            StorageVersionError,
+        ):
+            raise publication_error from None
+        if existing_manifest != manifest or existing_run != run_record:
+            raise ProjectCaptureConflictError(
+                "The completed-result capture ID already belongs to different metadata."
+            )
+        return CompletedProjectResult(
+            project=existing_manifest,
+            run=existing_run,
+            created=False,
+            idempotent_replay=True,
+        )
+
+    def _matching_completed_capture(
+        self,
+        manifest: ProjectManifest,
+        run_record: RunRecord,
+    ) -> CompletedProjectResult:
+        existing_manifest = self._storage.read_project(manifest.project_id)
+        if existing_manifest != manifest:
+            raise ProjectCaptureConflictError(
+                "The completed-result capture ID already belongs to different metadata."
+            )
+        try:
+            existing_run = self._storage.read_run(
+                manifest.project_id, run_record.run_id
+            )
+        except StorageNotFoundError as exc:
+            raise StorageValidationError(
+                "The completed project record is incomplete; remove it before retrying."
+            ) from exc
+        if existing_run != run_record:
+            raise ProjectCaptureConflictError(
+                "The completed-result capture ID already belongs to different metadata."
+            )
+        return CompletedProjectResult(
+            project=existing_manifest,
+            run=existing_run,
+            created=False,
+            idempotent_replay=True,
+        )
+
+    def _capture_uuid(self, capture_id: str) -> uuid.UUID:
+        self._reject_bytes(capture_id)
+        try:
+            parsed = uuid.UUID(capture_id)
+        except (AttributeError, TypeError, ValueError) as exc:
+            raise StorageValidationError(
+                "Completed-result capture ID must be a canonical UUID."
+            ) from exc
+        if str(parsed) != capture_id:
+            raise StorageValidationError(
+                "Completed-result capture ID must be a canonical UUID."
+            )
+        return parsed
+
+    def _capture_storage_id(self, prefix: str, capture_id: uuid.UUID) -> str:
+        derived = uuid.uuid5(
+            _COMPLETED_CAPTURE_NAMESPACE,
+            f"{prefix}:{capture_id}",
+        )
+        return f"{prefix}-{derived.hex}"
+
+    def _safe_capture_context(
+        self,
+        context: ProjectContextRequest,
+    ) -> ProjectContextRequest:
+        def optional(value: str | None, label: str) -> str | None:
+            if value is None or not value.strip():
+                return None
+            return self._safe_capture_text(value, label=label)
+
+        platforms = tuple(
+            self._safe_capture_text(value, label="platform")
+            for value in (context.platforms or ())
+            if value.strip()
+        )
+        return ProjectContextRequest(
+            target_market=optional(context.target_market, "target market"),
+            platforms=platforms,
+            genre=optional(context.genre, "genre"),
+            audience=optional(context.audience, "audience"),
+            business_question=optional(
+                context.business_question,
+                "business question",
+            ),
+        )
+
+    def _safe_capture_label(self, value: str, *, label: str) -> str:
+        normalized = self._safe_capture_text(value, label=label)
+        if "/" in normalized or "\\" in normalized:
+            raise StorageValidationError(
+                f"Completed {label} must be a display-safe leaf name."
+            )
+        return normalized
+
+    def _safe_capture_text(self, value: str, *, label: str) -> str:
+        self._reject_bytes(value)
+        normalized = " ".join(value.split())
+        lowered = normalized.lower()
+        if (
+            not normalized
+            or "\\" in normalized
+            or "://" in normalized
+            or normalized.startswith(("/", "~"))
+            or (len(normalized) >= 2 and normalized[1] == ":")
+            or "\x00" in normalized
+            or lowered.startswith("sk-")
+            or any(
+                marker in lowered
+                for marker in (
+                    ".env",
+                    "api_key",
+                    "credential",
+                    "secret",
+                    "token",
+                )
+            )
+        ):
+            raise StorageValidationError(
+                f"Completed {label} contains unsafe private metadata."
+            )
+        return normalized
 
     def _project_context(self, request: ProjectContextRequest | None) -> ProjectContext:
         request = request or ProjectContextRequest()

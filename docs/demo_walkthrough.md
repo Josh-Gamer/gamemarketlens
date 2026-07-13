@@ -7,7 +7,7 @@ understand the current product. The goal is to demonstrate a bounded,
 evidence-backed game-market workflow, not to recount implementation phases.
 
 The current runtime includes Streamlit, CLI, a local-only FastAPI delivery
-wrapper with eight current backend operations, and the React Examples, Custom
+wrapper with nine current backend operations, and the React Examples, Custom
 Analysis, and Project Records workspace. Project Records is metadata-only and
 requires a backend-configured explicit root; the browser never selects or sees
 that root. Mock remains the offline default; optional OpenAI is
@@ -92,7 +92,7 @@ Start the local-only FastAPI delivery wrapper:
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-The eight current backend operations are:
+The nine current backend operations are:
 
 ```text
 GET /api/health
@@ -100,6 +100,7 @@ GET /api/examples
 POST /api/examples/{example_id}/run
 POST /api/custom/preview
 POST /api/custom/run
+POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}
 DELETE /api/projects/{project_id}
@@ -119,28 +120,38 @@ npm run dev
 
 Show backend health, an Example run, and the ordinary fresh-file Custom
 preview/run flow. Build a non-empty Custom draft with a current preview and
-completed result. Then open Project Records, select a record, inspect context,
-reference labels, completed-run metadata, and C5 review metadata (or the
-older-record fallback), and choose **Use context in Custom Analysis**.
+completed result. Choose **Save metadata record**. Confirm the success notice
+names the new project ID, states that uploaded files and
+generated outputs were not retained, and leaves current-response downloads
+available.
 
-Cancel the overwrite dialog once to prove the existing draft, files, preview,
-and result remain intact. Confirm it the second time and show automatic
-navigation, the copied editable title/context, empty File controls, compact
-historical-only notice, absent old preview/result/downloads, and disabled Run.
-Select fresh files, complete a new current preview, and run through the ordinary
-Custom path. Confirm that delete still requires explicit confirmation and that
-deleting the source record does not invalidate the already copied draft.
+Open Project Records, refresh, select that record, inspect context, reference
+labels, completed-run metadata, and C5 review metadata, and choose **Use context
+in Custom Analysis**. Cancel the overwrite dialog once to prove the existing
+draft, files, preview, and result remain intact. Confirm it the second time and
+show automatic navigation, copied editable title/context, empty File controls,
+the compact historical-only notice, absent old preview/result/downloads, and
+disabled Run. Select fresh files, complete a new current preview, and rerun.
 
-Explain that this is a display-safe context handoff, not project load, saved-file
-recovery, automatic rerun, or output restoration. React cannot save/create
-records or download saved reports. The browser never receives the configured
-root, full paths, internal references, raw inputs, or generated outputs.
+Explain that save is one strict metadata-only capture, while the handoff is
+display-safe context continuity—not project load, saved-file recovery, automatic
+rerun, or output restoration. React cannot edit arbitrary records or download
+saved reports. The browser never receives the configured root, full paths,
+internal references, raw inputs, or generated outputs.
 
 Codex performed the requested real-browser smoke on 2026-07-12, covering
 Hades/Trails, Custom TXT/CSV preview and run, staleness, result tabs,
 download controls, reset, and Project Records list/show/confirmed delete.
 Frontend tests separately verify the current-response Blob, filename, and
 URL-revoke download contract.
+
+On 2026-07-14, Codex completed the Post-C11B React save smoke with a real
+Chrome-extension local-file upload via `filechooser.setFiles(...)`, current
+Custom preview/run, actual Markdown/JSON downloads, metadata save, Project
+Records refresh/detail, saved-context handoff, result preservation, privacy,
+and direct metadata-only storage inspection. Native Windows file-picker
+interaction was not verified because Computer Use could not safely attach to
+Chrome-owned native dialogs.
 
 ## Optional CLI flow
 
@@ -182,9 +193,10 @@ python -m game_market_intel.cli projects show <project_id> --project-storage-roo
 python -m game_market_intel.cli projects delete <project_id> --project-storage-root .gmi-projects-demo
 ```
 
-Records are metadata-only and explicit-root. They do not copy inputs, retain raw
-rows/excerpts or full paths, store generated Markdown/JSON snapshots, become
-analysis input, or provide CLI load/rerun, React record save/file recovery/
+Records are metadata-only and explicit-root. The React action can add one record
+from a successful completed run, but no surface copies inputs, retains raw
+rows/excerpts or full paths, stores generated Markdown/JSON snapshots, makes
+saved metadata analysis input, or provides CLI load/rerun, saved-file recovery,
 automatic rerun, durable history, or full project management.
 
 ## What to inspect
@@ -220,11 +232,11 @@ source connector, production backend/API platform, deployed multi-user product,
 source scoring system, input quality/readiness scoring system, market-sizing
 model, GTM generator, localization advisor, or representative research study.
 
-Do not imply React record create/save, saved-file recovery, automatic rerun,
-durable run history, browser storage, generated snapshot retention, copied raw
-inputs, or backend/API behavior beyond the eight current operations. The
-context handoff remains frontend-only and display-safe; Custom retains
-fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
+Do not imply arbitrary React project editing, saved-file recovery, automatic
+rerun, durable run history, browser storage, generated snapshot retention,
+copied raw inputs, or backend/API behavior beyond the nine current operations.
+The context handoff remains display-safe; Custom retains fresh-file preview/run
+and unchanged C10A/C10A.1 multipart contracts.
 
 Do not imply automatic analysis from saved metadata. Streamlit and React
 saved-context flows require fresh competitor and feedback uploads; CLI has no

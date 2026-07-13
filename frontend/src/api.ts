@@ -1,7 +1,8 @@
 import type {
   ApiEnvelope, ApiError, ApiWarning, CustomPreviewData, CustomRequestSnapshot,
-  CustomRunData, ExampleRunData, ExamplesData, HealthData, ProjectDeleteData,
-  ProjectListData, ProjectShowData
+  CustomRunData, ExampleRunData, ExamplesData, HealthData, ProjectCreateData,
+  ProjectCreateRequest, ProjectDeleteData, ProjectListData, ProjectShowData,
+  SafeAnalysisTraceMetadata
 } from "./types";
 
 const API_BASE = (import.meta.env.VITE_GMI_API_BASE ?? "").replace(/\/$/, "");
@@ -81,6 +82,18 @@ function hasExactKeys(value: unknown, keys: readonly string[]): value is Record<
   return isRecord(value) && Object.keys(value).length === keys.length &&
     keys.every((key) => Object.prototype.hasOwnProperty.call(value, key));
 }
+function isSafeAnalysisTrace(value: unknown): value is SafeAnalysisTraceMetadata {
+  return hasExactKeys(value, [
+    "generated_at", "provider", "model", "prompt_version", "feedback_analyzer_version",
+    "opportunity_risk_analyzer_version", "recommendation_candidate_analyzer_version",
+    "executive_snapshot_analyzer_version"
+  ]) && typeof value.generated_at === "string" && ["mock", "openai"].includes(String(value.provider)) &&
+    typeof value.model === "string" && typeof value.prompt_version === "string" &&
+    typeof value.feedback_analyzer_version === "string" &&
+    typeof value.opportunity_risk_analyzer_version === "string" &&
+    typeof value.recommendation_candidate_analyzer_version === "string" &&
+    typeof value.executive_snapshot_analyzer_version === "string";
+}
 function isStringRecord(value: unknown): value is Record<string, string> {
   return isRecord(value) && Object.values(value).every((item) => typeof item === "string");
 }
@@ -89,6 +102,12 @@ function isProjectSummary(value: unknown): boolean {
     typeof value.project_id === "string" && typeof value.title === "string" &&
     typeof value.created_at === "string" && typeof value.updated_at === "string" &&
     Number.isInteger(value.run_count) && (value.run_count as number) >= 0;
+}
+function isProjectCreateData(value: unknown): value is ProjectCreateData {
+  return hasExactKeys(value, ["operation", "project", "created", "idempotent_replay", "retention"]) &&
+    value.operation === "project_create" && isProjectSummary(value.project) &&
+    typeof value.created === "boolean" && typeof value.idempotent_replay === "boolean" &&
+    value.created !== value.idempotent_replay && value.retention === "metadata_only";
 }
 function isProjectContext(value: unknown): boolean {
   return hasExactKeys(value, ["target_market", "platforms", "genre", "audience", "business_question"]) &&
@@ -185,9 +204,103 @@ export function buildCustomFormData(snapshot: CustomRequestSnapshot): FormData {
   }
   return form;
 }
+function safeFileLeafName(file: File): string {
+  const leaf = file.name.replace(/\\/g, "/").split("/").pop() ?? "";
+  return leaf.replace(/\s+/g, " ").trim() || "Selected file";
+}
+function optionalContext(value: string): string | undefined {
+  const normalized = value.trim();
+  return normalized || undefined;
+}
+export type ProjectCreateRequestBuildResult =
+  | { request: ProjectCreateRequest; error: null }
+  | { request: null; error: ApiError };
+
+function projectCaptureContractError(): ProjectCreateRequestBuildResult {
+  return {
+    request: null,
+    error: {
+      category: "invalid_backend_response",
+      message: "The completed analysis returned inconsistent metadata and cannot be saved safely.",
+      field: null
+    }
+  };
+}
+export function buildProjectCreateRequest(
+  captureId: string,
+  snapshot: CustomRequestSnapshot,
+  preview: CustomPreviewData,
+  run: CustomRunData
+): ProjectCreateRequestBuildResult {
+  const review = preview.input_review;
+  const trace = run.analysis_trace;
+  const providerMode = run.run_metadata.provider_mode;
+  const expectedProviderMode = trace.provider === "mock" ? "offline" : "online";
+  if (review.competitor.input_kind !== "CSV" || !["TXT", "CSV"].includes(review.feedback.input_kind) ||
+      !isSafeAnalysisTrace(trace) || !["offline", "online"].includes(String(providerMode)) ||
+      providerMode !== expectedProviderMode || run.run_metadata.schema_version !== "3c.3" ||
+      run.run_metadata.generated_at !== trace.generated_at ||
+      run.run_metadata.provider !== trace.provider || run.run_metadata.model !== trace.model ||
+      run.run_metadata.prompt_version !== trace.prompt_version) return projectCaptureContractError();
+  const targetMarket = optionalContext(snapshot.values.target_market);
+  const genre = optionalContext(snapshot.values.genre);
+  const audience = optionalContext(snapshot.values.audience);
+  const businessQuestion = optionalContext(snapshot.values.business_question);
+  const context = {
+    ...(targetMarket ? { target_market: targetMarket } : {}),
+    platforms: snapshot.values.platforms.split(";").map((value) => value.trim()).filter(Boolean),
+    ...(genre ? { genre } : {}),
+    ...(audience ? { audience } : {}),
+    ...(businessQuestion ? { business_question: businessQuestion } : {})
+  };
+  return {
+    request: {
+      capture_id: captureId,
+      title: snapshot.values.title.trim(),
+      context,
+      competitor_display_label: safeFileLeafName(snapshot.competitors),
+      feedback_display_label: safeFileLeafName(snapshot.feedback),
+      feedback_kind: review.feedback.input_kind === "TXT" ? "feedback_txt" : "feedback_csv",
+      input_review_metadata: {
+        competitor_input_kind: "CSV",
+        feedback_input_kind: review.feedback.input_kind as "TXT" | "CSV",
+        competitor_record_count: review.competitor.record_count,
+        feedback_record_count: review.feedback.record_count,
+        required_competitor_columns_present: [...review.competitor.required_columns.present],
+        required_competitor_columns_missing: [...review.competitor.required_columns.missing],
+        competitor_source_type_status: review.competitor.source_metadata.source_type_values_present
+          ? "values_present" : review.competitor.source_metadata.source_type_column_present
+            ? "column_recognized_no_values" : "not_supplied",
+        competitor_source_label_coverage: { ...review.competitor.source_label_coverage },
+        feedback_source_metadata_columns_present: [...review.feedback.source_metadata.columns_recognized],
+        feedback_source_metadata_status: review.feedback.input_kind === "TXT" ? "not_applicable_for_txt"
+          : review.feedback.source_metadata.values_present ? "values_present"
+            : review.feedback.source_metadata.columns_recognized.length > 0
+              ? "columns_recognized_no_values" : "not_supplied",
+        feedback_source_label_coverage: { ...review.feedback.source_label_coverage },
+        supplied_project_context_fields: [...review.context.supplied_fields],
+        missing_project_context_fields: [...review.context.missing_fields]
+      },
+      run_metadata: {
+        provider_mode: providerMode as "offline" | "online",
+        public_json_schema_version: "3c.3",
+        safe_analysis_trace: { ...trace }
+      }
+    },
+    error: null
+  };
+}
 export function previewCustom(snapshot: CustomRequestSnapshot, signal?: AbortSignal) {
   return apiRequest<CustomPreviewData>("/api/custom/preview",
     { method: "POST", body: buildCustomFormData(snapshot), signal }, isCustomPreviewData);
+}
+export function createProjectMetadata(request: ProjectCreateRequest, signal?: AbortSignal) {
+  return apiRequest<ProjectCreateData>("/api/projects", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(request),
+    signal
+  }, isProjectCreateData);
 }
 export function listProjects(signal?: AbortSignal) {
   return apiRequest<ProjectListData>("/api/projects", { signal }, isProjectListData);

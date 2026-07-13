@@ -41,7 +41,12 @@ const runData: CustomRunData = {
   operation: "custom_run", rendered_markdown: "# Custom completed\n\nSERVER_RETURNED_SENTINEL",
   json_export: { schema_version: "3c.3", markdown: "# Custom completed\n\nSERVER_RETURNED_SENTINEL" },
   run_metadata: { schema_version: "3c.3", generated_at: "2026-07-11T00:00:00Z", provider: "mock", model: "mock", prompt_version: "v1", provider_mode: "offline" },
-  analysis_trace: { provider: "mock" }, executive_snapshot: { classification: "analysis/inference" },
+  analysis_trace: {
+    generated_at: "2026-07-11T00:00:00Z", provider: "mock", model: "mock", prompt_version: "v1",
+    feedback_analyzer_version: "feedback-v1", opportunity_risk_analyzer_version: "opportunity-risk-v1",
+    recommendation_candidate_analyzer_version: "recommendation-v1",
+    executive_snapshot_analyzer_version: "executive-snapshot-v1"
+  }, executive_snapshot: { classification: "analysis/inference" },
   evidence_audit: [], source_register: []
 };
 const projectList: ProjectListData = {
@@ -85,7 +90,7 @@ function response(payload: unknown, status = 200) {
   return new Response(JSON.stringify(payload), { status, headers: { "Content-Type": "application/json" } });
 }
 type FetchHandler = (init: RequestInit) => Promise<Response>;
-interface FetchHandlers { preview?: FetchHandler; run?: FetchHandler; projectAlpha?: FetchHandler }
+interface FetchHandlers { preview?: FetchHandler; run?: FetchHandler; save?: FetchHandler; projectAlpha?: FetchHandler }
 function installFetch(
   preview: ApiEnvelope<CustomPreviewData> = { data: previewData, warnings: [], errors: [] },
   run: ApiEnvelope<CustomRunData> = { data: runData, warnings: [], errors: [] },
@@ -100,6 +105,15 @@ function installFetch(
     }
     if (path === "/api/custom/run") {
       return handlers.run?.(init ?? {}) ?? Promise.resolve(response(run, run.data ? 200 : 500));
+    }
+    if (path === "/api/projects" && init?.method === "POST") {
+      return handlers.save?.(init) ?? Promise.resolve(response({
+        data: {
+          operation: "project_create",
+          project: { project_id: "project-new", title: "Custom test", created_at: "now", updated_at: "now", run_count: 1 },
+          created: true, idempotent_replay: false, retention: "metadata_only"
+        }, warnings: [], errors: []
+      }));
     }
     if (path === "/api/projects") return Promise.resolve(response({ data: projectList, warnings: [], errors: [] }));
     if (path === "/api/projects/project-alpha" && init?.method === "DELETE") return Promise.resolve(response({
@@ -150,6 +164,13 @@ function deferred<T>() {
   });
   return { promise, resolve, reject };
 }
+async function completeCustomRun(): Promise<void> {
+  await openCustom(); fillRequired();
+  fireEvent.click(screen.getByRole("button", { name: "Review inputs" }));
+  await screen.findByText("Current preview");
+  fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
+  await screen.findByText(/SERVER_RETURNED_SENTINEL/);
+}
 describe("Custom Analysis workflow", () => {
   it("preserves draft state and sends only declared FormData with exact Files", async () => {
     const fetchMock = installFetch(); render(<App />); await openCustom();
@@ -186,6 +207,186 @@ describe("Custom Analysis workflow", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start new analysis" }));
     expect(title).toHaveValue(""); expect(screen.queryByText("SERVER_RETURNED_SENTINEL")).not.toBeInTheDocument();
   });
+  it("saves one frozen metadata capture and blocks destructive races while pending", async () => {
+    const pending = deferred<Response>(); const bodies: string[] = [];
+    installFetch(undefined, undefined, { save: async (init) => {
+      bodies.push(String(init.body)); return pending.promise;
+    }});
+    render(<App />); await completeCustomRun();
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Later draft title" } });
+    expect(screen.getByText(/display-safe input labels, input-review facts/)).toBeInTheDocument();
+    const saveButton = screen.getByRole("button", { name: "Save metadata record" });
+    fireEvent.click(saveButton); fireEvent.click(saveButton);
+    expect(await screen.findByText("Metadata save in progress. Editing, reset, and saved-context replacement are temporarily unavailable.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Title")).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Start new analysis" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Download Markdown" })).toBeEnabled();
+    expect(bodies).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("tab", { name: "Project Records" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Saved Alpha/ }));
+    await screen.findByRole("heading", { name: "Saved Alpha" });
+    expect(screen.getByRole("button", { name: "Use context in Custom Analysis" })).toBeDisabled();
+    expect(screen.getByText(/Finish the in-progress metadata save/)).toBeInTheDocument();
+
+    await act(async () => { pending.resolve(response({
+      data: {
+        operation: "project_create",
+        project: { project_id: "project-new", title: "Custom test", created_at: "now", updated_at: "now", run_count: 1 },
+        created: true, idempotent_replay: false, retention: "metadata_only"
+      }, warnings: [], errors: []
+    })); });
+    await waitFor(() => expect(screen.getByRole("button", { name: "Use context in Custom Analysis" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("tab", { name: "Custom Analysis" }));
+    expect(await screen.findByText(/Project ID:/)).toHaveTextContent("project-new");
+    expect(screen.getByText("Files not retained.")).toBeInTheDocument();
+    expect(screen.getByText("Generated outputs not retained.")).toBeInTheDocument();
+    expect(screen.getByText("Refresh Project Records to inspect this record.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Metadata saved" })).toBeDisabled();
+    expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download JSON" })).toBeEnabled();
+
+    const body = JSON.parse(bodies[0]) as Record<string, unknown>;
+    expect(Object.keys(body)).toEqual([
+      "capture_id", "title", "context", "competitor_display_label", "feedback_display_label",
+      "feedback_kind", "input_review_metadata", "run_metadata"
+    ]);
+    expect(body.title).toBe("Custom test");
+    expect(screen.getByLabelText("Title")).toHaveValue("Later draft title");
+    expect(String(body.capture_id)).toMatch(/^[0-9a-f-]{36}$/i);
+    const serialized = JSON.stringify(body);
+    expect(serialized).not.toMatch(/SERVER_RETURNED_SENTINEL|BROWSER_RAW_SENTINEL|rendered_markdown|json_export/);
+    fireEvent.click(screen.getByRole("button", { name: "Metadata saved" }));
+    expect(bodies).toHaveLength(1);
+  });
+
+  it("keeps the completed run after a safe save failure and retries the same capture", async () => {
+    const bodies: string[] = []; let calls = 0;
+    installFetch(undefined, undefined, { save: async (init) => {
+      bodies.push(String(init.body)); calls += 1;
+      if (calls === 1) return response({
+        data: null, warnings: [], errors: [{ category: "project_capture_conflict", message: "This completed-run capture conflicts with saved metadata.", field: "capture_id" }]
+      }, 409);
+      return response({
+        data: {
+          operation: "project_create",
+          project: { project_id: "project-retry", title: "Custom test", created_at: "now", updated_at: "now", run_count: 1 },
+          created: false, idempotent_replay: true, retention: "metadata_only"
+        }, warnings: [], errors: []
+      });
+    }});
+    render(<App />); await completeCustomRun();
+    fireEvent.click(screen.getByRole("button", { name: "Save metadata record" }));
+    expect(await screen.findByText("This completed-run capture conflicts with saved metadata.")).toBeInTheDocument();
+    expect(screen.getByText(/completed result and downloads remain available/)).toBeInTheDocument();
+    expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download Markdown" })).toBeEnabled();
+    expect(screen.getByLabelText("Title")).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Retry metadata save" }));
+    expect(await screen.findByText(/project-retry/)).toBeInTheDocument();
+    expect(bodies).toHaveLength(2);
+    expect(bodies[1]).toBe(bodies[0]);
+  });
+
+  it("keeps inconsistent completed metadata unsavable and recovers with a later valid run", async () => {
+    let runCalls = 0;
+    const inconsistentRun: CustomRunData = {
+      ...runData,
+      rendered_markdown: "# Custom completed\n\nINCONSISTENT_RUN_SENTINEL",
+      json_export: { ...runData.json_export, markdown: "# Custom completed\n\nINCONSISTENT_RUN_SENTINEL" },
+      run_metadata: { ...runData.run_metadata, provider: "openai", provider_mode: "offline" },
+      analysis_trace: { ...runData.analysis_trace, provider: "openai" }
+    };
+    const recoveredAt = "2026-07-12T00:00:00Z";
+    const recoveredRun: CustomRunData = {
+      ...runData,
+      rendered_markdown: "# Custom completed\n\nRECOVERED_RUN_SENTINEL",
+      json_export: { ...runData.json_export, markdown: "# Custom completed\n\nRECOVERED_RUN_SENTINEL" },
+      run_metadata: { ...runData.run_metadata, generated_at: recoveredAt },
+      analysis_trace: { ...runData.analysis_trace, generated_at: recoveredAt }
+    };
+    const fetchMock = installFetch(undefined, undefined, {
+      run: async () => {
+        runCalls += 1;
+        return response({ data: runCalls === 1 ? inconsistentRun : recoveredRun, warnings: [], errors: [] });
+      }
+    });
+    render(<App />); await openCustom(); fillRequired();
+    fireEvent.click(screen.getByRole("button", { name: "Review inputs" }));
+    await screen.findByText("Current preview");
+    fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
+
+    expect(await screen.findByText(/INCONSISTENT_RUN_SENTINEL/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download Markdown" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Download JSON" })).toBeEnabled();
+    expect(screen.getByText(
+      "Metadata cannot be saved because the completed run returned inconsistent safe metadata. The completed result and downloads remain available."
+    )).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Metadata unavailable" })).toBeDisabled();
+    expect(fetchMock.mock.calls.filter(([path, init]) =>
+      String(path) === "/api/projects" && init?.method === "POST"
+    )).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "Review inputs again" }));
+    await waitFor(() => expect(fetchMock.mock.calls.filter(([path]) =>
+      String(path) === "/api/custom/preview"
+    )).toHaveLength(2));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Run analysis" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
+
+    expect(await screen.findByText(/RECOVERED_RUN_SENTINEL/)).toBeInTheDocument();
+    expect(screen.queryByText(/INCONSISTENT_RUN_SENTINEL/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save metadata record" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Download Markdown" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Download JSON" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Save metadata record" }));
+    expect(await screen.findByText(/Project ID:/)).toHaveTextContent("project-new");
+
+    const saveCalls = fetchMock.mock.calls.filter(([path, init]) =>
+      String(path) === "/api/projects" && init?.method === "POST"
+    );
+    expect(saveCalls).toHaveLength(1);
+    expect(runCalls).toBe(2);
+    const saved = JSON.parse(String(saveCalls[0][1]?.body)) as {
+      run_metadata: { provider_mode: string; safe_analysis_trace: { provider: string; generated_at: string } };
+    };
+    expect(saved.run_metadata.provider_mode).toBe("offline");
+    expect(saved.run_metadata.safe_analysis_trace).toEqual(
+      expect.objectContaining({ provider: "mock", generated_at: recoveredAt })
+    );
+    expect(screen.getByText(/RECOVERED_RUN_SENTINEL/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download Markdown" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Download JSON" })).toBeEnabled();
+  });
+
+  it("does not offer metadata save before a successful Custom run or for Examples", async () => {
+    installFetch(); render(<App />);
+    expect(screen.queryByRole("button", { name: "Save metadata record" })).not.toBeInTheDocument();
+    await openCustom(); fillRequired();
+    fireEvent.click(screen.getByRole("button", { name: "Review inputs" }));
+    await screen.findByText("Current preview");
+    expect(screen.queryByRole("button", { name: "Save metadata record" })).not.toBeInTheDocument();
+  });
+
+  it("aborts an unmounted metadata save and ignores its late completion", async () => {
+    const pending = deferred<Response>(); let saveSignal: AbortSignal | null = null;
+    installFetch(undefined, undefined, { save: async (init) => {
+      saveSignal = init.signal ?? null; return pending.promise;
+    }});
+    const view = render(<App />); await completeCustomRun();
+    fireEvent.click(screen.getByRole("button", { name: "Save metadata record" }));
+    await screen.findByText(/Metadata save in progress/);
+    view.unmount();
+    expect(saveSignal).not.toBeNull(); expect(saveSignal!.aborted).toBe(true);
+    await act(async () => { pending.resolve(response({
+      data: {
+        operation: "project_create",
+        project: { project_id: "project-late", title: "Custom test", created_at: "now", updated_at: "now", run_count: 1 },
+        created: true, idempotent_replay: false, retention: "metadata_only"
+      }, warnings: [], errors: []
+    })); });
+  });
+
   it("supports feedback CSV field errors and metadata-only local limits", async () => {
     installFetch({ data: null, warnings: [], errors: [{ category: "input_validation", message: "Feedback structure is invalid.", field: "feedback" }] });
     render(<App />); await openCustom();
