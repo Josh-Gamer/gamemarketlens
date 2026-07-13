@@ -75,13 +75,20 @@ authority.
 
 Project Records loads summaries, opens display-safe context/input/run metadata,
 shows C5 review metadata or an older-record not-stored fallback, and deletes
-storage-owned metadata only after explicit confirmation. Runtime guards reject
-unknown payloads, and abort/sequence protection prevents late list/show/delete
-responses from replacing newer state.
+storage-owned metadata only after explicit confirmation. A guarded current
+detail can also produce a typed one-time handoff containing only title/context
+and the most recent saved review summary. Runtime guards reject unknown payloads,
+and abort/sequence protection prevents late list/show/delete responses from
+replacing newer state.
 
-React cannot create/save a project, restore context, re-link/rerun, select fresh
-files from Project Records, download saved reports, expose the storage root, or
-retain browser state, raw inputs, or generated snapshots.
+App owns only cross-mode coordination and accessible overwrite confirmation.
+Custom remains the owner of values, File references, preview/run state, results,
+and the compact historical notice. Applying a handoff aborts and invalidates old
+requests, clears both File controls plus preview/result/download state, and
+requires fresh files and a new current preview. React still cannot create/save a
+project, recover saved files or outputs, run automatically from saved metadata,
+expose the storage root, or retain browser state, raw inputs, or generated
+snapshots.
 
 ## Shared service boundaries
 
@@ -172,6 +179,7 @@ flowchart TD
         RXGATE["Current successful preview gating"]
         RXRESULT["Shared completed-result views"]
         RXPROJECTS["Display-safe Project Records list/show/delete"]
+        RXHANDOFF["Typed display-safe saved-context handoff"]
         REACT --> HEALTH
         REACT --> CATALOG
         REACT --> RXEX
@@ -185,6 +193,8 @@ flowchart TD
         RXPROJECTS --> PLIST
         RXPROJECTS --> PSHOW
         RXPROJECTS --> PDELETE
+        RXPROJECTS -->|"guarded current detail only"| RXHANDOFF
+        RXHANDOFF -->|"new draft; files empty"| RXFILES
     end
 
     subgraph STORE["Explicit-root metadata-only persistence"]
@@ -389,11 +399,13 @@ They do not retain:
 - browser storage or server run history;
 - secrets or raw provider responses.
 
-Streamlit-only saved context restoration requires fresh competitor and feedback
-uploads and routes the new run through ordinary ingestion and analysis. CLI has
-no project load/rerun. React Project Records is a display/delete surface only:
-it has no create/save, restore, re-link/rerun, history, or snapshot retention.
-Current-response downloads are not durable storage.
+Streamlit and React saved-context flows require fresh competitor and feedback
+uploads and route the new run through ordinary ingestion and analysis. React
+copies only display-safe title/context from the already loaded guarded detail;
+it does not restore File references, old preview/evidence/results, or saved
+outputs. CLI has no project load/rerun. React has no create/save, saved-file
+recovery, automatic rerun, history, or snapshot retention. Current-response
+downloads are not durable storage.
 
 ## Verification boundary
 
@@ -409,7 +421,9 @@ All automated verification remains offline. Coverage is organized by contract:
 - FastAPI app creation, eight current operations, safe envelopes, shared-service
   reuse, multipart limits, project-record leakage controls, and export validation;
 - React API/UI states with mocked fetch, including Examples, Custom, Project
-  Records, invalid responses, races/abort, confirmed deletion, and regressions;
+  Records, guarded saved-context handoff, overwrite cancellation/confirmation,
+  fresh-preview gating, late-response invalidation, confirmed deletion, and
+  regressions;
 - storage/project-service isolation from public Markdown and JSON schema
   `3c.3`.
 
@@ -421,11 +435,11 @@ from tests.
 The following remain outside the current architecture: live scraping, source
 connectors/crawlers, URL fetching or validation, freshness, source scoring,
 candidate registries, runtime review queues, packet import, React record
-create/save, context restore, C6 re-link/rerun, CLI load/rerun, durable run
-history, generated snapshot retention, copied raw inputs, backend/API operations
-beyond the current eight, generated clients, auth, Docker, deployment,
-background jobs, multi-user features, provider/analyzer expansion,
-accepted-evidence expansion, report/JSON changes, and schema changes.
+create/save, saved-file recovery, automatic saved-record rerun, CLI load/rerun,
+durable run history, generated snapshot retention, copied raw inputs,
+backend/API operations beyond the current eight, generated clients, auth,
+Docker, deployment, background jobs, multi-user features, provider/analyzer
+expansion, accepted-evidence expansion, report/JSON changes, and schema changes.
 
 Future work must arrive through separately approved bounded slices and keep
 delivery layers thin over shared services. Planning references include the

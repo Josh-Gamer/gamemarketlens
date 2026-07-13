@@ -1,10 +1,14 @@
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { getHealth, listExamples, runExample } from "./api";
 import { CompletedResultPanel, type ResultTab } from "./CompletedResultPanel";
 import { CustomAnalysisWorkspace } from "./CustomAnalysisWorkspace";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import { ProjectRecordsWorkspace } from "./ProjectRecordsWorkspace";
-import type { ApiEnvelope, ExampleRunData, ExampleSummary, ExamplesData, HealthData } from "./types";
+import { buildSavedProjectContextHandoff } from "./savedContextHandoff";
+import type {
+  ApiEnvelope, CustomWorkspaceStateDescriptor, ExampleRunData, ExampleSummary,
+  ExamplesData, HealthData, ProjectDetail, SavedProjectContextHandoff
+} from "./types";
 
 type ViewStatus = "idle" | "loading_catalogue" | "ready" | "running" | "completed" | "failed";
 type AppMode = "examples" | "custom" | "projects";
@@ -64,6 +68,12 @@ export default function App() {
   const [runEnvelope, setRunEnvelope] = useState<ApiEnvelope<ExampleRunData> | null>(null);
   const [selectedExampleId, setSelectedExampleId] = useState<string | null>(null);
   const [exampleTab, setExampleTab] = useState<ResultTab>("markdown");
+  const [pendingHandoff, setPendingHandoff] = useState<SavedProjectContextHandoff | null>(null);
+  const [handoffConfirmation, setHandoffConfirmation] = useState<SavedProjectContextHandoff | null>(null);
+  const [customState, setCustomState] = useState<CustomWorkspaceStateDescriptor>({ hasContent: false, busy: false });
+  const nextHandoffId = useRef(0);
+  const handoffRequestFocus = useRef<HTMLElement | null>(null);
+  const confirmReplacementButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     let current = true;
     async function load() {
@@ -74,6 +84,37 @@ export default function App() {
     }
     void load(); return () => { current = false; };
   }, []);
+
+  const handleCustomStateDescriptor = useCallback((descriptor: CustomWorkspaceStateDescriptor) => {
+    setCustomState((current) => current.hasContent === descriptor.hasContent && current.busy === descriptor.busy
+      ? current : descriptor);
+  }, []);
+  const acknowledgeHandoff = useCallback((handoffId: number) => {
+    setPendingHandoff((current) => current?.handoffId === handoffId ? null : current);
+  }, []);
+
+  useEffect(() => {
+    if (handoffConfirmation) confirmReplacementButton.current?.focus();
+  }, [handoffConfirmation]);
+
+  function requestContextHandoff(project: ProjectDetail): void {
+    handoffRequestFocus.current = document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+      ? document.activeElement : document.getElementById("project-context-handoff-trigger");
+    const handoff = buildSavedProjectContextHandoff(project, ++nextHandoffId.current);
+    if (customState.hasContent) setHandoffConfirmation(handoff);
+    else { setPendingHandoff(handoff); setMode("custom"); }
+  }
+  function cancelContextHandoff(): void {
+    const focusTarget = handoffRequestFocus.current;
+    setHandoffConfirmation(null);
+    queueMicrotask(() => { if (focusTarget?.isConnected) focusTarget.focus(); });
+  }
+  function confirmContextHandoff(): void {
+    if (!handoffConfirmation) return;
+    setPendingHandoff(handoffConfirmation); setHandoffConfirmation(null); setMode("custom");
+    handoffRequestFocus.current = null;
+  }
+
   async function handleRun(example: ExampleSummary) {
     setSelectedExampleId(example.id); setRunEnvelope(null); setExampleTab("markdown"); setStatus("running");
     const envelope = await runExample(example.id);
@@ -102,6 +143,18 @@ export default function App() {
         className={mode === item ? "mode-tab active" : "mode-tab"} id={`mode-${item}`} key={item} onClick={() => setMode(item)}
         onKeyDown={modeKeyDown} role="tab" tabIndex={mode === item ? 0 : -1} type="button">{item === "examples" ? "Examples" : item === "custom" ? "Custom Analysis" : "Project Records"}</button>)}
     </div>
+    {handoffConfirmation ? <div className="dialog-backdrop" onKeyDown={(event) => { if (event.key === "Escape") cancelContextHandoff(); }}>
+      <section aria-describedby="replace-custom-description" aria-labelledby="replace-custom-heading" aria-modal="true" className="handoff-dialog" role="alertdialog">
+        <h2 id="replace-custom-heading">Replace the current Custom Analysis draft?</h2>
+        <p id="replace-custom-description">Applying saved context from <strong>{handoffConfirmation.projectTitle}</strong> will replace the current draft{customState.busy ? " and cancel active work" : ""}.</p>
+        <ul><li>Cancel any active preview or run.</li><li>Clear selected files, preview state, completed results, and current-response downloads.</li>
+          <li>Copy only the display-safe title and project context. Fresh files and a new successful preview will still be required.</li></ul>
+        <div className="dialog-actions">
+          <button className="primary-button" onClick={confirmContextHandoff} ref={confirmReplacementButton} type="button">Confirm replacement</button>
+          <button onClick={cancelContextHandoff} type="button">Cancel</button>
+        </div>
+      </section>
+    </div> : null}
     <div className="global-health"><HealthPanel healthEnvelope={healthEnvelope} /></div>
     <section aria-labelledby="mode-examples" hidden={mode !== "examples"} id="mode-panel-examples" role="tabpanel">
       <div className="layout"><aside className="sidebar">
@@ -110,10 +163,10 @@ export default function App() {
       </aside><ExampleResult envelope={runEnvelope} setTab={setExampleTab} status={status} tab={exampleTab} /></div>
     </section>
     <section aria-labelledby="mode-custom" hidden={mode !== "custom"} id="mode-panel-custom" role="tabpanel">
-      <CustomAnalysisWorkspace />
+      <CustomAnalysisWorkspace onHandoffApplied={acknowledgeHandoff} onStateDescriptorChange={handleCustomStateDescriptor} savedContextHandoff={pendingHandoff} />
     </section>
     <section aria-labelledby="mode-projects" hidden={mode !== "projects"} id="mode-panel-projects" role="tabpanel">
-      {mode === "projects" ? <ProjectRecordsWorkspace /> : null}
+      {mode === "projects" ? <ProjectRecordsWorkspace onRequestContextHandoff={requestContextHandoff} /> : null}
     </section>
   </main>;
 }

@@ -251,6 +251,34 @@ npm run build
 Required Vite server or manual browser smoke must also run directly in the
 approved widened context.
 
+### FastAPI browser-smoke port selection
+
+These rules govern agent-run Windows verification only; they do not define
+product runtime defaults or repository configuration.
+
+- Preflight the intended loopback port before starting FastAPI.
+- Prefer `127.0.0.1:8011` for agent-run browser smoke rather than assuming
+  port `8000` is available. If `8011` is unavailable, select another free
+  loopback port.
+- Report the actual backend port used for the smoke.
+- Configure Vite for that backend through process-local environment variables.
+  Do not change repository configuration solely to record or accommodate the
+  temporary smoke port.
+
+### Browser surface for native Windows interactions
+
+- Use the built-in browser for ordinary browser verification.
+- When required smoke needs a real file input, the Windows file picker, or
+  native download verification, default to Computer Use with a separate Chrome
+  test window.
+- Use only repository fixtures or explicitly approved files under `C:\tmp`, and
+  keep file transfers localhost-only.
+- Preserve existing user browser windows, tabs, profiles, and session state.
+- Close the separate test window and clean up temporary processes and artifacts
+  after the smoke.
+- If native file interaction is unavailable, report the smoke as blocked. Do
+  not substitute mocked or DOM-only evidence for the missing native check.
+
 Full pytest:
 
 ```powershell

@@ -93,19 +93,25 @@ workspace. It supports:
 - shared completed-result tabs and current-response-only downloads;
 - Project Records refresh, empty/root-error states, metadata-only list/show;
 - display-safe context, reference labels, run metadata, and C5 review metadata;
+- an explicit saved-context handoff into a new editable Custom draft;
+- accessible overwrite confirmation plus complete file/preview/result reset;
 - explicit confirmed deletion of storage-owned project/run metadata;
 - safe warnings/errors plus cancellation and race-safe state handling.
 
 React Custom uses fresh multipart uploads. A successful preview is valid only
 for the current title, context, and exact File references; editing any of those
 inputs makes the prior preview stale and requires preview again before run.
+The saved-context handoff copies only title, target market, platforms, genre,
+audience, and business question. It clears both File controls and all prior
+preview/result/download state, then requires fresh files and a new successful
+current preview. Historical saved review facts stay display-only.
+
 Browser code reads File metadata only, not browser File contents. The backend
 owns content reading, ingestion, provider execution, citation validation,
-analysis, and output assembly.
-
-React Project Records cannot create or save a record, restore context, re-link,
-rerun, select fresh files, download saved outputs, or expose the configured
-storage root. No raw inputs or generated Markdown/JSON snapshots are retained.
+analysis, and output assembly. React Project Records still cannot create/save a
+record, recover saved files or outputs, run automatically from saved metadata,
+or expose the configured storage root. No raw inputs or generated Markdown/JSON
+snapshots are retained.
 
 ### Shared analysis and outputs
 
@@ -364,10 +370,12 @@ ingestion and citation-validation path used by analysis.
 Optional local records remain separate from preview and analysis. Streamlit and
 CLI may store completed-run metadata only under an explicit root. The backend
 may expose display-safe list/show/delete views only from its startup-configured
-root, and React may consume only those views. No surface copies raw input files,
-retains raw rows/excerpts or full local paths, or stores generated Markdown/JSON
-snapshots. Streamlit saved context restoration still requires fresh uploads;
-React and CLI do not provide saved-record rerun.
+root, and React may consume only those views. React can copy a guarded record's
+safe title/context into a new draft, but saved review metadata never satisfies
+local validation or preview gating and is never appended to multipart requests.
+No surface copies raw input files, retains raw rows/excerpts or full local paths,
+or stores generated Markdown/JSON snapshots. Streamlit and React saved-context
+flows require fresh uploads; CLI does not provide saved-record rerun.
 
 ## Provider and output boundaries
 
@@ -448,7 +456,7 @@ revenue forecasting, launch guidance, or guaranteed recommendations.
 The current product does not include:
 
 - live research, scraping, crawlers, source connectors, URL fetching or validation, freshness, or source scoring/ranking;
-- React record create/save, context restore, C6 re-link/rerun, run-history downloads, browser storage, or generated snapshot retention;
+- React record create/save, saved-file recovery, automatic saved-record rerun, run-history downloads, browser storage, or generated snapshot retention;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
 - backend/API behavior beyond the eight current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;

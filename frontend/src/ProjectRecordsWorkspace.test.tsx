@@ -43,13 +43,15 @@ function showData(projectId = "project-alpha", title = "Project Alpha", withRevi
 }
 
 function installHappyFetch(withReview = true) {
-  vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
+  const mock = vi.fn((input: RequestInfo | URL) => {
     const path = String(input);
     if (path === "/api/projects") return Promise.resolve(response(envelope(projects)));
     if (path === "/api/projects/project-alpha") return Promise.resolve(response(envelope(showData("project-alpha", "Project Alpha", withReview))));
     if (path === "/api/projects/project-beta") return Promise.resolve(response(envelope(showData("project-beta", "Project Beta"))));
     return Promise.resolve(response({ data: null, warnings: [], errors: [] }, 404));
-  }));
+  });
+  vi.stubGlobal("fetch", mock);
+  return mock;
 }
 
 function deferred<T>() {
@@ -73,9 +75,10 @@ describe("Project Records workspace", () => {
     expect(await screen.findByText("No saved project metadata records were found.")).toBeInTheDocument();
   });
 
-  it("loads, selects, and displays safe context, inputs, runs, and C5 review metadata", async () => {
-    installHappyFetch();
-    render(<ProjectRecordsWorkspace />);
+  it("loads guarded detail and hands off that exact safe record without a second request", async () => {
+    const fetchMock = installHappyFetch();
+    const onHandoff = vi.fn();
+    render(<ProjectRecordsWorkspace onRequestContextHandoff={onHandoff} />);
     fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
     expect(await screen.findByRole("heading", { name: "Project Alpha" })).toBeInTheDocument();
     expect(screen.getByText("North America")).toBeInTheDocument();
@@ -83,7 +86,11 @@ describe("Project Records workspace", () => {
     expect(screen.getByText("Public JSON schema")).toBeInTheDocument();
     expect(screen.getByText("Input review metadata")).toBeInTheDocument();
     expect(screen.getByText("Competitors: 2 CSV records")).toBeInTheDocument();
-    for (const forbidden of ["storage_internal_reference", "save current", "restore context", "rerun", "download snapshot", "localStorage"]) {
+    fireEvent.click(screen.getByRole("button", { name: "Use context in Custom Analysis" }));
+    expect(onHandoff).toHaveBeenCalledOnce();
+    expect(onHandoff).toHaveBeenCalledWith(showData().project);
+    expect(fetchMock.mock.calls.filter(([path]) => String(path) === "/api/projects/project-alpha")).toHaveLength(1);
+    for (const forbidden of ["storage_internal_reference", "save current", "download snapshot", "localStorage"]) {
       expect(document.body.textContent).not.toContain(forbidden);
     }
   });
@@ -114,22 +121,26 @@ describe("Project Records workspace", () => {
     expect(document.body.textContent).not.toContain("Traceback");
   });
 
-  it("ignores a late detail response after a newer selection", async () => {
+  it("keeps handoff unavailable while pending and ignores late detail A after B", async () => {
     const alpha = deferred<Response>();
     const beta = deferred<Response>();
+    const onHandoff = vi.fn();
     vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
       const path = String(input);
       if (path === "/api/projects") return Promise.resolve(response(envelope(projects)));
       if (path.endsWith("project-alpha")) return alpha.promise;
       return beta.promise;
     }));
-    render(<ProjectRecordsWorkspace />);
+    render(<ProjectRecordsWorkspace onRequestContextHandoff={onHandoff} />);
     fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
+    expect(screen.queryByRole("button", { name: "Use context in Custom Analysis" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Project Beta/ }));
     beta.resolve(response(envelope(showData("project-beta", "Project Beta"))));
     expect(await screen.findByRole("heading", { name: "Project Beta" })).toBeInTheDocument();
     alpha.resolve(response(envelope(showData("project-alpha", "Project Alpha"))));
     await waitFor(() => expect(screen.getByRole("heading", { name: "Project Beta" })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "Use context in Custom Analysis" }));
+    expect(onHandoff).toHaveBeenCalledWith(showData("project-beta", "Project Beta").project);
   });
 
   it("aborts the pending list request on unmount", async () => {

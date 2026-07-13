@@ -73,7 +73,11 @@ function ProjectDetailPanel({ project }: { project: ProjectDetail }) {
   </div>;
 }
 
-export function ProjectRecordsWorkspace() {
+interface ProjectRecordsWorkspaceProps {
+  onRequestContextHandoff?: (project: ProjectDetail) => void;
+}
+
+export function ProjectRecordsWorkspace({ onRequestContextHandoff }: ProjectRecordsWorkspaceProps) {
   const [listEnvelope, setListEnvelope] = useState<ApiEnvelope<ProjectListData> | null>(null);
   const [detailEnvelope, setDetailEnvelope] = useState<ApiEnvelope<ProjectShowData> | null>(null);
   const [deleteEnvelope, setDeleteEnvelope] = useState<ApiEnvelope<ProjectDeleteData> | null>(null);
@@ -164,6 +168,7 @@ export function ProjectRecordsWorkspace() {
 
   const projects = listEnvelope?.data?.projects ?? [];
   const project = detailEnvelope?.data?.project ?? null;
+  const guardedProject = !loadingDetail && project?.project_id === selectedId ? project : null;
   return <div className="layout project-workspace">
     <aside className="sidebar"><section aria-labelledby="project-list-heading" className="panel">
       <div className="section-heading"><h2 id="project-list-heading">Project Records</h2>
@@ -173,14 +178,19 @@ export function ProjectRecordsWorkspace() {
       <EnvelopeMessages errors={listEnvelope?.errors ?? []} label="Project list messages" warnings={listEnvelope?.warnings ?? []} />
     </section></aside>
     <section aria-labelledby="project-detail-heading" className="panel result-panel">
-      <div className="section-heading"><div><p className="eyebrow">Display-safe metadata</p><h2 id="project-detail-heading">{project?.title ?? "Project detail"}</h2></div>
-        {project ? <span className="pill muted">{project.runs.length} run{project.runs.length === 1 ? "" : "s"}</span> : null}</div>
-      {loadingDetail ? <div className="empty-state">Loading project metadata</div> : project ? <ProjectDetailPanel project={project} /> :
+      <div className="section-heading"><div><p className="eyebrow">Display-safe metadata</p><h2 id="project-detail-heading">{guardedProject?.title ?? "Project detail"}</h2></div>
+        {guardedProject ? <span className="pill muted">{guardedProject.runs.length} run{guardedProject.runs.length === 1 ? "" : "s"}</span> : null}</div>
+      {loadingDetail ? <div className="empty-state">Loading project metadata</div> : guardedProject ? <ProjectDetailPanel project={guardedProject} /> :
         <div className="empty-state">Select a project metadata record to inspect it.</div>}
       <EnvelopeMessages errors={detailEnvelope?.errors ?? []} label="Project detail messages" warnings={detailEnvelope?.warnings ?? []} />
-      {project ? <section aria-labelledby="delete-project-heading" className="delete-panel"><h3 id="delete-project-heading">Delete metadata record</h3>
+      {guardedProject && onRequestContextHandoff && !deleting ? <section aria-labelledby="project-handoff-heading" className="handoff-panel">
+        <h3 id="project-handoff-heading">Continue with fresh files</h3>
+        <p>Copy only this record's display-safe title and project context into a new editable Custom Analysis draft.</p>
+        <button className="primary-button" id="project-context-handoff-trigger" onClick={() => onRequestContextHandoff(guardedProject)} type="button">Use context in Custom Analysis</button>
+      </section> : null}
+      {guardedProject ? <section aria-labelledby="delete-project-heading" className="delete-panel"><h3 id="delete-project-heading">Delete metadata record</h3>
         <p>This removes only storage-owned project and run metadata. Original input files are not deleted.</p>
-        <label><input checked={confirmDelete} disabled={deleting} onChange={(event) => setConfirmDelete(event.target.checked)} type="checkbox" /> Confirm deletion of {project.title}</label>
+        <label><input checked={confirmDelete} disabled={deleting} onChange={(event) => setConfirmDelete(event.target.checked)} type="checkbox" /> Confirm deletion of {guardedProject.title}</label>
         <button className="danger-button" disabled={!confirmDelete || deleting} onClick={() => void removeProject()} type="button">{deleting ? "Deleting" : "Delete project metadata"}</button>
       </section> : null}
       <EnvelopeMessages errors={deleteEnvelope?.errors ?? []} label="Project deletion messages" warnings={deleteEnvelope?.warnings ?? []} />

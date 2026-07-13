@@ -106,6 +106,20 @@ The slice does not change storage version 1, public schema `3c.3`, analysis,
 providers, accepted evidence, raw-input retention, generated snapshots, auth,
 Docker, deployment, or source connectors.
 
+## Phase 4C-C11B implementation note
+
+C11B is frontend-only and keeps the backend at exactly eight operations. React
+uses the already loaded guarded `GET /api/projects/{project_id}` detail to build
+a typed handoff containing only display-safe title/context and the most recent
+saved review summary. It issues no second detail request for handoff and adds no
+restore/load/rerun endpoint or multipart field.
+
+Applying the handoff creates a new Custom draft, clears File controls and all
+prior preview/run/result/download state, and requires fresh files plus a new
+successful current preview before the unchanged `POST /api/custom/run` path.
+Saved review metadata remains historical display only and never becomes
+validation, preview gating, multipart data, accepted evidence, or analysis input.
+
 ## Current runtime baseline
 
 The current runtime remains bounded, offline, and manually supplied:
@@ -133,13 +147,15 @@ The current runtime remains bounded, offline, and manually supplied:
   custom operations, with no persistence, history, retention, or backend change.
 - Phase 4C-C11A adds three backend-configured project metadata operations and
   the React list/show/delete workspace over the existing persistence service.
+- Phase 4C-C11B adds frontend-only guarded context handoff into a reset Custom
+  draft with fresh-file and new-preview requirements.
 
-The runtime now includes eight local operations and a React Project Records
-list/show/delete surface. It still has no source collection, connectors,
-crawlers, URL fetching/validation, freshness/scoring, React record save/create,
-context restore or C6 re-link/rerun, durable run history, generated snapshots,
-provider/model/key UI, backend/API behavior beyond the eight current operations,
-deployment, or schema change.
+The runtime still includes exactly eight local operations. React Project Records
+can list/show/delete and hand off approved display-safe context, but there is no
+source collection, connector, crawler, URL fetching/validation,
+freshness/scoring, record save/create, saved-file recovery, automatic rerun,
+durable run history, generated snapshot, provider/model/key UI, backend/API
+behavior beyond the eight current operations, deployment, or schema change.
 
 ## Relationship to existing planning docs
 
@@ -247,24 +263,26 @@ safe show mappings, older records, invalid/malformed/future records, confirmed
 delete, original-file preservation, leakage prevention, strict TypeScript
 guards, network errors, races, abort, and existing flow regressions.
 
-Future backend/API or React implementation beyond the C11A eight-operation
-baseline needs separately approved offline contract/privacy/regression tests.
-Live provider/source calls remain prohibited.
+Future backend/API implementation beyond the C11B eight-operation baseline and
+future React behavior beyond this bounded handoff need separately approved
+offline contract/privacy/regression tests. Live provider/source calls remain
+prohibited.
 
 ## Approval gate
 
-C11A is the approved Project Records list/show/delete exception. Separate
-approval remains required for record create/save, context restore, C6
-re-link/rerun, durable history, generated snapshots/clients, deployment, source
-connectors, provider/model/key controls, broader API contracts, C11B, C12, C13,
-or schema/export changes.
+C11A is the approved Project Records list/show/delete backend exception; C11B is
+the approved frontend-only context handoff over that unchanged backend. Separate
+approval remains required for record create/save, saved-file recovery, automatic
+rerun, durable history, generated snapshots/clients, deployment, source
+connectors, provider/model/key controls, broader API contracts, C12, C13, or
+schema/export changes.
 
 ## Explicit non-goals
 
-Beyond the C11A eight-operation and three-mode baseline, the following remain
+Beyond the C11B eight-operation and three-mode baseline, the following remain
 unimplemented and unapproved:
 
-- React project create/save, context restore, or saved-record rerun.
+- React project create/save, saved-file recovery, or automatic saved-record rerun.
 - Backend/API behavior beyond the eight current operations.
 - C6 re-link / re-upload rerun APIs.
 - Run history.
@@ -289,6 +307,6 @@ unimplemented and unapproved:
 - JSON schema changes.
 - Provider behavior changes.
 - Analyzer behavior changes.
-- Runtime behavior changes beyond the C11A eight-operation backend and React
+- Runtime behavior changes beyond the C11B eight-operation backend and React
   Examples, Custom Analysis, and Project Records workspace.
 - Tag creation, movement, deletion, recreation, or push.

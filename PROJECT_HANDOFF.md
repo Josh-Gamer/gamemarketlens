@@ -197,13 +197,17 @@ top-level modes:
 - Project Records refresh/list/show/delete for display-safe local metadata;
 - safe context, reference labels/metadata, completed-run metadata, and C5 review
   metadata with an older-record not-stored fallback;
+- an explicit saved-context handoff that copies only title/context into a new
+  editable Custom draft, confirms overwrite of non-empty state, clears prior
+  files/preview/results, and requires fresh files plus a new current preview;
 - explicit deletion confirmation, post-delete refresh/selection cleanup, strict
-  response guards, and list/show/delete abort/race protection.
+  response guards, and list/show/delete/handoff abort/race protection.
 
 The browser does not read File contents or receive the configured root, full
-paths, internal references, raw inputs, or generated outputs. Project Records
-cannot save/create, restore context, re-link/rerun, select fresh files, or
-retain browser state/snapshots.
+paths, internal references, raw inputs, or generated outputs. The handoff is not
+project load, saved-file recovery, automatic preview/run, or snapshot restore.
+React still cannot save/create records, retain browser state/snapshots, or
+recover/download saved outputs.
 
 ## Current architecture boundaries
 
@@ -336,8 +340,9 @@ The repository does not currently implement or approve:
 
 - live research, scraping, source connectors/adapters, crawlers, Steam support,
   URL fetching/validation, freshness, or source scoring/ranking;
-- React record create/save, context restore, C6 saved-record re-link/rerun, CLI
-  load/rerun, full project management, durable run history, or generated clients;
+- React record create/save, saved-file recovery, automatic analysis from saved
+  metadata, CLI load/rerun, full project management, durable run history, or
+  generated clients;
 - copied raw input retention, full local path retention/display, generated
   export snapshot retention, browser storage, or broader server persistence;
 - backend/API behavior beyond the eight current local operations;
@@ -350,7 +355,7 @@ The repository does not currently implement or approve:
 - packet import/parsing/validation;
 - GTM strategy, localization advice, market sizing, revenue forecasting, launch
   guidance, or statistically representative claims;
-- C11B, C12, or C13 implementation;
+- C12 or C13 implementation;
 - tag actions.
 
 ## Development and Git workflow
@@ -410,11 +415,14 @@ and pushed. D2 adds the React reviewer asset and release-readiness proof without
 changing runtime behavior or contracts. A future v0.6 tag or GitHub Release
 still requires separate authorization naming the exact final pushed target.
 
-Phase 4C-C11A is complete and pushed. React Project Records list/show/delete
-and the three matching backend operations are current runtime behavior. No C11B,
-C12, C13, source connector, record save/restore/rerun, broader backend/API,
-persistence expansion, schema, provider, analyzer, deployment, or tag work is
-currently approved; each requires separate explicit authorization.
+Phase 4C-C11A is complete and pushed. Phase 4C-C11B is the current authorized
+frontend-only implementation slice in this worktree: it adds an explicit
+display-safe context handoff into a fresh Custom draft without adding a backend
+operation or treating saved metadata as analysis input. It has not been
+committed, merged, or pushed. C12, C13, source connector, record create/save,
+saved-file recovery, automatic rerun, broader backend/API, persistence
+expansion, schema, provider, analyzer, deployment, and tag work remain
+unapproved.
 
 ## History
 

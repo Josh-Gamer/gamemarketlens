@@ -135,6 +135,19 @@ export interface CustomFormValues {
   business_question: string;
 }
 
+export interface SavedProjectContextHandoff {
+  handoffId: number;
+  projectId: string;
+  projectTitle: string;
+  values: CustomFormValues;
+  historicalReview: ProjectInputReviewMetadata | null;
+}
+
+export interface CustomWorkspaceStateDescriptor {
+  hasContent: boolean;
+  busy: boolean;
+}
+
 export interface CustomRequestSnapshot {
   revision: number;
   values: CustomFormValues;

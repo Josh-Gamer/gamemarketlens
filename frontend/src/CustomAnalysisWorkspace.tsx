@@ -4,7 +4,8 @@ import { CompletedResultPanel, type ResultTab } from "./CompletedResultPanel";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import type {
   ApiError, ApiWarning, CustomFormValues, CustomPreviewData, CustomPreviewSuccess,
-  CustomRequestSnapshot, CustomRunData
+  CustomRequestSnapshot, CustomRunData, CustomWorkspaceStateDescriptor,
+  SavedProjectContextHandoff
 } from "./types";
 
 const EMPTY_VALUES: CustomFormValues = {
@@ -85,7 +86,17 @@ function PreviewPanel({ data, stale }: { data: CustomPreviewData; stale: boolean
   </section>;
 }
 
-export function CustomAnalysisWorkspace() {
+interface CustomAnalysisWorkspaceProps {
+  savedContextHandoff: SavedProjectContextHandoff | null;
+  onHandoffApplied: (handoffId: number) => void;
+  onStateDescriptorChange: (descriptor: CustomWorkspaceStateDescriptor) => void;
+}
+
+export function CustomAnalysisWorkspace({
+  savedContextHandoff,
+  onHandoffApplied,
+  onStateDescriptorChange
+}: CustomAnalysisWorkspaceProps) {
   const [values, setValues] = useState<CustomFormValues>(EMPTY_VALUES);
   const [competitors, setCompetitors] = useState<File | null>(null);
   const [feedback, setFeedback] = useState<File | null>(null);
@@ -101,13 +112,30 @@ export function CustomAnalysisWorkspace() {
   const [runWarnings, setRunWarnings] = useState<ApiWarning[]>([]);
   const [completed, setCompleted] = useState<{ data: CustomRunData; title: string; warnings: ApiWarning[] } | null>(null);
   const [resultTab, setResultTab] = useState<ResultTab>("markdown");
+  const [savedReference, setSavedReference] = useState<SavedProjectContextHandoff | null>(null);
   const competitorInput = useRef<HTMLInputElement>(null);
   const feedbackInput = useRef<HTMLInputElement>(null);
+  const savedReferenceNotice = useRef<HTMLElement>(null);
   const previewController = useRef<AbortController | null>(null);
   const runController = useRef<AbortController | null>(null);
   const previewRequestId = useRef(0);
   const runRequestId = useRef(0);
+  const lastAppliedHandoffId = useRef(0);
   const busy = runStatus === "running";
+  const stateDescriptor = useMemo<CustomWorkspaceStateDescriptor>(() => ({
+    hasContent: Object.values(values).some((value) => value.trim() !== "") ||
+      competitors !== null || feedback !== null || previewStatus !== "idle" || runStatus !== "idle" ||
+      completed !== null || savedReference !== null,
+    busy: previewStatus === "previewing" || runStatus === "running"
+  }), [values, competitors, feedback, previewStatus, runStatus, completed, savedReference]);
+
+  useEffect(() => {
+    onStateDescriptorChange(stateDescriptor);
+  }, [onStateDescriptorChange, stateDescriptor]);
+
+  useEffect(() => {
+    if (savedReference) savedReferenceNotice.current?.focus();
+  }, [savedReference]);
 
   useEffect(() => () => {
     previewController.current?.abort(); runController.current?.abort();
@@ -196,6 +224,25 @@ export function CustomAnalysisWorkspace() {
       if (!isAbortError(error)) setRunStatus("failed"); else setRunStatus("idle");
     }
   }
+  function applySavedContext(handoff: SavedProjectContextHandoff): void {
+    previewController.current?.abort(); runController.current?.abort();
+    previewRequestId.current += 1; runRequestId.current += 1;
+    const next = revisionRef.current + 1; revisionRef.current = next; setRevision(next);
+    setValues({ ...handoff.values }); setCompetitors(null); setFeedback(null);
+    if (competitorInput.current) competitorInput.current.value = "";
+    if (feedbackInput.current) feedbackInput.current.value = "";
+    setLocalErrors({}); setPreviewStatus("idle"); setPreviewSuccess(null);
+    setPreviewWarnings([]); setPreviewErrors([]); setRunStatus("idle"); setRunErrors([]); setRunWarnings([]);
+    setCompleted(null); setResultTab("markdown"); setSavedReference(handoff);
+  }
+
+  useEffect(() => {
+    if (!savedContextHandoff || savedContextHandoff.handoffId <= lastAppliedHandoffId.current) return;
+    lastAppliedHandoffId.current = savedContextHandoff.handoffId;
+    applySavedContext(savedContextHandoff);
+    onHandoffApplied(savedContextHandoff.handoffId);
+  }, [savedContextHandoff, onHandoffApplied]);
+
   function reset(): void {
     previewController.current?.abort(); runController.current?.abort();
     previewRequestId.current += 1; runRequestId.current += 1;
@@ -205,7 +252,7 @@ export function CustomAnalysisWorkspace() {
     if (feedbackInput.current) feedbackInput.current.value = "";
     setLocalErrors({}); setPreviewStatus("idle"); setPreviewSuccess(null);
     setPreviewWarnings([]); setPreviewErrors([]); setRunStatus("idle"); setRunErrors([]); setRunWarnings([]);
-    setCompleted(null); setResultTab("markdown");
+    setCompleted(null); setResultTab("markdown"); setSavedReference(null);
   }
 
   const currentPreview = previewSuccess?.revision === revision;
@@ -218,6 +265,18 @@ export function CustomAnalysisWorkspace() {
       <section aria-labelledby="custom-form-heading" className="panel custom-form-panel">
         <div className="section-heading"><h2 id="custom-form-heading">Custom analysis</h2><span className="pill muted">Revision {revision}</span></div>
         <p>Review fresh files before running analysis. Files stay request-scoped and are not retained.</p>
+        {savedReference ? <section aria-labelledby="saved-reference-heading" className="saved-reference-notice" ref={savedReferenceNotice} tabIndex={-1}>
+          <h3 id="saved-reference-heading">Saved reference — historical/display-only</h3>
+          <p><strong>{savedReference.projectTitle}</strong> ({savedReference.projectId})</p>
+          {savedReference.historicalReview ? <dl className="compact-meta">
+            <div><dt>Saved input kinds</dt><dd>{savedReference.historicalReview.competitor_input_kind} competitors; {savedReference.historicalReview.feedback_input_kind} feedback</dd></div>
+            <div><dt>Saved record counts</dt><dd>{savedReference.historicalReview.competitor_record_count} competitors; {savedReference.historicalReview.feedback_record_count} feedback</dd></div>
+            <div><dt>Saved supplied context</dt><dd><FactList items={savedReference.historicalReview.supplied_project_context_fields} /></dd></div>
+            <div><dt>Saved missing context</dt><dd><FactList items={savedReference.historicalReview.missing_project_context_fields} /></dd></div>
+          </dl> : <p>Input review metadata was not stored for the most recent run of this older record.</p>}
+          <p><strong>Historical reference only.</strong> It does not satisfy current preview requirements and is not analysis input.</p>
+          <p>Only saved title and project context were copied. No previous files, preview, evidence, or analysis result was restored. Select a fresh competitor CSV and player-feedback TXT/CSV, then review the current inputs before running analysis.</p>
+        </section> : null}
         <div className="form-grid">
           <label>Title <input aria-invalid={Boolean(localErrors.title || fieldErrors("title").length)} disabled={busy} value={values.title} onChange={(e) => changeValue("title", e.target.value)} /></label>
           <FieldMessages backend={fieldErrors("title")} local={localErrors.title} />

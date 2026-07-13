@@ -104,10 +104,26 @@ request or response carries the root. Explicit API view models exclude internal
 storage references, raw inputs, paths, and generated outputs.
 
 React uses strict response guards plus abort/sequence protection and requires
-explicit deletion confirmation. It cannot create/save, restore, re-link/rerun,
-select files, retain browser state, or download saved outputs. Storage version
-1, public JSON `3c.3`, analysis/provider/evidence contracts, and earlier
-Example/Custom operations stay unchanged.
+explicit deletion confirmation. C11A itself did not create/save, restore,
+re-link/rerun, select files, retain browser state, or download saved outputs.
+Storage version 1, public JSON `3c.3`, analysis/provider/evidence contracts, and
+earlier Example/Custom operations stay unchanged.
+
+## Phase 4C-C11B implementation note
+
+C11B implements the previously planned React continuity flow without a new
+backend operation. `ProjectRecordsWorkspace` emits only the currently rendered,
+selected, non-stale `ProjectDetail`; `App` coordinates a monotonic one-time
+handoff and accessible overwrite confirmation; `CustomAnalysisWorkspace` keeps
+ownership of values, Files, preview/run state, results, and the compact saved
+reference notice.
+
+The handoff includes only project ID/title, approved title/context values, and
+the most recent run's display-safe review summary. Applying it aborts and
+invalidates old preview/run requests, clears both File controls and all prior
+preview/result/download state, and requires fresh files plus a new current
+preview. It neither restores saved inputs/output nor adds a field to the existing
+eight-field multipart request.
 
 ## Current runtime baseline to preserve
 
@@ -131,6 +147,8 @@ The current implemented baseline remains:
   browser smoke reported passed; no storage/history/retention is added.
 - Phase 4C-C11A adds three backend-configured project metadata operations and
   the React Project Records list/show/delete mode with strict safe views.
+- Phase 4C-C11B adds the frontend-only guarded saved-context handoff, complete
+  Custom reset, and mandatory fresh-file/current-preview rerun gate.
 - Mock default; optional OpenAI competitor-summary only.
 - Markdown/JSON export schema `3c.3`.
 - Structured `analysis_trace`, `executive_snapshot`, `evidence_audit`, and
@@ -192,11 +210,11 @@ normalized current-pipeline `cmp-*` and `fb-*` records. `source_register`
 remains supplied source metadata grouping. `evidence_audit` remains citation
 coverage.
 
-## Future React + TypeScript user flows
+## Implemented and future React + TypeScript user flows
 
-Phase 4C-C9 implements only the example catalogue/run/result subset below and
-does not call the C10A custom endpoints. Future React work, if separately
-approved, should keep UI state separated by purpose:
+C9-C11B now implement the Examples, Custom, Project Records, and bounded
+saved-context handoff subsets below. Future React work, if separately approved,
+should keep UI state separated by purpose:
 
 - Example pack selector: lists checked-in examples and lets the user select a
   fixture-backed run path.
@@ -212,9 +230,9 @@ approved, should keep UI state separated by purpose:
   source metadata grouping without source scoring.
 - Project records panel: lists, opens, and deletes display-safe local metadata
   records through the backend wrapper.
-- C6-style re-link / re-upload rerun panel: restores saved title/context fields
-  and displays saved input review metadata, while requiring fresh competitor and
-  feedback uploads before rerun.
+- C11B saved-context handoff: copies approved title/context from the guarded
+  current detail, shows compact historical review facts, clears current Files and
+  analysis state, and requires fresh uploads plus a new preview before rerun.
 - Export/download actions: downloads the current Markdown/JSON outputs without
   implying generated snapshot retention.
 - Error banner / field error display: presents safe user-facing errors without
@@ -237,7 +255,7 @@ HTTP methods.
 | Custom input preview | Recognize custom competitor CSV and feedback TXT/CSV before analysis. | Existing custom input preview and ingestion helpers. | Fresh uploaded file data plus optional project context. | Return factual display-safe input review facts and field-level errors. | Implemented in Phase 4C-C10A as local backend-only `POST /api/custom/preview`; must not call a provider, write report files, save records, retain uploads, or treat preview facts as evidence. |
 | Custom analysis with file upload | Run a completed Custom analysis from fresh files. | Existing `run_custom_analysis()` service path. | Fresh competitor and feedback files plus title/context. | Return validated analysis result, Markdown/JSON output strings, safe trace metadata, and safe diagnostics. | Implemented in Phase 4C-C10A as local backend-only `POST /api/custom/run`; preserves citation validation, mock default, JSON schema `3c.3`, and public export shape. |
 | Project records list/show/delete | Manage local display-safe metadata records. | `ProjectPersistenceService`. | Explicit storage-root selection and record identifiers managed by storage. | Return display-safe record summaries/details or deletion confirmation with safe errors. | Must not expose raw inputs, full paths, raw excerpts, generated snapshots, or analysis input from saved metadata. |
-| Saved-record context restore for React re-link / re-upload rerun | Let users start a rerun from saved context without saved raw inputs. | Existing C6 Streamlit context restoration concept over saved records. | Saved record identifier plus fresh replacement uploads when analysis is requested. | Return restored display-safe context and saved review metadata separately from fresh-upload review and analysis results. | Must require fresh competitor CSV and feedback TXT/CSV before rerun; saved metadata remains display-only. |
+| Frontend saved-context handoff | Let users start a fresh-file run from saved display-safe context. | Already loaded guarded `ProjectDetail` plus existing Custom state. | No new backend payload; handoff is a typed local event. | No new response; Custom resets locally before ordinary preview/run requests. | Implemented in C11B without a backend operation; fresh competitor CSV and feedback TXT/CSV plus a new preview remain mandatory, and saved metadata remains display-only. |
 | Markdown/JSON export/download | Let users download the current generated outputs. | Existing report renderer and JSON export assembly returned by analysis service. | Current completed analysis result reference in active interaction state. | Return downloadable Markdown/JSON output generated from the current result. | Must not imply durable generated snapshot retention unless separately approved. |
 | Error handling and safe diagnostics | Give users actionable recovery guidance. | Existing application, ingestion, provider, storage, and validation error boundaries. | Safe context about the attempted operation family. | Return stable error category, user-facing message, optional field pointers, and sanitized diagnostic hints. | Must not leak raw uploads, full paths, secrets, stack traces, complete prompts, or raw provider responses. |
 
@@ -401,11 +419,11 @@ These are candidates only and approve nothing by themselves:
 
 C7 itself was docs-only high-risk-boundary planning. C8-C10B implement Examples
 and Custom Analysis; C11A adds the bounded project metadata list/show/delete
-surface. Backend/API runtime beyond the eight current operations remains
-high-risk. React work beyond C11A ranges from medium risk for restore/rerun to
-high risk when it requires new retention or backend contracts. Generated
-snapshots remain medium-risk; connectors, URL fetching, and crawlers remain
-high-risk runtime.
+surface; C11B adds the frontend-only saved-context handoff. Backend/API runtime
+beyond the eight current operations remains high-risk. React work beyond C11B
+ranges from medium risk for deeper continuity to high risk when it requires new
+retention or backend contracts. Generated snapshots remain medium-risk;
+connectors, URL fetching, and crawlers remain high-risk runtime.
 
 ## C7 acceptance checklist
 
@@ -428,6 +446,6 @@ high-risk runtime.
   metadata from unretained raw inputs, full paths, generated snapshots, secrets,
   and source-candidate state.
 - Candidate next paths are framed as options requiring separate approval.
-- Authority docs and planning indexes distinguish the implemented C8-C11A
+- Authority docs and planning indexes distinguish the implemented C8-C11B
   eight-operation/three-mode baseline from broader unapproved backend and React
   behavior.

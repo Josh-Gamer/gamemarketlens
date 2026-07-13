@@ -22,10 +22,12 @@ analysis signals, validates citations, and exports inspectable Markdown plus
 public JSON schema `3c.3`.
 
 The React Examples, Custom Analysis, and Project Records workspace supports
-checked-in Examples, fresh-file Custom preview/run, and display-safe metadata
-list/show/delete. The backend still owns File content, analysis, and the
-startup-configured project root. React cannot save/create records, restore or
-rerun from them, expose paths, or retain raw inputs/generated snapshots.
+checked-in Examples, fresh-file Custom preview/run, display-safe metadata
+list/show/delete, and an explicit saved-context handoff into a new Custom draft.
+The backend still owns File content, analysis, and the startup-configured project
+root. React cannot save/create records, recover saved files/outputs, run
+automatically from saved metadata, expose paths, or retain raw inputs/generated
+snapshots.
 
 Mock remains default. Optional OpenAI is explicitly configured and limited to
 competitor-summary generation. Player themes, opportunities/risks,
@@ -84,9 +86,11 @@ without credentials, cost, or provider availability. Optional OpenAI proves the
 adapter boundary without controlling the entire analysis.
 
 **Metadata continuity over raw retention.** Streamlit/CLI local records improve
-continuity without copying uploads or retaining report snapshots. React can
-inspect/delete safe metadata, but only Streamlit can restore context and still
-requires fresh files; React/CLI saved-record rerun remains unavailable.
+continuity without copying uploads or retaining report snapshots. Streamlit and
+React can copy saved display-safe context into a new draft, but both require
+fresh files and a new review before rerun. React does not recover saved files,
+preview, evidence, outputs, or history; CLI saved-record rerun remains
+unavailable.
 
 **Local wrapper over production platform.** Eight current backend operations
 prove thin HTTP/React delivery for analysis plus bounded metadata continuity.
@@ -153,10 +157,12 @@ startup configuration, and explicit display models prevent internal storage
 records from becoming public payloads.
 
 React proves that a typed local UI can keep Examples, Custom Analysis, and
-Project Records state separate. Custom still uses fresh multipart files and
-preview staleness; Project Records only lists, shows, and deletes safe metadata.
-It adds no save/create, restore/rerun, raw retention, snapshots, history, or
-browser-selected path.
+Project Records state separate. Custom still owns fresh multipart files and
+preview staleness; App coordinates only the typed one-time handoff and overwrite
+confirmation. Project Records lists/shows/deletes safe metadata and can copy
+approved title/context into a reset draft. It adds no save/create, saved-file
+recovery, automatic rerun, raw retention, snapshots, history, or browser-selected
+path.
 
 ### Are recommendation candidates or the executive snapshot business strategy?
 

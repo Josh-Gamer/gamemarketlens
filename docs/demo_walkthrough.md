@@ -117,16 +117,24 @@ npm install
 npm run dev
 ```
 
-Show backend health, an Example run, and the Custom preview/run flow. Then open
-Project Records, refresh summaries, select a record, inspect context, reference
-labels, completed-run metadata, and C5 review metadata (or the older-record
-fallback). Confirm that delete is disabled until explicit confirmation, delete
-the metadata record, and verify the original input files remain.
+Show backend health, an Example run, and the ordinary fresh-file Custom
+preview/run flow. Build a non-empty Custom draft with a current preview and
+completed result. Then open Project Records, select a record, inspect context,
+reference labels, completed-run metadata, and C5 review metadata (or the
+older-record fallback), and choose **Use context in Custom Analysis**.
 
-Explain that React cannot save/create records, restore context, re-link/rerun,
-select files from Project Records, or download saved reports. The browser never
-receives the configured root, full paths, internal references, raw inputs, or
-generated outputs.
+Cancel the overwrite dialog once to prove the existing draft, files, preview,
+and result remain intact. Confirm it the second time and show automatic
+navigation, the copied editable title/context, empty File controls, compact
+historical-only notice, absent old preview/result/downloads, and disabled Run.
+Select fresh files, complete a new current preview, and run through the ordinary
+Custom path. Confirm that delete still requires explicit confirmation and that
+deleting the source record does not invalidate the already copied draft.
+
+Explain that this is a display-safe context handoff, not project load, saved-file
+recovery, automatic rerun, or output restoration. React cannot save/create
+records or download saved reports. The browser never receives the configured
+root, full paths, internal references, raw inputs, or generated outputs.
 
 Codex performed the requested real-browser smoke on 2026-07-12, covering
 Hades/Trails, Custom TXT/CSV preview and run, staleness, result tabs,
@@ -176,8 +184,8 @@ python -m game_market_intel.cli projects delete <project_id> --project-storage-r
 
 Records are metadata-only and explicit-root. They do not copy inputs, retain raw
 rows/excerpts or full paths, store generated Markdown/JSON snapshots, become
-analysis input, or provide CLI load/rerun, React record save/restore/rerun,
-durable history, or full project management.
+analysis input, or provide CLI load/rerun, React record save/file recovery/
+automatic rerun, durable history, or full project management.
 
 ## What to inspect
 
@@ -212,14 +220,14 @@ source connector, production backend/API platform, deployed multi-user product,
 source scoring system, input quality/readiness scoring system, market-sizing
 model, GTM generator, localization advisor, or representative research study.
 
-Do not imply React record create/save, context restore, C6 re-link/rerun, durable
-run history, browser storage, generated snapshot retention, copied raw inputs,
-or backend/API behavior beyond the eight current operations. React Project
-Records is display/delete only over a backend-configured root; Custom retains
+Do not imply React record create/save, saved-file recovery, automatic rerun,
+durable run history, browser storage, generated snapshot retention, copied raw
+inputs, or backend/API behavior beyond the eight current operations. The
+context handoff remains frontend-only and display-safe; Custom retains
 fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
 
-Do not imply automatic analysis from saved metadata. Streamlit-only saved
-context restoration requires fresh competitor and feedback uploads; CLI has no
+Do not imply automatic analysis from saved metadata. Streamlit and React
+saved-context flows require fresh competitor and feedback uploads; CLI has no
 load/rerun. Preview and saved review facts remain display-only.
 
 `v0.5-portfolio-demo` is the historical Phase 2 portfolio release. It does

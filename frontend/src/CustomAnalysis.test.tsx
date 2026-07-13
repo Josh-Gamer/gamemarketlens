@@ -1,8 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import App from "./App";
 import type {
-  ApiEnvelope, CustomPreviewData, CustomRunData, ExamplesData, HealthData
+  ApiEnvelope, CustomPreviewData, CustomRunData, ExamplesData, HealthData,
+  ProjectListData, ProjectShowData
 } from "./types";
 
 const health: ApiEnvelope<HealthData> = {
@@ -42,11 +44,48 @@ const runData: CustomRunData = {
   analysis_trace: { provider: "mock" }, executive_snapshot: { classification: "analysis/inference" },
   evidence_audit: [], source_register: []
 };
+const projectList: ProjectListData = {
+  operation: "project_list",
+  projects: [
+    { project_id: "project-alpha", title: "Saved Alpha", created_at: "2026-07-12T09:00:00Z", updated_at: "2026-07-13T10:00:00Z", run_count: 1 },
+    { project_id: "project-beta", title: "Saved Beta", created_at: "2026-07-11T09:00:00Z", updated_at: "2026-07-13T11:00:00Z", run_count: 2 }
+  ]
+};
+const savedReview = {
+  competitor_input_kind: "CSV" as const, feedback_input_kind: "TXT" as const,
+  competitor_record_count: 2, feedback_record_count: 3,
+  required_competitor_columns_present: ["name"], required_competitor_columns_missing: [],
+  competitor_source_type_status: "not_supplied", competitor_source_label_coverage: { present_count: 2, total_count: 2 },
+  feedback_source_metadata_columns_present: [], feedback_source_metadata_status: "not_applicable_for_txt",
+  feedback_source_label_coverage: { present_count: 3, total_count: 3 },
+  supplied_project_context_fields: ["Target market", "Platforms"], missing_project_context_fields: ["Audience"]
+};
+function projectShow(projectId = "project-alpha"): ProjectShowData {
+  const beta = projectId === "project-beta";
+  return { operation: "project_show", project: {
+    project_id: projectId, title: beta ? "Saved Beta" : "Saved Alpha",
+    created_at: "2026-07-12T09:00:00Z", updated_at: "2026-07-13T10:00:00Z",
+    context: beta ? {
+      target_market: "Not supplied by custom upload", platforms: ["Not supplied by project persistence service"],
+      genre: "JRPG", audience: "Core players", business_question: "What should change?"
+    } : {
+      target_market: "Europe", platforms: ["PC", "Nintendo Switch"], genre: "Action RPG",
+      audience: "Core players", business_question: "What should we build?"
+    },
+    inputs: [{ reference_id: "not-copied", kind: "competitor_csv", display_label: "Historical CSV", last_known_safe_metadata: { extension: ".csv" } }],
+    runs: beta ? [
+      { run_id: "beta-older", created_at: "2026-07-12T10:00:00Z", provider_mode: "offline", public_json_schema_version: "3c.3", provider: "mock", model: "mock", prompt_version: "v1", input_review_metadata: savedReview },
+      { run_id: "beta-newest", created_at: "2026-07-13T10:00:00Z", provider_mode: "offline", public_json_schema_version: "3c.3", provider: "mock", model: "mock", prompt_version: "v1", input_review_metadata: null }
+    ] : [
+      { run_id: "alpha-current", created_at: "2026-07-13T10:00:00Z", provider_mode: "offline", public_json_schema_version: "3c.3", provider: "mock", model: "mock", prompt_version: "v1", input_review_metadata: savedReview }
+    ]
+  }};
+}
 function response(payload: unknown, status = 200) {
   return new Response(JSON.stringify(payload), { status, headers: { "Content-Type": "application/json" } });
 }
 type FetchHandler = (init: RequestInit) => Promise<Response>;
-interface FetchHandlers { preview?: FetchHandler; run?: FetchHandler }
+interface FetchHandlers { preview?: FetchHandler; run?: FetchHandler; projectAlpha?: FetchHandler }
 function installFetch(
   preview: ApiEnvelope<CustomPreviewData> = { data: previewData, warnings: [], errors: [] },
   run: ApiEnvelope<CustomRunData> = { data: runData, warnings: [], errors: [] },
@@ -62,6 +101,13 @@ function installFetch(
     if (path === "/api/custom/run") {
       return handlers.run?.(init ?? {}) ?? Promise.resolve(response(run, run.data ? 200 : 500));
     }
+    if (path === "/api/projects") return Promise.resolve(response({ data: projectList, warnings: [], errors: [] }));
+    if (path === "/api/projects/project-alpha" && init?.method === "DELETE") return Promise.resolve(response({
+      data: { operation: "project_delete", project_id: "project-alpha", deleted: true, deleted_scope: "storage_owned_project_metadata_and_run_records_only" },
+      warnings: [], errors: []
+    }));
+    if (path === "/api/projects/project-alpha") return handlers.projectAlpha?.(init ?? {}) ?? Promise.resolve(response({ data: projectShow(), warnings: [], errors: [] }));
+    if (path === "/api/projects/project-beta") return Promise.resolve(response({ data: projectShow("project-beta"), warnings: [], errors: [] }));
     return Promise.resolve(response({ data: null, warnings: [], errors: [] }, 404));
   });
   vi.stubGlobal("fetch", mock);
@@ -70,6 +116,12 @@ function installFetch(
 async function openCustom() {
   await screen.findByText("Backend ok");
   fireEvent.click(screen.getByRole("tab", { name: "Custom Analysis" }));
+}
+async function openProject(projectName = "Saved Alpha") {
+  await screen.findByText("Backend ok");
+  fireEvent.click(screen.getByRole("tab", { name: "Project Records" }));
+  fireEvent.click(await screen.findByRole("button", { name: new RegExp(projectName) }));
+  await screen.findByRole("heading", { name: projectName });
 }
 function files(raw = "BROWSER_RAW_SENTINEL") {
   const competitors = new File([raw], "competitors.csv");
@@ -495,5 +547,145 @@ describe("Custom Analysis workflow", () => {
     await waitFor(() => expect(screen.getByRole("heading", { name: "Custom test" })).toBeInTheDocument());
     delete (File.prototype as unknown as { text?: unknown }).text;
     delete (File.prototype as unknown as { arrayBuffer?: unknown }).arrayBuffer;
+  });
+
+  it("cancels without loss, then atomically replaces a completed draft and requires a fresh preview", async () => {
+    const fetchMock = installFetch();
+    render(<App />); await openCustom(); fillAllFields();
+    const competitorInput = screen.getByLabelText("Competitor CSV") as HTMLInputElement;
+    const feedbackInput = screen.getByLabelText("Player feedback TXT or CSV") as HTMLInputElement;
+    fireEvent.click(screen.getByRole("button", { name: "Review inputs" })); await screen.findByText("Current preview");
+    fireEvent.click(screen.getByRole("button", { name: "Run analysis" })); await screen.findByText(/SERVER_RETURNED_SENTINEL/);
+    expect(screen.getByRole("button", { name: "Download Markdown" })).toBeInTheDocument();
+
+    await openProject();
+    const handoffButton = screen.getByRole("button", { name: "Use context in Custom Analysis" });
+    fireEvent.click(handoffButton);
+    const dialog = screen.getByRole("alertdialog");
+    expect(dialog).toHaveTextContent("Clear selected files, preview state, completed results, and current-response downloads.");
+    expect(screen.getByRole("button", { name: "Confirm replacement" })).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(handoffButton).toHaveFocus());
+    expect(screen.getByRole("heading", { name: "Saved Alpha" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Custom Analysis" }));
+    expect(screen.getByLabelText("Title")).toHaveValue("Custom test");
+    expect(competitorInput.files).toHaveLength(1); expect(feedbackInput.files).toHaveLength(1);
+    expect(screen.getByText("Current preview")).toBeInTheDocument();
+    expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
+
+    await openProject();
+    fireEvent.click(screen.getByRole("button", { name: "Use context in Custom Analysis" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm replacement" }));
+    const notice = await screen.findByRole("heading", { name: /Saved reference/ });
+    expect(notice.parentElement).toHaveFocus();
+    expect(screen.getByRole("tab", { name: "Custom Analysis" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByLabelText("Title")).toHaveValue("Saved Alpha");
+    expect(screen.getByLabelText("Target market")).toHaveValue("Europe");
+    expect(screen.getByLabelText("Platforms")).toHaveValue("PC; Nintendo Switch");
+    expect(competitorInput).toHaveValue(""); expect(feedbackInput).toHaveValue("");
+    expect(screen.getByText("Preview: idle. Run: idle.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Run analysis" })).toBeDisabled();
+    expect(screen.queryByText("Current preview")).not.toBeInTheDocument();
+    expect(screen.queryByText(/SERVER_RETURNED_SENTINEL/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Download Markdown" })).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/not-copied|storage_internal_reference|BROWSER_RAW_SENTINEL/);
+
+    const fresh = files("FRESH_REQUEST_ONLY");
+    fireEvent.click(screen.getByRole("button", { name: "Review inputs" })); await screen.findByText("Current preview");
+    fireEvent.click(screen.getByRole("button", { name: "Run analysis" })); await screen.findByText(/SERVER_RETURNED_SENTINEL/);
+    const previewCall = fetchMock.mock.calls.filter(([path]) => String(path) === "/api/custom/preview").at(-1);
+    const form = previewCall?.[1]?.body as FormData;
+    expect([...form.keys()]).toEqual(["title", "competitors", "feedback", "target_market", "platforms", "genre", "audience", "business_question"]);
+    expect(form.get("competitors")).toBe(fresh.competitors); expect(form.get("feedback")).toBe(fresh.feedback);
+    for (const forbidden of ["project_id", "handoff_id", "saved_context", "saved_review", "old_preview", "run_id"]) expect(form.has(forbidden)).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Start new analysis" }));
+    expect(screen.queryByRole("heading", { name: /Saved reference/ })).not.toBeInTheDocument();
+  });
+
+  it("applies a handoff once in Strict Mode and uses the newest-run older-record fallback", async () => {
+    installFetch();
+    render(<StrictMode><App /></StrictMode>);
+    await openProject("Saved Beta");
+    fireEvent.click(screen.getByRole("button", { name: "Use context in Custom Analysis" }));
+    expect(await screen.findByText("Input review metadata was not stored for the most recent run of this older record.")).toBeInTheDocument();
+    expect(screen.getByText("Revision 1")).toBeInTheDocument();
+    expect(screen.getByLabelText("Title")).toHaveValue("Saved Beta");
+    expect(screen.getByLabelText("Target market")).toHaveValue("");
+    expect(screen.getByLabelText("Platforms")).toHaveValue("");
+    expect(screen.getAllByRole("heading", { name: /Saved reference/ })).toHaveLength(1);
+
+    await openProject("Saved Alpha");
+    fireEvent.click(screen.getByRole("button", { name: "Use context in Custom Analysis" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm replacement" }));
+    expect(await screen.findByText("2 competitors; 3 feedback")).toBeInTheDocument();
+    expect(screen.getByLabelText("Title")).toHaveValue("Saved Alpha");
+    expect(screen.getByText("Revision 2")).toBeInTheDocument();
+  });
+
+  it("keeps an already copied draft after its source record is deleted", async () => {
+    installFetch(); render(<App />);
+    await openProject();
+    fireEvent.click(screen.getByRole("button", { name: "Use context in Custom Analysis" }));
+    await screen.findByRole("heading", { name: /Saved reference/ });
+    await openProject();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Confirm deletion/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete project metadata" }));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Saved Alpha" })).not.toBeInTheDocument());
+    fireEvent.click(screen.getByRole("tab", { name: "Custom Analysis" }));
+    expect(screen.getByLabelText("Title")).toHaveValue("Saved Alpha");
+    expect(screen.getByLabelText("Target market")).toHaveValue("Europe");
+    expect(screen.getByRole("heading", { name: /Saved reference/ })).toBeInTheDocument();
+  });
+
+  it("aborts an unmounted Project detail request when switching to Custom", async () => {
+    const pending = deferred<Response>(); let signal: AbortSignal | undefined;
+    installFetch(undefined, undefined, { projectAlpha: async (init) => { signal = init.signal as AbortSignal; return pending.promise; } });
+    render(<App />); await screen.findByText("Backend ok");
+    fireEvent.click(screen.getByRole("tab", { name: "Project Records" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Saved Alpha/ }));
+    await waitFor(() => expect(signal).toBeDefined());
+    expect(screen.queryByRole("button", { name: "Use context in Custom Analysis" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Custom Analysis" }));
+    expect(signal?.aborted).toBe(true);
+    await act(async () => { pending.reject(new DOMException("cancelled", "AbortError")); });
+    expect(screen.queryByText(/network_error/)).not.toBeInTheDocument();
+  });
+
+  it("aborts handoff-obsolete preview and ignores its late response", async () => {
+    const pending = deferred<Response>(); let signal: AbortSignal | undefined;
+    installFetch(undefined, undefined, { preview: async (init) => { signal = init.signal as AbortSignal; return pending.promise; } });
+    render(<App />); await openCustom(); fillRequired();
+    fireEvent.click(screen.getByRole("button", { name: "Review inputs" }));
+    await screen.findByText("Preview: previewing. Run: idle.");
+    await openProject();
+    fireEvent.click(screen.getByRole("button", { name: "Use context in Custom Analysis" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm replacement" }));
+    await screen.findByRole("heading", { name: /Saved reference/ });
+    expect(signal?.aborted).toBe(true);
+    await act(async () => { pending.resolve(response({ data: previewData, warnings: [], errors: [] })); });
+    expect(screen.queryByText("Current preview")).not.toBeInTheDocument();
+    expect(screen.queryByText(/network_error/)).not.toBeInTheDocument();
+    expect(screen.getByText("Preview: idle. Run: idle.")).toBeInTheDocument();
+  });
+
+  it.each(["success", "error"])("aborts handoff-obsolete run and ignores its late %s", async (outcome) => {
+    const pending = deferred<Response>(); let signal: AbortSignal | undefined;
+    installFetch(undefined, undefined, { run: async (init) => { signal = init.signal as AbortSignal; return pending.promise; } });
+    render(<App />); await openCustom(); fillRequired();
+    fireEvent.click(screen.getByRole("button", { name: "Review inputs" })); await screen.findByText("Current preview");
+    fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
+    await screen.findByText("Preview: current. Run: running.");
+    await openProject();
+    fireEvent.click(screen.getByRole("button", { name: "Use context in Custom Analysis" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm replacement" }));
+    await screen.findByRole("heading", { name: /Saved reference/ });
+    expect(signal?.aborted).toBe(true);
+    await act(async () => { pending.resolve(outcome === "success"
+      ? response({ data: runData, warnings: [], errors: [] })
+      : response({ data: null, warnings: [], errors: [{ category: "run_failed", message: "Obsolete run error.", field: null }] }, 500)); });
+    expect(screen.queryByText(/SERVER_RETURNED_SENTINEL|Obsolete run error|run_failed|network_error/)).not.toBeInTheDocument();
+    expect(screen.getByText("Preview: idle. Run: idle.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Run analysis" })).toBeDisabled();
   });
 });
