@@ -17,7 +17,7 @@ Latest docs/governance implementation:
 `30117e96e9293464c4462b6766569bda84519013` (Phase 4C-D2)
 
 Last runtime implementation:
-`718196ae41b628f088f2334786e2a56e77329639` (Phase 4C-C11A)
+`e47cddeb00e95e56f8a29838ad1f7bce244f3d88` (Phase 4C-C11B)
 
 The final status-maintenance commit is reported in the completion handoff and
 must be resolved from GitHub in the next session rather than self-recorded
@@ -296,25 +296,35 @@ Saved review metadata remains display-only and cannot become analysis evidence.
 
 ## Current verification state
 
-Phase 4C-C11A is the latest pushed material implementation:
+Phase 4C-C11B is the latest pushed material implementation:
 
 - implementation commit:
-  `718196ae41b628f088f2334786e2a56e77329639`;
+  `e47cddeb00e95e56f8a29838ad1f7bce244f3d88`;
 - fast-forward merged and first pushed to `main` at that exact SHA;
-- exactly eight local FastAPI operations, including display-safe project
-  list/show/delete over `ProjectPersistenceService`;
-- React keeps Examples, Custom Analysis, and Project Records state separate;
-- feature and post-merge gates each passed Ruff, mypy, 107 focused backend
-  tests, 271 full offline Python tests, frontend typecheck, 63 frontend tests,
-  and the production build;
-- Codex completed the real-browser Hades/Trails, Custom TXT/CSV, staleness,
-  tabs, download-control, reset, and Project Records deletion checklist;
-- Project Records payloads exposed no root, paths, internal references, raw
-  inputs, or generated outputs, and deletion preserved original inputs;
-- `docs/sample_report.md` and the Streamlit screenshot remain accurate without
-  changes; public schema `3c.3` and provider/analyzer boundaries are unchanged;
-- `v0.5-portfolio-demo` remains at
-  `cadd587c563d4c0af7eabece190b13a1dcdec899`;
+- frontend-only typed handoff from guarded Project Records detail into a reset
+  Custom draft, with no second detail request or backend operation;
+- exactly eight local FastAPI operations and the existing eight multipart
+  fields remain unchanged; saved review metadata remains display-only;
+- confirmed handoff aborts and invalidates old work, clears files, preview,
+  results, and downloads, and requires fresh files plus a new current preview;
+- Ruff format/check, mypy over 37 source files, 271 full offline Python tests,
+  frontend typecheck, 73 frontend tests across seven files, production build,
+  and `git diff --check` passed;
+- Codex completed real-browser Hades/Trails, Custom TXT/CSV, staleness, result
+  tabs/download controls, Project Records list/show/delete, overwrite
+  cancellation/confirmation, fresh-file rerun, older-record fallback, source
+  deletion independence, focus, and privacy checks;
+- the later `AGENTS.md`-only Windows verification-policy change passed
+  documentation, encoding, EOL, complete-diff, and diff checks; runtime gates
+  were intentionally not rerun for that subsequent Markdown-only change;
+- `docs/sample_report.md` and `docs/history/milestone_history.md` were reviewed;
+  the sample report stayed unchanged and this correction adds the compact C11B
+  milestone row;
+- public schema `3c.3`, mock-default and optional OpenAI
+  competitor-summary-only behavior, analyzer/evidence boundaries, and storage
+  privacy remain unchanged;
+- `v0.6-local-workspace` remains annotated and peels to
+  `c2b5c7c3293324b69b8ee983b43271b87d8f45b7`;
 - this compact status correction is docs/status-only; resolve its final pushed
   `main` SHA directly rather than recursively recording the commit here.
 
@@ -396,7 +406,7 @@ Current public/runtime documentation:
 - [docs/backend_api_boundary_planning.md](docs/backend_api_boundary_planning.md):
   backend wrapper boundary and narrow implemented subset.
 - [docs/backend_api_react_contract_boundary_planning.md](docs/backend_api_react_contract_boundary_planning.md):
-  React/backend boundary and C8-C11A evolution.
+  React/backend boundary and C8-C11B evolution.
 
 Planning indexes and deep dives remain planning authority for their subjects,
 not runtime approval:
@@ -415,14 +425,12 @@ and pushed. D2 adds the React reviewer asset and release-readiness proof without
 changing runtime behavior or contracts. A future v0.6 tag or GitHub Release
 still requires separate authorization naming the exact final pushed target.
 
-Phase 4C-C11A is complete and pushed. Phase 4C-C11B is the current authorized
-frontend-only implementation slice in this worktree: it adds an explicit
-display-safe context handoff into a fresh Custom draft without adding a backend
-operation or treating saved metadata as analysis input. It has not been
-committed, merged, or pushed. C12, C13, source connector, record create/save,
-saved-file recovery, automatic rerun, broader backend/API, persistence
-expansion, schema, provider, analyzer, deployment, and tag work remain
-unapproved.
+Phase 4C-C11A and Phase 4C-C11B are complete and pushed. C11B adds an
+explicit display-safe context handoff into a reset, editable Custom draft
+without adding a backend operation or treating saved metadata as analysis
+input. No C12, C13, source connector, record create/save, saved-file recovery,
+automatic rerun, broader backend/API, persistence expansion, schema, provider,
+analyzer, deployment, or tag work is currently approved.
 
 ## History
 
