@@ -11,13 +11,13 @@ Authoritative repository state must be resolved directly from GitHub pushed
 repository files at that SHA as the source of truth.
 
 Baseline used to prepare this handoff:
-`a49e02a89bae4636aefdc75a25e8fb01b519a4fc`
+`873ae5d59bc63a0b7014f117d0152d57a104a321`
 
 Latest docs/governance implementation:
 `30117e96e9293464c4462b6766569bda84519013` (Phase 4C-D2)
 
 Last runtime implementation:
-`406f64aad38b319cd66edb510b4212fc4522dca0` (Phase 4C-C13 — Manual Intake Feedback Batch Entry)
+`873ae5d59bc63a0b7014f117d0152d57a104a321` (Phase 4C-C14 — Manual Intake Mapping Readiness Guidance)
 
 Canonical Phase 4C-C11C and Phase 4C-C12 milestone numbering is present on
 pushed `main`.
@@ -386,7 +386,7 @@ Saved review metadata remains display-only and cannot become analysis evidence.
 
 ## Current verification state
 
-Phase 4C-C13 — Manual Intake Feedback Batch Entry is the latest pushed
+Phase 4C-C13 — Manual Intake Feedback Batch Entry was the previous pushed
 material implementation:
 
 - implementation commit:
@@ -417,38 +417,46 @@ material implementation:
 - this compact correction is docs/status-only; its own final pushed `main` SHA
   must be resolved from GitHub rather than recursively recorded here.
 
-### Phase 4C-C14 — Manual Intake Mapping Readiness Guidance branch-local status
+### Phase 4C-C14 — Manual Intake Mapping Readiness Guidance pushed status
 
-Phase 4C-C14 is implemented and verified only on
-`codex/phase-4c-c14-manual-intake-readiness-guidance`, created from exact pushed
-`main` `a49e02a89bae4636aefdc75a25e8fb01b519a4fc`. The material runtime baseline
-remains `406f64aad38b319cd66edb510b4212fc4522dca0`. This entry records only
-branch-local implementation facts; the implementation commit does not self-record
-its future SHA.
+Phase 4C-C14 is the latest pushed material implementation and is complete.
+Implementation commit `873ae5d59bc63a0b7014f117d0152d57a104a321`
+(`feat: add manual intake mapping readiness guidance`) has sole parent
+`a49e02a89bae4636aefdc75a25e8fb01b519a4fc`. It was fast-forward merged into
+`main` as `a49e02a..873ae5d`; the first push completed as
+`a49e02a..873ae5d  main -> main`. Immediately afterward, local `main`, local
+`origin/main`, `git ls-remote`, and GitHub `main` all resolved to the
+implementation commit.
 
-- adds shared typed missing-field helpers reused by completeness checks, exact
-  non-live per-card guidance, accessible unchanged required/optional wording,
-  and aggregate blockers for incomplete approved rows by original card number;
-- preserves the C13 batch parser, the approved-only CSV serialization and file
-  names, overwrite cancel/confirm, Custom reset, fresh Preview-before-Run, and
-  completed-run metadata-save contracts;
-- passed 27 combined focused Manual Intake tests, the mandatory 8-test component
-  suite, 112 full frontend tests, 318 Python tests, Ruff format/lint, mypy over
-  37 source files, frontend typecheck, production build, and diff checks;
+- adds shared typed missing-field helpers reused by completeness checks and exact
+  Candidate, Approved-ready, Approved-missing, Deferred, and Excluded guidance;
+- adds aggregate blockers only for incomplete Approved rows, preserves the
+  required/optional field wording and rules, states that competitor Source URL
+  is not fetched or validated, and keeps analyst notes excluded from generated
+  Files;
+- changes no field requirement, C13 parser behavior, CSV headers, filenames,
+  serialization, overwrite flow, Custom reset, fresh Preview-before-Run, or
+  metadata-save contract;
+- inherited verification covers 27 focused Manual Intake tests, 8 mandatory
+  component tests, 112 frontend tests, 318 Python tests, Ruff format/lint, mypy
+  over 37 files, TypeScript typecheck, production build, and diff checks;
 - passed Connected Chrome acceptance with FastAPI on `127.0.0.1:8011` and Vite
-  on `127.0.0.1:5173`, including 12 ordered Candidate rows, exact blocker text,
-  non-blocking Deferred/Excluded rows, cancel preservation, confirmed handoff,
-  current Preview, and a successful deterministic mock run;
-- keeps exactly nine backend operations, storage manifest/run versions `1`,
-  public schema `3c.3`, mock-default and OpenAI competitor-summary-only behavior,
-  and backend-normalized current-run `cmp-*` / `fb-*` accepted evidence;
-- candidate state, analyst notes, readiness guidance, and Preview facts remain
-  volatile non-evidence and non-analysis input; no raw candidate, note, upload,
-  or generated snapshot retention was added;
-- changes no backend/API, storage, schema, provider, analyzer, evidence, report,
-  export, deployment, or tag/Release behavior;
-- has not been merged, pushed, opened as a PR, tagged, released, or followed by a
-  status-maintenance commit.
+  on `127.0.0.1:5173`; download and metadata-save controls were observed, but no
+  download, Save As, or persistence action was performed;
+- keeps exactly nine API operations, storage manifest/run versions `1` / `1`,
+  public schema `3c.3`, mock-default behavior, and optional OpenAI
+  competitor-summary-only behavior;
+- accepted evidence remains backend-normalized current-run `cmp-*` / `fb-*`;
+  candidates, notes, readiness guidance, and Preview facts remain volatile
+  non-evidence and not analysis input;
+- adds no runtime behavior beyond the approved frontend-only readiness guidance
+  and changes no backend/API, storage, schema, provider, analyzer, evidence,
+  report/export, deployment, tag, or Release behavior;
+- no tag or GitHub Release action occurred.
+
+The final status-maintenance commit SHA is reported in the completion response
+and must be resolved from GitHub in the next session rather than self-recorded
+inside its own commit.
 
 Known tag anchors:
 
@@ -563,12 +571,13 @@ Phase 4C-C13 — Manual Intake Feedback Batch Entry is complete and pushed. It
 adds only bounded atomic feedback batch parsing and unapproved Candidate row
 creation while preserving explicit human approval and Preview-before-Run.
 
-Phase 4C-C14 — Manual Intake Mapping Readiness Guidance is the current approved
-branch-local slice. It adds guidance only, changes no field requirement or C13
-batch behavior, and is not merged or pushed. No competitor batch entry, file
-import, candidate persistence, durable snapshot/history, connector, tenth API
+Phase 4C-C14 — Manual Intake Mapping Readiness Guidance is complete and pushed.
+It adds guidance only and changes no field requirement or C13 batch behavior. No
+Phase 4C-C15 or subsequent runtime slice is approved. Competitor batch entry,
+file import, automatic or bulk approval, candidate persistence, browser or
+backend candidate storage, durable snapshot/history, connector, tenth API
 operation, backend/API expansion, schema, provider, analyzer, evidence,
-deployment, tag, or GitHub Release work has current approval.
+deployment, tag, and GitHub Release work remain unapproved.
 
 ## History
 
