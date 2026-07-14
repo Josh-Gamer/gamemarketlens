@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-13
+Last updated: 2026-07-14
 
 ## Authority and repository baseline
 
@@ -11,13 +11,13 @@ Authoritative repository state must be resolved directly from GitHub pushed
 repository files at that SHA as the source of truth.
 
 Baseline used to prepare this handoff:
-`30117e96e9293464c4462b6766569bda84519013`
+`a75bf50d13ff9bb1973f60ab5023c13ee0252c25`
 
 Latest docs/governance implementation:
 `30117e96e9293464c4462b6766569bda84519013` (Phase 4C-D2)
 
 Last runtime implementation:
-`e47cddeb00e95e56f8a29838ad1f7bce244f3d88` (Phase 4C-C11B)
+`a75bf50d13ff9bb1973f60ab5023c13ee0252c25` (Post-C11B)
 
 The final status-maintenance commit is reported in the completion handoff and
 must be resolved from GitHub in the next session rather than self-recorded
@@ -309,58 +309,40 @@ Saved review metadata remains display-only and cannot become analysis evidence.
 
 ## Current verification state
 
-Post-C11B React completed-run metadata save is the next local implementation
-and remains unmerged and unpushed:
+Post-C11B React completed-run metadata save is the latest pushed material
+implementation:
 
-- adds exactly `POST /api/projects` as the ninth local FastAPI operation;
-- preserves metadata-only retention, schema `3c.3`, mock-default behavior,
-  optional OpenAI competitor-summary-only scope, and accepted `cmp-*` / `fb-*`
-  evidence boundaries;
-- freezes one capture per completed Custom result, retries that capture
-  idempotently, rejects mismatched replays, and publishes project/run metadata
-  atomically with no orphan records;
+- implementation commit:
+  `a75bf50d13ff9bb1973f60ab5023c13ee0252c25`;
+- sole implementation parent:
+  `e63606ef515fa2fcd8f14eb0f6b4963b17c42ecc`;
+- fast-forward merged into `main`; the first push completed as
+  `e63606e..a75bf50`;
+- adds exactly `POST /api/projects` as the ninth local FastAPI operation and
+  keeps save-as-new-project metadata-only;
+- derives stable project/run IDs from the capture UUID, returns exact replay
+  for identical metadata, returns safe conflict for differing immutable
+  metadata, and publishes atomically with no orphan records;
+- corrects ordinary/extended Windows drive and UNC namespace equivalence for
+  containment while unsupported device and volume namespaces fail closed;
 - passed Ruff format/check, mypy over 37 source files, 176 focused backend
   tests, 12 focused frontend tests, 318 full Python tests, frontend typecheck,
   85 frontend tests, production build, and diff checks;
-- passed a real Chrome-extension local-file upload via
-  `filechooser.setFiles(...)` browser smoke covering current preview/run,
-  Markdown/JSON downloads, metadata save, Project Records refresh/detail,
-  saved-context handoff, result preservation, privacy, and direct storage
-  inspection;
+- passed all 19 focused storage tests, deterministic two-request concurrency
+  checks including five consecutive runs, and an independent ungated
+  100-fresh-root probe;
+- the prior real Chrome-extension local-file upload via
+  `filechooser.setFiles(...)` remains the browser evidence for preview/run,
+  Markdown/JSON downloads, metadata save, Project Records review, saved-context
+  handoff, result preservation, privacy, and direct storage inspection;
 - Native Windows file-picker interaction was not verified because Computer Use
-  could not safely attach to Chrome-owned native dialogs.
-
-Phase 4C-C11B is the latest pushed material implementation:
-
-- implementation commit:
-  `e47cddeb00e95e56f8a29838ad1f7bce244f3d88`;
-- fast-forward merged and first pushed to `main` at that exact SHA;
-- frontend-only typed handoff from guarded Project Records detail into a reset
-  Custom draft, with no second detail request or backend operation;
-- exactly eight local FastAPI operations and the existing eight multipart
-  fields remain unchanged; saved review metadata remains display-only;
-- confirmed handoff aborts and invalidates old work, clears files, preview,
-  results, and downloads, and requires fresh files plus a new current preview;
-- Ruff format/check, mypy over 37 source files, 271 full offline Python tests,
-  frontend typecheck, 73 frontend tests across seven files, production build,
-  and `git diff --check` passed;
-- Codex completed real-browser Hades/Trails, Custom TXT/CSV, staleness, result
-  tabs/download controls, Project Records list/show/delete, overwrite
-  cancellation/confirmation, fresh-file rerun, older-record fallback, source
-  deletion independence, focus, and privacy checks;
-- the later `AGENTS.md`-only Windows verification-policy change passed
-  documentation, encoding, EOL, complete-diff, and diff checks; runtime gates
-  were intentionally not rerun for that subsequent Markdown-only change;
-- `docs/sample_report.md` and `docs/history/milestone_history.md` were reviewed;
-  the sample report stayed unchanged and this correction adds the compact C11B
-  milestone row;
-- public schema `3c.3`, mock-default and optional OpenAI
-  competitor-summary-only behavior, analyzer/evidence boundaries, and storage
-  privacy remain unchanged;
-- `v0.6-local-workspace` remains annotated and peels to
-  `c2b5c7c3293324b69b8ee983b43271b87d8f45b7`;
-- this compact status correction is docs/status-only; resolve its final pushed
-  `main` SHA directly rather than recursively recording the commit here.
+  could not safely attach to Chrome-owned native dialogs;
+- public schema `3c.3`, mock-default behavior, optional OpenAI
+  competitor-summary-only scope, accepted current-run `cmp-*` / `fb-*`
+  evidence, analyzer boundaries, and storage privacy remain unchanged;
+- no tag or GitHub Release action occurred;
+- this compact correction is docs/status-only; its own final pushed `main` SHA
+  must be resolved from GitHub rather than recursively recorded here.
 
 Known tag anchors:
 
@@ -459,15 +441,14 @@ and pushed. D2 adds the React reviewer asset and release-readiness proof without
 changing runtime behavior or contracts. A future v0.6 tag or GitHub Release
 still requires separate authorization naming the exact final pushed target.
 
-Phase 4C-C11A and Phase 4C-C11B are complete and pushed. C11B adds an
-explicit display-safe context handoff into a reset, editable Custom draft
-without adding a backend operation or treating saved metadata as analysis
-input. The next local Post-C11B implementation adds exactly one metadata-only
-completed-run create operation and its React save flow; it remains unmerged and
-unpushed and does not treat saved metadata as analysis input. No C12, C13,
-source connector, arbitrary record editing, saved-file recovery, automatic
-rerun, additional backend/API, persistence expansion, schema, provider,
-analyzer, deployment, or tag work is currently approved.
+Phase 4C-C11A, Phase 4C-C11B, and Post-C11B are complete and pushed. C11B
+adds an explicit display-safe context handoff into a reset, editable Custom
+draft. Post-C11B adds exactly one metadata-only completed-run create operation
+and its React save flow without treating saved metadata as analysis input. No
+subsequent runtime slice, C12, C13, source connector, arbitrary record editing,
+saved-file recovery, automatic rerun, additional backend/API, persistence
+expansion, schema, provider, analyzer, deployment, or tag work is currently
+approved.
 
 ## History
 
