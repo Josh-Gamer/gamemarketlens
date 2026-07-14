@@ -11,13 +11,13 @@ Authoritative repository state must be resolved directly from GitHub pushed
 repository files at that SHA as the source of truth.
 
 Baseline used to prepare this handoff:
-`a75bf50d13ff9bb1973f60ab5023c13ee0252c25`
+`d7e71d2780f39169322dbd558503c44bfad6ba90`
 
 Latest docs/governance implementation:
 `30117e96e9293464c4462b6766569bda84519013` (Phase 4C-D2)
 
 Last runtime implementation:
-`a75bf50d13ff9bb1973f60ab5023c13ee0252c25` (Post-C11B)
+`d7e71d2780f39169322dbd558503c44bfad6ba90` (React Ephemeral Manual Mapping Workbench)
 
 The final status-maintenance commit is reported in the completion handoff and
 must be resolved from GitHub in the next session rather than self-recorded
@@ -87,6 +87,28 @@ competitor-summary-only behavior, provider/analyzer/evidence/storage contracts,
 and the historical `v0.5-portfolio-demo` target remain unchanged. No tag or
 GitHub Release was created. The final status-maintenance commit SHA is reported
 in the completion response rather than self-recorded here.
+
+### React Ephemeral Manual Mapping Workbench pushed status
+
+The React Ephemeral Manual Mapping Workbench is complete. Implementation commit
+`d7e71d2780f39169322dbd558503c44bfad6ba90` was fast-forward merged into
+`main` and pushed to `origin/main`. After the first push, local `main`, local
+`origin/main`, and GitHub pushed `main` all resolved to the implementation
+commit.
+
+The frontend-only runtime slice adds volatile competitor and feedback mapping
+candidates, explicit human review states, approved-only deterministic in-memory
+CSV File handoff into Custom Analysis, and a required fresh backend preview
+before run. It adds no backend/API, persistence, browser storage, connector, URL
+fetching or validation, scoring, automatic approval, schema, provider, analyzer,
+evidence, report/export, tag, or GitHub Release behavior.
+
+Ruff format/lint, mypy over 37 source files, 98 focused and 318 full Python
+tests, frontend typecheck, 96 frontend tests, production build, complete diff
+review, and diff checks passed. Connected Chrome core smoke and upload automation
+passed; the user-performed real Chrome downloads passed. Connected-Chrome
+automated download event/disk detection remained blocked, and no automated
+download-to-disk or native Save As coverage is claimed.
 
 ## Current product state
 
@@ -322,39 +344,35 @@ Saved review metadata remains display-only and cannot become analysis evidence.
 
 ## Current verification state
 
-Post-C11B React completed-run metadata save is the latest pushed material
+The React Ephemeral Manual Mapping Workbench is the latest pushed material
 implementation:
 
 - implementation commit:
-  `a75bf50d13ff9bb1973f60ab5023c13ee0252c25`;
+  `d7e71d2780f39169322dbd558503c44bfad6ba90`;
 - sole implementation parent:
-  `e63606ef515fa2fcd8f14eb0f6b4963b17c42ecc`;
+  `224b371b9574443fa935dca7f2d63fb3049e378d`;
 - fast-forward merged into `main`; the first push completed as
-  `e63606e..a75bf50`;
-- adds exactly `POST /api/projects` as the ninth local FastAPI operation and
-  keeps save-as-new-project metadata-only;
-- derives stable project/run IDs from the capture UUID, returns exact replay
-  for identical metadata, returns safe conflict for differing immutable
-  metadata, and publishes atomically with no orphan records;
-- corrects ordinary/extended Windows drive and UNC namespace equivalence for
-  containment while unsupported device and volume namespaces fail closed;
-- passed Ruff format/check, mypy over 37 source files, 176 focused backend
-  tests, 12 focused frontend tests, 318 full Python tests, frontend typecheck,
-  85 frontend tests, production build, and diff checks;
-- passed all 19 focused storage tests, deterministic two-request concurrency
-  checks including five consecutive runs, and an independent ungated
-  100-fresh-root probe;
-- the prior real Chrome-extension local-file upload via
-  `filechooser.setFiles(...)` remains the browser evidence for preview/run,
-  Markdown/JSON downloads, metadata save, Project Records review, saved-context
-  handoff, result preservation, privacy, and direct storage inspection; that
-  route proves real browser upload, not native Windows picker interaction;
-- native Windows picker interaction was not an acceptance requirement and was
-  not tested; it is neither passed nor blocked, and download evidence does not
-  imply native Save As dialog coverage;
+  `224b371..d7e71d2`;
+- adds only volatile React competitor and feedback mapping candidates, explicit
+  human review states, and approved-only fresh CSV File handoff into the existing
+  Custom preview/run path;
+- performs no Manual Intake request or browser persistence, and still requires
+  explicit backend preview before run;
+- passed Ruff format/check, mypy over 37 source files, 98 focused and 318 full
+  Python tests, frontend typecheck, 96 frontend tests, production build,
+  complete diff review, and diff checks;
+- Connected Chrome core smoke, `filechooser.setFiles(...)` upload automation,
+  JSON parsing, schema `3c.3`, and Markdown consistency checks passed;
+- user-performed real Chrome download passed for the latest approximately
+  34.3 KB JSON export and `custom-analysis-report (7).md` at approximately
+  15.0 KB;
+- Connected-Chrome automated download event/disk detection remained blocked;
+  automated download-to-disk and native Save As coverage are not claimed;
+- native Windows picker interaction was not required or tested;
 - public schema `3c.3`, mock-default behavior, optional OpenAI
   competitor-summary-only scope, accepted current-run `cmp-*` / `fb-*`
-  evidence, analyzer boundaries, and storage privacy remain unchanged;
+  evidence, API, persistence, analyzer, and storage privacy boundaries remain
+  unchanged;
 - no tag or GitHub Release action occurred;
 - this compact correction is docs/status-only; its own final pushed `main` SHA
   must be resolved from GitHub rather than recursively recorded here.
@@ -461,12 +479,13 @@ adds an explicit display-safe context handoff into a reset, editable Custom
 draft. Post-C11B adds exactly one metadata-only completed-run create operation
 and its React save flow without treating saved metadata as analysis input.
 
-The explicitly approved React Ephemeral Manual Mapping Workbench is implemented
-only on branch `codex/react-ephemeral-manual-mapping-workbench` in this
-checkout. It does not change pushed `main` unless a later merge and push are
-separately authorized. No source connector, arbitrary record editing, saved-
-file recovery, automatic rerun, additional backend/API, persistence expansion,
-schema, provider, analyzer, deployment, or tag work is currently approved.
+The explicitly approved React Ephemeral Manual Mapping Workbench is complete and
+pushed. It adds only volatile candidate forms, explicit human review states, and
+approved-only in-memory CSV File handoff into the existing Custom preview/run
+path. It does not approve source connectors, arbitrary record editing, saved-file
+recovery, automatic rerun, additional backend/API, persistence expansion, schema,
+provider, analyzer, deployment, tag, or GitHub Release work. Any further runtime
+or release action requires separate explicit authorization.
 
 ## History
 
