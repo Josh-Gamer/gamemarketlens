@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-14
+Last updated: 2026-07-15
 
 ## Authority and repository baseline
 
@@ -17,7 +17,7 @@ Latest docs/governance implementation:
 `30117e96e9293464c4462b6766569bda84519013` (Phase 4C-D2)
 
 Last runtime implementation:
-`d7e71d2780f39169322dbd558503c44bfad6ba90` (React Ephemeral Manual Mapping Workbench)
+`d7e71d2780f39169322dbd558503c44bfad6ba90` (Phase 4C-C12 — React Ephemeral Manual Mapping Workbench)
 
 The final status-maintenance commit is reported in the completion handoff and
 must be resolved from GitHub in the next session rather than self-recorded
@@ -88,9 +88,11 @@ and the historical `v0.5-portfolio-demo` target remain unchanged. No tag or
 GitHub Release was created. The final status-maintenance commit SHA is reported
 in the completion response rather than self-recorded here.
 
-### React Ephemeral Manual Mapping Workbench pushed status
+### Phase 4C-C12 — React Ephemeral Manual Mapping Workbench pushed status
 
-The React Ephemeral Manual Mapping Workbench is complete. Implementation commit
+Phase 4C-C12 — React Ephemeral Manual Mapping Workbench is complete. It was
+previously recorded without a C-number as React Ephemeral Manual Mapping
+Workbench. Implementation commit
 `d7e71d2780f39169322dbd558503c44bfad6ba90` was fast-forward merged into
 `main` and pushed to `origin/main`. After the first push, local `main`, local
 `origin/main`, and GitHub pushed `main` all resolved to the implementation
@@ -237,12 +239,17 @@ top-level modes:
   response guards, and create/list/show/delete/handoff abort/race protection.
 
 Manual Intake keeps candidates, review states, and analyst-only notes in React
-process memory. It performs no fetch, URL validation, scoring, automatic
-approval, browser storage, or persistence. Only complete rows explicitly approved
-for mapping enter deterministic `competitors.csv` and `player_feedback.csv`
-Files; notes and other review states are excluded. Approval for mapping is not
-evidence acceptance, and only existing backend ingestion can create `cmp-*` or
-`fb-*` evidence.
+process memory. The current Phase 4C-C13 branch adds explicit textarea-based
+feedback batch entry in `<source label><TAB><feedback>` format. Its pure frontend
+parser preserves order and duplicates, validates the complete batch atomically,
+accepts at most 50 non-empty records, and creates only unapproved Candidate rows.
+The panel performs no backend request or persistence and does not preview or run
+automatically. Only complete rows later approved for mapping enter deterministic
+`competitors.csv` and `player_feedback.csv` Files; notes and other review states
+are excluded, and the handoff still requires a fresh successful Preview before
+Run. Manual Intake performs no URL validation, scoring, automatic approval,
+browser storage, or persistence. Approval for mapping is not evidence acceptance,
+and only existing backend ingestion can create `cmp-*` or `fb-*` evidence.
 
 The browser does not read externally selected File contents or receive the
 configured root, full paths, internal references, raw inputs, or generated
@@ -344,8 +351,8 @@ Saved review metadata remains display-only and cannot become analysis evidence.
 
 ## Current verification state
 
-The React Ephemeral Manual Mapping Workbench is the latest pushed material
-implementation:
+Phase 4C-C12 — React Ephemeral Manual Mapping Workbench is the latest pushed
+material implementation:
 
 - implementation commit:
   `d7e71d2780f39169322dbd558503c44bfad6ba90`;
@@ -414,7 +421,8 @@ The repository does not currently implement or approve:
 - packet import/parsing/validation;
 - GTM strategy, localization advice, market sizing, revenue forecasting, launch
   guidance, or statistically representative claims;
-- C12 or C13 implementation;
+- competitor batch entry, file import, automatic candidate approval, or candidate
+  persistence;
 - tag actions.
 
 ## Development and Git workflow
@@ -474,18 +482,25 @@ and pushed. D2 adds the React reviewer asset and release-readiness proof without
 changing runtime behavior or contracts. A future v0.6 tag or GitHub Release
 still requires separate authorization naming the exact final pushed target.
 
-Phase 4C-C11A, Phase 4C-C11B, and Post-C11B are complete and pushed. C11B
-adds an explicit display-safe context handoff into a reset, editable Custom
-draft. Post-C11B adds exactly one metadata-only completed-run create operation
-and its React save flow without treating saved metadata as analysis input.
+Phase 4C-C11A, Phase 4C-C11B, and Phase 4C-C11C are complete and pushed.
+C11B adds an explicit display-safe context handoff into a reset, editable Custom
+draft. C11C, previously recorded as Post-C11B, adds exactly one metadata-only
+completed-run create operation and its React save flow without treating saved
+metadata as analysis input.
 
-The explicitly approved React Ephemeral Manual Mapping Workbench is complete and
-pushed. It adds only volatile candidate forms, explicit human review states, and
+Phase 4C-C12 — React Ephemeral Manual Mapping Workbench is complete and pushed.
+It adds only volatile candidate forms, explicit human review states, and
 approved-only in-memory CSV File handoff into the existing Custom preview/run
-path. It does not approve source connectors, arbitrary record editing, saved-file
-recovery, automatic rerun, additional backend/API, persistence expansion, schema,
-provider, analyzer, deployment, tag, or GitHub Release work. Any further runtime
-or release action requires separate explicit authorization.
+path.
+
+Phase 4C-C13 — Manual Intake Feedback Batch Entry is the currently approved,
+bounded implementation on dedicated branch
+`codex/phase-4c-c13-manual-intake-feedback-batch`; it is not merged or pushed.
+It adds only atomic frontend feedback batch parsing and unapproved Candidate row
+creation. It does not approve source connectors, arbitrary record editing,
+saved-file recovery, automatic rerun, additional backend/API, persistence
+expansion, schema, provider, analyzer, deployment, tag, or GitHub Release work.
+Any further runtime or release action requires separate explicit authorization.
 
 ## History
 

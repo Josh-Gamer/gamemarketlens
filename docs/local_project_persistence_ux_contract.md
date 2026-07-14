@@ -77,10 +77,10 @@ Current user-facing behavior supports:
 Current user-facing behavior includes three narrow persistence metadata surfaces
 added after this C0 planning slice. CLI C2 stores completed Custom metadata and
 provides explicit-root list/show/delete. Streamlit C1 provides completed-run
-save/list/view/delete under an explicit root. The post-C11B React slice sends
-one frozen completed-run metadata capture through strict JSON
-`POST /api/projects`; the backend root remains startup-only and Project Records
-handles later list/show/handoff/delete.
+save/list/view/delete under an explicit root. Phase 4C-C11C — React Completed-Run
+Metadata Save, previously recorded as Post-C11B, sends one frozen completed-run
+metadata capture through strict JSON `POST /api/projects`; the backend root
+remains startup-only and Project Records handles later list/show/handoff/delete.
 
 All three surfaces align on completed Custom runs, display-safe metadata,
 reference-only inputs, no raw input copying, no full paths, no generated
@@ -316,7 +316,7 @@ the same branch. At minimum, review:
 
 Documentation must keep current behavior separate from future behavior. It may
 describe CLI opt-in save/list/show/delete, the Streamlit Custom metadata panel,
-and the post-C11B React completed-run metadata create plus Project Records
+and the Phase 4C-C11C React completed-run metadata create plus Project Records
 list/show/handoff/delete. It must not say any surface restores saved files,
 automatically reruns, retains generated snapshots, copies raw inputs, exposes
 full paths/root/internal references, or changes public JSON schema.
@@ -325,12 +325,12 @@ full paths/root/internal references, or changes public JSON schema.
 
 Original C0 decision: `Accept for UX contract planning only`.
 
-Phase 4B-C2, Phase 4C-C1/C2, C11A/C11B, and the post-C11B slice are separately
-approved bounded implementations. The latest widening is only create-new
-metadata capture from one successful React Custom run through the ninth local
-operation. It does not approve arbitrary project editing, automatic load/rerun,
-generated snapshots, copied raw inputs, broader backend/API behavior, or schema
-changes.
+Phase 4B-C2, Phase 4C-C1/C2, C11A/C11B, and Phase 4C-C11C are separately
+approved bounded implementations. The latest persistence widening is only
+create-new metadata capture from one successful React Custom run through the
+ninth local operation. It does not approve arbitrary project editing, automatic
+load/rerun, generated snapshots, copied raw inputs, broader backend/API behavior,
+or schema changes.
 
 Future persistence beyond the current bounded surfaces requires separate
 explicit approval with:

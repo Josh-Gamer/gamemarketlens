@@ -24,13 +24,16 @@ public JSON schema `3c.3`.
 The four-mode React workspace supports checked-in Examples, fresh-file Custom
 preview/run, volatile Manual Intake mapping, explicit completed-run metadata
 save, display-safe Project Records, and typed handoffs into a reset Custom
-draft. Manual Intake requires explicit human approval, creates fresh in-memory
-CSV Files from entered structured text, and still requires the existing Preview
-before Run. It performs no connector, URL-fetch, scoring, automatic promotion,
-or persistence behavior. The backend remains ingestion, evidence, analysis, and
-startup-configured project-root authority. React cannot edit arbitrary records,
-recover saved files/outputs, run automatically from saved metadata, expose
-paths, or retain raw inputs/generated snapshots.
+draft. Phase 4C-C13 addresses repetitive bounded feedback entry with explicit
+tab-separated textarea text, atomic validation, a 50-record maximum, and
+unapproved Candidate defaults. Manual Intake requires explicit human approval,
+creates fresh in-memory CSV Files from entered structured text, and still requires
+a fresh Preview before Run. It performs no backend call from the batch panel,
+connector, URL-fetch, scoring, automatic promotion, or persistence behavior. The
+backend remains ingestion, evidence, analysis, and startup-configured project-root
+authority. React cannot edit arbitrary records, recover saved files/outputs, run
+automatically from saved metadata, expose paths, or retain raw inputs/generated
+snapshots.
 
 Mock remains default. Optional OpenAI is explicitly configured and limited to
 competitor-summary generation. Player themes, opportunities/risks,

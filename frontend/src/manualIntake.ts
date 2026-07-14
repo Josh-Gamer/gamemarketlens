@@ -51,6 +51,77 @@ export interface ManualIntakeReadiness {
   ready: boolean;
 }
 
+export interface FeedbackBatchRecord {
+  source_label: string;
+  feedback: string;
+}
+
+export type FeedbackBatchErrorCode =
+  | "missing_tab"
+  | "empty_source_label"
+  | "empty_feedback"
+  | "record_limit";
+
+export interface FeedbackBatchParseError {
+  code: FeedbackBatchErrorCode;
+  lineNumber: number;
+  message: string;
+}
+
+export type FeedbackBatchParseResult =
+  | { success: true; records: FeedbackBatchRecord[] }
+  | { success: false; errors: FeedbackBatchParseError[] };
+
+export const MAX_FEEDBACK_BATCH_RECORDS = 50;
+
+export function parseFeedbackBatch(text: string): FeedbackBatchParseResult {
+  const records: FeedbackBatchRecord[] = [];
+  const errors: FeedbackBatchParseError[] = [];
+  let nonEmptyRecordCount = 0;
+
+  for (const [index, rawLine] of text.split(/\r\n|\n|\r/).entries()) {
+    if (rawLine.trim() === "") continue;
+    nonEmptyRecordCount += 1;
+    if (nonEmptyRecordCount === MAX_FEEDBACK_BATCH_RECORDS + 1) {
+      errors.push({
+        code: "record_limit",
+        lineNumber: index + 1,
+        message: `A feedback batch may contain at most ${MAX_FEEDBACK_BATCH_RECORDS} non-empty records.`
+      });
+    }
+
+    const tabIndex = rawLine.indexOf("\t");
+    if (tabIndex < 0) {
+      errors.push({
+        code: "missing_tab",
+        lineNumber: index + 1,
+        message: "Use one tab between the source label and feedback."
+      });
+      continue;
+    }
+
+    const source_label = rawLine.slice(0, tabIndex).trim();
+    const feedback = rawLine.slice(tabIndex + 1).trim();
+    if (!source_label) {
+      errors.push({
+        code: "empty_source_label",
+        lineNumber: index + 1,
+        message: "Source label cannot be empty."
+      });
+    }
+    if (!feedback) {
+      errors.push({
+        code: "empty_feedback",
+        lineNumber: index + 1,
+        message: "Feedback cannot be empty."
+      });
+    }
+    if (source_label && feedback) records.push({ source_label, feedback });
+  }
+
+  return errors.length ? { success: false, errors } : { success: true, records };
+}
+
 const EMPTY_NOTES: ManualCandidateNotes = {
   provenance_note: "",
   boundary_reuse_note: "",

@@ -16,10 +16,13 @@ Phase 4C-B1 follows the Phase 4C-B0 Source Intake / Evidence Review Layer
 productization decision checkpoint. B0 selected this area as the next planning
 track; B1 narrows that track to the candidate-to-evidence review boundary.
 Phase 4C-B2 built on this boundary with docs-only Assisted Manual Source Intake
-/ Review Workbench Planning. A later separately approved React slice implements
-only an ephemeral candidate-to-CSV mapping subset. It does not change the B1
-accepted-evidence rule: `approved for mapping` is a human planning state, and
-only existing backend normalization creates `cmp-*` or `fb-*` evidence.
+/ Review Workbench Planning. Phase 4C-C12, implemented after that original
+planning slice, delivers only an ephemeral candidate-to-CSV mapping subset.
+Phase 4C-C13 adds bounded frontend-only feedback batch entry from explicit
+tab-separated textarea text, with atomic validation and unapproved Candidate
+defaults. Neither slice changes the B1 accepted-evidence rule: `approved for
+mapping` is a human planning state, and only existing backend normalization
+creates `cmp-*` or `fb-*` evidence.
 
 ## Current baseline
 

@@ -94,6 +94,8 @@ and Project Records workspace. It supports:
 - the checked-in examples catalogue and Hades/Trails runs;
 - fresh-file Custom preview/run with current successful preview gating;
 - volatile Manual Intake candidate forms with explicit human mapping approval;
+- explicit tab-separated feedback batch entry with atomic validation, a 50-record
+  limit, and unapproved Candidate defaults;
 - deterministic approved-only in-memory `competitors.csv` and
   `player_feedback.csv` handoff into a reset Custom draft;
 - shared completed-result tabs and current-response-only downloads;
@@ -363,11 +365,14 @@ Editing title, context, competitor file, or feedback file makes the previous
 preview stale. Run becomes available only after the updated request previews
 successfully.
 
-React does not read externally selected File contents. Manual Intake-generated
-Files are constructed from structured text entered directly in that workbench,
-then follow the same explicit Preview-before-Run path. The backend performs
-bounded request-local reads, owns ingestion and analysis, and closes known
-uploads on endpoint-executed paths under the existing C10A/C10A.1 contract.
+React does not read externally selected File contents. Manual Intake feedback
+batches parse only explicit textarea text in `<source label><TAB><feedback>`
+format, validate the whole submission atomically, accept at most 50 non-empty
+records, and create unapproved volatile Candidate rows without a backend call or
+persistence. Approved-only generated Files then follow the same explicit fresh
+Preview-before-Run path. The backend performs bounded request-local reads, owns
+ingestion and analysis, and closes known uploads on endpoint-executed paths under
+the existing C10A/C10A.1 contract.
 
 Display-safe preview facts may describe:
 

@@ -80,12 +80,16 @@ externally selected File contents; the backend remains ingestion and analysis
 authority.
 
 Manual Intake owns volatile competitor/feedback candidate forms, human-selected
-review states, and analyst-only notes. It performs no fetch, URL validation,
-scoring, automatic approval, browser storage, or persistence. Its pure mapping
-helper deterministically serializes only complete `approved for mapping` rows
-into fresh in-memory `competitors.csv` and `player_feedback.csv` Files, with
-analyst notes and all other review states excluded. Mapping approval is not
-evidence acceptance; only backend normalization creates `cmp-*` and `fb-*`
+review states, and analyst-only notes. Its pure feedback-batch parser reads only
+explicit textarea text, requires `<source label><TAB><feedback>`, preserves order
+and duplicates, validates atomically, and accepts at most 50 non-empty records.
+Successful batches append unapproved Candidate rows. The panel performs no backend
+request, fetch, URL validation, scoring, automatic approval, browser storage, or
+persistence. The pure mapping helper deterministically serializes only complete
+`approved for mapping` rows into fresh in-memory `competitors.csv` and
+`player_feedback.csv` Files, with analyst notes and all other review states
+excluded; a fresh backend Preview remains required before Run. Mapping approval is
+not evidence acceptance; only backend normalization creates `cmp-*` and `fb-*`
 evidence.
 
 After a successful Custom run, React freezes one metadata capture and sends only
@@ -197,7 +201,7 @@ flowchart TD
     subgraph RX["React four-mode local workspace"]
         REACT["React workspace"]
         RXEX["Examples catalogue and selection"]
-        RXMANUAL["Ephemeral Manual Intake candidates and review states"]
+        RXMANUAL["Ephemeral Manual Intake batch/candidates/review states"]
         RXMAP["Approved-only deterministic CSV Files"]
         RXFILES["Custom title/context + File references"]
         RXGATE["Current successful preview gating"]

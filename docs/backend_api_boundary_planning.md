@@ -120,10 +120,12 @@ successful current preview before the unchanged `POST /api/custom/run` path.
 Saved review metadata remains historical display only and never becomes
 validation, preview gating, multipart data, accepted evidence, or analysis input.
 
-## Post-C11B React completed-run metadata save implementation note
+## Phase 4C-C11C — React Completed-Run Metadata Save implementation note
 
-The post-C11B slice adds exactly `POST /api/projects` as the ninth local
-operation. It accepts one strict JSON capture from a successful React Custom run
+Previously recorded as: Post-C11B.
+
+Phase 4C-C11C adds exactly `POST /api/projects` as the ninth local operation. It
+accepts one strict JSON capture from a successful React Custom run
 and reuses `ProjectPersistenceService` to create one new manifest and one run.
 The capture is idempotent by client UUID, rejects mismatched replay, and is
 published atomically so a failed write leaves no visible partial record.
@@ -162,7 +164,7 @@ The current runtime remains bounded, offline, and manually supplied:
   the React list/show/delete workspace over the existing persistence service.
 - Phase 4C-C11B adds frontend-only guarded context handoff into a reset Custom
   draft with fresh-file and new-preview requirements.
-- The post-C11B slice adds the strict metadata-only project create operation and
+- Phase 4C-C11C adds the strict metadata-only project create operation and
   explicit React completed-run save.
 
 The runtime includes exactly nine local operations. React can save one frozen
@@ -184,8 +186,8 @@ wrapper question only.
 continues this planning line for Phase 4C-C7 by clarifying future React +
 TypeScript frontend and Python backend wrapper concepts. The implemented line
 now includes C8/C9 Examples, C10A/C10A.1/C10B Custom, C11A Project Records,
-C11B context handoff, and the post-C11B completed-run metadata save. Arbitrary
-project editing, C6 automatic re-link/rerun, history, generated
+C11B context handoff, and the Phase 4C-C11C completed-run metadata save.
+Arbitrary project editing, C6 automatic re-link/rerun, history, generated
 clients/snapshots, deployment, source connectors, provider/model/key
 configuration, and backend/API behavior beyond the current nine remain
 unapproved.
@@ -279,7 +281,7 @@ safe show mappings, older records, invalid/malformed/future records, confirmed
 delete, original-file preservation, leakage prevention, strict TypeScript
 guards, network errors, races, abort, and existing flow regressions.
 
-The post-C11B slice adds offline create-contract, privacy, idempotency,
+Phase 4C-C11C adds offline create-contract, privacy, idempotency,
 no-orphan, strict frontend response, save-state, retry, abort, and regression
 coverage. Future backend/API behavior beyond the nine-operation baseline still
 requires separately approved offline tests. Live provider/source calls remain
@@ -288,15 +290,17 @@ prohibited.
 ## Approval gate
 
 C11A approved list/show/delete, C11B approved frontend-only context handoff, and
-the post-C11B slice approves only create-new metadata capture from a successful
-React Custom run. Separate approval remains required for arbitrary project
-editing, saved-file recovery, automatic rerun, durable history, generated
-snapshots/clients, deployment, source connectors, provider/model/key controls,
-broader API contracts, C12, C13, or schema/export changes.
+Phase 4C-C11C approves only create-new metadata capture from a successful React
+Custom run. Phase 4C-C12 and the current Phase 4C-C13 branch add only frontend-
+memory Manual Intake behavior and do not change the nine-operation API. Separate
+approval remains required for arbitrary project editing, saved-file recovery,
+automatic rerun, durable history, generated snapshots/clients, deployment, source
+connectors, provider/model/key controls, broader API contracts, or schema/export
+changes.
 
 ## Explicit non-goals
 
-Beyond the post-C11B nine-operation and three-mode baseline, the following remain
+Beyond the Phase 4C-C11C nine-operation baseline, the following remain
 unimplemented and unapproved:
 
 - Arbitrary React project editing, saved-file recovery, or automatic saved-record
@@ -325,6 +329,6 @@ unimplemented and unapproved:
 - JSON schema changes.
 - Provider behavior changes.
 - Analyzer behavior changes.
-- Runtime behavior changes beyond the post-C11B nine-operation backend and React
-  Examples, Custom Analysis, and Project Records workspace.
+- Runtime behavior changes beyond the nine-operation backend or bounded React
+  Examples, Custom Analysis, Manual Intake, and Project Records workspace.
 - Tag creation, movement, deletion, recreation, or push.

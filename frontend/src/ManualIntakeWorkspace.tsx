@@ -1,12 +1,15 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  MAX_FEEDBACK_BATCH_RECORDS,
   buildManualIntakeFiles,
   competitorCandidateIsComplete,
   createCompetitorCandidate,
   createFeedbackCandidate,
   feedbackCandidateIsComplete,
   manualIntakeReadiness,
+  parseFeedbackBatch,
   type CompetitorMappingCandidate,
+  type FeedbackBatchParseError,
   type FeedbackMappingCandidate,
   type ManualIntakeFiles,
   type ManualIntakeReviewState
@@ -129,7 +132,7 @@ function FeedbackCandidateCard({
       {reviewStateLabel(candidate.review_state)}</span>
       <button type="button" onClick={onRemove}>Remove {prefix.toLowerCase()}</button></div>
     <div className="candidate-fields">
-      <label><span>Source label</span><input aria-invalid={approvedAndIncomplete && !candidate.source_label.trim()} aria-label={`${prefix} source label`} value={candidate.source_label}
+      <label><span>Source label</span><input aria-invalid={approvedAndIncomplete && !candidate.source_label.trim()} aria-label={`${prefix} source label`} id={`${candidate.id}-source-label`} value={candidate.source_label}
         onChange={(event) => onChange({ source_label: event.target.value })} /></label>
       <label><span>Source URL (optional)</span><input aria-label={`${prefix} source URL`} value={candidate.source_url}
         onChange={(event) => onChange({ source_url: event.target.value })} /></label>
@@ -159,9 +162,47 @@ export function ManualIntakeWorkspace({
   const [competitors, setCompetitors] = useState<CompetitorMappingCandidate[]>([]);
   const [feedback, setFeedback] = useState<FeedbackMappingCandidate[]>([]);
   const [statusMessage, setStatusMessage] = useState("No approved mappings have been prepared.");
+  const [batchText, setBatchText] = useState("");
+  const [batchErrors, setBatchErrors] = useState<FeedbackBatchParseError[]>([]);
+  const [batchStatusMessage, setBatchStatusMessage] = useState("");
+  const [batchFocusTarget, setBatchFocusTarget] = useState<"errors" | string | null>(null);
   const nextCompetitorId = useRef(0);
   const nextFeedbackId = useRef(0);
+  const batchErrorSummary = useRef<HTMLDivElement>(null);
   const readiness = useMemo(() => manualIntakeReadiness(competitors, feedback), [competitors, feedback]);
+
+  useEffect(() => {
+    if (!batchFocusTarget) return;
+    const target = batchFocusTarget === "errors"
+      ? batchErrorSummary.current
+      : document.getElementById(`${batchFocusTarget}-source-label`);
+    target?.focus();
+    setBatchFocusTarget(null);
+  }, [batchFocusTarget]);
+
+  function createFeedbackBatchCandidates(): void {
+    const result = parseFeedbackBatch(batchText);
+    if (!result.success) {
+      setBatchErrors(result.errors);
+      setBatchStatusMessage("");
+      setBatchFocusTarget("errors");
+      return;
+    }
+
+    const firstIdNumber = nextFeedbackId.current + 1;
+    const candidates = result.records.map((record, index) => ({
+      ...createFeedbackCandidate(`feedback-${firstIdNumber + index}`),
+      source_label: record.source_label,
+      feedback: record.feedback
+    }));
+    nextFeedbackId.current += candidates.length;
+    setFeedback((current) => [...current, ...candidates]);
+    setBatchText("");
+    setBatchErrors([]);
+    setBatchStatusMessage(`Created ${candidates.length} feedback candidate${candidates.length === 1 ? "" : "s"}.`);
+    setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
+    setBatchFocusTarget(candidates[0].id);
+  }
 
   function updateCompetitor(id: string, update: Partial<CompetitorMappingCandidate>): void {
     setCompetitors((current) => current.map((candidate) => candidate.id === id ? { ...candidate, ...update } : candidate));
@@ -179,8 +220,9 @@ export function ManualIntakeWorkspace({
   }
   function resetWorkspace(): void {
     setCompetitors([]); setFeedback([]);
+    setBatchText(""); setBatchErrors([]); setBatchStatusMessage(""); setBatchFocusTarget(null);
     nextCompetitorId.current = 0; nextFeedbackId.current = 0;
-    setStatusMessage("Manual Intake workspace reset. Volatile candidates and notes were discarded.");
+    setStatusMessage("Manual Intake workspace reset. Volatile candidates, batch text, and notes were discarded.");
   }
 
   const handoffReason = handoffDisabled ? handoffDisabledReason
@@ -213,6 +255,22 @@ export function ManualIntakeWorkspace({
       <section aria-labelledby="feedback-candidates-heading" className="panel">
         <div className="section-heading"><h2 id="feedback-candidates-heading">Player-feedback mapping candidates</h2>
           <span className="pill muted">{feedback.length}</span></div>
+        <section aria-labelledby="feedback-batch-heading" className="feedback-batch-panel">
+          <h3 id="feedback-batch-heading">Create feedback candidates in a batch</h3>
+          <p id="feedback-batch-help">Paste or enter one non-empty record per line in the exact format <code>&lt;source label&gt;&lt;TAB&gt;&lt;feedback&gt;</code>. A real tab is required; duplicates and input order are preserved. Maximum {MAX_FEEDBACK_BATCH_RECORDS} records.</p>
+          <label className="feedback-batch-field" htmlFor="feedback-batch-text"><span>Feedback batch</span>
+            <textarea aria-describedby={batchErrors.length ? "feedback-batch-help feedback-batch-errors" : "feedback-batch-help"}
+              aria-errormessage={batchErrors.length ? "feedback-batch-errors" : undefined} aria-invalid={batchErrors.length > 0}
+              id="feedback-batch-text" value={batchText} onChange={(event) => setBatchText(event.target.value)} /></label>
+          <button className="primary-button" disabled={batchText.trim() === ""} type="button" onClick={createFeedbackBatchCandidates}>Create feedback candidates</button>
+          {batchErrors.length ? <div className="feedback-batch-errors" id="feedback-batch-errors" ref={batchErrorSummary} role="alert" tabIndex={-1}>
+            <h4>Feedback batch was not created</h4>
+            <p>Fix every listed line and submit the complete batch again.</p>
+            <ul>{batchErrors.map((error, index) => <li key={`${error.code}:${error.lineNumber}:${index}`}>
+              Line {error.lineNumber}: {error.message}</li>)}</ul>
+          </div> : null}
+          <p aria-live="polite" className="workflow-status" role="status">{batchStatusMessage}</p>
+        </section>
         <button className="primary-button" type="button" onClick={() => setFeedback((current) => [
           ...current, createFeedbackCandidate(`feedback-${++nextFeedbackId.current}`)
         ])}>Add feedback candidate</button>

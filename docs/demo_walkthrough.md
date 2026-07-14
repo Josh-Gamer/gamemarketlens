@@ -118,14 +118,18 @@ npm install
 npm run dev
 ```
 
-Open Manual Intake and add competitor and feedback candidates plus one deferred
-or excluded row. Explain that all rows start unapproved, state and analyst notes
-are volatile, URLs are not fetched, and approval for mapping is not evidence
-acceptance. Explicitly approve only the intended rows and choose **Use approved
+Open Manual Intake and add one competitor, then paste 12 feedback rows into the
+batch textarea using `<source label><TAB><feedback>`. Create the candidates and
+show that order is preserved, every row starts unapproved, and the textarea clears.
+Submit malformed missing-tab, empty-label, and empty-feedback rows to show atomic,
+line-numbered validation with no partial append. Explain that candidate state and
+analyst notes are volatile, the batch panel makes no backend request, URLs are not
+fetched, and approval for mapping is not evidence acceptance. Explicitly approve
+only the intended rows, leave others Deferred/Excluded, and choose **Use approved
 mappings in Custom Analysis**. Show `competitors.csv` and
 `player_feedback.csv`, Preview idle, and Run disabled. Enter a title, run the
 existing **Review Inputs**, then run deterministic mock analysis only after the
-new preview succeeds.
+fresh preview succeeds.
 
 Also show backend health, an Example run, and the ordinary external-file Custom
 preview/run flow. Build a non-empty Custom draft with a current preview and
@@ -153,7 +157,8 @@ download controls, reset, and Project Records list/show/confirmed delete.
 Frontend tests separately verify the current-response Blob, filename, and
 URL-revoke download contract.
 
-On 2026-07-14, Codex completed the Post-C11B React save smoke with a real
+On 2026-07-14, Codex completed the Phase 4C-C11C React save smoke
+(previously recorded as Post-C11B) with a real
 Chrome-extension local-file upload via `filechooser.setFiles(...)`, current
 Custom preview/run, actual Markdown/JSON downloads, metadata save, Project
 Records refresh/detail, saved-context handoff, result preservation, privacy,

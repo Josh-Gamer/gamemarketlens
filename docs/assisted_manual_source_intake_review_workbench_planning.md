@@ -7,13 +7,16 @@ This document records the historical Phase 4C-B2 Assisted Manual Source Intake
 broader future concept for organizing manually observed or pasted candidates
 before accepted evidence.
 
-A later explicitly approved bounded React slice implements only an ephemeral
-manual mapping subset: volatile structured candidate forms, explicit human
-`approved for mapping` state, and approved-only in-memory CSV File handoff
-into the existing Custom preview/run path. It adds no candidate registry, durable
-review queue, source connector, crawler, persistence, backend/API feature,
-scoring system, report section, or JSON export contract. The broader B2 concepts
-remain planning-only unless separately approved.
+Phase 4C-C12 — React Ephemeral Manual Mapping Workbench, previously recorded
+without a C-number as React Ephemeral Manual Mapping Workbench, later implements
+only an ephemeral manual mapping subset: volatile structured candidate forms,
+explicit human `approved for mapping` state, and approved-only in-memory CSV File
+handoff into the existing Custom preview/run path. Phase 4C-C13 adds only bounded
+feedback batch entry from explicit tab-separated textarea text, atomic validation,
+a 50-record maximum, and unapproved Candidate defaults. These slices add no
+candidate registry, durable review queue, source connector, crawler, persistence,
+backend/API feature, scoring system, report section, or JSON export contract. The
+broader B2 concepts remain planning-only unless separately approved.
 
 Phase 4C-B2 preserves the Phase 4C-B1 boundary: source candidates are not
 accepted evidence. Accepted evidence still means records that enter the current

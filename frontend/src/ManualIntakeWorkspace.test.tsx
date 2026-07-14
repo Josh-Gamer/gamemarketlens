@@ -178,6 +178,158 @@ function fillApprovedPair(): void {
 }
 
 describe("Manual Intake workspace", () => {
+  it("renders an empty batch panel and appends ordered Candidate rows without changing existing state", async () => {
+    const onRequestHandoff = vi.fn();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const storageGet = vi.spyOn(Storage.prototype, "getItem");
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    const indexedOpen = vi.fn();
+    vi.stubGlobal("indexedDB", { open: indexedOpen });
+
+    render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
+    const batch = screen.getByLabelText("Feedback batch");
+    const createBatch = screen.getByRole("button", { name: "Create feedback candidates" });
+    expect(batch).toHaveValue("");
+    expect(createBatch).toBeDisabled();
+    expect(screen.getByText(/A real tab is required/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Existing competitor" }
+    });
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review note"), {
+      target: { value: "Keep this competitor note" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 source label"), {
+      target: { value: "Existing feedback source" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 feedback"), {
+      target: { value: "Existing feedback" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 review note"), {
+      target: { value: "Keep this feedback note" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 review state"), {
+      target: { value: "deferred" }
+    });
+
+    const batchText = [
+      "Source A\tFirst feedback.",
+      "Source B\tFeedback with\ta retained tab.",
+      "Source A\tFirst feedback."
+    ].join("\n");
+    fireEvent.change(batch, { target: { value: batchText } });
+    fireEvent.click(createBatch);
+
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Existing competitor");
+    expect(screen.getByLabelText("Competitor candidate 1 review note")).toHaveValue("Keep this competitor note");
+    expect(screen.getByLabelText("Feedback candidate 1 source label")).toHaveValue("Existing feedback source");
+    expect(screen.getByLabelText("Feedback candidate 1 feedback")).toHaveValue("Existing feedback");
+    expect(screen.getByLabelText("Feedback candidate 1 review note")).toHaveValue("Keep this feedback note");
+    expect(screen.getByLabelText("Feedback candidate 1 review state")).toHaveValue("deferred");
+    expect(screen.getByLabelText("Feedback candidate 2 source label")).toHaveValue("Source A");
+    expect(screen.getByLabelText("Feedback candidate 2 feedback")).toHaveValue("First feedback.");
+    expect(screen.getByLabelText("Feedback candidate 3 source label")).toHaveValue("Source B");
+    expect(screen.getByLabelText("Feedback candidate 3 feedback")).toHaveValue("Feedback with\ta retained tab.");
+    expect(screen.getByLabelText("Feedback candidate 4 source label")).toHaveValue("Source A");
+    expect(screen.getByLabelText("Feedback candidate 4 feedback")).toHaveValue("First feedback.");
+    for (const index of [2, 3, 4]) {
+      expect(screen.getByLabelText(`Feedback candidate ${index} review state`)).toHaveValue("candidate");
+      expect(screen.getByLabelText(`Feedback candidate ${index} source URL`)).toHaveValue("");
+      expect(screen.getByLabelText(`Feedback candidate ${index} source type`)).toHaveValue("");
+      expect(screen.getByLabelText(`Feedback candidate ${index} provenance note`)).toHaveValue("");
+      expect(screen.getByLabelText(`Feedback candidate ${index} boundary or reuse note`)).toHaveValue("");
+      expect(screen.getByLabelText(`Feedback candidate ${index} review note`)).toHaveValue("");
+      expect(screen.getByLabelText(`Feedback candidate ${index} deferral or exclusion reason`)).toHaveValue("");
+    }
+    expect(batch).toHaveValue("");
+    expect(screen.getByText("Created 3 feedback candidates.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText("Feedback candidate 2 source label")).toHaveFocus());
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(storageGet).not.toHaveBeenCalled();
+    expect(storageSet).not.toHaveBeenCalled();
+    expect(indexedOpen).not.toHaveBeenCalled();
+    expect(onRequestHandoff).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText("Feedback candidate 2 feedback"), {
+      target: { value: "Edited after batch creation" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 2 review state"), {
+      target: { value: "excluded" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Remove feedback candidate 3" }));
+    expect(screen.getByLabelText("Feedback candidate 2 feedback")).toHaveValue("Edited after batch creation");
+    expect(screen.getByLabelText("Feedback candidate 2 review state")).toHaveValue("excluded");
+    expect(screen.queryByText("Feedback with\ta retained tab.")).not.toBeInTheDocument();
+  }, 10_000);
+
+  it("keeps malformed and over-limit batches atomic and focuses every line-numbered error", async () => {
+    const onRequestHandoff = vi.fn();
+    render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 source label"), {
+      target: { value: "Existing source" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 feedback"), {
+      target: { value: "Existing feedback" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 review note"), {
+      target: { value: "Existing note" }
+    });
+
+    const batch = screen.getByLabelText("Feedback batch");
+    const malformed = "Missing tab\n\tFeedback without label\nLabel without feedback\t";
+    fireEvent.change(batch, { target: { value: malformed } });
+    fireEvent.click(screen.getByRole("button", { name: "Create feedback candidates" }));
+    const summary = await screen.findByRole("alert");
+    await waitFor(() => expect(summary).toHaveFocus());
+    expect(summary).toHaveTextContent("Line 1: Use one tab between the source label and feedback.");
+    expect(summary).toHaveTextContent("Line 2: Source label cannot be empty.");
+    expect(summary).toHaveTextContent("Line 3: Feedback cannot be empty.");
+    expect(batch).toHaveValue(malformed);
+    expect(screen.queryByLabelText("Feedback candidate 2 source label")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Feedback candidate 1 source label")).toHaveValue("Existing source");
+    expect(screen.getByLabelText("Feedback candidate 1 feedback")).toHaveValue("Existing feedback");
+    expect(screen.getByLabelText("Feedback candidate 1 review note")).toHaveValue("Existing note");
+
+    const overLimit = Array.from(
+      { length: 51 },
+      (_, index) => `Source ${index + 1}\tFeedback ${index + 1}.`
+    ).join("\n");
+    fireEvent.change(batch, { target: { value: overLimit } });
+    fireEvent.click(screen.getByRole("button", { name: "Create feedback candidates" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveFocus());
+    expect(screen.getByRole("alert")).toHaveTextContent("Line 51: A feedback batch may contain at most 50 non-empty records.");
+    expect(batch).toHaveValue(overLimit);
+    expect(screen.queryByLabelText("Feedback candidate 2 source label")).not.toBeInTheDocument();
+    expect(onRequestHandoff).not.toHaveBeenCalled();
+  });
+
+  it("reset clears batch text, errors, status, competitors, feedback, and analyst notes", async () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review note"), {
+      target: { value: "Volatile note" }
+    });
+    const batch = screen.getByLabelText("Feedback batch");
+    fireEvent.change(batch, { target: { value: "Source\tFeedback." } });
+    fireEvent.click(screen.getByRole("button", { name: "Create feedback candidates" }));
+    expect(await screen.findByText("Created 1 feedback candidate.")).toBeInTheDocument();
+    fireEvent.change(batch, { target: { value: "Malformed line" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create feedback candidates" }));
+    expect(await screen.findByRole("alert")).toHaveFocus();
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset Manual Intake" }));
+    expect(batch).toHaveValue("");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Created 1 feedback candidate/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Competitor candidate 1 review note")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Feedback candidate 1 source label")).not.toBeInTheDocument();
+    expect(screen.getByText("Manual Intake workspace reset. Volatile candidates, batch text, and notes were discarded.")).toBeInTheDocument();
+  });
+
   it("starts unapproved, gates handoff, performs no request, and uses no browser persistence", () => {
     const onRequestHandoff = vi.fn();
     const fetchMock = vi.fn();
@@ -275,7 +427,7 @@ describe("Manual Intake workspace", () => {
 
     await openMode("Manual Intake");
     expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Synthetic Rival");
-  });
+  }, 10_000);
 
   it("applies a generated-file handoff once in Strict Mode and loses volatile state on remount", async () => {
     installFetch();

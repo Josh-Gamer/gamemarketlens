@@ -46,6 +46,23 @@ runnable after every runtime slice.
 - If a requested action would materially widen the approved slice, stop and
   request direction.
 
+### Milestone numbering convention
+
+- Name every material approved slice with its phase number and descriptive name.
+- Use the next integer C-number for a new primary user-facing capability, such
+  as C12, C13, or C14.
+- Use a letter suffix for tightly related backend, frontend, or continuity
+  deliveries in one capability family, such as C10A/C10B or C11A/C11B/C11C.
+- Use `.1` only for hardening, contract correction, or regression closure that
+  adds no new primary user story.
+- A number does not grant approval; only an explicitly authorized slice may be
+  implemented.
+- Historical aliases may be normalized in documentation but must not rewrite
+  Git history, commit messages, tags, or GitHub Releases.
+- Always pair the number with its descriptive name rather than using a bare
+  number as the milestone name.
+- Do not describe an unapproved future number as an implemented capability.
+
 ### Productization operating principles
 
 The project may continue toward a usable product through small, approved,

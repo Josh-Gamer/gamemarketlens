@@ -1,18 +1,127 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   COMPETITOR_CSV_HEADER,
   FEEDBACK_CSV_HEADER,
+  MAX_FEEDBACK_BATCH_RECORDS,
   buildManualIntakeFiles,
   createCompetitorCandidate,
   createFeedbackCandidate,
   manualIntakeReadiness,
+  parseFeedbackBatch,
   serializeApprovedCompetitors,
   serializeApprovedFeedback,
   type CompetitorMappingCandidate,
   type FeedbackMappingCandidate,
   type ManualIntakeReviewState
 } from "./manualIntake";
+
+function parsedRecords(text: string) {
+  const result = parseFeedbackBatch(text);
+  expect(result.success).toBe(true);
+  if (!result.success) throw new Error("Expected a successful feedback batch parse.");
+  return result.records;
+}
+
+describe("Manual Intake feedback batch parser", () => {
+  it("parses one LF record and multiple records in input order", () => {
+    expect(parsedRecords("Source 1\tFirst feedback.")).toEqual([
+      { source_label: "Source 1", feedback: "First feedback." }
+    ]);
+    expect(parsedRecords("Source 1\tFirst feedback.\nSource 2\tSecond feedback.")).toEqual([
+      { source_label: "Source 1", feedback: "First feedback." },
+      { source_label: "Source 2", feedback: "Second feedback." }
+    ]);
+  });
+
+  it("supports CRLF, ignores blank lines, and trims record edges", () => {
+    expect(parsedRecords("  Source 1  \t  First feedback.  \r\n\r\n  \t  \r\nSource 2\tSecond feedback.\r\n"))
+      .toEqual([
+        { source_label: "Source 1", feedback: "First feedback." },
+        { source_label: "Source 2", feedback: "Second feedback." }
+      ]);
+  });
+
+  it("splits only on the first tab and preserves later tabs in feedback", () => {
+    expect(parsedRecords("Source\tFirst segment\tsecond segment\tthird segment")).toEqual([
+      { source_label: "Source", feedback: "First segment\tsecond segment\tthird segment" }
+    ]);
+  });
+
+  it("preserves duplicate records without deduplication", () => {
+    const row = "Duplicate source\tDuplicate feedback.";
+    expect(parsedRecords(`${row}\n${row}`)).toEqual([
+      { source_label: "Duplicate source", feedback: "Duplicate feedback." },
+      { source_label: "Duplicate source", feedback: "Duplicate feedback." }
+    ]);
+  });
+
+  it("requires a real tab and returns every malformed line with original line numbers", () => {
+    const result = parseFeedbackBatch([
+      "Comma source,Comma feedback",
+      "Colon source: Colon feedback",
+      "Space source    Space feedback",
+      "Missing tab",
+      "\tFeedback without label",
+      "Label without feedback\t"
+    ].join("\n"));
+    expect(result.success).toBe(false);
+    if (result.success) throw new Error("Expected a failed feedback batch parse.");
+    expect(result.errors.map((error) => [error.code, error.lineNumber])).toEqual([
+      ["missing_tab", 1],
+      ["missing_tab", 2],
+      ["missing_tab", 3],
+      ["missing_tab", 4],
+      ["empty_source_label", 5],
+      ["empty_feedback", 6]
+    ]);
+    expect(result).not.toHaveProperty("records");
+  });
+
+  it("accepts exactly 50 non-empty records", () => {
+    const text = Array.from(
+      { length: MAX_FEEDBACK_BATCH_RECORDS },
+      (_, index) => `Source ${index + 1}\tFeedback ${index + 1}.`
+    ).join("\n");
+    expect(parsedRecords(text)).toHaveLength(50);
+  });
+
+  it("fails atomically at record 51 while retaining later line validation", () => {
+    const text = [
+      ...Array.from(
+        { length: MAX_FEEDBACK_BATCH_RECORDS + 1 },
+        (_, index) => `Source ${index + 1}\tFeedback ${index + 1}.`
+      ),
+      "Later malformed line"
+    ].join("\n");
+    const result = parseFeedbackBatch(text);
+    expect(result.success).toBe(false);
+    if (result.success) throw new Error("Expected an over-limit feedback batch failure.");
+    expect(result.errors.map((error) => [error.code, error.lineNumber])).toEqual([
+      ["record_limit", 51],
+      ["missing_tab", 52]
+    ]);
+    expect(result).not.toHaveProperty("records");
+  });
+
+  it("does not mutate input or use network and browser storage side effects", () => {
+    const input = "Source\tFeedback.";
+    const original = input.slice();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const storageGet = vi.spyOn(Storage.prototype, "getItem");
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    const indexedOpen = vi.fn();
+    vi.stubGlobal("indexedDB", { open: indexedOpen });
+
+    expect(parsedRecords(input)).toEqual([{ source_label: "Source", feedback: "Feedback." }]);
+    expect(input).toBe(original);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(storageGet).not.toHaveBeenCalled();
+    expect(storageSet).not.toHaveBeenCalled();
+    expect(indexedOpen).not.toHaveBeenCalled();
+  });
+});
 
 function competitor(
   id: string,
