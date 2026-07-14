@@ -2,17 +2,18 @@
 
 ## Purpose and status
 
-This document is Phase 4C-B2: Assisted Manual Source Intake / Review Workbench
-Planning.
+This document records the historical Phase 4C-B2 Assisted Manual Source Intake
+/ Review Workbench Planning decision. B2 itself was docs-only and described a
+broader future concept for organizing manually observed or pasted candidates
+before accepted evidence.
 
-It is docs-only product / architecture planning. It defines a future assisted
-manual source intake / review workbench concept that could help a human analyst
-organize manually observed or pasted source candidates before they become
-accepted evidence.
-
-This is not a runtime workbench, candidate registry, review queue, source
-connector, crawler, persistence layer, backend/API feature, scoring system,
-report section, or JSON export contract.
+A later explicitly approved bounded React slice implements only an ephemeral
+manual mapping subset: volatile structured candidate forms, explicit human
+`approved for mapping` state, and approved-only in-memory CSV File handoff
+into the existing Custom preview/run path. It adds no candidate registry, durable
+review queue, source connector, crawler, persistence, backend/API feature,
+scoring system, report section, or JSON export contract. The broader B2 concepts
+remain planning-only unless separately approved.
 
 Phase 4C-B2 preserves the Phase 4C-B1 boundary: source candidates are not
 accepted evidence. Accepted evidence still means records that enter the current
@@ -21,9 +22,16 @@ IDs.
 
 ## Current baseline
 
-The current runtime baseline remains unchanged:
+The core trust, API, persistence, provider, analyzer, and export baseline remains
+unchanged; the React delivery layer now also includes the narrow ephemeral
+mapping subset:
 
 - Inputs are bounded, offline, and manually supplied.
+- Manual Intake state is React-process memory only and is discarded on refresh,
+  reset, or browser close.
+- Only complete rows explicitly approved for mapping enter deterministic fresh
+  Files; analyst notes and other review states are excluded.
+- Generated Files still require the existing backend Preview before Run.
 - Accepted evidence is normalized `cmp-*` / `fb-*` evidence.
 - Current accepted input paths are competitor CSV and feedback TXT/CSV.
 - Public JSON schema remains `3c.3`.
@@ -216,13 +224,11 @@ Phase 4C-B2 does not implement or approve:
 
 ## Recommended conclusion
 
-The safest next step after Phase 4C-B2 would be a separate docs-only
-implementation-scope decision, not immediate runtime implementation.
+At the close of Phase 4C-B2, the safest next step was a separate implementation-
+scope decision rather than immediate runtime work. A later user decision did
+explicitly approve the narrow ephemeral React mapping subset documented above.
 
-Suggested future slice name:
-
-`Phase 4C-B3: Manual Review Workbench Implementation-Scope Decision`
-
-Phase 4C-B3 is not approved by Phase 4C-B2. It would need separate user approval
-and should remain docs-only unless the user explicitly approves a bounded
-runtime implementation slice later.
+That approval does not approve the broader candidate lifecycle, durable review
+queue, connectors, URL handling, scoring, backend/API work, persistence, evidence
+expansion, or export changes described as future possibilities in this plan.
+Each still requires its own bounded approval.

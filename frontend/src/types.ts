@@ -154,6 +154,14 @@ export interface SavedProjectContextHandoff {
   historicalReview: ProjectInputReviewMetadata | null;
 }
 
+export interface ManualIntakeFileHandoff {
+  handoffId: number;
+  competitorFile: File;
+  feedbackFile: File;
+  competitorCount: number;
+  feedbackCount: number;
+}
+
 export interface CustomWorkspaceStateDescriptor {
   hasContent: boolean;
   busy: boolean;

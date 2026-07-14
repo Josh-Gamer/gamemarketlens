@@ -9,7 +9,8 @@ report, and export boundaries:
 - Streamlit Examples and Custom workflows;
 - CLI `examples`, `sample`, `custom`, and `custom-preview`;
 - a local-only FastAPI delivery wrapper;
-- the React Examples, Custom Analysis, and Project Records workspace.
+- the React Examples, Custom Analysis, Manual Intake, and Project Records
+  workspace.
 
 The runtime accepts the checked-in Hades and Trails example packs or bounded,
 manually supplied title/context, competitor CSV, and player-feedback TXT/CSV.
@@ -72,34 +73,43 @@ outputs.
 
 ### React workspace
 
-The React Examples, Custom Analysis, and Project Records workspace consumes the
-nine operations while keeping all three mode states separate. React Custom
-retains fresh multipart uploads and current successful preview gating; browser
-code reads File metadata only and the backend remains content/analysis
+The four-mode React Examples, Custom Analysis, Manual Intake, and Project
+Records workspace consumes the same nine operations. React Custom retains fresh
+multipart uploads and current successful preview gating. It does not read
+externally selected File contents; the backend remains ingestion and analysis
 authority.
+
+Manual Intake owns volatile competitor/feedback candidate forms, human-selected
+review states, and analyst-only notes. It performs no fetch, URL validation,
+scoring, automatic approval, browser storage, or persistence. Its pure mapping
+helper deterministically serializes only complete `approved for mapping` rows
+into fresh in-memory `competitors.csv` and `player_feedback.csv` Files, with
+analyst notes and all other review states excluded. Mapping approval is not
+evidence acceptance; only backend normalization creates `cmp-*` and `fb-*`
+evidence.
 
 After a successful Custom run, React freezes one metadata capture and sends only
 title/context, display-safe upload labels, C5 review facts, and safe run
 metadata. Duplicate submission is blocked; safe failure retains the completed
 result and reuses the same capture for retry. While a save is pending, edit,
-reset, and saved-context replacement are unavailable.
+reset, and both handoff replacements are unavailable.
 
 Project Records loads summaries, opens display-safe context/input/run metadata,
 shows C5 review metadata or an older-record not-stored fallback, and deletes
-storage-owned metadata only after explicit confirmation. A guarded current
-detail can also produce a typed one-time handoff containing only title/context
-and the most recent saved review summary. Runtime guards reject unknown payloads,
-and abort/sequence protection prevents late create/list/show/delete responses
-from replacing newer state.
+storage-owned metadata only after explicit confirmation. A guarded current detail
+can also produce a typed one-time handoff containing only title/context and the
+most recent saved review summary. Runtime guards reject unknown payloads, and
+abort/sequence protection prevents late create/list/show/delete responses from
+replacing newer state.
 
-App owns only cross-mode coordination and accessible overwrite confirmation.
-Custom remains the owner of values, File references, preview/run state, results,
-and the compact historical notice. Applying a handoff aborts and invalidates old
-requests, clears both File controls plus preview/result/download state, and
-requires fresh files and a new current preview. React still cannot edit
-arbitrary projects, recover saved files or outputs, run automatically from
-saved metadata, expose the storage root, or retain browser state, raw inputs, or
-generated snapshots.
+App owns only cross-mode navigation, typed one-time handoff identity, and
+accessible overwrite confirmation. Custom owns transferred Files, title/context,
+preview/run state, results, downloads, and save state. Confirming either handoff
+aborts and invalidates old requests, clears replaced state, leaves Preview idle
+and Run disabled, and requires a new explicit Review Inputs operation. React
+still cannot edit arbitrary projects, recover saved files or outputs, run
+automatically from saved metadata, expose the storage root, retain browser state,
+raw inputs, or generated snapshots.
 
 ## Shared service boundaries
 
@@ -184,10 +194,12 @@ flowchart TD
         CURHTTP --> CURUN
     end
 
-    subgraph RX["React Examples, Custom Analysis, and Project Records workspace"]
+    subgraph RX["React four-mode local workspace"]
         REACT["React workspace"]
         RXEX["Examples catalogue and selection"]
-        RXFILES["Custom title/context + File metadata"]
+        RXMANUAL["Ephemeral Manual Intake candidates and review states"]
+        RXMAP["Approved-only deterministic CSV Files"]
+        RXFILES["Custom title/context + File references"]
         RXGATE["Current successful preview gating"]
         RXRESULT["Shared completed-result views"]
         RXSAVE["Completed-run metadata-only save"]
@@ -197,6 +209,9 @@ flowchart TD
         REACT --> CATALOG
         REACT --> RXEX
         RXEX --> EXRUN
+        REACT --> RXMANUAL
+        RXMANUAL -->|"explicit human approval"| RXMAP
+        RXMAP -->|"typed handoff; no automatic preview"| RXFILES
         REACT --> RXFILES
         RXFILES -->|"fresh multipart uploads"| CUPRE
         CUPRE --> RXGATE
@@ -269,15 +284,17 @@ flowchart TD
 
 The diagram exposes strict metadata-only project creation and record access
 without exposing a root or adding saved-file restore/rerun, history, generated
-snapshots, source connectors, deployment, or production API nodes. Browser File
-content is not read by React; fresh uploads cross the local HTTP boundary only
-for active preview/run requests.
+snapshots, source connectors, deployment, or production API nodes. React does
+not read externally selected upload contents. Manual Intake constructs fresh
+Files only from explicit structured text entered in its volatile forms; either
+kind crosses the local HTTP boundary only for explicit preview/run requests.
 
 ## Current execution sequence
 
 1. A delivery layer selects Hades or Trails, or supplies a Custom title/context
-   with competitor CSV and feedback TXT/CSV. React sends fresh multipart
-   uploads; its browser code reads only File metadata.
+   with competitor CSV and feedback TXT/CSV. React may use externally selected
+   Files or approved-only Files generated by Manual Intake; both still require an
+   explicit current successful preview before run.
 2. Example routing loads checked-in fixtures. Custom preview parses bounded
    inputs into display-safe preview facts without provider execution, analysis,
    persistence, or report/export assembly.
@@ -323,7 +340,7 @@ for active preview/run requests.
 | `storage/`, `services/projects.py` | Explicit-root, metadata-only internal records and CRUD facade |
 | `examples.py` | Checked-in example catalogue and shared-service routing |
 | `api/` | Nine-operation local-only FastAPI wrapper with strict project create/display mappings |
-| `frontend/` | React Examples, Custom Analysis, and Project Records workspace |
+| `frontend/` | Four-mode React workspace, including volatile Manual Intake mapping |
 | `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
 
@@ -348,11 +365,12 @@ assembled only after the existing complete `AnalysisExport` and Markdown
 equality checks pass. Undeclared multipart fields are not recognized as project
 context or analysis inputs.
 
-React keeps Examples, Custom input/preview/run/result, and Project Records state
-separate. Preview and saved review facts remain display-only and never become
-evidence or analysis input. A stale preview cannot gate a changed run. Current
-downloads are derived only from active analysis responses; Project Records has
-no saved-output download surface.
+React keeps Examples, Custom input/preview/run/result, Manual Intake, and
+Project Records state separate. Manual Intake review facts and analyst notes stay
+volatile; preview and saved review facts stay display-only. None become evidence
+or analysis input. A stale preview cannot gate a changed run. Current downloads
+are derived only from active analysis responses; Project Records has no saved-
+output download surface.
 
 Storage and project-service modules remain internal continuity infrastructure.
 They are not public export storage, input-copying services, run-history engines,

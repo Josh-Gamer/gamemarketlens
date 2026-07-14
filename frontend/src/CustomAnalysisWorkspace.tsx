@@ -11,8 +11,8 @@ import { EnvelopeMessages } from "./EnvelopeMessages";
 import type {
   ApiEnvelope, ApiError, ApiWarning, CustomFormValues, CustomPreviewData,
   CustomPreviewSuccess, CustomRequestSnapshot, CustomRunData,
-  CustomWorkspaceStateDescriptor, ProjectCreateData, ProjectCreateRequest,
-  SavedProjectContextHandoff
+  CustomWorkspaceStateDescriptor, ManualIntakeFileHandoff, ProjectCreateData,
+  ProjectCreateRequest, SavedProjectContextHandoff
 } from "./types";
 
 const EMPTY_VALUES: CustomFormValues = {
@@ -96,13 +96,17 @@ function PreviewPanel({ data, stale }: { data: CustomPreviewData; stale: boolean
 
 interface CustomAnalysisWorkspaceProps {
   savedContextHandoff: SavedProjectContextHandoff | null;
+  manualIntakeHandoff: ManualIntakeFileHandoff | null;
   onHandoffApplied: (handoffId: number) => void;
+  onManualIntakeHandoffApplied: (handoffId: number) => void;
   onStateDescriptorChange: (descriptor: CustomWorkspaceStateDescriptor) => void;
 }
 
 export function CustomAnalysisWorkspace({
   savedContextHandoff,
+  manualIntakeHandoff,
   onHandoffApplied,
+  onManualIntakeHandoffApplied,
   onStateDescriptorChange
 }: CustomAnalysisWorkspaceProps) {
   const [values, setValues] = useState<CustomFormValues>(EMPTY_VALUES);
@@ -124,9 +128,11 @@ export function CustomAnalysisWorkspace({
   const [saveEnvelope, setSaveEnvelope] = useState<ApiEnvelope<ProjectCreateData> | null>(null);
   const [resultTab, setResultTab] = useState<ResultTab>("markdown");
   const [savedReference, setSavedReference] = useState<SavedProjectContextHandoff | null>(null);
+  const [manualIntakeReference, setManualIntakeReference] = useState<ManualIntakeFileHandoff | null>(null);
   const competitorInput = useRef<HTMLInputElement>(null);
   const feedbackInput = useRef<HTMLInputElement>(null);
   const savedReferenceNotice = useRef<HTMLElement>(null);
+  const manualIntakeNotice = useRef<HTMLElement>(null);
   const previewController = useRef<AbortController | null>(null);
   const runController = useRef<AbortController | null>(null);
   const saveController = useRef<AbortController | null>(null);
@@ -135,16 +141,18 @@ export function CustomAnalysisWorkspace({
   const saveRequestId = useRef(0);
   const saveStatusRef = useRef<SaveStatus>("idle");
   const lastAppliedHandoffId = useRef(0);
+  const lastAppliedManualIntakeHandoffId = useRef(0);
   const busy = runStatus === "running";
   const saveBlocking = saveStatus === "saving";
   const formBusy = busy || saveBlocking;
   const stateDescriptor = useMemo<CustomWorkspaceStateDescriptor>(() => ({
     hasContent: Object.values(values).some((value) => value.trim() !== "") ||
       competitors !== null || feedback !== null || previewStatus !== "idle" || runStatus !== "idle" ||
-      completed !== null || saveCapture !== null || savedReference !== null,
+      completed !== null || saveCapture !== null || savedReference !== null || manualIntakeReference !== null,
     busy: previewStatus === "previewing" || runStatus === "running",
     saveBlocking
-  }), [values, competitors, feedback, previewStatus, runStatus, completed, saveCapture, savedReference, saveBlocking]);
+  }), [values, competitors, feedback, previewStatus, runStatus, completed, saveCapture, savedReference,
+    manualIntakeReference, saveBlocking]);
 
   useEffect(() => {
     onStateDescriptorChange(stateDescriptor);
@@ -153,6 +161,10 @@ export function CustomAnalysisWorkspace({
   useEffect(() => {
     if (savedReference) savedReferenceNotice.current?.focus();
   }, [savedReference]);
+
+  useEffect(() => {
+    if (manualIntakeReference) manualIntakeNotice.current?.focus();
+  }, [manualIntakeReference]);
 
   useEffect(() => {
     saveStatusRef.current = saveStatus;
@@ -180,11 +192,13 @@ export function CustomAnalysisWorkspace({
   function changeFile(kind: "competitors" | "feedback", event: ChangeEvent<HTMLInputElement>): void {
     const file = event.target.files?.[0] ?? null;
     if (kind === "competitors") setCompetitors(file); else setFeedback(file);
+    setManualIntakeReference(null);
     invalidateDraft();
   }
   function removeFile(kind: "competitors" | "feedback"): void {
     if (kind === "competitors") { setCompetitors(null); if (competitorInput.current) competitorInput.current.value = ""; }
     else { setFeedback(null); if (feedbackInput.current) feedbackInput.current.value = ""; }
+    setManualIntakeReference(null);
     invalidateDraft();
   }
   function validate(): CustomRequestSnapshot | null {
@@ -288,7 +302,7 @@ export function CustomAnalysisWorkspace({
     setLocalErrors({}); setPreviewStatus("idle"); setPreviewSuccess(null);
     setPreviewWarnings([]); setPreviewErrors([]); setRunStatus("idle"); setRunErrors([]); setRunWarnings([]);
     setCompleted(null); setSaveCapture(null); setSaveStatus("idle"); saveStatusRef.current = "idle"; setSaveEnvelope(null);
-    setResultTab("markdown"); setSavedReference(handoff);
+    setResultTab("markdown"); setManualIntakeReference(null); setSavedReference(handoff);
   }
 
   useEffect(() => {
@@ -298,6 +312,28 @@ export function CustomAnalysisWorkspace({
     applySavedContext(savedContextHandoff);
     onHandoffApplied(savedContextHandoff.handoffId);
   }, [savedContextHandoff, onHandoffApplied, saveBlocking]);
+
+  function applyManualIntakeFiles(handoff: ManualIntakeFileHandoff): void {
+    if (saveStatusRef.current === "saving") return;
+    previewController.current?.abort(); runController.current?.abort(); saveController.current?.abort();
+    previewRequestId.current += 1; runRequestId.current += 1; saveRequestId.current += 1;
+    const next = revisionRef.current + 1; revisionRef.current = next; setRevision(next);
+    setValues(EMPTY_VALUES); setCompetitors(handoff.competitorFile); setFeedback(handoff.feedbackFile);
+    if (competitorInput.current) competitorInput.current.value = "";
+    if (feedbackInput.current) feedbackInput.current.value = "";
+    setLocalErrors({}); setPreviewStatus("idle"); setPreviewSuccess(null);
+    setPreviewWarnings([]); setPreviewErrors([]); setRunStatus("idle"); setRunErrors([]); setRunWarnings([]);
+    setCompleted(null); setSaveCapture(null); setSaveStatus("idle"); saveStatusRef.current = "idle"; setSaveEnvelope(null);
+    setResultTab("markdown"); setSavedReference(null); setManualIntakeReference(handoff);
+  }
+
+  useEffect(() => {
+    if (!manualIntakeHandoff || manualIntakeHandoff.handoffId <= lastAppliedManualIntakeHandoffId.current ||
+        saveStatusRef.current === "saving") return;
+    lastAppliedManualIntakeHandoffId.current = manualIntakeHandoff.handoffId;
+    applyManualIntakeFiles(manualIntakeHandoff);
+    onManualIntakeHandoffApplied(manualIntakeHandoff.handoffId);
+  }, [manualIntakeHandoff, onManualIntakeHandoffApplied, saveBlocking]);
 
   function reset(): void {
     if (saveStatusRef.current === "saving") return;
@@ -310,7 +346,7 @@ export function CustomAnalysisWorkspace({
     setLocalErrors({}); setPreviewStatus("idle"); setPreviewSuccess(null);
     setPreviewWarnings([]); setPreviewErrors([]); setRunStatus("idle"); setRunErrors([]); setRunWarnings([]);
     setCompleted(null); setSaveCapture(null); setSaveStatus("idle"); saveStatusRef.current = "idle"; setSaveEnvelope(null);
-    setResultTab("markdown"); setSavedReference(null);
+    setResultTab("markdown"); setSavedReference(null); setManualIntakeReference(null);
   }
 
   const currentPreview = previewSuccess?.revision === revision;
@@ -334,6 +370,12 @@ export function CustomAnalysisWorkspace({
           </dl> : <p>Input review metadata was not stored for the most recent run of this older record.</p>}
           <p><strong>Historical reference only.</strong> It does not satisfy current preview requirements and is not analysis input.</p>
           <p>Only saved title and project context were copied. No previous files, preview, evidence, or analysis result was restored. Select a fresh competitor CSV and player-feedback TXT/CSV, then review the current inputs before running analysis.</p>
+        </section> : null}
+        {manualIntakeReference ? <section aria-labelledby="manual-intake-reference-heading" className="saved-reference-notice" ref={manualIntakeNotice} tabIndex={-1}>
+          <h3 id="manual-intake-reference-heading">Manual Intake files — fresh current-run inputs</h3>
+          <p><strong>{manualIntakeReference.competitorCount} competitor and {manualIntakeReference.feedbackCount} feedback mappings</strong> were serialized into <code>competitors.csv</code> and <code>player_feedback.csv</code>.</p>
+          <p>The browser constructed these new File objects from explicit structured workbench input. Nothing was written to disk, and analyst-only notes were excluded.</p>
+          <p>The files are not accepted evidence yet. Review Inputs must succeed before Run is enabled; backend ingestion and normalization remain the authority for <code>cmp-*</code> and <code>fb-*</code> evidence.</p>
         </section> : null}
         <div className="form-grid">
           <label>Title <input aria-invalid={Boolean(localErrors.title || fieldErrors("title").length)} disabled={formBusy} value={values.title} onChange={(e) => changeValue("title", e.target.value)} /></label>

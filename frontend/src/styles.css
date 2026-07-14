@@ -383,5 +383,26 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .handoff-dialog { background: #fff; border: 1px solid #78949a; border-radius: 8px; box-shadow: 0 16px 48px rgb(0 0 0 / 24%); max-width: 620px; padding: 20px; width: 100%; }
 .handoff-dialog h2 { margin-top: 0; }
 .dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-@media (max-width: 980px) { .preview-grid, .record-grid { grid-template-columns: 1fr; } }
+.manual-intake-workspace { display: grid; gap: 14px; margin-top: 14px; }
+.manual-intake-intro h2, .manual-handoff-panel h2 { margin: 0; }
+.boundary-list { display: grid; gap: 5px; }
+.manual-intake-columns { align-items: start; display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.candidate-list { display: grid; gap: 14px; margin-top: 14px; }
+.candidate-card { border: 1px solid #ccd5d8; border-radius: 8px; display: grid; gap: 12px; margin: 0; min-width: 0; padding: 12px; }
+.candidate-card legend { font-weight: 700; padding: 0 6px; }
+.candidate-card-heading { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.candidate-fields, .candidate-notes { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.candidate-fields label, .candidate-notes label { display: grid; font-weight: 700; gap: 5px; min-width: 0; }
+.candidate-fields input, .candidate-fields select, .candidate-fields textarea, .candidate-notes textarea {
+  border: 1px solid #b9c3c8; border-radius: 6px; font: inherit; min-width: 0; padding: 0.55rem;
+}
+.candidate-fields textarea, .candidate-notes textarea { min-height: 74px; resize: vertical; }
+.candidate-wide, .analyst-note-boundary { grid-column: 1 / -1; }
+.analyst-note-boundary { color: #53636b; font-size: 0.82rem; margin: 0; }
+.candidate-error { color: #812e27; font-weight: 700; margin: 0; }
+.manual-handoff-panel { align-items: start; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
+.manual-handoff-panel p { margin: 5px 0 0; }
+.manual-handoff-panel .workflow-actions { margin-top: 0; }
+.candidate-fields select:focus-visible { outline: 3px solid #78aeba; outline-offset: 2px; }
+@media (max-width: 980px) { .preview-grid, .record-grid, .manual-intake-columns { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .mode-switch, .file-summary { align-items: stretch; flex-direction: column; } }

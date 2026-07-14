@@ -21,11 +21,14 @@ records into stable `cmp-*` and `fb-*` evidence, derives deterministic
 analysis signals, validates citations, and exports inspectable Markdown plus
 public JSON schema `3c.3`.
 
-The React Examples, Custom Analysis, and Project Records workspace supports
-checked-in Examples, fresh-file Custom preview/run, explicit completed-run
-metadata save, display-safe metadata list/show/delete, and a saved-context
-handoff into a new Custom draft. The backend still owns File content, analysis,
-and the startup-configured project root. React cannot edit arbitrary records,
+The four-mode React workspace supports checked-in Examples, fresh-file Custom
+preview/run, volatile Manual Intake mapping, explicit completed-run metadata
+save, display-safe Project Records, and typed handoffs into a reset Custom
+draft. Manual Intake requires explicit human approval, creates fresh in-memory
+CSV Files from entered structured text, and still requires the existing Preview
+before Run. It performs no connector, URL-fetch, scoring, automatic promotion,
+or persistence behavior. The backend remains ingestion, evidence, analysis, and
+startup-configured project-root authority. React cannot edit arbitrary records,
 recover saved files/outputs, run automatically from saved metadata, expose
 paths, or retain raw inputs/generated snapshots.
 
@@ -62,7 +65,8 @@ criteria, review, testing, and delivery decisions remained developer-controlled.
 
 - the modular monolith keeps domain logic independent of delivery layers;
 - Streamlit, CLI, local FastAPI, and React reuse shared services;
-- React never duplicates analysis or reads browser File contents;
+- React never duplicates analysis or reads externally selected File contents;
+  Manual Intake constructs only new Files from explicit structured form input;
 - the ninth operation adds strict, idempotent metadata capture through the
   existing persistence service, with no visible partial record;
 - optional OpenAI is narrow, typed, structured, and competitor-summary only;
@@ -105,16 +109,18 @@ infrastructure remain outside scope.
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.
 - **What does React support now?** Examples, fresh-file Custom preview/run,
-  completed-run metadata save, and display-safe Project Records
-  list/show/delete with explicit confirmation.
-- **Where is File content read?** In the backend; browser code reads metadata
-  only.
+  ephemeral approved-only Manual Intake mapping, completed-run metadata save,
+  and display-safe Project Records list/show/delete.
+- **Where is File content read?** The backend reads active upload contents.
+  React does not read externally selected Files; Manual Intake constructs new
+  Files only from explicit structured form text.
 - **What persists?** Optional explicit-root metadata-only records written by
-  Streamlit/CLI or a completed React run, never raw inputs or generated
-  snapshots.
+  Streamlit/CLI or a completed React run. Manual Intake candidates and notes do
+  not persist; raw inputs and generated snapshots are never retained.
 - **What does OpenAI do?** Optional competitor-summary generation only.
 - **What is accepted evidence?** Normalized current-run `cmp-*` and `fb-*`
-  records, not preview facts, saved metadata, or source candidates.
+  records, not preview facts, saved metadata, source candidates, analyst notes,
+  or `approved for mapping` review state.
 - **Why no source connectors yet?** They require separate compliance, evidence,
   retention, schema, and testing decisions.
 - **How was AI used?** Codex accelerated implementation under
@@ -157,13 +163,14 @@ persistence implementation. The project root exists only in backend startup
 configuration, and explicit display models prevent internal storage records
 from becoming public payloads.
 
-React proves that a typed local UI can keep Examples, Custom Analysis, and
-Project Records state separate. Custom owns fresh multipart files, preview
-staleness, and one frozen completed-run metadata capture; App coordinates only
-the typed one-time handoff and overwrite confirmation. Project Records
-lists/shows/deletes safe metadata and can copy approved title/context into a
-reset draft. The product adds no arbitrary project editing, saved-file recovery,
-automatic rerun, raw retention, snapshots, history, or browser-selected path.
+React proves that a typed local UI can keep Examples, Custom Analysis, Manual
+Intake, and Project Records state separate. Manual Intake owns volatile candidate
+forms and analyst notes; App coordinates only typed one-time handoffs, navigation,
+and overwrite confirmation; Custom owns transferred Files and all preview/run/
+result/save state. Project Records remains independent and display-safe. The
+product adds no candidate registry, automatic approval, arbitrary project editing,
+saved-file recovery, automatic rerun, raw retention, snapshots, history, or
+browser-selected path.
 
 ### Are recommendation candidates or the executive snapshot business strategy?
 

@@ -79,10 +79,11 @@ The durable runtime baseline is:
 - checked-in Hades and Trails example packs;
 - thin Streamlit and CLI delivery layers over shared services;
 - a local-only FastAPI wrapper with nine current operations;
-- a local React + TypeScript Examples, Custom Analysis, and Project Records
-  workspace, including explicit save of a successfully completed Custom run as a
-  new metadata-only project record with exactly one metadata run and no raw
-  upload or generated Markdown/JSON snapshot retention;
+- a local React + TypeScript Examples, Custom Analysis, Manual Intake, and
+  Project Records workspace, including an ephemeral manual mapping workbench and
+  explicit save of a successfully completed Custom run as a new metadata-only
+  project record with exactly one metadata run and no raw upload or generated
+  Markdown/JSON snapshot retention;
 - deterministic mock provider by default;
 - optional OpenAI limited to competitor-summary generation;
 - public Markdown/JSON export schema `3c.3`;
@@ -269,19 +270,27 @@ product runtime defaults or repository configuration.
   Do not change repository configuration solely to record or accommodate the
   temporary smoke port.
 
-### Browser surface for native Windows interactions
+### Browser surfaces for Windows interactions
 
 - Use the built-in browser for ordinary browser verification.
-- When required smoke needs a real file input, the Windows file picker, or
-  native download verification, default to Computer Use with a separate Chrome
-  test window.
-- Use only repository fixtures or explicitly approved files under `C:\tmp`, and
-  keep file transfers localhost-only.
+- Use the connected Chrome integration as the default for agent-run real local-
+  file upload and browser interaction.
+- `filechooser.setFiles(...)` requires narrow authorization for the exact
+  fixtures used; keep authorized file transfers localhost-only.
+- A Chrome-extension upload proves a real browser upload, but it does not prove
+  interaction with the native Windows file-picker dialog.
+- Use user-assisted native Windows picker interaction only when acceptance
+  criteria explicitly require the native dialog itself and user participation is
+  authorized. Use fully automated native picker interaction only when the same
+  acceptance requirement applies and safe automation is available.
+- Inability to automate the native picker does not invalidate an otherwise
+  successful Chrome-integration upload smoke. Report native picker status
+  separately and accurately.
+- Report actual download verification according to what was checked; do not
+  imply native Save As dialog coverage unless that dialog was exercised.
 - Preserve existing user browser windows, tabs, profiles, and session state.
-- Close the separate test window and clean up temporary processes and artifacts
+  Close separate test windows and clean up temporary processes and artifacts
   after the smoke.
-- If native file interaction is unavailable, report the smoke as blocked. Do
-  not substitute mocked or DOM-only evidence for the missing native check.
 
 Full pytest:
 

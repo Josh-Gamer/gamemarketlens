@@ -21,7 +21,8 @@ runnable without credentials or manual data preparation.
 
 The implementation deliberately stays a modular monolith. Streamlit, the CLI,
 the local-only FastAPI delivery wrapper, and the React Examples, Custom
-Analysis, and Project Records workspace present the same underlying workflow
+Analysis, Manual Intake, and Project Records workspace present the same
+underlying workflow
 instead of introducing separate analysis logic or separate evidence semantics.
 
 ## Current capabilities
@@ -86,12 +87,15 @@ metadata-only create operation to the display-safe list/show/delete views. It
 adds no history endpoint, generated snapshot retention, raw-input retention,
 auth, deployment behavior, or production API guarantee.
 
-**React** is the current React Examples, Custom Analysis, and Project Records
-workspace. It supports:
+**React** is the current four-mode Examples, Custom Analysis, Manual Intake,
+and Project Records workspace. It supports:
 
 - local backend health;
 - the checked-in examples catalogue and Hades/Trails runs;
 - fresh-file Custom preview/run with current successful preview gating;
+- volatile Manual Intake candidate forms with explicit human mapping approval;
+- deterministic approved-only in-memory `competitors.csv` and
+  `player_feedback.csv` handoff into a reset Custom draft;
 - shared completed-result tabs and current-response-only downloads;
 - an explicit completed-run action that saves one new metadata-only record;
 - Project Records refresh, empty/root-error states, metadata-only list/show;
@@ -109,13 +113,18 @@ audience, and business question. It clears both File controls and all prior
 preview/result/download state, then requires fresh files and a new successful
 current preview. Historical saved review facts stay display-only.
 
-Browser code reads File metadata only, not browser File contents. The backend
-owns content reading, ingestion, provider execution, citation validation,
-analysis, and output assembly. After a successful Custom run, React can save
-only title/context, display-safe input labels, input-review facts, and safe run
-metadata as one new record. It cannot recover saved files or outputs, run
-automatically from saved metadata, or expose the configured storage root. No raw
-inputs or generated Markdown/JSON snapshots are retained.
+React does not read the contents of externally selected upload Files. Manual
+Intake may construct fresh in-memory Files from explicit structured text entered
+by the user, but it does not import files, fetch URLs, call the backend, use
+browser storage, or persist candidates. The backend still owns ingestion,
+normalization, evidence creation, provider execution, citation validation,
+analysis, and output assembly.
+
+After a successful Custom run, React can save only title/context, display-safe
+input labels, input-review facts, and safe run metadata as one new record. It
+cannot recover saved files or outputs, run automatically from saved metadata,
+or expose the configured storage root. No raw inputs or generated Markdown/JSON
+snapshots are retained.
 
 ### Shared analysis and outputs
 
@@ -172,8 +181,10 @@ The public contract keeps several related concepts distinct:
 - `source_register` groups supplied source metadata attached to accepted
   normalized evidence; it is not evidence by itself, credibility scoring,
   ranking, URL validation, or freshness assessment;
-- source candidates and planning-only workbench concepts remain outside the
-  current runtime and export contract.
+- Manual Intake candidates, analyst notes, and mapping review states remain
+  volatile planning facts outside the evidence and export contracts; approval for
+  mapping is not evidence acceptance, and only backend normalization creates
+  `cmp-*` or `fb-*` evidence.
 
 Mock is the default provider. It is deterministic, requires no credentials, and
 makes no network call. Optional OpenAI must be explicitly configured and is
@@ -200,8 +211,8 @@ The fastest reviewer path is Streamlit in default mock mode:
 ![Streamlit primary demo](docs/assets/streamlit-demo.png)
 
 The local React workspace exposes checked-in Examples, fresh-file Custom
-Analysis, and display-safe Project Records over the same shared application
-boundaries.
+Analysis, ephemeral approved-only Manual Intake mapping, and display-safe
+Project Records over the same shared application boundaries.
 
 ![React local analysis workspace](docs/assets/react-workspace.png)
 
@@ -352,10 +363,11 @@ Editing title, context, competitor file, or feedback file makes the previous
 preview stale. Run becomes available only after the updated request previews
 successfully.
 
-Browser code reads File metadata only, not browser File contents. The backend
-performs bounded request-local reads, owns ingestion and analysis, and closes
-known uploads on endpoint-executed paths under the existing C10A/C10A.1
-contract.
+React does not read externally selected File contents. Manual Intake-generated
+Files are constructed from structured text entered directly in that workbench,
+then follow the same explicit Preview-before-Run path. The backend performs
+bounded request-local reads, owns ingestion and analysis, and closes known
+uploads on endpoint-executed paths under the existing C10A/C10A.1 contract.
 
 Display-safe preview facts may describe:
 
@@ -461,7 +473,7 @@ revenue forecasting, launch guidance, or guaranteed recommendations.
 The current product does not include:
 
 - live research, scraping, crawlers, source connectors, URL fetching or validation, freshness, or source scoring/ranking;
-- React arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, browser storage, or generated snapshot retention;
+- React durable candidate registry/persistence, automatic mapping approval, arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, browser storage, or generated snapshot retention;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
 - backend/API behavior beyond the nine current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;

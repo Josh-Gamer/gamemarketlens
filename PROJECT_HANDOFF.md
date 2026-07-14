@@ -193,18 +193,20 @@ Blank/unset returns `persistence_root`; controlled record failures return
 
 ### React workspace
 
-The Vite React + TypeScript workspace under `frontend/` contains three separate
+The Vite React + TypeScript workspace under `frontend/` contains four separate
 top-level modes:
 
 - Examples health/catalogue/Hades/Trails runs and shared result views;
 - Custom Analysis fresh-file preview/run, staleness, downloads, reset, and
   explicit completed-run metadata save;
+- Manual Intake volatile competitor/feedback mapping candidates, explicit human
+  review states, and approved-only handoff as fresh in-memory CSV Files;
 - Project Records refresh/list/show/delete for display-safe local metadata;
 - safe context, reference labels/metadata, completed-run metadata, and C5 review
   metadata with an older-record not-stored fallback;
-- an explicit saved-context handoff that copies only title/context into a new
-  editable Custom draft, confirms overwrite of non-empty state, clears prior
-  files/preview/results, and requires fresh files plus a new current preview;
+- explicit saved-context and Manual Intake handoffs that confirm overwrite of
+  non-empty Custom state, clear prior files/preview/results, and require a new
+  current preview before run;
 - one frozen capture UUID per completed result, duplicate-submit protection, and
   retry with the same capture after safe failure;
 - save-pending edit/reset/handoff guards while completed results and current
@@ -212,12 +214,23 @@ top-level modes:
 - explicit deletion confirmation, post-delete refresh/selection cleanup, strict
   response guards, and create/list/show/delete/handoff abort/race protection.
 
-The browser does not read File contents or receive the configured root, full
-paths, internal references, raw inputs, or generated outputs. Completed-run save
-sends only title/context, display-safe upload labels, C5 review facts, and safe
-run metadata. The handoff is not project load, saved-file recovery, automatic
-preview/run, or snapshot restore. React still cannot edit arbitrary records,
-retain browser state/snapshots, or recover/download saved outputs.
+Manual Intake keeps candidates, review states, and analyst-only notes in React
+process memory. It performs no fetch, URL validation, scoring, automatic
+approval, browser storage, or persistence. Only complete rows explicitly approved
+for mapping enter deterministic `competitors.csv` and `player_feedback.csv`
+Files; notes and other review states are excluded. Approval for mapping is not
+evidence acceptance, and only existing backend ingestion can create `cmp-*` or
+`fb-*` evidence.
+
+The browser does not read externally selected File contents or receive the
+configured root, full paths, internal references, raw inputs, or generated
+outputs. Manual Intake constructs fresh Files only from explicit structured text
+entered in that workbench; the backend remains ingestion and analysis authority.
+Completed-run save sends only title/context, display-safe upload labels, C5 review
+facts, and safe run metadata. Neither handoff is project load, saved-file
+recovery, automatic preview/run, or snapshot restore. React still cannot edit
+arbitrary records, retain browser state/snapshots, or recover/download saved
+outputs.
 
 ## Current architecture boundaries
 
@@ -334,9 +347,11 @@ implementation:
 - the prior real Chrome-extension local-file upload via
   `filechooser.setFiles(...)` remains the browser evidence for preview/run,
   Markdown/JSON downloads, metadata save, Project Records review, saved-context
-  handoff, result preservation, privacy, and direct storage inspection;
-- Native Windows file-picker interaction was not verified because Computer Use
-  could not safely attach to Chrome-owned native dialogs;
+  handoff, result preservation, privacy, and direct storage inspection; that
+  route proves real browser upload, not native Windows picker interaction;
+- native Windows picker interaction was not an acceptance requirement and was
+  not tested; it is neither passed nor blocked, and download evidence does not
+  imply native Save As dialog coverage;
 - public schema `3c.3`, mock-default behavior, optional OpenAI
   competitor-summary-only scope, accepted current-run `cmp-*` / `fb-*`
   evidence, analyzer boundaries, and storage privacy remain unchanged;
@@ -444,11 +459,14 @@ still requires separate authorization naming the exact final pushed target.
 Phase 4C-C11A, Phase 4C-C11B, and Post-C11B are complete and pushed. C11B
 adds an explicit display-safe context handoff into a reset, editable Custom
 draft. Post-C11B adds exactly one metadata-only completed-run create operation
-and its React save flow without treating saved metadata as analysis input. No
-subsequent runtime slice, C12, C13, source connector, arbitrary record editing,
-saved-file recovery, automatic rerun, additional backend/API, persistence
-expansion, schema, provider, analyzer, deployment, or tag work is currently
-approved.
+and its React save flow without treating saved metadata as analysis input.
+
+The explicitly approved React Ephemeral Manual Mapping Workbench is implemented
+only on branch `codex/react-ephemeral-manual-mapping-workbench` in this
+checkout. It does not change pushed `main` unless a later merge and push are
+separately authorized. No source connector, arbitrary record editing, saved-
+file recovery, automatic rerun, additional backend/API, persistence expansion,
+schema, provider, analyzer, deployment, or tag work is currently approved.
 
 ## History
 

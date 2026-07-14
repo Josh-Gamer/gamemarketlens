@@ -314,7 +314,7 @@ describe("App", () => {
     expect(document.body.textContent).not.toContain("OPENAI_API_KEY");
   });
 
-  it("provides accessible three-mode keyboard navigation without unapproved controls", async () => {
+  it("provides accessible four-mode keyboard navigation without unapproved controls", async () => {
     installFetchMock();
 
     render(<App />);
@@ -322,12 +322,16 @@ describe("App", () => {
     await screen.findByText("Hades bundled sample");
     const examplesTab = screen.getByRole("tab", { name: "Examples" });
     const customTab = screen.getByRole("tab", { name: "Custom Analysis" });
+    const manualTab = screen.getByRole("tab", { name: "Manual Intake" });
     const projectsTab = screen.getByRole("tab", { name: "Project Records" });
     expect(examplesTab).toHaveAttribute("aria-selected", "true");
     fireEvent.keyDown(examplesTab, { key: "End" });
     expect(projectsTab).toHaveAttribute("aria-selected", "true");
     expect(projectsTab).toHaveFocus();
     fireEvent.keyDown(projectsTab, { key: "ArrowLeft" });
+    expect(manualTab).toHaveAttribute("aria-selected", "true");
+    expect(manualTab).toHaveFocus();
+    fireEvent.keyDown(manualTab, { key: "ArrowLeft" });
     expect(customTab).toHaveAttribute("aria-selected", "true");
     expect(customTab).toHaveFocus();
     expect(screen.queryByText(/run history/i)).not.toBeInTheDocument();

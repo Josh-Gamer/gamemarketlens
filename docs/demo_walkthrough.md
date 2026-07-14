@@ -7,11 +7,11 @@ understand the current product. The goal is to demonstrate a bounded,
 evidence-backed game-market workflow, not to recount implementation phases.
 
 The current runtime includes Streamlit, CLI, a local-only FastAPI delivery
-wrapper with nine current backend operations, and the React Examples, Custom
-Analysis, and Project Records workspace. Project Records is metadata-only and
-requires a backend-configured explicit root; the browser never selects or sees
-that root. Mock remains the offline default; optional OpenAI is
-competitor-summary only; public schema remains `3c.3`.
+wrapper with nine current backend operations, and the four-mode React Examples,
+Custom Analysis, Manual Intake, and Project Records workspace. Project Records
+is metadata-only and requires a backend-configured explicit root; the browser
+never selects or sees that root. Mock remains the offline default; optional
+OpenAI is competitor-summary only; public schema remains `3c.3`.
 
 ## 5-8 minute core path
 
@@ -110,7 +110,7 @@ Set `GMI_PROJECT_STORAGE_ROOT` to an explicit local directory in the backend
 process before startup when demonstrating Project Records. Do not enter or show
 the root in the browser.
 
-In a second terminal, start the React three-mode workspace:
+In a second terminal, start the React four-mode workspace:
 
 ```powershell
 cd frontend
@@ -118,12 +118,20 @@ npm install
 npm run dev
 ```
 
-Show backend health, an Example run, and the ordinary fresh-file Custom
+Open Manual Intake and add competitor and feedback candidates plus one deferred
+or excluded row. Explain that all rows start unapproved, state and analyst notes
+are volatile, URLs are not fetched, and approval for mapping is not evidence
+acceptance. Explicitly approve only the intended rows and choose **Use approved
+mappings in Custom Analysis**. Show `competitors.csv` and
+`player_feedback.csv`, Preview idle, and Run disabled. Enter a title, run the
+existing **Review Inputs**, then run deterministic mock analysis only after the
+new preview succeeds.
+
+Also show backend health, an Example run, and the ordinary external-file Custom
 preview/run flow. Build a non-empty Custom draft with a current preview and
 completed result. Choose **Save metadata record**. Confirm the success notice
-names the new project ID, states that uploaded files and
-generated outputs were not retained, and leaves current-response downloads
-available.
+names the new project ID, states that uploaded files and generated outputs were
+not retained, and leaves current-response downloads available.
 
 Open Project Records, refresh, select that record, inspect context, reference
 labels, completed-run metadata, and C5 review metadata, and choose **Use context
@@ -149,9 +157,11 @@ On 2026-07-14, Codex completed the Post-C11B React save smoke with a real
 Chrome-extension local-file upload via `filechooser.setFiles(...)`, current
 Custom preview/run, actual Markdown/JSON downloads, metadata save, Project
 Records refresh/detail, saved-context handoff, result preservation, privacy,
-and direct metadata-only storage inspection. Native Windows file-picker
-interaction was not verified because Computer Use could not safely attach to
-Chrome-owned native dialogs.
+and direct metadata-only storage inspection. That Chrome route proves real
+browser upload, not native Windows picker interaction. Native picker coverage
+was not an acceptance requirement and was not tested; it is neither passed
+nor blocked.
+Download claims cover the files actually produced, not a native Save As dialog.
 
 ## Optional CLI flow
 
@@ -232,7 +242,8 @@ source connector, production backend/API platform, deployed multi-user product,
 source scoring system, input quality/readiness scoring system, market-sizing
 model, GTM generator, localization advisor, or representative research study.
 
-Do not imply arbitrary React project editing, saved-file recovery, automatic
+Do not imply a durable candidate registry, candidate persistence, automatic
+mapping approval, arbitrary React project editing, saved-file recovery, automatic
 rerun, durable run history, browser storage, generated snapshot retention,
 copied raw inputs, or backend/API behavior beyond the nine current operations.
 The context handoff remains display-safe; Custom retains fresh-file preview/run

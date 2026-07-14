@@ -1,0 +1,297 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { StrictMode } from "react";
+import { describe, expect, it, vi } from "vitest";
+
+import App from "./App";
+import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
+import type {
+  ApiEnvelope,
+  CustomPreviewData,
+  CustomRunData,
+  ExamplesData,
+  HealthData
+} from "./types";
+
+const health: ApiEnvelope<HealthData> = {
+  data: {
+    status: "ok",
+    runtime: "local-only",
+    capabilities: [
+      "examples_catalogue",
+      "example_run",
+      "custom_preview",
+      "custom_run",
+      "project_create",
+      "project_list",
+      "project_show",
+      "project_delete"
+    ]
+  },
+  warnings: [],
+  errors: []
+};
+
+const examples: ApiEnvelope<ExamplesData> = {
+  data: { examples: [] },
+  warnings: [],
+  errors: []
+};
+
+const previewData: CustomPreviewData = {
+  operation: "custom_preview",
+  input_review: {
+    project_title: "Manual mapping test",
+    competitor: {
+      display_label: "competitors.csv",
+      input_kind: "CSV",
+      record_count: 1,
+      required_columns: {
+        present: [
+          "name",
+          "genre",
+          "platforms",
+          "positioning",
+          "differentiators",
+          "source_label",
+          "source_url"
+        ],
+        missing: []
+      },
+      source_label_coverage: { present_count: 1, total_count: 1 },
+      source_metadata: {
+        source_type_column_present: true,
+        source_type_values_present: true,
+        status: "Present"
+      }
+    },
+    feedback: {
+      display_label: "player_feedback.csv",
+      input_kind: "CSV",
+      record_count: 1,
+      source_label_coverage: { present_count: 1, total_count: 1 },
+      source_metadata: {
+        columns_recognized: ["source_url", "source_type"],
+        values_present: true,
+        status: "Present"
+      }
+    },
+    context: { fields: [], supplied_fields: [], missing_fields: [] }
+  },
+  metadata: {
+    upload_lifecycle: "request_scoped",
+    analysis_executed: false,
+    provider_called: false,
+    persistence: "none"
+  }
+};
+
+const runData: CustomRunData = {
+  operation: "custom_run",
+  rendered_markdown: "# Manual mapping completed\n\nMANUAL_MAPPING_RESULT",
+  json_export: {
+    schema_version: "3c.3",
+    markdown: "# Manual mapping completed\n\nMANUAL_MAPPING_RESULT"
+  },
+  run_metadata: {
+    schema_version: "3c.3",
+    generated_at: "2026-07-14T00:00:00Z",
+    provider: "mock",
+    model: "deterministic-mock-v1",
+    prompt_version: "mock-competitor-summary-v1",
+    provider_mode: "offline"
+  },
+  analysis_trace: {
+    generated_at: "2026-07-14T00:00:00Z",
+    provider: "mock",
+    model: "deterministic-mock-v1",
+    prompt_version: "mock-competitor-summary-v1",
+    feedback_analyzer_version: "deterministic-keyword-rules-v1",
+    opportunity_risk_analyzer_version: "deterministic-opportunity-risk-rules-v1",
+    recommendation_candidate_analyzer_version: "deterministic-recommendation-candidate-rules-v1",
+    executive_snapshot_analyzer_version: "deterministic-executive-snapshot-v1"
+  },
+  executive_snapshot: { classification: "analysis/inference" },
+  evidence_audit: [],
+  source_register: []
+};
+
+function jsonResponse(payload: unknown, status = 200): Response {
+  return new Response(JSON.stringify(payload), {
+    headers: { "Content-Type": "application/json" },
+    status
+  });
+}
+
+function installFetch() {
+  const mock = vi.fn((input: RequestInfo | URL, _init?: RequestInit) => {
+    const path = String(input);
+    if (path === "/api/health") return Promise.resolve(jsonResponse(health));
+    if (path === "/api/examples") return Promise.resolve(jsonResponse(examples));
+    if (path === "/api/custom/preview") {
+      return Promise.resolve(jsonResponse({ data: previewData, warnings: [], errors: [] }));
+    }
+    if (path === "/api/custom/run") {
+      return Promise.resolve(jsonResponse({ data: runData, warnings: [], errors: [] }));
+    }
+    return Promise.resolve(jsonResponse({
+      data: null,
+      warnings: [],
+      errors: [{ category: "unexpected_request", message: "Unexpected request.", field: null }]
+    }, 500));
+  });
+  vi.stubGlobal("fetch", mock);
+  return mock;
+}
+
+async function openMode(name: "Custom Analysis" | "Manual Intake"): Promise<void> {
+  await screen.findByText("Backend ok");
+  fireEvent.click(screen.getByRole("tab", { name }));
+}
+
+function fillApprovedPair(): void {
+  fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+  for (const [label, value] of [
+    ["Competitor candidate 1 name", "Synthetic Rival"],
+    ["Competitor candidate 1 genre", "Action roguelike"],
+    ["Competitor candidate 1 platforms", "PC\nNintendo Switch"],
+    ["Competitor candidate 1 positioning", "Fast runs with clear choices"],
+    ["Competitor candidate 1 differentiators", "Responsive combat\nRoute variety"],
+    ["Competitor candidate 1 source label", "Synthetic competitor source"],
+    ["Competitor candidate 1 source URL", "https://example.com/rival"],
+    ["Competitor candidate 1 source type", "store page"],
+    ["Competitor candidate 1 provenance note", "ANALYST_ONLY_PROVENANCE"],
+    ["Competitor candidate 1 boundary or reuse note", "ANALYST_ONLY_BOUNDARY"],
+    ["Competitor candidate 1 review note", "ANALYST_ONLY_REVIEW"],
+    ["Feedback candidate 1 source label", "Synthetic feedback source"],
+    ["Feedback candidate 1 source URL", "https://example.com/review"],
+    ["Feedback candidate 1 source type", "store review"],
+    ["Feedback candidate 1 feedback", "Combat feels responsive and varied."],
+    ["Feedback candidate 1 deferral or exclusion reason", "ANALYST_ONLY_REASON"]
+  ]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  fireEvent.change(screen.getByLabelText("Competitor candidate 1 review state"), {
+    target: { value: "approved_for_mapping" }
+  });
+  fireEvent.change(screen.getByLabelText("Feedback candidate 1 review state"), {
+    target: { value: "approved_for_mapping" }
+  });
+}
+
+describe("Manual Intake workspace", () => {
+  it("starts unapproved, gates handoff, performs no request, and uses no browser persistence", () => {
+    const onRequestHandoff = vi.fn();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const storageGet = vi.spyOn(Storage.prototype, "getItem");
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    const indexedOpen = vi.fn();
+    vi.stubGlobal("indexedDB", { open: indexedOpen });
+
+    render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
+    const handoff = screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" });
+    expect(handoff).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    expect(screen.getByLabelText("Competitor candidate 1 review state")).toHaveValue("candidate");
+    expect(handoff).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Remove competitor candidate 1" }));
+
+    fillApprovedPair();
+    expect(handoff).toBeEnabled();
+    fireEvent.click(handoff);
+    expect(onRequestHandoff).toHaveBeenCalledOnce();
+    expect(onRequestHandoff.mock.calls[0][0]).toMatchObject({
+      competitorCount: 1,
+      feedbackCount: 1,
+      competitorFile: expect.objectContaining({ name: "competitors.csv" }),
+      feedbackFile: expect.objectContaining({ name: "player_feedback.csv" })
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(storageGet).not.toHaveBeenCalled();
+    expect(storageSet).not.toHaveBeenCalled();
+    expect(indexedOpen).not.toHaveBeenCalled();
+  });
+
+  it("cancels without loss, then confirms atomic replacement and runs only after a fresh preview", async () => {
+    const fetchMock = installFetch();
+    render(<App />);
+
+    await openMode("Custom Analysis");
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Existing draft" } });
+    fireEvent.change(screen.getByLabelText("Competitor CSV"), {
+      target: { files: [new File(["old competitor"], "old-competitors.csv")] }
+    });
+    fireEvent.change(screen.getByLabelText("Player feedback TXT or CSV"), {
+      target: { files: [new File(["old feedback"], "old-feedback.txt")] }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Review inputs" }));
+    await screen.findByText("Current preview");
+    fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
+    await screen.findByText(/MANUAL_MAPPING_RESULT/);
+    expect(screen.getByRole("button", { name: "Save metadata record" })).toBeInTheDocument();
+
+    await openMode("Manual Intake");
+    fillApprovedPair();
+    const handoff = screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" });
+    const requestCountBeforeHandoff = fetchMock.mock.calls.length;
+    fireEvent.click(handoff);
+    expect(screen.getByRole("button", { name: "Confirm replacement" })).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(handoff).toHaveFocus());
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Synthetic Rival");
+    expect(fetchMock).toHaveBeenCalledTimes(requestCountBeforeHandoff);
+
+    await openMode("Custom Analysis");
+    expect(screen.getByLabelText("Title")).toHaveValue("Existing draft");
+    expect(screen.getByText(/MANUAL_MAPPING_RESULT/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download Markdown" })).toBeInTheDocument();
+
+    await openMode("Manual Intake");
+    fireEvent.click(handoff);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm replacement" }));
+    const noticeHeading = await screen.findByRole("heading", { name: /Manual Intake files/ });
+    expect(noticeHeading.parentElement).toHaveFocus();
+    expect(screen.getByRole("tab", { name: "Custom Analysis" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByLabelText("Title")).toHaveValue("");
+    expect(screen.getByText("Preview: idle. Run: idle.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Run analysis" })).toBeDisabled();
+    expect(screen.getAllByText(/competitors.csv/)).toHaveLength(2);
+    expect(screen.getAllByText(/player_feedback.csv/)).toHaveLength(2);
+    expect(screen.queryByText(/MANUAL_MAPPING_RESULT/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Download Markdown" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save metadata record" })).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(requestCountBeforeHandoff);
+
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Manual mapping test" } });
+    fireEvent.click(screen.getByRole("button", { name: "Review inputs" }));
+    await screen.findByText("Current preview");
+    const previewCall = fetchMock.mock.calls.filter(([path]) => String(path) === "/api/custom/preview").at(-1);
+    const form = previewCall?.[1]?.body as FormData;
+    expect((form.get("competitors") as File).name).toBe("competitors.csv");
+    expect((form.get("feedback") as File).name).toBe("player_feedback.csv");
+    expect([...form.keys()]).toEqual(["title", "competitors", "feedback"]);
+    fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
+    expect(await screen.findByText(/MANUAL_MAPPING_RESULT/)).toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([path]) => String(path) === "/api/projects")).toBe(false);
+
+    await openMode("Manual Intake");
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Synthetic Rival");
+  });
+
+  it("applies a generated-file handoff once in Strict Mode and loses volatile state on remount", async () => {
+    installFetch();
+    const view = render(<StrictMode><App /></StrictMode>);
+    await openMode("Manual Intake");
+    fillApprovedPair();
+    fireEvent.click(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" }));
+    expect(await screen.findByText("Revision 1")).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { name: /Manual Intake files/ })).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: /Manual Intake files/ }).parentElement).toHaveFocus();
+
+    view.unmount();
+    installFetch();
+    render(<App />);
+    await openMode("Manual Intake");
+    expect(screen.queryByLabelText("Competitor candidate 1 name")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" })).toBeDisabled();
+  });
+});
