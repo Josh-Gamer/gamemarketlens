@@ -44,9 +44,27 @@ export interface ManualIntakeFiles {
   feedbackCount: number;
 }
 
+export type CompetitorMappingFieldLabel =
+  | "Name"
+  | "Genre"
+  | "Platforms"
+  | "Positioning"
+  | "Differentiators"
+  | "Source label"
+  | "Source URL";
+
+export type FeedbackMappingFieldLabel = "Source label" | "Feedback";
+
+export interface ManualIntakeMappingBlocker {
+  candidateType: "Competitor" | "Feedback";
+  candidateNumber: number;
+  missingFields: Array<CompetitorMappingFieldLabel | FeedbackMappingFieldLabel>;
+}
+
 export interface ManualIntakeReadiness {
   approvedCompetitorCount: number;
   approvedFeedbackCount: number;
+  approvedMappingBlockers: ManualIntakeMappingBlocker[];
   allApprovedRowsComplete: boolean;
   ready: boolean;
 }
@@ -186,20 +204,37 @@ export function approvedFeedbackCandidates(
   return candidates.filter((candidate) => candidate.review_state === "approved_for_mapping");
 }
 
+export function missingCompetitorMappingFields(
+  candidate: CompetitorMappingCandidate
+): CompetitorMappingFieldLabel[] {
+  const fields: ReadonlyArray<readonly [CompetitorMappingFieldLabel, string]> = [
+    ["Name", candidate.name],
+    ["Genre", candidate.genre],
+    ["Platforms", semicolonValues(candidate.platforms)],
+    ["Positioning", candidate.positioning],
+    ["Differentiators", semicolonValues(candidate.differentiators)],
+    ["Source label", candidate.source_label],
+    ["Source URL", candidate.source_url]
+  ];
+  return fields.filter(([, value]) => value.trim() === "").map(([label]) => label);
+}
+
+export function missingFeedbackMappingFields(
+  candidate: FeedbackMappingCandidate
+): FeedbackMappingFieldLabel[] {
+  const fields: ReadonlyArray<readonly [FeedbackMappingFieldLabel, string]> = [
+    ["Source label", candidate.source_label],
+    ["Feedback", candidate.feedback]
+  ];
+  return fields.filter(([, value]) => value.trim() === "").map(([label]) => label);
+}
+
 export function competitorCandidateIsComplete(candidate: CompetitorMappingCandidate): boolean {
-  return [
-    candidate.name,
-    candidate.genre,
-    semicolonValues(candidate.platforms),
-    candidate.positioning,
-    semicolonValues(candidate.differentiators),
-    candidate.source_label,
-    candidate.source_url
-  ].every((value) => value.trim() !== "");
+  return missingCompetitorMappingFields(candidate).length === 0;
 }
 
 export function feedbackCandidateIsComplete(candidate: FeedbackMappingCandidate): boolean {
-  return candidate.source_label.trim() !== "" && candidate.feedback.trim() !== "";
+  return missingFeedbackMappingFields(candidate).length === 0;
 }
 
 export function manualIntakeReadiness(
@@ -208,12 +243,34 @@ export function manualIntakeReadiness(
 ): ManualIntakeReadiness {
   const approvedCompetitors = approvedCompetitorCandidates(competitors);
   const approvedFeedback = approvedFeedbackCandidates(feedback);
-  const allApprovedRowsComplete =
-    approvedCompetitors.every(competitorCandidateIsComplete) &&
-    approvedFeedback.every(feedbackCandidateIsComplete);
+  const approvedMappingBlockers: ManualIntakeMappingBlocker[] = [];
+  competitors.forEach((candidate, index) => {
+    if (candidate.review_state !== "approved_for_mapping") return;
+    const missingFields = missingCompetitorMappingFields(candidate);
+    if (missingFields.length) {
+      approvedMappingBlockers.push({
+        candidateType: "Competitor",
+        candidateNumber: index + 1,
+        missingFields
+      });
+    }
+  });
+  feedback.forEach((candidate, index) => {
+    if (candidate.review_state !== "approved_for_mapping") return;
+    const missingFields = missingFeedbackMappingFields(candidate);
+    if (missingFields.length) {
+      approvedMappingBlockers.push({
+        candidateType: "Feedback",
+        candidateNumber: index + 1,
+        missingFields
+      });
+    }
+  });
+  const allApprovedRowsComplete = approvedMappingBlockers.length === 0;
   return {
     approvedCompetitorCount: approvedCompetitors.length,
     approvedFeedbackCount: approvedFeedback.length,
+    approvedMappingBlockers,
     allApprovedRowsComplete,
     ready: approvedCompetitors.length > 0 && approvedFeedback.length > 0 && allApprovedRowsComplete
   };

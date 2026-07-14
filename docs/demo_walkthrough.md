@@ -118,18 +118,25 @@ npm install
 npm run dev
 ```
 
-Open Manual Intake and add one competitor, then paste 12 feedback rows into the
-batch textarea using `<source label><TAB><feedback>`. Create the candidates and
-show that order is preserved, every row starts unapproved, and the textarea clears.
-Submit malformed missing-tab, empty-label, and empty-feedback rows to show atomic,
-line-numbered validation with no partial append. Explain that candidate state and
-analyst notes are volatile, the batch panel makes no backend request, URLs are not
-fetched, and approval for mapping is not evidence acceptance. Explicitly approve
-only the intended rows, leave others Deferred/Excluded, and choose **Use approved
+Open Manual Intake and add one incomplete competitor, then paste 12 feedback
+rows into the batch textarea using `<source label><TAB><feedback>`. Create the
+candidates and show that order is preserved, every row starts unapproved, and the
+textarea clears. Approve the incomplete competitor and one incomplete feedback
+row. Show the accessible required/optional labels, exact per-card missing fields,
+and aggregate blockers with original card numbers. Complete the required fields,
+verify both cards become ready, set other rows to Deferred/Excluded, and confirm
+those rows do not block handoff or lose entered values. Submit malformed
+missing-tab, empty-label, and empty-feedback rows to show unchanged atomic,
+line-numbered C13 validation with no partial append.
+
+Explain that C14 adds guidance only: field requirements and batch behavior did
+not change, candidate state and analyst notes remain volatile, the panel makes
+no backend request, URLs are not fetched or validated, and approval for mapping
+controls CSV inclusion rather than evidence acceptance. Choose **Use approved
 mappings in Custom Analysis**. Show `competitors.csv` and
-`player_feedback.csv`, Preview idle, and Run disabled. Enter a title, run the
-existing **Review Inputs**, then run deterministic mock analysis only after the
-fresh preview succeeds.
+`player_feedback.csv`, empty title/context, Preview idle, Run disabled, and no
+old result/download/save state. Enter a title, run the existing **Review Inputs**,
+then run deterministic mock analysis only after the fresh preview succeeds.
 
 Also show backend health, an Example run, and the ordinary external-file Custom
 preview/run flow. Build a non-empty Custom draft with a current preview and

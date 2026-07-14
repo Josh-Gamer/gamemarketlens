@@ -26,14 +26,18 @@ preview/run, volatile Manual Intake mapping, explicit completed-run metadata
 save, display-safe Project Records, and typed handoffs into a reset Custom
 draft. Phase 4C-C13 addresses repetitive bounded feedback entry with explicit
 tab-separated textarea text, atomic validation, a 50-record maximum, and
-unapproved Candidate defaults. Manual Intake requires explicit human approval,
-creates fresh in-memory CSV Files from entered structured text, and still requires
-a fresh Preview before Run. It performs no backend call from the batch panel,
-connector, URL-fetch, scoring, automatic promotion, or persistence behavior. The
-backend remains ingestion, evidence, analysis, and startup-configured project-root
-authority. React cannot edit arbitrary records, recover saved files/outputs, run
-automatically from saved metadata, expose paths, or retain raw inputs/generated
-snapshots.
+unapproved Candidate defaults. Phase 4C-C14 adds exact, non-scoring per-card
+missing-field guidance plus aggregate approved-row blockers by original card
+number. Field requirements and batch behavior are unchanged, and mapping approval
+controls CSV inclusion rather than evidence acceptance. Manual Intake requires
+explicit human approval, creates fresh in-memory CSV Files from entered structured
+text, and still requires a fresh Preview before Run. It performs no backend call
+from the batch panel, connector, URL-fetch, scoring, automatic promotion, or
+persistence behavior. Candidate state, notes, and readiness guidance remain
+volatile. The backend remains ingestion, evidence, analysis, and startup-configured
+project-root authority. React cannot edit arbitrary records, recover saved
+files/outputs, run automatically from saved metadata, expose paths, or retain raw
+inputs/generated snapshots.
 
 Mock remains default. Optional OpenAI is explicitly configured and limited to
 competitor-summary generation. Player themes, opportunities/risks,
@@ -112,8 +116,9 @@ infrastructure remain outside scope.
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.
 - **What does React support now?** Examples, fresh-file Custom preview/run,
-  ephemeral approved-only Manual Intake mapping, completed-run metadata save,
-  and display-safe Project Records list/show/delete.
+  ephemeral approved-only Manual Intake mapping with exact field-readiness
+  guidance, completed-run metadata save, and display-safe Project Records
+  list/show/delete.
 - **Where is File content read?** The backend reads active upload contents.
   React does not read externally selected Files; Manual Intake constructs new
   Files only from explicit structured form text.

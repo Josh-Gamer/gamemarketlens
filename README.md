@@ -93,7 +93,11 @@ and Project Records workspace. It supports:
 - local backend health;
 - the checked-in examples catalogue and Hades/Trails runs;
 - fresh-file Custom preview/run with current successful preview gating;
-- volatile Manual Intake candidate forms with explicit human mapping approval;
+- volatile Manual Intake candidate forms with explicit human mapping approval,
+  accessible unchanged required/optional field labels, and exact per-card
+  mapping readiness guidance;
+- aggregate handoff blockers that identify only incomplete approved candidates
+  by card number and exact missing fields;
 - explicit tab-separated feedback batch entry with atomic validation, a 50-record
   limit, and unapproved Candidate defaults;
 - deterministic approved-only in-memory `competitors.csv` and
@@ -118,9 +122,12 @@ current preview. Historical saved review facts stay display-only.
 React does not read the contents of externally selected upload Files. Manual
 Intake may construct fresh in-memory Files from explicit structured text entered
 by the user, but it does not import files, fetch URLs, call the backend, use
-browser storage, or persist candidates. The backend still owns ingestion,
-normalization, evidence creation, provider execution, citation validation,
-analysis, and output assembly.
+browser storage, or persist candidates. Candidate state, analyst notes, and C14
+readiness guidance remain volatile and are neither evidence nor analysis input.
+Mapping approval controls generated-CSV inclusion only; it is not evidence
+acceptance. C14 changes no field requirement or C13 batch behavior. The backend
+still owns ingestion, normalization, evidence creation, provider execution,
+citation validation, analysis, and output assembly.
 
 After a successful Custom run, React can save only title/context, display-safe
 input labels, input-review facts, and safe run metadata as one new record. It

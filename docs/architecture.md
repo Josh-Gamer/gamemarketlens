@@ -83,14 +83,19 @@ Manual Intake owns volatile competitor/feedback candidate forms, human-selected
 review states, and analyst-only notes. Its pure feedback-batch parser reads only
 explicit textarea text, requires `<source label><TAB><feedback>`, preserves order
 and duplicates, validates atomically, and accepts at most 50 non-empty records.
-Successful batches append unapproved Candidate rows. The panel performs no backend
-request, fetch, URL validation, scoring, automatic approval, browser storage, or
-persistence. The pure mapping helper deterministically serializes only complete
-`approved for mapping` rows into fresh in-memory `competitors.csv` and
-`player_feedback.csv` Files, with analyst notes and all other review states
-excluded; a fresh backend Preview remains required before Run. Mapping approval is
-not evidence acceptance; only backend normalization creates `cmp-*` and `fb-*`
-evidence.
+Successful batches append unapproved Candidate rows. C14 adds presentation-only
+mapping-readiness guidance over the unchanged completeness rules: shared typed
+helpers return exact missing required-field labels, cards show non-live state
+text, and the handoff panel lists only incomplete approved rows by original card
+number. Candidate, Deferred, and Excluded rows do not block handoff. The panel
+performs no backend request, fetch, URL validation, scoring, automatic approval,
+browser storage, or persistence. The pure mapping helper deterministically
+serializes only complete `approved for mapping` rows into fresh in-memory
+`competitors.csv` and `player_feedback.csv` Files, with analyst notes and all
+other review states excluded; a fresh backend Preview remains required before
+Run. Field requirements and C13 batch semantics are unchanged. Mapping approval
+is not evidence acceptance; only backend normalization creates `cmp-*` and
+`fb-*` evidence.
 
 After a successful Custom run, React freezes one metadata capture and sends only
 title/context, display-safe upload labels, C5 review facts, and safe run

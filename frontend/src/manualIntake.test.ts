@@ -5,9 +5,13 @@ import {
   FEEDBACK_CSV_HEADER,
   MAX_FEEDBACK_BATCH_RECORDS,
   buildManualIntakeFiles,
+  competitorCandidateIsComplete,
   createCompetitorCandidate,
   createFeedbackCandidate,
+  feedbackCandidateIsComplete,
   manualIntakeReadiness,
+  missingCompetitorMappingFields,
+  missingFeedbackMappingFields,
   parseFeedbackBatch,
   serializeApprovedCompetitors,
   serializeApprovedFeedback,
@@ -164,6 +168,100 @@ function feedback(
 }
 
 describe("Manual Intake CSV mapping", () => {
+  it("returns exact competitor missing labels with existing trim and multi-value semantics", () => {
+    const empty = {
+      ...createCompetitorCandidate("empty"),
+      review_state: "approved_for_mapping" as const,
+      source_type: "optional metadata"
+    };
+    expect(missingCompetitorMappingFields(empty)).toEqual([
+      "Name",
+      "Genre",
+      "Platforms",
+      "Positioning",
+      "Differentiators",
+      "Source label",
+      "Source URL"
+    ]);
+    expect(competitorCandidateIsComplete(empty)).toBe(false);
+
+    const complete = {
+      ...empty,
+      name: "  Rival  ",
+      genre: " Action ",
+      platforms: "  \n PC \n Nintendo Switch \n ",
+      positioning: " Clear positioning ",
+      differentiators: "\n Responsive combat \n Route variety \n",
+      source_label: " Source ",
+      source_url: " https://example.com/rival ",
+      source_type: ""
+    };
+    expect(missingCompetitorMappingFields(complete)).toEqual([]);
+    expect(competitorCandidateIsComplete(complete)).toBe(true);
+
+    const emptyMultiValue = { ...complete, platforms: " \n \n " };
+    expect(missingCompetitorMappingFields(emptyMultiValue)).toEqual(["Platforms"]);
+    expect(competitorCandidateIsComplete(emptyMultiValue)).toBe(false);
+  });
+
+  it("returns exact feedback missing labels and excludes optional metadata", () => {
+    const empty = {
+      ...createFeedbackCandidate("empty"),
+      review_state: "approved_for_mapping" as const,
+      source_url: "https://example.com/optional",
+      source_type: "optional metadata"
+    };
+    expect(missingFeedbackMappingFields(empty)).toEqual(["Source label", "Feedback"]);
+    expect(feedbackCandidateIsComplete(empty)).toBe(false);
+
+    const complete = {
+      ...empty,
+      source_label: "  Feedback source  ",
+      feedback: "  Useful feedback.  ",
+      source_url: "",
+      source_type: ""
+    };
+    expect(missingFeedbackMappingFields(complete)).toEqual([]);
+    expect(feedbackCandidateIsComplete(complete)).toBe(true);
+  });
+
+  it("identifies only incomplete approved card numbers and exact aggregate fields", () => {
+    const readiness = manualIntakeReadiness(
+      [
+        { ...competitor("c1"), name: "", source_url: "" },
+        competitor("c2", "candidate"),
+        { ...competitor("c3", "deferred"), genre: "" },
+        competitor("c4")
+      ],
+      [
+        feedback("f1", "candidate"),
+        { ...feedback("f2", "excluded"), source_label: "" },
+        { ...feedback("f3", "deferred"), feedback: "" },
+        { ...feedback("f4"), feedback: "" },
+        feedback("f5")
+      ]
+    );
+
+    expect(readiness).toEqual({
+      approvedCompetitorCount: 2,
+      approvedFeedbackCount: 2,
+      approvedMappingBlockers: [
+        {
+          candidateType: "Competitor",
+          candidateNumber: 1,
+          missingFields: ["Name", "Source URL"]
+        },
+        {
+          candidateType: "Feedback",
+          candidateNumber: 4,
+          missingFields: ["Feedback"]
+        }
+      ],
+      allApprovedRowsComplete: false,
+      ready: false
+    });
+  });
+
   it("uses the exact current competitor and feedback CSV headers", () => {
     expect(serializeApprovedCompetitors([competitor("c1")]).split("\r\n")[0]).toBe(COMPETITOR_CSV_HEADER);
     expect(COMPETITOR_CSV_HEADER).toBe(
@@ -203,6 +301,7 @@ describe("Manual Intake CSV mapping", () => {
     expect(manualIntakeReadiness(competitors, feedbackRows)).toEqual({
       approvedCompetitorCount: 0,
       approvedFeedbackCount: 0,
+      approvedMappingBlockers: [],
       allApprovedRowsComplete: true,
       ready: false
     });

@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   MAX_FEEDBACK_BATCH_RECORDS,
   buildManualIntakeFiles,
-  competitorCandidateIsComplete,
   createCompetitorCandidate,
   createFeedbackCandidate,
-  feedbackCandidateIsComplete,
   manualIntakeReadiness,
+  missingCompetitorMappingFields,
+  missingFeedbackMappingFields,
   parseFeedbackBatch,
   type CompetitorMappingCandidate,
   type FeedbackBatchParseError,
@@ -28,7 +28,22 @@ type NoteUpdate = Partial<Pick<
 >>;
 
 function reviewStateLabel(state: ManualIntakeReviewState): string {
-  return REVIEW_OPTIONS.find(([value]) => value === state)?.[1] ?? state;
+  const option = REVIEW_OPTIONS.find(([value]) => value === state);
+  return option?.[1] ?? state;
+}
+
+function mappingReadinessMessage(
+  state: ManualIntakeReviewState,
+  missingFields: string[]
+): string {
+  if (state === "candidate") return "Not selected for mapping.";
+  if (state === "approved_for_mapping") {
+    return missingFields.length
+      ? `Approved for mapping — missing: ${missingFields.join(", ")}.`
+      : "Approved for mapping — ready for handoff.";
+  }
+  if (state === "deferred") return "Deferred — not included in handoff.";
+  return "Excluded — not included in handoff.";
 }
 
 function CandidateNotes({
@@ -41,15 +56,16 @@ function CandidateNotes({
   onChange: (update: NoteUpdate) => void;
 }) {
   return <div className="candidate-notes">
-    <label><span>Provenance note</span><textarea aria-label={`${prefix} provenance note`} value={candidate.provenance_note}
+    <label><span>Provenance note (optional)</span><textarea aria-label={`${prefix} provenance note`} value={candidate.provenance_note}
       onChange={(event) => onChange({ provenance_note: event.target.value })} /></label>
-    <label><span>Boundary / reuse note</span><textarea aria-label={`${prefix} boundary or reuse note`} value={candidate.boundary_reuse_note}
+    <label><span>Boundary / reuse note (optional)</span><textarea aria-label={`${prefix} boundary or reuse note`} value={candidate.boundary_reuse_note}
       onChange={(event) => onChange({ boundary_reuse_note: event.target.value })} /></label>
-    <label><span>Review note</span><textarea aria-label={`${prefix} review note`} value={candidate.review_note}
+    <label><span>Review note (optional)</span><textarea aria-label={`${prefix} review note`} value={candidate.review_note}
       onChange={(event) => onChange({ review_note: event.target.value })} /></label>
-    <label><span>Deferral / exclusion reason</span><textarea aria-label={`${prefix} deferral or exclusion reason`} value={candidate.decision_reason}
-      onChange={(event) => onChange({ decision_reason: event.target.value })} /></label>
-    <p className="analyst-note-boundary">Analyst-only notes stay in this volatile workbench and are never included in generated files.</p>
+    <label><span>Deferral / exclusion reason (optional; for Deferred or Excluded decisions only)</span>
+      <textarea aria-label={`${prefix} deferral or exclusion reason`} value={candidate.decision_reason}
+        onChange={(event) => onChange({ decision_reason: event.target.value })} /></label>
+    <p className="analyst-note-boundary">Analyst-only notes are optional, stay in this volatile workbench, and are excluded from generated files. Changing review state does not clear existing note values.</p>
   </div>;
 }
 
@@ -67,6 +83,7 @@ function ReviewStateControl({
       onChange={(event) => onChange(event.target.value as ManualIntakeReviewState)}>
       {REVIEW_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select>
+    <small>Approved for mapping controls inclusion in the generated CSV only. It is not evidence acceptance.</small>
   </label>;
 }
 
@@ -82,33 +99,38 @@ function CompetitorCandidateCard({
   onRemove: () => void;
 }) {
   const prefix = `Competitor candidate ${index + 1}`;
-  const approvedAndIncomplete = candidate.review_state === "approved_for_mapping" && !competitorCandidateIsComplete(candidate);
+  const missingFields = missingCompetitorMappingFields(candidate);
+  const approvedAndIncomplete =
+    candidate.review_state === "approved_for_mapping" && missingFields.length > 0;
   return <fieldset className="candidate-card">
     <legend>{prefix}</legend>
     <div className="candidate-card-heading"><span className={candidate.review_state === "approved_for_mapping" ? "pill ok" : "pill muted"}>
       {reviewStateLabel(candidate.review_state)}</span>
       <button type="button" onClick={onRemove}>Remove {prefix.toLowerCase()}</button></div>
     <div className="candidate-fields">
-      <label><span>Name</span><input aria-invalid={approvedAndIncomplete && !candidate.name.trim()} aria-label={`${prefix} name`} value={candidate.name}
+      <label><span>Name (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Name")} aria-label={`${prefix} name`} value={candidate.name}
         onChange={(event) => onChange({ name: event.target.value })} /></label>
-      <label><span>Genre</span><input aria-invalid={approvedAndIncomplete && !candidate.genre.trim()} aria-label={`${prefix} genre`} value={candidate.genre}
+      <label><span>Genre (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Genre")} aria-label={`${prefix} genre`} value={candidate.genre}
         onChange={(event) => onChange({ genre: event.target.value })} /></label>
-      <label><span>Platforms (one value per line)</span><textarea aria-invalid={approvedAndIncomplete && !candidate.platforms.trim()} aria-label={`${prefix} platforms`} value={candidate.platforms}
+      <label><span>Platforms (required; one value per line)</span><textarea aria-invalid={approvedAndIncomplete && missingFields.includes("Platforms")} aria-label={`${prefix} platforms`} value={candidate.platforms}
         onChange={(event) => onChange({ platforms: event.target.value })} /></label>
-      <label><span>Positioning</span><textarea aria-invalid={approvedAndIncomplete && !candidate.positioning.trim()} aria-label={`${prefix} positioning`} value={candidate.positioning}
+      <label><span>Positioning (required)</span><textarea aria-invalid={approvedAndIncomplete && missingFields.includes("Positioning")} aria-label={`${prefix} positioning`} value={candidate.positioning}
         onChange={(event) => onChange({ positioning: event.target.value })} /></label>
-      <label><span>Differentiators (one value per line)</span><textarea aria-invalid={approvedAndIncomplete && !candidate.differentiators.trim()} aria-label={`${prefix} differentiators`} value={candidate.differentiators}
+      <label><span>Differentiators (required; one value per line)</span><textarea aria-invalid={approvedAndIncomplete && missingFields.includes("Differentiators")} aria-label={`${prefix} differentiators`} value={candidate.differentiators}
         onChange={(event) => onChange({ differentiators: event.target.value })} /></label>
-      <label><span>Source label</span><input aria-invalid={approvedAndIncomplete && !candidate.source_label.trim()} aria-label={`${prefix} source label`} value={candidate.source_label}
+      <label><span>Source label (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Source label")} aria-label={`${prefix} source label`} value={candidate.source_label}
         onChange={(event) => onChange({ source_label: event.target.value })} /></label>
-      <label><span>Source URL</span><input aria-invalid={approvedAndIncomplete && !candidate.source_url.trim()} aria-label={`${prefix} source URL`} value={candidate.source_url}
-        onChange={(event) => onChange({ source_url: event.target.value })} /></label>
+      <label><span>Source URL (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Source URL")} aria-label={`${prefix} source URL`} value={candidate.source_url}
+        onChange={(event) => onChange({ source_url: event.target.value })} />
+        <small>Required for competitor mapping metadata. The URL is not fetched or validated.</small></label>
       <label><span>Source type (optional)</span><input aria-label={`${prefix} source type`} value={candidate.source_type}
         onChange={(event) => onChange({ source_type: event.target.value })} /></label>
       <ReviewStateControl prefix={prefix} state={candidate.review_state}
         onChange={(review_state) => onChange({ review_state })} />
     </div>
-    {approvedAndIncomplete ? <p className="candidate-error" role="alert">Complete every required competitor mapping field before handoff.</p> : null}
+    <p className={approvedAndIncomplete ? "candidate-readiness incomplete" : "candidate-readiness"}>
+      {mappingReadinessMessage(candidate.review_state, missingFields)}
+    </p>
     <CandidateNotes candidate={candidate} prefix={prefix} onChange={onChange} />
   </fieldset>;
 }
@@ -125,25 +147,29 @@ function FeedbackCandidateCard({
   onRemove: () => void;
 }) {
   const prefix = `Feedback candidate ${index + 1}`;
-  const approvedAndIncomplete = candidate.review_state === "approved_for_mapping" && !feedbackCandidateIsComplete(candidate);
+  const missingFields = missingFeedbackMappingFields(candidate);
+  const approvedAndIncomplete =
+    candidate.review_state === "approved_for_mapping" && missingFields.length > 0;
   return <fieldset className="candidate-card">
     <legend>{prefix}</legend>
     <div className="candidate-card-heading"><span className={candidate.review_state === "approved_for_mapping" ? "pill ok" : "pill muted"}>
       {reviewStateLabel(candidate.review_state)}</span>
       <button type="button" onClick={onRemove}>Remove {prefix.toLowerCase()}</button></div>
     <div className="candidate-fields">
-      <label><span>Source label</span><input aria-invalid={approvedAndIncomplete && !candidate.source_label.trim()} aria-label={`${prefix} source label`} id={`${candidate.id}-source-label`} value={candidate.source_label}
+      <label><span>Source label (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Source label")} aria-label={`${prefix} source label`} id={`${candidate.id}-source-label`} value={candidate.source_label}
         onChange={(event) => onChange({ source_label: event.target.value })} /></label>
       <label><span>Source URL (optional)</span><input aria-label={`${prefix} source URL`} value={candidate.source_url}
         onChange={(event) => onChange({ source_url: event.target.value })} /></label>
       <label><span>Source type (optional)</span><input aria-label={`${prefix} source type`} value={candidate.source_type}
         onChange={(event) => onChange({ source_type: event.target.value })} /></label>
-      <label className="candidate-wide"><span>Feedback</span><textarea aria-invalid={approvedAndIncomplete && !candidate.feedback.trim()} aria-label={`${prefix} feedback`} value={candidate.feedback}
+      <label className="candidate-wide"><span>Feedback (required)</span><textarea aria-invalid={approvedAndIncomplete && missingFields.includes("Feedback")} aria-label={`${prefix} feedback`} value={candidate.feedback}
         onChange={(event) => onChange({ feedback: event.target.value })} /></label>
       <ReviewStateControl prefix={prefix} state={candidate.review_state}
         onChange={(review_state) => onChange({ review_state })} />
     </div>
-    {approvedAndIncomplete ? <p className="candidate-error" role="alert">Complete the source label and feedback before handoff.</p> : null}
+    <p className={approvedAndIncomplete ? "candidate-readiness incomplete" : "candidate-readiness"}>
+      {mappingReadinessMessage(candidate.review_state, missingFields)}
+    </p>
     <CandidateNotes candidate={candidate} prefix={prefix} onChange={onChange} />
   </fieldset>;
 }
@@ -229,7 +255,7 @@ export function ManualIntakeWorkspace({
     : readiness.approvedCompetitorCount === 0 || readiness.approvedFeedbackCount === 0
       ? "Approve at least one competitor candidate and one feedback candidate for mapping."
       : !readiness.allApprovedRowsComplete
-        ? "Complete every required field on approved candidates."
+        ? "Complete the required fields listed below on approved candidates."
         : "Approved mappings are ready for a new Custom Analysis draft.";
 
   return <div className="manual-intake-workspace">
@@ -246,6 +272,7 @@ export function ManualIntakeWorkspace({
       <section aria-labelledby="competitor-candidates-heading" className="panel">
         <div className="section-heading"><h2 id="competitor-candidates-heading">Competitor mapping candidates</h2>
           <span className="pill muted">{competitors.length}</span></div>
+        <p className="mapping-requirements"><strong>Required mapping fields:</strong> Name, Genre, Platforms, Positioning, Differentiators, Source label, and Source URL. <strong>Optional:</strong> Source type.</p>
         <button className="primary-button" type="button" onClick={() => setCompetitors((current) => [
           ...current, createCompetitorCandidate(`competitor-${++nextCompetitorId.current}`)
         ])}>Add competitor candidate</button>
@@ -255,6 +282,7 @@ export function ManualIntakeWorkspace({
       <section aria-labelledby="feedback-candidates-heading" className="panel">
         <div className="section-heading"><h2 id="feedback-candidates-heading">Player-feedback mapping candidates</h2>
           <span className="pill muted">{feedback.length}</span></div>
+        <p className="mapping-requirements"><strong>Required mapping fields:</strong> Source label and Feedback. <strong>Optional:</strong> Source URL and Source type.</p>
         <section aria-labelledby="feedback-batch-heading" className="feedback-batch-panel">
           <h3 id="feedback-batch-heading">Create feedback candidates in a batch</h3>
           <p id="feedback-batch-help">Paste or enter one non-empty record per line in the exact format <code>&lt;source label&gt;&lt;TAB&gt;&lt;feedback&gt;</code>. A real tab is required; duplicates and input order are preserved. Maximum {MAX_FEEDBACK_BATCH_RECORDS} records.</p>
@@ -281,7 +309,13 @@ export function ManualIntakeWorkspace({
     <section aria-labelledby="manual-handoff-heading" className="panel manual-handoff-panel">
       <div><h2 id="manual-handoff-heading">Approved mapping handoff</h2>
         <p>{readiness.approvedCompetitorCount} approved competitor; {readiness.approvedFeedbackCount} approved feedback.</p>
-        <p>{handoffReason}</p></div>
+        <p>{handoffReason}</p>
+        {readiness.approvedMappingBlockers.length ? <ul aria-label="Approved candidate mapping blockers" className="handoff-blockers">
+          {readiness.approvedMappingBlockers.map((blocker) => <li
+            key={[blocker.candidateType, blocker.candidateNumber].join(":")}>
+            {blocker.candidateType} candidate {blocker.candidateNumber}: {blocker.missingFields.join(", ")}
+          </li>)}
+        </ul> : null}</div>
       <div className="workflow-actions"><button className="primary-button" disabled={!readiness.ready || handoffDisabled}
         id="manual-intake-handoff-trigger" type="button" onClick={requestHandoff}>Use approved mappings in Custom Analysis</button>
         <button type="button" onClick={resetWorkspace}>Reset Manual Intake</button></div>

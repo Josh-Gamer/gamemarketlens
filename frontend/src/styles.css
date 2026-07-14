@@ -407,7 +407,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .candidate-fields textarea, .candidate-notes textarea { min-height: 74px; resize: vertical; }
 .candidate-wide, .analyst-note-boundary { grid-column: 1 / -1; }
 .analyst-note-boundary { color: #53636b; font-size: 0.82rem; margin: 0; }
-.candidate-error { color: #812e27; font-weight: 700; margin: 0; }
+.mapping-requirements { color: #46565d; margin: 0 0 12px; }
+.candidate-readiness { background: #eef4f5; border-left: 4px solid #63949e; margin: 0; padding: 9px 10px; }
+.candidate-readiness.incomplete { background: #fff1cf; border-left-color: #a36a16; color: #5f4511; font-weight: 700; }
+.handoff-blockers { display: grid; gap: 4px; margin: 8px 0 0; padding-left: 1.25rem; }
 .manual-handoff-panel { align-items: start; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
 .manual-handoff-panel p { margin: 5px 0 0; }
 .manual-handoff-panel .workflow-actions { margin-top: 0; }

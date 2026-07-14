@@ -178,6 +178,143 @@ function fillApprovedPair(): void {
 }
 
 describe("Manual Intake workspace", () => {
+  it("shows accessible field rules and exact non-live per-card readiness without clearing data", () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+
+    expect(screen.getAllByText("Not selected for mapping.")).toHaveLength(2);
+    expect(screen.getByText("Name (required)")).toBeInTheDocument();
+    expect(screen.getByText("Genre (required)")).toBeInTheDocument();
+    expect(screen.getByText("Platforms (required; one value per line)")).toBeInTheDocument();
+    expect(screen.getByText("Positioning (required)")).toBeInTheDocument();
+    expect(screen.getByText("Differentiators (required; one value per line)")).toBeInTheDocument();
+    expect(screen.getAllByText("Source label (required)")).toHaveLength(2);
+    expect(screen.getByText("Source URL (required)")).toBeInTheDocument();
+    expect(screen.getByText("Feedback (required)")).toBeInTheDocument();
+    expect(screen.getAllByText("Source type (optional)")).toHaveLength(2);
+    expect(screen.getByText("Source URL (optional)")).toBeInTheDocument();
+    expect(screen.getAllByText(
+      "Approved for mapping controls inclusion in the generated CSV only. It is not evidence acceptance."
+    )).toHaveLength(2);
+    expect(screen.getByText(
+      "Required for competitor mapping metadata. The URL is not fetched or validated."
+    )).toBeInTheDocument();
+    expect(screen.getAllByText(/Analyst-only notes are optional/)).toHaveLength(2);
+    expect(screen.getAllByText(
+      "Deferral / exclusion reason (optional; for Deferred or Excluded decisions only)"
+    )).toHaveLength(2);
+
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review state"), {
+      target: { value: "approved_for_mapping" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 review state"), {
+      target: { value: "approved_for_mapping" }
+    });
+    expect(screen.getByText(
+      "Approved for mapping — missing: Name, Genre, Platforms, Positioning, Differentiators, Source label, Source URL."
+    )).toBeInTheDocument();
+    expect(screen.getByText(
+      "Approved for mapping — missing: Source label, Feedback."
+    )).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    for (const [label, value] of [
+      ["Competitor candidate 1 name", "Synthetic Rival"],
+      ["Competitor candidate 1 genre", "Action"],
+      ["Competitor candidate 1 platforms", " PC \n Nintendo Switch "],
+      ["Competitor candidate 1 positioning", "Fast runs"],
+      ["Competitor candidate 1 differentiators", "Responsive combat\nRoute variety"],
+      ["Competitor candidate 1 source label", "Synthetic source"],
+      ["Competitor candidate 1 source URL", "https://example.com/rival"],
+      ["Feedback candidate 1 source label", "Feedback source"],
+      ["Feedback candidate 1 feedback", "Readable combat."],
+      ["Competitor candidate 1 deferral or exclusion reason", "Keep competitor reason"],
+      ["Feedback candidate 1 deferral or exclusion reason", "Keep feedback reason"]
+    ]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+    expect(screen.getAllByText("Approved for mapping — ready for handoff.")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" })).toBeEnabled();
+
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review state"), {
+      target: { value: "deferred" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 review state"), {
+      target: { value: "excluded" }
+    });
+    expect(screen.getByText("Deferred — not included in handoff.")).toBeInTheDocument();
+    expect(screen.getByText("Excluded — not included in handoff.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Synthetic Rival");
+    expect(screen.getByLabelText("Competitor candidate 1 deferral or exclusion reason"))
+      .toHaveValue("Keep competitor reason");
+    expect(screen.getByLabelText("Feedback candidate 1 feedback")).toHaveValue("Readable combat.");
+    expect(screen.getByLabelText("Feedback candidate 1 deferral or exclusion reason"))
+      .toHaveValue("Keep feedback reason");
+    expect(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" })).toBeDisabled();
+  });
+
+  it("lists exact approved blockers by original card number and clears them when complete", () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    for (const [label, value] of [
+      ["Competitor candidate 1 genre", "Action"],
+      ["Competitor candidate 1 platforms", "PC"],
+      ["Competitor candidate 1 positioning", "Fast runs"],
+      ["Competitor candidate 1 differentiators", "Route variety"],
+      ["Competitor candidate 1 source label", "Synthetic source"]
+    ]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review state"), {
+      target: { value: "approved_for_mapping" }
+    });
+
+    fireEvent.change(screen.getByLabelText("Feedback batch"), {
+      target: {
+        value: [
+          "Source 1\tFeedback 1.",
+          "Source 2\tFeedback 2.",
+          "Source 3\tFeedback 3.",
+          "Source 4\tFeedback 4."
+        ].join("\n")
+      }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create feedback candidates" }));
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 review state"), {
+      target: { value: "deferred" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 2 review state"), {
+      target: { value: "excluded" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 4 feedback"), {
+      target: { value: "" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 4 review state"), {
+      target: { value: "approved_for_mapping" }
+    });
+
+    const blockers = screen.getByLabelText("Approved candidate mapping blockers");
+    expect(blockers).toHaveTextContent("Competitor candidate 1: Name, Source URL");
+    expect(blockers).toHaveTextContent("Feedback candidate 4: Feedback");
+    expect(blockers.children).toHaveLength(2);
+    expect(screen.getByText("Deferred — not included in handoff.")).toBeInTheDocument();
+    expect(screen.getByText("Excluded — not included in handoff.")).toBeInTheDocument();
+    expect(screen.getByText("Not selected for mapping.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" })).toBeDisabled();
+
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Synthetic Rival" }
+    });
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 source URL"), {
+      target: { value: "https://example.com/rival" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 4 feedback"), {
+      target: { value: "Feedback 4 restored." }
+    });
+
+    expect(screen.queryByLabelText("Approved candidate mapping blockers")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Approved for mapping — ready for handoff.")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" })).toBeEnabled();
+  });
+
   it("renders an empty batch panel and appends ordered Candidate rows without changing existing state", async () => {
     const onRequestHandoff = vi.fn();
     const fetchMock = vi.fn();
