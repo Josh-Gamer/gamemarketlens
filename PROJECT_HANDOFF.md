@@ -11,13 +11,16 @@ Authoritative repository state must be resolved directly from GitHub pushed
 repository files at that SHA as the source of truth.
 
 Baseline used to prepare this handoff:
-`d7e71d2780f39169322dbd558503c44bfad6ba90`
+`406f64aad38b319cd66edb510b4212fc4522dca0`
 
 Latest docs/governance implementation:
 `30117e96e9293464c4462b6766569bda84519013` (Phase 4C-D2)
 
 Last runtime implementation:
-`d7e71d2780f39169322dbd558503c44bfad6ba90` (Phase 4C-C12 — React Ephemeral Manual Mapping Workbench)
+`406f64aad38b319cd66edb510b4212fc4522dca0` (Phase 4C-C13 — Manual Intake Feedback Batch Entry)
+
+Canonical Phase 4C-C11C and Phase 4C-C12 milestone numbering is present on
+pushed `main`.
 
 The final status-maintenance commit is reported in the completion handoff and
 must be resolved from GitHub in the next session rather than self-recorded
@@ -111,6 +114,38 @@ review, and diff checks passed. Connected Chrome core smoke and upload automatio
 passed; the user-performed real Chrome downloads passed. Connected-Chrome
 automated download event/disk detection remained blocked, and no automated
 download-to-disk or native Save As coverage is claimed.
+
+### Phase 4C-C13 pushed status
+
+Phase 4C-C13 — Manual Intake Feedback Batch Entry is complete. Implementation
+commit `406f64aad38b319cd66edb510b4212fc4522dca0` was fast-forward merged into
+`main` as `716bacd..406f64a`. The first push succeeded as
+`716bacd..406f64a  main -> main`. After that push, local `main`, local
+`origin/main`, remote `main`, and GitHub pushed `main` all resolved to the
+implementation commit.
+
+The frontend-only runtime slice adds atomic tab-separated feedback batch entry
+to React Manual Intake. Each non-empty line maps to one feedback Candidate. The
+parser splits on the first tab; trims label and feedback boundaries; preserves
+subsequent tabs, input order, and duplicates; ignores blank lines; and accepts
+at most 50 non-empty records. Malformed input returns all applicable
+line-numbered errors with zero partial append. Successful rows append as
+unapproved Candidate rows, with no automatic approval, Preview, or Run.
+
+Batch entry makes no standalone backend request and adds no candidate
+persistence, browser storage, filesystem storage, or API operation. The API
+remains exactly nine operations, public schema remains `3c.3`, and storage
+manifest/run versions remain `1`. Provider, analyzer, evidence, report, and
+storage-version contracts are unchanged. Accepted evidence remains
+backend-normalized current-run `cmp-*` / `fb-*`; Candidate, Approved for mapping,
+Deferred, Excluded, and analyst notes remain non-evidence.
+
+Ruff, mypy, 22 focused frontend tests, 107 full frontend tests, 318 Python
+tests, frontend typecheck, production build, diff checks, and Connected Chrome
+acceptance passed. Browser acceptance used backend `127.0.0.1:8011`. Download
+controls were observed, but no download was triggered and no disk-download or
+native Save As verification is claimed. No tag or GitHub Release action
+occurred.
 
 ## Current product state
 
@@ -239,8 +274,8 @@ top-level modes:
   response guards, and create/list/show/delete/handoff abort/race protection.
 
 Manual Intake keeps candidates, review states, and analyst-only notes in React
-process memory. The current Phase 4C-C13 branch adds explicit textarea-based
-feedback batch entry in `<source label><TAB><feedback>` format. Its pure frontend
+process memory. Phase 4C-C13 adds explicit textarea-based feedback batch entry
+in `<source label><TAB><feedback>` format. Its pure frontend
 parser preserves order and duplicates, validates the complete batch atomically,
 accepts at most 50 non-empty records, and creates only unapproved Candidate rows.
 The panel performs no backend request or persistence and does not preview or run
@@ -351,35 +386,33 @@ Saved review metadata remains display-only and cannot become analysis evidence.
 
 ## Current verification state
 
-Phase 4C-C12 — React Ephemeral Manual Mapping Workbench is the latest pushed
+Phase 4C-C13 — Manual Intake Feedback Batch Entry is the latest pushed
 material implementation:
 
 - implementation commit:
-  `d7e71d2780f39169322dbd558503c44bfad6ba90`;
+  `406f64aad38b319cd66edb510b4212fc4522dca0`;
 - sole implementation parent:
-  `224b371b9574443fa935dca7f2d63fb3049e378d`;
-- fast-forward merged into `main`; the first push completed as
-  `224b371..d7e71d2`;
-- adds only volatile React competitor and feedback mapping candidates, explicit
-  human review states, and approved-only fresh CSV File handoff into the existing
-  Custom preview/run path;
-- performs no Manual Intake request or browser persistence, and still requires
-  explicit backend preview before run;
-- passed Ruff format/check, mypy over 37 source files, 98 focused and 318 full
-  Python tests, frontend typecheck, 96 frontend tests, production build,
-  complete diff review, and diff checks;
-- Connected Chrome core smoke, `filechooser.setFiles(...)` upload automation,
-  JSON parsing, schema `3c.3`, and Markdown consistency checks passed;
-- user-performed real Chrome download passed for the latest approximately
-  34.3 KB JSON export and `custom-analysis-report (7).md` at approximately
-  15.0 KB;
-- Connected-Chrome automated download event/disk detection remained blocked;
-  automated download-to-disk and native Save As coverage are not claimed;
-- native Windows picker interaction was not required or tested;
-- public schema `3c.3`, mock-default behavior, optional OpenAI
-  competitor-summary-only scope, accepted current-run `cmp-*` / `fb-*`
-  evidence, API, persistence, analyzer, and storage privacy boundaries remain
-  unchanged;
+  `716bacdebaab836695804b5fe495558ba8da5dc8`;
+- fast-forward merged into `main` as `716bacd..406f64a`; the first push completed
+  as `716bacd..406f64a  main -> main`, after which local and remote `main` refs
+  resolved to the implementation commit;
+- adds atomic maximum-50 tab-separated feedback batch creation in React Manual
+  Intake, with first-tab parsing, boundary trimming, preserved later tabs/order/
+  duplicates, blank-line omission, aggregate line-numbered errors, and zero
+  partial append on failure;
+- appends successful rows as unapproved Candidate rows and performs no automatic
+  approval, Preview, Run, standalone backend request, or persistence;
+- passed Ruff, mypy, 22 focused frontend tests, 107 full frontend tests, 318
+  Python tests, frontend typecheck, production build, complete diff review, diff
+  checks, and Connected Chrome acceptance on backend `127.0.0.1:8011`;
+- download controls were observed, but no download was triggered and no
+  disk-download or native Save As verification is claimed;
+- public schema `3c.3`, exactly nine API operations, storage manifest/run
+  versions `1`, mock-default behavior, optional OpenAI competitor-summary-only
+  scope, and provider/analyzer/report/storage boundaries remain unchanged;
+- accepted evidence remains backend-normalized current-run `cmp-*` / `fb-*`;
+  Candidate, Approved for mapping, Deferred, Excluded, and analyst notes remain
+  non-evidence;
 - no tag or GitHub Release action occurred;
 - this compact correction is docs/status-only; its own final pushed `main` SHA
   must be resolved from GitHub rather than recursively recorded here.
@@ -493,14 +526,14 @@ It adds only volatile candidate forms, explicit human review states, and
 approved-only in-memory CSV File handoff into the existing Custom preview/run
 path.
 
-Phase 4C-C13 — Manual Intake Feedback Batch Entry is the currently approved,
-bounded implementation on dedicated branch
-`codex/phase-4c-c13-manual-intake-feedback-batch`; it is not merged or pushed.
-It adds only atomic frontend feedback batch parsing and unapproved Candidate row
-creation. It does not approve source connectors, arbitrary record editing,
-saved-file recovery, automatic rerun, additional backend/API, persistence
-expansion, schema, provider, analyzer, deployment, tag, or GitHub Release work.
-Any further runtime or release action requires separate explicit authorization.
+Phase 4C-C13 — Manual Intake Feedback Batch Entry is complete and pushed. It
+adds only bounded atomic feedback batch parsing and unapproved Candidate row
+creation while preserving explicit human approval and Preview-before-Run.
+
+No Phase 4C-C14, competitor batch entry, file import, candidate persistence,
+durable snapshot/history, connector, tenth API operation, backend/API expansion,
+schema, provider, analyzer, evidence, deployment, tag, or GitHub Release work
+has current approval.
 
 ## History
 
