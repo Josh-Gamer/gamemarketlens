@@ -1,0 +1,59 @@
+# Default repository policy: detect text, normalize the index to LF,
+# and materialize ordinary text as LF in the working tree.
+* text=auto eol=lf
+
+# Repository control and extensionless text files.
+.gitattributes text eol=lf
+.editorconfig text eol=lf
+.gitignore text eol=lf
+.env.example text eol=lf
+
+# Python.
+*.py text eol=lf
+*.pyi text eol=lf
+
+# TypeScript / JavaScript.
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+
+# Web and documentation.
+*.html text eol=lf
+*.css text eol=lf
+*.md text eol=lf
+*.svg text eol=lf
+
+# Structured configuration and data.
+*.json text eol=lf
+*.jsonc text eol=lf
+*.toml text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.txt text eol=lf
+*.csv text eol=lf
+
+# Scripts.
+*.ps1 text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets: never perform text or EOL conversion.
+*.png -text
+*.jpg -text
+*.jpeg -text
+*.gif -text
+*.webp -text
+*.ico -text
+*.pdf -text
+*.zip -text
+*.gz -text
+*.tar -text
+*.7z -text
+*.woff -text
+*.woff2 -text
+*.ttf -text
+*.otf -text

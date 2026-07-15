@@ -201,6 +201,15 @@ git diff --check
 
 ## Mandatory Windows exact-edit protocol
 
+### Repository text and encoding authority
+
+- `.gitattributes` is the repository authority for Git text/binary classification and end-of-line conversion.
+- `.editorconfig` supplies editor defaults and does not override Git attributes.
+- Ordinary tracked text uses LF in both the Git index and the working tree.
+- `*.bat` and `*.cmd` use LF in the Git index and CRLF in the working tree.
+- Paths marked `-text` are binary and must not be newline-normalized.
+- Text remains UTF-8 without BOM unless a path-specific rule or an explicitly approved migration states otherwise.
+
 In Windows Codex worktrees, repository edits MUST use small, file-scoped,
 literal exact replacements.
 
@@ -217,7 +226,11 @@ literal exact replacements.
 For every replacement:
 
 1. Read the current file from the approved writable worktree.
-2. Detect and preserve encoding, BOM state, and newline convention.
+2. Detect the file's encoding and BOM state, then determine its required newline
+   convention from `.gitattributes` and `.editorconfig`. Preserve encoding and
+   BOM state unless the approved slice explicitly changes them. Use LF for
+   ordinary text and CRLF only for paths whose attributes require it; do not
+   preserve legacy CRLF merely because it was present before the edit.
 3. Define one literal old string and one literal new string.
 4. Verify the old string occurs exactly once before writing.
 5. If it occurs zero times or more than once, stop and report.
@@ -229,14 +242,28 @@ For every replacement:
 11. Run `git diff -- <file>` immediately and review the complete file diff.
 12. Continue only after that replacement is verified.
 
+For an explicitly approved one-time repository renormalization slice,
+`git add --renormalize .` and any clean-worktree rematerialization required to
+apply the declared checkout EOL are allowed mechanical exceptions to the
+literal-replacement rule. Worktree rematerialization is allowed only after all
+intended changes are committed and `git status --short` is empty. All
+governance or semantic text edits must still use exact replacements.
+
+The renormalization must prove that staged tracked-file changes are limited to
+declared EOL conversion, preserve BOM state except for separately named and
+approved exceptions, leave binary files, filenames, and file modes untouched,
+and introduce no unrelated formatting or semantic change.
+
 After all edits:
 
 - run `git diff --stat`;
 - run `git diff --check`;
 - run `git status --short`;
 - review every changed file diff;
-- confirm there is no unrelated newline normalization, encoding change, BOM
-  change, or whole-file rewrite.
+- confirm that every newline change matches the path's declared EOL policy or an
+  explicitly approved renormalization;
+- confirm that there is no unapproved encoding change, BOM change, binary
+  conversion, semantic whole-file rewrite, or unrelated formatting change.
 
 If the approved worktree or target file is not writable, or Windows
 permission/writable-root handling fails, stop. Do not change ACLs or
@@ -336,6 +363,36 @@ verification failure unless its output clearly proves another environment
 problem.
 
 ## Change and Git discipline
+
+### Codex worktree branch preparation
+
+A newly created Codex worktree may legitimately begin with a detached `HEAD`
+at the exact verified GitHub pushed `main` commit. This expected detached
+baseline is not a stop condition only when all of the following are true:
+
+- the working tree is clean;
+- `HEAD` equals the exact verified GitHub pushed `main` SHA;
+- after fetch, local `origin/main` equals that same verified SHA;
+- the one explicitly approved feature branch does not exist locally;
+- the approved branch does not exist on the remote;
+- the approved branch is not checked out in any other worktree; and
+- the worktree is writable.
+
+When all conditions are satisfied, create the approved branch directly from
+the verified baseline:
+
+```powershell
+git switch -c <approved-branch-name> <verified-baseline-sha>
+```
+
+Do not switch to `main` first.
+
+Stop and report an unexpected detached state if any condition above is not
+satisfied, including a dirty working tree, a `HEAD` / `origin/main` / GitHub
+baseline mismatch, a moved baseline, a local or remote branch-name conflict,
+the branch being checked out in another worktree, branch-creation failure, an
+unwritable worktree, or a detached state that cannot be explained by the
+approved new-worktree workflow.
 
 - Preserve user-authored work in a dirty tree. Inspect status before editing and
   stop on unrelated changes that overlap the task.
