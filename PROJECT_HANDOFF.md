@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-15
+Last updated: 2026-07-16
 
 ## Authority and repository baseline
 
@@ -11,13 +11,13 @@ Authoritative repository state must be resolved directly from GitHub pushed
 repository files at that SHA as the source of truth.
 
 Baseline used to prepare this handoff:
-`be2f2fa127396f3f066c7fc20cb70ccc4b30b232`
+`86ba9fd858d4c56a6af6e7f1082ec575d20cdf2d`
 
 Latest docs/governance implementation:
 `0ce953ce82e63d127c5a8288f2b77dc4150e513e` (Phase 4C-D3)
 
 Last runtime implementation:
-`be2f2fa127396f3f066c7fc20cb70ccc4b30b232` (Phase 4C-C15 — Manual Intake Review-State Filtering)
+`86ba9fd858d4c56a6af6e7f1082ec575d20cdf2d` (Phase 4C-C16 — Manual Intake Card Density Controls)
 
 Canonical Phase 4C-C11C and Phase 4C-C12 milestone numbering is present on
 pushed `main`.
@@ -529,12 +529,18 @@ implementation commit.
 - this compact correction is docs/status-only; its own final pushed `main` SHA
   must be resolved from GitHub rather than recursively recorded here.
 
-### Phase 4C-C16 — Manual Intake Card Density Controls current-worktree status
+### Phase 4C-C16 — Manual Intake Card Density Controls pushed status
 
-Phase 4C-C16 is implemented and verified only in the current detached worktree
-based on pushed `main` `0f713292d8c2f493ba6fa73fe08bc0f98781d5fe`. It has
-not been placed on a branch, committed, merged, or pushed.
+Phase 4C-C16 is complete, fast-forward merged, and first-pushed.
 
+- implementation commit:
+  `86ba9fd858d4c56a6af6e7f1082ec575d20cdf2d`;
+- sole implementation parent:
+  `0f713292d8c2f493ba6fa73fe08bc0f98781d5fe`;
+- `main` fast-forwarded as `0f71329..86ba9fd`; the first push completed as
+  `0f71329..86ba9fd  main -> main`; afterward local `main`, local `origin/main`,
+  `git ls-remote origin refs/heads/main`, and GitHub pushed `main` all resolved
+  to the implementation commit;
 - adds accessible per-card Collapse/Expand buttons and compact summaries with the
   original card number, candidate type, identifying label, review state, and
   unchanged C14 mapping readiness;
@@ -544,19 +550,27 @@ not been placed on a branch, committed, merged, or pushed.
   Intake; add and batch rows start expanded, remove clears the matching entry,
   and reset clears all density state;
 - preserves candidate values, analyst notes, review decisions, original numbering,
-  C15 filter counts/focus recovery, readiness/blockers, CSV order, and full-array
-  approved-only handoff;
-- verification passed with 18 focused Manual Intake tests, 124 full frontend
-  tests, frontend typecheck/build, Ruff format/lint, mypy over 37 source files,
-  318 Python tests, and Connected Chrome acceptance on FastAPI
-  `127.0.0.1:8011` plus Vite `127.0.0.1:5173`; no browser console warnings or
-  errors were observed, and no persistence, metadata save, download, Save As,
-  or native file-picker action was performed;
+  C13 batch semantics, C14 readiness, C15 filter counts/focus recovery, CSV
+  order, and full-array readiness and approved-only handoff;
+- runtime verification was inherited from the identical verified pre-commit tree;
+  Git-only operations did not alter the implementation tree. Passed gates were
+  18 focused Manual Intake tests, 124 full frontend tests across nine files,
+  frontend typecheck/build, Ruff format/lint, mypy over 37 source files, 318
+  Python tests, `git diff --check`, and UTF-8 without BOM plus LF-only checks;
+- Connected Chrome acceptance passed on FastAPI `127.0.0.1:8011` plus Vite
+  `127.0.0.1:5173`, including mixed review states, per-card and visible-only
+  controls, filtered/deferred rows, C15 focus recovery, hidden add/batch rows,
+  full-array 2+2 handoff, successful Preview, and deterministic mock Run; no
+  browser console warnings or errors were observed, and no persistence,
+  metadata save, download, Save As, or native file-picker action was performed;
 - keeps exactly nine API operations, public schema `3c.3`, deterministic mock
   default, optional OpenAI competitor-summary-only behavior, and accepted
   backend-normalized current-run `cmp-*` / `fb-*` evidence;
-- adds no backend/API, storage, persistence, schema, provider, analyzer, evidence,
-  report/export, dependency, tag, or GitHub Release change.
+- adds no backend/API, storage, persistence, browser storage, automatic approval,
+  mapping-semantics, schema, provider, analyzer, evidence, report/export,
+  dependency, tag, or GitHub Release change;
+- this compact correction is docs/status-only; its own final pushed `main` SHA
+  must be resolved from GitHub rather than recursively recorded here.
 
 Known tag anchors:
 
@@ -680,15 +694,16 @@ merged, and first-pushed. It adds only the shared presentation filter, combined
 counts, stable summary/focus recovery, filtered empty states, hidden-new-row
 messaging, and full-array readiness/handoff described above.
 
-Phase 4C-C16 — Manual Intake Card Density Controls is implemented and verified
-only in the current detached worktree. It adds frontend-only, presentation-only
-volatile density controls and has not been placed on a branch, committed, merged,
-or pushed. No Phase 4C-C17 or subsequent runtime slice is approved. Additional
-filtering, search, sorting, bulk review action, competitor batch entry, file
-import, automatic approval, candidate persistence, browser or backend candidate
-storage, durable snapshot/history, connector, tenth API operation, backend/API
-expansion, schema, provider, analyzer, evidence, deployment, tag, and GitHub
-Release work remain unapproved.
+Phase 4C-C16 — Manual Intake Card Density Controls is complete, fast-forward
+merged, and pushed. It adds only frontend presentation density controls with
+volatile ID-keyed state while preserving C13/C14/C15 mapping, readiness, filter,
+and full-array handoff semantics. No Phase 4C-C17, Phase 4C-D4, v0.6 tag, GitHub
+Release, or subsequent runtime slice is approved. Additional filtering, search,
+sorting, bulk review action, competitor batch entry, file import, automatic
+approval, candidate persistence, browser or backend candidate storage, durable
+snapshot/history, connector, tenth API operation, backend/API expansion, schema,
+provider, analyzer, evidence, deployment, tag, and GitHub Release work remain
+unapproved.
 
 ## History
 
