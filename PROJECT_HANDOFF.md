@@ -11,10 +11,10 @@ Authoritative repository state must be resolved directly from GitHub pushed
 repository files at that SHA as the source of truth.
 
 Baseline used to prepare this handoff:
-`12f05536b0daa0b8c19fc2e72df0b283b89531e4`
+`49bd123b2d952b0e3ea1d5f966edec1720560f31`
 
 Latest docs/governance implementation:
-`12f05536b0daa0b8c19fc2e72df0b283b89531e4` (Phase 4C-D4)
+`49bd123b2d952b0e3ea1d5f966edec1720560f31` (Phase 4C-D5 — v0.7 Release Preparation)
 
 Last runtime implementation:
 `86ba9fd858d4c56a6af6e7f1082ec575d20cdf2d` (Phase 4C-C16 — Manual Intake Card Density Controls)
@@ -158,6 +158,44 @@ Phase 4C-D4 is complete, fast-forward merged, and first-pushed.
   provider, analyzer, storage, and retention/privacy boundaries remain unchanged;
 - this compact correction is docs/status-only; its own final pushed `main` SHA
   must be resolved from GitHub rather than recursively recorded here.
+
+### Phase 4C-D5 — v0.7 Release Preparation pushed status
+
+Phase 4C-D5 is complete, fast-forward merged, and first-pushed.
+
+- implementation commit
+  `49bd123b2d952b0e3ea1d5f966edec1720560f31`, with sole parent
+  `189256b2756f8c128af3fdcd3f4d285a6231af30`;
+- `main` fast-forwarded and the first push completed as
+  `189256b..49bd123  main -> main`; afterward local `main`, local
+  `origin/main`, `git ls-remote origin refs/heads/main`, GitHub API, and the
+  GitHub connector all resolved to the implementation commit;
+- the implementation changed only `README.md`,
+  `docs/assets/releases/v0.7/react-manual-intake-workspace.png`,
+  `docs/demo_walkthrough.md`, and `docs/project-positioning.md`;
+- the public story now leads with the current Manual Intake-to-Custom workflow
+  and metadata-only continuity, while preserving Streamlit as the shortest
+  credential-free evidence proof and the earlier React image as a historical
+  v0.6-era checkpoint;
+- the preferred future identity is `v0.7 — Analyst Intake and Continuity`; no
+  v0.7 tag, GitHub Release, or pull request was created or approved;
+- Ruff format/lint, mypy over 37 source files, 318 Python tests, frontend
+  typecheck, a focused rerun of one transient timeout plus a clean 124-test full
+  frontend rerun, production build, Connected Chrome acceptance on 8011/5173,
+  console review, PNG/hash/dimensions, Markdown link/heading, UTF-8 without BOM,
+  LF-only, complete-diff, and Git checks passed;
+- browser acceptance covered a checked-in Example, Manual Intake batch/review/
+  blocker/filter/density/handoff behavior, deterministic Custom preview/run,
+  metadata-only save, Project Records detail/delete, cancel/confirm saved-context
+  replacement, and fresh local-file upload plus new Preview/Run. Chrome
+  `filechooser.setFiles(...)` proved real browser upload, not native Windows
+  picker interaction; no native Save As dialog was exercised;
+- runtime behavior, public schema `3c.3`, mock-default behavior, optional OpenAI
+  competitor-summary-only scope, exactly nine API operations, backend-owned
+  normalized `cmp-*` / `fb-*` evidence, and all provider, analyzer, storage,
+  retention, and privacy boundaries remain unchanged;
+- the final status-maintenance commit is docs/status-only and its own pushed
+  `main` SHA must be resolved from GitHub rather than recorded recursively here.
 
 ### Phase 4C-C12 — React Ephemeral Manual Mapping Workbench pushed status
 
@@ -714,15 +752,18 @@ not runtime approval:
 
 ## Current approval state and next decision
 
-Phase 4C-D0 through Phase 4C-D4 are complete, and the D4 implementation is
+Phase 4C-D0 through Phase 4C-D5 are complete, and the D5 implementation is
 fast-forward merged and first-pushed. D2 added the React reviewer asset and
 release-readiness proof without itself creating a tag or Release; a later
 separate action created the existing `v0.6-local-workspace` tag and
 `v0.6 — Local Analysis Workspace` GitHub Release at the D2 delivery target.
-D3 establishes repository LF normalization and Codex worktree governance, while
-D4 reconciles current Release authority with that historical slice truth. The
-existing v0.6 tag and Release are not approved for movement, overwrite, deletion,
-or rebuilding, and no v0.7 or new GitHub Release is approved.
+D3 establishes repository LF normalization and Codex worktree governance, D4
+reconciles current Release authority with historical slice truth, and D5 prepares
+the current analyst story plus reviewed screenshot for the preferred future
+`v0.7 — Analyst Intake and Continuity` identity. D5 did not create or approve
+that tag or Release. The existing v0.6 tag and Release are not approved for
+movement, overwrite, deletion, or rebuilding, and no v0.7 or new GitHub Release
+is approved.
 
 Phase 4C-C11A, Phase 4C-C11B, and Phase 4C-C11C are complete and pushed.
 C11B adds an explicit display-safe context handoff into a reset, editable Custom
@@ -751,8 +792,9 @@ Phase 4C-C16 — Manual Intake Card Density Controls is complete, fast-forward
 merged, and pushed. It adds only frontend presentation density controls with
 volatile ID-keyed state while preserving C13/C14/C15 mapping, readiness, filter,
 and full-array handoff semantics. No Phase 4C-C17 or subsequent runtime slice is
-approved. D4 is limited to this release-history reconciliation; it does not
-approve v0.7, a new GitHub Release, or any change to existing tags or Releases.
+approved. D5 is limited to release-preparation documentation and the reviewed
+current-workflow screenshot; it does not approve v0.7, a new GitHub Release, or
+any change to existing tags or Releases.
 Additional filtering, search, sorting, bulk review action, competitor batch entry,
 file import, automatic approval, candidate persistence, browser or backend
 candidate storage, durable snapshot/history, connector, tenth API operation,
