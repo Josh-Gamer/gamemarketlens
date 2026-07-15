@@ -48,10 +48,10 @@ tag or GitHub Release. A later separate action created the annotated
 `v0.6-local-workspace` tag and GitHub Release `v0.6 — Local Analysis Workspace`
 at the D2 delivery target shown above.
 
-Current pushed `main` is 17 commits beyond the v0.6 target. Saved-context
+The D4 implementation commit is 18 commits beyond the v0.6 target. Saved-context
 handoff, completed-run metadata save and the ninth API operation, C12-C16 Manual
-Intake, and D3 repository governance are post-v0.6 increments; they are not part
-of the v0.6 target.
+Intake, D3 repository governance, and the D4 release-history reconciliation are
+post-v0.6 increments; they are not part of the v0.6 target.
 
 ## Milestone ledger
 
@@ -165,7 +165,7 @@ states.
 | Phase 4C-C15 | 2026-07-15 | frontend-only runtime | Added shared Manual Intake review-state filtering with a derived Approved-with-blockers view, stable original numbering, focus recovery, filtered empty states, hidden-Candidate guidance, and full-array handoff. | `be2f2fa127396f3f066c7fc20cb70ccc4b30b232` | - | `3c.3` | unchanged | 34 focused frontend tests, 119 full frontend tests, frontend typecheck/build, Ruff, mypy, 318 Python tests, Connected Chrome acceptance, and diff checks passed. | frontend-only; presentation filtering only; Approved with blockers is derived; full-array readiness/handoff; no API/storage/schema/provider/analyzer/evidence/tag/Release change. |
 | Phase 4C-D3 | 2026-07-15 | governance | Established repository LF normalization and Codex worktree governance. | `0ce953ce82e63d127c5a8288f2b77dc4150e513e` | - | `3c.3` | unchanged | Ruff, mypy over 37 source files, 318 Python tests, frontend typecheck, 119 frontend tests across nine files, production build, guarded alternate/real index proof, EOL review, and diff checks passed; browser smoke intentionally omitted. | governance-only; no runtime/provider/analyzer/evidence/storage/schema/tag/Release change; no second implementation commit. |
 | Phase 4C-C16 | 2026-07-16 | frontend-only runtime | Added accessible per-card collapse/expand, compact summaries, and visible-only competitor/feedback section density controls with ID-keyed volatile state. | `86ba9fd858d4c56a6af6e7f1082ec575d20cdf2d` | - | `3c.3` | unchanged | 18 focused Manual Intake tests, 124 full frontend tests across nine files, frontend typecheck/build, Ruff format/lint, mypy over 37 source files, 318 Python tests, Connected Chrome acceptance on 8011/5173, console review, diff checks, and UTF-8 without BOM plus LF-only checks passed. | frontend-only; volatile presentation density; visible-only controls; full-array readiness/handoff preserved; no API/storage/schema/provider/analyzer/evidence/tag/Release change |
-| Phase 4C-D4 | 2026-07-16 | governance | Reconciled existing v0.6 Release/tag history with current `main` while preserving D2 slice truth. | - | - | `3c.3` | unchanged | Direct GitHub Release/tag, repository-wide wording, Markdown structure/links/tables/SHA, encoding/EOL, complete-diff, and Git checks passed; runtime gates intentionally omitted. | three Markdown files only; no runtime/API/storage/schema/provider/analyzer/evidence/tag/Release change |
+| Phase 4C-D4 | 2026-07-16 | governance | Reconciled existing v0.6 Release/tag history with current `main` while preserving D2 slice truth. | `12f05536b0daa0b8c19fc2e72df0b283b89531e4` | - | `3c.3` | unchanged | Direct GitHub Release/tag, repository-wide wording, Markdown structure/links/tables/SHA, encoding/EOL, complete-diff, and Git checks passed; runtime gates intentionally omitted. | three Markdown files only; no runtime/API/storage/schema/provider/analyzer/evidence/tag/Release change |
 
 ## Original MVP planning context
 
