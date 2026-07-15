@@ -15,46 +15,41 @@ OpenAI is competitor-summary only; public schema remains `3c.3`.
 
 ## 5-8 minute core path
 
-Keep the core path Streamlit-first:
+Use one short checked-in Example to establish the evidence contract, then make
+Manual Intake and display-safe continuity the main product story:
 
-1. Start with the README and screenshot for the product promise.
-2. Run the Hades bundled sample in Streamlit.
-3. Switch to the Trails in the Sky 1st Chapter checked-in example pack.
-4. Briefly open Custom upload and show starter templates plus display-safe
-   preview facts.
-5. Inspect evidence, analysis/inference labels, source metadata grouping,
-   citation coverage, and current-response Markdown/JSON downloads.
-6. Close with the current boundaries: bounded supplied inputs, no live research,
-   and no claim of production infrastructure or representative market sizing.
+1. State the product promise and trust boundary: bounded supplied inputs become
+   cited decision support, not live or representative market research.
+2. Run one checked-in Example in deterministic mock mode and trace one result
+   through its `cmp-*` or `fb-*` citation.
+3. Open Manual Intake and create a small synthetic competitor set plus a bounded
+   tab-separated feedback batch.
+4. Assign mixed Candidate, Approved for mapping, Deferred, and Excluded states.
+5. Show exact non-scoring blockers on an incomplete approved row, then complete
+   its last required field and show readiness update.
+6. Use the shared review-state filter and per-card/visible-section density
+   controls while preserving original card numbering.
+7. Leave one complete approved row hidden by the filter and perform the
+   approved-only full-array handoff.
+8. Show the reset Custom draft, generated CSV File labels, idle Preview, and
+   disabled Run.
+9. Complete a fresh successful Preview and run deterministic mock analysis.
+10. Save the completed result as one metadata-only Project Record.
+11. Open Project Records and inspect display-safe context, reference labels,
+    review facts, and run metadata.
+12. Start the saved-context handoff, cancel once to preserve current state, then
+    confirm it into a reset editable Custom draft.
+13. Show that Files, preview, result, and downloads were not restored and that
+    fresh files plus a new successful Preview remain mandatory.
+14. Close on privacy and deliberate exclusions: Manual Intake state is volatile,
+    mapping approval is not evidence acceptance, and continuity is not durable
+    history or generated snapshot retention.
 
-This short path proves that more than one checked-in dataset uses the same
-pipeline and that Custom input recognition is visible without being confused
-with analysis, accepted evidence, diagnostics, or scoring.
+Keep the narration practical. The core proof is the movement from explicit
+human review to backend-owned evidence creation and then to metadata-only
+continuity. Do not read every result section, test case, or milestone aloud.
 
-Keep the narration centered on decisions a reviewer can verify. For each example,
-name the supplied scope, point to one matrix row and its `cmp-*` ID, then trace
-one analysis item through its citation into the evidence register. Open the
-limitations before discussing recommendation candidates so the output is framed
-as bounded support for further evaluation rather than an automated business
-decision. The goal is to show the path from input to evidence to analysis to
-export, not to read every result section aloud.
-
-When switching between Hades and Trails, emphasize that the visible differences
-come from different checked-in records while ingestion, models, provider
-selection, deterministic analyzers, citation validation, and exports stay the
-same. Mock mode should remain selected for the core demo. This makes the run
-credential-free and reproducible and avoids implying that a live model is
-responsible for deterministic themes, opportunities/risks, recommendation
-candidates, or the executive snapshot.
-
-If Custom upload is shown, stop after preview unless the audience asks for a
-full custom run. Preview should be narrated as factual recognition and coverage:
-which input kinds were recognized, how many records were parsed, whether optional
-metadata was supplied, and which source labels appear. It is not a quality
-score, readiness judgment, accepted-evidence preview, or promise that analysis
-will be representative.
-
-### Streamlit steps
+### Short Example proof
 
 Run from the repository root:
 
@@ -82,9 +77,12 @@ Do not run the optional persistence flow during the core path. Preview facts are
 display-only and are not analysis, accepted evidence, diagnostics, validation
 scoring, source scoring, dataset readiness scoring, persistence, or retention.
 
-## Optional React flow
+## Core React analyst workflow
 
-[React workspace screenshot](assets/react-workspace.png)
+[Current Manual Intake and continuity screenshot](assets/releases/v0.7/react-manual-intake-workspace.png)
+
+The [historical v0.6-era React workspace screenshot](assets/react-workspace.png)
+remains unchanged for comparison.
 
 Start the local-only FastAPI delivery wrapper:
 
@@ -118,78 +116,64 @@ npm install
 npm run dev
 ```
 
-Open Manual Intake and create four competitor candidates, then paste 12 feedback
-rows into the batch textarea using `<source label><TAB><feedback>`. Show the one
-shared All/Candidate/Approved for mapping/Approved with blockers/Deferred/
-Excluded button group, combined per-option counts, stable `Showing visible of
-total` summary, and `visible of total` section pills. Create a mixed set of review
-states and switch filters to prove that both columns use the same view and card
-numbers remain their original full-list numbers. Collapse one competitor card and
-show its original number, identifying label, review state, and C14 readiness in
-the compact summary; confirm focus stays on the toggle, then expand it and show
-that field values and analyst notes are unchanged. Under All, collapse visible
-competitor cards and confirm feedback cards are unaffected. Switch to Deferred,
-collapse visible feedback cards, return to All, and confirm hidden cards kept
-their prior density state and original numbering.
+Open Manual Intake and build a compact synthetic review set: approximately two
+competitor candidates and four feedback candidates, using the bounded
+`<source label><TAB><feedback>` batch input where practical. Assign a useful mix
+of Candidate, Approved for mapping, Deferred, and Excluded states. Keep one
+approved row complete and another incomplete so the exact missing-field blockers
+and readiness transition are visible.
 
-Approve an incomplete competitor and feedback row, open Approved with blockers,
-then complete the last missing field on one row. Confirm the row leaves that
-focused view, the filter stays selected, counts update, and focus moves to the
-summary. Under Deferred, create one Candidate row and another feedback batch;
-confirm the rows are created but hidden, the filter stays selected, and the
-summary explains where they went. Return to Candidate and show the new rows in
-preserved order and expanded by default. Separately submit multiple malformed
-missing-tab, empty-label, and empty-feedback rows to show unchanged atomic C13
-validation with line-numbered errors and no partial append.
+Use the shared filter to show combined counts and stable original card numbers.
+Collapse one card, leave another expanded on its readiness guidance, and use the
+visible-only section controls. Explain that filtering and density are
+presentation-only: they change no candidate value, review decision, readiness,
+CSV order, or handoff input.
 
-Explain that C15 filtering and C16 density controls are presentation-only, and
-Approved with blockers is not a fifth review state. Field requirements and C13
-batch behavior did not change; candidate/filter/density state and analyst notes
-remain volatile. The panel makes no backend request, URLs are not fetched or
-validated, and approval for mapping controls CSV inclusion rather than evidence
-acceptance. Leave complete approved rows hidden under a different filter, then
-choose **Use approved mappings in Custom Analysis** to prove handoff uses the
-full underlying workbench. Show `competitors.csv` and `player_feedback.csv`,
-empty title/context, Preview idle, Run disabled, and no old result/download/save
-state. Enter a title and run the existing **Review Inputs**. After the fresh
-preview succeeds, run deterministic mock analysis.
+Hide a complete approved row under a different filter, then choose **Use approved
+mappings in Custom Analysis**. The handoff still uses the full underlying arrays
+and creates fresh `competitors.csv` and `player_feedback.csv` Files in a reset
+Custom draft. Show Preview idle, Run disabled, and no previous result, download,
+or save state. Enter a title, complete **Review Inputs**, and run deterministic
+mock analysis only after the fresh Preview succeeds.
 
-Also show backend health, an Example run, and the ordinary external-file Custom
-preview/run flow. Build a non-empty Custom draft with a current preview and
-completed result. Choose **Save metadata record**. Confirm the success notice
-names the new project ID, states that uploaded files and generated outputs were
-not retained, and leaves current-response downloads available.
+Choose **Save metadata record** after the completed run. The success notice names
+the new project ID, states that uploads and generated outputs were not retained,
+and leaves current-response downloads available. In Project Records, inspect the
+new record's display-safe context, reference labels, review facts, and safe run
+metadata.
 
-Open Project Records, refresh, select that record, inspect context, reference
-labels, completed-run metadata, and C5 review metadata, and choose **Use context
-in Custom Analysis**. Cancel the overwrite dialog once to prove the existing
-draft, files, preview, and result remain intact. Confirm it the second time and
-show automatic navigation, copied editable title/context, empty File controls,
-the compact historical-only notice, absent old preview/result/downloads, and
-disabled Run. Select fresh files, complete a new current preview, and rerun.
+Choose **Use context in Custom Analysis**. Cancel once to prove the current draft
+is preserved; confirm the second time to show navigation into copied editable
+context with empty File controls and no restored preview, result, or downloads.
+Fresh files and a new successful Preview remain required before another Run.
 
-Explain that save is one strict metadata-only capture, while the handoff is
-display-safe context continuity—not project load, saved-file recovery, automatic
-rerun, or output restoration. React cannot edit arbitrary records or download
-saved reports. The browser never receives the configured root, full paths,
-internal references, raw inputs, or generated outputs.
+Close by stating that Manual Intake candidates, notes, filters, and density state
+are volatile and non-evidence. Approved for mapping controls generated-CSV
+inclusion only. The metadata save and handoff provide display-safe continuity,
+not project load, durable history, saved-file recovery, automatic analysis, raw
+retention, or generated-output restoration.
 
-Codex performed the requested real-browser smoke on 2026-07-12, covering
-Hades/Trails, Custom TXT/CSV preview and run, staleness, result tabs,
-download controls, reset, and Project Records list/show/confirmed delete.
-Frontend tests separately verify the current-response Blob, filename, and
-URL-revoke download contract.
+## Optional deeper technical review
 
-On 2026-07-14, Codex completed the Phase 4C-C11C React save smoke
-(previously recorded as Post-C11B) with a real
-Chrome-extension local-file upload via `filechooser.setFiles(...)`, current
-Custom preview/run, actual Markdown/JSON downloads, metadata save, Project
-Records refresh/detail, saved-context handoff, result preservation, privacy,
-and direct metadata-only storage inspection. That Chrome route proves real
-browser upload, not native Windows picker interaction. Native picker coverage
-was not an acceptance requirement and was not tested; it is neither passed
-nor blocked.
-Download claims cover the files actually produced, not a native Save As dialog.
+Keep implementation-level evidence outside the core 5–8 minute story:
+
+- **Backend reliability:** use automated service/storage tests for exact-replay
+  idempotency, mismatched-replay conflicts, atomic publish, and no-orphan
+  behavior. Do not manufacture browser replay payloads to prove those contracts.
+- **UI state discipline:** inspect focused abort/race, stale-preview, filter,
+  density, and handoff tests rather than replaying every edge case live.
+- **Storage and privacy:** inspect the explicit-root metadata record only when a
+  reviewer asks; keep root paths, raw inputs, and generated outputs out of the
+  browser and screenshots.
+- **Repository governance:** reserve LF/EOL and Windows worktree protocol details
+  plus the full Python/frontend matrix for an engineering deep dive.
+
+Prior real-browser acceptance covered checked-in Examples, Custom TXT/CSV
+preview/run, staleness, result tabs, current-response downloads, metadata save,
+Project Records refresh/detail/delete, saved-context handoff, and privacy. The
+Chrome upload route proved a real browser upload, not native Windows picker
+interaction. Download evidence covered the files actually produced, not a native
+Save As dialog.
 
 ## Optional CLI flow
 

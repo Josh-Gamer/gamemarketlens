@@ -7,23 +7,27 @@ player-feedback inputs into a decision-ready, evidence-backed brief. It is a
 portfolio-grade and productizable workflow for game publishing and market
 analysis, not a generic chatbot or live research agent.
 
-The product is designed around a simple analyst job: compare a target title with
-a small supplied competitor set, identify recurring player signals, and produce
-an inspectable brief without hiding how claims were formed. Each run keeps
-supplied context, normalized evidence, analysis/inference, and recommendation
-candidates visibly separate.
+The current analyst workflow moves from bounded intake to evidence-backed
+output. Reviewers can start with checked-in Examples, prepare volatile
+competitor and feedback candidates in Manual Intake, hand off only complete
+Approved for mapping rows, and run the resulting fresh in-memory Files through
+the ordinary Custom Analysis preview and analysis path. Mapping approval
+controls CSV inclusion only; backend normalization still owns evidence creation.
+
+After a successful Custom run, the same local workspace can save one new
+metadata-only Project Record and reuse its display-safe title/context in a reset
+draft. Fresh files and a new successful Preview remain mandatory. Raw uploads,
+copied inputs, full local paths, generated outputs, candidate state, and durable
+run history are not retained.
 
 The runtime is offline-default. It normalizes supplied records into stable
 evidence IDs, derives deterministic analysis signals, validates citations, and
 returns inspectable Markdown and JSON through thin delivery layers over shared
-Python services. The checked-in Hades and Trails examples make the whole path
-runnable without credentials or manual data preparation.
-
-The implementation deliberately stays a modular monolith. Streamlit, the CLI,
-the local-only FastAPI delivery wrapper, and the React Examples, Custom
-Analysis, Manual Intake, and Project Records workspace present the same
-underlying workflow
-instead of introducing separate analysis logic or separate evidence semantics.
+Python services. Streamlit remains the simplest credential-free evidence-analysis
+proof, while the four-mode React workspace presents the broader current analyst
+experience. The implementation stays a modular monolith: Streamlit, CLI, local
+FastAPI, and React reuse shared services instead of introducing separate analysis
+logic or evidence semantics.
 
 ## Current capabilities
 
@@ -218,23 +222,24 @@ private inputs, stack traces, or secret-bearing fields.
 
 ## Quick demo
 
-The fastest reviewer path is Streamlit in default mock mode:
-
-1. Run the Hades bundled sample.
-2. Switch to the Trails in the Sky 1st Chapter checked-in example pack.
-3. Briefly open Custom upload to inspect starter templates and display-safe
-   preview facts.
-4. Inspect the executive snapshot, competitor matrix, cited analysis,
-   recommendation candidates, evidence audit, source register, and current
-   Markdown/JSON downloads.
+For the shortest credential-free evidence proof, run the Hades sample in
+Streamlit default mock mode and inspect one cited result through its `cmp-*` or
+`fb-*` evidence record, limitations, and current-response Markdown/JSON output.
 
 ![Streamlit primary demo](docs/assets/streamlit-demo.png)
 
-The local React workspace exposes checked-in Examples, fresh-file Custom
-Analysis, ephemeral approved-only Manual Intake mapping, and display-safe
-Project Records over the same shared application boundaries.
+For the broader current product experience, use the React four-mode workspace:
+review a small synthetic candidate set in Manual Intake, hand off complete
+approved mappings, complete a fresh Preview and deterministic mock Run, save the
+completed result as metadata-only context, and inspect the guarded Project
+Records handoff.
 
-![React local analysis workspace](docs/assets/react-workspace.png)
+![Current Manual Intake and continuity workflow](docs/assets/releases/v0.7/react-manual-intake-workspace.png)
+
+The earlier image remains the historical v0.6-era Local Analysis Workspace
+checkpoint rather than a picture of the current Manual Intake workflow.
+
+![Historical v0.6 React workspace](docs/assets/react-workspace.png)
 
 For a guided five-to-eight-minute review, follow the
 [portfolio demo walkthrough](docs/demo_walkthrough.md). Historical phase
@@ -524,6 +529,9 @@ capability, implemented behavior, or blanket approval.
 at `c2b5c7c3293324b69b8ee983b43271b87d8f45b7` (`docs: record Phase 4C-D2
 delivery`). It checkpoints the D2-era Streamlit, CLI, local FastAPI, React
 Examples and Custom Analysis, and metadata-only Project Records workspace.
-Current `main` is the authority for present capabilities and adds post-v0.6
-saved-context continuity, completed-run metadata save, the ninth API operation,
-the C12-C16 Manual Intake sequence, and repository worktree/EOL governance.
+For present capabilities, current `main` remains authoritative. Since the v0.6
+checkpoint it has added saved-context continuity, completed-run metadata save,
+the ninth API operation, the C12-C16 Manual Intake sequence, and repository
+worktree/EOL governance. The preferred future candidate framing is
+`v0.7 — Analyst Intake and Continuity`; this preparation language does not claim
+that a v0.7 tag or GitHub Release already exists.

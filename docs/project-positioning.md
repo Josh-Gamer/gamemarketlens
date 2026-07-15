@@ -2,60 +2,49 @@
 
 ## One-line pitch
 
-An evidence-backed game-market intelligence workflow that turns bounded,
-manually supplied competitor and player-feedback inputs into a cited,
-reproducible decision-support brief through shared Streamlit, CLI, local FastAPI,
-and React delivery layers, with offline-default execution and inspectable trust
-boundaries.
+An offline-default game-market analyst workflow that pairs explicit human review
+of bounded competitor and player-feedback candidates with cited analysis and
+display-safe metadata continuity—without treating mapping state as evidence or
+retaining raw inputs and generated outputs.
 
 ## 60-second pitch
 
 I built Game Market Intelligence Agent to explore how AI can support a real game
 publishing and market-analysis workflow without becoming a generic chatbot or
-pretending that small inputs are representative research.
+pretending that small supplied inputs are representative research.
 
-The product runs offline in deterministic mock mode by default. Reviewers can
-run checked-in Hades and Trails examples or supply a bounded title/context,
-competitor CSV, and player-feedback TXT/CSV. The workflow normalizes accepted
-records into stable `cmp-*` and `fb-*` evidence, derives deterministic
-analysis signals, validates citations, and exports inspectable Markdown plus
-public JSON schema `3c.3`.
+The v0.6 Local Analysis Workspace checkpoint established an offline-default path
+across Streamlit, CLI, local FastAPI, and React. Reviewers can run checked-in
+examples or supply bounded competitor and player-feedback files; the backend
+normalizes accepted rows into stable `cmp-*` and `fb-*` evidence, validates
+citations, and exports inspectable Markdown plus public JSON schema `3c.3`.
 
-The four-mode React workspace supports checked-in Examples, fresh-file Custom
-preview/run, volatile Manual Intake mapping, explicit completed-run metadata
-save, display-safe Project Records, and typed handoffs into a reset Custom
-draft. Phase 4C-C13 addresses repetitive bounded feedback entry with explicit
-tab-separated textarea text, atomic validation, a 50-record maximum, and
-unapproved Candidate defaults. Phase 4C-C14 adds exact, non-scoring per-card
-missing-field guidance plus aggregate approved-row blockers by original card
-number. Phase 4C-C15 adds one shared, count-bearing presentation filter across
-competitor and feedback candidates while preserving original card numbering.
-Its Approved with blockers view is a derived subset of incomplete Approved for
-mapping rows, not a new review state, score, evidence category, or API field.
-Filtering never changes the underlying candidates, readiness, or approved-only
-handoff. Phase 4C-C16 adds accessible per-card collapse/expand, compact summaries,
-and separate visible-only section controls. Its ID-keyed density state remains in
-React process memory; new rows start expanded, and collapse changes no candidate
-value, note, review decision, original number, filter count, readiness, CSV order,
-or handoff. Field requirements and batch behavior are unchanged, and mapping
-approval controls CSV inclusion rather than evidence acceptance. Manual Intake
-requires explicit human approval, creates fresh in-memory CSV Files from entered
-structured text, and still requires a fresh Preview before Run. It performs no
-backend call from the batch panel, connector, URL-fetch, scoring, automatic
-promotion, or persistence behavior. Candidate state, notes, readiness guidance,
-filter state, and density state remain volatile. The backend remains ingestion,
-evidence, analysis, and startup-configured project-root authority. React cannot
-edit arbitrary records, recover saved files/outputs, run automatically from
-saved metadata, expose paths, or retain raw inputs/generated snapshots.
+Current `main` adds a broader four-mode analyst workflow. Manual Intake keeps
+competitor and feedback candidates volatile, requires explicit human review,
+shows exact non-scoring mapping blockers, and provides presentation-only filters
+and density controls. Only complete Approved for mapping rows become fresh
+in-memory CSV Files, and a fresh successful Preview is still required before
+Run. Mapping approval controls CSV inclusion; only backend normalization creates
+accepted evidence.
 
-Mock remains default. Optional OpenAI is explicitly configured and limited to
-competitor-summary generation. Player themes, opportunities/risks,
-recommendation candidates, and the executive snapshot remain deterministic.
+After a successful Custom run, React can save one metadata-only Project Record
+and reuse its display-safe title/context in a reset draft. It does not restore
+Files, preview, evidence, outputs, or history, and another run still requires
+fresh files and a new Preview. Raw inputs, generated snapshots, candidate state,
+and full paths are never retained or exposed.
 
-The architectural story is a modular monolith with thin delivery layers, typed
-contracts, explicit privacy boundaries, and offline tests. Codex accelerated
-implementation, while product scope, architecture constraints, acceptance
-criteria, review, testing, and delivery decisions remained developer-controlled.
+Mock remains the deterministic default. Optional OpenAI is explicitly configured
+and limited to competitor-summary generation, while the remaining analyzers stay
+provider-independent. The architecture remains a modular monolith with thin
+delivery layers, typed contracts, explicit privacy boundaries, and offline tests.
+
+The preferred future candidate framing is `v0.7 — Analyst Intake and
+Continuity`: explicit human review and approved-only mapping paired with
+privacy-preserving metadata continuity. That framing describes a candidate
+product generation; it does not claim that a v0.7 tag or GitHub Release exists.
+Codex accelerated implementation, while product scope, architecture constraints,
+acceptance criteria, review, testing, and delivery decisions remained
+developer-controlled.
 
 ## What the project demonstrates
 
