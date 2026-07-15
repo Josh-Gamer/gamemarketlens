@@ -94,8 +94,8 @@ and Project Records workspace. It supports:
 - the checked-in examples catalogue and Hades/Trails runs;
 - fresh-file Custom preview/run with current successful preview gating;
 - volatile Manual Intake candidate forms with explicit human mapping approval,
-  accessible unchanged required/optional field labels, and exact per-card
-  mapping readiness guidance;
+  accessible unchanged required/optional field labels, exact per-card mapping
+  readiness guidance, and accessible card-density controls;
 - aggregate handoff blockers that identify only incomplete approved candidates
   by card number and exact missing fields;
 - explicit tab-separated feedback batch entry with atomic validation, a 50-record
@@ -128,12 +128,17 @@ Excluded rows across both candidate types with combined counts. Approved with
 blockers is derived only from incomplete Approved for mapping rows; it is not a
 fifth review state or a score. Filtering preserves original candidate numbers and
 does not change full-workbench readiness or approved-only handoff behavior.
-Candidate state, analyst notes, C14 readiness guidance, and C15 filter state
-remain volatile and are neither evidence nor analysis input. Mapping approval
-controls generated-CSV inclusion only; it is not evidence acceptance. C14/C15
-change no field requirement or C13 batch behavior. The backend still owns
-ingestion, normalization, evidence creation, provider execution, citation
-validation, analysis, and output assembly.
+Per-card Collapse/Expand buttons expose compact label, original number,
+review state, and readiness summaries. Separate section actions affect only cards
+visible under the current filter. ID-keyed collapse state stays in React process
+memory; new rows start expanded. Collapsing changes no candidate values, analyst
+notes, review decisions, filter counts, readiness/blockers, CSV order, or handoff.
+Candidate state, analyst notes, C14 readiness guidance, C15 filter state, and C16
+density state remain volatile and are neither evidence nor analysis input.
+Mapping approval controls generated-CSV inclusion only; it is not evidence
+acceptance. C14/C15/C16 change no field requirement or C13 batch behavior. The
+backend still owns ingestion, normalization, evidence creation, provider
+execution, citation validation, analysis, and output assembly.
 
 After a successful Custom run, React can save only title/context, display-safe
 input labels, input-review facts, and safe run metadata as one new record. It
@@ -263,8 +268,8 @@ directory in the backend process before startup. Blank or unset keeps only the
 three project operations disabled; the root is never supplied by or returned
 to the browser.
 
-In a second terminal, start the React Examples, Custom Analysis, and Project
-Records workspace.
+In a second terminal, start the React Examples, Custom Analysis, Manual Intake,
+and Project Records workspace.
 Vite serves `http://127.0.0.1:5173` and proxies `/api` to
 `http://127.0.0.1:8000` by default. `VITE_GMI_BACKEND_ORIGIN` can select a
 different development origin; `VITE_GMI_API_BASE` can configure an explicit

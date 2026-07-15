@@ -124,27 +124,35 @@ shared All/Candidate/Approved for mapping/Approved with blockers/Deferred/
 Excluded button group, combined per-option counts, stable `Showing visible of
 total` summary, and `visible of total` section pills. Create a mixed set of review
 states and switch filters to prove that both columns use the same view and card
-numbers remain their original full-list numbers. Approve an incomplete
-competitor and feedback row, open Approved with blockers, then complete the last
-missing field on one row. Confirm the row leaves that focused view, the filter
-stays selected, counts update, and focus moves to the summary. Under Deferred,
-create one Candidate row and another feedback batch; confirm the rows are created
-but hidden, the filter stays selected, and the summary explains where they went.
-Return to Candidate and show the new rows in preserved order. Separately submit
-multiple malformed missing-tab, empty-label, and empty-feedback rows to show
-unchanged atomic, line-numbered C13 validation with no partial append.
+numbers remain their original full-list numbers. Collapse one competitor card and
+show its original number, identifying label, review state, and C14 readiness in
+the compact summary; confirm focus stays on the toggle, then expand it and show
+that field values and analyst notes are unchanged. Under All, collapse visible
+competitor cards and confirm feedback cards are unaffected. Switch to Deferred,
+collapse visible feedback cards, return to All, and confirm hidden cards kept
+their prior density state and original numbering.
 
-Explain that C15 filtering is presentation-only and Approved with blockers is
-not a fifth review state. Field requirements and C13 batch behavior did not
-change, candidate/filter state and analyst notes remain volatile, the panel makes
-no backend request, URLs are not fetched or validated, and approval for mapping
-controls CSV inclusion rather than evidence acceptance. Leave complete approved
-rows hidden under a different filter and choose **Use approved mappings in Custom
-Analysis** to prove handoff uses the full underlying workbench. Show
-`competitors.csv` and `player_feedback.csv`, empty title/context, Preview idle,
-Run disabled, and no old result/download/save state. Enter a title, run the
-existing **Review Inputs**, then run deterministic mock analysis only after the
-fresh preview succeeds.
+Approve an incomplete competitor and feedback row, open Approved with blockers,
+then complete the last missing field on one row. Confirm the row leaves that
+focused view, the filter stays selected, counts update, and focus moves to the
+summary. Under Deferred, create one Candidate row and another feedback batch;
+confirm the rows are created but hidden, the filter stays selected, and the
+summary explains where they went. Return to Candidate and show the new rows in
+preserved order and expanded by default. Separately submit multiple malformed
+missing-tab, empty-label, and empty-feedback rows to show unchanged atomic C13
+validation with line-numbered errors and no partial append.
+
+Explain that C15 filtering and C16 density controls are presentation-only, and
+Approved with blockers is not a fifth review state. Field requirements and C13
+batch behavior did not change; candidate/filter/density state and analyst notes
+remain volatile. The panel makes no backend request, URLs are not fetched or
+validated, and approval for mapping controls CSV inclusion rather than evidence
+acceptance. Leave complete approved rows hidden under a different filter, then
+choose **Use approved mappings in Custom Analysis** to prove handoff uses the
+full underlying workbench. Show `competitors.csv` and `player_feedback.csv`,
+empty title/context, Preview idle, Run disabled, and no old result/download/save
+state. Enter a title and run the existing **Review Inputs**. After the fresh
+preview succeeds, run deterministic mock analysis.
 
 Also show backend health, an Example run, and the ordinary external-file Custom
 preview/run flow. Build a non-empty Custom draft with a current preview and

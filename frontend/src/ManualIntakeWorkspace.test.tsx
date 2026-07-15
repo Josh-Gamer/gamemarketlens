@@ -196,6 +196,290 @@ function readFileText(file: File): Promise<string> {
 }
 
 describe("Manual Intake workspace", () => {
+  it("keeps new cards expanded and preserves exact card state through accessible individual toggles", () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fillApprovedPair();
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 feedback"), {
+      target: { value: "" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback batch"), {
+      target: { value: "Batch A\tFirst batch row.\nBatch B\tSecond batch row." }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create feedback candidates" }));
+
+    const competitorToggle = screen.getByRole("button", {
+      name: "Collapse competitor candidate 1"
+    });
+    const feedbackToggle = screen.getByRole("button", {
+      name: "Collapse feedback candidate 1"
+    });
+    expect(competitorToggle).toHaveAttribute("type", "button");
+    expect(competitorToggle).toHaveAttribute("aria-expanded", "true");
+    expect(competitorToggle).toHaveAttribute("aria-controls", "competitor-1-details");
+    expect(feedbackToggle).toHaveAttribute("aria-expanded", "true");
+    expect(feedbackToggle).toHaveAttribute("aria-controls", "feedback-1-details");
+    expect(screen.getByRole("button", { name: "Collapse feedback candidate 2" }))
+      .toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Collapse feedback candidate 3" }))
+      .toHaveAttribute("aria-expanded", "true");
+
+    competitorToggle.focus();
+    fireEvent.click(competitorToggle);
+    const competitorExpand = screen.getByRole("button", {
+      name: "Expand competitor candidate 1"
+    });
+    expect(competitorExpand).toHaveFocus();
+    expect(competitorExpand).toHaveAttribute("aria-expanded", "false");
+    expect(competitorExpand).toHaveAttribute("aria-controls", "competitor-1-details");
+    expect(document.getElementById("competitor-1-details")).not.toBeVisible();
+    const competitorSummary = screen.getByRole("group", {
+      name: "Competitor candidate 1 summary"
+    });
+    expect(competitorSummary).toHaveTextContent("Synthetic Rival");
+    expect(competitorSummary).toHaveTextContent("Original card: Competitor candidate 1");
+    expect(competitorSummary).toHaveTextContent("Candidate type: Competitor");
+    expect(competitorSummary).toHaveTextContent("Review state: Approved for mapping");
+    expect(competitorSummary).toHaveTextContent("Mapping readiness: Approved for mapping");
+    expect(competitorSummary).toHaveTextContent("ready for handoff");
+
+    feedbackToggle.focus();
+    fireEvent.click(feedbackToggle);
+    const feedbackSummary = screen.getByRole("group", {
+      name: "Feedback candidate 1 summary"
+    });
+    expect(screen.getByRole("button", { name: "Expand feedback candidate 1" })).toHaveFocus();
+    expect(document.getElementById("feedback-1-details")).not.toBeVisible();
+    expect(feedbackSummary).toHaveTextContent("Synthetic feedback source");
+    expect(feedbackSummary).toHaveTextContent("Original card: Feedback candidate 1");
+    expect(feedbackSummary).toHaveTextContent("Candidate type: Feedback");
+    expect(feedbackSummary).toHaveTextContent("Review state: Approved for mapping");
+    expect(feedbackSummary).toHaveTextContent("missing: Feedback");
+    expect(within(feedbackSummary).queryByText("Approved with blockers")).not.toBeInTheDocument();
+
+    fireEvent.click(competitorExpand);
+    fireEvent.click(screen.getByRole("button", { name: "Expand feedback candidate 1" }));
+    expect(document.getElementById("competitor-1-details")).toBeVisible();
+    expect(document.getElementById("feedback-1-details")).toBeVisible();
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Synthetic Rival");
+    expect(screen.getByLabelText("Competitor candidate 1 review note"))
+      .toHaveValue("ANALYST_ONLY_REVIEW");
+    expect(screen.getByLabelText("Competitor candidate 1 review state"))
+      .toHaveValue("approved_for_mapping");
+    expect(screen.getByLabelText("Feedback candidate 1 source label"))
+      .toHaveValue("Synthetic feedback source");
+    expect(screen.getByLabelText("Feedback candidate 1 feedback")).toHaveValue("");
+    expect(screen.getByLabelText("Feedback candidate 1 review state"))
+      .toHaveValue("approved_for_mapping");
+    expect(within(screen.getByLabelText("Feedback candidate 1 review state"))
+      .queryByRole("option", { name: "Approved with blockers" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Collapse competitor candidate 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Collapse feedback candidate 4" }));
+    expect(screen.getByRole("group", { name: "Competitor candidate 2 summary" }))
+      .toHaveTextContent("Unnamed competitor");
+    expect(screen.getByRole("group", { name: "Feedback candidate 4 summary" }))
+      .toHaveTextContent("Unnamed feedback source");
+  });
+
+  it("limits section density actions to visible cards and keeps filters, values, notes, and card types independent", () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    for (let index = 0; index < 3; index += 1) {
+      fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    }
+    for (let index = 0; index < 2; index += 1) {
+      fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+    }
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Deferred one" }
+    });
+    fireEvent.change(screen.getByLabelText("Competitor candidate 3 name"), {
+      target: { value: "Deferred three" }
+    });
+    fireEvent.change(screen.getByLabelText("Competitor candidate 3 review note"), {
+      target: { value: "PRESERVED_SECTION_NOTE" }
+    });
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review state"), {
+      target: { value: "deferred" }
+    });
+    fireEvent.change(screen.getByLabelText("Competitor candidate 3 review state"), {
+      target: { value: "deferred" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 review state"), {
+      target: { value: "deferred" }
+    });
+
+    fireEvent.click(candidateFilterButton("Deferred"));
+    const collapseCompetitors = screen.getByRole("button", {
+      name: "Collapse visible competitor cards"
+    });
+    collapseCompetitors.focus();
+    fireEvent.click(collapseCompetitors);
+    expect(collapseCompetitors).toHaveFocus();
+    expect(candidateFilterButton("Deferred")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Showing 3 of 5 candidates: Deferred.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Expand competitor candidate 1" }))
+      .toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Expand competitor candidate 3" }))
+      .toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Collapse feedback candidate 1" }))
+      .toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(candidateFilterButton("All"));
+    expect(screen.getByRole("button", { name: "Collapse competitor candidate 2" }))
+      .toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Expand competitor candidate 1" }))
+      .toHaveAttribute("aria-controls", "competitor-1-details");
+    expect(screen.getByRole("button", { name: "Expand competitor candidate 3" }))
+      .toHaveAttribute("aria-controls", "competitor-3-details");
+
+    fireEvent.click(candidateFilterButton("Candidate"));
+    expect(screen.getByRole("button", { name: "Collapse competitor candidate 2" }))
+      .toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Collapse visible competitor cards" }));
+    expect(screen.getByRole("button", { name: "Expand competitor candidate 2" }))
+      .toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(screen.getByRole("button", { name: "Expand visible competitor cards" }));
+    expect(screen.getByRole("button", { name: "Collapse competitor candidate 2" }))
+      .toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(candidateFilterButton("All"));
+    expect(screen.getByRole("button", { name: "Expand competitor candidate 1" }))
+      .toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Expand competitor candidate 3" }))
+      .toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(screen.getByRole("button", { name: "Expand competitor candidate 3" }));
+    expect(screen.getByLabelText("Competitor candidate 3 name")).toHaveValue("Deferred three");
+    expect(screen.getByLabelText("Competitor candidate 3 review note"))
+      .toHaveValue("PRESERVED_SECTION_NOTE");
+    expect(screen.getByLabelText("Competitor candidate 3 review state")).toHaveValue("deferred");
+
+    fireEvent.click(screen.getByRole("button", { name: "Collapse visible feedback cards" }));
+    expect(screen.getByRole("button", { name: "Expand feedback candidate 1" }))
+      .toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Expand feedback candidate 2" }))
+      .toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Collapse competitor candidate 2" }))
+      .toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(candidateFilterButton("Excluded"));
+    expect(screen.getByRole("button", { name: "Collapse visible competitor cards" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Expand visible competitor cards" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Collapse visible feedback cards" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Expand visible feedback cards" })).toBeDisabled();
+  });
+
+  it("keys density state by candidate ID and cleans it on remove and reset without changing numbering", () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Collapse competitor candidate 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Collapse competitor candidate 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove competitor candidate 1" }));
+
+    const renumberedToggle = screen.getByRole("button", { name: "Expand competitor candidate 1" });
+    expect(renumberedToggle).toHaveAttribute("aria-controls", "competitor-2-details");
+    expect(screen.queryByRole("button", { name: "Expand competitor candidate 2" }))
+      .not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    expect(screen.getByRole("button", { name: "Collapse competitor candidate 2" }))
+      .toHaveAttribute("aria-controls", "competitor-3-details");
+    expect(renumberedToggle).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset Manual Intake" }));
+    expect(screen.getByText(
+      "Manual Intake workspace reset. Volatile candidates, batch text, notes, and card density state were discarded."
+    )).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    expect(screen.getByRole("button", { name: "Collapse competitor candidate 1" }))
+      .toHaveAttribute("aria-controls", "competitor-1-details");
+    expect(screen.getByRole("button", { name: "Collapse competitor candidate 1" }))
+      .toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(candidateFilterButton("Deferred"));
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+    fireEvent.change(screen.getByLabelText("Feedback batch"), {
+      target: { value: "Reset batch A\tFirst.\nReset batch B\tSecond." }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create feedback candidates" }));
+    expect(screen.getByText(
+      "Showing 0 of 4 candidates: Deferred. Created 2 feedback candidates. The current Deferred filter hides the new Candidate rows."
+    )).toBeInTheDocument();
+    fireEvent.click(candidateFilterButton("Candidate"));
+    expect(screen.getByRole("button", { name: "Collapse feedback candidate 1" }))
+      .toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Collapse feedback candidate 2" }))
+      .toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Collapse feedback candidate 3" }))
+      .toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("does not announce filter departure for collapse and preserves C15 focus recovery for real edits", async () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review state"), {
+      target: { value: "deferred" }
+    });
+    fireEvent.click(candidateFilterButton("Deferred"));
+
+    const collapse = screen.getByRole("button", { name: "Collapse competitor candidate 1" });
+    collapse.focus();
+    fireEvent.click(collapse);
+    expect(screen.getByRole("button", { name: "Expand competitor candidate 1" })).toHaveFocus();
+    expect(screen.getByText("Showing 1 of 1 candidates: Deferred.")).toBeInTheDocument();
+    expect(screen.queryByText(/no longer matches/)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Expand competitor candidate 1" }));
+    const reviewState = screen.getByLabelText("Competitor candidate 1 review state");
+    reviewState.focus();
+    fireEvent.change(reviewState, { target: { value: "excluded" } });
+    const summary = screen.getByText(
+      "Showing 0 of 1 candidates: Deferred. Competitor candidate 1 no longer matches the Deferred filter."
+    );
+    await waitFor(() => expect(summary).toHaveFocus());
+  });
+
+  it("keeps approved counts, blockers, readiness, CSV contents, and row order unchanged while cards are collapsed and hidden", async () => {
+    const onRequestHandoff = vi.fn();
+    render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
+    fillApprovedPair();
+    fireEvent.click(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" }));
+    const baselinePayload = onRequestHandoff.mock.calls[0][0];
+    const [baselineCompetitorCsv, baselineFeedbackCsv] = await Promise.all([
+      readFileText(baselinePayload.competitorFile),
+      readFileText(baselinePayload.feedbackFile)
+    ]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Collapse competitor candidate 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Collapse feedback candidate 1" }));
+    expect(screen.getByText("1 approved competitor; 1 approved feedback.")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Approved candidate mapping blockers")).not.toBeInTheDocument();
+    expect(screen.getByText("Approved mappings are ready for a new Custom Analysis draft."))
+      .toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.click(candidateFilterButton("Candidate"));
+    expect(screen.getByText("Showing 1 of 3 candidates: Candidate.")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Competitor candidate 1 summary" }))
+      .not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Feedback candidate 1 summary" }))
+      .not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" }));
+    expect(onRequestHandoff).toHaveBeenCalledTimes(2);
+    const collapsedPayload = onRequestHandoff.mock.calls[1][0];
+    expect(collapsedPayload.competitorCount).toBe(1);
+    expect(collapsedPayload.feedbackCount).toBe(1);
+    const [collapsedCompetitorCsv, collapsedFeedbackCsv] = await Promise.all([
+      readFileText(collapsedPayload.competitorFile),
+      readFileText(collapsedPayload.feedbackFile)
+    ]);
+    expect(collapsedCompetitorCsv).toBe(baselineCompetitorCsv);
+    expect(collapsedFeedbackCsv).toBe(baselineFeedbackCsv);
+  });
+
   it("renders one accessible shared filter with combined counts, stable summaries, and original card numbers", () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
 
@@ -646,7 +930,7 @@ describe("Manual Intake workspace", () => {
     expect(screen.queryByText(/Created 1 feedback candidate/)).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Competitor candidate 1 review note")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Feedback candidate 1 source label")).not.toBeInTheDocument();
-    expect(screen.getByText("Manual Intake workspace reset. Volatile candidates, batch text, and notes were discarded.")).toBeInTheDocument();
+    expect(screen.getByText("Manual Intake workspace reset. Volatile candidates, batch text, notes, and card density state were discarded.")).toBeInTheDocument();
   });
 
   it("hands off complete approved rows from the full workbench even when the active filter hides them", async () => {

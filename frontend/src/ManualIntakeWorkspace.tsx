@@ -99,87 +99,129 @@ function ReviewStateControl({
 function CompetitorCandidateCard({
   candidate,
   index,
+  isCollapsed,
   onChange,
-  onRemove
+  onRemove,
+  onToggle
 }: {
   candidate: CompetitorMappingCandidate;
   index: number;
+  isCollapsed: boolean;
   onChange: (update: Partial<CompetitorMappingCandidate>) => void;
   onRemove: () => void;
+  onToggle: () => void;
 }) {
   const prefix = `Competitor candidate ${index + 1}`;
+  const detailsId = `${candidate.id}-details`;
   const missingFields = missingCompetitorMappingFields(candidate);
   const approvedAndIncomplete =
     candidate.review_state === "approved_for_mapping" && missingFields.length > 0;
-  return <fieldset className="candidate-card">
+  const primaryLabel = candidate.name.trim() || "Unnamed competitor";
+  return <fieldset className={isCollapsed ? "candidate-card collapsed" : "candidate-card"}>
     <legend>{prefix}</legend>
     <div className="candidate-card-heading"><span className={candidate.review_state === "approved_for_mapping" ? "pill ok" : "pill muted"}>
       {reviewStateLabel(candidate.review_state)}</span>
-      <button type="button" onClick={onRemove}>Remove {prefix.toLowerCase()}</button></div>
-    <div className="candidate-fields">
-      <label><span>Name (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Name")} aria-label={`${prefix} name`} value={candidate.name}
-        onChange={(event) => onChange({ name: event.target.value })} /></label>
-      <label><span>Genre (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Genre")} aria-label={`${prefix} genre`} value={candidate.genre}
-        onChange={(event) => onChange({ genre: event.target.value })} /></label>
-      <label><span>Platforms (required; one value per line)</span><textarea aria-invalid={approvedAndIncomplete && missingFields.includes("Platforms")} aria-label={`${prefix} platforms`} value={candidate.platforms}
-        onChange={(event) => onChange({ platforms: event.target.value })} /></label>
-      <label><span>Positioning (required)</span><textarea aria-invalid={approvedAndIncomplete && missingFields.includes("Positioning")} aria-label={`${prefix} positioning`} value={candidate.positioning}
-        onChange={(event) => onChange({ positioning: event.target.value })} /></label>
-      <label><span>Differentiators (required; one value per line)</span><textarea aria-invalid={approvedAndIncomplete && missingFields.includes("Differentiators")} aria-label={`${prefix} differentiators`} value={candidate.differentiators}
-        onChange={(event) => onChange({ differentiators: event.target.value })} /></label>
-      <label><span>Source label (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Source label")} aria-label={`${prefix} source label`} value={candidate.source_label}
-        onChange={(event) => onChange({ source_label: event.target.value })} /></label>
-      <label><span>Source URL (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Source URL")} aria-label={`${prefix} source URL`} value={candidate.source_url}
-        onChange={(event) => onChange({ source_url: event.target.value })} />
-        <small>Required for competitor mapping metadata. The URL is not fetched or validated.</small></label>
-      <label><span>Source type (optional)</span><input aria-label={`${prefix} source type`} value={candidate.source_type}
-        onChange={(event) => onChange({ source_type: event.target.value })} /></label>
-      <ReviewStateControl prefix={prefix} state={candidate.review_state}
-        onChange={(review_state) => onChange({ review_state })} />
+      <div className="candidate-card-actions">
+        <button aria-controls={detailsId} aria-expanded={!isCollapsed}
+          aria-label={`${isCollapsed ? "Expand" : "Collapse"} ${prefix.toLowerCase()}`}
+          type="button" onClick={onToggle}>{isCollapsed ? "Expand" : "Collapse"}</button>
+        <button type="button" onClick={onRemove}>Remove {prefix.toLowerCase()}</button>
+      </div>
     </div>
-    <p className={approvedAndIncomplete ? "candidate-readiness incomplete" : "candidate-readiness"}>
-      {mappingReadinessMessage(candidate.review_state, missingFields)}
-    </p>
-    <CandidateNotes candidate={candidate} prefix={prefix} onChange={onChange} />
+    {isCollapsed ? <div aria-label={`${prefix} summary`} className="candidate-card-summary" role="group">
+      <strong>{primaryLabel}</strong>
+      <span>Original card: {prefix}</span>
+      <span>Candidate type: Competitor</span>
+      <span>Review state: {reviewStateLabel(candidate.review_state)}</span>
+      <span>Mapping readiness: {mappingReadinessMessage(candidate.review_state, missingFields)}</span>
+    </div> : null}
+    <div className="candidate-card-details" hidden={isCollapsed} id={detailsId}>
+      <div className="candidate-fields">
+        <label><span>Name (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Name")} aria-label={`${prefix} name`} value={candidate.name}
+          onChange={(event) => onChange({ name: event.target.value })} /></label>
+        <label><span>Genre (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Genre")} aria-label={`${prefix} genre`} value={candidate.genre}
+          onChange={(event) => onChange({ genre: event.target.value })} /></label>
+        <label><span>Platforms (required; one value per line)</span><textarea aria-invalid={approvedAndIncomplete && missingFields.includes("Platforms")} aria-label={`${prefix} platforms`} value={candidate.platforms}
+          onChange={(event) => onChange({ platforms: event.target.value })} /></label>
+        <label><span>Positioning (required)</span><textarea aria-invalid={approvedAndIncomplete && missingFields.includes("Positioning")} aria-label={`${prefix} positioning`} value={candidate.positioning}
+          onChange={(event) => onChange({ positioning: event.target.value })} /></label>
+        <label><span>Differentiators (required; one value per line)</span><textarea aria-invalid={approvedAndIncomplete && missingFields.includes("Differentiators")} aria-label={`${prefix} differentiators`} value={candidate.differentiators}
+          onChange={(event) => onChange({ differentiators: event.target.value })} /></label>
+        <label><span>Source label (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Source label")} aria-label={`${prefix} source label`} value={candidate.source_label}
+          onChange={(event) => onChange({ source_label: event.target.value })} /></label>
+        <label><span>Source URL (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Source URL")} aria-label={`${prefix} source URL`} value={candidate.source_url}
+          onChange={(event) => onChange({ source_url: event.target.value })} />
+          <small>Required for competitor mapping metadata. The URL is not fetched or validated.</small></label>
+        <label><span>Source type (optional)</span><input aria-label={`${prefix} source type`} value={candidate.source_type}
+          onChange={(event) => onChange({ source_type: event.target.value })} /></label>
+        <ReviewStateControl prefix={prefix} state={candidate.review_state}
+          onChange={(review_state) => onChange({ review_state })} />
+      </div>
+      <p className={approvedAndIncomplete ? "candidate-readiness incomplete" : "candidate-readiness"}>
+        {mappingReadinessMessage(candidate.review_state, missingFields)}
+      </p>
+      <CandidateNotes candidate={candidate} prefix={prefix} onChange={onChange} />
+    </div>
   </fieldset>;
 }
 
 function FeedbackCandidateCard({
   candidate,
   index,
+  isCollapsed,
   onChange,
-  onRemove
+  onRemove,
+  onToggle
 }: {
   candidate: FeedbackMappingCandidate;
   index: number;
+  isCollapsed: boolean;
   onChange: (update: Partial<FeedbackMappingCandidate>) => void;
   onRemove: () => void;
+  onToggle: () => void;
 }) {
   const prefix = `Feedback candidate ${index + 1}`;
+  const detailsId = `${candidate.id}-details`;
   const missingFields = missingFeedbackMappingFields(candidate);
   const approvedAndIncomplete =
     candidate.review_state === "approved_for_mapping" && missingFields.length > 0;
-  return <fieldset className="candidate-card">
+  const primaryLabel = candidate.source_label.trim() || "Unnamed feedback source";
+  return <fieldset className={isCollapsed ? "candidate-card collapsed" : "candidate-card"}>
     <legend>{prefix}</legend>
     <div className="candidate-card-heading"><span className={candidate.review_state === "approved_for_mapping" ? "pill ok" : "pill muted"}>
       {reviewStateLabel(candidate.review_state)}</span>
-      <button type="button" onClick={onRemove}>Remove {prefix.toLowerCase()}</button></div>
-    <div className="candidate-fields">
-      <label><span>Source label (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Source label")} aria-label={`${prefix} source label`} id={`${candidate.id}-source-label`} value={candidate.source_label}
-        onChange={(event) => onChange({ source_label: event.target.value })} /></label>
-      <label><span>Source URL (optional)</span><input aria-label={`${prefix} source URL`} value={candidate.source_url}
-        onChange={(event) => onChange({ source_url: event.target.value })} /></label>
-      <label><span>Source type (optional)</span><input aria-label={`${prefix} source type`} value={candidate.source_type}
-        onChange={(event) => onChange({ source_type: event.target.value })} /></label>
-      <label className="candidate-wide"><span>Feedback (required)</span><textarea aria-invalid={approvedAndIncomplete && missingFields.includes("Feedback")} aria-label={`${prefix} feedback`} value={candidate.feedback}
-        onChange={(event) => onChange({ feedback: event.target.value })} /></label>
-      <ReviewStateControl prefix={prefix} state={candidate.review_state}
-        onChange={(review_state) => onChange({ review_state })} />
+      <div className="candidate-card-actions">
+        <button aria-controls={detailsId} aria-expanded={!isCollapsed}
+          aria-label={`${isCollapsed ? "Expand" : "Collapse"} ${prefix.toLowerCase()}`}
+          type="button" onClick={onToggle}>{isCollapsed ? "Expand" : "Collapse"}</button>
+        <button type="button" onClick={onRemove}>Remove {prefix.toLowerCase()}</button>
+      </div>
     </div>
-    <p className={approvedAndIncomplete ? "candidate-readiness incomplete" : "candidate-readiness"}>
-      {mappingReadinessMessage(candidate.review_state, missingFields)}
-    </p>
-    <CandidateNotes candidate={candidate} prefix={prefix} onChange={onChange} />
+    {isCollapsed ? <div aria-label={`${prefix} summary`} className="candidate-card-summary" role="group">
+      <strong>{primaryLabel}</strong>
+      <span>Original card: {prefix}</span>
+      <span>Candidate type: Feedback</span>
+      <span>Review state: {reviewStateLabel(candidate.review_state)}</span>
+      <span>Mapping readiness: {mappingReadinessMessage(candidate.review_state, missingFields)}</span>
+    </div> : null}
+    <div className="candidate-card-details" hidden={isCollapsed} id={detailsId}>
+      <div className="candidate-fields">
+        <label><span>Source label (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Source label")} aria-label={`${prefix} source label`} id={`${candidate.id}-source-label`} value={candidate.source_label}
+          onChange={(event) => onChange({ source_label: event.target.value })} /></label>
+        <label><span>Source URL (optional)</span><input aria-label={`${prefix} source URL`} value={candidate.source_url}
+          onChange={(event) => onChange({ source_url: event.target.value })} /></label>
+        <label><span>Source type (optional)</span><input aria-label={`${prefix} source type`} value={candidate.source_type}
+          onChange={(event) => onChange({ source_type: event.target.value })} /></label>
+        <label className="candidate-wide"><span>Feedback (required)</span><textarea aria-invalid={approvedAndIncomplete && missingFields.includes("Feedback")} aria-label={`${prefix} feedback`} value={candidate.feedback}
+          onChange={(event) => onChange({ feedback: event.target.value })} /></label>
+        <ReviewStateControl prefix={prefix} state={candidate.review_state}
+          onChange={(review_state) => onChange({ review_state })} />
+      </div>
+      <p className={approvedAndIncomplete ? "candidate-readiness incomplete" : "candidate-readiness"}>
+        {mappingReadinessMessage(candidate.review_state, missingFields)}
+      </p>
+      <CandidateNotes candidate={candidate} prefix={prefix} onChange={onChange} />
+    </div>
   </fieldset>;
 }
 
@@ -196,6 +238,7 @@ export function ManualIntakeWorkspace({
 }: ManualIntakeWorkspaceProps) {
   const [competitors, setCompetitors] = useState<CompetitorMappingCandidate[]>([]);
   const [feedback, setFeedback] = useState<FeedbackMappingCandidate[]>([]);
+  const [collapsedCandidateIds, setCollapsedCandidateIds] = useState<Set<string>>(() => new Set());
   const [activeFilter, setActiveFilter] = useState<ManualIntakeCandidateFilter>("all");
   const [filterActionMessage, setFilterActionMessage] = useState("");
   const [filterFocusRequest, setFilterFocusRequest] = useState(0);
@@ -258,8 +301,44 @@ export function ManualIntakeWorkspace({
     );
   }
 
+  function setCandidatesCollapsed(ids: string[], collapsed: boolean): void {
+    setCollapsedCandidateIds((current) => {
+      const next = new Set(current);
+      let changed = false;
+      for (const id of ids) {
+        if (collapsed && !next.has(id)) {
+          next.add(id);
+          changed = true;
+        } else if (!collapsed && next.delete(id)) {
+          changed = true;
+        }
+      }
+      return changed ? next : current;
+    });
+  }
+
+  function toggleCandidate(id: string): void {
+    setCollapsedCandidateIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function removeCompetitorCandidate(id: string): void {
+    setCompetitors((current) => current.filter((candidate) => candidate.id !== id));
+    setCandidatesCollapsed([id], false);
+  }
+
+  function removeFeedbackCandidate(id: string): void {
+    setFeedback((current) => current.filter((candidate) => candidate.id !== id));
+    setCandidatesCollapsed([id], false);
+  }
+
   function addCompetitorCandidate(): void {
     const candidate = createCompetitorCandidate(`competitor-${++nextCompetitorId.current}`);
+    setCandidatesCollapsed([candidate.id], false);
     setCompetitors((current) => [...current, candidate]);
     setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
     if (competitorCandidateMatchesFilter(candidate, activeFilter)) {
@@ -271,6 +350,7 @@ export function ManualIntakeWorkspace({
 
   function addFeedbackCandidate(): void {
     const candidate = createFeedbackCandidate(`feedback-${++nextFeedbackId.current}`);
+    setCandidatesCollapsed([candidate.id], false);
     setFeedback((current) => [...current, candidate]);
     setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
     if (feedbackCandidateMatchesFilter(candidate, activeFilter)) {
@@ -296,6 +376,7 @@ export function ManualIntakeWorkspace({
       feedback: record.feedback
     }));
     nextFeedbackId.current += candidates.length;
+    setCandidatesCollapsed(candidates.map((candidate) => candidate.id), false);
     setFeedback((current) => [...current, ...candidates]);
     setBatchText("");
     setBatchErrors([]);
@@ -354,11 +435,11 @@ export function ManualIntakeWorkspace({
     onRequestHandoff(files);
   }
   function resetWorkspace(): void {
-    setCompetitors([]); setFeedback([]);
+    setCompetitors([]); setFeedback([]); setCollapsedCandidateIds(new Set<string>());
     setActiveFilter("all"); setFilterActionMessage(""); setFilterFocusRequest(0);
     setBatchText(""); setBatchErrors([]); setBatchStatusMessage(""); setBatchFocusTarget(null);
     nextCompetitorId.current = 0; nextFeedbackId.current = 0;
-    setStatusMessage("Manual Intake workspace reset. Volatile candidates, batch text, and notes were discarded.");
+    setStatusMessage("Manual Intake workspace reset. Volatile candidates, batch text, notes, and card density state were discarded.");
   }
 
   const handoffReason = handoffDisabled ? handoffDisabledReason
@@ -402,10 +483,22 @@ export function ManualIntakeWorkspace({
           <span className="pill muted">{visibleCompetitors.length} of {competitors.length}</span></div>
         <p className="mapping-requirements"><strong>Required mapping fields:</strong> Name, Genre, Platforms, Positioning, Differentiators, Source label, and Source URL. <strong>Optional:</strong> Source type.</p>
         <button className="primary-button" type="button" onClick={addCompetitorCandidate}>Add competitor candidate</button>
+        <div aria-label="Competitor card density controls" className="candidate-density-actions" role="group">
+          <button aria-label="Collapse visible competitor cards" disabled={visibleCompetitors.length === 0}
+            type="button" onClick={() => setCandidatesCollapsed(
+              visibleCompetitors.map(({ candidate }) => candidate.id), true
+            )}>Collapse visible cards</button>
+          <button aria-label="Expand visible competitor cards" disabled={visibleCompetitors.length === 0}
+            type="button" onClick={() => setCandidatesCollapsed(
+              visibleCompetitors.map(({ candidate }) => candidate.id), false
+            )}>Expand visible cards</button>
+        </div>
         <div className="candidate-list">{visibleCompetitors.length ? visibleCompetitors.map(({ candidate, index }) =>
-          <CompetitorCandidateCard candidate={candidate} index={index} key={candidate.id}
+          <CompetitorCandidateCard candidate={candidate} index={index}
+            isCollapsed={collapsedCandidateIds.has(candidate.id)} key={candidate.id}
             onChange={(update) => updateCompetitor(candidate.id, update)}
-            onRemove={() => setCompetitors((current) => current.filter((item) => item.id !== candidate.id))} />
+            onRemove={() => removeCompetitorCandidate(candidate.id)}
+            onToggle={() => toggleCandidate(candidate.id)} />
         ) : competitors.length ? <p className="candidate-filter-empty">No competitor candidates match the current filter.</p> : null}</div>
       </section>
       <section aria-labelledby="feedback-candidates-heading" className="panel">
@@ -429,10 +522,22 @@ export function ManualIntakeWorkspace({
           <p aria-live="polite" className="workflow-status" role="status">{batchStatusMessage}</p>
         </section>
         <button className="primary-button" type="button" onClick={addFeedbackCandidate}>Add feedback candidate</button>
+        <div aria-label="Feedback card density controls" className="candidate-density-actions" role="group">
+          <button aria-label="Collapse visible feedback cards" disabled={visibleFeedback.length === 0}
+            type="button" onClick={() => setCandidatesCollapsed(
+              visibleFeedback.map(({ candidate }) => candidate.id), true
+            )}>Collapse visible cards</button>
+          <button aria-label="Expand visible feedback cards" disabled={visibleFeedback.length === 0}
+            type="button" onClick={() => setCandidatesCollapsed(
+              visibleFeedback.map(({ candidate }) => candidate.id), false
+            )}>Expand visible cards</button>
+        </div>
         <div className="candidate-list">{visibleFeedback.length ? visibleFeedback.map(({ candidate, index }) =>
-          <FeedbackCandidateCard candidate={candidate} index={index} key={candidate.id}
+          <FeedbackCandidateCard candidate={candidate} index={index}
+            isCollapsed={collapsedCandidateIds.has(candidate.id)} key={candidate.id}
             onChange={(update) => updateFeedback(candidate.id, update)}
-            onRemove={() => setFeedback((current) => current.filter((item) => item.id !== candidate.id))} />
+            onRemove={() => removeFeedbackCandidate(candidate.id)}
+            onToggle={() => toggleCandidate(candidate.id)} />
         ) : feedback.length ? <p className="candidate-filter-empty">No player-feedback candidates match the current filter.</p> : null}</div>
       </section>
     </div>

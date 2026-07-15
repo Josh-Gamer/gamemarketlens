@@ -285,8 +285,9 @@ top-level modes:
 - Custom Analysis fresh-file preview/run, staleness, downloads, reset, and
   explicit completed-run metadata save;
 - Manual Intake volatile competitor/feedback mapping candidates, explicit human
-  review states, one shared count-bearing presentation filter, and approved-only
-  handoff as fresh in-memory CSV Files;
+  review states, one shared count-bearing presentation filter, per-card and
+  visible-only section card-density controls, and approved-only handoff as fresh
+  in-memory CSV Files;
 - Project Records refresh/list/show/delete for display-safe local metadata;
 - safe context, reference labels/metadata, completed-run metadata, and C5 review
   metadata with an older-record not-stored fallback;
@@ -528,6 +529,35 @@ implementation commit.
 - this compact correction is docs/status-only; its own final pushed `main` SHA
   must be resolved from GitHub rather than recursively recorded here.
 
+### Phase 4C-C16 — Manual Intake Card Density Controls current-worktree status
+
+Phase 4C-C16 is implemented and verified only in the current detached worktree
+based on pushed `main` `0f713292d8c2f493ba6fa73fe08bc0f98781d5fe`. It has
+not been placed on a branch, committed, merged, or pushed.
+
+- adds accessible per-card Collapse/Expand buttons and compact summaries with the
+  original card number, candidate type, identifying label, review state, and
+  unchanged C14 mapping readiness;
+- adds separate competitor and feedback Collapse/Expand visible-card controls
+  that affect only rows shown by the active C15 filter;
+- owns collapse state as an ID-keyed, process-memory-only `Set<string>` in Manual
+  Intake; add and batch rows start expanded, remove clears the matching entry,
+  and reset clears all density state;
+- preserves candidate values, analyst notes, review decisions, original numbering,
+  C15 filter counts/focus recovery, readiness/blockers, CSV order, and full-array
+  approved-only handoff;
+- verification passed with 18 focused Manual Intake tests, 124 full frontend
+  tests, frontend typecheck/build, Ruff format/lint, mypy over 37 source files,
+  318 Python tests, and Connected Chrome acceptance on FastAPI
+  `127.0.0.1:8011` plus Vite `127.0.0.1:5173`; no browser console warnings or
+  errors were observed, and no persistence, metadata save, download, Save As,
+  or native file-picker action was performed;
+- keeps exactly nine API operations, public schema `3c.3`, deterministic mock
+  default, optional OpenAI competitor-summary-only behavior, and accepted
+  backend-normalized current-run `cmp-*` / `fb-*` evidence;
+- adds no backend/API, storage, persistence, schema, provider, analyzer, evidence,
+  report/export, dependency, tag, or GitHub Release change.
+
 Known tag anchors:
 
 | Tag | Peeled target |
@@ -648,13 +678,17 @@ It adds guidance only and changes no field requirement or C13 batch behavior.
 Phase 4C-C15 — Manual Intake Review-State Filtering is complete, fast-forward
 merged, and first-pushed. It adds only the shared presentation filter, combined
 counts, stable summary/focus recovery, filtered empty states, hidden-new-row
-messaging, and full-array readiness/handoff described above. No Phase 4C-C16 or
-subsequent runtime slice is approved. Additional filtering, collapse, search,
-sorting, bulk action, competitor batch entry, file import, automatic approval,
-candidate persistence, browser or backend candidate storage, durable snapshot/
-history, connector, tenth API operation, backend/API expansion, schema,
-provider, analyzer, evidence, deployment, tag, and GitHub Release work remain
-unapproved.
+messaging, and full-array readiness/handoff described above.
+
+Phase 4C-C16 — Manual Intake Card Density Controls is implemented and verified
+only in the current detached worktree. It adds frontend-only, presentation-only
+volatile density controls and has not been placed on a branch, committed, merged,
+or pushed. No Phase 4C-C17 or subsequent runtime slice is approved. Additional
+filtering, search, sorting, bulk review action, competitor batch entry, file
+import, automatic approval, candidate persistence, browser or backend candidate
+storage, durable snapshot/history, connector, tenth API operation, backend/API
+expansion, schema, provider, analyzer, evidence, deployment, tag, and GitHub
+Release work remain unapproved.
 
 ## History
 
