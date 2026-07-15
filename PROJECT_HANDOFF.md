@@ -14,7 +14,7 @@ Baseline used to prepare this handoff:
 `be2f2fa127396f3f066c7fc20cb70ccc4b30b232`
 
 Latest docs/governance implementation:
-`30117e96e9293464c4462b6766569bda84519013` (Phase 4C-D2)
+`0ce953ce82e63d127c5a8288f2b77dc4150e513e` (Phase 4C-D3)
 
 Last runtime implementation:
 `be2f2fa127396f3f066c7fc20cb70ccc4b30b232` (Phase 4C-C15 — Manual Intake Review-State Filtering)
@@ -90,6 +90,32 @@ competitor-summary-only behavior, provider/analyzer/evidence/storage contracts,
 and the historical `v0.5-portfolio-demo` target remain unchanged. No tag or
 GitHub Release was created. The final status-maintenance commit SHA is reported
 in the completion response rather than self-recorded here.
+
+### Phase 4C-D3 pushed status
+
+Phase 4C-D3 — Repository Line-Ending and Codex Worktree Governance is
+complete. Implementation commit `0ce953ce82e63d127c5a8288f2b77dc4150e513e`
+established repository LF normalization and Windows Codex exact-edit and
+worktree governance, was fast-forward merged into `main`, and was pushed to
+`origin/main`.
+
+`git add --renormalize .` was a no-op because index blobs were already LF; it
+created no second implementation commit. The remaining 140 status-only `.M`
+entries came from stale file-size/stat metadata after the approved CRLF-to-LF
+working-tree conversion: all 140 filtered and raw tracked hashes matched the
+index. A guarded alternate-index `git add -u -- .` and the single authorized
+real-index `git add -u -- .` preserved the exact tree, blob OIDs, paths, modes,
+stage map, binary hashes, and empty semantic diff while revalidating tracked
+files and stat metadata and clearing status.
+
+Ruff format/lint, mypy over 37 source files, 318 Python tests, frontend
+typecheck, 119 frontend tests across nine files, production build, EOL
+classification, full-diff review, and diff checks passed. Browser smoke was
+intentionally omitted because this governance slice changed no runtime
+behavior. Public schema `3c.3`, mock-default and optional OpenAI
+competitor-summary-only behavior, provider/analyzer/evidence/storage
+contracts, and the historical `v0.5-portfolio-demo` target remain unchanged.
+No tag or GitHub Release was created.
 
 ### Phase 4C-C12 — React Ephemeral Manual Mapping Workbench pushed status
 
@@ -595,10 +621,11 @@ not runtime approval:
 
 ## Current approval state and next decision
 
-Phase 4C-D0, Phase 4C-D1, and the Phase 4C-D2 implementation are complete
-and pushed. D2 adds the React reviewer asset and release-readiness proof without
-changing runtime behavior or contracts. A future v0.6 tag or GitHub Release
-still requires separate authorization naming the exact final pushed target.
+Phase 4C-D0 through Phase 4C-D3 are complete and pushed. D2 adds the React
+reviewer asset and release-readiness proof. D3 establishes repository LF
+normalization and Codex worktree governance without changing runtime behavior
+or contracts. A future v0.6 tag or GitHub Release still requires separate
+authorization naming the exact final pushed target.
 
 Phase 4C-C11A, Phase 4C-C11B, and Phase 4C-C11C are complete and pushed.
 C11B adds an explicit display-safe context handoff into a reset, editable Custom
