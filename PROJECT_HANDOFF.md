@@ -11,13 +11,13 @@ Authoritative repository state must be resolved directly from GitHub pushed
 repository files at that SHA as the source of truth.
 
 Baseline used to prepare this handoff:
-`77633b73d14004b5cfaa4b1ddc2897d8343a3fc2`
+`be2f2fa127396f3f066c7fc20cb70ccc4b30b232`
 
 Latest docs/governance implementation:
 `30117e96e9293464c4462b6766569bda84519013` (Phase 4C-D2)
 
 Last runtime implementation:
-`873ae5d59bc63a0b7014f117d0152d57a104a321` (Phase 4C-C14 — Manual Intake Mapping Readiness Guidance)
+`be2f2fa127396f3f066c7fc20cb70ccc4b30b232` (Phase 4C-C15 — Manual Intake Review-State Filtering)
 
 Canonical Phase 4C-C11C and Phase 4C-C12 milestone numbering is present on
 pushed `main`.
@@ -426,7 +426,7 @@ material implementation:
 
 ### Phase 4C-C14 — Manual Intake Mapping Readiness Guidance pushed status
 
-Phase 4C-C14 is the latest pushed material implementation and is complete.
+Phase 4C-C14 is complete and pushed.
 Implementation commit `873ae5d59bc63a0b7014f117d0152d57a104a321`
 (`feat: add manual intake mapping readiness guidance`) has sole parent
 `a49e02a89bae4636aefdc75a25e8fb01b519a4fc`. It was fast-forward merged into
@@ -461,32 +461,46 @@ implementation commit.
   report/export, deployment, tag, or Release behavior;
 - no tag or GitHub Release action occurred.
 
-### Phase 4C-C15 — Manual Intake Review-State Filtering current worktree status
+### Phase 4C-C15 — Manual Intake Review-State Filtering pushed status
 
-The current approved frontend-only implementation adds one shared count-bearing
-presentation filter across both candidate types, keeps original candidate
-numbers, derives Approved with blockers from existing completeness rules, and
-keeps readiness and handoff on the full underlying arrays. Filter-triggered card
-removal and hidden Candidate creation move focus to the stable live summary.
+Phase 4C-C15 is the latest pushed material implementation and is complete.
+Implementation commit `be2f2fa127396f3f066c7fc20cb70ccc4b30b232`
+(`feat: add manual intake review-state filtering`) has sole parent
+`77633b73d14004b5cfaa4b1ddc2897d8343a3fc2`. It was fast-forward merged into
+`main` as `77633b7..be2f2fa`; the first push completed as
+`77633b7..be2f2fa  main -> main`. Immediately afterward, local `main`, local
+`origin/main`, `git ls-remote`, and GitHub `main` all resolved to the
+implementation commit.
 
-Verification passed with 34 focused Manual Intake tests, 119 full frontend tests,
-TypeScript typecheck, production build, Ruff format/lint, mypy over 37 source
-files, 318 Python tests, and diff checks. Connected Chrome acceptance used FastAPI
-on `127.0.0.1:8011` and Vite on `127.0.0.1:5173`; it covered four competitor
-candidates, an initial 12-row feedback batch, mixed counts and filters, original
-numbering, final-blocker focus recovery, hidden single/batch Candidate creation,
-full-array handoff, Custom reset, fresh Preview, and successful deterministic mock
-Run. No download, Save As, project save, or persistence action was performed.
-
-The slice keeps exactly nine API operations, storage manifest/run versions `1` /
-`1`, public schema `3c.3`, mock-default behavior, optional OpenAI
-competitor-summary-only scope, and existing provider/analyzer/report/evidence
-boundaries. Accepted evidence remains backend-normalized current-run `cmp-*` /
-`fb-*`; candidates, review/filter state, notes, readiness guidance, and Preview
-facts remain volatile non-evidence and are not analysis input. No merge, push,
-tag, GitHub Release, or status-maintenance commit action occurred in this slice.
-
-C15 currently exists only in the local feature-branch implementation commit.
+- adds one shared Manual Intake review-state filter over competitor and feedback
+  cards: All, Candidate, Approved for mapping, Approved with blockers, Deferred,
+  and Excluded;
+- keeps Approved with blockers as a derived presentation view rather than a
+  fifth review state, with combined counts, visible-of-total section counts,
+  stable original candidate numbering, filtered empty states, and hidden-new-
+  Candidate guidance;
+- moves focus to the stable filter summary when a card leaves the active filter
+  and keeps readiness, blockers, and approved-only CSV handoff on the complete
+  underlying arrays regardless of current visibility;
+- inherited C15 implementation verification covers 34 focused frontend tests,
+  119 full frontend tests, frontend typecheck, production build, Ruff format/
+  lint, mypy over 37 source files, 318 Python tests, diff checks, and Connected
+  Chrome acceptance with FastAPI on `127.0.0.1:8011` and Vite on
+  `127.0.0.1:5173`; these runtime gates were not rerun solely for this
+  pointer-only follow-through;
+- keeps exactly nine API operations, storage manifest/run versions `1` / `1`,
+  public schema `3c.3`, mock-default behavior, optional OpenAI
+  competitor-summary-only behavior, and unchanged provider/analyzer/report/
+  export/storage boundaries;
+- accepted evidence remains backend-normalized current-run `cmp-*` / `fb-*`;
+  filters, candidates, notes, readiness guidance, and Preview facts remain
+  volatile non-evidence and not analysis input;
+- adds no browser/candidate persistence, raw-input or generated-snapshot
+  retention, endpoint, storage, provider, analyzer, evidence, report/export,
+  schema, tag, or Release change;
+- no tag or GitHub Release action occurred;
+- this compact correction is docs/status-only; its own final pushed `main` SHA
+  must be resolved from GitHub rather than recursively recorded here.
 
 Known tag anchors:
 
@@ -604,15 +618,16 @@ creation while preserving explicit human approval and Preview-before-Run.
 Phase 4C-C14 — Manual Intake Mapping Readiness Guidance is complete and pushed.
 It adds guidance only and changes no field requirement or C13 batch behavior.
 
-Phase 4C-C15 — Manual Intake Review-State Filtering is the current approved
-frontend-only slice and is implemented in this worktree. It adds only the shared
-presentation filter, combined counts, stable summary/focus recovery, filtered
-empty states, and hidden-new-row messaging described above. No Phase 4C-C16 or
-subsequent runtime slice is approved. Competitor batch entry, file import,
-automatic or bulk approval, candidate persistence, browser or backend candidate
-storage, durable snapshot/history, connector, tenth API operation, backend/API
-expansion, schema, provider, analyzer, evidence, deployment, tag, and GitHub
-Release work remain unapproved.
+Phase 4C-C15 — Manual Intake Review-State Filtering is complete, fast-forward
+merged, and first-pushed. It adds only the shared presentation filter, combined
+counts, stable summary/focus recovery, filtered empty states, hidden-new-row
+messaging, and full-array readiness/handoff described above. No Phase 4C-C16 or
+subsequent runtime slice is approved. Additional filtering, collapse, search,
+sorting, bulk action, competitor batch entry, file import, automatic approval,
+candidate persistence, browser or backend candidate storage, durable snapshot/
+history, connector, tenth API operation, backend/API expansion, schema,
+provider, analyzer, evidence, deployment, tag, and GitHub Release work remain
+unapproved.
 
 ## History
 
