@@ -11,9 +11,9 @@ Authoritative repository state must be resolved directly from GitHub pushed
 repository files at that SHA as the source of truth.
 
 Baseline used to prepare this handoff:
-`86ba9fd858d4c56a6af6e7f1082ec575d20cdf2d`
+`aa19b6b01d3a229a5656d9fcc6aef44ae5fbc2c6`
 
-Latest docs/governance implementation:
+Latest pushed docs/governance implementation before Phase 4C-D4:
 `0ce953ce82e63d127c5a8288f2b77dc4150e513e` (Phase 4C-D3)
 
 Last runtime implementation:
@@ -87,9 +87,13 @@ mock mode, screenshot privacy/visual review, Ruff format/lint, mypy, 271 Python
 tests, frontend typecheck, 63 frontend tests, production build, and diff checks
 passed. Runtime behavior, public schema `3c.3`, mock-default and optional OpenAI
 competitor-summary-only behavior, provider/analyzer/evidence/storage contracts,
-and the historical `v0.5-portfolio-demo` target remain unchanged. No tag or
-GitHub Release was created. The final status-maintenance commit SHA is reported
-in the completion response rather than self-recorded here.
+and the historical `v0.5-portfolio-demo` target remained unchanged. The D2
+implementation itself created no tag or GitHub Release. A later, separately
+authorized release action created the annotated `v0.6-local-workspace` tag and
+GitHub Release `v0.6 — Local Analysis Workspace`, both anchored at
+`c2b5c7c3293324b69b8ee983b43271b87d8f45b7` (`docs: record Phase 4C-D2
+delivery`). The final status-maintenance commit SHA is reported in the completion
+response rather than self-recorded here.
 
 ### Phase 4C-D3 pushed status
 
@@ -116,6 +120,36 @@ behavior. Public schema `3c.3`, mock-default and optional OpenAI
 competitor-summary-only behavior, provider/analyzer/evidence/storage
 contracts, and the historical `v0.5-portfolio-demo` target remain unchanged.
 No tag or GitHub Release was created.
+
+### Phase 4C-D4 — Release History and Anchor Reconciliation current-worktree status
+
+Phase 4C-D4 is implemented and documentation-verified in the current D4
+worktree based on pushed `main`
+`aa19b6b01d3a229a5656d9fcc6aef44ae5fbc2c6`. It has not yet been
+fast-forward merged or pushed.
+
+Direct GitHub and remote-ref verification confirms that the existing Release
+`v0.6 — Local Analysis Workspace` uses the annotated tag
+`v0.6-local-workspace`, tag object
+`bcb75b91980df63ec89f3ee7c669626cd379ad5f`, and peeled target
+`c2b5c7c3293324b69b8ee983b43271b87d8f45b7` (`docs: record Phase 4C-D2
+delivery`). D2 was the release-readiness implementation and created no tag or
+Release itself; the tag and Release were created by a later separate action.
+Pushed `main` is 17 commits ahead of that target and adds the saved-context
+handoff, completed-run metadata save and ninth operation, the C12-C16 Manual
+Intake sequence, and D3 repository governance.
+
+This reconciliation changes only `PROJECT_HANDOFF.md`, `README.md`, and
+`docs/history/milestone_history.md`. Release/tag, Markdown structure, links,
+tables, SHA, stale-wording, encoding, EOL, complete-diff, and Git checks passed.
+Ruff, mypy, pytest, frontend typecheck/tests/build, and browser acceptance were
+intentionally omitted because this is a pure Markdown governance slice with no
+runtime, tests, dependencies, configuration, data, assets, command, report, or
+export change.
+
+No tag or GitHub Release was created, edited, deleted, moved, overwritten, or
+rebuilt. `v0.5-portfolio-demo` and `v0.6-local-workspace` retain their verified
+targets. No v0.7 or new GitHub Release is approved.
 
 ### Phase 4C-C12 — React Ephemeral Manual Mapping Workbench pushed status
 
@@ -581,9 +615,16 @@ Known tag anchors:
 | `v0.3-openai-provider` | `da027aa66e76ddd9d92c2784ca259ff6ab821b96` |
 | `v0.4-opportunities-risks` | `886fa413717bf91669f968a94a0e4e5fc0edee5d` |
 | `v0.5-portfolio-demo` | `cadd587c563d4c0af7eabece190b13a1dcdec899` |
+| `v0.6-local-workspace` | `c2b5c7c3293324b69b8ee983b43271b87d8f45b7` |
 
-`v0.5-portfolio-demo` is a historical Phase 2 portfolio release and does not
-contain Phase 4C or C10B.
+`v0.5-portfolio-demo` is the historical Phase 2 portfolio release and does not
+contain Phase 4C or C10B. `v0.6-local-workspace` is the existing Local Analysis
+Workspace Release checkpoint, not a future candidate. Its target includes the
+D2-era Streamlit, CLI, local FastAPI, React Examples and Custom Analysis, and
+metadata-only Project Records workspace under schema `3c.3` and mock-default
+behavior, without raw-input or generated-snapshot retention. Current pushed
+`main` is later than both Release anchors and is the authority for present
+capabilities.
 
 Verification must follow the mandatory Windows widened-execution policy in
 [AGENTS.md](AGENTS.md).
@@ -665,11 +706,15 @@ not runtime approval:
 
 ## Current approval state and next decision
 
-Phase 4C-D0 through Phase 4C-D3 are complete and pushed. D2 adds the React
-reviewer asset and release-readiness proof. D3 establishes repository LF
-normalization and Codex worktree governance without changing runtime behavior
-or contracts. A future v0.6 tag or GitHub Release still requires separate
-authorization naming the exact final pushed target.
+Phase 4C-D0 through Phase 4C-D3 are complete and pushed. D2 added the React
+reviewer asset and release-readiness proof without itself creating a tag or
+Release; a later separate action created the existing `v0.6-local-workspace`
+tag and `v0.6 — Local Analysis Workspace` GitHub Release at the D2 delivery
+target. D3 establishes repository LF normalization and Codex worktree governance
+without changing runtime behavior or contracts. D4 is implemented and verified
+in the current worktree but is not yet merged or pushed. The existing v0.6 tag
+and Release are not approved for movement, overwrite, deletion, or rebuilding,
+and no v0.7 or new GitHub Release is approved.
 
 Phase 4C-C11A, Phase 4C-C11B, and Phase 4C-C11C are complete and pushed.
 C11B adds an explicit display-safe context handoff into a reset, editable Custom
@@ -697,13 +742,14 @@ messaging, and full-array readiness/handoff described above.
 Phase 4C-C16 — Manual Intake Card Density Controls is complete, fast-forward
 merged, and pushed. It adds only frontend presentation density controls with
 volatile ID-keyed state while preserving C13/C14/C15 mapping, readiness, filter,
-and full-array handoff semantics. No Phase 4C-C17, Phase 4C-D4, v0.6 tag, GitHub
-Release, or subsequent runtime slice is approved. Additional filtering, search,
-sorting, bulk review action, competitor batch entry, file import, automatic
-approval, candidate persistence, browser or backend candidate storage, durable
-snapshot/history, connector, tenth API operation, backend/API expansion, schema,
-provider, analyzer, evidence, deployment, tag, and GitHub Release work remain
-unapproved.
+and full-array handoff semantics. No Phase 4C-C17 or subsequent runtime slice is
+approved. D4 is limited to this release-history reconciliation; it does not
+approve v0.7, a new GitHub Release, or any change to existing tags or Releases.
+Additional filtering, search, sorting, bulk review action, competitor batch entry,
+file import, automatic approval, candidate persistence, browser or backend
+candidate storage, durable snapshot/history, connector, tenth API operation,
+backend/API expansion, schema, provider, analyzer, evidence, deployment, new tag,
+and GitHub Release work remain unapproved.
 
 ## History
 

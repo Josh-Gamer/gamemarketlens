@@ -517,6 +517,13 @@ retention, deployment, or production infrastructure. Planning documents capture
 decision boundaries and future questions; they are not current runtime
 capability, implemented behavior, or blanket approval.
 
-`v0.5-portfolio-demo` is the historical Phase 2 portfolio release. It does
-not contain Phase 4C, the local-only FastAPI delivery wrapper, the React
-Examples and Custom Analysis workspace, or C10B.
+## Release checkpoints
+
+`v0.5-portfolio-demo` is the historical Phase 2 portfolio release.
+`v0.6-local-workspace` is the later Local Analysis Workspace Release, anchored
+at `c2b5c7c3293324b69b8ee983b43271b87d8f45b7` (`docs: record Phase 4C-D2
+delivery`). It checkpoints the D2-era Streamlit, CLI, local FastAPI, React
+Examples and Custom Analysis, and metadata-only Project Records workspace.
+Current `main` is the authority for present capabilities and adds post-v0.6
+saved-context continuity, completed-run metadata save, the ninth API operation,
+the C12-C16 Manual Intake sequence, and repository worktree/EOL governance.
