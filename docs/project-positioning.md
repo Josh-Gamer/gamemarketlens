@@ -28,14 +28,20 @@ draft. Phase 4C-C13 addresses repetitive bounded feedback entry with explicit
 tab-separated textarea text, atomic validation, a 50-record maximum, and
 unapproved Candidate defaults. Phase 4C-C14 adds exact, non-scoring per-card
 missing-field guidance plus aggregate approved-row blockers by original card
-number. Field requirements and batch behavior are unchanged, and mapping approval
-controls CSV inclusion rather than evidence acceptance. Manual Intake requires
-explicit human approval, creates fresh in-memory CSV Files from entered structured
-text, and still requires a fresh Preview before Run. It performs no backend call
-from the batch panel, connector, URL-fetch, scoring, automatic promotion, or
-persistence behavior. Candidate state, notes, and readiness guidance remain
-volatile. The backend remains ingestion, evidence, analysis, and startup-configured
-project-root authority. React cannot edit arbitrary records, recover saved
+number. Phase 4C-C15 adds one shared, count-bearing presentation filter across
+competitor and feedback candidates while preserving original card numbering.
+Its Approved with blockers view is a derived subset of incomplete Approved for
+mapping rows, not a new review state, score, evidence category, or API field.
+Filtering never changes the underlying candidates, readiness, or approved-only
+handoff. Field requirements and batch behavior are unchanged, and mapping
+approval controls CSV inclusion rather than evidence acceptance. Manual Intake
+requires explicit human approval, creates fresh in-memory CSV Files from entered
+structured text, and still requires a fresh Preview before Run. It performs no
+backend call from the batch panel, connector, URL-fetch, scoring, automatic
+promotion, or persistence behavior. Candidate state, notes, readiness guidance,
+and filter state remain volatile. The backend remains ingestion, evidence,
+analysis, and startup-configured project-root authority. React cannot edit
+arbitrary records, recover saved
 files/outputs, run automatically from saved metadata, expose paths, or retain raw
 inputs/generated snapshots.
 

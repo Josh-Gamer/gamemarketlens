@@ -11,7 +11,7 @@ Authoritative repository state must be resolved directly from GitHub pushed
 repository files at that SHA as the source of truth.
 
 Baseline used to prepare this handoff:
-`873ae5d59bc63a0b7014f117d0152d57a104a321`
+`77633b73d14004b5cfaa4b1ddc2897d8343a3fc2`
 
 Latest docs/governance implementation:
 `30117e96e9293464c4462b6766569bda84519013` (Phase 4C-D2)
@@ -259,7 +259,8 @@ top-level modes:
 - Custom Analysis fresh-file preview/run, staleness, downloads, reset, and
   explicit completed-run metadata save;
 - Manual Intake volatile competitor/feedback mapping candidates, explicit human
-  review states, and approved-only handoff as fresh in-memory CSV Files;
+  review states, one shared count-bearing presentation filter, and approved-only
+  handoff as fresh in-memory CSV Files;
 - Project Records refresh/list/show/delete for display-safe local metadata;
 - safe context, reference labels/metadata, completed-run metadata, and C5 review
   metadata with an older-record not-stored fallback;
@@ -278,6 +279,12 @@ process memory. Phase 4C-C13 adds explicit textarea-based feedback batch entry
 in `<source label><TAB><feedback>` format. Its pure frontend
 parser preserves order and duplicates, validates the complete batch atomically,
 accepts at most 50 non-empty records, and creates only unapproved Candidate rows.
+Phase 4C-C15 adds one shared All/Candidate/Approved for mapping/Approved with
+blockers/Deferred/Excluded presentation filter across both candidate arrays.
+Counts are combined; original candidate numbers remain stable; Approved with
+blockers is derived only from incomplete Approved for mapping rows and is not a
+fifth review state. Filtered rendering and hidden-new-row announcements do not
+mutate candidate values, review decisions, readiness, blockers, or handoff input.
 The panel performs no backend request or persistence and does not preview or run
 automatically. Only complete rows later approved for mapping enter deterministic
 `competitors.csv` and `player_feedback.csv` Files; notes and other review states
@@ -454,9 +461,32 @@ implementation commit.
   report/export, deployment, tag, or Release behavior;
 - no tag or GitHub Release action occurred.
 
-The final status-maintenance commit SHA is reported in the completion response
-and must be resolved from GitHub in the next session rather than self-recorded
-inside its own commit.
+### Phase 4C-C15 — Manual Intake Review-State Filtering current worktree status
+
+The current approved frontend-only implementation adds one shared count-bearing
+presentation filter across both candidate types, keeps original candidate
+numbers, derives Approved with blockers from existing completeness rules, and
+keeps readiness and handoff on the full underlying arrays. Filter-triggered card
+removal and hidden Candidate creation move focus to the stable live summary.
+
+Verification passed with 34 focused Manual Intake tests, 119 full frontend tests,
+TypeScript typecheck, production build, Ruff format/lint, mypy over 37 source
+files, 318 Python tests, and diff checks. Connected Chrome acceptance used FastAPI
+on `127.0.0.1:8011` and Vite on `127.0.0.1:5173`; it covered four competitor
+candidates, an initial 12-row feedback batch, mixed counts and filters, original
+numbering, final-blocker focus recovery, hidden single/batch Candidate creation,
+full-array handoff, Custom reset, fresh Preview, and successful deterministic mock
+Run. No download, Save As, project save, or persistence action was performed.
+
+The slice keeps exactly nine API operations, storage manifest/run versions `1` /
+`1`, public schema `3c.3`, mock-default behavior, optional OpenAI
+competitor-summary-only scope, and existing provider/analyzer/report/evidence
+boundaries. Accepted evidence remains backend-normalized current-run `cmp-*` /
+`fb-*`; candidates, review/filter state, notes, readiness guidance, and Preview
+facts remain volatile non-evidence and are not analysis input. No merge, push,
+tag, GitHub Release, or status-maintenance commit action occurred in this slice.
+
+C15 currently exists only in the local feature-branch implementation commit.
 
 Known tag anchors:
 
@@ -572,12 +602,17 @@ adds only bounded atomic feedback batch parsing and unapproved Candidate row
 creation while preserving explicit human approval and Preview-before-Run.
 
 Phase 4C-C14 — Manual Intake Mapping Readiness Guidance is complete and pushed.
-It adds guidance only and changes no field requirement or C13 batch behavior. No
-Phase 4C-C15 or subsequent runtime slice is approved. Competitor batch entry,
-file import, automatic or bulk approval, candidate persistence, browser or
-backend candidate storage, durable snapshot/history, connector, tenth API
-operation, backend/API expansion, schema, provider, analyzer, evidence,
-deployment, tag, and GitHub Release work remain unapproved.
+It adds guidance only and changes no field requirement or C13 batch behavior.
+
+Phase 4C-C15 — Manual Intake Review-State Filtering is the current approved
+frontend-only slice and is implemented in this worktree. It adds only the shared
+presentation filter, combined counts, stable summary/focus recovery, filtered
+empty states, and hidden-new-row messaging described above. No Phase 4C-C16 or
+subsequent runtime slice is approved. Competitor batch entry, file import,
+automatic or bulk approval, candidate persistence, browser or backend candidate
+storage, durable snapshot/history, connector, tenth API operation, backend/API
+expansion, schema, provider, analyzer, evidence, deployment, tag, and GitHub
+Release work remain unapproved.
 
 ## History
 

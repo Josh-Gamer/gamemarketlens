@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  MANUAL_INTAKE_FILTER_OPTIONS,
   MAX_FEEDBACK_BATCH_RECORDS,
   buildManualIntakeFiles,
+  competitorCandidateMatchesFilter,
   createCompetitorCandidate,
   createFeedbackCandidate,
+  feedbackCandidateMatchesFilter,
+  manualIntakeFilterCounts,
   manualIntakeReadiness,
   missingCompetitorMappingFields,
   missingFeedbackMappingFields,
@@ -11,6 +15,7 @@ import {
   type CompetitorMappingCandidate,
   type FeedbackBatchParseError,
   type FeedbackMappingCandidate,
+  type ManualIntakeCandidateFilter,
   type ManualIntakeFiles,
   type ManualIntakeReviewState
 } from "./manualIntake";
@@ -30,6 +35,10 @@ type NoteUpdate = Partial<Pick<
 function reviewStateLabel(state: ManualIntakeReviewState): string {
   const option = REVIEW_OPTIONS.find(([value]) => value === state);
   return option?.[1] ?? state;
+}
+
+function candidateFilterLabel(filter: ManualIntakeCandidateFilter): string {
+  return MANUAL_INTAKE_FILTER_OPTIONS.find((option) => option.key === filter)?.label ?? filter;
 }
 
 function mappingReadinessMessage(
@@ -187,6 +196,9 @@ export function ManualIntakeWorkspace({
 }: ManualIntakeWorkspaceProps) {
   const [competitors, setCompetitors] = useState<CompetitorMappingCandidate[]>([]);
   const [feedback, setFeedback] = useState<FeedbackMappingCandidate[]>([]);
+  const [activeFilter, setActiveFilter] = useState<ManualIntakeCandidateFilter>("all");
+  const [filterActionMessage, setFilterActionMessage] = useState("");
+  const [filterFocusRequest, setFilterFocusRequest] = useState(0);
   const [statusMessage, setStatusMessage] = useState("No approved mappings have been prepared.");
   const [batchText, setBatchText] = useState("");
   const [batchErrors, setBatchErrors] = useState<FeedbackBatchParseError[]>([]);
@@ -195,7 +207,26 @@ export function ManualIntakeWorkspace({
   const nextCompetitorId = useRef(0);
   const nextFeedbackId = useRef(0);
   const batchErrorSummary = useRef<HTMLDivElement>(null);
+  const filterSummaryRef = useRef<HTMLParagraphElement>(null);
   const readiness = useMemo(() => manualIntakeReadiness(competitors, feedback), [competitors, feedback]);
+  const filterCounts = useMemo(
+    () => manualIntakeFilterCounts(competitors, feedback),
+    [competitors, feedback]
+  );
+  const visibleCompetitors = useMemo(
+    () => competitors
+      .map((candidate, index) => ({ candidate, index }))
+      .filter(({ candidate }) => competitorCandidateMatchesFilter(candidate, activeFilter)),
+    [activeFilter, competitors]
+  );
+  const visibleFeedback = useMemo(
+    () => feedback
+      .map((candidate, index) => ({ candidate, index }))
+      .filter(({ candidate }) => feedbackCandidateMatchesFilter(candidate, activeFilter)),
+    [activeFilter, feedback]
+  );
+  const activeFilterLabel = candidateFilterLabel(activeFilter);
+  const filterSummary = `Showing ${filterCounts[activeFilter]} of ${filterCounts.all} candidates: ${activeFilterLabel}.`;
 
   useEffect(() => {
     if (!batchFocusTarget) return;
@@ -205,6 +236,49 @@ export function ManualIntakeWorkspace({
     target?.focus();
     setBatchFocusTarget(null);
   }, [batchFocusTarget]);
+
+  useEffect(() => {
+    if (filterFocusRequest === 0) return;
+    filterSummaryRef.current?.focus();
+  }, [filterFocusRequest]);
+
+  function announceFilterAction(message: string): void {
+    setFilterActionMessage(message);
+    setFilterFocusRequest((current) => current + 1);
+  }
+
+  function announceHiddenCandidates(
+    candidateType: "competitor" | "feedback",
+    count: number
+  ): void {
+    const candidateNoun = `${candidateType} candidate${count === 1 ? "" : "s"}`;
+    const rowNoun = `row${count === 1 ? "" : "s"}`;
+    announceFilterAction(
+      `Created ${count} ${candidateNoun}. The current ${activeFilterLabel} filter hides the new Candidate ${rowNoun}.`
+    );
+  }
+
+  function addCompetitorCandidate(): void {
+    const candidate = createCompetitorCandidate(`competitor-${++nextCompetitorId.current}`);
+    setCompetitors((current) => [...current, candidate]);
+    setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
+    if (competitorCandidateMatchesFilter(candidate, activeFilter)) {
+      setFilterActionMessage("");
+    } else {
+      announceHiddenCandidates("competitor", 1);
+    }
+  }
+
+  function addFeedbackCandidate(): void {
+    const candidate = createFeedbackCandidate(`feedback-${++nextFeedbackId.current}`);
+    setFeedback((current) => [...current, candidate]);
+    setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
+    if (feedbackCandidateMatchesFilter(candidate, activeFilter)) {
+      setFilterActionMessage("");
+    } else {
+      announceHiddenCandidates("feedback", 1);
+    }
+  }
 
   function createFeedbackBatchCandidates(): void {
     const result = parseFeedbackBatch(batchText);
@@ -227,16 +301,51 @@ export function ManualIntakeWorkspace({
     setBatchErrors([]);
     setBatchStatusMessage(`Created ${candidates.length} feedback candidate${candidates.length === 1 ? "" : "s"}.`);
     setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
-    setBatchFocusTarget(candidates[0].id);
+    if (feedbackCandidateMatchesFilter(candidates[0], activeFilter)) {
+      setFilterActionMessage("");
+      setBatchFocusTarget(candidates[0].id);
+    } else {
+      setBatchFocusTarget(null);
+      announceHiddenCandidates("feedback", candidates.length);
+    }
   }
 
   function updateCompetitor(id: string, update: Partial<CompetitorMappingCandidate>): void {
-    setCompetitors((current) => current.map((candidate) => candidate.id === id ? { ...candidate, ...update } : candidate));
+    const candidateIndex = competitors.findIndex((candidate) => candidate.id === id);
+    const candidate = competitors[candidateIndex];
+    if (!candidate) return;
+    const nextCandidate = { ...candidate, ...update };
+    const leavesFilter =
+      competitorCandidateMatchesFilter(candidate, activeFilter) &&
+      !competitorCandidateMatchesFilter(nextCandidate, activeFilter);
+    setCompetitors((current) =>
+      current.map((item) => item.id === id ? nextCandidate : item)
+    );
     setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
+    if (leavesFilter) {
+      announceFilterAction(
+        `Competitor candidate ${candidateIndex + 1} no longer matches the ${activeFilterLabel} filter.`
+      );
+    }
   }
+
   function updateFeedback(id: string, update: Partial<FeedbackMappingCandidate>): void {
-    setFeedback((current) => current.map((candidate) => candidate.id === id ? { ...candidate, ...update } : candidate));
+    const candidateIndex = feedback.findIndex((candidate) => candidate.id === id);
+    const candidate = feedback[candidateIndex];
+    if (!candidate) return;
+    const nextCandidate = { ...candidate, ...update };
+    const leavesFilter =
+      feedbackCandidateMatchesFilter(candidate, activeFilter) &&
+      !feedbackCandidateMatchesFilter(nextCandidate, activeFilter);
+    setFeedback((current) =>
+      current.map((item) => item.id === id ? nextCandidate : item)
+    );
     setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
+    if (leavesFilter) {
+      announceFilterAction(
+        `Feedback candidate ${candidateIndex + 1} no longer matches the ${activeFilterLabel} filter.`
+      );
+    }
   }
   function requestHandoff(): void {
     if (!readiness.ready || handoffDisabled) return;
@@ -246,6 +355,7 @@ export function ManualIntakeWorkspace({
   }
   function resetWorkspace(): void {
     setCompetitors([]); setFeedback([]);
+    setActiveFilter("all"); setFilterActionMessage(""); setFilterFocusRequest(0);
     setBatchText(""); setBatchErrors([]); setBatchStatusMessage(""); setBatchFocusTarget(null);
     nextCompetitorId.current = 0; nextFeedbackId.current = 0;
     setStatusMessage("Manual Intake workspace reset. Volatile candidates, batch text, and notes were discarded.");
@@ -268,20 +378,39 @@ export function ManualIntakeWorkspace({
         <li>No external file reading, URL fetch or validation, scoring, ranking, or automatic approval.</li>
         <li>Refresh, reset, or browser close may discard every candidate and analyst note.</li></ul>
     </section>
+    <section aria-labelledby="manual-intake-filter-heading" className="panel manual-intake-filter-panel">
+      <div className="section-heading"><div><p className="eyebrow">Shared presentation filter</p>
+        <h2 id="manual-intake-filter-heading">Candidate review view</h2></div></div>
+      <div aria-label="Manual Intake candidate filters" className="manual-intake-filter-buttons" role="group">
+        {MANUAL_INTAKE_FILTER_OPTIONS.map((option) => <button
+          aria-pressed={activeFilter === option.key}
+          className={activeFilter === option.key ? "candidate-filter-button active" : "candidate-filter-button"}
+          key={option.key}
+          onClick={() => { setActiveFilter(option.key); setFilterActionMessage(""); }}
+          type="button">
+          <span>{option.label}</span><span className="candidate-filter-count">{filterCounts[option.key]}</span>
+        </button>)}
+      </div>
+      <p className="filter-boundary-note">Approved with blockers is a focused view of incomplete Approved for mapping rows. It is not a review state.</p>
+      <p aria-live="polite" className="candidate-filter-summary" ref={filterSummaryRef} role="status" tabIndex={-1}>
+        {filterSummary}{filterActionMessage ? ` ${filterActionMessage}` : ""}
+      </p>
+    </section>
     <div className="manual-intake-columns">
       <section aria-labelledby="competitor-candidates-heading" className="panel">
         <div className="section-heading"><h2 id="competitor-candidates-heading">Competitor mapping candidates</h2>
-          <span className="pill muted">{competitors.length}</span></div>
+          <span className="pill muted">{visibleCompetitors.length} of {competitors.length}</span></div>
         <p className="mapping-requirements"><strong>Required mapping fields:</strong> Name, Genre, Platforms, Positioning, Differentiators, Source label, and Source URL. <strong>Optional:</strong> Source type.</p>
-        <button className="primary-button" type="button" onClick={() => setCompetitors((current) => [
-          ...current, createCompetitorCandidate(`competitor-${++nextCompetitorId.current}`)
-        ])}>Add competitor candidate</button>
-        <div className="candidate-list">{competitors.map((candidate, index) => <CompetitorCandidateCard candidate={candidate} index={index} key={candidate.id}
-          onChange={(update) => updateCompetitor(candidate.id, update)} onRemove={() => setCompetitors((current) => current.filter((item) => item.id !== candidate.id))} />)}</div>
+        <button className="primary-button" type="button" onClick={addCompetitorCandidate}>Add competitor candidate</button>
+        <div className="candidate-list">{visibleCompetitors.length ? visibleCompetitors.map(({ candidate, index }) =>
+          <CompetitorCandidateCard candidate={candidate} index={index} key={candidate.id}
+            onChange={(update) => updateCompetitor(candidate.id, update)}
+            onRemove={() => setCompetitors((current) => current.filter((item) => item.id !== candidate.id))} />
+        ) : competitors.length ? <p className="candidate-filter-empty">No competitor candidates match the current filter.</p> : null}</div>
       </section>
       <section aria-labelledby="feedback-candidates-heading" className="panel">
         <div className="section-heading"><h2 id="feedback-candidates-heading">Player-feedback mapping candidates</h2>
-          <span className="pill muted">{feedback.length}</span></div>
+          <span className="pill muted">{visibleFeedback.length} of {feedback.length}</span></div>
         <p className="mapping-requirements"><strong>Required mapping fields:</strong> Source label and Feedback. <strong>Optional:</strong> Source URL and Source type.</p>
         <section aria-labelledby="feedback-batch-heading" className="feedback-batch-panel">
           <h3 id="feedback-batch-heading">Create feedback candidates in a batch</h3>
@@ -299,11 +428,12 @@ export function ManualIntakeWorkspace({
           </div> : null}
           <p aria-live="polite" className="workflow-status" role="status">{batchStatusMessage}</p>
         </section>
-        <button className="primary-button" type="button" onClick={() => setFeedback((current) => [
-          ...current, createFeedbackCandidate(`feedback-${++nextFeedbackId.current}`)
-        ])}>Add feedback candidate</button>
-        <div className="candidate-list">{feedback.map((candidate, index) => <FeedbackCandidateCard candidate={candidate} index={index} key={candidate.id}
-          onChange={(update) => updateFeedback(candidate.id, update)} onRemove={() => setFeedback((current) => current.filter((item) => item.id !== candidate.id))} />)}</div>
+        <button className="primary-button" type="button" onClick={addFeedbackCandidate}>Add feedback candidate</button>
+        <div className="candidate-list">{visibleFeedback.length ? visibleFeedback.map(({ candidate, index }) =>
+          <FeedbackCandidateCard candidate={candidate} index={index} key={candidate.id}
+            onChange={(update) => updateFeedback(candidate.id, update)}
+            onRemove={() => setFeedback((current) => current.filter((item) => item.id !== candidate.id))} />
+        ) : feedback.length ? <p className="candidate-filter-empty">No player-feedback candidates match the current filter.</p> : null}</div>
       </section>
     </div>
     <section aria-labelledby="manual-handoff-heading" className="panel manual-handoff-panel">

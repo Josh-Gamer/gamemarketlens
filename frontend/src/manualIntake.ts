@@ -8,6 +8,30 @@ export type ManualIntakeReviewState =
   | "deferred"
   | "excluded";
 
+export type ManualIntakeCandidateFilter =
+  | "all"
+  | "candidate"
+  | "approved_for_mapping"
+  | "approved_with_blockers"
+  | "deferred"
+  | "excluded";
+
+export interface ManualIntakeFilterOption {
+  key: ManualIntakeCandidateFilter;
+  label: string;
+}
+
+export const MANUAL_INTAKE_FILTER_OPTIONS: ReadonlyArray<ManualIntakeFilterOption> = [
+  { key: "all", label: "All" },
+  { key: "candidate", label: "Candidate" },
+  { key: "approved_for_mapping", label: "Approved for mapping" },
+  { key: "approved_with_blockers", label: "Approved with blockers" },
+  { key: "deferred", label: "Deferred" },
+  { key: "excluded", label: "Excluded" }
+];
+
+export type ManualIntakeFilterCounts = Record<ManualIntakeCandidateFilter, number>;
+
 interface ManualCandidateNotes {
   provenance_note: string;
   boundary_reuse_note: string;
@@ -227,6 +251,52 @@ export function missingFeedbackMappingFields(
     ["Feedback", candidate.feedback]
   ];
   return fields.filter(([, value]) => value.trim() === "").map(([label]) => label);
+}
+
+export function competitorCandidateMatchesFilter(
+  candidate: CompetitorMappingCandidate,
+  filter: ManualIntakeCandidateFilter
+): boolean {
+  if (filter === "all") return true;
+  if (filter === "approved_with_blockers") {
+    return (
+      candidate.review_state === "approved_for_mapping" &&
+      missingCompetitorMappingFields(candidate).length > 0
+    );
+  }
+  return candidate.review_state === filter;
+}
+
+export function feedbackCandidateMatchesFilter(
+  candidate: FeedbackMappingCandidate,
+  filter: ManualIntakeCandidateFilter
+): boolean {
+  if (filter === "all") return true;
+  if (filter === "approved_with_blockers") {
+    return (
+      candidate.review_state === "approved_for_mapping" &&
+      missingFeedbackMappingFields(candidate).length > 0
+    );
+  }
+  return candidate.review_state === filter;
+}
+
+export function manualIntakeFilterCounts(
+  competitors: CompetitorMappingCandidate[],
+  feedback: FeedbackMappingCandidate[]
+): ManualIntakeFilterCounts {
+  const count = (filter: ManualIntakeCandidateFilter): number =>
+    competitors.filter((candidate) => competitorCandidateMatchesFilter(candidate, filter)).length +
+    feedback.filter((candidate) => feedbackCandidateMatchesFilter(candidate, filter)).length;
+
+  return {
+    all: count("all"),
+    candidate: count("candidate"),
+    approved_for_mapping: count("approved_for_mapping"),
+    approved_with_blockers: count("approved_with_blockers"),
+    deferred: count("deferred"),
+    excluded: count("excluded")
+  };
 }
 
 export function competitorCandidateIsComplete(candidate: CompetitorMappingCandidate): boolean {

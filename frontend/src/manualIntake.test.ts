@@ -3,12 +3,16 @@ import { describe, expect, it, vi } from "vitest";
 import {
   COMPETITOR_CSV_HEADER,
   FEEDBACK_CSV_HEADER,
+  MANUAL_INTAKE_FILTER_OPTIONS,
   MAX_FEEDBACK_BATCH_RECORDS,
   buildManualIntakeFiles,
   competitorCandidateIsComplete,
+  competitorCandidateMatchesFilter,
   createCompetitorCandidate,
   createFeedbackCandidate,
   feedbackCandidateIsComplete,
+  feedbackCandidateMatchesFilter,
+  manualIntakeFilterCounts,
   manualIntakeReadiness,
   missingCompetitorMappingFields,
   missingFeedbackMappingFields,
@@ -166,6 +170,51 @@ function feedback(
     decision_reason: "PRIVATE_FEEDBACK_REASON"
   };
 }
+
+describe("Manual Intake candidate filtering", () => {
+  it("exposes the exact shared filter options without adding a review state", () => {
+    expect(MANUAL_INTAKE_FILTER_OPTIONS).toEqual([
+      { key: "all", label: "All" },
+      { key: "candidate", label: "Candidate" },
+      { key: "approved_for_mapping", label: "Approved for mapping" },
+      { key: "approved_with_blockers", label: "Approved with blockers" },
+      { key: "deferred", label: "Deferred" },
+      { key: "excluded", label: "Excluded" }
+    ]);
+  });
+
+  it("counts both candidate types and derives blockers only from incomplete approved rows", () => {
+    const competitors = [
+      { ...competitor("c1", "candidate"), name: "" },
+      competitor("c2"),
+      { ...competitor("c3"), source_url: "" },
+      competitor("c4", "deferred"),
+      competitor("c5", "excluded")
+    ];
+    const feedbackRows = [
+      { ...feedback("f1", "candidate"), feedback: "" },
+      feedback("f2"),
+      { ...feedback("f3"), source_label: "" },
+      feedback("f4", "deferred"),
+      feedback("f5", "excluded")
+    ];
+    const before = JSON.stringify({ competitors, feedbackRows });
+
+    expect(manualIntakeFilterCounts(competitors, feedbackRows)).toEqual({
+      all: 10,
+      candidate: 2,
+      approved_for_mapping: 4,
+      approved_with_blockers: 2,
+      deferred: 2,
+      excluded: 2
+    });
+    expect(competitorCandidateMatchesFilter(competitors[0], "approved_with_blockers")).toBe(false);
+    expect(competitorCandidateMatchesFilter(competitors[1], "approved_with_blockers")).toBe(false);
+    expect(competitorCandidateMatchesFilter(competitors[2], "approved_with_blockers")).toBe(true);
+    expect(feedbackCandidateMatchesFilter(feedbackRows[2], "approved_with_blockers")).toBe(true);
+    expect(JSON.stringify({ competitors, feedbackRows })).toBe(before);
+  });
+});
 
 describe("Manual Intake CSV mapping", () => {
   it("returns exact competitor missing labels with existing trim and multi-value semantics", () => {

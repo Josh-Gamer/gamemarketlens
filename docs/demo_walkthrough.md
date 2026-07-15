@@ -118,25 +118,33 @@ npm install
 npm run dev
 ```
 
-Open Manual Intake and add one incomplete competitor, then paste 12 feedback
-rows into the batch textarea using `<source label><TAB><feedback>`. Create the
-candidates and show that order is preserved, every row starts unapproved, and the
-textarea clears. Approve the incomplete competitor and one incomplete feedback
-row. Show the accessible required/optional labels, exact per-card missing fields,
-and aggregate blockers with original card numbers. Complete the required fields,
-verify both cards become ready, set other rows to Deferred/Excluded, and confirm
-those rows do not block handoff or lose entered values. Submit malformed
-missing-tab, empty-label, and empty-feedback rows to show unchanged atomic,
-line-numbered C13 validation with no partial append.
+Open Manual Intake and create four competitor candidates, then paste 12 feedback
+rows into the batch textarea using `<source label><TAB><feedback>`. Show the one
+shared All/Candidate/Approved for mapping/Approved with blockers/Deferred/
+Excluded button group, combined per-option counts, stable `Showing visible of
+total` summary, and `visible of total` section pills. Create a mixed set of review
+states and switch filters to prove that both columns use the same view and card
+numbers remain their original full-list numbers. Approve an incomplete
+competitor and feedback row, open Approved with blockers, then complete the last
+missing field on one row. Confirm the row leaves that focused view, the filter
+stays selected, counts update, and focus moves to the summary. Under Deferred,
+create one Candidate row and another feedback batch; confirm the rows are created
+but hidden, the filter stays selected, and the summary explains where they went.
+Return to Candidate and show the new rows in preserved order. Separately submit
+multiple malformed missing-tab, empty-label, and empty-feedback rows to show
+unchanged atomic, line-numbered C13 validation with no partial append.
 
-Explain that C14 adds guidance only: field requirements and batch behavior did
-not change, candidate state and analyst notes remain volatile, the panel makes
+Explain that C15 filtering is presentation-only and Approved with blockers is
+not a fifth review state. Field requirements and C13 batch behavior did not
+change, candidate/filter state and analyst notes remain volatile, the panel makes
 no backend request, URLs are not fetched or validated, and approval for mapping
-controls CSV inclusion rather than evidence acceptance. Choose **Use approved
-mappings in Custom Analysis**. Show `competitors.csv` and
-`player_feedback.csv`, empty title/context, Preview idle, Run disabled, and no
-old result/download/save state. Enter a title, run the existing **Review Inputs**,
-then run deterministic mock analysis only after the fresh preview succeeds.
+controls CSV inclusion rather than evidence acceptance. Leave complete approved
+rows hidden under a different filter and choose **Use approved mappings in Custom
+Analysis** to prove handoff uses the full underlying workbench. Show
+`competitors.csv` and `player_feedback.csv`, empty title/context, Preview idle,
+Run disabled, and no old result/download/save state. Enter a title, run the
+existing **Review Inputs**, then run deterministic mock analysis only after the
+fresh preview succeeds.
 
 Also show backend health, an Example run, and the ordinary external-file Custom
 preview/run flow. Build a non-empty Custom draft with a current preview and

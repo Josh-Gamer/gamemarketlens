@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -177,7 +177,88 @@ function fillApprovedPair(): void {
   });
 }
 
+function candidateFilterButton(label: string): HTMLElement {
+  const group = screen.getByRole("group", { name: "Manual Intake candidate filters" });
+  const button = within(group).getAllByRole("button").find(
+    (item) => item.querySelector("span")?.textContent === label
+  );
+  if (!button) throw new Error(`Missing Manual Intake candidate filter: ${label}`);
+  return button;
+}
+
+function readFileText(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener("load", () => resolve(String(reader.result ?? "")));
+    reader.addEventListener("error", () => reject(reader.error));
+    reader.readAsText(file);
+  });
+}
+
 describe("Manual Intake workspace", () => {
+  it("renders one accessible shared filter with combined counts, stable summaries, and original card numbers", () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+
+    const group = screen.getByRole("group", { name: "Manual Intake candidate filters" });
+    const buttons = within(group).getAllByRole("button");
+    expect(buttons).toHaveLength(6);
+    buttons.forEach((button) => expect(button).toHaveAttribute("type", "button"));
+    expect(group.querySelector('[role="tab"]')).toBeNull();
+    expect(candidateFilterButton("All")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText(
+      "Approved with blockers is a focused view of incomplete Approved for mapping rows. It is not a review state."
+    )).toBeInTheDocument();
+    expect(screen.getByText("Showing 0 of 0 candidates: All.")).toHaveAttribute("tabindex", "-1");
+    expect(screen.queryByText("No competitor candidates match the current filter.")).not.toBeInTheDocument();
+    expect(screen.queryByText("No player-feedback candidates match the current filter.")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review state"), {
+      target: { value: "deferred" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 review state"), {
+      target: { value: "excluded" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 2 review state"), {
+      target: { value: "approved_for_mapping" }
+    });
+
+    expect(buttons.map((button) => Array.from(button.querySelectorAll("span"), (span) => span.textContent)))
+      .toEqual([
+        ["All", "4"],
+        ["Candidate", "1"],
+        ["Approved for mapping", "1"],
+        ["Approved with blockers", "1"],
+        ["Deferred", "1"],
+        ["Excluded", "1"]
+      ]);
+
+    fireEvent.click(candidateFilterButton("Candidate"));
+    expect(screen.getByText("Showing 1 of 4 candidates: Candidate.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Competitor candidate 2 review state")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Competitor candidate 1 review state")).not.toBeInTheDocument();
+    expect(screen.getByText("No player-feedback candidates match the current filter.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Competitor mapping candidates" }).parentElement)
+      .toHaveTextContent("1 of 2");
+    expect(screen.getByRole("heading", { name: "Player-feedback mapping candidates" }).parentElement)
+      .toHaveTextContent("0 of 2");
+
+    fireEvent.click(candidateFilterButton("All"));
+    expect(screen.queryByText("No competitor candidates match the current filter.")).not.toBeInTheDocument();
+    expect(screen.queryByText("No player-feedback candidates match the current filter.")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Competitor candidate 1 review state")).toBeInTheDocument();
+    expect(screen.getByLabelText("Feedback candidate 1 review state")).toBeInTheDocument();
+
+    fireEvent.click(candidateFilterButton("Approved with blockers"));
+    expect(screen.getByText("Showing 1 of 4 candidates: Approved with blockers.")).toBeInTheDocument();
+    expect(screen.getByText("No competitor candidates match the current filter.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Feedback candidate 2 review state")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Feedback candidate 1 review state")).not.toBeInTheDocument();
+  });
+
   it("shows accessible field rules and exact non-live per-card readiness without clearing data", () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
@@ -253,6 +334,50 @@ describe("Manual Intake workspace", () => {
     expect(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" })).toBeDisabled();
   });
 
+  it("focuses the stable summary when a state change or final blocker makes a card leave the filter", async () => {
+    render(<StrictMode><ManualIntakeWorkspace onRequestHandoff={vi.fn()} /></StrictMode>);
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review state"), {
+      target: { value: "deferred" }
+    });
+    fireEvent.click(candidateFilterButton("Deferred"));
+    const reviewStateControl = screen.getByLabelText("Competitor candidate 1 review state");
+    reviewStateControl.focus();
+    expect(reviewStateControl).toHaveFocus();
+    fireEvent.change(reviewStateControl, { target: { value: "excluded" } });
+
+    const stateSummary = screen.getByText(
+      "Showing 0 of 2 candidates: Deferred. Competitor candidate 1 no longer matches the Deferred filter."
+    );
+    await waitFor(() => expect(stateSummary).toHaveFocus());
+    expect(screen.queryByLabelText("Competitor candidate 1 review state")).not.toBeInTheDocument();
+
+    fireEvent.click(candidateFilterButton("All"));
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 review state"), {
+      target: { value: "approved_for_mapping" }
+    });
+    fireEvent.click(candidateFilterButton("Approved with blockers"));
+    const ordinaryEditControl = screen.getByLabelText("Feedback candidate 1 source label");
+    ordinaryEditControl.focus();
+    expect(ordinaryEditControl).toHaveFocus();
+    fireEvent.change(ordinaryEditControl, { target: { value: "Synthetic feedback" } });
+    expect(ordinaryEditControl).toHaveFocus();
+
+    const finalBlockerControl = screen.getByLabelText("Feedback candidate 1 feedback");
+    finalBlockerControl.focus();
+    expect(finalBlockerControl).toHaveFocus();
+    fireEvent.change(finalBlockerControl, { target: { value: "Complete feedback." } });
+
+    const blockerSummary = screen.getByText(
+      "Showing 0 of 2 candidates: Approved with blockers. Feedback candidate 1 no longer matches the Approved with blockers filter."
+    );
+    await waitFor(() => expect(blockerSummary).toHaveFocus());
+    expect(screen.queryByLabelText("Feedback candidate 1 review state")).not.toBeInTheDocument();
+    expect(candidateFilterButton("Approved with blockers")).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("lists exact approved blockers by original card number and clears them when complete", () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
@@ -313,6 +438,23 @@ describe("Manual Intake workspace", () => {
     expect(screen.queryByLabelText("Approved candidate mapping blockers")).not.toBeInTheDocument();
     expect(screen.getAllByText("Approved for mapping — ready for handoff.")).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" })).toBeEnabled();
+  });
+
+  it("keeps a hidden incomplete Approved row in the exact blocker list", () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fillApprovedPair();
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 source URL"), {
+      target: { value: "" }
+    });
+
+    fireEvent.click(candidateFilterButton("Candidate"));
+    expect(screen.getByText("Showing 0 of 2 candidates: Candidate.")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Competitor candidate 1 review state")).not.toBeInTheDocument();
+
+    const blockers = screen.getByLabelText("Approved candidate mapping blockers");
+    expect(blockers).toHaveTextContent("Competitor candidate 1: Source URL");
+    expect(blockers.children).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" })).toBeDisabled();
   });
 
   it("renders an empty batch panel and appends ordered Candidate rows without changing existing state", async () => {
@@ -444,6 +586,46 @@ describe("Manual Intake workspace", () => {
     expect(onRequestHandoff).not.toHaveBeenCalled();
   });
 
+  it("keeps non-candidate filters active when new Candidate rows are created and resets back to All", async () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(candidateFilterButton("Deferred"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    const competitorSummary = screen.getByText(
+      "Showing 0 of 1 candidates: Deferred. Created 1 competitor candidate. The current Deferred filter hides the new Candidate row."
+    );
+    await waitFor(() => expect(competitorSummary).toHaveFocus());
+    expect(screen.queryByLabelText("Competitor candidate 1 review state")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+    const feedbackSummary = screen.getByText(
+      "Showing 0 of 2 candidates: Deferred. Created 1 feedback candidate. The current Deferred filter hides the new Candidate row."
+    );
+    await waitFor(() => expect(feedbackSummary).toHaveFocus());
+
+    fireEvent.change(screen.getByLabelText("Feedback batch"), {
+      target: { value: "Batch A\tFirst.\nBatch B\tSecond." }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create feedback candidates" }));
+    const batchSummary = screen.getByText(
+      "Showing 0 of 4 candidates: Deferred. Created 2 feedback candidates. The current Deferred filter hides the new Candidate rows."
+    );
+    await waitFor(() => expect(batchSummary).toHaveFocus());
+    expect(candidateFilterButton("Deferred")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByLabelText("Feedback candidate 1 review state")).not.toBeInTheDocument();
+
+    fireEvent.click(candidateFilterButton("Candidate"));
+    expect(screen.getByText("Showing 4 of 4 candidates: Candidate.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Competitor candidate 1 review state")).toBeInTheDocument();
+    expect(screen.getByLabelText("Feedback candidate 1 source label")).toBeInTheDocument();
+    expect(screen.getByLabelText("Feedback candidate 2 source label")).toHaveValue("Batch A");
+    expect(screen.getByLabelText("Feedback candidate 3 source label")).toHaveValue("Batch B");
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset Manual Intake" }));
+    expect(candidateFilterButton("All")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Showing 0 of 0 candidates: All.")).toBeInTheDocument();
+  });
+
   it("reset clears batch text, errors, status, competitors, feedback, and analyst notes", async () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
@@ -465,6 +647,82 @@ describe("Manual Intake workspace", () => {
     expect(screen.queryByLabelText("Competitor candidate 1 review note")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Feedback candidate 1 source label")).not.toBeInTheDocument();
     expect(screen.getByText("Manual Intake workspace reset. Volatile candidates, batch text, and notes were discarded.")).toBeInTheDocument();
+  });
+
+  it("hands off complete approved rows from the full workbench even when the active filter hides them", async () => {
+    const onRequestHandoff = vi.fn();
+    render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
+    fillApprovedPair();
+    for (const [label, value] of [
+      ["Competitor candidate 1 name", "APPROVED_COMPETITOR_ONE"],
+      ["Competitor candidate 1 review note", "ANALYST_NOTE_MUST_NOT_EXPORT"],
+      ["Feedback candidate 1 feedback", "HIDDEN_APPROVED_FEEDBACK"]
+    ]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    for (const [label, value] of [
+      ["Competitor candidate 2 name", "HIDDEN_APPROVED_COMPETITOR_TWO"],
+      ["Competitor candidate 2 genre", "Action"],
+      ["Competitor candidate 2 platforms", "PC"],
+      ["Competitor candidate 2 positioning", "Focused runs"],
+      ["Competitor candidate 2 differentiators", "Distinct routes"],
+      ["Competitor candidate 2 source label", "Approved source two"],
+      ["Competitor candidate 2 source URL", "https://example.com/approved-two"]
+    ]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    fireEvent.change(screen.getByLabelText("Competitor candidate 2 review state"), {
+      target: { value: "approved_for_mapping" }
+    });
+
+    for (const [marker, state] of [
+      ["CANDIDATE_MUST_NOT_EXPORT", "candidate"],
+      ["DEFERRED_MUST_NOT_EXPORT", "deferred"],
+      ["EXCLUDED_MUST_NOT_EXPORT", "excluded"]
+    ] as const) {
+      fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+      const candidateNumber = state === "candidate" ? 3 : state === "deferred" ? 4 : 5;
+      fireEvent.change(screen.getByLabelText(`Competitor candidate ${candidateNumber} name`), {
+        target: { value: marker }
+      });
+      if (state !== "candidate") {
+        fireEvent.change(screen.getByLabelText(`Competitor candidate ${candidateNumber} review state`), {
+          target: { value: state }
+        });
+      }
+    }
+
+    const handoff = screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" });
+    expect(handoff).toBeEnabled();
+    fireEvent.click(candidateFilterButton("Candidate"));
+    expect(screen.getByText("Showing 1 of 6 candidates: Candidate.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Competitor candidate 3 review state")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Competitor candidate 1 review state")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Competitor candidate 2 review state")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Feedback candidate 1 review state")).not.toBeInTheDocument();
+    expect(handoff).toBeEnabled();
+
+    fireEvent.click(handoff);
+    expect(onRequestHandoff).toHaveBeenCalledOnce();
+    const payload = onRequestHandoff.mock.calls[0][0];
+    expect(payload.competitorCount).toBe(2);
+    expect(payload.feedbackCount).toBe(1);
+    expect(payload.competitorFile.name).toBe("competitors.csv");
+    expect(payload.feedbackFile.name).toBe("player_feedback.csv");
+
+    const [competitorCsv, feedbackCsv] = await Promise.all([
+      readFileText(payload.competitorFile),
+      readFileText(payload.feedbackFile)
+    ]);
+    expect(competitorCsv).toContain("APPROVED_COMPETITOR_ONE");
+    expect(competitorCsv).toContain("HIDDEN_APPROVED_COMPETITOR_TWO");
+    expect(feedbackCsv).toContain("HIDDEN_APPROVED_FEEDBACK");
+    const combinedCsv = `${competitorCsv}\n${feedbackCsv}`;
+    for (const excludedMarker of [
+      "CANDIDATE_MUST_NOT_EXPORT",
+      "DEFERRED_MUST_NOT_EXPORT",
+      "EXCLUDED_MUST_NOT_EXPORT",
+      "ANALYST_NOTE_MUST_NOT_EXPORT",
+      "ANALYST_ONLY"
+    ]) expect(combinedCsv).not.toContain(excludedMarker);
   });
 
   it("starts unapproved, gates handoff, performs no request, and uses no browser persistence", () => {

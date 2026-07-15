@@ -87,15 +87,22 @@ Successful batches append unapproved Candidate rows. C14 adds presentation-only
 mapping-readiness guidance over the unchanged completeness rules: shared typed
 helpers return exact missing required-field labels, cards show non-live state
 text, and the handoff panel lists only incomplete approved rows by original card
-number. Candidate, Deferred, and Excluded rows do not block handoff. The panel
-performs no backend request, fetch, URL validation, scoring, automatic approval,
-browser storage, or persistence. The pure mapping helper deterministically
-serializes only complete `approved for mapping` rows into fresh in-memory
-`competitors.csv` and `player_feedback.csv` Files, with analyst notes and all
-other review states excluded; a fresh backend Preview remains required before
-Run. Field requirements and C13 batch semantics are unchanged. Mapping approval
-is not evidence acceptance; only backend normalization creates `cmp-*` and
-`fb-*` evidence.
+number. C15 adds one shared presentation-only review filter over both candidate
+arrays. The filter exposes All, Candidate, Approved for mapping, Approved with
+blockers, Deferred, and Excluded with combined counts; Approved with blockers is
+derived from the existing incomplete-Approved predicate and is not a persisted or
+API-visible review state. Filtered rendering retains original array indexes,
+while readiness, blockers, generated files, and handoff continue to consume the
+full underlying arrays. Candidate creation under a non-candidate view leaves the
+filter unchanged and announces that the new rows are hidden. Candidate, Deferred,
+and Excluded rows do not block handoff. The panel performs no backend request,
+fetch, URL validation, scoring, automatic approval, browser storage, or
+persistence. The pure mapping helper deterministically serializes only complete
+`approved for mapping` rows into fresh in-memory `competitors.csv` and
+`player_feedback.csv` Files, with analyst notes and all other review states
+excluded; a fresh backend Preview remains required before Run. Field requirements
+and C13 batch semantics are unchanged. Mapping approval is not evidence
+acceptance; only backend normalization creates `cmp-*` and `fb-*` evidence.
 
 After a successful Custom run, React freezes one metadata capture and sends only
 title/context, display-safe upload labels, C5 review facts, and safe run
