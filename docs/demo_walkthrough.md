@@ -21,11 +21,11 @@ checkpoint. Later D6 governance commits do not move the tag; current pushed
 
 Use Streamlit as the shortest credential-free evidence proof and stable reference
 analysis surface. Use React for the current analyst workflow and as the primary
-product-evolution surface. Phase 5A-A1 gives React a bounded MUI theme and
-shared-primitives foundation while preserving Streamlit and the existing workflow
-contracts. This division does not require automatic feature parity or approve a
-full redesign, competitor batch entry, or any adjacent runtime behavior. The
-demo steps below remain unchanged.
+product-evolution surface. Phase 5A-A1 gives React the bounded MUI
+theme/shared-primitives foundation; Phase 5A-A2 uses it for symmetric bounded
+competitor and feedback batch panels while preserving Streamlit and existing
+backend/workflow contracts. This division does not require automatic feature
+parity or approve a full redesign or any adjacent runtime behavior.
 
 ## 5-8 minute core path
 
@@ -36,8 +36,9 @@ Manual Intake and display-safe continuity the main product story:
    cited decision support, not live or representative market research.
 2. Run one checked-in Example in deterministic mock mode and trace one result
    through its `cmp-*` or `fb-*` citation.
-3. Open Manual Intake and create a small synthetic competitor set plus a bounded
-   tab-separated feedback batch.
+3. Open Manual Intake and create a small synthetic competitor set with the
+   bounded 7/8-column tab-separated competitor panel, then add a bounded
+   two-field tab-separated feedback batch.
 4. Assign mixed Candidate, Approved for mapping, Deferred, and Excluded states.
 5. Show exact non-scoring blockers on an incomplete approved row, then complete
    its last required field and show readiness update.
@@ -98,8 +99,10 @@ scoring, source scoring, dataset readiness scoring, persistence, or retention.
 The [historical v0.6-era React workspace screenshot](assets/react-workspace.png)
 remains unchanged for comparison.
 
-The live React shell now uses the Phase 5A-A1 MUI theme, shared cards/buttons/
-status/alert primitives, accessible MUI overwrite dialog, and MUI Title field.
+The live React shell uses the Phase 5A-A1 MUI theme, shared cards/buttons/status/
+alert primitives, accessible MUI overwrite dialog, and MUI Title field.
+Phase 5A-A2 adds symmetric MUI competitor/feedback batch panels plus aggregate
+error alerts with repository-authored visuals in external CSS Modules.
 The current v0.7 screenshot remains historical Release evidence and is not
 rewritten to claim that the later foundation existed at the fixed tag.
 
@@ -135,12 +138,15 @@ npm install
 npm run dev
 ```
 
-Open Manual Intake and build a compact synthetic review set: approximately two
-competitor candidates and four feedback candidates, using the bounded
-`<source label><TAB><feedback>` batch input where practical. Assign a useful mix
-of Candidate, Approved for mapping, Deferred, and Excluded states. Keep one
-approved row complete and another incomplete so the exact missing-field blockers
-and readiness transition are visible.
+Open Manual Intake and build a compact synthetic review set with both symmetric
+batch panels. Paste two competitor rows as 7 or 8 real-tab columns in the shown
+order, omit the header, and use semicolons only inside Platforms and
+Differentiators; then paste four feedback rows as
+`<source label><TAB><feedback>`. Explain the atomic 25/50-record limits and that
+Source URL text is not fetched or validated. Assign a useful mix of Candidate,
+Approved for mapping, Deferred, and Excluded states. Keep one approved row
+complete and another incomplete so the exact missing-field blockers and readiness
+transition are visible.
 
 Use the shared filter to show combined counts and stable original card numbers.
 Collapse one card, leave another expanded on its readiness guidance, and use the

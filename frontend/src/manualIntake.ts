@@ -93,6 +93,168 @@ export interface ManualIntakeReadiness {
   ready: boolean;
 }
 
+export interface CompetitorBatchRecord {
+  name: string;
+  genre: string;
+  platforms: string[];
+  positioning: string;
+  differentiators: string[];
+  source_label: string;
+  source_url: string;
+  source_type: string;
+}
+
+export type CompetitorBatchField =
+  | "name"
+  | "genre"
+  | "platforms"
+  | "positioning"
+  | "differentiators"
+  | "source_label"
+  | "source_url";
+
+export type CompetitorBatchErrorCode =
+  | "empty_batch"
+  | "header_not_supported"
+  | "field_count"
+  | "empty_required_field"
+  | "empty_multi_value"
+  | "record_limit";
+
+export interface CompetitorBatchParseError {
+  code: CompetitorBatchErrorCode;
+  lineNumber: number | null;
+  message: string;
+  field?: CompetitorBatchField;
+  actualFieldCount?: number;
+}
+
+export type CompetitorBatchParseResult =
+  | { success: true; records: CompetitorBatchRecord[] }
+  | { success: false; errors: CompetitorBatchParseError[] };
+
+export const MAX_COMPETITOR_BATCH_RECORDS = 25;
+
+const COMPETITOR_BATCH_HEADER_7 =
+  "name\tgenre\tplatforms\tpositioning\tdifferentiators\tsource_label\tsource_url";
+const COMPETITOR_BATCH_HEADER_8 =
+  `${COMPETITOR_BATCH_HEADER_7}\tsource_type`;
+const COMPETITOR_BATCH_REQUIRED_TEXT_FIELDS: ReadonlyArray<
+  readonly [CompetitorBatchField, string, number]
+> = [
+  ["name", "Name", 0],
+  ["genre", "Genre", 1],
+  ["positioning", "Positioning", 3],
+  ["source_label", "Source label", 5],
+  ["source_url", "Source URL", 6]
+];
+
+function competitorBatchMultiValue(value: string): string[] {
+  return value
+    .split(";")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+export function parseCompetitorBatch(text: string): CompetitorBatchParseResult {
+  const lines = text
+    .split(/\r\n|\n|\r/)
+    .map((rawLine, index) => ({ rawLine, lineNumber: index + 1 }))
+    .filter(({ rawLine }) => rawLine.trim() !== "");
+  if (lines.length === 0) {
+    return {
+      success: false,
+      errors: [{
+        code: "empty_batch",
+        lineNumber: null,
+        message: "Enter at least one non-empty competitor record."
+      }]
+    };
+  }
+
+  const records: CompetitorBatchRecord[] = [];
+  const errors: CompetitorBatchParseError[] = [];
+
+  lines.forEach(({ rawLine, lineNumber }, recordIndex) => {
+    const lineErrorStart = errors.length;
+    if (recordIndex === MAX_COMPETITOR_BATCH_RECORDS) {
+      errors.push({
+        code: "record_limit",
+        lineNumber,
+        message: `A competitor batch may contain at most ${MAX_COMPETITOR_BATCH_RECORDS} non-empty records.`
+      });
+    }
+
+    const cells = rawLine.split("\t").map((cell) => cell.trim());
+    const normalizedLine = cells.map((cell) => cell.toLowerCase()).join("\t");
+    if (
+      recordIndex === 0 &&
+      (normalizedLine === COMPETITOR_BATCH_HEADER_7 || normalizedLine === COMPETITOR_BATCH_HEADER_8)
+    ) {
+      errors.push({
+        code: "header_not_supported",
+        lineNumber,
+        message: "Header rows are not supported. Remove the header and submit the complete batch again."
+      });
+    }
+
+    if (cells.length !== 7 && cells.length !== 8) {
+      errors.push({
+        code: "field_count",
+        lineNumber,
+        actualFieldCount: cells.length,
+        message: `Expected 7 or 8 tab-separated fields but found ${cells.length}.`
+      });
+      return;
+    }
+
+    for (const [field, label, index] of COMPETITOR_BATCH_REQUIRED_TEXT_FIELDS) {
+      if (!cells[index]) {
+        errors.push({
+          code: "empty_required_field",
+          lineNumber,
+          field,
+          message: `${label} cannot be empty.`
+        });
+      }
+    }
+
+    const platforms = competitorBatchMultiValue(cells[2]);
+    if (platforms.length === 0) {
+      errors.push({
+        code: "empty_multi_value",
+        lineNumber,
+        field: "platforms",
+        message: "Platforms must contain at least one value after splitting on semicolons."
+      });
+    }
+    const differentiators = competitorBatchMultiValue(cells[4]);
+    if (differentiators.length === 0) {
+      errors.push({
+        code: "empty_multi_value",
+        lineNumber,
+        field: "differentiators",
+        message: "Differentiators must contain at least one value after splitting on semicolons."
+      });
+    }
+
+    if (errors.length === lineErrorStart) {
+      records.push({
+        name: cells[0],
+        genre: cells[1],
+        platforms,
+        positioning: cells[3],
+        differentiators,
+        source_label: cells[5],
+        source_url: cells[6],
+        source_type: cells[7] ?? ""
+      });
+    }
+  });
+
+  return errors.length ? { success: false, errors } : { success: true, records };
+}
+
 export interface FeedbackBatchRecord {
   source_label: string;
   feedback: string;
@@ -184,6 +346,23 @@ export function createCompetitorCandidate(id: string): CompetitorMappingCandidat
     source_url: "",
     source_type: "",
     ...EMPTY_NOTES
+  };
+}
+
+export function createCompetitorCandidateFromBatchRecord(
+  record: CompetitorBatchRecord,
+  id: string
+): CompetitorMappingCandidate {
+  return {
+    ...createCompetitorCandidate(id),
+    name: record.name,
+    genre: record.genre,
+    platforms: record.platforms.join("\n"),
+    positioning: record.positioning,
+    differentiators: record.differentiators.join("\n"),
+    source_label: record.source_label,
+    source_url: record.source_url,
+    source_type: record.source_type
   };
 }
 

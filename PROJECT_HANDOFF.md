@@ -304,6 +304,33 @@ Phase 5A-A1 is complete, fast-forward merged, and first-pushed.
   `docs/history/milestone_history.md`; its own final pushed `main` SHA must be
   resolved from GitHub rather than recorded recursively here.
 
+### Phase 5A-A2 — Bounded Competitor Batch Entry implementation boundary
+
+This frontend-only runtime slice adds one bounded competitor batch creation path
+to React Manual Intake and migrates the existing feedback batch presentation to
+the same MUI panel/input/button/alert structure with external CSS Modules.
+
+- each non-empty competitor line must contain exactly 7 required tab-separated
+  fields plus one optional Source type field in the documented order;
+- canonical 7- and 8-column headers are rejected; all cell boundaries are
+  trimmed; Platforms and Differentiators split only on semicolons, drop empty
+  items, and preserve surviving order and duplicates;
+- at most 25 non-empty competitor rows are accepted; all field-count and
+  positional errors are aggregated, and any error produces zero candidate append;
+- successful records append complete volatile Candidate rows in source order,
+  with empty analyst-only notes and no automatic approval, Preview, or Run;
+- arbitrary non-empty Source URL text is copied but never fetched or validated;
+- active filters, stable candidate numbering, focus recovery, reset, the
+  approved-only generated-file handoff, and the C13 feedback parser contract are
+  preserved;
+- the slice adds no backend request, API operation, persistence, browser storage,
+  source connector, schema, provider, analyzer, evidence, report/export, tag,
+  Release, or pull-request behavior.
+
+Implementation merge, push, verification, browser acceptance, and bundle facts
+are recorded only by the compact post-push status correction after those actions
+succeed.
+
 ### Phase 4C-C12 — React Ephemeral Manual Mapping Workbench pushed status
 
 Phase 4C-C12 — React Ephemeral Manual Mapping Workbench is complete. It was
@@ -471,10 +498,10 @@ top-level modes:
 - Examples health/catalogue/Hades/Trails runs and shared result views;
 - Custom Analysis fresh-file preview/run, staleness, downloads, reset, and
   explicit completed-run metadata save;
-- Manual Intake volatile competitor/feedback mapping candidates, explicit human
-  review states, one shared count-bearing presentation filter, per-card and
-  visible-only section card-density controls, and approved-only handoff as fresh
-  in-memory CSV Files;
+- Manual Intake volatile competitor/feedback mapping candidates, bounded atomic
+  batch entry for both candidate types, explicit human review states, one shared
+  count-bearing presentation filter, per-card/visible-section density controls,
+  and approved-only handoff as fresh in-memory CSV Files;
 - Project Records refresh/list/show/delete for display-safe local metadata;
 - safe context, reference labels/metadata, completed-run metadata, and C5 review
   metadata with an older-record not-stored fallback;
@@ -489,17 +516,21 @@ top-level modes:
   response guards, and create/list/show/delete/handoff abort/race protection.
 
 Manual Intake keeps candidates, review states, and analyst-only notes in React
-process memory. Phase 4C-C13 adds explicit textarea-based feedback batch entry
-in `<source label><TAB><feedback>` format. Its pure frontend
-parser preserves order and duplicates, validates the complete batch atomically,
-accepts at most 50 non-empty records, and creates only unapproved Candidate rows.
+process memory. Phase 5A-A2 adds a pure 7/8-column tab-separated competitor
+parser with a fixed field order, no-header guard, semicolon-only Platforms and
+Differentiators splitting, aggregate atomic errors, and a 25-non-empty-record
+maximum. Arbitrary non-empty Source URL text is copied without fetch or
+validation. Phase 4C-C13 feedback parsing retains its first-tab
+`<source label><TAB><feedback>` contract, order/duplicate preservation, atomic
+validation, and 50-record maximum. Both paths append only unapproved Candidate
+rows and render through symmetric MUI panels with external CSS Modules.
 Phase 4C-C15 adds one shared All/Candidate/Approved for mapping/Approved with
 blockers/Deferred/Excluded presentation filter across both candidate arrays.
 Counts are combined; original candidate numbers remain stable; Approved with
 blockers is derived only from incomplete Approved for mapping rows and is not a
 fifth review state. Filtered rendering and hidden-new-row announcements do not
 mutate candidate values, review decisions, readiness, blockers, or handoff input.
-The panel performs no backend request or persistence and does not preview or run
+The panels perform no backend request or persistence and do not preview or run
 automatically. Only complete rows later approved for mapping enter deterministic
 `competitors.csv` and `player_feedback.csv` Files; notes and other review states
 are excluded, and the handoff still requires a fresh successful Preview before
@@ -799,9 +830,9 @@ Current planning and approval language uses four categories:
   evidence, and no raw-input retention.
 - **Deferred but eligible:** unimplemented capabilities that may become bounded
   future work after a concrete user problem, required planning, and explicit
-  approval, including competitor batch entry, bounded file import,
-  search/sorting, candidate persistence, project editing, run history,
-  generated snapshots, decision logs, report comparison, PDF, and visualization.
+  approval, including bounded file import, search/sorting, candidate persistence,
+  project editing, run history, generated snapshots, decision logs, report
+  comparison, PDF, and visualization.
 - **Deep-water / planning-required:** connectors, live search, crawling/scraping,
   automatic evidence extraction, production API, auth/deployment, multi-user
   behavior, provider/analyzer/evidence expansion, and schema migration. These
@@ -834,8 +865,7 @@ The repository does not currently implement or approve:
 - packet import/parsing/validation;
 - GTM strategy, localization advice, market sizing, revenue forecasting, launch
   guidance, or statistically representative claims;
-- competitor batch entry, file import, automatic candidate approval, or candidate
-  persistence;
+- file import, automatic candidate approval, or candidate persistence;
 - tag actions.
 
 ## Development and Git workflow
@@ -891,28 +921,26 @@ not runtime approval:
 ## Current approval state and next decision
 
 Phase 4 is complete at the fixed v0.7 Analyst Intake and Continuity checkpoint.
-Phase 5 has started only through the completed, bounded `Phase 5A-A1 — React
-Design System Foundation`; A1 changed React presentation and dependencies, not
-the v0.7 tag/Release or any backend, workflow, analysis, evidence, schema,
-storage, retention, privacy, or export contract.
+Phase 5 now includes the bounded `Phase 5A-A1 — React Design System Foundation`
+and `Phase 5A-A2 — Bounded Competitor Batch Entry`. A2 adds only frontend
+competitor batch parsing/creation and the symmetric MUI batch presentation;
+neither slice moves the v0.7 tag/Release or changes backend, analysis, evidence,
+schema, storage, retention, privacy, or export contracts.
 
-No Phase 4C-C17, Phase 5A-A2, Phase 5A-A3, Phase 5B, or adjacent capability is
-approved. Deferred capabilities are not permanently excluded; each still
-requires a concrete user problem, a bounded slice, and explicit approval.
-
-The recommended next candidate is `Phase 5A-A2 — Bounded Competitor Batch
-Entry`. It is a recommendation only and must not be implemented without a new
-explicit approval. A1 completion grants no competitor file import, bulk review,
-search/sort, candidate persistence, browser/backend storage, connector/crawler,
-API, schema, provider, analyzer, evidence, or decision-workflow authority.
+No Phase 4C-C17, Phase 5A-A3, Phase 5B, or adjacent capability is approved.
+Deferred capabilities are not permanently excluded; each still requires a
+concrete user problem, a bounded slice, and explicit approval. A2 grants no
+competitor file import, bulk review, search/sort, candidate persistence, browser
+or backend storage, connector/crawler, API, schema, provider, analyzer, evidence,
+or decision-workflow authority.
 
 ### Delivery-surface strategy
 
-React remains the primary product-evolution surface and now carries the A1 MUI
-theme/shared-primitives foundation. A separately approved A2 may use that
-foundation for bounded competitor batch entry; later Manual Intake ergonomics,
-decision/reporting workflow, durable workspace/source workflow, and broader
-browser interaction remain unapproved candidates.
+React remains the primary product-evolution surface and carries the A1 MUI
+theme/shared-primitives foundation plus A2 bounded competitor/feedback batch
+panels. Later Manual Intake ergonomics, decision/reporting workflow, durable
+workspace/source workflow, and broader browser interaction remain unapproved
+candidates.
 
 Streamlit remains the stable credential-free demo and reference analysis
 surface. It continues to prove Hades/Trails Examples, bounded Custom uploads,
@@ -923,9 +951,10 @@ local records, and bug/compatibility/contract maintenance.
 React-first capability does not require Streamlit feature parity by default.
 Parity is considered only when a shared analysis contract changes, lack of parity
 would make Streamlit incorrect or misleading, Streamlit is the target surface
-for that user story, or the user separately approves a parity slice. MUI,
-competitor batch entry, advanced browser interaction, decision review/brief, and
-source-candidate UI may therefore be React-first if later approved.
+for that user story, or the user separately approves a parity slice. The MUI
+foundation and A2 competitor batch entry are React-first. Advanced browser
+interaction, decision review/brief, and source-candidate UI may also be delivered
+React-first if separately approved.
 
 CLI remains the headless, shared-service, automation-friendly analysis proof; it
 does not need every browser-workspace feature. FastAPI remains a local delivery

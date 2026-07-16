@@ -195,7 +195,231 @@ function readFileText(file: File): Promise<string> {
   });
 }
 
+function competitorBatchRow(name: string, sourceType?: string): string {
+  const cells = [
+    name,
+    "Action roguelike",
+    "PC; Nintendo Switch",
+    "Fast runs with clear choices",
+    "Responsive combat; Route variety",
+    `${name} source`,
+    `https://example.com/${name.toLowerCase().replaceAll(" ", "-")}`
+  ];
+  return sourceType === undefined ? cells.join("\t") : [...cells, sourceType].join("\t");
+}
+
+function submitCompetitorBatch(text: string): void {
+  fireEvent.change(screen.getByLabelText("Competitor batch"), { target: { value: text } });
+  fireEvent.click(screen.getByRole("button", { name: "Create competitor candidates" }));
+}
+
 describe("Manual Intake workspace", () => {
+  it("renders symmetric accessible batch panels with stable relationships and bounded guidance", () => {
+    const { container } = render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    const competitorBatch = screen.getByRole("textbox", { name: "Competitor batch" });
+    const feedbackBatch = screen.getByRole("textbox", { name: "Feedback batch" });
+
+    expect(competitorBatch).toHaveAttribute("id", "competitor-batch-text");
+    expect(competitorBatch).toHaveAttribute("aria-describedby", "competitor-batch-help");
+    expect(competitorBatch).not.toHaveAttribute("aria-errormessage");
+    expect(feedbackBatch).toHaveAttribute("id", "feedback-batch-text");
+    expect(feedbackBatch).toHaveAttribute("aria-describedby", "feedback-batch-help");
+    expect(feedbackBatch).not.toHaveAttribute("aria-errormessage");
+    expect(screen.getByText(/Copy 7 or 8 spreadsheet columns/)).toHaveTextContent(
+      "Name, Genre, Platforms, Positioning, Differentiators, Source label, Source URL"
+    );
+    expect(screen.getByText(/Do not include a header row/)).toHaveTextContent(
+      "Source URL is required text but is not fetched or validated"
+    );
+    expect(screen.getByText(/Do not include a header row/)).toHaveTextContent("Maximum 25 records");
+    expect(screen.getByText(/Paste or enter one non-empty record per line/)).toHaveTextContent(
+      "Maximum 50 records"
+    );
+
+    const createCompetitors = screen.getByRole("button", {
+      name: "Create competitor candidates"
+    });
+    expect(createCompetitors).toBeDisabled();
+    fireEvent.change(competitorBatch, { target: { value: "  \n\t  " } });
+    expect(createCompetitors).toBeDisabled();
+
+    const ids = [...container.querySelectorAll("[id]")].map((element) => element.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("appends ordered complete competitor Candidates with defaults and no side effects", async () => {
+    const onRequestHandoff = vi.fn();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const storageGet = vi.spyOn(Storage.prototype, "getItem");
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    const indexedOpen = vi.fn();
+    vi.stubGlobal("indexedDB", { open: indexedOpen });
+    render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Existing competitor" }
+    });
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review note"), {
+      target: { value: "Keep existing note" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 source label"), {
+      target: { value: "Existing feedback" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 feedback"), {
+      target: { value: "Keep existing feedback" }
+    });
+
+    const first = competitorBatchRow("Batch Rival A");
+    const second = competitorBatchRow("Batch Rival B", "store page");
+    submitCompetitorBatch([first, second, first].join("\n"));
+
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Existing competitor");
+    expect(screen.getByLabelText("Competitor candidate 1 review note")).toHaveValue(
+      "Keep existing note"
+    );
+    expect(screen.getByLabelText("Feedback candidate 1 feedback")).toHaveValue(
+      "Keep existing feedback"
+    );
+    expect(screen.getByLabelText("Competitor candidate 2 name")).toHaveValue("Batch Rival A");
+    expect(screen.getByLabelText("Competitor candidate 3 name")).toHaveValue("Batch Rival B");
+    expect(screen.getByLabelText("Competitor candidate 4 name")).toHaveValue("Batch Rival A");
+    expect(screen.getByLabelText("Competitor candidate 2 platforms")).toHaveValue(
+      "PC\nNintendo Switch"
+    );
+    expect(screen.getByLabelText("Competitor candidate 2 differentiators")).toHaveValue(
+      "Responsive combat\nRoute variety"
+    );
+    expect(screen.getByLabelText("Competitor candidate 2 source type")).toHaveValue("");
+    expect(screen.getByLabelText("Competitor candidate 3 source type")).toHaveValue("store page");
+    for (const index of [2, 3, 4]) {
+      expect(screen.getByLabelText(`Competitor candidate ${index} review state`)).toHaveValue(
+        "candidate"
+      );
+      expect(screen.getByLabelText(`Competitor candidate ${index} provenance note`)).toHaveValue("");
+      expect(screen.getByLabelText(`Competitor candidate ${index} boundary or reuse note`))
+        .toHaveValue("");
+      expect(screen.getByLabelText(`Competitor candidate ${index} review note`)).toHaveValue("");
+      expect(screen.getByLabelText(`Competitor candidate ${index} deferral or exclusion reason`))
+        .toHaveValue("");
+      expect(screen.getByRole("button", { name: `Collapse competitor candidate ${index}` }))
+        .toHaveAttribute("aria-expanded", "true");
+    }
+    expect(screen.getByLabelText("Competitor batch")).toHaveValue("");
+    expect(screen.getByText("Created 3 competitor candidates.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText("Competitor candidate 2 name")).toHaveFocus());
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(storageGet).not.toHaveBeenCalled();
+    expect(storageSet).not.toHaveBeenCalled();
+    expect(indexedOpen).not.toHaveBeenCalled();
+    expect(onRequestHandoff).not.toHaveBeenCalled();
+  });
+
+  it("keeps invalid competitor batches atomic, accessible, and ID-stable", async () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Existing competitor" }
+    });
+    submitCompetitorBatch(competitorBatchRow("Successful Rival"));
+    expect(await screen.findByText("Created 1 competitor candidate.")).toBeInTheDocument();
+
+    const invalidRow = ["", "", " ; ", "", "; ;", "", "", "optional"].join("\t");
+    const invalidText = `too\tfew\n${invalidRow}`;
+    fireEvent.change(screen.getByLabelText("Competitor batch"), {
+      target: { value: invalidText }
+    });
+    expect(screen.queryByText("Created 1 competitor candidate.")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Create competitor candidates" }));
+
+    const summary = await screen.findByRole("alert");
+    await waitFor(() => expect(summary).toHaveFocus());
+    expect(summary).toHaveTextContent("Competitor batch was not created");
+    expect(summary).toHaveTextContent("Line 1: Expected 7 or 8 tab-separated fields but found 2");
+    expect(summary).toHaveTextContent("Line 2: Name cannot be empty");
+    expect(summary).toHaveTextContent("Line 2: Genre cannot be empty");
+    expect(summary).toHaveTextContent("Line 2: Platforms must contain at least one value");
+    expect(summary).toHaveTextContent("Line 2: Differentiators must contain at least one value");
+    const batch = screen.getByRole("textbox", { name: "Competitor batch" });
+    expect(batch).toHaveValue(invalidText);
+    expect(batch).toHaveAttribute("aria-invalid", "true");
+    expect(batch).toHaveAttribute(
+      "aria-describedby",
+      "competitor-batch-help competitor-batch-errors"
+    );
+    expect(batch).toHaveAttribute("aria-errormessage", "competitor-batch-errors");
+    expect(screen.queryByLabelText("Competitor candidate 3 name")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Existing competitor");
+    expect(screen.getByLabelText("Competitor candidate 2 name")).toHaveValue("Successful Rival");
+
+    submitCompetitorBatch(competitorBatchRow("After Failure"));
+    expect(screen.getByLabelText("Competitor candidate 3 name")).toHaveValue("After Failure");
+    expect(screen.getByRole("button", { name: "Collapse competitor candidate 3" }))
+      .toHaveAttribute("aria-controls", "competitor-3-details");
+  });
+
+  it("keeps a hidden Candidate batch under the active filter and focuses the stable summary", async () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(candidateFilterButton("Deferred"));
+    submitCompetitorBatch([
+      competitorBatchRow("Hidden Rival A"),
+      competitorBatchRow("Hidden Rival B", "store page")
+    ].join("\n"));
+
+    const summary = screen.getByText(
+      "Showing 0 of 2 candidates: Deferred. Created 2 competitor candidates. The current Deferred filter hides the new Candidate rows."
+    );
+    await waitFor(() => expect(summary).toHaveFocus());
+    expect(candidateFilterButton("Deferred")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByLabelText("Competitor candidate 1 name")).not.toBeInTheDocument();
+    expect(screen.getByText("Created 2 competitor candidates.")).toBeInTheDocument();
+
+    fireEvent.click(candidateFilterButton("Candidate"));
+    expect(screen.getByText("Showing 2 of 2 candidates: Candidate.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Hidden Rival A");
+    expect(screen.getByLabelText("Competitor candidate 2 name")).toHaveValue("Hidden Rival B");
+  });
+
+  it("serializes approved batch rows in array order with semicolon values and excludes Candidate rows", async () => {
+    const onRequestHandoff = vi.fn();
+    render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
+    submitCompetitorBatch([
+      competitorBatchRow("Approved First"),
+      competitorBatchRow("UNAPPROVED_MIDDLE"),
+      competitorBatchRow("Approved Last", "store page")
+    ].join("\n"));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review state"), {
+      target: { value: "approved_for_mapping" }
+    });
+    fireEvent.change(screen.getByLabelText("Competitor candidate 3 review state"), {
+      target: { value: "approved_for_mapping" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 source label"), {
+      target: { value: "Approved feedback" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 feedback"), {
+      target: { value: "Responsive and varied." }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 review state"), {
+      target: { value: "approved_for_mapping" }
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" }));
+    expect(onRequestHandoff).toHaveBeenCalledOnce();
+    const payload = onRequestHandoff.mock.calls[0][0];
+    expect(payload).toMatchObject({ competitorCount: 2, feedbackCount: 1 });
+    const competitorCsv = await readFileText(payload.competitorFile);
+    expect(competitorCsv.indexOf("Approved First")).toBeLessThan(
+      competitorCsv.indexOf("Approved Last")
+    );
+    expect(competitorCsv).toContain("PC;Nintendo Switch");
+    expect(competitorCsv).toContain("Responsive combat;Route variety");
+    expect(competitorCsv).not.toContain("UNAPPROVED_MIDDLE");
+  });
+
   it("keeps newly created and batch cards expanded with accessible controls", () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
     fillApprovedPair();
@@ -413,7 +637,7 @@ describe("Manual Intake workspace", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Reset Manual Intake" }));
     expect(screen.getByText(
-      "Manual Intake workspace reset. Volatile candidates, batch text, notes, and card density state were discarded."
+      "Manual Intake workspace reset. Volatile candidates, both batch surfaces, notes, and card density state were discarded."
     )).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
     expect(screen.getByRole("button", { name: "Collapse competitor candidate 1" }))
@@ -875,6 +1099,9 @@ describe("Manual Intake workspace", () => {
     expect(summary).toHaveTextContent("Line 2: Source label cannot be empty.");
     expect(summary).toHaveTextContent("Line 3: Feedback cannot be empty.");
     expect(batch).toHaveValue(malformed);
+    expect(batch).toHaveAttribute("aria-invalid", "true");
+    expect(batch).toHaveAttribute("aria-describedby", "feedback-batch-help feedback-batch-errors");
+    expect(batch).toHaveAttribute("aria-errormessage", "feedback-batch-errors");
     expect(screen.queryByLabelText("Feedback candidate 2 source label")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Feedback candidate 1 source label")).toHaveValue("Existing source");
     expect(screen.getByLabelText("Feedback candidate 1 feedback")).toHaveValue("Existing feedback");
@@ -939,21 +1166,29 @@ describe("Manual Intake workspace", () => {
     fireEvent.change(screen.getByLabelText("Competitor candidate 1 review note"), {
       target: { value: "Volatile note" }
     });
-    const batch = screen.getByLabelText("Feedback batch");
-    fireEvent.change(batch, { target: { value: "Source\tFeedback." } });
+    const competitorBatch = screen.getByLabelText("Competitor batch");
+    submitCompetitorBatch(competitorBatchRow("Batch competitor"));
+    expect(await screen.findByText("Created 1 competitor candidate.")).toBeInTheDocument();
+    submitCompetitorBatch("too\tfew");
+
+    const feedbackBatch = screen.getByLabelText("Feedback batch");
+    fireEvent.change(feedbackBatch, { target: { value: "Source\tFeedback." } });
     fireEvent.click(screen.getByRole("button", { name: "Create feedback candidates" }));
     expect(await screen.findByText("Created 1 feedback candidate.")).toBeInTheDocument();
-    fireEvent.change(batch, { target: { value: "Malformed line" } });
+    fireEvent.change(feedbackBatch, { target: { value: "Malformed line" } });
     fireEvent.click(screen.getByRole("button", { name: "Create feedback candidates" }));
-    expect(await screen.findByRole("alert")).toHaveFocus();
+    expect(await screen.findAllByRole("alert")).toHaveLength(2);
 
     fireEvent.click(screen.getByRole("button", { name: "Reset Manual Intake" }));
-    expect(batch).toHaveValue("");
+    expect(competitorBatch).toHaveValue("");
+    expect(feedbackBatch).toHaveValue("");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Created 1 competitor candidate/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Created 1 feedback candidate/)).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Competitor candidate 1 review note")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Competitor candidate 2 name")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Feedback candidate 1 source label")).not.toBeInTheDocument();
-    expect(screen.getByText("Manual Intake workspace reset. Volatile candidates, batch text, notes, and card density state were discarded.")).toBeInTheDocument();
+    expect(screen.getByText("Manual Intake workspace reset. Volatile candidates, both batch surfaces, notes, and card density state were discarded.")).toBeInTheDocument();
   });
 
   it("hands off complete approved rows from the full workbench even when the active filter hides them", async () => {

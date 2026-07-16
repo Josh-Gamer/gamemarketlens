@@ -22,10 +22,13 @@ citations, and exports inspectable Markdown plus public JSON schema `3c.3`.
 Current `main` adds a broader four-mode analyst workflow. Manual Intake keeps
 competitor and feedback candidates volatile, requires explicit human review,
 shows exact non-scoring mapping blockers, and provides presentation-only filters
-and density controls. Only complete Approved for mapping rows become fresh
-in-memory CSV Files, and a fresh successful Preview is still required before
-Run. Mapping approval controls CSV inclusion; only backend normalization creates
-accepted evidence.
+and density controls. Bounded atomic batch surfaces create unapproved Candidate
+rows from explicit textarea text: competitors use fixed 7/8-column tab-separated
+rows with semicolon multi-values and a 25-record limit; feedback retains its
+first-tab two-field contract and 50-record limit. Only complete Approved for
+mapping rows become fresh in-memory CSV Files, and a fresh successful Preview is
+still required before Run. Mapping approval controls CSV inclusion; only backend
+normalization creates accepted evidence.
 
 After a successful Custom run, React can save one metadata-only Project Record
 and reuse its display-safe title/context in a reset draft. It does not restore
@@ -46,13 +49,14 @@ complete at this checkpoint; current `main` remains authoritative and may be
 later because post-Release governance does not move the tag.
 
 React is the primary product-evolution workspace, while Streamlit remains the
-stable credential-free demo and reference analysis surface. Phase 5A-A1 now
-establishes a bounded MUI theme and shared-primitives foundation for React with
-external CSS-only overrides and scoped legacy islands; it does not approve a
-full redesign or adjacent workflow/backend capability. This role split still
-does not require automatic cross-surface feature parity. Codex accelerated
-implementation, while product scope, architecture constraints, acceptance
-criteria, review, testing, and delivery decisions remained developer-controlled.
+stable credential-free demo and reference analysis surface. Phase 5A-A1
+establishes the bounded MUI theme/shared-primitives foundation; Phase 5A-A2 uses
+it for symmetric competitor/feedback batch panels with external CSS-only visual
+overrides. Neither approves a full redesign or adjacent backend capability. This
+role split still does not require automatic cross-surface feature parity. Codex
+accelerated implementation, while product scope, architecture constraints,
+acceptance criteria, review, testing, and delivery decisions remained
+developer-controlled.
 
 ## What the project demonstrates
 
@@ -124,9 +128,9 @@ infrastructure remain outside scope.
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.
 - **What does React support now?** Examples, fresh-file Custom preview/run,
-  ephemeral approved-only Manual Intake mapping with exact field-readiness
-  guidance, completed-run metadata save, and display-safe Project Records
-  list/show/delete.
+  ephemeral Manual Intake mapping with bounded atomic competitor/feedback batch
+  creation, exact field-readiness guidance, approved-only handoff, completed-run
+  metadata save, and display-safe Project Records list/show/delete.
 - **Where is File content read?** The backend reads active upload contents.
   React does not read externally selected Files; Manual Intake constructs new
   Files only from explicit structured form text.

@@ -286,14 +286,6 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #a33c3
 .candidate-filter-summary:focus { outline: 3px solid #78aeba; outline-offset: 2px; }
 .candidate-filter-empty { background: #f4f8f9; border: 1px dashed #a9c0c5; border-radius: 8px; color: #46565d; margin: 0; padding: 14px; }
 .manual-intake-columns { align-items: start; display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.feedback-batch-panel { background: #f4f8f9; border: 1px solid #c7d6d9; border-radius: 8px; display: grid; gap: 10px; margin-bottom: 14px; padding: 12px; }
-.feedback-batch-panel h3, .feedback-batch-panel h4, .feedback-batch-panel p { margin: 0; }
-.feedback-batch-field { display: grid; font-weight: 700; gap: 5px; }
-.feedback-batch-field textarea { border: 1px solid #b9c3c8; border-radius: 6px; font: inherit; min-height: 150px; padding: 0.6rem; resize: vertical; }
-.feedback-batch-panel .primary-button { justify-self: start; }
-.feedback-batch-errors { background: #f9e1df; border-left: 4px solid #a33c33; color: #752d28; display: grid; gap: 6px; padding: 10px 12px; }
-.feedback-batch-errors ul { margin: 0; padding-left: 1.25rem; }
-.feedback-batch-errors:focus { outline: 3px solid #78aeba; outline-offset: 2px; }
 .candidate-list { display: grid; gap: 14px; margin-top: 14px; }
 .candidate-card { border: 1px solid #ccd5d8; border-radius: 8px; display: grid; gap: 12px; margin: 0; min-width: 0; padding: 12px; }
 .candidate-card.collapsed { gap: 8px; }

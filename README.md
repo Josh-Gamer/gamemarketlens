@@ -31,10 +31,10 @@ wrapper. The implementation stays a modular monolith rather than introducing
 separate analysis logic or evidence semantics.
 
 Phase 4 is complete at the v0.7 Analyst Intake and Continuity checkpoint.
-Phase 5 has started only through the explicitly approved
-`Phase 5A-A1 — React Design System Foundation`: a bounded frontend-only MUI
-theme and shared-primitives foundation with no adjacent workflow or backend
-approval.
+Phase 5 now includes `Phase 5A-A1 — React Design System Foundation` and the
+bounded frontend-only `Phase 5A-A2 — Bounded Competitor Batch Entry`. A2 uses
+the A1 MUI foundation without approving an adjacent backend, storage, evidence,
+or workflow-contract change.
 
 ## Current capabilities
 
@@ -121,8 +121,11 @@ current React workspace supports:
   readiness guidance, and accessible card-density controls;
 - aggregate handoff blockers that identify only incomplete approved candidates
   by card number and exact missing fields;
-- explicit tab-separated feedback batch entry with atomic validation, a 50-record
-  limit, and unapproved Candidate defaults;
+- explicit 7/8-column tab-separated competitor batch entry with no header,
+  semicolon-split multi-value fields, atomic validation, a 25-record limit, and
+  unapproved Candidate defaults;
+- explicit two-field tab-separated feedback batch entry with its unchanged
+  atomic validation, 50-record limit, and unapproved Candidate defaults;
 - deterministic approved-only in-memory `competitors.csv` and
   `player_feedback.csv` handoff into a reset Custom draft;
 - shared completed-result tabs and current-response-only downloads;
@@ -134,10 +137,12 @@ current React workspace supports:
 - explicit confirmed deletion of storage-owned project/run metadata;
 - safe warnings/errors plus cancellation and race-safe state handling.
 
-Phase 5A-A1 is a foundation, not a full redesign. Unmigrated Custom, Manual
-Intake, Project Records, and result-view islands retain scoped legacy external
-CSS. The slice adds no competitor batch capability, endpoint, schema, storage,
-provider, analyzer, evidence, or workflow-contract change.
+Phase 5A-A1 is a foundation, not a full redesign. Phase 5A-A2 uses its shared
+MUI panels, inputs, buttons, and alerts for symmetric competitor/feedback batch
+entry while keeping repository-authored visuals in external CSS Modules. Other
+unmigrated Custom, Manual Intake, Project Records, and result-view islands retain
+scoped legacy external CSS. A2 adds no endpoint, schema, storage, provider,
+analyzer, evidence, or workflow-contract change.
 
 React Custom uses fresh multipart uploads. A successful preview is valid only
 for the current title, context, and exact File references; editing any of those
@@ -412,11 +417,15 @@ Editing title, context, competitor file, or feedback file makes the previous
 preview stale. Run becomes available only after the updated request previews
 successfully.
 
-React does not read externally selected File contents. Manual Intake feedback
-batches parse only explicit textarea text in `<source label><TAB><feedback>`
-format, validate the whole submission atomically, accept at most 50 non-empty
-records, and create unapproved volatile Candidate rows without a backend call or
-persistence. Approved-only generated Files then follow the same explicit fresh
+React does not read externally selected File contents. Manual Intake competitor
+batches parse only explicit 7- or 8-column tab-separated textarea rows in the
+documented field order, reject canonical header rows, split Platforms and
+Differentiators only on semicolons, accept at most 25 non-empty records, and
+validate the whole submission atomically. Feedback batches retain their existing
+`<source label><TAB><feedback>` first-tab parser and 50-record limit. Both create
+unapproved volatile Candidate rows without a backend call or persistence;
+arbitrary non-empty Source URL text is copied but never fetched or validated.
+Approved-only generated Files then follow the same explicit fresh
 Preview-before-Run path. The backend performs bounded request-local reads, owns
 ingestion and analysis, and closes known uploads on endpoint-executed paths under
 the existing C10A/C10A.1 contract.
@@ -570,6 +579,6 @@ not yet been created; a later separately authorized release action created them.
 The v0.7 tag remains fixed at its Release target. D6 authority and closure
 documentation follows that target, so current pushed `main` may be later and
 remains the authority for present repository state. Phase 4 is complete at this
-checkpoint. Phase 5 has since begun only through the bounded
-`Phase 5A-A1 — React Design System Foundation`; adjacent Phase 5 capabilities
-still require separate approval.
+checkpoint. Phase 5 now includes the bounded `Phase 5A-A1 — React Design
+System Foundation` and `Phase 5A-A2 — Bounded Competitor Batch Entry`; adjacent
+Phase 5 capabilities still require separate approval.

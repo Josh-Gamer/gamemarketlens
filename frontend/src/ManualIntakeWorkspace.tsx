@@ -1,17 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+
+import {
+  CompetitorBatchEntryPanel,
+  FeedbackBatchEntryPanel
+} from "./ManualIntakeBatchEntryPanels";
 import {
   MANUAL_INTAKE_FILTER_OPTIONS,
-  MAX_FEEDBACK_BATCH_RECORDS,
   buildManualIntakeFiles,
   competitorCandidateMatchesFilter,
   createCompetitorCandidate,
+  createCompetitorCandidateFromBatchRecord,
   createFeedbackCandidate,
   feedbackCandidateMatchesFilter,
   manualIntakeFilterCounts,
   manualIntakeReadiness,
   missingCompetitorMappingFields,
   missingFeedbackMappingFields,
+  parseCompetitorBatch,
   parseFeedbackBatch,
+  type CompetitorBatchParseError,
   type CompetitorMappingCandidate,
   type FeedbackBatchParseError,
   type FeedbackMappingCandidate,
@@ -137,7 +144,7 @@ function CompetitorCandidateCard({
     </div> : null}
     <div className="candidate-card-details" hidden={isCollapsed} id={detailsId}>
       <div className="candidate-fields">
-        <label><span>Name (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Name")} aria-label={`${prefix} name`} value={candidate.name}
+        <label><span>Name (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Name")} aria-label={`${prefix} name`} id={`${candidate.id}-name`} value={candidate.name}
           onChange={(event) => onChange({ name: event.target.value })} /></label>
         <label><span>Genre (required)</span><input aria-invalid={approvedAndIncomplete && missingFields.includes("Genre")} aria-label={`${prefix} genre`} value={candidate.genre}
           onChange={(event) => onChange({ genre: event.target.value })} /></label>
@@ -243,12 +250,21 @@ export function ManualIntakeWorkspace({
   const [filterActionMessage, setFilterActionMessage] = useState("");
   const [filterFocusRequest, setFilterFocusRequest] = useState(0);
   const [statusMessage, setStatusMessage] = useState("No approved mappings have been prepared.");
+  const [competitorBatchText, setCompetitorBatchText] = useState("");
+  const [competitorBatchErrors, setCompetitorBatchErrors] = useState<
+    CompetitorBatchParseError[]
+  >([]);
+  const [competitorBatchStatusMessage, setCompetitorBatchStatusMessage] = useState("");
+  const [competitorBatchFocusTarget, setCompetitorBatchFocusTarget] = useState<
+    "errors" | string | null
+  >(null);
   const [batchText, setBatchText] = useState("");
   const [batchErrors, setBatchErrors] = useState<FeedbackBatchParseError[]>([]);
   const [batchStatusMessage, setBatchStatusMessage] = useState("");
   const [batchFocusTarget, setBatchFocusTarget] = useState<"errors" | string | null>(null);
   const nextCompetitorId = useRef(0);
   const nextFeedbackId = useRef(0);
+  const competitorBatchErrorSummary = useRef<HTMLDivElement>(null);
   const batchErrorSummary = useRef<HTMLDivElement>(null);
   const filterSummaryRef = useRef<HTMLParagraphElement>(null);
   const readiness = useMemo(() => manualIntakeReadiness(competitors, feedback), [competitors, feedback]);
@@ -270,6 +286,15 @@ export function ManualIntakeWorkspace({
   );
   const activeFilterLabel = candidateFilterLabel(activeFilter);
   const filterSummary = `Showing ${filterCounts[activeFilter]} of ${filterCounts.all} candidates: ${activeFilterLabel}.`;
+
+  useEffect(() => {
+    if (!competitorBatchFocusTarget) return;
+    const target = competitorBatchFocusTarget === "errors"
+      ? competitorBatchErrorSummary.current
+      : document.getElementById(`${competitorBatchFocusTarget}-name`);
+    target?.focus();
+    setCompetitorBatchFocusTarget(null);
+  }, [competitorBatchFocusTarget]);
 
   useEffect(() => {
     if (!batchFocusTarget) return;
@@ -360,6 +385,40 @@ export function ManualIntakeWorkspace({
     }
   }
 
+  function createCompetitorBatchCandidates(): void {
+    const result = parseCompetitorBatch(competitorBatchText);
+    if (!result.success) {
+      setCompetitorBatchErrors(result.errors);
+      setCompetitorBatchStatusMessage("");
+      setCompetitorBatchFocusTarget("errors");
+      return;
+    }
+
+    const firstIdNumber = nextCompetitorId.current + 1;
+    const candidates = result.records.map((record, index) =>
+      createCompetitorCandidateFromBatchRecord(
+        record,
+        `competitor-${firstIdNumber + index}`
+      )
+    );
+    nextCompetitorId.current += candidates.length;
+    setCandidatesCollapsed(candidates.map((candidate) => candidate.id), false);
+    setCompetitors((current) => [...current, ...candidates]);
+    setCompetitorBatchText("");
+    setCompetitorBatchErrors([]);
+    setCompetitorBatchStatusMessage(
+      `Created ${candidates.length} competitor candidate${candidates.length === 1 ? "" : "s"}.`
+    );
+    setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
+    if (competitorCandidateMatchesFilter(candidates[0], activeFilter)) {
+      setFilterActionMessage("");
+      setCompetitorBatchFocusTarget(candidates[0].id);
+    } else {
+      setCompetitorBatchFocusTarget(null);
+      announceHiddenCandidates("competitor", candidates.length);
+    }
+  }
+
   function createFeedbackBatchCandidates(): void {
     const result = parseFeedbackBatch(batchText);
     if (!result.success) {
@@ -437,9 +496,11 @@ export function ManualIntakeWorkspace({
   function resetWorkspace(): void {
     setCompetitors([]); setFeedback([]); setCollapsedCandidateIds(new Set<string>());
     setActiveFilter("all"); setFilterActionMessage(""); setFilterFocusRequest(0);
+    setCompetitorBatchText(""); setCompetitorBatchErrors([]);
+    setCompetitorBatchStatusMessage(""); setCompetitorBatchFocusTarget(null);
     setBatchText(""); setBatchErrors([]); setBatchStatusMessage(""); setBatchFocusTarget(null);
     nextCompetitorId.current = 0; nextFeedbackId.current = 0;
-    setStatusMessage("Manual Intake workspace reset. Volatile candidates, batch text, notes, and card density state were discarded.");
+    setStatusMessage("Manual Intake workspace reset. Volatile candidates, both batch surfaces, notes, and card density state were discarded.");
   }
 
   const handoffReason = handoffDisabled ? handoffDisabledReason
@@ -482,6 +543,17 @@ export function ManualIntakeWorkspace({
         <div className="section-heading"><h2 id="competitor-candidates-heading">Competitor mapping candidates</h2>
           <span className="pill muted">{visibleCompetitors.length} of {competitors.length}</span></div>
         <p className="mapping-requirements"><strong>Required mapping fields:</strong> Name, Genre, Platforms, Positioning, Differentiators, Source label, and Source URL. <strong>Optional:</strong> Source type.</p>
+        <CompetitorBatchEntryPanel
+          errorSummaryRef={competitorBatchErrorSummary}
+          errors={competitorBatchErrors}
+          onSubmit={createCompetitorBatchCandidates}
+          onTextChange={(value) => {
+            setCompetitorBatchText(value);
+            if (competitorBatchStatusMessage) setCompetitorBatchStatusMessage("");
+          }}
+          statusMessage={competitorBatchStatusMessage}
+          text={competitorBatchText}
+        />
         <button className="primary-button" type="button" onClick={addCompetitorCandidate}>Add competitor candidate</button>
         <div aria-label="Competitor card density controls" className="candidate-density-actions" role="group">
           <button aria-label="Collapse visible competitor cards" disabled={visibleCompetitors.length === 0}
@@ -505,22 +577,14 @@ export function ManualIntakeWorkspace({
         <div className="section-heading"><h2 id="feedback-candidates-heading">Player-feedback mapping candidates</h2>
           <span className="pill muted">{visibleFeedback.length} of {feedback.length}</span></div>
         <p className="mapping-requirements"><strong>Required mapping fields:</strong> Source label and Feedback. <strong>Optional:</strong> Source URL and Source type.</p>
-        <section aria-labelledby="feedback-batch-heading" className="feedback-batch-panel">
-          <h3 id="feedback-batch-heading">Create feedback candidates in a batch</h3>
-          <p id="feedback-batch-help">Paste or enter one non-empty record per line in the exact format <code>&lt;source label&gt;&lt;TAB&gt;&lt;feedback&gt;</code>. A real tab is required; duplicates and input order are preserved. Maximum {MAX_FEEDBACK_BATCH_RECORDS} records.</p>
-          <label className="feedback-batch-field" htmlFor="feedback-batch-text"><span>Feedback batch</span>
-            <textarea aria-describedby={batchErrors.length ? "feedback-batch-help feedback-batch-errors" : "feedback-batch-help"}
-              aria-errormessage={batchErrors.length ? "feedback-batch-errors" : undefined} aria-invalid={batchErrors.length > 0}
-              id="feedback-batch-text" value={batchText} onChange={(event) => setBatchText(event.target.value)} /></label>
-          <button className="primary-button" disabled={batchText.trim() === ""} type="button" onClick={createFeedbackBatchCandidates}>Create feedback candidates</button>
-          {batchErrors.length ? <div className="feedback-batch-errors" id="feedback-batch-errors" ref={batchErrorSummary} role="alert" tabIndex={-1}>
-            <h4>Feedback batch was not created</h4>
-            <p>Fix every listed line and submit the complete batch again.</p>
-            <ul>{batchErrors.map((error, index) => <li key={`${error.code}:${error.lineNumber}:${index}`}>
-              Line {error.lineNumber}: {error.message}</li>)}</ul>
-          </div> : null}
-          <p aria-live="polite" className="workflow-status" role="status">{batchStatusMessage}</p>
-        </section>
+        <FeedbackBatchEntryPanel
+          errorSummaryRef={batchErrorSummary}
+          errors={batchErrors}
+          onSubmit={createFeedbackBatchCandidates}
+          onTextChange={setBatchText}
+          statusMessage={batchStatusMessage}
+          text={batchText}
+        />
         <button className="primary-button" type="button" onClick={addFeedbackCandidate}>Add feedback candidate</button>
         <div aria-label="Feedback card density controls" className="candidate-density-actions" role="group">
           <button aria-label="Collapse visible feedback cards" disabled={visibleFeedback.length === 0}

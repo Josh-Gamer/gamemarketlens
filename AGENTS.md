@@ -101,10 +101,10 @@ language:
   / `fb-*`, and no raw-input retention.
 - **Deferred but eligible** means unimplemented today but eligible for a future
   bounded implementation when it addresses a concrete user problem, completes
-  necessary planning, and receives explicit approval. Examples include
-  competitor batch entry, bounded file import, search/sorting, candidate
-  persistence, project editing, run history, generated snapshots, decision
-  logs, report comparison, PDF, and visualization.
+  necessary planning, and receives explicit approval. Examples include bounded
+  file import, search/sorting, candidate persistence, project editing, run
+  history, generated snapshots, decision logs, report comparison, PDF, and
+  visualization.
 - **Deep-water / planning-required** means not prohibited, but too risky to
   implement without dedicated planning and explicit approval. Examples include
   source connectors, live search, crawling/scraping, automatic evidence
@@ -130,10 +130,10 @@ The durable runtime baseline is:
 - a local-only FastAPI wrapper with nine current operations;
 - a local React + TypeScript Examples, Custom Analysis, Manual Intake, and
   Project Records workspace with a shared MUI theme/primitives foundation,
-  including an ephemeral manual mapping workbench and explicit save of a
-  successfully completed Custom run as a new metadata-only project record with
-  exactly one metadata run and no raw upload or generated Markdown/JSON snapshot
-  retention;
+  including an ephemeral manual mapping workbench with bounded atomic competitor
+  and feedback batch entry, plus explicit save of a successfully completed
+  Custom run as a new metadata-only project record with exactly one metadata run
+  and no raw upload or generated Markdown/JSON snapshot retention;
 - deterministic mock provider by default;
 - optional OpenAI limited to competitor-summary generation;
 - public Markdown/JSON export schema `3c.3`;

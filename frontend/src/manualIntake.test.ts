@@ -4,11 +4,13 @@ import {
   COMPETITOR_CSV_HEADER,
   FEEDBACK_CSV_HEADER,
   MANUAL_INTAKE_FILTER_OPTIONS,
+  MAX_COMPETITOR_BATCH_RECORDS,
   MAX_FEEDBACK_BATCH_RECORDS,
   buildManualIntakeFiles,
   competitorCandidateIsComplete,
   competitorCandidateMatchesFilter,
   createCompetitorCandidate,
+  createCompetitorCandidateFromBatchRecord,
   createFeedbackCandidate,
   feedbackCandidateIsComplete,
   feedbackCandidateMatchesFilter,
@@ -16,6 +18,7 @@ import {
   manualIntakeReadiness,
   missingCompetitorMappingFields,
   missingFeedbackMappingFields,
+  parseCompetitorBatch,
   parseFeedbackBatch,
   serializeApprovedCompetitors,
   serializeApprovedFeedback,
@@ -23,6 +26,235 @@ import {
   type FeedbackMappingCandidate,
   type ManualIntakeReviewState
 } from "./manualIntake";
+
+const COMPETITOR_BATCH_BASE_CELLS = [
+  "Rival One",
+  "Action roguelike",
+  "PC; Nintendo Switch",
+  "Fast runs with clear choices",
+  "Responsive combat; Route variety",
+  "Synthetic competitor source",
+  "https://example.com/rival"
+];
+
+function competitorBatchRow(
+  cells: string[] = COMPETITOR_BATCH_BASE_CELLS,
+  sourceType?: string
+): string {
+  return sourceType === undefined ? cells.join("\t") : [...cells, sourceType].join("\t");
+}
+
+function parsedCompetitorRecords(text: string) {
+  const result = parseCompetitorBatch(text);
+  expect(result.success).toBe(true);
+  if (!result.success) throw new Error("Expected a successful competitor batch parse.");
+  return result.records;
+}
+
+function failedCompetitorBatch(text: string) {
+  const result = parseCompetitorBatch(text);
+  expect(result.success).toBe(false);
+  if (result.success) throw new Error("Expected a failed competitor batch parse.");
+  expect(result).not.toHaveProperty("records");
+  return result;
+}
+
+describe("Manual Intake competitor batch parser", () => {
+  it("parses valid 7-field and 8-field rows with deterministic optional source type", () => {
+    expect(parsedCompetitorRecords(competitorBatchRow())).toEqual([{
+      name: "Rival One",
+      genre: "Action roguelike",
+      platforms: ["PC", "Nintendo Switch"],
+      positioning: "Fast runs with clear choices",
+      differentiators: ["Responsive combat", "Route variety"],
+      source_label: "Synthetic competitor source",
+      source_url: "https://example.com/rival",
+      source_type: ""
+    }]);
+    expect(parsedCompetitorRecords(competitorBatchRow(COMPETITOR_BATCH_BASE_CELLS, "store page"))[0]
+      .source_type).toBe("store page");
+    expect(parsedCompetitorRecords(competitorBatchRow(COMPETITOR_BATCH_BASE_CELLS, ""))[0]
+      .source_type).toBe("");
+  });
+
+  it("supports LF, CRLF, and CR, ignores blank lines, trims cells, and preserves record order", () => {
+    const first = competitorBatchRow(COMPETITOR_BATCH_BASE_CELLS.map((cell) => `  ${cell}  `));
+    const secondCells = [...COMPETITOR_BATCH_BASE_CELLS];
+    secondCells[0] = "Rival Two";
+    const second = competitorBatchRow(secondCells);
+    const thirdCells = [...COMPETITOR_BATCH_BASE_CELLS];
+    thirdCells[0] = "Rival Three";
+    const third = competitorBatchRow(thirdCells);
+    expect(parsedCompetitorRecords(`\r\n${first}\r\n\r${second}\n${third}\r`)
+      .map((record) => record.name)).toEqual(["Rival One", "Rival Two", "Rival Three"]);
+  });
+
+  it("cleans semicolon values while preserving item order, item duplicates, and duplicate records", () => {
+    const cells = [...COMPETITOR_BATCH_BASE_CELLS];
+    cells[2] = " PC ; ; Nintendo Switch ; PC ; ";
+    cells[4] = " Route variety ; Responsive combat ; ; Route variety ";
+    const row = competitorBatchRow(cells);
+    const records = parsedCompetitorRecords(`${row}\n${row}`);
+    expect(records).toHaveLength(2);
+    expect(records[0].platforms).toEqual(["PC", "Nintendo Switch", "PC"]);
+    expect(records[0].differentiators).toEqual([
+      "Route variety",
+      "Responsive combat",
+      "Route variety"
+    ]);
+    expect(records[1]).toEqual(records[0]);
+  });
+
+  it("rejects 6-field and 9-field rows without positional validation on those lines", () => {
+    const six = COMPETITOR_BATCH_BASE_CELLS.slice(0, 6).join("\t");
+    const nine = [...COMPETITOR_BATCH_BASE_CELLS, "store page", "extra"].join("\t");
+    const result = failedCompetitorBatch(`${six}\n${nine}`);
+    expect(result.errors).toEqual([
+      expect.objectContaining({ code: "field_count", lineNumber: 1, actualFieldCount: 6 }),
+      expect.objectContaining({ code: "field_count", lineNumber: 2, actualFieldCount: 9 })
+    ]);
+  });
+
+  it("rejects exact 7-field and 8-field headers case-insensitively instead of skipping them", () => {
+    const header7 =
+      "name\tgenre\tplatforms\tpositioning\tdifferentiators\tsource_label\tsource_url";
+    const header8 = `${header7}\tsource_type`;
+    expect(failedCompetitorBatch(header7).errors).toEqual([
+      expect.objectContaining({ code: "header_not_supported", lineNumber: 1 })
+    ]);
+    expect(failedCompetitorBatch(
+      header8.toUpperCase().split("\t").map((cell) => ` ${cell} `).join("\t")
+    ).errors).toEqual([
+      expect.objectContaining({ code: "header_not_supported", lineNumber: 1 })
+    ]);
+  });
+
+  it("reports every empty required field with field-specific multi-value errors", () => {
+    const cases = [
+      [0, "name", "empty_required_field"],
+      [1, "genre", "empty_required_field"],
+      [2, "platforms", "empty_multi_value"],
+      [3, "positioning", "empty_required_field"],
+      [4, "differentiators", "empty_multi_value"],
+      [5, "source_label", "empty_required_field"],
+      [6, "source_url", "empty_required_field"]
+    ] as const;
+    for (const [index, field, code] of cases) {
+      const cells = [...COMPETITOR_BATCH_BASE_CELLS];
+      cells[index] = "   ";
+      expect(failedCompetitorBatch(competitorBatchRow(cells)).errors).toEqual([
+        expect.objectContaining({ code, field, lineNumber: 1 })
+      ]);
+    }
+
+    const allRequiredEmpty = Array.from({ length: 7 }, () => " ");
+    const errors = failedCompetitorBatch(
+      competitorBatchRow(allRequiredEmpty, "optional source type")
+    ).errors;
+    expect(errors.map((error) => [error.code, error.field])).toEqual([
+      ["empty_required_field", "name"],
+      ["empty_required_field", "genre"],
+      ["empty_required_field", "positioning"],
+      ["empty_required_field", "source_label"],
+      ["empty_required_field", "source_url"],
+      ["empty_multi_value", "platforms"],
+      ["empty_multi_value", "differentiators"]
+    ]);
+  });
+
+  it("rejects semicolon-only Platforms and Differentiators without duplicate generic errors", () => {
+    const cells = [...COMPETITOR_BATCH_BASE_CELLS];
+    cells[2] = " ; ; ";
+    cells[4] = "; ;";
+    const errors = failedCompetitorBatch(competitorBatchRow(cells)).errors;
+    expect(errors.map((error) => [error.code, error.field])).toEqual([
+      ["empty_multi_value", "platforms"],
+      ["empty_multi_value", "differentiators"]
+    ]);
+  });
+
+  it("accepts exactly 25 non-empty records and rejects the 26th while blank lines stay excluded", () => {
+    const accepted = Array.from(
+      { length: MAX_COMPETITOR_BATCH_RECORDS },
+      (_, index) => `${index % 2 ? "\n" : ""}${competitorBatchRow()}`
+    ).join("\n");
+    expect(parsedCompetitorRecords(accepted)).toHaveLength(25);
+
+    const overLimit = [
+      "",
+      ...Array.from(
+        { length: MAX_COMPETITOR_BATCH_RECORDS + 1 },
+        () => competitorBatchRow()
+      )
+    ].join("\n");
+    expect(failedCompetitorBatch(overLimit).errors).toEqual([
+      expect.objectContaining({ code: "record_limit", lineNumber: 27 })
+    ]);
+  });
+
+  it("keeps mixed valid and invalid batches atomic with no appendable records", () => {
+    const invalid = [...COMPETITOR_BATCH_BASE_CELLS];
+    invalid[0] = "";
+    const result = failedCompetitorBatch([
+      competitorBatchRow(),
+      competitorBatchRow(invalid),
+      competitorBatchRow(COMPETITOR_BATCH_BASE_CELLS, "store page")
+    ].join("\n"));
+    expect(result.errors).toEqual([
+      expect.objectContaining({ code: "empty_required_field", field: "name", lineNumber: 2 })
+    ]);
+  });
+
+  it("accepts any non-empty Source URL text and does not interpret quoted tabs or alternate delimiters", () => {
+    const nonUrlCells = [...COMPETITOR_BATCH_BASE_CELLS];
+    nonUrlCells[6] = "not a URL";
+    expect(parsedCompetitorRecords(competitorBatchRow(nonUrlCells))[0].source_url).toBe("not a URL");
+
+    const quotedTab = [...COMPETITOR_BATCH_BASE_CELLS, "store page"];
+    quotedTab[0] = '"Rival\tOne"';
+    expect(failedCompetitorBatch(quotedTab.join("\t")).errors).toEqual([
+      expect.objectContaining({ code: "field_count", actualFieldCount: 9 })
+    ]);
+    for (const text of [COMPETITOR_BATCH_BASE_CELLS.join(","), COMPETITOR_BATCH_BASE_CELLS.join("|")]) {
+      expect(failedCompetitorBatch(text).errors).toEqual([
+        expect.objectContaining({ code: "field_count", actualFieldCount: 1 })
+      ]);
+    }
+  });
+
+  it("defensively rejects empty and whitespace-only batches", () => {
+    for (const text of ["", "  \r\n\t  "]) {
+      expect(failedCompetitorBatch(text).errors).toEqual([{
+        code: "empty_batch",
+        lineNumber: null,
+        message: "Enter at least one non-empty competitor record."
+      }]);
+    }
+  });
+
+  it("maps records onto expanded-ready Candidate defaults without approval or side effects", () => {
+    const record = parsedCompetitorRecords(competitorBatchRow(
+      COMPETITOR_BATCH_BASE_CELLS,
+      "store page"
+    ))[0];
+    expect(createCompetitorCandidateFromBatchRecord(record, "competitor-7")).toEqual({
+      id: "competitor-7",
+      review_state: "candidate",
+      name: "Rival One",
+      genre: "Action roguelike",
+      platforms: "PC\nNintendo Switch",
+      positioning: "Fast runs with clear choices",
+      differentiators: "Responsive combat\nRoute variety",
+      source_label: "Synthetic competitor source",
+      source_url: "https://example.com/rival",
+      source_type: "store page",
+      provenance_note: "",
+      boundary_reuse_note: "",
+      review_note: "",
+      decision_reason: ""
+    });
+  });
+});
 
 function parsedRecords(text: string) {
   const result = parseFeedbackBatch(text);

@@ -19,10 +19,12 @@ Phase 4C-B2 built on this boundary with docs-only Assisted Manual Source Intake
 / Review Workbench Planning. Phase 4C-C12, implemented after that original
 planning slice, delivers only an ephemeral candidate-to-CSV mapping subset.
 Phase 4C-C13 adds bounded frontend-only feedback batch entry from explicit
-tab-separated textarea text, with atomic validation and unapproved Candidate
-defaults. Neither slice changes the B1 accepted-evidence rule: `approved for
-mapping` is a human planning state, and only existing backend normalization
-creates `cmp-*` or `fb-*` evidence.
+tab-separated textarea text. Phase 5A-A2 later adds a separate bounded
+frontend-only competitor batch surface with strict fixed-column parsing. Both
+batch paths validate atomically and create only unapproved Candidate rows. None
+of these slices changes the B1 accepted-evidence rule: `approved for mapping` is
+a human planning state, and only existing backend normalization creates `cmp-*`
+or `fb-*` evidence.
 
 ## Current baseline
 

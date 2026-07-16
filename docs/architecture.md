@@ -84,18 +84,24 @@ application path. `AppThemeProvider` supplies a checked-in MUI v9 theme with
 semantic CSS variables, typography, spacing, shape, breakpoints, and component
 defaults. App shell/navigation, shared status/card/button/alert primitives, the
 overwrite dialog, and Custom's representative required Title field consume MUI
-through direct component imports. All project-authored visual overrides remain
-in external global CSS or CSS Modules: there is no `sx`, `styled()`, inline
-style prop, generated-class selector, or theme `styleOverrides`. Unmigrated
-Custom, Manual Intake, Project Records, and result-view surfaces remain scoped
-legacy CSS islands. State ownership, handlers, accessibility contracts, API
-calls, and workflow semantics are unchanged.
+through direct component imports. Phase 5A-A2 applies those direct MUI imports
+to symmetric competitor/feedback batch panels, text areas, actions, and aggregate
+alerts. All project-authored visual overrides remain in external global CSS or
+CSS Modules: there is no `sx`, `styled()`, inline style prop, generated-class
+selector, or theme `styleOverrides`. Other unmigrated Custom, Manual Intake,
+Project Records, and result-view surfaces remain scoped legacy CSS islands.
+State ownership, API calls, and non-batch workflow semantics are unchanged.
 
 Manual Intake owns volatile competitor/feedback candidate forms, human-selected
-review states, and analyst-only notes. Its pure feedback-batch parser reads only
-explicit textarea text, requires `<source label><TAB><feedback>`, preserves order
-and duplicates, validates atomically, and accepts at most 50 non-empty records.
-Successful batches append unapproved Candidate rows. C14 adds presentation-only
+review states, and analyst-only notes. The Phase 5A-A2 pure competitor parser
+accepts only 7 or 8 tab-separated fields in a fixed documented order, rejects the
+canonical header, splits Platforms and Differentiators only on semicolons, keeps
+order and duplicates, validates atomically, and accepts at most 25 non-empty
+records. Arbitrary non-empty Source URL text is copied without fetch or
+validation. The C13 feedback parser retains its first-tab
+`<source label><TAB><feedback>` contract, atomic validation, order/duplicate
+preservation, and 50-record maximum. Successful batches append unapproved
+Candidate rows. C14 adds presentation-only
 mapping-readiness guidance over the unchanged completeness rules: shared typed
 helpers return exact missing required-field labels, cards show non-live state
 text, and the handoff panel lists only incomplete approved rows by original card

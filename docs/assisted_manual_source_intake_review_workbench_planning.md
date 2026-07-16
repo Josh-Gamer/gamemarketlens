@@ -11,12 +11,16 @@ Phase 4C-C12 — React Ephemeral Manual Mapping Workbench, previously recorded
 without a C-number as React Ephemeral Manual Mapping Workbench, later implements
 only an ephemeral manual mapping subset: volatile structured candidate forms,
 explicit human `approved for mapping` state, and approved-only in-memory CSV File
-handoff into the existing Custom preview/run path. Phase 4C-C13 adds only bounded
+handoff into the existing Custom preview/run path. Phase 4C-C13 adds bounded
 feedback batch entry from explicit tab-separated textarea text, atomic validation,
-a 50-record maximum, and unapproved Candidate defaults. These slices add no
-candidate registry, durable review queue, source connector, crawler, persistence,
-backend/API feature, scoring system, report section, or JSON export contract. The
-broader B2 concepts remain planning-only unless separately approved.
+a 50-record maximum, and unapproved Candidate defaults. Phase 5A-A2 later adds a
+separate frontend-only competitor batch surface with strict 7/8-column rows,
+canonical-header rejection, semicolon multi-values, atomic validation, a
+25-record maximum, and the same unapproved Candidate defaults. These runtime
+slices add no candidate registry, durable review queue, source connector, crawler,
+persistence, backend/API feature, scoring system, report section, or JSON export
+contract. The broader B2 concepts remain planning-only unless separately
+approved.
 
 Phase 4C-B2 preserves the Phase 4C-B1 boundary: source candidates are not
 accepted evidence. Accepted evidence still means records that enter the current
