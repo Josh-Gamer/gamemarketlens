@@ -10,8 +10,8 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
-Baseline used to prepare this handoff:
-`708caad3a40cf64ba0ba70d930e79aa153af55f2` (`docs: record Phase 4C-D5 push status`)
+Baseline used to prepare Phase 5A-A1:
+`6dfd155d2973234fd60d39907f69fcf6ec129bfe` (`docs: record Phase 4C-D6 push status`)
 
 Latest docs/governance implementation:
 `50cf3f0bd3bbf77737919af53450c43895edcaea` (Phase 4C-D6 — Release Authority
@@ -20,8 +20,11 @@ and Phase 4 Closure)
 Material v0.7 preparation implementation:
 `49bd123b2d952b0e3ea1d5f966edec1720560f31` (Phase 4C-D5 — v0.7 Release Preparation)
 
+Phase 5A-A1 test-only prerequisite:
+`cf20688d3398bd3e86ad449f76a52e14a8f4f298` (`test: stabilize Manual Intake baseline timing`)
+
 Last runtime implementation:
-`86ba9fd858d4c56a6af6e7f1082ec575d20cdf2d` (Phase 4C-C16 — Manual Intake Card Density Controls)
+`98c8f2c588a7d7289629e8ae05b11e0b97aaa154` (Phase 5A-A1 — React Design System Foundation)
 
 ### Current v0.7 Release authority
 
@@ -254,6 +257,49 @@ first-pushed.
   or export change;
 - No tag or GitHub Release was created, edited, moved, deleted, recreated, or
   republished. No pull request was created;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
+
+### Phase 5A-A1 — React Design System Foundation pushed status
+
+Phase 5A-A1 is complete, fast-forward merged, and first-pushed.
+
+- clean-baseline `npm test -- --run` twice produced 123 passes and one Manual
+  Intake timeout while the focused test passed in 2.77 seconds; diagnosis found
+  three independent full user flows synchronously combined in one test, with no
+  missing await, race, leak, retry, skip, or production defect;
+- test-only prerequisite `cf20688d3398bd3e86ad449f76a52e14a8f4f298` split
+  those flows into single-contract tests without weakening assertions or changing
+  production behavior; the focused file passed 20/20, the split regressions passed
+  ten consecutive repetitions, and the original full command passed 126/126 three
+  consecutive times before MUI installation;
+- implementation `98c8f2c588a7d7289629e8ae05b11e0b97aaa154`, with sole
+  parent `cf20688d3398bd3e86ad449f76a52e14a8f4f298`, added MUI 9.2.0
+  plus required Emotion peers, a typed theme/CSS-variable foundation, external
+  CSS/CSS Modules, shared status/card/button/alert primitives, an accessible MUI
+  overwrite dialog, and the representative Custom Title field;
+- `main` fast-forwarded and the first push completed as
+  `6dfd155..98c8f2c  main -> main`;
+- final gates passed: Ruff format/lint, mypy over 37 source files, 318 Python
+  tests, frontend typecheck, 128 frontend tests across ten files, production
+  build, dependency/static-style/EOL/diff review, and localhost browser acceptance
+  on backend 8011/frontend 5173;
+- browser acceptance covered four workspaces, keyboard tabs/focus, example run,
+  Manual Intake filters/density/readiness/approved-only handoff, deterministic
+  Custom preview/run, overwrite cancel/confirm, metadata-only Project Records,
+  responsive layouts, 200% page scale without horizontal overflow, and real
+  Chrome `filechooser.setFiles(...)` upload of the checked-in Trails 2-competitor/
+  4-feedback fixtures; both browser consoles were warning/error-free, and the
+  native Windows picker dialog was not exercised;
+- the final bundle is 505.74 kB JavaScript (155.90 kB gzip) and 17.22 kB CSS
+  (4.07 kB gzip); JavaScript gzip increased 76.63 kB from the pre-MUI baseline,
+  below the approximately 150 kB review threshold;
+- public schema `3c.3`, deterministic mock default, optional OpenAI
+  competitor-summary-only scope, deterministic analyzers, exactly nine local API
+  operations, normalized current-run `cmp-*` / `fb-*` evidence, metadata-only
+  storage, no raw-input/generated-snapshot retention, and the v0.7 tag/Release
+  remain unchanged. No pull request, tag, or Release was created;
 - this compact status correction changes only `PROJECT_HANDOFF.md` and
   `docs/history/milestone_history.md`; its own final pushed `main` SHA must be
   resolved from GitHub rather than recorded recursively here.
@@ -844,30 +890,29 @@ not runtime approval:
 
 ## Current approval state and next decision
 
-Phase 4 is complete at the v0.7 Analyst Intake and Continuity checkpoint.
-Phase 4C-D5 prepared the Release identity and current-workflow evidence; at that
-time the v0.7 tag and Release had not yet been created. A later separately
-authorized release action created the current annotated tag and GitHub Release,
-and D6 synchronizes repository authority with that live state and closes the
-phase without changing runtime behavior.
+Phase 4 is complete at the fixed v0.7 Analyst Intake and Continuity checkpoint.
+Phase 5 has started only through the completed, bounded `Phase 5A-A1 — React
+Design System Foundation`; A1 changed React presentation and dependencies, not
+the v0.7 tag/Release or any backend, workflow, analysis, evidence, schema,
+storage, retention, privacy, or export contract.
 
-No Phase 4C-C17 or other continuation of the Phase 4 C-number backlog is
-approved. Deferred Phase 4 capabilities are not permanently excluded; future
-work should reorganize them around a new product concern and still requires
-bounded planning plus explicit approval.
+No Phase 4C-C17, Phase 5A-A2, Phase 5A-A3, Phase 5B, or adjacent capability is
+approved. Deferred capabilities are not permanently excluded; each still
+requires a concrete user problem, a bounded slice, and explicit approval.
 
-The recommended next-phase candidate is `Phase 5 — Analyst Experience and
-Workflow Completion`. It is proposed only: Phase 5 has not started, Phase 5A0 is
-not approved, and D6 approves no MUI, competitor batch, persistence/history,
-connector/crawler, API, schema, provider, analyzer, evidence, storage, or other
-runtime implementation.
+The recommended next candidate is `Phase 5A-A2 — Bounded Competitor Batch
+Entry`. It is a recommendation only and must not be implemented without a new
+explicit approval. A1 completion grants no competitor file import, bulk review,
+search/sort, candidate persistence, browser/backend storage, connector/crawler,
+API, schema, provider, analyzer, evidence, or decision-workflow authority.
 
 ### Delivery-surface strategy
 
-React is the primary product-evolution surface for a future separately approved
-Phase 5. It may carry a MUI design system, Manual Intake improvements,
-decision/reporting workflow, future durable workspace or source workflow, and
-browser interaction/accessibility work. This direction is not runtime approval.
+React remains the primary product-evolution surface and now carries the A1 MUI
+theme/shared-primitives foundation. A separately approved A2 may use that
+foundation for bounded competitor batch entry; later Manual Intake ergonomics,
+decision/reporting workflow, durable workspace/source workflow, and broader
+browser interaction remain unapproved candidates.
 
 Streamlit remains the stable credential-free demo and reference analysis
 surface. It continues to prove Hades/Trails Examples, bounded Custom uploads,
