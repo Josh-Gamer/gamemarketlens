@@ -1,0 +1,28 @@
+.button.button {
+  border-radius: var(--gmi-radius-md);
+  font-weight: 700;
+  min-height: 38px;
+  text-transform: none;
+}
+
+.primary.primary {
+  background: var(--gmi-color-primary);
+  border-color: var(--gmi-color-primary);
+  color: #ffffff;
+}
+
+.primary.primary:hover {
+  background: var(--gmi-color-primary-dark);
+  border-color: var(--gmi-color-primary-dark);
+}
+
+.secondary.secondary {
+  background: var(--gmi-color-surface);
+  border-color: var(--gmi-color-border-strong);
+  color: var(--gmi-color-primary-dark);
+}
+
+.secondary.secondary:hover {
+  background: var(--gmi-color-surface-muted);
+  border-color: var(--gmi-color-primary);
+}

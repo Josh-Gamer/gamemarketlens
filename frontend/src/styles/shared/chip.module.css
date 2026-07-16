@@ -1,0 +1,35 @@
+.chip.chip {
+  border-radius: 999px;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+}
+
+.success.success {
+  background: var(--gmi-color-success-soft);
+  border-color: var(--gmi-color-success);
+  color: var(--gmi-color-success-dark);
+}
+
+.warning.warning {
+  background: var(--gmi-color-warning-soft);
+  border-color: var(--gmi-color-warning);
+  color: var(--gmi-color-warning-dark);
+}
+
+.error.error {
+  background: var(--gmi-color-error-soft);
+  border-color: var(--gmi-color-error);
+  color: var(--gmi-color-error-dark);
+}
+
+.info.info {
+  background: var(--gmi-color-info-soft);
+  border-color: var(--gmi-color-info);
+  color: var(--gmi-color-info-dark);
+}
+
+.neutral.neutral {
+  background: var(--gmi-color-surface-muted);
+  border-color: var(--gmi-color-border-strong);
+  color: var(--gmi-color-ink-muted);
+}

@@ -45,13 +45,14 @@ approved-only mapping, and privacy-preserving metadata continuity. Phase 4 is
 complete at this checkpoint; current `main` remains authoritative and may be
 later because post-Release governance does not move the tag.
 
-React is the primary product-evolution workspace for future separately approved
-work, while Streamlit remains the stable credential-free demo and reference
-analysis surface. This role split does not require automatic cross-surface
-feature parity and does not start or approve Phase 5, MUI, or any new runtime
-capability. Codex accelerated implementation, while product scope, architecture
-constraints, acceptance criteria, review, testing, and delivery decisions
-remained developer-controlled.
+React is the primary product-evolution workspace, while Streamlit remains the
+stable credential-free demo and reference analysis surface. Phase 5A-A1 now
+establishes a bounded MUI theme and shared-primitives foundation for React with
+external CSS-only overrides and scoped legacy islands; it does not approve a
+full redesign or adjacent workflow/backend capability. This role split still
+does not require automatic cross-surface feature parity. Codex accelerated
+implementation, while product scope, architecture constraints, acceptance
+criteria, review, testing, and delivery decisions remained developer-controlled.
 
 ## What the project demonstrates
 
@@ -77,6 +78,8 @@ remained developer-controlled.
 
 - the modular monolith keeps domain logic independent of delivery layers;
 - Streamlit, CLI, local FastAPI, and React reuse shared services;
+- the React MUI foundation centralizes theme and shared primitive presentation
+  while external CSS Modules preserve an inspectable styling boundary;
 - React never duplicates analysis or reads externally selected File contents;
   Manual Intake constructs only new Files from explicit structured form input;
 - the ninth operation adds strict, idempotent metadata capture through the

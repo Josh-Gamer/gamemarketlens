@@ -1,0 +1,136 @@
+.appShell.appShell {
+  margin: 0 auto;
+  max-width: 1440px;
+  padding: 24px;
+}
+
+.header {
+  align-items: flex-end;
+  border-bottom: 1px solid var(--gmi-color-border);
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding: 8px 0 20px;
+}
+
+.headerLead {
+  display: grid;
+  gap: 5px;
+}
+
+.eyebrow {
+  color: var(--gmi-color-ink-muted);
+  font-size: 0.76rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.title {
+  color: var(--gmi-color-primary-dark);
+  margin: 0;
+}
+
+.health {
+  margin-bottom: 18px;
+}
+
+.layout {
+  align-items: start;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+}
+
+.sidebar {
+  display: grid;
+  gap: 14px;
+}
+
+.sectionHeading {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.metaList {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.metaItem {
+  border-left: 3px solid var(--gmi-color-info);
+  padding-left: 10px;
+}
+
+.metaItem dt {
+  color: var(--gmi-color-ink-muted);
+  font-size: 0.74rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.metaItem dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.exampleList {
+  display: grid;
+  gap: 12px;
+}
+
+.exampleCard {
+  display: grid;
+  gap: 12px;
+}
+
+.exampleCardSelected {
+  border-color: var(--gmi-color-primary);
+  box-shadow: inset 3px 0 0 var(--gmi-color-primary);
+}
+
+.exampleDescription {
+  color: var(--gmi-color-ink-muted);
+  margin: 6px 0 8px;
+}
+
+.servicePath {
+  color: var(--gmi-color-ink-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.emptyState {
+  align-items: center;
+  display: flex;
+  min-height: 220px;
+}
+
+.resultLoading {
+  min-height: 580px;
+}
+
+@media (max-width: 980px) {
+  .appShell.appShell {
+    padding: 16px;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .header,
+  .sectionHeading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

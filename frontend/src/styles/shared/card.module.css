@@ -1,0 +1,10 @@
+.panel.panel {
+  background: var(--gmi-color-surface);
+  border-color: var(--gmi-color-border);
+  border-radius: var(--gmi-radius-lg);
+  padding: 16px;
+}
+
+.compact.compact {
+  padding: 14px;
+}

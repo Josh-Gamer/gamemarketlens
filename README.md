@@ -30,10 +30,11 @@ headless shared-service proof. FastAPI remains a local nine-operation delivery
 wrapper. The implementation stays a modular monolith rather than introducing
 separate analysis logic or evidence semantics.
 
-Phase 4 is complete at the v0.7 Analyst Intake and Continuity checkpoint. A
-future `Phase 5 — Analyst Experience and Workflow Completion` is only a proposed
-candidate and requires separate approval; no Phase 5 runtime work is approved by
-this documentation.
+Phase 4 is complete at the v0.7 Analyst Intake and Continuity checkpoint.
+Phase 5 has started only through the explicitly approved
+`Phase 5A-A1 — React Design System Foundation`: a bounded frontend-only MUI
+theme and shared-primitives foundation with no adjacent workflow or backend
+approval.
 
 ## Current capabilities
 
@@ -109,6 +110,9 @@ Streamlit parity unless a shared analysis contract or accuracy issue requires
 it, Streamlit is the target surface, or the user approves a parity slice. The
 current React workspace supports:
 
+- a shared MUI v9 theme, semantic tokens, and external CSS Modules for the app
+  shell, four-mode navigation, status chips, cards, buttons, safe envelope
+  messages, overwrite dialog, and the representative required Title field;
 - local backend health;
 - the checked-in examples catalogue and Hades/Trails runs;
 - fresh-file Custom preview/run with current successful preview gating;
@@ -129,6 +133,11 @@ current React workspace supports:
 - accessible overwrite confirmation plus complete file/preview/result reset;
 - explicit confirmed deletion of storage-owned project/run metadata;
 - safe warnings/errors plus cancellation and race-safe state handling.
+
+Phase 5A-A1 is a foundation, not a full redesign. Unmigrated Custom, Manual
+Intake, Project Records, and result-view islands retain scoped legacy external
+CSS. The slice adds no competitor batch capability, endpoint, schema, storage,
+provider, analyzer, evidence, or workflow-contract change.
 
 React Custom uses fresh multipart uploads. A successful preview is valid only
 for the current title, context, and exact File references; editing any of those
@@ -561,5 +570,6 @@ not yet been created; a later separately authorized release action created them.
 The v0.7 tag remains fixed at its Release target. D6 authority and closure
 documentation follows that target, so current pushed `main` may be later and
 remains the authority for present repository state. Phase 4 is complete at this
-checkpoint. `Phase 5 — Analyst Experience and Workflow Completion` remains a
-proposed separately approvable candidate, not an active or approved phase.
+checkpoint. Phase 5 has since begun only through the bounded
+`Phase 5A-A1 — React Design System Foundation`; adjacent Phase 5 capabilities
+still require separate approval.

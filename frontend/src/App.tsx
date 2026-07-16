@@ -1,4 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import Container from "@mui/material/Container";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogTitle from "@mui/material/DialogTitle";
+import Typography from "@mui/material/Typography";
+
 import { getHealth, listExamples, runExample } from "./api";
 import { CompletedResultPanel, type ResultTab } from "./CompletedResultPanel";
 import { CustomAnalysisWorkspace } from "./CustomAnalysisWorkspace";
@@ -6,7 +17,13 @@ import { EnvelopeMessages } from "./EnvelopeMessages";
 import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
 import type { ManualIntakeFiles } from "./manualIntake";
 import { ProjectRecordsWorkspace } from "./ProjectRecordsWorkspace";
+import { StatusChip } from "./components/StatusChip";
 import { buildSavedProjectContextHandoff } from "./savedContextHandoff";
+import shellStyles from "./styles/app-shell.module.css";
+import navigationStyles from "./styles/navigation.module.css";
+import buttonStyles from "./styles/shared/button.module.css";
+import cardStyles from "./styles/shared/card.module.css";
+import dialogStyles from "./styles/shared/dialog.module.css";
 import type {
   ApiEnvelope, CustomWorkspaceStateDescriptor, ExampleRunData, ExampleSummary,
   ExamplesData, HealthData, ManualIntakeFileHandoff, ProjectDetail,
@@ -28,30 +45,67 @@ function statusLabel(status: ViewStatus): string {
 }
 function HealthPanel({ healthEnvelope }: { healthEnvelope: ApiEnvelope<HealthData> | null }) {
   const health = healthEnvelope?.data;
-  return <section aria-labelledby="health-heading" className="panel">
-    <div className="section-heading"><h2 id="health-heading">Backend</h2>
-      <span className={health?.status === "ok" ? "pill ok" : "pill muted"}>{health?.status ? `Backend ${health.status}` : "Backend unavailable"}</span></div>
-    {health ? <dl className="meta-list"><div><dt>Runtime</dt><dd>{health.runtime}</dd></div>
-      <div><dt>Capabilities</dt><dd>{health.capabilities.join(", ")}</dd></div></dl> : null}
+  return <Card
+    aria-labelledby="health-heading"
+    className={[cardStyles.panel, shellStyles.health].join(" ")}
+    component="section"
+  >
+    <div className={shellStyles.sectionHeading}>
+      <Typography component="h2" id="health-heading" variant="h2">Backend</Typography>
+      <StatusChip
+        label={health?.status ? `Backend ${health.status}` : "Backend unavailable"}
+        tone={health?.status === "ok" ? "success" : "neutral"}
+      />
+    </div>
+    {health ? <dl className={shellStyles.metaList}>
+      <div className={shellStyles.metaItem}><dt>Runtime</dt><dd>{health.runtime}</dd></div>
+      <div className={shellStyles.metaItem}><dt>Capabilities</dt><dd>{health.capabilities.join(", ")}</dd></div>
+    </dl> : null}
     <EnvelopeMessages errors={healthEnvelope?.errors ?? []} label="Backend health messages" warnings={healthEnvelope?.warnings ?? []} />
-  </section>;
+  </Card>;
 }
 function ExampleList({ examples, selectedExampleId, status, onRun }: {
   examples: ExampleSummary[]; selectedExampleId: string | null; status: ViewStatus; onRun: (example: ExampleSummary) => void;
 }) {
-  return <section aria-labelledby="examples-heading" className="panel examples-panel">
-    <div className="section-heading"><h2 id="examples-heading">Examples</h2><span className="pill muted">{examples.length}</span></div>
-    <div className="example-list">{examples.map((example) => <article className={selectedExampleId === example.id ? "example-card selected" : "example-card"} key={example.id}>
-      <div><h3>{example.label}</h3><p>{example.description}</p><span>{example.service_path}</span></div>
-      <button className="primary-button" disabled={status === "running"} onClick={() => onRun(example)} type="button">Run {example.label}</button>
-    </article>)}</div>
-  </section>;
+  return <Card aria-labelledby="examples-heading" className={cardStyles.panel} component="section">
+    <div className={shellStyles.sectionHeading}>
+      <Typography component="h2" id="examples-heading" variant="h2">Examples</Typography>
+      <StatusChip label={String(examples.length)} tone="neutral" />
+    </div>
+    <div className={shellStyles.exampleList}>{examples.map((example) => <Card
+      className={[
+        cardStyles.panel,
+        cardStyles.compact,
+        shellStyles.exampleCard,
+        selectedExampleId === example.id ? shellStyles.exampleCardSelected : ""
+      ].join(" ")}
+      component="article"
+      key={example.id}
+    >
+      <div>
+        <Typography component="h3" variant="h3">{example.label}</Typography>
+        <Typography className={shellStyles.exampleDescription} component="p">{example.description}</Typography>
+        <Typography className={shellStyles.servicePath} component="span">{example.service_path}</Typography>
+      </div>
+      <Button
+        className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+        disabled={status === "running"}
+        onClick={() => onRun(example)}
+        type="button"
+        variant="contained"
+      >
+        Run {example.label}
+      </Button>
+    </Card>)}</div>
+  </Card>;
 }
 function ExampleResult({ status, envelope, tab, setTab }: {
   status: ViewStatus; envelope: ApiEnvelope<ExampleRunData> | null; tab: ResultTab; setTab: (tab: ResultTab) => void;
 }) {
   if (status === "loading_catalogue" || status === "running") {
-    return <section className="panel result-panel">{status === "running" ? "Running example" : "Loading catalogue"}</section>;
+    return <Card className={[cardStyles.panel, shellStyles.resultLoading].join(" ")} component="section">
+      <Typography>{status === "running" ? "Running example" : "Loading catalogue"}</Typography>
+    </Card>;
   }
   if (envelope?.data) {
     const data = envelope.data;
@@ -60,10 +114,12 @@ function ExampleResult({ status, envelope, tab, setTab }: {
         markdownFilename: `${data.example.id}-report.md`, jsonFilename: `${data.example.id}-export.json`, idPrefix: "example-result" }}
       onTabChange={setTab} warnings={envelope.warnings} />;
   }
-  return <section className="panel result-panel">
-    <div className="empty-state"><span className={status === "failed" ? "pill danger" : "pill muted"}>{statusLabel(status)}</span></div>
+  return <Card className={cardStyles.panel} component="section">
+    <div className={shellStyles.emptyState}>
+      <StatusChip label={statusLabel(status)} tone={status === "failed" ? "error" : "neutral"} />
+    </div>
     <EnvelopeMessages errors={envelope?.errors ?? []} label="Example run messages" warnings={envelope?.warnings ?? []} />
-  </section>;
+  </Card>;
 }
 
 export default function App() {
@@ -157,33 +213,87 @@ export default function App() {
     setMode(next); document.getElementById(`mode-${next}`)?.focus();
   }
   const examples = examplesEnvelope?.data?.examples ?? [];
-  return <main className="app-shell">
-    <header className="app-header"><div><p className="eyebrow">Local analysis workspace</p><h1>Game Market Intelligence</h1></div>
-      <span className={status === "failed" ? "pill danger" : "pill ok"}>{statusLabel(status)}</span></header>
-    <div aria-label="Analysis modes" className="mode-switch" role="tablist">
-      {(["examples", "custom", "manual", "projects"] as AppMode[]).map((item) => <button aria-controls={`mode-panel-${item}`} aria-selected={mode === item}
-        className={mode === item ? "mode-tab active" : "mode-tab"} id={`mode-${item}`} key={item} onClick={() => setMode(item)}
-        onKeyDown={modeKeyDown} role="tab" tabIndex={mode === item ? 0 : -1} type="button">{item === "examples" ? "Examples" : item === "custom" ? "Custom Analysis" : item === "manual" ? "Manual Intake" : "Project Records"}</button>)}
-    </div>
-    {handoffConfirmation ? <div className="dialog-backdrop" onKeyDown={(event) => { if (event.key === "Escape") cancelHandoff(); }}>
-      <section aria-describedby="replace-custom-description" aria-labelledby="replace-custom-heading" aria-modal="true" className="handoff-dialog" role="alertdialog">
-        <h2 id="replace-custom-heading">Replace the current Custom Analysis draft?</h2>
-        <p id="replace-custom-description">{handoffConfirmation.kind === "saved_context" ? <>
-          Applying saved context from <strong>{handoffConfirmation.handoff.projectTitle}</strong> will replace the current draft{customState.busy ? " and cancel active work" : ""}.
-        </> : <>Using the approved Manual Intake mappings will replace the current draft{customState.busy ? " and cancel active work" : ""}.</>}</p>
-        {handoffConfirmation.kind === "saved_context" ? <ul><li>Cancel any active preview or run.</li><li>Clear selected files, preview state, completed results, and current-response downloads.</li>
-          <li>Copy only the display-safe title and project context. Fresh files and a new successful preview will still be required.</li></ul>
-          : <ul><li>Cancel any active preview or run.</li><li>Clear current title/context, selected files, preview state, completed results, downloads, and metadata save state.</li>
-            <li>Transfer only fresh in-memory <code>competitors.csv</code> and <code>player_feedback.csv</code>. Review Inputs must be run explicitly before analysis.</li></ul>}
-        <div className="dialog-actions">
-          <button className="primary-button" disabled={customState.saveBlocking} onClick={confirmHandoff} ref={confirmReplacementButton} type="button">Confirm replacement</button>
-          <button onClick={cancelHandoff} type="button">Cancel</button>
-        </div>
-      </section>
-    </div> : null}
-    <div className="global-health"><HealthPanel healthEnvelope={healthEnvelope} /></div>
+  return <Container className={shellStyles.appShell} component="main" maxWidth={false}>
+    <header className={shellStyles.header}>
+      <div className={shellStyles.headerLead}>
+        <Typography className={shellStyles.eyebrow} component="p">Local analysis workspace</Typography>
+        <Typography className={shellStyles.title} component="h1" variant="h1">Game Market Intelligence</Typography>
+      </div>
+      <StatusChip label={statusLabel(status)} tone={status === "failed" ? "error" : "success"} />
+    </header>
+    <Box aria-label="Workspace navigation" className={navigationStyles.navigation} component="nav">
+      <div aria-label="Analysis modes" className={navigationStyles.tabList} role="tablist">
+        {(["examples", "custom", "manual", "projects"] as AppMode[]).map((item) => <Button
+          aria-controls={`mode-panel-${item}`}
+          aria-selected={mode === item}
+          className={[
+            navigationStyles.tabButton,
+            mode === item ? navigationStyles.active : ""
+          ].join(" ")}
+          id={`mode-${item}`}
+          key={item}
+          onClick={() => setMode(item)}
+          onKeyDown={modeKeyDown}
+          role="tab"
+          tabIndex={mode === item ? 0 : -1}
+          type="button"
+        >
+          {item === "examples" ? "Examples" : item === "custom" ? "Custom Analysis" : item === "manual" ? "Manual Intake" : "Project Records"}
+        </Button>)}
+      </div>
+    </Box>
+    {handoffConfirmation ? <Dialog
+      aria-describedby="replace-custom-description"
+      aria-labelledby="replace-custom-heading"
+      disableRestoreFocus
+      onClose={(_, reason) => { if (reason === "escapeKeyDown") cancelHandoff(); }}
+      open
+      role="alertdialog"
+      slotProps={{ paper: { className: dialogStyles.paper, elevation: 0 } }}
+    >
+      <DialogTitle className={dialogStyles.title} component="h2" id="replace-custom-heading">
+        Replace the current Custom Analysis draft?
+      </DialogTitle>
+      <DialogContent className={dialogStyles.content}>
+        <DialogContentText className={dialogStyles.description} id="replace-custom-description">
+          {handoffConfirmation.kind === "saved_context" ? <>
+            Applying saved context from <strong>{handoffConfirmation.handoff.projectTitle}</strong> will replace the current draft{customState.busy ? " and cancel active work" : ""}.
+          </> : <>Using the approved Manual Intake mappings will replace the current draft{customState.busy ? " and cancel active work" : ""}.</>}
+        </DialogContentText>
+        {handoffConfirmation.kind === "saved_context" ? <ul className={dialogStyles.boundaries}>
+          <li>Cancel any active preview or run.</li>
+          <li>Clear selected files, preview state, completed results, and current-response downloads.</li>
+          <li>Copy only the display-safe title and project context. Fresh files and a new successful preview will still be required.</li>
+        </ul> : <ul className={dialogStyles.boundaries}>
+          <li>Cancel any active preview or run.</li>
+          <li>Clear current title/context, selected files, preview state, completed results, downloads, and metadata save state.</li>
+          <li>Transfer only fresh in-memory <code>competitors.csv</code> and <code>player_feedback.csv</code>. Review Inputs must be run explicitly before analysis.</li>
+        </ul>}
+      </DialogContent>
+      <DialogActions className={dialogStyles.actions}>
+        <Button
+          autoFocus
+          className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+          disabled={customState.saveBlocking}
+          onClick={confirmHandoff}
+          ref={confirmReplacementButton}
+          type="button"
+          variant="contained"
+        >
+          Confirm replacement
+        </Button>
+        <Button
+          className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+          onClick={cancelHandoff}
+          type="button"
+        >
+          Cancel
+        </Button>
+      </DialogActions>
+    </Dialog> : null}
+    <HealthPanel healthEnvelope={healthEnvelope} />
     <section aria-labelledby="mode-examples" hidden={mode !== "examples"} id="mode-panel-examples" role="tabpanel">
-      <div className="layout"><aside className="sidebar">
+      <div className={shellStyles.layout}><aside className={shellStyles.sidebar}>
         <ExampleList examples={examples} onRun={(example) => void handleRun(example)} selectedExampleId={selectedExampleId} status={status} />
         <EnvelopeMessages errors={examplesEnvelope?.errors ?? []} label="Examples catalogue messages" warnings={examplesEnvelope?.warnings ?? []} />
       </aside><ExampleResult envelope={runEnvelope} setTab={setExampleTab} status={status} tab={exampleTab} /></div>
@@ -203,5 +313,5 @@ export default function App() {
         handoffDisabledReason="Finish the in-progress metadata save before replacing Custom Analysis context."
         onRequestContextHandoff={requestContextHandoff} /> : null}
     </section>
-  </main>;
+  </Container>;
 }

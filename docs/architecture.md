@@ -79,6 +79,18 @@ multipart uploads and current successful preview gating. It does not read
 externally selected File contents; the backend remains ingestion and analysis
 authority.
 
+Phase 5A-A1 adds the React presentation foundation without creating another
+application path. `AppThemeProvider` supplies a checked-in MUI v9 theme with
+semantic CSS variables, typography, spacing, shape, breakpoints, and component
+defaults. App shell/navigation, shared status/card/button/alert primitives, the
+overwrite dialog, and Custom's representative required Title field consume MUI
+through direct component imports. All project-authored visual overrides remain
+in external global CSS or CSS Modules: there is no `sx`, `styled()`, inline
+style prop, generated-class selector, or theme `styleOverrides`. Unmigrated
+Custom, Manual Intake, Project Records, and result-view surfaces remain scoped
+legacy CSS islands. State ownership, handlers, accessibility contracts, API
+calls, and workflow semantics are unchanged.
+
 Manual Intake owns volatile competitor/feedback candidate forms, human-selected
 review states, and analyst-only notes. Its pure feedback-batch parser reads only
 explicit textarea text, requires `<source label><TAB><feedback>`, preserves order
@@ -364,7 +376,7 @@ kind crosses the local HTTP boundary only for explicit preview/run requests.
 | `storage/`, `services/projects.py` | Explicit-root, metadata-only internal records and CRUD facade |
 | `examples.py` | Checked-in example catalogue and shared-service routing |
 | `api/` | Nine-operation local-only FastAPI wrapper with strict project create/display mappings |
-| `frontend/` | Four-mode React workspace, including volatile Manual Intake mapping |
+| `frontend/` | Four-mode React workspace, MUI theme/primitives foundation, and volatile Manual Intake mapping |
 | `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
 

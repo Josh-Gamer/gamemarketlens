@@ -1,0 +1,30 @@
+.paper.paper {
+  background: var(--gmi-color-surface);
+  border: 1px solid var(--gmi-color-border);
+  border-radius: var(--gmi-radius-lg);
+  box-shadow: var(--gmi-shadow-dialog);
+}
+
+.title {
+  color: var(--gmi-color-primary-dark);
+  padding-bottom: 8px;
+}
+
+.content {
+  color: var(--gmi-color-ink);
+}
+
+.description {
+  color: var(--gmi-color-ink);
+}
+
+.boundaries {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 0;
+}
+
+.actions {
+  gap: 8px;
+  padding: 16px 24px 20px;
+}

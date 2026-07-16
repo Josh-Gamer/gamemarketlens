@@ -129,10 +129,11 @@ The durable runtime baseline is:
 - thin Streamlit and CLI delivery layers over shared services;
 - a local-only FastAPI wrapper with nine current operations;
 - a local React + TypeScript Examples, Custom Analysis, Manual Intake, and
-  Project Records workspace, including an ephemeral manual mapping workbench and
-  explicit save of a successfully completed Custom run as a new metadata-only
-  project record with exactly one metadata run and no raw upload or generated
-  Markdown/JSON snapshot retention;
+  Project Records workspace with a shared MUI theme/primitives foundation,
+  including an ephemeral manual mapping workbench and explicit save of a
+  successfully completed Custom run as a new metadata-only project record with
+  exactly one metadata run and no raw upload or generated Markdown/JSON snapshot
+  retention;
 - deterministic mock provider by default;
 - optional OpenAI limited to competitor-summary generation;
 - public Markdown/JSON export schema `3c.3`;
@@ -178,6 +179,28 @@ Current phase and approval details belong in `PROJECT_HANDOFF.md`, not here.
   retaining safe diagnostic context.
 - Do not perform unrelated refactors or opportunistic cleanup.
 - Keep commits scoped to one coherent vertical slice.
+
+### React presentation
+
+- Use semantic HTML and preserve accessible names, unique IDs, programmatic
+  label/description/control relationships, keyboard behavior, and focus return.
+- Keep repository-authored visual styling in external CSS or CSS Modules. Do not
+  add JSX/HTML inline styles, `<style>`, MUI `sx`, MUI/Emotion `styled`,
+  Emotion `css`, `GlobalStyles`, or component-local CSS-in-JS.
+- Limit the MUI theme to typed palette, typography, spacing, shape, breakpoints,
+  CSS-variable configuration, and component defaults. Do not move page/component
+  visuals into large `styleOverrides` objects or target generated hash classes.
+- Keep React state and props authoritative for content, visibility, values, and
+  workflow state. Direct DOM access is limited to justified focus, active
+  element, selection, measurement, native-browser integration, or accessibility
+  needs, with regression coverage.
+- Do not inject or parse untrusted HTML with `dangerouslySetInnerHTML`,
+  `innerHTML`, `outerHTML`, `insertAdjacentHTML`, or `DOMParser`.
+- Prefer one responsive semantic component tree. Keep CSS scoped, avoid
+  specificity escalation and unjustified `!important`, and remove dead styles
+  only after source search plus test/browser proof.
+- A visual migration does not authorize workflow, API, schema, storage,
+  provider, analyzer, evidence, privacy, or retention contract changes.
 
 ### Data and analysis quality
 

@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import TextField from "@mui/material/TextField";
+
 import {
   buildProjectCreateRequest,
   createProjectMetadata,
@@ -8,6 +10,7 @@ import {
 } from "./api";
 import { CompletedResultPanel, type ResultTab } from "./CompletedResultPanel";
 import { EnvelopeMessages } from "./EnvelopeMessages";
+import formStyles from "./styles/shared/form.module.css";
 import type {
   ApiEnvelope, ApiError, ApiWarning, CustomFormValues, CustomPreviewData,
   CustomPreviewSuccess, CustomRequestSnapshot, CustomRunData,
@@ -353,6 +356,14 @@ export function CustomAnalysisWorkspace({
   const previewSplit = useMemo(() => splitErrors(previewErrors), [previewErrors]);
   const runSplit = useMemo(() => splitErrors(runErrors), [runErrors]);
   const fieldErrors = (field: string) => [...(previewSplit.fields[field] ?? []), ...(runSplit.fields[field] ?? [])];
+  const titleBackendErrors = fieldErrors("title");
+  const titleHasErrors = Boolean(localErrors.title || titleBackendErrors.length);
+  const titleHelperText = titleHasErrors ? <>
+    {localErrors.title ? <span>{localErrors.title}</span> : null}
+    {titleBackendErrors.map((error, index) => <span key={`${error.category}:${index}`}>
+      <strong>{error.category}</strong>: {error.message}
+    </span>)}
+  </> : undefined;
 
   return <div className="custom-workspace">
     <div className="layout">
@@ -378,8 +389,17 @@ export function CustomAnalysisWorkspace({
           <p>The files are not accepted evidence yet. Review Inputs must succeed before Run is enabled; backend ingestion and normalization remain the authority for <code>cmp-*</code> and <code>fb-*</code> evidence.</p>
         </section> : null}
         <div className="form-grid">
-          <label>Title <input aria-invalid={Boolean(localErrors.title || fieldErrors("title").length)} disabled={formBusy} value={values.title} onChange={(e) => changeValue("title", e.target.value)} /></label>
-          <FieldMessages backend={fieldErrors("title")} local={localErrors.title} />
+          <TextField
+            className={formStyles.titleField}
+            disabled={formBusy}
+            error={titleHasErrors}
+            helperText={titleHelperText}
+            id="custom-analysis-title"
+            label="Title"
+            onChange={(event) => changeValue("title", event.target.value)}
+            slotProps={{ formHelperText: { className: formStyles.helperText, role: "alert" } }}
+            value={values.title}
+          />
           {OPTIONAL_FIELDS.map(([field, label]) => <div className="field-group" key={field}>
             <label>{label}<textarea aria-invalid={Boolean(localErrors[field] || fieldErrors(field).length)} disabled={formBusy} value={values[field]} onChange={(e) => changeValue(field, e.target.value)} /></label>
             <span className={values[field].length > 500 ? "character-count over" : "character-count"}>{values[field].length}/500</span>

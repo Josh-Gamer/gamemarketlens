@@ -1,26 +1,8 @@
-:root {
-  color: #172026;
-  background: #eef2f3;
-  font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
-  font-synthesis: none;
-  line-height: 1.5;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-}
-
-button {
+/* Controls in legacy workspace islands remain intentionally scoped. */
+:where(.custom-workspace, .manual-intake-workspace, .project-workspace, .result-panel) button {
+  background: #ffffff;
   border: 1px solid #b9c3c8;
   border-radius: 6px;
-  background: #ffffff;
   color: #172026;
   cursor: pointer;
   font: inherit;
@@ -28,41 +10,18 @@ button {
   padding: 0.48rem 0.72rem;
 }
 
-button:hover:not(:disabled) {
+:where(.custom-workspace, .manual-intake-workspace, .project-workspace, .result-panel) button:hover:not(:disabled) {
   border-color: #37656f;
 }
 
-button:disabled {
+:where(.custom-workspace, .manual-intake-workspace, .project-workspace, .result-panel) button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
 }
 
-.app-shell {
-  margin: 0 auto;
-  max-width: 1440px;
-  padding: 24px;
-}
-
-.app-header {
-  align-items: center;
-  border-bottom: 1px solid #c7d0d4;
-  display: flex;
-  gap: 16px;
-  justify-content: space-between;
-  margin-bottom: 18px;
-  padding-bottom: 18px;
-}
-
-.app-header h1,
 .section-heading h2,
-.result-header h2,
-.example-card h3 {
+.result-header h2 {
   margin: 0;
-}
-
-.app-header h1 {
-  font-size: 2rem;
-  font-weight: 720;
 }
 
 .eyebrow {
@@ -160,34 +119,7 @@ dd {
   overflow-wrap: anywhere;
 }
 
-.example-list {
-  display: grid;
-  gap: 12px;
-}
-
-.example-card {
-  border: 1px solid #d6dee1;
-  border-radius: 8px;
-  display: grid;
-  gap: 12px;
-  padding: 14px;
-}
-
-.example-card.selected {
-  border-color: #37656f;
-  box-shadow: inset 3px 0 0 #37656f;
-}
-
-.example-card p {
-  color: #46565d;
-  margin: 6px 0 8px;
-}
-
-.example-card span {
-  color: #64737b;
-  font-size: 0.84rem;
-  font-weight: 700;
-}
+/* App-shell examples are styled by app-shell CSS Modules. */
 
 .primary-button {
   background: #24535d;
@@ -205,33 +137,7 @@ dd {
   min-height: 220px;
 }
 
-.message-stack {
-  display: grid;
-  gap: 8px;
-  margin: 12px 0;
-}
-
-.message {
-  border-radius: 6px;
-  display: grid;
-  gap: 4px;
-  padding: 10px 12px;
-}
-
-.message strong {
-  font-size: 0.78rem;
-  text-transform: uppercase;
-}
-
-.message.warning {
-  background: #fff1cf;
-  color: #5f4511;
-}
-
-.message.error {
-  background: #f9e1df;
-  color: #752d28;
-}
+/* Envelope messages use the shared Alert CSS Module. */
 
 .result-header {
   border-bottom: 1px solid #d7dfe2;
@@ -293,10 +199,6 @@ dd {
 }
 
 @media (max-width: 980px) {
-  .app-shell {
-    padding: 16px;
-  }
-
   .layout,
   .split-content {
     grid-template-columns: 1fr;
@@ -308,15 +210,10 @@ dd {
 }
 
 @media (max-width: 640px) {
-  .app-header,
   .section-heading,
   .result-header {
     align-items: flex-start;
     flex-direction: column;
-  }
-
-  .app-header h1 {
-    font-size: 1.55rem;
   }
 
   .metric-grid {
@@ -324,19 +221,14 @@ dd {
   }
 }
 
-[hidden] { display: none !important; }
-.mode-switch { display: flex; gap: 8px; margin-bottom: 18px; }
-.mode-tab { border-color: #aebdc2; font-weight: 700; min-width: 140px; }
-.mode-tab.active { background: #24535d; border-color: #24535d; color: #fff; }
 #mode-panel-custom > .panel { margin-bottom: 14px; }
 .custom-workspace { margin-top: 14px; }
 .custom-form-panel { min-width: 0; }
 .form-grid { display: grid; gap: 12px; }
 .form-grid label { display: grid; font-weight: 700; gap: 5px; }
-.form-grid input:not([type="file"]), .form-grid textarea {
-  border: 1px solid #b9c3c8; border-radius: 6px; font: inherit; padding: 0.6rem;
+.form-grid textarea {
+  border: 1px solid #b9c3c8; border-radius: 6px; font: inherit; min-height: 82px; padding: 0.6rem; resize: vertical;
 }
-.form-grid textarea { min-height: 82px; resize: vertical; }
 .field-group, .file-field { display: grid; gap: 5px; }
 .character-count { color: #53636b; font-size: 0.78rem; justify-self: end; }
 .character-count.over { color: #812e27; font-weight: 700; }
@@ -352,7 +244,6 @@ dd {
 .preview-lifecycle { color: #46565d; font-size: 0.86rem; }
 small { color: #53636b; }
 input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #a33c33 !important; }
-button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #78aeba; outline-offset: 2px; }
 .project-workspace { margin-top: 14px; }
 .project-list, .project-detail-stack { display: grid; gap: 12px; }
 .project-card { align-items: start; display: grid; gap: 4px; text-align: left; width: 100%; }
@@ -379,10 +270,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .save-panel .primary-button { justify-self: start; }
 .save-success { background: #eef7f1; border-left: 4px solid #397553; display: grid; gap: 8px; padding: 12px; }
 .save-success code { overflow-wrap: anywhere; }
-.dialog-backdrop { align-items: center; background: rgb(16 24 28 / 58%); display: flex; inset: 0; justify-content: center; padding: 20px; position: fixed; z-index: 20; }
-.handoff-dialog { background: #fff; border: 1px solid #78949a; border-radius: 8px; box-shadow: 0 16px 48px rgb(0 0 0 / 24%); max-width: 620px; padding: 20px; width: 100%; }
-.handoff-dialog h2 { margin-top: 0; }
-.dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+/* Replacement confirmation uses MUI Dialog with external module styles. */
 .manual-intake-workspace { display: grid; gap: 14px; margin-top: 14px; }
 .manual-intake-intro h2, .manual-handoff-panel h2 { margin: 0; }
 .boundary-list { display: grid; gap: 5px; }
@@ -435,4 +323,4 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .manual-handoff-panel .workflow-actions { margin-top: 0; }
 .candidate-fields select:focus-visible { outline: 3px solid #78aeba; outline-offset: 2px; }
 @media (max-width: 980px) { .preview-grid, .record-grid, .manual-intake-columns { grid-template-columns: 1fr; } }
-@media (max-width: 640px) { .mode-switch, .file-summary { align-items: stretch; flex-direction: column; } }
+@media (max-width: 640px) { .file-summary { align-items: stretch; flex-direction: column; } }

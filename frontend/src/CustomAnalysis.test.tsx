@@ -408,7 +408,11 @@ describe("Custom Analysis workflow", () => {
   it("shows missing required metadata errors without creating a preview request", async () => {
     const fetchMock = installFetch(); render(<App />); await openCustom();
     fireEvent.click(screen.getByRole("button", { name: "Review inputs" }));
-    expect(screen.getByText("Title is required.")).toBeInTheDocument();
+    const title = screen.getByRole("textbox", { name: "Title" });
+    const titleError = screen.getByText("Title is required.");
+    expect(titleError).toBeInTheDocument();
+    expect(title).toHaveAttribute("aria-invalid", "true");
+    expect(title).toHaveAccessibleDescription("Title is required.");
     expect(screen.getByText("Choose a competitor CSV.")).toBeInTheDocument();
     expect(screen.getByText("Choose a feedback TXT or CSV.")).toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([path]) => String(path) === "/api/custom/preview")).toBe(false);
@@ -748,6 +752,28 @@ describe("Custom Analysis workflow", () => {
     await waitFor(() => expect(screen.getByRole("heading", { name: "Custom test" })).toBeInTheDocument());
     delete (File.prototype as unknown as { text?: unknown }).text;
     delete (File.prototype as unknown as { arrayBuffer?: unknown }).arrayBuffer;
+  });
+
+  it("dismisses replacement with Escape, restores focus, and preserves the draft", async () => {
+    installFetch();
+    render(<App />);
+    await openCustom();
+    const title = screen.getByRole("textbox", { name: "Title" });
+    fireEvent.change(title, { target: { value: "Unsaved draft" } });
+
+    await openProject();
+    const handoffButton = screen.getByRole("button", { name: "Use context in Custom Analysis" });
+    fireEvent.click(handoffButton);
+    const dialog = screen.getByRole("alertdialog");
+    const confirmButton = screen.getByRole("button", { name: "Confirm replacement" });
+    expect(confirmButton).toHaveFocus();
+
+    fireEvent.keyDown(confirmButton, { key: "Escape" });
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    expect(handoffButton).toHaveFocus();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Custom Analysis" }));
+    expect(screen.getByRole("textbox", { name: "Title" })).toHaveValue("Unsaved draft");
   });
 
   it("cancels without loss, then atomically replaces a completed draft and requires a fresh preview", async () => {

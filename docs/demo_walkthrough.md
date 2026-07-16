@@ -21,10 +21,11 @@ checkpoint. Later D6 governance commits do not move the tag; current pushed
 
 Use Streamlit as the shortest credential-free evidence proof and stable reference
 analysis surface. Use React for the current analyst workflow and as the primary
-product-evolution surface for future separately approved work. This division does
-not require automatic feature parity, remove Streamlit, or approve Phase 5, MUI,
-competitor batch entry, or any new runtime behavior. The demo steps below remain
-unchanged.
+product-evolution surface. Phase 5A-A1 gives React a bounded MUI theme and
+shared-primitives foundation while preserving Streamlit and the existing workflow
+contracts. This division does not require automatic feature parity or approve a
+full redesign, competitor batch entry, or any adjacent runtime behavior. The
+demo steps below remain unchanged.
 
 ## 5-8 minute core path
 
@@ -96,6 +97,11 @@ scoring, source scoring, dataset readiness scoring, persistence, or retention.
 
 The [historical v0.6-era React workspace screenshot](assets/react-workspace.png)
 remains unchanged for comparison.
+
+The live React shell now uses the Phase 5A-A1 MUI theme, shared cards/buttons/
+status/alert primitives, accessible MUI overwrite dialog, and MUI Title field.
+The current v0.7 screenshot remains historical Release evidence and is not
+rewritten to claim that the later foundation existed at the fixed tag.
 
 Start the local-only FastAPI delivery wrapper:
 
