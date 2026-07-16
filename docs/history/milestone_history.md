@@ -62,8 +62,11 @@ The D5 implementation commit is 20 commits beyond the v0.6 target; the v0.7
 Release target is 21 commits ahead and zero behind v0.6. Saved-context handoff,
 completed-run metadata save and the ninth API operation, C12-C16 Manual Intake,
 D3 repository governance, D4 release-history reconciliation, and D5 v0.7 release
-preparation are post-v0.6 increments. At D6 start, pushed `main` equals the v0.7
-target; D6 authority/closure commits follow it without moving the tag.
+preparation are post-v0.6 increments. At D6 start, pushed `main` equaled the v0.7
+target. D6 implementation commit
+`50cf3f0bd3bbf77737919af53450c43895edcaea`, with sole parent the fixed Release
+target, was fast-forward merged and pushed; this status-only correction follows
+it without moving the tag.
 
 ## Milestone ledger
 
@@ -179,6 +182,7 @@ states.
 | Phase 4C-C16 | 2026-07-16 | frontend-only runtime | Added accessible per-card collapse/expand, compact summaries, and visible-only competitor/feedback section density controls with ID-keyed volatile state. | `86ba9fd858d4c56a6af6e7f1082ec575d20cdf2d` | - | `3c.3` | unchanged | 18 focused Manual Intake tests, 124 full frontend tests across nine files, frontend typecheck/build, Ruff format/lint, mypy over 37 source files, 318 Python tests, Connected Chrome acceptance on 8011/5173, console review, diff checks, and UTF-8 without BOM plus LF-only checks passed. | frontend-only; volatile presentation density; visible-only controls; full-array readiness/handoff preserved; no API/storage/schema/provider/analyzer/evidence/tag/Release change |
 | Phase 4C-D4 | 2026-07-16 | governance | Reconciled existing v0.6 Release/tag history with current `main` while preserving D2 slice truth. | `12f05536b0daa0b8c19fc2e72df0b283b89531e4` | - | `3c.3` | unchanged | Direct GitHub Release/tag, repository-wide wording, Markdown structure/links/tables/SHA, encoding/EOL, complete-diff, and Git checks passed; runtime gates intentionally omitted. | three Markdown files only; no runtime/API/storage/schema/provider/analyzer/evidence/tag/Release change |
 | Phase 4C-D5 | 2026-07-16 | docs-only | At that time, prepared the current Manual Intake-to-Custom analyst story, metadata-only continuity walkthrough, reviewed React screenshot, and preferred v0.7 identity; D5 itself did not create a tag or Release. | `49bd123b2d952b0e3ea1d5f966edec1720560f31` | - | `3c.3` | unchanged | Ruff format/lint, mypy over 37 source files, 318 Python tests, frontend typecheck, focused transient-timeout rerun plus 124-test clean full rerun, production build, Connected Chrome acceptance on 8011/5173, console review, PNG/hash/dimensions, Markdown link/heading, UTF-8/LF, complete-diff, and Git checks passed. | four implementation files only; no runtime/API/storage/schema/provider/analyzer/evidence/tag/Release/PR change; v0.7 was not created by D5, and a later separately authorized action created the current tag and Release |
+| Phase 4C-D6 | 2026-07-16 | governance | Synchronized live v0.7 Release authority, closed Phase 4, defined capability-status vocabulary and delivery-surface strategy, and proposed but did not approve Phase 5. | `50cf3f0bd3bbf77737919af53450c43895edcaea` | - | `3c.3` | unchanged | Direct Release/tag/ref verification, repository-wide stale-phrase review, relative-link, heading/table, metadata, UTF-8/LF, complete-diff, attribute, and Git checks passed; runtime gates intentionally omitted. | six implementation Markdown files plus a two-file docs/status correction; no runtime/API/storage/schema/provider/analyzer/evidence/tag/Release/PR change |
 
 ## Original MVP planning context
 

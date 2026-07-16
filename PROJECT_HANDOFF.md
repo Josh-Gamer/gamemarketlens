@@ -13,6 +13,10 @@ repository files at that SHA as the source of truth.
 Baseline used to prepare this handoff:
 `708caad3a40cf64ba0ba70d930e79aa153af55f2` (`docs: record Phase 4C-D5 push status`)
 
+Latest docs/governance implementation:
+`50cf3f0bd3bbf77737919af53450c43895edcaea` (Phase 4C-D6 — Release Authority
+and Phase 4 Closure)
+
 Material v0.7 preparation implementation:
 `49bd123b2d952b0e3ea1d5f966edec1720560f31` (Phase 4C-D5 — v0.7 Release Preparation)
 
@@ -31,11 +35,10 @@ Direct GitHub and remote-ref verification established the current Release:
 - created: `2026-07-16T02:30:16Z`;
 - published: `2026-07-16T02:41:14Z`.
 
-At D6 start, pushed `main` equals the fixed v0.7 peeled target. The D6
-post-Release documentation/governance work follows that checkpoint and must not
-move, delete, or recreate the tag. Current pushed `main`, once D6 follow-through
-is complete, remains the repository authority even though it is later than the
-fixed Release target.
+At D6 start, pushed `main` equaled the fixed v0.7 peeled target. The D6
+implementation commit and this docs/status-only correction follow that checkpoint
+without moving, deleting, or recreating the tag. Current pushed `main` remains
+the repository authority even though it is later than the fixed Release target.
 
 Canonical Phase 4C-C11C and Phase 4C-C12 milestone numbering is present on
 pushed `main`.
@@ -218,6 +221,42 @@ Phase 4C-D5 is complete, fast-forward merged, and first-pushed.
   retention, and privacy boundaries remain unchanged;
 - the final status-maintenance commit is docs/status-only and its own pushed
   `main` SHA must be resolved from GitHub rather than recorded recursively here.
+
+### Phase 4C-D6 — Release Authority and Phase 4 Closure pushed status
+
+The Phase 4C-D6 implementation is complete, fast-forward merged, and
+first-pushed.
+
+- implementation commit
+  `50cf3f0bd3bbf77737919af53450c43895edcaea`, with sole parent
+  `708caad3a40cf64ba0ba70d930e79aa153af55f2`;
+- `main` fast-forwarded and the first push completed as
+  `708caad..50cf3f0  main -> main`; afterward local `main`, local `origin/main`,
+  and `git ls-remote origin refs/heads/main` all resolved to the implementation
+  commit;
+- the implementation changed only `AGENTS.md`, `PROJECT_HANDOFF.md`, `README.md`,
+  `docs/demo_walkthrough.md`, `docs/history/milestone_history.md`, and
+  `docs/project-positioning.md`;
+- the documentation now records live v0.7 Release authority, Phase 4 closure,
+  four-category capability status, the proposed but unapproved Phase 5 direction,
+  and the React/Streamlit/CLI/FastAPI delivery-surface strategy;
+- public schema `3c.3`, deterministic mock default, optional OpenAI
+  competitor-summary-only scope, deterministic analyzers, exactly nine local API
+  operations, normalized current-run `cmp-*` / `fb-*` evidence, metadata-only
+  project records, and no raw-input or generated-snapshot retention remain
+  unchanged;
+- repository-wide stale-phrase review, relative-link, heading hierarchy, table
+  structure, Release metadata, UTF-8 without BOM, LF-only, complete-diff,
+  attribute, and Git checks passed;
+- Ruff, mypy, pytest, frontend typecheck/tests/build, and browser acceptance were
+  intentionally omitted because this was a pure Markdown governance slice with
+  no runtime, tests, dependencies, configuration, data, assets, command, report,
+  or export change;
+- No tag or GitHub Release was created, edited, moved, deleted, recreated, or
+  republished. No pull request was created;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
 
 ### Phase 4C-C12 — React Ephemeral Manual Mapping Workbench pushed status
 
@@ -697,8 +736,8 @@ generated-snapshot retention.
 checkpoint. Its peeled target is fixed at
 `708caad3a40cf64ba0ba70d930e79aa153af55f2`; D6 documentation/governance commits
 follow that target and do not move it. Current pushed `main` remains the
-authority for present repository state and, after D6 follow-through, is later
-than all three Release anchors.
+authority for present repository state and is later than all three Release
+anchors.
 
 Verification must follow the mandatory Windows widened-execution policy in
 [AGENTS.md](AGENTS.md).
