@@ -88,6 +88,38 @@ High-risk work may be discussed for user judgment but must not be hidden inside
 a smaller slice. Real product usability is preferred over portfolio polish
 unless the user explicitly selects reviewer/interview polish.
 
+### Capability-status vocabulary
+
+Use these four status categories in stable governance and current roadmap
+language:
+
+- **Current stable boundary** means an implemented default or contract that
+  requires an explicit contract slice to change. Current examples include
+  public schema `3c.3`, deterministic mock default, optional OpenAI limited to
+  competitor-summary generation, deterministic analyzers, exactly nine local
+  API operations, accepted evidence limited to normalized current-run `cmp-*`
+  / `fb-*`, and no raw-input retention.
+- **Deferred but eligible** means unimplemented today but eligible for a future
+  bounded implementation when it addresses a concrete user problem, completes
+  necessary planning, and receives explicit approval. Examples include
+  competitor batch entry, bounded file import, search/sorting, candidate
+  persistence, project editing, run history, generated snapshots, decision
+  logs, report comparison, PDF, and visualization.
+- **Deep-water / planning-required** means not prohibited, but too risky to
+  implement without dedicated planning and explicit approval. Examples include
+  source connectors, live search, crawling/scraping, automatic evidence
+  extraction, production API, auth/deployment, multi-user behavior, provider or
+  analyzer expansion, accepted-evidence expansion, and schema migration.
+- **Rejected or permanent constraint** is reserved for a user decision not to
+  build a capability or for a capability that clearly conflicts with the
+  product's fundamental position. Do not infer this status from omission or a
+  current scope boundary.
+
+`Current non-goals` means outside the current baseline or current approved
+slice. Unless an item is explicitly marked rejected or a permanent constraint,
+it remains eligible after a concrete user problem, required planning, and
+separate approval.
+
 ## Stable scope boundaries
 
 The durable runtime baseline is:
@@ -427,6 +459,50 @@ The status correction updates current material implementation state in
 `PROJECT_HANDOFF.md` and adds or updates one row in the milestone history. It
 does not add a full milestone narrative here and does not trigger a default
 Project Sources re-upload request.
+
+### Release follow-through and partial completion
+
+A complete Release follow-through, when explicitly authorized by the user, uses
+this sequence:
+
+```text
+release preparation implementation
+-> implementation commit
+-> fast-forward merge into main
+-> push main
+-> resolve exact release target
+-> create annotated tag
+-> create GitHub Release
+-> read back and verify tag and Release metadata
+-> compact post-release authority sync
+-> authority-sync commit
+-> push main again
+-> final verification
+```
+
+This sequence defines completion; it does not authorize tag or GitHub Release
+writes by itself. Tag and Release actions always require explicit user
+authorization. If the user limits authority to `tag-only`, `Release-only`,
+`create-only`, `no-docs-follow-through`, or another narrower scope, honor that
+scope literally. When the user explicitly authorizes complete Release
+follow-through, the compact post-release authority sync is part of completion.
+
+After a tag and GitHub Release are created, repository authority documentation
+must be synchronized with the verified live state. If current docs still say the
+Release does not exist, report exactly: `Release creation succeeded, but
+repository authority documentation is not yet synchronized.` Do not report the
+complete workflow as finished until the authorized sync succeeds.
+
+Release documentation must distinguish the material implementation commit, the
+annotated tag / Release peeled target, the post-release authority-sync commit,
+and current pushed `main`. Never move, delete, or recreate a tag merely to point
+it at later documentation commits.
+
+If tag / Release creation succeeds but a later documentation edit, commit, or
+push fails, preserve the successful tag and Release unchanged, report partial
+completion, and resume next time from the live GitHub Release state. Do not keep
+claiming that the Release does not exist, and do not repeat tag or Release writes
+as a recovery step without new explicit authorization.
 
 ## Documentation review policy
 

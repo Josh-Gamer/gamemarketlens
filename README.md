@@ -23,20 +23,31 @@ run history are not retained.
 The runtime is offline-default. It normalizes supplied records into stable
 evidence IDs, derives deterministic analysis signals, validates citations, and
 returns inspectable Markdown and JSON through thin delivery layers over shared
-Python services. Streamlit remains the simplest credential-free evidence-analysis
-proof, while the four-mode React workspace presents the broader current analyst
-experience. The implementation stays a modular monolith: Streamlit, CLI, local
-FastAPI, and React reuse shared services instead of introducing separate analysis
-logic or evidence semantics.
+Python services. Streamlit is the stable credential-free demo and reference
+analysis surface; the four-mode React workspace is the broader current analyst
+workspace and the primary product-evolution surface. CLI remains the
+headless shared-service proof. FastAPI remains a local nine-operation delivery
+wrapper. The implementation stays a modular monolith rather than introducing
+separate analysis logic or evidence semantics.
+
+Phase 4 is complete at the v0.7 Analyst Intake and Continuity checkpoint. A
+future `Phase 5 — Analyst Experience and Workflow Completion` is only a proposed
+candidate and requires separate approval; no Phase 5 runtime work is approved by
+this documentation.
 
 ## Current capabilities
 
 ### Delivery surfaces
 
-**Streamlit** is the primary end-to-end demo. It supports the Hades bundled
-sample, the Trails in the Sky 1st Chapter checked-in example pack, and bounded
-Custom uploads. Custom mode provides starter templates, title and optional
-project context, competitor CSV plus player-feedback TXT/CSV uploads,
+**Streamlit** is the stable credential-free demo and reference analysis surface.
+It supports the Hades bundled sample, the Trails in the Sky 1st Chapter
+checked-in example pack, and bounded Custom uploads. Preserve it through any
+separately approved Phase 5A/5B work, freeze feature expansion by default, and
+re-evaluate it at the next major product checkpoint. This is neither a removal
+decision nor a permanent-retention promise.
+
+Custom mode provides starter templates, title and optional project context,
+competitor CSV plus player-feedback TXT/CSV uploads,
 display-safe preview facts, completed-result views, and current-response
 Markdown/JSON downloads.
 
@@ -92,7 +103,11 @@ adds no history endpoint, generated snapshot retention, raw-input retention,
 auth, deployment behavior, or production API guarantee.
 
 **React** is the current four-mode Examples, Custom Analysis, Manual Intake,
-and Project Records workspace. It supports:
+and Project Records workspace, and the primary product-evolution surface for
+future separately approved work. React-first capabilities do not require
+Streamlit parity unless a shared analysis contract or accuracy issue requires
+it, Streamlit is the target surface, or the user approves a parity slice. The
+current React workspace supports:
 
 - local backend health;
 - the checked-in examples catalogue and Hades/Trails runs;
@@ -226,7 +241,7 @@ For the shortest credential-free evidence proof, run the Hades sample in
 Streamlit default mock mode and inspect one cited result through its `cmp-*` or
 `fb-*` evidence record, limitations, and current-response Markdown/JSON output.
 
-![Streamlit primary demo](docs/assets/streamlit-demo.png)
+![Streamlit credential-free reference demo](docs/assets/streamlit-demo.png)
 
 For the broader current product experience, use the React four-mode workspace:
 review a small synthetic candidate set in Manual Intake, hand off complete
@@ -491,9 +506,15 @@ evidence register required to inspect substantive claims.
 
 ## Current limitations
 
-The inputs are small, manually supplied, and illustrative. They are not live or
-statistically representative market research. Fixed English keyword rules
-produce reproducible player-feedback signals rather than measurements.
+The bounded input set is small, manually supplied, and illustrative rather than
+live or statistically representative market research. Fixed English keyword
+rules produce reproducible player-feedback signals instead of measurements. The
+limitations below describe the current stable boundary, not permanent rejection:
+a deferred capability may become eligible after a concrete user problem,
+necessary planning, and separate approval. Deep-water work such as connectors,
+production API, auth/deployment, evidence expansion, or schema migration requires
+dedicated planning before implementation.
+
 Recommendation candidates and executive snapshot items are bounded
 analysis/inference, not GTM strategy, localization advice, market sizing,
 revenue forecasting, launch guidance, or guaranteed recommendations.
@@ -529,9 +550,16 @@ capability, implemented behavior, or blanket approval.
 at `c2b5c7c3293324b69b8ee983b43271b87d8f45b7` (`docs: record Phase 4C-D2
 delivery`). It checkpoints the D2-era Streamlit, CLI, local FastAPI, React
 Examples and Custom Analysis, and metadata-only Project Records workspace.
-For present capabilities, current `main` remains authoritative. Since the v0.6
-checkpoint it has added saved-context continuity, completed-run metadata save,
-the ninth API operation, the C12-C16 Manual Intake sequence, and repository
-worktree/EOL governance. The preferred future candidate framing is
-`v0.7 — Analyst Intake and Continuity`; this preparation language does not claim
-that a v0.7 tag or GitHub Release already exists.
+
+`v0.7-intake-continuity` is the current annotated Release checkpoint. Its fixed
+peeled target is `708caad3a40cf64ba0ba70d930e79aa153af55f2`, and GitHub Release
+`v0.7 — Analyst Intake and Continuity` is Release ID `354836133`, latest,
+non-draft, and non-prerelease. It was created at `2026-07-16T02:30:16Z` and
+published at `2026-07-16T02:41:14Z`. At the time of D5, the tag and Release had
+not yet been created; a later separately authorized release action created them.
+
+The v0.7 tag remains fixed at its Release target. D6 authority and closure
+documentation follows that target, so current pushed `main` may be later and
+remains the authority for present repository state. Phase 4 is complete at this
+checkpoint. `Phase 5 — Analyst Experience and Workflow Completion` remains a
+proposed separately approvable candidate, not an active or approved phase.

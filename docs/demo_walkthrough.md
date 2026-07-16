@@ -6,12 +6,25 @@ Use this guide when a reviewer or interviewer has five to eight minutes to
 understand the current product. The goal is to demonstrate a bounded,
 evidence-backed game-market workflow, not to recount implementation phases.
 
-The current runtime includes Streamlit, CLI, a local-only FastAPI delivery
-wrapper with nine current backend operations, and the four-mode React Examples,
-Custom Analysis, Manual Intake, and Project Records workspace. Project Records
-is metadata-only and requires a backend-configured explicit root; the browser
-never selects or sees that root. Mock remains the offline default; optional
-OpenAI is competitor-summary only; public schema remains `3c.3`.
+Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
+nine backend operations, and the four-mode React Examples, Custom Analysis,
+Manual Intake, and Project Records workspace. Project Records is metadata-only
+and requires a backend-configured explicit root; the browser never selects or
+sees that root. Mock remains the offline default, optional OpenAI is competitor-
+summary only, and public schema remains `3c.3`.
+
+The current Release is `v0.7 — Analyst Intake and Continuity`, represented by
+annotated tag `v0.7-intake-continuity` at fixed peeled target
+`708caad3a40cf64ba0ba70d930e79aa153af55f2`. Phase 4 is complete at this
+checkpoint. Later D6 governance commits do not move the tag; current pushed
+`main` remains the authority for present repository state.
+
+Use Streamlit as the shortest credential-free evidence proof and stable reference
+analysis surface. Use React for the current analyst workflow and as the primary
+product-evolution surface for future separately approved work. This division does
+not require automatic feature parity, remove Streamlit, or approve Phase 5, MUI,
+competitor batch entry, or any new runtime behavior. The demo steps below remain
+unchanged.
 
 ## 5-8 minute core path
 

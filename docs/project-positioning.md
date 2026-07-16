@@ -38,13 +38,20 @@ and limited to competitor-summary generation, while the remaining analyzers stay
 provider-independent. The architecture remains a modular monolith with thin
 delivery layers, typed contracts, explicit privacy boundaries, and offline tests.
 
-The preferred future candidate framing is `v0.7 — Analyst Intake and
-Continuity`: explicit human review and approved-only mapping paired with
-privacy-preserving metadata continuity. That framing describes a candidate
-product generation; it does not claim that a v0.7 tag or GitHub Release exists.
-Codex accelerated implementation, while product scope, architecture constraints,
-acceptance criteria, review, testing, and delivery decisions remained
-developer-controlled.
+`v0.7 — Analyst Intake and Continuity` is the current GitHub Release checkpoint,
+represented by annotated tag `v0.7-intake-continuity` at fixed peeled target
+`708caad3a40cf64ba0ba70d930e79aa153af55f2`. It captures explicit human review,
+approved-only mapping, and privacy-preserving metadata continuity. Phase 4 is
+complete at this checkpoint; current `main` remains authoritative and may be
+later because post-Release governance does not move the tag.
+
+React is the primary product-evolution workspace for future separately approved
+work, while Streamlit remains the stable credential-free demo and reference
+analysis surface. This role split does not require automatic cross-surface
+feature parity and does not start or approve Phase 5, MUI, or any new runtime
+capability. Codex accelerated implementation, while product scope, architecture
+constraints, acceptance criteria, review, testing, and delivery decisions
+remained developer-controlled.
 
 ## What the project demonstrates
 

@@ -11,13 +11,31 @@ Authoritative repository state must be resolved directly from GitHub pushed
 repository files at that SHA as the source of truth.
 
 Baseline used to prepare this handoff:
-`49bd123b2d952b0e3ea1d5f966edec1720560f31`
+`708caad3a40cf64ba0ba70d930e79aa153af55f2` (`docs: record Phase 4C-D5 push status`)
 
-Latest docs/governance implementation:
+Material v0.7 preparation implementation:
 `49bd123b2d952b0e3ea1d5f966edec1720560f31` (Phase 4C-D5 — v0.7 Release Preparation)
 
 Last runtime implementation:
 `86ba9fd858d4c56a6af6e7f1082ec575d20cdf2d` (Phase 4C-C16 — Manual Intake Card Density Controls)
+
+### Current v0.7 Release authority
+
+Direct GitHub and remote-ref verification established the current Release:
+
+- annotated tag: `v0.7-intake-continuity`;
+- annotated tag object: `3f3cd510e66b5e23a8dc4311a8b10eee55d319d9`;
+- peeled Release target: `708caad3a40cf64ba0ba70d930e79aa153af55f2`;
+- GitHub Release: `v0.7 — Analyst Intake and Continuity` (ID `354836133`);
+- latest: yes; draft: false; prerelease: false;
+- created: `2026-07-16T02:30:16Z`;
+- published: `2026-07-16T02:41:14Z`.
+
+At D6 start, pushed `main` equals the fixed v0.7 peeled target. The D6
+post-Release documentation/governance work follows that checkpoint and must not
+move, delete, or recreate the tag. Current pushed `main`, once D6 follow-through
+is complete, remains the repository authority even though it is later than the
+fixed Release target.
 
 Canonical Phase 4C-C11C and Phase 4C-C12 milestone numbering is present on
 pushed `main`.
@@ -148,10 +166,11 @@ Phase 4C-D4 is complete, fast-forward merged, and first-pushed.
   no runtime, tests, dependencies, configuration, data, assets, command, report,
   or export change;
 - no tag or GitHub Release was created, edited, deleted, moved, overwritten, or
-  rebuilt; `v0.5-portfolio-demo` remains at
-  `cadd587c563d4c0af7eabece190b13a1dcdec899`, `v0.6-local-workspace` remains at
-  `c2b5c7c3293324b69b8ee983b43271b87d8f45b7`, and no v0.7 or new Release is
-  approved;
+  rebuilt by Phase 4C-D4; at that time `v0.5-portfolio-demo` remained at
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`, `v0.6-local-workspace` remained at
+  `c2b5c7c3293324b69b8ee983b43271b87d8f45b7`, and no v0.7 or new Release had
+  been approved. A later separately authorized release action created the current
+  v0.7 tag and GitHub Release described above;
 - public schema `3c.3`, mock-default behavior, optional OpenAI
   competitor-summary-only scope, exactly nine API operations, accepted
   backend-normalized current-run `cmp-*` / `fb-*` evidence, and all runtime,
@@ -177,8 +196,11 @@ Phase 4C-D5 is complete, fast-forward merged, and first-pushed.
   and metadata-only continuity, while preserving Streamlit as the shortest
   credential-free evidence proof and the earlier React image as a historical
   v0.6-era checkpoint;
-- the preferred future identity is `v0.7 — Analyst Intake and Continuity`; no
-  v0.7 tag, GitHub Release, or pull request was created or approved;
+- at the time of Phase 4C-D5, the v0.7 tag and GitHub Release had not yet been
+  created; D5 prepared the preferred identity but did not create or approve a
+  tag, Release, or pull request. A later separately authorized release action
+  created annotated tag `v0.7-intake-continuity` and GitHub Release
+  `v0.7 — Analyst Intake and Continuity`;
 - Ruff format/lint, mypy over 37 source files, 318 Python tests, frontend
   typecheck, a focused rerun of one transient timeout plus a clean 124-test full
   frontend rerun, production build, Connected Chrome acceptance on 8011/5173,
@@ -662,18 +684,49 @@ Known tag anchors:
 | `v0.4-opportunities-risks` | `886fa413717bf91669f968a94a0e4e5fc0edee5d` |
 | `v0.5-portfolio-demo` | `cadd587c563d4c0af7eabece190b13a1dcdec899` |
 | `v0.6-local-workspace` | `c2b5c7c3293324b69b8ee983b43271b87d8f45b7` |
+| `v0.7-intake-continuity` | `708caad3a40cf64ba0ba70d930e79aa153af55f2` |
 
 `v0.5-portfolio-demo` is the historical Phase 2 portfolio release and does not
-contain Phase 4C or C10B. `v0.6-local-workspace` is the existing Local Analysis
-Workspace Release checkpoint, not a future candidate. Its target includes the
-D2-era Streamlit, CLI, local FastAPI, React Examples and Custom Analysis, and
-metadata-only Project Records workspace under schema `3c.3` and mock-default
-behavior, without raw-input or generated-snapshot retention. Current pushed
-`main` is later than both Release anchors and is the authority for present
-capabilities.
+contain Phase 4C or C10B. `v0.6-local-workspace` is the Local Analysis Workspace
+Release checkpoint. Its target includes the D2-era Streamlit, CLI, local
+FastAPI, React Examples and Custom Analysis, and metadata-only Project Records
+workspace under schema `3c.3` and mock-default behavior, without raw-input or
+generated-snapshot retention.
+
+`v0.7-intake-continuity` is the current Analyst Intake and Continuity Release
+checkpoint. Its peeled target is fixed at
+`708caad3a40cf64ba0ba70d930e79aa153af55f2`; D6 documentation/governance commits
+follow that target and do not move it. Current pushed `main` remains the
+authority for present repository state and, after D6 follow-through, is later
+than all three Release anchors.
 
 Verification must follow the mandatory Windows widened-execution policy in
 [AGENTS.md](AGENTS.md).
+
+## Capability status
+
+Current planning and approval language uses four categories:
+
+- **Current stable boundary:** implemented contracts that need an explicit
+  contract slice to change, including schema `3c.3`, mock-default behavior,
+  optional OpenAI competitor-summary-only scope, deterministic analyzers,
+  exactly nine local API operations, normalized current-run `cmp-*` / `fb-*`
+  evidence, and no raw-input retention.
+- **Deferred but eligible:** unimplemented capabilities that may become bounded
+  future work after a concrete user problem, required planning, and explicit
+  approval, including competitor batch entry, bounded file import,
+  search/sorting, candidate persistence, project editing, run history,
+  generated snapshots, decision logs, report comparison, PDF, and visualization.
+- **Deep-water / planning-required:** connectors, live search, crawling/scraping,
+  automatic evidence extraction, production API, auth/deployment, multi-user
+  behavior, provider/analyzer/evidence expansion, and schema migration. These
+  are not prohibited, but require dedicated planning and explicit approval.
+- **Rejected or permanent constraint:** reserved for an explicit user rejection
+  or a conflict with the product's fundamental position. No current deferred
+  capability receives this status merely by appearing in a non-goal list.
+
+Current non-goals are outside the present baseline or approved slice; they are
+not permanent rejections unless explicitly labeled that way.
 
 ## Current non-goals
 
@@ -752,54 +805,67 @@ not runtime approval:
 
 ## Current approval state and next decision
 
-Phase 4C-D0 through Phase 4C-D5 are complete, and the D5 implementation is
-fast-forward merged and first-pushed. D2 added the React reviewer asset and
-release-readiness proof without itself creating a tag or Release; a later
-separate action created the existing `v0.6-local-workspace` tag and
-`v0.6 — Local Analysis Workspace` GitHub Release at the D2 delivery target.
-D3 establishes repository LF normalization and Codex worktree governance, D4
-reconciles current Release authority with historical slice truth, and D5 prepares
-the current analyst story plus reviewed screenshot for the preferred future
-`v0.7 — Analyst Intake and Continuity` identity. D5 did not create or approve
-that tag or Release. The existing v0.6 tag and Release are not approved for
-movement, overwrite, deletion, or rebuilding, and no v0.7 or new GitHub Release
-is approved.
+Phase 4 is complete at the v0.7 Analyst Intake and Continuity checkpoint.
+Phase 4C-D5 prepared the Release identity and current-workflow evidence; at that
+time the v0.7 tag and Release had not yet been created. A later separately
+authorized release action created the current annotated tag and GitHub Release,
+and D6 synchronizes repository authority with that live state and closes the
+phase without changing runtime behavior.
 
-Phase 4C-C11A, Phase 4C-C11B, and Phase 4C-C11C are complete and pushed.
-C11B adds an explicit display-safe context handoff into a reset, editable Custom
-draft. C11C, previously recorded as Post-C11B, adds exactly one metadata-only
-completed-run create operation and its React save flow without treating saved
-metadata as analysis input.
+No Phase 4C-C17 or other continuation of the Phase 4 C-number backlog is
+approved. Deferred Phase 4 capabilities are not permanently excluded; future
+work should reorganize them around a new product concern and still requires
+bounded planning plus explicit approval.
 
-Phase 4C-C12 — React Ephemeral Manual Mapping Workbench is complete and pushed.
-It adds only volatile candidate forms, explicit human review states, and
-approved-only in-memory CSV File handoff into the existing Custom preview/run
-path.
+The recommended next-phase candidate is `Phase 5 — Analyst Experience and
+Workflow Completion`. It is proposed only: Phase 5 has not started, Phase 5A0 is
+not approved, and D6 approves no MUI, competitor batch, persistence/history,
+connector/crawler, API, schema, provider, analyzer, evidence, storage, or other
+runtime implementation.
 
-Phase 4C-C13 — Manual Intake Feedback Batch Entry is complete and pushed. It
-adds only bounded atomic feedback batch parsing and unapproved Candidate row
-creation while preserving explicit human approval and Preview-before-Run.
+### Delivery-surface strategy
 
-Phase 4C-C14 — Manual Intake Mapping Readiness Guidance is complete and pushed.
-It adds guidance only and changes no field requirement or C13 batch behavior.
+React is the primary product-evolution surface for a future separately approved
+Phase 5. It may carry a MUI design system, Manual Intake improvements,
+decision/reporting workflow, future durable workspace or source workflow, and
+browser interaction/accessibility work. This direction is not runtime approval.
 
-Phase 4C-C15 — Manual Intake Review-State Filtering is complete, fast-forward
-merged, and first-pushed. It adds only the shared presentation filter, combined
-counts, stable summary/focus recovery, filtered empty states, hidden-new-row
-messaging, and full-array readiness/handoff described above.
+Streamlit remains the stable credential-free demo and reference analysis
+surface. It continues to prove Hades/Trails Examples, bounded Custom uploads,
+factual Preview, shared analysis results, evidence/trace/audit/source-register
+inspection, current-response Markdown/JSON downloads, existing metadata-only
+local records, and bug/compatibility/contract maintenance.
 
-Phase 4C-C16 — Manual Intake Card Density Controls is complete, fast-forward
-merged, and pushed. It adds only frontend presentation density controls with
-volatile ID-keyed state while preserving C13/C14/C15 mapping, readiness, filter,
-and full-array handoff semantics. No Phase 4C-C17 or subsequent runtime slice is
-approved. D5 is limited to release-preparation documentation and the reviewed
-current-workflow screenshot; it does not approve v0.7, a new GitHub Release, or
-any change to existing tags or Releases.
-Additional filtering, search, sorting, bulk review action, competitor batch entry,
-file import, automatic approval, candidate persistence, browser or backend
-candidate storage, durable snapshot/history, connector, tenth API operation,
-backend/API expansion, schema, provider, analyzer, evidence, deployment, new tag,
-and GitHub Release work remain unapproved.
+React-first capability does not require Streamlit feature parity by default.
+Parity is considered only when a shared analysis contract changes, lack of parity
+would make Streamlit incorrect or misleading, Streamlit is the target surface
+for that user story, or the user separately approves a parity slice. MUI,
+competitor batch entry, advanced browser interaction, decision review/brief, and
+source-candidate UI may therefore be React-first if later approved.
+
+CLI remains the headless, shared-service, automation-friendly analysis proof; it
+does not need every browser-workspace feature. FastAPI remains a local delivery
+wrapper with exactly nine operations, not a production API platform; Phase 5 UI
+work does not automatically approve a tenth operation.
+
+The retention decision is: preserve Streamlit through any separately approved
+Phase 5A and Phase 5B work, freeze feature expansion by default, and re-evaluate
+it at the next major product checkpoint. Streamlit is not being removed now, and
+this policy is not a permanent-retention promise. Its low-friction credential-
+free proof, Python-only setup, shared-core independence from React, and value as
+a migration reference outweigh removal cost today; removing it would not solve
+Manual Intake burden and would add immediate docs/tests/dependency migration
+cost without direct user value.
+
+Future retirement requires separate planning and explicit approval. Minimum
+criteria include stable React coverage of Examples, Custom Preview/Run, evidence
+inspection, and downloads; simple reliable React demo setup; no unique valuable
+Streamlit user story; sufficient React plus CLI primary-UI/headless proof; a
+material reduction in dependency, test, documentation, or duplicated
+presentation burden; a migration/deprecation notice; and no change to analysis,
+evidence, schema, or export contracts. If approved, the preferred sequence is
+planning, maintenance-only/deprecation, default-demo/setup update, at least one
+Release checkpoint of overlap, then a separate runtime/dependency removal slice.
 
 ## History
 
