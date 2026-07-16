@@ -196,7 +196,7 @@ function readFileText(file: File): Promise<string> {
 }
 
 describe("Manual Intake workspace", () => {
-  it("keeps new cards expanded and preserves exact card state through accessible individual toggles", () => {
+  it("keeps newly created and batch cards expanded with accessible controls", () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
     fillApprovedPair();
     fireEvent.change(screen.getByLabelText("Feedback candidate 1 feedback"), {
@@ -222,6 +222,21 @@ describe("Manual Intake workspace", () => {
       .toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("button", { name: "Collapse feedback candidate 3" }))
       .toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("preserves exact candidate state through accessible individual toggles", () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fillApprovedPair();
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 feedback"), {
+      target: { value: "" }
+    });
+
+    const competitorToggle = screen.getByRole("button", {
+      name: "Collapse competitor candidate 1"
+    });
+    const feedbackToggle = screen.getByRole("button", {
+      name: "Collapse feedback candidate 1"
+    });
 
     competitorToggle.focus();
     fireEvent.click(competitorToggle);
@@ -272,9 +287,17 @@ describe("Manual Intake workspace", () => {
       .toHaveValue("approved_for_mapping");
     expect(within(screen.getByLabelText("Feedback candidate 1 review state"))
       .queryByRole("option", { name: "Approved with blockers" })).not.toBeInTheDocument();
+  });
 
-    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
-    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+  it("summarizes newly added unnamed cards after individual collapse", () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    for (let index = 0; index < 2; index += 1) {
+      fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    }
+    for (let index = 0; index < 4; index += 1) {
+      fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+    }
+
     fireEvent.click(screen.getByRole("button", { name: "Collapse competitor candidate 2" }));
     fireEvent.click(screen.getByRole("button", { name: "Collapse feedback candidate 4" }));
     expect(screen.getByRole("group", { name: "Competitor candidate 2 summary" }))
