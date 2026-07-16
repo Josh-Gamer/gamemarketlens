@@ -10,8 +10,8 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
-Baseline used to prepare Phase 5A-A1:
-`6dfd155d2973234fd60d39907f69fcf6ec129bfe` (`docs: record Phase 4C-D6 push status`)
+Baseline used to prepare Phase 5A-A2:
+`7914fe81b5904ce538cc48a3d27a481047c4bc74` (`docs: record Phase 5A-A1 push status`)
 
 Latest docs/governance implementation:
 `50cf3f0bd3bbf77737919af53450c43895edcaea` (Phase 4C-D6 — Release Authority
@@ -24,7 +24,7 @@ Phase 5A-A1 test-only prerequisite:
 `cf20688d3398bd3e86ad449f76a52e14a8f4f298` (`test: stabilize Manual Intake baseline timing`)
 
 Last runtime implementation:
-`98c8f2c588a7d7289629e8ae05b11e0b97aaa154` (Phase 5A-A1 — React Design System Foundation)
+`b6261adcf89773ee5968198a01173f8671372442` (Phase 5A-A2 — Bounded Competitor Batch Entry)
 
 ### Current v0.7 Release authority
 
@@ -304,32 +304,45 @@ Phase 5A-A1 is complete, fast-forward merged, and first-pushed.
   `docs/history/milestone_history.md`; its own final pushed `main` SHA must be
   resolved from GitHub rather than recorded recursively here.
 
-### Phase 5A-A2 — Bounded Competitor Batch Entry implementation boundary
+### Phase 5A-A2 — Bounded Competitor Batch Entry pushed status
 
-This frontend-only runtime slice adds one bounded competitor batch creation path
-to React Manual Intake and migrates the existing feedback batch presentation to
-the same MUI panel/input/button/alert structure with external CSS Modules.
+Phase 5A-A2 — Bounded Competitor Batch Entry is complete. Implementation commit
+`b6261adcf89773ee5968198a01173f8671372442`, whose sole parent is the verified
+`7914fe81b5904ce538cc48a3d27a481047c4bc74` baseline, was fast-forward merged
+into `main`. The first push to `origin/main` succeeded from `7914fe8` to
+`b6261ad`; local `main`, local `origin/main`, `ls-remote`, the GitHub REST API,
+and the GitHub connector all then resolved the implementation commit.
 
-- each non-empty competitor line must contain exactly 7 required tab-separated
-  fields plus one optional Source type field in the documented order;
-- canonical 7- and 8-column headers are rejected; all cell boundaries are
-  trimmed; Platforms and Differentiators split only on semicolons, drop empty
-  items, and preserve surviving order and duplicates;
-- at most 25 non-empty competitor rows are accepted; all field-count and
-  positional errors are aggregated, and any error produces zero candidate append;
-- successful records append complete volatile Candidate rows in source order,
-  with empty analyst-only notes and no automatic approval, Preview, or Run;
-- arbitrary non-empty Source URL text is copied but never fetched or validated;
-- active filters, stable candidate numbering, focus recovery, reset, the
-  approved-only generated-file handoff, and the C13 feedback parser contract are
-  preserved;
-- the slice adds no backend request, API operation, persistence, browser storage,
-  source connector, schema, provider, analyzer, evidence, report/export, tag,
-  Release, or pull-request behavior.
-
-Implementation merge, push, verification, browser acceptance, and bundle facts
-are recorded only by the compact post-push status correction after those actions
-succeed.
+- React Manual Intake now accepts atomic batches of at most 25 non-empty
+  competitor rows with strict 7/8-tab-column parsing, canonical-header rejection,
+  positional aggregate errors, semicolon-only multi-value handling, stable
+  Candidate numbering/focus/filter/reset behavior, and no automatic approval,
+  Preview, or Run;
+- the existing feedback batch flow retains its parser and behavior while sharing
+  the accessible MUI panel/input/button/alert presentation and external CSS
+  Modules foundation;
+- Ruff format/lint, mypy over 37 source files, 318 Python tests, frontend
+  typecheck, 58 focused and 145 full frontend tests across ten files, production
+  build, dependency/static-style/link/EOL/encoding/complete-diff checks, and
+  `git diff --check` passed;
+- localhost browser acceptance used backend `127.0.0.1:8011` and frontend
+  `127.0.0.1:5173`; it covered valid 7/8-column input, arbitrary non-URL source
+  text, duplicates/order, atomic validation and repair, header/25/26 boundaries,
+  feedback regression, hidden-filter focus, reset, approved-only Custom handoff,
+  390 px and 640 px constrained responsive layouts, unique IDs/ARIA, and a clean
+  console. Actual browser 200% zoom and the native Windows picker were not
+  exercised;
+- the production bundle is 511.13 kB JavaScript (157.36 kB gzip) and 17.50 kB
+  CSS (4.12 kB gzip), an increase of 5.39 kB JavaScript (1.46 kB gzip) and
+  0.28 kB CSS (0.05 kB gzip) from the Phase 5A-A1 baseline;
+- public schema `3c.3`, deterministic mock default, optional OpenAI
+  competitor-summary-only scope, deterministic analyzers, exactly nine local API
+  operations, normalized current-run `cmp-*` / `fb-*` evidence, metadata-only
+  storage, no raw-input/generated-snapshot retention, and the v0.7 tag/Release
+  remain unchanged. No pull request, tag, or Release was created;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
 
 ### Phase 4C-C12 — React Ephemeral Manual Mapping Workbench pushed status
 
