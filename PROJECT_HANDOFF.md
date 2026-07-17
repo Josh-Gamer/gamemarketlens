@@ -481,6 +481,53 @@ fast-forward merged, and first-pushed.
   product behavior. The correction's own final pushed `main` SHA must be
   resolved from GitHub rather than recorded recursively here.
 
+### Maintenance — Codex Environment Manual Action Root Resolution Hardening pushed status
+
+Maintenance — Codex Environment Manual Action Root Resolution Hardening is
+complete, fast-forward merged, and first-pushed.
+
+- implementation commit
+  `ef998b8f7028c575cccc64392e7efdcee8f6b817`, with sole parent
+  `8b4f7cf617dd16c2514586ff507d97ce862f8ce9`; `main` fast-forwarded from
+  `8b4f7cf` to `ef998b8`, and the first push succeeded. Afterward local `main`,
+  local `origin/main`, `git ls-remote origin refs/heads/main`, and GitHub all
+  resolved to the implementation commit;
+- the config-only implementation changed only
+  `.codex/environments/environment.toml`. `Python quality checks`, `Frontend
+  quality checks`, `Run Streamlit`, `Run FastAPI — Acceptance (No Reload)`,
+  and `Run React` now use one fail-closed repository-root resolution contract:
+  a nonblank `CODEX_WORKTREE_PATH` is authoritative; a blank or whitespace
+  value falls back to the current PowerShell working directory; the selected
+  path is resolved and checked as a filesystem directory with `.git`,
+  `pyproject.toml`, and Action-specific markers;
+- Setup, Cleanup, Action ordering, ports, and `Check local services` are
+  unchanged. FastAPI remains no-reload on `127.0.0.1:8011`; React remains
+  strict-port on `127.0.0.1:5173` with a process-local backend origin;
+- complete diff, TOML parsing, UTF-8 without BOM, LF/final-LF, trailing-
+  whitespace, secret/machine-path, and root-resolution matrix checks passed.
+  Exact tracked Python and Frontend bodies passed Ruff format/lint, mypy over
+  37 source files, 318/318 Python tests, frontend typecheck, 176/176 frontend
+  tests, and production build. Exact FastAPI, React, Streamlit, local-services,
+  service-health, proxy-health, and Cleanup bodies passed, and ports 8011,
+  5173, and 8501 could be rebound after cleanup;
+- the user explicitly approved a one-time validation exception. Automatic
+  fresh-task Setup, actual Codex Action UI execution, real Action-terminal
+  Ctrl+C graceful shutdown, and automatic task-end Cleanup were not
+  independently verified. Codex App probes routed model workspace, terminal
+  workspace, selected branch, and Environment lifecycle inconsistently;
+  programmatic Windows `CTRL_C_EVENT` did not terminate the three process
+  groups and is not equivalent to real Action-terminal Ctrl+C. These are
+  client/lifecycle evidence blockers, not tracked command-body failures;
+- public product behavior, exactly nine API operations, schema `3c.3`,
+  deterministic mock default, optional OpenAI competitor-summary-only scope,
+  providers, analyzers, evidence, storage/privacy, and report/export contracts
+  remain unchanged. No pull request, tag, or GitHub Release action occurred;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Ruff, mypy, pytest, frontend
+  typecheck/tests/build, and browser acceptance are intentionally omitted—not
+  passed—for this Markdown-only correction. Its own final pushed `main` SHA
+  must be resolved from GitHub rather than recorded recursively here.
+
 ### Codex Windows Environment Hardening pushed status
 
 Codex Windows Environment Hardening is complete, fast-forward merged, and
