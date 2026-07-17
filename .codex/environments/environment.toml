@@ -9,65 +9,113 @@ script = ""
 script = '''
 $ErrorActionPreference = "Stop"
 
-Set-Location $env:CODEX_WORKTREE_PATH
-
-python -m venv .venv
-if ($LASTEXITCODE -ne 0) {
-    throw "Failed to create the Python virtual environment."
+if ([string]::IsNullOrWhiteSpace($env:CODEX_WORKTREE_PATH)) {
+    throw "CODEX_WORKTREE_PATH is not available."
 }
 
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
+$root = $env:CODEX_WORKTREE_PATH
+$python = Join-Path $root ".venv\Scripts\python.exe"
+$frontend = Join-Path $root "frontend"
+
+Set-Location -LiteralPath $root
+
+if (-not (Test-Path -LiteralPath $python)) {
+    python -m venv .venv
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to create the Python virtual environment."
+    }
+}
+
+& $python -m pip install --upgrade pip
 if ($LASTEXITCODE -ne 0) {
     throw "Failed to upgrade pip."
 }
 
-.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+& $python -m pip install -e ".[dev]"
 if ($LASTEXITCODE -ne 0) {
     throw "Failed to install Python dependencies."
 }
 
-npm.cmd --prefix frontend ci --no-audit --no-fund
+# Fail during setup rather than later during browser acceptance.
+& $python -c "import game_market_intel; import game_market_intel.api.app"
+if ($LASTEXITCODE -ne 0) {
+    throw "The editable game_market_intel installation could not be imported."
+}
+
+Set-Location -LiteralPath $frontend
+
+npm.cmd ci --no-audit --no-fund
 if ($LASTEXITCODE -ne 0) {
     throw "Failed to install frontend dependencies."
-}'''
+}
+
+Set-Location -LiteralPath $root'''
 
 [cleanup]
 script = ""
 
 [cleanup.win32]
 script = '''
-Set-Location $env:CODEX_WORKTREE_PATH
+$ErrorActionPreference = "Stop"
 
-if (Test-Path ".venv") {
-    Remove-Item -Recurse -Force ".venv"
+if ([string]::IsNullOrWhiteSpace($env:CODEX_WORKTREE_PATH)) {
+    throw "CODEX_WORKTREE_PATH is not available."
 }
 
-if (Test-Path ".ruff_cache") {
-    Remove-Item -Recurse -Force ".ruff_cache"
-}
+$root = $env:CODEX_WORKTREE_PATH
+Set-Location -LiteralPath $root
 
-if (Test-Path ".mypy_cache") {
-    Remove-Item -Recurse -Force ".mypy_cache"
-}
+$paths = @(
+    ".venv",
+    ".ruff_cache",
+    ".mypy_cache",
+    ".pytest_cache",
+    "frontend\node_modules",
+    "frontend\dist",
+    "frontend\coverage"
+)
 
-if (Test-Path ".pytest_cache") {
-    Remove-Item -Recurse -Force ".pytest_cache"
+foreach ($path in $paths) {
+    $target = Join-Path $root $path
+    if (Test-Path -LiteralPath $target) {
+        Remove-Item -LiteralPath $target -Recurse -Force
+    }
 }'''
 
 [[actions]]
 name = "Python quality checks"
 icon = "tool"
 command = '''
-.\.venv\Scripts\python.exe -m ruff format --check .
+$ErrorActionPreference = "Stop"
+
+if ([string]::IsNullOrWhiteSpace($env:CODEX_WORKTREE_PATH)) {
+    throw "CODEX_WORKTREE_PATH is not available."
+}
+
+$root = $env:CODEX_WORKTREE_PATH
+$python = Join-Path $root ".venv\Scripts\python.exe"
+$runToken = "$PID-$([DateTime]::UtcNow.ToString('yyyyMMddHHmmssfff'))"
+
+Set-Location -LiteralPath $root
+New-Item -ItemType Directory -Force -Path "C:\tmp" | Out-Null
+
+if (-not (Test-Path -LiteralPath $python)) {
+    throw "Missing worktree virtual environment. Run the setup script first."
+}
+
+& $python -m ruff format --check .
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-.\.venv\Scripts\python.exe -m ruff check .
+& $python -m ruff check .
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-.\.venv\Scripts\python.exe -m mypy src
+& $python -m mypy src `
+    --cache-dir "C:\tmp\gmi-mypy-action-$runToken"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-.\.venv\Scripts\python.exe -m pytest
+& $python -m pytest `
+    --basetemp "C:\tmp\gmi-pytest-action-$runToken"
+
 exit $LASTEXITCODE'''
 platform = "win32"
 
@@ -75,31 +123,112 @@ platform = "win32"
 name = "Frontend quality checks"
 icon = "tool"
 command = '''
-npm.cmd --prefix frontend run typecheck
+$ErrorActionPreference = "Stop"
+
+if ([string]::IsNullOrWhiteSpace($env:CODEX_WORKTREE_PATH)) {
+    throw "CODEX_WORKTREE_PATH is not available."
+}
+
+$frontend = Join-Path $env:CODEX_WORKTREE_PATH "frontend"
+Set-Location -LiteralPath $frontend
+
+npm.cmd run typecheck
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-npm.cmd --prefix frontend test -- --run
+npm.cmd test -- --run
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-npm.cmd --prefix frontend run build
+npm.cmd run build
 exit $LASTEXITCODE'''
 platform = "win32"
 
 [[actions]]
 name = "Run Streamlit"
 icon = "tool"
-command = ".\\.venv\\Scripts\\python.exe -m streamlit run src/game_market_intel/ui/streamlit_app.py"
+command = '''
+$ErrorActionPreference = "Stop"
+
+$root = $env:CODEX_WORKTREE_PATH
+$python = Join-Path $root ".venv\Scripts\python.exe"
+
+Set-Location -LiteralPath $root
+
+if (-not (Test-Path -LiteralPath $python)) {
+    throw "Missing worktree virtual environment. Run the setup script first."
+}
+
+& $python -m streamlit run `
+    src/game_market_intel/ui/streamlit_app.py'''
 platform = "win32"
 
 [[actions]]
-name = "Run FastAPI"
+name = "Run FastAPI — Acceptance (No Reload)"
 icon = "tool"
-command = ".\\.venv\\Scripts\\python.exe -m uvicorn game_market_intel.api.app:app --reload --host 127.0.0.1 --port 8011"
+command = '''
+$ErrorActionPreference = "Stop"
+
+$root = $env:CODEX_WORKTREE_PATH
+$python = Join-Path $root ".venv\Scripts\python.exe"
+$appDir = Join-Path $root "src"
+
+Set-Location -LiteralPath $root
+
+if (-not (Test-Path -LiteralPath $python)) {
+    throw "Missing worktree virtual environment. Run the setup script first."
+}
+
+& $python -m uvicorn `
+    game_market_intel.api.app:app `
+    --app-dir $appDir `
+    --host 127.0.0.1 `
+    --port 8011
+
+exit $LASTEXITCODE'''
 platform = "win32"
 
 [[actions]]
 name = "Run React"
 icon = "tool"
 command = '''
+$ErrorActionPreference = "Stop"
+
+if ([string]::IsNullOrWhiteSpace($env:CODEX_WORKTREE_PATH)) {
+    throw "CODEX_WORKTREE_PATH is not available."
+}
+
+$frontend = Join-Path $env:CODEX_WORKTREE_PATH "frontend"
+
 $env:VITE_GMI_BACKEND_ORIGIN = "http://127.0.0.1:8011"
-npm.cmd --prefix frontend run dev'''
+
+Set-Location -LiteralPath $frontend
+
+npm.cmd run dev -- --strictPort
+exit $LASTEXITCODE'''
+platform = "win32"
+
+[[actions]]
+name = "Check local services"
+icon = "tool"
+command = '''
+$ErrorActionPreference = "Stop"
+
+$backend = Invoke-RestMethod `
+    -Uri "http://127.0.0.1:8011/api/health" `
+    -Method Get
+
+$frontend = Invoke-WebRequest `
+    -Uri "http://127.0.0.1:5173/" `
+    -Method Get `
+    -UseBasicParsing
+
+if ($null -eq $backend.data) {
+    throw "FastAPI health response did not contain data."
+}
+
+if ($frontend.StatusCode -ne 200) {
+    throw "React development server did not return HTTP 200."
+}
+
+Write-Host "FastAPI: healthy"
+Write-Host "React: HTTP $($frontend.StatusCode)"'''
+platform = "win32"
