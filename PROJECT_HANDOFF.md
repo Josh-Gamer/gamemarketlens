@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-16
+Last updated: 2026-07-17
 
 ## Authority and repository baseline
 
@@ -10,8 +10,8 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
-Baseline used to prepare Phase 5A-A2:
-`7914fe81b5904ce538cc48a3d27a481047c4bc74` (`docs: record Phase 5A-A1 push status`)
+Baseline used to prepare Phase 5A-A3A:
+`ef236cc275742260cb2e46b85789b6b0b4f9528f` (`docs: record Phase 5A-A2 push status`)
 
 Latest docs/governance implementation:
 `50cf3f0bd3bbf77737919af53450c43895edcaea` (Phase 4C-D6 — Release Authority
@@ -24,7 +24,7 @@ Phase 5A-A1 test-only prerequisite:
 `cf20688d3398bd3e86ad449f76a52e14a8f4f298` (`test: stabilize Manual Intake baseline timing`)
 
 Last runtime implementation:
-`b6261adcf89773ee5968198a01173f8671372442` (Phase 5A-A2 — Bounded Competitor Batch Entry)
+`6892199ca611afc050ab027a463ab543c9b5edc4` (Phase 5A-A3A — Manual Intake Candidate Card and Field Migration)
 
 ### Current v0.7 Release authority
 
@@ -344,6 +344,53 @@ and the GitHub connector all then resolved the implementation commit.
   `docs/history/milestone_history.md`; its own final pushed `main` SHA must be
   resolved from GitHub rather than recorded recursively here.
 
+### Phase 5A-A3A — Manual Intake Candidate Card and Field Migration pushed status
+
+Phase 5A-A3A — Manual Intake Candidate Card and Field Migration is complete,
+fast-forward merged, and first-pushed.
+
+- implementation commit
+  `6892199ca611afc050ab027a463ab543c9b5edc4`, with sole parent
+  `ef236cc275742260cb2e46b85789b6b0b4f9528f`;
+- `main` fast-forwarded as `ef236cc..6892199`; the first push completed as
+  `ef236cc..6892199  main -> main`; afterward local `main`, local
+  `origin/main`, `git ls-remote origin refs/heads/main`, GitHub REST, and the
+  GitHub connector all resolved to the implementation commit;
+- competitor and feedback candidate cards, their fields, real MUI Select review
+  controls, analyst-only notes, readiness guidance, collapse/summary/remove
+  actions, and Add actions now use the A1 MUI/shared-primitives and external
+  CSS Modules foundation;
+- `ManualIntakeWorkspace` continues to own candidate and density state, review
+  and filter behavior, focus recovery, batch parsing, full-array blockers and
+  handoff, overwrite confirmation, Preview-before-Run, reset, and all workflow
+  orchestration; the extracted candidate cards remain controlled presentation
+  components;
+- test decomposition directly protects the component migration while retaining
+  default Vitest file parallelism and the default timeout, with no retry, skip,
+  timeout, pool, sequence, or concurrency override. Coverage is 7 candidate-card
+  tests, 49 workspace tests, and 33 pure-helper tests; the 89-test focused gate
+  passed, the 176-test full frontend suite passed three consecutive times, and
+  five critical regression groups passed ten consecutive focused repetitions;
+- frontend typecheck and production build passed. Ruff format/lint, mypy over
+  37 source files, and 318 Python tests passed. Browser acceptance and real
+  200% browser zoom passed; the native Windows picker was not exercised;
+- the production bundle is 520.55 kB JavaScript (160.46 kB gzip) and 18.11 kB
+  CSS (4.25 kB gzip);
+- exactly nine local API operations, public schema `3c.3`, deterministic mock
+  default, optional OpenAI competitor-summary-only scope, deterministic
+  analyzers, normalized current-run `cmp-*` / `fb-*` evidence, metadata-only
+  storage, and all evidence/storage/retention/privacy contracts remain
+  unchanged;
+- annotated tag `v0.7-intake-continuity` remains fixed at peeled target
+  `708caad3a40cf64ba0ba70d930e79aa153af55f2`, and its GitHub Release remains
+  unchanged. No pull request, tag, or Release action occurred;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Runtime gates are intentionally omitted
+  for this Markdown-only correction; the A3A implementation gates recorded
+  above were completed on the implementation tree. The correction's own final
+  pushed `main` SHA must be resolved from GitHub rather than recorded
+  recursively here.
+
 ### Phase 4C-C12 — React Ephemeral Manual Mapping Workbench pushed status
 
 Phase 4C-C12 — React Ephemeral Manual Mapping Workbench is complete. It was
@@ -536,8 +583,11 @@ maximum. Arbitrary non-empty Source URL text is copied without fetch or
 validation. Phase 4C-C13 feedback parsing retains its first-tab
 `<source label><TAB><feedback>` contract, order/duplicate preservation, atomic
 validation, and 50-record maximum. Both paths append only unapproved Candidate
-rows and render through symmetric MUI panels with external CSS Modules.
-Phase 4C-C15 adds one shared All/Candidate/Approved for mapping/Approved with
+rows. Phase 5A-A3A renders both candidate types through controlled MUI cards,
+fields, Select review controls, notes, readiness, summaries, and actions with
+external CSS Modules while `ManualIntakeWorkspace` retains state, focus, and
+workflow ownership. Phase 4C-C15 adds one shared All/Candidate/Approved for
+mapping/Approved with
 blockers/Deferred/Excluded presentation filter across both candidate arrays.
 Counts are combined; original candidate numbers remain stable; Approved with
 blockers is derived only from incomplete Approved for mapping rows and is not a
@@ -934,26 +984,27 @@ not runtime approval:
 ## Current approval state and next decision
 
 Phase 4 is complete at the fixed v0.7 Analyst Intake and Continuity checkpoint.
-Phase 5 now includes the bounded `Phase 5A-A1 — React Design System Foundation`
-and `Phase 5A-A2 — Bounded Competitor Batch Entry`. A2 adds only frontend
-competitor batch parsing/creation and the symmetric MUI batch presentation;
-neither slice moves the v0.7 tag/Release or changes backend, analysis, evidence,
-schema, storage, retention, privacy, or export contracts.
+Phase 5 now includes the bounded `Phase 5A-A1 — React Design System Foundation`,
+`Phase 5A-A2 — Bounded Competitor Batch Entry`, and `Phase 5A-A3A — Manual
+Intake Candidate Card and Field Migration`. A3A migrates the existing cards and
+fields to controlled MUI/external-CSS presentation while preserving workspace
+state, focus, workflow, and every backend and product contract.
 
-No Phase 4C-C17, Phase 5A-A3, Phase 5B, or adjacent capability is approved.
-Deferred capabilities are not permanently excluded; each still requires a
-concrete user problem, a bounded slice, and explicit approval. A2 grants no
-competitor file import, bulk review, search/sort, candidate persistence, browser
-or backend storage, connector/crawler, API, schema, provider, analyzer, evidence,
-or decision-workflow authority.
+No Phase 4C-C17, Phase 5A-A3B, Phase 5B, or adjacent capability is approved.
+A3B remains only an unapproved candidate. Deferred capabilities are not
+permanently excluded; each still requires a concrete user problem, a bounded
+slice, and explicit approval. A3A grants no competitor file import, bulk review,
+search/sort, candidate persistence, browser or backend storage,
+connector/crawler, API, schema, provider, analyzer, evidence, or decision-
+workflow authority.
 
 ### Delivery-surface strategy
 
 React remains the primary product-evolution surface and carries the A1 MUI
-theme/shared-primitives foundation plus A2 bounded competitor/feedback batch
-panels. Later Manual Intake ergonomics, decision/reporting workflow, durable
-workspace/source workflow, and broader browser interaction remain unapproved
-candidates.
+theme/shared-primitives foundation, A2 bounded competitor/feedback batch panels,
+and A3A controlled candidate-card and field presentation. A3B and later Manual
+Intake ergonomics, decision/reporting workflow, durable workspace/source
+workflow, and broader browser interaction remain unapproved candidates.
 
 Streamlit remains the stable credential-free demo and reference analysis
 surface. It continues to prove Hades/Trails Examples, bounded Custom uploads,
