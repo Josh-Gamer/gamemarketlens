@@ -24,7 +24,8 @@ Phase 5A-A1 test-only prerequisite:
 `cf20688d3398bd3e86ad449f76a52e14a8f4f298` (`test: stabilize Manual Intake baseline timing`)
 
 Last runtime implementation:
-`6892199ca611afc050ab027a463ab543c9b5edc4` (Phase 5A-A3A — Manual Intake Candidate Card and Field Migration)
+`ded0d7e0d08d78d9f8f62ef50ddfe39a9f32502e` (Phase 5A-A3B — Manual Intake
+Workspace Chrome and Review Controls Migration)
 
 ### Current v0.7 Release authority
 
@@ -390,6 +391,58 @@ fast-forward merged, and first-pushed.
   above were completed on the implementation tree. The correction's own final
   pushed `main` SHA must be resolved from GitHub rather than recorded
   recursively here.
+
+### Phase 5A-A3B — Manual Intake Workspace Chrome and Review Controls Migration pushed status
+
+Phase 5A-A3B — Manual Intake Workspace Chrome and Review Controls Migration is
+complete, fast-forward merged, and first-pushed.
+
+- implementation commit
+  `ded0d7e0d08d78d9f8f62ef50ddfe39a9f32502e`, with sole parent
+  `b47e464b83f3605d89c3a8709e364ec6c47ace3e`;
+- `main` fast-forwarded as `b47e464..ded0d7e`; the first push completed as
+  `b47e464..ded0d7e  main -> main`; afterward local `main`, local
+  `origin/main`, `git ls-remote origin refs/heads/main`, and GitHub REST all
+  resolved to the implementation commit;
+- the implementation changed exactly nine files: four current public/reviewer
+  docs (`README.md`, `docs/architecture.md`, `docs/demo_walkthrough.md`, and
+  `docs/project-positioning.md`), `frontend/src/ManualIntakeWorkspace.tsx`,
+  `frontend/src/ManualIntakeWorkspace.test.tsx`,
+  `frontend/src/CustomAnalysis.test.tsx`, `frontend/src/styles.css`, and the new
+  `frontend/src/styles/manual-intake-workspace.module.css`;
+- Manual Intake intro/boundary chrome, Memory-only status, pressed-button
+  filters and counts, filter summary, section headings and counts, density
+  controls, filtered empty states, readiness/blockers, handoff/reset actions,
+  and workflow status now use MUI/shared primitives and an external CSS Module.
+  Filters remain `aria-pressed` buttons rather than tabs or radios;
+- `ManualIntakeWorkspace` continues to own state, focus recovery, readiness,
+  serialization, handoff, reset, and workflow orchestration. Backend analysis
+  ownership and every API, evidence, storage, and export boundary are unchanged;
+- verification completed on the exact implementation tree: Custom Analysis
+  45/45, Manual Intake Workspace 47/47, Candidate Cards 7/7, three consecutive
+  exact-default-parallel frontend suites at 175/175, TypeScript typecheck, Vite
+  production build, Ruff format/lint, mypy over 37 source files, 318/318 Python
+  tests, and static/style/UTF-8/LF/final-LF/diff checks;
+- actual Chrome page zoom 200% acceptance passed through user-performed manual
+  review. Connected Chrome automation could not reliably set or read
+  browser-level zoom, and the built-in browser surface was unavailable; this is
+  not recorded as a Codex automated 200% pass;
+- exactly nine local API operations, public schema `3c.3`, deterministic mock
+  default, optional OpenAI competitor-summary-only scope, deterministic
+  analyzers, normalized current-run `cmp-*` / `fb-*` accepted evidence,
+  metadata-only persistence, and no raw-input or generated Markdown/JSON
+  snapshot retention remain unchanged;
+- `.codex/environments/environment.toml` did not change. The user-triggered
+  Environment Action root-resolution issue remains a separate future slice
+  requiring explicit approval;
+- annotated tag `v0.7-intake-continuity` and its GitHub Release remain
+  unchanged. No pull request, tag, or Release action occurred;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Runtime gates are intentionally omitted
+  for the Markdown-only correction because no runtime, test, dependency,
+  configuration, data, asset, command, schema, report/export, or product
+  behavior changed. The correction's own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
 
 ### Codex Windows Environment Hardening pushed status
 
@@ -1055,16 +1108,20 @@ not runtime approval:
 
 Phase 4 is complete at the fixed v0.7 Analyst Intake and Continuity checkpoint.
 Phase 5 now includes the bounded `Phase 5A-A1 — React Design System Foundation`,
-`Phase 5A-A2 — Bounded Competitor Batch Entry`, and `Phase 5A-A3A — Manual
-Intake Candidate Card and Field Migration`. A3A migrates the existing cards and
-fields to controlled MUI/external-CSS presentation while preserving workspace
-state, focus, workflow, and every backend and product contract.
+`Phase 5A-A2 — Bounded Competitor Batch Entry`, `Phase 5A-A3A — Manual Intake
+Candidate Card and Field Migration`, and `Phase 5A-A3B — Manual Intake
+Workspace Chrome and Review Controls Migration`. A1, A2, A3A, and A3B are
+complete and pushed. A3B is a frontend presentation-only migration that keeps
+workspace state, focus, readiness, serialization, handoff, reset, workflow, and
+every backend and product contract unchanged.
 
-No Phase 4C-C17, Phase 5A-A3B, Phase 5B, or adjacent capability is approved.
-A3B remains only an unapproved candidate. Deferred capabilities are not
-permanently excluded; each still requires a concrete user problem, a bounded
-slice, and explicit approval. A3A grants no competitor file import, bulk review,
-search/sort, candidate persistence, browser or backend storage,
+No Phase 4C-C17, Phase 5A-A3C, Phase 5B, or adjacent capability is currently
+approved. Deferred capabilities are not permanently excluded; each still
+requires a concrete user problem, a bounded slice, and explicit approval. The
+Codex Environment Manual Action Root Resolution Hardening issue was not
+implemented by A3B and still requires a separately approved
+configuration/governance slice. A3B grants no competitor file import, bulk
+review, search/sort, candidate persistence, browser or backend storage,
 connector/crawler, API, schema, provider, analyzer, evidence, or decision-
 workflow authority.
 
@@ -1072,9 +1129,10 @@ workflow authority.
 
 React remains the primary product-evolution surface and carries the A1 MUI
 theme/shared-primitives foundation, A2 bounded competitor/feedback batch panels,
-and A3A controlled candidate-card and field presentation. A3B and later Manual
-Intake ergonomics, decision/reporting workflow, durable workspace/source
-workflow, and broader browser interaction remain unapproved candidates.
+A3A controlled candidate-card and field presentation, and A3B Manual Intake
+workspace chrome and review-controls presentation. Later Manual Intake
+ergonomics, decision/reporting workflow, durable workspace/source workflow, and
+broader browser interaction remain unapproved candidates.
 
 Streamlit remains the stable credential-free demo and reference analysis
 surface. It continues to prove Hades/Trails Examples, bounded Custom uploads,
