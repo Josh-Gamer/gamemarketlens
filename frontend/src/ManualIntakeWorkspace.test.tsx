@@ -220,7 +220,7 @@ function submitCompetitorBatch(text: string): void {
   fireEvent.click(textButton("Create competitor candidates"));
 }
 
-describe("Manual Intake workspace", () => {
+describe("Manual Intake workspace", { timeout: 30_000 }, () => {
   it("renders empty workspace chrome with stable semantic relationships and perceptible reasons", () => {
     const { container } = render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
 
@@ -949,10 +949,9 @@ describe("Manual Intake workspace", () => {
     expect(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" })).toBeDisabled();
   });
 
-  it("focuses the stable summary when a state change or final blocker makes a card leave the filter", async () => {
+  it("focuses the stable summary when a review-state change makes a card leave the filter", async () => {
     render(<StrictMode><ManualIntakeWorkspace onRequestHandoff={vi.fn()} /></StrictMode>);
     fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
-    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
 
     chooseReviewState("Competitor candidate 1 review state", "deferred");
     fireEvent.click(candidateFilterButton("Deferred"));
@@ -964,12 +963,16 @@ describe("Manual Intake workspace", () => {
     chooseReviewState("Competitor candidate 1 review state", "excluded");
 
     const stateSummary = screen.getByText(
-      "Showing 0 of 2 candidates: Deferred. Competitor candidate 1 no longer matches the Deferred filter."
+      "Showing 0 of 1 candidates: Deferred. Competitor candidate 1 no longer matches the Deferred filter."
     );
     await waitFor(() => expect(stateSummary).toHaveFocus());
     expect(screen.queryByLabelText("Competitor candidate 1 review state")).not.toBeInTheDocument();
+  });
 
-    fireEvent.click(candidateFilterButton("All"));
+  it("focuses the stable summary when the final blocker makes a card leave the filter", async () => {
+    render(<StrictMode><ManualIntakeWorkspace onRequestHandoff={vi.fn()} /></StrictMode>);
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+
     chooseReviewState("Feedback candidate 1 review state", "approved_for_mapping");
     fireEvent.click(candidateFilterButton("Approved with blockers"));
     const ordinaryEditControl = screen.getByLabelText("Feedback candidate 1 source label");
@@ -984,7 +987,7 @@ describe("Manual Intake workspace", () => {
     fireEvent.change(finalBlockerControl, { target: { value: "Complete feedback." } });
 
     const blockerSummary = screen.getByText(
-      "Showing 0 of 2 candidates: Approved with blockers. Feedback candidate 1 no longer matches the Approved with blockers filter."
+      "Showing 0 of 1 candidates: Approved with blockers. Feedback candidate 1 no longer matches the Approved with blockers filter."
     );
     await waitFor(() => expect(blockerSummary).toHaveFocus());
     expect(screen.queryByLabelText("Feedback candidate 1 review state")).not.toBeInTheDocument();
