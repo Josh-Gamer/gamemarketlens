@@ -23,9 +23,11 @@ Use Streamlit as the shortest credential-free evidence proof and stable referenc
 analysis surface. Use React for the current analyst workflow and as the primary
 product-evolution surface. Phase 5A-A1 gives React the bounded MUI
 theme/shared-primitives foundation; Phase 5A-A2 uses it for symmetric bounded
-competitor and feedback batch panels while preserving Streamlit and existing
-backend/workflow contracts. This division does not require automatic feature
-parity or approve a full redesign or any adjacent runtime behavior.
+competitor and feedback batch panels; Phase 5A-A3A migrates candidate cards; and
+Phase 5A-A3B migrates the Manual Intake workspace chrome and review controls.
+These presentation slices preserve Streamlit and existing backend/workflow
+contracts. This division does not require automatic feature parity or approve a
+full redesign or any adjacent runtime behavior.
 
 ## 5-8 minute core path
 
@@ -102,9 +104,12 @@ remains unchanged for comparison.
 The live React shell uses the Phase 5A-A1 MUI theme, shared cards/buttons/status/
 alert primitives, accessible MUI overwrite dialog, and MUI Title field.
 Phase 5A-A2 adds symmetric MUI competitor/feedback batch panels plus aggregate
-error alerts with repository-authored visuals in external CSS Modules.
-The current v0.7 screenshot remains historical Release evidence and is not
-rewritten to claim that the later foundation existed at the fixed tag.
+error alerts. Phase 5A-A3A adds MUI-backed candidate cards, and Phase 5A-A3B
+applies the same foundation to Manual Intake workspace sections, filters, density
+controls, readiness, handoff, and reset controls. Repository-authored visuals stay
+in external CSS Modules. The current v0.7 screenshot remains historical Release
+evidence and is not rewritten to claim that the later foundation existed at the
+fixed tag.
 
 Start the local-only FastAPI delivery wrapper:
 

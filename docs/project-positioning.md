@@ -51,9 +51,11 @@ later because post-Release governance does not move the tag.
 React is the primary product-evolution workspace, while Streamlit remains the
 stable credential-free demo and reference analysis surface. Phase 5A-A1
 establishes the bounded MUI theme/shared-primitives foundation; Phase 5A-A2 uses
-it for symmetric competitor/feedback batch panels with external CSS-only visual
-overrides. Neither approves a full redesign or adjacent backend capability. This
-role split still does not require automatic cross-surface feature parity. Codex
+it for symmetric competitor/feedback batch panels; Phase 5A-A3A migrates
+candidate cards; and Phase 5A-A3B migrates the Manual Intake workspace chrome
+and review controls. Visual overrides stay in external CSS Modules. None approves
+a full redesign or adjacent backend capability. This role split still does not
+require automatic cross-surface feature parity. Codex
 accelerated implementation, while product scope, architecture constraints,
 acceptance criteria, review, testing, and delivery decisions remained
 developer-controlled.

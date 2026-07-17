@@ -127,13 +127,19 @@ function installFetch(
   vi.stubGlobal("fetch", mock);
   return mock;
 }
+function textButton(label: string | RegExp): HTMLElement {
+  return screen.getByText(label, { selector: "button" });
+}
+function tabButton(label: string): HTMLElement {
+  return screen.getByText(label, { selector: 'button[role="tab"]' });
+}
 async function openCustom() {
   await screen.findByText("Backend ok");
-  fireEvent.click(screen.getByRole("tab", { name: "Custom Analysis" }));
+  fireEvent.click(tabButton("Custom Analysis"));
 }
 async function openProject(projectName = "Saved Alpha") {
   await screen.findByText("Backend ok");
-  fireEvent.click(screen.getByRole("tab", { name: "Project Records" }));
+  fireEvent.click(tabButton("Project Records"));
   fireEvent.click(await screen.findByRole("button", { name: new RegExp(projectName) }));
   await screen.findByRole("heading", { name: projectName });
 }
@@ -166,9 +172,9 @@ function deferred<T>() {
 }
 async function completeCustomRun(): Promise<void> {
   await openCustom(); fillRequired();
-  fireEvent.click(screen.getByRole("button", { name: "Review inputs" }));
+  fireEvent.click(textButton("Review inputs"));
   await screen.findByText("Current preview");
-  fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
+  fireEvent.click(textButton("Run analysis"));
   await screen.findByText(/SERVER_RETURNED_SENTINEL/);
 }
 describe("Custom Analysis workflow", () => {
@@ -177,11 +183,11 @@ describe("Custom Analysis workflow", () => {
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Custom test" } });
     fireEvent.change(screen.getByLabelText("Target market"), { target: { value: "North America" } });
     const selected = files();
-    fireEvent.click(screen.getByRole("tab", { name: "Examples" }));
-    fireEvent.click(screen.getByRole("tab", { name: "Custom Analysis" }));
+    fireEvent.click(tabButton("Examples"));
+    fireEvent.click(tabButton("Custom Analysis"));
     expect(screen.getByLabelText("Title")).toHaveValue("Custom test");
     expect(document.body.textContent).not.toContain("BROWSER_RAW_SENTINEL");
-    fireEvent.click(screen.getByRole("button", { name: "Review inputs" }));
+    fireEvent.click(textButton("Review inputs"));
     expect(await screen.findByText("Current preview")).toBeInTheDocument();
     expect(screen.getByText(/factual input recognition only/i)).toBeInTheDocument();
     const call = fetchMock.mock.calls.find(([path]) => String(path) === "/api/custom/preview");
@@ -191,21 +197,27 @@ describe("Custom Analysis workflow", () => {
     expect(form.get("feedback")).toBe(selected.feedback);
     expect(new Headers(init.headers).has("Content-Type")).toBe(false);
   });
-  it("makes edit then revert stale, runs reviewed snapshot, preserves result, and resets", async () => {
+  it("keeps an edit then revert stale until a new review", async () => {
     installFetch(); render(<App />); await openCustom();
     const title = screen.getByLabelText("Title");
     fireEvent.change(title, { target: { value: "Custom test" } }); files();
-    fireEvent.click(screen.getByRole("button", { name: "Review inputs" })); await screen.findByText("Current preview");
-    fireEvent.change(title, { target: { value: "Changed" } }); fireEvent.change(title, { target: { value: "Custom test" } });
+    fireEvent.click(textButton("Review inputs")); await screen.findByText("Current preview");
+    fireEvent.change(title, { target: { value: "Changed" } });
+    fireEvent.change(title, { target: { value: "Custom test" } });
     expect(screen.getByText("Inputs changed — review again")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Run analysis" })).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Review inputs again" })); await screen.findByText("Current preview");
-    fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
-    expect(await screen.findByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
+    expect(textButton("Run analysis")).toBeDisabled();
+    fireEvent.click(textButton("Review inputs again")); await screen.findByText("Current preview");
+    expect(textButton("Run analysis")).toBeEnabled();
+  });
+
+  it("preserves a completed result during edits and clears it on reset", async () => {
+    installFetch(); render(<App />); await completeCustomRun();
+    const title = screen.getByLabelText("Title");
     fireEvent.change(title, { target: { value: "New draft" } });
     expect(screen.getByRole("heading", { name: "Custom test" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Start new analysis" }));
-    expect(title).toHaveValue(""); expect(screen.queryByText("SERVER_RETURNED_SENTINEL")).not.toBeInTheDocument();
+    fireEvent.click(textButton("Start new analysis"));
+    expect(title).toHaveValue("");
+    expect(screen.queryByText("SERVER_RETURNED_SENTINEL")).not.toBeInTheDocument();
   });
   it("saves one frozen metadata capture and blocks destructive races while pending", async () => {
     const pending = deferred<Response>(); const bodies: string[] = [];
@@ -215,18 +227,18 @@ describe("Custom Analysis workflow", () => {
     render(<App />); await completeCustomRun();
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Later draft title" } });
     expect(screen.getByText(/display-safe input labels, input-review facts/)).toBeInTheDocument();
-    const saveButton = screen.getByRole("button", { name: "Save metadata record" });
+    const saveButton = textButton("Save metadata record");
     fireEvent.click(saveButton); fireEvent.click(saveButton);
     expect(await screen.findByText("Metadata save in progress. Editing, reset, and saved-context replacement are temporarily unavailable.")).toBeInTheDocument();
     expect(screen.getByLabelText("Title")).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Start new analysis" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Download Markdown" })).toBeEnabled();
+    expect(textButton("Start new analysis")).toBeDisabled();
+    expect(textButton("Download Markdown")).toBeEnabled();
     expect(bodies).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole("tab", { name: "Project Records" }));
+    fireEvent.click(tabButton("Project Records"));
     fireEvent.click(await screen.findByRole("button", { name: /Saved Alpha/ }));
     await screen.findByRole("heading", { name: "Saved Alpha" });
-    expect(screen.getByRole("button", { name: "Use context in Custom Analysis" })).toBeDisabled();
+    expect(textButton("Use context in Custom Analysis")).toBeDisabled();
     expect(screen.getByText(/Finish the in-progress metadata save/)).toBeInTheDocument();
 
     await act(async () => { pending.resolve(response({
@@ -236,15 +248,15 @@ describe("Custom Analysis workflow", () => {
         created: true, idempotent_replay: false, retention: "metadata_only"
       }, warnings: [], errors: []
     })); });
-    await waitFor(() => expect(screen.getByRole("button", { name: "Use context in Custom Analysis" })).toBeEnabled());
-    fireEvent.click(screen.getByRole("tab", { name: "Custom Analysis" }));
+    await waitFor(() => expect(textButton("Use context in Custom Analysis")).toBeEnabled());
+    fireEvent.click(tabButton("Custom Analysis"));
     expect(await screen.findByText(/Project ID:/)).toHaveTextContent("project-new");
     expect(screen.getByText("Files not retained.")).toBeInTheDocument();
     expect(screen.getByText("Generated outputs not retained.")).toBeInTheDocument();
     expect(screen.getByText("Refresh Project Records to inspect this record.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Metadata saved" })).toBeDisabled();
+    expect(textButton("Metadata saved")).toBeDisabled();
     expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Download JSON" })).toBeEnabled();
+    expect(textButton("Download JSON")).toBeEnabled();
 
     const body = JSON.parse(bodies[0]) as Record<string, unknown>;
     expect(Object.keys(body)).toEqual([
@@ -256,7 +268,7 @@ describe("Custom Analysis workflow", () => {
     expect(String(body.capture_id)).toMatch(/^[0-9a-f-]{36}$/i);
     const serialized = JSON.stringify(body);
     expect(serialized).not.toMatch(/SERVER_RETURNED_SENTINEL|BROWSER_RAW_SENTINEL|rendered_markdown|json_export/);
-    fireEvent.click(screen.getByRole("button", { name: "Metadata saved" }));
+    fireEvent.click(textButton("Metadata saved"));
     expect(bodies).toHaveLength(1);
   });
 
@@ -276,13 +288,13 @@ describe("Custom Analysis workflow", () => {
       });
     }});
     render(<App />); await completeCustomRun();
-    fireEvent.click(screen.getByRole("button", { name: "Save metadata record" }));
+    fireEvent.click(textButton("Save metadata record"));
     expect(await screen.findByText("This completed-run capture conflicts with saved metadata.")).toBeInTheDocument();
     expect(screen.getByText(/completed result and downloads remain available/)).toBeInTheDocument();
     expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Download Markdown" })).toBeEnabled();
+    expect(textButton("Download Markdown")).toBeEnabled();
     expect(screen.getByLabelText("Title")).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "Retry metadata save" }));
+    fireEvent.click(textButton("Retry metadata save"));
     expect(await screen.findByText(/project-retry/)).toBeInTheDocument();
     expect(bodies).toHaveLength(2);
     expect(bodies[1]).toBe(bodies[0]);
@@ -781,52 +793,52 @@ describe("Custom Analysis workflow", () => {
     render(<App />); await openCustom(); fillAllFields();
     const competitorInput = screen.getByLabelText("Competitor CSV") as HTMLInputElement;
     const feedbackInput = screen.getByLabelText("Player feedback TXT or CSV") as HTMLInputElement;
-    fireEvent.click(screen.getByRole("button", { name: "Review inputs" })); await screen.findByText("Current preview");
-    fireEvent.click(screen.getByRole("button", { name: "Run analysis" })); await screen.findByText(/SERVER_RETURNED_SENTINEL/);
-    expect(screen.getByRole("button", { name: "Download Markdown" })).toBeInTheDocument();
+    fireEvent.click(textButton("Review inputs")); await screen.findByText("Current preview");
+    fireEvent.click(textButton("Run analysis")); await screen.findByText(/SERVER_RETURNED_SENTINEL/);
+    expect(textButton("Download Markdown")).toBeInTheDocument();
 
     await openProject();
-    const handoffButton = screen.getByRole("button", { name: "Use context in Custom Analysis" });
+    const handoffButton = textButton("Use context in Custom Analysis");
     fireEvent.click(handoffButton);
     const dialog = screen.getByRole("alertdialog");
     expect(dialog).toHaveTextContent("Clear selected files, preview state, completed results, and current-response downloads.");
-    expect(screen.getByRole("button", { name: "Confirm replacement" })).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(textButton("Confirm replacement")).toHaveFocus();
+    fireEvent.click(textButton("Cancel"));
     await waitFor(() => expect(handoffButton).toHaveFocus());
     expect(screen.getByRole("heading", { name: "Saved Alpha" })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Custom Analysis" }));
+    fireEvent.click(tabButton("Custom Analysis"));
     expect(screen.getByLabelText("Title")).toHaveValue("Custom test");
     expect(competitorInput.files).toHaveLength(1); expect(feedbackInput.files).toHaveLength(1);
     expect(screen.getByText("Current preview")).toBeInTheDocument();
     expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
 
     await openProject();
-    fireEvent.click(screen.getByRole("button", { name: "Use context in Custom Analysis" }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirm replacement" }));
+    fireEvent.click(textButton("Use context in Custom Analysis"));
+    fireEvent.click(textButton("Confirm replacement"));
     const notice = await screen.findByRole("heading", { name: /Saved reference/ });
     expect(notice.parentElement).toHaveFocus();
-    expect(screen.getByRole("tab", { name: "Custom Analysis" })).toHaveAttribute("aria-selected", "true");
+    expect(tabButton("Custom Analysis")).toHaveAttribute("aria-selected", "true");
     expect(screen.getByLabelText("Title")).toHaveValue("Saved Alpha");
     expect(screen.getByLabelText("Target market")).toHaveValue("Europe");
     expect(screen.getByLabelText("Platforms")).toHaveValue("PC; Nintendo Switch");
     expect(competitorInput).toHaveValue(""); expect(feedbackInput).toHaveValue("");
     expect(screen.getByText("Preview: idle. Run: idle.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Run analysis" })).toBeDisabled();
+    expect(textButton("Run analysis")).toBeDisabled();
     expect(screen.queryByText("Current preview")).not.toBeInTheDocument();
     expect(screen.queryByText(/SERVER_RETURNED_SENTINEL/)).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Download Markdown" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Download Markdown", { selector: "button" })).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/not-copied|storage_internal_reference|BROWSER_RAW_SENTINEL/);
 
     const fresh = files("FRESH_REQUEST_ONLY");
-    fireEvent.click(screen.getByRole("button", { name: "Review inputs" })); await screen.findByText("Current preview");
-    fireEvent.click(screen.getByRole("button", { name: "Run analysis" })); await screen.findByText(/SERVER_RETURNED_SENTINEL/);
+    fireEvent.click(textButton("Review inputs")); await screen.findByText("Current preview");
+    fireEvent.click(textButton("Run analysis")); await screen.findByText(/SERVER_RETURNED_SENTINEL/);
     const previewCall = fetchMock.mock.calls.filter(([path]) => String(path) === "/api/custom/preview").at(-1);
     const form = previewCall?.[1]?.body as FormData;
     expect([...form.keys()]).toEqual(["title", "competitors", "feedback", "target_market", "platforms", "genre", "audience", "business_question"]);
     expect(form.get("competitors")).toBe(fresh.competitors); expect(form.get("feedback")).toBe(fresh.feedback);
     for (const forbidden of ["project_id", "handoff_id", "saved_context", "saved_review", "old_preview", "run_id"]) expect(form.has(forbidden)).toBe(false);
-    fireEvent.click(screen.getByRole("button", { name: "Start new analysis" }));
+    fireEvent.click(textButton("Start new analysis"));
     expect(screen.queryByRole("heading", { name: /Saved reference/ })).not.toBeInTheDocument();
   });
 

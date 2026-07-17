@@ -1,8 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Typography from "@mui/material/Typography";
 
+import { StatusChip } from "./components/StatusChip";
 import candidateCardStyles from "./styles/manual-intake-candidate-cards.module.css";
+import workspaceStyles from "./styles/manual-intake-workspace.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
+import cardStyles from "./styles/shared/card.module.css";
 import {
   CompetitorBatchEntryPanel,
   FeedbackBatchEntryPanel
@@ -306,122 +312,343 @@ export function ManualIntakeWorkspace({
     setStatusMessage("Manual Intake workspace reset. Volatile candidates, both batch surfaces, notes, and card density state were discarded.");
   }
 
-  const handoffReason = handoffDisabled ? handoffDisabledReason
+  const handoffReason = handoffDisabled
+    ? handoffDisabledReason ?? "Custom Analysis is temporarily unavailable for handoff."
     : readiness.approvedCompetitorCount === 0 || readiness.approvedFeedbackCount === 0
       ? "Approve at least one competitor candidate and one feedback candidate for mapping."
       : !readiness.allApprovedRowsComplete
         ? "Complete the required fields listed below on approved candidates."
         : "Approved mappings are ready for a new Custom Analysis draft.";
+  const competitorDensityReason = visibleCompetitors.length === 0
+    ? competitors.length === 0
+      ? "Add a competitor candidate to enable visible-card controls."
+      : "No competitor cards are visible under the current filter."
+    : "These controls affect only competitor cards visible under the current filter.";
+  const feedbackDensityReason = visibleFeedback.length === 0
+    ? feedback.length === 0
+      ? "Add a feedback candidate to enable visible-card controls."
+      : "No feedback cards are visible under the current filter."
+    : "These controls affect only feedback cards visible under the current filter.";
 
-  return <div className="manual-intake-workspace">
-    <section aria-labelledby="manual-intake-heading" className="panel manual-intake-intro">
-      <div className="section-heading"><div><p className="eyebrow">Ephemeral human review helper</p><h2 id="manual-intake-heading">Manual Intake</h2></div>
-        <span className="pill muted">Memory only</span></div>
-      <p>Organize manually entered mapping candidates, then explicitly approve only the rows that should become fresh in-memory Custom Analysis files.</p>
-      <p className="boundary-note"><strong>Candidates are not accepted evidence.</strong> Approval only permits mapping. The existing backend ingestion and normalization path remains the only authority that can create <code>cmp-*</code> or <code>fb-*</code> evidence.</p>
-      <ul className="boundary-list"><li>No browser or filesystem retention.</li><li>No backend request from this workbench.</li>
-        <li>No external file reading, URL fetch or validation, scoring, ranking, or automatic approval.</li>
-        <li>Refresh, reset, or browser close may discard every candidate and analyst note.</li></ul>
-    </section>
-    <section aria-labelledby="manual-intake-filter-heading" className="panel manual-intake-filter-panel">
-      <div className="section-heading"><div><p className="eyebrow">Shared presentation filter</p>
-        <h2 id="manual-intake-filter-heading">Candidate review view</h2></div></div>
-      <div aria-label="Manual Intake candidate filters" className="manual-intake-filter-buttons" role="group">
-        {MANUAL_INTAKE_FILTER_OPTIONS.map((option) => <button
-          aria-pressed={activeFilter === option.key}
-          className={activeFilter === option.key ? "candidate-filter-button active" : "candidate-filter-button"}
-          key={option.key}
-          onClick={() => { setActiveFilter(option.key); setFilterActionMessage(""); }}
-          type="button">
-          <span>{option.label}</span><span className="candidate-filter-count">{filterCounts[option.key]}</span>
-        </button>)}
-      </div>
-      <p className="filter-boundary-note">Approved with blockers is a focused view of incomplete Approved for mapping rows. It is not a review state.</p>
-      <p aria-live="polite" className="candidate-filter-summary" ref={filterSummaryRef} role="status" tabIndex={-1}>
-        {filterSummary}{filterActionMessage ? ` ${filterActionMessage}` : ""}
-      </p>
-    </section>
-    <div className="manual-intake-columns">
-      <section aria-labelledby="competitor-candidates-heading" className="panel">
-        <div className="section-heading"><h2 id="competitor-candidates-heading">Competitor mapping candidates</h2>
-          <span className="pill muted">{visibleCompetitors.length} of {competitors.length}</span></div>
-        <p className="mapping-requirements"><strong>Required mapping fields:</strong> Name, Genre, Platforms, Positioning, Differentiators, Source label, and Source URL. <strong>Optional:</strong> Source type.</p>
-        <CompetitorBatchEntryPanel
-          errorSummaryRef={competitorBatchErrorSummary}
-          errors={competitorBatchErrors}
-          onSubmit={createCompetitorBatchCandidates}
-          onTextChange={(value) => {
-            setCompetitorBatchText(value);
-            if (competitorBatchStatusMessage) setCompetitorBatchStatusMessage("");
-          }}
-          statusMessage={competitorBatchStatusMessage}
-          text={competitorBatchText}
-        />
-        <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")} type="button" onClick={addCompetitorCandidate}>Add competitor candidate</Button>
-        <div aria-label="Competitor card density controls" className="candidate-density-actions" role="group">
-          <button aria-label="Collapse visible competitor cards" disabled={visibleCompetitors.length === 0}
-            type="button" onClick={() => setCandidatesCollapsed(
-              visibleCompetitors.map(({ candidate }) => candidate.id), true
-            )}>Collapse visible cards</button>
-          <button aria-label="Expand visible competitor cards" disabled={visibleCompetitors.length === 0}
-            type="button" onClick={() => setCandidatesCollapsed(
-              visibleCompetitors.map(({ candidate }) => candidate.id), false
-            )}>Expand visible cards</button>
+  return <div className={workspaceStyles.workspace}>
+    <Card
+      aria-labelledby="manual-intake-heading"
+      className={[cardStyles.panel, workspaceStyles.panel, workspaceStyles.intro].join(" ")}
+      component="section"
+    >
+      <CardContent className={workspaceStyles.cardContent}>
+        <div className={workspaceStyles.sectionHeading}>
+          <div className={workspaceStyles.headingLead}>
+            <Typography className={workspaceStyles.eyebrow} component="p">
+              Ephemeral human review helper
+            </Typography>
+            <Typography component="h2" id="manual-intake-heading" variant="h2">
+              Manual Intake
+            </Typography>
+          </div>
+          <StatusChip label="Memory only" tone="info" />
         </div>
-        <div className={candidateCardStyles.list}>{visibleCompetitors.length ? visibleCompetitors.map(({ candidate, index }) =>
-          <CompetitorCandidateCard candidate={candidate} index={index}
-            isCollapsed={collapsedCandidateIds.has(candidate.id)} key={candidate.id}
-            onChange={(update) => updateCompetitor(candidate.id, update)}
-            onRemove={() => removeCompetitorCandidate(candidate.id)}
-            onToggle={() => toggleCandidate(candidate.id)} />
-        ) : competitors.length ? <p className="candidate-filter-empty">No competitor candidates match the current filter.</p> : null}</div>
-      </section>
-      <section aria-labelledby="feedback-candidates-heading" className="panel">
-        <div className="section-heading"><h2 id="feedback-candidates-heading">Player-feedback mapping candidates</h2>
-          <span className="pill muted">{visibleFeedback.length} of {feedback.length}</span></div>
-        <p className="mapping-requirements"><strong>Required mapping fields:</strong> Source label and Feedback. <strong>Optional:</strong> Source URL and Source type.</p>
-        <FeedbackBatchEntryPanel
-          errorSummaryRef={batchErrorSummary}
-          errors={batchErrors}
-          onSubmit={createFeedbackBatchCandidates}
-          onTextChange={setBatchText}
-          statusMessage={batchStatusMessage}
-          text={batchText}
-        />
-        <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")} type="button" onClick={addFeedbackCandidate}>Add feedback candidate</Button>
-        <div aria-label="Feedback card density controls" className="candidate-density-actions" role="group">
-          <button aria-label="Collapse visible feedback cards" disabled={visibleFeedback.length === 0}
-            type="button" onClick={() => setCandidatesCollapsed(
-              visibleFeedback.map(({ candidate }) => candidate.id), true
-            )}>Collapse visible cards</button>
-          <button aria-label="Expand visible feedback cards" disabled={visibleFeedback.length === 0}
-            type="button" onClick={() => setCandidatesCollapsed(
-              visibleFeedback.map(({ candidate }) => candidate.id), false
-            )}>Expand visible cards</button>
+        <Typography className={workspaceStyles.introCopy} component="p">
+          Organize manually entered mapping candidates, then explicitly approve only the rows that
+          should become fresh in-memory Custom Analysis files.
+        </Typography>
+        <Typography className={workspaceStyles.boundaryNote} component="p">
+          <strong>Candidates are not accepted evidence.</strong> Approval only permits mapping. The
+          existing backend ingestion and normalization path remains the only authority that can
+          create <code>cmp-*</code> or <code>fb-*</code> evidence.
+        </Typography>
+        <ul className={workspaceStyles.boundaryList}>
+          <li>No browser or filesystem retention.</li>
+          <li>No backend request from this workbench.</li>
+          <li>No external file reading, URL fetch or validation, scoring, ranking, or automatic approval.</li>
+          <li>Refresh, reset, or browser close may discard every candidate and analyst note.</li>
+        </ul>
+      </CardContent>
+    </Card>
+    <Card
+      aria-labelledby="manual-intake-filter-heading"
+      className={[cardStyles.panel, workspaceStyles.panel, workspaceStyles.filterPanel].join(" ")}
+      component="section"
+    >
+      <CardContent className={workspaceStyles.cardContent}>
+        <div className={workspaceStyles.sectionHeading}>
+          <div className={workspaceStyles.headingLead}>
+            <Typography className={workspaceStyles.eyebrow} component="p">
+              Shared presentation filter
+            </Typography>
+            <Typography component="h2" id="manual-intake-filter-heading" variant="h2">
+              Candidate review view
+            </Typography>
+          </div>
         </div>
-        <div className={candidateCardStyles.list}>{visibleFeedback.length ? visibleFeedback.map(({ candidate, index }) =>
-          <FeedbackCandidateCard candidate={candidate} index={index}
-            isCollapsed={collapsedCandidateIds.has(candidate.id)} key={candidate.id}
-            onChange={(update) => updateFeedback(candidate.id, update)}
-            onRemove={() => removeFeedbackCandidate(candidate.id)}
-            onToggle={() => toggleCandidate(candidate.id)} />
-        ) : feedback.length ? <p className="candidate-filter-empty">No player-feedback candidates match the current filter.</p> : null}</div>
-      </section>
+        <div
+          aria-label="Manual Intake candidate filters"
+          className={workspaceStyles.filterButtons}
+          role="group"
+        >
+          {MANUAL_INTAKE_FILTER_OPTIONS.map((option) => <Button
+            aria-label={option.label}
+            aria-pressed={activeFilter === option.key}
+            className={[
+              buttonStyles.button,
+              workspaceStyles.filterButton,
+              activeFilter === option.key ? workspaceStyles.activeFilterButton : ""
+            ].filter(Boolean).join(" ")}
+            key={option.key}
+            onClick={() => { setActiveFilter(option.key); setFilterActionMessage(""); }}
+            type="button"
+            variant={activeFilter === option.key ? "contained" : "outlined"}
+          >
+            <span>{option.label}</span>
+            <span aria-hidden="true" className={workspaceStyles.filterCount}>
+              {filterCounts[option.key]}
+            </span>
+          </Button>)}
+        </div>
+        <Typography className={workspaceStyles.filterBoundaryNote} component="p">
+          Approved with blockers is a focused view of incomplete Approved for mapping rows. It is
+          not a review state.
+        </Typography>
+        <Typography
+          aria-label="Manual Intake filter summary"
+          aria-live="polite"
+          className={workspaceStyles.filterSummary}
+          component="p"
+          ref={filterSummaryRef}
+          role="status"
+          tabIndex={-1}
+        >
+          {filterSummary}{filterActionMessage ? ` ${filterActionMessage}` : ""}
+        </Typography>
+      </CardContent>
+    </Card>
+    <div className={workspaceStyles.columns}>
+      <Card
+        aria-labelledby="competitor-candidates-heading"
+        className={[cardStyles.panel, workspaceStyles.panel, workspaceStyles.candidateSection].join(" ")}
+        component="section"
+      >
+        <CardContent className={workspaceStyles.cardContent}>
+          <div className={workspaceStyles.sectionHeading}>
+            <Typography component="h2" id="competitor-candidates-heading" variant="h2">
+              Competitor mapping candidates
+            </Typography>
+            <StatusChip label={`${visibleCompetitors.length} of ${competitors.length}`} />
+          </div>
+          <Typography className={workspaceStyles.mappingRequirements} component="p">
+            <strong>Required mapping fields:</strong> Name, Genre, Platforms, Positioning,
+            Differentiators, Source label, and Source URL. <strong>Optional:</strong> Source type.
+          </Typography>
+          <CompetitorBatchEntryPanel
+            errorSummaryRef={competitorBatchErrorSummary}
+            errors={competitorBatchErrors}
+            onSubmit={createCompetitorBatchCandidates}
+            onTextChange={(value) => {
+              setCompetitorBatchText(value);
+              if (competitorBatchStatusMessage) setCompetitorBatchStatusMessage("");
+            }}
+            statusMessage={competitorBatchStatusMessage}
+            text={competitorBatchText}
+          />
+          <Button
+            className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+            onClick={addCompetitorCandidate}
+            type="button"
+            variant="contained"
+          >
+            Add competitor candidate
+          </Button>
+          <div
+            aria-label="Competitor card density controls"
+            className={workspaceStyles.densityActions}
+            role="group"
+          >
+            <Button
+              aria-describedby="competitor-density-reason"
+              aria-label="Collapse visible competitor cards"
+              className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+              disabled={visibleCompetitors.length === 0}
+              onClick={() => setCandidatesCollapsed(
+                visibleCompetitors.map(({ candidate }) => candidate.id), true
+              )}
+              type="button"
+            >
+              Collapse visible cards
+            </Button>
+            <Button
+              aria-describedby="competitor-density-reason"
+              aria-label="Expand visible competitor cards"
+              className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+              disabled={visibleCompetitors.length === 0}
+              onClick={() => setCandidatesCollapsed(
+                visibleCompetitors.map(({ candidate }) => candidate.id), false
+              )}
+              type="button"
+            >
+              Expand visible cards
+            </Button>
+          </div>
+          <Typography className={workspaceStyles.densityReason} component="p" id="competitor-density-reason">
+            {competitorDensityReason}
+          </Typography>
+          <div className={candidateCardStyles.list}>{visibleCompetitors.length ? visibleCompetitors.map(({ candidate, index }) =>
+            <CompetitorCandidateCard candidate={candidate} index={index}
+              isCollapsed={collapsedCandidateIds.has(candidate.id)} key={candidate.id}
+              onChange={(update) => updateCompetitor(candidate.id, update)}
+              onRemove={() => removeCompetitorCandidate(candidate.id)}
+              onToggle={() => toggleCandidate(candidate.id)} />
+          ) : competitors.length ? <Typography className={workspaceStyles.emptyState} component="p">
+            No competitor candidates match the current filter.
+          </Typography> : null}</div>
+        </CardContent>
+      </Card>
+      <Card
+        aria-labelledby="feedback-candidates-heading"
+        className={[cardStyles.panel, workspaceStyles.panel, workspaceStyles.candidateSection].join(" ")}
+        component="section"
+      >
+        <CardContent className={workspaceStyles.cardContent}>
+          <div className={workspaceStyles.sectionHeading}>
+            <Typography component="h2" id="feedback-candidates-heading" variant="h2">
+              Player-feedback mapping candidates
+            </Typography>
+            <StatusChip label={`${visibleFeedback.length} of ${feedback.length}`} />
+          </div>
+          <Typography className={workspaceStyles.mappingRequirements} component="p">
+            <strong>Required mapping fields:</strong> Source label and Feedback.
+            <strong> Optional:</strong> Source URL and Source type.
+          </Typography>
+          <FeedbackBatchEntryPanel
+            errorSummaryRef={batchErrorSummary}
+            errors={batchErrors}
+            onSubmit={createFeedbackBatchCandidates}
+            onTextChange={setBatchText}
+            statusMessage={batchStatusMessage}
+            text={batchText}
+          />
+          <Button
+            className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+            onClick={addFeedbackCandidate}
+            type="button"
+            variant="contained"
+          >
+            Add feedback candidate
+          </Button>
+          <div
+            aria-label="Feedback card density controls"
+            className={workspaceStyles.densityActions}
+            role="group"
+          >
+            <Button
+              aria-describedby="feedback-density-reason"
+              aria-label="Collapse visible feedback cards"
+              className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+              disabled={visibleFeedback.length === 0}
+              onClick={() => setCandidatesCollapsed(
+                visibleFeedback.map(({ candidate }) => candidate.id), true
+              )}
+              type="button"
+            >
+              Collapse visible cards
+            </Button>
+            <Button
+              aria-describedby="feedback-density-reason"
+              aria-label="Expand visible feedback cards"
+              className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+              disabled={visibleFeedback.length === 0}
+              onClick={() => setCandidatesCollapsed(
+                visibleFeedback.map(({ candidate }) => candidate.id), false
+              )}
+              type="button"
+            >
+              Expand visible cards
+            </Button>
+          </div>
+          <Typography className={workspaceStyles.densityReason} component="p" id="feedback-density-reason">
+            {feedbackDensityReason}
+          </Typography>
+          <div className={candidateCardStyles.list}>{visibleFeedback.length ? visibleFeedback.map(({ candidate, index }) =>
+            <FeedbackCandidateCard candidate={candidate} index={index}
+              isCollapsed={collapsedCandidateIds.has(candidate.id)} key={candidate.id}
+              onChange={(update) => updateFeedback(candidate.id, update)}
+              onRemove={() => removeFeedbackCandidate(candidate.id)}
+              onToggle={() => toggleCandidate(candidate.id)} />
+          ) : feedback.length ? <Typography className={workspaceStyles.emptyState} component="p">
+            No player-feedback candidates match the current filter.
+          </Typography> : null}</div>
+        </CardContent>
+      </Card>
     </div>
-    <section aria-labelledby="manual-handoff-heading" className="panel manual-handoff-panel">
-      <div><h2 id="manual-handoff-heading">Approved mapping handoff</h2>
-        <p>{readiness.approvedCompetitorCount} approved competitor; {readiness.approvedFeedbackCount} approved feedback.</p>
-        <p>{handoffReason}</p>
-        {readiness.approvedMappingBlockers.length ? <ul aria-label="Approved candidate mapping blockers" className="handoff-blockers">
-          {readiness.approvedMappingBlockers.map((blocker) => <li
-            key={[blocker.candidateType, blocker.candidateNumber].join(":")}>
-            {blocker.candidateType} candidate {blocker.candidateNumber}: {blocker.missingFields.join(", ")}
-          </li>)}
-        </ul> : null}</div>
-      <div className="workflow-actions"><button className="primary-button" disabled={!readiness.ready || handoffDisabled}
-        id="manual-intake-handoff-trigger" type="button" onClick={requestHandoff}>Use approved mappings in Custom Analysis</button>
-        <button type="button" onClick={resetWorkspace}>Reset Manual Intake</button></div>
-      <p aria-live="polite" className="workflow-status">{statusMessage}</p>
-    </section>
+    <Card
+      aria-labelledby="manual-handoff-heading"
+      className={[cardStyles.panel, workspaceStyles.panel, workspaceStyles.handoffPanel].join(" ")}
+      component="section"
+    >
+      <CardContent className={workspaceStyles.cardContent}>
+        <div className={workspaceStyles.handoffLayout}>
+          <div className={workspaceStyles.handoffContent}>
+            <div className={workspaceStyles.handoffHeader}>
+              <Typography component="h2" id="manual-handoff-heading" variant="h2">
+                Approved mapping handoff
+              </Typography>
+              <StatusChip
+                label={readiness.ready && !handoffDisabled ? "Ready for handoff" : "Not ready for handoff"}
+                tone={readiness.ready && !handoffDisabled ? "success" : "warning"}
+              />
+            </div>
+            <div className={workspaceStyles.countChips} aria-label="Approved mapping counts">
+              <StatusChip
+                label={`${readiness.approvedCompetitorCount} approved competitor${readiness.approvedCompetitorCount === 1 ? "" : "s"}`}
+              />
+              <StatusChip
+                label={`${readiness.approvedFeedbackCount} approved feedback`}
+              />
+            </div>
+            <Typography className={workspaceStyles.handoffReason} component="p" id="manual-intake-handoff-reason">
+              {handoffReason}
+            </Typography>
+            {readiness.approvedMappingBlockers.length ? <ul
+              aria-label="Approved candidate mapping blockers"
+              className={workspaceStyles.blockers}
+            >
+              {readiness.approvedMappingBlockers.map((blocker) => <li
+                key={[blocker.candidateType, blocker.candidateNumber].join(":")}
+              >
+                {blocker.candidateType} candidate {blocker.candidateNumber}: {blocker.missingFields.join(", ")}
+              </li>)}
+            </ul> : null}
+          </div>
+          <div className={workspaceStyles.handoffActions}>
+            <Button
+              aria-describedby="manual-intake-handoff-reason"
+              className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+              disabled={!readiness.ready || handoffDisabled}
+              id="manual-intake-handoff-trigger"
+              onClick={requestHandoff}
+              type="button"
+              variant="contained"
+            >
+              Use approved mappings in Custom Analysis
+            </Button>
+            <Button
+              className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+              onClick={resetWorkspace}
+              type="button"
+            >
+              Reset Manual Intake
+            </Button>
+          </div>
+        </div>
+        <Typography
+          aria-label="Manual Intake workflow status"
+          aria-live="polite"
+          className={workspaceStyles.workflowStatus}
+          component="p"
+          role="status"
+        >
+          {statusMessage}
+        </Typography>
+      </CardContent>
+    </Card>
   </div>;
 }

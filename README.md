@@ -31,10 +31,12 @@ wrapper. The implementation stays a modular monolith rather than introducing
 separate analysis logic or evidence semantics.
 
 Phase 4 is complete at the v0.7 Analyst Intake and Continuity checkpoint.
-Phase 5 now includes `Phase 5A-A1 — React Design System Foundation` and the
-bounded frontend-only `Phase 5A-A2 — Bounded Competitor Batch Entry`. A2 uses
-the A1 MUI foundation without approving an adjacent backend, storage, evidence,
-or workflow-contract change.
+Phase 5 now includes `Phase 5A-A1 — React Design System Foundation`, `Phase
+5A-A2 — Bounded Competitor Batch Entry`, `Phase 5A-A3A — Manual Intake
+Candidate Cards Migration`, and the frontend-only `Phase 5A-A3B — Manual
+Intake Workspace Chrome and Review Controls Migration`. These slices use the A1
+MUI foundation without approving an adjacent backend, storage, evidence, or
+workflow-contract change.
 
 ## Current capabilities
 
@@ -139,10 +141,12 @@ current React workspace supports:
 
 Phase 5A-A1 is a foundation, not a full redesign. Phase 5A-A2 uses its shared
 MUI panels, inputs, buttons, and alerts for symmetric competitor/feedback batch
-entry while keeping repository-authored visuals in external CSS Modules. Other
-unmigrated Custom, Manual Intake, Project Records, and result-view islands retain
-scoped legacy external CSS. A2 adds no endpoint, schema, storage, provider,
-analyzer, evidence, or workflow-contract change.
+entry. Phase 5A-A3A migrates the candidate cards, and Phase 5A-A3B migrates the
+Manual Intake workspace chrome, filters, density controls, readiness summary, and
+review/handoff controls. Repository-authored visuals remain in external CSS
+Modules. Unmigrated Custom, Project Records, and result-view islands retain
+scoped legacy external CSS. These slices add no endpoint, schema, storage,
+provider, analyzer, evidence, or workflow-contract change.
 
 React Custom uses fresh multipart uploads. A successful preview is valid only
 for the current title, context, and exact File references; editing any of those
@@ -580,5 +584,7 @@ The v0.7 tag remains fixed at its Release target. D6 authority and closure
 documentation follows that target, so current pushed `main` may be later and
 remains the authority for present repository state. Phase 4 is complete at this
 checkpoint. Phase 5 now includes the bounded `Phase 5A-A1 — React Design
-System Foundation` and `Phase 5A-A2 — Bounded Competitor Batch Entry`; adjacent
-Phase 5 capabilities still require separate approval.
+System Foundation`, `Phase 5A-A2 — Bounded Competitor Batch Entry`, `Phase
+5A-A3A — Manual Intake Candidate Cards Migration`, and `Phase 5A-A3B — Manual
+Intake Workspace Chrome and Review Controls Migration`; adjacent Phase 5
+capabilities still require separate approval.

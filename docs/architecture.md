@@ -86,11 +86,13 @@ defaults. App shell/navigation, shared status/card/button/alert primitives, the
 overwrite dialog, and Custom's representative required Title field consume MUI
 through direct component imports. Phase 5A-A2 applies those direct MUI imports
 to symmetric competitor/feedback batch panels, text areas, actions, and aggregate
-alerts. All project-authored visual overrides remain in external global CSS or
-CSS Modules: there is no `sx`, `styled()`, inline style prop, generated-class
-selector, or theme `styleOverrides`. Other unmigrated Custom, Manual Intake,
-Project Records, and result-view surfaces remain scoped legacy CSS islands.
-State ownership, API calls, and non-batch workflow semantics are unchanged.
+alerts. Phase 5A-A3A migrates the candidate cards; Phase 5A-A3B migrates the
+Manual Intake workspace chrome, review filters, density controls, readiness
+summary, and handoff/reset controls. All project-authored visual overrides remain
+in external global CSS or CSS Modules: there is no `sx`, `styled()`, inline
+style prop, generated-class selector, or theme `styleOverrides`. Unmigrated
+Custom, Project Records, and result-view surfaces remain scoped legacy CSS
+islands. State ownership, API calls, and workflow semantics are unchanged.
 
 Manual Intake owns volatile competitor/feedback candidate forms, human-selected
 review states, and analyst-only notes. The Phase 5A-A2 pure competitor parser
