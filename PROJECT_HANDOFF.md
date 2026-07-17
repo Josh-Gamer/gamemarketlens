@@ -391,6 +391,44 @@ fast-forward merged, and first-pushed.
   pushed `main` SHA must be resolved from GitHub rather than recorded
   recursively here.
 
+### Codex Windows Environment Hardening pushed status
+
+Codex Windows Environment Hardening is complete, fast-forward merged, and
+first-pushed.
+
+- implementation commit
+  `5a85baa468b6451cee5ec3ff7269873ae55c77b3`, with sole parent
+  `9015a4112215aac7e6a9ad710dd0adc7cdf19856`; `main` fast-forwarded as
+  `9015a41..5a85baa` and the first push completed as
+  `9015a41..5a85baa  main -> main`; local `main`, `origin/main`,
+  `git ls-remote`, GitHub REST, and the GitHub connector all resolved to the
+  implementation commit;
+- the config-only implementation changed only
+  `.codex/environments/environment.toml`. Setup now uses a worktree-local
+  `.venv`, editable `.[dev]` installation, import smoke, and frontend
+  `npm ci`;
+- the Python quality Action uses the worktree `.venv` and unique `C:\tmp`
+  mypy/pytest paths. FastAPI acceptance uses port `8011`, `--app-dir`, and
+  no reload; React uses backend `8011`, port `5173`, and `--strictPort`.
+  The Environment also provides a local-services check and generated-artifact
+  Cleanup;
+- clean-worktree validation proved pre-existing automatic Setup artifacts,
+  editable distribution metadata, and imports from the current worktree.
+  Ruff format/lint, mypy over 37 source files, 318 Python tests, frontend
+  typecheck, 176 frontend tests, production build, FastAPI/React plus
+  backend/frontend/proxy health, and Cleanup exact-body validation passed;
+- runtime validation used exact Action command bodies with process-local
+  `CODEX_WORKTREE_PATH` injection. Action UI clicking, Action UI variable
+  injection, UI-terminal Ctrl+C behavior, and task-end automatic Cleanup were
+  not independently validated;
+- public product behavior, API, schema, providers, analyzers, evidence,
+  storage/privacy, and Release state did not change. Public schema remains
+  `3c.3`, deterministic mock remains default, and optional OpenAI remains
+  competitor-summary only. No pull request, tag, or Release action occurred;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must
+  be resolved from GitHub rather than recorded recursively here.
+
 ### Phase 4C-C12 — React Ephemeral Manual Mapping Workbench pushed status
 
 Phase 4C-C12 — React Ephemeral Manual Mapping Workbench is complete. It was
