@@ -1,0 +1,159 @@
+.list {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+  min-width: 0;
+}
+
+.card.card {
+  display: grid;
+  margin: 0;
+  min-inline-size: 0;
+  min-width: 0;
+  overflow: visible;
+  padding: 12px;
+}
+
+.legend {
+  color: var(--gmi-color-ink);
+  font-weight: 700;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 0 6px;
+}
+
+.content.content {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+}
+
+.content.content:last-child {
+  padding-bottom: 0;
+}
+
+.heading {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.identity {
+  align-items: center;
+  display: flex;
+  flex: 1 1 220px;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.primaryHeading {
+  color: var(--gmi-color-ink);
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.summary {
+  background: var(--gmi-color-surface-muted);
+  border: 1px solid var(--gmi-color-border);
+  border-radius: var(--gmi-radius-sm);
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px;
+}
+
+.summary strong {
+  color: var(--gmi-color-primary-dark);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.summary span {
+  color: var(--gmi-color-ink-muted);
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.details[hidden] {
+  display: none;
+}
+
+.fieldGrid,
+.noteGrid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+}
+
+.fieldGrid > *,
+.noteGrid > * {
+  min-width: 0;
+}
+
+.field.field {
+  min-width: 0;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.multiline.multiline textarea {
+  min-height: 74px;
+  resize: vertical;
+}
+
+.noteBoundary {
+  color: var(--gmi-color-ink-muted);
+  font-size: 0.82rem;
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.readiness {
+  background: var(--gmi-color-info-soft);
+  border-left: 4px solid var(--gmi-color-info);
+  color: var(--gmi-color-ink);
+  margin: 0;
+  padding: 9px 10px;
+}
+
+.incomplete {
+  background: var(--gmi-color-warning-soft);
+  border-left-color: var(--gmi-color-warning);
+  color: var(--gmi-color-warning-dark);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .fieldGrid,
+  .noteGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wide,
+  .noteBoundary {
+    grid-column: auto;
+  }
+}
