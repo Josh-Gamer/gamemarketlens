@@ -429,6 +429,38 @@ first-pushed.
   `docs/history/milestone_history.md`. Its own final pushed `main` SHA must
   be resolved from GitHub rather than recorded recursively here.
 
+### Codex Environment Repository Workflow Governance pushed status
+
+Codex Environment Repository Workflow Governance is complete, fast-forward
+merged, and first-pushed.
+
+- implementation commit
+  `48e4e6bb005467b6f9f0ba51b1d68d672522ad79`, with sole parent
+  `0194709c5cad3d2e1313490741bb3c923c7d14e8`; `main` fast-forwarded and the
+  first push completed as `0194709..48e4e6b  main -> main`; local `main`,
+  `origin/main`, `git ls-remote`, and GitHub all resolved to the implementation
+  commit;
+- the governance-only implementation changed only `AGENTS.md`, adding the
+  tracked Codex Environment repository workflow for generated configuration,
+  repository-shared versus personal-only settings, proportional verification,
+  explicitly authorized config-only validation commits, fresh-worktree
+  acceptance, detached validation worktrees, `CODEX_WORKTREE_PATH` evidence
+  distinctions, and ordinary Git authorization and follow-through;
+- complete diff, UTF-8 without BOM, LF/final-LF/trailing-whitespace, TOML
+  parse, secret/machine-specific-path, and Git checks passed. Ruff, mypy,
+  pytest, frontend typecheck/tests/build were intentionally omitted—not passed
+  because the implementation was Markdown-only governance;
+- public product behavior and current stable boundaries did not change:
+  exactly nine API operations, schema `3c.3`, deterministic mock default,
+  optional OpenAI competitor-summary-only scope, deterministic analyzers,
+  normalized current-run `cmp-*` / `fb-*` accepted evidence, metadata-only
+  storage/privacy, and no raw-input or generated-snapshot retention.
+  `v0.7-intake-continuity` tag and GitHub Release state remain unchanged. No
+  pull request, tag, or Release action occurred; A3B remains unapproved;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
+
 ### Phase 4C-C12 — React Ephemeral Manual Mapping Workbench pushed status
 
 Phase 4C-C12 — React Ephemeral Manual Mapping Workbench is complete. It was
