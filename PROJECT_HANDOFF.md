@@ -23,6 +23,9 @@ Material v0.7 preparation implementation:
 Phase 5A-A1 test-only prerequisite:
 `cf20688d3398bd3e86ad449f76a52e14a8f4f298` (`test: stabilize Manual Intake baseline timing`)
 
+Latest test-only maintenance:
+`f0107111299816335ce82bde8dc8ece567707ffe` (`test: stabilize Manual Intake suite timing`)
+
 Last runtime implementation:
 `ded0d7e0d08d78d9f8f62ef50ddfe39a9f32502e` (Phase 5A-A3B — Manual Intake
 Workspace Chrome and Review Controls Migration)
@@ -442,6 +445,40 @@ complete, fast-forward merged, and first-pushed.
   for the Markdown-only correction because no runtime, test, dependency,
   configuration, data, asset, command, schema, report/export, or product
   behavior changed. The correction's own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
+
+### Maintenance — Manual Intake Suite Timing Stabilization pushed status
+
+Maintenance — Manual Intake Suite Timing Stabilization is complete,
+fast-forward merged, and first-pushed.
+
+- implementation commit
+  `f0107111299816335ce82bde8dc8ece567707ffe`, with sole parent
+  `0cf99c5e28388943c66147be8ce2452ceda3f46c`; `main` fast-forwarded and
+  the first push completed as `0cf99c5..f010711  main -> main`; afterward
+  local `main`, local `origin/main`, and
+  `git ls-remote origin refs/heads/main` all resolved to the implementation
+  commit;
+- the test-only implementation changed only
+  `frontend/src/ManualIntakeWorkspace.test.tsx`: one combined filter-focus
+  scenario was split into two independent tests, and the 48-test suite has
+  one explicit `30_000` ms timeout with no per-test timeout, retry, or
+  command-line timeout override;
+- verification passed with `48/48 × 5` consecutive exact file runs,
+  `176/176 × 3` consecutive default-parallel full frontend suites, frontend
+  typecheck and production build, Ruff format and lint checks, mypy over 37
+  source files, 318/318 Python tests, and static UTF-8/LF/final-LF/diff
+  checks;
+- no runtime, API, schema, provider, analyzer, evidence, storage,
+  report/export, or Environment behavior changed. The public schema remains
+  `3c.3`; the deterministic mock remains the default; optional OpenAI remains
+  limited to competitor-summary generation; all nine API operations remain
+  unchanged. No pull request, tag, or Release action occurred;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Runtime gates are intentionally omitted
+  for the Markdown-only correction because it changes no runtime, test,
+  dependency, configuration, data, asset, command, schema, report/export, or
+  product behavior. The correction's own final pushed `main` SHA must be
   resolved from GitHub rather than recorded recursively here.
 
 ### Codex Windows Environment Hardening pushed status
