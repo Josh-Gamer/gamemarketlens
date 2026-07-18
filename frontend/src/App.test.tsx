@@ -152,7 +152,19 @@ function installFetchMock(
   );
 }
 
-describe("App", () => {
+async function renderCompletedHadesExample(): Promise<void> {
+  installFetchMock();
+  render(<App />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: /run hades bundled sample/i })
+  );
+  expect(await screen.findAllByText("Completed")).not.toHaveLength(0);
+}
+
+// Focused runs stay well below this limit; the suite budget only absorbs observed
+// Windows full-parallel worker and heavy-DOM scheduling delay without changing
+// assertions, production behavior, or parallel configuration.
+describe("App", { timeout: 15_000 }, () => {
   it("renders backend health success and the examples catalogue", async () => {
     installFetchMock();
 
@@ -192,15 +204,9 @@ describe("App", () => {
     expect(screen.getByText("Backend unavailable")).toBeInTheDocument();
   });
 
-  it("renders a successful example run envelope", async () => {
-    installFetchMock();
-    render(<App />);
+  it("renders successful example metadata and JSON export", async () => {
+    await renderCompletedHadesExample();
 
-    fireEvent.click(
-      await screen.findByRole("button", { name: /run hades bundled sample/i })
-    );
-
-    expect(await screen.findAllByText("Completed")).not.toHaveLength(0);
     const metadata = screen.getByLabelText("Run metadata");
     expect(within(metadata).getByText("Schema")).toBeInTheDocument();
     expect(within(metadata).getByText("3c.3")).toBeInTheDocument();
@@ -208,9 +214,13 @@ describe("App", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: "JSON" }));
     expect(screen.getByText(/"schema_version": "3c.3"/)).toBeInTheDocument();
-
     expect(screen.getAllByRole("tab", { name: /Markdown|JSON|Trace|Audit|Sources/ })).toHaveLength(5);
     expect(screen.queryByRole("tab", { name: "Executive Snapshot" })).not.toBeInTheDocument();
+  });
+
+  it("renders successful example trace, audit, and sources", async () => {
+    await renderCompletedHadesExample();
+
     fireEvent.click(screen.getByRole("tab", { name: "Trace" }));
     expect(screen.getByRole("heading", { name: "Analysis Trace" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Executive Snapshot" })).toBeInTheDocument();

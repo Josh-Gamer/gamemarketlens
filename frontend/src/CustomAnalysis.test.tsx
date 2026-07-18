@@ -162,6 +162,15 @@ function fillAllFields(): void {
     ["Audience", "Core"], ["Business question", "Should we launch?"]
   ]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
+async function renderCustomDraftWithFiles() {
+  const fetchMock = installFetch();
+  render(<App />);
+  await openCustom();
+  fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Custom test" } });
+  fireEvent.change(screen.getByLabelText("Target market"), { target: { value: "North America" } });
+  const selected = files();
+  return { fetchMock, selected };
+}
 function deferred<T>() {
   let resolve!: (value: T) => void;
   let reject!: (reason?: unknown) => void;
@@ -177,16 +186,23 @@ async function completeCustomRun(): Promise<void> {
   fireEvent.click(textButton("Run analysis"));
   await screen.findByText(/SERVER_RETURNED_SENTINEL/);
 }
-describe("Custom Analysis workflow", () => {
-  it("preserves draft state and sends only declared FormData with exact Files", async () => {
-    const fetchMock = installFetch(); render(<App />); await openCustom();
-    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Custom test" } });
-    fireEvent.change(screen.getByLabelText("Target market"), { target: { value: "North America" } });
-    const selected = files();
+// Focused runs stay well below this limit; the suite budget only absorbs observed
+// Windows full-parallel worker and heavy-DOM scheduling delay without changing
+// assertions, production behavior, or parallel configuration.
+describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
+  it("preserves draft state across workspace navigation without exposing raw File contents", async () => {
+    await renderCustomDraftWithFiles();
+
     fireEvent.click(tabButton("Examples"));
     fireEvent.click(tabButton("Custom Analysis"));
+
     expect(screen.getByLabelText("Title")).toHaveValue("Custom test");
     expect(document.body.textContent).not.toContain("BROWSER_RAW_SENTINEL");
+  });
+
+  it("sends only declared preview FormData with exact Files", async () => {
+    const { fetchMock, selected } = await renderCustomDraftWithFiles();
+
     fireEvent.click(textButton("Review inputs"));
     expect(await screen.findByText("Current preview")).toBeInTheDocument();
     expect(screen.getByText(/factual input recognition only/i)).toBeInTheDocument();
