@@ -14,8 +14,8 @@ Baseline used to prepare Phase 5A-A4:
 `1d6ee8b43936f2eff61e289a5098eba414d23d11` (`docs: record Windows Vitest worker contract push status`)
 
 Latest docs/governance implementation:
-`50cf3f0bd3bbf77737919af53450c43895edcaea` (Phase 4C-D6 — Release Authority
-and Phase 4 Closure)
+`449f717e4493f37f80fde6f4e95c0f435eb1acfe` (Maintenance — Browser Zoom,
+Reflow, and Responsive Acceptance Governance)
 
 Material v0.7 preparation implementation:
 `49bd123b2d952b0e3ea1d5f966edec1720560f31` (Phase 4C-D5 — v0.7 Release Preparation)
@@ -56,6 +56,38 @@ Windows verification, Git, documentation-review, and GitHub-first Project
 Sources policy. Use
 [docs/history/milestone_history.md](docs/history/milestone_history.md) for
 completed milestones and original MVP planning history.
+
+### Maintenance — Browser Zoom, Reflow, and Responsive Acceptance Governance pushed status
+
+This docs-only governance slice is complete, fast-forward merged, and
+first-pushed.
+
+- starting baseline: `01636ee486f4a6f20fb36149bcc17f100aa9b973`
+  (`docs: record Phase 5A-A4 push status`);
+- implementation: `449f717e4493f37f80fde6f4e95c0f435eb1acfe`
+  (`docs: govern browser zoom and reflow acceptance`), with the starting baseline
+  as its sole parent;
+- primary `main` fast-forwarded without a merge commit and the first push
+  completed as `01636ee..449f717  main -> main`; local `main`, local
+  `origin/main`, live remote `main`, and GitHub `main` then all resolved to the
+  implementation commit;
+- the stable policy makes deterministic `320` / `390` / `640 px` reflow and
+  interaction acceptance mandatory, makes real browser `200%` a conditional
+  manual gate, and prohibits proxy or emulation evidence from being claimed as
+  real zoom proof;
+- the implementation changed only `AGENTS.md` and `PROJECT_HANDOFF.md`. Complete
+  Markdown diff, heading hierarchy, relative-link, zoom-wording, A4-history,
+  UTF-8 without BOM, LF/final-LF, trailing-whitespace, and Git static checks
+  passed. Ruff, mypy, pytest, frontend typecheck/tests/build, browser acceptance,
+  A4 `320` / `390` / `640 px`, and real Chrome `200%` gates were intentionally
+  omitted—not passed;
+- schema `3c.3`, deterministic mock default, optional OpenAI competitor-summary-
+  only scope, exactly nine local API operations, normalized current-run `cmp-*`
+  / `fb-*` accepted evidence, and metadata-only persistence remain unchanged.
+  No raw-input or generated-snapshot retention was added; and
+- no product, runtime, test, config, API, schema, provider, analyzer, evidence,
+  storage, privacy, tag, or GitHub Release change occurred. No pull request was
+  created, and Phase 5B remains unapproved.
 
 ### Browser zoom, reflow, and responsive acceptance governance
 
