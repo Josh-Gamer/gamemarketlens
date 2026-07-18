@@ -23,9 +23,10 @@ Use Streamlit as the shortest credential-free evidence proof and stable referenc
 analysis surface. Use React for the current analyst workflow and as the primary
 product-evolution surface. Phase 5A-A1 gives React the bounded MUI
 theme/shared-primitives foundation; Phase 5A-A2 uses it for symmetric bounded
-competitor and feedback batch panels; Phase 5A-A3A migrates candidate cards; and
-Phase 5A-A3B migrates the Manual Intake workspace chrome and review controls.
-These presentation slices preserve Streamlit and existing backend/workflow
+competitor and feedback batch panels; Phase 5A-A3A migrates candidate cards;
+Phase 5A-A3B migrates the Manual Intake workspace chrome and review controls; and
+Phase 5A-A4 adds visible-only selection with confirmed atomic review actions.
+These frontend slices preserve Streamlit and existing backend/workflow
 contracts. This division does not require automatic feature parity or approve a
 full redesign or any adjacent runtime behavior.
 
@@ -42,25 +43,29 @@ Manual Intake and display-safe continuity the main product story:
    bounded 7/8-column tab-separated competitor panel, then add a bounded
    two-field tab-separated feedback batch.
 4. Assign mixed Candidate, Approved for mapping, Deferred, and Excluded states.
-5. Show exact non-scoring blockers on an incomplete approved row, then complete
-   its last required field and show readiness update.
-6. Use the shared review-state filter and per-card/visible-section density
-   controls while preserving original card numbering.
-7. Leave one complete approved row hidden by the filter and perform the
+5. Select one competitor and one feedback card, inspect the counts, clear them,
+   use Select all visible, then change filter to show selection clearing.
+6. Select complete visible cards, target Deferred, cancel the confirmation once,
+   then confirm and show the atomic review-state update and stable status focus.
+7. Select a set containing an incomplete row and try Approved for mapping. Show
+   every exact blocker and zero mutation, complete the fields, then confirm it.
+8. Use the shared review-state filter and per-card/visible-section density
+   controls while preserving original card numbering and derived readiness.
+9. Leave one complete approved row hidden by the filter and perform the
    approved-only full-array handoff.
-8. Show the reset Custom draft, generated CSV File labels, idle Preview, and
-   disabled Run.
-9. Complete a fresh successful Preview and run deterministic mock analysis.
-10. Save the completed result as one metadata-only Project Record.
-11. Open Project Records and inspect display-safe context, reference labels,
+10. Show the reset Custom draft, generated CSV File labels, idle Preview, and
+    disabled Run.
+11. Complete a fresh successful Preview and run deterministic mock analysis.
+12. Save the completed result as one metadata-only Project Record.
+13. Open Project Records and inspect display-safe context, reference labels,
     review facts, and run metadata.
-12. Start the saved-context handoff, cancel once to preserve current state, then
+14. Start the saved-context handoff, cancel once to preserve current state, then
     confirm it into a reset editable Custom draft.
-13. Show that Files, preview, result, and downloads were not restored and that
+15. Show that Files, preview, result, and downloads were not restored and that
     fresh files plus a new successful Preview remain mandatory.
-14. Close on privacy and deliberate exclusions: Manual Intake state is volatile,
-    mapping approval is not evidence acceptance, and continuity is not durable
-    history or generated snapshot retention.
+16. Close on privacy and deliberate exclusions: Manual Intake candidate,
+    selection, action, and note state is volatile; mapping approval is not
+    evidence acceptance; continuity is not durable history or snapshot retention.
 
 Keep the narration practical. The core proof is the movement from explicit
 human review to backend-owned evidence creation and then to metadata-only
@@ -106,10 +111,12 @@ alert primitives, accessible MUI overwrite dialog, and MUI Title field.
 Phase 5A-A2 adds symmetric MUI competitor/feedback batch panels plus aggregate
 error alerts. Phase 5A-A3A adds MUI-backed candidate cards, and Phase 5A-A3B
 applies the same foundation to Manual Intake workspace sections, filters, density
-controls, readiness, handoff, and reset controls. Repository-authored visuals stay
-in external CSS Modules. The current v0.7 screenshot remains historical Release
-evidence and is not rewritten to claim that the later foundation existed at the
-fixed tag.
+controls, readiness, handoff, and reset controls. Phase 5A-A4 adds controlled MUI
+checkboxes, a selected-action panel, exact fail-closed blocker alert, and an
+accessible confirmation dialog. Repository-authored visuals
+stay in external CSS Modules. The current v0.7 screenshot remains historical
+Release evidence and is not rewritten to claim that the later foundation existed
+at the fixed tag.
 
 Start the local-only FastAPI delivery wrapper:
 
@@ -153,6 +160,16 @@ Approved for mapping, Deferred, and Excluded states. Keep one approved row
 complete and another incomplete so the exact missing-field blockers and readiness
 transition are visible.
 
+Use the per-card checkboxes to select one competitor and one feedback card. Show
+the selected counts, Clear selection, and Select all visible. Change the filter
+to demonstrate that hidden selections are never retained. Select complete visible
+cards, choose Deferred as the explicit target, open the confirmation, and cancel
+once; focus returns to Apply with no review-state change. Confirm the next attempt
+and show the atomic update plus focused status. Finally include the incomplete row
+in an Approved for mapping attempt: no dialog opens, every exact blocker is listed,
+and no selected state changes until the fields are completed and the action is
+confirmed.
+
 Use the shared filter to show combined counts and stable original card numbers.
 Collapse one card, leave another expanded on its readiness guidance, and use the
 visible-only section controls. Explain that filtering and density are
@@ -177,10 +194,11 @@ is preserved; confirm the second time to show navigation into copied editable
 context with empty File controls and no restored preview, result, or downloads.
 Fresh files and a new successful Preview remain required before another Run.
 
-Close by stating that Manual Intake candidates, notes, filters, and density state
-are volatile and non-evidence. Approved for mapping controls generated-CSV
-inclusion only. The metadata save and handoff provide display-safe continuity,
-not project load, durable history, saved-file recovery, automatic analysis, raw
+Close by stating that Manual Intake candidates, notes, filters, density,
+selection, targets, blockers, confirmations, and action status are volatile and
+non-evidence. Approved for mapping controls generated-CSV inclusion only. The
+metadata save and handoff provide display-safe continuity, not project load,
+durable history, saved-file recovery, automatic analysis, raw
 retention, or generated-output restoration.
 
 ## Optional deeper technical review

@@ -83,6 +83,7 @@ function CompetitorHarness({
 }) {
   const [candidate, setCandidate] = useState(initialCandidate);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [selected, setSelected] = useState(false);
   return (
     <CompetitorCandidateCard
       candidate={candidate}
@@ -90,7 +91,9 @@ function CompetitorHarness({
       isCollapsed={isCollapsed}
       onChange={(update) => setCandidate((current) => ({ ...current, ...update }))}
       onRemove={onRemove}
+      onSelectionChange={setSelected}
       onToggle={() => setIsCollapsed((current) => !current)}
+      selected={selected}
     />
   );
 }
@@ -106,6 +109,7 @@ function FeedbackHarness({
 }) {
   const [candidate, setCandidate] = useState(initialCandidate);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [selected, setSelected] = useState(false);
   return (
     <FeedbackCandidateCard
       candidate={candidate}
@@ -113,7 +117,9 @@ function FeedbackHarness({
       isCollapsed={isCollapsed}
       onChange={(update) => setCandidate((current) => ({ ...current, ...update }))}
       onRemove={onRemove}
+      onSelectionChange={setSelected}
       onToggle={() => setIsCollapsed((current) => !current)}
+      selected={selected}
     />
   );
 }
@@ -242,8 +248,10 @@ describe("Manual Intake candidate cards", () => {
     const commonProps = {
       index: 0,
       isCollapsed: false,
+      selected: false,
       onChange: vi.fn(),
       onRemove: vi.fn(),
+      onSelectionChange: vi.fn(),
       onToggle: vi.fn()
     };
     const view = render(
@@ -383,5 +391,63 @@ describe("Manual Intake candidate cards", () => {
     expect(screen.getByText("Deferred — not included in handoff.")).toBeInTheDocument();
     expect(screen.getByLabelText("Feedback candidate 1 provenance note"))
       .toHaveValue("Feedback provenance.");
+  });
+
+  it("keeps the competitor selection checkbox controlled, unique, and independent of card actions", () => {
+    const onRemove = vi.fn();
+    render(<CompetitorHarness index={2} onRemove={onRemove} />);
+    const checkbox = screen.getByRole("checkbox", {
+      name: "Select Competitor candidate 3"
+    });
+    expect(checkbox).toHaveAttribute("id", "competitor-7-selected");
+    expect(checkbox).not.toBeChecked();
+
+    fireEvent.click(checkbox);
+    expect(checkbox).toBeChecked();
+    expectReviewState("Competitor candidate 3 review state", "candidate");
+    expect(screen.getByRole("button", { name: "Collapse competitor candidate 3" }))
+      .toBeInTheDocument();
+    expect(onRemove).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", {
+      name: "Collapse competitor candidate 3"
+    }));
+    expect(screen.getByRole("checkbox", {
+      name: "Select Competitor candidate 3"
+    })).toBeChecked();
+    expect(screen.getByRole("button", { name: "Expand competitor candidate 3" }))
+      .toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: "Select Competitor candidate 3"
+    }));
+    expect(screen.getByRole("checkbox", {
+      name: "Select Competitor candidate 3"
+    })).not.toBeChecked();
+    expect(screen.getByRole("button", { name: "Expand competitor candidate 3" }))
+      .toBeInTheDocument();
+    expect(onRemove).not.toHaveBeenCalled();
+  });
+
+  it("exposes the feedback selection checkbox by type and original number in both densities", () => {
+    const onRemove = vi.fn();
+    render(<FeedbackHarness index={1} onRemove={onRemove} />);
+    const checkbox = screen.getByRole("checkbox", {
+      name: "Select Feedback candidate 2"
+    });
+    expect(checkbox).toHaveAttribute("id", "feedback-4-selected");
+    expect(checkbox).not.toBeChecked();
+
+    fireEvent.click(checkbox);
+    expect(checkbox).toBeChecked();
+    expectReviewState("Feedback candidate 2 review state", "candidate");
+    fireEvent.click(screen.getByRole("button", {
+      name: "Collapse feedback candidate 2"
+    }));
+    expect(screen.getByRole("checkbox", {
+      name: "Select Feedback candidate 2"
+    })).toBeChecked();
+    expect(screen.getByRole("button", { name: "Expand feedback candidate 2" }))
+      .toBeInTheDocument();
+    expect(onRemove).not.toHaveBeenCalled();
   });
 });

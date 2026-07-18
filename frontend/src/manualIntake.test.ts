@@ -20,6 +20,7 @@ import {
   missingFeedbackMappingFields,
   parseCompetitorBatch,
   parseFeedbackBatch,
+  planSelectedReviewAction,
   serializeApprovedCompetitors,
   serializeApprovedFeedback,
   type CompetitorMappingCandidate,
@@ -445,6 +446,220 @@ describe("Manual Intake candidate filtering", () => {
     expect(competitorCandidateMatchesFilter(competitors[2], "approved_with_blockers")).toBe(true);
     expect(feedbackCandidateMatchesFilter(feedbackRows[2], "approved_with_blockers")).toBe(true);
     expect(JSON.stringify({ competitors, feedbackRows })).toBe(before);
+  });
+});
+
+describe("Manual Intake selected review action planning", () => {
+  it.each([
+    "candidate",
+    "deferred",
+    "excluded"
+  ] as const)("plans a competitor-only transition to %s without changing candidate content", (targetState) => {
+    const competitors = [competitor("c1", "candidate"), competitor("c2", "excluded")];
+    const feedbackRows = [feedback("f1", "deferred")];
+    const before = JSON.stringify({ competitors, feedbackRows });
+
+    const result = planSelectedReviewAction(
+      competitors,
+      feedbackRows,
+      new Set(["c1"]),
+      targetState
+    );
+
+    expect(result.success).toBe(true);
+    if (!result.success) throw new Error("Expected a successful selected review action plan.");
+    expect(result.plan).toMatchObject({
+      targetState,
+      selectedCompetitorCount: 1,
+      selectedFeedbackCount: 0,
+      totalSelectedCount: 1
+    });
+    expect(result.plan.competitors[0]).toEqual({ ...competitors[0], review_state: targetState });
+    expect(result.plan.competitors[1]).toBe(competitors[1]);
+    expect(result.plan.feedback[0]).toBe(feedbackRows[0]);
+    expect(JSON.stringify({ competitors, feedbackRows })).toBe(before);
+  });
+
+  it("plans feedback-only and mixed transitions while preserving IDs, notes, order, and fields", () => {
+    const competitors = [competitor("c1", "candidate"), competitor("c2", "deferred")];
+    const feedbackRows = [feedback("f1", "candidate"), feedback("f2", "excluded")];
+    const before = structuredClone({ competitors, feedbackRows });
+
+    const result = planSelectedReviewAction(
+      competitors,
+      feedbackRows,
+      new Set(["c2", "f1", "f2"]),
+      "deferred"
+    );
+
+    expect(result.success).toBe(true);
+    if (!result.success) throw new Error("Expected a successful selected review action plan.");
+    expect(result.plan).toMatchObject({
+      selectedCompetitorCount: 1,
+      selectedFeedbackCount: 2,
+      totalSelectedCount: 3,
+      targetState: "deferred"
+    });
+    expect(result.plan.competitors[0]).toBe(competitors[0]);
+    expect(result.plan.competitors[1]).toEqual({ ...competitors[1], review_state: "deferred" });
+    expect(result.plan.feedback).toEqual(feedbackRows.map((candidate) => ({
+      ...candidate,
+      review_state: "deferred"
+    })));
+    expect({ competitors, feedbackRows }).toEqual(before);
+  });
+
+  it("plans complete mixed approval and leaves readiness and serialization derived downstream", () => {
+    const competitors = [competitor("c1", "candidate"), competitor("c2", "excluded")];
+    const feedbackRows = [feedback("f1", "deferred"), feedback("f2", "excluded")];
+
+    const result = planSelectedReviewAction(
+      competitors,
+      feedbackRows,
+      new Set(["c1", "f1"]),
+      "approved_for_mapping"
+    );
+
+    expect(result.success).toBe(true);
+    if (!result.success) throw new Error("Expected a successful selected review action plan.");
+    expect(result.plan.competitors[0]).toEqual({
+      ...competitors[0],
+      review_state: "approved_for_mapping"
+    });
+    expect(result.plan.feedback[0]).toEqual({
+      ...feedbackRows[0],
+      review_state: "approved_for_mapping"
+    });
+    expect(result.plan.competitors[1]).toBe(competitors[1]);
+    expect(result.plan.feedback[1]).toBe(feedbackRows[1]);
+    expect(manualIntakeReadiness(result.plan.competitors, result.plan.feedback)).toMatchObject({
+      approvedCompetitorCount: 1,
+      approvedFeedbackCount: 1,
+      approvedMappingBlockers: [],
+      ready: true
+    });
+    expect(serializeApprovedCompetitors(result.plan.competitors)).not.toContain("c2");
+    expect(serializeApprovedFeedback(result.plan.feedback)).not.toContain("f2");
+  });
+
+  it("fails a mixed approval closed with every exact blocker and no partial mutation", () => {
+    const competitors = [
+      { ...competitor("c1", "candidate"), name: "", platforms: "\n" },
+      competitor("c2", "candidate")
+    ];
+    const feedbackRows = [
+      { ...feedback("f1", "deferred"), source_label: "", feedback: "" },
+      feedback("f2", "excluded")
+    ];
+    const before = structuredClone({ competitors, feedbackRows });
+
+    const result = planSelectedReviewAction(
+      competitors,
+      feedbackRows,
+      new Set(["c1", "c2", "f1", "f2"]),
+      "approved_for_mapping"
+    );
+
+    expect(result).toEqual({
+      success: false,
+      reason: "approved_blocked",
+      counts: {
+        selectedCompetitorCount: 2,
+        selectedFeedbackCount: 2,
+        totalSelectedCount: 4
+      },
+      blockers: [
+        {
+          candidateType: "Competitor",
+          candidateNumber: 1,
+          missingFields: ["Name", "Platforms"]
+        },
+        {
+          candidateType: "Feedback",
+          candidateNumber: 1,
+          missingFields: ["Source label", "Feedback"]
+        }
+      ],
+      unknownSelectedIds: []
+    });
+    expect({ competitors, feedbackRows }).toEqual(before);
+  });
+
+  it("plans the full 25-competitor and 50-feedback boundary in one deterministic pass", () => {
+    const competitors = Array.from(
+      { length: MAX_COMPETITOR_BATCH_RECORDS },
+      (_, index) => competitor(`c${index + 1}`, "candidate")
+    );
+    const feedbackRows = Array.from(
+      { length: MAX_FEEDBACK_BATCH_RECORDS },
+      (_, index) => feedback(`f${index + 1}`, "candidate")
+    );
+    const selectedIds = new Set([
+      ...competitors.map((candidate) => candidate.id),
+      ...feedbackRows.map((candidate) => candidate.id)
+    ]);
+
+    const result = planSelectedReviewAction(
+      competitors,
+      feedbackRows,
+      selectedIds,
+      "excluded"
+    );
+
+    expect(result.success).toBe(true);
+    if (!result.success) throw new Error("Expected a successful boundary review action plan.");
+    expect(result.plan).toMatchObject({
+      selectedCompetitorCount: MAX_COMPETITOR_BATCH_RECORDS,
+      selectedFeedbackCount: MAX_FEEDBACK_BATCH_RECORDS,
+      totalSelectedCount: MAX_COMPETITOR_BATCH_RECORDS + MAX_FEEDBACK_BATCH_RECORDS,
+      targetState: "excluded"
+    });
+    expect(result.plan.competitors.every(
+      (candidate) => candidate.review_state === "excluded"
+    )).toBe(true);
+    expect(result.plan.feedback.every(
+      (candidate) => candidate.review_state === "excluded"
+    )).toBe(true);
+    expect(competitors.every((candidate) => candidate.review_state === "candidate")).toBe(true);
+    expect(feedbackRows.every((candidate) => candidate.review_state === "candidate")).toBe(true);
+  });
+
+  it("rejects empty and stale selections without producing a transition plan", () => {
+    const competitors = [competitor("c1", "candidate")];
+    const feedbackRows = [feedback("f1", "candidate")];
+
+    expect(planSelectedReviewAction(
+      competitors,
+      feedbackRows,
+      new Set(),
+      "excluded"
+    )).toEqual({
+      success: false,
+      reason: "empty_selection",
+      counts: {
+        selectedCompetitorCount: 0,
+        selectedFeedbackCount: 0,
+        totalSelectedCount: 0
+      },
+      blockers: [],
+      unknownSelectedIds: []
+    });
+    expect(planSelectedReviewAction(
+      competitors,
+      feedbackRows,
+      new Set(["missing-id"]),
+      "deferred"
+    )).toEqual({
+      success: false,
+      reason: "unknown_selection",
+      counts: {
+        selectedCompetitorCount: 0,
+        selectedFeedbackCount: 0,
+        totalSelectedCount: 0
+      },
+      blockers: [],
+      unknownSelectedIds: ["missing-id"]
+    });
   });
 });
 

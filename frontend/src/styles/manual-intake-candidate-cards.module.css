@@ -58,6 +58,16 @@
   overflow-wrap: anywhere;
 }
 
+.selection.selection {
+  flex: 0 1 auto;
+  margin: 0;
+  min-width: 0;
+}
+
+.selection.selection > span:last-child {
+  overflow-wrap: anywhere;
+}
+
 .actions {
   display: flex;
   flex: 0 1 auto;
@@ -113,6 +123,11 @@
 
 .field.field {
   min-width: 0;
+}
+
+.field legend {
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .wide {

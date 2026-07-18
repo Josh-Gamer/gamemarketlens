@@ -88,8 +88,10 @@ through direct component imports. Phase 5A-A2 applies those direct MUI imports
 to symmetric competitor/feedback batch panels, text areas, actions, and aggregate
 alerts. Phase 5A-A3A migrates the candidate cards; Phase 5A-A3B migrates the
 Manual Intake workspace chrome, review filters, density controls, readiness
-summary, and handoff/reset controls. All project-authored visual overrides remain
-in external global CSS or CSS Modules: there is no `sx`, `styled()`, inline
+summary, and handoff/reset controls. Phase 5A-A4 adds controlled selection and
+selected review actions without moving array, filter, readiness, serialization,
+or handoff authority out of the workspace. All project-authored visual
+overrides remain in external global CSS or CSS Modules: there is no `sx`, `styled()`, inline
 style prop, generated-class selector, or theme `styleOverrides`. Unmigrated
 Custom, Project Records, and result-view surfaces remain scoped legacy CSS
 islands. State ownership, API calls, and workflow semantics are unchanged.
@@ -118,12 +120,18 @@ owned by the workspace. Per-card buttons expose stable controlled-content IDs an
 compact summaries that reuse the existing C14 missing-field helpers; separate
 competitor and feedback section actions update only the matching cards visible
 under the active C15 filter. New and batch-created rows start expanded, remove
-clears the matching density entry, and reset clears the set. Collapse never changes
-candidate values, notes, review states, original numbering, filter counts,
-readiness/blockers, serialization, or handoff. Candidate creation under a non-
-candidate view leaves the filter unchanged and announces that the new rows are
-hidden. Candidate, Deferred, and Excluded rows do not block handoff. The panel
-performs no backend request, fetch, URL validation, scoring, automatic approval,
+clears the matching density entry, and reset clears the set. Phase 5A-A4 adds a
+second ID-keyed volatile set for explicit card selection plus target, confirmation,
+blocker, and status state in the workspace. Selection is visible-only and clears
+on filter change; a card is removed from selection when it leaves the active
+filter or is removed. A pure O(n) planner resolves IDs, counts both candidate
+types, reuses the existing missing-field helpers for fail-closed bulk Approved,
+and returns replacement arrays only for one confirmed atomic state transition.
+Non-selected entries, fields, notes, IDs, order, collapse state, and handoff
+remain unchanged. Candidate creation under a non-candidate view leaves the filter
+unchanged and announces that the new rows are hidden. Candidate, Deferred, and
+Excluded rows do not block handoff. The panel performs no backend request,
+fetch, URL validation, scoring, automatic approval,
 browser storage, or persistence. The pure mapping helper deterministically
 serializes only complete `approved for mapping` rows into fresh in-memory
 `competitors.csv` and `player_feedback.csv` Files, with analyst notes and all

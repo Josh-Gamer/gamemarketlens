@@ -19,16 +19,19 @@ examples or supply bounded competitor and player-feedback files; the backend
 normalizes accepted rows into stable `cmp-*` and `fb-*` evidence, validates
 citations, and exports inspectable Markdown plus public JSON schema `3c.3`.
 
-Current `main` adds a broader four-mode analyst workflow. Manual Intake keeps
-competitor and feedback candidates volatile, requires explicit human review,
-shows exact non-scoring mapping blockers, and provides presentation-only filters
-and density controls. Bounded atomic batch surfaces create unapproved Candidate
-rows from explicit textarea text: competitors use fixed 7/8-column tab-separated
-rows with semicolon multi-values and a 25-record limit; feedback retains its
-first-tab two-field contract and 50-record limit. Only complete Approved for
-mapping rows become fresh in-memory CSV Files, and a fresh successful Preview is
-still required before Run. Mapping approval controls CSV inclusion; only backend
-normalization creates accepted evidence.
+The current React workspace provides a broader four-mode analyst workflow.
+Manual Intake keeps competitor and feedback candidates volatile, requires
+explicit human review, shows exact non-scoring mapping blockers, and provides
+presentation-only filters and density controls. Reviewers can explicitly select
+visible cards and apply Candidate, Approved for mapping, Deferred, or Excluded
+through one confirmed atomic action; incomplete bulk Approved attempts fail
+closed with every exact missing-field blocker. Bounded atomic batch surfaces
+create unapproved Candidate rows from explicit textarea text: competitors use
+fixed 7/8-column tab-separated rows with semicolon multi-values and a 25-record
+limit; feedback retains its first-tab two-field contract and 50-record limit. Only
+complete Approved for mapping rows become fresh in-memory CSV Files, and a fresh
+successful Preview is still required before Run. Mapping approval controls CSV
+inclusion; only backend normalization creates accepted evidence.
 
 After a successful Custom run, React can save one metadata-only Project Record
 and reuse its display-safe title/context in a reset draft. It does not restore
@@ -53,8 +56,10 @@ stable credential-free demo and reference analysis surface. Phase 5A-A1
 establishes the bounded MUI theme/shared-primitives foundation; Phase 5A-A2 uses
 it for symmetric competitor/feedback batch panels; Phase 5A-A3A migrates
 candidate cards; and Phase 5A-A3B migrates the Manual Intake workspace chrome
-and review controls. Visual overrides stay in external CSS Modules. None approves
-a full redesign or adjacent backend capability. This role split still does not
+and review controls. Phase 5A-A4 adds visible-only card selection and confirmed
+atomic review-state actions while preserving the same process-memory boundary.
+Visual overrides stay in external CSS Modules. None approves a full redesign
+or adjacent backend capability. This role split still does not
 require automatic cross-surface feature parity. Codex
 accelerated implementation, while product scope, architecture constraints,
 acceptance criteria, review, testing, and delivery decisions remained
@@ -131,8 +136,9 @@ infrastructure remain outside scope.
   the interaction.
 - **What does React support now?** Examples, fresh-file Custom preview/run,
   ephemeral Manual Intake mapping with bounded atomic competitor/feedback batch
-  creation, exact field-readiness guidance, approved-only handoff, completed-run
-  metadata save, and display-safe Project Records list/show/delete.
+  creation, exact field-readiness guidance, visible-only confirmed selected
+  review actions, approved-only handoff, completed-run metadata save, and
+  display-safe Project Records list/show/delete.
 - **Where is File content read?** The backend reads active upload contents.
   React does not read externally selected Files; Manual Intake constructs new
   Files only from explicit structured form text.

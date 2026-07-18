@@ -93,6 +93,29 @@ export interface ManualIntakeReadiness {
   ready: boolean;
 }
 
+export interface ManualIntakeSelectedCandidateCounts {
+  selectedCompetitorCount: number;
+  selectedFeedbackCount: number;
+  totalSelectedCount: number;
+}
+
+export interface ManualIntakeSelectedReviewActionPlan
+  extends ManualIntakeSelectedCandidateCounts {
+  targetState: ManualIntakeReviewState;
+  competitors: CompetitorMappingCandidate[];
+  feedback: FeedbackMappingCandidate[];
+}
+
+export type ManualIntakeSelectedReviewActionResult =
+  | { success: true; plan: ManualIntakeSelectedReviewActionPlan }
+  | {
+    success: false;
+    reason: "empty_selection" | "unknown_selection" | "approved_blocked";
+    counts: ManualIntakeSelectedCandidateCounts;
+    blockers: ManualIntakeMappingBlocker[];
+    unknownSelectedIds: string[];
+  };
+
 export interface CompetitorBatchRecord {
   name: string;
   genre: string;
@@ -522,6 +545,103 @@ export function manualIntakeReadiness(
     approvedMappingBlockers,
     allApprovedRowsComplete,
     ready: approvedCompetitors.length > 0 && approvedFeedback.length > 0 && allApprovedRowsComplete
+  };
+}
+
+export function planSelectedReviewAction(
+  competitors: CompetitorMappingCandidate[],
+  feedback: FeedbackMappingCandidate[],
+  selectedCandidateIds: ReadonlySet<string>,
+  targetState: ManualIntakeReviewState
+): ManualIntakeSelectedReviewActionResult {
+  const selectedIds = new Set(selectedCandidateIds);
+  if (selectedIds.size === 0) {
+    return {
+      success: false,
+      reason: "empty_selection",
+      counts: {
+        selectedCompetitorCount: 0,
+        selectedFeedbackCount: 0,
+        totalSelectedCount: 0
+      },
+      blockers: [],
+      unknownSelectedIds: []
+    };
+  }
+
+  const unresolvedIds = new Set(selectedIds);
+  const blockers: ManualIntakeMappingBlocker[] = [];
+  let selectedCompetitorCount = 0;
+  let selectedFeedbackCount = 0;
+  const nextCompetitors = competitors.map((candidate, index) => {
+    if (!selectedIds.has(candidate.id)) return candidate;
+    unresolvedIds.delete(candidate.id);
+    selectedCompetitorCount += 1;
+    if (targetState === "approved_for_mapping") {
+      const missingFields = missingCompetitorMappingFields(candidate);
+      if (missingFields.length) {
+        blockers.push({
+          candidateType: "Competitor",
+          candidateNumber: index + 1,
+          missingFields
+        });
+      }
+    }
+    return candidate.review_state === targetState
+      ? candidate
+      : { ...candidate, review_state: targetState };
+  });
+  const nextFeedback = feedback.map((candidate, index) => {
+    if (!selectedIds.has(candidate.id)) return candidate;
+    unresolvedIds.delete(candidate.id);
+    selectedFeedbackCount += 1;
+    if (targetState === "approved_for_mapping") {
+      const missingFields = missingFeedbackMappingFields(candidate);
+      if (missingFields.length) {
+        blockers.push({
+          candidateType: "Feedback",
+          candidateNumber: index + 1,
+          missingFields
+        });
+      }
+    }
+    return candidate.review_state === targetState
+      ? candidate
+      : { ...candidate, review_state: targetState };
+  });
+  const counts = {
+    selectedCompetitorCount,
+    selectedFeedbackCount,
+    totalSelectedCount: selectedCompetitorCount + selectedFeedbackCount
+  };
+  const unknownSelectedIds = [...unresolvedIds];
+
+  if (unknownSelectedIds.length) {
+    return {
+      success: false,
+      reason: "unknown_selection",
+      counts,
+      blockers,
+      unknownSelectedIds
+    };
+  }
+  if (blockers.length) {
+    return {
+      success: false,
+      reason: "approved_blocked",
+      counts,
+      blockers,
+      unknownSelectedIds: []
+    };
+  }
+  return {
+    success: true,
+    plan: {
+      ...counts,
+      targetState,
+      competitors: nextCompetitors,
+      feedback: nextFeedback
+    }
   };
 }
 

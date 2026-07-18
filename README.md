@@ -34,9 +34,10 @@ Phase 4 is complete at the v0.7 Analyst Intake and Continuity checkpoint.
 Phase 5 now includes `Phase 5A-A1 — React Design System Foundation`, `Phase
 5A-A2 — Bounded Competitor Batch Entry`, `Phase 5A-A3A — Manual Intake
 Candidate Cards Migration`, and the frontend-only `Phase 5A-A3B — Manual
-Intake Workspace Chrome and Review Controls Migration`. These slices use the A1
-MUI foundation without approving an adjacent backend, storage, evidence, or
-workflow-contract change.
+Intake Workspace Chrome and Review Controls Migration`. Phase 5A-A4 adds
+visible-only explicit selection and atomic selected review-state actions to the
+same volatile workbench. These slices use the A1 MUI foundation without approving
+an adjacent backend, storage, evidence, or workflow-contract change.
 
 ## Current capabilities
 
@@ -120,7 +121,9 @@ current React workspace supports:
 - fresh-file Custom preview/run with current successful preview gating;
 - volatile Manual Intake candidate forms with explicit human mapping approval,
   accessible unchanged required/optional field labels, exact per-card mapping
-  readiness guidance, and accessible card-density controls;
+  readiness guidance, accessible card-density controls, and ID-keyed checkbox
+  selection for atomic visible-only Candidate, Approved for mapping, Deferred,
+  or Excluded actions;
 - aggregate handoff blockers that identify only incomplete approved candidates
   by card number and exact missing fields;
 - explicit 7/8-column tab-separated competitor batch entry with no header,
@@ -143,10 +146,13 @@ Phase 5A-A1 is a foundation, not a full redesign. Phase 5A-A2 uses its shared
 MUI panels, inputs, buttons, and alerts for symmetric competitor/feedback batch
 entry. Phase 5A-A3A migrates the candidate cards, and Phase 5A-A3B migrates the
 Manual Intake workspace chrome, filters, density controls, readiness summary, and
-review/handoff controls. Repository-authored visuals remain in external CSS
-Modules. Unmigrated Custom, Project Records, and result-view islands retain
-scoped legacy external CSS. These slices add no endpoint, schema, storage,
-provider, analyzer, evidence, or workflow-contract change.
+review/handoff controls. Phase 5A-A4 keeps that ownership in the workspace while
+adding controlled card checkboxes, a selected-action panel, fail-closed Approved
+validation, and explicit cancel/confirm focus recovery. Repository-authored
+visuals remain in external CSS Modules. Unmigrated Custom, Project Records, and
+result-view islands retain scoped legacy external CSS. These slices add no
+endpoint, schema, storage, provider, analyzer, evidence, or workflow-contract
+change.
 
 React Custom uses fresh multipart uploads. A successful preview is valid only
 for the current title, context, and exact File references; editing any of those
@@ -168,10 +174,16 @@ does not change full-workbench readiness or approved-only handoff behavior.
 Per-card Collapse/Expand buttons expose compact label, original number,
 review state, and readiness summaries. Separate section actions affect only cards
 visible under the current filter. ID-keyed collapse state stays in React process
-memory; new rows start expanded. Collapsing changes no candidate values, analyst
-notes, review decisions, filter counts, readiness/blockers, CSV order, or handoff.
-Candidate state, analyst notes, C14 readiness guidance, C15 filter state, and C16
-density state remain volatile and are neither evidence nor analysis input.
+memory; new rows start expanded. A separate ID-keyed selection set is limited to
+visible cards: changing filters clears it, and cards that leave the active filter
+or are removed are dropped from selection. The selected-action panel applies one
+explicit target state only after confirmation. Approved for mapping fails closed
+for the whole selection and lists every blocked candidate by type, original card
+number, and the existing exact missing-field labels. Collapsing or bulk review
+changes no candidate fields, analyst notes, IDs, array order, card density, CSV
+row order, or handoff automatically. Candidate, note, filter, density, selection,
+target, blocker, and action-status state remains process-memory-only and is
+neither evidence nor analysis input.
 Mapping approval controls generated-CSV inclusion only; it is not evidence
 acceptance. C14/C15/C16 change no field requirement or C13 batch behavior. The
 backend still owns ingestion, normalization, evidence creation, provider

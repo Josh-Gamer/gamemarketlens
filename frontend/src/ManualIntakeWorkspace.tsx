@@ -1,14 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogTitle from "@mui/material/DialogTitle";
 import Typography from "@mui/material/Typography";
 
 import { StatusChip } from "./components/StatusChip";
 import candidateCardStyles from "./styles/manual-intake-candidate-cards.module.css";
 import workspaceStyles from "./styles/manual-intake-workspace.module.css";
+import alertStyles from "./styles/shared/alert.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
+import dialogStyles from "./styles/shared/dialog.module.css";
 import {
   CompetitorBatchEntryPanel,
   FeedbackBatchEntryPanel
@@ -29,16 +37,36 @@ import {
   manualIntakeReadiness,
   parseCompetitorBatch,
   parseFeedbackBatch,
+  planSelectedReviewAction,
   type CompetitorBatchParseError,
   type CompetitorMappingCandidate,
   type FeedbackBatchParseError,
   type FeedbackMappingCandidate,
   type ManualIntakeCandidateFilter,
-  type ManualIntakeFiles
+  type ManualIntakeFiles,
+  type ManualIntakeMappingBlocker,
+  type ManualIntakeReviewState,
+  type ManualIntakeSelectedReviewActionPlan
 } from "./manualIntake";
 
 function candidateFilterLabel(filter: ManualIntakeCandidateFilter): string {
   return MANUAL_INTAKE_FILTER_OPTIONS.find((option) => option.key === filter)?.label ?? filter;
+}
+
+const SELECTED_REVIEW_OPTIONS: ReadonlyArray<readonly [ManualIntakeReviewState, string]> = [
+  ["candidate", "Candidate"],
+  ["approved_for_mapping", "Approved for mapping"],
+  ["deferred", "Deferred"],
+  ["excluded", "Excluded"]
+];
+
+function reviewStateLabel(state: ManualIntakeReviewState): string {
+  return SELECTED_REVIEW_OPTIONS.find(([value]) => value === state)?.[1] ?? state;
+}
+
+interface ManualIntakeCandidateCollections {
+  competitors: CompetitorMappingCandidate[];
+  feedback: FeedbackMappingCandidate[];
 }
 
 interface ManualIntakeWorkspaceProps {
@@ -52,9 +80,39 @@ export function ManualIntakeWorkspace({
   handoffDisabledReason,
   onRequestHandoff
 }: ManualIntakeWorkspaceProps) {
-  const [competitors, setCompetitors] = useState<CompetitorMappingCandidate[]>([]);
-  const [feedback, setFeedback] = useState<FeedbackMappingCandidate[]>([]);
+  const [candidateCollections, setCandidateCollections] =
+    useState<ManualIntakeCandidateCollections>({ competitors: [], feedback: [] });
+  const { competitors, feedback } = candidateCollections;
+  function setCompetitors(
+    update: CompetitorMappingCandidate[] |
+      ((current: CompetitorMappingCandidate[]) => CompetitorMappingCandidate[])
+  ): void {
+    setCandidateCollections((current) => ({
+      ...current,
+      competitors: typeof update === "function" ? update(current.competitors) : update
+    }));
+  }
+  function setFeedback(
+    update: FeedbackMappingCandidate[] |
+      ((current: FeedbackMappingCandidate[]) => FeedbackMappingCandidate[])
+  ): void {
+    setCandidateCollections((current) => ({
+      ...current,
+      feedback: typeof update === "function" ? update(current.feedback) : update
+    }));
+  }
   const [collapsedCandidateIds, setCollapsedCandidateIds] = useState<Set<string>>(() => new Set());
+  const [selectedCandidateIds, setSelectedCandidateIds] = useState<Set<string>>(() => new Set());
+  const [selectedReviewTarget, setSelectedReviewTarget] =
+    useState<ManualIntakeReviewState | "">("");
+  const [selectedReviewConfirmation, setSelectedReviewConfirmation] =
+    useState<ManualIntakeSelectedReviewActionPlan | null>(null);
+  const [selectedReviewBlockers, setSelectedReviewBlockers] =
+    useState<ManualIntakeMappingBlocker[]>([]);
+  const [selectedReviewStatus, setSelectedReviewStatus] =
+    useState("No selected review action has been applied.");
+  const [selectedReviewFocusTarget, setSelectedReviewFocusTarget] =
+    useState<"blockers" | "status" | null>(null);
   const [activeFilter, setActiveFilter] = useState<ManualIntakeCandidateFilter>("all");
   const [filterActionMessage, setFilterActionMessage] = useState("");
   const [filterFocusRequest, setFilterFocusRequest] = useState(0);
@@ -76,7 +134,23 @@ export function ManualIntakeWorkspace({
   const competitorBatchErrorSummary = useRef<HTMLDivElement>(null);
   const batchErrorSummary = useRef<HTMLDivElement>(null);
   const filterSummaryRef = useRef<HTMLParagraphElement>(null);
+  const selectedReviewApplyRef = useRef<HTMLButtonElement>(null);
+  const selectedReviewBlockerRef = useRef<HTMLDivElement>(null);
+  const selectedReviewStatusRef = useRef<HTMLParagraphElement>(null);
   const readiness = useMemo(() => manualIntakeReadiness(competitors, feedback), [competitors, feedback]);
+  const selectedCounts = useMemo(() => {
+    const selectedCompetitorCount = competitors.reduce(
+      (count, candidate) => count + Number(selectedCandidateIds.has(candidate.id)), 0
+    );
+    const selectedFeedbackCount = feedback.reduce(
+      (count, candidate) => count + Number(selectedCandidateIds.has(candidate.id)), 0
+    );
+    return {
+      selectedCompetitorCount,
+      selectedFeedbackCount,
+      totalSelectedCount: selectedCompetitorCount + selectedFeedbackCount
+    };
+  }, [competitors, feedback, selectedCandidateIds]);
   const filterCounts = useMemo(
     () => manualIntakeFilterCounts(competitors, feedback),
     [competitors, feedback]
@@ -119,6 +193,15 @@ export function ManualIntakeWorkspace({
     filterSummaryRef.current?.focus();
   }, [filterFocusRequest]);
 
+  useEffect(() => {
+    if (!selectedReviewFocusTarget) return;
+    const target = selectedReviewFocusTarget === "blockers"
+      ? selectedReviewBlockerRef.current
+      : selectedReviewStatusRef.current;
+    target?.focus();
+    setSelectedReviewFocusTarget(null);
+  }, [selectedReviewFocusTarget]);
+
   function announceFilterAction(message: string): void {
     setFilterActionMessage(message);
     setFilterFocusRequest((current) => current + 1);
@@ -160,14 +243,124 @@ export function ManualIntakeWorkspace({
     });
   }
 
+  function setCandidateSelected(id: string, selected: boolean): void {
+    setSelectedCandidateIds((current) => {
+      const next = new Set(current);
+      if (selected) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+    setSelectedReviewBlockers([]);
+  }
+
+  function removeCandidateSelection(id: string): void {
+    setSelectedCandidateIds((current) => {
+      if (!current.has(id)) return current;
+      const next = new Set(current);
+      next.delete(id);
+      return next;
+    });
+    setSelectedReviewBlockers([]);
+  }
+
+  function selectAllVisibleCandidates(): void {
+    const visibleIds = [
+      ...visibleCompetitors.map(({ candidate }) => candidate.id),
+      ...visibleFeedback.map(({ candidate }) => candidate.id)
+    ];
+    setSelectedCandidateIds(new Set(visibleIds));
+    setSelectedReviewBlockers([]);
+    setSelectedReviewStatus(
+      `Selected all ${visibleIds.length} visible candidate${visibleIds.length === 1 ? "" : "s"}.`
+    );
+  }
+
+  function clearSelectedCandidates(): void {
+    setSelectedCandidateIds(new Set<string>());
+    setSelectedReviewBlockers([]);
+    setSelectedReviewStatus("Selection cleared. No candidate review states were changed.");
+  }
+
+  function changeActiveFilter(filter: ManualIntakeCandidateFilter): void {
+    setActiveFilter(filter);
+    setFilterActionMessage("");
+    if (selectedCandidateIds.size > 0) {
+      setSelectedCandidateIds(new Set<string>());
+      setSelectedReviewBlockers([]);
+      setSelectedReviewStatus(
+        `Selection cleared because the filter changed to ${candidateFilterLabel(filter)}.`
+      );
+    }
+  }
+
+  function requestSelectedReviewAction(): void {
+    if (!selectedReviewTarget || selectedCounts.totalSelectedCount === 0) return;
+    const result = planSelectedReviewAction(
+      competitors,
+      feedback,
+      selectedCandidateIds,
+      selectedReviewTarget
+    );
+    if (result.success) {
+      setSelectedReviewBlockers([]);
+      setSelectedReviewConfirmation(result.plan);
+      return;
+    }
+    setSelectedReviewConfirmation(null);
+    setSelectedReviewBlockers(result.blockers);
+    if (result.reason === "approved_blocked") {
+      setSelectedReviewStatus(
+        "Approved for mapping was not applied. Complete every missing field listed in the selected-candidate blockers."
+      );
+      setSelectedReviewFocusTarget("blockers");
+      return;
+    }
+    setSelectedReviewStatus(
+      "Selected review action was not applied because the selection no longer matches the current candidates."
+    );
+    setSelectedReviewFocusTarget("status");
+  }
+
+  function cancelSelectedReviewAction(): void {
+    setSelectedReviewConfirmation(null);
+    setSelectedReviewStatus("Selected review action cancelled. No candidate review states were changed.");
+    queueMicrotask(() => {
+      if (selectedReviewApplyRef.current?.isConnected) selectedReviewApplyRef.current.focus();
+    });
+  }
+
+  function confirmSelectedReviewAction(): void {
+    if (!selectedReviewConfirmation) return;
+    const plan = selectedReviewConfirmation;
+    setCandidateCollections({ competitors: plan.competitors, feedback: plan.feedback });
+    setSelectedCandidateIds(new Set<string>());
+    setSelectedReviewTarget("");
+    setSelectedReviewConfirmation(null);
+    setSelectedReviewBlockers([]);
+    setSelectedReviewStatus(
+      `Applied ${reviewStateLabel(plan.targetState)} to ${plan.totalSelectedCount} selected candidates: ${plan.selectedCompetitorCount} competitor and ${plan.selectedFeedbackCount} feedback.`
+    );
+    setSelectedReviewFocusTarget("status");
+  }
+
   function removeCompetitorCandidate(id: string): void {
+    const wasSelected = selectedCandidateIds.has(id);
     setCompetitors((current) => current.filter((candidate) => candidate.id !== id));
     setCandidatesCollapsed([id], false);
+    removeCandidateSelection(id);
+    if (wasSelected) {
+      setSelectedReviewStatus("Selection updated because a selected competitor candidate was removed.");
+    }
   }
 
   function removeFeedbackCandidate(id: string): void {
+    const wasSelected = selectedCandidateIds.has(id);
     setFeedback((current) => current.filter((candidate) => candidate.id !== id));
     setCandidatesCollapsed([id], false);
+    removeCandidateSelection(id);
+    if (wasSelected) {
+      setSelectedReviewStatus("Selection updated because a selected feedback candidate was removed.");
+    }
   }
 
   function addCompetitorCandidate(): void {
@@ -270,8 +463,16 @@ export function ManualIntakeWorkspace({
     setCompetitors((current) =>
       current.map((item) => item.id === id ? nextCandidate : item)
     );
+    setSelectedReviewBlockers([]);
     setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
     if (leavesFilter) {
+      const wasSelected = selectedCandidateIds.has(id);
+      removeCandidateSelection(id);
+      if (wasSelected) {
+        setSelectedReviewStatus(
+          `Selection updated because Competitor candidate ${candidateIndex + 1} left the current filter.`
+        );
+      }
       announceFilterAction(
         `Competitor candidate ${candidateIndex + 1} no longer matches the ${activeFilterLabel} filter.`
       );
@@ -289,8 +490,16 @@ export function ManualIntakeWorkspace({
     setFeedback((current) =>
       current.map((item) => item.id === id ? nextCandidate : item)
     );
+    setSelectedReviewBlockers([]);
     setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
     if (leavesFilter) {
+      const wasSelected = selectedCandidateIds.has(id);
+      removeCandidateSelection(id);
+      if (wasSelected) {
+        setSelectedReviewStatus(
+          `Selection updated because Feedback candidate ${candidateIndex + 1} left the current filter.`
+        );
+      }
       announceFilterAction(
         `Feedback candidate ${candidateIndex + 1} no longer matches the ${activeFilterLabel} filter.`
       );
@@ -303,7 +512,14 @@ export function ManualIntakeWorkspace({
     onRequestHandoff(files);
   }
   function resetWorkspace(): void {
-    setCompetitors([]); setFeedback([]); setCollapsedCandidateIds(new Set<string>());
+    setCandidateCollections({ competitors: [], feedback: [] });
+    setCollapsedCandidateIds(new Set<string>());
+    setSelectedCandidateIds(new Set<string>());
+    setSelectedReviewTarget("");
+    setSelectedReviewConfirmation(null);
+    setSelectedReviewBlockers([]);
+    setSelectedReviewStatus("Manual Intake selection and selected review action state were reset.");
+    setSelectedReviewFocusTarget(null);
     setActiveFilter("all"); setFilterActionMessage(""); setFilterFocusRequest(0);
     setCompetitorBatchText(""); setCompetitorBatchErrors([]);
     setCompetitorBatchStatusMessage(""); setCompetitorBatchFocusTarget(null);
@@ -329,6 +545,11 @@ export function ManualIntakeWorkspace({
       ? "Add a feedback candidate to enable visible-card controls."
       : "No feedback cards are visible under the current filter."
     : "These controls affect only feedback cards visible under the current filter.";
+  const selectedReviewActionReason = selectedCounts.totalSelectedCount === 0
+    ? "Select at least one candidate visible under the current filter."
+    : !selectedReviewTarget
+      ? "Choose a target review state before applying the selected action."
+      : `Apply ${reviewStateLabel(selectedReviewTarget)} to ${selectedCounts.totalSelectedCount} selected candidates after confirmation.`;
 
   return <div className={workspaceStyles.workspace}>
     <Card
@@ -395,7 +616,7 @@ export function ManualIntakeWorkspace({
               activeFilter === option.key ? workspaceStyles.activeFilterButton : ""
             ].filter(Boolean).join(" ")}
             key={option.key}
-            onClick={() => { setActiveFilter(option.key); setFilterActionMessage(""); }}
+            onClick={() => changeActiveFilter(option.key)}
             type="button"
             variant={activeFilter === option.key ? "contained" : "outlined"}
           >
@@ -422,6 +643,177 @@ export function ManualIntakeWorkspace({
         </Typography>
       </CardContent>
     </Card>
+    <section
+      aria-labelledby="selected-review-actions-heading"
+      className={[cardStyles.panel, workspaceStyles.panel, workspaceStyles.selectedReviewPanel].join(" ")}
+    >
+      <div className={workspaceStyles.cardContent}>
+        <div className={workspaceStyles.sectionHeading}>
+          <div className={workspaceStyles.headingLead}>
+            <p className={workspaceStyles.eyebrow}>
+              Visible-only explicit selection
+            </p>
+            <h2 id="selected-review-actions-heading">Selected review actions</h2>
+          </div>
+          <span className={workspaceStyles.selectedReviewCountBadge}>
+            {selectedCounts.totalSelectedCount} selected
+          </span>
+        </div>
+        <div
+          aria-label="Selected candidate counts"
+          className={workspaceStyles.countChips}
+        >
+          <span className={workspaceStyles.selectedReviewCountBadge}>
+            {selectedCounts.selectedCompetitorCount} selected competitor{selectedCounts.selectedCompetitorCount === 1 ? "" : "s"}
+          </span>
+          <span className={workspaceStyles.selectedReviewCountBadge}>
+            {selectedCounts.selectedFeedbackCount} selected feedback
+          </span>
+        </div>
+        <p className={workspaceStyles.filterBoundaryNote}>
+          Selection is limited to cards visible under the current review filter. Changing the
+          filter clears selection. Review-state changes remain separate from the filter itself.
+        </p>
+        <div className={workspaceStyles.selectedReviewControls}>
+          <div className={workspaceStyles.selectedReviewSelectionActions}>
+            <button
+              className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+              disabled={visibleCompetitors.length + visibleFeedback.length === 0}
+              onClick={selectAllVisibleCandidates}
+              type="button"
+            >
+              Select all visible
+            </button>
+            <button
+              className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+              disabled={selectedCounts.totalSelectedCount === 0}
+              onClick={clearSelectedCandidates}
+              type="button"
+            >
+              Clear selection
+            </button>
+          </div>
+          <label className={workspaceStyles.selectedReviewTarget}>
+            <span>Target review state</span>
+            <select
+              aria-describedby="selected-review-action-reason"
+              aria-label="Target review state"
+              id="selected-review-target"
+              onChange={(event) => {
+                setSelectedReviewTarget(event.currentTarget.value as ManualIntakeReviewState | "");
+                setSelectedReviewBlockers([]);
+              }}
+              value={selectedReviewTarget}
+            >
+              <option value="">Choose a target review state</option>
+              {SELECTED_REVIEW_OPTIONS.map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            aria-describedby="selected-review-action-reason"
+            className={[buttonStyles.button, buttonStyles.primary, workspaceStyles.selectedReviewApply].join(" ")}
+            disabled={selectedCounts.totalSelectedCount === 0 || !selectedReviewTarget}
+            onClick={requestSelectedReviewAction}
+            ref={selectedReviewApplyRef}
+            type="button"
+          >
+            Apply selected review state
+          </button>
+        </div>
+        <p
+          className={workspaceStyles.selectedReviewReason}
+          id="selected-review-action-reason"
+        >
+          {selectedReviewActionReason}
+        </p>
+        {selectedReviewBlockers.length ? <Alert
+          aria-labelledby="selected-review-blockers-heading"
+          className={[
+            alertStyles.alert,
+            alertStyles.warning,
+            workspaceStyles.selectedReviewBlocker
+          ].join(" ")}
+          ref={selectedReviewBlockerRef}
+          role="alert"
+          severity="warning"
+          tabIndex={-1}
+          variant="outlined"
+        >
+          <Typography component="h3" id="selected-review-blockers-heading" variant="h3">
+            Selected candidates cannot be Approved for mapping
+          </Typography>
+          <ul className={workspaceStyles.blockers}>
+            {selectedReviewBlockers.map((blocker) => <li
+              key={[blocker.candidateType, blocker.candidateNumber].join(":")}
+            >
+              {blocker.candidateType} candidate {blocker.candidateNumber}: {blocker.missingFields.join(", ")}
+            </li>)}
+          </ul>
+        </Alert> : null}
+        <p
+          aria-label="Selected review action status"
+          aria-live="polite"
+          className={workspaceStyles.selectedReviewStatus}
+          ref={selectedReviewStatusRef}
+          role="status"
+          tabIndex={-1}
+        >
+          {selectedReviewStatus}
+        </p>
+      </div>
+    </section>
+    {selectedReviewConfirmation ? <Dialog
+      aria-describedby="selected-review-confirmation-description"
+      aria-labelledby="selected-review-confirmation-heading"
+      disableRestoreFocus
+      onClose={cancelSelectedReviewAction}
+      open
+      role="alertdialog"
+      slotProps={{ paper: { className: dialogStyles.paper, elevation: 0 } }}
+    >
+      <DialogTitle
+        className={dialogStyles.title}
+        component="h2"
+        id="selected-review-confirmation-heading"
+      >
+        Apply selected review state?
+      </DialogTitle>
+      <DialogContent className={dialogStyles.content}>
+        <DialogContentText
+          className={dialogStyles.description}
+          id="selected-review-confirmation-description"
+        >
+          Confirm the atomic review-state change for the explicitly selected visible candidates.
+        </DialogContentText>
+        <ul className={dialogStyles.boundaries}>
+          <li>Selected competitors: {selectedReviewConfirmation.selectedCompetitorCount}</li>
+          <li>Selected feedback: {selectedReviewConfirmation.selectedFeedbackCount}</li>
+          <li>Total selected: {selectedReviewConfirmation.totalSelectedCount}</li>
+          <li>Target state: {reviewStateLabel(selectedReviewConfirmation.targetState)}</li>
+          <li>Candidate fields, analyst notes, IDs, array order, and card density stay unchanged.</li>
+        </ul>
+      </DialogContent>
+      <DialogActions className={dialogStyles.actions}>
+        <Button
+          autoFocus
+          className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+          onClick={cancelSelectedReviewAction}
+          type="button"
+        >
+          Cancel
+        </Button>
+        <Button
+          className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+          onClick={confirmSelectedReviewAction}
+          type="button"
+          variant="contained"
+        >
+          Confirm selected review state
+        </Button>
+      </DialogActions>
+    </Dialog> : null}
     <div className={workspaceStyles.columns}>
       <Card
         aria-labelledby="competitor-candidates-heading"
@@ -496,7 +888,9 @@ export function ManualIntakeWorkspace({
               isCollapsed={collapsedCandidateIds.has(candidate.id)} key={candidate.id}
               onChange={(update) => updateCompetitor(candidate.id, update)}
               onRemove={() => removeCompetitorCandidate(candidate.id)}
-              onToggle={() => toggleCandidate(candidate.id)} />
+              onSelectionChange={(selected) => setCandidateSelected(candidate.id, selected)}
+              onToggle={() => toggleCandidate(candidate.id)}
+              selected={selectedCandidateIds.has(candidate.id)} />
           ) : competitors.length ? <Typography className={workspaceStyles.emptyState} component="p">
             No competitor candidates match the current filter.
           </Typography> : null}</div>
@@ -572,7 +966,9 @@ export function ManualIntakeWorkspace({
               isCollapsed={collapsedCandidateIds.has(candidate.id)} key={candidate.id}
               onChange={(update) => updateFeedback(candidate.id, update)}
               onRemove={() => removeFeedbackCandidate(candidate.id)}
-              onToggle={() => toggleCandidate(candidate.id)} />
+              onSelectionChange={(selected) => setCandidateSelected(candidate.id, selected)}
+              onToggle={() => toggleCandidate(candidate.id)}
+              selected={selectedCandidateIds.has(candidate.id)} />
           ) : feedback.length ? <Typography className={workspaceStyles.emptyState} component="p">
             No player-feedback candidates match the current filter.
           </Typography> : null}</div>

@@ -155,6 +155,110 @@
   outline-offset: 2px;
 }
 
+.selectedReviewPanel .cardContent {
+  display: grid;
+  gap: 12px;
+}
+
+.selectedReviewPanel .sectionHeading {
+  margin-bottom: 0;
+}
+
+.selectedReviewCountBadge {
+  align-items: center;
+  background: var(--gmi-color-info-soft);
+  border-radius: 999px;
+  color: var(--gmi-color-primary-dark);
+  display: inline-flex;
+  font-size: 0.8rem;
+  font-weight: 750;
+  min-height: 28px;
+  padding: 4px 10px;
+}
+
+.selectedReviewControls {
+  align-items: stretch;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(260px, 1.2fr) minmax(210px, 0.9fr) minmax(220px, 0.8fr);
+  min-width: 0;
+}
+
+.selectedReviewSelectionActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.selectedReviewSelectionActions > button,
+.selectedReviewApply {
+  border-style: solid;
+  border-width: 1px;
+  cursor: pointer;
+  padding: 8px 14px;
+}
+
+.selectedReviewSelectionActions > button {
+  flex: 1 1 150px;
+  min-width: 0;
+  white-space: normal;
+}
+
+.selectedReviewSelectionActions > button:disabled,
+.selectedReviewApply:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.selectedReviewTarget {
+  color: var(--gmi-color-ink-muted);
+  display: grid;
+  font-size: 0.82rem;
+  font-weight: 650;
+  gap: 4px;
+  min-width: 0;
+}
+
+.selectedReviewTarget select {
+  background: var(--gmi-color-surface);
+  border: 1px solid var(--gmi-color-border);
+  border-radius: var(--gmi-radius-sm);
+  color: var(--gmi-color-ink);
+  font: inherit;
+  min-height: 40px;
+  padding: 8px 10px;
+  width: 100%;
+}
+
+.selectedReviewReason,
+.selectedReviewStatus {
+  color: var(--gmi-color-ink-muted);
+  margin: 0;
+}
+
+.selectedReviewBlocker.selectedReviewBlocker {
+  margin: 0;
+  min-width: 0;
+}
+
+.selectedReviewBlocker h3 {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.selectedReviewBlocker:focus,
+.selectedReviewStatus:focus {
+  outline: 3px solid var(--gmi-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.selectedReviewStatus {
+  background: var(--gmi-color-surface-muted);
+  border-left: 4px solid var(--gmi-color-info);
+  padding: 10px 12px;
+}
+
 .columns {
   align-items: start;
   display: grid;
@@ -257,6 +361,7 @@
 }
 
 @media (max-width: 980px) {
+  .selectedReviewControls,
   .columns {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -270,6 +375,7 @@
   }
 
   .filterButton.filterButton,
+  .selectedReviewSelectionActions > button,
   .densityActions > button,
   .handoffActions > button {
     flex-basis: 100%;

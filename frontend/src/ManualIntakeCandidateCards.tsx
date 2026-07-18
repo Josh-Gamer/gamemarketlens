@@ -1,8 +1,10 @@
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
+import Checkbox from "@mui/material/Checkbox";
 import Divider from "@mui/material/Divider";
 import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import FormHelperText from "@mui/material/FormHelperText";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
@@ -164,8 +166,10 @@ function CandidateCardShell({
   missingFields,
   primaryLabel,
   reviewState,
+  selected,
   children,
   onRemove,
+  onSelectionChange,
   onToggle
 }: {
   candidateId: string;
@@ -175,8 +179,10 @@ function CandidateCardShell({
   missingFields: string[];
   primaryLabel: string;
   reviewState: ManualIntakeReviewState;
+  selected: boolean;
   children: ReactNode;
   onRemove: () => void;
+  onSelectionChange: (selected: boolean) => void;
   onToggle: () => void;
 }) {
   const prefix = `${candidateType} candidate ${index + 1}`;
@@ -202,6 +208,15 @@ function CandidateCardShell({
               {primaryLabel}
             </Typography>
           </div>
+          <FormControlLabel
+            className={styles.selection}
+            control={<Checkbox
+              checked={selected}
+              id={`${candidateId}-selected`}
+              onChange={(event) => onSelectionChange(event.target.checked)}
+            />}
+            label={`Select ${prefix}`}
+          />
           <div className={styles.actions}>
             <Button
               aria-controls={detailsId}
@@ -259,15 +274,19 @@ export function CompetitorCandidateCard({
   candidate,
   index,
   isCollapsed,
+  selected,
   onChange,
   onRemove,
+  onSelectionChange,
   onToggle
 }: {
   candidate: CompetitorMappingCandidate;
   index: number;
   isCollapsed: boolean;
+  selected: boolean;
   onChange: (update: Partial<CompetitorMappingCandidate>) => void;
   onRemove: () => void;
+  onSelectionChange: (selected: boolean) => void;
   onToggle: () => void;
 }) {
   const prefix = `Competitor candidate ${index + 1}`;
@@ -284,9 +303,11 @@ export function CompetitorCandidateCard({
       isCollapsed={isCollapsed}
       missingFields={missingFields}
       onRemove={onRemove}
+      onSelectionChange={onSelectionChange}
       onToggle={onToggle}
       primaryLabel={candidate.name.trim() || "Unnamed competitor"}
       reviewState={candidate.review_state}
+      selected={selected}
     >
       <CandidateFieldGrid>
         <TextField
@@ -390,15 +411,19 @@ export function FeedbackCandidateCard({
   candidate,
   index,
   isCollapsed,
+  selected,
   onChange,
   onRemove,
+  onSelectionChange,
   onToggle
 }: {
   candidate: FeedbackMappingCandidate;
   index: number;
   isCollapsed: boolean;
+  selected: boolean;
   onChange: (update: Partial<FeedbackMappingCandidate>) => void;
   onRemove: () => void;
+  onSelectionChange: (selected: boolean) => void;
   onToggle: () => void;
 }) {
   const prefix = `Feedback candidate ${index + 1}`;
@@ -414,9 +439,11 @@ export function FeedbackCandidateCard({
       isCollapsed={isCollapsed}
       missingFields={missingFields}
       onRemove={onRemove}
+      onSelectionChange={onSelectionChange}
       onToggle={onToggle}
       primaryLabel={candidate.source_label.trim() || "Unnamed feedback source"}
       reviewState={candidate.review_state}
+      selected={selected}
     >
       <CandidateFieldGrid>
         <TextField
