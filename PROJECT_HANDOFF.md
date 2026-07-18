@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-17
+Last updated: 2026-07-18
 
 ## Authority and repository baseline
 
@@ -10,8 +10,8 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
-Baseline used to prepare Phase 5A-A3A:
-`ef236cc275742260cb2e46b85789b6b0b4f9528f` (`docs: record Phase 5A-A2 push status`)
+Baseline used to prepare Phase 5A-A4:
+`1d6ee8b43936f2eff61e289a5098eba414d23d11` (`docs: record Windows Vitest worker contract push status`)
 
 Latest docs/governance implementation:
 `50cf3f0bd3bbf77737919af53450c43895edcaea` (Phase 4C-D6 — Release Authority
@@ -20,15 +20,12 @@ and Phase 4 Closure)
 Material v0.7 preparation implementation:
 `49bd123b2d952b0e3ea1d5f966edec1720560f31` (Phase 4C-D5 — v0.7 Release Preparation)
 
-Phase 5A-A1 test-only prerequisite:
-`cf20688d3398bd3e86ad449f76a52e14a8f4f298` (`test: stabilize Manual Intake baseline timing`)
-
-Latest test-only maintenance:
-`f0107111299816335ce82bde8dc8ece567707ffe` (`test: stabilize Manual Intake suite timing`)
+Phase 5A-A4 test-only prerequisite:
+`fbb04010ceb7562cb2fc39b25b995da968ba001c` (`test: stabilize frontend full-suite timing`)
 
 Last runtime implementation:
-`ded0d7e0d08d78d9f8f62ef50ddfe39a9f32502e` (Phase 5A-A3B — Manual Intake
-Workspace Chrome and Review Controls Migration)
+`bfb423b16fd7c9b0899b2cb97095804a4465c514` (Phase 5A-A4 — Manual Intake
+Selected Review Actions)
 
 ### Current v0.7 Release authority
 
@@ -59,6 +56,73 @@ Windows verification, Git, documentation-review, and GitHub-first Project
 Sources policy. Use
 [docs/history/milestone_history.md](docs/history/milestone_history.md) for
 completed milestones and original MVP planning history.
+
+### Phase 5A-A4 — Manual Intake Selected Review Actions pushed status
+
+Phase 5A-A4 — Manual Intake Selected Review Actions is complete,
+fast-forward merged, and first-pushed.
+
+- baseline: `1d6ee8b43936f2eff61e289a5098eba414d23d11`
+  (`docs: record Windows Vitest worker contract push status`);
+- test-only prerequisite: `fbb04010ceb7562cb2fc39b25b995da968ba001c`
+  (`test: stabilize frontend full-suite timing`). It changed only
+  `frontend/src/App.test.tsx` and `frontend/src/CustomAnalysis.test.tsx`, split
+  composite tests while retaining assertions, and set one suite-scoped
+  15-second budget on each suite. It changed no global or per-test timeout,
+  retry, skip, worker, pool, file-parallelism, or production behavior;
+- implementation: `bfb423b16fd7c9b0899b2cb97095804a4465c514`
+  (`feat: add Manual Intake selected review actions`);
+- `main` fast-forwarded linearly as `1d6ee8b -> fbb0401 -> bfb423b`; the first
+  push completed as `1d6ee8b..bfb423b  main -> main`, after which local
+  `HEAD`, local `main`, local `origin/main`, and live remote `main` all resolved
+  to the implementation commit. No merge commit was created;
+- controlled ID-keyed visible-card selection now exposes checkboxes in both
+  expanded and collapsed cards, Select all visible, Clear selection, and cleanup
+  on filter change, removal, or a selected card leaving the active filter;
+- one confirmed atomic action can target Candidate, Approved for mapping,
+  Deferred, or Excluded. Bulk Approved fails closed for the whole selection and
+  lists every blocker by candidate type, original card number, and exact missing
+  fields; cancel and success restore focus without partial mutation;
+- the 25-competitor plus 50-feedback boundary passed. Candidate arrays, fields,
+  notes, IDs, order, density, readiness, serialization, and handoff remain
+  authoritative; selection, target, confirmation, blockers, and action status
+  remain React process-memory-only;
+- post-merge frontend verification passed: typecheck; A4 focused 4 files / 108
+  tests in 133.78 seconds, including selected-actions 10/10; App/Custom focused
+  2 files / 55 tests in 50.38 seconds; and the one canonical four-worker full
+  suite at 12 files / 198 tests in 139.21 seconds. There were no assertion
+  failures, test timeouts, worker/RPC or `onTaskUpdate` errors, or unhandled
+  errors;
+- production build passed with 582 modules in 8.42 seconds: CSS 23.04 kB raw /
+  4.91 kB gzip and JS 541.50 kB raw / 165.50 kB gzip. The existing single-
+  chunk >500 kB warning was recorded and remained non-blocking;
+- Ruff format checked 64 files and Ruff lint passed; mypy passed over 37 source
+  files; pytest passed 318 tests in 84.08 seconds with only the existing
+  Starlette/httpx warning. Static diff checks passed, the primary worktree
+  remained clean, and package/lockfile hashes remained unchanged;
+- same-hash browser evidence was reused rather than rerun: earlier closure had
+  three consecutive canonical four-worker 198/198 suites; actual root usable
+  widths 320/390/640 passed reflow and selected-review interactions; the 25/50/75
+  boundary, Deferred, Excluded, Approved fail-closed zero-partial-mutation path,
+  keyboard/focus, handoff -> Preview -> deterministic mock Run, and console/
+  network checks passed;
+- Real Chrome 200% page zoom was not independently verified because the
+  available automation surface could not observe browser chrome. This was a
+  user-approved A4-specific non-blocking criterion: 640 px is the project-defined
+  layout-pressure proxy, not real zoom proof. The 390 px modal-body 1 px
+  subpixel/CSSOM rounding produced no root overflow, clipping, horizontal
+  scrolling, or functional loss;
+- exactly nine local API operations, schema `3c.3`, deterministic mock default,
+  OpenAI competitor-summary-only scope, deterministic analyzers, and normalized
+  current-run `cmp-*` / `fb-*` accepted evidence remain unchanged. Persistence
+  stays metadata-only with no raw-upload or generated-snapshot retention, no
+  browser storage, and no connector, URL fetching, live research, or automatic
+  approval. Package/lockfile and Vitest config are unchanged; the Windows
+  canonical command remains `npm test -- --run --maxWorkers=4`;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. No pull request, tag, or GitHub Release
+  action occurred. The correction commit and its second push are reported in
+  the completion handoff rather than self-recorded before they exist.
 
 ### Phase 4C-D0 pushed status
 
@@ -848,7 +912,11 @@ validation, and 50-record maximum. Both paths append only unapproved Candidate
 rows. Phase 5A-A3A renders both candidate types through controlled MUI cards,
 fields, Select review controls, notes, readiness, summaries, and actions with
 external CSS Modules while `ManualIntakeWorkspace` retains state, focus, and
-workflow ownership. Phase 4C-C15 adds one shared All/Candidate/Approved for
+workflow ownership. Phase 5A-A4 adds controlled visible-card selection and
+confirmed atomic Candidate/Approved for mapping/Deferred/Excluded actions. Its
+Approved planner fails closed with all exact missing-field blockers, and all
+selection/action state remains process-memory-only. Phase 4C-C15 adds one shared
+All/Candidate/Approved for
 mapping/Approved with
 blockers/Deferred/Excluded presentation filter across both candidate arrays.
 Counts are combined; original candidate numbers remain stable; Approved with
@@ -1248,30 +1316,32 @@ not runtime approval:
 Phase 4 is complete at the fixed v0.7 Analyst Intake and Continuity checkpoint.
 Phase 5 now includes the bounded `Phase 5A-A1 — React Design System Foundation`,
 `Phase 5A-A2 — Bounded Competitor Batch Entry`, `Phase 5A-A3A — Manual Intake
-Candidate Card and Field Migration`, and `Phase 5A-A3B — Manual Intake
-Workspace Chrome and Review Controls Migration`. A1, A2, A3A, and A3B are
-complete and pushed. A3B is a frontend presentation-only migration that keeps
-workspace state, focus, readiness, serialization, handoff, reset, workflow, and
-every backend and product contract unchanged.
+Candidate Card and Field Migration`, `Phase 5A-A3B — Manual Intake
+Workspace Chrome and Review Controls Migration`, and `Phase 5A-A4 — Manual
+Intake Selected Review Actions`. A1, A2, A3A, A3B, and A4 are complete and
+pushed. A4 adds volatile visible-card selection and confirmed atomic review-state
+actions while keeping candidate-array, readiness, serialization, handoff,
+backend, evidence, storage, and retention contracts unchanged.
 
 No Phase 4C-C17, Phase 5A-A3C, Phase 5B, or adjacent capability is currently
-approved. Deferred capabilities are not permanently excluded; each still
-requires a concrete user problem, a bounded slice, and explicit approval. The
-Codex Environment Manual Action Root Resolution Hardening issue was not
+approved. Deferred capabilities are not permanently excluded; each
+still requires a concrete user problem, a bounded slice, and explicit approval.
+The Codex Environment Manual Action Root Resolution Hardening issue was not
 implemented by A3B and still requires a separately approved
-configuration/governance slice. A3B grants no competitor file import, bulk
-review, search/sort, candidate persistence, browser or backend storage,
-connector/crawler, API, schema, provider, analyzer, evidence, or decision-
-workflow authority.
+configuration/governance slice. A4 grants no competitor file import,
+search/sort, candidate persistence, browser or backend storage, connector/
+crawler, API, schema, provider, analyzer, evidence, or decision-workflow
+authority.
 
 ### Delivery-surface strategy
 
 React remains the primary product-evolution surface and carries the A1 MUI
 theme/shared-primitives foundation, A2 bounded competitor/feedback batch panels,
-A3A controlled candidate-card and field presentation, and A3B Manual Intake
-workspace chrome and review-controls presentation. Later Manual Intake
-ergonomics, decision/reporting workflow, durable workspace/source workflow, and
-broader browser interaction remain unapproved candidates.
+A3A controlled candidate-card and field presentation, A3B Manual Intake
+workspace chrome and review-controls presentation, and A4 visible-card
+selection plus confirmed atomic review actions. Later Manual Intake ergonomics,
+decision/reporting workflow, durable workspace/source workflow, and broader
+browser interaction remain unapproved candidates.
 
 Streamlit remains the stable credential-free demo and reference analysis
 surface. It continues to prove Hades/Trails Examples, bounded Custom uploads,
