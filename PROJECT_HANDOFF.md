@@ -481,6 +481,61 @@ fast-forward merged, and first-pushed.
   product behavior. The correction's own final pushed `main` SHA must be
   resolved from GitHub rather than recorded recursively here.
 
+### Maintenance — Windows Vitest Four-Worker Verification Contract pushed status
+
+Maintenance — Windows Vitest Four-Worker Verification Contract is complete,
+fast-forward merged, and first-pushed.
+
+- validation commit `9ba4b91fdf05656d42fa6dd1c30ad6156a203c00`, with sole
+  parent/baseline `58577e73e9200030e72cbde586e03d0b17fa9006`; the first push
+  completed as `58577e7..9ba4b91  main -> main`, after which local `HEAD`,
+  local `main`, local `origin/main`, and live remote `main` all resolved to the
+  validation commit;
+- the Windows full-suite contributor contract is
+  `npm test -- --run --maxWorkers=4`; the Frontend quality Action uses
+  `npm.cmd test -- --run --maxWorkers=4`. The default pool, file parallelism,
+  assertions, retry, and timeout behavior remain unchanged;
+- validation before the primary-main closure passed three current-worktree
+  `176/176` full suites in 87.61, 96.64, and 94.66 seconds, the exact Frontend
+  quality Action body at `176/176` in 91.43 seconds, and an equivalent
+  four-worker diagnostic sample at `5/5`;
+- the first post-merge primary-main typecheck failed because local
+  `node_modules` lacked lockfile-declared `@mui/material`. The existing
+  lockfile was rehydrated with `npm ci --no-audit --no-fund`, adding 223
+  packages without changing `package.json` or `package-lock.json`; the
+  dependency remained `@mui/material@9.2.0`, and typecheck then passed;
+- the first post-merge four-worker suite passed `175/176`: the sole failure was
+  `CustomAnalysis.test.tsx:791`, which ran for 5.608 seconds and exceeded the
+  existing default 5000 ms test timeout. It had no assertion, worker/RPC, or
+  `onTaskUpdate` failure. The one authorized unchanged retry then passed all
+  11 files and `176/176` tests in 95.17 seconds with exit code 0 and no
+  assertion failure, test timeout, worker/RPC error, `onTaskUpdate`, or other
+  unhandled error;
+- after the retry, production build passed with 573 modules in 3.48 seconds;
+  output was 0.42 kB HTML, 20.79 kB CSS (4.57 kB gzip), and 524.34 kB
+  JavaScript (161.07 kB gzip), with only the existing over-500 kB chunk
+  warning. Ruff format checked 64 files, Ruff lint passed, mypy passed over 37
+  source files, and all 318 Python tests passed in 146.48 seconds with the
+  existing Starlette/httpx deprecation warning. Git diff/static, dependency-
+  tree, manifest-hash, process-hygiene, and worktree-isolation checks passed;
+- the following five lifecycle surfaces were covered by the one-time governance
+  exception and were not reported as passed: Fresh-worktree automatic Setup,
+  Actual Action UI invocation, Action UI variable injection, UI-terminal
+  Ctrl+C, and Task-end automatic Cleanup.
+  Not independently verified due to Codex local-unpushed-commit worktree and
+  Environment lifecycle limitations.
+- package and lockfile contents and dependency versions did not change. Vitest
+  config, pool, file parallelism, timeout, retry, skip, non-Windows behavior,
+  product runtime, API, public schema `3c.3`, provider, analyzer, evidence,
+  storage/privacy, and report/export contracts remain unchanged. A4 remains
+  uncommitted and unmerged in its isolated worktree. No pull request, tag, or
+  GitHub Release action occurred;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Runtime gates were not rerun solely for
+  this Markdown-only correction; the implementation-tree results are recorded
+  above. The correction's own final pushed `main` SHA must be resolved from
+  GitHub rather than recorded recursively here.
+
 ### Maintenance — Codex Environment Manual Action Root Resolution Hardening pushed status
 
 Maintenance — Codex Environment Manual Action Root Resolution Hardening is
