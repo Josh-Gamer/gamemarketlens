@@ -348,9 +348,18 @@ Frontend verification:
 ```powershell
 cd frontend
 npm run typecheck
-npm test -- --run
+npm test -- --run --maxWorkers=4
 npm run build
 ```
+
+On Windows, run the full default-parallel frontend suite with
+`--maxWorkers=4`. Repeated full-suite validation showed that this bounded
+worker count avoids intermittent child-process task-update RPC failures while
+preserving the default pool, file parallelism, assertions, retry and timeout
+behavior, and test semantics. This is a Windows verification execution
+contract, not a product runtime or cross-platform Vitest configuration.
+Focused test commands may continue to use slice-specific execution and do not
+require the four-worker cap unless they run the full suite.
 
 Required Vite server or manual browser smoke must also run directly in the
 approved widened context.
