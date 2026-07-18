@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-18
+Last updated: 2026-07-19
 
 ## Authority and repository baseline
 
@@ -56,6 +56,18 @@ Windows verification, Git, documentation-review, and GitHub-first Project
 Sources policy. Use
 [docs/history/milestone_history.md](docs/history/milestone_history.md) for
 completed milestones and original MVP planning history.
+
+### Browser zoom, reflow, and responsive acceptance governance
+
+The one-time Phase 5A-A4 browser criterion is now a stable contributor and
+browser-acceptance policy. The authoritative full rule for future UI slices is
+in [AGENTS.md](AGENTS.md): deterministic `320` / `390` / `640 px` reflow and
+interaction acceptance is mandatory, while real Chrome `200%` page zoom is a
+conditional manual gate. The `640 px` desktop zoom-pressure proxy is not proof
+of real browser zoom. Phase 5A-A4's historical result remains unchanged: real
+Chrome `200%` was not independently verified. This docs-only governance slice
+changes no product, runtime, API, schema, provider, analyzer, evidence, storage,
+privacy, or retention behavior.
 
 ### Phase 5A-A4 — Manual Intake Selected Review Actions pushed status
 

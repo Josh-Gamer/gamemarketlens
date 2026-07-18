@@ -400,6 +400,74 @@ product runtime defaults or repository configuration.
   Close separate test windows and clean up temporary processes and artifacts
   after the smoke.
 
+### Browser zoom, reflow, and responsive acceptance
+
+For UI slices that change React layout, responsive behavior, or user
+interactions, deterministic reflow and interaction evidence is a mandatory
+acceptance gate. Exercise at least:
+
+- a `320 CSS-pixel` viewport for WCAG-aligned reflow;
+- the project's `390-pixel` mobile regression viewport;
+- a `640-pixel` project-defined desktop zoom-pressure proxy;
+- no page-level horizontal overflow, clipped content, overlapping controls, or
+  loss of information or functionality;
+- keyboard behavior, focus behavior and focus return, dialogs, validation and
+  error states, and critical end-to-end interaction flows; and
+- a clean browser console and expected network behavior.
+
+Record the actual viewport widths used. `320 CSS px` is a reflow-check width,
+not real browser zoom. `390 px` is the retained mobile regression viewport.
+`640 px` is a project-defined desktop zoom-pressure proxy; it is neither a WCAG
+substitute nor proof that real Chrome page zoom was set to `200%`. Do not bind
+this stable rule to a viewport height, device model, or specific Chrome profile.
+
+Supporting `200%` text enlargement without loss of content or functionality
+remains the goal. Real browser page zoom at `200%` is a conditional manual
+acceptance requirement and MUST be performed when a slice changes any of the
+following:
+
+- the global typography system;
+- global font size, line height, or text scaling;
+- global layout scaling;
+- major responsive breakpoints;
+- fixed or sticky navigation or toolbars;
+- complex modal or dialog layout;
+- tag or portfolio Release readiness acceptance;
+- an area with existing evidence of a browser-zoom problem; or
+- acceptance criteria that explicitly require real browser zoom.
+
+For other UI slices, real `200%` verification remains recommended. An automation
+surface's inability to observe browser chrome does not by itself make real zoom
+a blocker when every mandatory deterministic gate is complete. Reports MUST
+distinguish user-performed manual verification, automated verification, and a
+state that was not independently verified.
+
+When real Chrome `200%` cannot be independently established, use or minimally
+adapt this limitation without changing its meaning:
+
+```text
+Real Chrome 200% zoom was not independently verified because the available
+automation surface could not observe browser chrome. Deterministic reflow,
+keyboard, focus, interaction, console, and network acceptance were completed
+instead.
+```
+
+Never describe "not independently verified" as passed. Viewport resizing,
+Device Toolbar, CSS viewport emulation, the `640 px` proxy, CSS font-size
+overrides, screenshot scaling, image enlargement, and browser screenshot
+comparison without an independently established zoom state may support reflow,
+layout-pressure, or visual evidence, but they are not proof that real browser
+page zoom was set to `200%`. If the user sets and observes real zoom, report it
+as user-performed manual verification rather than Codex automated verification.
+
+Report mandatory reflow acceptance separately from conditional real-zoom status.
+Do not fabricate a failed attempt merely because browser chrome is unobservable,
+or repeat a known-meaningless automation step only to demonstrate that expected
+limitation. Do not present a viewport proxy, CSS emulation, or screenshot
+scaling as browser-chrome evidence. Real-zoom status never overrides a failed
+mandatory reflow, keyboard, focus, dialog, or functional gate; any such
+mandatory failure remains a blocker.
+
 Full pytest:
 
 ```powershell
