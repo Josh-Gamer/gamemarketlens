@@ -244,20 +244,79 @@ describe("StructuredResultReview", () => {
     expect(screen.getAllByRole("region", { name: "Evidence detail" })).toHaveLength(1);
   });
 
-  it("shows a local unavailable state for an unresolved ID without hiding Review sections", () => {
+  it("isolates a malformed reference, switches one inspector, and returns focus for both states", async () => {
     const payload = structuredResultJson();
-    ((payload.competitor_summary as MutableRecord).claims as MutableRecord[])[0].evidence_ids = [
-      "cmp-aaaaaaaaaaaa"
+    (payload.opportunities_and_risks as MutableRecord[])[0].evidence_ids = [
+      "fb-222222222222", "malformed<reference>"
     ];
-    renderReview(payload);
-    fireEvent.click(screen.getByRole("button", { name: "View evidence cmp-aaaaaaaaaaaa" }));
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const { container } = renderReview(payload);
+    const finding = screen.getByRole("heading", { name: "Validate combat variety" }).closest("article")!;
+    const unresolvedTrigger = within(finding).getByRole("button", {
+      name: "View evidence malformed<reference>"
+    });
+    const resolvedTrigger = within(finding).getByRole("button", {
+      name: "View evidence fb-222222222222"
+    });
 
-    const inspector = screen.getByRole("region", { name: "Evidence detail" });
-    expect(within(inspector).getByText(/Evidence detail unavailable for this ID/i)).toHaveTextContent(
-      "Use the raw JSON, Audit, or Sources views for further inspection."
-    );
+    fireEvent.click(unresolvedTrigger);
+    let inspector = screen.getByRole("region", { name: "Evidence detail" });
+    await waitFor(() => expect(within(inspector).getByRole("heading", { name: "Evidence detail" })).toHaveFocus());
+    expect(within(inspector).getByText(/did not resolve to normalized current-run evidence detail/i))
+      .toHaveTextContent("Audit is citation coverage and Sources is supplied source-metadata grouping");
+    expect(inspector).toHaveTextContent("neither is evidence-detail authority");
+    expect(inspector).toHaveTextContent("validation, credibility, ranking, or freshness assessment");
+    expect(within(inspector).queryByText(/This is accepted normalized current-run evidence/i))
+      .not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Executive snapshot" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Recommendation candidates" })).toBeInTheDocument();
+    expect(within(finding).getAllByRole("button", { name: /View evidence/ })).toHaveLength(2);
+
+    fireEvent.click(resolvedTrigger);
+    inspector = screen.getByRole("region", { name: "Evidence detail" });
+    expect(screen.getAllByRole("region", { name: "Evidence detail" })).toHaveLength(1);
+    expect(within(inspector).getByText("Combat variety supports another run.")).toBeInTheDocument();
+    expect(within(inspector).getByText(/This is accepted normalized current-run evidence/i)).toBeInTheDocument();
+
+    fireEvent.click(unresolvedTrigger);
+    inspector = screen.getByRole("region", { name: "Evidence detail" });
+    fireEvent.click(within(inspector).getByRole("button", { name: "Close" }));
+    expect(unresolvedTrigger).toHaveFocus();
+    fireEvent.click(resolvedTrigger);
+    inspector = screen.getByRole("region", { name: "Evidence detail" });
+    fireEvent.click(within(inspector).getByRole("button", { name: "Close" }));
+    expect(resolvedTrigger).toHaveFocus();
+    expect(container.querySelector("em, script, img, a")).not.toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps one malformed normalized detail local to its reference", () => {
+    const payload = structuredResultJson();
+    const competitor = ((payload.normalized_inputs as MutableRecord).competitors as MutableRecord[])[0];
+    competitor.source_url = "not-a-url";
+    renderReview(payload);
+    const finding = screen.getByRole("heading", { name: "Validate combat variety" }).closest("article")!;
+    const competitorTrigger = within(finding).getByRole("button", {
+      name: "View evidence cmp-111111111111"
+    });
+    const feedbackTrigger = within(finding).getByRole("button", {
+      name: "View evidence fb-222222222222"
+    });
+
+    fireEvent.click(competitorTrigger);
+    let inspector = screen.getByRole("region", { name: "Evidence detail" });
+    expect(within(inspector).getByText(/did not resolve to normalized current-run evidence detail/i))
+      .toBeInTheDocument();
+    expect(within(inspector).queryByText(/This is accepted normalized current-run evidence/i))
+      .not.toBeInTheDocument();
+    expect(within(finding).getAllByRole("button", { name: /View evidence/ })).toHaveLength(2);
+    expect(screen.getByRole("heading", { name: "Player feedback themes" })).toBeInTheDocument();
+
+    fireEvent.click(feedbackTrigger);
+    inspector = screen.getByRole("region", { name: "Evidence detail" });
+    expect(screen.getAllByRole("region", { name: "Evidence detail" })).toHaveLength(1);
+    expect(within(inspector).getByText("Combat variety supports another run.")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Structured review unavailable" })).not.toBeInTheDocument();
   });
 

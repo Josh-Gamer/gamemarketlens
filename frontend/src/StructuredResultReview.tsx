@@ -43,31 +43,36 @@ function EvidenceInspector({ evidence, interaction }: {
       <h5 id={headingId} tabIndex={-1}>Evidence detail</h5>
       <button className={styles.closeButton} onClick={interaction.closeEvidence} type="button">Close</button>
     </div>
-    {evidence ? <Metadata>
-      <MetadataItem label="Evidence ID">{evidence.evidenceId}</MetadataItem>
-      {evidence.kind === "competitor" ? <>
-        <MetadataItem label="Name">{evidence.name}</MetadataItem>
-        <MetadataItem label="Genre">{evidence.genre}</MetadataItem>
-        <MetadataItem label="Platforms"><ul className={styles.plainList}>
-          {evidence.platforms.map((platform, index) => <li key={`${platform}:${index}`}>{platform}</li>)}
-        </ul></MetadataItem>
-        <MetadataItem label="Positioning">{evidence.positioning}</MetadataItem>
-        <MetadataItem label="Differentiators"><ul className={styles.plainList}>
-          {evidence.differentiators.map((item, index) => <li key={`${item}:${index}`}>{item}</li>)}
-        </ul></MetadataItem>
-      </> : <MetadataItem label="Feedback text">{evidence.text}</MetadataItem>}
-      <MetadataItem label="Source label">{evidence.sourceLabel}</MetadataItem>
-      <MetadataItem label="Source URL"><span className={styles.sourceUrl}>
-        <OptionalText value={evidence.sourceUrl} />
-      </span></MetadataItem>
-      <MetadataItem label="Source type"><OptionalText value={evidence.sourceType} /></MetadataItem>
-    </Metadata> : <p className={styles.inspectorUnavailable}>
-      Evidence detail unavailable for this ID. Use the raw JSON, Audit, or Sources views for further inspection.
+    {evidence ? <>
+      <Metadata>
+        <MetadataItem label="Evidence ID">{evidence.evidenceId}</MetadataItem>
+        {evidence.kind === "competitor" ? <>
+          <MetadataItem label="Name">{evidence.name}</MetadataItem>
+          <MetadataItem label="Genre">{evidence.genre}</MetadataItem>
+          <MetadataItem label="Platforms"><ul className={styles.plainList}>
+            {evidence.platforms.map((platform, index) => <li key={`${platform}:${index}`}>{platform}</li>)}
+          </ul></MetadataItem>
+          <MetadataItem label="Positioning">{evidence.positioning}</MetadataItem>
+          <MetadataItem label="Differentiators"><ul className={styles.plainList}>
+            {evidence.differentiators.map((item, index) => <li key={`${item}:${index}`}>{item}</li>)}
+          </ul></MetadataItem>
+        </> : <MetadataItem label="Feedback text">{evidence.text}</MetadataItem>}
+        <MetadataItem label="Source label">{evidence.sourceLabel}</MetadataItem>
+        <MetadataItem label="Source URL"><span className={styles.sourceUrl}>
+          <OptionalText value={evidence.sourceUrl} />
+        </span></MetadataItem>
+        <MetadataItem label="Source type"><OptionalText value={evidence.sourceType} /></MetadataItem>
+      </Metadata>
+      <p className={styles.boundaryNote}>
+        This is accepted normalized current-run evidence. Source metadata is supplied metadata, not validation,
+        credibility scoring, ranking, or freshness assessment.
+      </p>
+    </> : <p className={styles.inspectorUnavailable}>
+      Evidence detail unavailable for this reference. It did not resolve to normalized current-run evidence detail.
+      Raw JSON, Audit, and Sources remain separate inspection views: Audit is citation coverage and Sources is
+      supplied source-metadata grouping; neither is evidence-detail authority or a validation, credibility,
+      ranking, or freshness assessment.
     </p>}
-    <p className={styles.boundaryNote}>
-      This is accepted normalized current-run evidence. Source metadata is supplied metadata, not validation,
-      credibility scoring, ranking, or freshness assessment.
-    </p>
   </div>;
 }
 

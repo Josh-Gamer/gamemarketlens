@@ -160,9 +160,7 @@ function nonEmptyStringArray(value: unknown, allowEmpty = false): string[] | nul
 }
 
 function evidenceIds(value: unknown, allowEmpty = false): EvidenceId[] | null {
-  const parsed = nonEmptyStringArray(value, allowEmpty);
-  if (parsed === null || parsed.some((item) => !EVIDENCE_ID_PATTERN.test(item))) return null;
-  return parsed;
+  return nonEmptyStringArray(value, allowEmpty);
 }
 
 function httpUrl(value: unknown): string | null {
@@ -244,6 +242,11 @@ function parseNormalizedFeedback(value: unknown): FeedbackEvidenceReview | null 
   return { kind: "feedback", evidenceId, text, sourceLabel, sourceUrl, sourceType };
 }
 
+interface ParsedEvidenceRow {
+  evidenceId: EvidenceId;
+  evidence: EvidenceReview | null;
+}
+
 function cloneEvidenceReview(evidence: EvidenceReview): EvidenceReview {
   if (evidence.kind === "competitor") {
     return {
@@ -255,19 +258,36 @@ function cloneEvidenceReview(evidence: EvidenceReview): EvidenceReview {
   return { ...evidence };
 }
 
-export function buildEvidenceReviewIndex(evidence: readonly EvidenceReview[]): EvidenceReviewIndex {
-  const index: Record<EvidenceId, EvidenceReview | null> = {};
-  for (const item of evidence) {
-    const copy = cloneEvidenceReview(item);
-    index[copy.evidenceId] = Object.prototype.hasOwnProperty.call(index, copy.evidenceId) ? null : copy;
+function buildEvidenceReviewIndexFromRows(rows: readonly ParsedEvidenceRow[]): EvidenceReviewIndex {
+  const index = Object.create(null) as Record<EvidenceId, EvidenceReview | null>;
+  for (const row of rows) {
+    const detail = row.evidence ? cloneEvidenceReview(row.evidence) : null;
+    index[row.evidenceId] = Object.prototype.hasOwnProperty.call(index, row.evidenceId) ? null : detail;
   }
   return index;
+}
+
+export function buildEvidenceReviewIndex(evidence: readonly EvidenceReview[]): EvidenceReviewIndex {
+  return buildEvidenceReviewIndexFromRows(evidence.map((item) => ({
+    evidenceId: item.evidenceId,
+    evidence: item
+  })));
 }
 
 export function lookupEvidenceReview(index: EvidenceReviewIndex, evidenceId: EvidenceId): EvidenceReview | null {
   if (!EVIDENCE_ID_PATTERN.test(evidenceId) ||
       !Object.prototype.hasOwnProperty.call(index, evidenceId)) return null;
   return index[evidenceId];
+}
+
+function parseEvidenceRow(
+  value: unknown,
+  parseDetail: (candidate: unknown) => EvidenceReview | null
+): ParsedEvidenceRow | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const evidenceId = nonEmptyString((value as UnknownRecord).evidence_id);
+  if (!evidenceId) return null;
+  return { evidenceId, evidence: parseDetail(value) };
 }
 
 function parseNormalizedInputs(value: unknown): {
@@ -279,25 +299,22 @@ function parseNormalizedInputs(value: unknown): {
       !Array.isArray(record.player_feedback) || record.player_feedback.length === 0) return null;
   const game = parseGame(record.game);
   if (!game) return null;
-  const competitors: CompetitorEvidenceReview[] = [];
+  const evidenceRows: ParsedEvidenceRow[] = [];
   for (const value of record.competitors) {
-    const competitor = parseNormalizedCompetitor(value);
-    if (!competitor) return null;
-    competitors.push(competitor);
+    const row = parseEvidenceRow(value, parseNormalizedCompetitor);
+    if (row) evidenceRows.push(row);
   }
-  const feedback: FeedbackEvidenceReview[] = [];
   for (const value of record.player_feedback) {
-    const item = parseNormalizedFeedback(value);
-    if (!item) return null;
-    feedback.push(item);
+    const row = parseEvidenceRow(value, parseNormalizedFeedback);
+    if (row) evidenceRows.push(row);
   }
   return {
     scope: {
       ...game,
-      competitorCount: competitors.length,
-      feedbackCount: feedback.length
+      competitorCount: record.competitors.length,
+      feedbackCount: record.player_feedback.length
     },
-    evidenceById: buildEvidenceReviewIndex([...competitors, ...feedback])
+    evidenceById: buildEvidenceReviewIndexFromRows(evidenceRows)
   };
 }
 

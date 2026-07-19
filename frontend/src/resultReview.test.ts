@@ -267,14 +267,22 @@ describe("parseStructuredResultReview", () => {
 
   it.each([
     ["schema version", (payload: MutableRecord) => { payload.schema_version = "9.9"; }],
+    ["missing consumed subtree", (payload: MutableRecord) => { delete payload.competitor_summary; }],
     ["missing required nested field", (payload: MutableRecord) => { delete nested(nested(payload, "normalized_inputs"), "game").audience; }],
     ["wrong nested type", (payload: MutableRecord) => { nested(nested(payload, "normalized_inputs"), "game").platforms = "PC"; }],
+    ["missing normalized competitors", (payload: MutableRecord) => { delete nested(payload, "normalized_inputs").competitors; }],
+    ["wrong normalized competitor array type", (payload: MutableRecord) => { nested(payload, "normalized_inputs").competitors = {}; }],
     ["empty normalized competitors", (payload: MutableRecord) => { nested(payload, "normalized_inputs").competitors = []; }],
+    ["missing normalized feedback", (payload: MutableRecord) => { delete nested(payload, "normalized_inputs").player_feedback; }],
+    ["wrong normalized feedback array type", (payload: MutableRecord) => { nested(payload, "normalized_inputs").player_feedback = {}; }],
     ["empty normalized feedback", (payload: MutableRecord) => { nested(payload, "normalized_inputs").player_feedback = []; }],
     ["empty summary claims", (payload: MutableRecord) => { nested(payload, "competitor_summary").claims = []; }],
     ["empty themes", (payload: MutableRecord) => { payload.player_feedback_themes = []; }],
+    ["missing required evidence array", (payload: MutableRecord) => { delete (array(payload, "player_feedback_themes")[0] as MutableRecord).evidence_ids; }],
+    ["wrong required evidence array type", (payload: MutableRecord) => { (array(payload, "player_feedback_themes")[0] as MutableRecord).evidence_ids = {}; }],
     ["empty required evidence array", (payload: MutableRecord) => { (array(payload, "player_feedback_themes")[0] as MutableRecord).evidence_ids = []; }],
-    ["malformed evidence ID", (payload: MutableRecord) => { (array(nested(payload, "competitor_summary"), "claims")[0] as MutableRecord).evidence_ids = ["cmp-not-valid"]; }],
+    ["non-string evidence reference", (payload: MutableRecord) => { (array(payload, "player_feedback_themes")[0] as MutableRecord).evidence_ids = [42]; }],
+    ["blank evidence reference", (payload: MutableRecord) => { (array(payload, "player_feedback_themes")[0] as MutableRecord).evidence_ids = ["   "]; }],
     ["invalid provider literal", (payload: MutableRecord) => { nested(payload, "competitor_summary").provider = "other"; }],
     ["invalid sentiment literal", (payload: MutableRecord) => { (array(payload, "player_feedback_themes")[0] as MutableRecord).sentiment = "neutral"; }],
     ["invalid item type literal", (payload: MutableRecord) => { (array(nested(payload, "executive_snapshot"), "items")[0] as MutableRecord).item_type = "priority"; }],
@@ -284,13 +292,129 @@ describe("parseStructuredResultReview", () => {
     ["wrong recommendation classification spelling", (payload: MutableRecord) => { (array(payload, "recommendation_candidates")[0] as MutableRecord).classification = "analysis_inference"; }],
     ["unexpected consumed object key", (payload: MutableRecord) => { nested(payload, "competitor_summary").unexpected = true; }],
     ["unexpected consumed item key", (payload: MutableRecord) => { (array(payload, "player_feedback_themes")[0] as MutableRecord).unexpected = true; }],
-    ["invalid normalized competitor URL", (payload: MutableRecord) => { (array(nested(payload, "normalized_inputs"), "competitors")[0] as MutableRecord).source_url = "not-a-url"; }],
-    ["invalid normalized feedback evidence prefix", (payload: MutableRecord) => { (array(nested(payload, "normalized_inputs"), "player_feedback")[0] as MutableRecord).evidence_id = "cmp-333333333333"; }],
     ["blank required text", (payload: MutableRecord) => { nested(nested(payload, "normalized_inputs"), "game").name = "   "; }]
   ])("fails safely for %s", (_label, mutate) => {
     const payload = clonePayload();
     mutate(payload);
     expectUnavailable(payload);
+  });
+
+  it("preserves malformed non-empty tokens in every consumed reference array", () => {
+    const payload = clonePayload();
+    const references = {
+      claim: "malformed<claim>",
+      theme: "malformed<theme>",
+      finding: "malformed<finding>",
+      recommendation: "malformed<recommendation>",
+      snapshot: "malformed<snapshot>"
+    };
+    (array(nested(payload, "competitor_summary"), "claims")[0] as MutableRecord).evidence_ids = [
+      references.claim
+    ];
+    (array(payload, "player_feedback_themes")[0] as MutableRecord).evidence_ids = [references.theme];
+    (array(payload, "opportunities_and_risks")[0] as MutableRecord).evidence_ids = [
+      "fb-333333333333", references.finding
+    ];
+    (array(payload, "recommendation_candidates")[0] as MutableRecord).supporting_evidence_ids = [
+      references.recommendation
+    ];
+    (array(nested(payload, "executive_snapshot"), "items")[0] as MutableRecord).evidence_ids = [
+      references.snapshot
+    ];
+    const result = parseStructuredResultReview(payload);
+    expect(result.status).toBe("available");
+    if (result.status !== "available") return;
+    expect(result.review.competitorSummary.claims[0].evidenceIds).toEqual([references.claim]);
+    expect(result.review.playerFeedbackThemes[0].evidenceIds).toEqual([references.theme]);
+    expect(result.review.opportunities[0].evidenceIds).toEqual([
+      "fb-333333333333", references.finding
+    ]);
+    expect(result.review.recommendationCandidates[0].supportingEvidenceIds)
+      .toEqual([references.recommendation]);
+    expect(result.review.executiveSnapshot.items[0].evidenceIds).toEqual([references.snapshot]);
+    expect(lookupEvidenceReview(result.review.evidenceById, "fb-333333333333")).not.toBeNull();
+    for (const reference of Object.values(references)) {
+      expect(lookupEvidenceReview(result.review.evidenceById, reference)).toBeNull();
+    }
+    expect(result.review.playerFeedbackThemes).toHaveLength(2);
+    expect(result.review.recommendationCandidates).toHaveLength(2);
+  });
+
+  it("keeps an invalid competitor URL local while preserving counts and feedback detail", () => {
+    const payload = clonePayload();
+    (array(nested(payload, "normalized_inputs"), "competitors")[0] as MutableRecord).source_url =
+      "not-a-url";
+    const result = parseStructuredResultReview(payload);
+    expect(result.status).toBe("available");
+    if (result.status !== "available") return;
+    expect(result.review.scope.competitorCount).toBe(2);
+    expect(result.review.scope.feedbackCount).toBe(2);
+    expect(lookupEvidenceReview(result.review.evidenceById, "cmp-111111111111")).toBeNull();
+    expect(lookupEvidenceReview(result.review.evidenceById, "fb-333333333333")).not.toBeNull();
+  });
+
+  it.each([
+    ["a missing required field", (row: MutableRecord) => { delete row.source_label; }],
+    ["an unexpected key", (row: MutableRecord) => { row.unexpected = true; }],
+    ["a blank required field", (row: MutableRecord) => { row.text = "   "; }],
+    ["a wrong field type", (row: MutableRecord) => { row.source_label = 42; }]
+  ])("keeps feedback detail unavailable for %s without hiding competitor detail", (_label, mutate) => {
+    const payload = clonePayload();
+    const row = array(nested(payload, "normalized_inputs"), "player_feedback")[0] as MutableRecord;
+    mutate(row);
+    const result = parseStructuredResultReview(payload);
+    expect(result.status).toBe("available");
+    if (result.status !== "available") return;
+    expect(result.review.scope.feedbackCount).toBe(2);
+    expect(lookupEvidenceReview(result.review.evidenceById, "fb-333333333333")).toBeNull();
+    expect(lookupEvidenceReview(result.review.evidenceById, "cmp-111111111111")).not.toBeNull();
+  });
+
+  it("fails a wrong-kind row token closed without converting it", () => {
+    const payload = clonePayload();
+    (array(nested(payload, "normalized_inputs"), "competitors")[0] as MutableRecord).evidence_id =
+      "fb-aaaaaaaaaaaa";
+    const result = parseStructuredResultReview(payload);
+    expect(result.status).toBe("available");
+    if (result.status !== "available") return;
+    expect(lookupEvidenceReview(result.review.evidenceById, "fb-aaaaaaaaaaaa")).toBeNull();
+    expect(lookupEvidenceReview(result.review.evidenceById, "cmp-222222222222")).not.toBeNull();
+    expect(lookupEvidenceReview(result.review.evidenceById, "fb-333333333333")).not.toBeNull();
+  });
+
+  it.each([
+    ["valid plus malformed", (rows: MutableRecord[]) => {
+      rows[1].evidence_id = "cmp-111111111111";
+      rows[1].source_url = "not-a-url";
+    }],
+    ["malformed plus malformed", (rows: MutableRecord[]) => {
+      rows[0].source_url = "not-a-url";
+      rows[1].evidence_id = "cmp-111111111111";
+      rows[1].source_url = "also-not-a-url";
+    }]
+  ])("makes duplicate normalized IDs unavailable for %s rows", (_label, mutate) => {
+    const payload = clonePayload();
+    const rows = array(nested(payload, "normalized_inputs"), "competitors") as MutableRecord[];
+    mutate(rows);
+    const result = parseStructuredResultReview(payload);
+    expect(result.status).toBe("available");
+    if (result.status !== "available") return;
+    expect(lookupEvidenceReview(result.review.evidenceById, "cmp-111111111111")).toBeNull();
+    expect(lookupEvidenceReview(result.review.evidenceById, "fb-333333333333")).not.toBeNull();
+  });
+
+  it("does not guess an index entry for a malformed row without a usable ID", () => {
+    const payload = clonePayload();
+    const row = array(nested(payload, "normalized_inputs"), "competitors")[0] as MutableRecord;
+    delete row.evidence_id;
+    row.source_url = "not-a-url";
+    const result = parseStructuredResultReview(payload);
+    expect(result.status).toBe("available");
+    if (result.status !== "available") return;
+    expect(result.review.scope.competitorCount).toBe(2);
+    expect(Object.keys(result.review.evidenceById)).not.toContain("cmp-111111111111");
+    expect(lookupEvidenceReview(result.review.evidenceById, "cmp-111111111111")).toBeNull();
+    expect(lookupEvidenceReview(result.review.evidenceById, "fb-333333333333")).not.toBeNull();
   });
 
   it("accepts long text without truncating or interpreting it", () => {
