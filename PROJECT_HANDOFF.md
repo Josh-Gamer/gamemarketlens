@@ -23,12 +23,12 @@ Material v0.7 preparation implementation:
 Phase 5A-A4 test-only prerequisite:
 `fbb04010ceb7562cb2fc39b25b995da968ba001c` (`test: stabilize frontend full-suite timing`)
 
-Current pushed `main` after the one-worker contract implementation push:
-`54d0534479bd31ea27e51a6837e0e006d90bfb3b` (`chore: recalibrate Windows Vitest worker cap to one`)
+Current pushed `main` after the React Custom 320px reflow hardening implementation push:
+`d8d185b2a2f70b8e11c1d382025994c2e3525334` (`fix: harden React Custom form 320px reflow`)
 
 Last runtime implementation:
-`bf3a012efbae265b2a2c7e6143b56183cdcdc248` (Phase 5B-B2 — Structured Review
-Evidence Trace Navigation)
+`d8d185b2a2f70b8e11c1d382025994c2e3525334` (Maintenance — React Custom Form
+320px Reflow Hardening)
 
 ### Current v0.7 Release authority
 
@@ -56,9 +56,58 @@ inside its own commit.
 
 Use [AGENTS.md](AGENTS.md) for stable contributor, approval, Windows editing,
 Windows verification, Git, documentation-review, and GitHub-first Project
-Sources policy. Use
-[docs/history/milestone_history.md](docs/history/milestone_history.md) for
-completed milestones and original MVP planning history.
+Sources policy. Completed milestones and original MVP planning history are in
+[docs/history/milestone_history.md](docs/history/milestone_history.md).
+
+### Maintenance — React Custom Form 320px Reflow Hardening pushed status
+
+This frontend maintenance implementation is complete, fast-forward merged, and
+first-pushed.
+
+- verified pushed baseline `48fb38898c3b86c1faec6f84497ca3b79f6d027c`
+  advanced to implementation `d8d185b2a2f70b8e11c1d382025994c2e3525334`
+  (`fix: harden React Custom form 320px reflow`), with the baseline as its sole
+  parent. GitHub read-back confirmed exactly `frontend/src/CustomAnalysis.test.tsx`
+  and `frontend/src/styles.css`;
+- the root cause was intrinsic grid sizing: at the 320 CSS-pixel acceptance
+  viewport, `.form-grid` had about 239 CSS pixels available while its auto track
+  expanded to about 286 CSS pixels. The scoped CSS now uses a shrinkable
+  `minmax(0, 1fr)` track, explicit `min-width: 0`, bounded full-width native file
+  inputs and textareas, and wrapping long file-summary names. It does not hide
+  overflow;
+- the regression test enforces that stable stylesheet contract and does not
+  claim that jsdom proves browser scroll geometry;
+- Ruff format and lint passed; mypy passed over 37 source files; all 318 Python
+  tests passed; frontend typecheck passed; 58 focused App/Custom tests passed;
+  the canonical one-worker suite passed 14/14 files and 247/247 tests in 188.37
+  seconds with exit 0 and no worker/RPC, `onTaskUpdate`, unhandled, assertion, or
+  timeout error; and the production build plus UTF-8/LF/mode/diff checks passed.
+  The existing greater-than-500-kB build advisory remains informational;
+- localhost browser acceptance used FastAPI on `127.0.0.1:8011` and Vite on
+  `127.0.0.1:5173`. At 320 CSS pixels, document/body widths were 305/305 and the
+  form grid and file inputs were 239/239; at 390 they were 375/375 and 310/310;
+  at 640 they were 625/625 and 559/559. All three widths had no page horizontal
+  overflow, clipped information, out-of-bounds controls, or overlaps;
+- the Custom flow covered long-filename upload, remove/re-upload, preview, run,
+  all six result views, keyboard tab navigation, one evidence inspector with
+  focus return, reset, and local validation. Markdown and JSON browser download
+  completion was observed through Chrome events as `custom-analysis-report.md`
+  (15,487 bytes) and `custom-analysis-export.json` (35,388 bytes). The native
+  Windows picker, disk-file readback, and native Save As dialog were not
+  independently verified;
+- adjacent Manual Intake, Project Records, and Hades example navigation remained
+  usable at 320 CSS pixels. Project Records correctly failed closed with HTTP
+  503 because no explicit `GMI_PROJECT_STORAGE_ROOT` was supplied. Browser
+  console warnings/errors were empty, and network behavior was limited to the
+  expected preview, Custom run, example run, and safe Project Records requests;
+- Real Chrome 200% zoom was not independently verified. The mandatory
+  320/390/640 CSS-pixel reflow and interaction gates were completed; and
+- package/lockfile and Vite/Vitest configuration were unchanged. No hidden
+  overflow, backend/API, schema/report/export, persistence/storage/retention,
+  provider/analyzer, accepted-evidence, dependency, PR, tag, or Release change
+  occurred. The separate Phase 5B-B2.1 dirty worktree was preserved byte-for-byte
+  and remains unclosed pending separately authorized baseline integration,
+  verification, and closure follow-through.
 
 ### Maintenance — Windows Canonical Vitest Worker Cap Recalibration pushed status
 
@@ -1531,9 +1580,10 @@ without changing accepted-evidence semantics or backend contracts.
 
 Maintenance — Windows Canonical Vitest Worker Cap Recalibration is also complete
 and pushed. The active Windows canonical full-suite contract now uses one worker
-while retaining the default Vitest semantics. React Custom 320px maintenance may
-resume under that contract but remains unclosed. Phase 5B-B2.1 remains unclosed
-and blocked until that prerequisite maintenance is closed. No Phase 4C-C17,
+while retaining the default Vitest semantics. Maintenance — React Custom Form
+320px Reflow Hardening is complete and pushed under that one-worker contract.
+Phase 5B-B2.1 remains unclosed. Resumption requires separately authorized
+baseline integration, verification, and closure follow-through. No Phase 4C-C17,
 Phase 5A-A3C, Phase 5B-B3, or adjacent capability beyond the completed slices is
 currently approved; the next slice remains unapproved. Deferred capabilities are
 not permanently excluded; each still requires a concrete user problem, a bounded
