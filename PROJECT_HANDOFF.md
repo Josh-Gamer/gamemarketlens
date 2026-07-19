@@ -24,8 +24,8 @@ Phase 5A-A4 test-only prerequisite:
 `fbb04010ceb7562cb2fc39b25b995da968ba001c` (`test: stabilize frontend full-suite timing`)
 
 Last runtime implementation:
-`bfb423b16fd7c9b0899b2cb97095804a4465c514` (Phase 5A-A4 — Manual Intake
-Selected Review Actions)
+`ee79f886dc6a6876ec7c4305f883bf3d77d6e6a8` (Phase 5B-B1 — Structured
+Result Review Core)
 
 ### Current v0.7 Release authority
 
@@ -57,6 +57,42 @@ Sources policy. Use
 [docs/history/milestone_history.md](docs/history/milestone_history.md) for
 completed milestones and original MVP planning history.
 
+### Phase 5B-B1 — Structured Result Review Core pushed status
+
+Phase 5B-B1 is complete, fast-forward merged, and first-pushed.
+
+- implementation `ee79f886dc6a6876ec7c4305f883bf3d77d6e6a8`
+  (`feat: add structured result review core`) has sole parent
+  `d627635e89ef553c58bea9ade7390b17d410ddce`. GitHub read-back confirmed one
+  commit and exactly the 17 approved docs, App/Completed Result/Custom/Manual
+  test/component/style, and new Structured Review parser/component/test/style
+  files;
+- Hades, Trails, and successful Custom results default to Review before the five
+  unchanged raw tabs. The pure non-mutating parser strictly consumes the required
+  schema `3c.3` subset, permits unconsumed top-level fields, and fails closed.
+  Raw tabs, current-response downloads, pending/failed reruns, and metadata-save
+  behavior remain available and unchanged;
+- the initial full suite failed 233/234 on one stale Markdown-default Manual
+  Intake test assumption; focused diagnosis reproduced it. The test now selects
+  Markdown before the unchanged sentinel, with no production defect or Manual
+  Intake runtime change. Two later four-worker runs passed all 234 assertions
+  but exited 1 only on the Vitest `onTaskUpdate` RPC timeout; after B1.1, the
+  canonical two-worker run passed 14/14 files and 234/234 assertions with exit 0;
+- the initial 320 CSS px raw JSON overflow came from existing raw `<pre>`
+  containment, not Review parsing/runtime. Minimal `min-width: 0` containment on
+  `.result-panel`, `.split-content`, and its section children fixed it. Review
+  and all raw tabs passed at 320/390/640 CSS px, including long text and malformed
+  safe fallback, without page overflow, clipping, overlap, or control loss;
+- Ruff format/lint, mypy over 37 files, 318 pytest tests, typecheck, the full
+  frontend suite, build, static audit, Hades/Trails/real Custom upload and run,
+  metadata save, Project Records, Manual Intake handoff, fallback/download,
+  keyboard/focus, clean console, and expected/zero-extra network checks passed.
+  Real Chrome 200% was not independently verified and was non-blocking; and
+- no dependency, backend/API/schema/report/export/persistence/provider/analyzer/
+  evidence/storage/retention/PR/tag/Release change occurred. Exactly nine local
+  API operations, schema `3c.3`, deterministic mock default, OpenAI competitor-
+  summary-only scope, and current-run `cmp-*` / `fb-*` accepted evidence remain.
+
 ### Phase 5B-B1.1 — Windows Vitest Worker Contract Recalibration pushed status
 
 Phase 5B-B1.1 is complete, fast-forward merged, and first-pushed.
@@ -84,12 +120,13 @@ Phase 5B-B1.1 is complete, fast-forward merged, and first-pushed.
 - Ruff, mypy, pytest, and browser acceptance were intentionally omitted—not
   passed—because this implementation changes only contributor/environment
   verification governance; and
-- B1 product work remains uncommitted as 12 modified and five untracked files,
-  awaiting restoration to this pushed baseline and the canonical two-worker
-  verification. No test, dependency declaration, Vitest config, production
-  behavior, API, schema, export, persistence, tag, or GitHub Release changed.
-  This compact correction changes only `PROJECT_HANDOFF.md` and
-  `docs/history/milestone_history.md`; its own final pushed SHA is resolved from
+- B1 product work was deliberately left uncommitted during this hardening slice,
+  then restored onto its pushed status baseline with all seven production-file
+  hashes unchanged before separate canonical two-worker verification and the B1
+  commit. B1.1 itself changed no test, dependency declaration, Vitest config,
+  production behavior, API, schema, export, persistence, tag, or GitHub Release.
+  Its compact correction changed only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own final pushed SHA was resolved from
   GitHub rather than recorded recursively here.
 
 ### Maintenance — Browser Zoom, Reflow, and Responsive Acceptance Governance pushed status
@@ -1402,12 +1439,12 @@ pushed. A4 adds volatile visible-card selection and confirmed atomic review-stat
 actions while keeping candidate-array, readiness, serialization, handoff,
 backend, evidence, storage, and retention contracts unchanged.
 
-Phase 5B-B1.1 is complete and pushed. Phase 5B-B1 — Structured Result Review
-Core is explicitly approved but remains uncommitted pending restoration and
-canonical two-worker verification. No Phase 4C-C17, Phase 5A-A3C, or adjacent
-capability beyond that approved slice is currently approved. Deferred
-capabilities are not permanently excluded; each still requires a concrete user
-problem, a bounded slice, and explicit approval.
+Phase 5B-B1.1 and Phase 5B-B1 — Structured Result Review Core are complete and
+pushed. B1 adds the shared strict structured Review and safe fallback while
+retaining raw tabs, current-response downloads, and all backend contracts. No
+Phase 4C-C17, Phase 5A-A3C, or adjacent capability beyond the completed slice is
+currently approved. Deferred capabilities are not permanently excluded; each
+still requires a concrete user problem, a bounded slice, and explicit approval.
 The Codex Environment Manual Action Root Resolution Hardening issue was not
 implemented by A3B and still requires a separately approved
 configuration/governance slice. A4 grants no competitor file import,
