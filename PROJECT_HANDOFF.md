@@ -23,9 +23,12 @@ Material v0.7 preparation implementation:
 Phase 5A-A4 test-only prerequisite:
 `fbb04010ceb7562cb2fc39b25b995da968ba001c` (`test: stabilize frontend full-suite timing`)
 
+Current pushed `main` after the Phase 5B-B2 implementation push:
+`bf3a012efbae265b2a2c7e6143b56183cdcdc248` (`feat: add structured review evidence trace navigation`)
+
 Last runtime implementation:
-`ee79f886dc6a6876ec7c4305f883bf3d77d6e6a8` (Phase 5B-B1 — Structured
-Result Review Core)
+`bf3a012efbae265b2a2c7e6143b56183cdcdc248` (Phase 5B-B2 — Structured Review
+Evidence Trace Navigation)
 
 ### Current v0.7 Release authority
 
@@ -56,6 +59,49 @@ Windows verification, Git, documentation-review, and GitHub-first Project
 Sources policy. Use
 [docs/history/milestone_history.md](docs/history/milestone_history.md) for
 completed milestones and original MVP planning history.
+
+### Phase 5B-B2 — Structured Review Evidence Trace Navigation pushed status
+
+Phase 5B-B2 is complete, fast-forward merged, and first-pushed.
+
+- implementation `bf3a012efbae265b2a2c7e6143b56183cdcdc248`
+  (`feat: add structured review evidence trace navigation`) has sole parent
+  `f8fc0e2b33464a633b9f5ee61fd26616291c2621`. GitHub read-back confirmed exactly
+  the 14 approved frontend, test, style, and supporting documentation files;
+- semantic evidence-ID buttons resolve one inline inspector only from normalized
+  current-response competitors and player feedback. Enter, Space, reference
+  switching, Close, and focus return are supported. Missing, duplicate, or
+  malformed detail fails closed only for that ID; the other Review sections, raw
+  tabs, and current-response downloads remain available;
+- evidence interaction adds no request, navigation, persistence, scoring, source
+  validation, or analysis. Pending/failed reruns and metadata save preserve the
+  prior inspector; a new completed response, reset, or confirmed context handoff
+  clears it;
+- Ruff format/lint, mypy over 37 files, 318 pytest tests, frontend typecheck, 106
+  focused tests, the canonical two-worker 14-file / 246-test suite, and production
+  build passed. The existing >500 kB bundle advisory remains non-blocking;
+- browser acceptance covered Hades, Trails, Custom Analysis, Project Records,
+  Manual Intake handoff, malformed/unresolved fail-closed behavior, keyboard and
+  focus behavior, clean console, zero evidence-interaction network requests, and
+  deterministic 320/390/640 CSS px reflow. Real Chrome 200% zoom was not
+  independently verified because the available automation surface could not
+  observe browser chrome. Deterministic reflow, keyboard, focus, interaction,
+  console, and network acceptance were completed instead. Chrome file chooser API
+  upload was exercised, but the native Windows picker was not. Download buttons
+  were triggered, but the browser download event, native download, and Save As
+  were not verified; Blob contents, fixed names, and object URL revocation are
+  covered by unit tests;
+- README now records the canonical Windows two-worker command without making it a
+  product or cross-platform Vitest contract, and the B1.1 ledger wording now
+  records B1's later independent verification, commit, merge, and push without
+  rewriting B1.1 history; and
+- schema `3c.3`, deterministic mock default, optional OpenAI competitor-summary-
+  only scope, deterministic analyzers, accepted-evidence semantics,
+  `evidence_audit`, `source_register`, exactly nine local API operations,
+  metadata-only persistence, and no-raw-input/generated-snapshot/browser-storage
+  boundaries remain unchanged. No dependency, backend/API, report/export,
+  provider, analyzer, storage, retention, Streamlit, PR, tag, or GitHub Release
+  change occurred.
 
 ### Phase 5B-B1 — Structured Result Review Core pushed status
 
@@ -1439,18 +1485,21 @@ pushed. A4 adds volatile visible-card selection and confirmed atomic review-stat
 actions while keeping candidate-array, readiness, serialization, handoff,
 backend, evidence, storage, and retention contracts unchanged.
 
-Phase 5B-B1.1 and Phase 5B-B1 — Structured Result Review Core are complete and
-pushed. B1 adds the shared strict structured Review and safe fallback while
-retaining raw tabs, current-response downloads, and all backend contracts. No
-Phase 4C-C17, Phase 5A-A3C, or adjacent capability beyond the completed slice is
-currently approved. Deferred capabilities are not permanently excluded; each
-still requires a concrete user problem, a bounded slice, and explicit approval.
-The Codex Environment Manual Action Root Resolution Hardening issue was not
-implemented by A3B and still requires a separately approved
-configuration/governance slice. A4 grants no competitor file import,
-search/sort, candidate persistence, browser or backend storage, connector/
-crawler, API, schema, provider, analyzer, evidence, or decision-workflow
-authority.
+Phase 5B-B1.1, Phase 5B-B1 — Structured Result Review Core, and Phase 5B-B2 —
+Structured Review Evidence Trace Navigation are complete and pushed. B1 adds the
+shared strict structured Review and safe fallback while retaining raw tabs,
+current-response downloads, and all backend contracts. B2 adds local normalized
+current-response evidence trace navigation with one inline fail-closed inspector
+without changing accepted-evidence semantics or backend contracts. No Phase
+4C-C17, Phase 5A-A3C, Phase 5B-B3, or adjacent capability beyond the completed
+slices is currently approved; the next slice remains unapproved. Deferred
+capabilities are not permanently excluded; each still requires a concrete user
+problem, a bounded slice, and explicit approval. The Codex Environment Manual
+Action Root Resolution Hardening issue was not implemented by A3B and still
+requires a separately approved configuration/governance slice. A4 and B2 grant
+no competitor file import, search/sort, candidate persistence, browser or backend
+storage, connector/crawler, API, schema, provider, analyzer, accepted-evidence,
+or decision-workflow authority.
 
 ### Delivery-surface strategy
 
