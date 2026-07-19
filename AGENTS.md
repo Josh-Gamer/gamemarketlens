@@ -348,19 +348,31 @@ Frontend verification:
 ```powershell
 cd frontend
 npm run typecheck
-npm test -- --run --maxWorkers=2
+npm test -- --run --maxWorkers=1
 npm run build
 ```
 
 On Windows, run the full default-parallel frontend suite with
-`--maxWorkers=2`. The current expanded 14-file / 234-test full suite produced
-one identical child-process `onTaskUpdate` RPC timeout with three workers after
-producing it twice with four workers, while two workers completed twice with
-exit 0. This recalibrated Windows full-suite verification execution contract
-preserves the default pool, file parallelism, assertions, retry and timeout
-behavior, and test semantics. It is not a product runtime or cross-platform
-Vitest configuration. Focused test commands remain slice-specific and are not
-automatically constrained to two workers unless they run the full suite.
+`--maxWorkers=1`. The original two-worker contract was based on the expanded
+14-file / 234-test B1 suite. A later React Custom maintenance exact tree
+completed 14/14 files and 247/247 assertions twice under direct-console
+canonical execution but exited 1 both times with the identical child-process
+`onTaskUpdate` RPC timeout. The B2.1 263-test exact tree also passed the
+two-worker command twice with exit 0, so the failure remains intermittent and
+timing-sensitive rather than a simple suite-size threshold. The upstream
+60-second `onTaskUpdate` Worker/RPC mechanism substantially matches the local
+symptom, but the precise local trigger was not fully isolated.
+
+With one worker, the maintenance exact tree passed three times and the B2.1
+exact tree passed twice, all with exit 0 and no worker/RPC error. The read-only
+lifecycle audit did not confirm a repository-local test defect, and the passing
+threads-pool diagnostic does not become the contract. One worker is therefore
+the current minimum, highest-confidence stable cap. This Windows full-suite
+verification execution contract preserves the default pool, file parallelism,
+assertions, retry and timeout behavior, and test semantics. It is not a product
+runtime or cross-platform Vitest configuration. Focused test commands remain
+slice-specific and are not automatically constrained to one worker unless they
+run the full suite.
 
 Required Vite server or manual browser smoke must also run directly in the
 approved widened context.

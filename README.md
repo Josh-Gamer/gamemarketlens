@@ -347,13 +347,13 @@ Normal development:
 npm run dev
 ```
 
-Verification (the canonical Windows full suite uses two workers; this is a
+Verification (the canonical Windows full suite uses one worker; this is a
 Windows execution contract, not a product runtime or cross-platform Vitest
 configuration):
 
 ```powershell
 npm run typecheck
-npm test -- --run --maxWorkers=2
+npm test -- --run --maxWorkers=1
 npm run build
 ```
 
