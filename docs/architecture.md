@@ -97,22 +97,29 @@ requires exact keys inside consumed objects and items, accepts unconsumed top-
 level fields, creates a new view model without mutation, and fails closed to a
 safe unavailable state. The Review renders snapshot, scope/dataset, competitor
 summary, feedback themes, grouped opportunities/risks, and recommendation
-candidates in fixed order; it does not resolve citations, sort, score, parse
-Markdown, or create new workflow state. Examples and each successful Custom run
-select Review, while pending/failed Custom reruns and metadata-save states retain
-the prior completed result and active tab. Raw tabs and current-response downloads
-remain unchanged. The structured Review does not reproduce the report's competitor
-matrix; the complete matrix and report limitation wording remain in raw Markdown.
-Streamlit and CLI result presentation are unchanged, the local FastAPI wrapper
-still exposes exactly nine operations, and current-response downloads do not add
-generated Markdown/JSON snapshot retention.
+candidates in fixed order; it does not resolve citations, sort, score, or parse
+Markdown. Phase 5B-B2 derives an immutable per-result evidence-detail index only
+from `normalized_inputs.competitors` and `normalized_inputs.player_feedback`;
+`evidence_audit` and `source_register` are never detail authorities. Semantic
+buttons open one inline inspector owned locally by `StructuredResultReview`, with
+no request, navigation, persistence, or analysis. A missing, duplicate, or
+malformed detail fails closed only for that ID, while the remaining Review stays
+available. Examples and each successful Custom run select Review; pending/failed
+Custom reruns and metadata-save states retain the prior result, active tab, and
+open inspector, while a new completed response, reset, or confirmed context
+handoff clears it. Raw tabs and current-response downloads remain unchanged. The
+structured Review does not reproduce the report's competitor matrix; the complete
+matrix and report limitation wording remain in raw Markdown. Streamlit and CLI
+result presentation are unchanged, the local FastAPI wrapper still exposes
+exactly nine operations, and current-response downloads do not add generated
+Markdown/JSON snapshot retention.
 
 All project-authored visual overrides remain in external global CSS or CSS
 Modules: there is no `sx`, `styled()`, inline style prop, generated-class
 selector, or theme `styleOverrides`. Unmigrated Custom, Project Records, and raw
-result-view surfaces remain scoped legacy CSS islands. Phase 5B-B1 changes no API,
-schema, report/export, storage, provider, analyzer, evidence, or persistence
-contract.
+result-view surfaces remain scoped legacy CSS islands. Phases 5B-B1 and 5B-B2
+change no API, schema, report/export, storage, provider, analyzer, accepted-
+evidence, or persistence contract.
 
 Manual Intake owns volatile competitor/feedback candidate forms, human-selected
 review states, and analyst-only notes. The Phase 5A-A2 pure competitor parser

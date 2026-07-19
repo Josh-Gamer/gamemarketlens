@@ -137,6 +137,9 @@ current React workspace supports:
   with Review as the success default for Examples and Custom Analysis;
 - a fail-closed structured Review over the consumed public JSON schema `3c.3`
   subset, with raw views and current-response-only downloads kept available;
+- semantic evidence-ID controls that open one inline detail inspector from
+  `normalized_inputs` current-run evidence only, with no network request and no
+  validation, credibility, ranking, or freshness claim;
 - an explicit completed-run action that saves one new metadata-only record;
 - Project Records refresh, empty/root-error states, metadata-only list/show;
 - display-safe context, reference labels, run metadata, and C5 review metadata;
@@ -153,7 +156,9 @@ review/handoff controls. Phase 5A-A4 keeps that ownership in the workspace while
 adding controlled card checkboxes, a selected-action panel, fail-closed Approved
 validation, and explicit cancel/confirm focus recovery. Repository-authored
 visuals remain in external CSS Modules. Phase 5B-B1 adds the shared structured
-Review surface with strict consumed-subset parsing and safe fallback; remaining
+Review surface with strict consumed-subset parsing and safe fallback. Phase
+5B-B2 makes its evidence IDs semantic controls and resolves inline detail only
+from normalized current-run evidence, failing closed per unresolved ID. Remaining
 Custom, Project Records, and raw result-view presentation stays in its existing
 scoped external CSS. These slices add no endpoint, schema, storage, provider,
 analyzer, evidence, persistence, or report/export-contract change.
@@ -342,11 +347,13 @@ Normal development:
 npm run dev
 ```
 
-Verification:
+Verification (the canonical Windows full suite uses two workers; this is a
+Windows execution contract, not a product runtime or cross-platform Vitest
+configuration):
 
 ```powershell
 npm run typecheck
-npm test -- --run
+npm test -- --run --maxWorkers=2
 npm run build
 ```
 

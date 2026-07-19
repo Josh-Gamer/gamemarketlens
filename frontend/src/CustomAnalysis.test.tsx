@@ -340,13 +340,18 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(textButton("Run analysis")).toBeEnabled();
   });
 
-  it("preserves a completed result during edits and clears it on reset", async () => {
+  it("preserves a completed result during edits and clears its inspector on reset", async () => {
     installFetch(); render(<App />); await completeCustomRun();
+    fireEvent.click(screen.getByRole("tab", { name: "Review" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
+    expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
     const title = screen.getByLabelText("Title");
     fireEvent.change(title, { target: { value: "New draft" } });
     expect(screen.getByRole("heading", { name: "Custom test" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
     fireEvent.click(textButton("Start new analysis"));
     expect(title).toHaveValue("");
+    expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
     expect(screen.queryByText("SERVER_RETURNED_SENTINEL")).not.toBeInTheDocument();
   });
 
@@ -381,16 +386,56 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.queryByText(/SERVER_RETURNED_SENTINEL/)).not.toBeInTheDocument();
   });
 
-  it("saves one frozen metadata capture and blocks destructive races while pending", async () => {
+  it("keeps the old inspector during a pending rerun and clears it for the next completed response", async () => {
+    const pending = deferred<Response>();
+    let runCalls = 0;
+    const secondRun: CustomRunData = {
+      ...runData,
+      rendered_markdown: "# Custom completed again\n\nSECOND_INSPECTOR_RUN",
+      json_export: structuredResultJson()
+    };
+    installFetch(undefined, undefined, { run: async () => {
+      runCalls += 1;
+      return runCalls === 1
+        ? response({ data: runData, warnings: [], errors: [] })
+        : pending.promise;
+    }});
+    render(<App />);
+    await completeCustomRun();
+    fireEvent.click(screen.getByRole("tab", { name: "Review" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
+    expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
+
+    fireEvent.click(textButton("Run analysis"));
+    expect(await screen.findByText("Preview: current. Run: running.")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
+
+    await act(async () => {
+      pending.resolve(response({ data: secondRun, warnings: [], errors: [] }));
+    });
+    await expectReviewSelected();
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument());
+    for (const button of screen.getAllByRole("button", { name: /View evidence/ })) {
+      expect(button).toHaveAttribute("aria-expanded", "false");
+    }
+  });
+
+  it("still saves one frozen metadata capture and blocks destructive races while pending", async () => {
     const pending = deferred<Response>(); const bodies: string[] = [];
     installFetch(undefined, undefined, { save: async (init) => {
       bodies.push(String(init.body)); return pending.promise;
     }});
     render(<App />); await completeCustomRun();
+    fireEvent.click(screen.getByRole("tab", { name: "Review" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
+    expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Later draft title" } });
     expect(screen.getByText(/display-safe input labels, input-review facts/)).toBeInTheDocument();
     const saveButton = textButton("Save metadata record");
     fireEvent.click(saveButton); fireEvent.click(saveButton);
+    expect(screen.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
     expect(await screen.findByText("Metadata save in progress. Editing, reset, and saved-context replacement are temporarily unavailable.")).toBeInTheDocument();
     expect(screen.getByLabelText("Title")).toBeDisabled();
     expect(textButton("Start new analysis")).toBeDisabled();
@@ -417,9 +462,11 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByText("Generated outputs not retained.")).toBeInTheDocument();
     expect(screen.getByText("Refresh Project Records to inspect this record.")).toBeInTheDocument();
     expect(textButton("Metadata saved")).toBeDisabled();
-    expect(screen.getByRole("tab", { name: "Markdown" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
     expect(textButton("Download JSON")).toBeEnabled();
+    fireEvent.click(screen.getByRole("tab", { name: "Markdown" }));
+    expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
 
     const body = JSON.parse(bodies[0]) as Record<string, unknown>;
     expect(Object.keys(body)).toEqual([
@@ -451,13 +498,17 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
       });
     }});
     render(<App />); await completeCustomRun();
+    fireEvent.click(screen.getByRole("tab", { name: "Review" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "View evidence fb-222222222222" })[0]);
     fireEvent.click(textButton("Save metadata record"));
     expect(await screen.findByText("This completed-run capture conflicts with saved metadata.")).toBeInTheDocument();
     expect(screen.getByText(/completed result and downloads remain available/)).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Markdown" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
     expect(textButton("Download Markdown")).toBeEnabled();
     expect(screen.getByLabelText("Title")).toBeEnabled();
+    fireEvent.click(screen.getByRole("tab", { name: "Markdown" }));
+    expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
     fireEvent.click(textButton("Retry metadata save"));
     expect(await screen.findByText(/project-retry/)).toBeInTheDocument();
     expect(bodies).toHaveLength(2);
@@ -882,11 +933,15 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     fireEvent.click(screen.getByRole("button", { name: "Review inputs" })); await screen.findByText("Current preview");
     fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
     await openMarkdownAndFind(/SERVER_RETURNED_SENTINEL/);
+    fireEvent.click(screen.getByRole("tab", { name: "Review" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
     fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
     const runAlert = await screen.findByRole("alert");
     expect(runAlert).toHaveTextContent("Old run title error.");
     expect(screen.getByText("Completed warning.")).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Markdown" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Markdown" }));
     expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Revised draft" } });
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -920,6 +975,13 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     fireEvent.click(screen.getByRole("button", { name: "Review inputs" })); await screen.findByText("Current preview");
     fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
     await openMarkdownAndFind(/SERVER_RETURNED_SENTINEL/);
+    const requestCountBeforeReviewInteraction = fetchMock.mock.calls.length;
+    fireEvent.click(screen.getByRole("tab", { name: "Review" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "View evidence fb-222222222222" })[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("tab", { name: "JSON" }));
+    expect(fetchMock).toHaveBeenCalledTimes(requestCountBeforeReviewInteraction);
 
     expect(fileReader).not.toHaveBeenCalled(); expect(text).not.toHaveBeenCalled(); expect(arrayBuffer).not.toHaveBeenCalled();
     expect(storageGet).not.toHaveBeenCalled(); expect(storageSet).not.toHaveBeenCalled(); expect(indexedOpen).not.toHaveBeenCalled();
@@ -965,9 +1027,14 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     fireEvent.click(textButton("Run analysis"));
     await openMarkdownAndFind(/SERVER_RETURNED_SENTINEL/);
     expect(textButton("Download Markdown")).toBeInTheDocument();
+    fireEvent.click(tabButton("Review"));
+    fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
+    expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Evidence detail" })).toHaveFocus());
 
     await openProject();
     const handoffButton = textButton("Use context in Custom Analysis");
+    handoffButton.focus();
     fireEvent.click(handoffButton);
     const dialog = screen.getByRole("alertdialog");
     expect(dialog).toHaveTextContent("Clear selected files, preview state, completed results, and current-response downloads.");
@@ -980,7 +1047,8 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByLabelText("Title")).toHaveValue("Custom test");
     expect(competitorInput.files).toHaveLength(1); expect(feedbackInput.files).toHaveLength(1);
     expect(screen.getByText("Current preview")).toBeInTheDocument();
-    expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Custom test" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
 
     await openProject();
     fireEvent.click(textButton("Use context in Custom Analysis"));
@@ -996,6 +1064,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(textButton("Run analysis")).toBeDisabled();
     expect(screen.queryByText("Current preview")).not.toBeInTheDocument();
     expect(screen.queryByText(/SERVER_RETURNED_SENTINEL/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
     expect(screen.queryByText("Download Markdown", { selector: "button" })).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/not-copied|storage_internal_reference|BROWSER_RAW_SENTINEL/);
 

@@ -36,10 +36,14 @@ inclusion; only backend normalization creates accepted evidence.
 Completed Hades, Trails, and Custom results now open on a shared structured
 Review before the unchanged Markdown, JSON, Trace, Audit, and Sources raw tabs.
 The Review presents the decision-relevant consumed schema `3c.3` subset in fixed
-order, labels supplied scope and analysis/inference, and shows evidence IDs as
-non-interactive trace labels. Strict parsing fails closed without hiding raw
-views or current-response downloads; it performs no analysis, citation
-resolution, scoring, sorting, Markdown parsing, or persistence.
+order and labels supplied scope and analysis/inference. Evidence IDs are semantic
+controls: an analyst can inspect one exact normalized current-run competitor or
+feedback record inline, switch references, and close back to the trigger without
+leaving the decision card. Missing, duplicate, or malformed detail fails closed
+for that ID without hiding the other Review sections, raw views, or downloads.
+The inspector performs no request, analysis, citation resolution, validation,
+credibility scoring, ranking, freshness assessment, Markdown parsing, or
+persistence.
 
 After a successful Custom run, React can save one metadata-only Project Record
 and reuse its display-safe title/context in a reset draft. It does not restore
@@ -66,9 +70,10 @@ it for symmetric competitor/feedback batch panels; Phase 5A-A3A migrates
 candidate cards; and Phase 5A-A3B migrates the Manual Intake workspace chrome
 and review controls. Phase 5A-A4 adds visible-only card selection and confirmed
 atomic review-state actions while preserving the same process-memory boundary.
-Phase 5B-B1 adds the strict shared structured-result Review core while leaving
-raw result views, downloads, and all backend contracts unchanged. Visual
-overrides stay in external CSS Modules. None approves a full redesign
+Phase 5B-B1 adds the strict shared structured-result Review core; Phase 5B-B2
+adds local normalized-evidence trace navigation while leaving raw result views,
+downloads, and all backend contracts unchanged. Visual overrides stay in
+external CSS Modules. None approves a full redesign
 or adjacent backend capability. This role split still does not
 require automatic cross-surface feature parity. Codex
 accelerated implementation, while product scope, architecture constraints,

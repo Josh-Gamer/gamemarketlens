@@ -10,7 +10,7 @@ body {
   background: var(--gmi-color-canvas);
   color: var(--gmi-color-ink);
   margin: 0;
-  min-width: 320px;
+  min-width: 0;
 }
 
 body,

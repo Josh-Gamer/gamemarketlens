@@ -26,6 +26,31 @@ export interface ScopeAndDatasetReview {
   gameSourceLabel: string;
 }
 
+export interface CompetitorEvidenceReview {
+  kind: "competitor";
+  evidenceId: EvidenceId;
+  name: string;
+  genre: string;
+  platforms: string[];
+  positioning: string;
+  differentiators: string[];
+  sourceLabel: string;
+  sourceUrl: string;
+  sourceType: string | null;
+}
+
+export interface FeedbackEvidenceReview {
+  kind: "feedback";
+  evidenceId: EvidenceId;
+  text: string;
+  sourceLabel: string;
+  sourceUrl: string | null;
+  sourceType: string | null;
+}
+
+export type EvidenceReview = CompetitorEvidenceReview | FeedbackEvidenceReview;
+export type EvidenceReviewIndex = Readonly<Record<EvidenceId, EvidenceReview | null>>;
+
 export interface CompetitorSummaryClaimReview {
   text: string;
   evidenceIds: EvidenceId[];
@@ -76,6 +101,7 @@ export interface StructuredResultReviewModel {
   opportunities: OpportunityRiskReviewItem[];
   risks: OpportunityRiskReviewItem[];
   recommendationCandidates: RecommendationCandidateReview[];
+  evidenceById: EvidenceReviewIndex;
 }
 
 export type StructuredResultReviewParseResult =
@@ -170,45 +196,108 @@ function parseGame(value: unknown): Omit<ScopeAndDatasetReview, "competitorCount
   return { projectName, genre, platforms, targetMarket, audience, businessQuestion, gameSourceLabel };
 }
 
-function validNormalizedCompetitor(value: unknown): boolean {
+function parseNormalizedCompetitor(value: unknown): CompetitorEvidenceReview | null {
   const record = exactRecord(value, [
     "name", "genre", "platforms", "positioning", "differentiators", "source_label",
     "source_url", "source_type", "evidence_id"
   ]);
-  if (!record) return false;
-  return nonEmptyString(record.name) !== null &&
-    nonEmptyString(record.genre) !== null &&
-    nonEmptyStringArray(record.platforms) !== null &&
-    nonEmptyString(record.positioning) !== null &&
-    nonEmptyStringArray(record.differentiators) !== null &&
-    nonEmptyString(record.source_label) !== null &&
-    httpUrl(record.source_url) !== null &&
-    optionalNonEmptyString(record.source_type) !== undefined &&
-    typeof record.evidence_id === "string" && /^cmp-[0-9a-f]{12}$/.test(record.evidence_id);
+  if (!record) return null;
+  const name = nonEmptyString(record.name);
+  const genre = nonEmptyString(record.genre);
+  const platforms = nonEmptyStringArray(record.platforms);
+  const positioning = nonEmptyString(record.positioning);
+  const differentiators = nonEmptyStringArray(record.differentiators);
+  const sourceLabel = nonEmptyString(record.source_label);
+  const sourceUrl = httpUrl(record.source_url);
+  const sourceType = optionalNonEmptyString(record.source_type);
+  const evidenceId = typeof record.evidence_id === "string" && /^cmp-[0-9a-f]{12}$/.test(record.evidence_id)
+    ? record.evidence_id
+    : null;
+  if (!name || !genre || !platforms || !positioning || !differentiators || !sourceLabel ||
+      !sourceUrl || sourceType === undefined || !evidenceId) return null;
+  return {
+    kind: "competitor",
+    evidenceId,
+    name,
+    genre,
+    platforms,
+    positioning,
+    differentiators,
+    sourceLabel,
+    sourceUrl,
+    sourceType
+  };
 }
 
-function validNormalizedFeedback(value: unknown): boolean {
+function parseNormalizedFeedback(value: unknown): FeedbackEvidenceReview | null {
   const record = exactRecord(value, ["text", "source_label", "source_url", "source_type", "evidence_id"]);
-  if (!record) return false;
-  const sourceUrlIsValid = record.source_url === null || httpUrl(record.source_url) !== null;
-  return nonEmptyString(record.text) !== null &&
-    nonEmptyString(record.source_label) !== null &&
-    sourceUrlIsValid &&
-    optionalNonEmptyString(record.source_type) !== undefined &&
-    typeof record.evidence_id === "string" && /^fb-[0-9a-f]{12}$/.test(record.evidence_id);
+  if (!record) return null;
+  const text = nonEmptyString(record.text);
+  const sourceLabel = nonEmptyString(record.source_label);
+  const sourceUrl = record.source_url === null ? null : httpUrl(record.source_url);
+  const sourceType = optionalNonEmptyString(record.source_type);
+  const evidenceId = typeof record.evidence_id === "string" && /^fb-[0-9a-f]{12}$/.test(record.evidence_id)
+    ? record.evidence_id
+    : null;
+  if (!text || !sourceLabel || (record.source_url !== null && sourceUrl === null) ||
+      sourceType === undefined || !evidenceId) return null;
+  return { kind: "feedback", evidenceId, text, sourceLabel, sourceUrl, sourceType };
 }
 
-function parseScope(value: unknown): ScopeAndDatasetReview | null {
+function cloneEvidenceReview(evidence: EvidenceReview): EvidenceReview {
+  if (evidence.kind === "competitor") {
+    return {
+      ...evidence,
+      platforms: [...evidence.platforms],
+      differentiators: [...evidence.differentiators]
+    };
+  }
+  return { ...evidence };
+}
+
+export function buildEvidenceReviewIndex(evidence: readonly EvidenceReview[]): EvidenceReviewIndex {
+  const index: Record<EvidenceId, EvidenceReview | null> = {};
+  for (const item of evidence) {
+    const copy = cloneEvidenceReview(item);
+    index[copy.evidenceId] = Object.prototype.hasOwnProperty.call(index, copy.evidenceId) ? null : copy;
+  }
+  return index;
+}
+
+export function lookupEvidenceReview(index: EvidenceReviewIndex, evidenceId: EvidenceId): EvidenceReview | null {
+  if (!EVIDENCE_ID_PATTERN.test(evidenceId) ||
+      !Object.prototype.hasOwnProperty.call(index, evidenceId)) return null;
+  return index[evidenceId];
+}
+
+function parseNormalizedInputs(value: unknown): {
+  scope: ScopeAndDatasetReview;
+  evidenceById: EvidenceReviewIndex;
+} | null {
   const record = exactRecord(value, ["game", "competitors", "player_feedback"]);
   if (!record || !Array.isArray(record.competitors) || record.competitors.length === 0 ||
       !Array.isArray(record.player_feedback) || record.player_feedback.length === 0) return null;
   const game = parseGame(record.game);
-  if (!game || !record.competitors.every(validNormalizedCompetitor) ||
-      !record.player_feedback.every(validNormalizedFeedback)) return null;
+  if (!game) return null;
+  const competitors: CompetitorEvidenceReview[] = [];
+  for (const value of record.competitors) {
+    const competitor = parseNormalizedCompetitor(value);
+    if (!competitor) return null;
+    competitors.push(competitor);
+  }
+  const feedback: FeedbackEvidenceReview[] = [];
+  for (const value of record.player_feedback) {
+    const item = parseNormalizedFeedback(value);
+    if (!item) return null;
+    feedback.push(item);
+  }
   return {
-    ...game,
-    competitorCount: record.competitors.length,
-    feedbackCount: record.player_feedback.length
+    scope: {
+      ...game,
+      competitorCount: competitors.length,
+      feedbackCount: feedback.length
+    },
+    evidenceById: buildEvidenceReviewIndex([...competitors, ...feedback])
   };
 }
 
@@ -327,22 +416,23 @@ function parseReview(input: unknown): StructuredResultReviewModel | null {
   if (typeof input !== "object" || input === null || Array.isArray(input)) return null;
   const record = input as UnknownRecord;
   if (record.schema_version !== "3c.3") return null;
-  const scope = parseScope(record.normalized_inputs);
+  const normalizedInputs = parseNormalizedInputs(record.normalized_inputs);
   const competitorSummary = parseCompetitorSummary(record.competitor_summary);
   const playerFeedbackThemes = parseThemes(record.player_feedback_themes);
   const grouped = parseOpportunitiesAndRisks(record.opportunities_and_risks);
   const recommendationCandidates = parseRecommendations(record.recommendation_candidates);
   const executiveSnapshot = parseExecutiveSnapshot(record.executive_snapshot);
-  if (!scope || !competitorSummary || !playerFeedbackThemes || !grouped ||
+  if (!normalizedInputs || !competitorSummary || !playerFeedbackThemes || !grouped ||
       !recommendationCandidates || !executiveSnapshot) return null;
   return {
     executiveSnapshot,
-    scope,
+    scope: normalizedInputs.scope,
     competitorSummary,
     playerFeedbackThemes,
     opportunities: grouped.opportunities,
     risks: grouped.risks,
-    recommendationCandidates
+    recommendationCandidates,
+    evidenceById: normalizedInputs.evidenceById
   };
 }
 

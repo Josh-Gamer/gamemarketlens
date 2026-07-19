@@ -1,5 +1,5 @@
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
 import { StructuredResultReview } from "./StructuredResultReview";
 import type { JsonObject } from "./types";
@@ -154,7 +154,15 @@ describe("StructuredResultReview", () => {
     expect(screen.getAllByText("fb-222222222222").length).toBeGreaterThan(0);
     expect(screen.getByText(/complete report limitation wording remains available in the raw Markdown view/i)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /cmp-|fb-/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /cmp-|fb-/ })).not.toBeInTheDocument();
+    const evidenceButtons = screen.getAllByRole("button", { name: /View evidence (cmp|fb)-/ });
+    expect(evidenceButtons.length).toBeGreaterThan(6);
+    for (const button of evidenceButtons) {
+      expect(button).toHaveAttribute("aria-expanded", "false");
+      expect(button).toHaveAttribute("aria-controls", "structured-test-evidence-inspector");
+      expect(button.id).toMatch(/^structured-test-.+-evidence-[0-9]+$/);
+    }
+    expect(new Set(evidenceButtons.map((button) => button.id)).size).toBe(evidenceButtons.length);
+    expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
   });
 
   it("renders independent empty states without hiding populated sibling sections", () => {
@@ -178,16 +186,128 @@ describe("StructuredResultReview", () => {
     expect(screen.getByText("No recommendation candidates were returned for this completed result.")).toBeInTheDocument();
   });
 
-  it("renders HTML-like and long strings only as visible text without interactive evidence behavior", () => {
+  it("opens exact competitor and feedback detail, switches one inspector, and returns focus on Close", async () => {
+    renderReview();
+    const competitorTrigger = screen.getAllByRole("button", {
+      name: "View evidence cmp-111111111111"
+    })[0];
+    competitorTrigger.focus();
+    fireEvent.click(competitorTrigger);
+
+    let inspector = screen.getByRole("region", { name: "Evidence detail" });
+    await waitFor(() => expect(within(inspector).getByRole("heading", { name: "Evidence detail" })).toHaveFocus());
+    expect(competitorTrigger).toHaveAttribute("aria-expanded", "true");
+    for (const value of [
+      "cmp-111111111111", "Rival One", "Action roguelike", "PC", "Fast repeat runs",
+      "Weapon variety", "Competitor source one", "https://example.com/rival-one", "official page"
+    ]) expect(within(inspector).getByText(value)).toBeInTheDocument();
+    expect(within(inspector).getByText(/accepted normalized current-run evidence/i)).toHaveTextContent(
+      "Source metadata is supplied metadata, not validation, credibility scoring, ranking, or freshness assessment."
+    );
+
+    const feedbackTrigger = screen.getAllByRole("button", {
+      name: "View evidence fb-222222222222"
+    })[0];
+    fireEvent.click(feedbackTrigger);
+    inspector = screen.getByRole("region", { name: "Evidence detail" });
+    await waitFor(() => expect(within(inspector).getByRole("heading", { name: "Evidence detail" })).toHaveFocus());
+    expect(screen.getAllByRole("region", { name: "Evidence detail" })).toHaveLength(1);
+    expect(competitorTrigger).toHaveAttribute("aria-expanded", "false");
+    expect(feedbackTrigger).toHaveAttribute("aria-expanded", "true");
+    expect(within(inspector).getByText("Combat variety supports another run.")).toBeInTheDocument();
+    expect(within(inspector).getByText("Feedback one")).toBeInTheDocument();
+    expect(within(inspector).getAllByText("Not supplied")).toHaveLength(2);
+
+    fireEvent.click(within(inspector).getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
+    expect(feedbackTrigger).toHaveFocus();
+    expect(feedbackTrigger).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("moves the inspector between repeated references to the same canonical evidence", () => {
+    renderReview();
+    const repeatedTriggers = screen.getAllByRole("button", {
+      name: "View evidence cmp-111111111111"
+    });
+    const firstOrigin = repeatedTriggers[0].closest("article");
+    const secondOrigin = repeatedTriggers[1].closest("article");
+    expect(firstOrigin).not.toBeNull();
+    expect(secondOrigin).not.toBeNull();
+
+    fireEvent.click(repeatedTriggers[0]);
+    expect(within(firstOrigin!).getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
+    expect(within(secondOrigin!).queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
+
+    fireEvent.click(repeatedTriggers[1]);
+    expect(within(firstOrigin!).queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
+    expect(within(secondOrigin!).getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
+    expect(screen.getAllByRole("region", { name: "Evidence detail" })).toHaveLength(1);
+  });
+
+  it("shows a local unavailable state for an unresolved ID without hiding Review sections", () => {
+    const payload = structuredResultJson();
+    ((payload.competitor_summary as MutableRecord).claims as MutableRecord[])[0].evidence_ids = [
+      "cmp-aaaaaaaaaaaa"
+    ];
+    renderReview(payload);
+    fireEvent.click(screen.getByRole("button", { name: "View evidence cmp-aaaaaaaaaaaa" }));
+
+    const inspector = screen.getByRole("region", { name: "Evidence detail" });
+    expect(within(inspector).getByText(/Evidence detail unavailable for this ID/i)).toHaveTextContent(
+      "Use the raw JSON, Audit, or Sources views for further inspection."
+    );
+    expect(screen.getByRole("heading", { name: "Executive snapshot" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Recommendation candidates" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Structured review unavailable" })).not.toBeInTheDocument();
+  });
+
+  it("closes safely when the originating trigger is no longer connected", () => {
+    renderReview();
+    const trigger = screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0];
+    fireEvent.click(trigger);
+    const inspector = screen.getByRole("region", { name: "Evidence detail" });
+    trigger.remove();
+    expect(() => fireEvent.click(within(inspector).getByRole("button", { name: "Close" }))).not.toThrow();
+    expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
+  });
+
+  it("clears an open inspector when the completed-response input changes", async () => {
+    const first = structuredResultJson();
+    const { rerender } = render(<StructuredResultReview idPrefix="structured-test" input={first} />);
+    fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
+    expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
+
+    const second = structuredResultJson();
+    (second.normalized_inputs as MutableRecord).game = {
+      ...((second.normalized_inputs as MutableRecord).game as MutableRecord),
+      name: "Replacement response"
+    };
+    rerender(<StructuredResultReview idPrefix="structured-test" input={second} />);
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument());
+    expect(screen.getByText("Replacement response")).toBeInTheDocument();
+    for (const button of screen.getAllByRole("button", { name: /View evidence/ })) {
+      expect(button).toHaveAttribute("aria-expanded", "false");
+    }
+  });
+
+  it("renders HTML-like and long evidence only as text and performs no fetch or link navigation", () => {
     const payload = structuredResultJson();
     const htmlLikeText = '<img src="x" onerror="secret()"><script>secret()</script>';
-    const longText = "Long structured review content ".repeat(400);
-    (payload.player_feedback_themes as MutableRecord[])[0].analysis = `${htmlLikeText} ${longText}`;
+    const longText = "Long normalized feedback content ".repeat(400);
+    const feedback = ((payload.normalized_inputs as MutableRecord).player_feedback as MutableRecord[])[0];
+    feedback.text = `${htmlLikeText} ${longText}`;
+    feedback.source_url = `https://example.com/${"long-path-".repeat(80)}`;
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
     const { container } = renderReview(payload);
+    fireEvent.click(screen.getAllByRole("button", { name: "View evidence fb-222222222222" })[0]);
+    const inspector = screen.getByRole("region", { name: "Evidence detail" });
 
-    expect(container).toHaveTextContent(htmlLikeText);
-    expect(container).toHaveTextContent(longText.trim());
+    expect(inspector).toHaveTextContent(htmlLikeText);
+    expect(inspector).toHaveTextContent(longText.trim());
     expect(container.querySelector("img, script")).not.toBeInTheDocument();
+    expect(within(inspector).queryByRole("link")).not.toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
     const evidenceList = screen.getAllByRole("list", { name: "Evidence IDs" })[0];
     expect(within(evidenceList).getAllByRole("listitem").length).toBeGreaterThan(0);
     expect(container.querySelector("[style]")).not.toBeInTheDocument();

@@ -1,21 +1,105 @@
 import Card from "@mui/material/Card";
-import Chip from "@mui/material/Chip";
-import { useMemo, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { StatusChip } from "./components/StatusChip";
 import {
+  lookupEvidenceReview,
   parseStructuredResultReview,
   type EvidenceId,
+  type EvidenceReview,
+  type EvidenceReviewIndex,
   type OpportunityRiskReviewItem,
   type StructuredResultReviewModel
 } from "./resultReview";
 import cardStyles from "./styles/shared/card.module.css";
 import styles from "./styles/result-review.module.css";
 
-function EvidenceLabels({ ids, label = "Evidence IDs" }: { ids: EvidenceId[]; label?: string }) {
-  return <ul aria-label={label} className={styles.chipList}>
-    {ids.map((id) => <li key={id}><Chip label={id} size="small" /></li>)}
-  </ul>;
+interface EvidenceSelection {
+  evidenceId: EvidenceId;
+  originKey: string;
+  triggerId: string;
+}
+
+interface EvidenceInteraction {
+  idPrefix: string;
+  selection: EvidenceSelection | null;
+  evidenceById: EvidenceReviewIndex;
+  openEvidence: (selection: EvidenceSelection) => void;
+  closeEvidence: () => void;
+}
+
+function OptionalText({ value }: { value: string | null }) {
+  return <>{value ?? "Not supplied"}</>;
+}
+
+function EvidenceInspector({ evidence, interaction }: {
+  evidence: EvidenceReview | null;
+  interaction: EvidenceInteraction;
+}) {
+  const inspectorId = `${interaction.idPrefix}-evidence-inspector`;
+  const headingId = `${inspectorId}-heading`;
+  return <div aria-labelledby={headingId} className={styles.inspector} id={inspectorId} role="region">
+    <div className={styles.inspectorHeading}>
+      <h5 id={headingId} tabIndex={-1}>Evidence detail</h5>
+      <button className={styles.closeButton} onClick={interaction.closeEvidence} type="button">Close</button>
+    </div>
+    {evidence ? <Metadata>
+      <MetadataItem label="Evidence ID">{evidence.evidenceId}</MetadataItem>
+      {evidence.kind === "competitor" ? <>
+        <MetadataItem label="Name">{evidence.name}</MetadataItem>
+        <MetadataItem label="Genre">{evidence.genre}</MetadataItem>
+        <MetadataItem label="Platforms"><ul className={styles.plainList}>
+          {evidence.platforms.map((platform, index) => <li key={`${platform}:${index}`}>{platform}</li>)}
+        </ul></MetadataItem>
+        <MetadataItem label="Positioning">{evidence.positioning}</MetadataItem>
+        <MetadataItem label="Differentiators"><ul className={styles.plainList}>
+          {evidence.differentiators.map((item, index) => <li key={`${item}:${index}`}>{item}</li>)}
+        </ul></MetadataItem>
+      </> : <MetadataItem label="Feedback text">{evidence.text}</MetadataItem>}
+      <MetadataItem label="Source label">{evidence.sourceLabel}</MetadataItem>
+      <MetadataItem label="Source URL"><span className={styles.sourceUrl}>
+        <OptionalText value={evidence.sourceUrl} />
+      </span></MetadataItem>
+      <MetadataItem label="Source type"><OptionalText value={evidence.sourceType} /></MetadataItem>
+    </Metadata> : <p className={styles.inspectorUnavailable}>
+      Evidence detail unavailable for this ID. Use the raw JSON, Audit, or Sources views for further inspection.
+    </p>}
+    <p className={styles.boundaryNote}>
+      This is accepted normalized current-run evidence. Source metadata is supplied metadata, not validation,
+      credibility scoring, ranking, or freshness assessment.
+    </p>
+  </div>;
+}
+
+function EvidenceLabels({ ids, interaction, originKey, label = "Evidence IDs" }: {
+  ids: EvidenceId[];
+  interaction: EvidenceInteraction;
+  originKey: string;
+  label?: string;
+}) {
+  const inspectorId = `${interaction.idPrefix}-evidence-inspector`;
+  const selectedHere = interaction.selection?.originKey === originKey;
+  const evidence = selectedHere
+    ? lookupEvidenceReview(interaction.evidenceById, interaction.selection!.evidenceId)
+    : null;
+  return <div className={styles.evidenceControls}>
+    <ul aria-label={label} className={styles.chipList}>
+      {ids.map((id, index) => {
+        const triggerId = `${interaction.idPrefix}-${originKey}-evidence-${index}`;
+        const expanded = selectedHere && interaction.selection?.triggerId === triggerId;
+        return <li key={`${id}:${index}`}><button
+          aria-controls={inspectorId}
+          aria-expanded={expanded}
+          aria-label={`View evidence ${id}`}
+          className={styles.evidenceButton}
+          id={triggerId}
+          onClick={() => interaction.openEvidence({ evidenceId: id, originKey, triggerId })}
+          type="button"
+        >{id}</button></li>;
+      })}
+    </ul>
+    {selectedHere ? <EvidenceInspector evidence={evidence} interaction={interaction} /> : null}
+  </div>;
 }
 
 function Metadata({ children }: { children: ReactNode }) {
@@ -26,9 +110,11 @@ function MetadataItem({ label, children }: { label: string; children: ReactNode 
   return <div><dt>{label}</dt><dd>{children}</dd></div>;
 }
 
-function FindingList({ items, emptyMessage }: {
+function FindingList({ items, emptyMessage, interaction, originGroup }: {
   items: OpportunityRiskReviewItem[];
   emptyMessage: string;
+  interaction: EvidenceInteraction;
+  originGroup: "opportunity" | "risk";
 }) {
   if (items.length === 0) return <p className={styles.emptyState}>{emptyMessage}</p>;
   return <ul className={styles.cardList}>
@@ -37,13 +123,18 @@ function FindingList({ items, emptyMessage }: {
         <div className={styles.cardHeading}><h5>{item.title}</h5>
           <StatusChip label={`Classification: ${item.classification}`} tone="info" /></div>
         <p>{item.analysis}</p>
-        <EvidenceLabels ids={item.evidenceIds} />
+        <EvidenceLabels ids={item.evidenceIds} interaction={interaction}
+          originKey={`${originGroup}-${index}`} />
       </Card>
     </li>)}
   </ul>;
 }
 
-function AvailableReview({ review, idPrefix }: { review: StructuredResultReviewModel; idPrefix: string }) {
+function AvailableReview({ review, idPrefix, interaction }: {
+  review: StructuredResultReviewModel;
+  idPrefix: string;
+  interaction: EvidenceInteraction;
+}) {
   return <div className={styles.review}>
     <section aria-labelledby={`${idPrefix}-snapshot`}>
       <div className={styles.sectionHeading}><h3 id={`${idPrefix}-snapshot`}>Executive snapshot</h3>
@@ -56,7 +147,8 @@ function AvailableReview({ review, idPrefix }: { review: StructuredResultReviewM
               <div className={styles.cardHeading}><h4>{item.label}</h4>
                 <StatusChip label={`Item type: ${item.itemType}`} tone="neutral" /></div>
               <p>{item.summary}</p>
-              <EvidenceLabels ids={item.evidenceIds} />
+              <EvidenceLabels ids={item.evidenceIds} interaction={interaction}
+                originKey={`snapshot-${index}`} />
             </Card>
           </li>)}
         </ol>}
@@ -93,7 +185,8 @@ function AvailableReview({ review, idPrefix }: { review: StructuredResultReviewM
           <Card className={[cardStyles.panel, styles.card].join(" ")} component="article" variant="outlined">
             <h4>Claim {index + 1}</h4>
             <p>{claim.text}</p>
-            <EvidenceLabels ids={claim.evidenceIds} />
+            <EvidenceLabels ids={claim.evidenceIds} interaction={interaction}
+              originKey={`competitor-claim-${index}`} />
           </Card>
         </li>)}
       </ul>
@@ -109,7 +202,8 @@ function AvailableReview({ review, idPrefix }: { review: StructuredResultReviewM
               <StatusChip label={`Classification: ${theme.classification}`} tone="info" />
             </div></div>
             <p>{theme.analysis}</p>
-            <EvidenceLabels ids={theme.evidenceIds} />
+            <EvidenceLabels ids={theme.evidenceIds} interaction={interaction}
+              originKey={`feedback-theme-${index}`} />
           </Card>
         </li>)}
       </ul>
@@ -120,11 +214,13 @@ function AvailableReview({ review, idPrefix }: { review: StructuredResultReviewM
       <div className={styles.findingColumns}>
         <section aria-labelledby={`${idPrefix}-opportunities`}>
           <h4 id={`${idPrefix}-opportunities`}>Opportunities</h4>
-          <FindingList emptyMessage="No opportunities were returned for this completed result." items={review.opportunities} />
+          <FindingList emptyMessage="No opportunities were returned for this completed result."
+            interaction={interaction} items={review.opportunities} originGroup="opportunity" />
         </section>
         <section aria-labelledby={`${idPrefix}-risks`}>
           <h4 id={`${idPrefix}-risks`}>Risks</h4>
-          <FindingList emptyMessage="No risks were returned for this completed result." items={review.risks} />
+          <FindingList emptyMessage="No risks were returned for this completed result."
+            interaction={interaction} items={review.risks} originGroup="risk" />
         </section>
       </div>
     </section>
@@ -147,7 +243,8 @@ function AvailableReview({ review, idPrefix }: { review: StructuredResultReviewM
                   {candidate.derivedFrom.map((item, derivedIndex) => <li key={`${item}:${derivedIndex}`}>{item}</li>)}
                 </ul></MetadataItem>
               </Metadata>
-              <EvidenceLabels ids={candidate.supportingEvidenceIds} label="Supporting evidence IDs" />
+              <EvidenceLabels ids={candidate.supportingEvidenceIds} interaction={interaction}
+                label="Supporting evidence IDs" originKey={`recommendation-${index}`} />
             </Card>
           </li>)}
         </ol>}
@@ -157,11 +254,43 @@ function AvailableReview({ review, idPrefix }: { review: StructuredResultReviewM
 
 export function StructuredResultReview({ input, idPrefix }: { input: unknown; idPrefix: string }) {
   const parsed = useMemo(() => parseStructuredResultReview(input), [input]);
+  const previousInput = useRef(input);
+  const [selection, setSelection] = useState<EvidenceSelection | null>(null);
+  const openEvidence = useCallback((nextSelection: EvidenceSelection) => {
+    setSelection(nextSelection);
+  }, []);
+  const closeEvidence = useCallback(() => {
+    const triggerId = selection?.triggerId;
+    setSelection(null);
+    if (!triggerId) return;
+    const trigger = document.getElementById(triggerId);
+    if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+  }, [selection]);
+
+  useEffect(() => {
+    if (previousInput.current === input) return;
+    previousInput.current = input;
+    setSelection(null);
+  }, [input]);
+
+  useEffect(() => {
+    if (!selection) return;
+    const heading = document.getElementById(`${idPrefix}-evidence-inspector-heading`);
+    if (heading instanceof HTMLElement && heading.isConnected && !heading.closest("[hidden]")) heading.focus();
+  }, [idPrefix, selection]);
+
   if (parsed.status === "unavailable") {
     return <section aria-labelledby={`${idPrefix}-unavailable`} className={styles.unavailable}>
       <h3 id={`${idPrefix}-unavailable`}>Structured review unavailable</h3>
       <p>The completed result is still available. Raw views and current-response downloads remain available.</p>
     </section>;
   }
-  return <AvailableReview idPrefix={idPrefix} review={parsed.review} />;
+  const interaction: EvidenceInteraction = {
+    idPrefix,
+    selection,
+    evidenceById: parsed.review.evidenceById,
+    openEvidence,
+    closeEvidence
+  };
+  return <AvailableReview idPrefix={idPrefix} interaction={interaction} review={parsed.review} />;
 }

@@ -314,6 +314,16 @@ describe("App", { timeout: 15_000 }, () => {
     ]);
     expect(resultView.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
     expect(resultView.getByRole("heading", { name: "Executive snapshot" })).toBeInTheDocument();
+    const requestCount = vi.mocked(fetch).mock.calls.length;
+    const evidenceTrigger = resultView.getAllByRole("button", {
+      name: "View evidence cmp-111111111111"
+    })[0];
+    fireEvent.click(evidenceTrigger);
+    const inspector = resultView.getByRole("region", { name: "Evidence detail" });
+    expect(within(inspector).getByText("Rival One")).toBeInTheDocument();
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(requestCount);
+    fireEvent.click(within(inspector).getByRole("button", { name: "Close" }));
+    expect(evidenceTrigger).toHaveFocus();
 
     fireEvent.click(resultView.getByRole("tab", { name: "JSON" }));
     expect(resultView.getByText(/"schema_version": "3c.3"/)).toBeInTheDocument();
@@ -370,6 +380,13 @@ describe("App", { timeout: 15_000 }, () => {
     expect(resultView.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
     expect(resultView.getByRole("heading", { name: "Executive snapshot" })).toBeInTheDocument();
     expect(resultView.queryByText(/Evidence-backed Trails summary/)).not.toBeInTheDocument();
+    const requestCount = vi.mocked(fetch).mock.calls.length;
+    fireEvent.click(resultView.getAllByRole("button", {
+      name: "View evidence fb-222222222222"
+    })[0]);
+    const inspector = await resultView.findByRole("region", { name: "Evidence detail" });
+    expect(within(inspector).getByText("Combat variety supports another run.")).toBeInTheDocument();
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(requestCount);
     fireEvent.click(resultView.getByRole("tab", { name: "Markdown" }));
     expect(resultView.getByText(/Evidence-backed Trails summary/)).toBeInTheDocument();
   });

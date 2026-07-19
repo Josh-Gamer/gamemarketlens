@@ -78,6 +78,13 @@ function DualResultHarness() {
       onTabChange={setCustomTab} warnings={[]} />
   </>;
 }
+function MalformedResultHarness() {
+  const [tab, setTab] = useState<ResultTab>("review");
+  return <CompletedResultPanel activeTab={tab} data={{ ...data, json_export: { schema_version: "3c.3" } }}
+    errors={[]} identity={{ eyebrow: "Custom analysis", title: "Malformed review",
+      markdownFilename: "custom-analysis-report.md", jsonFilename: "custom-analysis-export.json",
+      idPrefix: "malformed-result" }} onTabChange={setTab} warnings={[]} />;
+}
 describe("CompletedResultPanel downloads", () => {
   it("uses fixed filenames, current-response Blobs, and immediately revokes URLs", () => {
     const createObjectURL = vi.fn().mockReturnValueOnce("blob:markdown").mockReturnValueOnce("blob:json");
@@ -171,7 +178,43 @@ describe("CompletedResultPanel downloads", () => {
     expect(screen.getByText(/"review_marker": "retained sources"/)).toBeInTheDocument();
   });
 
-  it("keeps example and custom result IDs unique and locally associated", () => {
+  it("keeps evidence inspection inside Review without changing the six raw escape-hatch tabs", () => {
+    render(<ResultHarness />);
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs).toHaveLength(6);
+    expect(screen.queryByRole("tab", { name: "Evidence" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download Markdown" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Download JSON" })).toBeEnabled();
+
+    const trigger = screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0];
+    fireEvent.click(trigger);
+    const inspector = screen.getByRole("region", { name: "Evidence detail" });
+    expect(inspector.id).toBe("result-a11y-review-evidence-inspector");
+    expect(trigger).toHaveAttribute("aria-controls", inspector.id);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(screen.getByRole("tab", { name: "JSON" }));
+    expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
+    expect(screen.getByText(/"schema_version": "3c.3"/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Review" }));
+    expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("tab")).toHaveLength(6);
+  });
+
+  it("keeps downloads and raw tabs available when structured Review fails closed", () => {
+    render(<MalformedResultHarness />);
+    expect(screen.getByRole("heading", { name: "Structured review unavailable" })).toBeInTheDocument();
+    expect(screen.getByText(/Raw views and current-response downloads remain available/i)).toBeInTheDocument();
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Review", "Markdown", "JSON", "Trace", "Audit", "Sources"
+    ]);
+    expect(screen.getByRole("button", { name: "Download Markdown" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Download JSON" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("tab", { name: "JSON" }));
+    expect(screen.getByText(/"schema_version": "3c.3"/)).toBeInTheDocument();
+  });
+
+  it("still keeps example and custom result IDs unique and locally associated", () => {
     const { container } = render(<DualResultHarness />);
     const ids = [...container.querySelectorAll<HTMLElement>("[id]")].map((element) => element.id);
     expect(new Set(ids).size).toBe(ids.length);
