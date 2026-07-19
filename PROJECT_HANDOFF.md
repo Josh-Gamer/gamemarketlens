@@ -13,9 +13,9 @@ repository files at that SHA as the source of truth.
 Baseline used to prepare Phase 5A-A4:
 `1d6ee8b43936f2eff61e289a5098eba414d23d11` (`docs: record Windows Vitest worker contract push status`)
 
-Latest docs/governance implementation:
-`449f717e4493f37f80fde6f4e95c0f435eb1acfe` (Maintenance — Browser Zoom,
-Reflow, and Responsive Acceptance Governance)
+Latest verification-contract implementation:
+`a757d8e742e2afb8bcf43cd6b246eec0d6df84c9` (Phase 5B-B1.1 — Windows
+Vitest Worker Contract Recalibration)
 
 Material v0.7 preparation implementation:
 `49bd123b2d952b0e3ea1d5f966edec1720560f31` (Phase 4C-D5 — v0.7 Release Preparation)
@@ -56,6 +56,41 @@ Windows verification, Git, documentation-review, and GitHub-first Project
 Sources policy. Use
 [docs/history/milestone_history.md](docs/history/milestone_history.md) for
 completed milestones and original MVP planning history.
+
+### Phase 5B-B1.1 — Windows Vitest Worker Contract Recalibration pushed status
+
+Phase 5B-B1.1 is complete, fast-forward merged, and first-pushed.
+
+- baseline: `ce9cb41c9e20b9cab6177047aa667d69150b3939`;
+- implementation: `a757d8e742e2afb8bcf43cd6b246eec0d6df84c9`
+  (`chore: recalibrate Windows Vitest worker cap`), with the baseline as its
+  sole parent. GitHub read-back confirmed that `main` advanced by exactly this
+  commit and changed only `.codex/environments/environment.toml` and
+  `AGENTS.md`;
+- on the expanded B1 14-file / 234-test suite, four workers produced the same
+  `[vitest-worker]: Timeout calling "onTaskUpdate"` twice after all assertions
+  passed, and three workers reproduced that exact result once. Two workers then
+  completed twice with 14/14 files, 234/234 assertions, exit 0, and no
+  worker/RPC or unhandled error, making two the highest stable tested cap;
+- the clean-main hardening worktree passed frontend typecheck, the canonical
+  two-worker baseline suite at 12 files / 198 tests with exit 0 in 95.39
+  seconds, the production build, TOML/UTF-8/LF checks, and static diff checks.
+  Lockfile-fixed `npm ci` populated only ignored dependencies and left the
+  package-lock Git blob unchanged;
+- the Windows full-suite verification contract now uses `--maxWorkers=2` while
+  retaining the default pool, file parallelism, assertions, retry, timeout, and
+  test semantics. Focused suites remain slice-specific; this is not product
+  runtime behavior or cross-platform Vitest configuration;
+- Ruff, mypy, pytest, and browser acceptance were intentionally omitted—not
+  passed—because this implementation changes only contributor/environment
+  verification governance; and
+- B1 product work remains uncommitted as 12 modified and five untracked files,
+  awaiting restoration to this pushed baseline and the canonical two-worker
+  verification. No test, dependency declaration, Vitest config, production
+  behavior, API, schema, export, persistence, tag, or GitHub Release changed.
+  This compact correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own final pushed SHA is resolved from
+  GitHub rather than recorded recursively here.
 
 ### Maintenance — Browser Zoom, Reflow, and Responsive Acceptance Governance pushed status
 
@@ -1367,9 +1402,12 @@ pushed. A4 adds volatile visible-card selection and confirmed atomic review-stat
 actions while keeping candidate-array, readiness, serialization, handoff,
 backend, evidence, storage, and retention contracts unchanged.
 
-No Phase 4C-C17, Phase 5A-A3C, Phase 5B, or adjacent capability is currently
-approved. Deferred capabilities are not permanently excluded; each
-still requires a concrete user problem, a bounded slice, and explicit approval.
+Phase 5B-B1.1 is complete and pushed. Phase 5B-B1 — Structured Result Review
+Core is explicitly approved but remains uncommitted pending restoration and
+canonical two-worker verification. No Phase 4C-C17, Phase 5A-A3C, or adjacent
+capability beyond that approved slice is currently approved. Deferred
+capabilities are not permanently excluded; each still requires a concrete user
+problem, a bounded slice, and explicit approval.
 The Codex Environment Manual Action Root Resolution Hardening issue was not
 implemented by A3B and still requires a separately approved
 configuration/governance slice. A4 grants no competitor file import,
