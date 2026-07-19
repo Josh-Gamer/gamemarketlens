@@ -23,12 +23,12 @@ Material v0.7 preparation implementation:
 Phase 5A-A4 test-only prerequisite:
 `fbb04010ceb7562cb2fc39b25b995da968ba001c` (`test: stabilize frontend full-suite timing`)
 
-Current pushed `main` after the React Custom 320px reflow hardening implementation push:
-`d8d185b2a2f70b8e11c1d382025994c2e3525334` (`fix: harden React Custom form 320px reflow`)
+Current pushed `main` after the Phase 5B-B2.1 implementation first push:
+`f87dff92a1ec761b2817cae94e4c89568fe3d8f9` (`fix: harden evidence detail local fail-closed behavior`)
 
 Last runtime implementation:
-`d8d185b2a2f70b8e11c1d382025994c2e3525334` (Maintenance — React Custom Form
-320px Reflow Hardening)
+`f87dff92a1ec761b2817cae94e4c89568fe3d8f9` (Phase 5B-B2.1 — Evidence Detail
+Local Fail-Closed Contract Hardening)
 
 ### Current v0.7 Release authority
 
@@ -58,6 +58,65 @@ Use [AGENTS.md](AGENTS.md) for stable contributor, approval, Windows editing,
 Windows verification, Git, documentation-review, and GitHub-first Project
 Sources policy. Completed milestones and original MVP planning history are in
 [docs/history/milestone_history.md](docs/history/milestone_history.md).
+
+### Phase 5B-B2.1 — Evidence Detail Local Fail-Closed Contract Hardening pushed status
+
+Phase 5B-B2.1 is complete, fast-forward merged, and first-pushed.
+
+- verified pushed baseline `e439110314744c7d7ba55dc7d3ad111d06162039`
+  advanced to implementation `f87dff92a1ec761b2817cae94e4c89568fe3d8f9`
+  (`fix: harden evidence detail local fail-closed behavior`), with the baseline as
+  its sole parent. The active one-worker Windows Vitest contract and prerequisite
+  React Custom 320px maintenance at `d8d185b2a2f70b8e11c1d382025994c2e3525334`
+  were integrated before verification;
+- GitHub read-back confirmed exactly `frontend/src/resultReview.ts`,
+  `frontend/src/resultReview.test.ts`, `frontend/src/StructuredResultReview.tsx`,
+  and `frontend/src/StructuredResultReview.test.tsx`, with 260 insertions and 55
+  deletions;
+- strict whole-Review validation still requires schema `3c.3`, normalized core
+  fields and arrays, and non-empty string evidence references. A shape-valid
+  non-empty reference may now remain an interactive control even when it cannot
+  resolve locally. The detail index admits only one unambiguous usable normalized
+  `cmp-*` or `fb-*` row; missing, malformed, wrong-kind, and duplicate detail
+  fail closed for that reference only while the remaining Review and raw tabs stay
+  available. Raw counts continue to reflect the original response arrays;
+- resolved detail retains the current-run normalized accepted-evidence statement.
+  Unresolved detail does not assert evidence acceptance and explicitly keeps raw
+  JSON, citation-coverage Audit, and supplied-metadata Sources separate; neither
+  Audit nor Sources is presented as detail authority, validation, credibility,
+  ranking, or freshness;
+- the single inline inspector retains Enter/Space activation, canonical-reference
+  switching, Close and focus return, zero interaction requests, and the existing
+  completed-result lifecycle. No second evidence interpretation path was added;
+- Ruff format/lint, mypy over 37 source files, all 318 pytest tests, frontend
+  typecheck, 61 focused parser/renderer tests, and 124 five-file integration tests
+  passed. Two consecutive canonical one-worker suites passed 14/14 files and
+  264/264 tests in 172.37 and 166.55 seconds with exit 0 and no Worker/RPC,
+  `onTaskUpdate`, unhandled, assertion, or timeout error. The production build and
+  UTF-8/LF/mode/static/diff checks passed; the existing greater-than-500-kB build
+  advisory remains informational;
+- combined-tree browser acceptance used FastAPI on `127.0.0.1:8011` and Vite on
+  `127.0.0.1:5173`. Hades, Trails, and real uploaded Custom results retained the
+  six Review/Markdown/JSON/Trace/Audit/Sources views; competitor and feedback
+  detail, canonical-reference switching, keyboard activation, focus return, new
+  successful run, Start New, and the expected metadata-save 503 fail-closed path
+  worked with one inspector and a clean console. Evidence and tab interaction
+  added zero network requests;
+- at 320/390/640 CSS pixels, document/body, Custom form, inspector, result tabs,
+  download controls, and evidence controls stayed within their containers with no
+  page horizontal overflow, clipping, overlap, or functionality loss. Chrome
+  file-chooser upload was exercised, but the native Windows picker was not.
+  Chrome completion events reported `custom-analysis-report.md` (15,359 bytes)
+  and `custom-analysis-export.json` (35,112 bytes); disk-file readback and native
+  Save As were not independently verified;
+- Real Chrome 200% zoom was not independently verified. The mandatory 320/390/640
+  CSS-pixel reflow and interaction gates were completed on the combined
+  maintenance-plus-B2.1 tree; and
+- public schema `3c.3`, exactly nine local API operations, Markdown/JSON report
+  and export contracts, provider/analyzer behavior, normalized current-run
+  accepted-evidence semantics, persistence/storage/retention, package/lockfile,
+  Vite/Vitest configuration, dependency set, PR, tag, and Release remain
+  unchanged. Phase 5B-B3 is unapproved and was not started.
 
 ### Maintenance — React Custom Form 320px Reflow Hardening pushed status
 
@@ -105,9 +164,9 @@ first-pushed.
 - package/lockfile and Vite/Vitest configuration were unchanged. No hidden
   overflow, backend/API, schema/report/export, persistence/storage/retention,
   provider/analyzer, accepted-evidence, dependency, PR, tag, or Release change
-  occurred. The separate Phase 5B-B2.1 dirty worktree was preserved byte-for-byte
-  and remains unclosed pending separately authorized baseline integration,
-  verification, and closure follow-through.
+  occurred. At that maintenance checkpoint, the separate Phase 5B-B2.1 dirty
+  worktree was preserved byte-for-byte and remained unclosed; it was later
+  independently integrated, verified, completed, and pushed as recorded above.
 
 ### Maintenance — Windows Canonical Vitest Worker Cap Recalibration pushed status
 
@@ -140,11 +199,12 @@ fast-forward merged, and first-pushed.
   retry, timeout, focused-test behavior, and test semantics remain unchanged.
   This is not product runtime behavior or cross-platform Vitest configuration;
   and
-- both original dirty feature worktrees and all six dirty-file hashes were
-  preserved. React Custom 320px maintenance and Phase 5B-B2.1 remain unclosed.
-  No test, Vite config, dependency, product runtime, backend/API, schema,
-  provider, analyzer, accepted-evidence, storage, retention, PR, tag, or GitHub
-  Release change occurred.
+- at that worker-contract checkpoint, both original dirty feature worktrees and
+  all six dirty-file hashes were preserved, and React Custom 320px maintenance
+  plus Phase 5B-B2.1 remained unclosed. Both were later independently completed
+  and pushed. No test, Vite config, dependency, product runtime, backend/API,
+  schema, provider, analyzer, accepted-evidence, storage, retention, PR, tag, or
+  GitHub Release change occurred in the worker-contract slice.
 
 ### Phase 5B-B2 — Structured Review Evidence Trace Navigation pushed status
 
@@ -1571,28 +1631,28 @@ pushed. A4 adds volatile visible-card selection and confirmed atomic review-stat
 actions while keeping candidate-array, readiness, serialization, handoff,
 backend, evidence, storage, and retention contracts unchanged.
 
-Phase 5B-B1.1, Phase 5B-B1 — Structured Result Review Core, and Phase 5B-B2 —
-Structured Review Evidence Trace Navigation are complete and pushed. B1 adds the
-shared strict structured Review and safe fallback while retaining raw tabs,
+Phase 5B-B1.1, Phase 5B-B1 — Structured Result Review Core, Phase 5B-B2 —
+Structured Review Evidence Trace Navigation, and Phase 5B-B2.1 — Evidence Detail
+Local Fail-Closed Contract Hardening are complete and pushed. B1 adds the shared
+strict structured Review and safe fallback while retaining raw tabs,
 current-response downloads, and all backend contracts. B2 adds local normalized
-current-response evidence trace navigation with one inline fail-closed inspector
-without changing accepted-evidence semantics or backend contracts.
+current-response evidence trace navigation with one inline inspector. B2.1
+hardens per-reference unresolved detail while preserving strict core validation,
+accepted-evidence semantics, raw views, and backend contracts.
 
 Maintenance — Windows Canonical Vitest Worker Cap Recalibration is also complete
-and pushed. The active Windows canonical full-suite contract now uses one worker
-while retaining the default Vitest semantics. Maintenance — React Custom Form
-320px Reflow Hardening is complete and pushed under that one-worker contract.
-Phase 5B-B2.1 remains unclosed. Resumption requires separately authorized
-baseline integration, verification, and closure follow-through. No Phase 4C-C17,
-Phase 5A-A3C, Phase 5B-B3, or adjacent capability beyond the completed slices is
-currently approved; the next slice remains unapproved. Deferred capabilities are
-not permanently excluded; each still requires a concrete user problem, a bounded
-slice, and explicit approval. The Codex Environment Manual Action Root Resolution
-Hardening issue was not implemented by A3B and still requires a separately
-approved configuration/governance slice. A4 and B2 grant no competitor file
-import, search/sort, candidate persistence, browser or backend storage,
-connector/crawler, API, schema, provider, analyzer, accepted-evidence, or
-decision-workflow authority.
+and pushed. The active Windows canonical full-suite contract uses one worker while
+retaining default Vitest semantics. Maintenance — React Custom Form 320px Reflow
+Hardening is complete and was the B2.1 browser-acceptance layout prerequisite. No
+Phase 4C-C17, Phase 5A-A3C, Phase 5B-B3, or adjacent capability beyond the
+completed slices is currently approved; the next slice remains unapproved.
+Deferred capabilities are not permanently excluded; each still requires a
+concrete user problem, a bounded slice, and explicit approval. The Codex
+Environment Manual Action Root Resolution Hardening issue was not implemented by
+A3B and still requires a separately approved configuration/governance slice. A4,
+B2, and B2.1 grant no competitor file import, search/sort, candidate persistence,
+browser or backend storage, connector/crawler, API, schema, provider, analyzer,
+accepted-evidence, or decision-workflow authority.
 
 ### Delivery-surface strategy
 
