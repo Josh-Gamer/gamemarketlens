@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import App from "./App";
+import "./styles.css";
 import type {
   ApiEnvelope, CustomPreviewData, CustomRunData, ExamplesData, HealthData,
   JsonObject, ProjectListData, ProjectShowData
@@ -312,6 +313,34 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
 
     expect(screen.getByLabelText("Title")).toHaveValue("Custom test");
     expect(document.body.textContent).not.toContain("BROWSER_RAW_SENTINEL");
+  });
+
+  it("keeps custom form controls shrinkable within the bounded grid track", async () => {
+    installFetch();
+    render(<App />);
+    await openCustom();
+
+    const formGrid = document.querySelector<HTMLElement>(".form-grid");
+    expect(formGrid).not.toBeNull();
+    expect(getComputedStyle(formGrid!).gridTemplateColumns).toBe("minmax(0, 1fr)");
+
+    for (const selector of [".field-group", ".file-field"]) {
+      const element = document.querySelector<HTMLElement>(selector);
+      expect(element).not.toBeNull();
+      expect(getComputedStyle(element!).minWidth).toMatch(/^0(?:px)?$/);
+    }
+
+    const fileInput = screen.getByLabelText("Competitor CSV");
+    const fileInputStyle = getComputedStyle(fileInput);
+    expect(fileInputStyle.boxSizing).toBe("border-box");
+    expect(fileInputStyle.maxWidth).toBe("100%");
+    expect(fileInputStyle.minWidth).toMatch(/^0(?:px)?$/);
+    expect(fileInputStyle.width).toBe("100%");
+
+    files();
+    const summaryText = document.querySelector<HTMLElement>(".file-summary > span");
+    expect(summaryText).not.toBeNull();
+    expect(getComputedStyle(summaryText!).overflowWrap).toBe("anywhere");
   });
 
   it("sends only declared preview FormData with exact Files", async () => {

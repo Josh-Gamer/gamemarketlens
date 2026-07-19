@@ -230,16 +230,32 @@ dd {
 #mode-panel-custom > .panel { margin-bottom: 14px; }
 .custom-workspace { margin-top: 14px; }
 .custom-form-panel { min-width: 0; }
-.form-grid { display: grid; gap: 12px; }
+.form-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.form-grid > *,
+.form-grid label {
+  min-width: 0;
+}
 .form-grid label { display: grid; font-weight: 700; gap: 5px; }
+.form-grid input[type="file"],
+.form-grid textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+}
 .form-grid textarea {
   border: 1px solid #b9c3c8; border-radius: 6px; font: inherit; min-height: 82px; padding: 0.6rem; resize: vertical;
 }
-.field-group, .file-field { display: grid; gap: 5px; }
+.field-group, .file-field { display: grid; gap: 5px; min-width: 0; }
 .character-count { color: #53636b; font-size: 0.78rem; justify-self: end; }
 .character-count.over { color: #812e27; font-weight: 700; }
 .field-errors { color: #812e27; display: grid; font-size: 0.84rem; gap: 3px; }
-.file-summary { align-items: center; background: #eef4f5; border-radius: 6px; display: flex; gap: 8px; justify-content: space-between; padding: 8px; }
+.file-summary { align-items: center; background: #eef4f5; border-radius: 6px; display: flex; gap: 8px; justify-content: space-between; min-width: 0; padding: 8px; }
+.file-summary > span { min-width: 0; overflow-wrap: anywhere; }
 .workflow-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .workflow-status { color: #53636b; font-size: 0.84rem; }
 .custom-results { display: grid; gap: 14px; min-width: 0; }
