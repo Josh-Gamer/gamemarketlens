@@ -41,17 +41,112 @@ const examplesEnvelope: ApiEnvelope<ExamplesData> = {
   errors: []
 };
 
-const jsonExport: JsonObject = {
-  schema_version: "3c.3",
-  generated_at: "2026-07-10T00:00:00Z",
-  provider_metadata: {
-    provider: "mock",
-    model: "deterministic-mock-v1",
-    prompt_version: "mock-competitor-summary-v1",
-    mode: "offline"
-  },
-  markdown: "# Hades report"
-};
+function structuredResultJson(): JsonObject {
+  return {
+    schema_version: "3c.3",
+    normalized_inputs: {
+      game: {
+        name: "Project Aurora",
+        genre: "Action roguelike",
+        platforms: ["PC", "Nintendo Switch"],
+        target_market: "North America",
+        audience: "Players who value replayability",
+        business_question: "Which supplied signals deserve follow-up?",
+        source_label: "Analyst-supplied project scope"
+      },
+      competitors: [
+        {
+          name: "Rival One",
+          genre: "Action roguelike",
+          platforms: ["PC"],
+          positioning: "Fast repeat runs",
+          differentiators: ["Weapon variety"],
+          source_label: "Competitor source one",
+          source_url: "https://example.com/rival-one",
+          source_type: "official page",
+          evidence_id: "cmp-111111111111"
+        }
+      ],
+      player_feedback: [
+        {
+          text: "Combat variety supports another run.",
+          source_label: "Feedback one",
+          source_url: null,
+          source_type: null,
+          evidence_id: "fb-222222222222"
+        }
+      ]
+    },
+    competitor_summary: {
+      overview: "The supplied set emphasizes repeat-run combat.",
+      claims: [
+        {
+          text: "Rival One emphasizes fast repeat runs.",
+          evidence_ids: ["cmp-111111111111"]
+        }
+      ],
+      provider: "mock",
+      model: "deterministic-mock-v1",
+      prompt_version: "mock-competitor-summary-v1"
+    },
+    player_feedback_themes: [
+      {
+        title: "Combat variety",
+        sentiment: "positive",
+        analysis: "The supplied feedback links variety with replay interest.",
+        evidence_ids: ["fb-222222222222"],
+        classification: "analysis_inference"
+      }
+    ],
+    opportunities_and_risks: [
+      {
+        kind: "opportunity",
+        title: "Validate combat variety",
+        analysis: "Combat variety is a supported opportunity signal.",
+        evidence_ids: ["fb-222222222222", "cmp-111111111111"],
+        classification: "analysis_inference"
+      },
+      {
+        kind: "risk",
+        title: "Bounded evidence",
+        analysis: "The supplied set is too small for representative claims.",
+        evidence_ids: ["cmp-111111111111"],
+        classification: "analysis_inference"
+      }
+    ],
+    recommendation_candidates: [
+      {
+        title: "Research combat variety",
+        classification: "analysis/inference",
+        recommendation_type: "research_followup_candidate",
+        rationale: "The supplied evidence supports further validation.",
+        caveat: "This bounded dataset is not representative research.",
+        supporting_evidence_ids: ["fb-222222222222", "cmp-111111111111"],
+        derived_from: ["Validate combat variety", "Combat variety"]
+      }
+    ],
+    executive_snapshot: {
+      classification: "analysis/inference",
+      items: [
+        {
+          label: "Primary opportunity signal",
+          item_type: "opportunity_signal",
+          summary: "Combat variety is the primary supplied opportunity signal.",
+          evidence_ids: ["fb-222222222222", "cmp-111111111111"]
+        }
+      ],
+      coverage_note: "The snapshot cites normalized current-run evidence IDs."
+    },
+    generated_at: "2026-07-19T00:00:00Z",
+    provider_metadata: { provider: "mock" },
+    evidence_audit: [],
+    source_register: [],
+    analysis_trace: {},
+    markdown: "# Raw report"
+  };
+}
+
+const jsonExport: JsonObject = structuredResultJson();
 
 const runData: ExampleRunData = {
   example: examplesEnvelope.data!.examples[0],
@@ -204,7 +299,7 @@ describe("App", { timeout: 15_000 }, () => {
     expect(screen.getByText("Backend unavailable")).toBeInTheDocument();
   });
 
-  it("renders successful example metadata and JSON export", async () => {
+  it("renders Review by default with all six result tabs and preserves the JSON export", async () => {
     await renderCompletedHadesExample();
 
     const metadata = screen.getByLabelText("Run metadata");
@@ -212,10 +307,16 @@ describe("App", { timeout: 15_000 }, () => {
     expect(within(metadata).getByText("3c.3")).toBeInTheDocument();
     expect(within(metadata).getByText("mock")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("tab", { name: "JSON" }));
-    expect(screen.getByText(/"schema_version": "3c.3"/)).toBeInTheDocument();
-    expect(screen.getAllByRole("tab", { name: /Markdown|JSON|Trace|Audit|Sources/ })).toHaveLength(5);
-    expect(screen.queryByRole("tab", { name: "Executive Snapshot" })).not.toBeInTheDocument();
+    const result = screen.getByRole("region", { name: "Hades bundled sample result" });
+    const resultView = within(result);
+    expect(resultView.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Review", "Markdown", "JSON", "Trace", "Audit", "Sources"
+    ]);
+    expect(resultView.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
+    expect(resultView.getByRole("heading", { name: "Executive snapshot" })).toBeInTheDocument();
+
+    fireEvent.click(resultView.getByRole("tab", { name: "JSON" }));
+    expect(resultView.getByText(/"schema_version": "3c.3"/)).toBeInTheDocument();
   });
 
   it("renders successful example trace, audit, and sources", async () => {
@@ -256,19 +357,24 @@ describe("App", { timeout: 15_000 }, () => {
     expect(screen.getByText("Check citation coverage.")).toBeInTheDocument();
   });
 
-  it("runs the Trails example through the existing Examples flow", async () => {
+  it("runs the Trails example through the existing flow and defaults to Review", async () => {
     installFetchMock();
     render(<App />);
     fireEvent.click(await screen.findByRole("button", {
       name: /run trails in the sky 1st chapter offline example pack/i
     }));
-    expect(await screen.findByRole("heading", {
-      name: "Trails in the Sky 1st Chapter offline example pack"
-    })).toBeInTheDocument();
-    expect(screen.getByText(/Evidence-backed Trails summary/)).toBeInTheDocument();
+    const title = "Trails in the Sky 1st Chapter offline example pack";
+    expect(await screen.findByRole("heading", { name: title })).toBeInTheDocument();
+    const result = screen.getByRole("region", { name: `${title} result` });
+    const resultView = within(result);
+    expect(resultView.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
+    expect(resultView.getByRole("heading", { name: "Executive snapshot" })).toBeInTheDocument();
+    expect(resultView.queryByText(/Evidence-backed Trails summary/)).not.toBeInTheDocument();
+    fireEvent.click(resultView.getByRole("tab", { name: "Markdown" }));
+    expect(resultView.getByText(/Evidence-backed Trails summary/)).toBeInTheDocument();
   });
 
-  it("clears a completed Example result while a rerun is pending", async () => {
+  it("clears a completed Example result while a rerun is pending and resets success to Review", async () => {
     let runCount = 0;
     let resolveRerun!: (response: Response) => void;
     const rerun = new Promise<Response>((resolve) => { resolveRerun = resolve; });
@@ -288,14 +394,25 @@ describe("App", { timeout: 15_000 }, () => {
     render(<App />);
     const runButton = await screen.findByRole("button", { name: /run hades bundled sample/i });
     fireEvent.click(runButton);
-    expect(await screen.findByText(/Evidence-backed summary/)).toBeInTheDocument();
+    const result = await screen.findByRole("region", { name: "Hades bundled sample result" });
+    let resultView = within(result);
+    expect(resultView.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(resultView.getByRole("tab", { name: "Markdown" }));
+    expect(resultView.getByText(/Evidence-backed summary/)).toBeInTheDocument();
+
     fireEvent.click(runButton);
     expect(await screen.findByText("Running example")).toBeInTheDocument();
     expect(screen.queryByText(/Evidence-backed summary/)).not.toBeInTheDocument();
     await act(async () => {
       resolveRerun(jsonResponse({ data: runData, warnings: [], errors: [] }));
     });
-    expect(await screen.findByText(/Evidence-backed summary/)).toBeInTheDocument();
+
+    const rerunResult = await screen.findByRole("region", { name: "Hades bundled sample result" });
+    resultView = within(rerunResult);
+    expect(resultView.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
+    expect(resultView.queryByText(/Evidence-backed summary/)).not.toBeInTheDocument();
+    fireEvent.click(resultView.getByRole("tab", { name: "Markdown" }));
+    expect(resultView.getByText(/Evidence-backed summary/)).toBeInTheDocument();
   });
 
   it("renders failed example envelopes without unsafe details", async () => {

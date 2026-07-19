@@ -133,7 +133,10 @@ current React workspace supports:
   atomic validation, 50-record limit, and unapproved Candidate defaults;
 - deterministic approved-only in-memory `competitors.csv` and
   `player_feedback.csv` handoff into a reset Custom draft;
-- shared completed-result tabs and current-response-only downloads;
+- shared completed-result Review, Markdown, JSON, Trace, Audit, and Sources tabs,
+  with Review as the success default for Examples and Custom Analysis;
+- a fail-closed structured Review over the consumed public JSON schema `3c.3`
+  subset, with raw views and current-response-only downloads kept available;
 - an explicit completed-run action that saves one new metadata-only record;
 - Project Records refresh, empty/root-error states, metadata-only list/show;
 - display-safe context, reference labels, run metadata, and C5 review metadata;
@@ -149,10 +152,11 @@ Manual Intake workspace chrome, filters, density controls, readiness summary, an
 review/handoff controls. Phase 5A-A4 keeps that ownership in the workspace while
 adding controlled card checkboxes, a selected-action panel, fail-closed Approved
 validation, and explicit cancel/confirm focus recovery. Repository-authored
-visuals remain in external CSS Modules. Unmigrated Custom, Project Records, and
-result-view islands retain scoped legacy external CSS. These slices add no
-endpoint, schema, storage, provider, analyzer, evidence, or workflow-contract
-change.
+visuals remain in external CSS Modules. Phase 5B-B1 adds the shared structured
+Review surface with strict consumed-subset parsing and safe fallback; remaining
+Custom, Project Records, and raw result-view presentation stays in its existing
+scoped external CSS. These slices add no endpoint, schema, storage, provider,
+analyzer, evidence, persistence, or report/export-contract change.
 
 React Custom uses fresh multipart uploads. A successful preview is valid only
 for the current title, context, and exact File references; editing any of those

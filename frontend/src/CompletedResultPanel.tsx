@@ -1,12 +1,13 @@
 import { useMemo, type KeyboardEvent } from "react";
 import { EnvelopeMessages } from "./EnvelopeMessages";
+import { StructuredResultReview } from "./StructuredResultReview";
 import type { ApiError, ApiWarning, CompletedRunData } from "./types";
 
-export type ResultTab = "markdown" | "json" | "trace" | "audit" | "sources";
+export type ResultTab = "review" | "markdown" | "json" | "trace" | "audit" | "sources";
 const TABS: Array<{ id: ResultTab; label: string }> = [
-  { id: "markdown", label: "Markdown" }, { id: "json", label: "JSON" },
-  { id: "trace", label: "Trace" }, { id: "audit", label: "Audit" },
-  { id: "sources", label: "Sources" }
+  { id: "review", label: "Review" }, { id: "markdown", label: "Markdown" },
+  { id: "json", label: "JSON" }, { id: "trace", label: "Trace" },
+  { id: "audit", label: "Audit" }, { id: "sources", label: "Sources" }
 ];
 export interface CompletedResultIdentity {
   eyebrow: string; title: string; markdownFilename: string; jsonFilename: string; idPrefix: string;
@@ -23,6 +24,7 @@ function ResultTabs({ data, activeTab, onTabChange, idPrefix }: {
   data: CompletedRunData; activeTab: ResultTab; onTabChange: (tab: ResultTab) => void; idPrefix: string;
 }) {
   const content = useMemo(() => {
+    if (activeTab === "review") return <StructuredResultReview idPrefix={`${idPrefix}-review`} input={data.json_export} />;
     if (activeTab === "json") return <JsonBlock value={data.json_export} />;
     if (activeTab === "trace") return <div className="split-content">
       <section><h3>Analysis Trace</h3><JsonBlock value={data.analysis_trace} /></section>
@@ -31,7 +33,7 @@ function ResultTabs({ data, activeTab, onTabChange, idPrefix }: {
     if (activeTab === "audit") return <JsonBlock value={data.evidence_audit} />;
     if (activeTab === "sources") return <JsonBlock value={data.source_register} />;
     return <pre className="markdown-block">{data.rendered_markdown}</pre>;
-  }, [activeTab, data]);
+  }, [activeTab, data, idPrefix]);
   function keyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const current = TABS.findIndex((tab) => tab.id === activeTab);
     let next = current;

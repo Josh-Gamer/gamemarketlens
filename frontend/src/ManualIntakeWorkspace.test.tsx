@@ -1439,6 +1439,8 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     fireEvent.click(screen.getByRole("button", { name: "Review inputs" }));
     await screen.findByText("Current preview");
     fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
+    const markdownTab = await screen.findByRole("tab", { name: "Markdown" });
+    fireEvent.click(markdownTab);
     expect(await screen.findByText(/MANUAL_MAPPING_RESULT/)).toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([path]) => String(path) === "/api/projects")).toBe(false);
   });

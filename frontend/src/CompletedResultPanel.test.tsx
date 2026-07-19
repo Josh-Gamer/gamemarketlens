@@ -1,20 +1,61 @@
 import { useState } from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { CompletedResultPanel } from "./CompletedResultPanel";
-import type { CompletedRunData } from "./types";
+import { CompletedResultPanel, type ResultTab } from "./CompletedResultPanel";
+import type { CompletedRunData, JsonObject } from "./types";
+
+function structuredResultJson(): JsonObject {
+  return {
+    schema_version: "3c.3",
+    normalized_inputs: {
+      game: {
+        name: "Project Aurora", genre: "Action roguelike", platforms: ["PC"],
+        target_market: "North America", audience: "Core players",
+        business_question: "Which supplied signals deserve follow-up?",
+        source_label: "Supplied project scope"
+      },
+      competitors: [{
+        name: "Rival One", genre: "Action roguelike", platforms: ["PC"],
+        positioning: "Fast repeat runs", differentiators: ["Weapon variety"],
+        source_label: "Competitor source", source_url: "https://example.com/rival",
+        source_type: null, evidence_id: "cmp-111111111111"
+      }],
+      player_feedback: [{
+        text: "Combat variety supports another run.", source_label: "Feedback source",
+        source_url: null, source_type: null, evidence_id: "fb-222222222222"
+      }]
+    },
+    competitor_summary: {
+      overview: "The supplied set emphasizes repeat-run combat.",
+      claims: [{ text: "Rival One emphasizes fast runs.", evidence_ids: ["cmp-111111111111"] }],
+      provider: "mock", model: "deterministic-mock-v1", prompt_version: "mock-v1"
+    },
+    player_feedback_themes: [{
+      title: "Combat variety", sentiment: "positive",
+      analysis: "The supplied feedback links variety with replay interest.",
+      evidence_ids: ["fb-222222222222"], classification: "analysis_inference"
+    }],
+    opportunities_and_risks: [],
+    recommendation_candidates: [],
+    executive_snapshot: {
+      classification: "analysis/inference", items: [],
+      coverage_note: "No supported primary item was selected from this bounded set."
+    }
+  };
+}
 
 const data: CompletedRunData = {
   rendered_markdown: "# Download report",
-  json_export: { schema_version: "3c.3", markdown: "# Download report" },
+  json_export: structuredResultJson(),
   run_metadata: {
     schema_version: "3c.3", generated_at: "2026-07-11T00:00:00Z",
     provider: "mock", model: null, prompt_version: null, provider_mode: "offline"
   },
-  analysis_trace: { provider: "mock" }, executive_snapshot: { classification: "analysis/inference" }, evidence_audit: [], source_register: []
+  analysis_trace: { provider: "mock" }, executive_snapshot: { classification: "analysis/inference" },
+  evidence_audit: [{ review_marker: "retained audit" }], source_register: [{ review_marker: "retained sources" }]
 };
 function ResultHarness() {
-  const [tab, setTab] = useState<"markdown" | "json" | "trace" | "audit" | "sources">("markdown");
+  const [tab, setTab] = useState<ResultTab>("review");
   return <CompletedResultPanel activeTab={tab} data={data} errors={[]}
     identity={{ eyebrow: "Custom analysis", title: "Reviewed title",
       markdownFilename: "custom-analysis-report.md", jsonFilename: "custom-analysis-export.json",
@@ -22,8 +63,8 @@ function ResultHarness() {
     onTabChange={setTab} warnings={[]} />;
 }
 function DualResultHarness() {
-  const [exampleTab, setExampleTab] = useState<"markdown" | "json" | "trace" | "audit" | "sources">("markdown");
-  const [customTab, setCustomTab] = useState<"markdown" | "json" | "trace" | "audit" | "sources">("markdown");
+  const [exampleTab, setExampleTab] = useState<ResultTab>("review");
+  const [customTab, setCustomTab] = useState<ResultTab>("review");
   return <>
     <CompletedResultPanel activeTab={exampleTab} data={data} errors={[]}
       identity={{ eyebrow: "Example analysis", title: "Hades",
@@ -65,12 +106,14 @@ describe("CompletedResultPanel downloads", () => {
     expect(revokeObjectURL.mock.calls).toEqual([["blob:markdown"], ["blob:json"]]);
   });
 
-  it("keeps five tabs associated to one panel and supports the full keyboard model", () => {
+  it("keeps six tabs associated to one panel and supports the full keyboard model", () => {
     render(<ResultHarness />);
     const tabs = screen.getAllByRole("tab");
     const panel = screen.getByRole("tabpanel");
-    expect(tabs.map((tab) => tab.textContent)).toEqual(["Markdown", "JSON", "Trace", "Audit", "Sources"]);
-    expect(screen.queryByRole("tab", { name: "Executive Snapshot" })).not.toBeInTheDocument();
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      "Review", "Markdown", "JSON", "Trace", "Audit", "Sources"
+    ]);
+    expect(screen.getByRole("heading", { name: "Executive snapshot" })).toBeInTheDocument();
     for (const tab of tabs) {
       expect(tab).toHaveAttribute("aria-controls", "result-a11y-panel");
       expect(document.getElementById(tab.getAttribute("aria-controls")!)).toBe(panel);
@@ -85,21 +128,21 @@ describe("CompletedResultPanel downloads", () => {
       return active;
     }
 
+    const review = expectActive("Review");
+    review.focus();
+    fireEvent.keyDown(review, { key: "ArrowRight" });
     const markdown = expectActive("Markdown");
-    markdown.focus();
-    fireEvent.keyDown(markdown, { key: "ArrowRight" });
-    const json = expectActive("JSON");
-    expect(json).toHaveFocus();
+    expect(markdown).toHaveFocus();
 
-    fireEvent.keyDown(json, { key: "ArrowLeft" });
-    expect(expectActive("Markdown")).toHaveFocus();
+    fireEvent.keyDown(markdown, { key: "ArrowLeft" });
+    expect(expectActive("Review")).toHaveFocus();
 
-    fireEvent.keyDown(screen.getByRole("tab", { name: "Markdown" }), { key: "ArrowLeft" });
+    fireEvent.keyDown(screen.getByRole("tab", { name: "Review" }), { key: "ArrowLeft" });
     const wrappedSources = expectActive("Sources");
     expect(wrappedSources).toHaveFocus();
 
     fireEvent.keyDown(wrappedSources, { key: "ArrowRight" });
-    expect(expectActive("Markdown")).toHaveFocus();
+    expect(expectActive("Review")).toHaveFocus();
 
     fireEvent.click(screen.getByRole("tab", { name: "Trace" }));
     const trace = expectActive("Trace");
@@ -109,10 +152,23 @@ describe("CompletedResultPanel downloads", () => {
     expect(screen.getByText(/"classification": "analysis\/inference"/)).toBeInTheDocument();
 
     fireEvent.keyDown(trace, { key: "Home" });
-    expect(expectActive("Markdown")).toHaveFocus();
+    expect(expectActive("Review")).toHaveFocus();
 
-    fireEvent.keyDown(screen.getByRole("tab", { name: "Markdown" }), { key: "End" });
+    fireEvent.keyDown(screen.getByRole("tab", { name: "Review" }), { key: "End" });
     expect(expectActive("Sources")).toHaveFocus();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Markdown" }));
+    expectActive("Markdown");
+    expect(screen.getByText("# Download report")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "JSON" }));
+    expectActive("JSON");
+    expect(screen.getByText(/"schema_version": "3c.3"/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Audit" }));
+    expectActive("Audit");
+    expect(screen.getByText(/"review_marker": "retained audit"/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Sources" }));
+    expectActive("Sources");
+    expect(screen.getByText(/"review_marker": "retained sources"/)).toBeInTheDocument();
   });
 
   it("keeps example and custom result IDs unique and locally associated", () => {
@@ -129,7 +185,7 @@ describe("CompletedResultPanel downloads", () => {
       const tabs = scoped.getAllByRole("tab");
       const panel = scoped.getByRole("tabpanel");
       expect(panel.id).toBe(prefix + "-panel");
-      expect(panel).toHaveAttribute("aria-labelledby", prefix + "-tab-markdown");
+      expect(panel).toHaveAttribute("aria-labelledby", prefix + "-tab-review");
       for (const tab of tabs) {
         expect(tab.id.startsWith(prefix + "-tab-")).toBe(true);
         expect(tab).toHaveAttribute("aria-controls", panel.id);

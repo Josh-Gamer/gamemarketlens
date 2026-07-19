@@ -90,11 +90,29 @@ alerts. Phase 5A-A3A migrates the candidate cards; Phase 5A-A3B migrates the
 Manual Intake workspace chrome, review filters, density controls, readiness
 summary, and handoff/reset controls. Phase 5A-A4 adds controlled selection and
 selected review actions without moving array, filter, readiness, serialization,
-or handoff authority out of the workspace. All project-authored visual
-overrides remain in external global CSS or CSS Modules: there is no `sx`, `styled()`, inline
-style prop, generated-class selector, or theme `styleOverrides`. Unmigrated
-Custom, Project Records, and result-view surfaces remain scoped legacy CSS
-islands. State ownership, API calls, and workflow semantics are unchanged.
+or handoff authority out of the workspace. Phase 5B-B1 adds a shared completed-
+result Review tab before Markdown, JSON, Trace, Audit, and Sources. A pure
+TypeScript parser consumes only the required schema `3c.3` result subset,
+requires exact keys inside consumed objects and items, accepts unconsumed top-
+level fields, creates a new view model without mutation, and fails closed to a
+safe unavailable state. The Review renders snapshot, scope/dataset, competitor
+summary, feedback themes, grouped opportunities/risks, and recommendation
+candidates in fixed order; it does not resolve citations, sort, score, parse
+Markdown, or create new workflow state. Examples and each successful Custom run
+select Review, while pending/failed Custom reruns and metadata-save states retain
+the prior completed result and active tab. Raw tabs and current-response downloads
+remain unchanged. The structured Review does not reproduce the report's competitor
+matrix; the complete matrix and report limitation wording remain in raw Markdown.
+Streamlit and CLI result presentation are unchanged, the local FastAPI wrapper
+still exposes exactly nine operations, and current-response downloads do not add
+generated Markdown/JSON snapshot retention.
+
+All project-authored visual overrides remain in external global CSS or CSS
+Modules: there is no `sx`, `styled()`, inline style prop, generated-class
+selector, or theme `styleOverrides`. Unmigrated Custom, Project Records, and raw
+result-view surfaces remain scoped legacy CSS islands. Phase 5B-B1 changes no API,
+schema, report/export, storage, provider, analyzer, evidence, or persistence
+contract.
 
 Manual Intake owns volatile competitor/feedback candidate forms, human-selected
 review states, and analyst-only notes. The Phase 5A-A2 pure competitor parser

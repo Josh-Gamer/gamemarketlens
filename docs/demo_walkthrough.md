@@ -55,7 +55,8 @@ Manual Intake and display-safe continuity the main product story:
    approved-only full-array handoff.
 10. Show the reset Custom draft, generated CSV File labels, idle Preview, and
     disabled Run.
-11. Complete a fresh successful Preview and run deterministic mock analysis.
+11. Complete a fresh successful Preview, run deterministic mock analysis, inspect
+    the default structured Review, then switch explicitly to a raw result tab.
 12. Save the completed result as one metadata-only Project Record.
 13. Open Project Records and inspect display-safe context, reference labels,
     review facts, and run metadata.
@@ -182,6 +183,18 @@ and creates fresh `competitors.csv` and `player_feedback.csv` Files in a reset
 Custom draft. Show Preview idle, Run disabled, and no previous result, download,
 or save state. Enter a title, complete **Review Inputs**, and run deterministic
 mock analysis only after the fresh Preview succeeds.
+
+The completed result opens on **Review**. Confirm the exact tab order: Review,
+Markdown, JSON, Trace, Audit, Sources. Walk the fixed Review sections in order:
+Executive snapshot; Scope and dataset; Competitor summary; Player feedback
+themes; Opportunities and risks; Recommendation candidates. Point out supplied-
+scope wording, bounded dataset counts, provider/model/prompt metadata,
+analysis/inference labels, caveats, and non-interactive `cmp-*` / `fb-*` evidence
+labels. Explain that the Review consumes a strict subset of the existing schema
+`3c.3` JSON; it does not analyze, resolve citations, sort, score, parse Markdown,
+or change exports. Switch explicitly to **Markdown** for the full report wording
+and use **JSON**, **Trace**, **Audit**, and **Sources** as the unchanged raw views.
+Current-response Markdown/JSON downloads remain available throughout.
 
 Choose **Save metadata record** after the completed run. The success notice names
 the new project ID, states that uploads and generated outputs were not retained,

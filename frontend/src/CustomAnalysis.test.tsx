@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import App from "./App";
 import type {
   ApiEnvelope, CustomPreviewData, CustomRunData, ExamplesData, HealthData,
-  ProjectListData, ProjectShowData
+  JsonObject, ProjectListData, ProjectShowData
 } from "./types";
 
 const health: ApiEnvelope<HealthData> = {
@@ -37,9 +37,113 @@ const previewData: CustomPreviewData = {
   },
   metadata: { upload_lifecycle: "request_scoped", analysis_executed: false, provider_called: false, persistence: "none" }
 };
+function structuredResultJson(): JsonObject {
+  return {
+    schema_version: "3c.3",
+    normalized_inputs: {
+      game: {
+        name: "Custom test",
+        genre: "Action roguelike",
+        platforms: ["PC", "Nintendo Switch"],
+        target_market: "North America",
+        audience: "Players who value replayability",
+        business_question: "Which supplied signals deserve follow-up?",
+        source_label: "Analyst-supplied project scope"
+      },
+      competitors: [
+        {
+          name: "Rival One",
+          genre: "Action roguelike",
+          platforms: ["PC"],
+          positioning: "Fast repeat runs",
+          differentiators: ["Weapon variety"],
+          source_label: "Competitor source one",
+          source_url: "https://example.com/rival-one",
+          source_type: "official page",
+          evidence_id: "cmp-111111111111"
+        }
+      ],
+      player_feedback: [
+        {
+          text: "Combat variety supports another run.",
+          source_label: "Feedback one",
+          source_url: null,
+          source_type: null,
+          evidence_id: "fb-222222222222"
+        }
+      ]
+    },
+    competitor_summary: {
+      overview: "The supplied set emphasizes repeat-run combat.",
+      claims: [
+        {
+          text: "Rival One emphasizes fast repeat runs.",
+          evidence_ids: ["cmp-111111111111"]
+        }
+      ],
+      provider: "mock",
+      model: "deterministic-mock-v1",
+      prompt_version: "mock-competitor-summary-v1"
+    },
+    player_feedback_themes: [
+      {
+        title: "Combat variety",
+        sentiment: "positive",
+        analysis: "The supplied feedback links variety with replay interest.",
+        evidence_ids: ["fb-222222222222"],
+        classification: "analysis_inference"
+      }
+    ],
+    opportunities_and_risks: [
+      {
+        kind: "opportunity",
+        title: "Validate combat variety",
+        analysis: "Combat variety is a supported opportunity signal.",
+        evidence_ids: ["fb-222222222222", "cmp-111111111111"],
+        classification: "analysis_inference"
+      },
+      {
+        kind: "risk",
+        title: "Bounded evidence",
+        analysis: "The supplied set is too small for representative claims.",
+        evidence_ids: ["cmp-111111111111"],
+        classification: "analysis_inference"
+      }
+    ],
+    recommendation_candidates: [
+      {
+        title: "Research combat variety",
+        classification: "analysis/inference",
+        recommendation_type: "research_followup_candidate",
+        rationale: "The supplied evidence supports further validation.",
+        caveat: "This bounded dataset is not representative research.",
+        supporting_evidence_ids: ["fb-222222222222", "cmp-111111111111"],
+        derived_from: ["Validate combat variety", "Combat variety"]
+      }
+    ],
+    executive_snapshot: {
+      classification: "analysis/inference",
+      items: [
+        {
+          label: "Primary opportunity signal",
+          item_type: "opportunity_signal",
+          summary: "Combat variety is the primary supplied opportunity signal.",
+          evidence_ids: ["fb-222222222222", "cmp-111111111111"]
+        }
+      ],
+      coverage_note: "The snapshot cites normalized current-run evidence IDs."
+    },
+    generated_at: "2026-07-19T00:00:00Z",
+    provider_metadata: { provider: "mock" },
+    evidence_audit: [],
+    source_register: [],
+    analysis_trace: {},
+    markdown: "# Raw report"
+  };
+}
 const runData: CustomRunData = {
   operation: "custom_run", rendered_markdown: "# Custom completed\n\nSERVER_RETURNED_SENTINEL",
-  json_export: { schema_version: "3c.3", markdown: "# Custom completed\n\nSERVER_RETURNED_SENTINEL" },
+  json_export: structuredResultJson(),
   run_metadata: { schema_version: "3c.3", generated_at: "2026-07-11T00:00:00Z", provider: "mock", model: "mock", prompt_version: "v1", provider_mode: "offline" },
   analysis_trace: {
     generated_at: "2026-07-11T00:00:00Z", provider: "mock", model: "mock", prompt_version: "v1",
@@ -179,12 +283,22 @@ function deferred<T>() {
   });
   return { promise, resolve, reject };
 }
+async function expectReviewSelected(): Promise<void> {
+  const reviewTab = await screen.findByRole("tab", { name: "Review" });
+  expect(reviewTab).toHaveAttribute("aria-selected", "true");
+  expect(await screen.findByRole("heading", { name: "Executive snapshot" })).toBeInTheDocument();
+}
+async function openMarkdownAndFind(sentinel: RegExp): Promise<void> {
+  await expectReviewSelected();
+  fireEvent.click(screen.getByRole("tab", { name: "Markdown" }));
+  expect(await screen.findByText(sentinel)).toBeInTheDocument();
+}
 async function completeCustomRun(): Promise<void> {
   await openCustom(); fillRequired();
   fireEvent.click(textButton("Review inputs"));
   await screen.findByText("Current preview");
   fireEvent.click(textButton("Run analysis"));
-  await screen.findByText(/SERVER_RETURNED_SENTINEL/);
+  await openMarkdownAndFind(/SERVER_RETURNED_SENTINEL/);
 }
 // Focused runs stay well below this limit; the suite budget only absorbs observed
 // Windows full-parallel worker and heavy-DOM scheduling delay without changing
@@ -235,6 +349,38 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(title).toHaveValue("");
     expect(screen.queryByText("SERVER_RETURNED_SENTINEL")).not.toBeInTheDocument();
   });
+
+  it("retains the completed Markdown tab while a rerun is pending and resets a second success to Review", async () => {
+    const pending = deferred<Response>();
+    let runCalls = 0;
+    const secondRun: CustomRunData = {
+      ...runData,
+      rendered_markdown: "# Custom completed again\n\nSECOND_RUN_SENTINEL"
+    };
+    installFetch(undefined, undefined, { run: async () => {
+      runCalls += 1;
+      return runCalls === 1
+        ? response({ data: runData, warnings: [], errors: [] })
+        : pending.promise;
+    }});
+    render(<App />);
+    await completeCustomRun();
+
+    fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
+    expect(await screen.findByText("Preview: current. Run: running.")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Markdown" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
+
+    await act(async () => {
+      pending.resolve(response({ data: secondRun, warnings: [], errors: [] }));
+    });
+    await expectReviewSelected();
+    expect(screen.queryByText(/SERVER_RETURNED_SENTINEL|SECOND_RUN_SENTINEL/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Markdown" }));
+    expect(await screen.findByText(/SECOND_RUN_SENTINEL/)).toBeInTheDocument();
+    expect(screen.queryByText(/SERVER_RETURNED_SENTINEL/)).not.toBeInTheDocument();
+  });
+
   it("saves one frozen metadata capture and blocks destructive races while pending", async () => {
     const pending = deferred<Response>(); const bodies: string[] = [];
     installFetch(undefined, undefined, { save: async (init) => {
@@ -271,6 +417,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByText("Generated outputs not retained.")).toBeInTheDocument();
     expect(screen.getByText("Refresh Project Records to inspect this record.")).toBeInTheDocument();
     expect(textButton("Metadata saved")).toBeDisabled();
+    expect(screen.getByRole("tab", { name: "Markdown" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
     expect(textButton("Download JSON")).toBeEnabled();
 
@@ -307,6 +454,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     fireEvent.click(textButton("Save metadata record"));
     expect(await screen.findByText("This completed-run capture conflicts with saved metadata.")).toBeInTheDocument();
     expect(screen.getByText(/completed result and downloads remain available/)).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Markdown" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
     expect(textButton("Download Markdown")).toBeEnabled();
     expect(screen.getByLabelText("Title")).toBeEnabled();
@@ -344,7 +492,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     await screen.findByText("Current preview");
     fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
 
-    expect(await screen.findByText(/INCONSISTENT_RUN_SENTINEL/)).toBeInTheDocument();
+    await openMarkdownAndFind(/INCONSISTENT_RUN_SENTINEL/);
     expect(screen.getByRole("button", { name: "Download Markdown" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Download JSON" })).toBeEnabled();
     expect(screen.getByText(
@@ -362,7 +510,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Run analysis" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
 
-    expect(await screen.findByText(/RECOVERED_RUN_SENTINEL/)).toBeInTheDocument();
+    await openMarkdownAndFind(/RECOVERED_RUN_SENTINEL/);
     expect(screen.queryByText(/INCONSISTENT_RUN_SENTINEL/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save metadata record" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Download Markdown" })).toBeEnabled();
@@ -575,7 +723,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     fireEvent.click(running);
     expect(fetchMock.mock.calls.filter(([path]) => String(path) === "/api/custom/run")).toHaveLength(2);
     await act(async () => { runB.resolve(response({ data: runData, warnings: [], errors: [] })); });
-    expect(await screen.findByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
+    await openMarkdownAndFind(/SERVER_RETURNED_SENTINEL/);
   });
 
   it("keeps run B authoritative when run A succeeds late", async () => {
@@ -609,7 +757,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByRole("button", { name: "Cancel run" })).toBeEnabled();
     expect(screen.getByLabelText("Title")).toBeDisabled();
     await act(async () => { runB.resolve(response({ data: currentB, warnings: [], errors: [] })); });
-    expect(await screen.findByText(/RUN_B_SENTINEL/)).toBeInTheDocument();
+    await openMarkdownAndFind(/RUN_B_SENTINEL/);
     expect(screen.queryByText(/RUN_A_SENTINEL|Old run warning/)).not.toBeInTheDocument();
   });
 
@@ -642,7 +790,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByRole("button", { name: "Cancel run" })).toBeEnabled();
     expect(screen.getByText("Preview: current. Run: running.")).toBeInTheDocument();
     await act(async () => { runB.resolve(response({ data: currentB, warnings: [], errors: [] })); });
-    expect(await screen.findByText(/RUN_B_ERROR_CASE_SENTINEL/)).toBeInTheDocument();
+    await openMarkdownAndFind(/RUN_B_ERROR_CASE_SENTINEL/);
     expect(screen.queryByText(/Old run title error|Old run operation error/)).not.toBeInTheDocument();
   });
 
@@ -733,11 +881,13 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     render(<App />); await openCustom(); fillRequired();
     fireEvent.click(screen.getByRole("button", { name: "Review inputs" })); await screen.findByText("Current preview");
     fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
-    expect(await screen.findByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
+    await openMarkdownAndFind(/SERVER_RETURNED_SENTINEL/);
     fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
     const runAlert = await screen.findByRole("alert");
     expect(runAlert).toHaveTextContent("Old run title error.");
     expect(screen.getByText("Completed warning.")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Markdown" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Revised draft" } });
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Custom test" })).toBeInTheDocument();
@@ -768,7 +918,9 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     const indexedOpen = vi.fn(); vi.stubGlobal("indexedDB", { open: indexedOpen });
     const fetchMock = installFetch(); render(<App />); await openCustom(); fillRequired();
     fireEvent.click(screen.getByRole("button", { name: "Review inputs" })); await screen.findByText("Current preview");
-    fireEvent.click(screen.getByRole("button", { name: "Run analysis" })); await screen.findByText(/SERVER_RETURNED_SENTINEL/);
+    fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
+    await openMarkdownAndFind(/SERVER_RETURNED_SENTINEL/);
+
     expect(fileReader).not.toHaveBeenCalled(); expect(text).not.toHaveBeenCalled(); expect(arrayBuffer).not.toHaveBeenCalled();
     expect(storageGet).not.toHaveBeenCalled(); expect(storageSet).not.toHaveBeenCalled(); expect(indexedOpen).not.toHaveBeenCalled();
     const allowed = new Set(["/api/health", "/api/examples", "/api/custom/preview", "/api/custom/run"]);
@@ -810,7 +962,8 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     const competitorInput = screen.getByLabelText("Competitor CSV") as HTMLInputElement;
     const feedbackInput = screen.getByLabelText("Player feedback TXT or CSV") as HTMLInputElement;
     fireEvent.click(textButton("Review inputs")); await screen.findByText("Current preview");
-    fireEvent.click(textButton("Run analysis")); await screen.findByText(/SERVER_RETURNED_SENTINEL/);
+    fireEvent.click(textButton("Run analysis"));
+    await openMarkdownAndFind(/SERVER_RETURNED_SENTINEL/);
     expect(textButton("Download Markdown")).toBeInTheDocument();
 
     await openProject();
@@ -848,7 +1001,8 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
 
     const fresh = files("FRESH_REQUEST_ONLY");
     fireEvent.click(textButton("Review inputs")); await screen.findByText("Current preview");
-    fireEvent.click(textButton("Run analysis")); await screen.findByText(/SERVER_RETURNED_SENTINEL/);
+    fireEvent.click(textButton("Run analysis"));
+    await openMarkdownAndFind(/SERVER_RETURNED_SENTINEL/);
     const previewCall = fetchMock.mock.calls.filter(([path]) => String(path) === "/api/custom/preview").at(-1);
     const form = previewCall?.[1]?.body as FormData;
     expect([...form.keys()]).toEqual(["title", "competitors", "feedback", "target_market", "platforms", "genre", "audience", "business_question"]);

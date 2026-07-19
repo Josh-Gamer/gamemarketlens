@@ -129,7 +129,7 @@ export default function App() {
   const [examplesEnvelope, setExamplesEnvelope] = useState<ApiEnvelope<ExamplesData> | null>(null);
   const [runEnvelope, setRunEnvelope] = useState<ApiEnvelope<ExampleRunData> | null>(null);
   const [selectedExampleId, setSelectedExampleId] = useState<string | null>(null);
-  const [exampleTab, setExampleTab] = useState<ResultTab>("markdown");
+  const [exampleTab, setExampleTab] = useState<ResultTab>("review");
   const [pendingHandoff, setPendingHandoff] = useState<SavedProjectContextHandoff | null>(null);
   const [pendingManualIntakeHandoff, setPendingManualIntakeHandoff] = useState<ManualIntakeFileHandoff | null>(null);
   const [handoffConfirmation, setHandoffConfirmation] = useState<HandoffConfirmation | null>(null);
@@ -194,7 +194,7 @@ export default function App() {
   }
 
   async function handleRun(example: ExampleSummary) {
-    setSelectedExampleId(example.id); setRunEnvelope(null); setExampleTab("markdown"); setStatus("running");
+    setSelectedExampleId(example.id); setRunEnvelope(null); setExampleTab("review"); setStatus("running");
     const envelope = await runExample(example.id);
     setRunEnvelope(envelope); setStatus(envelope.data ? "completed" : "failed");
   }

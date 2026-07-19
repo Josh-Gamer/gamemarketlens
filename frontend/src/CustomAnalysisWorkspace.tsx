@@ -129,7 +129,7 @@ export function CustomAnalysisWorkspace({
   const [saveCapture, setSaveCapture] = useState<ProjectCreateRequest | null>(null);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [saveEnvelope, setSaveEnvelope] = useState<ApiEnvelope<ProjectCreateData> | null>(null);
-  const [resultTab, setResultTab] = useState<ResultTab>("markdown");
+  const [resultTab, setResultTab] = useState<ResultTab>("review");
   const [savedReference, setSavedReference] = useState<SavedProjectContextHandoff | null>(null);
   const [manualIntakeReference, setManualIntakeReference] = useState<ManualIntakeFileHandoff | null>(null);
   const competitorInput = useRef<HTMLInputElement>(null);
@@ -263,7 +263,7 @@ export function CustomAnalysisWorkspace({
         setSaveEnvelope(captureResult.error
           ? { data: null, warnings: [], errors: [captureResult.error] }
           : null);
-        setResultTab("markdown"); setRunStatus("idle"); setRunErrors([]); setRunWarnings([]);
+        setResultTab("review"); setRunStatus("idle"); setRunErrors([]); setRunWarnings([]);
       } else {
         setRunStatus("failed"); setRunErrors(envelope.errors);
         if (envelope.errors.some((error) => INVALIDATING_CATEGORIES.has(error.category))) {
@@ -305,7 +305,7 @@ export function CustomAnalysisWorkspace({
     setLocalErrors({}); setPreviewStatus("idle"); setPreviewSuccess(null);
     setPreviewWarnings([]); setPreviewErrors([]); setRunStatus("idle"); setRunErrors([]); setRunWarnings([]);
     setCompleted(null); setSaveCapture(null); setSaveStatus("idle"); saveStatusRef.current = "idle"; setSaveEnvelope(null);
-    setResultTab("markdown"); setManualIntakeReference(null); setSavedReference(handoff);
+    setResultTab("review"); setManualIntakeReference(null); setSavedReference(handoff);
   }
 
   useEffect(() => {
@@ -327,7 +327,7 @@ export function CustomAnalysisWorkspace({
     setLocalErrors({}); setPreviewStatus("idle"); setPreviewSuccess(null);
     setPreviewWarnings([]); setPreviewErrors([]); setRunStatus("idle"); setRunErrors([]); setRunWarnings([]);
     setCompleted(null); setSaveCapture(null); setSaveStatus("idle"); saveStatusRef.current = "idle"; setSaveEnvelope(null);
-    setResultTab("markdown"); setSavedReference(null); setManualIntakeReference(handoff);
+    setResultTab("review"); setSavedReference(null); setManualIntakeReference(handoff);
   }
 
   useEffect(() => {
@@ -349,7 +349,7 @@ export function CustomAnalysisWorkspace({
     setLocalErrors({}); setPreviewStatus("idle"); setPreviewSuccess(null);
     setPreviewWarnings([]); setPreviewErrors([]); setRunStatus("idle"); setRunErrors([]); setRunWarnings([]);
     setCompleted(null); setSaveCapture(null); setSaveStatus("idle"); saveStatusRef.current = "idle"; setSaveEnvelope(null);
-    setResultTab("markdown"); setSavedReference(null); setManualIntakeReference(null);
+    setResultTab("review"); setSavedReference(null); setManualIntakeReference(null);
   }
 
   const currentPreview = previewSuccess?.revision === revision;
