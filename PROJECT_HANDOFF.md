@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-19
+Last updated: 2026-07-20
 
 ## Authority and repository baseline
 
@@ -14,8 +14,8 @@ Baseline used to prepare Phase 5A-A4:
 `1d6ee8b43936f2eff61e289a5098eba414d23d11` (`docs: record Windows Vitest worker contract push status`)
 
 Latest verification-contract implementation:
-`a757d8e742e2afb8bcf43cd6b246eec0d6df84c9` (Phase 5B-B1.1 — Windows
-Vitest Worker Contract Recalibration)
+`54d0534479bd31ea27e51a6837e0e006d90bfb3b` (Maintenance — Windows Canonical
+Vitest Worker Cap Recalibration)
 
 Material v0.7 preparation implementation:
 `49bd123b2d952b0e3ea1d5f966edec1720560f31` (Phase 4C-D5 — v0.7 Release Preparation)
@@ -23,8 +23,8 @@ Material v0.7 preparation implementation:
 Phase 5A-A4 test-only prerequisite:
 `fbb04010ceb7562cb2fc39b25b995da968ba001c` (`test: stabilize frontend full-suite timing`)
 
-Current pushed `main` after the Phase 5B-B2 implementation push:
-`bf3a012efbae265b2a2c7e6143b56183cdcdc248` (`feat: add structured review evidence trace navigation`)
+Current pushed `main` after the one-worker contract implementation push:
+`54d0534479bd31ea27e51a6837e0e006d90bfb3b` (`chore: recalibrate Windows Vitest worker cap to one`)
 
 Last runtime implementation:
 `bf3a012efbae265b2a2c7e6143b56183cdcdc248` (Phase 5B-B2 — Structured Review
@@ -59,6 +59,43 @@ Windows verification, Git, documentation-review, and GitHub-first Project
 Sources policy. Use
 [docs/history/milestone_history.md](docs/history/milestone_history.md) for
 completed milestones and original MVP planning history.
+
+### Maintenance — Windows Canonical Vitest Worker Cap Recalibration pushed status
+
+This verification-governance maintenance implementation is complete,
+fast-forward merged, and first-pushed.
+
+- verified baseline `808ee887e096075943e5ca39ff019899311281ac` advanced to
+  implementation `54d0534479bd31ea27e51a6837e0e006d90bfb3b`
+  (`chore: recalibrate Windows Vitest worker cap to one`), with the baseline as
+  its sole parent. GitHub read-back confirmed exactly `AGENTS.md`,
+  `.codex/environments/environment.toml`, and `README.md`;
+- the preceding Worker/RPC investigation was Partially conclusive. The React
+  Custom maintenance exact tree completed 14/14 files and 247/247 assertions in
+  two direct canonical two-worker runs but exited 1 both times with the identical
+  `onTaskUpdate` RPC timeout. The B2.1 263-test exact tree passed two-worker 2/2,
+  so the local trigger remains intermittent and timing-sensitive rather than a
+  simple suite-size threshold. No repository-local lifecycle defect was
+  confirmed;
+- one-worker evidence passed the maintenance exact tree 3/3, the B2.1 exact tree
+  2/2, and this clean implementation tree 2/2. The clean tree passed 14/14 files
+  and 246/246 tests with exit 0 in 168.97 and 163.19 seconds and produced no
+  worker/RPC, `onTaskUpdate`, unhandled, assertion, or timeout error;
+- TOML parsing and exact Frontend quality Action validation, frontend typecheck,
+  both canonical one-worker suites, production build, UTF-8/LF/mode, and static
+  diff checks passed. Lockfile-fixed `npm ci` populated only ignored dependencies
+  and left package/lock blobs unchanged. Ruff, mypy, pytest, and browser
+  acceptance were intentionally omitted—not passed;
+- the active Windows canonical full-suite cap changed from two to one while the
+  default forks pool, file-parallelism configuration, isolation, assertions,
+  retry, timeout, focused-test behavior, and test semantics remain unchanged.
+  This is not product runtime behavior or cross-platform Vitest configuration;
+  and
+- both original dirty feature worktrees and all six dirty-file hashes were
+  preserved. React Custom 320px maintenance and Phase 5B-B2.1 remain unclosed.
+  No test, Vite config, dependency, product runtime, backend/API, schema,
+  provider, analyzer, accepted-evidence, storage, retention, PR, tag, or GitHub
+  Release change occurred.
 
 ### Phase 5B-B2 — Structured Review Evidence Trace Navigation pushed status
 
@@ -1490,16 +1527,22 @@ Structured Review Evidence Trace Navigation are complete and pushed. B1 adds the
 shared strict structured Review and safe fallback while retaining raw tabs,
 current-response downloads, and all backend contracts. B2 adds local normalized
 current-response evidence trace navigation with one inline fail-closed inspector
-without changing accepted-evidence semantics or backend contracts. No Phase
-4C-C17, Phase 5A-A3C, Phase 5B-B3, or adjacent capability beyond the completed
-slices is currently approved; the next slice remains unapproved. Deferred
-capabilities are not permanently excluded; each still requires a concrete user
-problem, a bounded slice, and explicit approval. The Codex Environment Manual
-Action Root Resolution Hardening issue was not implemented by A3B and still
-requires a separately approved configuration/governance slice. A4 and B2 grant
-no competitor file import, search/sort, candidate persistence, browser or backend
-storage, connector/crawler, API, schema, provider, analyzer, accepted-evidence,
-or decision-workflow authority.
+without changing accepted-evidence semantics or backend contracts.
+
+Maintenance — Windows Canonical Vitest Worker Cap Recalibration is also complete
+and pushed. The active Windows canonical full-suite contract now uses one worker
+while retaining the default Vitest semantics. React Custom 320px maintenance may
+resume under that contract but remains unclosed. Phase 5B-B2.1 remains unclosed
+and blocked until that prerequisite maintenance is closed. No Phase 4C-C17,
+Phase 5A-A3C, Phase 5B-B3, or adjacent capability beyond the completed slices is
+currently approved; the next slice remains unapproved. Deferred capabilities are
+not permanently excluded; each still requires a concrete user problem, a bounded
+slice, and explicit approval. The Codex Environment Manual Action Root Resolution
+Hardening issue was not implemented by A3B and still requires a separately
+approved configuration/governance slice. A4 and B2 grant no competitor file
+import, search/sort, candidate persistence, browser or backend storage,
+connector/crawler, API, schema, provider, analyzer, accepted-evidence, or
+decision-workflow authority.
 
 ### Delivery-surface strategy
 
