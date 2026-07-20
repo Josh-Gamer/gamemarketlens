@@ -64,6 +64,40 @@ Windows verification, Git, documentation-review, and GitHub-first Project
 Sources policy. Completed milestones and original MVP planning history are in
 [docs/history/milestone_history.md](docs/history/milestone_history.md).
 
+### Phase 5C-C1 Docs-only Authority Correction first-push status
+
+Phase 5C-C1 Docs-only Authority Correction is complete, fast-forward merged, and
+first-pushed. It adds no runtime capability.
+
+- verified pushed baseline
+  `c0c6c33b91e81c435415c13bea9863c9bac5a81f` advanced to correction
+  `72cff99422844c24cd40e7679b9b8af8a1b1b496`
+  (`docs: align Manual Intake draft authority`), with the baseline as its sole
+  parent and no merge commit; local `main`, local `origin/main`, and the direct
+  remote ref all aligned to the correction after the first push;
+- the primary correction changed exactly `AGENTS.md`, `PROJECT_HANDOFF.md`,
+  `docs/manual_intake_draft_persistence_recovery_planning.md`, and
+  `docs/assisted_manual_source_intake_review_workbench_planning.md`, with 157
+  insertions and 102 deletions; no file was deleted, renamed, or moved;
+- the correction records the implemented single explicitly saved browser-local
+  Manual Intake draft and current-memory authority while preserving historical
+  C0/C0.1 planning, the implemented C1 contract, and future broader source-
+  candidate concepts as unapproved work;
+- complete four-file diff review, targeted stale-wording review, scope review,
+  `git diff --check`, UTF-8 without BOM, LF, final-LF, trailing-whitespace, and
+  code-fence checks passed. Runtime, frontend, typecheck, build, and browser gates
+  were omitted because this was a pure Markdown-only correction; they were not
+  passed;
+- README, architecture, positioning, walkthrough, runtime, tests, schemas, API,
+  frontend/backend behavior, persistence implementation, dependencies,
+  configuration, tags, and Releases were unchanged. No pull request was created;
+  the v0.7 tag object, peeled target, and GitHub Release ID remain unchanged, the
+  remote correction branch does not exist, and both primary and correction
+  worktrees were clean at the first-push checkpoint; and
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own final pushed `main` SHA must be
+  resolved from GitHub in the next session rather than recorded recursively here.
+
 ### Phase 5C-C1 — Manual Intake Saved Browser Draft MVP pushed status
 
 Phase 5C-C1 is complete, fast-forward merged, and first-pushed.
