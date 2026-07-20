@@ -504,6 +504,7 @@ describe("Manual Intake selected review actions", () => {
     const fetchMock = vi.fn();
     const storageGet = vi.spyOn(Storage.prototype, "getItem");
     const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    const storageRemove = vi.spyOn(Storage.prototype, "removeItem");
     const indexedOpen = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     vi.stubGlobal("indexedDB", { open: indexedOpen });
@@ -531,8 +532,10 @@ describe("Manual Intake selected review actions", () => {
     expect(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" })).toBeEnabled();
     expect(onRequestHandoff).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(storageGet).not.toHaveBeenCalled();
+    expect(storageGet).toHaveBeenCalledOnce();
+    expect(storageGet).toHaveBeenCalledWith("gmi.manual-intake-draft");
     expect(storageSet).not.toHaveBeenCalled();
+    expect(storageRemove).not.toHaveBeenCalled();
     expect(indexedOpen).not.toHaveBeenCalled();
     await waitFor(() => expect(screen.getByLabelText("Selected review action status")).toHaveFocus());
   });

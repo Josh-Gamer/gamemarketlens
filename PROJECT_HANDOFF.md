@@ -23,10 +23,10 @@ Material v0.7 preparation implementation:
 Phase 5A-A4 test-only prerequisite:
 `fbb04010ceb7562cb2fc39b25b995da968ba001c` (`test: stabilize frontend full-suite timing`)
 
-Current pushed `main` after the Phase 5C-C0.1 implementation first push:
-`5d70f8bb21b4d8081c66273f3145e52f10362e87` (`docs: correct Manual Intake draft conflict contract`)
+Current pushed `main` after the Phase 5C-C0.1 status correction:
+`b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push status`)
 
-Last runtime implementation:
+Last pushed runtime implementation:
 `319bb7e9488d8c8a0c739c6e197f762b12720c3b` (Phase 5B-B3 — Structured Review
 Local Navigation and Focus Continuity)
 
@@ -59,6 +59,49 @@ Windows verification, Git, documentation-review, and GitHub-first Project
 Sources policy. Completed milestones and original MVP planning history are in
 [docs/history/milestone_history.md](docs/history/milestone_history.md).
 
+### Phase 5C-C1 — Manual Intake Saved Browser Draft MVP local worktree status
+
+Phase 5C-C1 is implemented on the local branch
+`codex/phase-5c-c1-manual-intake-saved-browser-draft` from verified GitHub
+pushed `main` / `origin/main` / detached baseline
+`b25c4b8d3da86952f348fcc9bb5597207d9414f9`. It is not committed, merged,
+pushed, tagged, or released.
+
+- current memory in `ManualIntakeWorkspace` remains authoritative;
+- one explicit browser `localStorage` draft uses only
+  `gmi.manual-intake-draft`, discriminator `gmi.manual_intake_draft`, version
+  `1`, and a complete serialized UTF-8 cap of `524,288` bytes;
+- strict whole-document validation retains allowlisted candidates, review states,
+  analyst notes, array order, allocation sequences, and stable draft authority
+  metadata while rejecting missing/unknown/coerced/invalid/oversized content;
+- Save, Restore, Replace, Clear, stale-conflict handling, cleared-authority Save
+  as new, page-session privacy consent, storage-unavailable recovery, and
+  best-effort exact-key cross-tab discovery are explicit; there is no autosave,
+  automatic restore, second key, backend request, or Project Records reuse;
+- draft content remains planning material, non-evidence, and not analysis input;
+  only the existing approved-only handoff, fresh Preview, and explicit Run can
+  reach unchanged backend normalization and accepted current-run evidence; and
+- verification passed Ruff format over 64 files, Ruff lint, mypy over 37 source
+  files, and 318/318 pytest tests; frontend typecheck, the 2-file C1-focused
+  105/105 tests, the 2-file compatibility-focused 59/59 tests, the canonical
+  one-worker 15-file / 325-test suite, and the 586-module production build also
+  passed. The build retained the existing non-blocking single-chunk >500 kB
+  warning;
+- static review confirmed exactly nine FastAPI operations, Project Summary exact
+  fields, manifest/run versions `1`/`1`, schema `3c.3`, protected file hashes,
+  one production storage key, external-style boundaries, UTF-8 without BOM, LF,
+  final LF, and clean `git diff --check`;
+- real Chrome acceptance on backend `127.0.0.1:8011` and frontend
+  `127.0.0.1:5173` passed the explicit lifecycle, two-real-tab storage event,
+  stale/cleared/moved-target conflict, invalid/unsupported/524,289-byte value,
+  Reset, handoff, fresh Preview/Run, keyboard/focus, console, network, and
+  320/390/640 CSS-pixel deterministic reflow gates. Test storage ended empty and
+  both temporary ports were cleaned; and
+- real Chrome 200% page zoom was not independently verified. The tab-level zoom
+  shortcut did not change observable DPR/CSS width, and Windows-level control was
+  safely stopped because it could not establish the current browser URL with
+  enough confidence. The 320/390/640 gates are not reported as zoom proof.
+
 ### Phase 5C-C0 — Manual Intake Draft Persistence and Recovery Planning pushed status
 
 Phase 5C-C0 is complete, fast-forward merged, and first-pushed.
@@ -87,9 +130,9 @@ Phase 5C-C0 is complete, fast-forward merged, and first-pushed.
   and
 - no runtime, API, schema, provider, analyzer, evidence, Audit, Sources, storage,
   retention, report/export, dependency, configuration, PR, tag, or Release action
-  occurred. Current Manual Intake still has no browser storage, exactly nine API
-  operations and schema `3c.3` remain unchanged, and Phase 5C-C1 — Manual Intake
-  Saved Browser Draft MVP remains unapproved runtime work.
+  occurred. At C0 completion, Manual Intake had no browser storage, exactly nine
+  API operations and schema `3c.3` remained unchanged, and Phase 5C-C1 — Manual
+  Intake Saved Browser Draft MVP remained unapproved runtime work.
 
 ### Phase 5C-C0.1 — Manual Intake Draft Conflict and Consent Contract Correction pushed status
 
@@ -117,11 +160,11 @@ Phase 5C-C0.1 is complete, fast-forward merged, and first-pushed.
   were intentionally omitted—not passed for this Markdown-only slice; and
 - no runtime, API, schema, provider, analyzer, evidence, Audit, Sources,
   storage-runtime, retention, report/export, dependency, configuration, PR, tag,
-  or Release change occurred. FastAPI remains exactly nine operations, schema
-  `3c.3` and current-run `cmp-*` / `fb-*` accepted evidence remain unchanged,
-  current Manual Intake still has no browser-draft runtime, the peeled
-  `v0.7-intake-continuity` target remains
-  `708caad3a40cf64ba0ba70d930e79aa153af55f2`, and Phase 5C-C1 remains
+  or Release change occurred. At C0.1 completion, FastAPI still had exactly nine
+  operations, schema `3c.3` and current-run `cmp-*` / `fb-*` accepted evidence
+  were unchanged, Manual Intake had no browser-draft runtime, the peeled
+  `v0.7-intake-continuity` target remained
+  `708caad3a40cf64ba0ba70d930e79aa153af55f2`, and Phase 5C-C1 remained
   unapproved runtime work.
 
 ### Phase 5B-B3 — Structured Review Local Navigation and Focus Continuity pushed status
@@ -1295,10 +1338,11 @@ top-level modes:
 - Examples health/catalogue/Hades/Trails runs and shared result views;
 - Custom Analysis fresh-file preview/run, staleness, downloads, reset, and
   explicit completed-run metadata save;
-- Manual Intake volatile competitor/feedback mapping candidates, bounded atomic
-  batch entry for both candidate types, explicit human review states, one shared
-  count-bearing presentation filter, per-card/visible-section density controls,
-  and approved-only handoff as fresh in-memory CSV Files;
+- Manual Intake current-memory competitor/feedback mapping candidates, bounded
+  atomic batch entry for both candidate types, explicit human review states, one
+  shared count-bearing presentation filter, per-card/visible-section density
+  controls, one optional explicitly saved browser-local draft, and approved-only
+  handoff as fresh in-memory CSV Files;
 - Project Records refresh/list/show/delete for display-safe local metadata;
 - safe context, reference labels/metadata, completed-run metadata, and C5 review
   metadata with an older-record not-stored fallback;
@@ -1312,8 +1356,10 @@ top-level modes:
 - explicit deletion confirmation, post-delete refresh/selection cleanup, strict
   response guards, and create/list/show/delete/handoff abort/race protection.
 
-Manual Intake keeps candidates, review states, and analyst-only notes in React
-process memory. Phase 5A-A2 adds a pure 7/8-column tab-separated competitor
+Manual Intake keeps current candidates, review states, and analyst-only notes
+authoritative in React process memory. C1 optionally retains one explicit,
+strictly validated saved browser draft after page-session privacy consent without
+autosave or automatic Restore. Phase 5A-A2 adds a pure 7/8-column tab-separated competitor
 parser with a fixed field order, no-header guard, semicolon-only Platforms and
 Differentiators splitting, aggregate atomic errors, and a 25-non-empty-record
 maximum. Arbitrary non-empty Source URL text is copied without fetch or
@@ -1334,13 +1380,14 @@ Counts are combined; original candidate numbers remain stable; Approved with
 blockers is derived only from incomplete Approved for mapping rows and is not a
 fifth review state. Filtered rendering and hidden-new-row announcements do not
 mutate candidate values, review decisions, readiness, blockers, or handoff input.
-The panels perform no backend request or persistence and do not preview or run
-automatically. Only complete rows later approved for mapping enter deterministic
-`competitors.csv` and `player_feedback.csv` Files; notes and other review states
-are excluded, and the handoff still requires a fresh successful Preview before
-Run. Manual Intake performs no URL validation, scoring, automatic approval,
-browser storage, or persistence. Approval for mapping is not evidence acceptance,
-and only existing backend ingestion can create `cmp-*` or `fb-*` evidence.
+Draft actions perform zero backend requests and never Preview or Run. Only
+complete rows later approved for mapping enter deterministic `competitors.csv`
+and `player_feedback.csv` Files; notes and other review states are excluded, and
+the handoff still requires a fresh successful Preview before Run. Manual Intake
+performs no URL validation, scoring, or automatic approval. Its one browser-local
+saved draft is explicit, isolated from Project Records, and remains planning
+material rather than evidence or analysis input. Only existing backend ingestion
+can create `cmp-*` or `fb-*` evidence.
 
 The browser does not read externally selected File contents or receive the
 configured root, full paths, internal references, raw inputs, or generated
@@ -1349,8 +1396,8 @@ entered in that workbench; the backend remains ingestion and analysis authority.
 Completed-run save sends only title/context, display-safe upload labels, C5 review
 facts, and safe run metadata. Neither handoff is project load, saved-file
 recovery, automatic preview/run, or snapshot restore. React still cannot edit
-arbitrary records, retain browser state/snapshots, or recover/download saved
-outputs.
+arbitrary records, retain Custom/result browser snapshots, or recover/download
+saved outputs; the single Manual Intake draft does not widen those boundaries.
 
 ## Current architecture boundaries
 
@@ -1366,9 +1413,10 @@ Streamlit / CLI / FastAPI
         -> Markdown renderer + JSON 3c.3 export
 
 React
+        -> current-memory Manual Intake + one explicit browser-local saved draft
         -> nine current local FastAPI operations only
         -> analysis paths or strict metadata create/display mappings
-        -> no duplicated analysis, evidence interpretation, or storage path
+        -> no duplicated analysis, evidence interpretation, or backend storage path
 ```
 
 Storage remains internal behind `LocalJsonStorage` and
@@ -1747,28 +1795,26 @@ while preserving strict core validation, accepted-evidence semantics, raw views,
 and backend contracts.
 
 Phase 5C-C0 records the docs-only Manual Intake draft persistence and recovery
-planning decision. It selects a narrow future browser-local single-draft contract
-with explicit Save/Restore/Clear, no autosave, no automatic restore, no API or
-Project Records reuse, and no evidence change. Phase 5C-C0.1 records the completed
-and first-pushed docs-only correction for conflict/Replace metadata, page-session
-privacy-consent lifetime, and saved-versus-unsaved workspace lifecycle. Current
-runtime still has no browser storage, and Phase 5C-C1 remains unapproved runtime
-work.
+planning decision, and Phase 5C-C0.1 records the completed and pushed contract
+correction for conflict/Replace metadata, page-session privacy consent, and the
+saved-versus-unsaved lifecycle. The separately approved Phase 5C-C1 implements
+that narrow contract only in the current local worktree: one explicit browser-
+local saved draft, no autosave or automatic Restore, zero API request, no Project
+Records reuse, and no evidence change. C1 is not committed, merged, or pushed.
 
 Maintenance — Windows Canonical Vitest Worker Cap Recalibration is also complete
 and pushed. The active Windows canonical full-suite contract uses one worker while
 retaining default Vitest semantics. Maintenance — React Custom Form 320px Reflow
 Hardening is complete and remains the narrow-layout prerequisite. No Phase
-4C-C17, Phase 5A-A3C, Phase 5B-B3.1, Phase 5B-B4, Phase 5C-C1, or adjacent runtime
-capability beyond the completed slices is currently approved. Deferred
-capabilities are not permanently excluded; each still requires a concrete user
-problem, a bounded slice, and explicit approval. The Codex Environment Manual
-Action Root Resolution Hardening issue was not implemented by A3B and still
-requires a separately approved configuration/governance slice. A4, B2, B2.1,
-B3, and the C0 planning decision grant no competitor file import, search/sort,
-runtime candidate persistence, browser or backend storage implementation,
-connector/crawler, API, schema, provider, analyzer, accepted-evidence, or
-decision-workflow authority.
+4C-C17, Phase 5A-A3C, Phase 5B-B3.1, Phase 5B-B4, or adjacent runtime capability
+beyond the current local C1 slice is approved. Deferred capabilities are not
+permanently excluded; each still requires a concrete user problem, a bounded
+slice, and explicit approval. The Codex Environment Manual Action Root Resolution
+Hardening issue was not implemented by A3B and still requires a separately
+approved configuration/governance slice. C1 grants only its explicit single-
+draft browser-storage contract; it grants no competitor file import, search/sort,
+backend storage, connector/crawler, API, schema, provider, analyzer, accepted-
+evidence, or decision-workflow authority.
 
 ### Delivery-surface strategy
 

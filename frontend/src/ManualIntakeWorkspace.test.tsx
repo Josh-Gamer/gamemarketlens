@@ -1,9 +1,20 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { StrictMode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import App from "./App";
-import type { ManualIntakeReviewState } from "./manualIntake";
+import {
+  createCompetitorCandidate,
+  createFeedbackCandidate,
+  type ManualIntakeReviewState
+} from "./manualIntake";
+import {
+  MANUAL_INTAKE_DRAFT_STORAGE_KEY,
+  createFirstManualIntakeDraft,
+  createUpdatedManualIntakeDraft,
+  parseManualIntakeDraft,
+  type ManualIntakeDraft
+} from "./manualIntakeDraft";
 import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
 import type {
   ApiEnvelope,
@@ -220,7 +231,51 @@ function submitCompetitorBatch(text: string): void {
   fireEvent.click(textButton("Create competitor candidates"));
 }
 
+function savedDraftFixture(
+  competitorName = "Saved synthetic rival",
+  feedbackText = "Saved synthetic feedback."
+): { draft: ManualIntakeDraft; serialized: string } {
+  const competitorCandidate = {
+    ...createCompetitorCandidate("competitor-1"),
+    name: competitorName,
+    review_note: "Saved competitor note"
+  };
+  const feedbackCandidate = {
+    ...createFeedbackCandidate("feedback-1"),
+    source_label: "Saved feedback source",
+    feedback: feedbackText,
+    review_note: "Saved feedback note"
+  };
+  const result = createFirstManualIntakeDraft({
+    next_competitor_sequence: 2,
+    next_feedback_sequence: 2,
+    competitors: [competitorCandidate],
+    feedback: [feedbackCandidate]
+  }, {
+    randomUUID: () => "123e4567-e89b-42d3-a456-426614174000",
+    now: () => "2026-07-20T01:02:03.000Z"
+  });
+  if (!result.ok) throw new Error(`Saved draft fixture failed: ${result.code}`);
+  return { draft: result.draft, serialized: result.serialized };
+}
+
+async function confirmInitialBrowserDraftSave(): Promise<ManualIntakeDraft> {
+  fireEvent.click(screen.getByRole("button", { name: "Save browser draft" }));
+  const dialog = screen.getByRole("alertdialog", { name: "Save a Manual Intake browser draft?" });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Save browser draft" }));
+  await screen.findByText("Saved revision 1.");
+  const raw = localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY);
+  if (raw === null) throw new Error("Expected a saved browser draft");
+  const parsed = parseManualIntakeDraft(raw);
+  if (!parsed.ok) throw new Error(`Saved browser draft is invalid: ${parsed.code}`);
+  return parsed.draft;
+}
+
 describe("Manual Intake workspace", { timeout: 30_000 }, () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
   it("renders empty workspace chrome with stable semantic relationships and perceptible reasons", () => {
     const { container } = render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
 
@@ -230,13 +285,18 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
       "aria-labelledby",
       "manual-intake-heading"
     );
-    expect(screen.getByText("Memory only")).toBeInTheDocument();
-    expect(screen.getByText("Candidates are not accepted evidence.").parentElement)
+    expect(screen.getByText("Memory + optional browser draft")).toBeInTheDocument();
+    expect(screen.getByText("Candidates and saved drafts are not accepted evidence.").parentElement)
       .toHaveTextContent("cmp-*");
-    expect(screen.getByText("Candidates are not accepted evidence.").parentElement)
+    expect(screen.getByText("Candidates and saved drafts are not accepted evidence.").parentElement)
       .toHaveTextContent("fb-*");
+    expect(screen.getByRole("button", { name: "Save browser draft" })).toBeDisabled();
+    expect(document.getElementById("manual-intake-draft-action-reason")).toHaveTextContent(
+      "Add at least one candidate before the first Save."
+    );
 
     for (const [heading, id] of [
+      ["Saved browser draft", "manual-intake-draft-heading"],
       ["Candidate review view", "manual-intake-filter-heading"],
       ["Competitor mapping candidates", "competitor-candidates-heading"],
       ["Player-feedback mapping candidates", "feedback-candidates-heading"],
@@ -418,7 +478,7 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     );
     expect(screen.getByLabelText("Competitor candidate 2 name")).toHaveValue("Batch Rival A");
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(storageGet).not.toHaveBeenCalled();
+    expect(storageGet).toHaveBeenCalled();
     expect(storageSet).not.toHaveBeenCalled();
     expect(indexedOpen).not.toHaveBeenCalled();
     expect(onRequestHandoff).not.toHaveBeenCalled();
@@ -715,7 +775,7 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Reset Manual Intake" }));
     expect(screen.getByText(
-      "Manual Intake workspace reset. Volatile candidates, both batch surfaces, notes, and card density state were discarded."
+      "Manual Intake workspace reset. Current memory was discarded; saved browser draft state was not changed."
     )).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
     expect(screen.getByRole("button", { name: "Collapse competitor candidate 1" }))
@@ -1137,7 +1197,7 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     expectReviewState("Feedback candidate 1 review state", "deferred");
     expect(screen.getByLabelText("Feedback candidate 2 source label")).toHaveValue("Source A");
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(storageGet).not.toHaveBeenCalled();
+    expect(storageGet).toHaveBeenCalled();
     expect(storageSet).not.toHaveBeenCalled();
     expect(indexedOpen).not.toHaveBeenCalled();
     expect(onRequestHandoff).not.toHaveBeenCalled();
@@ -1264,7 +1324,9 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     expect(screen.queryByLabelText("Competitor candidate 1 review note")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Competitor candidate 2 name")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Feedback candidate 1 source label")).not.toBeInTheDocument();
-    expect(screen.getByText("Manual Intake workspace reset. Volatile candidates, both batch surfaces, notes, and card density state were discarded.")).toBeInTheDocument();
+    expect(screen.getByText(
+      "Manual Intake workspace reset. Current memory was discarded; saved browser draft state was not changed."
+    )).toBeInTheDocument();
   });
 
   it("reset clears both batch texts and their errors", async () => {
@@ -1309,7 +1371,7 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
   // Candidate, Deferred, Excluded, and analyst-note serialization exclusions are
   // covered directly by manualIntake.test.ts; filter-handoff integration stays above.
 
-  it("starts unapproved, gates handoff, performs no request, and uses no browser persistence", () => {
+  it("starts unapproved, gates handoff, performs no request, and performs no implicit browser write", () => {
     const onRequestHandoff = vi.fn();
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
@@ -1337,7 +1399,7 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
       feedbackFile: expect.objectContaining({ name: "player_feedback.csv" })
     });
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(storageGet).not.toHaveBeenCalled();
+    expect(storageGet).toHaveBeenCalled();
     expect(storageSet).not.toHaveBeenCalled();
     expect(indexedOpen).not.toHaveBeenCalled();
   });
@@ -1454,6 +1516,442 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     expect(await screen.findByText("Revision 1")).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { name: /Manual Intake files/ })).toHaveLength(1);
     expect(screen.getByRole("heading", { name: /Manual Intake files/ }).parentElement).toHaveFocus();
+  });
+
+  it("requires page-session retention consent, performs no autosave, and returns focus on cancel", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 source label"), {
+      target: { value: "Synthetic saved source" }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 feedback"), {
+      target: { value: "Synthetic raw feedback retained only after explicit consent." }
+    });
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 review note"), {
+      target: { value: "Synthetic analyst note" }
+    });
+    expect(storageSet).not.toHaveBeenCalled();
+
+    const saveTrigger = screen.getByRole("button", { name: "Save browser draft" });
+    fireEvent.click(saveTrigger);
+    const dialog = screen.getByRole("alertdialog", {
+      name: "Save a Manual Intake browser draft?"
+    });
+    expect(dialog).toHaveTextContent("raw player-feedback text");
+    expect(dialog).toHaveTextContent("does not encrypt, synchronize, or automatically expire");
+    expect(dialog).toHaveTextContent("Do not save secrets, tokens, private source URLs");
+    const cancel = within(dialog).getByRole("button", { name: "Cancel" });
+    await waitFor(() => expect(cancel).toHaveFocus());
+    fireEvent.click(cancel);
+    await waitFor(() => expect(saveTrigger).toHaveFocus());
+    expect(storageSet).not.toHaveBeenCalled();
+
+    const saved = await confirmInitialBrowserDraftSave();
+    expect(storageSet).toHaveBeenCalledOnce();
+    expect(storageSet).toHaveBeenCalledWith(
+      MANUAL_INTAKE_DRAFT_STORAGE_KEY,
+      expect.any(String)
+    );
+    expect(saved.feedback[0]).toMatchObject({
+      id: "feedback-1",
+      source_label: "Synthetic saved source",
+      feedback: "Synthetic raw feedback retained only after explicit consent.",
+      review_note: "Synthetic analyst note"
+    });
+    expect(screen.getByRole("button", { name: "Save browser draft" })).toBeDisabled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("increments revisions, preserves identity, leaves Save no-op current, and restores after reset", async () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Revision rival" }
+    });
+    const first = await confirmInitialBrowserDraftSave();
+    const firstRaw = localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY);
+    expect(firstRaw).not.toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review note"), {
+      target: { value: "Revision two note" }
+    });
+    const save = screen.getByRole("button", { name: "Save browser draft" });
+    expect(save).toBeEnabled();
+    fireEvent.click(save);
+    await screen.findByText("Saved revision 2.");
+    const secondRaw = localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY);
+    expect(secondRaw).not.toBe(firstRaw);
+    if (secondRaw === null) throw new Error("Expected revision two");
+    const second = parseManualIntakeDraft(secondRaw);
+    expect(second.ok).toBe(true);
+    if (!second.ok) return;
+    expect(second.draft).toMatchObject({
+      draft_id: first.draft_id,
+      revision: 2,
+      created_at: first.created_at
+    });
+    expect(second.draft.competitors[0].review_note).toBe("Revision two note");
+    expect(screen.getByRole("button", { name: "Save browser draft" })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset Manual Intake" }));
+    expect(localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY)).toBe(secondRaw);
+    expect(screen.queryByLabelText("Competitor candidate 1 name")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Revision rival");
+    expect(screen.getByLabelText("Competitor candidate 1 review note")).toHaveValue(
+      "Revision two note"
+    );
+    await waitFor(() => expect(screen.getByLabelText("Saved Manual Intake draft summary")).toHaveFocus());
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    expect(screen.getByRole("button", { name: "Collapse competitor candidate 2" }))
+      .toHaveAttribute("aria-controls", "competitor-2-details");
+    expect(localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY)).toBe(secondRaw);
+  });
+
+  it("discovers without automatic restore and confirms replacement of non-empty current memory", async () => {
+    const fixture = savedDraftFixture();
+    localStorage.setItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY, fixture.serialized);
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+
+    expect(screen.getByText("Saved — not restored")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Competitor candidate 1 name")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save browser draft" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Continue without restoring" }));
+    expect(screen.getByText(/Continuing without Restore/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Unsaved current rival" }
+    });
+    const restoreTrigger = screen.getByRole("button", { name: "Restore saved draft" });
+    fireEvent.click(restoreTrigger);
+    const dialog = screen.getByRole("alertdialog", { name: "Restore the saved browser draft?" });
+    expect(dialog).toHaveTextContent("Current in-memory candidates and notes will be replaced");
+    const cancel = within(dialog).getByRole("button", { name: "Cancel" });
+    await waitFor(() => expect(cancel).toHaveFocus());
+    fireEvent.click(cancel);
+    await waitFor(() => expect(restoreTrigger).toHaveFocus());
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue(
+      "Unsaved current rival"
+    );
+
+    fireEvent.click(restoreTrigger);
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", {
+      name: "Restore saved draft"
+    }));
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue(
+      "Saved synthetic rival"
+    );
+    expect(screen.getByLabelText("Feedback candidate 1 feedback")).toHaveValue(
+      "Saved synthetic feedback."
+    );
+    await waitFor(() => expect(screen.getByLabelText("Saved Manual Intake draft summary")).toHaveFocus());
+    expect(storageSet).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps invalid saved data opaque and allows only explicit Clear while preserving current memory", async () => {
+    localStorage.setItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY, "PRIVATE_RAW_VALUE_DO_NOT_RENDER");
+    const storageRemove = vi.spyOn(Storage.prototype, "removeItem");
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Saved draft unavailable");
+    expect(document.body).not.toHaveTextContent("PRIVATE_RAW_VALUE_DO_NOT_RENDER");
+    expect(screen.getByRole("button", { name: "Save browser draft" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Restore saved draft" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Replace saved draft" })).toBeDisabled();
+    const clearTrigger = screen.getByRole("button", { name: "Clear saved draft" });
+    expect(clearTrigger).toBeEnabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Current memory survives Clear" }
+    });
+    fireEvent.click(clearTrigger);
+    const clearDialog = screen.getByRole("alertdialog", { name: "Clear the saved browser draft?" });
+    expect(clearDialog).not.toHaveTextContent("PRIVATE_RAW_VALUE_DO_NOT_RENDER");
+    fireEvent.click(within(clearDialog).getByRole("button", { name: "Clear saved draft" }));
+    expect(storageRemove).toHaveBeenCalledOnce();
+    expect(storageRemove).toHaveBeenCalledWith(MANUAL_INTAKE_DRAFT_STORAGE_KEY);
+    expect(localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY)).toBeNull();
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue(
+      "Current memory survives Clear"
+    );
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Saved browser draft" })).toHaveFocus());
+  });
+
+  it("blocks ordinary Save after another tab changes the target and supports explicit Replace", async () => {
+    const fixture = savedDraftFixture();
+    localStorage.setItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY, fixture.serialized);
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Current tab replacement" }
+    });
+
+    const external = createUpdatedManualIntakeDraft(fixture.draft, {
+      next_competitor_sequence: fixture.draft.next_competitor_sequence,
+      next_feedback_sequence: fixture.draft.next_feedback_sequence,
+      competitors: [{ ...fixture.draft.competitors[0], name: "Other tab rival" }],
+      feedback: fixture.draft.feedback
+    }, () => "2026-07-20T03:04:05.000Z");
+    expect(external.ok).toBe(true);
+    if (!external.ok) return;
+    localStorage.setItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY, external.serialized);
+    fireEvent(window, new StorageEvent("storage", {
+      key: MANUAL_INTAKE_DRAFT_STORAGE_KEY,
+      newValue: external.serialized,
+      storageArea: localStorage
+    }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Saved draft changed in another tab");
+    expect(screen.getByRole("button", { name: "Save browser draft" })).toBeDisabled();
+
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    fireEvent.click(screen.getByRole("button", { name: "Replace saved draft" }));
+    const dialog = screen.getByRole("alertdialog", { name: "Replace the saved browser draft?" });
+    expect(dialog).toHaveTextContent("No revision history is retained");
+    expect(dialog).toHaveTextContent("raw player-feedback text");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Replace saved draft" }));
+    expect(storageSet).toHaveBeenCalledOnce();
+    const raw = localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY);
+    if (raw === null) throw new Error("Expected replaced draft");
+    const replaced = parseManualIntakeDraft(raw);
+    expect(replaced.ok).toBe(true);
+    if (!replaced.ok) return;
+    expect(replaced.draft).toMatchObject({
+      draft_id: fixture.draft.draft_id,
+      created_at: fixture.draft.created_at,
+      revision: 3
+    });
+    expect(replaced.draft.competitors[0].name).toBe("Current tab replacement");
+    await waitFor(() => expect(screen.getByLabelText("Saved Manual Intake draft summary")).toHaveFocus());
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("offers Save as new only after another tab clears a loaded target", async () => {
+    const fixture = savedDraftFixture();
+    localStorage.setItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY, fixture.serialized);
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Recreated current rival" }
+    });
+    localStorage.removeItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY);
+    fireEvent(window, new StorageEvent("storage", {
+      key: MANUAL_INTAKE_DRAFT_STORAGE_KEY,
+      newValue: null,
+      storageArea: localStorage
+    }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Saved draft was cleared in another tab");
+    expect(screen.getByRole("button", { name: "Save browser draft" })).toBeDisabled();
+    const saveAsNew = screen.getByRole("button", { name: "Save as new browser draft" });
+    fireEvent.click(saveAsNew);
+    const dialog = screen.getByRole("alertdialog", { name: "Save a Manual Intake browser draft?" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save browser draft" }));
+    const raw = localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY);
+    if (raw === null) throw new Error("Expected recreated draft");
+    const recreated = parseManualIntakeDraft(raw);
+    expect(recreated.ok).toBe(true);
+    if (!recreated.ok) return;
+    expect(recreated.draft.revision).toBe(1);
+    expect(recreated.draft.draft_id).not.toBe(fixture.draft.draft_id);
+    expect(recreated.draft.competitors[0].name).toBe("Recreated current rival");
+  });
+
+  it("preserves current memory and page-session consent after a failed first write", async () => {
+    const storageSet = vi.spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => { throw new Error("quota"); });
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Write failure rival" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save browser draft" }));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", {
+      name: "Save browser draft"
+    }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Draft was not saved");
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Write failure rival");
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Saved browser draft" })).toHaveFocus());
+
+    storageSet.mockRestore();
+    fireEvent.click(screen.getByRole("button", { name: "Retry browser storage" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save browser draft" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    await screen.findByText("Saved revision 1.");
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Write failure rival");
+  });
+
+  it("filters storage events, re-reads instead of trusting newValue, and aborts a moved Replace target", async () => {
+    const fixture = savedDraftFixture();
+    localStorage.setItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY, fixture.serialized);
+    const storageGet = vi.spyOn(Storage.prototype, "getItem");
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Current target-movement rival" }
+    });
+    storageGet.mockClear();
+
+    fireEvent(window, new StorageEvent("storage", {
+      key: "unrelated-key",
+      newValue: "MALFORMED",
+      storageArea: localStorage
+    }));
+    fireEvent(window, new StorageEvent("storage", {
+      key: MANUAL_INTAKE_DRAFT_STORAGE_KEY,
+      newValue: "MALFORMED",
+      storageArea: sessionStorage
+    }));
+    expect(storageGet).not.toHaveBeenCalled();
+    fireEvent(window, new StorageEvent("storage", {
+      key: MANUAL_INTAKE_DRAFT_STORAGE_KEY,
+      newValue: "MALFORMED",
+      storageArea: localStorage
+    }));
+    expect(storageGet).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue(
+      "Current target-movement rival"
+    );
+
+    const revisionTwo = createUpdatedManualIntakeDraft(fixture.draft, {
+      next_competitor_sequence: 2,
+      next_feedback_sequence: 2,
+      competitors: [{ ...fixture.draft.competitors[0], name: "Revision two rival" }],
+      feedback: fixture.draft.feedback
+    }, () => "2026-07-20T03:04:05.000Z");
+    expect(revisionTwo.ok).toBe(true);
+    if (!revisionTwo.ok) return;
+    localStorage.setItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY, revisionTwo.serialized);
+    fireEvent(window, new StorageEvent("storage", {
+      key: MANUAL_INTAKE_DRAFT_STORAGE_KEY,
+      newValue: "UNTRUSTED_EVENT_VALUE",
+      storageArea: localStorage
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "Replace saved draft" }));
+    const replaceDialog = screen.getByRole("alertdialog", {
+      name: "Replace the saved browser draft?"
+    });
+
+    const revisionThree = createUpdatedManualIntakeDraft(revisionTwo.draft, {
+      next_competitor_sequence: 2,
+      next_feedback_sequence: 2,
+      competitors: [{ ...fixture.draft.competitors[0], name: "Revision three rival" }],
+      feedback: fixture.draft.feedback
+    }, () => "2026-07-20T04:05:06.000Z");
+    expect(revisionThree.ok).toBe(true);
+    if (!revisionThree.ok) return;
+    localStorage.setItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY, revisionThree.serialized);
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    fireEvent.click(within(replaceDialog).getByRole("button", { name: "Replace saved draft" }));
+    expect(storageSet).not.toHaveBeenCalled();
+    expect(localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY)).toBe(revisionThree.serialized);
+    expect(screen.getByRole("alert")).toHaveTextContent("Replace stopped because the saved target changed");
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue(
+      "Current target-movement rival"
+    );
+    await waitFor(() => expect(screen.getByRole("button", { name: "Replace saved draft" })).toHaveFocus());
+  });
+
+  it("preserves the exact saved value and current memory when Clear removal fails", async () => {
+    const fixture = savedDraftFixture();
+    localStorage.setItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY, fixture.serialized);
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
+    const storageRemove = vi.spyOn(Storage.prototype, "removeItem")
+      .mockImplementation(() => { throw new Error("blocked"); });
+    fireEvent.click(screen.getByRole("button", { name: "Clear saved draft" }));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", {
+      name: "Clear saved draft"
+    }));
+
+    expect(storageRemove).toHaveBeenCalledOnce();
+    expect(localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY)).toBe(fixture.serialized);
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue(
+      "Saved synthetic rival"
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("Saved draft was not cleared");
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Saved browser draft" })).toHaveFocus());
+  });
+
+  it("keeps a loaded draft dirty and unchanged through approved-only handoff", async () => {
+    const onRequestHandoff = vi.fn();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
+    fillApprovedPair();
+    await confirmInitialBrowserDraftSave();
+    const savedRaw = localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY);
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review note"), {
+      target: { value: "Unsaved handoff note" }
+    });
+    fireEvent.click(screen.getByRole("button", {
+      name: "Use approved mappings in Custom Analysis"
+    }));
+
+    expect(onRequestHandoff).toHaveBeenCalledOnce();
+    expect(localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY)).toBe(savedRaw);
+    expect(screen.getByRole("button", { name: "Save browser draft" })).toBeEnabled();
+    expect(screen.getByRole("status", { name: "Manual Intake workflow status" }))
+      .toHaveTextContent("Handoff does not save current Manual Intake edits");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("degrades safely when storage is unavailable and recovers only after explicit Retry", () => {
+    const storageGet = vi.spyOn(Storage.prototype, "getItem")
+      .mockImplementation(() => { throw new Error("blocked"); });
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Browser draft storage unavailable");
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save browser draft" })).toBeDisabled();
+
+    storageGet.mockRestore();
+    fireEvent.click(screen.getByRole("button", { name: "Retry browser storage" }));
+    expect(screen.getByText("No saved draft")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save browser draft" })).toBeEnabled();
+  });
+
+  it("discovers an App-level saved draft on remount without restoring and requires consent again", async () => {
+    const firstFetch = installFetch();
+    const firstView = render(<App />);
+    await openMode("Manual Intake");
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Remount rival" }
+    });
+    const firstRequestCount = firstFetch.mock.calls.length;
+    await confirmInitialBrowserDraftSave();
+    expect(firstFetch).toHaveBeenCalledTimes(firstRequestCount);
+    firstView.unmount();
+
+    const secondFetch = installFetch();
+    render(<App />);
+    await openMode("Manual Intake");
+    expect(screen.getByText("Saved — not restored")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Competitor candidate 1 name")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Remount rival");
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review note"), {
+      target: { value: "Consent must be renewed" }
+    });
+    const secondRequestCount = secondFetch.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "Save browser draft" }));
+    expect(screen.getByRole("alertdialog", {
+      name: "Save a Manual Intake browser draft?"
+    })).toBeInTheDocument();
+    expect(secondFetch).toHaveBeenCalledTimes(secondRequestCount);
   });
 
   it("loses volatile Manual Intake state on remount", async () => {

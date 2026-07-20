@@ -8,17 +8,19 @@ portfolio-grade and productizable workflow for game publishing and market
 analysis, not a generic chatbot or live research agent.
 
 The current analyst workflow moves from bounded intake to evidence-backed
-output. Reviewers can start with checked-in Examples, prepare volatile
-competitor and feedback candidates in Manual Intake, hand off only complete
-Approved for mapping rows, and run the resulting fresh in-memory Files through
-the ordinary Custom Analysis preview and analysis path. Mapping approval
-controls CSV inclusion only; backend normalization still owns evidence creation.
+output. Reviewers can start with checked-in Examples, prepare competitor and
+feedback candidates in Manual Intake, optionally save one explicit same-origin
+browser draft, hand off only complete Approved for mapping rows, and run the
+resulting fresh in-memory Files through the ordinary Custom Analysis preview and
+analysis path. Mapping approval controls CSV inclusion only; backend normalization
+still owns evidence creation.
 
 After a successful Custom run, the same local workspace can save one new
 metadata-only Project Record and reuse its display-safe title/context in a reset
 draft. Fresh files and a new successful Preview remain mandatory. Raw uploads,
-copied inputs, full local paths, generated outputs, candidate state, and durable
-run history are not retained.
+copied inputs, full local paths, generated outputs, and durable run history are
+not retained. The separate Manual Intake browser draft retains candidate fields,
+review states, and analyst notes only after explicit page-session consent.
 
 The runtime is offline-default. It normalizes supplied records into stable
 evidence IDs, derives deterministic analysis signals, validates citations, and
@@ -33,11 +35,12 @@ separate analysis logic or evidence semantics.
 Phase 4 is complete at the v0.7 Analyst Intake and Continuity checkpoint.
 Phase 5 now includes `Phase 5A-A1 — React Design System Foundation`, `Phase
 5A-A2 — Bounded Competitor Batch Entry`, `Phase 5A-A3A — Manual Intake
-Candidate Cards Migration`, and the frontend-only `Phase 5A-A3B — Manual
-Intake Workspace Chrome and Review Controls Migration`. Phase 5A-A4 adds
-visible-only explicit selection and atomic selected review-state actions to the
-same volatile workbench. These slices use the A1 MUI foundation without approving
-an adjacent backend, storage, evidence, or workflow-contract change.
+Candidate Cards Migration`, the frontend-only `Phase 5A-A3B — Manual Intake
+Workspace Chrome and Review Controls Migration`, and `Phase 5C-C1 — Manual
+Intake Saved Browser Draft MVP`. Phase 5A-A4 adds visible-only explicit selection
+and atomic selected review-state actions. Phase 5C-C1 adds only one explicit
+browser-local draft with Save/Restore/Replace/Clear; it adds no backend, API,
+Project Records reuse, evidence, provider, analyzer, or report/export change.
 
 ## Current capabilities
 
@@ -119,11 +122,11 @@ current React workspace supports:
 - local backend health;
 - the checked-in examples catalogue and Hades/Trails runs;
 - fresh-file Custom preview/run with current successful preview gating;
-- volatile Manual Intake candidate forms with explicit human mapping approval,
-  accessible unchanged required/optional field labels, exact per-card mapping
-  readiness guidance, accessible card-density controls, and ID-keyed checkbox
-  selection for atomic visible-only Candidate, Approved for mapping, Deferred,
-  or Excluded actions;
+- Manual Intake candidate forms with explicit human mapping approval, accessible
+  unchanged required/optional field labels, exact per-card mapping readiness
+  guidance, accessible card-density controls, ID-keyed selected review actions,
+  and one optional same-origin browser draft with explicit Save, Restore, Replace,
+  and Clear;
 - aggregate handoff blockers that identify only incomplete approved candidates
   by card number and exact missing fields;
 - explicit 7/8-column tab-separated competitor batch entry with no header,
@@ -166,6 +169,14 @@ Custom, Project Records, and raw result-view presentation stays in its existing
 scoped external CSS. These slices add no endpoint, schema, storage, provider,
 analyzer, evidence, persistence, or report/export-contract change.
 
+Phase 5C-C1 adds one versioned `localStorage` value at
+`gmi.manual-intake-draft`, capped at 524,288 UTF-8 bytes. Discovery never
+restores automatically. Save, Restore, Replace, and Clear are explicit;
+Save/Replace require page-session retention consent that discloses raw candidate
+fields and analyst notes. Draft actions make zero network requests, and browser
+storage may be unavailable or cleared. The value is not app-encrypted, synced,
+or automatically expired and remains separate from Project Records.
+
 React Custom uses fresh multipart uploads. A successful preview is valid only
 for the current title, context, and exact File references; editing any of those
 inputs makes the prior preview stale and requires preview again before run.
@@ -176,26 +187,23 @@ current preview. Historical saved review facts stay display-only.
 
 React does not read the contents of externally selected upload Files. Manual
 Intake may construct fresh in-memory Files from explicit structured text entered
-by the user, but it does not import files, fetch URLs, call the backend, use
-browser storage, or persist candidates. Its one shared presentation filter shows
-All, Candidate, Approved for mapping, Approved with blockers, Deferred, or
-Excluded rows across both candidate types with combined counts. Approved with
-blockers is derived only from incomplete Approved for mapping rows; it is not a
-fifth review state or a score. Filtering preserves original candidate numbers and
-does not change full-workbench readiness or approved-only handoff behavior.
-Per-card Collapse/Expand buttons expose compact label, original number,
-review state, and readiness summaries. Separate section actions affect only cards
-visible under the current filter. ID-keyed collapse state stays in React process
-memory; new rows start expanded. A separate ID-keyed selection set is limited to
-visible cards: changing filters clears it, and cards that leave the active filter
-or are removed are dropped from selection. The selected-action panel applies one
-explicit target state only after confirmation. Approved for mapping fails closed
-for the whole selection and lists every blocked candidate by type, original card
-number, and the existing exact missing-field labels. Collapsing or bulk review
-changes no candidate fields, analyst notes, IDs, array order, card density, CSV
-row order, or handoff automatically. Candidate, note, filter, density, selection,
-target, blocker, and action-status state remains process-memory-only and is
-neither evidence nor analysis input.
+by the user, but it does not import files, fetch URLs, or call the backend for
+draft actions. Its one shared presentation filter shows All, Candidate, Approved
+for mapping, Approved with blockers, Deferred, or Excluded rows across both
+candidate types with combined counts. Approved with blockers is derived only from
+incomplete Approved for mapping rows; it is not a fifth review state or a score.
+Filtering preserves original candidate numbers and does not change full-workbench
+readiness or approved-only handoff behavior. Per-card Collapse/Expand buttons
+expose compact label, original number, review state, and readiness summaries.
+Separate section actions affect only cards visible under the current filter.
+Filter, density/collapse, selection, target, dialog, batch-entry, and handoff state
+remain process-memory-only. Candidate arrays, all candidate fields, review states,
+notes, safe next-ID sequences, and draft metadata enter the one browser draft only
+through explicit Save or Replace. Restore is explicit and never runs on discovery.
+The selected-action panel applies one explicit target state only after confirmation.
+Approved for mapping fails closed for the whole selection and lists every blocked
+candidate by type, original card number, and the existing exact missing-field
+labels. Draft content remains planning data, not evidence or analysis input.
 Mapping approval controls generated-CSV inclusion only; it is not evidence
 acceptance. C14/C15/C16 change no field requirement or C13 batch behavior. The
 backend still owns ingestion, normalization, evidence creation, provider
@@ -263,9 +271,9 @@ The public contract keeps several related concepts distinct:
   normalized evidence; it is not evidence by itself, credibility scoring,
   ranking, URL validation, or freshness assessment;
 - Manual Intake candidates, analyst notes, and mapping review states remain
-  volatile planning facts outside the evidence and export contracts; approval for
-  mapping is not evidence acceptance, and only backend normalization creates
-  `cmp-*` or `fb-*` evidence.
+  planning facts outside the evidence and export contracts even when explicitly
+  saved in the one browser-local draft; approval for mapping is not evidence
+  acceptance, and only backend normalization creates `cmp-*` or `fb-*` evidence.
 
 Mock is the default provider. It is deterministic, requires no credentials, and
 makes no network call. Optional OpenAI must be explicitly configured and is
@@ -286,7 +294,8 @@ Streamlit default mock mode and inspect one cited result through its `cmp-*` or
 ![Streamlit credential-free reference demo](docs/assets/streamlit-demo.png)
 
 For the broader current product experience, use the React four-mode workspace:
-review a small synthetic candidate set in Manual Intake, hand off complete
+review a small synthetic candidate set in Manual Intake, inspect the explicit
+browser-draft retention disclosure, Save and Restore once, hand off complete
 approved mappings, complete a fresh Preview and deterministic mock Run, save the
 completed result as metadata-only context, and inspect the guarded Project
 Records handoff.
@@ -453,8 +462,9 @@ documented field order, reject canonical header rows, split Platforms and
 Differentiators only on semicolons, accept at most 25 non-empty records, and
 validate the whole submission atomically. Feedback batches retain their existing
 `<source label><TAB><feedback>` first-tab parser and 50-record limit. Both create
-unapproved volatile Candidate rows without a backend call or persistence;
-arbitrary non-empty Source URL text is copied but never fetched or validated.
+unapproved Candidate rows without a backend call or implicit persistence; only an
+explicit browser-draft Save/Replace can retain them. Arbitrary non-empty Source
+URL text is copied but never fetched or validated.
 Approved-only generated Files then follow the same explicit fresh
 Preview-before-Run path. The backend performs bounded request-local reads, owns
 ingestion and analysis, and closes known uploads on endpoint-executed paths under
@@ -570,7 +580,7 @@ revenue forecasting, launch guidance, or guaranteed recommendations.
 The current product does not include:
 
 - live research, scraping, crawlers, source connectors, URL fetching or validation, freshness, or source scoring/ranking;
-- React durable candidate registry/persistence, automatic mapping approval, arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, browser storage, or generated snapshot retention;
+- multiple or named Manual Intake drafts, autosave, automatic restore, draft history/migration/export, durable candidate registry, automatic mapping approval, arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, or generated snapshot retention;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
 - backend/API behavior beyond the nine current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;

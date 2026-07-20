@@ -24,11 +24,12 @@ analysis surface. Use React for the current analyst workflow and as the primary
 product-evolution surface. Phase 5A-A1 gives React the bounded MUI
 theme/shared-primitives foundation; Phase 5A-A2 uses it for symmetric bounded
 competitor and feedback batch panels; Phase 5A-A3A migrates candidate cards;
-Phase 5A-A3B migrates the Manual Intake workspace chrome and review controls; and
-Phase 5A-A4 adds visible-only selection with confirmed atomic review actions.
-These frontend slices preserve Streamlit and existing backend/workflow
-contracts. This division does not require automatic feature parity or approve a
-full redesign or any adjacent runtime behavior.
+Phase 5A-A3B migrates the Manual Intake workspace chrome and review controls;
+Phase 5A-A4 adds visible-only selection with confirmed atomic review actions; and
+Phase 5C-C1 adds one explicit same-origin saved browser draft. These frontend
+slices preserve Streamlit and existing backend/workflow contracts. This division
+does not require automatic feature parity or approve a full redesign or any
+adjacent runtime behavior.
 
 ## 5-8 minute core path
 
@@ -41,34 +42,39 @@ Manual Intake and display-safe continuity the main product story:
    through its `cmp-*` or `fb-*` citation.
 3. Open Manual Intake and create a small synthetic competitor set with the
    bounded 7/8-column tab-separated competitor panel, then add a bounded
-   two-field tab-separated feedback batch.
+   two-field tab-separated feedback batch and all four analyst note types.
 4. Assign mixed Candidate, Approved for mapping, Deferred, and Excluded states.
-5. Select one competitor and one feedback card, inspect the counts, clear them,
+5. Choose Save browser draft, inspect the page-session retention disclosure,
+   cancel once for focus/zero-write proof, then confirm and inspect revision 1.
+6. Reload and show discovery-only behavior: no automatic Restore, no raw candidate
+   content in the summary, and no focus move. Restore explicitly, edit, and Save
+   revision 2 while the draft UUID and creation time stay stable.
+7. Select one competitor and one feedback card, inspect the counts, clear them,
    use Select all visible, then change filter to show selection clearing.
-6. Select complete visible cards, target Deferred, cancel the confirmation once,
+8. Select complete visible cards, target Deferred, cancel the confirmation once,
    then confirm and show the atomic review-state update and stable status focus.
-7. Select a set containing an incomplete row and try Approved for mapping. Show
+9. Select a set containing an incomplete row and try Approved for mapping. Show
    every exact blocker and zero mutation, complete the fields, then confirm it.
-8. Use the shared review-state filter and per-card/visible-section density
-   controls while preserving original card numbering and derived readiness.
-9. Leave one complete approved row hidden by the filter and perform the
-   approved-only full-array handoff.
-10. Show the reset Custom draft, generated CSV File labels, idle Preview, and
+10. Use the shared review-state filter and per-card/visible-section density
+    controls while preserving original card numbering and derived readiness.
+11. Leave one complete approved row hidden by the filter and perform the
+    approved-only full-array handoff; confirm the saved draft revision is unchanged.
+12. Show the reset Custom draft, generated CSV File labels, idle Preview, and
     disabled Run.
-11. Complete a fresh successful Preview, run deterministic mock analysis, inspect
+13. Complete a fresh successful Preview, run deterministic mock analysis, inspect
     the default structured Review, use its six-section index and matching Back
     focus continuity, open and switch inline evidence detail, close back to its
     trigger, then switch explicitly to a raw result tab.
-12. Save the completed result as one metadata-only Project Record.
-13. Open Project Records and inspect display-safe context, reference labels,
+14. Save the completed result as one metadata-only Project Record.
+15. Open Project Records and inspect display-safe context, reference labels,
     review facts, and run metadata.
-14. Start the saved-context handoff, cancel once to preserve current state, then
+16. Start the saved-context handoff, cancel once to preserve current state, then
     confirm it into a reset editable Custom draft.
-15. Show that Files, preview, result, and downloads were not restored and that
+17. Show that Files, preview, result, and downloads were not restored and that
     fresh files plus a new successful Preview remain mandatory.
-16. Close on privacy and deliberate exclusions: Manual Intake candidate,
-    selection, action, and note state is volatile; mapping approval is not
-    evidence acceptance; continuity is not durable history or snapshot retention.
+18. Close on privacy and deliberate exclusions: the one browser draft is explicit,
+    non-evidence, not encrypted/synced/expired by the app, and separate from
+    metadata-only Project Records and generated-output retention.
 
 Keep the narration practical. The core proof is the movement from explicit
 human review to backend-owned evidence creation and then to metadata-only
@@ -163,6 +169,19 @@ Approved for mapping, Deferred, and Excluded states. Keep one approved row
 complete and another incomplete so the exact missing-field blockers and readiness
 transition are visible.
 
+In **Saved browser draft**, choose **Save browser draft**. Read the disclosure:
+all candidate fields, raw feedback, source labels/URLs/types, review states, and
+analyst notes may remain in the current origin/profile; the app does not encrypt,
+sync, or automatically expire the value. Cancel once to prove zero writes and
+focus return, then confirm. Inspect only the synthetic value at
+`gmi.manual-intake-draft`: contract/version, canonical UUID/timestamps, revision
+1, next sequences, exact allowlisted fields, and no transient filter/density/
+selection/dialog/handoff state. Reload, show the safe discovery summary without
+raw content or automatic focus/Restore, then Restore explicitly. Edit one field
+and Save revision 2; the UUID and creation timestamp stay stable. Reset and
+approved-only handoff must not change or remove the saved revision. Browser
+storage may be unavailable or cleared, and all draft actions are network-free.
+
 Use the per-card checkboxes to select one competitor and one feedback card. Show
 the selected counts, Clear selection, and Select all visible. Change the filter
 to demonstrate that hidden selections are never retained. Select complete visible
@@ -221,12 +240,13 @@ is preserved; confirm the second time to show navigation into copied editable
 context with empty File controls and no restored preview, result, or downloads.
 Fresh files and a new successful Preview remain required before another Run.
 
-Close by stating that Manual Intake candidates, notes, filters, density,
-selection, targets, blockers, confirmations, and action status are volatile and
-non-evidence. Approved for mapping controls generated-CSV inclusion only. The
-metadata save and handoff provide display-safe continuity, not project load,
-durable history, saved-file recovery, automatic analysis, raw
-retention, or generated-output restoration.
+Close by stating that Manual Intake filter, density, selection, target, blocker,
+dialog, batch-entry, and handoff state stays process-memory-only. Candidate
+fields, review states, notes, sequences, and draft metadata enter one browser-
+local value only through explicit Save/Replace and remain non-evidence. Approved
+for mapping controls generated-CSV inclusion only. Browser-draft recovery and
+metadata-only Project Records are separate; neither provides project load,
+durable history, automatic analysis, or generated-output restoration.
 
 ## Optional deeper technical review
 
@@ -329,10 +349,11 @@ source connector, production backend/API platform, deployed multi-user product,
 source scoring system, input quality/readiness scoring system, market-sizing
 model, GTM generator, localization advisor, or representative research study.
 
-Do not imply a durable candidate registry, candidate persistence, automatic
-mapping approval, arbitrary React project editing, saved-file recovery, automatic
-rerun, durable run history, browser storage, generated snapshot retention,
-copied raw inputs, or backend/API behavior beyond the nine current operations.
+Do not imply a durable candidate registry, multiple or named drafts, autosave,
+automatic restore/approval, arbitrary React project editing, saved-file recovery,
+automatic rerun, durable run history, draft history/migration/export, generated
+snapshot retention, copied raw upload files, or backend/API behavior beyond the
+nine current operations.
 The context handoff remains display-safe; Custom retains fresh-file preview/run
 and unchanged C10A/C10A.1 multipart contracts.
 

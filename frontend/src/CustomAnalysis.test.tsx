@@ -992,13 +992,14 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(document.body.textContent).not.toContain("Traceback");
   });
 
-  it("does not read File contents, use browser storage, or call unapproved endpoints", async () => {
+  it("does not read File contents, write browser storage, or call unapproved endpoints", async () => {
     const fileReader = vi.fn(); vi.stubGlobal("FileReader", fileReader);
     const text = vi.fn(); const arrayBuffer = vi.fn();
     Object.defineProperty(File.prototype, "text", { configurable: true, value: text });
     Object.defineProperty(File.prototype, "arrayBuffer", { configurable: true, value: arrayBuffer });
     const storageGet = vi.spyOn(Storage.prototype, "getItem");
     const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    const storageRemove = vi.spyOn(Storage.prototype, "removeItem");
     const indexedOpen = vi.fn(); vi.stubGlobal("indexedDB", { open: indexedOpen });
     const fetchMock = installFetch(); render(<App />); await openCustom(); fillRequired();
     fireEvent.click(screen.getByRole("button", { name: "Review inputs" })); await screen.findByText("Current preview");
@@ -1013,7 +1014,8 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(fetchMock).toHaveBeenCalledTimes(requestCountBeforeReviewInteraction);
 
     expect(fileReader).not.toHaveBeenCalled(); expect(text).not.toHaveBeenCalled(); expect(arrayBuffer).not.toHaveBeenCalled();
-    expect(storageGet).not.toHaveBeenCalled(); expect(storageSet).not.toHaveBeenCalled(); expect(indexedOpen).not.toHaveBeenCalled();
+    expect(storageGet).toHaveBeenCalledOnce(); expect(storageGet).toHaveBeenCalledWith("gmi.manual-intake-draft");
+    expect(storageSet).not.toHaveBeenCalled(); expect(storageRemove).not.toHaveBeenCalled(); expect(indexedOpen).not.toHaveBeenCalled();
     const allowed = new Set(["/api/health", "/api/examples", "/api/custom/preview", "/api/custom/run"]);
     expect(fetchMock.mock.calls.every(([path]) => allowed.has(String(path)))).toBe(true);
     expect(screen.getByRole("tab", { name: "Project Records" })).toBeInTheDocument();

@@ -48,6 +48,25 @@ import {
   type ManualIntakeReviewState,
   type ManualIntakeSelectedReviewActionPlan
 } from "./manualIntake";
+import {
+  MANUAL_INTAKE_DRAFT_MAX_BYTES,
+  MANUAL_INTAKE_DRAFT_STORAGE_KEY,
+  browserManualIntakeDraftStorage,
+  createFirstManualIntakeDraft,
+  createUpdatedManualIntakeDraft,
+  manualIntakeDraftAuthority,
+  manualIntakeDraftContentFromLastIssued,
+  manualIntakeDraftMatchesAuthority,
+  manualIntakeLastIssuedFromNextSequence,
+  planManualIntakeSequenceAllocation,
+  readManualIntakeDraft,
+  removeManualIntakeDraft,
+  writeManualIntakeDraft,
+  type ManualIntakeDraft,
+  type ManualIntakeDraftAuthority,
+  type ManualIntakeDraftStorage,
+  type ManualIntakeDraftStorageReadResult
+} from "./manualIntakeDraft";
 
 function candidateFilterLabel(filter: ManualIntakeCandidateFilter): string {
   return MANUAL_INTAKE_FILTER_OPTIONS.find((option) => option.key === filter)?.label ?? filter;
@@ -75,6 +94,50 @@ interface ManualIntakeWorkspaceProps {
   onRequestHandoff: (files: ManualIntakeFiles) => void;
 }
 
+type ManualIntakeDraftConflictReason = "changed" | "cleared" | "invalid" | "moved";
+type ManualIntakeDraftUiState =
+  | "checking"
+  | "storage_unavailable"
+  | "absent"
+  | "invalid_unavailable"
+  | "valid_unloaded"
+  | "valid_loaded_current"
+  | "valid_loaded_dirty"
+  | "stale_conflict";
+type ManualIntakeDraftDialog =
+  | { kind: "privacy"; action: "first" | "later" }
+  | { kind: "restore"; target: ManualIntakeDraftAuthority }
+  | { kind: "replace"; target: ManualIntakeDraftAuthority; includesPrivacy: boolean }
+  | {
+    kind: "clear";
+    target:
+      | { kind: "valid"; authority: ManualIntakeDraftAuthority }
+      | { kind: "invalid"; raw: string };
+  };
+
+function draftUiState(
+  snapshot: ManualIntakeDraftStorageReadResult | null,
+  authority: ManualIntakeDraftAuthority | null,
+  dirty: boolean,
+  conflict: ManualIntakeDraftConflictReason | null
+): ManualIntakeDraftUiState {
+  if (snapshot === null) return "checking";
+  if (snapshot.kind === "unavailable") return "storage_unavailable";
+  if (conflict) return "stale_conflict";
+  if (snapshot.kind === "absent") return "absent";
+  if (snapshot.kind === "invalid") return "invalid_unavailable";
+  if (!authority) return "valid_unloaded";
+  if (!manualIntakeDraftMatchesAuthority(snapshot.draft, authority)) return "stale_conflict";
+  return dirty ? "valid_loaded_dirty" : "valid_loaded_current";
+}
+
+function sameDraftTarget(
+  draft: ManualIntakeDraft,
+  target: ManualIntakeDraftAuthority
+): boolean {
+  return manualIntakeDraftMatchesAuthority(draft, target);
+}
+
 export function ManualIntakeWorkspace({
   handoffDisabled = false,
   handoffDisabledReason,
@@ -83,10 +146,44 @@ export function ManualIntakeWorkspace({
   const [candidateCollections, setCandidateCollections] =
     useState<ManualIntakeCandidateCollections>({ competitors: [], feedback: [] });
   const { competitors, feedback } = candidateCollections;
+  const [draftSnapshot, setDraftSnapshot] =
+    useState<ManualIntakeDraftStorageReadResult | null>(null);
+  const [loadedDraftAuthority, setLoadedDraftAuthority] =
+    useState<ManualIntakeDraftAuthority | null>(null);
+  const [draftDirty, setDraftDirty] = useState(false);
+  const [draftConflict, setDraftConflict] =
+    useState<ManualIntakeDraftConflictReason | null>(null);
+  const [draftConsentGranted, setDraftConsentGranted] = useState(false);
+  const [draftDialog, setDraftDialog] = useState<ManualIntakeDraftDialog | null>(null);
+  const [draftStatusMessage, setDraftStatusMessage] =
+    useState("Checking for a saved browser draft.");
+  const draftStorageRef = useRef<ManualIntakeDraftStorage | null>(null);
+  const loadedDraftAuthorityRef = useRef<ManualIntakeDraftAuthority | null>(null);
+  const draftDialogTriggerRef = useRef<HTMLElement | null>(null);
+  const draftSummaryRef = useRef<HTMLParagraphElement>(null);
+  const draftHeadingRef = useRef<HTMLHeadingElement>(null);
+  const currentDraftUiState = draftUiState(
+    draftSnapshot,
+    loadedDraftAuthority,
+    draftDirty,
+    draftConflict
+  );
+  const workspaceHasCandidates = competitors.length > 0 || feedback.length > 0;
+
+  function replaceLoadedDraftAuthority(authority: ManualIntakeDraftAuthority | null): void {
+    loadedDraftAuthorityRef.current = authority;
+    setLoadedDraftAuthority(authority);
+  }
+
+  function markPersistedWorkspaceDirty(): void {
+    if (loadedDraftAuthorityRef.current) setDraftDirty(true);
+  }
+
   function setCompetitors(
     update: CompetitorMappingCandidate[] |
       ((current: CompetitorMappingCandidate[]) => CompetitorMappingCandidate[])
   ): void {
+    markPersistedWorkspaceDirty();
     setCandidateCollections((current) => ({
       ...current,
       competitors: typeof update === "function" ? update(current.competitors) : update
@@ -96,6 +193,7 @@ export function ManualIntakeWorkspace({
     update: FeedbackMappingCandidate[] |
       ((current: FeedbackMappingCandidate[]) => FeedbackMappingCandidate[])
   ): void {
+    markPersistedWorkspaceDirty();
     setCandidateCollections((current) => ({
       ...current,
       feedback: typeof update === "function" ? update(current.feedback) : update
@@ -169,6 +267,93 @@ export function ManualIntakeWorkspace({
   );
   const activeFilterLabel = candidateFilterLabel(activeFilter);
   const filterSummary = `Showing ${filterCounts[activeFilter]} of ${filterCounts.all} candidates: ${activeFilterLabel}.`;
+
+  useEffect(() => {
+    const storage = browserManualIntakeDraftStorage();
+    draftStorageRef.current = storage;
+    const initial = storage ? readManualIntakeDraft(storage) : { kind: "unavailable" } as const;
+    setDraftSnapshot(initial);
+    setDraftConflict(null);
+    if (initial.kind === "valid") {
+      setDraftStatusMessage(
+        `Saved draft available — not restored. Revision ${initial.draft.revision}; ` +
+        `${initial.draft.competitors.length} competitors and ${initial.draft.feedback.length} feedback candidates.`
+      );
+    } else if (initial.kind === "invalid") {
+      setDraftStatusMessage(
+        "Saved draft unavailable. It is invalid or unsupported; clear it explicitly before saving a new draft."
+      );
+    } else if (initial.kind === "absent") {
+      setDraftStatusMessage("No saved draft.");
+    } else {
+      setDraftStatusMessage(
+        "Browser draft storage unavailable. Manual Intake remains usable in this page session."
+      );
+    }
+
+    if (!storage) return;
+    const availableStorage = storage;
+    function handleStorage(event: StorageEvent): void {
+      if (
+        event.key !== MANUAL_INTAKE_DRAFT_STORAGE_KEY ||
+        event.storageArea !== availableStorage
+      ) return;
+      const latest = readManualIntakeDraft(availableStorage);
+      setDraftSnapshot(latest);
+      const authority = loadedDraftAuthorityRef.current;
+      if (!authority) {
+        setDraftConflict(null);
+        if (latest.kind === "valid") {
+          setDraftStatusMessage(
+            `Saved draft available — not restored. Revision ${latest.draft.revision}; ` +
+            `${latest.draft.competitors.length} competitors and ${latest.draft.feedback.length} feedback candidates.`
+          );
+        } else if (latest.kind === "absent") {
+          setDraftStatusMessage("No saved draft.");
+        } else if (latest.kind === "invalid") {
+          setDraftStatusMessage(
+            "Saved draft unavailable after another tab changed it. Clear it explicitly before saving a new draft."
+          );
+        } else {
+          setDraftStatusMessage(
+            "Browser draft storage unavailable. Manual Intake remains usable in this page session."
+          );
+        }
+        return;
+      }
+      if (latest.kind === "absent") {
+        setDraftConflict("cleared");
+        setDraftStatusMessage(
+          "Saved draft was cleared in another tab. Ordinary Save is blocked; current memory is preserved."
+        );
+      } else if (latest.kind === "invalid") {
+        setDraftConflict("invalid");
+        setDraftStatusMessage(
+          "Saved draft became unavailable after another tab changed it. Ordinary Save is blocked."
+        );
+      } else if (latest.kind === "valid") {
+        if (manualIntakeDraftMatchesAuthority(latest.draft, authority)) {
+          setDraftConflict(null);
+          setDraftStatusMessage(
+            draftDirty
+              ? `Saved revision ${authority.revision} — unsaved changes.`
+              : `Saved revision ${authority.revision}.`
+          );
+        } else {
+          setDraftConflict("changed");
+          setDraftStatusMessage(
+            "Saved draft changed in another tab. Ordinary Save is blocked by best-effort conflict detection."
+          );
+        }
+      } else {
+        setDraftStatusMessage(
+          "Browser draft storage unavailable. Manual Intake remains usable in this page session."
+        );
+      }
+    }
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
 
   useEffect(() => {
     if (!competitorBatchFocusTarget) return;
@@ -332,6 +517,7 @@ export function ManualIntakeWorkspace({
   function confirmSelectedReviewAction(): void {
     if (!selectedReviewConfirmation) return;
     const plan = selectedReviewConfirmation;
+    markPersistedWorkspaceDirty();
     setCandidateCollections({ competitors: plan.competitors, feedback: plan.feedback });
     setSelectedCandidateIds(new Set<string>());
     setSelectedReviewTarget("");
@@ -364,7 +550,13 @@ export function ManualIntakeWorkspace({
   }
 
   function addCompetitorCandidate(): void {
-    const candidate = createCompetitorCandidate(`competitor-${++nextCompetitorId.current}`);
+    const allocation = planManualIntakeSequenceAllocation(nextCompetitorId.current, 1);
+    if (!allocation) {
+      setStatusMessage("Competitor candidate was not created because its safe ID limit was reached.");
+      return;
+    }
+    const candidate = createCompetitorCandidate(`competitor-${allocation.first}`);
+    nextCompetitorId.current = allocation.last;
     setCandidatesCollapsed([candidate.id], false);
     setCompetitors((current) => [...current, candidate]);
     setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
@@ -376,7 +568,13 @@ export function ManualIntakeWorkspace({
   }
 
   function addFeedbackCandidate(): void {
-    const candidate = createFeedbackCandidate(`feedback-${++nextFeedbackId.current}`);
+    const allocation = planManualIntakeSequenceAllocation(nextFeedbackId.current, 1);
+    if (!allocation) {
+      setStatusMessage("Feedback candidate was not created because its safe ID limit was reached.");
+      return;
+    }
+    const candidate = createFeedbackCandidate(`feedback-${allocation.first}`);
+    nextFeedbackId.current = allocation.last;
     setCandidatesCollapsed([candidate.id], false);
     setFeedback((current) => [...current, candidate]);
     setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
@@ -396,14 +594,24 @@ export function ManualIntakeWorkspace({
       return;
     }
 
-    const firstIdNumber = nextCompetitorId.current + 1;
+    const allocation = planManualIntakeSequenceAllocation(
+      nextCompetitorId.current,
+      result.records.length
+    );
+    if (!allocation) {
+      setCompetitorBatchErrors([]);
+      setCompetitorBatchStatusMessage(
+        "Candidates were not created because the safe competitor ID limit would be exceeded."
+      );
+      return;
+    }
     const candidates = result.records.map((record, index) =>
       createCompetitorCandidateFromBatchRecord(
         record,
-        `competitor-${firstIdNumber + index}`
+        `competitor-${allocation.first + index}`
       )
     );
-    nextCompetitorId.current += candidates.length;
+    nextCompetitorId.current = allocation.last;
     setCandidatesCollapsed(candidates.map((candidate) => candidate.id), false);
     setCompetitors((current) => [...current, ...candidates]);
     setCompetitorBatchText("");
@@ -430,13 +638,23 @@ export function ManualIntakeWorkspace({
       return;
     }
 
-    const firstIdNumber = nextFeedbackId.current + 1;
+    const allocation = planManualIntakeSequenceAllocation(
+      nextFeedbackId.current,
+      result.records.length
+    );
+    if (!allocation) {
+      setBatchErrors([]);
+      setBatchStatusMessage(
+        "Candidates were not created because the safe feedback ID limit would be exceeded."
+      );
+      return;
+    }
     const candidates = result.records.map((record, index) => ({
-      ...createFeedbackCandidate(`feedback-${firstIdNumber + index}`),
+      ...createFeedbackCandidate(`feedback-${allocation.first + index}`),
       source_label: record.source_label,
       feedback: record.feedback
     }));
-    nextFeedbackId.current += candidates.length;
+    nextFeedbackId.current = allocation.last;
     setCandidatesCollapsed(candidates.map((candidate) => candidate.id), false);
     setFeedback((current) => [...current, ...candidates]);
     setBatchText("");
@@ -505,13 +723,491 @@ export function ManualIntakeWorkspace({
       );
     }
   }
+
+  function rememberDraftDialogTrigger(fallbackId: string): void {
+    draftDialogTriggerRef.current =
+      document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+        ? document.activeElement
+        : document.getElementById(fallbackId);
+  }
+
+  function focusDraftDialogTrigger(): void {
+    const focusTarget = draftDialogTriggerRef.current;
+    queueMicrotask(() => {
+      if (
+        focusTarget?.isConnected &&
+        !(focusTarget instanceof HTMLButtonElement && focusTarget.disabled)
+      ) {
+        focusTarget.focus();
+      } else {
+        draftHeadingRef.current?.focus();
+      }
+    });
+  }
+
+  function cancelDraftDialog(): void {
+    setDraftDialog(null);
+    focusDraftDialogTrigger();
+  }
+
+  function currentDraftStorage(): ManualIntakeDraftStorage | null {
+    const storage = draftStorageRef.current ?? browserManualIntakeDraftStorage();
+    draftStorageRef.current = storage;
+    if (!storage) {
+      setDraftSnapshot({ kind: "unavailable" });
+      setDraftStatusMessage(
+        "Browser draft storage unavailable. Manual Intake remains usable in this page session."
+      );
+    }
+    return storage;
+  }
+
+  function currentDraftContent() {
+    return manualIntakeDraftContentFromLastIssued(
+      competitors,
+      feedback,
+      nextCompetitorId.current,
+      nextFeedbackId.current
+    );
+  }
+
+  function reportDraftBuildFailure(code: string, byteLength: number): void {
+    if (code === "oversized") {
+      setDraftStatusMessage(
+        `Draft not saved: ${byteLength} UTF-8 bytes exceeds the ${MANUAL_INTAKE_DRAFT_MAX_BYTES}-byte limit.`
+      );
+      return;
+    }
+    setDraftStatusMessage(
+      "Draft not saved because its validated contract or safe integer limits could not be satisfied."
+    );
+  }
+
+  function acceptSavedDraft(draft: ManualIntakeDraft, byteLength: number): void {
+    setDraftSnapshot({ kind: "valid", draft, byteLength });
+    replaceLoadedDraftAuthority(manualIntakeDraftAuthority(draft));
+    setDraftDirty(false);
+    setDraftConflict(null);
+    setDraftStatusMessage(`Saved revision ${draft.revision}.`);
+    queueMicrotask(() => draftSummaryRef.current?.focus());
+  }
+
+  function performFirstDraftSave(): void {
+    const storage = currentDraftStorage();
+    if (!storage) return;
+    const latest = readManualIntakeDraft(storage);
+    setDraftSnapshot(latest);
+    if (latest.kind !== "absent") {
+      if (latest.kind === "valid") {
+        setDraftStatusMessage(
+          "A saved draft now exists. Restore, Replace, or Clear it before saving current memory."
+        );
+      } else if (latest.kind === "invalid") {
+        setDraftStatusMessage(
+          "Saved draft unavailable. Clear it explicitly before saving a new draft."
+        );
+      } else {
+        setDraftStatusMessage(
+          "Browser draft storage unavailable. Manual Intake remains usable in this page session."
+        );
+      }
+      return;
+    }
+    const content = currentDraftContent();
+    if (!content) {
+      reportDraftBuildFailure("invalid_integer", 0);
+      return;
+    }
+    let result;
+    try {
+      result = createFirstManualIntakeDraft(content);
+    } catch {
+      setDraftStatusMessage("Draft not saved because a safe draft identity could not be created.");
+      return;
+    }
+    if (!result.ok) {
+      reportDraftBuildFailure(result.code, result.byteLength);
+      return;
+    }
+    const write = writeManualIntakeDraft(storage, result.serialized);
+    if (!write.ok) {
+      setDraftSnapshot({ kind: "unavailable" });
+      setDraftStatusMessage(
+        "Draft was not saved because browser storage is unavailable. Current memory is preserved."
+      );
+      return;
+    }
+    acceptSavedDraft(result.draft, result.byteLength);
+  }
+
+  function recordOrdinarySaveConflict(latest: ManualIntakeDraftStorageReadResult): void {
+    setDraftSnapshot(latest);
+    if (latest.kind === "absent") {
+      setDraftConflict("cleared");
+      setDraftStatusMessage(
+        "Saved draft was cleared. Ordinary Save performed zero writes; use Save as new explicitly."
+      );
+    } else if (latest.kind === "invalid") {
+      setDraftConflict("invalid");
+      setDraftStatusMessage(
+        "Saved draft is unavailable. Ordinary Save performed zero writes; Clear is required."
+      );
+    } else if (latest.kind === "valid") {
+      setDraftConflict("changed");
+      setDraftStatusMessage(
+        "Saved draft changed. Ordinary Save performed zero writes under best-effort conflict detection."
+      );
+    } else {
+      setDraftStatusMessage(
+        "Browser draft storage unavailable. Ordinary Save performed zero writes."
+      );
+    }
+  }
+
+  function performLaterDraftSave(): void {
+    const storage = currentDraftStorage();
+    const authority = loadedDraftAuthorityRef.current;
+    if (!storage || !authority) return;
+    const latest = readManualIntakeDraft(storage);
+    if (latest.kind !== "valid" || !manualIntakeDraftMatchesAuthority(latest.draft, authority)) {
+      recordOrdinarySaveConflict(latest);
+      return;
+    }
+    const content = currentDraftContent();
+    if (!content) {
+      reportDraftBuildFailure("invalid_integer", 0);
+      return;
+    }
+    const result = createUpdatedManualIntakeDraft(latest.draft, content);
+    if (!result.ok) {
+      reportDraftBuildFailure(result.code, result.byteLength);
+      return;
+    }
+    const write = writeManualIntakeDraft(storage, result.serialized);
+    if (!write.ok) {
+      setDraftSnapshot({ kind: "unavailable" });
+      setDraftStatusMessage(
+        "Draft was not saved because browser storage is unavailable. Current memory is preserved."
+      );
+      return;
+    }
+    acceptSavedDraft(result.draft, result.byteLength);
+  }
+
+  function requestDraftSave(): void {
+    const action = currentDraftUiState === "absent"
+      ? "first"
+      : currentDraftUiState === "valid_loaded_dirty"
+        ? "later"
+        : null;
+    if (!action || (action === "first" && !workspaceHasCandidates)) return;
+    if (!draftConsentGranted) {
+      rememberDraftDialogTrigger("manual-intake-draft-save");
+      setDraftDialog({ kind: "privacy", action });
+      return;
+    }
+    if (action === "first") performFirstDraftSave();
+    else performLaterDraftSave();
+  }
+
+  function confirmDraftPrivacy(): void {
+    if (draftDialog?.kind !== "privacy") return;
+    const action = draftDialog.action;
+    setDraftConsentGranted(true);
+    setDraftDialog(null);
+    focusDraftDialogTrigger();
+    if (action === "first") performFirstDraftSave();
+    else performLaterDraftSave();
+  }
+
+  function resetTransientStateForRestore(): void {
+    setCollapsedCandidateIds(new Set<string>());
+    setSelectedCandidateIds(new Set<string>());
+    setSelectedReviewTarget("");
+    setSelectedReviewConfirmation(null);
+    setSelectedReviewBlockers([]);
+    setSelectedReviewStatus("No selected review action has been applied.");
+    setSelectedReviewFocusTarget(null);
+    setActiveFilter("all");
+    setFilterActionMessage("");
+    setFilterFocusRequest(0);
+    setCompetitorBatchText("");
+    setCompetitorBatchErrors([]);
+    setCompetitorBatchStatusMessage("");
+    setCompetitorBatchFocusTarget(null);
+    setBatchText("");
+    setBatchErrors([]);
+    setBatchStatusMessage("");
+    setBatchFocusTarget(null);
+  }
+
+  function performDraftRestore(target: ManualIntakeDraftAuthority): void {
+    const storage = currentDraftStorage();
+    if (!storage) return;
+    const latest = readManualIntakeDraft(storage);
+    setDraftSnapshot(latest);
+    if (latest.kind !== "valid" || !sameDraftTarget(latest.draft, target)) {
+      setDraftConflict(latest.kind === "absent" ? "cleared" : latest.kind === "invalid" ? "invalid" : "moved");
+      setDraftDialog(null);
+      focusDraftDialogTrigger();
+      setDraftStatusMessage(
+        "Draft Restore stopped because the saved target changed. Current memory is preserved."
+      );
+      return;
+    }
+    const competitorLast = manualIntakeLastIssuedFromNextSequence(
+      latest.draft.next_competitor_sequence
+    );
+    const feedbackLast = manualIntakeLastIssuedFromNextSequence(
+      latest.draft.next_feedback_sequence
+    );
+    if (competitorLast === null || feedbackLast === null) {
+      setDraftConflict("invalid");
+      setDraftDialog(null);
+      focusDraftDialogTrigger();
+      setDraftStatusMessage("Saved draft unavailable. Current memory is preserved.");
+      return;
+    }
+    setCandidateCollections({
+      competitors: latest.draft.competitors,
+      feedback: latest.draft.feedback
+    });
+    nextCompetitorId.current = competitorLast;
+    nextFeedbackId.current = feedbackLast;
+    resetTransientStateForRestore();
+    replaceLoadedDraftAuthority(manualIntakeDraftAuthority(latest.draft));
+    setDraftDirty(false);
+    setDraftConflict(null);
+    setDraftDialog(null);
+    setDraftStatusMessage(
+      `Draft restored. Saved revision ${latest.draft.revision}; ` +
+      `${latest.draft.competitors.length} competitors and ${latest.draft.feedback.length} feedback candidates.`
+    );
+    setStatusMessage("Draft restored. Review mappings before preparing a fresh handoff.");
+    queueMicrotask(() => draftSummaryRef.current?.focus());
+  }
+
+  function requestDraftRestore(): void {
+    if (draftSnapshot?.kind !== "valid") return;
+    const target = manualIntakeDraftAuthority(draftSnapshot.draft);
+    if (!workspaceHasCandidates) {
+      performDraftRestore(target);
+      return;
+    }
+    rememberDraftDialogTrigger("manual-intake-draft-restore");
+    setDraftDialog({ kind: "restore", target });
+  }
+
+  function requestDraftReplace(): void {
+    if (
+      draftSnapshot?.kind !== "valid" ||
+      (currentDraftUiState !== "valid_unloaded" && currentDraftUiState !== "stale_conflict")
+    ) return;
+    rememberDraftDialogTrigger("manual-intake-draft-replace");
+    setDraftDialog({
+      kind: "replace",
+      target: manualIntakeDraftAuthority(draftSnapshot.draft),
+      includesPrivacy: !draftConsentGranted
+    });
+  }
+
+  function performDraftReplace(target: ManualIntakeDraftAuthority): void {
+    const storage = currentDraftStorage();
+    if (!storage) return;
+    const latest = readManualIntakeDraft(storage);
+    setDraftSnapshot(latest);
+    if (latest.kind !== "valid" || !sameDraftTarget(latest.draft, target)) {
+      setDraftConflict(latest.kind === "absent" ? "cleared" : latest.kind === "invalid" ? "invalid" : "moved");
+      setDraftDialog(null);
+      focusDraftDialogTrigger();
+      setDraftStatusMessage(
+        latest.kind === "absent"
+          ? "Saved draft was cleared. Replace performed zero writes; use Save as new explicitly."
+          : "Replace stopped because the saved target changed. Current memory is preserved."
+      );
+      return;
+    }
+    const content = currentDraftContent();
+    if (!content) {
+      setDraftDialog(null);
+      focusDraftDialogTrigger();
+      reportDraftBuildFailure("invalid_integer", 0);
+      return;
+    }
+    const result = createUpdatedManualIntakeDraft(latest.draft, content);
+    if (!result.ok) {
+      setDraftDialog(null);
+      focusDraftDialogTrigger();
+      reportDraftBuildFailure(result.code, result.byteLength);
+      return;
+    }
+    const write = writeManualIntakeDraft(storage, result.serialized);
+    setDraftDialog(null);
+    if (!write.ok) {
+      focusDraftDialogTrigger();
+      setDraftSnapshot({ kind: "unavailable" });
+      setDraftStatusMessage(
+        "Draft was not replaced because browser storage is unavailable. Current memory is preserved."
+      );
+      return;
+    }
+    acceptSavedDraft(result.draft, result.byteLength);
+  }
+
+  function confirmDraftReplace(): void {
+    if (draftDialog?.kind !== "replace") return;
+    const { target, includesPrivacy } = draftDialog;
+    if (includesPrivacy) setDraftConsentGranted(true);
+    performDraftReplace(target);
+  }
+
+  function requestDraftClear(): void {
+    if (draftSnapshot?.kind !== "valid" && draftSnapshot?.kind !== "invalid") return;
+    rememberDraftDialogTrigger("manual-intake-draft-clear");
+    setDraftDialog({
+      kind: "clear",
+      target: draftSnapshot.kind === "valid"
+        ? { kind: "valid", authority: manualIntakeDraftAuthority(draftSnapshot.draft) }
+        : { kind: "invalid", raw: draftSnapshot.raw }
+    });
+  }
+
+  function confirmDraftClear(): void {
+    if (draftDialog?.kind !== "clear") return;
+    const storage = currentDraftStorage();
+    if (!storage) return;
+    const latest = readManualIntakeDraft(storage);
+    setDraftSnapshot(latest);
+    const matches = draftDialog.target.kind === "valid"
+      ? latest.kind === "valid" && sameDraftTarget(latest.draft, draftDialog.target.authority)
+      : latest.kind === "invalid" && latest.raw === draftDialog.target.raw;
+    if (!matches) {
+      setDraftDialog(null);
+      focusDraftDialogTrigger();
+      if (loadedDraftAuthorityRef.current) setDraftConflict("moved");
+      setDraftStatusMessage(
+        "Clear stopped because the saved target changed. Current memory and stored data are preserved."
+      );
+      return;
+    }
+    const remove = removeManualIntakeDraft(storage);
+    setDraftDialog(null);
+    if (!remove.ok) {
+      focusDraftDialogTrigger();
+      setDraftSnapshot({ kind: "unavailable" });
+      setDraftStatusMessage(
+        "Saved draft was not cleared because browser storage is unavailable. Current memory is preserved."
+      );
+      return;
+    }
+    setDraftSnapshot({ kind: "absent" });
+    replaceLoadedDraftAuthority(null);
+    setDraftDirty(false);
+    setDraftConflict(null);
+    setDraftStatusMessage(
+      workspaceHasCandidates
+        ? "No saved draft. Current workspace is unsaved."
+        : "No saved draft."
+    );
+    queueMicrotask(() => draftHeadingRef.current?.focus());
+  }
+
+  function confirmActiveDraftDialog(): void {
+    if (!draftDialog) return;
+    if (draftDialog.kind === "privacy") {
+      confirmDraftPrivacy();
+    } else if (draftDialog.kind === "restore") {
+      performDraftRestore(draftDialog.target);
+    } else if (draftDialog.kind === "replace") {
+      confirmDraftReplace();
+    } else {
+      confirmDraftClear();
+    }
+  }
+
+  function continueWithoutDraftRestore(): void {
+    if (currentDraftUiState !== "valid_unloaded") return;
+    setDraftStatusMessage(
+      "Continuing without Restore. The saved draft remains protected; ordinary Save stays blocked."
+    );
+  }
+
+  function retryDraftStorage(): void {
+    const storage = browserManualIntakeDraftStorage();
+    draftStorageRef.current = storage;
+    const latest = storage ? readManualIntakeDraft(storage) : { kind: "unavailable" } as const;
+    setDraftSnapshot(latest);
+    const authority = loadedDraftAuthorityRef.current;
+    if (!authority) {
+      setDraftConflict(null);
+      if (latest.kind === "valid") {
+        setDraftStatusMessage(
+          `Saved draft available — not restored. Revision ${latest.draft.revision}; ` +
+          `${latest.draft.competitors.length} competitors and ${latest.draft.feedback.length} feedback candidates.`
+        );
+      } else if (latest.kind === "absent") {
+        setDraftStatusMessage("No saved draft.");
+      } else if (latest.kind === "invalid") {
+        setDraftStatusMessage(
+          "Saved draft unavailable. Clear it explicitly before saving a new draft."
+        );
+      } else {
+        setDraftStatusMessage(
+          "Browser draft storage unavailable. Manual Intake remains usable in this page session."
+        );
+      }
+      return;
+    }
+    if (latest.kind === "valid" && manualIntakeDraftMatchesAuthority(latest.draft, authority)) {
+      setDraftConflict(null);
+      setDraftStatusMessage(
+        draftDirty
+          ? `Saved revision ${authority.revision} — unsaved changes.`
+          : `Saved revision ${authority.revision}.`
+      );
+    } else {
+      recordOrdinarySaveConflict(latest);
+    }
+  }
+
+  function requestSaveAsNewAfterClear(): void {
+    if (draftConflict !== "cleared" || !workspaceHasCandidates) return;
+    const storage = currentDraftStorage();
+    if (!storage) return;
+    const latest = readManualIntakeDraft(storage);
+    setDraftSnapshot(latest);
+    if (latest.kind !== "absent") {
+      recordOrdinarySaveConflict(latest);
+      return;
+    }
+    replaceLoadedDraftAuthority(null);
+    setDraftDirty(false);
+    setDraftConflict(null);
+    if (!draftConsentGranted) {
+      rememberDraftDialogTrigger("manual-intake-draft-save-new");
+      setDraftDialog({ kind: "privacy", action: "first" });
+      return;
+    }
+    performFirstDraftSave();
+  }
+
   function requestHandoff(): void {
     if (!readiness.ready || handoffDisabled) return;
     const files = buildManualIntakeFiles(competitors, feedback);
-    setStatusMessage(`Prepared ${files.competitorCount} competitor and ${files.feedbackCount} feedback mapping for Custom Analysis.`);
+    const authority = loadedDraftAuthorityRef.current;
+    const persistenceWarning = authority && draftDirty
+      ? ` Handoff does not save current Manual Intake edits. Saved revision ${authority.revision} remains unchanged.`
+      : !authority
+        ? " Current Manual Intake edits remain unsaved. Handoff creates temporary in-memory Files only."
+        : "";
+    setStatusMessage(
+      `Prepared ${files.competitorCount} competitor and ${files.feedbackCount} feedback mapping for Custom Analysis.` +
+      persistenceWarning
+    );
     onRequestHandoff(files);
   }
   function resetWorkspace(): void {
+    markPersistedWorkspaceDirty();
     setCandidateCollections({ competitors: [], feedback: [] });
     setCollapsedCandidateIds(new Set<string>());
     setSelectedCandidateIds(new Set<string>());
@@ -525,7 +1221,17 @@ export function ManualIntakeWorkspace({
     setCompetitorBatchStatusMessage(""); setCompetitorBatchFocusTarget(null);
     setBatchText(""); setBatchErrors([]); setBatchStatusMessage(""); setBatchFocusTarget(null);
     nextCompetitorId.current = 0; nextFeedbackId.current = 0;
-    setStatusMessage("Manual Intake workspace reset. Volatile candidates, both batch surfaces, notes, and card density state were discarded.");
+    const authority = loadedDraftAuthorityRef.current;
+    if (authority) {
+      setDraftStatusMessage(
+        `Current workspace reset. Saved revision ${authority.revision} remains unchanged and can be restored or cleared.`
+      );
+    }
+    setStatusMessage(
+      authority
+        ? `Manual Intake workspace reset. Saved revision ${authority.revision} remains unchanged.`
+        : "Manual Intake workspace reset. Current memory was discarded; saved browser draft state was not changed."
+    );
   }
 
   const handoffReason = handoffDisabled
@@ -550,6 +1256,65 @@ export function ManualIntakeWorkspace({
     : !selectedReviewTarget
       ? "Choose a target review state before applying the selected action."
       : `Apply ${reviewStateLabel(selectedReviewTarget)} to ${selectedCounts.totalSelectedCount} selected candidates after confirmation.`;
+  const validDraft = draftSnapshot?.kind === "valid" ? draftSnapshot.draft : null;
+  const draftStateLabel: Record<ManualIntakeDraftUiState, string> = {
+    checking: "Checking",
+    storage_unavailable: "Storage unavailable",
+    absent: "No saved draft",
+    invalid_unavailable: "Draft unavailable",
+    valid_unloaded: "Saved — not restored",
+    valid_loaded_current: "Saved",
+    valid_loaded_dirty: "Unsaved changes",
+    stale_conflict: "Conflict — action required"
+  };
+  const draftStateTone = currentDraftUiState === "valid_loaded_current"
+    ? "success"
+    : currentDraftUiState === "storage_unavailable" ||
+        currentDraftUiState === "invalid_unavailable" ||
+        currentDraftUiState === "stale_conflict"
+      ? "warning"
+      : "info";
+  const draftSummary = validDraft
+    ? `Revision ${validDraft.revision}; ${validDraft.competitors.length} competitor candidate${validDraft.competitors.length === 1 ? "" : "s"}; ${validDraft.feedback.length} feedback candidate${validDraft.feedback.length === 1 ? "" : "s"}; updated ${validDraft.updated_at}.`
+    : currentDraftUiState === "checking"
+      ? "Checking this origin for one supported Manual Intake browser draft."
+      : currentDraftUiState === "storage_unavailable"
+        ? "Browser draft storage cannot be read. Current page-session work remains available."
+        : currentDraftUiState === "invalid_unavailable"
+          ? "A saved value exists but its contract is invalid, unsupported, malformed, or oversized."
+          : "No saved Manual Intake browser draft exists for this origin.";
+  const draftActionReason = currentDraftUiState === "checking"
+    ? "Draft actions are available after storage discovery completes."
+    : currentDraftUiState === "storage_unavailable"
+      ? "Retry storage discovery. Candidate editing remains available in current memory."
+      : currentDraftUiState === "absent"
+        ? workspaceHasCandidates
+          ? "Save is explicit and requires this page session's retention acknowledgement."
+          : "Add at least one candidate before the first Save."
+        : currentDraftUiState === "invalid_unavailable"
+          ? "Only explicit Clear is available; invalid data is never partially restored or overwritten."
+          : currentDraftUiState === "valid_unloaded"
+            ? "Restore, Replace, Clear, or Continue without restoring. Ordinary Save is blocked."
+            : currentDraftUiState === "valid_loaded_current"
+              ? "Current memory matches the saved revision; Save is disabled until content changes."
+              : currentDraftUiState === "valid_loaded_dirty"
+                ? "Save creates the next revision only after a confirm-time authority check."
+                : "Ordinary Save is blocked. Resolve the changed, cleared, invalid, or moved target explicitly.";
+  const canSaveDraft =
+    (currentDraftUiState === "absent" && workspaceHasCandidates) ||
+    currentDraftUiState === "valid_loaded_dirty";
+  const canRestoreDraft = Boolean(validDraft) && (
+    currentDraftUiState === "valid_unloaded" ||
+    currentDraftUiState === "valid_loaded_dirty" ||
+    currentDraftUiState === "stale_conflict"
+  );
+  const canReplaceDraft = Boolean(validDraft) && (
+    currentDraftUiState === "valid_unloaded" || currentDraftUiState === "stale_conflict"
+  );
+  const canClearDraft =
+    draftSnapshot?.kind === "valid" || draftSnapshot?.kind === "invalid";
+  const canSaveAsNew =
+    draftConflict === "cleared" && draftSnapshot?.kind === "absent" && workspaceHasCandidates;
 
   return <div className={workspaceStyles.workspace}>
     <Card
@@ -561,31 +1326,268 @@ export function ManualIntakeWorkspace({
         <div className={workspaceStyles.sectionHeading}>
           <div className={workspaceStyles.headingLead}>
             <Typography className={workspaceStyles.eyebrow} component="p">
-              Ephemeral human review helper
+              Explicit local recovery
             </Typography>
             <Typography component="h2" id="manual-intake-heading" variant="h2">
               Manual Intake
             </Typography>
           </div>
-          <StatusChip label="Memory only" tone="info" />
+          <StatusChip label="Memory + optional browser draft" tone="info" />
         </div>
         <Typography className={workspaceStyles.introCopy} component="p">
-          Organize manually entered mapping candidates, then explicitly approve only the rows that
-          should become fresh in-memory Custom Analysis files.
+          Organize manually entered mapping candidates, explicitly approve mapping rows, and choose
+          whether to Save or Restore one same-origin browser draft. Nothing is saved or restored automatically.
         </Typography>
         <Typography className={workspaceStyles.boundaryNote} component="p">
-          <strong>Candidates are not accepted evidence.</strong> Approval only permits mapping. The
-          existing backend ingestion and normalization path remains the only authority that can
-          create <code>cmp-*</code> or <code>fb-*</code> evidence.
+          <strong>Candidates and saved drafts are not accepted evidence.</strong> Approval only permits
+          mapping. The existing backend ingestion and normalization path remains the only authority
+          that can create <code>cmp-*</code> or <code>fb-*</code> evidence.
         </Typography>
         <ul className={workspaceStyles.boundaryList}>
-          <li>No browser or filesystem retention.</li>
-          <li>No backend request from this workbench.</li>
+          <li>Current candidates stay in page-session memory unless you explicitly save one browser draft.</li>
+          <li>Draft actions make zero backend requests and do not retain filesystem paths or generated reports.</li>
           <li>No external file reading, URL fetch or validation, scoring, ranking, or automatic approval.</li>
-          <li>Refresh, reset, or browser close may discard every candidate and analyst note.</li>
+          <li>Reset and handoff never save; refresh or browser close discards unsaved current-memory changes.</li>
         </ul>
       </CardContent>
     </Card>
+    <Card
+      aria-labelledby="manual-intake-draft-heading"
+      className={[cardStyles.panel, workspaceStyles.panel, workspaceStyles.draftPanel].join(" ")}
+      component="section"
+    >
+      <CardContent className={workspaceStyles.cardContent}>
+        <div className={workspaceStyles.sectionHeading}>
+          <div className={workspaceStyles.headingLead}>
+            <Typography className={workspaceStyles.eyebrow} component="p">
+              One explicit same-origin browser draft
+            </Typography>
+            <Typography
+              component="h2"
+              id="manual-intake-draft-heading"
+              ref={draftHeadingRef}
+              tabIndex={-1}
+              variant="h2"
+            >
+              Saved browser draft
+            </Typography>
+          </div>
+          <StatusChip label={draftStateLabel[currentDraftUiState]} tone={draftStateTone} />
+        </div>
+        <Typography className={workspaceStyles.draftBoundary} component="p">
+          Save, Restore, Replace, and Clear are explicit localStorage actions. They make zero network
+          requests, never create accepted evidence, and never change preview, handoff, or Project Records.
+        </Typography>
+        <Typography
+          aria-label="Saved Manual Intake draft summary"
+          className={workspaceStyles.draftSummary}
+          component="p"
+          ref={draftSummaryRef}
+          tabIndex={-1}
+        >
+          {draftSummary}
+        </Typography>
+        <div
+          aria-label="Saved Manual Intake draft actions"
+          className={workspaceStyles.draftActions}
+          role="group"
+        >
+          <Button
+            aria-describedby="manual-intake-draft-action-reason"
+            className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+            disabled={!canSaveDraft}
+            id="manual-intake-draft-save"
+            onClick={requestDraftSave}
+            type="button"
+            variant="contained"
+          >
+            Save browser draft
+          </Button>
+          <Button
+            aria-describedby="manual-intake-draft-action-reason"
+            className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+            disabled={!canRestoreDraft}
+            id="manual-intake-draft-restore"
+            onClick={requestDraftRestore}
+            type="button"
+          >
+            Restore saved draft
+          </Button>
+          <Button
+            aria-describedby="manual-intake-draft-action-reason"
+            className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+            disabled={!canReplaceDraft}
+            id="manual-intake-draft-replace"
+            onClick={requestDraftReplace}
+            type="button"
+          >
+            Replace saved draft
+          </Button>
+          <Button
+            aria-describedby="manual-intake-draft-action-reason"
+            className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+            disabled={!canClearDraft}
+            id="manual-intake-draft-clear"
+            onClick={requestDraftClear}
+            type="button"
+          >
+            Clear saved draft
+          </Button>
+          {currentDraftUiState === "valid_unloaded" ? <Button
+            className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+            id="manual-intake-draft-continue"
+            onClick={continueWithoutDraftRestore}
+            type="button"
+          >
+            Continue without restoring
+          </Button> : null}
+          {currentDraftUiState === "storage_unavailable" ? <Button
+            className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+            id="manual-intake-draft-retry"
+            onClick={retryDraftStorage}
+            type="button"
+          >
+            Retry browser storage
+          </Button> : null}
+          {canSaveAsNew ? <Button
+            className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+            id="manual-intake-draft-save-new"
+            onClick={requestSaveAsNewAfterClear}
+            type="button"
+            variant="contained"
+          >
+            Save as new browser draft
+          </Button> : null}
+        </div>
+        <Typography
+          className={workspaceStyles.draftReason}
+          component="p"
+          id="manual-intake-draft-action-reason"
+        >
+          {draftActionReason}
+        </Typography>
+        {currentDraftUiState === "storage_unavailable" ||
+        currentDraftUiState === "invalid_unavailable" ||
+        currentDraftUiState === "stale_conflict" ? <Alert
+          aria-live="assertive"
+          className={[alertStyles.alert, alertStyles.warning, workspaceStyles.draftAlert].join(" ")}
+          role="alert"
+          severity="warning"
+          variant="outlined"
+        >
+          {draftStatusMessage}
+        </Alert> : <Typography
+          aria-label="Manual Intake browser draft status"
+          aria-live="polite"
+          className={workspaceStyles.draftStatus}
+          component="p"
+          role="status"
+        >
+          {draftStatusMessage}
+        </Typography>}
+      </CardContent>
+    </Card>
+    {draftDialog ? <Dialog
+      aria-describedby="manual-intake-draft-dialog-description"
+      aria-labelledby="manual-intake-draft-dialog-heading"
+      disableRestoreFocus
+      onClose={cancelDraftDialog}
+      open
+      role="alertdialog"
+      slotProps={{ paper: { className: dialogStyles.paper, elevation: 0 } }}
+    >
+      <DialogTitle
+        className={dialogStyles.title}
+        component="h2"
+        id="manual-intake-draft-dialog-heading"
+      >
+        {draftDialog.kind === "privacy"
+          ? "Save a Manual Intake browser draft?"
+          : draftDialog.kind === "restore"
+            ? "Restore the saved browser draft?"
+            : draftDialog.kind === "replace"
+              ? "Replace the saved browser draft?"
+              : "Clear the saved browser draft?"}
+      </DialogTitle>
+      <DialogContent className={dialogStyles.content}>
+        <DialogContentText
+          className={dialogStyles.description}
+          id="manual-intake-draft-dialog-description"
+        >
+          {draftDialog.kind === "privacy"
+            ? "Review the retention boundary before this page session writes current Manual Intake content."
+            : draftDialog.kind === "restore"
+              ? "Restoring replaces current workspace content with the confirm-time saved target."
+              : draftDialog.kind === "replace"
+                ? "Replacing overwrites the confirm-time saved target with current workspace content."
+                : "Clearing removes only the exact confirm-time saved target and preserves current workspace content."}
+        </DialogContentText>
+        <ul className={dialogStyles.boundaries}>
+          {draftDialog.kind === "privacy" ||
+          (draftDialog.kind === "replace" && draftDialog.includesPrivacy) ? <>
+            <li>
+              The draft stores candidate IDs and order, review states, analyst notes, source labels,
+              source URLs and types, competitor descriptions, and raw player-feedback text.
+            </li>
+            <li>
+              It also stores safe next-ID sequences plus a draft UUID, revision, and created/updated timestamps.
+            </li>
+            <li>
+              It remains in this browser profile under the current site origin. People, applications,
+              extensions, or scripts with access to the same profile and origin may be able to read it.
+            </li>
+            <li>
+              The app does not encrypt, synchronize, or automatically expire this localStorage value.
+              The browser may clear it; localStorage is not a secure vault.
+            </li>
+            <li>
+              Do not save secrets, tokens, private source URLs, or sensitive feedback that should not
+              remain in this browser profile.
+            </li>
+          </> : null}
+          {draftDialog.kind === "restore" ? <>
+            <li>Current in-memory candidates and notes will be replaced; the saved revision stays unchanged.</li>
+            <li>Filters, selection, card density, batch-entry text, and transient validation state reset.</li>
+            <li>No preview, run, handoff, evidence, or Project Records action occurs.</li>
+          </> : null}
+          {draftDialog.kind === "replace" ? <>
+            <li>The exact saved identity and created timestamp are preserved while revision increases by one.</li>
+            <li>No revision history is retained; current memory replaces the one supported saved value.</li>
+            <li>A confirm-time read must still match the target or Replace performs zero writes.</li>
+          </> : null}
+          {draftDialog.kind === "clear" ? <>
+            <li>Current in-memory candidates, notes, and review states remain unchanged and unsaved.</li>
+            <li>A confirm-time read must still match the target or Clear removes nothing.</li>
+            <li>Clear does not reset, restore, hand off, or save current workspace content.</li>
+          </> : null}
+          <li>Every draft action makes zero network requests and creates no accepted evidence.</li>
+        </ul>
+      </DialogContent>
+      <DialogActions className={dialogStyles.actions}>
+        <Button
+          autoFocus
+          className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+          onClick={cancelDraftDialog}
+          type="button"
+        >
+          Cancel
+        </Button>
+        <Button
+          className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+          onClick={confirmActiveDraftDialog}
+          type="button"
+          variant="contained"
+        >
+          {draftDialog.kind === "privacy"
+            ? "Save browser draft"
+            : draftDialog.kind === "restore"
+              ? "Restore saved draft"
+              : draftDialog.kind === "replace"
+                ? "Replace saved draft"
+                : "Clear saved draft"}
+        </Button>
+      </DialogActions>
+    </Dialog> : null}
     <Card
       aria-labelledby="manual-intake-filter-heading"
       className={[cardStyles.panel, workspaceStyles.panel, workspaceStyles.filterPanel].join(" ")}

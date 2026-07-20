@@ -1,27 +1,29 @@
-# Manual Intake draft persistence and recovery planning
+# Manual Intake draft persistence and recovery contract
 
 ## 1. Purpose and status
 
-Phase 5C-C0 — Manual Intake Draft Persistence and Recovery Planning is a
+Phase 5C-C0 — Manual Intake Draft Persistence and Recovery Planning was the
 `docs-only`, `planning-only`, no-runtime slice. Phase 5C-C0.1 — Manual Intake
-Draft Conflict and Consent Contract Correction is the bounded docs-only,
-planning-only, contract-correction slice that resolves the cross-tab conflict /
-Replace metadata algorithm, page-session privacy-consent lifetime, and
-saved-versus-unsaved workspace lifecycle before any runtime approval. Neither
-slice adds browser storage, backend storage, API behavior, tests, dependencies,
-configuration, or any other runtime behavior.
+Draft Conflict and Consent Contract Correction was the bounded docs-only contract
+correction that resolved the cross-tab conflict / Replace algorithm, page-session
+privacy-consent lifetime, and saved-versus-unsaved lifecycle before runtime
+approval. Neither historical planning slice added runtime behavior.
 
-Current Manual Intake candidates, review states, analyst notes, ID counters, and
-presentation state remain React-process-memory-only. Phase 5C-C1 — Manual Intake
-Saved Browser Draft MVP is only a future candidate and still requires separate
-runtime implementation approval. Public schema `3c.3`, exactly nine local
-FastAPI operations, deterministic mock default, competitor-summary-only OpenAI
-scope, deterministic analyzers, accepted current-run `cmp-*` / `fb-*` evidence,
-citation-coverage Audit, supplied-metadata Sources, explicit-root metadata-only
-Project Records, and the current no-raw-upload/no-generated-snapshot retention
-boundaries remain unchanged.
+Phase 5C-C1 — Manual Intake Saved Browser Draft MVP is now implemented in the
+current feature worktree, with verification recorded only after each gate actually
+runs. It is not committed, merged, or pushed. Current-memory candidate authority
+remains in `ManualIntakeWorkspace`; one explicitly saved, versioned browser-local
+draft may retain candidate fields, review states, analyst notes, ID sequences, and
+draft metadata after page-session consent. Filter, density, selection, target,
+dialog, batch-entry, blocker/status/focus, and handoff state remain process-memory-
+only. There is no autosave or automatic restore.
 
-This planning document does not authorize runtime implementation.
+Public schema `3c.3`, exactly nine local FastAPI operations, deterministic mock
+default, competitor-summary-only OpenAI scope, deterministic analyzers, accepted
+current-run `cmp-*` / `fb-*` evidence, citation-coverage Audit, supplied-metadata
+Sources, explicit-root metadata-only Project Records, and no-raw-upload/no-
+generated-snapshot retention boundaries remain unchanged. This document records
+the implemented C1 browser-draft contract; it grants no adjacent capability.
 
 ## 2. Authority and current code facts
 
@@ -34,6 +36,11 @@ status`). This C0.1 correction was prepared against verified GitHub pushed
 `146b087e563903b1524876389e41f57074a8bebc` ->
 `54cb016644c0dd3bc760074bd276247443d39ff6`. The middle commit is the C0
 material implementation and the last commit is its two-file status correction.
+Phase 5C-C1 implementation started from verified GitHub pushed `main`,
+`origin/main`, and local detached `HEAD` at
+`b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push
+status`) on local branch
+`codex/phase-5c-c1-manual-intake-saved-browser-draft`.
 
 ### Lifecycle
 
@@ -41,10 +48,11 @@ material implementation and the last commit is its two-file status correction.
 is active, so ordinary Examples, Custom Analysis, Manual Intake, or Project
 Records mode switching keeps `ManualIntakeWorkspace` mounted and preserves its
 candidate state. Project Records itself is conditionally mounted, but Manual
-Intake is not. Reload, App remount, tab/browser close, or crash remain the main
-refresh-loss boundaries. The current Reset action explicitly discards volatile
-candidate arrays, notes, selection/action state, filter/density state, batch
-state, statuses, and ID counters.
+Intake is not. Reload, App remount, tab/browser close, or crash still discard
+unsaved process-memory changes. On load or remount, C1 discovers only the one
+validated browser draft and requires explicit Restore; it never auto-restores.
+The current Reset action discards the in-memory workspace and ID counters but
+never changes or clears the saved browser-draft key.
 
 ### Candidate contract in current code
 
@@ -88,9 +96,9 @@ review, and decision-reason notes are analyst-only fields; they remain
 non-evidence and are excluded from the generated handoff Files.
 
 IDs use `competitor-<positive integer>` and `feedback-<positive integer>`.
-Component refs own the next allocation sequence, successful Add/batch actions
-advance it, and Reset returns both counters to zero. A future restore must
-therefore restore allocation sequences as well as candidates so a later Add
+Component refs own the next allocation sequence and successful Add/batch actions
+advance it. C1 saves and restores those allocation sequences with candidates,
+while Reset returns in-memory counters to zero, so a later Add after Restore
 cannot reuse or collide with a retained ID.
 
 The 25-competitor limit is per competitor batch submission. The 50-feedback
@@ -104,7 +112,7 @@ Current Project Records list summaries contain exactly `project_id`, `title`,
 `created_at`, `updated_at`, and `run_count`. The completed-result persistence
 path owns strict completed project/run metadata, not an unfinished Manual Intake
 candidate workspace. Current storage manifest version is `1`, run version is
-`1`, and public schema is `3c.3`; the future browser draft version is independent
+`1`, and public schema is `3c.3`; browser draft version `1` is independent
 of all three.
 
 No observed frequency, typical draft size, or user-loss scale is established by
@@ -112,17 +120,20 @@ these code facts.
 
 ## 3. User problem assessment
 
-### Proven
+### Proven current behavior
 
-- Manual Intake candidate and note state is process-memory-only.
-- There is no durable browser draft and no current browser-storage write.
-- Reload or App remount loses candidate arrays; tab/browser close or crash can
-  produce the same lifecycle loss.
-- Candidate fields, review states, provenance/boundary/review notes, and decision
-  reasons are affected by that loss.
-- Reset explicitly discards the volatile workspace and resets ID counters.
+- Current-memory candidates and notes remain authoritative while the workspace is
+  active.
+- C1 adds one explicit browser-local saved draft; it never autosaves or
+  auto-restores.
+- Reload, App remount, tab/browser close, or crash still loses changes made after
+  the most recent successful explicit Save.
+- Explicit Restore recovers the validated saved candidate fields, review states,
+  all analyst notes, array order, and allocation sequences.
+- Reset discards current memory and resets ID counters without changing the saved
+  key.
 - The 25/50 limits are per batch submission; there is no global 75-candidate
-  cap.
+  cap, while the complete serialized draft has one 524,288-byte cap.
 
 ### Strong inference
 
@@ -148,17 +159,18 @@ candidate contract, not proof that broader persistence is required.
 
 | Rank | Ownership option | Decision | Reason |
 | --- | --- | --- | --- |
-| 1 | Browser-local versioned draft | Selected for a future narrow slice | It directly addresses React refresh/remount loss with no backend request and keeps unfinished candidate ownership separate from completed records. |
+| 1 | Browser-local versioned draft | Implemented in the current local C1 worktree | It directly addresses React refresh/remount loss with no backend request and keeps unfinished candidate ownership separate from completed records. |
 | 2 | Backend explicit-root draft storage | Deferred | It would require a new storage model and backend operations/endpoints, changing the exact-nine-operation boundary and expanding privacy, deletion, and root-ownership work. |
 | 3 | Existing Project Records / `ProjectPersistenceService` | Rejected for the first slice | Project Records represents completed metadata-only project/run captures, not unfinished raw candidate workspace ownership. Reuse would conflate lifecycle, retention, and evidence-adjacent concepts. |
 | 4 | Remain process-memory-only | Fallback when browser storage is unavailable | The current behavior remains usable and must remain intact after a storage failure; it does not solve reload recovery. |
 
-The selected future owner is browser `localStorage`. There is no hybrid browser
-and backend owner, no Project Records mirror, and no draft network path.
+The selected and implemented C1 owner is browser `localStorage`. There is no
+hybrid browser and backend owner, no Project Records mirror, and no draft
+network path.
 
 ## 5. Decision summary
 
-The future candidate contract is:
+The implemented C1 contract is:
 
 ```text
 owner: browser localStorage
@@ -207,7 +219,7 @@ field.
 
 ### Non-persisted denylist
 
-The future draft must exclude at least:
+The C1 draft excludes at least:
 
 - active filter;
 - collapse/expand or density state;
@@ -232,7 +244,7 @@ recomputed from validated restored candidates; they are not serialized facts.
 
 ## 7. Draft v1 contract
 
-The future internal browser-draft shape is conceptually:
+The C1 internal browser-draft shape is:
 
 ```json
 {
@@ -249,8 +261,8 @@ The future internal browser-draft shape is conceptually:
 }
 ```
 
-This is a future internal browser draft contract. It is not current runtime
-schema, not a storage manifest/run model, and not public JSON schema `3c.3`.
+This is the current internal C1 browser draft contract. It is not a public runtime
+schema, a storage manifest/run model, or public JSON schema `3c.3`.
 
 Draft v1 rules:
 
@@ -294,7 +306,7 @@ is exactly `gmi.manual_intake_draft`; the draft version is exactly `1`.
 
 ### Browser-draft state model
 
-The future runtime must expose one derived transient state from the exact key,
+The C1 runtime exposes one derived transient state from the exact key,
 validated stored value, loaded authority descriptor, and current allowlisted
 workspace content. The minimum states are:
 
@@ -589,9 +601,9 @@ the stored value and reports no false success or raw content.
 
 ## 9. Privacy consent and retention
 
-Phase 5C-C0 and C0.1 change no retention behavior. Only a separately approved
-future C1 could change the current “no candidate persistence” runtime boundary.
-The exact future rule is:
+Phase 5C-C0 and C0.1 changed no retention behavior. The separately approved C1
+slice adds only the browser-local saved-draft boundary described here. Its exact
+rule is:
 
 ```text
 Privacy consent is page-session-only and is never persisted.
@@ -634,7 +646,7 @@ automatic expiry, sync, or cross-device recovery.
 
 ## 10. Capacity and failure
 
-The future application-level cap is exactly `524,288` bytes for the complete
+The C1 application-level cap is exactly `524,288` bytes for the complete
 serialized JSON encoded as UTF-8. Compute the full byte length before
 `localStorage.setItem()`. If the value exceeds the cap, reject it without
 truncation, partial save, candidate deletion, or a write attempt. A safe error
@@ -672,7 +684,7 @@ reject-and-clear behavior only.
 
 ## 11. Storage event and concurrency contract
 
-The future contract assumes one local user and offers best-effort cross-tab
+The C1 contract assumes one local user and offers best-effort cross-tab
 conflict detection, not transactional collaboration. Listen only when:
 
 ```text
@@ -695,7 +707,7 @@ service, or backend storage to C1.
 
 ## 12. Evidence and API boundary
 
-A future persisted draft remains:
+A persisted C1 draft remains:
 
 ```text
 planning material
@@ -715,7 +727,7 @@ handling do not:
 - create or update a Project Record; or
 - log, export, or expose raw draft content.
 
-The only future path from restored candidates to evidence remains:
+The only path from restored candidates to evidence remains:
 
 ```text
 restore candidate draft
@@ -730,13 +742,13 @@ restore candidate draft
 The local FastAPI wrapper remains exactly nine operations, and draft behavior
 performs zero network requests.
 
-## 13. Future implementation contract
+## 13. Implemented C1 contract
 
-The candidate runtime slice is **Phase 5C-C1 — Manual Intake Saved Browser Draft
-MVP**. Phase 5C-C1 remains unapproved runtime work. It requires a separate
-explicit runtime decision.
+The approved runtime slice is **Phase 5C-C1 — Manual Intake Saved Browser Draft
+MVP**. It is implemented only in the current local worktree and is not committed,
+merged, or pushed.
 
-### Candidate in scope
+### C1 in scope
 
 - One versioned browser-local draft at the exact key.
 - Strict hand-built serializer/parser for draft v1.
@@ -747,14 +759,14 @@ explicit runtime decision.
 - Accessible external-CSS presentation and focused frontend tests/browser
   acceptance.
 
-### Candidate out of scope
+### C1 out of scope
 
 - Autosave, automatic restore, multiple/named drafts, expiry, migration, history,
   export/import, sync, backend ownership, Project Records reuse, `File`/`Blob`,
   Custom/Preview/result/download persistence, API/schema/report/evidence/provider/
   analyzer changes, or new dependencies.
 
-### Likely files
+### Changed implementation files
 
 ```text
 frontend/src/manualIntakeDraft.ts
@@ -764,16 +776,16 @@ frontend/src/ManualIntakeWorkspace.test.tsx
 frontend/src/styles/manual-intake-workspace.module.css
 ```
 
-`frontend/src/App.test.tsx` is only a possibility if mount/lifecycle regression
-coverage cannot stay in existing focused tests. Unless separately re-approved,
-C1 must leave `frontend/src/api.ts`, backend/API code, `services/projects.py`,
-storage models, Python tests, package/lock files, public schema, and report/export
-code unchanged.
+Mount/remount lifecycle coverage stays in
+`frontend/src/ManualIntakeWorkspace.test.tsx`; `frontend/src/App.test.tsx` is
+unchanged. C1 leaves `frontend/src/api.ts`, backend/API code,
+`services/projects.py`, storage models, Python tests, package/lock files, public
+schema, and report/export code unchanged.
 
-### Future acceptance and stop boundary
+### C1 acceptance and stop boundary
 
-A separately approved C1 would require focused strict-contract tests, the full
-canonical offline frontend gates, docs/static checks, and browser acceptance for
+The approved C1 requires focused strict-contract tests, the full canonical offline
+frontend gates, docs/static checks, and browser acceptance for
 save/reload/restore/replacement/reset/handoff/clear/conflict at 320/390/640 CSS
 pixels with keyboard/focus, a clean console, zero draft network requests, and
 synthetic-data storage inspection. Stop instead of widening C1 if any condition
@@ -781,7 +793,7 @@ in section 17 appears.
 
 ## 14. Accessibility contract
 
-A future implementation must provide:
+The C1 implementation provides:
 
 - a semantic labelled Manual Intake draft section;
 - clearly labelled Save, Restore, Clear, reload, and conflict/replace controls;
@@ -797,7 +809,7 @@ A future implementation must provide:
 
 ## 15. Responsive contract
 
-Future browser acceptance must exercise `320 CSS px`, the retained `390 CSS px`
+C1 browser acceptance must exercise `320 CSS px`, the retained `390 CSS px`
 mobile regression viewport, and the project-defined `640 CSS px` desktop
 zoom-pressure proxy. Test long candidate labels, source URLs, multiline notes,
 the recovery panel, action wrapping, confirmation/replacement dialogs, and
@@ -807,10 +819,14 @@ overlap, or loss of controls/information.
 Real Chrome 200% verification remains conditional under `AGENTS.md`. The 640 px
 proxy is not proof that browser page zoom was set to 200%.
 
-## 16. Future C1 test and browser plan
+## 16. C1 test and browser acceptance plan
 
-The checks below are acceptance planning for a separately approved C1. C0.1 does
-not execute frontend/runtime tests or browser acceptance.
+The checks below define the approved C1 acceptance. The current local worktree
+passed the focused and full offline gates, static boundary review, real-Chrome
+two-tab lifecycle, keyboard/focus, console/network, and 320/390/640 CSS-pixel
+deterministic reflow checks. Real Chrome 200% page zoom was not independently
+verified because Windows-level control could not establish the current browser
+URL with enough confidence; the deterministic width gates are not zoom proof.
 
 ### Pure serializer/parser tests
 
@@ -920,22 +936,22 @@ Stop and request a new planning/approval decision if implementation would requir
 - a new global candidate cap; or
 - migration beyond reject-and-clear for unsupported versions.
 
-C0.1 does not generate a C1 implementation prompt. During this docs-only
-correction, stop rather than modifying runtime code, frontend tests, CSS,
-dependencies, configuration, any file outside the four approved Markdown files,
-or any tag, GitHub Release, or pull request. Any such need requires a separate
-explicit approval.
+The approved C1 slice stops after local implementation, verification, and browser
+acceptance. Do not commit, merge, push, open a pull request, create a tag or
+Release, or widen into backend/API, Project Records, storage-model, dependency,
+public-schema, report/export, provider, analyzer, or evidence changes without a
+separate explicit approval.
 
 ## 18. Decision
 
-Phase 5C-C0 selected the narrow browser-local future implementation contract.
-Phase 5C-C0.1 corrects that planning contract by fixing the conflict state
-machine, loaded authority, Save/Replace/Clear algorithms, page-session consent,
-saved-versus-unsaved lifecycle, strict UUID/timestamp/safe-integer rules,
-storage-event behavior, capacity semantics, and future acceptance plan.
+Phase 5C-C0 selected the narrow browser-local implementation contract, and
+Phase 5C-C0.1 corrected its conflict state machine, loaded authority,
+Save/Replace/Clear algorithms, page-session consent, saved-versus-unsaved
+lifecycle, strict UUID/timestamp/safe-integer rules, storage-event behavior,
+capacity semantics, and acceptance plan.
 
-C0.1 is docs-only, planning-only, contract-correction-only, with no runtime,
-tests, or browser-storage write. It changes no current runtime, retention, API,
-public schema, provider, analyzer, evidence, Audit, Sources, Project Records,
-report/export, dependency, or configuration behavior. Phase 5C-C1 remains
-unapproved runtime work.
+The separately approved Phase 5C-C1 implements that contract in the current local
+worktree. It adds one explicit browser-local saved draft while leaving current
+memory authoritative and leaving API, public schema, provider, analyzer,
+evidence, Audit, Sources, Project Records, report/export, dependencies, and
+configuration unchanged. This local C1 work is not committed, merged, or pushed.

@@ -128,8 +128,9 @@ result-view surfaces remain scoped legacy CSS islands. The Phase 5B structured-
 Review slices change no API, schema, report/export, storage, provider, analyzer,
 accepted-evidence, or persistence contract.
 
-Manual Intake owns volatile competitor/feedback candidate forms, human-selected
-review states, and analyst-only notes. The Phase 5A-A2 pure competitor parser
+Manual Intake owns current-memory competitor/feedback candidate forms,
+human-selected review states, analyst-only notes, and the one explicit saved
+browser-draft lifecycle. The Phase 5A-A2 pure competitor parser
 accepts only 7 or 8 tab-separated fields in a fixed documented order, rejects the
 canonical header, splits Platforms and Differentiators only on semicolons, keeps
 order and duplicates, validates atomically, and accepts at most 25 non-empty
@@ -162,12 +163,18 @@ and returns replacement arrays only for one confirmed atomic state transition.
 Non-selected entries, fields, notes, IDs, order, collapse state, and handoff
 remain unchanged. Candidate creation under a non-candidate view leaves the filter
 unchanged and announces that the new rows are hidden. Candidate, Deferred, and
-Excluded rows do not block handoff. The panel performs no backend request,
-fetch, URL validation, scoring, automatic approval,
-browser storage, or persistence. The pure mapping helper deterministically
-serializes only complete `approved for mapping` rows into fresh in-memory
-`competitors.csv` and `player_feedback.csv` Files, with analyst notes and all
-other review states excluded; a fresh backend Preview remains required before Run.
+Excluded rows do not block handoff. Phase 5C-C1 adds a pure strict parser/
+serializer plus minimal read/write/remove wrapper for exactly one versioned
+`localStorage` value at `gmi.manual-intake-draft`, capped at 524,288 UTF-8 bytes.
+`ManualIntakeWorkspace` remains the current-memory candidate authority; storage
+holds only the validated saved revision. Discovery never restores or focuses,
+and Save/Restore/Replace/Clear are explicit. Save and Replace require page-session
+retention consent. Conflict checks re-read the exact key and compare draft UUID,
+revision, and creation time; mismatches fail with zero writes. Draft actions make
+zero network requests. The pure mapping helper deterministically serializes only
+complete `approved for mapping` rows into fresh in-memory `competitors.csv` and
+`player_feedback.csv` Files, with analyst notes and all other review states
+excluded; a fresh backend Preview remains required before Run.
 Field requirements and C13 batch semantics are unchanged. Mapping approval
 is not evidence acceptance; only backend normalization creates `cmp-*` and
 `fb-*` evidence.
@@ -192,8 +199,9 @@ preview/run state, results, downloads, and save state. Confirming either handoff
 aborts and invalidates old requests, clears replaced state, leaves Preview idle
 and Run disabled, and requires a new explicit Review Inputs operation. React
 still cannot edit arbitrary projects, recover saved files or outputs, run
-automatically from saved metadata, expose the storage root, retain browser state,
-raw inputs, or generated snapshots.
+automatically from saved metadata, expose the storage root, retain Custom/Project
+Records browser state, raw uploads, or generated snapshots. The one Manual Intake
+draft is separate, browser-local, non-evidence recovery state.
 
 ## Shared service boundaries
 
@@ -370,8 +378,9 @@ The diagram exposes strict metadata-only project creation and record access
 without exposing a root or adding saved-file restore/rerun, history, generated
 snapshots, source connectors, deployment, or production API nodes. React does
 not read externally selected upload contents. Manual Intake constructs fresh
-Files only from explicit structured text entered in its volatile forms; either
-kind crosses the local HTTP boundary only for explicit preview/run requests.
+Files only from explicit structured text entered in its current-memory forms;
+its optional saved browser draft never crosses the local HTTP boundary. Generated
+Files cross that boundary only for explicit preview/run requests.
 
 ## Current execution sequence
 
@@ -424,7 +433,7 @@ kind crosses the local HTTP boundary only for explicit preview/run requests.
 | `storage/`, `services/projects.py` | Explicit-root, metadata-only internal records and CRUD facade |
 | `examples.py` | Checked-in example catalogue and shared-service routing |
 | `api/` | Nine-operation local-only FastAPI wrapper with strict project create/display mappings |
-| `frontend/` | Four-mode React workspace, MUI theme/primitives foundation, and volatile Manual Intake mapping |
+| `frontend/` | Four-mode React workspace, MUI theme/primitives foundation, Manual Intake mapping, and one explicit browser-local draft |
 | `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
 
@@ -451,8 +460,10 @@ context or analysis inputs.
 
 React keeps Examples, Custom input/preview/run/result, Manual Intake, and
 Project Records state separate. Manual Intake review facts and analyst notes stay
-volatile; preview and saved review facts stay display-only. None become evidence
-or analysis input. A stale preview cannot gate a changed run. Current downloads
+non-evidence planning data; only explicit Save/Replace may retain them in its one
+browser-local draft. Preview and saved Project Record review facts stay display-
+only. None become evidence or analysis input. A stale preview cannot gate a
+changed run. Current downloads
 are derived only from active analysis responses; Project Records has no saved-
 output download surface.
 
@@ -517,6 +528,13 @@ They do not retain:
 - browser storage or server run history;
 - secrets or raw provider responses.
 
+The separate Manual Intake draft is owned entirely by same-origin browser
+`localStorage`, not `LocalJsonStorage`, `ProjectPersistenceService`, FastAPI, or
+Project Records. It may contain raw candidate text and analyst notes only after
+page-session consent. It has no app encryption, sync, automatic expiry, history,
+or migration; explicit Clear or browser/profile storage removal deletes it, and
+the browser may make storage unavailable or clear it independently.
+
 Streamlit and React saved-context flows require fresh competitor and feedback
 uploads and route the new run through ordinary ingestion and analysis. React
 copies only display-safe title/context from the already loaded guarded detail;
@@ -542,8 +560,9 @@ All automated verification remains offline. Coverage is organized by contract:
   project-record leakage controls, and export validation;
 - React API/UI states with mocked fetch, including Examples, Custom, completed-run
   metadata save/retry/locking, Project Records, guarded saved-context handoff,
-  overwrite cancellation/confirmation, fresh-preview gating, late-response
-  invalidation, confirmed deletion, and regressions;
+  Manual Intake strict draft parsing/serialization, explicit recovery/conflict
+  actions, storage failures/events, zero draft fetches, fresh-preview gating,
+  late-response invalidation, confirmed deletion, and regressions;
 - storage/project-service isolation from public Markdown and JSON schema
   `3c.3`.
 

@@ -3,9 +3,9 @@
 ## One-line pitch
 
 An offline-default game-market analyst workflow that pairs explicit human review
-of bounded competitor and player-feedback candidates with cited analysis and
-display-safe metadata continuity—without treating mapping state as evidence or
-retaining raw inputs and generated outputs.
+of bounded competitor and player-feedback candidates with cited analysis,
+explicit browser-local draft recovery, and display-safe completed-run continuity—
+without treating mapping state as evidence or retaining generated outputs.
 
 ## 60-second pitch
 
@@ -20,18 +20,20 @@ normalizes accepted rows into stable `cmp-*` and `fb-*` evidence, validates
 citations, and exports inspectable Markdown plus public JSON schema `3c.3`.
 
 The current React workspace provides a broader four-mode analyst workflow.
-Manual Intake keeps competitor and feedback candidates volatile, requires
-explicit human review, shows exact non-scoring mapping blockers, and provides
-presentation-only filters and density controls. Reviewers can explicitly select
-visible cards and apply Candidate, Approved for mapping, Deferred, or Excluded
-through one confirmed atomic action; incomplete bulk Approved attempts fail
-closed with every exact missing-field blocker. Bounded atomic batch surfaces
-create unapproved Candidate rows from explicit textarea text: competitors use
-fixed 7/8-column tab-separated rows with semicolon multi-values and a 25-record
-limit; feedback retains its first-tab two-field contract and 50-record limit. Only
-complete Approved for mapping rows become fresh in-memory CSV Files, and a fresh
-successful Preview is still required before Run. Mapping approval controls CSV
-inclusion; only backend normalization creates accepted evidence.
+Manual Intake requires explicit human review, shows exact non-scoring mapping
+blockers, and provides presentation-only filters and density controls. Reviewers
+can explicitly select visible cards and apply Candidate, Approved for mapping,
+Deferred, or Excluded through one confirmed atomic action; incomplete bulk
+Approved attempts fail closed with every exact missing-field blocker. Bounded
+atomic batch surfaces create unapproved Candidate rows from explicit textarea
+text: competitors use fixed 7/8-column tab-separated rows with semicolon multi-
+values and a 25-record limit; feedback retains its first-tab two-field contract
+and 50-record limit. One optional same-origin browser draft supports explicit
+Save, Restore, Replace, and Clear with page-session retention consent, no
+autosave or automatic restore, and zero network requests. Only complete Approved
+for mapping rows become fresh in-memory CSV Files, and a fresh successful Preview
+is still required before Run. Mapping approval and saved draft state remain non-
+evidence; only backend normalization creates accepted evidence.
 
 Completed Hades, Trails, and Custom results now open on a shared structured
 Review before the unchanged Markdown, JSON, Trace, Audit, and Sources raw tabs.
@@ -48,8 +50,9 @@ persistence.
 After a successful Custom run, React can save one metadata-only Project Record
 and reuse its display-safe title/context in a reset draft. It does not restore
 Files, preview, evidence, outputs, or history, and another run still requires
-fresh files and a new Preview. Raw inputs, generated snapshots, candidate state,
-and full paths are never retained or exposed.
+fresh files and a new Preview. Project Records never retains raw inputs,
+generated snapshots, candidate state, or full paths. The separate browser draft
+may retain candidate text and notes only after its explicit privacy disclosure.
 
 Mock remains the deterministic default. Optional OpenAI is explicitly configured
 and limited to competitor-summary generation, while the remaining analyzers stay
@@ -69,12 +72,13 @@ establishes the bounded MUI theme/shared-primitives foundation; Phase 5A-A2 uses
 it for symmetric competitor/feedback batch panels; Phase 5A-A3A migrates
 candidate cards; and Phase 5A-A3B migrates the Manual Intake workspace chrome
 and review controls. Phase 5A-A4 adds visible-only card selection and confirmed
-atomic review-state actions while preserving the same process-memory boundary.
-Phase 5B-B1 adds the strict shared structured-result Review core; Phase 5B-B2
-adds local normalized-evidence trace navigation while leaving raw result views,
-downloads, and all backend contracts unchanged. Visual overrides stay in
-external CSS Modules. None approves a full redesign
-or adjacent backend capability. This role split still does not
+atomic review-state actions. Phase 5C-C1 adds one explicit saved browser draft
+without changing backend, Project Records, evidence, provider, analyzer, schema,
+or report/export contracts. Phase 5B-B1 adds the strict shared structured-result
+Review core; Phase 5B-B2 adds local normalized-evidence trace navigation while
+leaving raw result views, downloads, and all backend contracts unchanged. Visual
+overrides stay in external CSS Modules. None approves a full redesign or adjacent
+backend capability. This role split still does not
 require automatic cross-surface feature parity. Codex
 accelerated implementation, while product scope, architecture constraints,
 acceptance criteria, review, testing, and delivery decisions remained
@@ -137,6 +141,13 @@ new draft, but both require fresh files and a new review before rerun. React
 does not recover saved files, preview, evidence, outputs, or history; CLI
 saved-record rerun remains unavailable.
 
+**Explicit browser recovery over invisible persistence.** Manual Intake supports
+one same-origin saved draft, not a registry or history. Save and Replace disclose
+that candidate text and notes stay in the current browser profile; there is no
+autosave, automatic restore, app encryption, sync, or expiry. Restore and Clear
+are explicit, storage failures preserve current memory, and every draft action is
+network-free.
+
 **Local wrapper over production platform.** Nine current backend operations prove
 thin HTTP/React delivery for analysis plus bounded metadata continuity. Auth,
 deployment, broader APIs, generated clients, history, and multi-user
@@ -150,16 +161,17 @@ infrastructure remain outside scope.
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.
 - **What does React support now?** Examples, fresh-file Custom preview/run,
-  ephemeral Manual Intake mapping with bounded atomic competitor/feedback batch
-  creation, exact field-readiness guidance, visible-only confirmed selected
-  review actions, approved-only handoff, completed-run metadata save, and
-  display-safe Project Records list/show/delete.
+  Manual Intake mapping with bounded atomic competitor/feedback batch creation,
+  exact field-readiness guidance, visible-only confirmed selected review actions,
+  one explicit browser-local saved draft, approved-only handoff, completed-run
+  metadata save, and display-safe Project Records list/show/delete.
 - **Where is File content read?** The backend reads active upload contents.
   React does not read externally selected Files; Manual Intake constructs new
   Files only from explicit structured form text.
 - **What persists?** Optional explicit-root metadata-only records written by
-  Streamlit/CLI or a completed React run. Manual Intake candidates and notes do
-  not persist; raw inputs and generated snapshots are never retained.
+  Streamlit/CLI or a completed React run, plus one separately consented Manual
+  Intake browser draft. The draft may contain candidate text and notes but remains
+  non-evidence; raw upload files and generated snapshots are never retained.
 - **What does OpenAI do?** Optional competitor-summary generation only.
 - **What is accepted evidence?** Normalized current-run `cmp-*` and `fb-*`
   records, not preview facts, saved metadata, source candidates, analyst notes,
@@ -207,13 +219,14 @@ configuration, and explicit display models prevent internal storage records
 from becoming public payloads.
 
 React proves that a typed local UI can keep Examples, Custom Analysis, Manual
-Intake, and Project Records state separate. Manual Intake owns volatile candidate
-forms and analyst notes; App coordinates only typed one-time handoffs, navigation,
-and overwrite confirmation; Custom owns transferred Files and all preview/run/
-result/save state. Project Records remains independent and display-safe. The
-product adds no candidate registry, automatic approval, arbitrary project editing,
-saved-file recovery, automatic rerun, raw retention, snapshots, history, or
-browser-selected path.
+Intake, and Project Records state separate. Manual Intake owns current-memory
+candidate forms, analyst notes, and one explicit same-origin saved draft; App
+coordinates only typed one-time handoffs, navigation, and overwrite confirmation;
+Custom owns transferred Files and all preview/run/result/save state. Project
+Records remains independent and display-safe. The product adds no candidate
+registry, multiple/named drafts, autosave, automatic restore/approval, arbitrary
+project editing, saved-file recovery, automatic rerun, generated snapshots,
+history, or browser-selected path.
 
 ### Are recommendation candidates or the executive snapshot business strategy?
 

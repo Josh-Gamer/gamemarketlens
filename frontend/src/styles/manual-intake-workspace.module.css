@@ -74,6 +74,61 @@
   padding-left: 1.25rem;
 }
 
+.draftPanel .cardContent {
+  display: grid;
+  gap: 12px;
+}
+
+.draftPanel .sectionHeading {
+  margin-bottom: 0;
+}
+
+.draftBoundary {
+  background: var(--gmi-color-info-soft);
+  border-left: 4px solid var(--gmi-color-info);
+  margin: 0;
+  padding: 10px 12px;
+}
+
+.draftSummary,
+.draftStatus {
+  background: var(--gmi-color-surface-muted);
+  border: 1px solid var(--gmi-color-border);
+  border-radius: var(--gmi-radius-sm);
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding: 10px 12px;
+}
+
+.draftSummary:focus,
+.draftPanel h2:focus {
+  outline: 3px solid var(--gmi-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.draftActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.draftActions > button {
+  flex: 1 1 200px;
+  min-width: 0;
+  white-space: normal;
+}
+
+.draftReason {
+  color: var(--gmi-color-ink-muted);
+  margin: 0;
+}
+
+.draftAlert.draftAlert {
+  margin: 0;
+  min-width: 0;
+}
+
 .filterPanel .cardContent {
   display: grid;
   gap: 12px;
@@ -375,6 +430,7 @@
   }
 
   .filterButton.filterButton,
+  .draftActions > button,
   .selectedReviewSelectionActions > button,
   .densityActions > button,
   .handoffActions > button {
