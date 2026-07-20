@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-20
+Last updated: 2026-07-21
 
 ## Authority and repository baseline
 
@@ -23,12 +23,14 @@ Material v0.7 preparation implementation:
 Phase 5A-A4 test-only prerequisite:
 `fbb04010ceb7562cb2fc39b25b995da968ba001c` (`test: stabilize frontend full-suite timing`)
 
-Current pushed `main` after the Phase 5C-C0.1 status correction:
+Phase 5C-C1 material implementation first pushed on `main`:
+`98a815a7aa07ee0136932ac3b5a75386c2960013` (`feat: add Manual Intake saved browser draft`)
+
+Phase 5C-C1 sole-parent baseline:
 `b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push status`)
 
 Last pushed runtime implementation:
-`319bb7e9488d8c8a0c739c6e197f762b12720c3b` (Phase 5B-B3 — Structured Review
-Local Navigation and Focus Continuity)
+`98a815a7aa07ee0136932ac3b5a75386c2960013` (Phase 5C-C1 — Manual Intake Saved Browser Draft MVP)
 
 ### Current v0.7 Release authority
 
@@ -59,48 +61,57 @@ Windows verification, Git, documentation-review, and GitHub-first Project
 Sources policy. Completed milestones and original MVP planning history are in
 [docs/history/milestone_history.md](docs/history/milestone_history.md).
 
-### Phase 5C-C1 — Manual Intake Saved Browser Draft MVP local worktree status
+### Phase 5C-C1 — Manual Intake Saved Browser Draft MVP pushed status
 
-Phase 5C-C1 is implemented on the local branch
-`codex/phase-5c-c1-manual-intake-saved-browser-draft` from verified GitHub
-pushed `main` / `origin/main` / detached baseline
-`b25c4b8d3da86952f348fcc9bb5597207d9414f9`. It is not committed, merged,
-pushed, tagged, or released.
+Phase 5C-C1 is complete, fast-forward merged, and first-pushed.
 
-- current memory in `ManualIntakeWorkspace` remains authoritative;
-- one explicit browser `localStorage` draft uses only
-  `gmi.manual-intake-draft`, discriminator `gmi.manual_intake_draft`, version
-  `1`, and a complete serialized UTF-8 cap of `524,288` bytes;
-- strict whole-document validation retains allowlisted candidates, review states,
-  analyst notes, array order, allocation sequences, and stable draft authority
-  metadata while rejecting missing/unknown/coerced/invalid/oversized content;
-- Save, Restore, Replace, Clear, stale-conflict handling, cleared-authority Save
-  as new, page-session privacy consent, storage-unavailable recovery, and
-  best-effort exact-key cross-tab discovery are explicit; there is no autosave,
-  automatic restore, second key, backend request, or Project Records reuse;
-- draft content remains planning material, non-evidence, and not analysis input;
-  only the existing approved-only handoff, fresh Preview, and explicit Run can
-  reach unchanged backend normalization and accepted current-run evidence; and
-- verification passed Ruff format over 64 files, Ruff lint, mypy over 37 source
-  files, and 318/318 pytest tests; frontend typecheck, the 2-file C1-focused
-  105/105 tests, the 2-file compatibility-focused 59/59 tests, the canonical
-  one-worker 15-file / 325-test suite, and the 586-module production build also
-  passed. The build retained the existing non-blocking single-chunk >500 kB
-  warning;
+- verified pushed baseline
+  `b25c4b8d3da86952f348fcc9bb5597207d9414f9` advanced to implementation
+  `98a815a7aa07ee0136932ac3b5a75386c2960013`
+  (`feat: add Manual Intake saved browser draft`), with the baseline as its sole
+  parent and no merge commit; local `main`, local `origin/main`, the remote ref,
+  and GitHub read-back all aligned to the implementation after the first push;
+- the implementation changed exactly 13 approved files, including new
+  `frontend/src/manualIntakeDraft.ts` and
+  `frontend/src/manualIntakeDraft.test.ts`, with 3,013 insertions and 297
+  deletions; implementation tree
+  `308f05736f31fdd925c8031ace2694667c46c341` matched the fast-forwarded
+  `main` tree;
+- current memory in `ManualIntakeWorkspace` remains authoritative; one explicit
+  browser `localStorage` draft uses only `gmi.manual-intake-draft`, discriminator
+  `gmi.manual_intake_draft`, version `1`, and a complete serialized UTF-8 cap of
+  `524,288` bytes;
+- strict whole-document parsing/serialization retains only allowlisted candidate
+  fields, review states, analyst notes, order, sequences, and authority metadata
+  while rejecting missing, unknown, coerced, invalid, unsupported, or oversized
+  content without partial recovery;
+- Save, Restore, Replace, Clear, cleared-authority Save as new, page-session
+  privacy consent, storage-unavailable recovery, and best-effort exact-key
+  two-tab conflict handling are explicit; there is no autosave, automatic
+  restore, second key, draft network request, or Project Records reuse;
+- Reset and approved-only Handoff preserve the saved value and revision; draft
+  content remains planning material outside evidence and analysis input, and a
+  fresh Preview plus explicit Run remains required before unchanged backend
+  normalization can create accepted current-run `cmp-*` / `fb-*` evidence;
+- the exact implementation tree passed Ruff format over 64 files, Ruff lint,
+  mypy over 37 source files, 318/318 pytest tests, frontend typecheck, 105/105
+  C1-focused tests, 59/59 compatibility-focused tests, the canonical one-worker
+  15-file / 325-test suite, and the 586-module production build. The existing
+  non-blocking single-chunk >500 kB warning remained;
 - static review confirmed exactly nine FastAPI operations, Project Summary exact
-  fields, manifest/run versions `1`/`1`, schema `3c.3`, protected file hashes,
-  one production storage key, external-style boundaries, UTF-8 without BOM, LF,
-  final LF, and clean `git diff --check`;
-- real Chrome acceptance on backend `127.0.0.1:8011` and frontend
-  `127.0.0.1:5173` passed the explicit lifecycle, two-real-tab storage event,
-  stale/cleared/moved-target conflict, invalid/unsupported/524,289-byte value,
-  Reset, handoff, fresh Preview/Run, keyboard/focus, console, network, and
-  320/390/640 CSS-pixel deterministic reflow gates. Test storage ended empty and
-  both temporary ports were cleaned; and
-- real Chrome 200% page zoom was not independently verified. The tab-level zoom
-  shortcut did not change observable DPR/CSS width, and Windows-level control was
-  safely stopped because it could not establish the current browser URL with
-  enough confidence. The 320/390/640 gates are not reported as zoom proof.
+  fields, manifest/run versions `1`/`1`, public schema `3c.3`, mock default,
+  competitor-summary-only OpenAI, protected file hashes, one production storage
+  key, external-style boundaries, UTF-8 without BOM, LF, final LF, and clean
+  `git diff --check`;
+- real Chrome acceptance passed the explicit lifecycle, real two-tab events and
+  conflicts, malformed/unsupported/524,289-byte recovery, Reset, Handoff, fresh
+  Preview and deterministic mock Run, zero draft network requests, clean console,
+  keyboard/focus/dialog behavior, storage/process/port cleanup, and 320/390/640
+  CSS-pixel reflow without overflow, clipping, overlap, or control loss. Real
+  Chrome 200% page zoom was user-performed manual verification and passed; and
+- no dependency, backend, API, Project Records, manifest/run, public-schema,
+  provider, analyzer, accepted-evidence, report/export, PR, tag, or GitHub Release
+  change occurred. The `v0.7-intake-continuity` target remains unchanged.
 
 ### Phase 5C-C0 — Manual Intake Draft Persistence and Recovery Planning pushed status
 
@@ -1797,17 +1808,17 @@ and backend contracts.
 Phase 5C-C0 records the docs-only Manual Intake draft persistence and recovery
 planning decision, and Phase 5C-C0.1 records the completed and pushed contract
 correction for conflict/Replace metadata, page-session privacy consent, and the
-saved-versus-unsaved lifecycle. The separately approved Phase 5C-C1 implements
-that narrow contract only in the current local worktree: one explicit browser-
-local saved draft, no autosave or automatic Restore, zero API request, no Project
-Records reuse, and no evidence change. C1 is not committed, merged, or pushed.
+saved-versus-unsaved lifecycle. Phase 5C-C1 is complete and pushed at
+`98a815a7aa07ee0136932ac3b5a75386c2960013`; it implements one explicit
+browser-local saved draft, no autosave or automatic Restore, zero draft network
+requests, no Project Records reuse, and no evidence change.
 
 Maintenance — Windows Canonical Vitest Worker Cap Recalibration is also complete
 and pushed. The active Windows canonical full-suite contract uses one worker while
 retaining default Vitest semantics. Maintenance — React Custom Form 320px Reflow
 Hardening is complete and remains the narrow-layout prerequisite. No Phase
 4C-C17, Phase 5A-A3C, Phase 5B-B3.1, Phase 5B-B4, or adjacent runtime capability
-beyond the current local C1 slice is approved. Deferred capabilities are not
+beyond the completed C1 slice is approved. Deferred capabilities are not
 permanently excluded; each still requires a concrete user problem, a bounded
 slice, and explicit approval. The Codex Environment Manual Action Root Resolution
 Hardening issue was not implemented by A3B and still requires a separately
