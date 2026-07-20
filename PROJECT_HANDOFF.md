@@ -23,8 +23,8 @@ Material v0.7 preparation implementation:
 Phase 5A-A4 test-only prerequisite:
 `fbb04010ceb7562cb2fc39b25b995da968ba001c` (`test: stabilize frontend full-suite timing`)
 
-Current pushed `main` after the Phase 5B-B3 implementation first push:
-`319bb7e9488d8c8a0c739c6e197f762b12720c3b` (`feat: add structured review local navigation`)
+Current pushed `main` after the Phase 5C-C0 implementation first push:
+`146b087e563903b1524876389e41f57074a8bebc` (`docs: plan Manual Intake browser draft recovery`)
 
 Last runtime implementation:
 `319bb7e9488d8c8a0c739c6e197f762b12720c3b` (Phase 5B-B3 — Structured Review
@@ -59,33 +59,37 @@ Windows verification, Git, documentation-review, and GitHub-first Project
 Sources policy. Completed milestones and original MVP planning history are in
 [docs/history/milestone_history.md](docs/history/milestone_history.md).
 
-### Phase 5C-C0 — Manual Intake Draft Persistence and Recovery Planning
+### Phase 5C-C0 — Manual Intake Draft Persistence and Recovery Planning pushed status
 
-Phase 5C-C0 records a docs-only, planning-only decision in
-[docs/manual_intake_draft_persistence_recovery_planning.md](docs/manual_intake_draft_persistence_recovery_planning.md).
-It selects for a separately approved future C1 only one versioned browser
-`localStorage` draft per origin/profile at `gmi.manual-intake-draft`, with an
-explicit first-save privacy confirmation, later explicit Save, explicit Restore
-and Clear, no autosave or automatic restore, no backend request, and no Project
-Records reuse.
+Phase 5C-C0 is complete, fast-forward merged, and first-pushed.
 
-The future v1 contract strictly allowlists ordered competitor/feedback candidates,
-all current candidate fields and notes, stable draft metadata, and allocation
-sequences under a 524,288-byte serialized UTF-8 application cap. It excludes
-filter/density/selection/dialog/batch/focus state, Files, Custom/Preview/result/
-output state, Project Records state, provider responses, secrets, and full paths.
-Best-effort `draft_id`/revision plus `storage`-event conflict detection does not
-promise transactional collaboration.
-
-A future restored draft remains non-evidence and not analysis input. Only the
-existing explicit approved-only handoff, fresh Files, successful Preview, Run,
-and backend normalization may create accepted `cmp-*` / `fb-*` evidence. Phase
-5C-C0 changes no runtime file or retention behavior: current Manual Intake still
-has no browser storage; schema `3c.3`, exactly nine API operations, deterministic
-mock default, competitor-summary-only OpenAI scope, deterministic analyzers,
-Audit, Sources, explicit-root metadata-only Project Records, and no raw-upload or
-generated-snapshot retention remain unchanged. Phase 5C-C1 — Manual Intake Saved
-Browser Draft MVP remains unapproved runtime work.
+- verified pushed baseline `f4c59407fe3ff1fb0849d905304c85eeb5d6df26`
+  advanced to implementation `146b087e563903b1524876389e41f57074a8bebc`
+  (`docs: plan Manual Intake browser draft recovery`), with the baseline as its
+  sole parent; local `main`, local `origin/main`, the remote ref, and GitHub
+  read-back all resolved to the implementation after the first push;
+- the implementation changed exactly `PROJECT_HANDOFF.md`,
+  `docs/assisted_manual_source_intake_review_workbench_planning.md`,
+  `docs/history/milestone_history.md`, and
+  `docs/manual_intake_draft_persistence_recovery_planning.md`, with 636 insertions
+  and 24 deletions;
+- the docs-only decision selects for a separately approved future C1 one
+  versioned browser `localStorage` draft per origin/profile at
+  `gmi.manual-intake-draft`, explicit Save/Restore/Clear, no autosave or automatic
+  restore, no backend request, no Project Records reuse, a strict allowlist,
+  version `1`, a 524,288-byte serialized UTF-8 cap, and best-effort revision/
+  `storage`-event conflict detection;
+- Markdown hierarchy, code fences, tables, relative links, duplicate-heading,
+  required/stale wording, targeted repository search, UTF-8 without BOM, LF,
+  final-LF, trailing-whitespace, complete-diff, and Git static checks passed.
+  Ruff, mypy, pytest, frontend typecheck/tests/build, browser acceptance, and real
+  Chrome 200% were intentionally omitted—not passed for this Markdown-only slice;
+  and
+- no runtime, API, schema, provider, analyzer, evidence, Audit, Sources, storage,
+  retention, report/export, dependency, configuration, PR, tag, or Release action
+  occurred. Current Manual Intake still has no browser storage, exactly nine API
+  operations and schema `3c.3` remain unchanged, and Phase 5C-C1 — Manual Intake
+  Saved Browser Draft MVP remains unapproved runtime work.
 
 ### Phase 5B-B3 — Structured Review Local Navigation and Focus Continuity pushed status
 
