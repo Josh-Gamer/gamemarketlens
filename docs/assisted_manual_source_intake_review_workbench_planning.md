@@ -13,14 +13,22 @@ only an ephemeral manual mapping subset: volatile structured candidate forms,
 explicit human `approved for mapping` state, and approved-only in-memory CSV File
 handoff into the existing Custom preview/run path. Phase 4C-C13 adds bounded
 feedback batch entry from explicit tab-separated textarea text, atomic validation,
-a 50-record maximum, and unapproved Candidate defaults. Phase 5A-A2 later adds a
-separate frontend-only competitor batch surface with strict 7/8-column rows,
-canonical-header rejection, semicolon multi-values, atomic validation, a
-25-record maximum, and the same unapproved Candidate defaults. These runtime
-slices add no candidate registry, durable review queue, source connector, crawler,
-persistence, backend/API feature, scoring system, report section, or JSON export
-contract. The broader B2 concepts remain planning-only unless separately
-approved.
+a 50-record per-batch-submission maximum, and unapproved Candidate defaults.
+Phase 4C-C14 through C16 add derived readiness guidance, a shared presentation
+filter, and volatile card-density controls. Phase 5A-A2 adds the separate strict
+7/8-column competitor surface with a 25-record per-batch-submission maximum;
+A3A/A3B migrate controlled card/workspace presentation; A4 adds volatile
+visible-card selection and confirmed review-state actions. Across C12, C13-C16,
+and A2-A4, candidate arrays, notes, IDs, review decisions, selection, and
+presentation state remain React-process-memory-only.
+
+Phase 5C-C0 later selects a future narrow browser-local contract: one versioned
+`localStorage` draft per origin/profile, explicit Save/Restore/Clear, no autosave
+or automatic restore, no backend request, and no Project Records reuse. C0 is
+planning-only and changes no current runtime behavior. Phase 5C-C1 — Manual
+Intake Saved Browser Draft MVP remains unapproved runtime work. The broader B2
+candidate registry, durable review queue or backend queue, connectors, scoring,
+and accepted-evidence expansion remain unapproved.
 
 Phase 4C-B2 preserves the Phase 4C-B1 boundary: source candidates are not
 accepted evidence. Accepted evidence still means records that enter the current
@@ -232,10 +240,13 @@ Phase 4C-B2 does not implement or approve:
 ## Recommended conclusion
 
 At the close of Phase 4C-B2, the safest next step was a separate implementation-
-scope decision rather than immediate runtime work. A later user decision did
-explicitly approve the narrow ephemeral React mapping subset documented above.
+scope decision rather than immediate runtime work. Later decisions implemented
+the narrow volatile React mapping subset documented above. Phase 5C-C0 now
+selects a separate narrow future browser-local single-draft contract, but C0 is
+planning-only and Phase 5C-C1 remains unapproved runtime work.
 
-That approval does not approve the broader candidate lifecycle, durable review
-queue, connectors, URL handling, scoring, backend/API work, persistence, evidence
-expansion, or export changes described as future possibilities in this plan.
-Each still requires its own bounded approval.
+Neither the volatile-workbench approvals nor Phase 5C-C0 approve the broader
+candidate lifecycle, durable registry or backend queue, connectors, URL handling,
+scoring, backend/API work, Project Records reuse, accepted-evidence expansion, or
+export changes described as future possibilities in this plan. Each still
+requires its own bounded approval.

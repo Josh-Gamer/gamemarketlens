@@ -59,6 +59,34 @@ Windows verification, Git, documentation-review, and GitHub-first Project
 Sources policy. Completed milestones and original MVP planning history are in
 [docs/history/milestone_history.md](docs/history/milestone_history.md).
 
+### Phase 5C-C0 — Manual Intake Draft Persistence and Recovery Planning
+
+Phase 5C-C0 records a docs-only, planning-only decision in
+[docs/manual_intake_draft_persistence_recovery_planning.md](docs/manual_intake_draft_persistence_recovery_planning.md).
+It selects for a separately approved future C1 only one versioned browser
+`localStorage` draft per origin/profile at `gmi.manual-intake-draft`, with an
+explicit first-save privacy confirmation, later explicit Save, explicit Restore
+and Clear, no autosave or automatic restore, no backend request, and no Project
+Records reuse.
+
+The future v1 contract strictly allowlists ordered competitor/feedback candidates,
+all current candidate fields and notes, stable draft metadata, and allocation
+sequences under a 524,288-byte serialized UTF-8 application cap. It excludes
+filter/density/selection/dialog/batch/focus state, Files, Custom/Preview/result/
+output state, Project Records state, provider responses, secrets, and full paths.
+Best-effort `draft_id`/revision plus `storage`-event conflict detection does not
+promise transactional collaboration.
+
+A future restored draft remains non-evidence and not analysis input. Only the
+existing explicit approved-only handoff, fresh Files, successful Preview, Run,
+and backend normalization may create accepted `cmp-*` / `fb-*` evidence. Phase
+5C-C0 changes no runtime file or retention behavior: current Manual Intake still
+has no browser storage; schema `3c.3`, exactly nine API operations, deterministic
+mock default, competitor-summary-only OpenAI scope, deterministic analyzers,
+Audit, Sources, explicit-root metadata-only Project Records, and no raw-upload or
+generated-snapshot retention remain unchanged. Phase 5C-C1 — Manual Intake Saved
+Browser Draft MVP remains unapproved runtime work.
+
 ### Phase 5B-B3 — Structured Review Local Navigation and Focus Continuity pushed status
 
 Phase 5B-B3 is complete, fast-forward merged, and first-pushed.
@@ -1653,6 +1681,7 @@ not runtime approval:
 - [docs/source_intake_planning_index.md](docs/source_intake_planning_index.md);
 - [docs/source_candidate_lifecycle_evidence_review_planning.md](docs/source_candidate_lifecycle_evidence_review_planning.md);
 - [docs/assisted_manual_source_intake_review_workbench_planning.md](docs/assisted_manual_source_intake_review_workbench_planning.md);
+- [docs/manual_intake_draft_persistence_recovery_planning.md](docs/manual_intake_draft_persistence_recovery_planning.md);
 - [docs/post_c3_persistence_productization_decision.md](docs/post_c3_persistence_productization_decision.md);
 - other source-family, persistence, packet, acceptance, and productionization
   planning documents under `docs/`.
@@ -1680,19 +1709,26 @@ unresolved detail; B3 adds stateless local section navigation and focus continui
 while preserving strict core validation, accepted-evidence semantics, raw views,
 and backend contracts.
 
+Phase 5C-C0 records the docs-only Manual Intake draft persistence and recovery
+planning decision. It selects a narrow future browser-local single-draft contract
+with explicit Save/Restore/Clear, no autosave, no automatic restore, no API or
+Project Records reuse, and no evidence change. Current runtime still has no
+browser storage, and Phase 5C-C1 remains unapproved runtime work.
+
 Maintenance — Windows Canonical Vitest Worker Cap Recalibration is also complete
 and pushed. The active Windows canonical full-suite contract uses one worker while
 retaining default Vitest semantics. Maintenance — React Custom Form 320px Reflow
 Hardening is complete and remains the narrow-layout prerequisite. No Phase
-4C-C17, Phase 5A-A3C, Phase 5B-B3.1, Phase 5B-B4, or adjacent capability beyond
-the completed slices is currently approved; the next slice remains unapproved.
-Deferred capabilities are not permanently excluded; each still requires a
-concrete user problem, a bounded slice, and explicit approval. The Codex
-Environment Manual Action Root Resolution Hardening issue was not implemented by
-A3B and still requires a separately approved configuration/governance slice. A4,
-B2, B2.1, and B3 grant no competitor file import, search/sort, candidate
-persistence, browser or backend storage, connector/crawler, API, schema, provider,
-analyzer, accepted-evidence, or decision-workflow authority.
+4C-C17, Phase 5A-A3C, Phase 5B-B3.1, Phase 5B-B4, Phase 5C-C1, or adjacent runtime
+capability beyond the completed slices is currently approved. Deferred
+capabilities are not permanently excluded; each still requires a concrete user
+problem, a bounded slice, and explicit approval. The Codex Environment Manual
+Action Root Resolution Hardening issue was not implemented by A3B and still
+requires a separately approved configuration/governance slice. A4, B2, B2.1,
+B3, and the C0 planning decision grant no competitor file import, search/sort,
+runtime candidate persistence, browser or backend storage implementation,
+connector/crawler, API, schema, provider, analyzer, accepted-evidence, or
+decision-workflow authority.
 
 ### Delivery-surface strategy
 
