@@ -23,12 +23,12 @@ Material v0.7 preparation implementation:
 Phase 5A-A4 test-only prerequisite:
 `fbb04010ceb7562cb2fc39b25b995da968ba001c` (`test: stabilize frontend full-suite timing`)
 
-Current pushed `main` after the Phase 5B-B2.1 implementation first push:
-`f87dff92a1ec761b2817cae94e4c89568fe3d8f9` (`fix: harden evidence detail local fail-closed behavior`)
+Current pushed `main` after the Phase 5B-B3 implementation first push:
+`319bb7e9488d8c8a0c739c6e197f762b12720c3b` (`feat: add structured review local navigation`)
 
 Last runtime implementation:
-`f87dff92a1ec761b2817cae94e4c89568fe3d8f9` (Phase 5B-B2.1 — Evidence Detail
-Local Fail-Closed Contract Hardening)
+`319bb7e9488d8c8a0c739c6e197f762b12720c3b` (Phase 5B-B3 — Structured Review
+Local Navigation and Focus Continuity)
 
 ### Current v0.7 Release authority
 
@@ -58,6 +58,44 @@ Use [AGENTS.md](AGENTS.md) for stable contributor, approval, Windows editing,
 Windows verification, Git, documentation-review, and GitHub-first Project
 Sources policy. Completed milestones and original MVP planning history are in
 [docs/history/milestone_history.md](docs/history/milestone_history.md).
+
+### Phase 5B-B3 — Structured Review Local Navigation and Focus Continuity pushed status
+
+Phase 5B-B3 is complete, fast-forward merged, and first-pushed.
+
+- verified pushed baseline `57af742493a1e61d2b86386e918b538505fbe269` advanced to
+  implementation `319bb7e9488d8c8a0c739c6e197f762b12720c3b`
+  (`feat: add structured review local navigation`), with the baseline as its sole
+  parent; GitHub read-back confirmed exactly `README.md`, `docs/architecture.md`,
+  `docs/demo_walkthrough.md`, `frontend/src/StructuredResultReview.test.tsx`,
+  `frontend/src/StructuredResultReview.tsx`, and
+  `frontend/src/styles/result-review.module.css`, with 304 insertions and 22
+  deletions;
+- the structured Review now has a non-sticky semantic six-control section index,
+  deterministic heading focus and `auto`/`start` scrolling, and matching Back
+  focus continuity. Static component-local ownership adds no current-section,
+  scroll, URL, history, storage, or saved navigation state;
+- Jump and Back preserve the single inline inspector in its evidence origin,
+  including IDs and selection; Close still returns to the originating evidence
+  trigger. Empty sections remain navigable, while strict-parser fallback excludes
+  the index and Back controls;
+- inherited unchanged-tree verification passed 17/17 focused, 80/80 four-file
+  regression, the canonical one-worker 14-file / 268-test frontend suite,
+  typecheck, 585-module production build, Ruff format/lint, mypy over 37 source
+  files, 318 pytest tests, UTF-8/LF/static/diff checks, and Hades, Trails, and real
+  Custom browser acceptance with keyboard/focus/inspector behavior, clean console,
+  zero navigation requests, and mandatory 320/390/640 CSS-pixel reflow;
+- all three real results contained only resolved evidence IDs, so the unresolved
+  detail browser path was not independently exercised; focused regression passed.
+  Markdown and JSON download buttons were triggered, but completion events were
+  not captured and disk readback, native Save As, the native Windows picker, and
+  real Chrome 200% zoom were not independently verified; and
+- schema `3c.3`, exactly nine local API operations, deterministic mock default,
+  competitor-summary-only OpenAI scope, normalized current-run `cmp-*` / `fb-*`
+  accepted evidence, citation-coverage Audit, supplied-metadata Sources,
+  metadata-only persistence, no generated snapshot retention, package/lockfile,
+  global CSS/breakpoints/typography, Streamlit parity, PR, tag, and Release remain
+  unchanged. No B3.1, B4, or next product slice is approved.
 
 ### Phase 5B-B2.1 — Evidence Detail Local Fail-Closed Contract Hardening pushed status
 
@@ -1632,27 +1670,29 @@ actions while keeping candidate-array, readiness, serialization, handoff,
 backend, evidence, storage, and retention contracts unchanged.
 
 Phase 5B-B1.1, Phase 5B-B1 — Structured Result Review Core, Phase 5B-B2 —
-Structured Review Evidence Trace Navigation, and Phase 5B-B2.1 — Evidence Detail
-Local Fail-Closed Contract Hardening are complete and pushed. B1 adds the shared
-strict structured Review and safe fallback while retaining raw tabs,
-current-response downloads, and all backend contracts. B2 adds local normalized
-current-response evidence trace navigation with one inline inspector. B2.1
-hardens per-reference unresolved detail while preserving strict core validation,
-accepted-evidence semantics, raw views, and backend contracts.
+Structured Review Evidence Trace Navigation, Phase 5B-B2.1 — Evidence Detail
+Local Fail-Closed Contract Hardening, and Phase 5B-B3 — Structured Review Local
+Navigation and Focus Continuity are complete and pushed. B1 adds the shared strict
+structured Review and safe fallback while retaining raw tabs, current-response
+downloads, and all backend contracts. B2 adds local normalized current-response
+evidence trace navigation with one inline inspector. B2.1 hardens per-reference
+unresolved detail; B3 adds stateless local section navigation and focus continuity
+while preserving strict core validation, accepted-evidence semantics, raw views,
+and backend contracts.
 
 Maintenance — Windows Canonical Vitest Worker Cap Recalibration is also complete
 and pushed. The active Windows canonical full-suite contract uses one worker while
 retaining default Vitest semantics. Maintenance — React Custom Form 320px Reflow
-Hardening is complete and was the B2.1 browser-acceptance layout prerequisite. No
-Phase 4C-C17, Phase 5A-A3C, Phase 5B-B3, or adjacent capability beyond the
-completed slices is currently approved; the next slice remains unapproved.
+Hardening is complete and remains the narrow-layout prerequisite. No Phase
+4C-C17, Phase 5A-A3C, Phase 5B-B3.1, Phase 5B-B4, or adjacent capability beyond
+the completed slices is currently approved; the next slice remains unapproved.
 Deferred capabilities are not permanently excluded; each still requires a
 concrete user problem, a bounded slice, and explicit approval. The Codex
 Environment Manual Action Root Resolution Hardening issue was not implemented by
 A3B and still requires a separately approved configuration/governance slice. A4,
-B2, and B2.1 grant no competitor file import, search/sort, candidate persistence,
-browser or backend storage, connector/crawler, API, schema, provider, analyzer,
-accepted-evidence, or decision-workflow authority.
+B2, B2.1, and B3 grant no competitor file import, search/sort, candidate
+persistence, browser or backend storage, connector/crawler, API, schema, provider,
+analyzer, accepted-evidence, or decision-workflow authority.
 
 ### Delivery-surface strategy
 
