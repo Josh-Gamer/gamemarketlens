@@ -131,9 +131,13 @@ The durable runtime baseline is:
 - a local React + TypeScript Examples, Custom Analysis, Manual Intake, and
   Project Records workspace with a shared MUI theme/primitives foundation,
   including an ephemeral manual mapping workbench with bounded atomic competitor
-  and feedback batch entry, plus explicit save of a successfully completed
-  Custom run as a new metadata-only project record with exactly one metadata run
-  and no raw upload or generated Markdown/JSON snapshot retention;
+  and feedback batch entry;
+- exactly one optional, explicitly user-saved, browser-local Manual Intake draft
+  for limited recovery and continuity, with the current in-memory workspace
+  remaining authoritative;
+- explicit save of a successfully completed Custom run as a new metadata-only
+  project record with exactly one metadata run and no raw upload or generated
+  Markdown/JSON snapshot retention;
 - deterministic mock provider by default;
 - optional OpenAI limited to competitor-summary generation;
 - public Markdown/JSON export schema `3c.3`;
@@ -148,14 +152,19 @@ the current product boundary:
 - source connectors, crawlers, scraping, URL fetching/validation, freshness,
   source scoring/ranking, or live research;
 - arbitrary React project creation or editing, project rename/edit workflows,
-  append-to-existing-project behavior, multi-run durable history, browser
-  storage, CLI load/rerun, saved-file recovery, automatic analysis/rerun from
-  stored metadata, React C6-style re-link/rerun beyond the current display-safe
-  context handoff, or full project management;
-- copied raw input retention, generated Markdown/JSON snapshot retention, or
-  full local path retention/display;
+  append-to-existing-project behavior, multi-run durable history, CLI load/rerun,
+  saved-file recovery, automatic analysis/rerun from stored metadata, React
+  C6-style re-link/rerun beyond the current display-safe context handoff, or full
+  project management;
+- broader browser persistence beyond the implemented single Manual Intake draft,
+  multiple or named drafts, autosave, draft history or migration, IndexedDB,
+  backend-owned draft persistence, cross-device sync, or Project Records draft
+  reuse;
+- copied raw input or raw source snapshot retention, Custom input/result or
+  generated Markdown/JSON snapshot retention, or full local path retention/display;
 - broader backend/API behavior, generated clients, auth, Docker, deployment,
-  background jobs, or multi-user features;
+  background jobs, multi-user features, or stronger collaborative/distributed
+  concurrency;
 - provider expansion, analyzer changes, accepted-evidence expansion, Markdown
   report changes, public JSON changes, or schema changes;
 - input-quality, upload-diagnostic, validation, acceptance, source, or dataset

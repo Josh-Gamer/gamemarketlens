@@ -2,21 +2,24 @@
 
 ## 1. Purpose and status
 
-Phase 5C-C0 — Manual Intake Draft Persistence and Recovery Planning was the
-`docs-only`, `planning-only`, no-runtime slice. Phase 5C-C0.1 — Manual Intake
-Draft Conflict and Consent Contract Correction was the bounded docs-only contract
-correction that resolved the cross-tab conflict / Replace algorithm, page-session
-privacy-consent lifetime, and saved-versus-unsaved lifecycle before runtime
-approval. Neither historical planning slice added runtime behavior.
+This document is the historical C0/C0.1 planning record and implemented C1
+contract reference. Phase 5C-C0 — Manual Intake Draft Persistence and Recovery
+Planning was the `docs-only`, `planning-only`, no-runtime slice. Phase 5C-C0.1 —
+Manual Intake Draft Conflict and Consent Contract Correction was the bounded
+docs-only contract correction that resolved the cross-tab conflict / Replace
+algorithm, page-session privacy-consent lifetime, and saved-versus-unsaved
+lifecycle before runtime approval. Neither historical planning slice added
+runtime behavior.
 
-Phase 5C-C1 — Manual Intake Saved Browser Draft MVP is now implemented in the
-current feature worktree, with verification recorded only after each gate actually
-runs. It is not committed, merged, or pushed. Current-memory candidate authority
-remains in `ManualIntakeWorkspace`; one explicitly saved, versioned browser-local
-draft may retain candidate fields, review states, analyst notes, ID sequences, and
-draft metadata after page-session consent. Filter, density, selection, target,
-dialog, batch-entry, blocker/status/focus, and handoff state remain process-memory-
-only. There is no autosave or automatic restore.
+Phase 5C-C1 — Manual Intake Saved Browser Draft MVP is complete, fast-forward
+merged, and pushed. Its material implementation is
+`98a815a7aa07ee0136932ac3b5a75386c2960013`, and its pushed-status baseline is
+`c0c6c33b91e81c435415c13bea9863c9bac5a81f`. Current-memory candidate authority
+remains in `ManualIntakeWorkspace`; exactly one explicitly saved, versioned
+browser-local draft may retain candidate fields, review states, analyst notes, ID
+sequences, and draft metadata after page-session consent. Filter, density,
+selection, target, dialog, batch-entry, blocker/status/focus, and handoff state
+remain process-memory-only. There is no autosave or automatic restore.
 
 Public schema `3c.3`, exactly nine local FastAPI operations, deterministic mock
 default, competitor-summary-only OpenAI scope, deterministic analyzers, accepted
@@ -36,11 +39,14 @@ status`). This C0.1 correction was prepared against verified GitHub pushed
 `146b087e563903b1524876389e41f57074a8bebc` ->
 `54cb016644c0dd3bc760074bd276247443d39ff6`. The middle commit is the C0
 material implementation and the last commit is its two-file status correction.
-Phase 5C-C1 implementation started from verified GitHub pushed `main`,
-`origin/main`, and local detached `HEAD` at
+The Phase 5C-C1 implementation began from verified GitHub pushed `main`,
+`origin/main`, and local detached `HEAD` at the sole-parent baseline
 `b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push
 status`) on local branch
-`codex/phase-5c-c1-manual-intake-saved-browser-draft`.
+`codex/phase-5c-c1-manual-intake-saved-browser-draft`. The completed runtime work
+was committed as `98a815a7aa07ee0136932ac3b5a75386c2960013`, fast-forward merged, and
+pushed; its pushed-status baseline is
+`c0c6c33b91e81c435415c13bea9863c9bac5a81f`.
 
 ### Lifecycle
 
@@ -159,7 +165,7 @@ candidate contract, not proof that broader persistence is required.
 
 | Rank | Ownership option | Decision | Reason |
 | --- | --- | --- | --- |
-| 1 | Browser-local versioned draft | Implemented in the current local C1 worktree | It directly addresses React refresh/remount loss with no backend request and keeps unfinished candidate ownership separate from completed records. |
+| 1 | Browser-local versioned draft | Implemented and pushed in Phase 5C-C1 | It directly addresses React refresh/remount loss with no backend request and keeps unfinished candidate ownership separate from completed records. |
 | 2 | Backend explicit-root draft storage | Deferred | It would require a new storage model and backend operations/endpoints, changing the exact-nine-operation boundary and expanding privacy, deletion, and root-ownership work. |
 | 3 | Existing Project Records / `ProjectPersistenceService` | Rejected for the first slice | Project Records represents completed metadata-only project/run captures, not unfinished raw candidate workspace ownership. Reuse would conflate lifecycle, retention, and evidence-adjacent concepts. |
 | 4 | Remain process-memory-only | Fallback when browser storage is unavailable | The current behavior remains usable and must remain intact after a storage failure; it does not solve reload recovery. |
@@ -745,8 +751,9 @@ performs zero network requests.
 ## 13. Implemented C1 contract
 
 The approved runtime slice is **Phase 5C-C1 — Manual Intake Saved Browser Draft
-MVP**. It is implemented only in the current local worktree and is not committed,
-merged, or pushed.
+MVP**. It is implemented, committed as
+`98a815a7aa07ee0136932ac3b5a75386c2960013`, fast-forward merged, and pushed; the
+C1 pushed-status baseline is `c0c6c33b91e81c435415c13bea9863c9bac5a81f`.
 
 ### C1 in scope
 
@@ -784,12 +791,12 @@ schema, and report/export code unchanged.
 
 ### C1 acceptance and stop boundary
 
-The approved C1 requires focused strict-contract tests, the full canonical offline
-frontend gates, docs/static checks, and browser acceptance for
+The completed C1 acceptance covered focused strict-contract tests, the full
+canonical offline frontend gates, docs/static checks, and browser acceptance for
 save/reload/restore/replacement/reset/handoff/clear/conflict at 320/390/640 CSS
 pixels with keyboard/focus, a clean console, zero draft network requests, and
-synthetic-data storage inspection. Stop instead of widening C1 if any condition
-in section 17 appears.
+synthetic-data storage inspection. Section 17 remains the stop boundary for any
+future expansion beyond the implemented C1 contract.
 
 ## 14. Accessibility contract
 
@@ -809,24 +816,24 @@ The C1 implementation provides:
 
 ## 15. Responsive contract
 
-C1 browser acceptance must exercise `320 CSS px`, the retained `390 CSS px`
-mobile regression viewport, and the project-defined `640 CSS px` desktop
-zoom-pressure proxy. Test long candidate labels, source URLs, multiline notes,
-the recovery panel, action wrapping, confirmation/replacement dialogs, and
-status/error text. There must be no root horizontal overflow, clipped content,
+C1 browser acceptance exercised `320 CSS px`, the retained `390 CSS px` mobile
+regression viewport, and the project-defined `640 CSS px` desktop zoom-pressure
+proxy with long candidate labels, source URLs, multiline notes, the recovery
+panel, action wrapping, confirmation/replacement dialogs, and status/error text.
+The completed acceptance found no root horizontal overflow, clipped content,
 overlap, or loss of controls/information.
 
-Real Chrome 200% verification remains conditional under `AGENTS.md`. The 640 px
-proxy is not proof that browser page zoom was set to 200%.
+Real Chrome 200% page zoom was user-performed manual verification and passed. The
+640 px proxy remains distinct and is not proof of that browser zoom state.
 
 ## 16. C1 test and browser acceptance plan
 
-The checks below define the approved C1 acceptance. The current local worktree
-passed the focused and full offline gates, static boundary review, real-Chrome
-two-tab lifecycle, keyboard/focus, console/network, and 320/390/640 CSS-pixel
-deterministic reflow checks. Real Chrome 200% page zoom was not independently
-verified because Windows-level control could not establish the current browser
-URL with enough confidence; the deterministic width gates are not zoom proof.
+The checks below record the approved and completed C1 acceptance. The pushed
+implementation passed the focused and full offline gates, static boundary review,
+real-Chrome two-tab lifecycle, keyboard/focus, console/network, and 320/390/640
+CSS-pixel deterministic reflow checks. Real Chrome 200% page zoom was subsequently
+user-performed manual verification and passed; the deterministic width gates
+remain separate and are not zoom proof.
 
 ### Pure serializer/parser tests
 
@@ -915,7 +922,8 @@ URL with enough confidence; the deterministic width gates are not zoom proof.
 
 ## 17. Stop conditions
 
-Stop and request a new planning/approval decision if implementation would require:
+Stop and request a new planning/approval decision if any future expansion beyond
+the implemented C1 contract would require:
 
 - changing the browser `localStorage` owner, adding IndexedDB, or adding a second
   storage key;
@@ -936,11 +944,11 @@ Stop and request a new planning/approval decision if implementation would requir
 - a new global candidate cap; or
 - migration beyond reject-and-clear for unsupported versions.
 
-The approved C1 slice stops after local implementation, verification, and browser
-acceptance. Do not commit, merge, push, open a pull request, create a tag or
-Release, or widen into backend/API, Project Records, storage-model, dependency,
-public-schema, report/export, provider, analyzer, or evidence changes without a
-separate explicit approval.
+The completed C1 slice ended after implementation, verification, commit,
+fast-forward merge, and push. Any future work must stop for separate explicit
+approval before widening into backend/API, Project Records, storage-model,
+dependency, public-schema, report/export, provider, analyzer, evidence, PR, tag,
+or Release changes.
 
 ## 18. Decision
 
@@ -950,8 +958,11 @@ Save/Replace/Clear algorithms, page-session consent, saved-versus-unsaved
 lifecycle, strict UUID/timestamp/safe-integer rules, storage-event behavior,
 capacity semantics, and acceptance plan.
 
-The separately approved Phase 5C-C1 implements that contract in the current local
-worktree. It adds one explicit browser-local saved draft while leaving current
+The separately approved Phase 5C-C1 implemented that contract and was committed
+as `98a815a7aa07ee0136932ac3b5a75386c2960013`, fast-forward merged, and pushed;
+its pushed-status baseline is `c0c6c33b91e81c435415c13bea9863c9bac5a81f`.
+It adds exactly one explicit browser-local saved draft while leaving current
 memory authoritative and leaving API, public schema, provider, analyzer,
 evidence, Audit, Sources, Project Records, report/export, dependencies, and
-configuration unchanged. This local C1 work is not committed, merged, or pushed.
+configuration unchanged. No broader persistence or adjacent runtime capability
+is approved by this implemented contract.

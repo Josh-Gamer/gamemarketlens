@@ -8,29 +8,35 @@ broader future concept for organizing manually observed or pasted candidates
 before accepted evidence.
 
 Phase 4C-C12 — React Ephemeral Manual Mapping Workbench, previously recorded
-without a C-number as React Ephemeral Manual Mapping Workbench, later implements
+without a C-number as React Ephemeral Manual Mapping Workbench, later implemented
 only an ephemeral manual mapping subset: volatile structured candidate forms,
 explicit human `approved for mapping` state, and approved-only in-memory CSV File
-handoff into the existing Custom preview/run path. Phase 4C-C13 adds bounded
+handoff into the existing Custom preview/run path. Phase 4C-C13 added bounded
 feedback batch entry from explicit tab-separated textarea text, atomic validation,
 a 50-record per-batch-submission maximum, and unapproved Candidate defaults.
-Phase 4C-C14 through C16 add derived readiness guidance, a shared presentation
-filter, and volatile card-density controls. Phase 5A-A2 adds the separate strict
+Phase 4C-C14 through C16 added derived readiness guidance, a shared presentation
+filter, and volatile card-density controls. Phase 5A-A2 added the separate strict
 7/8-column competitor surface with a 25-record per-batch-submission maximum;
-A3A/A3B migrate controlled card/workspace presentation; A4 adds volatile
-visible-card selection and confirmed review-state actions. Across C12, C13-C16,
-and A2-A4, candidate arrays, notes, IDs, review decisions, selection, and
-presentation state remain React-process-memory-only.
+A3A/A3B migrated controlled card/workspace presentation; A4 added volatile
+visible-card selection and confirmed review-state actions. At the completion of
+C12, C13-C16, and A2-A4, candidate arrays, notes, IDs, review decisions,
+selection, and presentation state were React-process-memory-only.
 
 Phase 5C-C0 later selected a future narrow browser-local contract: one versioned
 `localStorage` draft per origin/profile, explicit Save/Restore/Clear, no autosave
 or automatic restore, no backend request, and no Project Records reuse. Phase
-5C-C0.1 corrects only its conflict/Replace metadata algorithm, page-session
+5C-C0.1 corrected only its conflict/Replace metadata algorithm, page-session
 privacy-consent lifetime, and saved-versus-unsaved workspace lifecycle. Both C0
-and C0.1 are planning-only and change no current runtime behavior. Phase 5C-C1 —
-Manual Intake Saved Browser Draft MVP remains unapproved runtime work. The
+and C0.1 were planning-only and added no runtime behavior. Phase 5C-C1 — Manual
+Intake Saved Browser Draft MVP later implemented exactly one explicitly saved
+browser-local draft for limited recovery and continuity while keeping the active
+in-memory workspace authoritative. C1 was committed as
+`98a815a7aa07ee0136932ac3b5a75386c2960013`, fast-forward merged, and pushed; its
+pushed-status baseline is `c0c6c33b91e81c435415c13bea9863c9bac5a81f`. The
 broader B2 candidate registry, durable review queue or backend queue, connectors,
-scoring, and accepted-evidence expansion remain unapproved.
+scoring, provenance enrichment, broader lifecycle management, and accepted-
+evidence expansion remain future, unapproved, and outside the current runtime
+boundary.
 
 Phase 4C-B2 preserves the Phase 4C-B1 boundary: source candidates are not
 accepted evidence. Accepted evidence still means records that enter the current
@@ -39,13 +45,20 @@ IDs.
 
 ## Current baseline
 
-The core trust, API, persistence, provider, analyzer, and export baseline remains
-unchanged; the React delivery layer now also includes the narrow ephemeral
-mapping subset:
+The core trust, API, provider, analyzer, and export baseline remains unchanged;
+the React delivery layer now includes the narrow manual mapping subset and the C1
+single-draft recovery exception:
 
 - Inputs are bounded, offline, and manually supplied.
-- Manual Intake state is React-process memory only and is discarded on refresh,
-  reset, or browser close.
+- The active Manual Intake in-memory workspace remains the current work state.
+  Unsaved changes after the latest explicit Save are lost on refresh, remount,
+  tab/browser close, or crash; Reset changes current memory without clearing the
+  saved draft.
+- A user may explicitly save exactly one versioned browser-local Manual Intake
+  draft for limited recovery and continuity. There is no autosave or automatic
+  Restore.
+- That single draft is not a complete source registry, queue, history, sync,
+  project-persistence system, or durable evidence store.
 - Only complete rows explicitly approved for mapping enter deterministic fresh
   Files; analyst notes and other review states are excluded.
 - Generated Files still require the existing backend Preview before Run.
@@ -188,8 +201,8 @@ evidence-audit rows, report rendering, and JSON export.
 
 ## Future implementation gates
 
-Any runtime implementation would need separate approval before work begins.
-That approval should decide at least:
+Any broader runtime implementation of this future workbench concept would need
+separate approval before work begins. That approval should decide at least:
 
 - Exact surface: external spreadsheet/docs workflow, repo template, Streamlit
   helper, CLI helper, or deferred.
@@ -229,7 +242,8 @@ Phase 4C-B2 does not implement or approve:
 - Dataset readiness scoring.
 - Backend/API runtime.
 - FastAPI, Docker, auth, routes, endpoints, or API schemas.
-- Streamlit load/rerun or broader persistence beyond the C1 metadata panel.
+- Streamlit load/rerun or broader persistence beyond the implemented single C1
+  browser-local Manual Intake draft.
 - CLI load/rerun beyond the C2 metadata commands.
 - Generated snapshot retention.
 - Copied raw input retention.
@@ -244,12 +258,14 @@ Phase 4C-B2 does not implement or approve:
 At the close of Phase 4C-B2, the safest next step was a separate implementation-
 scope decision rather than immediate runtime work. Later decisions implemented
 the narrow volatile React mapping subset documented above. Phase 5C-C0 selected
-a separate narrow future browser-local single-draft contract, and Phase 5C-C0.1
-corrects its conflict, consent, and saved/unsaved lifecycle details. Both remain
-planning-only, and Phase 5C-C1 remains unapproved runtime work.
+a separate narrow browser-local single-draft contract, and Phase 5C-C0.1 corrected
+its conflict, consent, and saved/unsaved lifecycle details. Those two historical
+planning slices added no runtime behavior. Phase 5C-C1 later implemented,
+fast-forward merged, and pushed only that single-draft contract.
 
-Neither the volatile-workbench approvals nor Phase 5C-C0/C0.1 approve the broader
-candidate lifecycle, durable registry or backend queue, connectors, URL handling,
-scoring, backend/API work, Project Records reuse, accepted-evidence expansion, or
-export changes described as future possibilities in this plan. Each still
-requires its own bounded approval.
+Neither the volatile-workbench approvals, Phase 5C-C0/C0.1 planning, nor the
+implemented C1 single draft approve the broader candidate lifecycle, durable
+registry or backend queue, connectors, URL handling, scoring, provenance
+enrichment, backend/API work, Project Records reuse, history, sync, accepted-
+evidence expansion, export changes, or broader lifecycle management described as
+future possibilities in this plan. Each still requires its own bounded approval.

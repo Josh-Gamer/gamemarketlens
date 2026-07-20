@@ -26,6 +26,9 @@ Phase 5A-A4 test-only prerequisite:
 Phase 5C-C1 material implementation first pushed on `main`:
 `98a815a7aa07ee0136932ac3b5a75386c2960013` (`feat: add Manual Intake saved browser draft`)
 
+Phase 5C-C1 pushed-status baseline:
+`c0c6c33b91e81c435415c13bea9863c9bac5a81f` (`docs: record Phase 5C-C1 push status`)
+
 Phase 5C-C1 sole-parent baseline:
 `b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push status`)
 
@@ -1462,7 +1465,7 @@ execution flow.
 
 ## Persistence and privacy boundary
 
-Implemented local persistence is explicit-root and metadata-only:
+Implemented explicit-root project-record persistence remains metadata-only:
 
 - internal reference-only JSON storage and project service boundaries;
 - CLI save/list/show/delete for completed custom runs;
@@ -1474,7 +1477,12 @@ Implemented local persistence is explicit-root and metadata-only:
 - optional compact display-safe input review metadata;
 - Streamlit saved context restoration followed by mandatory fresh re-upload.
 
-Not retained:
+Separately, Manual Intake supports exactly one optional, explicitly user-saved
+browser-local draft for limited recovery and continuity. The current in-memory
+workspace remains authoritative; the draft is not Project Records storage,
+evidence, or analysis input.
+
+Not retained outside that narrow browser-draft exception:
 
 - raw uploaded bytes;
 - copied input files;
@@ -1482,7 +1490,8 @@ Not retained:
 - feedback excerpts or competitor rows as record metadata;
 - source URLs as preview metadata;
 - generated Markdown/JSON snapshots;
-- browser storage or server run history;
+- broader browser persistence beyond the implemented single Manual Intake draft,
+  or server run history;
 - secrets or provider responses.
 
 Saved review metadata remains display-only and cannot become analysis evidence.
@@ -1716,11 +1725,16 @@ The repository does not currently implement or approve:
 - React arbitrary project editing, saved-file recovery, automatic analysis from
   saved metadata, CLI load/rerun, full project management, durable run history,
   or generated clients;
-- copied raw input retention, full local path retention/display, generated
-  export snapshot retention, browser storage, or broader server persistence;
+- broader browser persistence beyond the implemented single Manual Intake draft,
+  multiple or named drafts, autosave, draft history or migration, IndexedDB,
+  backend-owned draft persistence, Project Records draft reuse, or cross-device
+  sync;
+- copied raw input or raw source snapshot retention, full local path retention/
+  display, Custom input/result or generated export snapshot retention, or broader
+  server persistence;
 - backend/API behavior beyond the nine current local operations;
-- auth, Docker, deployment, queues, schedules, notifications, or multi-user
-  behavior;
+- auth, Docker, deployment, queues, schedules, notifications, multi-user behavior,
+  or stronger collaborative/distributed concurrency;
 - provider expansion, analyzer changes, evidence expansion, Markdown report
   changes, public JSON changes, or schema changes;
 - input-quality, upload-diagnostic, validation, acceptance, source, or dataset
@@ -1805,11 +1819,13 @@ unresolved detail; B3 adds stateless local section navigation and focus continui
 while preserving strict core validation, accepted-evidence semantics, raw views,
 and backend contracts.
 
-Phase 5C-C0 records the docs-only Manual Intake draft persistence and recovery
-planning decision, and Phase 5C-C0.1 records the completed and pushed contract
-correction for conflict/Replace metadata, page-session privacy consent, and the
-saved-versus-unsaved lifecycle. Phase 5C-C1 is complete and pushed at
-`98a815a7aa07ee0136932ac3b5a75386c2960013`; it implements one explicit
+Phase 5C-C0 is complete and pushed as the docs-only Manual Intake draft
+persistence and recovery planning decision. Phase 5C-C0.1 is complete and pushed
+as the contract correction for conflict/Replace metadata, page-session privacy
+consent, and the saved-versus-unsaved lifecycle. Phase 5C-C1 is complete,
+fast-forward merged, and pushed at material implementation
+`98a815a7aa07ee0136932ac3b5a75386c2960013`, with pushed-status baseline
+`c0c6c33b91e81c435415c13bea9863c9bac5a81f`; it implements one explicit
 browser-local saved draft, no autosave or automatic Restore, zero draft network
 requests, no Project Records reuse, and no evidence change.
 
@@ -1822,10 +1838,13 @@ beyond the completed C1 slice is approved. Deferred capabilities are not
 permanently excluded; each still requires a concrete user problem, a bounded
 slice, and explicit approval. The Codex Environment Manual Action Root Resolution
 Hardening issue was not implemented by A3B and still requires a separately
-approved configuration/governance slice. C1 grants only its explicit single-
-draft browser-storage contract; it grants no competitor file import, search/sort,
-backend storage, connector/crawler, API, schema, provider, analyzer, accepted-
-evidence, or decision-workflow authority.
+approved configuration/governance slice. C1 grants only its explicit single-draft
+browser-local recovery contract. Broader browser persistence, multiple or named
+drafts, autosave, draft history, IndexedDB, backend-owned draft persistence,
+Project Records draft reuse, cross-device sync, and stronger collaborative or
+distributed concurrency remain unapproved. C1 grants no competitor file import,
+search/sort, connector/crawler, API, schema, provider, analyzer, accepted-evidence,
+or decision-workflow authority, and no adjacent runtime product slice is approved.
 
 ### Delivery-surface strategy
 
