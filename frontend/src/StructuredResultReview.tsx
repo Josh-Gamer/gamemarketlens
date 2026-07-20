@@ -28,6 +28,23 @@ interface EvidenceInteraction {
   closeEvidence: () => void;
 }
 
+const REVIEW_SECTIONS = [
+  { key: "snapshot", label: "Executive snapshot" },
+  { key: "scope", label: "Scope and dataset" },
+  { key: "competitors", label: "Competitor summary" },
+  { key: "themes", label: "Player feedback themes" },
+  { key: "findings", label: "Opportunities and risks" },
+  { key: "recommendations", label: "Recommendation candidates" }
+] as const satisfies ReadonlyArray<{ key: string; label: string }>;
+
+type ReviewSection = (typeof REVIEW_SECTIONS)[number];
+
+function focusAndScrollToElement(target: HTMLElement | null): void {
+  if (!target?.isConnected || target.closest("[hidden]")) return;
+  target.focus();
+  target.scrollIntoView?.({ behavior: "auto", block: "start" });
+}
+
 function OptionalText({ value }: { value: string | null }) {
   return <>{value ?? "Not supplied"}</>;
 }
@@ -135,14 +152,35 @@ function FindingList({ items, emptyMessage, interaction, originGroup }: {
   </ul>;
 }
 
+function ReviewIndex({ idPrefix }: { idPrefix: string }) {
+  return <nav aria-label="Review sections" className={styles.reviewIndex}>
+    <ul className={styles.reviewIndexList}>
+      {REVIEW_SECTIONS.map((section) => <li key={section.key}>
+        <button className={styles.reviewIndexButton}
+          id={`${idPrefix}-index-${section.key}`}
+          onClick={() => focusAndScrollToElement(document.getElementById(`${idPrefix}-${section.key}`))}
+          type="button">{section.label}</button>
+      </li>)}
+    </ul>
+  </nav>;
+}
+
+function ReviewBackControl({ idPrefix, section }: { idPrefix: string; section: ReviewSection }) {
+  return <button aria-label={`Back to Review index from ${section.label}`}
+    className={styles.reviewBack}
+    onClick={() => focusAndScrollToElement(document.getElementById(`${idPrefix}-index-${section.key}`))}
+    type="button">Back to Review index</button>;
+}
+
 function AvailableReview({ review, idPrefix, interaction }: {
   review: StructuredResultReviewModel;
   idPrefix: string;
   interaction: EvidenceInteraction;
 }) {
   return <div className={styles.review}>
+    <ReviewIndex idPrefix={idPrefix} />
     <section aria-labelledby={`${idPrefix}-snapshot`}>
-      <div className={styles.sectionHeading}><h3 id={`${idPrefix}-snapshot`}>Executive snapshot</h3>
+      <div className={styles.sectionHeading}><h3 className={styles.sectionTarget} id={`${idPrefix}-snapshot`} tabIndex={-1}>Executive snapshot</h3>
         <StatusChip label={`Classification: ${review.executiveSnapshot.classification}`} tone="info" /></div>
       {review.executiveSnapshot.items.length === 0
         ? <p className={styles.emptyState}>No executive snapshot items were returned for this completed result.</p>
@@ -158,10 +196,11 @@ function AvailableReview({ review, idPrefix, interaction }: {
           </li>)}
         </ol>}
       <p className={styles.coverageNote}><strong>Coverage note:</strong> {review.executiveSnapshot.coverageNote}</p>
+      <ReviewBackControl idPrefix={idPrefix} section={REVIEW_SECTIONS[0]} />
     </section>
 
     <section aria-labelledby={`${idPrefix}-scope`}>
-      <h3 id={`${idPrefix}-scope`}>Scope and dataset</h3>
+      <h3 className={styles.sectionTarget} id={`${idPrefix}-scope`} tabIndex={-1}>Scope and dataset</h3>
       <p>These fields are supplied scope. This bounded dataset is not representative market research.</p>
       <Metadata>
         <MetadataItem label="Game / project name">{review.scope.projectName}</MetadataItem>
@@ -175,10 +214,11 @@ function AvailableReview({ review, idPrefix, interaction }: {
         <MetadataItem label="Game source label">{review.scope.gameSourceLabel}</MetadataItem>
       </Metadata>
       <p className={styles.boundaryNote}>The complete report limitation wording remains available in the raw Markdown view.</p>
+      <ReviewBackControl idPrefix={idPrefix} section={REVIEW_SECTIONS[1]} />
     </section>
 
     <section aria-labelledby={`${idPrefix}-competitors`}>
-      <h3 id={`${idPrefix}-competitors`}>Competitor summary</h3>
+      <h3 className={styles.sectionTarget} id={`${idPrefix}-competitors`} tabIndex={-1}>Competitor summary</h3>
       <p>{review.competitorSummary.overview}</p>
       <Metadata>
         <MetadataItem label="Provider">{review.competitorSummary.provider}</MetadataItem>
@@ -195,10 +235,11 @@ function AvailableReview({ review, idPrefix, interaction }: {
           </Card>
         </li>)}
       </ul>
+      <ReviewBackControl idPrefix={idPrefix} section={REVIEW_SECTIONS[2]} />
     </section>
 
     <section aria-labelledby={`${idPrefix}-themes`}>
-      <h3 id={`${idPrefix}-themes`}>Player feedback themes</h3>
+      <h3 className={styles.sectionTarget} id={`${idPrefix}-themes`} tabIndex={-1}>Player feedback themes</h3>
       <ul className={styles.cardList}>
         {review.playerFeedbackThemes.map((theme, index) => <li key={`${theme.title}:${index}`}>
           <Card className={[cardStyles.panel, styles.card].join(" ")} component="article" variant="outlined">
@@ -212,10 +253,11 @@ function AvailableReview({ review, idPrefix, interaction }: {
           </Card>
         </li>)}
       </ul>
+      <ReviewBackControl idPrefix={idPrefix} section={REVIEW_SECTIONS[3]} />
     </section>
 
     <section aria-labelledby={`${idPrefix}-findings`}>
-      <h3 id={`${idPrefix}-findings`}>Opportunities and risks</h3>
+      <h3 className={styles.sectionTarget} id={`${idPrefix}-findings`} tabIndex={-1}>Opportunities and risks</h3>
       <div className={styles.findingColumns}>
         <section aria-labelledby={`${idPrefix}-opportunities`}>
           <h4 id={`${idPrefix}-opportunities`}>Opportunities</h4>
@@ -228,10 +270,11 @@ function AvailableReview({ review, idPrefix, interaction }: {
             interaction={interaction} items={review.risks} originGroup="risk" />
         </section>
       </div>
+      <ReviewBackControl idPrefix={idPrefix} section={REVIEW_SECTIONS[4]} />
     </section>
 
     <section aria-labelledby={`${idPrefix}-recommendations`}>
-      <h3 id={`${idPrefix}-recommendations`}>Recommendation candidates</h3>
+      <h3 className={styles.sectionTarget} id={`${idPrefix}-recommendations`} tabIndex={-1}>Recommendation candidates</h3>
       {review.recommendationCandidates.length === 0
         ? <p className={styles.emptyState}>No recommendation candidates were returned for this completed result.</p>
         : <ol className={styles.cardList}>
@@ -253,6 +296,7 @@ function AvailableReview({ review, idPrefix, interaction }: {
             </Card>
           </li>)}
         </ol>}
+      <ReviewBackControl idPrefix={idPrefix} section={REVIEW_SECTIONS[5]} />
     </section>
   </div>;
 }

@@ -6,6 +6,15 @@ import type { JsonObject } from "./types";
 
 type MutableRecord = Record<string, unknown>;
 
+const REVIEW_SECTIONS = [
+  { key: "snapshot", label: "Executive snapshot" },
+  { key: "scope", label: "Scope and dataset" },
+  { key: "competitors", label: "Competitor summary" },
+  { key: "themes", label: "Player feedback themes" },
+  { key: "findings", label: "Opportunities and risks" },
+  { key: "recommendations", label: "Recommendation candidates" }
+] as const;
+
 function structuredResultJson(): JsonObject {
   return {
     schema_version: "3c.3",
@@ -119,6 +128,12 @@ function renderReview(input: unknown = structuredResultJson()) {
   return render(<StructuredResultReview idPrefix="structured-test" input={input} />);
 }
 
+function installScrollSpy(element: HTMLElement) {
+  const scrollIntoView = vi.fn();
+  Object.defineProperty(element, "scrollIntoView", { configurable: true, value: scrollIntoView });
+  return scrollIntoView;
+}
+
 describe("StructuredResultReview", () => {
   it("renders the fixed section order and consumed decision-review fields", () => {
     const { container } = renderReview();
@@ -165,6 +180,85 @@ describe("StructuredResultReview", () => {
     expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
   });
 
+  it("renders one semantic six-item index with matching focus targets and Back controls", () => {
+    const { container } = renderReview();
+    const navigation = screen.getByRole("navigation", { name: "Review sections" });
+    const indexButtons = within(navigation).getAllByRole("button");
+
+    expect(indexButtons.map((button) => button.textContent)).toEqual(
+      REVIEW_SECTIONS.map((section) => section.label)
+    );
+    expect(indexButtons).toHaveLength(6);
+    expect(navigation).not.toHaveAttribute("role", "tablist");
+    expect(within(navigation).queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^Back to Review index from / })).toHaveLength(6);
+
+    for (const [index, section] of REVIEW_SECTIONS.entries()) {
+      const indexButton = indexButtons[index];
+      expect(indexButton.tagName).toBe("BUTTON");
+      expect(indexButton).toHaveAttribute("type", "button");
+      expect(indexButton).toBeEnabled();
+      expect(indexButton).toHaveAttribute("id", `structured-test-index-${section.key}`);
+
+      const heading = screen.getByRole("heading", { level: 3, name: section.label });
+      expect(heading).toHaveAttribute("id", `structured-test-${section.key}`);
+      expect(heading).toHaveAttribute("tabindex", "-1");
+      const sectionElement = heading.closest("section");
+      expect(sectionElement).not.toBeNull();
+      const back = within(sectionElement!).getByRole("button", {
+        name: `Back to Review index from ${section.label}`
+      });
+      expect(back.tagName).toBe("BUTTON");
+      expect(back).toHaveAttribute("type", "button");
+      expect(back).toHaveTextContent("Back to Review index");
+    }
+
+    const ids = [...container.querySelectorAll<HTMLElement>("[id]")].map((element) => element.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(container.querySelector("[aria-current], [role='link']")).not.toBeInTheDocument();
+  });
+
+  it("jumps and returns focus with deterministic scroll and no URL, history, or network effect", () => {
+    const originalUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#review-origin`);
+    const initialHistoryLength = window.history.length;
+    const pushState = vi.spyOn(window.history, "pushState");
+    const replaceState = vi.spyOn(window.history, "replaceState");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    renderReview();
+    const navigation = screen.getByRole("navigation", { name: "Review sections" });
+
+    for (const section of REVIEW_SECTIONS) {
+      const indexButton = within(navigation).getByRole("button", { name: section.label });
+      const heading = screen.getByRole("heading", { level: 3, name: section.label });
+      const headingScroll = installScrollSpy(heading);
+      const indexScroll = installScrollSpy(indexButton);
+
+      fireEvent.click(indexButton);
+      expect(heading).toHaveFocus();
+      expect(headingScroll).toHaveBeenCalledOnce();
+      expect(headingScroll).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
+
+      const back = within(heading.closest("section")!).getByRole("button", {
+        name: `Back to Review index from ${section.label}`
+      });
+      fireEvent.click(back);
+      expect(indexButton).toHaveFocus();
+      expect(indexScroll).toHaveBeenCalledOnce();
+      expect(indexScroll).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
+    }
+
+    expect(window.location.hash).toBe("#review-origin");
+    expect(window.history.length).toBe(initialHistoryLength);
+    expect(pushState).not.toHaveBeenCalled();
+    expect(replaceState).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+    pushState.mockRestore();
+    replaceState.mockRestore();
+    window.history.replaceState(null, "", originalUrl);
+  });
+
   it("renders independent empty states without hiding populated sibling sections", () => {
     const payload = structuredResultJson();
     payload.opportunities_and_risks = [
@@ -184,6 +278,13 @@ describe("StructuredResultReview", () => {
     expect(screen.getByText("No opportunities were returned for this completed result.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Only supplied risk" })).toBeInTheDocument();
     expect(screen.getByText("No recommendation candidates were returned for this completed result.")).toBeInTheDocument();
+    const navigation = screen.getByRole("navigation", { name: "Review sections" });
+    expect(within(navigation).getAllByRole("button")).toHaveLength(6);
+    expect(screen.getAllByRole("button", { name: /^Back to Review index from / })).toHaveLength(6);
+    for (const label of ["Executive snapshot", "Opportunities and risks", "Recommendation candidates"]) {
+      fireEvent.click(within(navigation).getByRole("button", { name: label }));
+      expect(screen.getByRole("heading", { level: 3, name: label })).toHaveFocus();
+    }
   });
 
   it("opens exact competitor and feedback detail, switches one inspector, and returns focus on Close", async () => {
@@ -222,6 +323,43 @@ describe("StructuredResultReview", () => {
     expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
     expect(feedbackTrigger).toHaveFocus();
     expect(feedbackTrigger).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("keeps the existing inspector in its origin through section jump and Back navigation", async () => {
+    renderReview();
+    const trigger = screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0];
+    const origin = trigger.closest("article");
+    expect(origin).not.toBeNull();
+    fireEvent.click(trigger);
+    const inspector = screen.getByRole("region", { name: "Evidence detail" });
+    await waitFor(() => expect(within(inspector).getByRole("heading", { name: "Evidence detail" })).toHaveFocus());
+    const inspectorId = inspector.id;
+    const triggerId = trigger.id;
+    const navigation = screen.getByRole("navigation", { name: "Review sections" });
+    const themesButton = within(navigation).getByRole("button", { name: "Player feedback themes" });
+
+    fireEvent.click(themesButton);
+    const themesHeading = screen.getByRole("heading", { level: 3, name: "Player feedback themes" });
+    expect(themesHeading).toHaveFocus();
+    expect(screen.getByRole("region", { name: "Evidence detail" })).toBe(inspector);
+    expect(within(origin!).getByRole("region", { name: "Evidence detail" })).toBe(inspector);
+    expect(screen.getAllByRole("region", { name: "Evidence detail" })).toHaveLength(1);
+    expect(inspector).toHaveAttribute("id", inspectorId);
+    expect(trigger).toHaveAttribute("id", triggerId);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(within(themesHeading.closest("section")!).getByRole("button", {
+      name: "Back to Review index from Player feedback themes"
+    }));
+    expect(themesButton).toHaveFocus();
+    expect(screen.getByRole("region", { name: "Evidence detail" })).toBe(inspector);
+
+    fireEvent.click(within(navigation).getByRole("button", { name: "Executive snapshot" }));
+    expect(screen.getByRole("heading", { level: 3, name: "Executive snapshot" })).toHaveFocus();
+    expect(screen.getByRole("region", { name: "Evidence detail" })).toBe(inspector);
+    fireEvent.click(within(inspector).getByRole("button", { name: "Close" }));
+    expect(trigger).toHaveFocus();
+    expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
   });
 
   it("moves the inspector between repeated references to the same canonical evidence", () => {
@@ -330,6 +468,36 @@ describe("StructuredResultReview", () => {
     expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
   });
 
+  it("no-ops safely for hidden or disconnected jump and Back targets", () => {
+    renderReview();
+    const navigation = screen.getByRole("navigation", { name: "Review sections" });
+    const scopeButton = within(navigation).getByRole("button", { name: "Scope and dataset" });
+    const scopeHeading = screen.getByRole("heading", { level: 3, name: "Scope and dataset" });
+    const scopeSection = scopeHeading.closest("section")!;
+    const scopeScroll = installScrollSpy(scopeHeading);
+
+    scopeButton.focus();
+    scopeSection.hidden = true;
+    expect(() => fireEvent.click(scopeButton)).not.toThrow();
+    expect(scopeButton).toHaveFocus();
+    expect(scopeScroll).not.toHaveBeenCalled();
+
+    scopeSection.hidden = false;
+    scopeHeading.remove();
+    expect(document.getElementById("structured-test-scope")).toBeNull();
+    expect(() => fireEvent.click(scopeButton)).not.toThrow();
+    expect(scopeButton).toHaveFocus();
+
+    const themesHeading = screen.getByRole("heading", { level: 3, name: "Player feedback themes" });
+    const themesBack = within(themesHeading.closest("section")!).getByRole("button", {
+      name: "Back to Review index from Player feedback themes"
+    });
+    within(navigation).getByRole("button", { name: "Player feedback themes" }).remove();
+    themesBack.focus();
+    expect(() => fireEvent.click(themesBack)).not.toThrow();
+    expect(themesBack).toHaveFocus();
+  });
+
   it("clears an open inspector when the completed-response input changes", async () => {
     const first = structuredResultJson();
     const { rerender } = render(<StructuredResultReview idPrefix="structured-test" input={first} />);
@@ -347,6 +515,10 @@ describe("StructuredResultReview", () => {
     for (const button of screen.getAllByRole("button", { name: /View evidence/ })) {
       expect(button).toHaveAttribute("aria-expanded", "false");
     }
+    const navigation = screen.getByRole("navigation", { name: "Review sections" });
+    expect(within(navigation).getAllByRole("button")).toHaveLength(6);
+    fireEvent.click(within(navigation).getByRole("button", { name: "Recommendation candidates" }));
+    expect(screen.getByRole("heading", { level: 3, name: "Recommendation candidates" })).toHaveFocus();
   });
 
   it("renders HTML-like and long evidence only as text and performs no fetch or link navigation", () => {
@@ -383,6 +555,8 @@ describe("StructuredResultReview", () => {
     expect(screen.getByRole("heading", { name: "Structured review unavailable" })).toBeInTheDocument();
     expect(screen.getByText(/raw views and current-response downloads remain available/i)).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Executive snapshot" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Review sections" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Back to Review index from / })).not.toBeInTheDocument();
     expect(document.body).not.toHaveTextContent("secret parser path");
   });
 });

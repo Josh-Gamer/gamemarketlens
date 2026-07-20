@@ -137,6 +137,9 @@ current React workspace supports:
   with Review as the success default for Examples and Custom Analysis;
 - a fail-closed structured Review over the consumed public JSON schema `3c.3`
   subset, with raw views and current-response-only downloads kept available;
+- a non-sticky, component-local six-section Review index with deterministic
+  heading focus and matching Back controls that preserve an open inspector
+  without URL, history, or saved navigation state;
 - semantic evidence-ID controls that open one inline detail inspector from
   `normalized_inputs` current-run evidence only, with no network request and no
   validation, credibility, ranking, or freshness claim;

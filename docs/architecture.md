@@ -107,9 +107,16 @@ malformed detail fails closed only for that ID, while the remaining Review stays
 available. Examples and each successful Custom run select Review; pending/failed
 Custom reruns and metadata-save states retain the prior result, active tab, and
 open inspector, while a new completed response, reset, or confirmed context
-handoff clears it. Raw tabs and current-response downloads remain unchanged. The
-structured Review does not reproduce the report's competitor matrix; the complete
-matrix and report limitation wording remain in raw Markdown. Streamlit and CLI
+handoff clears it. Phase 5B-B3 adds a non-sticky six-item section index and one
+Back control at the end of each fixed top-level section. Static component-local
+metadata maps native buttons to the existing `idPrefix`-isolated headings;
+activation focuses the heading or matching index control and scrolls it with
+`auto`/`start`; hidden or disconnected targets are safe no-ops. It tracks no
+current section or scroll state, changes no URL or browser history, and leaves the
+single inspector mounted in its evidence origin. Raw tabs and current-response
+downloads remain unchanged. The structured Review does not reproduce the report's
+competitor matrix; the complete matrix and report limitation wording remain in
+raw Markdown. Streamlit and CLI
 result presentation are unchanged, the local FastAPI wrapper still exposes
 exactly nine operations, and current-response downloads do not add generated
 Markdown/JSON snapshot retention.
@@ -117,9 +124,9 @@ Markdown/JSON snapshot retention.
 All project-authored visual overrides remain in external global CSS or CSS
 Modules: there is no `sx`, `styled()`, inline style prop, generated-class
 selector, or theme `styleOverrides`. Unmigrated Custom, Project Records, and raw
-result-view surfaces remain scoped legacy CSS islands. Phases 5B-B1 and 5B-B2
-change no API, schema, report/export, storage, provider, analyzer, accepted-
-evidence, or persistence contract.
+result-view surfaces remain scoped legacy CSS islands. The Phase 5B structured-
+Review slices change no API, schema, report/export, storage, provider, analyzer,
+accepted-evidence, or persistence contract.
 
 Manual Intake owns volatile competitor/feedback candidate forms, human-selected
 review states, and analyst-only notes. The Phase 5A-A2 pure competitor parser

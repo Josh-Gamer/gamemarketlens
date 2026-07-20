@@ -56,8 +56,9 @@ Manual Intake and display-safe continuity the main product story:
 10. Show the reset Custom draft, generated CSV File labels, idle Preview, and
     disabled Run.
 11. Complete a fresh successful Preview, run deterministic mock analysis, inspect
-    the default structured Review, open and switch inline evidence detail, close
-    back to its trigger, then switch explicitly to a raw result tab.
+    the default structured Review, use its six-section index and matching Back
+    focus continuity, open and switch inline evidence detail, close back to its
+    trigger, then switch explicitly to a raw result tab.
 12. Save the completed result as one metadata-only Project Record.
 13. Open Project Records and inspect display-safe context, reference labels,
     review facts, and run metadata.
@@ -186,14 +187,21 @@ or save state. Enter a title, complete **Review Inputs**, and run deterministic
 mock analysis only after the fresh Preview succeeds.
 
 The completed result opens on **Review**. Confirm the exact tab order: Review,
-Markdown, JSON, Trace, Audit, Sources. Walk the fixed Review sections in order:
-Executive snapshot; Scope and dataset; Competitor summary; Player feedback
-themes; Opportunities and risks; Recommendation candidates. Point out supplied-
-scope wording, bounded dataset counts, provider/model/prompt metadata,
-analysis/inference labels, and caveats. Activate one `cmp-*` evidence button with
-Enter, inspect exact competitor and source metadata inline, then activate an
-`fb-*` button with Space to prove the single inspector moves. Close it and show
-focus returning to the originating trigger. Explain that detail comes only from
+Markdown, JSON, Trace, Audit, Sources. Use the non-sticky **Review sections**
+index in its exact DOM order: Executive snapshot; Scope and dataset; Competitor
+summary; Player feedback themes; Opportunities and risks; Recommendation
+candidates. Activate each native index control and show focus moving to the
+matching heading; use each section's visible **Back to Review index** control and
+show focus returning to the corresponding index button. The URL and history stay
+unchanged, and index/Back interaction adds no request.
+
+Point out supplied-scope wording, bounded dataset counts, provider/model/prompt
+metadata, analysis/inference labels, and caveats. Activate one `cmp-*` evidence
+button with Enter, inspect exact competitor and source metadata inline, then jump
+to another Review section and Back to prove the inspector stays open in its
+original evidence origin. Return there and Close to show focus returning to the
+originating trigger. Activate an `fb-*` button with Space to prove the single
+inspector moves rather than duplicating. Explain that detail comes only from
 normalized current-run evidence: source metadata is supplied metadata, not
 validation, credibility scoring, ranking, or freshness assessment. The Review
 consumes a strict subset of the existing schema `3c.3` JSON; it does not make a
