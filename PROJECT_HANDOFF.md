@@ -91,6 +91,30 @@ Phase 5C-C0 is complete, fast-forward merged, and first-pushed.
   operations and schema `3c.3` remain unchanged, and Phase 5C-C1 — Manual Intake
   Saved Browser Draft MVP remains unapproved runtime work.
 
+### Phase 5C-C0.1 — Manual Intake Draft Conflict and Consent Contract Correction current planning scope
+
+Phase 5C-C0.1 is the current bounded `docs-only`, `planning-only`,
+`contract-correction-only`, no-runtime slice, prepared against verified GitHub
+pushed `main` at `54cb016644c0dd3bc760074bd276247443d39ff6`. It resolves three
+blocking C0 planning gaps before any runtime decision: the cross-tab conflict /
+Replace metadata algorithm, page-session privacy-consent lifetime, and
+saved-versus-unsaved workspace lifecycle.
+
+- the C0 owner and persistence decisions remain unchanged: one versioned browser
+  `localStorage` draft per origin/profile at `gmi.manual-intake-draft`, explicit
+  Save/Restore/Clear, no autosave, no automatic restore, no backend request, no
+  Project Records reuse, and a `524,288`-byte complete serialized UTF-8 cap;
+- the correction specifies a testable browser-draft state model, loaded authority,
+  first/later Save, Replace, confirm-time re-reads, Clear concurrency, dirty and
+  unsaved status, Reset/Restore/Handoff behavior, strict UUID/timestamp/safe-
+  integer rules, storage-event behavior, page-session-only consent, and no global
+  candidate-count cap; and
+- this planning correction creates no browser-draft runtime or write, test, API,
+  schema, provider, analyzer, accepted-evidence, Audit, Sources, Project Records,
+  retention, report/export, dependency, configuration, tag, PR, or Release
+  behavior. FastAPI remains exactly nine operations, public schema `3c.3` remains
+  unchanged, and Phase 5C-C1 remains unapproved runtime work.
+
 ### Phase 5B-B3 — Structured Review Local Navigation and Focus Continuity pushed status
 
 Phase 5B-B3 is complete, fast-forward merged, and first-pushed.
@@ -1716,8 +1740,11 @@ and backend contracts.
 Phase 5C-C0 records the docs-only Manual Intake draft persistence and recovery
 planning decision. It selects a narrow future browser-local single-draft contract
 with explicit Save/Restore/Clear, no autosave, no automatic restore, no API or
-Project Records reuse, and no evidence change. Current runtime still has no
-browser storage, and Phase 5C-C1 remains unapproved runtime work.
+Project Records reuse, and no evidence change. Phase 5C-C0.1 is the current
+planning-only contract correction for conflict/Replace metadata, page-session
+privacy-consent lifetime, and saved-versus-unsaved workspace lifecycle. Current
+runtime still has no browser storage, and Phase 5C-C1 remains unapproved runtime
+work.
 
 Maintenance — Windows Canonical Vitest Worker Cap Recalibration is also complete
 and pushed. The active Windows canonical full-suite contract uses one worker while

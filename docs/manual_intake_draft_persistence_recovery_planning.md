@@ -3,10 +3,13 @@
 ## 1. Purpose and status
 
 Phase 5C-C0 — Manual Intake Draft Persistence and Recovery Planning is a
-`docs-only`, `planning-only`, no-runtime slice. It records a bounded candidate
-contract for future implementation; it does not add browser storage, backend
-storage, API behavior, tests, dependencies, configuration, or any other runtime
-behavior.
+`docs-only`, `planning-only`, no-runtime slice. Phase 5C-C0.1 — Manual Intake
+Draft Conflict and Consent Contract Correction is the bounded docs-only,
+planning-only, contract-correction slice that resolves the cross-tab conflict /
+Replace metadata algorithm, page-session privacy-consent lifetime, and
+saved-versus-unsaved workspace lifecycle before any runtime approval. Neither
+slice adds browser storage, backend storage, API behavior, tests, dependencies,
+configuration, or any other runtime behavior.
 
 Current Manual Intake candidates, review states, analyst notes, ID counters, and
 presentation state remain React-process-memory-only. Phase 5C-C1 — Manual Intake
@@ -22,9 +25,15 @@ This planning document does not authorize runtime implementation.
 
 ## 2. Authority and current code facts
 
-This plan was prepared against GitHub pushed `main` at
+The original C0 plan was prepared against GitHub pushed `main` at
 `f4c59407fe3ff1fb0849d905304c85eeb5d6df26` (`docs: record Phase 5B-B3 push
-status`) and the code present at that exact baseline.
+status`). This C0.1 correction was prepared against verified GitHub pushed
+`main` at `54cb016644c0dd3bc760074bd276247443d39ff6` (`docs: record Phase
+5C-C0 push status`), whose sole-parent chain is
+`f4c59407fe3ff1fb0849d905304c85eeb5d6df26` ->
+`146b087e563903b1524876389e41f57074a8bebc` ->
+`54cb016644c0dd3bc760074bd276247443d39ff6`. The middle commit is the C0
+material implementation and the last commit is its two-file status correction.
 
 ### Lifecycle
 
@@ -155,15 +164,18 @@ The future candidate contract is:
 owner: browser localStorage
 cardinality: one draft per browser origin/profile
 storage key: gmi.manual-intake-draft
+contract discriminator: gmi.manual_intake_draft
+draft version: 1
 one key: yes
-save: explicit user-triggered Save
-first save: explicit privacy/retention confirmation
+save model: explicit user-triggered Save
+privacy consent: page-session-only and never persisted
 restore: explicit user-triggered Restore
 clear: explicit user-triggered Clear
 autosave: none
 automatic restore: none
 backend requests: none
 Project Records reuse: prohibited
+serialized UTF-8 cap: 524,288 bytes
 ```
 
 `localStorage` is proportionate for a first single-record, explicit-save,
@@ -242,61 +254,242 @@ schema, not a storage manifest/run model, and not public JSON schema `3c.3`.
 
 Draft v1 rules:
 
-- create `draft_id` with `crypto.randomUUID()` and require canonical lowercase
-  UUID text;
-- keep `draft_id` stable for later explicit saves of the same draft;
-- require integer `revision >= 1`, incremented exactly once after each successful
-  later save;
-- require valid UTC ISO timestamps, preserve `created_at`, and replace
-  `updated_at` after each successful later save;
-- accept only the exact top-level keys and exact candidate fields; reject unknown
-  or missing keys;
-- apply strict string/integer/array/object types without coercion;
+- create every new `draft_id` with `crypto.randomUUID()` and accept only a string
+  already written as canonical lowercase UUID text; do not trim, coerce,
+  uppercase-normalize, accept a free-form ID, or derive it from candidate IDs;
+- keep `draft_id` and `created_at` stable for later Save or Replace of the same
+  stored identity;
+- create both timestamps with `new Date().toISOString()` and require all parsed
+  timestamp values to satisfy `typeof value === "string"`,
+  `Number.isFinite(Date.parse(value))`, and
+  `new Date(value).toISOString() === value`, with `updated_at >= created_at`;
+  timezone-less, locale, numeric, invalid-calendar, coerced, and non-canonical
+  alternate timestamps are rejected;
+- require `revision`, every numeric candidate-ID suffix, and both allocation
+  sequences to satisfy `Number.isSafeInteger(value)`, their required minimum,
+  and `value <= Number.MAX_SAFE_INTEGER`; an unsafe parse, revision increment,
+  or sequence computation fails closed without truncation, coercion, or wrap and
+  reports a safe actionable error;
+- accept only the exact top-level keys and exact candidate fields; reject every
+  unknown or missing key and apply strict string/integer/array/object types
+  without coercion;
 - require competitor IDs to match `^competitor-[1-9][0-9]*$` and feedback IDs to
-  match `^feedback-[1-9][0-9]*$`;
-- require IDs to be unique across both arrays and correct for their array kind;
-- require each next sequence to be a positive integer greater than the maximum
-  retained suffix for that kind, or at least `1` when its array is empty; and
-- validate the entire document before exposing Restore. There is no partial
-  recovery or best-effort row salvage in v1.
+  match `^feedback-[1-9][0-9]*$`, parse their suffixes as safe integers, require
+  cross-array uniqueness, and reject wrong-kind IDs;
+- require each next sequence to be a safe positive integer greater than the
+  maximum retained suffix for that kind, or at least `1` when its array is
+  empty;
+- retain exact array order and every allowlisted field, including all four note
+  fields, while excluding every denylisted field; and
+- validate the entire document and its complete serialized UTF-8 byte size
+  before exposing Restore or attempting a write. Malformed JSON, unsupported
+  contract/version, wrong types, invalid or duplicate IDs, invalid sequences or
+  timestamps, unsafe integers, and oversized stored values reject the entire
+  draft; v1 has no partial recovery or best-effort row salvage.
 
 The storage key is exactly `gmi.manual-intake-draft`; the contract discriminator
 is exactly `gmi.manual_intake_draft`; the draft version is exactly `1`.
 
-## 8. Save and restore UX
+## 8. Browser-draft state, authority, and explicit lifecycle
+
+### Browser-draft state model
+
+The future runtime must expose one derived transient state from the exact key,
+validated stored value, loaded authority descriptor, and current allowlisted
+workspace content. The minimum states are:
+
+#### `storage_unavailable`
+
+A `localStorage` read, write, or remove failed because of `SecurityError`, an
+unavailable environment, or another unknown access failure. Manual Intake's
+process-memory workflow remains usable, Save/Restore/Clear must not report false
+success, and the state may be retried safely. There is no automatic fallback to
+IndexedDB, backend storage, or Project Records, and status/errors must not expose
+raw draft content or browser exception detail.
+
+#### `absent`
+
+The exact key does not exist. Restore is unavailable. A non-empty current
+workspace may explicitly **Save as new draft**; a successful first Save creates
+a new UUID and revision `1`. Cleared or stale loaded metadata must never be
+reused as the new identity.
+
+#### `invalid_unavailable`
+
+The exact key exists but is malformed JSON, uses an unsupported
+`draft_contract` or `draft_version`, has unknown/missing keys or wrong types,
+contains invalid/duplicate/wrong-kind IDs, invalid sequences or timestamps,
+unsafe integers, or exceeds the stored UTF-8 cap. The whole value is unavailable
+for Restore, with no partial salvage and no automatic deletion. Ordinary Save
+and Replace cannot overwrite it. Only a safe error summary and explicit Clear
+are available; a normal first-save path is allowed only after Clear makes the
+key absent.
+
+#### `valid_unloaded`
+
+A valid saved draft was discovered, but this page session has neither restored
+it nor successfully become its authority owner through Save or Replace.
+Discovery shows only a safe summary, does not mutate candidate arrays or take
+focus, and ordinary Save cannot overwrite the value. The explicit choices are:
+
+```text
+Restore saved draft
+Replace saved draft with current workspace
+Clear saved draft
+Continue without restoring
+```
+
+#### `valid_loaded_current`
+
+Current memory corresponds to the authoritative revision established by a
+successful Restore, first Save, later Save, or Replace, and no persisted
+allowlist field has changed since. The UI shows the saved revision and safe
+updated time. Transient UI state does not affect this state. Ordinary later Save
+may create the next revision only after its conflict re-read passes.
+
+#### `valid_loaded_dirty`
+
+Current memory is based on a loaded authoritative revision, but persisted
+allowlist content changed. Competitor or feedback add/remove, either successful
+batch append, candidate order change if a future approved slice exposes one,
+candidate-field edits, candidate review-state edits including selected review
+actions, edits to any analyst-note field, Reset, and allocation-sequence changes
+mark dirty. Filter, collapse/expand, density, selection, selected action target,
+confirmation open/cancel, blocker/status/focus, batch textarea/error state, and
+mode switching are transient and do not mark dirty.
+
+#### `stale_conflict`
+
+The state becomes stale when an exact-key `storage` event reports another
+document changed or cleared the draft; an ordinary Save re-read finds a
+different `draft_id`, `revision`, or `created_at`; another tab cleared the loaded
+draft; or the stored value moves while a Replace/Clear confirmation is open. Do
+not automatically Restore, Clear, or Save. Ordinary Save is blocked, current
+memory is preserved, and wording describes best-effort conflict detection without
+claiming a transaction, lock, or collaboration feature.
+
+### Loaded authority descriptor
+
+React process memory maintains one transient authority descriptor containing at
+least:
+
+```text
+draft_id
+revision
+created_at
+updated_at
+```
+
+It is not persisted to a second key, sent to Project Records or the API, placed
+in generated Files, or exported. Its sole purpose is to decide whether this page
+session may attempt ordinary later Save. For an invalid stored value, runtime
+may retain only a safe transient identity of the exact raw string for Clear's
+confirm-time equality check; the raw value is never displayed, logged, or
+exported. No hash, database transaction, lock service, or second storage key is
+introduced.
 
 ### First Save
 
-An explicit **Save draft** button opens a privacy/retention confirmation before
-any write. Cancel performs no write and returns focus to the Save trigger.
-Confirmation serializes, validates, size-checks, writes once, and reports success
-only after `setItem()` returns without error.
+First Save is allowed only while the exact key is `absent`. After the
+page-session consent rule in section 9 is satisfied, construct:
 
-### Later Save
+```text
+draft_id = crypto.randomUUID()
+draft_version = 1
+revision = 1
+created_at = now canonical UTC
+updated_at = the same canonical UTC
+candidate content = current memory allowlist
+```
 
-A later explicit Save retains the same `draft_id` and `created_at`, increments
-`revision`, and updates `updated_at`. The first-save privacy dialog need not
-repeat while the same loaded session and authoritative revision remain known.
-Before writing, the implementation must still perform the conflict checks in
-section 11.
+Serialize the exact allowlist, strictly self-validate it, check the full UTF-8
+byte size, and only then call `setItem()` once. Announce success only after the
+call returns without error; then load the new authority, set `dirty = false`,
+and enter `valid_loaded_current`. A failed first Save preserves the complete
+memory workspace and does not claim that a saved draft exists.
+
+### Ordinary later Save
+
+Ordinary later Save is allowed only in `valid_loaded_current` or
+`valid_loaded_dirty`. Immediately before writing, re-read and fully validate the
+exact key. A write is permitted only when:
+
+```text
+stored draft_id == loaded draft_id
+stored revision == loaded revision
+stored created_at == loaded created_at
+```
+
+The successful update preserves stored `draft_id` and `created_at`, sets
+`revision = loaded revision + 1`, creates a new canonical-UTC `updated_at`, and
+uses the current memory allowlist. Revision increment must remain a safe integer.
+After `setItem()` returns without error, update loaded authority, set
+`dirty = false`, show the saved revision, and leave filter, density, selection,
+and batch state unchanged. A mismatch, missing key, invalid value, overflow, or
+storage failure performs zero write, preserves memory, enters the corresponding
+conflict/unavailable state, and never silently converts to first Save or Replace.
+
+### Replace
+
+Replace is an explicit overwrite action for `valid_unloaded` or
+`stale_conflict` when the current stored draft is valid; it is not ordinary
+Save. Opening the confirmation records this transient target:
+
+```text
+target draft_id
+target revision
+target created_at
+```
+
+The dialog states that current memory will replace saved content, the stored
+identity will be retained, prior content has no retained history, current memory
+remains non-evidence, and Replace does not Preview, Run, or hand off. On Confirm,
+immediately re-read and fully validate the exact key. Write only when current
+stored `draft_id`, `revision`, and `created_at` still match the dialog target.
+The exact successful metadata algorithm is:
+
+```text
+draft_id = current stored draft_id
+created_at = current stored created_at
+revision = current stored revision + 1
+updated_at = new canonical UTC
+candidate content = current memory allowlist
+```
+
+After a successful one-call write, current memory becomes the loaded authority,
+`dirty = false`, conflict clears, and status shows the new revision. If the
+revision or ID moved, the key was cleared, the value became invalid, storage is
+unavailable, or safe-integer increment would overflow, abort with zero write,
+preserve memory, refresh the safe conflict state, and require a new user choice.
+Never overwrite a newer unseen revision.
+
+If another tab cleared the key, do not turn the pending Replace into first Save.
+Show `Saved draft was cleared in another tab` and offer explicit **Save as new
+draft**, which creates a fresh UUID and revision `1` under the page-session
+consent rule. A malformed, unsupported, or oversized value cannot be Replaced;
+the only path is:
+
+```text
+explicit Clear
+-> storage becomes absent
+-> explicit Save as new
+```
 
 ### Discovery
 
-On Manual Intake mount, read and validate only the exact key. A valid draft
-produces an inline recovery panel with a safe summary such as candidate counts,
-revision, and update time. Discovery does not restore state, open a dialog, steal
-focus, or expose raw candidate text. An invalid or unsupported value produces a
-safe unavailable/error state with Clear available.
+On Manual Intake mount or App remount, read and validate only the exact key and
+derive one of the states above. A valid draft produces a safe summary such as
+counts, revision, and update time. Discovery does not restore candidates, open a
+dialog, take focus, or expose raw candidate text. Remount is discovery only;
+ordinary mode switching preserves the mounted workspace state.
 
 ### Restore
 
-An empty workspace offers an explicit **Restore draft** action. A non-empty
-workspace requires a replacement `alertdialog`; Cancel preserves every current
-in-memory value and returns focus to the Restore trigger. Confirm re-reads and
-validates the stored value, then atomically replaces candidate arrays and both
-allocation sequences.
-
-After restore:
+An empty workspace offers explicit **Restore saved draft**. A non-empty workspace
+uses a replacement `alertdialog`; Cancel preserves every current value and
+returns focus to the trigger. Confirm re-reads and validates the exact key before
+atomically replacing candidates and allocation sequences. Successful Restore
+sets:
 
 ```text
 filter = All
@@ -306,111 +499,221 @@ selected action empty
 dialogs closed
 batch state empty
 derived readiness recalculated
+dirty = false
+loaded authority = restored revision
 ```
 
-Focus moves to a programmatically focusable “Draft restored” summary after the
-state is committed. Restore never previews, runs, saves metadata, or performs a
-network request.
+Focus moves to a programmatically focusable “Draft restored” summary. Restore
+never requires privacy consent because it is read-only and never automatically
+Previews, Runs, saves metadata, or hands off.
 
-### Ignore
+### Continue without restoring
 
-The user may continue working without Restore. Discovery alone does not alter
-current memory state.
+The user may continue working without Restore. Discovery and this choice do not
+alter current memory. A discovered `valid_unloaded` draft remains protected from
+ordinary Save until the user explicitly Restores, Replaces, or Clears it.
+
+### Saved-versus-unsaved status and dirty rules
+
+Status itself is transient and must express at least:
+
+```text
+No saved draft
+Saved revision N
+Saved revision N — unsaved changes
+Saved draft available — not restored
+Saved draft changed in another tab
+Saved draft cleared in another tab
+Saved draft unavailable
+Browser draft storage unavailable
+```
+
+Successful first Save, later Save, Replace, or Restore sets `dirty = false`.
+Every allowlisted mutation sets `dirty = true`; transient presentation/UI-only
+mutation leaves dirty unchanged. When no saved draft exists, a non-empty current
+workspace is explicitly unsaved rather than assigned a deleted or invented
+revision.
 
 ### Handoff
 
-Approved-only handoff does not automatically save, increment the draft revision,
-or clear storage. The saved value remains the last explicit revision.
+Approved-only handoff never Saves, increments revision, Clears, changes dirty,
+or changes loaded authority, and it does not block handoff. When current memory
+has unsaved changes, the handoff area or workflow status states:
+
+```text
+Handoff does not save current Manual Intake edits. Saved revision N remains unchanged.
+```
+
+If no saved revision exists, equivalent wording must say that current Manual
+Intake edits remain unsaved; no handoff message may claim the transferred Files
+are durable.
 
 ### Reset
 
-Reset remains memory-only and does not silently delete the durable draft.
-Restore and Clear remain available after Reset.
+Reset keeps its current process-memory behavior: current candidate arrays, notes,
+batch state, filter, density, selection/action state, and allocation sequences
+reset under the existing runtime contract. Reset never deletes the saved key,
+automatically Saves an empty draft, or automatically Clears. After Reset, if a
+saved draft exists, status states:
+
+```text
+Current workspace reset. Saved revision N remains unchanged and can be restored or cleared.
+```
+
+The saved revision remains available for explicit Restore or Clear. The emptied
+current workspace does not claim to be the saved authoritative content unless a
+later explicit Save or Replace succeeds.
 
 ### Clear
 
-**Clear saved draft** requires explicit confirmation. Confirmation deletes only
-`gmi.manual-intake-draft` and preserves the current in-memory workspace. After
-the recovery-panel trigger disappears, focus moves to a stable Manual Intake
-draft-section heading or status target. A failed removal is reported safely and
-must not claim success.
+Clear removes only `gmi.manual-intake-draft` and requires explicit confirmation.
+Opening the dialog records the target's safe identity: `draft_id`, `revision`,
+and `created_at` for a valid value, or the exact raw string only in transient
+memory for an invalid value. Confirm immediately re-reads the key. If the value
+no longer matches the target, abort without `removeItem()`, refresh the safe
+conflict/error summary, and require confirmation again. If it matches, call
+`removeItem()` and announce success only when no error is thrown.
 
-## 9. Privacy and retention
+Successful Clear discards loaded saved authority but preserves current candidate
+arrays, fields, notes, review states, filter, density, selection, batch, handoff,
+Custom, and Project Records state. It does not Save, create a UUID, Preview, or
+Run. A non-empty current workspace becomes:
 
-Phase 5C-C0 changes no retention behavior. Only a separately approved future C1
-would change the current “no candidate persistence” runtime boundary.
+```text
+No saved draft. Current workspace is unsaved.
+```
 
-The future saved draft may contain raw feedback text, source URLs, competitor
-descriptions, analyst notes, and decision reasons. First Save must therefore
-obtain explicit consent and warn that data remains accessible to the same browser
-origin/profile on the local machine, including other people using a shared
-browser profile. There is no application-level encryption. Users must not save
-secrets, credentials, tokens, private-token URLs, or material they are not
-permitted to retain.
+An empty current workspace becomes `No saved draft.` Focus moves to a stable
+draft-section heading or status target. Failed Clear preserves both memory and
+the stored value and reports no false success or raw content.
+
+## 9. Privacy consent and retention
+
+Phase 5C-C0 and C0.1 change no retention behavior. Only a separately approved
+future C1 could change the current “no candidate persistence” runtime boundary.
+The exact future rule is:
+
+```text
+Privacy consent is page-session-only and is never persisted.
+```
+
+After every page load or App remount, the first attempted candidate-draft write
+must obtain explicit consent. This applies to first Save, the first later Save
+after Restore in that page session, valid-unloaded Replace, stale-conflict
+Replace, and Save as new after Clear. It does not apply to discovery reads,
+Restore reads, Clear/remove, mode switching, handoff, Preview, or Run.
+
+Cancel performs zero write and returns focus to the trigger. Confirm sets only a
+transient consent-granted flag for the current page session; it never writes a
+second key. If the following write fails because of quota, security, or another
+safe storage error, later retries in that same page session may reuse consent.
+Reload or remount clears it and requires consent again. There is no permanent
+“remember consent” option.
+
+The first page-session write confirmation must say that the saved draft may
+contain raw feedback text, competitor descriptions, source labels, source URLs,
+provenance notes, boundary/reuse notes, review notes, and decision reasons. It
+must also disclose:
+
+- data remains in the current browser origin/profile until explicit Clear or
+  browser/profile storage removal;
+- other users of a shared browser profile may be able to access it;
+- there is no application-level encryption or cross-device sync;
+- secrets, credentials, tokens, private-token URLs, and material the user is not
+  authorized to retain must not be saved; and
+- `localStorage` is not a secure vault.
+
+When Replace needs both consent and overwrite confirmation, prefer one accessible
+`alertdialog` that clearly states both the retention/privacy disclosure and the
+overwrite consequence; do not stack dialogs.
 
 Source URLs remain inert strings and are never fetched, opened, verified, or
 validated by draft behavior. Errors, logs, analytics, test screenshots, and
-browser acceptance evidence must not include raw draft content. The draft stays
-within one browser origin/profile, has no application sync or cross-device
-recovery, and has no automatic expiry. It remains until explicit Clear or
-browser/profile storage removal. `localStorage` must never be described as a
-secure vault.
+browser acceptance evidence must not include raw draft content. The draft has no
+automatic expiry, sync, or cross-device recovery.
 
 ## 10. Capacity and failure
 
 The future application-level cap is exactly `524,288` bytes for the complete
 serialized JSON encoded as UTF-8. Compute the full byte length before
 `localStorage.setItem()`. If the value exceeds the cap, reject it without
-truncation, partial save, or a write attempt. A safe error may include only the
-computed byte count and cap, not candidate content.
+truncation, partial save, candidate deletion, or a write attempt. A safe error
+may include only the computed byte count and cap, not candidate content. The
+oversized current workspace remains intact in memory, and any prior saved draft
+remains unchanged; do not suggest automatic splitting because multiple drafts
+are out of scope.
 
-A failed new save or update preserves the prior saved draft and the full
-in-memory workspace. The implementation must handle and distinguish safe
-user-facing outcomes for:
+The current `25` competitor and `50` feedback limits remain per batch submission,
+not workspace-total or saved-draft limits. Repeated batches and individual Add
+operations may exceed 25 competitors, 50 feedback candidates, or 75 combined
+candidates. C0.1 creates no global candidate-count cap; the complete serialized
+`524,288`-byte limit is the only overall persistence capacity gate.
+
+A failed new Save, later Save, Replace, or Clear preserves current memory and
+must not report success. Failed writes preserve the prior stored draft. The
+implementation distinguishes safe user-facing outcomes for:
 
 ```text
 QuotaExceededError
 SecurityError
 storage unavailable
-unknown write error
+unknown read/write/remove error
 malformed JSON
-unsupported version
+unsupported contract or version
 oversized stored payload
+unsafe integer or overflow
 ```
 
-A malformed, unsupported, or oversized stored value makes the whole draft
-unavailable for Restore. Do not partially restore or auto-delete it. Keep Clear
-available and leave current memory state unchanged. Draft v1 has no migration;
-unsupported versions use reject-and-clear behavior only.
+Malformed, unsupported, invalid, unsafe, or oversized stored values make the
+whole draft unavailable for Restore and Replace. Do not partially restore,
+coerce, truncate, or auto-delete them. Keep explicit Clear available and leave
+current memory unchanged. Draft v1 has no migration; unsupported versions use
+reject-and-clear behavior only.
 
-## 11. Conflict and concurrency
+## 11. Storage event and concurrency contract
 
-The future contract assumes one local user and one primary active tab. It offers
-best-effort cross-tab conflict detection, not transactional collaboration.
+The future contract assumes one local user and offers best-effort cross-tab
+conflict detection, not transactional collaboration. Listen only when:
 
-Track the loaded `draft_id` and `revision`, and listen for the `storage` event on
-the exact key. If another tab changes or clears the key, do not auto-restore or
-auto-clear. Mark local saved metadata stale, show a conflict state, and require
-an explicit reload/restore/replace decision.
+```text
+event.key === "gmi.manual-intake-draft"
+event.storageArea is the current localStorage area
+```
 
-Ordinary Save must re-read the key and block when the stored `draft_id` or
-`revision` differs from the loaded authoritative metadata. An explicit Replace
-requires confirmation and an immediate re-read before writing. The same-tab
-read/check/write sequence is best effort: `localStorage` does not provide strong
-compare-and-swap. If product evidence later requires strong concurrent editing,
-replan with IndexedDB transactions or a separately owned backend contract.
+Do not trust or display `event.newValue`, mutate candidates, Restore, or Clear
+from the event. Mark loaded authority stale, perform a safe exact-key re-read to
+derive a summary, block ordinary Save, and expose only applicable explicit
+Restore, Replace, Save-as-new, or Clear actions.
+
+Ordinary Save, Replace, and Clear use the exact confirm-time/re-read checks in
+section 8. They never claim compare-and-swap, locking, collaboration, multi-user
+editing, or guaranteed conflict prevention. A same-tab read/check/write race is
+still possible because `localStorage` provides no transaction over that
+sequence. If product evidence later requires strong concurrency, stop and plan a
+separate owner/transaction decision; do not quietly add IndexedDB, a lock
+service, or backend storage to C1.
 
 ## 12. Evidence and API boundary
 
-A future persisted draft remains planning material, non-evidence, and not
-analysis input. Save, discovery, Restore, Clear, and conflict handling do not:
+A future persisted draft remains:
+
+```text
+planning material
+non-evidence
+not analysis input
+```
+
+Candidate review states remain planning metadata, not evidence.
+Save, Replace, discovery, Restore, Clear, storage-event handling, and conflict
+handling do not:
 
 - create `cmp-*` or `fb-*` evidence;
-- change citation-coverage Audit;
-- change supplied-metadata Sources;
+- change citation-coverage Audit or supplied-metadata Sources;
 - change public schema `3c.3` or report/export behavior;
-- satisfy Preview or trigger Run; or
-- create or update a Project Record.
+- change provider selection or invoke a provider;
+- add an API operation, perform a network request, or satisfy Preview/trigger Run;
+- create or update a Project Record; or
+- log, export, or expose raw draft content.
 
 The only future path from restored candidates to evidence remains:
 
@@ -430,7 +733,8 @@ performs zero network requests.
 ## 13. Future implementation contract
 
 The candidate runtime slice is **Phase 5C-C1 — Manual Intake Saved Browser Draft
-MVP**. It remains unapproved and requires a separate explicit runtime decision.
+MVP**. Phase 5C-C1 remains unapproved runtime work. It requires a separate
+explicit runtime decision.
 
 ### Candidate in scope
 
@@ -503,43 +807,104 @@ overlap, or loss of controls/information.
 Real Chrome 200% verification remains conditional under `AGENTS.md`. The 640 px
 proxy is not proof that browser page zoom was set to 200%.
 
-## 16. Future test and browser plan
+## 16. Future C1 test and browser plan
 
-A separately approved C1 test plan must cover at least:
+The checks below are acceptance planning for a separately approved C1. C0.1 does
+not execute frontend/runtime tests or browser acceptance.
 
-- exact serializer/parser keys, strict types, unknown/missing keys, and denylist
-  exclusion;
-- every competitor/feedback field and all analyst notes;
-- UUID, stable draft ID, revisions, UTC timestamps, ID regexes, uniqueness, and
-  allocation sequences above retained suffixes;
-- malformed JSON, unsupported version, duplicate/wrong-kind IDs, invalid
-  timestamps, size-cap boundaries, oversized stored values, quota/security/
-  unavailable/unknown storage failures, and no partial recovery;
-- first Save consent/cancel/confirm, later Save update, failed-update preservation,
-  reload discovery, empty Restore, non-empty replacement cancel/confirm, and safe
-  summaries without raw content;
-- exclusion of filter, density/collapse, selection/action, dialog/focus/status,
-  batch, File/Blob, generated File, Custom, Preview/staleness, result/Review,
-  output/download, metadata-save, Project Records, and provider state;
-- Reset preserving the saved draft, handoff preserving the last explicit
-  revision, Clear preserving memory state, and stable focus behavior;
-- storage-event stale/conflict behavior, ordinary-save mismatch blocking, and
-  explicit Replace re-read;
-- multiple successful competitor and feedback batch submissions plus individual
-  Add actions that prove workspace totals may exceed the 25/50 per-batch totals;
-- no automatic Preview/Run, no new API operation/request, and unchanged Project
-  Records behavior;
-- keyboard/dialog/focus behavior and responsive 320/390/640 layouts;
-- clean browser console and zero draft network requests; and
-- synthetic, non-sensitive data inspection proving one exact key, strict v1
-  shape, expected byte cap, and absence of denylisted state.
+### Pure serializer/parser tests
+
+- exact top-level and candidate keys, unknown/missing-key rejection, strict types,
+  no coercion, array order, every candidate field, and all four note fields;
+- canonical lowercase UUID validation, canonical timestamps, the requirement
+  `updated_at >= created_at`, safe integers, revision overflow, safe candidate-ID
+  suffixes, cross-array duplicate IDs, wrong-kind IDs, and allocation sequences
+  above retained suffixes;
+- denylist exclusion, exact `524,288`-byte acceptance boundary, oversized read
+  and write rejection, and no partial recovery.
+
+### Consent tests
+
+- first page-session Save opens privacy confirmation; Cancel writes nothing and
+  returns focus; Confirm grants only transient page-session consent;
+- a failed write retains consent for that session, while reload/remount requires
+  it again;
+- Restore itself requires no consent, but the first later Save after Restore in a
+  new session does; and
+- valid/stale Replace can use one combined privacy/overwrite dialog, with no
+  second consent key.
+
+### State-machine tests
+
+- `storage_unavailable`, `absent`, `invalid_unavailable`, `valid_unloaded`,
+  `valid_loaded_current`, `valid_loaded_dirty`, and `stale_conflict`;
+- exact safe summaries, changed-versus-cleared wording, and no raw candidate or
+  stored-value text in errors/status.
+
+### Save tests
+
+- first-Save metadata, later Save preserving ID/created time, revision increment,
+  updated time, and dirty reset;
+- failed updates preserving the prior stored draft; re-read mismatch producing
+  zero write; and a missing key never silently becoming first Save.
+
+### Replace tests
+
+- valid-unloaded and stale-valid Replace, preserving the current stored ID and
+  created time while writing stored revision plus one;
+- confirm-time target movement abort, key-cleared explicit Save-as-new behavior,
+  safe-integer overflow, and zero partial write; and
+- invalid stored values cannot be overwritten before explicit Clear.
+
+### Clear tests
+
+- valid and invalid-value Clear, confirm-time target movement abort, failed remove
+  preservation, current-memory preservation, stable focus, and no new draft/UUID.
+
+### Dirty and lifecycle tests
+
+- competitor/feedback Add, remove, edit, both batch appends, review-state actions,
+  all notes, Reset, and allocation-sequence mutations mark dirty when applicable;
+- filter, density/collapse, selection/action target, dialogs, focus/status, batch
+  edits/errors, and mode switching do not mark dirty;
+- Restore and Save reset dirty; Handoff does not Save/increment/Clear or change
+  authority; unsaved handoff warning is accurate; Clear leaves non-empty memory
+  unsaved; mode switching preserves state; and App remount performs discovery
+  only.
+
+### Batch and global-limit tests
+
+- repeated competitor batches can exceed 25 total, repeated feedback batches can
+  exceed 50 total, and individual Add plus batches can exceed 75 combined;
+- no new global count cap exists, and serialized byte size is the only overall
+  persistence gate.
+
+### Network, API, and storage regression tests
+
+- draft actions generate zero fetch calls; FastAPI remains exactly nine
+  operations; and `frontend/src/api.ts`, Project Records list summaries/behavior,
+  Python manifest version `1`, run version `1`, and public schema `3c.3` remain
+  unchanged.
+
+### Accessibility and responsive acceptance
+
+- a semantic draft panel; labelled/described controls; privacy, Replace, and
+  Clear `alertdialog`s; full keyboard operation; Cancel focus return; restored
+  summary focus; stable Clear focus; polite statuses; assertive safe errors; and
+  no discovery focus;
+- 320, 390, and 640 CSS-pixel viewports with long URLs, notes, status/error/dialog
+  text, no page overflow, clipping, overlap, or control loss; and
+- clean console, zero draft network requests, synthetic non-sensitive storage
+  inspection, and exact real-Chrome-200% reporting under `AGENTS.md`.
 
 ## 17. Stop conditions
 
 Stop and request a new planning/approval decision if implementation would require:
 
-- multiple drafts or a named draft registry;
-- autosave or automatic restore;
+- changing the browser `localStorage` owner, adding IndexedDB, or adding a second
+  storage key;
+- multiple drafts, draft naming, or a named draft registry;
+- autosave, automatic restore, expiry, history, or export/import;
 - representative valid drafts above 512 KiB (`524,288` bytes);
 - `File`/`Blob` or generated File persistence;
 - cross-origin, cross-profile, cross-device, sync, or shared-team recovery;
@@ -555,10 +920,22 @@ Stop and request a new planning/approval decision if implementation would requir
 - a new global candidate cap; or
 - migration beyond reject-and-clear for unsupported versions.
 
+C0.1 does not generate a C1 implementation prompt. During this docs-only
+correction, stop rather than modifying runtime code, frontend tests, CSS,
+dependencies, configuration, any file outside the four approved Markdown files,
+or any tag, GitHub Release, or pull request. Any such need requires a separate
+explicit approval.
+
 ## 18. Decision
 
-Phase 5C-C0 decision:
-Approve a narrow browser-local implementation contract.
+Phase 5C-C0 selected the narrow browser-local future implementation contract.
+Phase 5C-C0.1 corrects that planning contract by fixing the conflict state
+machine, loaded authority, Save/Replace/Clear algorithms, page-session consent,
+saved-versus-unsaved lifecycle, strict UUID/timestamp/safe-integer rules,
+storage-event behavior, capacity semantics, and future acceptance plan.
 
-This planning decision changes no current runtime behavior or retention.
-Phase 5C-C1 remains unapproved runtime work.
+C0.1 is docs-only, planning-only, contract-correction-only, with no runtime,
+tests, or browser-storage write. It changes no current runtime, retention, API,
+public schema, provider, analyzer, evidence, Audit, Sources, Project Records,
+report/export, dependency, or configuration behavior. Phase 5C-C1 remains
+unapproved runtime work.

@@ -22,13 +22,15 @@ visible-card selection and confirmed review-state actions. Across C12, C13-C16,
 and A2-A4, candidate arrays, notes, IDs, review decisions, selection, and
 presentation state remain React-process-memory-only.
 
-Phase 5C-C0 later selects a future narrow browser-local contract: one versioned
+Phase 5C-C0 later selected a future narrow browser-local contract: one versioned
 `localStorage` draft per origin/profile, explicit Save/Restore/Clear, no autosave
-or automatic restore, no backend request, and no Project Records reuse. C0 is
-planning-only and changes no current runtime behavior. Phase 5C-C1 — Manual
-Intake Saved Browser Draft MVP remains unapproved runtime work. The broader B2
-candidate registry, durable review queue or backend queue, connectors, scoring,
-and accepted-evidence expansion remain unapproved.
+or automatic restore, no backend request, and no Project Records reuse. Phase
+5C-C0.1 corrects only its conflict/Replace metadata algorithm, page-session
+privacy-consent lifetime, and saved-versus-unsaved workspace lifecycle. Both C0
+and C0.1 are planning-only and change no current runtime behavior. Phase 5C-C1 —
+Manual Intake Saved Browser Draft MVP remains unapproved runtime work. The
+broader B2 candidate registry, durable review queue or backend queue, connectors,
+scoring, and accepted-evidence expansion remain unapproved.
 
 Phase 4C-B2 preserves the Phase 4C-B1 boundary: source candidates are not
 accepted evidence. Accepted evidence still means records that enter the current
@@ -241,11 +243,12 @@ Phase 4C-B2 does not implement or approve:
 
 At the close of Phase 4C-B2, the safest next step was a separate implementation-
 scope decision rather than immediate runtime work. Later decisions implemented
-the narrow volatile React mapping subset documented above. Phase 5C-C0 now
-selects a separate narrow future browser-local single-draft contract, but C0 is
-planning-only and Phase 5C-C1 remains unapproved runtime work.
+the narrow volatile React mapping subset documented above. Phase 5C-C0 selected
+a separate narrow future browser-local single-draft contract, and Phase 5C-C0.1
+corrects its conflict, consent, and saved/unsaved lifecycle details. Both remain
+planning-only, and Phase 5C-C1 remains unapproved runtime work.
 
-Neither the volatile-workbench approvals nor Phase 5C-C0 approve the broader
+Neither the volatile-workbench approvals nor Phase 5C-C0/C0.1 approve the broader
 candidate lifecycle, durable registry or backend queue, connectors, URL handling,
 scoring, backend/API work, Project Records reuse, accepted-evidence expansion, or
 export changes described as future possibilities in this plan. Each still
