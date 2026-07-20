@@ -23,8 +23,8 @@ Material v0.7 preparation implementation:
 Phase 5A-A4 test-only prerequisite:
 `fbb04010ceb7562cb2fc39b25b995da968ba001c` (`test: stabilize frontend full-suite timing`)
 
-Current pushed `main` after the Phase 5C-C0 implementation first push:
-`146b087e563903b1524876389e41f57074a8bebc` (`docs: plan Manual Intake browser draft recovery`)
+Current pushed `main` after the Phase 5C-C0.1 implementation first push:
+`5d70f8bb21b4d8081c66273f3145e52f10362e87` (`docs: correct Manual Intake draft conflict contract`)
 
 Last runtime implementation:
 `319bb7e9488d8c8a0c739c6e197f762b12720c3b` (Phase 5B-B3 — Structured Review
@@ -91,29 +91,38 @@ Phase 5C-C0 is complete, fast-forward merged, and first-pushed.
   operations and schema `3c.3` remain unchanged, and Phase 5C-C1 — Manual Intake
   Saved Browser Draft MVP remains unapproved runtime work.
 
-### Phase 5C-C0.1 — Manual Intake Draft Conflict and Consent Contract Correction current planning scope
+### Phase 5C-C0.1 — Manual Intake Draft Conflict and Consent Contract Correction pushed status
 
-Phase 5C-C0.1 is the current bounded `docs-only`, `planning-only`,
-`contract-correction-only`, no-runtime slice, prepared against verified GitHub
-pushed `main` at `54cb016644c0dd3bc760074bd276247443d39ff6`. It resolves three
-blocking C0 planning gaps before any runtime decision: the cross-tab conflict /
-Replace metadata algorithm, page-session privacy-consent lifetime, and
-saved-versus-unsaved workspace lifecycle.
+Phase 5C-C0.1 is complete, fast-forward merged, and first-pushed.
 
-- the C0 owner and persistence decisions remain unchanged: one versioned browser
-  `localStorage` draft per origin/profile at `gmi.manual-intake-draft`, explicit
-  Save/Restore/Clear, no autosave, no automatic restore, no backend request, no
-  Project Records reuse, and a `524,288`-byte complete serialized UTF-8 cap;
-- the correction specifies a testable browser-draft state model, loaded authority,
-  first/later Save, Replace, confirm-time re-reads, Clear concurrency, dirty and
-  unsaved status, Reset/Restore/Handoff behavior, strict UUID/timestamp/safe-
-  integer rules, storage-event behavior, page-session-only consent, and no global
-  candidate-count cap; and
-- this planning correction creates no browser-draft runtime or write, test, API,
-  schema, provider, analyzer, accepted-evidence, Audit, Sources, Project Records,
-  retention, report/export, dependency, configuration, tag, PR, or Release
-  behavior. FastAPI remains exactly nine operations, public schema `3c.3` remains
-  unchanged, and Phase 5C-C1 remains unapproved runtime work.
+- verified pushed baseline `54cb016644c0dd3bc760074bd276247443d39ff6`
+  advanced to implementation `5d70f8bb21b4d8081c66273f3145e52f10362e87`
+  (`docs: correct Manual Intake draft conflict contract`), with the baseline as
+  its sole parent; local `main`, local `origin/main`, the remote ref, and GitHub
+  read-back all resolved to the implementation after the first push;
+- the implementation changed exactly `PROJECT_HANDOFF.md`,
+  `docs/assisted_manual_source_intake_review_workbench_planning.md`,
+  `docs/history/milestone_history.md`, and
+  `docs/manual_intake_draft_persistence_recovery_planning.md`, with 566 insertions
+  and 158 deletions;
+- the docs-only/planning-only correction resolves the conflict/Replace metadata
+  algorithm, page-session consent, and saved-versus-unsaved lifecycle while
+  preserving the C0 browser-`localStorage` owner, one-draft cardinality, explicit
+  Save/Restore/Clear, no autosave/automatic restore, no backend/Project Records
+  reuse, and the `524,288`-byte complete serialized UTF-8 cap;
+- Markdown hierarchy, code fences, tables, relative links, duplicate headings,
+  required/stale wording, targeted searches, UTF-8 without BOM, LF, final-LF,
+  trailing-whitespace, complete-diff, and Git static checks passed. Ruff, mypy,
+  pytest, frontend typecheck/tests/build, browser acceptance, and real Chrome 200%
+  were intentionally omitted—not passed for this Markdown-only slice; and
+- no runtime, API, schema, provider, analyzer, evidence, Audit, Sources,
+  storage-runtime, retention, report/export, dependency, configuration, PR, tag,
+  or Release change occurred. FastAPI remains exactly nine operations, schema
+  `3c.3` and current-run `cmp-*` / `fb-*` accepted evidence remain unchanged,
+  current Manual Intake still has no browser-draft runtime, the peeled
+  `v0.7-intake-continuity` target remains
+  `708caad3a40cf64ba0ba70d930e79aa153af55f2`, and Phase 5C-C1 remains
+  unapproved runtime work.
 
 ### Phase 5B-B3 — Structured Review Local Navigation and Focus Continuity pushed status
 
@@ -1740,8 +1749,8 @@ and backend contracts.
 Phase 5C-C0 records the docs-only Manual Intake draft persistence and recovery
 planning decision. It selects a narrow future browser-local single-draft contract
 with explicit Save/Restore/Clear, no autosave, no automatic restore, no API or
-Project Records reuse, and no evidence change. Phase 5C-C0.1 is the current
-planning-only contract correction for conflict/Replace metadata, page-session
+Project Records reuse, and no evidence change. Phase 5C-C0.1 records the completed
+and first-pushed docs-only correction for conflict/Replace metadata, page-session
 privacy-consent lifetime, and saved-versus-unsaved workspace lifecycle. Current
 runtime still has no browser storage, and Phase 5C-C1 remains unapproved runtime
 work.
