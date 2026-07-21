@@ -160,18 +160,49 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
   });
 
   function renderFindCandidateFixture(): void {
+    const names = [
+      "Needle Candidate",
+      "Needle Deferred",
+      "Needle Excluded",
+      "Needle Approved",
+      "Other Candidate"
+    ];
+    const competitors = names.map((name, index) => ({
+      ...createCompetitorCandidate(`competitor-${index + 1}`),
+      name,
+      genre: "Action roguelike",
+      platforms: "PC\nNintendo Switch",
+      positioning: "Fast runs with clear choices",
+      differentiators: "Responsive combat\nRoute variety",
+      source_label: `${name} source`,
+      source_url: `https://example.com/${name.toLowerCase().replaceAll(" ", "-")}`,
+      source_type: "store page"
+    }));
+    const feedback = [
+      {
+        ...createFeedbackCandidate("feedback-1"),
+        source_label: "Needle blocker",
+        feedback: "Needle blocker feedback"
+      },
+      {
+        ...createFeedbackCandidate("feedback-2"),
+        source_label: "Needle feedback source",
+        feedback: "Needle feedback text"
+      }
+    ];
+    const result = createFirstManualIntakeDraft({
+      next_competitor_sequence: 6,
+      next_feedback_sequence: 3,
+      competitors,
+      feedback
+    }, {
+      randomUUID: () => "123e4567-e89b-42d3-a456-426614174001",
+      now: () => "2026-07-21T00:00:00.000Z"
+    });
+    if (!result.ok) throw new Error(`Find candidate fixture failed: ${result.code}`);
+    localStorage.setItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY, result.serialized);
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
-    submitCompetitorBatch([
-      competitorRow("Needle Candidate"),
-      competitorRow("Needle Deferred"),
-      competitorRow("Needle Excluded"),
-      competitorRow("Needle Approved"),
-      competitorRow("Other Candidate")
-    ]);
-    submitFeedbackBatch([
-      ["Needle blocker", "Needle blocker feedback"],
-      ["Needle feedback source", "Needle feedback text"]
-    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
   }
 
   function renderFindReviewFixture(): void {
@@ -228,9 +259,8 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
     fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
   }
 
-  it("combines normalized find with All while preserving collapsed card order and numbers", () => {
+  it("normalizes find and reports All-view totals across competitor and feedback candidates", () => {
     renderFindCandidateFixture();
-    fireEvent.click(screen.getByRole("button", { name: "Collapse visible competitor cards" }));
 
     fireEvent.change(findInput(), { target: { value: "  NEEDLE  " } });
     expect(filterSummary()).toHaveTextContent(
@@ -245,6 +275,23 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
     if (!competitorSection || !feedbackSection) throw new Error("Expected candidate sections");
     expect(within(competitorSection).getByText("4 of 5", { exact: true })).toBeInTheDocument();
     expect(within(feedbackSection).getByText("2 of 2", { exact: true })).toBeInTheDocument();
+    expect(screen.getByText("Competitor candidate 1", { selector: "legend" })).toBeInTheDocument();
+    expect(screen.getByText("Competitor candidate 4", { selector: "legend" })).toBeInTheDocument();
+    expect(screen.getByText("Feedback candidate 2", { selector: "legend" })).toBeInTheDocument();
+  });
+
+  it("preserves collapsed state, source order, and original card numbers while find is active", () => {
+    renderFindCandidateFixture();
+    fireEvent.click(screen.getByRole("button", { name: "Collapse visible competitor cards" }));
+
+    fireEvent.change(findInput(), { target: { value: "  NEEDLE  " } });
+    const competitorSection = screen.getByRole(
+      "heading", { name: "Competitor mapping candidates" }
+    ).closest("section") as HTMLElement | null;
+    const feedbackSection = screen.getByRole(
+      "heading", { name: "Player-feedback mapping candidates" }
+    ).closest("section") as HTMLElement | null;
+    if (!competitorSection || !feedbackSection) throw new Error("Expected candidate sections");
     expect([
       ...within(competitorSection).getAllByText(/^Competitor candidate \d+$/, { selector: "legend" }),
       ...within(feedbackSection).getAllByText(/^Feedback candidate \d+$/, { selector: "legend" })
@@ -260,9 +307,6 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
       .toHaveAttribute("aria-expanded", "false");
     expect(screen.getByRole("button", { name: "Expand competitor candidate 4" }))
       .toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByText("Competitor candidate 1", { selector: "legend" })).toBeInTheDocument();
-    expect(screen.getByText("Competitor candidate 4", { selector: "legend" })).toBeInTheDocument();
-    expect(screen.getByText("Feedback candidate 2", { selector: "legend" })).toBeInTheDocument();
   });
 
   it("keeps review-state badge totals based on the complete workspace while find is active", () => {
