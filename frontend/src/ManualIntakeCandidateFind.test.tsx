@@ -6,10 +6,15 @@ import {
   MANUAL_INTAKE_DRAFT_CONTRACT,
   MANUAL_INTAKE_DRAFT_STORAGE_KEY,
   MANUAL_INTAKE_DRAFT_VERSION,
+  createFirstManualIntakeDraft,
   parseManualIntakeDraft
 } from "./manualIntakeDraft";
 import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
-import type { ManualIntakeReviewState } from "./manualIntake";
+import {
+  createCompetitorCandidate,
+  createFeedbackCandidate,
+  type ManualIntakeReviewState
+} from "./manualIntake";
 
 const REVIEW_LABELS: Record<ManualIntakeReviewState, string> = {
   candidate: "Candidate",
@@ -154,7 +159,7 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
     expect(clear).toBeDisabled();
   });
 
-  it("combines find with every review view while preserving counts, order, and card numbers", () => {
+  function renderFindCandidateFixture(): void {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
     submitCompetitorBatch([
       competitorRow("Needle Candidate"),
@@ -163,38 +168,106 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
       competitorRow("Needle Approved"),
       competitorRow("Other Candidate")
     ]);
-    fireEvent.click(screen.getByRole("button", { name: "Collapse visible competitor cards" }));
-    chooseReviewState("Competitor candidate 2 review state", "deferred");
-    chooseReviewState("Competitor candidate 3 review state", "excluded");
-    chooseReviewState("Competitor candidate 4 review state", "approved_for_mapping");
+    submitFeedbackBatch([
+      ["Needle blocker", "Needle blocker feedback"],
+      ["Needle feedback source", "Needle feedback text"]
+    ]);
+  }
 
-    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
-    fireEvent.change(screen.getByLabelText("Feedback candidate 1 source label"), {
-      target: { value: "Needle blocker" }
+  function renderFindReviewFixture(): void {
+    const names = [
+      "Needle Candidate",
+      "Needle Deferred",
+      "Needle Excluded",
+      "Needle Approved",
+      "Other Candidate"
+    ];
+    const reviewStates: readonly ManualIntakeReviewState[] = [
+      "candidate",
+      "deferred",
+      "excluded",
+      "approved_for_mapping",
+      "candidate"
+    ];
+    const competitors = names.map((name, index) => ({
+      ...createCompetitorCandidate(`competitor-${index + 1}`),
+      review_state: reviewStates[index] ?? "candidate",
+      name,
+      genre: "Action roguelike",
+      platforms: "PC\nNintendo Switch",
+      positioning: "Fast runs with clear choices",
+      differentiators: "Responsive combat\nRoute variety",
+      source_label: `${name} source`,
+      source_url: `https://example.com/${name.toLowerCase().replaceAll(" ", "-")}`,
+      source_type: "store page"
+    }));
+    const feedback = [
+      {
+        ...createFeedbackCandidate("feedback-1"),
+        review_state: "approved_for_mapping" as const,
+        source_label: "Needle blocker"
+      },
+      {
+        ...createFeedbackCandidate("feedback-2"),
+        source_label: "Needle feedback source",
+        feedback: "Needle feedback text"
+      }
+    ];
+    const result = createFirstManualIntakeDraft({
+      next_competitor_sequence: 6,
+      next_feedback_sequence: 3,
+      competitors,
+      feedback
+    }, {
+      randomUUID: () => "123e4567-e89b-42d3-a456-426614174000",
+      now: () => "2026-07-21T00:00:00.000Z"
     });
-    chooseReviewState("Feedback candidate 1 review state", "approved_for_mapping");
-    submitFeedbackBatch([["Needle feedback source", "Needle feedback text"]]);
+    if (!result.ok) throw new Error(`Find review fixture failed: ${result.code}`);
+    localStorage.setItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY, result.serialized);
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
+  }
+
+  it("combines normalized find with All while preserving collapsed card order and numbers", () => {
+    renderFindCandidateFixture();
+    fireEvent.click(screen.getByRole("button", { name: "Collapse visible competitor cards" }));
 
     fireEvent.change(findInput(), { target: { value: "  NEEDLE  " } });
     expect(filterSummary()).toHaveTextContent(
       "Find active: 6 matched under All; 7 match the review filter; 7 candidates in the workspace."
     );
-    expect(screen.getByRole("heading", { name: "Competitor mapping candidates" }).parentElement)
-      .toHaveTextContent("4 of 5");
-    expect(screen.getByRole("heading", { name: "Player-feedback mapping candidates" }).parentElement)
-      .toHaveTextContent("2 of 2");
-    expect(screen.getAllByText(/^(Competitor|Feedback) candidate \d+$/, { selector: "legend" })
-      .map((element) => element.textContent)).toEqual([
-        "Competitor candidate 1",
-        "Competitor candidate 2",
-        "Competitor candidate 3",
-        "Competitor candidate 4",
-        "Feedback candidate 1",
-        "Feedback candidate 2"
-      ]);
+    const competitorSection = screen.getByRole(
+      "heading", { name: "Competitor mapping candidates" }
+    ).closest("section") as HTMLElement | null;
+    const feedbackSection = screen.getByRole(
+      "heading", { name: "Player-feedback mapping candidates" }
+    ).closest("section") as HTMLElement | null;
+    if (!competitorSection || !feedbackSection) throw new Error("Expected candidate sections");
+    expect(within(competitorSection).getByText("4 of 5", { exact: true })).toBeInTheDocument();
+    expect(within(feedbackSection).getByText("2 of 2", { exact: true })).toBeInTheDocument();
+    expect([
+      ...within(competitorSection).getAllByText(/^Competitor candidate \d+$/, { selector: "legend" }),
+      ...within(feedbackSection).getAllByText(/^Feedback candidate \d+$/, { selector: "legend" })
+    ].map((element) => element.textContent)).toEqual([
+      "Competitor candidate 1",
+      "Competitor candidate 2",
+      "Competitor candidate 3",
+      "Competitor candidate 4",
+      "Feedback candidate 1",
+      "Feedback candidate 2"
+    ]);
+    expect(screen.getByRole("button", { name: "Expand competitor candidate 1" }))
+      .toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Expand competitor candidate 4" }))
+      .toHaveAttribute("aria-expanded", "false");
     expect(screen.getByText("Competitor candidate 1", { selector: "legend" })).toBeInTheDocument();
     expect(screen.getByText("Competitor candidate 4", { selector: "legend" })).toBeInTheDocument();
     expect(screen.getByText("Feedback candidate 2", { selector: "legend" })).toBeInTheDocument();
+  });
+
+  it("keeps review-state badge totals based on the complete workspace while find is active", () => {
+    renderFindReviewFixture();
+    fireEvent.change(findInput(), { target: { value: "  NEEDLE  " } });
 
     for (const [name, count] of [
       ["All", "7"],
@@ -206,20 +279,54 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
     ] as const) {
       expect(within(filterButton(name)).getByText(count, { exact: true })).toBeInTheDocument();
     }
+  });
 
-    for (const [name, matched, reviewFiltered] of [
-      ["Candidate", 2, 3],
-      ["Approved for mapping", 2, 2],
-      ["Approved with blockers", 1, 1],
-      ["Deferred", 1, 1],
-      ["Excluded", 1, 1]
-    ] as const) {
-      fireEvent.click(filterButton(name));
-      expect(filterSummary()).toHaveTextContent(
-        `Find active: ${matched} matched under ${name}; ${reviewFiltered} match the review filter; 7 candidates in the workspace.`
-      );
-    }
+  it("combines find with Candidate and approval review views", () => {
+    renderFindReviewFixture();
+    fireEvent.change(findInput(), { target: { value: "  NEEDLE  " } });
+
+    fireEvent.click(filterButton("Candidate"));
+    expect(filterSummary()).toHaveTextContent(
+      "Find active: 2 matched under Candidate; 3 match the review filter; 7 candidates in the workspace."
+    );
+    expect(screen.getByText("Competitor candidate 1", { selector: "legend" })).toBeInTheDocument();
+    expect(screen.getByText("Feedback candidate 2", { selector: "legend" })).toBeInTheDocument();
+    expect(screen.queryByText("Competitor candidate 5", { selector: "legend" }))
+      .not.toBeInTheDocument();
+
+    fireEvent.click(filterButton("Approved for mapping"));
+    expect(filterSummary()).toHaveTextContent(
+      "Find active: 2 matched under Approved for mapping; 2 match the review filter; 7 candidates in the workspace."
+    );
+    expect(screen.getByText("Competitor candidate 4", { selector: "legend" })).toBeInTheDocument();
+    expect(screen.getByText("Feedback candidate 1", { selector: "legend" })).toBeInTheDocument();
+
+    fireEvent.click(filterButton("Approved with blockers"));
+    expect(filterSummary()).toHaveTextContent(
+      "Find active: 1 matched under Approved with blockers; 1 match the review filter; 7 candidates in the workspace."
+    );
+    expect(screen.getByText("Feedback candidate 1", { selector: "legend" })).toBeInTheDocument();
+    expect(screen.queryByText("Competitor candidate 4", { selector: "legend" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("combines find with Deferred and Excluded while preserving original card numbers", () => {
+    renderFindReviewFixture();
+    fireEvent.change(findInput(), { target: { value: "  NEEDLE  " } });
+
+    fireEvent.click(filterButton("Deferred"));
+    expect(filterSummary()).toHaveTextContent(
+      "Find active: 1 matched under Deferred; 1 match the review filter; 7 candidates in the workspace."
+    );
+    expect(screen.getByText("Competitor candidate 2", { selector: "legend" })).toBeInTheDocument();
+
+    fireEvent.click(filterButton("Excluded"));
+    expect(filterSummary()).toHaveTextContent(
+      "Find active: 1 matched under Excluded; 1 match the review filter; 7 candidates in the workspace."
+    );
     expect(screen.getByText("Competitor candidate 3", { selector: "legend" })).toBeInTheDocument();
+    expect(screen.queryByText("Competitor candidate 1", { selector: "legend" }))
+      .not.toBeInTheDocument();
   });
 
   it("clears selection only when normalized find changes and keeps collapse state across hide/show", async () => {
