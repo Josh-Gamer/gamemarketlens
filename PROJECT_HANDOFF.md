@@ -134,6 +134,57 @@ Phase 5A-A6 is complete, fast-forward merged, and first-pushed. It is a
   `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
   resolved from GitHub in the next session rather than recorded recursively here.
 
+### Test-only prerequisite — Manual Intake Candidate Find Test Decomposition pushed status
+
+The test-only prerequisite is complete, fast-forward merged into `main`, and
+first-pushed.
+
+- verified pushed baseline `ed5d5b5b439ff851ce1403f40f761277a47b541f`
+  advanced to implementation `182d6c27ca8d4a266e184828be9eb59f1b881e2a`
+  (`test: decompose Manual Intake candidate find coverage`), with the baseline
+  as its sole parent and no merge commit;
+- the implementation changed exactly
+  `frontend/src/ManualIntakeCandidateFind.test.tsx`, with 144 insertions and 37
+  deletions. It split the former 33–36-second combined scenario into four
+  independent All/collapse, complete-workspace badge-total, Candidate/approval,
+  and Deferred/Excluded coverage units; the slowest isolated run was 9.014
+  seconds;
+- on the exact branch tree, all four new tests passed independently three times,
+  the 12-test Candidate Find file passed three times, the four-file / 162-test
+  adjacent suite passed twice, and the 16-file / 341-test full frontend suite
+  passed twice. Frontend typecheck and the 586-module build, Ruff format/check,
+  mypy over 37 source files, 318 pytest tests, and static checks also passed;
+- after the fast-forward merge, the 12/12 Candidate Find file, four-file /
+  162-test adjacent suite, 16-file / 341-test full frontend suite, 586-module
+  build, Ruff format/check, mypy over 37 source files, 318/318 pytest tests, and
+  final static checks passed once without retry, timeout, RPC, `onTaskUpdate`, or
+  unhandled-error failure;
+- runtime and Candidate behavior, exactly nine API operations, schema `3c.3`,
+  storage/retention, mock-default and optional OpenAI competitor-summary-only
+  provider behavior, analyzers, accepted evidence, dependencies, and
+  configuration remain unchanged. The Vitest manifest, lockfile, and config are
+  unchanged;
+- the dirty `codex/phase-5a-a7-manual-intake-file-import` worktree remained
+  branch-local and uncommitted at `ed5d5b5b439ff851ce1403f40f761277a47b541f`.
+  Its six protected SHA-256 values remained unchanged:
+  - `frontend/src/CustomAnalysis.test.tsx`:
+    `e6d7af3e9a52a2aff136b08ce39a5f5b8846741b411e0afa560faa66afd54040`;
+  - `frontend/src/ManualIntakeWorkspace.test.tsx`:
+    `795dcb7b60abb14c87d5a6b42405ab58f9205ecf19aa746eac4742c94bac0818`;
+  - `frontend/src/ManualIntakeWorkspace.tsx`:
+    `3f3fcca21e65e434b5ca7e7970fe44a4aee745cf73c38bbed7d71290a0360d54`;
+  - `frontend/src/styles/manual-intake-workspace.module.css`:
+    `2b3190b0b28b8a1a6f5db418d9b6e90692f967903a93afe0289427145a11bd06`;
+  - `frontend/src/manualIntakeFileImport.test.ts`:
+    `db693e181ff3fc6c987b7bf0b7de565002142f9a85887fc3c300ebfd9ef5e97a`;
+  - `frontend/src/manualIntakeFileImport.ts`:
+    `62d7ab26a1d68f219ceca3170c36c7845fbcb2d9d494cc93a4bf758c1975725d`;
+- Phase 5A-A7 remains explicitly approved, branch-local, and uncommitted. Its
+  next action is to safely fast-forward to the new pushed `main` and then resume
+  its own verification; this prerequisite did not modify or test the A7 worktree;
+  and
+- no pull request, tag, or GitHub Release action occurred.
+
 ### Current v0.7 Release authority
 
 Current v0.7 Release authority was established through direct GitHub and
