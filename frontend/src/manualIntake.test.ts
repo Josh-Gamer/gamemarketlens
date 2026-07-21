@@ -9,12 +9,15 @@ import {
   buildManualIntakeFiles,
   competitorCandidateIsComplete,
   competitorCandidateMatchesFilter,
+  competitorCandidateMatchesFind,
   createCompetitorCandidate,
   createCompetitorCandidateFromBatchRecord,
   createFeedbackCandidate,
   feedbackCandidateIsComplete,
   feedbackCandidateMatchesFilter,
+  feedbackCandidateMatchesFind,
   manualIntakeFilterCounts,
+  normalizeManualIntakeFindQuery,
   manualIntakeReadiness,
   missingCompetitorMappingFields,
   missingFeedbackMappingFields,
@@ -403,6 +406,105 @@ function feedback(
     decision_reason: "PRIVATE_FEEDBACK_REASON"
   };
 }
+
+describe("Manual Intake bounded candidate find", () => {
+  it("normalizes only the query and treats empty or whitespace-only values as inactive", () => {
+    expect(normalizeManualIntakeFindQuery("")).toBe("");
+    expect(normalizeManualIntakeFindQuery("   ")).toBe("");
+    expect(normalizeManualIntakeFindQuery("  MiXeD Case  ")).toBe("mixed case");
+    expect(normalizeManualIntakeFindQuery("  航迹 ÉLITE  ")).toBe("航迹 élite");
+    expect(competitorCandidateMatchesFind(competitor("c-empty"), "   ")).toBe(true);
+    expect(feedbackCandidateMatchesFind(feedback("f-empty"), "")).toBe(true);
+  });
+
+  it("matches only the four approved competitor fields with deterministic substrings", () => {
+    const candidate = {
+      ...competitor("competitor-card-27", "deferred"),
+      name: "Aurora Blade",
+      genre: "GENRE_ONLY",
+      platforms: "PLATFORM_ONLY",
+      positioning: "POSITIONING_ONLY",
+      differentiators: "DIFFERENTIATOR_ONLY",
+      source_label: "Research Ledger",
+      source_url: "https://example.com/KNOWN-PATH",
+      source_type: "Store Page",
+      provenance_note: "PROVENANCE_ONLY",
+      boundary_reuse_note: "BOUNDARY_ONLY",
+      review_note: "ANALYST_NOTE_ONLY",
+      decision_reason: "DECISION_ONLY"
+    };
+    const before = JSON.stringify(candidate);
+
+    for (const query of ["  AURORA  ", "ledger", "known-path", "store pa"]) {
+      expect(competitorCandidateMatchesFind(candidate, query)).toBe(true);
+    }
+    for (const query of [
+      "GENRE_ONLY",
+      "PLATFORM_ONLY",
+      "POSITIONING_ONLY",
+      "DIFFERENTIATOR_ONLY",
+      "PROVENANCE_ONLY",
+      "BOUNDARY_ONLY",
+      "ANALYST_NOTE_ONLY",
+      "DECISION_ONLY",
+      "approved_for_mapping",
+      "competitor-card-27"
+    ]) {
+      expect(competitorCandidateMatchesFind(candidate, query)).toBe(false);
+    }
+    expect(JSON.stringify(candidate)).toBe(before);
+  });
+
+  it("matches only the four approved feedback fields and keeps Unicode text intact", () => {
+    const candidate = {
+      ...feedback("feedback-card-14", "excluded"),
+      source_label: "航迹 Player Notes",
+      source_url: "https://example.com/FEEDBACK-PATH",
+      source_type: "Community Post",
+      feedback: "ÉLITE combat feels readable.",
+      provenance_note: "FEEDBACK_PROVENANCE_ONLY",
+      boundary_reuse_note: "FEEDBACK_BOUNDARY_ONLY",
+      review_note: "FEEDBACK_ANALYST_ONLY",
+      decision_reason: "FEEDBACK_DECISION_ONLY"
+    };
+    const before = JSON.stringify(candidate);
+
+    for (const query of ["航迹", "feedback-path", "COMMUNITY", "  élite combat  "]) {
+      expect(feedbackCandidateMatchesFind(candidate, query)).toBe(true);
+    }
+    for (const query of [
+      "FEEDBACK_PROVENANCE_ONLY",
+      "FEEDBACK_BOUNDARY_ONLY",
+      "FEEDBACK_ANALYST_ONLY",
+      "FEEDBACK_DECISION_ONLY",
+      "excluded",
+      "feedback-card-14",
+      "missing value"
+    ]) {
+      expect(feedbackCandidateMatchesFind(candidate, query)).toBe(false);
+    }
+    expect(JSON.stringify(candidate)).toBe(before);
+  });
+
+  it("matches duplicate candidates independently without network or storage side effects", () => {
+    const fetchMock = vi.fn();
+    const indexedOpen = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("indexedDB", { open: indexedOpen });
+    const storageGet = vi.spyOn(Storage.prototype, "getItem");
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    const first = { ...competitor("duplicate-1"), name: "Shared Needle" };
+    const second = { ...competitor("duplicate-2"), name: "Shared Needle" };
+
+    expect([first, second].map((candidate) =>
+      competitorCandidateMatchesFind(candidate, "needle")
+    )).toEqual([true, true]);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(storageGet).not.toHaveBeenCalled();
+    expect(storageSet).not.toHaveBeenCalled();
+    expect(indexedOpen).not.toHaveBeenCalled();
+  });
+});
 
 describe("Manual Intake candidate filtering", () => {
   it("exposes the exact shared filter options without adding a review state", () => {

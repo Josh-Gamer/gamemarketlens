@@ -455,6 +455,42 @@ export function missingFeedbackMappingFields(
   return fields.filter(([, value]) => value.trim() === "").map(([label]) => label);
 }
 
+export function normalizeManualIntakeFindQuery(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+function matchesNormalizedCandidateFields(fields: readonly string[], query: string): boolean {
+  const normalizedQuery = normalizeManualIntakeFindQuery(query);
+  if (normalizedQuery === "") return true;
+  return fields.some((field) =>
+    normalizeManualIntakeFindQuery(field).includes(normalizedQuery)
+  );
+}
+
+export function competitorCandidateMatchesFind(
+  candidate: CompetitorMappingCandidate,
+  query: string
+): boolean {
+  return matchesNormalizedCandidateFields([
+    candidate.name,
+    candidate.source_label,
+    candidate.source_url,
+    candidate.source_type
+  ], query);
+}
+
+export function feedbackCandidateMatchesFind(
+  candidate: FeedbackMappingCandidate,
+  query: string
+): boolean {
+  return matchesNormalizedCandidateFields([
+    candidate.source_label,
+    candidate.source_url,
+    candidate.source_type,
+    candidate.feedback
+  ], query);
+}
+
 export function competitorCandidateMatchesFilter(
   candidate: CompetitorMappingCandidate,
   filter: ManualIntakeCandidateFilter

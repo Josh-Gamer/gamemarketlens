@@ -163,8 +163,22 @@ and returns replacement arrays only for one confirmed atomic state transition.
 Non-selected entries, fields, notes, IDs, order, collapse state, and handoff
 remain unchanged. Candidate creation under a non-candidate view leaves the filter
 unchanged and announces that the new rows are hidden. Candidate, Deferred, and
-Excluded rows do not block handoff. Phase 5C-C1 adds a pure strict parser/
-serializer plus minimal read/write/remove wrapper for exactly one versioned
+Excluded rows do not block handoff.
+
+Phase 5A-A5 adds raw controlled find state plus pure normalization and candidate-
+matching helpers. Competitors match only name and source label/URL/type; feedback
+matches only source label/URL/type and feedback text. The visible derivation is
+active review filter AND trimmed case-insensitive substring match, retaining
+original indexes and array authority. A normalized query change clears visible-
+only selection without changing review state. Searchable-field edits that remove
+an active card recover focus to the stable summary; Add/batch announcements
+classify filter-only, find-only, or combined hiding. The query is process-memory
+presentation state: Save, Replace, Clear, mode switches, and handoff preserve it;
+successful Restore and Reset clear it. It never enters draft dirty calculation,
+storage, network, readiness, blocker, serialization, or handoff authority.
+
+Phase 5C-C1 adds a pure strict parser/serializer plus minimal read/write/remove
+wrapper for exactly one versioned
 `localStorage` value at `gmi.manual-intake-draft`, capped at 524,288 UTF-8 bytes.
 `ManualIntakeWorkspace` remains the current-memory candidate authority; storage
 holds only the validated saved revision. Discovery never restores or focuses,

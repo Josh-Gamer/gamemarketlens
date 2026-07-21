@@ -29,12 +29,15 @@ import {
   MANUAL_INTAKE_FILTER_OPTIONS,
   buildManualIntakeFiles,
   competitorCandidateMatchesFilter,
+  competitorCandidateMatchesFind,
   createCompetitorCandidate,
   createCompetitorCandidateFromBatchRecord,
   createFeedbackCandidate,
   feedbackCandidateMatchesFilter,
+  feedbackCandidateMatchesFind,
   manualIntakeFilterCounts,
   manualIntakeReadiness,
+  normalizeManualIntakeFindQuery,
   parseCompetitorBatch,
   parseFeedbackBatch,
   planSelectedReviewAction,
@@ -212,6 +215,7 @@ export function ManualIntakeWorkspace({
   const [selectedReviewFocusTarget, setSelectedReviewFocusTarget] =
     useState<"blockers" | "status" | null>(null);
   const [activeFilter, setActiveFilter] = useState<ManualIntakeCandidateFilter>("all");
+  const [findQuery, setFindQuery] = useState("");
   const [filterActionMessage, setFilterActionMessage] = useState("");
   const [filterFocusRequest, setFilterFocusRequest] = useState(0);
   const [statusMessage, setStatusMessage] = useState("No approved mappings have been prepared.");
@@ -231,11 +235,13 @@ export function ManualIntakeWorkspace({
   const nextFeedbackId = useRef(0);
   const competitorBatchErrorSummary = useRef<HTMLDivElement>(null);
   const batchErrorSummary = useRef<HTMLDivElement>(null);
+  const findInputRef = useRef<HTMLInputElement>(null);
   const filterSummaryRef = useRef<HTMLParagraphElement>(null);
   const selectedReviewApplyRef = useRef<HTMLButtonElement>(null);
   const selectedReviewBlockerRef = useRef<HTMLDivElement>(null);
   const selectedReviewStatusRef = useRef<HTMLParagraphElement>(null);
   const readiness = useMemo(() => manualIntakeReadiness(competitors, feedback), [competitors, feedback]);
+  const normalizedFindQuery = useMemo(() => normalizeManualIntakeFindQuery(findQuery), [findQuery]);
   const selectedCounts = useMemo(() => {
     const selectedCompetitorCount = competitors.reduce(
       (count, candidate) => count + Number(selectedCandidateIds.has(candidate.id)), 0
@@ -253,20 +259,38 @@ export function ManualIntakeWorkspace({
     () => manualIntakeFilterCounts(competitors, feedback),
     [competitors, feedback]
   );
-  const visibleCompetitors = useMemo(
+  const filterMatchedCompetitors = useMemo(
     () => competitors
       .map((candidate, index) => ({ candidate, index }))
       .filter(({ candidate }) => competitorCandidateMatchesFilter(candidate, activeFilter)),
     [activeFilter, competitors]
   );
-  const visibleFeedback = useMemo(
+  const filterMatchedFeedback = useMemo(
     () => feedback
       .map((candidate, index) => ({ candidate, index }))
       .filter(({ candidate }) => feedbackCandidateMatchesFilter(candidate, activeFilter)),
     [activeFilter, feedback]
   );
+  const visibleCompetitors = useMemo(
+    () => filterMatchedCompetitors.filter(({ candidate }) =>
+      competitorCandidateMatchesFind(candidate, normalizedFindQuery)
+    ),
+    [filterMatchedCompetitors, normalizedFindQuery]
+  );
+  const visibleFeedback = useMemo(
+    () => filterMatchedFeedback.filter(({ candidate }) =>
+      feedbackCandidateMatchesFind(candidate, normalizedFindQuery)
+    ),
+    [filterMatchedFeedback, normalizedFindQuery]
+  );
   const activeFilterLabel = candidateFilterLabel(activeFilter);
-  const filterSummary = `Showing ${filterCounts[activeFilter]} of ${filterCounts.all} candidates: ${activeFilterLabel}.`;
+  const reviewFilteredCandidateCount = filterMatchedCompetitors.length + filterMatchedFeedback.length;
+  const visibleCandidateCount = visibleCompetitors.length + visibleFeedback.length;
+  const filterSummary = normalizedFindQuery === ""
+    ? `Showing ${filterCounts[activeFilter]} of ${filterCounts.all} candidates: ${activeFilterLabel}.`
+    : `Find active: ${visibleCandidateCount} matched under ${activeFilterLabel}; ` +
+      `${reviewFilteredCandidateCount} match the review filter; ` +
+      `${filterCounts.all} candidates in the workspace.`;
 
   useEffect(() => {
     const storage = browserManualIntakeDraftStorage();
@@ -392,15 +416,81 @@ export function ManualIntakeWorkspace({
     setFilterFocusRequest((current) => current + 1);
   }
 
+  function changeFindQuery(value: string): void {
+    const nextNormalizedQuery = normalizeManualIntakeFindQuery(value);
+    setFindQuery(value);
+    setFilterActionMessage("");
+    if (nextNormalizedQuery !== normalizedFindQuery && selectedCandidateIds.size > 0) {
+      setSelectedCandidateIds(new Set<string>());
+      setSelectedReviewBlockers([]);
+      setSelectedReviewStatus(
+        "Selection cleared because the candidate find changed. No review states were changed."
+      );
+    }
+  }
+
+  function clearFind(): void {
+    changeFindQuery("");
+    queueMicrotask(() => findInputRef.current?.focus());
+  }
+
   function announceHiddenCandidates(
     candidateType: "competitor" | "feedback",
-    count: number
+    count: number,
+    hiddenByFilter: number,
+    hiddenByFind: number,
+    hiddenByBoth: number,
+    visible: number
   ): void {
     const candidateNoun = `${candidateType} candidate${count === 1 ? "" : "s"}`;
     const rowNoun = `row${count === 1 ? "" : "s"}`;
-    announceFilterAction(
-      `Created ${count} ${candidateNoun}. The current ${activeFilterLabel} filter hides the new Candidate ${rowNoun}.`
-    );
+    let message = `Created ${count} ${candidateNoun}.`;
+    if (hiddenByFilter === count) {
+      message += ` The current ${activeFilterLabel} filter hides the new Candidate ${rowNoun}.`;
+    } else if (hiddenByFind === count) {
+      message += ` The active find hides the new Candidate ${rowNoun}.`;
+    } else if (hiddenByBoth === count) {
+      message += ` The current ${activeFilterLabel} filter and active find both hide the new Candidate ${rowNoun}.`;
+    } else {
+      const details = [
+        visible > 0 ? `${visible} visible` : "",
+        hiddenByFilter > 0 ? `${hiddenByFilter} hidden by the ${activeFilterLabel} filter` : "",
+        hiddenByFind > 0 ? `${hiddenByFind} hidden by the active find` : "",
+        hiddenByBoth > 0 ? `${hiddenByBoth} hidden by both` : ""
+      ].filter(Boolean).join("; ");
+      message += ` New Candidate rows: ${details}.`;
+    }
+    if (visible === 0) announceFilterAction(message);
+    else setFilterActionMessage(message);
+  }
+
+  function createdCandidateVisibility<T extends { id: string }>(
+    candidates: T[],
+    matchesFilter: (candidate: T) => boolean,
+    matchesFind: (candidate: T) => boolean
+  ): {
+    visible: number;
+    hiddenByFilter: number;
+    hiddenByFind: number;
+    hiddenByBoth: number;
+    firstVisibleId: string | null;
+  } {
+    let visible = 0;
+    let hiddenByFilter = 0;
+    let hiddenByFind = 0;
+    let hiddenByBoth = 0;
+    let firstVisibleId: string | null = null;
+    for (const candidate of candidates) {
+      const filterMatch = matchesFilter(candidate);
+      const findMatch = matchesFind(candidate);
+      if (filterMatch && findMatch) {
+        visible += 1;
+        firstVisibleId ??= candidate.id;
+      } else if (!filterMatch && !findMatch) hiddenByBoth += 1;
+      else if (!filterMatch) hiddenByFilter += 1;
+      else hiddenByFind += 1;
+    }
+    return { visible, hiddenByFilter, hiddenByFind, hiddenByBoth, firstVisibleId };
   }
 
   function setCandidatesCollapsed(ids: string[], collapsed: boolean): void {
@@ -560,11 +650,14 @@ export function ManualIntakeWorkspace({
     setCandidatesCollapsed([candidate.id], false);
     setCompetitors((current) => [...current, candidate]);
     setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
-    if (competitorCandidateMatchesFilter(candidate, activeFilter)) {
-      setFilterActionMessage("");
-    } else {
-      announceHiddenCandidates("competitor", 1);
-    }
+    const visibility = createdCandidateVisibility(
+      [candidate],
+      (item) => competitorCandidateMatchesFilter(item, activeFilter),
+      (item) => competitorCandidateMatchesFind(item, normalizedFindQuery)
+    );
+    if (visibility.visible === 1) setFilterActionMessage("");
+    else announceHiddenCandidates("competitor", 1,
+      visibility.hiddenByFilter, visibility.hiddenByFind, visibility.hiddenByBoth, 0);
   }
 
   function addFeedbackCandidate(): void {
@@ -578,11 +671,14 @@ export function ManualIntakeWorkspace({
     setCandidatesCollapsed([candidate.id], false);
     setFeedback((current) => [...current, candidate]);
     setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
-    if (feedbackCandidateMatchesFilter(candidate, activeFilter)) {
-      setFilterActionMessage("");
-    } else {
-      announceHiddenCandidates("feedback", 1);
-    }
+    const visibility = createdCandidateVisibility(
+      [candidate],
+      (item) => feedbackCandidateMatchesFilter(item, activeFilter),
+      (item) => feedbackCandidateMatchesFind(item, normalizedFindQuery)
+    );
+    if (visibility.visible === 1) setFilterActionMessage("");
+    else announceHiddenCandidates("feedback", 1,
+      visibility.hiddenByFilter, visibility.hiddenByFind, visibility.hiddenByBoth, 0);
   }
 
   function createCompetitorBatchCandidates(): void {
@@ -620,13 +716,21 @@ export function ManualIntakeWorkspace({
       `Created ${candidates.length} competitor candidate${candidates.length === 1 ? "" : "s"}.`
     );
     setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
-    if (competitorCandidateMatchesFilter(candidates[0], activeFilter)) {
-      setFilterActionMessage("");
-      setCompetitorBatchFocusTarget(candidates[0].id);
-    } else {
-      setCompetitorBatchFocusTarget(null);
-      announceHiddenCandidates("competitor", candidates.length);
-    }
+    const visibility = createdCandidateVisibility(
+      candidates,
+      (candidate) => competitorCandidateMatchesFilter(candidate, activeFilter),
+      (candidate) => competitorCandidateMatchesFind(candidate, normalizedFindQuery)
+    );
+    setCompetitorBatchFocusTarget(visibility.firstVisibleId);
+    if (visibility.visible === candidates.length) setFilterActionMessage("");
+    else announceHiddenCandidates(
+      "competitor",
+      candidates.length,
+      visibility.hiddenByFilter,
+      visibility.hiddenByFind,
+      visibility.hiddenByBoth,
+      visibility.visible
+    );
   }
 
   function createFeedbackBatchCandidates(): void {
@@ -661,13 +765,21 @@ export function ManualIntakeWorkspace({
     setBatchErrors([]);
     setBatchStatusMessage(`Created ${candidates.length} feedback candidate${candidates.length === 1 ? "" : "s"}.`);
     setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
-    if (feedbackCandidateMatchesFilter(candidates[0], activeFilter)) {
-      setFilterActionMessage("");
-      setBatchFocusTarget(candidates[0].id);
-    } else {
-      setBatchFocusTarget(null);
-      announceHiddenCandidates("feedback", candidates.length);
-    }
+    const visibility = createdCandidateVisibility(
+      candidates,
+      (candidate) => feedbackCandidateMatchesFilter(candidate, activeFilter),
+      (candidate) => feedbackCandidateMatchesFind(candidate, normalizedFindQuery)
+    );
+    setBatchFocusTarget(visibility.firstVisibleId);
+    if (visibility.visible === candidates.length) setFilterActionMessage("");
+    else announceHiddenCandidates(
+      "feedback",
+      candidates.length,
+      visibility.hiddenByFilter,
+      visibility.hiddenByFind,
+      visibility.hiddenByBoth,
+      visibility.visible
+    );
   }
 
   function updateCompetitor(id: string, update: Partial<CompetitorMappingCandidate>): void {
@@ -675,25 +787,34 @@ export function ManualIntakeWorkspace({
     const candidate = competitors[candidateIndex];
     if (!candidate) return;
     const nextCandidate = { ...candidate, ...update };
-    const leavesFilter =
-      competitorCandidateMatchesFilter(candidate, activeFilter) &&
+    const currentlyMatchesFilter = competitorCandidateMatchesFilter(candidate, activeFilter);
+    const currentlyMatchesFind = competitorCandidateMatchesFind(candidate, normalizedFindQuery);
+    const leavesFilter = currentlyMatchesFilter && currentlyMatchesFind &&
       !competitorCandidateMatchesFilter(nextCandidate, activeFilter);
+    const leavesFind = normalizedFindQuery !== "" && currentlyMatchesFilter && currentlyMatchesFind &&
+      !competitorCandidateMatchesFind(nextCandidate, normalizedFindQuery);
     setCompetitors((current) =>
       current.map((item) => item.id === id ? nextCandidate : item)
     );
     setSelectedReviewBlockers([]);
     setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
-    if (leavesFilter) {
+    if (leavesFilter || leavesFind) {
       const wasSelected = selectedCandidateIds.has(id);
       removeCandidateSelection(id);
+      const departure = leavesFilter && leavesFind
+        ? "the current filter and find"
+        : leavesFilter ? "the current filter" : "the current find";
       if (wasSelected) {
         setSelectedReviewStatus(
-          `Selection updated because Competitor candidate ${candidateIndex + 1} left the current filter.`
+          `Selection updated because Competitor candidate ${candidateIndex + 1} left ${departure}.`
         );
       }
-      announceFilterAction(
-        `Competitor candidate ${candidateIndex + 1} no longer matches the ${activeFilterLabel} filter.`
-      );
+      const message = leavesFilter && leavesFind
+        ? `Competitor candidate ${candidateIndex + 1} no longer matches the ${activeFilterLabel} filter or the current find.`
+        : leavesFilter
+          ? `Competitor candidate ${candidateIndex + 1} no longer matches the ${activeFilterLabel} filter.`
+          : `Competitor candidate ${candidateIndex + 1} no longer matches the current find.`;
+      announceFilterAction(message);
     }
   }
 
@@ -702,25 +823,34 @@ export function ManualIntakeWorkspace({
     const candidate = feedback[candidateIndex];
     if (!candidate) return;
     const nextCandidate = { ...candidate, ...update };
-    const leavesFilter =
-      feedbackCandidateMatchesFilter(candidate, activeFilter) &&
+    const currentlyMatchesFilter = feedbackCandidateMatchesFilter(candidate, activeFilter);
+    const currentlyMatchesFind = feedbackCandidateMatchesFind(candidate, normalizedFindQuery);
+    const leavesFilter = currentlyMatchesFilter && currentlyMatchesFind &&
       !feedbackCandidateMatchesFilter(nextCandidate, activeFilter);
+    const leavesFind = normalizedFindQuery !== "" && currentlyMatchesFilter && currentlyMatchesFind &&
+      !feedbackCandidateMatchesFind(nextCandidate, normalizedFindQuery);
     setFeedback((current) =>
       current.map((item) => item.id === id ? nextCandidate : item)
     );
     setSelectedReviewBlockers([]);
     setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
-    if (leavesFilter) {
+    if (leavesFilter || leavesFind) {
       const wasSelected = selectedCandidateIds.has(id);
       removeCandidateSelection(id);
+      const departure = leavesFilter && leavesFind
+        ? "the current filter and find"
+        : leavesFilter ? "the current filter" : "the current find";
       if (wasSelected) {
         setSelectedReviewStatus(
-          `Selection updated because Feedback candidate ${candidateIndex + 1} left the current filter.`
+          `Selection updated because Feedback candidate ${candidateIndex + 1} left ${departure}.`
         );
       }
-      announceFilterAction(
-        `Feedback candidate ${candidateIndex + 1} no longer matches the ${activeFilterLabel} filter.`
-      );
+      const message = leavesFilter && leavesFind
+        ? `Feedback candidate ${candidateIndex + 1} no longer matches the ${activeFilterLabel} filter or the current find.`
+        : leavesFilter
+          ? `Feedback candidate ${candidateIndex + 1} no longer matches the ${activeFilterLabel} filter.`
+          : `Feedback candidate ${candidateIndex + 1} no longer matches the current find.`;
+      announceFilterAction(message);
     }
   }
 
@@ -929,6 +1059,7 @@ export function ManualIntakeWorkspace({
     setSelectedReviewStatus("No selected review action has been applied.");
     setSelectedReviewFocusTarget(null);
     setActiveFilter("all");
+    setFindQuery("");
     setFilterActionMessage("");
     setFilterFocusRequest(0);
     setCompetitorBatchText("");
@@ -1216,7 +1347,7 @@ export function ManualIntakeWorkspace({
     setSelectedReviewBlockers([]);
     setSelectedReviewStatus("Manual Intake selection and selected review action state were reset.");
     setSelectedReviewFocusTarget(null);
-    setActiveFilter("all"); setFilterActionMessage(""); setFilterFocusRequest(0);
+    setActiveFilter("all"); setFindQuery(""); setFilterActionMessage(""); setFilterFocusRequest(0);
     setCompetitorBatchText(""); setCompetitorBatchErrors([]);
     setCompetitorBatchStatusMessage(""); setCompetitorBatchFocusTarget(null);
     setBatchText(""); setBatchErrors([]); setBatchStatusMessage(""); setBatchFocusTarget(null);
@@ -1241,18 +1372,21 @@ export function ManualIntakeWorkspace({
       : !readiness.allApprovedRowsComplete
         ? "Complete the required fields listed below on approved candidates."
         : "Approved mappings are ready for a new Custom Analysis draft.";
+  const activeVisibilityLabel = normalizedFindQuery === ""
+    ? "current filter"
+    : "current filter and find";
   const competitorDensityReason = visibleCompetitors.length === 0
     ? competitors.length === 0
       ? "Add a competitor candidate to enable visible-card controls."
-      : "No competitor cards are visible under the current filter."
-    : "These controls affect only competitor cards visible under the current filter.";
+      : `No competitor cards are visible under the ${activeVisibilityLabel}.`
+    : `These controls affect only competitor cards visible under the ${activeVisibilityLabel}.`;
   const feedbackDensityReason = visibleFeedback.length === 0
     ? feedback.length === 0
       ? "Add a feedback candidate to enable visible-card controls."
-      : "No feedback cards are visible under the current filter."
-    : "These controls affect only feedback cards visible under the current filter.";
+      : `No feedback cards are visible under the ${activeVisibilityLabel}.`
+    : `These controls affect only feedback cards visible under the ${activeVisibilityLabel}.`;
   const selectedReviewActionReason = selectedCounts.totalSelectedCount === 0
-    ? "Select at least one candidate visible under the current filter."
+    ? `Select at least one candidate visible under the ${activeVisibilityLabel}.`
     : !selectedReviewTarget
       ? "Choose a target review state before applying the selected action."
       : `Apply ${reviewStateLabel(selectedReviewTarget)} to ${selectedCounts.totalSelectedCount} selected candidates after confirmation.`;
@@ -1604,6 +1738,37 @@ export function ManualIntakeWorkspace({
             </Typography>
           </div>
         </div>
+        <div className={workspaceStyles.findControl}>
+          <label className={workspaceStyles.findLabel} htmlFor="manual-intake-find">
+            Find candidates
+          </label>
+          <div className={workspaceStyles.findInputRow}>
+            <input
+              aria-describedby="manual-intake-find-help"
+              autoCapitalize="none"
+              autoComplete="off"
+              className={workspaceStyles.findInput}
+              id="manual-intake-find"
+              onChange={(event) => changeFindQuery(event.target.value)}
+              ref={findInputRef}
+              type="search"
+              value={findQuery}
+            />
+            <Button
+              className={[buttonStyles.button, buttonStyles.secondary, workspaceStyles.clearFindButton].join(" ")}
+              disabled={findQuery === ""}
+              onClick={clearFind}
+              type="button"
+            >
+              Clear find
+            </Button>
+          </div>
+          <Typography className={workspaceStyles.findHelp} component="p" id="manual-intake-find-help">
+            Matches competitor name or source metadata and player-feedback source metadata or
+            feedback text. Find only changes the visible review cards; order, decisions, readiness,
+            and handoff stay unchanged.
+          </Typography>
+        </div>
         <div
           aria-label="Manual Intake candidate filters"
           className={workspaceStyles.filterButtons}
@@ -1894,7 +2059,7 @@ export function ManualIntakeWorkspace({
               onToggle={() => toggleCandidate(candidate.id)}
               selected={selectedCandidateIds.has(candidate.id)} />
           ) : competitors.length ? <Typography className={workspaceStyles.emptyState} component="p">
-            No competitor candidates match the current filter.
+            No competitor candidates match the {activeVisibilityLabel}.
           </Typography> : null}</div>
         </CardContent>
       </Card>
@@ -1972,7 +2137,7 @@ export function ManualIntakeWorkspace({
               onToggle={() => toggleCandidate(candidate.id)}
               selected={selectedCandidateIds.has(candidate.id)} />
           ) : feedback.length ? <Typography className={workspaceStyles.emptyState} component="p">
-            No player-feedback candidates match the current filter.
+            No player-feedback candidates match the {activeVisibilityLabel}.
           </Typography> : null}</div>
         </CardContent>
       </Card>

@@ -1,0 +1,462 @@
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import App from "./App";
+import {
+  MANUAL_INTAKE_DRAFT_CONTRACT,
+  MANUAL_INTAKE_DRAFT_STORAGE_KEY,
+  MANUAL_INTAKE_DRAFT_VERSION,
+  parseManualIntakeDraft
+} from "./manualIntakeDraft";
+import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
+import type { ManualIntakeReviewState } from "./manualIntake";
+
+const REVIEW_LABELS: Record<ManualIntakeReviewState, string> = {
+  candidate: "Candidate",
+  approved_for_mapping: "Approved for mapping",
+  deferred: "Deferred",
+  excluded: "Excluded"
+};
+
+function chooseReviewState(accessibleName: string, state: ManualIntakeReviewState): void {
+  const trigger = screen.getByLabelText(accessibleName);
+  fireEvent.mouseDown(trigger);
+  fireEvent.click(screen.getByRole("option", { name: REVIEW_LABELS[state] }));
+}
+
+function competitorRow(name: string): string {
+  return [
+    name,
+    "Action roguelike",
+    "PC; Nintendo Switch",
+    "Fast runs with clear choices",
+    "Responsive combat; Route variety",
+    `${name} source`,
+    `https://example.com/${name.toLowerCase().replaceAll(" ", "-")}`,
+    "store page"
+  ].join("\t");
+}
+
+function submitCompetitorBatch(rows: string[]): void {
+  fireEvent.change(screen.getByLabelText("Competitor batch"), {
+    target: { value: rows.join("\n") }
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Create competitor candidates" }));
+}
+
+function submitFeedbackBatch(rows: Array<readonly [string, string]>): void {
+  fireEvent.change(screen.getByLabelText("Feedback batch"), {
+    target: { value: rows.map(([source, feedback]) => `${source}\t${feedback}`).join("\n") }
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Create feedback candidates" }));
+}
+
+function findInput(): HTMLElement {
+  return screen.getByRole("searchbox", { name: "Find candidates" });
+}
+
+function filterButton(name: string): HTMLElement {
+  return screen.getByLabelText(name, { selector: "button" });
+}
+
+function filterSummary(): HTMLElement {
+  return screen.getByRole("status", { name: "Manual Intake filter summary" });
+}
+
+async function saveInitialDraft(): Promise<string> {
+  fireEvent.click(screen.getByRole("button", { name: "Save browser draft" }));
+  const dialog = screen.getByRole("alertdialog", { name: "Save a Manual Intake browser draft?" });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Save browser draft" }));
+  await screen.findByText("Saved revision 1.");
+  const raw = localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY);
+  if (raw === null) throw new Error("Expected saved Manual Intake draft");
+  return raw;
+}
+
+function readFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener("load", () => resolve(String(reader.result)));
+    reader.addEventListener("error", () => reject(reader.error));
+    reader.readAsText(file);
+  });
+}
+
+function installAppFetch() {
+  const health = {
+    data: {
+      status: "ok",
+      runtime: "local-only",
+      capabilities: [
+        "examples_catalogue",
+        "example_run",
+        "custom_preview",
+        "custom_run",
+        "project_create",
+        "project_list",
+        "project_show",
+        "project_delete"
+      ]
+    },
+    warnings: [],
+    errors: []
+  };
+  const examples = { data: { examples: [] }, warnings: [], errors: [] };
+  const mock = vi.fn((input: RequestInfo | URL) => {
+    const path = String(input);
+    const payload = path === "/api/health" ? health : path === "/api/examples" ? examples : {
+      data: null,
+      warnings: [],
+      errors: [{ category: "unexpected_request", message: path, field: null }]
+    };
+    return Promise.resolve(new Response(JSON.stringify(payload), {
+      headers: { "Content-Type": "application/json" },
+      status: path === "/api/health" || path === "/api/examples" ? 200 : 500
+    }));
+  });
+  vi.stubGlobal("fetch", mock);
+  return mock;
+}
+
+async function openMode(name: "Custom Analysis" | "Manual Intake"): Promise<void> {
+  await screen.findByText("Backend ok");
+  fireEvent.click(screen.getByText(name, { selector: 'button[role="tab"]' }));
+}
+
+describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("renders a controlled accessible find and keeps empty normalization behavior unchanged", async () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+
+    const input = findInput();
+    const clear = screen.getByRole("button", { name: "Clear find" });
+    expect(input).toHaveAttribute("id", "manual-intake-find");
+    expect(input).toHaveAttribute("aria-describedby", "manual-intake-find-help");
+    expect(document.getElementById("manual-intake-find-help")).toHaveTextContent(
+      "Find only changes the visible review cards"
+    );
+    expect(clear).toBeDisabled();
+    expect(filterSummary()).toHaveTextContent("Showing 0 of 0 candidates: All.");
+
+    input.focus();
+    fireEvent.change(input, { target: { value: "   " } });
+    expect(input).toHaveValue("   ");
+    expect(filterSummary()).toHaveTextContent("Showing 0 of 0 candidates: All.");
+    expect(input).toHaveFocus();
+    expect(clear).toBeEnabled();
+
+    fireEvent.click(clear);
+    await waitFor(() => expect(input).toHaveFocus());
+    expect(input).toHaveValue("");
+    expect(clear).toBeDisabled();
+  });
+
+  it("combines find with every review view while preserving counts, order, and card numbers", () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    submitCompetitorBatch([
+      competitorRow("Needle Candidate"),
+      competitorRow("Needle Deferred"),
+      competitorRow("Needle Excluded"),
+      competitorRow("Needle Approved"),
+      competitorRow("Other Candidate")
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Collapse visible competitor cards" }));
+    chooseReviewState("Competitor candidate 2 review state", "deferred");
+    chooseReviewState("Competitor candidate 3 review state", "excluded");
+    chooseReviewState("Competitor candidate 4 review state", "approved_for_mapping");
+
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 source label"), {
+      target: { value: "Needle blocker" }
+    });
+    chooseReviewState("Feedback candidate 1 review state", "approved_for_mapping");
+    submitFeedbackBatch([["Needle feedback source", "Needle feedback text"]]);
+
+    fireEvent.change(findInput(), { target: { value: "  NEEDLE  " } });
+    expect(filterSummary()).toHaveTextContent(
+      "Find active: 6 matched under All; 7 match the review filter; 7 candidates in the workspace."
+    );
+    expect(screen.getByRole("heading", { name: "Competitor mapping candidates" }).parentElement)
+      .toHaveTextContent("4 of 5");
+    expect(screen.getByRole("heading", { name: "Player-feedback mapping candidates" }).parentElement)
+      .toHaveTextContent("2 of 2");
+    expect(screen.getAllByText(/^(Competitor|Feedback) candidate \d+$/, { selector: "legend" })
+      .map((element) => element.textContent)).toEqual([
+        "Competitor candidate 1",
+        "Competitor candidate 2",
+        "Competitor candidate 3",
+        "Competitor candidate 4",
+        "Feedback candidate 1",
+        "Feedback candidate 2"
+      ]);
+    expect(screen.getByText("Competitor candidate 1", { selector: "legend" })).toBeInTheDocument();
+    expect(screen.getByText("Competitor candidate 4", { selector: "legend" })).toBeInTheDocument();
+    expect(screen.getByText("Feedback candidate 2", { selector: "legend" })).toBeInTheDocument();
+
+    for (const [name, count] of [
+      ["All", "7"],
+      ["Candidate", "3"],
+      ["Approved for mapping", "2"],
+      ["Approved with blockers", "1"],
+      ["Deferred", "1"],
+      ["Excluded", "1"]
+    ] as const) {
+      expect(within(filterButton(name)).getByText(count, { exact: true })).toBeInTheDocument();
+    }
+
+    for (const [name, matched, reviewFiltered] of [
+      ["Candidate", 2, 3],
+      ["Approved for mapping", 2, 2],
+      ["Approved with blockers", 1, 1],
+      ["Deferred", 1, 1],
+      ["Excluded", 1, 1]
+    ] as const) {
+      fireEvent.click(filterButton(name));
+      expect(filterSummary()).toHaveTextContent(
+        `Find active: ${matched} matched under ${name}; ${reviewFiltered} match the review filter; 7 candidates in the workspace.`
+      );
+    }
+    expect(screen.getByText("Competitor candidate 3", { selector: "legend" })).toBeInTheDocument();
+  });
+
+  it("clears selection only when normalized find changes and keeps collapse state across hide/show", async () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    submitCompetitorBatch([competitorRow("Needle One"), competitorRow("Other Two")]);
+    const input = findInput();
+    fireEvent.change(input, { target: { value: "needle" } });
+    fireEvent.click(screen.getByLabelText("Select Competitor candidate 1"));
+    fireEvent.click(screen.getByRole("button", { name: "Collapse competitor candidate 1" }));
+    expect(screen.getByText("1 selected", { exact: true })).toBeInTheDocument();
+
+    input.focus();
+    fireEvent.change(input, { target: { value: "NEEDLE" } });
+    expect(screen.getByText("1 selected", { exact: true })).toBeInTheDocument();
+    expect(input).toHaveFocus();
+
+    fireEvent.change(input, { target: { value: "other" } });
+    expect(screen.getByText("0 selected", { exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Selected review action status" })).toHaveTextContent(
+      "Selection cleared because the candidate find changed. No review states were changed."
+    );
+    expect(input).toHaveFocus();
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear find" }));
+    await waitFor(() => expect(input).toHaveFocus());
+    expect(screen.getByRole("button", { name: "Expand competitor candidate 1" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Competitor candidate 1 review state")).toHaveTextContent("Candidate");
+
+    fireEvent.click(screen.getByLabelText("Select Competitor candidate 1"));
+    fireEvent.click(filterButton("Deferred"));
+    expect(screen.getByText("0 selected", { exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Selected review action status" })).toHaveTextContent(
+      "Selection cleared because the filter changed to Deferred."
+    );
+  });
+
+  it("recovers focus when a searchable edit leaves find without misclassifying notes or collapse", async () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    submitCompetitorBatch([competitorRow("Needle Editable")]);
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 source label"), {
+      target: { value: "Source label" }
+    });
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 source URL"), {
+      target: { value: "https://example.com/source" }
+    });
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 source type"), {
+      target: { value: "store page" }
+    });
+    fireEvent.change(findInput(), { target: { value: "needle" } });
+
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review note"), {
+      target: { value: "This note does not match." }
+    });
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Collapse competitor candidate 1" }));
+    expect(screen.queryByText(/no longer matches the current find/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Expand competitor candidate 1" }));
+
+    fireEvent.click(screen.getByLabelText("Select Competitor candidate 1"));
+    const name = screen.getByLabelText("Competitor candidate 1 name");
+    name.focus();
+    fireEvent.change(name, { target: { value: "Different editable" } });
+    await waitFor(() => expect(filterSummary()).toHaveFocus());
+    expect(filterSummary()).toHaveTextContent(
+      "Competitor candidate 1 no longer matches the current find."
+    );
+    expect(screen.getByText("0 selected", { exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Selected review action status" })).toHaveTextContent(
+      "Competitor candidate 1 left the current find"
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear find" }));
+    expect(screen.getByLabelText("Competitor candidate 1 review state")).toHaveTextContent("Candidate");
+    expect(screen.getByLabelText("Competitor candidate 1 review note")).toHaveValue(
+      "This note does not match."
+    );
+  });
+
+  it("focuses matching batch rows and announces filter-only, find-only, and combined hiding", async () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.change(findInput(), { target: { value: "needle" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    expect(filterSummary()).toHaveTextContent(
+      "Created 1 competitor candidate. The active find hides the new Candidate row."
+    );
+    await waitFor(() => expect(filterSummary()).toHaveFocus());
+
+    submitCompetitorBatch([competitorRow("Other Batch"), competitorRow("Needle Batch")]);
+    await waitFor(() => expect(screen.getByLabelText("Competitor candidate 3 name")).toHaveFocus());
+    expect(filterSummary()).toHaveTextContent(
+      "Created 2 competitor candidates. New Candidate rows: 1 visible; 1 hidden by the active find."
+    );
+
+    fireEvent.click(filterButton("Deferred"));
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+    expect(filterSummary()).toHaveTextContent(
+      "The current Deferred filter and active find both hide the new Candidate row."
+    );
+    await waitFor(() => expect(filterSummary()).toHaveFocus());
+
+    fireEvent.click(filterButton("Candidate"));
+    submitFeedbackBatch([
+      ["Other feedback source", "Other feedback"],
+      ["Needle feedback source", "Needle feedback"]
+    ]);
+    await waitFor(() => expect(screen.getByLabelText("Feedback candidate 3 source label")).toHaveFocus());
+    expect(filterSummary()).toHaveTextContent(
+      "Created 2 feedback candidates. New Candidate rows: 1 visible; 1 hidden by the active find."
+    );
+  });
+
+  it("keeps find out of draft dirty state and storage while Reset and Restore clear it", async () => {
+    const fetchMock = vi.fn();
+    const indexedOpen = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("indexedDB", { open: indexedOpen });
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+
+    submitCompetitorBatch([competitorRow("Saved Rival")]);
+    fireEvent.change(findInput(), { target: { value: "query-only-token" } });
+    const raw = await saveInitialDraft();
+    expect(findInput()).toHaveValue("query-only-token");
+    expect(storageSet).toHaveBeenCalledOnce();
+    expect(localStorage.length).toBe(1);
+    expect(localStorage.key(0)).toBe(MANUAL_INTAKE_DRAFT_STORAGE_KEY);
+    expect(raw).not.toContain("query-only-token");
+    const parsed = parseManualIntakeDraft(raw);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) throw new Error(parsed.code);
+    expect(parsed.draft.draft_contract).toBe(MANUAL_INTAKE_DRAFT_CONTRACT);
+    expect(parsed.draft.draft_version).toBe(MANUAL_INTAKE_DRAFT_VERSION);
+    expect(Object.keys(JSON.parse(raw))).not.toContain("find_query");
+
+    fireEvent.change(findInput(), { target: { value: "another-query-only-token" } });
+    expect(screen.getByRole("button", { name: "Save browser draft" })).toBeDisabled();
+    expect(storageSet).toHaveBeenCalledOnce();
+    window.dispatchEvent(new StorageEvent("storage", {
+      key: MANUAL_INTAKE_DRAFT_STORAGE_KEY,
+      newValue: raw,
+      storageArea: localStorage
+    }));
+    expect(findInput()).toHaveValue("another-query-only-token");
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset Manual Intake" }));
+    expect(findInput()).toHaveValue("");
+    fireEvent.change(findInput(), { target: { value: "restore-query" } });
+    fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
+    expect(findInput()).toHaveValue("");
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Saved Rival");
+
+    fireEvent.change(findInput(), { target: { value: "clear-keeps-query" } });
+    fireEvent.click(screen.getByRole("button", { name: "Clear saved draft" }));
+    const clearDialog = screen.getByRole("alertdialog", { name: "Clear the saved browser draft?" });
+    fireEvent.click(within(clearDialog).getByRole("button", { name: "Clear saved draft" }));
+    expect(findInput()).toHaveValue("clear-keeps-query");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(indexedOpen).not.toHaveBeenCalled();
+  });
+
+  it("preserves process-memory find across App modes without additional requests", async () => {
+    const fetchMock = installAppFetch();
+    render(<App />);
+    await openMode("Manual Intake");
+    submitCompetitorBatch([competitorRow("Mode Needle")]);
+    fireEvent.change(findInput(), { target: { value: "mode needle" } });
+    const callsBeforeSwitch = fetchMock.mock.calls.length;
+
+    await openMode("Custom Analysis");
+    await openMode("Manual Intake");
+    expect(findInput()).toHaveValue("mode needle");
+    expect(fetchMock).toHaveBeenCalledTimes(callsBeforeSwitch);
+  });
+
+  it("keeps hidden approved rows and CSV order in the full-array handoff", async () => {
+    const onRequestHandoff = vi.fn();
+    render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
+    submitCompetitorBatch([
+      competitorRow("Needle Approved First"),
+      competitorRow("Hidden Approved Second")
+    ]);
+    submitFeedbackBatch([
+      ["Needle feedback first", "Needle feedback first"],
+      ["Hidden feedback second", "Hidden feedback second"]
+    ]);
+    for (const name of [
+      "Competitor candidate 1 review state",
+      "Competitor candidate 2 review state",
+      "Feedback candidate 1 review state",
+      "Feedback candidate 2 review state"
+    ]) {
+      chooseReviewState(name, "approved_for_mapping");
+    }
+
+    fireEvent.change(findInput(), { target: { value: "needle" } });
+    expect(filterSummary()).toHaveTextContent(
+      "Find active: 2 matched under All; 4 match the review filter; 4 candidates in the workspace."
+    );
+    expect(screen.queryByLabelText("Competitor candidate 2 review state")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Feedback candidate 2 review state")).not.toBeInTheDocument();
+    const handoff = screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" });
+    expect(handoff).toBeEnabled();
+    fireEvent.click(handoff);
+
+    expect(onRequestHandoff).toHaveBeenCalledOnce();
+    const payload = onRequestHandoff.mock.calls[0][0];
+    expect(payload.competitorCount).toBe(2);
+    expect(payload.feedbackCount).toBe(2);
+    const competitorCsv = await readFile(payload.competitorFile);
+    const feedbackCsv = await readFile(payload.feedbackFile);
+    expect(competitorCsv.indexOf("Needle Approved First"))
+      .toBeLessThan(competitorCsv.indexOf("Hidden Approved Second"));
+    expect(feedbackCsv.indexOf("Needle feedback first"))
+      .toBeLessThan(feedbackCsv.indexOf("Hidden feedback second"));
+    expect(findInput()).toHaveValue("needle");
+  });
+
+  it("keeps hidden approved blockers authoritative instead of redefining readiness", () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    submitCompetitorBatch([competitorRow("Needle Complete Rival")]);
+    chooseReviewState("Competitor candidate 1 review state", "approved_for_mapping");
+    submitFeedbackBatch([["Needle complete feedback", "Needle complete feedback"]]);
+    chooseReviewState("Feedback candidate 1 review state", "approved_for_mapping");
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+    fireEvent.change(screen.getByLabelText("Feedback candidate 2 source label"), {
+      target: { value: "Hidden blocker source" }
+    });
+    chooseReviewState("Feedback candidate 2 review state", "approved_for_mapping");
+
+    fireEvent.change(findInput(), { target: { value: "needle" } });
+    expect(screen.queryByLabelText("Feedback candidate 2 review state")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Approved candidate mapping blockers")).toHaveTextContent(
+      "Feedback candidate 2: Feedback"
+    );
+    expect(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" }))
+      .toBeDisabled();
+    expect(filterButton("Approved with blockers")).toHaveTextContent("1");
+  });
+});

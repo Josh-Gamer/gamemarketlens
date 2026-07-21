@@ -25,8 +25,9 @@ product-evolution surface. Phase 5A-A1 gives React the bounded MUI
 theme/shared-primitives foundation; Phase 5A-A2 uses it for symmetric bounded
 competitor and feedback batch panels; Phase 5A-A3A migrates candidate cards;
 Phase 5A-A3B migrates the Manual Intake workspace chrome and review controls;
-Phase 5A-A4 adds visible-only selection with confirmed atomic review actions; and
-Phase 5C-C1 adds one explicit same-origin saved browser draft. These frontend
+Phase 5A-A4 adds visible-only selection with confirmed atomic review actions;
+Phase 5A-A5 adds the bounded process-memory candidate find; and Phase 5C-C1 adds
+one explicit same-origin saved browser draft. These frontend
 slices preserve Streamlit and existing backend/workflow contracts. This division
 does not require automatic feature parity or approve a full redesign or any
 adjacent runtime behavior.
@@ -192,11 +193,25 @@ in an Approved for mapping attempt: no dialog opens, every exact blocker is list
 and no selected state changes until the fields are completed and the action is
 confirmed.
 
-Use the shared filter to show combined counts and stable original card numbers.
-Collapse one card, leave another expanded on its readiness guidance, and use the
-visible-only section controls. Explain that filtering and density are
-presentation-only: they change no candidate value, review decision, readiness,
-CSV order, or handoff input.
+Use **Find candidates** with mixed-case synthetic text to locate competitor name
+and source label/URL/type, then feedback source label/URL/type and feedback text.
+Combine it with each review-state view and explain the AND summary: matched under
+the active view, candidates in that view before find, and all workspace candidates.
+Show that filter-button counts, original card numbers, and rendering order stay
+unchanged. Select one visible card and change the normalized query to show exact
+selection cleanup without a review-state change. Edit a searchable field until
+the active card leaves the result and show focus recovering to the stable summary.
+Collapse a card, hide/show it with find, and confirm the collapse state survives.
+Under a non-empty query, exercise individual Add and a two-row batch: hidden rows
+must focus the summary with the correct filter/find reason, while the first
+matching batch row receives the existing focus behavior.
+
+State the lifecycle boundary: the query is process-memory presentation state,
+does not mark the C1 draft dirty, is not written by Save/Replace, survives mode
+switching, Clear saved draft, and handoff, and clears on successful Restore or
+Reset. Then use the shared review-state filter and visible-only density controls.
+Explain that find, filtering, and density change no candidate value, review
+decision, readiness, blocker, CSV order, or full-array handoff input.
 
 Hide a complete approved row under a different filter, then choose **Use approved
 mappings in Custom Analysis**. The handoff still uses the full underlying arrays

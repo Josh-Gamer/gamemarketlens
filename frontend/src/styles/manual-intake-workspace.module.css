@@ -138,6 +138,53 @@
   margin-bottom: 0;
 }
 
+.findControl {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.findLabel {
+  font-weight: 700;
+}
+
+.findInputRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.findInput {
+  background: var(--gmi-color-surface);
+  border: 1px solid var(--gmi-color-border-strong);
+  border-radius: var(--gmi-radius-sm);
+  color: var(--gmi-color-ink);
+  flex: 1 1 320px;
+  font: inherit;
+  min-height: 42px;
+  min-width: 0;
+  padding: 9px 11px;
+}
+
+.findInput:focus-visible {
+  border-color: var(--gmi-color-primary);
+  outline: 3px solid var(--gmi-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.clearFindButton.clearFindButton {
+  flex: 0 1 160px;
+  min-width: 0;
+  white-space: normal;
+}
+
+.findHelp {
+  color: var(--gmi-color-ink-muted);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .filterButtons {
   display: flex;
   flex-wrap: wrap;
@@ -430,6 +477,7 @@
   }
 
   .filterButton.filterButton,
+  .clearFindButton.clearFindButton,
   .draftActions > button,
   .selectedReviewSelectionActions > button,
   .densityActions > button,

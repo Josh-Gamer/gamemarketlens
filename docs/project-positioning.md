@@ -21,10 +21,16 @@ citations, and exports inspectable Markdown plus public JSON schema `3c.3`.
 
 The current React workspace provides a broader four-mode analyst workflow.
 Manual Intake requires explicit human review, shows exact non-scoring mapping
-blockers, and provides presentation-only filters and density controls. Reviewers
-can explicitly select visible cards and apply Candidate, Approved for mapping,
-Deferred, or Excluded through one confirmed atomic action; incomplete bulk
-Approved attempts fail closed with every exact missing-field blocker. Bounded
+blockers, and provides presentation-only filters and density controls. Its local
+find matches only approved competitor and feedback content with trimmed, case-
+insensitive substring semantics, then combines that match with the review-state
+filter using AND. It changes no candidate arrays, IDs, order, decisions,
+readiness, blockers, or approved-only handoff. The query stays in process memory,
+enters neither the saved draft nor its dirty state, makes no request, and clears
+only on successful Restore or Reset among the existing lifecycle actions.
+Reviewers can explicitly select visible cards and apply Candidate, Approved for
+mapping, Deferred, or Excluded through one confirmed atomic action; incomplete
+bulk Approved attempts fail closed with every exact missing-field blocker. Bounded
 atomic batch surfaces create unapproved Candidate rows from explicit textarea
 text: competitors use fixed 7/8-column tab-separated rows with semicolon multi-
 values and a 25-record limit; feedback retains its first-tab two-field contract

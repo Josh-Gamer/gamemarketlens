@@ -372,9 +372,9 @@ allowlist content changed. Competitor or feedback add/remove, either successful
 batch append, candidate order change if a future approved slice exposes one,
 candidate-field edits, candidate review-state edits including selected review
 actions, edits to any analyst-note field, Reset, and allocation-sequence changes
-mark dirty. Filter, collapse/expand, density, selection, selected action target,
-confirmation open/cancel, blocker/status/focus, batch textarea/error state, and
-mode switching are transient and do not mark dirty.
+mark dirty. Filter, find query, collapse/expand, density, selection, selected
+action target, confirmation open/cancel, blocker/status/focus, batch textarea/
+error state, and mode switching are transient and do not mark dirty.
 
 #### `stale_conflict`
 
@@ -442,10 +442,11 @@ The successful update preserves stored `draft_id` and `created_at`, sets
 `revision = loaded revision + 1`, creates a new canonical-UTC `updated_at`, and
 uses the current memory allowlist. Revision increment must remain a safe integer.
 After `setItem()` returns without error, update loaded authority, set
-`dirty = false`, show the saved revision, and leave filter, density, selection,
-and batch state unchanged. A mismatch, missing key, invalid value, overflow, or
-storage failure performs zero write, preserves memory, enters the corresponding
-conflict/unavailable state, and never silently converts to first Save or Replace.
+`dirty = false`, show the saved revision, and leave filter, find query, density,
+selection, and batch state unchanged. A mismatch, missing key, invalid value,
+overflow, or storage failure performs zero write, preserves memory, enters the
+corresponding conflict/unavailable state and never silently converts to first
+Save or Replace.
 
 ### Replace
 
@@ -511,6 +512,7 @@ sets:
 
 ```text
 filter = All
+find query = empty
 all cards expanded
 selection empty
 selected action empty
@@ -569,10 +571,10 @@ are durable.
 ### Reset
 
 Reset keeps its current process-memory behavior: current candidate arrays, notes,
-batch state, filter, density, selection/action state, and allocation sequences
-reset under the existing runtime contract. Reset never deletes the saved key,
-automatically Saves an empty draft, or automatically Clears. After Reset, if a
-saved draft exists, status states:
+batch state, filter, find query, density, selection/action state, and allocation
+sequences reset under the existing runtime contract. Reset never deletes the
+saved key, automatically Saves an empty draft, or automatically Clears. After
+Reset, if a saved draft exists, status states:
 
 ```text
 Current workspace reset. Saved revision N remains unchanged and can be restored or cleared.
@@ -593,9 +595,9 @@ conflict/error summary, and require confirmation again. If it matches, call
 `removeItem()` and announce success only when no error is thrown.
 
 Successful Clear discards loaded saved authority but preserves current candidate
-arrays, fields, notes, review states, filter, density, selection, batch, handoff,
-Custom, and Project Records state. It does not Save, create a UUID, Preview, or
-Run. A non-empty current workspace becomes:
+arrays, fields, notes, review states, filter, find query, density, selection,
+batch, handoff, Custom, and Project Records state. It does not Save, create a
+UUID, Preview, or Run. A non-empty current workspace becomes:
 
 ```text
 No saved draft. Current workspace is unsaved.
@@ -888,12 +890,13 @@ remain separate and are not zoom proof.
 
 - competitor/feedback Add, remove, edit, both batch appends, review-state actions,
   all notes, Reset, and allocation-sequence mutations mark dirty when applicable;
-- filter, density/collapse, selection/action target, dialogs, focus/status, batch
-  edits/errors, and mode switching do not mark dirty;
-- Restore and Save reset dirty; Handoff does not Save/increment/Clear or change
-  authority; unsaved handoff warning is accurate; Clear leaves non-empty memory
-  unsaved; mode switching preserves state; and App remount performs discovery
-  only.
+- filter, find query, density/collapse, selection/action target, dialogs, focus/
+  status, batch edits/errors, and mode switching do not mark dirty;
+- Restore clears find and resets dirty; Save leaves find unchanged and resets
+  dirty; Handoff does not Save/increment/Clear or change authority; unsaved
+  handoff warning is accurate; Clear leaves non-empty memory and find unchanged;
+  Reset clears find; mode switching preserves state; and App remount performs
+  discovery only.
 
 ### Batch and global-limit tests
 
@@ -939,8 +942,8 @@ the implemented C1 contract would require:
 - accepted-evidence, Audit, Sources, Preview, Run, report/export, provider, or
   analyzer semantic changes;
 - a Preview/Run bypass or automatic handoff;
-- persistence of filter, density/collapse, selection, selected action, dialog,
-  focus, blocker, or batch state;
+- persistence of filter, find query, density/collapse, selection, selected action,
+  dialog, focus, blocker, or batch state;
 - a new global candidate cap; or
 - migration beyond reject-and-clear for unsupported versions.
 

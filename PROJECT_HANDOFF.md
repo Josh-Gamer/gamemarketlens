@@ -35,9 +35,42 @@ Phase 5C-C1 sole-parent baseline:
 Last pushed runtime implementation:
 `98a815a7aa07ee0136932ac3b5a75386c2960013` (Phase 5C-C1 — Manual Intake Saved Browser Draft MVP)
 
+### Phase 5A-A5 — Manual Intake Bounded Candidate Find branch-local status
+
+Phase 5A-A5 — Manual Intake Bounded Candidate Find is implemented and verified
+on feature branch `codex/phase-5a-a5-manual-intake-bounded-candidate-find`. It is
+not yet merged or pushed.
+
+- The branch starts at verified GitHub pushed `main`
+  `a316077d090d7fd019c1f088f685bb862407bf9a` (`docs: record Manual Intake
+  authority correction push status`).
+- Manual Intake now has a transient, controlled `Find candidates` field. Its
+  trim-normalized, case-insensitive substring match is limited to competitor
+  name/source label/source URL/source type and feedback source label/source
+  URL/source type/feedback text, and combines with the review filter by AND.
+- The find view preserves full-array authority for IDs, original card numbers,
+  order, review counts, blockers, readiness, and handoff CSV generation. It does
+  not add requests, persistence, evidence, scoring, or analysis behavior.
+- Selection, focus, hidden-add/batch announcements, searchable-edit departure,
+  collapse state, Reset, Restore, draft actions, storage events, and mode
+  switching have focused regression coverage.
+- Offline verification passed: Ruff format/check, mypy, 318 pytest tests,
+  frontend typecheck, 16/16 Vitest files with 338/338 tests, focused compatibility
+  coverage, focused find coverage, and the Vite production build.
+- Browser acceptance passed against FastAPI `127.0.0.1:8011` and Vite
+  `127.0.0.1:5173`, including 320, 390, and 640 CSS-pixel viewport checks,
+  semantic keyboard reachability, focus recovery, interactions, clean console,
+  and expected network behavior. Real Chrome 200% zoom was not independently
+  verified because the available automation surface could not observe browser
+  chrome.
+- This slice does not change the backend/API operation count, public schema
+  `3c.3`, provider/analyzer/evidence contracts, report/export contracts, draft
+  retention boundary, dependencies, or configuration.
+
 ### Current v0.7 Release authority
 
-Direct GitHub and remote-ref verification established the current Release:
+The current Release was established through direct GitHub and remote-ref
+verification:
 
 - annotated tag: `v0.7-intake-continuity`;
 - annotated tag object: `3f3cd510e66b5e23a8dc4311a8b10eee55d319d9`;

@@ -174,8 +174,19 @@ Phase 5C-C1 adds one versioned `localStorage` value at
 restores automatically. Save, Restore, Replace, and Clear are explicit;
 Save/Replace require page-session retention consent that discloses raw candidate
 fields and analyst notes. Draft actions make zero network requests, and browser
-storage may be unavailable or cleared. The value is not app-encrypted, synced,
-or automatically expired and remains separate from Project Records.
+storage may be unavailable or cleared.
+
+Phase 5A-A5 adds a React Manual Intake local find over competitor name/source
+metadata and player-feedback source metadata/feedback text. Its trimmed,
+case-insensitive substring match is combined with the review-state filter using
+AND semantics and derives visible cards only; original arrays, IDs, numbering,
+order, decisions, readiness, blockers, and approved-only handoff remain
+authoritative. The raw query stays in process memory, makes no request, is
+excluded from the C1 draft and dirty calculation, survives mode switches and
+Save/Replace/handoff, and clears on successful Restore or Reset.
+
+The C1 value is not app-encrypted, synced, or automatically expired and remains
+separate from Project Records.
 
 React Custom uses fresh multipart uploads. A successful preview is valid only
 for the current title, context, and exact File references; editing any of those
