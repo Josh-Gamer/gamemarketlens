@@ -18,9 +18,11 @@ Phase 4C-C14 through C16 added derived readiness guidance, a shared presentation
 filter, and volatile card-density controls. Phase 5A-A2 added the separate strict
 7/8-column competitor surface with a 25-record per-batch-submission maximum;
 A3A/A3B migrated controlled card/workspace presentation; A4 added volatile
-visible-card selection and confirmed review-state actions. At the completion of
-C12, C13-C16, and A2-A4, candidate arrays, notes, IDs, review decisions,
-selection, and presentation state were React-process-memory-only.
+visible-card selection and confirmed review-state actions. A5 later added a
+bounded process-memory-only candidate find without changing arrays, readiness,
+handoff, draft, evidence, or retention. At the completion of the pre-C1 runtime
+slices, candidate arrays, notes, IDs, review decisions, selection, and
+presentation state were React-process-memory-only.
 
 Phase 5C-C0 later selected a future narrow browser-local contract: one versioned
 `localStorage` draft per origin/profile, explicit Save/Restore/Clear, no autosave
@@ -32,11 +34,22 @@ Intake Saved Browser Draft MVP later implemented exactly one explicitly saved
 browser-local draft for limited recovery and continuity while keeping the active
 in-memory workspace authoritative. C1 was committed as
 `98a815a7aa07ee0136932ac3b5a75386c2960013`, fast-forward merged, and pushed; its
-pushed-status baseline is `c0c6c33b91e81c435415c13bea9863c9bac5a81f`. The
-broader B2 candidate registry, durable review queue or backend queue, connectors,
-scoring, provenance enrichment, broader lifecycle management, and accepted-
-evidence expansion remain future, unapproved, and outside the current runtime
-boundary.
+pushed-status baseline is `c0c6c33b91e81c435415c13bea9863c9bac5a81f`.
+
+Phase 5A-A6 — Manual Intake Candidate File Import Contract Planning is the
+current branch-local docs-only / planning-only decision. Its subject authority is
+[`manual_intake_candidate_file_import_planning.md`](manual_intake_candidate_file_import_planning.md).
+It recommends a possible future no-dependency React-local bounded importer for
+canonical competitor CSV and feedback TXT/CSV, with atomic unapproved Candidate
+append and an explicit Manual Intake-only File-reading exception. A6 implements
+no import control, parser, File read, persistence, API, or evidence behavior.
+`Phase 5A-A7 — Manual Intake Bounded Candidate File Import MVP` is proposed only
+and remains unapproved and unimplemented.
+
+The broader B2 candidate registry, durable review queue or backend queue,
+connectors, scoring, provenance enrichment, broader lifecycle management, and
+accepted-evidence expansion remain future, unapproved, and outside the current
+runtime boundary.
 
 Phase 4C-B2 preserves the Phase 4C-B1 boundary: source candidates are not
 accepted evidence. Accepted evidence still means records that enter the current
@@ -64,6 +77,9 @@ single-draft recovery exception:
 - Generated Files still require the existing backend Preview before Run.
 - Accepted evidence is normalized `cmp-*` / `fb-*` evidence.
 - Current accepted input paths are competitor CSV and feedback TXT/CSV.
+- Current React does not read externally selected File contents, and Manual
+  Intake has no file-import runtime. A6 only plans a possible future bounded
+  exception for explicit Manual Intake import.
 - Public JSON schema remains `3c.3`.
 - Mock remains the default provider.
 - Optional OpenAI remains limited to the competitor-summary boundary.
@@ -89,12 +105,14 @@ Planning goals:
   approved for competitor mapping, or approved for feedback mapping.
 - Keep approval for mapping separate from accepted evidence.
 - Preserve the current requirement that evidence acceptance happens only after
-  human conversion into the current approved input path and normalization into
-  stable `cmp-*` or `fb-*` evidence IDs.
+  explicit human review, approved-only mapping through the current input path,
+  and backend normalization into stable `cmp-*` or `fb-*` evidence IDs.
 
-Approval for mapping is not accepted evidence. It is only a planning decision
-that the analyst may manually convert the material into the current competitor
-CSV or feedback TXT/CSV path.
+Approval for mapping is not accepted evidence. In the current narrow React
+workbench, complete approved mappings may be serialized into fresh in-memory CSV
+Files for explicit Custom handoff; they become accepted evidence only after a
+fresh Preview, explicit Run, and backend normalization. A future import would
+only create upstream unapproved Candidates.
 
 ## Conceptual workbench flow
 
@@ -107,13 +125,16 @@ human analyst observes or pastes source material
 -> add boundary / reuse / quote notes
 -> assign planning-only review state
 -> decide exclusion, deferral, competitor mapping, or feedback mapping
--> manually convert approved material into current competitor CSV or feedback TXT/CSV
--> current pipeline normalizes records into cmp-* / fb-* evidence
+-> complete approved mappings serialize into fresh current competitor/feedback Files
+-> explicit Custom handoff, fresh Preview, and explicit Run
+-> backend normalization creates current-run cmp-* / fb-* evidence
 -> existing analysis / source_register / evidence_audit / report / JSON export
 ```
 
-This is not a runtime workflow, UI state machine, persistence model, enum,
-validator, or export contract.
+This diagram combines the implemented narrow mapping/handoff path with the
+unimplemented broader source-candidate concept. It does not approve a broader UI
+state machine, persistence model, enum, validator, import runtime, or export
+contract.
 
 ## Conceptual candidate card / row attributes
 
@@ -161,10 +182,10 @@ scores, validation scores, acceptance scores, or dataset readiness signals.
 
 Mapping must preserve the current accepted-evidence boundary:
 
-- Store-visible competitor facts may be manually converted into current
-  competitor CSV rows after review.
-- Bounded allowed public review excerpts may be manually converted into feedback
-  TXT/CSV after review.
+- Store-visible competitor facts may be mapped into current competitor Candidate
+  fields for explicit review and approved-only serialization.
+- Bounded allowed public review excerpts may be mapped into current feedback
+  Candidate fields for the same review and serialization path.
 - Third-party estimates, rankings, methodology-dependent metrics, or
   paid-source observations should usually remain analyst notes or be deferred
   unless a later approved slice defines safe handling.
@@ -176,14 +197,17 @@ Mapping must preserve the current accepted-evidence boundary:
 - Current `evidence_audit` remains citation coverage for already validated
   analysis outputs.
 
-Approved-for-mapping material still requires human conversion into the current
-manual input path before runtime ingestion can normalize it into accepted
-evidence.
+Approved-for-mapping material still requires explicit human review and the
+current approved-only File handoff before runtime ingestion can normalize it into
+accepted evidence. The proposed A7 import would stop upstream at unapproved
+Candidate creation.
 
 ## Relationship to current competitor CSV / feedback TXT/CSV
 
-The future workbench concept should feed the current manual input paths only
-through human conversion.
+The implemented narrow workbench feeds current input Files only through explicit
+human review and approved-only serialization. The proposed A7 importer would
+feed that workbench only by appending unapproved Candidates; it would not bypass
+review, handoff, Preview, Run, ingestion, or normalization.
 
 It should not:
 
@@ -231,6 +255,7 @@ Phase 4C-B2 does not implement or approve:
 - API key handling.
 - SDK dependencies.
 - Network behavior.
+- Manual Intake candidate file-import runtime; A6 plans a proposed A7 only.
 - URL fetching.
 - URL validation.
 - Source freshness tracking.
@@ -257,11 +282,17 @@ Phase 4C-B2 does not implement or approve:
 
 At the close of Phase 4C-B2, the safest next step was a separate implementation-
 scope decision rather than immediate runtime work. Later decisions implemented
-the narrow volatile React mapping subset documented above. Phase 5C-C0 selected
-a separate narrow browser-local single-draft contract, and Phase 5C-C0.1 corrected
-its conflict, consent, and saved/unsaved lifecycle details. Those two historical
-planning slices added no runtime behavior. Phase 5C-C1 later implemented,
-fast-forward merged, and pushed only that single-draft contract.
+the narrow React mapping subset documented above, and A5 independently added
+bounded process-memory candidate find. Phase 5C-C0 selected a separate narrow
+browser-local single-draft contract, and Phase 5C-C0.1 corrected its conflict,
+consent, and saved/unsaved lifecycle details. Those two historical planning
+slices added no runtime behavior. Phase 5C-C1 later implemented, fast-forward
+merged, and pushed only that single-draft contract.
+
+A6 now recommends the proposed A7 bounded React-local file importer under the
+exact contract in
+[`manual_intake_candidate_file_import_planning.md`](manual_intake_candidate_file_import_planning.md).
+A6 itself adds no runtime; A7 is not approved and not implemented.
 
 Neither the volatile-workbench approvals, Phase 5C-C0/C0.1 planning, nor the
 implemented C1 single draft approve the broader candidate lifecycle, durable
