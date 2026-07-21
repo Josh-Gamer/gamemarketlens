@@ -33,39 +33,44 @@ Phase 5C-C1 sole-parent baseline:
 `b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push status`)
 
 Last pushed runtime implementation:
-`98a815a7aa07ee0136932ac3b5a75386c2960013` (Phase 5C-C1 — Manual Intake Saved Browser Draft MVP)
+`27b1dc635a981e83181678f5638a09a293bd94ad` (Phase 5A-A5 — Manual Intake Bounded Candidate Find)
 
-### Phase 5A-A5 — Manual Intake Bounded Candidate Find branch-local status
+### Phase 5A-A5 — Manual Intake Bounded Candidate Find pushed status
 
-Phase 5A-A5 — Manual Intake Bounded Candidate Find is implemented and verified
-on feature branch `codex/phase-5a-a5-manual-intake-bounded-candidate-find`. It is
-not yet merged or pushed.
+Phase 5A-A5 is complete. Implementation commit
+`27b1dc635a981e83181678f5638a09a293bd94ad` (`feat: add Manual Intake bounded
+candidate find`) has sole parent `a316077d090d7fd019c1f088f685bb862407bf9a`,
+was fast-forward merged into `main`, and was first-pushed successfully.
 
-- The branch starts at verified GitHub pushed `main`
-  `a316077d090d7fd019c1f088f685bb862407bf9a` (`docs: record Manual Intake
-  authority correction push status`).
-- Manual Intake now has a transient, controlled `Find candidates` field. Its
-  trim-normalized, case-insensitive substring match is limited to competitor
+- The implementation changes 11 files with 986 insertions and 91 deletions.
+- React Manual Intake now provides a bounded local find over competitor
   name/source label/source URL/source type and feedback source label/source
-  URL/source type/feedback text, and combines with the review filter by AND.
-- The find view preserves full-array authority for IDs, original card numbers,
-  order, review counts, blockers, readiness, and handoff CSV generation. It does
-  not add requests, persistence, evidence, scoring, or analysis behavior.
-- Selection, focus, hidden-add/batch announcements, searchable-edit departure,
-  collapse state, Reset, Restore, draft actions, storage events, and mode
-  switching have focused regression coverage.
-- Offline verification passed: Ruff format/check, mypy, 318 pytest tests,
-  frontend typecheck, 16/16 Vitest files with 338/338 tests, focused compatibility
-  coverage, focused find coverage, and the Vite production build.
+  URL/source type/feedback text. Matching is trimmed, case-insensitive substring
+  search combined with the review-state filter by AND.
+- The visible derivation preserves original arrays, IDs, numbering, order,
+  full-array readiness and blockers, and approved-only handoff. Selection,
+  focus recovery, Add/batch visibility announcements, collapse continuity, and
+  Reset/Restore lifecycle behavior remain explicitly covered.
+- The query is process-memory-only, adds zero network requests, does not enter
+  the C1 browser draft, and leaves its contract, version, key, retention, and
+  dirty calculation unchanged.
+- Verification passed Ruff format/check, mypy over 37 source files, 318 pytest
+  tests, frontend typecheck, 45 helper tests, 60 existing workspace tests, 9
+  focused find tests, 187 compatibility tests, the canonical one-worker 16-file /
+  338-test suite, and the 586-module production build.
 - Browser acceptance passed against FastAPI `127.0.0.1:8011` and Vite
-  `127.0.0.1:5173`, including 320, 390, and 640 CSS-pixel viewport checks,
-  semantic keyboard reachability, focus recovery, interactions, clean console,
-  and expected network behavior. Real Chrome 200% zoom was not independently
-  verified because the available automation surface could not observe browser
-  chrome.
-- This slice does not change the backend/API operation count, public schema
-  `3c.3`, provider/analyzer/evidence contracts, report/export contracts, draft
-  retention boundary, dependencies, or configuration.
+  `127.0.0.1:5173` at 320, 390, and 640 CSS pixels with interaction, focus,
+  clean-console, and expected-network checks. Real Chrome 200% zoom was not
+  independently verified.
+- Public schema `3c.3`, exactly nine API operations, mock-default and optional
+  OpenAI competitor-summary-only provider behavior, normalized current-run
+  `cmp-*` / `fb-*` evidence, analyzers, reports/exports, persistence boundaries,
+  dependencies, and configuration remain unchanged. No PR, tag, or Release
+  action occurred.
+
+This compact status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+resolved from GitHub in the next session rather than recorded recursively here.
 
 ### Current v0.7 Release authority
 
