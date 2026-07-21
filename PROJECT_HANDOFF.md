@@ -226,6 +226,41 @@ changed no runtime or presentation behavior. The final status-correction SHA is
 intentionally resolved from GitHub after its own push rather than recorded
 recursively here.
 
+### Test-only prerequisite — Candidate Find All-view Test Cost Reduction pushed status
+
+The Candidate Find test-only prerequisite is complete, fast-forward merged into
+`main`, post-merge verified, and first-pushed.
+
+- baseline `4866d8755941be04d92013b0856f6c6deaf1ff94` advanced to implementation
+  `d929bb436a7ba051d2df508cfae011fbc8445ca5`
+  (`test: reduce Candidate Find All-view test cost`), with the baseline as its
+  sole parent and no merge commit;
+- the implementation changes only
+  `frontend/src/ManualIntakeCandidateFind.test.tsx`. It replaces an unrelated
+  five-competitor/two-feedback UI batch-entry setup with a deterministic saved
+  draft fixture restored through the real UI, and splits one multi-responsibility
+  All-view test into two tests, increasing that file from 12 to 13 tests without
+  changing assertions, timeout, worker, configuration, or product behavior;
+- on the exact A7 tree with Windows `availableParallelism = 8`, Candidate Find
+  passed 3/3 at 13/13, the six-file A7 focused suite passed 2/2 at 253/253, and
+  the 17-file / 383-test canonical default-parallel suite passed 3/3 with no
+  worker cap;
+- post-merge clean-main verification passed a fresh 215-package install,
+  Vitest 4.1.10 / Vite 7.3.6 / jsdom 26.1.0 resolution, forced and ordinary
+  typechecks, Candidate Find 3/3 at 13/13, the 16-file / 342-test canonical
+  default-parallel suite 3/3, a 586-module build, Ruff format/check, mypy over
+  37 source files, 318/318 pytest tests, and static checks. No assertion failure,
+  timeout, Worker/RPC, `onTaskUpdate`, unhandled error, retry, or crash occurred;
+- Vitest 4 default-parallel execution with no worker cap remains the current
+  canonical policy;
+- the six Phase 5A-A7 implementation files remain branch-local, unchanged, and
+  uncommitted. A7 browser acceptance and runtime/current-authority documentation
+  remain pending and are not passed or completed;
+- no pull request, tag, or GitHub Release action occurred; and
+- this compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+  resolved from GitHub in the next session rather than recorded recursively here.
+
 ### Current v0.7 Release authority
 
 Current v0.7 Release authority was established through direct GitHub and
