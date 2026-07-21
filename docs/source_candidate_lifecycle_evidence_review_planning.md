@@ -20,11 +20,12 @@ Phase 4C-B2 built on this boundary with docs-only Assisted Manual Source Intake
 planning slice, delivers only an ephemeral candidate-to-CSV mapping subset.
 Phase 4C-C13 adds bounded frontend-only feedback batch entry from explicit
 tab-separated textarea text. Phase 5A-A2 later adds a separate bounded
-frontend-only competitor batch surface with strict fixed-column parsing. Both
-batch paths validate atomically and create only unapproved Candidate rows. None
-of these slices changes the B1 accepted-evidence rule: `approved for mapping` is
-a human planning state, and only existing backend normalization creates `cmp-*`
-or `fb-*` evidence.
+frontend-only competitor batch surface with strict fixed-column parsing. Phase
+5A-A7 adds explicit bounded competitor CSV and feedback TXT/CSV import into the
+same Manual Intake review workspace. These paths validate atomically and create
+only unapproved Candidate rows. None changes the B1 accepted-evidence rule:
+review state is non-evidence mapping state, and only existing backend
+normalization creates `cmp-*` or `fb-*` evidence.
 
 ## Current baseline
 
@@ -32,6 +33,9 @@ The current runtime still starts from bounded, manually supplied inputs:
 
 - Competitor CSV rows normalize into stable `cmp-*` evidence IDs.
 - Player-feedback TXT/CSV rows normalize into stable `fb-*` evidence IDs.
+- Manual Intake may explicitly import bounded local competitor CSV or feedback
+  TXT/CSV into non-evidence Candidate rows; explicit approval and the existing
+  handoff, Preview, Run, and normalization path remain required.
 - Markdown and JSON exports use public schema `3c.3`.
 - Mock remains the default provider.
 - Optional OpenAI remains limited to the competitor-summary boundary.
@@ -109,11 +113,13 @@ dataset readiness scoring.
 
 ### Human review state
 
-Human review state is planning vocabulary only. It is not a runtime enum, schema
-field, UI state, database record, source score, validation score, acceptance
-score, or dataset readiness signal.
+These broader B1 review-state names remain planning vocabulary. The current
+Manual Intake workspace implements only its separately approved bounded subset
+as React-local, non-evidence mapping state; it is not a backend enum, public
+schema field, database record, source score, validation score, acceptance score,
+or dataset readiness signal.
 
-Suggested planning-only review states:
+Suggested broader planning-only review states:
 
 - `candidate`: material has been identified but not reviewed.
 - `needs_boundary_review`: provenance, access, terms, privacy, quote reuse, or
@@ -198,16 +204,16 @@ accepted evidence.
 Phase 4C-B2 is documented in
 `docs/assisted_manual_source_intake_review_workbench_planning.md`.
 
-B2 describes a future assisted manual workbench concept for organizing source
+B2 describes a broader assisted manual workbench concept for organizing source
 candidate notes/cards, provenance context, boundary / reuse / quote notes,
-planning-only review states, mapping decisions, and exclusion / deferral
-reasons.
+review states, mapping decisions, and exclusion / deferral reasons.
 
-That concept is not a runtime workflow, UI state machine, persistence model,
-candidate registry, review queue, enum, validator, scoring system, report
-section, or JSON export contract. It does not let candidate material bypass the
-current competitor CSV or feedback TXT/CSV paths, and it does not make approval
-for mapping equivalent to accepted evidence.
+That broader concept is not a backend workflow, persistence model, candidate
+registry, durable review queue, scoring system, report section, or JSON export
+contract. Separately approved bounded React subsets implement ephemeral review,
+mapping, batch entry, find, one explicit browser-local draft, and A7 local file
+import; none lets candidate material bypass the competitor CSV or feedback
+TXT/CSV paths or makes approval for mapping equivalent to accepted evidence.
 
 ## Explicit non-goals
 
@@ -240,14 +246,17 @@ Docs that cite Phase 4C-B1 should preserve these facts:
 1. Source candidates are not accepted evidence.
 2. Accepted evidence still means normalized `cmp-*` / `fb-*` evidence in the
    current pipeline.
-3. Human review state is conceptual planning vocabulary only.
-4. Candidate mapping is manual / planning-level only.
+3. Human review state may exist as a separately approved bounded React-local
+   mapping state, but it remains non-evidence and is not a backend/API or export
+   contract.
+4. Candidate mapping remains explicit and human-controlled; A7 import creates
+   only unapproved Candidates.
 5. Current `source_register` and `evidence_audit` meanings remain unchanged.
 6. JSON schema remains `3c.3`.
 7. Mock remains the default provider.
 8. No runtime connector, crawler, URL fetching, backend/API runtime, persistence
    expansion, provider expansion, analyzer change, schema change, or tag action
    is approved.
-9. Phase 4C-B2 assisted manual workbench planning may organize candidates before
-   manual mapping, but it does not create accepted evidence, runtime workbench
-   behavior, candidate-card schema, report sections, or JSON export fields.
+9. Phase 4C-B2's broader assisted-workbench plan does not approve behavior beyond
+   the separately implemented bounded subsets, and none creates accepted
+   evidence, report sections, or JSON export fields.

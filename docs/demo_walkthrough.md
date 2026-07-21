@@ -26,9 +26,11 @@ theme/shared-primitives foundation; Phase 5A-A2 uses it for symmetric bounded
 competitor and feedback batch panels; Phase 5A-A3A migrates candidate cards;
 Phase 5A-A3B migrates the Manual Intake workspace chrome and review controls;
 Phase 5A-A4 adds visible-only selection with confirmed atomic review actions;
-Phase 5A-A5 adds the bounded process-memory candidate find; and Phase 5C-C1 adds
-one explicit same-origin saved browser draft. These frontend
-slices preserve Streamlit and existing backend/workflow contracts. This division
+Phase 5A-A5 adds the bounded process-memory candidate find; Phase 5C-C1 adds one
+explicit same-origin saved browser draft; and the implemented/verified but still
+branch-local, uncommitted, unmerged, and unpushed Phase 5A-A7 adds bounded
+explicit candidate file import. These frontend slices preserve Streamlit and
+existing backend/workflow contracts. This division
 does not require automatic feature parity or approve a full redesign or any
 adjacent runtime behavior.
 
@@ -41,9 +43,11 @@ Manual Intake and display-safe continuity the main product story:
    cited decision support, not live or representative market research.
 2. Run one checked-in Example in deterministic mock mode and trace one result
    through its `cmp-*` or `fb-*` citation.
-3. Open Manual Intake and create a small synthetic competitor set with the
-   bounded 7/8-column tab-separated competitor panel, then add a bounded
-   two-field tab-separated feedback batch and all four analyst note types.
+3. Open Manual Intake, select one canonical competitor CSV and one feedback
+   TXT/CSV, and point out that selection alone does not read or mutate. Invoke
+   each explicit Import action, show the new unapproved Candidate rows in source
+   order, then add representative analyst notes. Import is local, atomic, and
+   network-free; it does not retain the File or create evidence.
 4. Assign mixed Candidate, Approved for mapping, Deferred, and Excluded states.
 5. Choose Save browser draft, inspect the page-session retention disclosure,
    cancel once for focus/zero-write proof, then confirm and inspect revision 1.
@@ -160,15 +164,17 @@ npm install
 npm run dev
 ```
 
-Open Manual Intake and build a compact synthetic review set with both symmetric
-batch panels. Paste two competitor rows as 7 or 8 real-tab columns in the shown
-order, omit the header, and use semicolons only inside Platforms and
-Differentiators; then paste four feedback rows as
-`<source label><TAB><feedback>`. Explain the atomic 25/50-record limits and that
-Source URL text is not fetched or validated. Assign a useful mix of Candidate,
+Open Manual Intake and use **Competitor CSV file** plus **Feedback TXT or CSV
+file** with small canonical fixtures. Before importing, explain that selection
+alone does not read, dirty, persist, or request. Invoke **Import competitor
+candidates** and **Import feedback candidates**, show the atomic 1 MiB and 25/50-
+record contracts, source-order/duplicate preservation, fresh Candidate defaults,
+and safe errors. The importer never fetches Source URLs, retains the File or
+filename, or creates `cmp-*` / `fb-*` evidence. Assign a useful mix of Candidate,
 Approved for mapping, Deferred, and Excluded states. Keep one approved row
 complete and another incomplete so the exact missing-field blockers and readiness
-transition are visible.
+transition are visible. The existing batch panels remain available as an alternate
+manual entry path.
 
 In **Saved browser draft**, choose **Save browser draft**. Read the disclosure:
 all candidate fields, raw feedback, source labels/URLs/types, review states, and

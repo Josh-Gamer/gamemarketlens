@@ -271,6 +271,81 @@ async function confirmInitialBrowserDraftSave(): Promise<ManualIntakeDraft> {
   return parsed.draft;
 }
 
+const competitorImportHeader =
+  "name,genre,platforms,positioning,differentiators,source_label,source_url,source_type";
+
+function encodedImportBytes(value: string): ArrayBuffer {
+  const payload = new TextEncoder().encode(value);
+  return payload.buffer.slice(
+    payload.byteOffset,
+    payload.byteOffset + payload.byteLength
+  ) as ArrayBuffer;
+}
+
+function readableImportFile(
+  value: string | Uint8Array,
+  name: string,
+  type = "application/octet-stream"
+): File {
+  const payload = typeof value === "string" ? new TextEncoder().encode(value) : value;
+  const arrayBuffer = payload.buffer.slice(
+    payload.byteOffset,
+    payload.byteOffset + payload.byteLength
+  ) as ArrayBuffer;
+  const file = new File([arrayBuffer], name, { type });
+  Object.defineProperty(file, "arrayBuffer", {
+    configurable: true,
+    value: vi.fn(async () => arrayBuffer.slice(0))
+  });
+  return file;
+}
+
+function deferredImportFile(name: string): {
+  file: File;
+  resolve: (value: string) => void;
+} {
+  let resolvePromise: ((value: ArrayBuffer) => void) | undefined;
+  const arrayBuffer = vi.fn(() => new Promise<ArrayBuffer>((resolve) => {
+    resolvePromise = resolve;
+  }));
+  const file = new File(["pending"], name, { type: "text/plain" });
+  Object.defineProperty(file, "arrayBuffer", { configurable: true, value: arrayBuffer });
+  return {
+    file,
+    resolve: (value: string) => {
+      const payload = new TextEncoder().encode(value);
+      const buffer = payload.buffer.slice(
+        payload.byteOffset,
+        payload.byteOffset + payload.byteLength
+      ) as ArrayBuffer;
+      resolvePromise?.(buffer);
+    }
+  };
+}
+
+function selectCandidateImportFile(label: string, file: File): HTMLInputElement {
+  const input = screen.getByLabelText(label) as HTMLInputElement;
+  fireEvent.change(input, { target: { files: [file] } });
+  return input;
+}
+
+function importCompetitorCsv(rows: string[], name = "competitors.csv"): File {
+  return readableImportFile(`${competitorImportHeader}\r\n${rows.join("\r\n")}\r\n`, name, "text/csv");
+}
+
+function competitorImportRow(name: string, reviewMarker = "Candidate source"): string {
+  return [
+    name,
+    "Action roguelike",
+    "PC; Nintendo Switch",
+    "Fast runs",
+    "Responsive combat; Route variety",
+    reviewMarker,
+    `https://example.com/${name.toLowerCase().replaceAll(" ", "-")}`,
+    "store page"
+  ].join(",");
+}
+
 describe("Manual Intake workspace", { timeout: 30_000 }, () => {
   beforeEach(() => {
     localStorage.clear();
@@ -1952,6 +2027,406 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
       name: "Save a Manual Intake browser draft?"
     })).toBeInTheDocument();
     expect(secondFetch).toHaveBeenCalledTimes(secondRequestCount);
+  });
+
+  it("renders bounded accessible file importers and keeps selection inert until explicit Import", async () => {
+    const onRequestHandoff = vi.fn();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
+
+    const heading = screen.getByRole("heading", { name: "Candidate file import", level: 2 });
+    expect(heading).toHaveAttribute("id", "manual-intake-file-import-heading");
+    expect(heading.closest("section")).toHaveAttribute(
+      "aria-labelledby",
+      "manual-intake-file-import-heading"
+    );
+    expect(screen.getByRole("heading", {
+      name: "Competitor candidate file import",
+      level: 3
+    })).toBeInTheDocument();
+    expect(screen.getByRole("heading", {
+      name: "Feedback candidate file import",
+      level: 3
+    })).toBeInTheDocument();
+
+    const competitorInput = screen.getByLabelText("Competitor CSV file") as HTMLInputElement;
+    const feedbackInput = screen.getByLabelText("Feedback TXT or CSV file") as HTMLInputElement;
+    expect(competitorInput).toHaveAttribute("accept", ".csv");
+    expect(feedbackInput).toHaveAttribute("accept", ".txt,.csv");
+    expect(competitorInput).toHaveAttribute(
+      "aria-describedby",
+      "manual-intake-competitor-import-help manual-intake-import-privacy"
+    );
+    expect(screen.getByRole("button", { name: "Import competitor candidates" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Import feedback candidates" })).toBeDisabled();
+    expect(screen.getByText("Import appends candidates. Duplicates are not removed."))
+      .toBeInTheDocument();
+    expect(document.getElementById("manual-intake-import-privacy")).toHaveTextContent(
+      "The raw File, filename, and file snapshot are not autosaved or stored"
+    );
+    expect(document.getElementById("manual-intake-import-privacy")).toHaveTextContent(
+      "localStorage is not a secure vault"
+    );
+
+    const selected = importCompetitorCsv(
+      [competitorImportRow("Selected only")],
+      "C:\\private\\rivals.csv"
+    );
+    selectCandidateImportFile("Competitor CSV file", selected);
+    expect(screen.getByText("rivals.csv")).toBeInTheDocument();
+    expect(screen.queryByText("C:\\private\\rivals.csv")).not.toBeInTheDocument();
+    expect(selected.arrayBuffer).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText("Competitor candidate 1 name")).not.toBeInTheDocument();
+    expect(storageSet).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(onRequestHandoff).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove selected competitor file" }));
+    await waitFor(() => expect(competitorInput).toHaveFocus());
+    expect(screen.queryByText("rivals.csv")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Import competitor candidates" })).toBeDisabled();
+  });
+
+  it("imports competitor CSV plus feedback TXT and CSV independently with defaults and inert URLs", async () => {
+    const onRequestHandoff = vi.fn();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
+
+    const competitorFile = importCompetitorCsv([
+      competitorImportRow("Imported Rival", "Imported source"),
+      competitorImportRow("Imported Rival", "Imported source")
+    ]);
+    const competitorInput = selectCandidateImportFile("Competitor CSV file", competitorFile);
+    fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
+
+    await waitFor(() => expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveFocus());
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Imported Rival");
+    expect(screen.getByLabelText("Competitor candidate 2 name")).toHaveValue("Imported Rival");
+    expect(screen.getByLabelText("Competitor candidate 1 platforms"))
+      .toHaveValue("PC\nNintendo Switch");
+    expect(screen.getByLabelText("Competitor candidate 1 differentiators"))
+      .toHaveValue("Responsive combat\nRoute variety");
+    expect(screen.getByLabelText("Competitor candidate 1 source URL"))
+      .toHaveValue("https://example.com/imported-rival");
+    expectReviewState("Competitor candidate 1 review state", "candidate");
+    expect(screen.getByLabelText("Competitor candidate 1 review note")).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Collapse competitor candidate 1" }))
+      .toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("status", { name: "Competitor candidate file import status" }))
+      .toHaveTextContent("Imported 2 competitor candidates: 2 visible");
+    expect(competitorInput).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Import competitor candidates" })).toBeDisabled();
+    expect(competitorFile.arrayBuffer).toHaveBeenCalledOnce();
+
+    const feedbackTxt = readableImportFile(
+      "TXT source\tFeedback from TXT.\r\nTXT source\tFeedback from TXT.\r\n",
+      "feedback.txt",
+      "text/plain"
+    );
+    selectCandidateImportFile("Feedback TXT or CSV file", feedbackTxt);
+    fireEvent.click(screen.getByRole("button", { name: "Import feedback candidates" }));
+    await waitFor(() => expect(screen.getByLabelText("Feedback candidate 1 source label")).toHaveFocus());
+    expect(screen.getByLabelText("Feedback candidate 1 feedback")).toHaveValue("Feedback from TXT.");
+    expect(screen.getByLabelText("Feedback candidate 2 feedback")).toHaveValue("Feedback from TXT.");
+    expect(screen.getByLabelText("Feedback candidate 1 source URL")).toHaveValue("");
+    expectReviewState("Feedback candidate 1 review state", "candidate");
+
+    const feedbackCsv = readableImportFile(
+      "source_label,feedback,source_url,source_type\r\n" +
+      "CSV source,\"Quoted, feedback\",https://example.com/thread,community\r\n",
+      "feedback.csv",
+      "text/csv"
+    );
+    selectCandidateImportFile("Feedback TXT or CSV file", feedbackCsv);
+    fireEvent.click(screen.getByRole("button", { name: "Import feedback candidates" }));
+    await waitFor(() => expect(screen.getByLabelText("Feedback candidate 3 source label")).toHaveFocus());
+    expect(screen.getByLabelText("Feedback candidate 3 feedback")).toHaveValue("Quoted, feedback");
+    expect(screen.getByLabelText("Feedback candidate 3 source URL"))
+      .toHaveValue("https://example.com/thread");
+    expect(screen.getByLabelText("Feedback candidate 3 source type")).toHaveValue("community");
+    expect(feedbackTxt.arrayBuffer).toHaveBeenCalledOnce();
+    expect(feedbackCsv.arrayBuffer).toHaveBeenCalledOnce();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(onRequestHandoff).not.toHaveBeenCalled();
+    expect(localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY)).toBeNull();
+  });
+
+  it("caps displayed errors, fails atomically without consuming an ID, and supports same-file retry", async () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    const invalidRows = Array.from({ length: 25 }, () => "PRIVATE_ROW,,,,,,,").join("\r\n");
+    const retryFile = new File(["placeholder"], "retry.csv", { type: "text/csv" });
+    const arrayBuffer = vi.fn()
+      .mockResolvedValueOnce(encodedImportBytes(`${competitorImportHeader}\r\n${invalidRows}\r\n`))
+      .mockResolvedValueOnce(encodedImportBytes(
+        `${competitorImportHeader}\r\n${competitorImportRow("Retry Rival")}\r\n`
+      ));
+    Object.defineProperty(retryFile, "arrayBuffer", { configurable: true, value: arrayBuffer });
+
+    selectCandidateImportFile("Competitor CSV file", retryFile);
+    fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveFocus();
+    expect(alert).toHaveTextContent("Competitor file import failed. No candidates were added.");
+    expect(within(alert).getAllByRole("listitem")).toHaveLength(20);
+    expect(alert).toHaveTextContent("130 more errors are not shown.");
+    expect(alert).not.toHaveTextContent("PRIVATE_ROW");
+    expect(screen.queryByLabelText("Competitor candidate 1 name")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Import competitor candidates" })).toBeDisabled();
+
+    selectCandidateImportFile("Competitor CSV file", retryFile);
+    fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
+    await waitFor(() => expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveFocus());
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Retry Rival");
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveAttribute(
+      "id",
+      "competitor-1-name"
+    );
+    expect(arrayBuffer).toHaveBeenCalledTimes(2);
+  });
+
+  it("preserves active filter and find state and focuses the summary when imported rows stay hidden", async () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(candidateFilterButton("Deferred"));
+    fireEvent.change(screen.getByLabelText("Find candidates"), { target: { value: "Needle" } });
+    const file = importCompetitorCsv([
+      competitorImportRow("Needle Rival"),
+      competitorImportRow("Other Rival")
+    ]);
+    selectCandidateImportFile("Competitor CSV file", file);
+    fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
+
+    const filterSummary = screen.getByRole("status", { name: "Manual Intake filter summary" });
+    await waitFor(() => expect(filterSummary).toHaveFocus());
+    expect(screen.getByRole("status", { name: "Competitor candidate file import status" }))
+      .toHaveTextContent(
+        "Imported 2 competitor candidates: 0 visible; 1 hidden by the Deferred filter; " +
+        "0 hidden by the active find; 1 hidden by both."
+      );
+    expect(candidateFilterButton("Deferred")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByLabelText("Find candidates")).toHaveValue("Needle");
+    expect(screen.queryByLabelText("Competitor candidate 1 name")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Competitor candidate 2 name")).not.toBeInTheDocument();
+  });
+
+  it("preserves existing selection and collapse state while imported Candidates start unselected and expanded", async () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Existing Rival" }
+    });
+    fireEvent.click(screen.getByLabelText("Select Competitor candidate 1"));
+    fireEvent.click(screen.getByRole("button", { name: "Collapse competitor candidate 1" }));
+
+    const file = importCompetitorCsv([
+      competitorImportRow("New Rival"),
+      competitorImportRow("Second New Rival")
+    ]);
+    selectCandidateImportFile("Competitor CSV file", file);
+    fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
+    await waitFor(() => expect(screen.getByLabelText("Competitor candidate 2 name")).toHaveFocus());
+
+    expect(screen.getByLabelText("Select Competitor candidate 1")).toBeChecked();
+    expect(screen.getByLabelText("Select Competitor candidate 2")).not.toBeChecked();
+    expect(screen.getByLabelText("Select Competitor candidate 3")).not.toBeChecked();
+    expect(screen.getByRole("button", { name: "Expand competitor candidate 1" }))
+      .toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Collapse competitor candidate 2" }))
+      .toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Collapse competitor candidate 3" }))
+      .toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByLabelText("Competitor candidate 2 name")).toHaveValue("New Rival");
+    expect(screen.getByLabelText("Competitor candidate 3 name")).toHaveValue("Second New Rival");
+  });
+
+  it("allows a further import after the per-file cap without introducing a global cap", async () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(candidateFilterButton("Deferred"));
+    const cappedFile = importCompetitorCsv(
+      Array.from({ length: 25 }, () => competitorImportRow("Repeated Rival")),
+      "capped.csv"
+    );
+    selectCandidateImportFile("Competitor CSV file", cappedFile);
+    fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
+    await waitFor(() => expect(screen.getByRole("status", {
+      name: "Manual Intake filter summary"
+    })).toHaveTextContent("Showing 0 of 25 candidates: Deferred."));
+
+    const followupFile = importCompetitorCsv(
+      [competitorImportRow("Repeated Rival")],
+      "followup.csv"
+    );
+    selectCandidateImportFile("Competitor CSV file", followupFile);
+    fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
+    await waitFor(() => expect(screen.getByRole("status", {
+      name: "Manual Intake filter summary"
+    })).toHaveTextContent("Showing 0 of 26 candidates: Deferred."));
+
+    expect(screen.getByRole("status", { name: "Competitor candidate file import status" }))
+      .toHaveTextContent(
+        "Imported 1 competitor candidate: 0 visible; 1 hidden by the Deferred filter"
+      );
+    expect(screen.queryByLabelText("Competitor candidate 1 name")).not.toBeInTheDocument();
+    expect(cappedFile.arrayBuffer).toHaveBeenCalledOnce();
+    expect(followupFile.arrayBuffer).toHaveBeenCalledOnce();
+  });
+
+  it("keeps imports out of storage until explicit Save, persists only mapped fields, and Clear preserves rows", async () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    const competitorFile = importCompetitorCsv(
+      [competitorImportRow("Draft Import Rival")],
+      "private-competitors.csv"
+    );
+    const feedbackFile = readableImportFile(
+      "Draft source\tDraft imported feedback.\r\n",
+      "private-feedback.txt"
+    );
+    selectCandidateImportFile("Competitor CSV file", competitorFile);
+    fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
+    await screen.findByLabelText("Competitor candidate 1 name");
+    selectCandidateImportFile("Feedback TXT or CSV file", feedbackFile);
+    fireEvent.click(screen.getByRole("button", { name: "Import feedback candidates" }));
+    await screen.findByLabelText("Feedback candidate 1 feedback");
+
+    expect(storageSet).not.toHaveBeenCalled();
+    expect(localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY)).toBeNull();
+    expect(screen.getByRole("button", { name: "Save browser draft" })).toBeEnabled();
+    const draft = await confirmInitialBrowserDraftSave();
+    expect(draft.revision).toBe(1);
+    expect(draft.competitors).toHaveLength(1);
+    expect(draft.competitors[0]?.name).toBe("Draft Import Rival");
+    expect(draft.feedback).toHaveLength(1);
+    expect(draft.feedback[0]?.feedback).toBe("Draft imported feedback.");
+    const savedRaw = localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY);
+    expect(savedRaw).not.toContain("private-competitors.csv");
+    expect(savedRaw).not.toContain("private-feedback.txt");
+
+    const additional = importCompetitorCsv([competitorImportRow("Unsaved Import Rival")]);
+    selectCandidateImportFile("Competitor CSV file", additional);
+    fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
+    await screen.findByLabelText("Competitor candidate 2 name");
+    expect(localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY)).toBe(savedRaw);
+    expect(screen.getByRole("button", { name: "Save browser draft" })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear saved draft" }));
+    const clearDialog = screen.getByRole("alertdialog", { name: "Clear the saved browser draft?" });
+    fireEvent.click(within(clearDialog).getByRole("button", { name: "Clear saved draft" }));
+    expect(localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY)).toBeNull();
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Draft Import Rival");
+    expect(screen.getByLabelText("Competitor candidate 2 name")).toHaveValue("Unsaved Import Rival");
+    expect(screen.getByLabelText("Feedback candidate 1 feedback"))
+      .toHaveValue("Draft imported feedback.");
+  });
+
+  it("reports mixed find visibility and focuses the first visible imported candidate", async () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(candidateFilterButton("Candidate"));
+    fireEvent.change(screen.getByLabelText("Find candidates"), { target: { value: "Needle" } });
+    const file = importCompetitorCsv([
+      competitorImportRow("Needle Rival"),
+      competitorImportRow("Other Rival")
+    ]);
+    selectCandidateImportFile("Competitor CSV file", file);
+    fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
+
+    await waitFor(() => expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveFocus());
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Needle Rival");
+    expect(screen.queryByLabelText("Competitor candidate 2 name")).not.toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Competitor candidate file import status" }))
+      .toHaveTextContent(
+        "Imported 2 competitor candidates: 1 visible; 0 hidden by the Candidate filter; " +
+        "1 hidden by the active find; 0 hidden by both."
+      );
+    expect(candidateFilterButton("Candidate")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByLabelText("Find candidates")).toHaveValue("Needle");
+  });
+
+  it("hands off complete imported rows only after explicit approval without request or storage side effects", async () => {
+    const onRequestHandoff = vi.fn();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
+
+    const competitorFile = importCompetitorCsv([competitorImportRow("Handoff Rival")]);
+    const feedbackFile = readableImportFile(
+      "Handoff source\tHandoff feedback.\r\n",
+      "handoff-feedback.txt"
+    );
+    selectCandidateImportFile("Competitor CSV file", competitorFile);
+    fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
+    await screen.findByLabelText("Competitor candidate 1 name");
+    selectCandidateImportFile("Feedback TXT or CSV file", feedbackFile);
+    fireEvent.click(screen.getByRole("button", { name: "Import feedback candidates" }));
+    await screen.findByLabelText("Feedback candidate 1 feedback");
+
+    const handoff = screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" });
+    expect(handoff).toBeDisabled();
+    chooseReviewState("Competitor candidate 1 review state", "approved_for_mapping");
+    chooseReviewState("Feedback candidate 1 review state", "approved_for_mapping");
+    expect(handoff).toBeEnabled();
+    fireEvent.click(handoff);
+
+    expect(onRequestHandoff).toHaveBeenCalledOnce();
+    expect(onRequestHandoff.mock.calls[0][0]).toMatchObject({
+      competitorCount: 1,
+      feedbackCount: 1,
+      competitorFile: expect.objectContaining({ name: "competitors.csv" }),
+      feedbackFile: expect.objectContaining({ name: "player_feedback.csv" })
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(storageSet).not.toHaveBeenCalled();
+    expect(competitorFile.arrayBuffer).toHaveBeenCalledOnce();
+    expect(feedbackFile.arrayBuffer).toHaveBeenCalledOnce();
+  });
+
+  it("invalidates in-flight imports on Restore and Reset and keeps both importers mutually exclusive", async () => {
+    const fixture = savedDraftFixture();
+    localStorage.setItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY, fixture.serialized);
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+
+    const lateCompetitor = deferredImportFile("late.csv");
+    selectCandidateImportFile("Competitor CSV file", lateCompetitor.file);
+    fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
+    expect(screen.getByLabelText("Competitor CSV file")).toBeDisabled();
+    expect(screen.getByLabelText("Feedback TXT or CSV file")).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Import feedback candidates" })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Saved synthetic rival");
+    lateCompetitor.resolve(
+      `${competitorImportHeader}\r\n${competitorImportRow("Late Rival")}\r\n`
+    );
+    await waitFor(() => expect(lateCompetitor.file.arrayBuffer).toHaveBeenCalledOnce());
+    expect(screen.queryByDisplayValue("Late Rival")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Saved synthetic rival");
+
+    const lateFeedback = deferredImportFile("late.txt");
+    selectCandidateImportFile("Feedback TXT or CSV file", lateFeedback.file);
+    fireEvent.click(screen.getByRole("button", { name: "Import feedback candidates" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset Manual Intake" }));
+    lateFeedback.resolve("Late source\tLate feedback.\r\n");
+    await waitFor(() => expect(lateFeedback.file.arrayBuffer).toHaveBeenCalledOnce());
+    expect(screen.queryByLabelText("Competitor candidate 1 name")).not.toBeInTheDocument();
+    expect(screen.queryByDisplayValue("Late feedback.")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Import feedback candidates" })).toBeDisabled();
+  });
+
+  it("invalidates a pending import on unmount without a late React state update", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const view = render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    const pending = deferredImportFile("unmount.csv");
+    selectCandidateImportFile("Competitor CSV file", pending.file);
+    fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
+    await waitFor(() => expect(pending.file.arrayBuffer).toHaveBeenCalledOnce());
+
+    view.unmount();
+    pending.resolve(`${competitorImportHeader}\r\n${competitorImportRow("Unmount Rival")}\r\n`);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(consoleError).not.toHaveBeenCalled();
   });
 
   it("loses volatile Manual Intake state on remount", async () => {

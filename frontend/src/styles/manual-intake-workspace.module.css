@@ -129,6 +129,125 @@
   min-width: 0;
 }
 
+.importPanel .cardContent {
+  display: grid;
+  gap: 12px;
+}
+
+.importPanel .sectionHeading {
+  margin-bottom: 0;
+}
+
+.importBoundary,
+.importPrivacy {
+  background: var(--gmi-color-info-soft);
+  border-left: 4px solid var(--gmi-color-info);
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding: 10px 12px;
+}
+
+.importStandingNotice {
+  margin: 0;
+}
+
+.importGrid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+}
+
+.importer {
+  background: var(--gmi-color-surface-muted);
+  border: 1px solid var(--gmi-color-border);
+  border-radius: var(--gmi-radius-md);
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+}
+
+.importer h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.importLabel {
+  font-weight: 700;
+}
+
+.importInput {
+  background: var(--gmi-color-surface);
+  border: 1px solid var(--gmi-color-border-strong);
+  border-radius: var(--gmi-radius-sm);
+  color: var(--gmi-color-ink);
+  font: inherit;
+  max-width: 100%;
+  min-height: 44px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 6px;
+}
+
+.importInput::file-selector-button {
+  background: var(--gmi-color-surface-muted);
+  border: 1px solid var(--gmi-color-border-strong);
+  border-radius: var(--gmi-radius-sm);
+  color: var(--gmi-color-ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  margin-right: 8px;
+  padding: 7px 9px;
+}
+
+.importInput:focus-visible,
+.importError:focus {
+  outline: 3px solid var(--gmi-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.importHelp,
+.importSelected,
+.importStatus {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.importHelp,
+.importStatus {
+  color: var(--gmi-color-ink-muted);
+}
+
+.importActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.importActions > button {
+  flex: 1 1 190px;
+  min-width: 0;
+  white-space: normal;
+}
+
+.importError.importError {
+  margin: 0;
+  min-width: 0;
+}
+
+.importError ul {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+  padding-left: 1.25rem;
+}
+
+.importError p {
+  margin-bottom: 0;
+}
+
 .filterPanel .cardContent {
   display: grid;
   gap: 12px;
@@ -463,6 +582,7 @@
 }
 
 @media (max-width: 980px) {
+  .importGrid,
   .selectedReviewControls,
   .columns {
     grid-template-columns: minmax(0, 1fr);
@@ -479,6 +599,7 @@
   .filterButton.filterButton,
   .clearFindButton.clearFindButton,
   .draftActions > button,
+  .importActions > button,
   .selectedReviewSelectionActions > button,
   .densityActions > button,
   .handoffActions > button {

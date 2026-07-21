@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-21
+Last updated: 2026-07-22
 
 ## Authority and repository baseline
 
@@ -260,6 +260,76 @@ The Candidate Find test-only prerequisite is complete, fast-forward merged into
 - this compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
   `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
   resolved from GitHub in the next session rather than recorded recursively here.
+
+### Phase 5A-A7 — Manual Intake Bounded Candidate File Import MVP branch-local status
+
+Phase 5A-A7 is implemented and verified on
+`codex/phase-5a-a7-manual-intake-file-import`, but remains uncommitted,
+unmerged, and unpushed. Its implementation SHA is `-`.
+
+- The exact verified pushed `main` baseline is
+  `be2829ef2a7bb1f1917d203c09a291931f7c7ec5`. The pushed Candidate Find
+  All-view test-cost prerequisite is
+  `d929bb436a7ba051d2df508cfae011fbc8445ca5`; the verified history is the
+  single-parent chain `4866d8755941be04d92013b0856f6c6deaf1ff94` ->
+  `d929bb436a7ba051d2df508cfae011fbc8445ca5` ->
+  `be2829ef2a7bb1f1917d203c09a291931f7c7ec5`.
+- The runtime/test/style implementation changes exactly six files:
+  `frontend/src/manualIntakeFileImport.ts`,
+  `frontend/src/manualIntakeFileImport.test.ts`,
+  `frontend/src/ManualIntakeWorkspace.tsx`,
+  `frontend/src/ManualIntakeWorkspace.test.tsx`,
+  `frontend/src/styles/manual-intake-workspace.module.css`, and
+  `frontend/src/CustomAnalysis.test.tsx`.
+- Two independent explicit import actions accept competitor CSV and feedback
+  TXT/CSV. The dependency-free React-local parser enforces the approved 1 MiB,
+  strict UTF-8/BOM, CSV/TXT grammar, 25/50-record, safe-error, and safe-filename
+  contracts. Every failure is atomic. Success preserves input order and
+  duplicates, allocates fresh contiguous IDs only at commit, and appends expanded,
+  unselected Candidate rows with empty analyst notes and Candidate review state.
+- File selection alone performs no read, candidate mutation, dirty-state change,
+  storage write, or request. React generally does not read externally selected
+  File contents. The sole exception is an explicit, bounded, Manual Intake-only
+  local candidate import action used to create non-evidence Candidate rows.
+  Custom Analysis continues not to read File contents. Only the explicit Manual
+  Intake import calls `File.arrayBuffer()`.
+- Import makes zero network requests and retains no File, Blob, ArrayBuffer,
+  decoded raw snapshot, filename, full path, import history, or import metadata.
+  The existing C1 key, contract, version, consent, Save/Restore/Replace/Clear,
+  autosave, and automatic-Restore rules are unchanged. Only a later explicit C1
+  Save or Replace may retain the resulting ordinary candidate fields.
+- Explicit approval and complete-row handoff still create fresh in-memory
+  `competitors.csv` and `player_feedback.csv` Files, reset Custom to idle Preview
+  and Run, and require a fresh successful Preview before Run. Browser acceptance
+  confirmed that imported rows had no accepted evidence IDs before backend work;
+  the deterministic run created new normalized current-run `cmp-*` / `fb-*`
+  evidence only after `/api/custom/preview` and `/api/custom/run` each returned
+  200.
+- Verification passed Node `22.20.0`, npm `10.9.3`, Vitest `4.1.10`, Vite
+  `7.3.6`, and jsdom `26.1.0`; forced and ordinary typechecks; the exact six-file
+  253-test suite; the uncapped default-parallel 17-file / 383-test suite with
+  Windows `availableParallelism = 8`; the 587-module build; Ruff format/check over
+  64 files; mypy over 37 source files; and 318/318 pytest tests. No retry, timeout,
+  Worker/RPC, `onTaskUpdate`, assertion, unhandled-error, or crash occurred.
+- Real Chrome browser acceptance passed the valid and invalid competitor/feedback
+  import matrices, strict parsing, atomicity, safe leaf filenames, order,
+  duplicates, IDs/defaults, filter/find integration, reset, C1 disclosure cancel,
+  keyboard/focus behavior, approved-only handoff, fresh Preview, deterministic
+  Run, clean console, expected network, and actual 320/390/640 CSS-pixel reflow
+  with no page overflow, clipping, overlap, or loss of information/functionality.
+  Chrome `filechooser.setFiles(...)` exercised real browser uploads; the native
+  Windows picker was not exercised. Real Chrome 200% zoom was not independently
+  verified because the available automation surface could not observe browser
+  chrome. Deterministic reflow, keyboard, focus, interaction, console, and network
+  acceptance were completed instead.
+- Exactly nine API operations, public schema `3c.3`, deterministic mock default,
+  optional OpenAI competitor-summary-only behavior, deterministic analyzers,
+  accepted-evidence semantics, reports/exports, metadata-only Project Records,
+  dependencies, package/lockfile, Vite/Vitest configuration, and retention
+  boundaries remain unchanged.
+- No commit, merge, push, pull request, tag, or GitHub Release action occurred.
+  The next action is an explicitly authorized A7 Git follow-through from this
+  verified branch-local tree; no adjacent runtime slice is approved.
 
 ### Current v0.7 Release authority
 
@@ -1614,10 +1684,10 @@ top-level modes:
 - Custom Analysis fresh-file preview/run, staleness, downloads, reset, and
   explicit completed-run metadata save;
 - Manual Intake current-memory competitor/feedback mapping candidates, bounded
-  atomic batch entry for both candidate types, explicit human review states, one
-  shared count-bearing presentation filter, per-card/visible-section density
-  controls, one optional explicitly saved browser-local draft, and approved-only
-  handoff as fresh in-memory CSV Files;
+  atomic batch entry and bounded explicit competitor CSV plus feedback TXT/CSV
+  file import, explicit human review states, one shared count-bearing presentation
+  filter, per-card/visible-section density controls, one optional explicitly saved
+  browser-local draft, and approved-only handoff as fresh in-memory CSV Files;
 - Project Records refresh/list/show/delete for display-safe local metadata;
 - safe context, reference labels/metadata, completed-run metadata, and C5 review
   metadata with an older-record not-stored fallback;
@@ -1641,7 +1711,12 @@ maximum. Arbitrary non-empty Source URL text is copied without fetch or
 validation. Phase 4C-C13 feedback parsing retains its first-tab
 `<source label><TAB><feedback>` contract, order/duplicate preservation, atomic
 validation, and 50-record maximum. Both paths append only unapproved Candidate
-rows. Phase 5A-A3A renders both candidate types through controlled MUI cards,
+rows. Phase 5A-A7 adds independent explicit competitor CSV and feedback TXT/CSV
+imports through a dependency-free strict UTF-8 parser. Selection alone does not
+read. Import is atomic, preserves order and duplicates, allocates fresh IDs only
+at commit, makes zero requests, and appends expanded, unselected Candidate rows
+without retaining the File or import history. Phase 5A-A3A renders both candidate
+types through controlled MUI cards,
 fields, Select review controls, notes, readiness, summaries, and actions with
 external CSS Modules while `ManualIntakeWorkspace` retains state, focus, and
 workflow ownership. Phase 5A-A4 adds controlled visible-card selection and
@@ -1664,13 +1739,13 @@ saved draft is explicit, isolated from Project Records, and remains planning
 material rather than evidence or analysis input. Only existing backend ingestion
 can create `cmp-*` or `fb-*` evidence.
 
-The browser does not read externally selected File contents or receive the
-configured root, full paths, internal references, raw inputs, or generated
-outputs. Current Manual Intake constructs fresh Files only from explicit
-structured text entered in that workbench; the backend remains ingestion and
-analysis authority. A6 planning changes no runtime behavior. Only a separately
-approved A7 could add the documented Manual Intake-only explicit local File-read
-exception; Custom would remain outside that exception.
+React generally does not read externally selected File contents. The sole
+exception is an explicit, bounded, Manual Intake-only local candidate import
+action used to create non-evidence Candidate rows. Custom Analysis continues not
+to read File contents and keeps request-scoped File references for backend
+preview/run. The browser does not receive the configured root, full paths,
+internal references, raw inputs, or generated outputs; backend ingestion and
+analysis remain authoritative.
 
 Completed-run save sends only title/context, display-safe upload labels, C5 review
 facts, and safe run metadata. Neither handoff is project load, saved-file
@@ -1963,14 +2038,14 @@ Current planning and approval language uses four categories:
 - **Current stable boundary:** implemented contracts that need an explicit
   contract slice to change, including schema `3c.3`, mock-default behavior,
   optional OpenAI competitor-summary-only scope, deterministic analyzers,
-  exactly nine local API operations, bounded local Manual Intake candidate find,
-  normalized current-run `cmp-*` / `fb-*` evidence, and no raw-input retention.
+  exactly nine local API operations, bounded local Manual Intake candidate find
+  and bounded candidate file import, normalized current-run `cmp-*` / `fb-*`
+  evidence, and no raw-input retention.
 - **Deferred but eligible:** unimplemented capabilities that may become bounded
   future work after a concrete user problem, required planning, and explicit
-  approval, including bounded file import, candidate sorting, broader,
-  persistent, or cross-workspace search, candidate persistence, project editing,
-  run history, generated snapshots, decision logs, report comparison, PDF, and
-  visualization.
+  approval, including candidate sorting, broader, persistent, or cross-workspace
+  search, candidate persistence, project editing, run history, generated
+  snapshots, decision logs, report comparison, PDF, and visualization.
 - **Deep-water / planning-required:** connectors, live search, crawling/scraping,
   automatic evidence extraction, production API, auth/deployment, multi-user
   behavior, provider/analyzer/evidence expansion, and schema migration. These
@@ -2008,7 +2083,7 @@ The repository does not currently implement or approve:
 - packet import/parsing/validation;
 - GTM strategy, localization advice, market sizing, revenue forecasting, launch
   guidance, or statistically representative claims;
-- file import, automatic candidate approval, or candidate persistence;
+- automatic candidate approval, candidate sorting, or candidate persistence;
 - tag actions.
 
 ## Development and Git workflow
@@ -2079,11 +2154,12 @@ and retention contracts.
 
 Phase 5A-A6 — Manual Intake Candidate File Import Contract Planning is complete,
 fast-forward merged, and first-pushed as a docs-only / planning-only slice. It
-selected a bounded, dependency-free React-local parser contract and recorded
-exact import, mapping, atomicity, duplicate, ID/order, File-reading, privacy,
-draft, round-trip, and acceptance decisions without adding current capability.
-`Phase 5A-A7 — Manual Intake Bounded Candidate File Import MVP` remains proposed
-only — not approved and not implemented.
+selected the bounded dependency-free React-local parser contract. Phase 5A-A7 —
+Manual Intake Bounded Candidate File Import MVP is now implemented and fully
+verified on its branch-local six-file runtime/test/style tree at baseline
+`be2829ef2a7bb1f1917d203c09a291931f7c7ec5`, but remains uncommitted, unmerged,
+and unpushed with implementation SHA `-`. Its next action is only separately
+authorized Git follow-through; verification does not authorize commit or push.
 
 Phase 5B-B1.1, Phase 5B-B1 — Structured Result Review Core, Phase 5B-B2 —
 Structured Review Evidence Trace Navigation, Phase 5B-B2.1 — Evidence Detail
@@ -2106,26 +2182,25 @@ fast-forward merged, and pushed at material implementation
 browser-local saved draft, no autosave or automatic Restore, zero draft network
 requests, no Project Records reuse, and no evidence change.
 
-Maintenance — Windows Canonical Vitest Worker Cap Recalibration is also complete
-and pushed. The active Windows canonical full-suite contract uses one worker while
-retaining default Vitest semantics. Maintenance — React Custom Form 320px Reflow
-Hardening is complete and remains the narrow-layout prerequisite. No Phase
-4C-C17, Phase 5A-A3C, Phase 5B-B3.1, Phase 5B-B4, or adjacent runtime capability
-beyond the completed C1 and A5 slices is approved. Deferred capabilities are not
-permanently excluded; each still requires a concrete user problem, a bounded
-slice, and explicit approval. The Codex Environment Manual Action Root Resolution
-Hardening issue was not implemented by A3B and still requires a separately
-approved configuration/governance slice. C1 granted only its explicit single-
-draft browser-local recovery contract and did not itself authorize find. A5 later
-separately implemented the bounded local Manual Intake candidate find. Broader
+Tooling Maintenance — Vitest 4.1.10 Migration and Default-Parallel Windows Test
+Execution is complete and pushed. The active Windows canonical full-suite contract
+uses Vitest 4 default parallelism with no repository worker cap; A7 verified that
+contract at `availableParallelism = 8`. Maintenance — React Custom Form 320px
+Reflow Hardening remains the narrow-layout prerequisite. No Phase 4C-C17, Phase
+5A-A3C, Phase 5B-B3.1, Phase 5B-B4, or adjacent runtime capability beyond the
+completed C1/A5 slices and the explicitly approved branch-local A7 slice is
+approved. Deferred capabilities are not permanently excluded; each still requires
+a concrete user problem, a bounded slice, and explicit approval. The Codex
+Environment Manual Action Root Resolution Hardening issue was not implemented by
+A3B and still requires a separately approved configuration/governance slice. C1
+granted only its explicit single-draft browser-local recovery contract. A5 later
+separately implemented bounded local find, and A7 now implements only bounded
+Manual Intake candidate file import on its uncommitted branch-local tree. Broader
 browser persistence, multiple or named drafts, autosave, draft history, IndexedDB,
 backend-owned draft persistence, Project Records draft reuse, cross-device sync,
-and stronger collaborative or distributed concurrency remain unapproved.
-A6 now defines a candidate file-import contract, but the proposed A7 file-import
-runtime remains unapproved and unimplemented. Candidate sorting, broader,
-persistent, or cross-workspace search, connector/crawler, API, schema, provider,
-analyzer, accepted-evidence, and decision-workflow expansion also remain
-unapproved, and no adjacent runtime product slice is approved.
+candidate sorting, broader/persistent/cross-workspace search, connectors/crawlers,
+API, schema, provider, analyzer, accepted-evidence, and decision-workflow
+expansion remain unapproved; no adjacent runtime product slice is approved.
 
 ### Delivery-surface strategy
 
@@ -2133,8 +2208,9 @@ React remains the primary product-evolution surface and carries the A1 MUI
 theme/shared-primitives foundation, A2 bounded competitor/feedback batch panels,
 A3A controlled candidate-card and field presentation, A3B Manual Intake
 workspace chrome and review-controls presentation, A4 visible-card selection
-plus confirmed atomic review actions, and A5 bounded local process-memory
-candidate find. Later Manual Intake ergonomics, decision/reporting workflow,
+plus confirmed atomic review actions, A5 bounded local process-memory candidate
+find, and branch-local A7 bounded explicit candidate file import. Later Manual
+Intake ergonomics, decision/reporting workflow,
 durable workspace/source workflow, and broader browser interaction remain
 unapproved candidates.
 

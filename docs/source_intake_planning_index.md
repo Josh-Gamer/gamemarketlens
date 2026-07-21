@@ -24,10 +24,14 @@
   runtime behavior.
 - Phase 4C-B1 adds docs-only Source Candidate Lifecycle / Evidence Review
   Planning. It clarifies that source candidates are not accepted evidence and
-  that human review state and mapping remain planning-only concepts.
+  defines the original broader review-state and mapping concepts.
 - Phase 4C-B2 adds docs-only Assisted Manual Source Intake / Review Workbench
-  Planning. It defines a future assisted manual workbench concept for organizing
-  source candidates before human mapping, without implementing runtime behavior.
+  Planning. It defines the broader assisted-workbench concept without itself
+  implementing runtime behavior.
+- Phase 5A-A6 later selects the bounded Manual Intake candidate file-import
+  contract. Phase 5A-A7 now implements and verifies that React-local import on
+  the current branch-local tree; it remains uncommitted, unmerged, and unpushed
+  with implementation SHA `-`.
 - Phase 4C-C2 hardens Streamlit/CLI local project record wording and tests over
   existing metadata-only persistence surfaces. It does not change source-intake
   behavior or approve source candidates as runtime data.
@@ -57,8 +61,10 @@
   candidate-to-evidence review boundary before opening deeper source-family docs.
 - After Phase 4C-B2, use
   `docs/assisted_manual_source_intake_review_workbench_planning.md` for the
-  assisted manual workbench concept before considering any implementation-scope
-  decision.
+  broader assisted manual workbench concept and its implemented bounded subsets.
+- For the implemented A7 import contract, use
+  `docs/manual_intake_candidate_file_import_planning.md`; it is the authority for
+  parser, mapping, File-reading, privacy, lifecycle, and acceptance boundaries.
 - Backend/API boundary planning is now documented in
   `docs/backend_api_boundary_planning.md` as future service-wrapper planning
   only. It does not approve source connectors, URL fetching, source freshness
@@ -89,9 +95,13 @@
 - Phase 4C-C2 aligns Streamlit/CLI local-records terminology and tests for
   display-safe metadata, reference-only inputs, no copied raw inputs, no
   generated snapshots, and no load/rerun behavior.
+- React Manual Intake provides bounded ephemeral review/mapping, atomic batch
+  entry, process-memory find, exactly one explicit browser-local draft, and A7
+  competitor CSV / feedback TXT/CSV import into unapproved Candidate rows.
+- The local FastAPI wrapper remains exactly nine operations.
 - No live research, scraping, connectors, crawlers, URL fetching/validation,
-  source freshness tracking, source scoring, backend/API behavior, deployment,
-  or schema change exists in the current runtime.
+  source freshness tracking, source scoring, additional backend/API behavior,
+  deployment, or schema change exists in the current runtime.
 
 ## Source candidate / accepted evidence boundary
 
@@ -103,22 +113,24 @@
 - Accepted evidence still means material that has entered the current approved
   input path, been normalized, and received a stable `cmp-*` or `fb-*` evidence
   ID.
-- Human review state is planning vocabulary only. It is not a runtime enum,
-  schema field, UI state, database record, source score, validation score, or
-  dataset readiness signal.
-- Mapping is manual / planning-level only: a reviewed candidate may be manually
-  converted into current competitor CSV, current feedback TXT/CSV, or kept out of
-  runtime as an analyst note / planning reference.
+- Human review state may exist as a separately approved bounded React-local
+  mapping state, but it remains non-evidence and is not a backend enum, public
+  schema field, database record, source score, validation score, or dataset
+  readiness signal.
+- Mapping remains explicit and human-controlled. Manual Intake serializes only
+  complete approved rows into the current competitor CSV / feedback TXT/CSV
+  handoff; A7 import creates only unapproved Candidates.
 - Current `source_register` remains supplied source metadata grouped on already
   normalized `cmp-*` / `fb-*` evidence; it is not a candidate registry.
 - Current `evidence_audit` remains citation coverage for already validated
   analysis outputs; it is not input quality scoring, upload diagnostics,
   validation scoring, source credibility scoring, source ranking, acceptance
   scoring, or dataset readiness scoring.
-- Phase 4C-B2 builds on this boundary as assisted manual workbench planning
-  only. Candidate cards, review decisions, and approval for mapping do not
-  create accepted evidence, source-register rows, evidence-audit rows, report
-  sections, or JSON export fields.
+- Phase 4C-B2 remains the broader assisted-workbench planning authority.
+  Separately implemented bounded subsets provide ephemeral Candidate cards,
+  review decisions, approved-only mapping, find, one explicit draft, and A7
+  import; none creates accepted evidence, source-register rows, evidence-audit
+  rows, report sections, or JSON export fields.
 
 ## Foundation docs map
 
@@ -144,12 +156,15 @@
   material can become accepted `cmp-*` / `fb-*` evidence.
 - `docs/assisted_manual_source_intake_review_workbench_planning.md`: Phase
   4C-B2 docs-only assisted manual source intake / review workbench planning. It
-  defines a future concept for organizing source candidate notes/cards before
-  human conversion into current competitor CSV or feedback TXT/CSV paths.
+  defines the broader concept and records separately implemented bounded subsets.
+- `docs/manual_intake_candidate_file_import_planning.md`: historical A6 contract
+  decision and current A7 implementation authority for bounded Manual Intake
+  competitor CSV and feedback TXT/CSV Candidate import.
 
-These docs are planning references. They are not runtime configs, import
-schemas, validators, source scoring systems, connectors, crawlers, or
-implementation approval.
+The older source-intake documents remain planning references, not runtime
+configs, validators, source scoring systems, connectors, crawlers, or blanket
+implementation approval. The A7 file-import plan is current contract authority
+for its separately approved, bounded implementation only.
 
 ## Current selected pre-approval path
 
@@ -383,7 +398,8 @@ Phase 4B-D1, Phase 4B-D3, Phase 4C-A0, Phase 4C-A2, Phase 4C-A3, Phase
 approve:
 
 - Runtime source collection.
-- Runtime assisted manual workbench behavior.
+- Broader assisted manual workbench behavior beyond separately implemented
+  bounded subsets.
 - Source adapters or connectors.
 - Crawler or scraper execution.
 - Steam support.

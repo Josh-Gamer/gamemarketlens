@@ -1027,6 +1027,50 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     delete (File.prototype as unknown as { arrayBuffer?: unknown }).arrayBuffer;
   });
 
+  it("keeps Custom file selection unread while explicit Manual Intake Import reads once", async () => {
+    const fetchMock = installFetch();
+    render(<App />);
+    await openCustom();
+    const customFile = new File(["custom metadata only"], "custom.csv", { type: "text/csv" });
+    const customArrayBuffer = vi.fn(async () => new ArrayBuffer(0));
+    Object.defineProperty(customFile, "arrayBuffer", {
+      configurable: true,
+      value: customArrayBuffer
+    });
+
+    fireEvent.change(screen.getByLabelText("Competitor CSV"), {
+      target: { files: [customFile] }
+    });
+    expect(customArrayBuffer).not.toHaveBeenCalled();
+    const requestCountBeforeManualImport = fetchMock.mock.calls.length;
+
+    fireEvent.click(tabButton("Manual Intake"));
+    const payload = new TextEncoder().encode(
+      "name,genre,platforms,positioning,differentiators,source_label,source_url,source_type\r\n" +
+      "Manual Rival,Action roguelike,PC,Fast runs,Responsive combat,Manual source,https://example.com/manual,official\r\n"
+    );
+    const buffer = payload.buffer.slice(
+      payload.byteOffset,
+      payload.byteOffset + payload.byteLength
+    ) as ArrayBuffer;
+    const manualFile = new File([buffer], "manual.csv", { type: "text/csv" });
+    const manualArrayBuffer = vi.fn(async () => buffer.slice(0));
+    Object.defineProperty(manualFile, "arrayBuffer", {
+      configurable: true,
+      value: manualArrayBuffer
+    });
+    fireEvent.change(screen.getByLabelText("Competitor CSV file"), {
+      target: { files: [manualFile] }
+    });
+    expect(manualArrayBuffer).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
+    await screen.findByDisplayValue("Manual Rival");
+    expect(manualArrayBuffer).toHaveBeenCalledOnce();
+    expect(customArrayBuffer).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(requestCountBeforeManualImport);
+  });
+
   it("dismisses replacement with Escape, restores focus, and preserves the draft", async () => {
     installFetch();
     render(<App />);

@@ -74,10 +74,12 @@ outputs.
 ### React workspace
 
 The four-mode React Examples, Custom Analysis, Manual Intake, and Project
-Records workspace consumes the same nine operations. React Custom retains fresh
-multipart uploads and current successful preview gating. It does not read
-externally selected File contents; the backend remains ingestion and analysis
-authority.
+Records workspace consumes the same nine operations. React generally does not
+read externally selected File contents. The sole exception is an explicit,
+bounded, Manual Intake-only local candidate import action used to create
+non-evidence Candidate rows. Custom Analysis continues not to read File contents;
+it retains fresh multipart uploads and current successful preview gating, while
+the backend remains ingestion and analysis authority.
 
 Phase 5A-A1 adds the React presentation foundation without creating another
 application path. `AppThemeProvider` supplies a checked-in MUI v9 theme with
@@ -176,6 +178,15 @@ classify filter-only, find-only, or combined hiding. The query is process-memory
 presentation state: Save, Replace, Clear, mode switches, and handoff preserve it;
 successful Restore and Reset clear it. It never enters draft dirty calculation,
 storage, network, readiness, blocker, serialization, or handoff authority.
+
+Phase 5A-A7 adds a dependency-free React-local strict UTF-8 parser and two
+independent explicit Manual Intake import actions for competitor CSV and feedback
+TXT/CSV. Selection only stores the File reference; only Import calls
+`File.arrayBuffer()`. The parser enforces the 1 MiB and 25/50-record bounds,
+approved CSV/TXT grammar, safe filenames and errors, and whole-file atomicity.
+Success preserves duplicates/order, allocates fresh IDs only at commit, and
+appends expanded, unselected Candidate rows. Import performs no fetch or storage
+write and retains no File, raw snapshot, filename, path, or import history.
 
 Phase 5C-C1 adds a pure strict parser/serializer plus minimal read/write/remove
 wrapper for exactly one versioned
@@ -303,7 +314,7 @@ flowchart TD
     subgraph RX["React four-mode local workspace"]
         REACT["React workspace"]
         RXEX["Examples catalogue and selection"]
-        RXMANUAL["Ephemeral Manual Intake batch/candidates/review states"]
+        RXMANUAL["Ephemeral Manual Intake batch/import/candidates/review states"]
         RXMAP["Approved-only deterministic CSV Files"]
         RXFILES["Custom title/context + File references"]
         RXGATE["Current successful preview gating"]
@@ -390,10 +401,11 @@ flowchart TD
 
 The diagram exposes strict metadata-only project creation and record access
 without exposing a root or adding saved-file restore/rerun, history, generated
-snapshots, source connectors, deployment, or production API nodes. React does
-not read externally selected upload contents. Manual Intake constructs fresh
-Files only from explicit structured text entered in its current-memory forms;
-its optional saved browser draft never crosses the local HTTP boundary. Generated
+snapshots, source connectors, deployment, or production API nodes. React's only
+external-File content read is the explicit bounded Manual Intake candidate import;
+Custom continues not to read File contents. Manual Intake also constructs fresh
+approved-only Files from structured current-memory candidates. Its optional saved
+browser draft and import reads never cross the local HTTP boundary; generated
 Files cross that boundary only for explicit preview/run requests.
 
 ## Current execution sequence
@@ -447,7 +459,7 @@ Files cross that boundary only for explicit preview/run requests.
 | `storage/`, `services/projects.py` | Explicit-root, metadata-only internal records and CRUD facade |
 | `examples.py` | Checked-in example catalogue and shared-service routing |
 | `api/` | Nine-operation local-only FastAPI wrapper with strict project create/display mappings |
-| `frontend/` | Four-mode React workspace, MUI theme/primitives foundation, Manual Intake mapping, and one explicit browser-local draft |
+| `frontend/` | Four-mode React workspace, MUI theme/primitives foundation, bounded Manual Intake batch/file-import mapping, and one explicit browser-local draft |
 | `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
 

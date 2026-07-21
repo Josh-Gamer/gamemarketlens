@@ -36,15 +36,15 @@ in-memory workspace authoritative. C1 was committed as
 `98a815a7aa07ee0136932ac3b5a75386c2960013`, fast-forward merged, and pushed; its
 pushed-status baseline is `c0c6c33b91e81c435415c13bea9863c9bac5a81f`.
 
-Phase 5A-A6 — Manual Intake Candidate File Import Contract Planning is the
-current branch-local docs-only / planning-only decision. Its subject authority is
+Phase 5A-A6 — Manual Intake Candidate File Import Contract Planning was the
+historical docs-only / planning-only decision. Its subject authority is
 [`manual_intake_candidate_file_import_planning.md`](manual_intake_candidate_file_import_planning.md).
-It recommends a possible future no-dependency React-local bounded importer for
-canonical competitor CSV and feedback TXT/CSV, with atomic unapproved Candidate
-append and an explicit Manual Intake-only File-reading exception. A6 implements
-no import control, parser, File read, persistence, API, or evidence behavior.
-`Phase 5A-A7 — Manual Intake Bounded Candidate File Import MVP` is proposed only
-and remains unapproved and unimplemented.
+Phase 5A-A7 — Manual Intake Bounded Candidate File Import MVP was later approved
+and now implements that no-dependency React-local bounded importer for canonical
+competitor CSV and feedback TXT/CSV, with atomic unapproved Candidate append and
+an explicit Manual Intake-only File-reading exception. A7 is verified on the
+current branch-local tree but remains uncommitted, unmerged, and unpushed with
+implementation SHA `-`.
 
 The broader B2 candidate registry, durable review queue or backend queue,
 connectors, scoring, provenance enrichment, broader lifecycle management, and
@@ -59,8 +59,8 @@ IDs.
 ## Current baseline
 
 The core trust, API, provider, analyzer, and export baseline remains unchanged;
-the React delivery layer now includes the narrow manual mapping subset and the C1
-single-draft recovery exception:
+the React delivery layer now includes the narrow manual mapping subset, the C1
+single-draft recovery exception, and the A7 bounded Candidate file importer:
 
 - Inputs are bounded, offline, and manually supplied.
 - The active Manual Intake in-memory workspace remains the current work state.
@@ -77,9 +77,10 @@ single-draft recovery exception:
 - Generated Files still require the existing backend Preview before Run.
 - Accepted evidence is normalized `cmp-*` / `fb-*` evidence.
 - Current accepted input paths are competitor CSV and feedback TXT/CSV.
-- Current React does not read externally selected File contents, and Manual
-  Intake has no file-import runtime. A6 only plans a possible future bounded
-  exception for explicit Manual Intake import.
+- React generally does not read externally selected File contents. The sole
+  exception is the explicit bounded Manual Intake import action, which reads one
+  local competitor CSV or feedback TXT/CSV only to create non-evidence Candidate
+  rows. Custom Analysis continues not to read File contents.
 - Public JSON schema remains `3c.3`.
 - Mock remains the default provider.
 - Optional OpenAI remains limited to the competitor-summary boundary.
@@ -199,15 +200,15 @@ Mapping must preserve the current accepted-evidence boundary:
 
 Approved-for-mapping material still requires explicit human review and the
 current approved-only File handoff before runtime ingestion can normalize it into
-accepted evidence. The proposed A7 import would stop upstream at unapproved
+accepted evidence. The implemented A7 import stops upstream at unapproved
 Candidate creation.
 
 ## Relationship to current competitor CSV / feedback TXT/CSV
 
 The implemented narrow workbench feeds current input Files only through explicit
-human review and approved-only serialization. The proposed A7 importer would
-feed that workbench only by appending unapproved Candidates; it would not bypass
-review, handoff, Preview, Run, ingestion, or normalization.
+human review and approved-only serialization. The A7 importer feeds that
+workbench only by appending unapproved Candidates; it does not bypass review,
+handoff, Preview, Run, ingestion, or normalization.
 
 It should not:
 
@@ -255,7 +256,8 @@ Phase 4C-B2 does not implement or approve:
 - API key handling.
 - SDK dependencies.
 - Network behavior.
-- Manual Intake candidate file-import runtime; A6 plans a proposed A7 only.
+- Broader candidate file-import runtime beyond the implemented bounded A7
+  Manual Intake import.
 - URL fetching.
 - URL validation.
 - Source freshness tracking.
@@ -289,10 +291,12 @@ consent, and saved/unsaved lifecycle details. Those two historical planning
 slices added no runtime behavior. Phase 5C-C1 later implemented, fast-forward
 merged, and pushed only that single-draft contract.
 
-A6 now recommends the proposed A7 bounded React-local file importer under the
-exact contract in
-[`manual_intake_candidate_file_import_planning.md`](manual_intake_candidate_file_import_planning.md).
-A6 itself adds no runtime; A7 is not approved and not implemented.
+A6 selected the exact contract in
+[`manual_intake_candidate_file_import_planning.md`](manual_intake_candidate_file_import_planning.md),
+and the later approved A7 now implements and verifies that bounded React-local
+file importer on the current branch-local tree. It remains uncommitted, unmerged,
+and unpushed with implementation SHA `-`; this status does not approve adjacent
+runtime work.
 
 Neither the volatile-workbench approvals, Phase 5C-C0/C0.1 planning, nor the
 implemented C1 single draft approve the broader candidate lifecycle, durable

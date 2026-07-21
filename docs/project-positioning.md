@@ -116,8 +116,10 @@ developer-controlled.
 - Streamlit, CLI, local FastAPI, and React reuse shared services;
 - the React MUI foundation centralizes theme and shared primitive presentation
   while external CSS Modules preserve an inspectable styling boundary;
-- React never duplicates analysis or reads externally selected File contents;
-  Manual Intake constructs only new Files from explicit structured form input;
+- React never duplicates analysis. It generally does not read externally selected
+  File contents; the sole exception is an explicit bounded Manual Intake-only
+  local import that creates non-evidence Candidate rows. Custom continues not to
+  read File contents;
 - the ninth operation adds strict, idempotent metadata capture through the
   existing persistence service, with no visible partial record;
 - optional OpenAI is narrow, typed, structured, and competitor-summary only;
@@ -167,13 +169,15 @@ infrastructure remain outside scope.
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.
 - **What does React support now?** Examples, fresh-file Custom preview/run,
-  Manual Intake mapping with bounded atomic competitor/feedback batch creation,
-  exact field-readiness guidance, visible-only confirmed selected review actions,
-  one explicit browser-local saved draft, approved-only handoff, completed-run
+  Manual Intake mapping with bounded atomic competitor/feedback batch creation
+  and explicit competitor CSV plus feedback TXT/CSV candidate import, exact
+  field-readiness guidance, visible-only confirmed selected review actions, one
+  explicit browser-local saved draft, approved-only handoff, completed-run
   metadata save, and display-safe Project Records list/show/delete.
-- **Where is File content read?** The backend reads active upload contents.
-  React does not read externally selected Files; Manual Intake constructs new
-  Files only from explicit structured form text.
+- **Where is File content read?** The backend reads active Custom upload contents.
+  In React, only an explicit bounded Manual Intake Import action reads a selected
+  File locally to create non-evidence Candidate rows. Custom does not read File
+  contents; Manual Intake handoff constructs new Files from approved mappings.
 - **What persists?** Optional explicit-root metadata-only records written by
   Streamlit/CLI or a completed React run, plus one separately consented Manual
   Intake browser draft. The draft may contain candidate text and notes but remains

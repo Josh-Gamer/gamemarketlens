@@ -52,6 +52,14 @@ import {
   type ManualIntakeSelectedReviewActionPlan
 } from "./manualIntake";
 import {
+  MANUAL_INTAKE_IMPORT_ERROR_DISPLAY_LIMIT,
+  readCompetitorCandidateFile,
+  readFeedbackCandidateFile,
+  safeManualIntakeFilename,
+  type ManualIntakeFileImportError,
+  type ManualIntakeFileImportWarning
+} from "./manualIntakeFileImport";
+import {
   MANUAL_INTAKE_DRAFT_MAX_BYTES,
   MANUAL_INTAKE_DRAFT_STORAGE_KEY,
   browserManualIntakeDraftStorage,
@@ -85,6 +93,21 @@ const SELECTED_REVIEW_OPTIONS: ReadonlyArray<readonly [ManualIntakeReviewState, 
 function reviewStateLabel(state: ManualIntakeReviewState): string {
   return SELECTED_REVIEW_OPTIONS.find(([value]) => value === state)?.[1] ?? state;
 }
+
+function fileImportErrorText(error: ManualIntakeFileImportError): string {
+  const location = [
+    error.dataRecordNumber === undefined ? "" : `data record ${error.dataRecordNumber}`,
+    error.physicalLine === undefined ? "" : `physical line ${error.physicalLine}`,
+    error.column === undefined ? "" : `column ${error.column}`,
+    error.field === undefined ? "" : `field ${error.field}`
+  ].filter(Boolean).join(", ");
+  return location ? `${error.message} (${location})` : error.message;
+}
+
+type ManualIntakeImportFocusTarget =
+  | { kind: "candidate"; family: "competitor" | "feedback"; id: string }
+  | { kind: "error"; family: "competitor" | "feedback" }
+  | { kind: "filter_summary" };
 
 interface ManualIntakeCandidateCollections {
   competitors: CompetitorMappingCandidate[];
@@ -231,10 +254,28 @@ export function ManualIntakeWorkspace({
   const [batchErrors, setBatchErrors] = useState<FeedbackBatchParseError[]>([]);
   const [batchStatusMessage, setBatchStatusMessage] = useState("");
   const [batchFocusTarget, setBatchFocusTarget] = useState<"errors" | string | null>(null);
+  const [competitorImportFile, setCompetitorImportFile] = useState<File | null>(null);
+  const [feedbackImportFile, setFeedbackImportFile] = useState<File | null>(null);
+  const [competitorImportErrors, setCompetitorImportErrors] =
+    useState<ManualIntakeFileImportError[]>([]);
+  const [feedbackImportErrors, setFeedbackImportErrors] =
+    useState<ManualIntakeFileImportError[]>([]);
+  const [competitorImportStatus, setCompetitorImportStatus] = useState("");
+  const [feedbackImportStatus, setFeedbackImportStatus] = useState("");
+  const [activeImport, setActiveImport] =
+    useState<"competitor" | "feedback" | null>(null);
+  const [fileImportFocusTarget, setFileImportFocusTarget] =
+    useState<ManualIntakeImportFocusTarget | null>(null);
   const nextCompetitorId = useRef(0);
   const nextFeedbackId = useRef(0);
+  const fileImportRequestId = useRef(0);
+  const fileImportActiveRef = useRef(false);
   const competitorBatchErrorSummary = useRef<HTMLDivElement>(null);
   const batchErrorSummary = useRef<HTMLDivElement>(null);
+  const competitorImportInputRef = useRef<HTMLInputElement>(null);
+  const feedbackImportInputRef = useRef<HTMLInputElement>(null);
+  const competitorImportErrorSummary = useRef<HTMLDivElement>(null);
+  const feedbackImportErrorSummary = useRef<HTMLDivElement>(null);
   const findInputRef = useRef<HTMLInputElement>(null);
   const filterSummaryRef = useRef<HTMLParagraphElement>(null);
   const selectedReviewApplyRef = useRef<HTMLButtonElement>(null);
@@ -284,6 +325,8 @@ export function ManualIntakeWorkspace({
     [filterMatchedFeedback, normalizedFindQuery]
   );
   const activeFilterLabel = candidateFilterLabel(activeFilter);
+  const fileImportViewRef = useRef({ activeFilter, normalizedFindQuery, activeFilterLabel });
+  fileImportViewRef.current = { activeFilter, normalizedFindQuery, activeFilterLabel };
   const reviewFilteredCandidateCount = filterMatchedCompetitors.length + filterMatchedFeedback.length;
   const visibleCandidateCount = visibleCompetitors.length + visibleFeedback.length;
   const filterSummary = normalizedFindQuery === ""
@@ -411,6 +454,26 @@ export function ManualIntakeWorkspace({
     setSelectedReviewFocusTarget(null);
   }, [selectedReviewFocusTarget]);
 
+  useEffect(() => {
+    if (!fileImportFocusTarget) return;
+    const target = fileImportFocusTarget.kind === "filter_summary"
+      ? filterSummaryRef.current
+      : fileImportFocusTarget.kind === "error"
+        ? fileImportFocusTarget.family === "competitor"
+          ? competitorImportErrorSummary.current
+          : feedbackImportErrorSummary.current
+        : document.getElementById(
+          `${fileImportFocusTarget.id}-${fileImportFocusTarget.family === "competitor" ? "name" : "source-label"}`
+        );
+    target?.focus();
+    setFileImportFocusTarget(null);
+  }, [fileImportFocusTarget]);
+
+  useEffect(() => () => {
+    fileImportRequestId.current += 1;
+    fileImportActiveRef.current = false;
+  }, []);
+
   function announceFilterAction(message: string): void {
     setFilterActionMessage(message);
     setFilterFocusRequest((current) => current + 1);
@@ -491,6 +554,223 @@ export function ManualIntakeWorkspace({
       else hiddenByFind += 1;
     }
     return { visible, hiddenByFilter, hiddenByFind, hiddenByBoth, firstVisibleId };
+  }
+
+  function clearNativeSelectedFile(family: "competitor" | "feedback"): void {
+    if (family === "competitor") {
+      setCompetitorImportFile(null);
+      if (competitorImportInputRef.current) competitorImportInputRef.current.value = "";
+    } else {
+      setFeedbackImportFile(null);
+      if (feedbackImportInputRef.current) feedbackImportInputRef.current.value = "";
+    }
+  }
+
+  function invalidateFileImports(): void {
+    fileImportRequestId.current += 1;
+    fileImportActiveRef.current = false;
+    setActiveImport(null);
+    clearNativeSelectedFile("competitor");
+    clearNativeSelectedFile("feedback");
+    setCompetitorImportErrors([]);
+    setFeedbackImportErrors([]);
+    setCompetitorImportStatus("");
+    setFeedbackImportStatus("");
+    setFileImportFocusTarget(null);
+  }
+
+  function selectImportFile(
+    family: "competitor" | "feedback",
+    file: File | null
+  ): void {
+    if (fileImportActiveRef.current) return;
+    if (family === "competitor") {
+      setCompetitorImportFile(file);
+      setCompetitorImportErrors([]);
+      setCompetitorImportStatus("");
+    } else {
+      setFeedbackImportFile(file);
+      setFeedbackImportErrors([]);
+      setFeedbackImportStatus("");
+    }
+  }
+
+  function removeSelectedImportFile(family: "competitor" | "feedback"): void {
+    if (fileImportActiveRef.current) return;
+    clearNativeSelectedFile(family);
+    if (family === "competitor") {
+      setCompetitorImportErrors([]);
+      setCompetitorImportStatus("");
+    } else {
+      setFeedbackImportErrors([]);
+      setFeedbackImportStatus("");
+    }
+    queueMicrotask(() => {
+      const input = family === "competitor"
+        ? competitorImportInputRef.current
+        : feedbackImportInputRef.current;
+      input?.focus();
+    });
+  }
+
+  function displayFileImportFailure(
+    family: "competitor" | "feedback",
+    errors: ManualIntakeFileImportError[]
+  ): void {
+    clearNativeSelectedFile(family);
+    fileImportActiveRef.current = false;
+    setActiveImport(null);
+    if (family === "competitor") {
+      setCompetitorImportErrors(errors);
+      setCompetitorImportStatus("");
+    } else {
+      setFeedbackImportErrors(errors);
+      setFeedbackImportStatus("");
+    }
+    setFileImportFocusTarget({ kind: "error", family });
+  }
+
+  function fileImportSuccessSummary(
+    family: "competitor" | "feedback",
+    count: number,
+    visibility: {
+      visible: number;
+      hiddenByFilter: number;
+      hiddenByFind: number;
+      hiddenByBoth: number;
+    },
+    warnings: ManualIntakeFileImportWarning[],
+    filterLabel: string
+  ): string {
+    const noun = family === "competitor"
+      ? count === 1 ? "competitor candidate" : "competitor candidates"
+      : count === 1 ? "feedback candidate" : "feedback candidates";
+    const warningText = warnings.length ? ` ${warnings.map((warning) => warning.message).join(" ")}` : "";
+    return `Imported ${count} ${noun}: ${visibility.visible} visible; ` +
+      `${visibility.hiddenByFilter} hidden by the ${filterLabel} filter; ` +
+      `${visibility.hiddenByFind} hidden by the active find; ` +
+      `${visibility.hiddenByBoth} hidden by both. Import appends candidates. ` +
+      `Duplicates are not removed.${warningText}`;
+  }
+
+  function finishSuccessfulFileImport(family: "competitor" | "feedback"): void {
+    clearNativeSelectedFile(family);
+    fileImportActiveRef.current = false;
+    setActiveImport(null);
+    if (family === "competitor") setCompetitorImportErrors([]);
+    else setFeedbackImportErrors([]);
+  }
+
+  async function importCompetitorCandidates(): Promise<void> {
+    if (!competitorImportFile || fileImportActiveRef.current) return;
+    fileImportActiveRef.current = true;
+    const requestId = fileImportRequestId.current + 1;
+    fileImportRequestId.current = requestId;
+    setActiveImport("competitor");
+    setCompetitorImportErrors([]);
+    setCompetitorImportStatus("Reading the selected competitor file locally. No network request is made.");
+    const result = await readCompetitorCandidateFile(competitorImportFile);
+    if (requestId !== fileImportRequestId.current) return;
+    if (!result.success) {
+      displayFileImportFailure("competitor", result.errors);
+      return;
+    }
+    const allocation = planManualIntakeSequenceAllocation(
+      nextCompetitorId.current,
+      result.records.length
+    );
+    if (!allocation) {
+      displayFileImportFailure("competitor", [{
+        code: "id_limit",
+        family: "competitor",
+        safeFilename: result.safeFilename,
+        message: `${result.safeFilename}: import would exceed the safe competitor ID limit.`
+      }]);
+      return;
+    }
+    const candidates: CompetitorMappingCandidate[] = result.records.map((record, index) => ({
+      id: `competitor-${allocation.first + index}`,
+      ...record
+    }));
+    nextCompetitorId.current = allocation.last;
+    setCandidatesCollapsed(candidates.map((candidate) => candidate.id), false);
+    setCompetitors((current) => [...current, ...candidates]);
+    const currentView = fileImportViewRef.current;
+    const visibility = createdCandidateVisibility(
+      candidates,
+      (candidate) => competitorCandidateMatchesFilter(candidate, currentView.activeFilter),
+      (candidate) => competitorCandidateMatchesFind(candidate, currentView.normalizedFindQuery)
+    );
+    const summary = fileImportSuccessSummary(
+      "competitor",
+      candidates.length,
+      visibility,
+      result.warnings,
+      currentView.activeFilterLabel
+    );
+    finishSuccessfulFileImport("competitor");
+    setCompetitorImportStatus(summary);
+    setFilterActionMessage(summary);
+    setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
+    setFileImportFocusTarget(visibility.firstVisibleId
+      ? { kind: "candidate", family: "competitor", id: visibility.firstVisibleId }
+      : { kind: "filter_summary" });
+  }
+
+  async function importFeedbackCandidates(): Promise<void> {
+    if (!feedbackImportFile || fileImportActiveRef.current) return;
+    fileImportActiveRef.current = true;
+    const requestId = fileImportRequestId.current + 1;
+    fileImportRequestId.current = requestId;
+    setActiveImport("feedback");
+    setFeedbackImportErrors([]);
+    setFeedbackImportStatus("Reading the selected feedback file locally. No network request is made.");
+    const result = await readFeedbackCandidateFile(feedbackImportFile);
+    if (requestId !== fileImportRequestId.current) return;
+    if (!result.success) {
+      displayFileImportFailure("feedback", result.errors);
+      return;
+    }
+    const allocation = planManualIntakeSequenceAllocation(
+      nextFeedbackId.current,
+      result.records.length
+    );
+    if (!allocation) {
+      displayFileImportFailure("feedback", [{
+        code: "id_limit",
+        family: "feedback",
+        safeFilename: result.safeFilename,
+        message: `${result.safeFilename}: import would exceed the safe feedback ID limit.`
+      }]);
+      return;
+    }
+    const candidates: FeedbackMappingCandidate[] = result.records.map((record, index) => ({
+      id: `feedback-${allocation.first + index}`,
+      ...record
+    }));
+    nextFeedbackId.current = allocation.last;
+    setCandidatesCollapsed(candidates.map((candidate) => candidate.id), false);
+    setFeedback((current) => [...current, ...candidates]);
+    const currentView = fileImportViewRef.current;
+    const visibility = createdCandidateVisibility(
+      candidates,
+      (candidate) => feedbackCandidateMatchesFilter(candidate, currentView.activeFilter),
+      (candidate) => feedbackCandidateMatchesFind(candidate, currentView.normalizedFindQuery)
+    );
+    const summary = fileImportSuccessSummary(
+      "feedback",
+      candidates.length,
+      visibility,
+      result.warnings,
+      currentView.activeFilterLabel
+    );
+    finishSuccessfulFileImport("feedback");
+    setFeedbackImportStatus(summary);
+    setFilterActionMessage(summary);
+    setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
+    setFileImportFocusTarget(visibility.firstVisibleId
+      ? { kind: "candidate", family: "feedback", id: visibility.firstVisibleId }
+      : { kind: "filter_summary" });
   }
 
   function setCandidatesCollapsed(ids: string[], collapsed: boolean): void {
@@ -1051,6 +1331,7 @@ export function ManualIntakeWorkspace({
   }
 
   function resetTransientStateForRestore(): void {
+    invalidateFileImports();
     setCollapsedCandidateIds(new Set<string>());
     setSelectedCandidateIds(new Set<string>());
     setSelectedReviewTarget("");
@@ -1338,6 +1619,7 @@ export function ManualIntakeWorkspace({
     onRequestHandoff(files);
   }
   function resetWorkspace(): void {
+    invalidateFileImports();
     markPersistedWorkspaceDirty();
     setCandidateCollections({ competitors: [], feedback: [] });
     setCollapsedCandidateIds(new Set<string>());
@@ -1480,7 +1762,11 @@ export function ManualIntakeWorkspace({
         <ul className={workspaceStyles.boundaryList}>
           <li>Current candidates stay in page-session memory unless you explicitly save one browser draft.</li>
           <li>Draft actions make zero backend requests and do not retain filesystem paths or generated reports.</li>
-          <li>No external file reading, URL fetch or validation, scoring, ranking, or automatic approval.</li>
+          <li>
+            Only an explicit bounded Manual Intake Import action reads a selected local candidate file.
+            Custom Analysis still does not read selected files; neither surface fetches or validates URLs,
+            scores, ranks, or automatically approves candidates.
+          </li>
           <li>Reset and handoff never save; refresh or browser close discards unsaved current-memory changes.</li>
         </ul>
       </CardContent>
@@ -1722,6 +2008,234 @@ export function ManualIntakeWorkspace({
         </Button>
       </DialogActions>
     </Dialog> : null}
+    <Card
+      aria-labelledby="manual-intake-file-import-heading"
+      className={[cardStyles.panel, workspaceStyles.panel, workspaceStyles.importPanel].join(" ")}
+      component="section"
+    >
+      <CardContent className={workspaceStyles.cardContent}>
+        <div className={workspaceStyles.sectionHeading}>
+          <div className={workspaceStyles.headingLead}>
+            <Typography className={workspaceStyles.eyebrow} component="p">
+              Explicit bounded local read
+            </Typography>
+            <Typography component="h2" id="manual-intake-file-import-heading" variant="h2">
+              Candidate file import
+            </Typography>
+          </div>
+          <StatusChip label="Local + explicit" tone="info" />
+        </div>
+        <Typography className={workspaceStyles.importBoundary} component="p">
+          Select a small local file, then use its explicit Import action. Selection alone does not read
+          the file, change candidates, mark the workspace dirty, or write browser storage.
+        </Typography>
+        <Typography className={workspaceStyles.importStandingNotice} component="p">
+          <strong>Import appends candidates. Duplicates are not removed.</strong>
+        </Typography>
+        <div className={workspaceStyles.importGrid}>
+          <section
+            aria-busy={activeImport === "competitor"}
+            aria-labelledby="manual-intake-competitor-import-heading"
+            className={workspaceStyles.importer}
+          >
+            <Typography component="h3" id="manual-intake-competitor-import-heading" variant="h3">
+              Competitor candidate file import
+            </Typography>
+            <label
+              className={workspaceStyles.importLabel}
+              htmlFor="manual-intake-competitor-import-file"
+            >
+              Competitor CSV file
+            </label>
+            <input
+              accept=".csv"
+              aria-describedby={competitorImportFile
+                ? "manual-intake-competitor-import-help manual-intake-import-privacy manual-intake-competitor-import-selected"
+                : "manual-intake-competitor-import-help manual-intake-import-privacy"}
+              className={workspaceStyles.importInput}
+              disabled={activeImport !== null}
+              id="manual-intake-competitor-import-file"
+              onChange={(event) => selectImportFile("competitor", event.target.files?.[0] ?? null)}
+              ref={competitorImportInputRef}
+              type="file"
+            />
+            <Typography
+              className={workspaceStyles.importHelp}
+              component="p"
+              id="manual-intake-competitor-import-help"
+            >
+              CSV only, UTF-8, at most 1 MiB and 25 data records. Required headers are
+              <code> name</code>, <code>genre</code>, <code>platforms</code>,
+              <code> positioning</code>, <code>differentiators</code>,
+              <code> source_label</code>, and <code>source_url</code>;
+              <code> source_type</code> is optional.
+            </Typography>
+            {competitorImportFile ? <Typography
+              className={workspaceStyles.importSelected}
+              component="p"
+              id="manual-intake-competitor-import-selected"
+            >
+              Selected: <strong>{safeManualIntakeFilename(competitorImportFile.name)}</strong>
+            </Typography> : null}
+            <div className={workspaceStyles.importActions}>
+              <Button
+                className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+                disabled={!competitorImportFile || activeImport !== null}
+                onClick={() => removeSelectedImportFile("competitor")}
+                type="button"
+              >
+                Remove selected competitor file
+              </Button>
+              <Button
+                className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+                disabled={!competitorImportFile || activeImport !== null}
+                onClick={() => void importCompetitorCandidates()}
+                type="button"
+                variant="contained"
+              >
+                Import competitor candidates
+              </Button>
+            </div>
+            {competitorImportErrors.length ? <Alert
+              aria-live="assertive"
+              className={[alertStyles.alert, alertStyles.error, workspaceStyles.importError].join(" ")}
+              ref={competitorImportErrorSummary}
+              role="alert"
+              severity="error"
+              tabIndex={-1}
+              variant="outlined"
+            >
+              <strong>Competitor file import failed. No candidates were added.</strong>
+              <ul>
+                {competitorImportErrors
+                  .slice(0, MANUAL_INTAKE_IMPORT_ERROR_DISPLAY_LIMIT)
+                  .map((error, index) => <li key={`${error.code}-${index}`}>
+                    {fileImportErrorText(error)}
+                  </li>)}
+              </ul>
+              {competitorImportErrors.length > MANUAL_INTAKE_IMPORT_ERROR_DISPLAY_LIMIT
+                ? <p>
+                  {competitorImportErrors.length - MANUAL_INTAKE_IMPORT_ERROR_DISPLAY_LIMIT} more
+                  errors are not shown.
+                </p>
+                : null}
+            </Alert> : <Typography
+              aria-label="Competitor candidate file import status"
+              aria-live="polite"
+              className={workspaceStyles.importStatus}
+              component="p"
+              role="status"
+            >
+              {competitorImportStatus}
+            </Typography>}
+          </section>
+          <section
+            aria-busy={activeImport === "feedback"}
+            aria-labelledby="manual-intake-feedback-import-heading"
+            className={workspaceStyles.importer}
+          >
+            <Typography component="h3" id="manual-intake-feedback-import-heading" variant="h3">
+              Feedback candidate file import
+            </Typography>
+            <label
+              className={workspaceStyles.importLabel}
+              htmlFor="manual-intake-feedback-import-file"
+            >
+              Feedback TXT or CSV file
+            </label>
+            <input
+              accept=".txt,.csv"
+              aria-describedby={feedbackImportFile
+                ? "manual-intake-feedback-import-help manual-intake-import-privacy manual-intake-feedback-import-selected"
+                : "manual-intake-feedback-import-help manual-intake-import-privacy"}
+              className={workspaceStyles.importInput}
+              disabled={activeImport !== null}
+              id="manual-intake-feedback-import-file"
+              onChange={(event) => selectImportFile("feedback", event.target.files?.[0] ?? null)}
+              ref={feedbackImportInputRef}
+              type="file"
+            />
+            <Typography
+              className={workspaceStyles.importHelp}
+              component="p"
+              id="manual-intake-feedback-import-help"
+            >
+              TXT or CSV, UTF-8, at most 1 MiB and 50 data records. TXT uses one record per line with
+              a required source label before the first tab. CSV requires <code>source_label</code> and
+              <code> feedback</code>; <code>source_url</code> and <code>source_type</code> are optional.
+            </Typography>
+            {feedbackImportFile ? <Typography
+              className={workspaceStyles.importSelected}
+              component="p"
+              id="manual-intake-feedback-import-selected"
+            >
+              Selected: <strong>{safeManualIntakeFilename(feedbackImportFile.name)}</strong>
+            </Typography> : null}
+            <div className={workspaceStyles.importActions}>
+              <Button
+                className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+                disabled={!feedbackImportFile || activeImport !== null}
+                onClick={() => removeSelectedImportFile("feedback")}
+                type="button"
+              >
+                Remove selected feedback file
+              </Button>
+              <Button
+                className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+                disabled={!feedbackImportFile || activeImport !== null}
+                onClick={() => void importFeedbackCandidates()}
+                type="button"
+                variant="contained"
+              >
+                Import feedback candidates
+              </Button>
+            </div>
+            {feedbackImportErrors.length ? <Alert
+              aria-live="assertive"
+              className={[alertStyles.alert, alertStyles.error, workspaceStyles.importError].join(" ")}
+              ref={feedbackImportErrorSummary}
+              role="alert"
+              severity="error"
+              tabIndex={-1}
+              variant="outlined"
+            >
+              <strong>Feedback file import failed. No candidates were added.</strong>
+              <ul>
+                {feedbackImportErrors
+                  .slice(0, MANUAL_INTAKE_IMPORT_ERROR_DISPLAY_LIMIT)
+                  .map((error, index) => <li key={`${error.code}-${index}`}>
+                    {fileImportErrorText(error)}
+                  </li>)}
+              </ul>
+              {feedbackImportErrors.length > MANUAL_INTAKE_IMPORT_ERROR_DISPLAY_LIMIT
+                ? <p>
+                  {feedbackImportErrors.length - MANUAL_INTAKE_IMPORT_ERROR_DISPLAY_LIMIT} more
+                  errors are not shown.
+                </p>
+                : null}
+            </Alert> : <Typography
+              aria-label="Feedback candidate file import status"
+              aria-live="polite"
+              className={workspaceStyles.importStatus}
+              component="p"
+              role="status"
+            >
+              {feedbackImportStatus}
+            </Typography>}
+          </section>
+        </div>
+        <Typography
+          className={workspaceStyles.importPrivacy}
+          component="p"
+          id="manual-intake-import-privacy"
+        >
+          The selected File is read locally only after its Import action and makes zero network requests.
+          The raw File, filename, and file snapshot are not autosaved or stored. A later explicit Save or
+          Replace may retain the resulting mapped candidate fields under the existing C1 draft disclosure;
+          localStorage is not a secure vault.
+        </Typography>
+      </CardContent>
+    </Card>
     <Card
       aria-labelledby="manual-intake-filter-heading"
       className={[cardStyles.panel, workspaceStyles.panel, workspaceStyles.filterPanel].join(" ")}

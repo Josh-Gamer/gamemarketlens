@@ -36,11 +36,13 @@ Phase 4 is complete at the v0.7 Analyst Intake and Continuity checkpoint.
 Phase 5 now includes `Phase 5A-A1 — React Design System Foundation`, `Phase
 5A-A2 — Bounded Competitor Batch Entry`, `Phase 5A-A3A — Manual Intake
 Candidate Cards Migration`, the frontend-only `Phase 5A-A3B — Manual Intake
-Workspace Chrome and Review Controls Migration`, and `Phase 5C-C1 — Manual
-Intake Saved Browser Draft MVP`. Phase 5A-A4 adds visible-only explicit selection
-and atomic selected review-state actions. Phase 5C-C1 adds only one explicit
-browser-local draft with Save/Restore/Replace/Clear; it adds no backend, API,
-Project Records reuse, evidence, provider, analyzer, or report/export change.
+Workspace Chrome and Review Controls Migration`, `Phase 5A-A4 — Manual Intake
+Selected Review Actions`, `Phase 5A-A5 — Manual Intake Bounded Candidate Find`,
+`Phase 5C-C1 — Manual Intake Saved Browser Draft MVP`, and the implemented,
+verified, but still uncommitted/unmerged/unpushed branch-local `Phase 5A-A7 —
+Manual Intake Bounded Candidate File Import MVP`. C1 remains exactly one explicit
+browser-local draft; A7 adds no backend, API, Project Records reuse, evidence,
+provider, analyzer, or report/export change.
 
 ## Current capabilities
 
@@ -122,7 +124,8 @@ current React workspace supports:
 - local backend health;
 - the checked-in examples catalogue and Hades/Trails runs;
 - fresh-file Custom preview/run with current successful preview gating;
-- Manual Intake candidate forms with explicit human mapping approval, accessible
+- Manual Intake candidate forms with explicit human mapping approval, bounded
+  explicit competitor CSV and feedback TXT/CSV candidate import, accessible
   unchanged required/optional field labels, exact per-card mapping readiness
   guidance, accessible card-density controls, ID-keyed selected review actions,
   and one optional same-origin browser draft with explicit Save, Restore, Replace,
@@ -196,10 +199,13 @@ audience, and business question. It clears both File controls and all prior
 preview/result/download state, then requires fresh files and a new successful
 current preview. Historical saved review facts stay display-only.
 
-React does not read the contents of externally selected upload Files. Manual
-Intake may construct fresh in-memory Files from explicit structured text entered
-by the user, but it does not import files, fetch URLs, or call the backend for
-draft actions. Its one shared presentation filter shows All, Candidate, Approved
+React generally does not read externally selected File contents. The sole
+exception is an explicit, bounded, Manual Intake-only local candidate import
+action used to create non-evidence Candidate rows. Custom Analysis continues not
+to read File contents. Selection alone does not read; the explicit Import action
+uses `File.arrayBuffer()` locally, appends atomically, and makes zero backend
+requests. Manual Intake does not fetch URLs. Draft actions remain network-free.
+Its one shared presentation filter shows All, Candidate, Approved
 for mapping, Approved with blockers, Deferred, or Excluded rows across both
 candidate types with combined counts. Approved with blockers is derived only from
 incomplete Approved for mapping rows; it is not a fifth review state or a score.
@@ -467,15 +473,17 @@ Editing title, context, competitor file, or feedback file makes the previous
 preview stale. Run becomes available only after the updated request previews
 successfully.
 
-React does not read externally selected File contents. Manual Intake competitor
-batches parse only explicit 7- or 8-column tab-separated textarea rows in the
-documented field order, reject canonical header rows, split Platforms and
-Differentiators only on semicolons, accept at most 25 non-empty records, and
-validate the whole submission atomically. Feedback batches retain their existing
-`<source label><TAB><feedback>` first-tab parser and 50-record limit. Both create
-unapproved Candidate rows without a backend call or implicit persistence; only an
-explicit browser-draft Save/Replace can retain them. Arbitrary non-empty Source
-URL text is copied but never fetched or validated.
+Manual Intake retains its explicit 7/8-column competitor and first-tab feedback
+batch parsers. It also exposes two independent explicit file imports: competitor
+`.csv` and feedback `.txt` / `.csv`, each limited to 1 MiB with strict UTF-8,
+approved CSV/TXT structure, and 25/50 nonblank records. File selection alone does
+not read or mutate. Import reads locally only after its action, validates the
+whole File atomically, preserves order and duplicates, allocates fresh IDs at
+commit, and appends expanded, unselected Candidate rows. It makes zero backend
+requests and retains no File, filename, path, raw snapshot, or import history.
+Only an explicit browser-draft Save/Replace may later retain the resulting mapped
+candidate fields. Arbitrary non-empty Source URL text is copied but never fetched
+or validated. Custom Analysis continues not to read File contents.
 Approved-only generated Files then follow the same explicit fresh
 Preview-before-Run path. The backend performs bounded request-local reads, owns
 ingestion and analysis, and closes known uploads on endpoint-executed paths under
@@ -630,8 +638,7 @@ not yet been created; a later separately authorized release action created them.
 The v0.7 tag remains fixed at its Release target. D6 authority and closure
 documentation follows that target, so current pushed `main` may be later and
 remains the authority for present repository state. Phase 4 is complete at this
-checkpoint. Phase 5 now includes the bounded `Phase 5A-A1 — React Design
-System Foundation`, `Phase 5A-A2 — Bounded Competitor Batch Entry`, `Phase
-5A-A3A — Manual Intake Candidate Cards Migration`, and `Phase 5A-A3B — Manual
-Intake Workspace Chrome and Review Controls Migration`; adjacent Phase 5
-capabilities still require separate approval.
+checkpoint. Phase 5 now includes the bounded A1 through A5 Manual Intake slices,
+C1 single browser draft, and the implemented/verified but still branch-local,
+uncommitted, unmerged, and unpushed A7 bounded candidate file import. Adjacent
+Phase 5 capabilities still require separate approval.

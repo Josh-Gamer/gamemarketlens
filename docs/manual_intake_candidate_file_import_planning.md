@@ -2,17 +2,20 @@
 
 ## Decision record
 
-Phase 5A-A6 is a docs-only / planning-only slice. It selects a contract for a
-possible future Manual Intake file-import runtime; it does not implement or
-approve that runtime.
+Phase 5A-A6 was a docs-only / planning-only slice. It selected the contract and
+did not itself implement or approve runtime behavior. Phase 5A-A7 — Manual
+Intake Bounded Candidate File Import MVP was later explicitly approved and now
+implements that contract on its verified branch-local tree. A7 remains
+uncommitted, unmerged, and unpushed with implementation SHA `-`.
 
-**Selected outcome:** Outcome 1 — recommend a future bounded runtime owned by a
+**Selected outcome:** Outcome 1 — bounded runtime owned by a dependency-free
 React-local TypeScript parser.
 
-**Proposed future slice:** Phase 5A-A7 — Manual Intake Bounded Candidate File
-Import MVP. Proposed only — not approved and not implemented.
+**Implementation status:** Phase 5A-A7 is implemented and verified against pushed
+baseline `be2829ef2a7bb1f1917d203c09a291931f7c7ec5`; Git follow-through remains a
+separately authorized next action.
 
-The future importer would solve one narrow problem: a user who already has a
+The implemented importer solves one narrow problem: a user who already has a
 competitor CSV or player-feedback TXT/CSV compatible with the current Custom
 input contract cannot put those rows directly into the Manual Intake review
 workbench. The recommended flow is:
@@ -30,8 +33,9 @@ existing canonical Custom files
 -> current-run cmp-* / fb-* accepted evidence
 ```
 
-The current runtime stops before the second step. React does not currently read
-externally selected File contents, and Manual Intake has no file-import control.
+The A7 branch-local runtime now implements the second step under the exact bounded
+contract below. Imported rows remain non-evidence Candidates until explicit human
+approval, handoff, fresh Preview, Run, and backend normalization.
 
 ## Repository evidence and current boundary
 
@@ -40,12 +44,12 @@ historical workbench concept alone.
 
 | Repository evidence | Current fact | Planning consequence |
 | --- | --- | --- |
-| [`loaders.py`](../src/game_market_intel/ingestion/loaders.py) | Custom ingestion accepts a competitor CSV and feedback TXT or CSV, enforces a 1 MiB per-file limit, decodes strict UTF-8 with an optional leading BOM, and parses CSV with `csv.DictReader(..., strict=True)`. | The importer should reuse the same file families, byte ceiling, encoding boundary, required field names, and core quoting behavior. |
+| [`loaders.py`](../src/game_market_intel/ingestion/loaders.py) | Custom ingestion accepts a competitor CSV and feedback TXT or CSV, enforces a 1 MiB per-file limit, decodes strict UTF-8 with an optional leading BOM, and parses CSV with `csv.DictReader(..., strict=True)`. | The importer reuses the same file families, byte ceiling, encoding boundary, required field names, and core quoting behavior. |
 | [`manualIntake.ts`](../frontend/src/manualIntake.ts) | Manual Intake maps competitor 7/8-column headerless tab-separated text and feedback first-tab text into Candidate rows; it serializes only approved complete rows into canonical CSV Files. | The existing textarea parsers are not CSV parsers and must not be reused or described as canonical CSV support. Their Candidate defaults, order, duplicate, ID, and serialization behavior remain useful integration authority. |
-| [`ManualIntakeWorkspace.tsx`](../frontend/src/ManualIntakeWorkspace.tsx) | Candidate arrays are authoritative; Add and batch actions allocate safe IDs only after validation, append atomically, preserve filter/find, start new rows expanded, focus the first visible row, and focus the stable visibility summary when every new row is hidden. | File import should enter the same mutation path and preserve those interaction contracts. |
+| [`ManualIntakeWorkspace.tsx`](../frontend/src/ManualIntakeWorkspace.tsx) | Candidate arrays are authoritative; Add and batch actions allocate safe IDs only after validation, append atomically, preserve filter/find, start new rows expanded, focus the first visible row, and focus the stable visibility summary when every new row is hidden. | File import enters the same mutation path and preserves those interaction contracts. |
 | [`manualIntakeDraft.ts`](../frontend/src/manualIntakeDraft.ts) | C1 stores exactly one validated candidate-field draft under `gmi.manual-intake-draft`, contract `gmi.manual_intake_draft`, version `1`; the loaded draft becomes dirty only after an allowlisted candidate mutation. | Import must not add a key or persist a File. Appended candidate fields may enter the existing draft only after the user later invokes explicit Save or Replace under the existing consent contract. |
-| [`CustomAnalysisWorkspace.tsx`](../frontend/src/CustomAnalysisWorkspace.tsx) | Custom keeps selected File references, validates name/size, and sends request-scoped multipart data; it does not read File contents in React. | Manual Intake file reading is a deliberate narrow future boundary change, not a claim that the current browser File boundary is unchanged. Custom must remain outside that exception. |
-| Current tests | Tests cover quoted CSV ingestion, BOM and invalid UTF-8, whole-operation errors, ordered duplicate-preserving batches, safe ID allocation, filter/find visibility, draft dirty/Restore behavior, generated Files, and fresh Preview-before-Run. | A future runtime needs parser conformance fixtures plus workspace and browser regressions; a simplified `split(",")` implementation is not acceptable. |
+| [`CustomAnalysisWorkspace.tsx`](../frontend/src/CustomAnalysisWorkspace.tsx) | Custom keeps selected File references, validates name/size, and sends request-scoped multipart data; it does not read File contents in React. | Manual Intake file reading is the deliberate narrow implemented exception. Custom remains outside that exception. |
+| Current tests | A7 pure tests cover the approved byte, UTF-8/BOM, CSV/TXT, field/count, atomicity, mapping, duplicate/order, ID/default, and semantic-round-trip contracts; workspace and Custom tests cover lifecycle, C1, find/filter, focus, handoff, and the narrowed File-reading boundary. | The full conformance and browser matrices passed; a simplified `split(",")` implementation remains unacceptable. |
 
 Stable accepted evidence remains backend-normalized current-run `cmp-*` and
 `fb-*`. Imported rows are review candidates, not observed facts, accepted
@@ -57,16 +61,16 @@ evidence, citations, source-register entries, or evidence-audit entries.
 
 | Option | Correctness and contract duplication | API and privacy impact | Testing and reversibility | User value | Decision |
 | --- | --- | --- | --- | --- | --- |
-| A — React-local TypeScript parser | Duplicates a bounded CSV/TXT lexical contract, but the required subset can be implemented as a small deterministic state machine with no third-party dependency and locked to cross-contract fixtures. | Reads only the explicitly selected Manual Intake File in the browser; zero fetch; exactly nine FastAPI operations remain unchanged; parsed fields never need to travel to a new endpoint. | Pure parser tests can exhaust the bounded grammar. The helper and controls are isolated and removable; no persisted import metadata requires migration. | Immediate local conversion into reviewable Candidate rows. | **Selected for a proposed A7 slice.** |
+| A — React-local TypeScript parser | Duplicates a bounded CSV/TXT lexical contract, but the required subset can be implemented as a small deterministic state machine with no third-party dependency and locked to cross-contract fixtures. | Reads only the explicitly selected Manual Intake File in the browser; zero fetch; exactly nine FastAPI operations remain unchanged; parsed fields never need to travel to a new endpoint. | Pure parser tests can exhaust the bounded grammar. The helper and controls are isolated and removable; no persisted import metadata requires migration. | Immediate local conversion into reviewable Candidate rows. | **Selected in A6 and implemented by approved A7.** |
 | B — backend-owned parser reuse | Reuses Python parsing, but the existing preview response exposes display-safe facts rather than parsed raw rows. | Would require a new operation or a response-contract expansion that returns supplied row content, widening the exactly-nine-operation and privacy boundary. | Backend/API/frontend contract tests and security review would be required; reversal would leave an API compatibility concern. | Similar visible result with extra request latency and failure modes. | Rejected for this narrow capability. |
 | C — defer runtime | Avoids parser duplication and all new File reading. | No boundary change. | No new tests, but the user problem remains. | Users must manually convert or paste files row by row. | Not selected because the bounded parser is feasible without a dependency or API change. |
 
 ### Selected owner and implementation discipline
 
-The proposed parser owner is a new pure TypeScript module in `frontend/src/`.
-It should use `File.arrayBuffer()` and a fatal UTF-8 `TextDecoder` (or an
-equivalent standards-based local byte read), not `File.text()`, because the
-contract must reject invalid UTF-8 rather than silently replace invalid bytes.
+The implemented parser owner is a new pure TypeScript module in `frontend/src/`.
+It uses `File.arrayBuffer()` and a fatal UTF-8 `TextDecoder`, not `File.text()`,
+because the contract rejects invalid UTF-8 rather than silently replacing
+invalid bytes.
 It must not use `FileReader`, `split(",")`, a line-only CSV parser, content
 sniffing, or a new package.
 
@@ -168,7 +172,7 @@ embedded quoted newlines, CRLF/LF/CR record boundaries, case-sensitive header
 lookup, required-header presence, blank-record skipping, and whole-operation
 failure before downstream analysis.
 
-The proposed browser subset is intentionally stricter in three ambiguous areas:
+The implemented browser subset is intentionally stricter in three ambiguous areas:
 it rejects duplicate or blank header cells and requires an exact field count.
 Current `DictReader` can overwrite duplicate header names, represent surplus
 fields under a `None` key, or supply `None` for missing fields. Those permissive
@@ -373,17 +377,17 @@ problem, identity contract, privacy review, and approval.
 
 ## Browser File-reading, privacy, and retention boundary
 
-### Explicit narrow future boundary change
+### Explicit narrow implemented boundary change
 
-Current stable behavior is that React does not read externally selected File
-contents. A React-local A7 would explicitly change only this boundary:
+React generally does not read externally selected File contents. The sole
+exception is an explicit, bounded, Manual Intake-only local candidate import
+action used to create non-evidence Candidate rows. Custom Analysis continues not
+to read File contents.
 
-> The Manual Intake workspace may read the contents of one File selected for an
-> explicit candidate import action, solely to create non-evidence Candidate rows.
-
-Custom Analysis must continue not to call `File.text()`, `File.arrayBuffer()`, or
-`FileReader` for externally selected uploads. It keeps request-scoped File
-references and the backend remains its ingestion authority.
+Only the explicit Manual Intake Import action calls `File.arrayBuffer()`; file
+selection alone does not read. Custom Analysis does not call `File.text()`,
+`File.arrayBuffer()`, or `FileReader` for externally selected uploads. It keeps
+request-scoped File references and the backend remains its ingestion authority.
 
 ### Temporary read versus persisted candidate fields
 
@@ -404,8 +408,8 @@ The temporary local read and the C1 browser draft are different lifecycles:
 - Existing C1 disclosure already enumerates candidate IDs/order, review states,
   analyst notes, source labels/URLs/types, competitor descriptions, and raw
   feedback text, so no new consent type, storage key, contract, or version is
-  required. A7 should add adjacent import-specific wording that the local read is
-  not saved automatically and that a later explicit Save/Replace retains mapped
+  required. A7 adds adjacent import-specific wording that the local read is not
+  saved automatically and that a later explicit Save/Replace retains mapped
   fields under that disclosure.
 - Import never increments a saved revision. A successful append marks a loaded
   draft dirty through the existing allowlisted Candidate mutation path, while
@@ -418,7 +422,7 @@ The temporary local read and the C1 browser draft are different lifecycles:
 Save/Replace serializes candidate fields only. A selected-but-not-imported File
 is excluded. Successful Restore continues to replace current candidate memory,
 clear find and transient presentation state, restore safe sequences, and set the
-loaded draft clean; A7 must also clear import selections/status and invalidate
+loaded draft clean; A7 also clears import selections/status and invalidates
 pending reads. Reset likewise clears import transients and invalidates reads
 while leaving any saved draft unchanged. Clear saved draft preserves current
 imported Candidate rows just as it preserves other current memory.
@@ -506,7 +510,7 @@ separately if it is or is not exercised. Real Chrome 200% status follows the
 conditional rules in [`AGENTS.md`](../AGENTS.md); a viewport proxy is not proof
 of browser zoom.
 
-## Future runtime acceptance matrix
+## Implemented runtime acceptance matrix
 
 ### Pure parser tests
 
@@ -558,7 +562,7 @@ Python. They must not invoke the network, backend, provider, or browser storage.
 
 ### Boundary regression
 
-If React-local ownership is implemented, tests must prove:
+The implemented React-local ownership regression tests prove:
 
 - the FastAPI route inventory remains exactly nine operations;
 - an import performs zero `fetch` calls;
@@ -594,7 +598,7 @@ feedback rows. The native Windows picker and real Chrome 200% result must be
 reported according to the repository verification policy without substituting
 viewport emulation for either.
 
-## Proposed Phase 5A-A7 runtime slice
+## Approved Phase 5A-A7 runtime slice
 
 **Name:** Phase 5A-A7 — Manual Intake Bounded Candidate File Import MVP
 
@@ -619,24 +623,29 @@ the existing Preview-before-Run flow.
 - current generated-File semantic round trip;
 - focused, compatibility, full offline, and Connected Chrome acceptance required
   by the current repository policy;
-- narrow documentation updates that describe implemented behavior only after it
-  passes and ships.
+- narrow documentation updates after runtime/browser acceptance, with
+  branch-local delivery status stated accurately.
 
-### Likely implementation files
+### Approved implementation and authority files
+
+The exact six runtime/test/style files are:
 
 - new `frontend/src/manualIntakeFileImport.ts`;
 - new `frontend/src/manualIntakeFileImport.test.ts`;
 - `frontend/src/ManualIntakeWorkspace.tsx`;
 - `frontend/src/ManualIntakeWorkspace.test.tsx`;
-- `frontend/src/ManualIntakeCandidateFind.test.tsx` if shared visibility cases
-  need focused regression coverage;
-- `frontend/src/ManualIntakeWorkspace.module.css`;
+- `frontend/src/styles/manual-intake-workspace.module.css`;
 - `frontend/src/CustomAnalysis.test.tsx` for the narrowed File-reading boundary
-  regression;
-- public/current authority docs only if runtime approval later includes them.
+  regression.
 
-The final approved A7 file list must be explicit. This planning list is not
-permission to edit any file.
+`frontend/src/ManualIntakeCandidateFind.test.tsx` is not an A7 change. After all
+runtime/browser gates passed, the approved current-authority update added exactly
+`AGENTS.md`, `PROJECT_HANDOFF.md`, `README.md`, `docs/architecture.md`,
+`docs/project-positioning.md`, `docs/demo_walkthrough.md`,
+`docs/history/milestone_history.md`, this file,
+`docs/assisted_manual_source_intake_review_workbench_planning.md`,
+`docs/source_candidate_lifecycle_evidence_review_planning.md`, and
+`docs/source_intake_planning_index.md`.
 
 ### Out of scope
 
@@ -674,20 +683,19 @@ Stop before implementation or during verification if:
 
 ## Stable invariants and approval status
 
-A6 changes documentation only. It does not change public schema `3c.3`, the
-deterministic mock default, optional OpenAI competitor-summary-only behavior,
-deterministic analyzers, exactly nine local FastAPI operations, current-run
-normalized `cmp-*` / `fb-*` accepted evidence, `source_register`,
-`evidence_audit`, Custom File-reading behavior, fresh Preview-before-Run,
-metadata-only Project Records, raw-input/generated-snapshot retention, C1's one
-key/contract/version, autosave/Restore rules, find lifecycle, or delivery-surface
-strategy.
-
-A future separately approved A7 would explicitly change only the Manual Intake
-File-reading exception and add Candidate import behavior under the invariants
-above. It would not change Custom File reading or any backend/evidence contract.
+A6 historically changed documentation only. The separately approved A7 changes
+only the Manual Intake File-reading exception and bounded Candidate import under
+the invariants above. It does not change public schema `3c.3`, deterministic mock
+default, optional OpenAI competitor-summary-only behavior, deterministic
+analyzers, exactly nine local FastAPI operations, normalized current-run `cmp-*`
+/ `fb-*` accepted evidence, `source_register`, `evidence_audit`, Custom
+File-reading behavior, fresh Preview-before-Run, metadata-only Project Records,
+raw-input/generated-snapshot retention, C1's one key/contract/version,
+autosave/Restore rules, find lifecycle, or delivery-surface strategy.
 
 **Conclusion:** Phase 5A-A7 — Manual Intake Bounded Candidate File Import MVP is
-proposed only. It is not approved and not implemented. A6 is not blanket runtime
-approval; implementation requires a new explicit slice authorization with an
-exact file list and acceptance plan.
+implemented and verified on the approved branch-local file set at baseline
+`be2829ef2a7bb1f1917d203c09a291931f7c7ec5`. It remains uncommitted, unmerged,
+and unpushed with implementation SHA `-`; no PR, tag, or Release action occurred.
+The next action is separately authorized Git follow-through, not an adjacent
+runtime expansion.
