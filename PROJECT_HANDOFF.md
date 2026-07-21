@@ -72,6 +72,31 @@ This compact status correction changes only `PROJECT_HANDOFF.md` and
 `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
 resolved from GitHub in the next session rather than recorded recursively here.
 
+### Phase 5A-A5.1 — Manual Intake Candidate Find Authority Alignment pushed status
+
+Phase 5A-A5.1 is complete, fast-forward merged, and first-pushed. It is a
+`docs-only authority / contract correction` and adds no runtime capability.
+
+- verified pushed baseline `94c6d188800dccfdeec1197d80807778d674c763`
+  advanced to implementation `6937290f2363f0c436ff1da95f3604143f55c81c`
+  (`docs: align Manual Intake find authority`), with the baseline as its sole
+  parent and no merge commit;
+- the primary correction changed exactly `AGENTS.md` and `PROJECT_HANDOFF.md`;
+- stable governance and current handoff now record A5 bounded local find as
+  implemented, keep candidate sorting and broader/persistent/cross-workspace
+  search deferred, include A5 in current Phase 5A status, and distinguish C1's
+  single-draft approval from A5's later independent find implementation;
+- complete two-file diff, stale-wording, Markdown heading/table/link/code-fence,
+  UTF-8 without BOM, LF/final-LF/trailing-whitespace, file-mode, and Git static
+  checks passed. Runtime gates were omitted—not passed because this is a pure
+  Markdown authority / contract correction;
+- runtime, tests, dependencies, configuration, API, schema, provider, analyzer,
+  evidence, storage, privacy, retention, report/export, PR, tag, and Release
+  behavior remain unchanged; and
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+  resolved from GitHub in the next session rather than recorded recursively here.
+
 ### Current v0.7 Release authority
 
 The current Release was established through direct GitHub and remote-ref
