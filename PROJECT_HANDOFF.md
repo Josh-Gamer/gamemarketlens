@@ -1770,13 +1770,14 @@ Current planning and approval language uses four categories:
 - **Current stable boundary:** implemented contracts that need an explicit
   contract slice to change, including schema `3c.3`, mock-default behavior,
   optional OpenAI competitor-summary-only scope, deterministic analyzers,
-  exactly nine local API operations, normalized current-run `cmp-*` / `fb-*`
-  evidence, and no raw-input retention.
+  exactly nine local API operations, bounded local Manual Intake candidate find,
+  normalized current-run `cmp-*` / `fb-*` evidence, and no raw-input retention.
 - **Deferred but eligible:** unimplemented capabilities that may become bounded
   future work after a concrete user problem, required planning, and explicit
-  approval, including bounded file import, search/sorting, candidate persistence,
-  project editing, run history, generated snapshots, decision logs, report
-  comparison, PDF, and visualization.
+  approval, including bounded file import, candidate sorting, broader,
+  persistent, or cross-workspace search, candidate persistence, project editing,
+  run history, generated snapshots, decision logs, report comparison, PDF, and
+  visualization.
 - **Deep-water / planning-required:** connectors, live search, crawling/scraping,
   automatic evidence extraction, production API, auth/deployment, multi-user
   behavior, provider/analyzer/evidence expansion, and schema migration. These
@@ -1874,11 +1875,13 @@ Phase 4 is complete at the fixed v0.7 Analyst Intake and Continuity checkpoint.
 Phase 5 now includes the bounded `Phase 5A-A1 — React Design System Foundation`,
 `Phase 5A-A2 — Bounded Competitor Batch Entry`, `Phase 5A-A3A — Manual Intake
 Candidate Card and Field Migration`, `Phase 5A-A3B — Manual Intake
-Workspace Chrome and Review Controls Migration`, and `Phase 5A-A4 — Manual
-Intake Selected Review Actions`. A1, A2, A3A, A3B, and A4 are complete and
-pushed. A4 adds volatile visible-card selection and confirmed atomic review-state
-actions while keeping candidate-array, readiness, serialization, handoff,
-backend, evidence, storage, and retention contracts unchanged.
+Workspace Chrome and Review Controls Migration`, `Phase 5A-A4 — Manual Intake
+Selected Review Actions`, and `Phase 5A-A5 — Manual Intake Bounded Candidate
+Find`. A1, A2, A3A, A3B, A4, and A5 are complete and pushed. A4 adds volatile
+visible-card selection and confirmed atomic review-state actions. A5 adds only a
+bounded local presentation find with process-memory query state and unchanged
+candidate arrays, readiness, serialization, handoff, backend, evidence, storage,
+and retention contracts.
 
 Phase 5B-B1.1, Phase 5B-B1 — Structured Result Review Core, Phase 5B-B2 —
 Structured Review Evidence Trace Navigation, Phase 5B-B2.1 — Evidence Detail
@@ -1906,27 +1909,31 @@ and pushed. The active Windows canonical full-suite contract uses one worker whi
 retaining default Vitest semantics. Maintenance — React Custom Form 320px Reflow
 Hardening is complete and remains the narrow-layout prerequisite. No Phase
 4C-C17, Phase 5A-A3C, Phase 5B-B3.1, Phase 5B-B4, or adjacent runtime capability
-beyond the completed C1 slice is approved. Deferred capabilities are not
+beyond the completed C1 and A5 slices is approved. Deferred capabilities are not
 permanently excluded; each still requires a concrete user problem, a bounded
 slice, and explicit approval. The Codex Environment Manual Action Root Resolution
 Hardening issue was not implemented by A3B and still requires a separately
-approved configuration/governance slice. C1 grants only its explicit single-draft
-browser-local recovery contract. Broader browser persistence, multiple or named
-drafts, autosave, draft history, IndexedDB, backend-owned draft persistence,
-Project Records draft reuse, cross-device sync, and stronger collaborative or
-distributed concurrency remain unapproved. C1 grants no competitor file import,
-search/sort, connector/crawler, API, schema, provider, analyzer, accepted-evidence,
-or decision-workflow authority, and no adjacent runtime product slice is approved.
+approved configuration/governance slice. C1 granted only its explicit single-
+draft browser-local recovery contract and did not itself authorize find. A5 later
+separately implemented the bounded local Manual Intake candidate find. Broader
+browser persistence, multiple or named drafts, autosave, draft history, IndexedDB,
+backend-owned draft persistence, Project Records draft reuse, cross-device sync,
+and stronger collaborative or distributed concurrency remain unapproved.
+Competitor file import, candidate sorting, broader, persistent, or cross-workspace
+search, connector/crawler, API, schema, provider, analyzer, accepted-evidence, and
+decision-workflow expansion also remain unapproved, and no adjacent runtime
+product slice is approved.
 
 ### Delivery-surface strategy
 
 React remains the primary product-evolution surface and carries the A1 MUI
 theme/shared-primitives foundation, A2 bounded competitor/feedback batch panels,
 A3A controlled candidate-card and field presentation, A3B Manual Intake
-workspace chrome and review-controls presentation, and A4 visible-card
-selection plus confirmed atomic review actions. Later Manual Intake ergonomics,
-decision/reporting workflow, durable workspace/source workflow, and broader
-browser interaction remain unapproved candidates.
+workspace chrome and review-controls presentation, A4 visible-card selection
+plus confirmed atomic review actions, and A5 bounded local process-memory
+candidate find. Later Manual Intake ergonomics, decision/reporting workflow,
+durable workspace/source workflow, and broader browser interaction remain
+unapproved candidates.
 
 Streamlit remains the stable credential-free demo and reference analysis
 surface. It continues to prove Hades/Trails Examples, bounded Custom uploads,
