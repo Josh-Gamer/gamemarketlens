@@ -185,69 +185,46 @@ first-pushed.
   and
 - no pull request, tag, or GitHub Release action occurred.
 
-### Tooling Maintenance — Vitest 4.1.10 Migration and Default-Parallel Windows Test Execution branch-local status
+### Tooling Maintenance — Vitest 4.1.10 Migration and Default-Parallel Windows Test Execution pushed status
 
-The tooling-maintenance / test-infrastructure implementation is verified on
-`codex/tooling-vitest-4-default-parallel-restart` and remains branch-local,
-uncommitted, unmerged, and unpushed.
+The tooling-maintenance / test-infrastructure implementation is completed,
+fast-forward merged into `main`, post-merge verified, and first-pushed.
 
-- GitHub read-only and local remote-ref verification resolved pushed `main` to
-  `427fb115f51741ffdd401dada519077cbe8d38ec` (`docs: record Candidate Find
-  test decomposition push status`), matching the branch HEAD and sole-parent
-  authority chain;
-- the supported Codex Environment management UI generated the inherited
-  Frontend quality action change from `npm.cmd test -- --run --maxWorkers=1`
-  to `npm.cmd test -- --run`; this branch made no further manual Environment
-  edit;
-- the frontend manifest now selects Vitest `^4.1.10` and the lockfile resolves
-  Vitest `4.1.10`, while Vite `7.3.6` and jsdom `26.1.0` remain unchanged.
-  `npm ls vitest vite jsdom --depth=0` exits cleanly with no invalid or
-  extraneous dependency;
-- clean-install forced typechecking reproduced TS2322 at
-  `frontend/src/manualIntakeDraft.test.ts` lines 98–99 because the Vitest 4
-  default `Mock<Procedure | Constructable>` from untyped `vi.fn()` did not
-  satisfy intersections with the concrete `ManualIntakeDraftStorage` method
-  signatures. The single test-only compatibility correction now parameterizes
-  each `vi.fn` with its actual storage method type and validates the returned
-  object with `satisfies ManualIntakeDraftStorage`; mock targets, runtime flow,
-  call history, arguments, counts, restoration, and assertions are unchanged;
-- the original default-parallel probe passed the Candidate Find file 3/3 at
-  12/12 tests in 45.94, 44.87, and 45.79 seconds and the 16-file / 341-test full
-  suite 3/3 in 176.54, 169.37, and 194.72 seconds before the clean-install
-  typecheck exposed the compatibility error;
-- after correction, forced and ordinary typechecks passed; the 45-test draft
-  file passed 3/3 in 1.36, 1.79, and 2.12 seconds; the draft plus Candidate Find
-  two-file / 57-test suite passed 2/2 in 64.04 and 51.73 seconds; and the
-  16-file / 341-test full suite passed 3/3 in 196.79, 174.40, and 165.86
-  seconds;
-- the 586-module production build passed. A fresh
-  `npm ci --no-audit --no-fund` installed 215 packages, retained Vitest
-  `4.1.10`, Vite `7.3.6`, and jsdom `26.1.0`, and was followed by passing
-  forced and ordinary typechecks, one 16-file / 341-test default-parallel suite
-  in 184.80 seconds, and another 586-module build. The existing greater-than-
-  500-kB chunk advisory and `whatwg-encoding` deprecation warning remain;
-- every test run exited zero with no assertion failure, timeout, Worker/RPC,
-  `onTaskUpdate`, unhandled error, retry, or crash. Default pool, isolation,
-  file parallelism, reporter, timeout, retry, and assertions remain
-  unconfigured;
-- Ruff format checked 64 files, Ruff lint passed, mypy passed over 37 source
-  files, and 318/318 pytest tests passed in 66.01 seconds;
-- the exact branch-local scope is `.codex/environments/environment.toml`,
-  `AGENTS.md`, `README.md`, `frontend/package.json`,
-  `frontend/package-lock.json`, `frontend/src/manualIntakeDraft.test.ts`,
-  `PROJECT_HANDOFF.md`, and `docs/history/milestone_history.md`. Product
-  runtime, production source, test behavior/assertions, Vite configuration,
-  exactly nine API operations, schema `3c.3`, provider, analyzers, accepted
-  evidence, storage, privacy, retention, and report/export behavior remain
-  unchanged;
+- implementation commit `f746a11cadc5542d66ca13b4fc17e7b35e058817`
+  (`chore: migrate frontend tests to Vitest 4`) has sole parent
+  `427fb115f51741ffdd401dada519077cbe8d38ec`, so no merge commit was created;
+- GitHub commit read-back, local `HEAD`, `origin/main`, and `ls-remote`
+  all resolved first-pushed `main` to the implementation commit;
+- the exact implementation scope is `.codex/environments/environment.toml`,
+  `AGENTS.md`, `PROJECT_HANDOFF.md`, `README.md`,
+  `docs/history/milestone_history.md`, `frontend/package-lock.json`,
+  `frontend/package.json`, and `frontend/src/manualIntakeDraft.test.ts`;
+- post-merge verification passed a fresh 215-package install, dependency and
+  version resolution, forced and ordinary typechecks, the two-file / 57-test
+  adjacent suite in 73.43 seconds, the 16-file / 341-test default-parallel suite
+  in 218.68 seconds, the 586-module build in 4.75 seconds, Ruff format over 64
+  files, Ruff lint, mypy over 37 source files, and 318/318 pytest tests in 64.72
+  seconds. The existing `whatwg-encoding` deprecation and greater-than-500-kB
+  chunk advisory remain;
+- all post-merge test commands exited zero with no assertion failure, timeout,
+  Worker/RPC, `onTaskUpdate`, unhandled error, retry, or crash. Product runtime,
+  production source, test behavior/assertions, Vite configuration, exactly nine
+  API operations, schema `3c.3`, provider, analyzers, accepted evidence,
+  storage, privacy, retention, and report/export behavior remain unchanged;
 - the protected Phase 5A-A7 worktree remained at
   `427fb115f51741ffdd401dada519077cbe8d38ec` with its expected dirty status
-  and all six protected SHA-256 values unchanged; and
-- no commit, merge, push, pull request, tag, GitHub Release, branch deletion, or
-  worktree deletion has occurred.
+  and all six protected SHA-256 values unchanged. Its next continuation must
+  preserve those uncommitted files, repeat the authority/hash audit, and safely
+  fast-forward its branch before further implementation;
+- `codex/tooling-vitest-4-default-parallel-restart` remains local at the
+  implementation commit and was not pushed; and
+- no pull request, tag, GitHub Release, branch deletion, or worktree deletion
+  occurred.
 
 Browser acceptance was not applicable because this tooling-maintenance slice
-changed no runtime or presentation behavior.
+changed no runtime or presentation behavior. The final status-correction SHA is
+intentionally resolved from GitHub after its own push rather than recorded
+recursively here.
 
 ### Current v0.7 Release authority
 
