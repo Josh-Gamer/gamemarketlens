@@ -370,13 +370,13 @@ Normal development:
 npm run dev
 ```
 
-Verification (the canonical Windows full suite uses one worker; this is a
-Windows execution contract, not a product runtime or cross-platform Vitest
-configuration):
+Verification uses Vitest 4.1.10. The canonical Windows full suite uses Vitest's
+default parallel execution with no repository-configured worker cap. This is a
+testing/tooling contract, not product runtime behavior:
 
 ```powershell
 npm run typecheck
-npm test -- --run --maxWorkers=1
+npm test -- --run
 npm run build
 ```
 

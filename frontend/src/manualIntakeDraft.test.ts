@@ -88,16 +88,12 @@ function serializedDraft(overrides: Partial<ManualIntakeDraft> = {}): string {
   return result.serialized;
 }
 
-function storageWith(raw: string | null): ManualIntakeDraftStorage & {
-  getItem: ReturnType<typeof vi.fn>;
-  setItem: ReturnType<typeof vi.fn>;
-  removeItem: ReturnType<typeof vi.fn>;
-} {
+function storageWith(raw: string | null) {
   return {
-    getItem: vi.fn(() => raw),
-    setItem: vi.fn(),
-    removeItem: vi.fn()
-  };
+    getItem: vi.fn<ManualIntakeDraftStorage["getItem"]>(() => raw),
+    setItem: vi.fn<ManualIntakeDraftStorage["setItem"]>(),
+    removeItem: vi.fn<ManualIntakeDraftStorage["removeItem"]>()
+  } satisfies ManualIntakeDraftStorage;
 }
 
 describe("Manual Intake saved browser draft contract", () => {

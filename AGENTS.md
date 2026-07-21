@@ -359,31 +359,40 @@ Frontend verification:
 ```powershell
 cd frontend
 npm run typecheck
-npm test -- --run --maxWorkers=1
+npm test -- --run
 npm run build
 ```
 
-On Windows, run the full default-parallel frontend suite with
-`--maxWorkers=1`. The original two-worker contract was based on the expanded
-14-file / 234-test B1 suite. A later React Custom maintenance exact tree
-completed 14/14 files and 247/247 assertions twice under direct-console
+On Windows, Vitest 4.1.10's default worker pool, default isolation, and default
+file parallelism are the current canonical full-suite execution contract. Run
+the full suite without `--maxWorkers`; the repository configures no worker cap.
+The exact A7 compatibility probe passed the focused default-parallel command
+three times and the full default-parallel suite three times, with zero timeouts,
+Worker/RPC errors, `onTaskUpdate` errors, unhandled errors, or retries.
+
+The former one-worker policy remains historical evidence from the Vitest 3
+worker/RPC architecture. The original two-worker contract was based on the
+expanded 14-file / 234-test B1 suite. A later React Custom maintenance exact
+tree completed 14/14 files and 247/247 assertions twice under direct-console
 canonical execution but exited 1 both times with the identical child-process
 `onTaskUpdate` RPC timeout. The B2.1 263-test exact tree also passed the
-two-worker command twice with exit 0, so the failure remains intermittent and
+two-worker command twice with exit 0, so the failure was intermittent and
 timing-sensitive rather than a simple suite-size threshold. The upstream
-60-second `onTaskUpdate` Worker/RPC mechanism substantially matches the local
+60-second `onTaskUpdate` Worker/RPC mechanism substantially matched the local
 symptom, but the precise local trigger was not fully isolated.
 
 With one worker, the maintenance exact tree passed three times and the B2.1
-exact tree passed twice, all with exit 0 and no worker/RPC error. The read-only
+exact tree passed twice, all with exit 0 and no worker/RPC error. That evidence
+made one worker the former Vitest 3 stability mitigation; the read-only
 lifecycle audit did not confirm a repository-local test defect, and the passing
-threads-pool diagnostic does not become the contract. One worker is therefore
-the current minimum, highest-confidence stable cap. This Windows full-suite
-verification execution contract preserves the default pool, file parallelism,
-assertions, retry and timeout behavior, and test semantics. It is not a product
-runtime or cross-platform Vitest configuration. Focused test commands remain
-slice-specific and are not automatically constrained to one worker unless they
-run the full suite.
+threads-pool diagnostic did not become the contract.
+
+Do not reintroduce a worker cap in a later slice without a reproducible
+regression and a separately approved tooling evaluation. Default pool,
+isolation, file parallelism, timeout, retry, reporter, and assertions remain
+unconfigured. This Windows full-suite contract is testing infrastructure, not
+product runtime behavior or a guarantee for every machine or future Vitest
+version. Focused test commands remain slice-specific.
 
 Required Vite server or manual browser smoke must also run directly in the
 approved widened context.
