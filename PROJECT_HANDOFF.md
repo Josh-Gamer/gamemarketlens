@@ -97,28 +97,42 @@ Phase 5A-A5.1 is complete, fast-forward merged, and first-pushed. It is a
   `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
   resolved from GitHub in the next session rather than recorded recursively here.
 
-### Phase 5A-A6 — Manual Intake Candidate File Import Contract Planning branch-local status
+### Phase 5A-A6 — Manual Intake Candidate File Import Contract Planning pushed status
 
-Phase 5A-A6 is the current docs-only / planning-only worktree slice. It adds no
-runtime capability.
+Phase 5A-A6 is complete, fast-forward merged, and first-pushed. It is a
+`docs-only / planning-only` slice and adds no runtime capability.
 
-- GitHub read-only verification resolved pushed `main` to
-  `3fc6114057d5801154be3720dd12d38f085ea9d0` (`docs: record Phase 5A-A5.1 push
-  status`), matching the expected baseline and linear A5/A5.1 authority chain.
-- The planning decision selects a no-dependency React-local TypeScript parser for
-  a possible bounded Manual Intake competitor CSV and feedback TXT/CSV import.
-- [`docs/manual_intake_candidate_file_import_planning.md`](docs/manual_intake_candidate_file_import_planning.md)
-  defines exact UTF-8, CSV/TXT, atomic append, mapping, duplicate, ID, focus,
-  draft, privacy, round-trip, and acceptance contracts.
-- `Phase 5A-A7 — Manual Intake Bounded Candidate File Import MVP` is proposed
-  only. It is not approved and not implemented. A future A7 would explicitly
-  change only the narrow Manual Intake File-reading boundary described there.
-- Current Custom File-reading, exactly nine API operations, schema `3c.3`, C1
-  key/contract/version and consent boundary, Project Records, provider, analyzer,
-  evidence, report/export, retention, dependencies, configuration, and runtime
-  behavior remain unchanged.
-- This branch-local A6 planning is not committed, merged, or pushed. No PR, tag,
-  or Release action has occurred.
+- verified pushed baseline `3fc6114057d5801154be3720dd12d38f085ea9d0`
+  advanced to implementation `f6383dd727a7cfe50e127c5654273630f6f38ce6`
+  (`docs: plan Manual Intake candidate file import`), with the baseline as its
+  sole parent and no merge commit;
+- the primary implementation changed exactly `PROJECT_HANDOFF.md`,
+  `docs/assisted_manual_source_intake_review_workbench_planning.md`,
+  `docs/history/milestone_history.md`, and
+  `docs/manual_intake_candidate_file_import_planning.md`;
+- the planning selects a dependency-free React-local TypeScript parser and a
+  future narrow Manual Intake-only explicit local File-reading exception, while
+  Custom continues not to read externally selected File contents;
+- the contract accepts only competitor `.csv` and feedback `.txt` / `.csv`, with
+  a 1 MiB limit, strict UTF-8 and one leading BOM, bounded CSV/TXT semantics,
+  atomic append, Candidate defaults, fresh IDs, and preserved order/duplicates;
+- import network remains zero. A future successful import may mark a loaded C1
+  workspace dirty but cannot Save or change its saved revision, and current
+  generated Manual Intake Files must support semantic round-trip;
+- `Phase 5A-A7 — Manual Intake Bounded Candidate File Import MVP` remains
+  proposed only — not approved and not implemented;
+- complete four-file diff review and Markdown heading, table, link, code-fence,
+  terminology, UTF-8 without BOM, LF/final-LF/trailing-whitespace, file-mode, and
+  Git checks passed. Runtime gates were intentionally omitted—not passed because
+  Phase 5A-A6 is a pure Markdown planning slice with no runtime, test, dependency,
+  configuration, data, asset, command, schema, report/export, or product behavior
+  change;
+- runtime, tests, dependencies, configuration, exactly nine API operations,
+  schema `3c.3`, provider, analyzer, evidence, storage, privacy and retention
+  runtime, report/export, PR, tag, and Release behavior remain unchanged; and
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+  resolved from GitHub in the next session rather than recorded recursively here.
 
 ### Current v0.7 Release authority
 
@@ -1936,13 +1950,13 @@ bounded local presentation find with process-memory query state and unchanged
 candidate arrays, readiness, serialization, handoff, backend, evidence, storage,
 and retention contracts.
 
-Phase 5A-A6 — Manual Intake Candidate File Import Contract Planning is the
-current branch-local docs-only / planning-only slice. It selects a bounded,
-no-dependency React-local parser contract and records exact import, mapping,
-atomicity, duplicate, ID/order, File-reading, privacy, draft, round-trip, and
-acceptance decisions. It adds no current capability. `Phase 5A-A7 — Manual
-Intake Bounded Candidate File Import MVP` is proposed only — not approved and
-not implemented.
+Phase 5A-A6 — Manual Intake Candidate File Import Contract Planning is complete,
+fast-forward merged, and first-pushed as a docs-only / planning-only slice. It
+selected a bounded, dependency-free React-local parser contract and recorded
+exact import, mapping, atomicity, duplicate, ID/order, File-reading, privacy,
+draft, round-trip, and acceptance decisions without adding current capability.
+`Phase 5A-A7 — Manual Intake Bounded Candidate File Import MVP` remains proposed
+only — not approved and not implemented.
 
 Phase 5B-B1.1, Phase 5B-B1 — Structured Result Review Core, Phase 5B-B2 —
 Structured Review Evidence Trace Navigation, Phase 5B-B2.1 — Evidence Detail
