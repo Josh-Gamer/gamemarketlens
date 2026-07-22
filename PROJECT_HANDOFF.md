@@ -36,6 +36,42 @@ Last pushed runtime implementation:
 `b481774eacf3d2456753adbc718b08c97b4e94e3` (Phase 5A-A8 — Manual Intake
 Bounded Candidate Sorting)
 
+### Maintenance — Public Documentation Lifecycle Status Governance pushed status
+
+Maintenance — Public Documentation Lifecycle Status Governance is complete at
+implementation `35d50dca619733cc8ebc5a25b22f137a00473c48` (`docs: govern public
+documentation lifecycle status`). This governance-only / docs-only
+contributor-contract hardening has verified baseline and sole parent
+`86c8e70133251ece719d9dadede6961fb4a53036`, is a non-merge commit, changes
+exactly `AGENTS.md` in its primary implementation, and was fast-forward merged
+and first-pushed successfully.
+
+- Current public and reviewer documents now default to stable capability wording;
+  precise transient Git lifecycle state belongs in the handoff, and historical or
+  explicitly time-scoped state belongs in the milestone history or equivalent
+  record.
+- Historical facts remain preserved. Complete Git follow-through now ends with a
+  classified public-authority stale audit, and a current contradiction blocks
+  complete closure without silently expanding scope.
+- The normal compact correction remains exactly `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; the audit creates neither a blanket public
+  documentation update nor a routine Project Sources refresh requirement.
+- Proportional static verification covered the complete one-file diff, governance
+  contract checklist, heading hierarchy, 18 balanced code fences, four resolved
+  relative links, strict UTF-8 without BOM, LF/final-LF, trailing whitespace,
+  file mode, and `git diff --check`. Runtime gates were intentionally omitted—not
+  passed because this is a pure Markdown governance-only slice.
+- Runtime, tests, dependencies, configuration, API, schema, provider, analyzer,
+  evidence, storage, privacy, retention, and report/export behavior are unchanged.
+  The A8 material runtime implementation remains
+  `b481774eacf3d2456753adbc718b08c97b4e94e3`.
+- Phase 5B-B4 was neither approved nor started. No pull request, tag, or GitHub
+  Release action occurred.
+
+This compact status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+resolved from GitHub in the next session rather than recorded recursively here.
+
 ### Phase 5A-A5 — Manual Intake Bounded Candidate Find pushed status
 
 Phase 5A-A5 is complete. Implementation commit
