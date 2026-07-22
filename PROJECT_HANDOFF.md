@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-22
+Last updated: 2026-07-23
 
 ## Authority and repository baseline
 
@@ -2192,6 +2192,7 @@ Current public/runtime documentation:
 Planning indexes and deep dives remain planning authority for their subjects,
 not runtime approval:
 
+- [docs/structured_review_decision_workflow_planning.md](docs/structured_review_decision_workflow_planning.md);
 - [docs/source_intake_planning_index.md](docs/source_intake_planning_index.md);
 - [docs/source_candidate_lifecycle_evidence_review_planning.md](docs/source_candidate_lifecycle_evidence_review_planning.md);
 - [docs/assisted_manual_source_intake_review_workbench_planning.md](docs/assisted_manual_source_intake_review_workbench_planning.md);
@@ -2280,6 +2281,42 @@ temporarily aligned to the implementation before this separate correction.
 This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
 `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
 resolved from GitHub rather than recorded recursively here.
+
+### Phase 5B-B5 — Structured Review Decision Workflow Planning local status
+
+The user approved the Phase 5B-B5 planning contract. Its repository authority is
+[docs/structured_review_decision_workflow_planning.md](docs/structured_review_decision_workflow_planning.md).
+B5 is `docs-only` and `planning-only`; it adds no runtime capability and changes
+none of the current stable runtime, test, dependency, configuration, API, schema,
+storage, provider, analyzer, evidence, privacy, retention, report, export, or
+Project Records boundaries.
+
+B5 selects the exact contract for the proposed future **Phase 5B-B6 — Structured
+Review Current-Response Decision Triage MVP**:
+
+- the only dispositions are `not_assessed`, `advance`, `hold`, and
+  `no_current_follow_up`;
+- each newly shortlisted item starts at `not_assessed`, and no disposition is
+  inferred, ranked, scored, or produced by an analyzer;
+- an optional analyst note is bounded to 500 characters, current-response-only,
+  not saved, and not part of the analysis;
+- `CompletedResultPanel` remains the authoritative owner and
+  `StructuredResultReview` remains controlled presentation;
+- identity remains response-local `family:index`, with no content hashing or
+  cross-response restoration;
+- state exists only for shortlisted opportunities, risks, and recommendation
+  candidates and follows the existing same-response preserve/clear lifecycle;
+- removing or clearing selection also discards its disposition and note;
+- persistence remains none, Project Records remains metadata-only, and the local
+  FastAPI wrapper remains exactly nine operations; and
+- Markdown, public JSON schema `3c.3`, raw views, Trace, Audit, Sources,
+  downloads, analysis, evidence, and metadata-save payloads remain unchanged.
+
+B6 is proposed only, unapproved, and not implemented. No adjacent runtime slice
+is approved. Durable decision records, restoration, stable cross-run identity,
+history, snapshots, retention/deletion, conflicts, and API expansion belong to
+future **Phase 5D — Analysis History / Decision Continuity**, whose preferred
+first planning candidate is **Phase 5D-D0 — Decision Continuity Planning**.
 
 ### Phase 5A-A8 — Manual Intake Bounded Candidate Sorting pushed status
 
