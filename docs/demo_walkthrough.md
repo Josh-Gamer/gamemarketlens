@@ -30,11 +30,12 @@ Phase 5A-A5 adds the bounded process-memory candidate find; Phase 5C-C1 adds one
 explicit same-origin saved browser draft; and completed, fast-forward-merged, and
 pushed Phase 5A-A7 adds bounded explicit candidate file import to the current
 React analyst workflow at material implementation
-`1ee3de4b5955a085e7612bd130a7d1c282266a02`. Phase 5A-A8 implementation and
-verification are complete on its approved feature branch, adding independent
-bounded competitor and feedback display sorting; Git integration and pushed-main
-authority alignment remain pending. These frontend slices preserve Streamlit and
-existing backend/workflow contracts. This division
+`1ee3de4b5955a085e7612bd130a7d1c282266a02`. Completed, fast-forward-merged, and
+pushed `Phase 5A-A8 — Manual Intake Bounded Candidate Sorting` adds independent
+bounded process-memory competitor and feedback display sorting to the current
+React analyst workflow at material implementation
+`b481774eacf3d2456753adbc718b08c97b4e94e3`. These frontend slices preserve
+Streamlit and existing backend/workflow contracts. This division
 does not require automatic feature parity or approve a full redesign or any
 adjacent runtime behavior.
 

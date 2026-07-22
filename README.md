@@ -44,10 +44,13 @@ pushed on post-v0.7 current `main` at material implementation
 `1ee3de4b5955a085e7612bd130a7d1c282266a02`. C1 remains exactly one explicit
 browser-local draft; A7 adds no backend, API, Project Records reuse, evidence,
 provider, analyzer, or report/export change. `Phase 5A-A8 — Manual Intake Bounded
-Candidate Sorting` implementation and verification are complete on its approved
-feature branch. Validation results and limitations are recorded in
-`PROJECT_HANDOFF.md`; Git integration and pushed-main authority alignment remain
-pending.
+Candidate Sorting` is complete, fast-forward merged, and pushed on current `main`
+at material implementation
+`b481774eacf3d2456753adbc718b08c97b4e94e3`. Validation results and limitations
+are recorded in `PROJECT_HANDOFF.md`. A8 adds only independent bounded
+process-memory sorting; the backend, API, Project Records reuse, schema, provider,
+analyzer, evidence, report/export, storage, privacy, and retention boundaries
+remain unchanged.
 
 ## Current capabilities
 
