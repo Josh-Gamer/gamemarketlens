@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { CompletedResultPanel, type ResultTab } from "./CompletedResultPanel";
 import type { CompletedRunData, JsonObject } from "./types";
@@ -35,8 +35,22 @@ function structuredResultJson(): JsonObject {
       analysis: "The supplied feedback links variety with replay interest.",
       evidence_ids: ["fb-222222222222"], classification: "analysis_inference"
     }],
-    opportunities_and_risks: [],
-    recommendation_candidates: [],
+    opportunities_and_risks: [{
+      kind: "opportunity", title: "Validate replay depth",
+      analysis: "The bounded set supports follow-up validation.",
+      evidence_ids: ["fb-222222222222"], classification: "analysis_inference"
+    }, {
+      kind: "risk", title: "Bounded sample",
+      analysis: "The sample is not representative.",
+      evidence_ids: ["cmp-111111111111"], classification: "analysis_inference"
+    }],
+    recommendation_candidates: [{
+      title: "Research replay depth", classification: "analysis/inference",
+      recommendation_type: "research_followup_candidate",
+      rationale: "The supplied evidence supports further validation.",
+      caveat: "This bounded dataset is not representative research.",
+      supporting_evidence_ids: ["fb-222222222222"], derived_from: ["Validate replay depth"]
+    }],
     executive_snapshot: {
       classification: "analysis/inference", items: [],
       coverage_note: "No supported primary item was selected from this bounded set."
@@ -60,6 +74,14 @@ function ResultHarness() {
     identity={{ eyebrow: "Custom analysis", title: "Reviewed title",
       markdownFilename: "custom-analysis-report.md", jsonFilename: "custom-analysis-export.json",
       idPrefix: "result-a11y" }}
+    onTabChange={setTab} warnings={[]} />;
+}
+function ResultDataHarness({ runData }: { runData: CompletedRunData }) {
+  const [tab, setTab] = useState<ResultTab>("review");
+  return <CompletedResultPanel activeTab={tab} data={runData} errors={[]}
+    identity={{ eyebrow: "Custom analysis", title: "Lifecycle result",
+      markdownFilename: "custom-analysis-report.md", jsonFilename: "custom-analysis-export.json",
+      idPrefix: "lifecycle-result" }}
     onTabChange={setTab} warnings={[]} />;
 }
 function DualResultHarness() {
@@ -201,6 +223,39 @@ describe("CompletedResultPanel downloads", () => {
     expect(screen.getAllByRole("tab")).toHaveLength(6);
   });
 
+  it("retains shortlist state across raw tabs and clears it for a replacement response", async () => {
+    const { rerender } = render(<ResultDataHarness runData={data} />);
+    const summary = screen.getByRole("region", { name: "Analyst shortlist" });
+    const opportunity = screen.getByRole("checkbox", {
+      name: "Add opportunity Validate replay depth to Analyst shortlist"
+    });
+    fireEvent.click(opportunity);
+    expect(opportunity).toBeChecked();
+    expect(within(summary).getByText("1 selected")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "JSON" }));
+    const rawJson = screen.getByRole("tabpanel");
+    expect(rawJson).toHaveTextContent('"schema_version": "3c.3"');
+    expect(rawJson).not.toHaveTextContent("Analyst shortlist");
+    expect(rawJson).not.toHaveTextContent("shortlistSelection");
+    fireEvent.click(screen.getByRole("tab", { name: "Review" }));
+    expect(screen.getByRole("checkbox", {
+      name: "Remove opportunity Validate replay depth from Analyst shortlist"
+    })).toBeChecked();
+    expect(screen.getByText("1 selected")).toBeInTheDocument();
+
+    const replacement: CompletedRunData = {
+      ...data,
+      json_export: structuredResultJson(),
+      run_metadata: { ...data.run_metadata, generated_at: "2026-07-12T00:00:00Z" }
+    };
+    rerender(<ResultDataHarness runData={replacement} />);
+    await waitFor(() => expect(screen.getByText("0 selected")).toBeInTheDocument());
+    expect(screen.getByRole("checkbox", {
+      name: "Add opportunity Validate replay depth to Analyst shortlist"
+    })).not.toBeChecked();
+  });
+
   it("keeps downloads and raw tabs available when structured Review fails closed", () => {
     render(<MalformedResultHarness />);
     expect(screen.getByRole("heading", { name: "Structured review unavailable" })).toBeInTheDocument();
@@ -218,6 +273,16 @@ describe("CompletedResultPanel downloads", () => {
     const { container } = render(<DualResultHarness />);
     const ids = [...container.querySelectorAll<HTMLElement>("[id]")].map((element) => element.id);
     expect(new Set(ids).size).toBe(ids.length);
+
+    const exampleResult = within(screen.getByRole("region", { name: "Hades result" }));
+    const customResult = within(screen.getByRole("region", { name: "Custom test result" }));
+    fireEvent.click(exampleResult.getByRole("checkbox", {
+      name: "Add opportunity Validate replay depth to Analyst shortlist"
+    }));
+    expect(within(exampleResult.getByRole("region", { name: "Analyst shortlist" }))
+      .getByText("1 selected")).toBeInTheDocument();
+    expect(within(customResult.getByRole("region", { name: "Analyst shortlist" }))
+      .getByText("0 selected")).toBeInTheDocument();
 
     for (const [regionName, prefix] of [
       ["Hades result", "example-result"],

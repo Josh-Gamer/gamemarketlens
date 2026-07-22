@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { setResultShortlistSelection, type ResultShortlistKey } from "./resultShortlist";
 import { StructuredResultReview } from "./StructuredResultReview";
 import type { JsonObject } from "./types";
 
@@ -128,6 +130,27 @@ function renderReview(input: unknown = structuredResultJson()) {
   return render(<StructuredResultReview idPrefix="structured-test" input={input} />);
 }
 
+function ShortlistHarness({ input, onAvailabilityChange }: {
+  input?: unknown;
+  onAvailabilityChange?: (available: boolean) => void;
+}) {
+  const [defaultInput] = useState(structuredResultJson);
+  const [selection, setSelection] = useState<ReadonlySet<ResultShortlistKey>>(
+    () => new Set<ResultShortlistKey>()
+  );
+  return <StructuredResultReview
+    idPrefix="shortlist-test"
+    input={input ?? defaultInput}
+    onReviewAvailabilityChange={onAvailabilityChange}
+    onShortlistClear={() => setSelection(new Set<ResultShortlistKey>())}
+    onShortlistRemove={(key) => setSelection((current) => setResultShortlistSelection(current, key, false))}
+    onShortlistToggle={(key, selected) => setSelection(
+      (current) => setResultShortlistSelection(current, key, selected)
+    )}
+    shortlistSelection={selection}
+  />;
+}
+
 function installScrollSpy(element: HTMLElement) {
   const scrollIntoView = vi.fn();
   Object.defineProperty(element, "scrollIntoView", { configurable: true, value: scrollIntoView });
@@ -142,6 +165,7 @@ describe("StructuredResultReview", () => {
     expect(container.querySelectorAll("article").length).toBeGreaterThanOrEqual(6);
     expect(container.querySelectorAll("dl").length).toBeGreaterThanOrEqual(3);
     expect(screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual([
+      "Analyst shortlist",
       "Executive snapshot",
       "Scope and dataset",
       "Competitor summary",
@@ -178,6 +202,106 @@ describe("StructuredResultReview", () => {
     }
     expect(new Set(evidenceButtons.map((button) => button.id)).size).toBe(evidenceButtons.length);
     expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
+  });
+
+  it("renders an analyst-owned zero-state summary and controls only the three eligible families", () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    const storageRemove = vi.spyOn(Storage.prototype, "removeItem");
+    render(<ShortlistHarness />);
+
+    const summary = screen.getByRole("region", { name: "Analyst shortlist" });
+    const liveCount = within(summary).getByText("0 selected");
+    expect(liveCount).toHaveAttribute("aria-live", "polite");
+    expect(within(summary).getByRole("button", { name: "Clear all" })).toBeDisabled();
+    expect(within(summary).getByText(/analyst-owned current-response follow-up selection/i)).toHaveTextContent(
+      "not analyzer output or new recommendation generation"
+    );
+    expect(within(summary).getByText(/It does not change the analysis/i)).toHaveTextContent(
+      "exports, downloads, or saved records"
+    );
+
+    const opportunity = screen.getByRole("checkbox", {
+      name: "Add opportunity Validate combat variety to Analyst shortlist"
+    });
+    const risk = screen.getByRole("checkbox", {
+      name: "Add risk Bounded evidence to Analyst shortlist"
+    });
+    const recommendation = screen.getByRole("checkbox", {
+      name: "Add recommendation Research combat variety to Analyst shortlist"
+    });
+    expect(screen.getAllByRole("checkbox")).toHaveLength(3);
+    expect(opportunity.id).toBe("shortlist-test-shortlist-toggle-opportunity-0");
+    expect(risk.id).toBe("shortlist-test-shortlist-toggle-risk-0");
+    expect(recommendation.id).toBe("shortlist-test-shortlist-toggle-recommendation-0");
+
+    opportunity.focus();
+    fireEvent.click(opportunity);
+    expect(opportunity).toBeChecked();
+    expect(opportunity).toHaveFocus();
+    fireEvent.click(risk);
+    fireEvent.click(recommendation);
+    expect(within(summary).getByText("3 selected")).toBeInTheDocument();
+    expect(within(summary).getByRole("button", { name: "Clear all" })).toBeEnabled();
+    expect(within(summary).getByRole("list", { name: "Selected opportunities" }))
+      .toHaveTextContent("Validate combat variety");
+    expect(within(summary).getByRole("list", { name: "Selected risks" }))
+      .toHaveTextContent("Bounded evidence");
+    expect(within(summary).getByRole("list", { name: "Selected recommendation candidates" }))
+      .toHaveTextContent("Research combat variety");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(storageSet).not.toHaveBeenCalled();
+    expect(storageRemove).not.toHaveBeenCalled();
+  });
+
+  it("returns focus to the origin toggle after Remove and to the summary after fallback or Clear all", async () => {
+    render(<ShortlistHarness />);
+    const summary = screen.getByRole("region", { name: "Analyst shortlist" });
+    const heading = within(summary).getByRole("heading", { name: "Analyst shortlist" });
+    const opportunity = screen.getByRole("checkbox", {
+      name: "Add opportunity Validate combat variety to Analyst shortlist"
+    });
+    fireEvent.click(opportunity);
+    const removeOpportunity = within(summary).getByRole("button", {
+      name: "Remove opportunity Validate combat variety from Analyst shortlist"
+    });
+    fireEvent.click(removeOpportunity);
+    await waitFor(() => expect(opportunity).toHaveFocus());
+    expect(opportunity).not.toBeChecked();
+
+    fireEvent.click(opportunity);
+    const fallbackRemove = within(summary).getByRole("button", {
+      name: "Remove opportunity Validate combat variety from Analyst shortlist"
+    });
+    opportunity.remove();
+    fireEvent.click(fallbackRemove);
+    await waitFor(() => expect(heading).toHaveFocus());
+
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: "Add risk Bounded evidence to Analyst shortlist"
+    }));
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: "Add recommendation Research combat variety to Analyst shortlist"
+    }));
+    fireEvent.click(within(summary).getByRole("button", { name: "Clear all" }));
+    await waitFor(() => expect(heading).toHaveFocus());
+    expect(within(summary).getByText("0 selected")).toBeInTheDocument();
+    for (const checkbox of screen.getAllByRole("checkbox")) expect(checkbox).not.toBeChecked();
+  });
+
+  it("reports strict Review availability and omits shortlist UI when parsing fails closed", async () => {
+    const onAvailabilityChange = vi.fn();
+    const { rerender } = render(<ShortlistHarness onAvailabilityChange={onAvailabilityChange} />);
+    await waitFor(() => expect(onAvailabilityChange).toHaveBeenLastCalledWith(true));
+    expect(screen.getByRole("region", { name: "Analyst shortlist" })).toBeInTheDocument();
+
+    rerender(<ShortlistHarness input={{ schema_version: "3c.3" }}
+      onAvailabilityChange={onAvailabilityChange} />);
+    await waitFor(() => expect(onAvailabilityChange).toHaveBeenLastCalledWith(false));
+    expect(screen.queryByRole("region", { name: "Analyst shortlist" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: /Analyst shortlist/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Structured review unavailable" })).toBeInTheDocument();
   });
 
   it("renders one semantic six-item index with matching focus targets and Back controls", () => {
@@ -408,7 +532,7 @@ describe("StructuredResultReview", () => {
     expect(within(inspector).queryByText(/This is accepted normalized current-run evidence/i))
       .not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Executive snapshot" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Recommendation candidates" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Recommendation candidates" })).toBeInTheDocument();
     expect(within(finding).getAllByRole("button", { name: /View evidence/ })).toHaveLength(2);
 
     fireEvent.click(resolvedTrigger);

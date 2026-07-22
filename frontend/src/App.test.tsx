@@ -329,6 +329,30 @@ describe("App", { timeout: 15_000 }, () => {
     expect(resultView.getByText(/"schema_version": "3c.3"/)).toBeInTheDocument();
   });
 
+  it("keeps an Example shortlist through ordinary app mode switches without requests or export changes", async () => {
+    await renderCompletedHadesExample();
+    const result = screen.getByRole("region", { name: "Hades bundled sample result" });
+    const resultView = within(result);
+    const requestCount = vi.mocked(fetch).mock.calls.length;
+    fireEvent.click(resultView.getByRole("checkbox", {
+      name: "Add opportunity Validate combat variety to Analyst shortlist"
+    }));
+    expect(resultView.getByText("1 selected")).toBeInTheDocument();
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(requestCount);
+
+    fireEvent.click(screen.getByRole("tab", { name: "Custom Analysis" }));
+    expect(screen.getByRole("heading", { name: "Custom analysis" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Examples" }));
+    const restored = within(screen.getByRole("region", { name: "Hades bundled sample result" }));
+    expect(restored.getByRole("checkbox", {
+      name: "Remove opportunity Validate combat variety from Analyst shortlist"
+    })).toBeChecked();
+    expect(restored.getByText("1 selected")).toBeInTheDocument();
+    fireEvent.click(restored.getByRole("tab", { name: "JSON" }));
+    expect(restored.getByRole("tabpanel")).not.toHaveTextContent("Analyst shortlist");
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(requestCount);
+  });
+
   it("renders successful example trace, audit, and sources", async () => {
     await renderCompletedHadesExample();
 

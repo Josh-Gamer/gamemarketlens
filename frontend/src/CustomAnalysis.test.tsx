@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import App from "./App";
@@ -238,6 +238,23 @@ function textButton(label: string | RegExp): HTMLElement {
 function tabButton(label: string): HTMLElement {
   return screen.getByText(label, { selector: 'button[role="tab"]' });
 }
+function chooseManualReviewState(label: string): void {
+  fireEvent.mouseDown(screen.getByLabelText(label));
+  fireEvent.click(screen.getByRole("option", { name: "Approved for mapping" }));
+}
+function fillApprovedManualPair(): void {
+  fireEvent.change(screen.getByLabelText("Competitor batch"), { target: { value: [
+    "Synthetic Rival", "Action roguelike", "PC", "Fast runs", "Route variety",
+    "Synthetic source", "https://example.com/rival", "store page"
+  ].join("\t") } });
+  fireEvent.click(textButton("Create competitor candidates"));
+  chooseManualReviewState("Competitor candidate 1 review state");
+  fireEvent.change(screen.getByLabelText("Feedback batch"), {
+    target: { value: "Synthetic feedback source\tCombat feels responsive and varied." }
+  });
+  fireEvent.click(textButton("Create feedback candidates"));
+  chooseManualReviewState("Feedback candidate 1 review state");
+}
 async function openCustom() {
   await screen.findByText("Backend ok");
   fireEvent.click(tabButton("Custom Analysis"));
@@ -374,6 +391,10 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     fireEvent.click(screen.getByRole("tab", { name: "Review" }));
     fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
     expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: "Add opportunity Validate combat variety to Analyst shortlist"
+    }));
+    expect(screen.getByText("1 selected")).toBeInTheDocument();
     const title = screen.getByLabelText("Title");
     fireEvent.change(title, { target: { value: "New draft" } });
     expect(screen.getByRole("heading", { name: "Custom test" })).toBeInTheDocument();
@@ -381,6 +402,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     fireEvent.click(textButton("Start new analysis"));
     expect(title).toHaveValue("");
     expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Analyst shortlist" })).not.toBeInTheDocument();
     expect(screen.queryByText("SERVER_RETURNED_SENTINEL")).not.toBeInTheDocument();
   });
 
@@ -434,17 +456,27 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     fireEvent.click(screen.getByRole("tab", { name: "Review" }));
     fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
     expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: "Add opportunity Validate combat variety to Analyst shortlist"
+    }));
+    expect(screen.getByText("1 selected")).toBeInTheDocument();
 
     fireEvent.click(textButton("Run analysis"));
     expect(await screen.findByText("Preview: current. Run: running.")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", {
+      name: "Remove opportunity Validate combat variety from Analyst shortlist"
+    })).toBeChecked();
+    expect(screen.getByText("1 selected")).toBeInTheDocument();
 
     await act(async () => {
       pending.resolve(response({ data: secondRun, warnings: [], errors: [] }));
     });
     await expectReviewSelected();
     await waitFor(() => expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument());
+    await waitFor(() => expect(within(screen.getByRole("region", { name: "Analyst shortlist" }))
+      .getByText("0 selected")).toBeInTheDocument());
     for (const button of screen.getAllByRole("button", { name: /View evidence/ })) {
       expect(button).toHaveAttribute("aria-expanded", "false");
     }
@@ -459,6 +491,10 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     fireEvent.click(screen.getByRole("tab", { name: "Review" }));
     fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
     expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: "Add recommendation Research combat variety to Analyst shortlist"
+    }));
+    expect(screen.getByText("1 selected")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Later draft title" } });
     expect(screen.getByText(/display-safe input labels, input-review facts/)).toBeInTheDocument();
     const saveButton = textButton("Save metadata record");
@@ -470,6 +506,10 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(textButton("Start new analysis")).toBeDisabled();
     expect(textButton("Download Markdown")).toBeEnabled();
     expect(bodies).toHaveLength(1);
+    expect(screen.getByRole("checkbox", {
+      name: "Remove recommendation Research combat variety from Analyst shortlist"
+    })).toBeChecked();
+    expect(screen.getByText("1 selected")).toBeInTheDocument();
 
     fireEvent.click(tabButton("Project Records"));
     fireEvent.click(await screen.findByRole("button", { name: /Saved Alpha/ }));
@@ -493,6 +533,10 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(textButton("Metadata saved")).toBeDisabled();
     expect(screen.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", {
+      name: "Remove recommendation Research combat variety from Analyst shortlist"
+    })).toBeChecked();
+    expect(screen.getByText("1 selected")).toBeInTheDocument();
     expect(textButton("Download JSON")).toBeEnabled();
     fireEvent.click(screen.getByRole("tab", { name: "Markdown" }));
     expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
@@ -506,7 +550,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByLabelText("Title")).toHaveValue("Later draft title");
     expect(String(body.capture_id)).toMatch(/^[0-9a-f-]{36}$/i);
     const serialized = JSON.stringify(body);
-    expect(serialized).not.toMatch(/SERVER_RETURNED_SENTINEL|BROWSER_RAW_SENTINEL|rendered_markdown|json_export/);
+    expect(serialized).not.toMatch(/SERVER_RETURNED_SENTINEL|BROWSER_RAW_SENTINEL|rendered_markdown|json_export|shortlist/i);
     fireEvent.click(textButton("Metadata saved"));
     expect(bodies).toHaveLength(1);
   });
@@ -963,12 +1007,20 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
     await expectReviewSelected();
     fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: "Add risk Bounded evidence to Analyst shortlist"
+    }));
+    expect(screen.getByText("1 selected")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
     const runAlert = await screen.findByRole("alert");
     expect(runAlert).toHaveTextContent("Old run title error.");
     expect(screen.getByText("Completed warning.")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", {
+      name: "Remove risk Bounded evidence from Analyst shortlist"
+    })).toBeChecked();
+    expect(screen.getByText("1 selected")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Download Markdown" })).toBeEnabled();
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Revised draft" } });
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -1103,6 +1155,10 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
     expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("heading", { name: "Evidence detail" })).toHaveFocus());
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: "Add opportunity Validate combat variety to Analyst shortlist"
+    }));
+    expect(screen.getByText("1 selected")).toBeInTheDocument();
 
     await openProject();
     const handoffButton = textButton("Use context in Custom Analysis");
@@ -1121,6 +1177,10 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByText("Current preview")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Custom test" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", {
+      name: "Remove opportunity Validate combat variety from Analyst shortlist"
+    })).toBeChecked();
+    expect(screen.getByText("1 selected")).toBeInTheDocument();
 
     await openProject();
     fireEvent.click(textButton("Use context in Custom Analysis"));
@@ -1137,6 +1197,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.queryByText("Current preview")).not.toBeInTheDocument();
     expect(screen.queryByText(/SERVER_RETURNED_SENTINEL/)).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Analyst shortlist" })).not.toBeInTheDocument();
     expect(screen.queryByText("Download Markdown", { selector: "button" })).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/not-copied|storage_internal_reference|BROWSER_RAW_SENTINEL/);
 
@@ -1151,6 +1212,31 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     for (const forbidden of ["project_id", "handoff_id", "saved_context", "saved_review", "old_preview", "run_id"]) expect(form.has(forbidden)).toBe(false);
     fireEvent.click(textButton("Start new analysis"));
     expect(screen.queryByRole("heading", { name: /Saved reference/ })).not.toBeInTheDocument();
+  });
+
+  it("clears the completed shortlist after a confirmed Manual Intake handoff", async () => {
+    const fetchMock = installFetch();
+    render(<App />);
+    await completeCustomRun();
+    fireEvent.click(screen.getByRole("tab", { name: "Review" }));
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: "Add recommendation Research combat variety to Analyst shortlist"
+    }));
+    expect(screen.getByText("1 selected")).toBeInTheDocument();
+
+    fireEvent.click(tabButton("Manual Intake"));
+    fillApprovedManualPair();
+    const requestCountBeforeHandoff = fetchMock.mock.calls.length;
+    fireEvent.click(textButton("Use approved mappings in Custom Analysis"));
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(
+      "Clear current title/context, selected files, preview state, completed results, downloads, and metadata save state."
+    );
+    fireEvent.click(textButton("Confirm replacement"));
+    expect(await screen.findByRole("heading", { name: /Manual Intake files/ })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Analyst shortlist" })).not.toBeInTheDocument();
+    expect(screen.queryByText("SERVER_RETURNED_SENTINEL")).not.toBeInTheDocument();
+    expect(screen.queryByText("Download Markdown", { selector: "button" })).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(requestCountBeforeHandoff);
   });
 
   it("applies a handoff once in Strict Mode and uses the newest-run older-record fallback", async () => {

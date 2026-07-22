@@ -157,9 +157,12 @@ current React workspace supports:
 - a non-sticky, component-local six-section Review index with deterministic
   heading focus and matching Back controls that preserve an open inspector
   without URL, history, or saved navigation state;
-- semantic evidence-ID controls that open one inline detail inspector from
-  `normalized_inputs` current-run evidence only, with no network request and no
-  validation, credibility, ranking, or freshness claim;
+- semantic evidence-ID controls open one inline detail inspector from current-run
+  `normalized_inputs` evidence only, with no network request or claim of
+  validation, credibility, ranking, or freshness;
+- a current-response-only **Analyst shortlist** explicitly selects opportunities,
+  risks, and recommendation candidates for analyst follow-up, with grouped
+  removal and Clear all controls and no persistence or export;
 - an explicit completed-run action that saves one new metadata-only record;
 - Project Records refresh, empty/root-error states, metadata-only list/show;
 - display-safe context, reference labels, run metadata, and C5 review metadata;
@@ -178,10 +181,15 @@ validation, and explicit cancel/confirm focus recovery. Repository-authored
 visuals remain in external CSS Modules. Phase 5B-B1 adds the shared structured
 Review surface with strict consumed-subset parsing and safe fallback. Phase
 5B-B2 makes its evidence IDs semantic controls and resolves inline detail only
-from normalized current-run evidence, failing closed per unresolved ID. Remaining
-Custom, Project Records, and raw result-view presentation stays in its existing
-scoped external CSS. These slices add no endpoint, schema, storage, provider,
-analyzer, evidence, persistence, or report/export-contract change.
+from normalized current-run evidence, failing closed per unresolved ID. Phase
+5B-B3 adds stateless section-index and Back focus continuity. Phase 5B-B4 adds
+an analyst-owned shortlist whose controlled state belongs to the completed-result
+presenter: it survives raw-tab and ordinary mode round trips for the same response
+and clears on response replacement, reset, confirmed handoff, unavailable Review,
+or presenter destruction. Remaining Custom, Project Records, and raw result-view
+presentation stays in its existing scoped external CSS. These slices add no
+endpoint, schema, storage, provider, analyzer, evidence, persistence, or
+report/export-contract change.
 
 Phase 5C-C1 adds one versioned `localStorage` value at
 `gmi.manual-intake-draft`, capped at 524,288 UTF-8 bytes. Discovery never

@@ -34,10 +34,12 @@ React analyst workflow at material implementation
 pushed `Phase 5A-A8 — Manual Intake Bounded Candidate Sorting` adds independent
 bounded process-memory competitor and feedback display sorting to the current
 React analyst workflow at material implementation
-`b481774eacf3d2456753adbc718b08c97b4e94e3`. These frontend slices preserve
-Streamlit and existing backend/workflow contracts. This division
-does not require automatic feature parity or approve a full redesign or any
-adjacent runtime behavior.
+`b481774eacf3d2456753adbc718b08c97b4e94e3`. Phase 5B-B4 adds the current
+Review's analyst-owned, current-response-only shortlist for explicit follow-up
+selection over opportunities, risks, and recommendation candidates. These
+frontend slices preserve Streamlit and existing backend/workflow contracts. This
+division does not require automatic feature parity or approve a full redesign or
+any adjacent runtime behavior.
 
 ## 5-8 minute core path
 
@@ -257,9 +259,17 @@ normalized current-run evidence: source metadata is supplied metadata, not
 validation, credibility scoring, ranking, or freshness assessment. The Review
 consumes a strict subset of the existing schema `3c.3` JSON; it does not make a
 request, analyze, resolve citations, sort, score, parse Markdown, or change
-exports. Switch explicitly to **Markdown** for the full report wording and use
-**JSON**, **Trace**, **Audit**, and **Sources** as the unchanged raw views.
-Current-response Markdown/JSON downloads remain available throughout.
+exports. In **Analyst shortlist**, show the initial `0 selected`, select one
+opportunity, risk, and recommendation candidate, and verify the grouped count and
+authoritative order. Demonstrate keyboard toggle focus, Remove returning to the
+origin card control, and Clear all returning to the summary. Explain that this
+current-response follow-up selection is analyst-owned: it is not analyzer output,
+new recommendation generation, evidence acceptance, source or Manual Intake
+approval, validation, ranking, freshness, final strategy, or persisted data.
+Switch to **Markdown**, **JSON**, **Trace**, **Audit**, and **Sources**, then back
+to **Review** to show the same shortlist survives all raw-tab round trips without
+changing their contents or downloads. Current-response Markdown/JSON downloads
+remain available throughout.
 
 Choose **Save metadata record** after the completed run. The success notice names
 the new project ID, states that uploads and generated outputs were not retained,

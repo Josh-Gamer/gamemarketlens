@@ -1,5 +1,10 @@
-import { useMemo, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { EnvelopeMessages } from "./EnvelopeMessages";
+import {
+  clearResultShortlistSelection,
+  setResultShortlistSelection,
+  type ResultShortlistKey
+} from "./resultShortlist";
 import { StructuredResultReview } from "./StructuredResultReview";
 import type { ApiError, ApiWarning, CompletedRunData } from "./types";
 
@@ -20,11 +25,37 @@ export function downloadText(filename: string, contents: string, mimeType: strin
   URL.revokeObjectURL(url);
 }
 function JsonBlock({ value }: { value: unknown }) { return <pre className="json-block">{formatJson(value)}</pre>; }
-function ResultTabs({ data, activeTab, onTabChange, idPrefix }: {
-  data: CompletedRunData; activeTab: ResultTab; onTabChange: (tab: ResultTab) => void; idPrefix: string;
+function ResultTabs({
+  data,
+  activeTab,
+  onTabChange,
+  idPrefix,
+  shortlistSelection,
+  onShortlistToggle,
+  onShortlistRemove,
+  onShortlistClear,
+  onReviewAvailabilityChange
+}: {
+  data: CompletedRunData;
+  activeTab: ResultTab;
+  onTabChange: (tab: ResultTab) => void;
+  idPrefix: string;
+  shortlistSelection: ReadonlySet<ResultShortlistKey>;
+  onShortlistToggle: (key: ResultShortlistKey, selected: boolean) => void;
+  onShortlistRemove: (key: ResultShortlistKey) => void;
+  onShortlistClear: () => void;
+  onReviewAvailabilityChange: (available: boolean) => void;
 }) {
   const content = useMemo(() => {
-    if (activeTab === "review") return <StructuredResultReview idPrefix={`${idPrefix}-review`} input={data.json_export} />;
+    if (activeTab === "review") return <StructuredResultReview
+      idPrefix={`${idPrefix}-review`}
+      input={data.json_export}
+      onReviewAvailabilityChange={onReviewAvailabilityChange}
+      onShortlistClear={onShortlistClear}
+      onShortlistRemove={onShortlistRemove}
+      onShortlistToggle={onShortlistToggle}
+      shortlistSelection={shortlistSelection}
+    />;
     if (activeTab === "json") return <JsonBlock value={data.json_export} />;
     if (activeTab === "trace") return <div className="split-content">
       <section><h3>Analysis Trace</h3><JsonBlock value={data.analysis_trace} /></section>
@@ -33,7 +64,16 @@ function ResultTabs({ data, activeTab, onTabChange, idPrefix }: {
     if (activeTab === "audit") return <JsonBlock value={data.evidence_audit} />;
     if (activeTab === "sources") return <JsonBlock value={data.source_register} />;
     return <pre className="markdown-block">{data.rendered_markdown}</pre>;
-  }, [activeTab, data, idPrefix]);
+  }, [
+    activeTab,
+    data,
+    idPrefix,
+    onReviewAvailabilityChange,
+    onShortlistClear,
+    onShortlistRemove,
+    onShortlistToggle,
+    shortlistSelection
+  ]);
   function keyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const current = TABS.findIndex((tab) => tab.id === activeTab);
     let next = current;
@@ -59,6 +99,29 @@ export function CompletedResultPanel({ data, identity, warnings, errors, activeT
   data: CompletedRunData; identity: CompletedResultIdentity; warnings: ApiWarning[]; errors: ApiError[];
   activeTab: ResultTab; onTabChange: (tab: ResultTab) => void; busy?: boolean;
 }) {
+  const previousData = useRef(data);
+  const [shortlistSelection, setShortlistSelection] = useState<ReadonlySet<ResultShortlistKey>>(
+    () => new Set<ResultShortlistKey>()
+  );
+  const onShortlistToggle = useCallback((key: ResultShortlistKey, selected: boolean) => {
+    setShortlistSelection((current) => setResultShortlistSelection(current, key, selected));
+  }, []);
+  const onShortlistRemove = useCallback((key: ResultShortlistKey) => {
+    setShortlistSelection((current) => setResultShortlistSelection(current, key, false));
+  }, []);
+  const onShortlistClear = useCallback(() => {
+    setShortlistSelection((current) => clearResultShortlistSelection(current));
+  }, []);
+  const onReviewAvailabilityChange = useCallback((available: boolean) => {
+    if (!available) setShortlistSelection((current) => clearResultShortlistSelection(current));
+  }, []);
+
+  useEffect(() => {
+    if (previousData.current === data) return;
+    previousData.current = data;
+    setShortlistSelection((current) => clearResultShortlistSelection(current));
+  }, [data]);
+
   const meta = data.run_metadata;
   return <section aria-label={`${identity.title} result`} className="panel result-panel">
     <div className="section-heading"><span className="pill ok">{busy ? "Running new analysis" : "Completed"}</span></div>
@@ -72,6 +135,16 @@ export function CompletedResultPanel({ data, identity, warnings, errors, activeT
       <div><dt>Schema</dt><dd>{meta.schema_version}</dd></div><div><dt>Provider</dt><dd>{meta.provider ?? "Not returned"}</dd></div>
       <div><dt>Mode</dt><dd>{meta.provider_mode ?? "Not returned"}</dd></div><div><dt>Generated</dt><dd>{meta.generated_at}</dd></div>
     </dl>
-    <ResultTabs activeTab={activeTab} data={data} idPrefix={identity.idPrefix} onTabChange={onTabChange} />
+    <ResultTabs
+      activeTab={activeTab}
+      data={data}
+      idPrefix={identity.idPrefix}
+      onReviewAvailabilityChange={onReviewAvailabilityChange}
+      onShortlistClear={onShortlistClear}
+      onShortlistRemove={onShortlistRemove}
+      onShortlistToggle={onShortlistToggle}
+      onTabChange={onTabChange}
+      shortlistSelection={shortlistSelection}
+    />
   </section>;
 }

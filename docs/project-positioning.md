@@ -85,10 +85,12 @@ and review controls. Phase 5A-A4 adds visible-only card selection and confirmed
 atomic review-state actions. Phase 5C-C1 adds one explicit saved browser draft
 without changing backend, Project Records, evidence, provider, analyzer, schema,
 or report/export contracts. Phase 5B-B1 adds the strict shared structured-result
-Review core; Phase 5B-B2 adds local normalized-evidence trace navigation while
-leaving raw result views, downloads, and all backend contracts unchanged. Visual
-overrides stay in external CSS Modules. None approves a full redesign or adjacent
-backend capability. This role split still does not
+Review core; Phase 5B-B2 adds local normalized-evidence trace navigation; and
+Phase 5B-B3 adds stateless local focus navigation. Phase 5B-B4 adds an
+analyst-owned, current-response-only shortlist for explicit follow-up selection
+without changing raw result views, downloads, persistence, or backend contracts.
+Visual overrides stay in external CSS Modules. None approves a full redesign or
+adjacent backend capability. This role split still does not
 require automatic cross-surface feature parity. Codex
 accelerated implementation, while product scope, architecture constraints,
 acceptance criteria, review, testing, and delivery decisions remained
@@ -177,7 +179,9 @@ infrastructure remain outside scope.
   and explicit competitor CSV plus feedback TXT/CSV candidate import, exact
   field-readiness guidance, visible-only confirmed selected review actions, one
   explicit browser-local saved draft, approved-only handoff, completed-run
-  metadata save, and display-safe Project Records list/show/delete.
+  metadata save, display-safe Project Records list/show/delete, and an analyst-
+  owned current-response shortlist for opportunities, risks, and recommendation
+  candidates that is neither analyzer output nor persisted decision state.
 - **Where is File content read?** The backend reads active Custom upload contents.
   In React, only an explicit bounded Manual Intake Import action reads a selected
   File locally to create non-evidence Candidate rows. Custom does not read File

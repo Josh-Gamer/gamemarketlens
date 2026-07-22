@@ -115,13 +115,23 @@ metadata maps native buttons to the existing `idPrefix`-isolated headings;
 activation focuses the heading or matching index control and scrolls it with
 `auto`/`start`; hidden or disconnected targets are safe no-ops. It tracks no
 current section or scroll state, changes no URL or browser history, and leaves the
-single inspector mounted in its evidence origin. Raw tabs and current-response
-downloads remain unchanged. The structured Review does not reproduce the report's
-competitor matrix; the complete matrix and report limitation wording remain in
-raw Markdown. Streamlit and CLI
-result presentation are unchanged, the local FastAPI wrapper still exposes
-exactly nine operations, and current-response downloads do not add generated
-Markdown/JSON snapshot retention.
+single inspector mounted at its evidence origin. Phase 5B-B4 places one immutable
+shortlist key set in each `CompletedResultPanel`; controlled
+`StructuredResultReview` instances receive the state and callbacks. Keys combine
+the fixed opportunity, risk, or recommendation family with its authoritative
+parsed-array position, never content. The always-present Review summary groups
+selected titles in authoritative order and supports per-item Remove and Clear all.
+The state survives raw-tab, ordinary mode, pending/failed rerun, metadata-save,
+inspector, and local-navigation activity while the same completed response owner
+remains; response replacement, reset, confirmed handoff, unavailable Review, or
+presenter destruction clears it. It is analyst-owned follow-up selection, not
+analyzer output, evidence acceptance, source approval, persistence, Project
+Records data, or an export field. Raw tabs and current-response downloads remain
+unchanged. The structured Review does not reproduce the report's competitor
+matrix; the complete matrix and report limitation wording remain in raw Markdown.
+Streamlit and CLI result presentation are unchanged. The local FastAPI wrapper
+still exposes exactly nine operations; current-response downloads do not add
+generated Markdown/JSON snapshot retention.
 
 All project-authored visual overrides remain in external global CSS or CSS
 Modules: there is no `sx`, `styled()`, inline style prop, generated-class
