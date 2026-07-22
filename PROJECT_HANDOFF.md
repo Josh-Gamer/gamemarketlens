@@ -33,7 +33,8 @@ Phase 5C-C1 sole-parent baseline:
 `b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push status`)
 
 Last pushed runtime implementation:
-`27b1dc635a981e83181678f5638a09a293bd94ad` (Phase 5A-A5 — Manual Intake Bounded Candidate Find)
+`b481774eacf3d2456753adbc718b08c97b4e94e3` (Phase 5A-A8 — Manual Intake
+Bounded Candidate Sorting)
 
 ### Phase 5A-A5 — Manual Intake Bounded Candidate Find pushed status
 
@@ -2173,13 +2174,16 @@ Structured Review, and Phase 5C owns Manual Intake persistence, recovery, and
 continuity. Returning to Phase 5A after a completed Phase 5C slice is not phase
 regression.
 
-### Phase 5A-A8 — Manual Intake Bounded Candidate Sorting local status
+### Phase 5A-A8 — Manual Intake Bounded Candidate Sorting pushed status
 
-Phase 5A-A8 implementation and verification are complete on
-`codex/phase-5a-a8-manual-intake-candidate-sorting` from verified pushed `main`
-baseline `67b537e4fa82694a7c3eac2c386d615ecbca75b0`. Git integration
-and pushed-main authority alignment remain pending; no pull request, tag, or
-GitHub Release exists for A8.
+Phase 5A-A8 is complete. Implementation commit
+`b481774eacf3d2456753adbc718b08c97b4e94e3` (`feat: add bounded Manual Intake
+candidate sorting`) has sole parent and verified pushed baseline
+`67b537e4fa82694a7c3eac2c386d615ecbca75b0`, was fast-forward merged into
+primary `main`, and was first-pushed successfully. Local `main`, local
+`origin/main`, the direct remote ref, and GitHub read-back all temporarily
+aligned to `b481774eacf3d2456753adbc718b08c97b4e94e3` before this separate docs-only
+authority correction.
 
 - Competitor and feedback sections own independent process-memory sort modes:
   Original order, Review state, Mapping readiness, and Primary label A–Z.
@@ -2251,7 +2255,12 @@ GitHub Release exists for A8.
   completed instead.
 - Public schema `3c.3`, exactly nine API operations, provider/analyzer/evidence,
   report/export, Project Records, dependency/configuration, storage/privacy, and
-  fixed v0.7 tag/Release boundaries are unchanged.
+  fixed v0.7 tag/Release boundaries are unchanged. No pull request, tag, or
+  GitHub Release action occurred.
+
+This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+resolved from GitHub rather than recorded recursively here.
 
 Phase 4 is complete at the fixed v0.7 Analyst Intake and Continuity checkpoint.
 Phase 5 now includes the bounded `Phase 5A-A1 — React Design System Foundation`,
@@ -2271,8 +2280,12 @@ selected the bounded dependency-free React-local parser contract. Phase 5A-A7 �
 Manual Intake Bounded Candidate File Import MVP is complete, fast-forward merged,
 and first-pushed at implementation
 `1ee3de4b5955a085e7612bd130a7d1c282266a02`, with sole parent and baseline
-`be2829ef2a7bb1f1917d203c09a291931f7c7ec5` and exactly 17 approved files. Its
-next action is Phase 5A-A7 closure review and next product-slice decision.
+`be2829ef2a7bb1f1917d203c09a291931f7c7ec5` and exactly 17 approved files. Phase
+5A-A8 — Manual Intake Bounded Candidate Sorting is complete, fast-forward merged,
+and first-pushed at implementation
+`b481774eacf3d2456753adbc718b08c97b4e94e3`, with sole parent and baseline
+`67b537e4fa82694a7c3eac2c386d615ecbca75b0` and exactly 15 implementation,
+test, style, and authority/documentation files.
 
 Phase 5B-B1.1, Phase 5B-B1 — Structured Result Review Core, Phase 5B-B2 —
 Structured Review Evidence Trace Navigation, Phase 5B-B2.1 — Evidence Detail
@@ -2301,17 +2314,16 @@ uses Vitest 4 default parallelism with no repository worker cap; A7 verified tha
 contract at `availableParallelism = 8`. Maintenance — React Custom Form 320px
 Reflow Hardening remains the narrow-layout prerequisite. No Phase 4C-C17, Phase
 5A-A3C, Phase 5B-B3.1, Phase 5B-B4, or adjacent runtime capability beyond the
-completed C1/A5/A7 pushed slices and the approved local A8 slice is approved.
-Deferred capabilities are not permanently excluded; each still requires a
-concrete user problem, a bounded slice, and explicit approval. The Codex
-Environment Manual Action Root Resolution Hardening
-issue was not implemented by A3B and still requires a separately approved
-configuration/governance slice. C1 granted only its explicit single-draft
-browser-local recovery contract. A5 later separately implemented bounded local
-find, and A7 implements bounded Manual Intake candidate file import on its pushed
-current baseline. A8 implementation and verification are complete on its approved
-feature branch, with the validation results and limitations recorded above; Git
-integration and pushed-main authority alignment remain pending.
+completed C1/A5/A7/A8 pushed slices is approved. Deferred capabilities are not
+permanently excluded; each still requires a concrete user problem, a bounded
+slice, and explicit approval. The Codex Environment Manual Action Root Resolution
+Hardening issue was not implemented by A3B and still requires a separately
+approved configuration/governance slice. C1 granted only its explicit
+single-draft browser-local recovery contract. A5 later separately implemented
+bounded local find, A7 implements bounded Manual Intake candidate file import,
+and A8 implements independent bounded process-memory competitor/feedback display
+sorting on the pushed current baseline. The validation results and limitations
+are recorded above.
 Broader browser persistence, multiple or named drafts, autosave, draft history,
 IndexedDB, backend-owned draft persistence, Project Records draft reuse,
 cross-device sync, broader/persistent/cross-workspace sorting/search,
@@ -2326,10 +2338,10 @@ theme/shared-primitives foundation, A2 bounded competitor/feedback batch panels,
 A3A controlled candidate-card and field presentation, A3B Manual Intake
 workspace chrome and review-controls presentation, A4 visible-card selection
 plus confirmed atomic review actions, A5 bounded local process-memory candidate
-find, and completed A7 bounded explicit candidate file import. Later Manual
-Intake ergonomics, decision/reporting workflow,
-durable workspace/source workflow, and broader browser interaction remain
-unapproved candidates.
+find, completed A7 bounded explicit candidate file import, and A8 independent
+bounded process-memory competitor/feedback candidate sorting. Later Manual Intake
+ergonomics, decision/reporting workflow, durable workspace/source workflow, and
+broader browser interaction remain unapproved candidates.
 
 Streamlit remains the stable credential-free demo and reference analysis
 surface. It continues to prove Hades/Trails Examples, bounded Custom uploads,
