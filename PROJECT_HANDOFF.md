@@ -2063,14 +2063,14 @@ Current planning and approval language uses four categories:
 - **Current stable boundary:** implemented contracts that need an explicit
   contract slice to change, including schema `3c.3`, mock-default behavior,
   optional OpenAI competitor-summary-only scope, deterministic analyzers,
-  exactly nine local API operations, bounded local Manual Intake candidate find
-  and bounded candidate file import, normalized current-run `cmp-*` / `fb-*`
-  evidence, and no raw-input retention.
+  exactly nine local API operations, bounded local Manual Intake candidate find,
+  bounded candidate file import, bounded process-memory candidate sorting,
+  normalized current-run `cmp-*` / `fb-*` evidence, and no raw-input retention.
 - **Deferred but eligible:** unimplemented capabilities that may become bounded
   future work after a concrete user problem, required planning, and explicit
-  approval, including candidate sorting, broader, persistent, or cross-workspace
-  search, candidate persistence, project editing, run history, generated
-  snapshots, decision logs, report comparison, PDF, and visualization.
+  approval, including broader, persistent, or cross-workspace sorting/search,
+  candidate persistence, project editing, run history, generated snapshots,
+  decision logs, report comparison, PDF, and visualization.
 - **Deep-water / planning-required:** connectors, live search, crawling/scraping,
   automatic evidence extraction, production API, auth/deployment, multi-user
   behavior, provider/analyzer/evidence expansion, and schema migration. These
@@ -2108,7 +2108,8 @@ The repository does not currently implement or approve:
 - packet import/parsing/validation;
 - GTM strategy, localization advice, market sizing, revenue forecasting, launch
   guidance, or statistically representative claims;
-- automatic candidate approval, candidate sorting, or candidate persistence;
+- automatic candidate approval, persistent or cross-workspace sorting, or
+  candidate persistence;
 - tag actions.
 
 ## Development and Git workflow
@@ -2165,6 +2166,93 @@ not runtime approval:
 
 ## Current approval state and next decision
 
+Phase 5A, Phase 5B, and Phase 5C are parallel capability tracks. Their letters
+indicate product-area ownership rather than a strict project-wide completion
+order. Phase 5A owns Manual Intake input/review ergonomics, Phase 5B owns
+Structured Review, and Phase 5C owns Manual Intake persistence, recovery, and
+continuity. Returning to Phase 5A after a completed Phase 5C slice is not phase
+regression.
+
+### Phase 5A-A8 — Manual Intake Bounded Candidate Sorting local status
+
+Phase 5A-A8 implementation and verification are complete on
+`codex/phase-5a-a8-manual-intake-candidate-sorting` from verified pushed `main`
+baseline `67b537e4fa82694a7c3eac2c386d615ecbca75b0`. Git integration
+and pushed-main authority alignment remain pending; no pull request, tag, or
+GitHub Release exists for A8.
+
+- Competitor and feedback sections own independent process-memory sort modes:
+  Original order, Review state, Mapping readiness, and Primary label A–Z.
+- The render path is authoritative indexed rows, then review filter, find, stable
+  section-local sort, and render. Comparators use authoritative index as the sole
+  final tie-breaker and never mutate candidate arrays, generated File order, or
+  approved-only handoff.
+- Successful Restore and Reset return both modes to Original order. Ordinary
+  candidate, import, review, draft, handoff, and React mode-switch actions retain
+  the active modes; sort state is absent from dirty calculation and C1 storage.
+- Timeout follow-through classified the failures as **C — reproducible test-cost
+  defect**, not a runtime performance defect. The original timeout identities were
+  the Custom Analysis cancel/replace case at 16.910 seconds and the Strict Mode
+  handoff case at 15.416 seconds against unchanged 15-second budgets. The first
+  reproduced 2/3 and the second 3/3 in isolation; a pre-fix full-suite matrix later
+  reproduced only timeout exits, with no assertion, Worker/RPC, `onTaskUpdate`, or
+  unhandled error.
+- The follow-through changed tests only. It reduced redundant Custom result-view
+  rerenders and replaced expensive Manual Intake UI setup with equivalent bounded
+  draft fixtures where that setup was not the behavior under test. A final focused
+  run exposed the A8 ID-keyed selection/collapse/focus case at 34.157 seconds versus
+  its unchanged 30-second budget; removing its unnecessary third card retained all
+  assertions and reduced the exact test to 6.38–8.30 seconds across 3/3 runs.
+  During final closure, an existing import-error boundary test asserted focus
+  synchronously ahead of its `useEffect` under related-suite load. Changing only
+  that assertion to await the existing `waitFor` closed the race, and its exact
+  regression passed 1/1. No runtime, CSS, dependency, configuration, worker, retry,
+  or timeout setting changed.
+- Before that final assertion hardening, the 2-file focused A8 pair passed 21/21 in
+  3/3 runs at 56.21, 49.65, and 47.66 seconds, while the canonical default-parallel
+  full frontend suite passed 19/19 files and 404/404 tests in 3/3 runs at 302.21,
+  284.45, and 295.21 seconds. On the final commit candidate, typecheck passed; the
+  focused pair passed 21/21 in 62.83 seconds; the related boundary group passed
+  218/218 in 262.55 seconds; and the canonical full suite passed 19/19 files and
+  404/404 tests in 284.31 seconds. Default pool, isolation, file parallelism,
+  retry, and timeout remained unchanged. The 588-module production build passed;
+  its existing Vite chunk-size warning remains informational.
+- Ruff format and lint passed, mypy reported no issues in 37 source files, and the
+  full offline pytest suite passed 318/318 in 59.66 seconds. Final
+  `git diff --check`, UTF-8-without-BOM/LF/final-LF review, filename/mode review,
+  and complete diff review passed.
+- Connected Chrome on FastAPI `127.0.0.1:8011` without reload and strict-port Vite
+  on `127.0.0.1:5173` exercised all four exact sort modes in both sections, stable
+  equal-label ties, empty labels and missing mappings last, independent section
+  modes, batch/manual creation, competitor CSV plus feedback TXT/CSV import,
+  duplicates, atomic invalid import, review movement, selection/filter clearing,
+  collapse/expand, deletion, keyboard/focus continuity, find composition, and
+  preserved sort modes across handoff.
+- The Chrome handoff proved hidden approved rows were included in authoritative
+  original order even while the visible cards used A–Z order. Fresh Preview and a
+  deterministic mock Run produced schema `3c.3`, two normalized `cmp-*` and two
+  normalized `fb-*` records, Review evidence detail with supplied provenance,
+  Markdown/JSON views, and no Manual Intake candidate IDs in the public JSON. The
+  Markdown download control was activated, but the automation surface did not
+  expose a download event, so actual download completion and native Save As are not
+  independently reported as passed.
+- CDP observation recorded zero requests for sort, import, invalid-import, find,
+  review, and handoff actions. Only the expected two `/api/custom/preview` and two
+  `/api/custom/run` requests occurred after handoff; the first Run returned the
+  expected deterministic input-validation message before corrected feedback enabled
+  the successful fresh Preview/Run. The browser warning/error console was clean.
+  Connected Chrome `setFiles(...)` proved real browser upload of exact local fixtures
+  but did not exercise the native Windows file-picker dialog.
+- The same A8 runtime/CSS tree had already passed deterministic 320, 390, and 640
+  CSS-pixel reflow with no root overflow or out-of-bounds controls; follow-through
+  changed tests only. Real Chrome 200% zoom was not independently verified because
+  the available automation surface could not observe browser chrome. Deterministic
+  reflow, keyboard, focus, interaction, console, and network acceptance were
+  completed instead.
+- Public schema `3c.3`, exactly nine API operations, provider/analyzer/evidence,
+  report/export, Project Records, dependency/configuration, storage/privacy, and
+  fixed v0.7 tag/Release boundaries are unchanged.
+
 Phase 4 is complete at the fixed v0.7 Analyst Intake and Continuity checkpoint.
 Phase 5 now includes the bounded `Phase 5A-A1 — React Design System Foundation`,
 `Phase 5A-A2 — Bounded Competitor Batch Entry`, `Phase 5A-A3A — Manual Intake
@@ -2213,19 +2301,23 @@ uses Vitest 4 default parallelism with no repository worker cap; A7 verified tha
 contract at `availableParallelism = 8`. Maintenance — React Custom Form 320px
 Reflow Hardening remains the narrow-layout prerequisite. No Phase 4C-C17, Phase
 5A-A3C, Phase 5B-B3.1, Phase 5B-B4, or adjacent runtime capability beyond the
-completed C1/A5/A7 slices is approved. Deferred capabilities are not permanently
-excluded; each still requires a concrete user problem, a bounded slice, and
-explicit approval. The Codex Environment Manual Action Root Resolution Hardening
+completed C1/A5/A7 pushed slices and the approved local A8 slice is approved.
+Deferred capabilities are not permanently excluded; each still requires a
+concrete user problem, a bounded slice, and explicit approval. The Codex
+Environment Manual Action Root Resolution Hardening
 issue was not implemented by A3B and still requires a separately approved
 configuration/governance slice. C1 granted only its explicit single-draft
 browser-local recovery contract. A5 later separately implemented bounded local
-find, and A7 now implements only bounded Manual Intake candidate file import on
-its pushed current baseline. Broader browser persistence, multiple or named
-drafts, autosave, draft history, IndexedDB, backend-owned draft persistence,
-Project Records draft reuse, cross-device sync, candidate sorting,
-broader/persistent/cross-workspace search, connectors/crawlers, API, schema,
-provider, analyzer, accepted-evidence, and decision-workflow expansion remain
-unapproved; no adjacent runtime product slice is approved.
+find, and A7 implements bounded Manual Intake candidate file import on its pushed
+current baseline. A8 implementation and verification are complete on its approved
+feature branch, with the validation results and limitations recorded above; Git
+integration and pushed-main authority alignment remain pending.
+Broader browser persistence, multiple or named drafts, autosave, draft history,
+IndexedDB, backend-owned draft persistence, Project Records draft reuse,
+cross-device sync, broader/persistent/cross-workspace sorting/search,
+connectors/crawlers, API, schema, provider, analyzer,
+accepted-evidence, and decision-workflow expansion remain unapproved; no adjacent
+runtime product slice is approved.
 
 ### Delivery-surface strategy
 

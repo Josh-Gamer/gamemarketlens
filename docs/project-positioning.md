@@ -27,7 +27,11 @@ insensitive substring semantics, then combines that match with the review-state
 filter using AND. It changes no candidate arrays, IDs, order, decisions,
 readiness, blockers, or approved-only handoff. The query stays in process memory,
 enters neither the saved draft nor its dirty state, makes no request, and clears
-only on successful Restore or Reset among the existing lifecycle actions.
+only on successful Restore or Reset among the existing lifecycle actions. Two
+independent competitor/feedback controls sort the copied visible rows by original
+order, review state, mapping readiness, or primary label after filter and find.
+They preserve authoritative array order, card numbering, draft/dirty state,
+blockers, generated File order, requests, and approved-only handoff.
 Reviewers can explicitly select visible cards and apply Candidate, Approved for
 mapping, Deferred, or Excluded through one confirmed atomic action; incomplete
 bulk Approved attempts fail closed with every exact missing-field blocker. Bounded

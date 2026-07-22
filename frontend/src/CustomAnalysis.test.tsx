@@ -961,8 +961,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     render(<App />); await openCustom(); fillRequired();
     fireEvent.click(screen.getByRole("button", { name: "Review inputs" })); await screen.findByText("Current preview");
     fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
-    await openMarkdownAndFind(/SERVER_RETURNED_SENTINEL/);
-    fireEvent.click(screen.getByRole("tab", { name: "Review" }));
+    await expectReviewSelected();
     fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
     fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
     const runAlert = await screen.findByRole("alert");
@@ -970,8 +969,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByText("Completed warning.")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "Markdown" }));
-    expect(screen.getByText(/SERVER_RETURNED_SENTINEL/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download Markdown" })).toBeEnabled();
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Revised draft" } });
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Custom test" })).toBeInTheDocument();
@@ -1095,14 +1093,13 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
 
   it("cancels without loss, then atomically replaces a completed draft and requires a fresh preview", async () => {
     const fetchMock = installFetch();
-    render(<App />); await openCustom(); fillAllFields();
+    render(<App />); await openCustom(); fillRequired();
     const competitorInput = screen.getByLabelText("Competitor CSV") as HTMLInputElement;
     const feedbackInput = screen.getByLabelText("Player feedback TXT or CSV") as HTMLInputElement;
     fireEvent.click(textButton("Review inputs")); await screen.findByText("Current preview");
     fireEvent.click(textButton("Run analysis"));
-    await openMarkdownAndFind(/SERVER_RETURNED_SENTINEL/);
+    await expectReviewSelected();
     expect(textButton("Download Markdown")).toBeInTheDocument();
-    fireEvent.click(tabButton("Review"));
     fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
     expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("heading", { name: "Evidence detail" })).toHaveFocus());

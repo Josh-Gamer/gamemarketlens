@@ -30,8 +30,11 @@ Phase 5A-A5 adds the bounded process-memory candidate find; Phase 5C-C1 adds one
 explicit same-origin saved browser draft; and completed, fast-forward-merged, and
 pushed Phase 5A-A7 adds bounded explicit candidate file import to the current
 React analyst workflow at material implementation
-`1ee3de4b5955a085e7612bd130a7d1c282266a02`. These frontend slices preserve
-Streamlit and existing backend/workflow contracts. This division
+`1ee3de4b5955a085e7612bd130a7d1c282266a02`. Phase 5A-A8 implementation and
+verification are complete on its approved feature branch, adding independent
+bounded competitor and feedback display sorting; Git integration and pushed-main
+authority alignment remain pending. These frontend slices preserve Streamlit and
+existing backend/workflow contracts. This division
 does not require automatic feature parity or approve a full redesign or any
 adjacent runtime behavior.
 
@@ -61,8 +64,9 @@ Manual Intake and display-safe continuity the main product story:
    then confirm and show the atomic review-state update and stable status focus.
 9. Select a set containing an incomplete row and try Approved for mapping. Show
    every exact blocker and zero mutation, complete the fields, then confirm it.
-10. Use the shared review-state filter and per-card/visible-section density
-    controls while preserving original card numbering and derived readiness.
+10. Use the shared review-state filter, local find, independent section sort
+    controls, and per-card/visible-section density controls. Show a non-original
+    sort while preserving original card numbering and generated File order.
 11. Leave one complete approved row hidden by the filter and perform the
     approved-only full-array handoff; confirm the saved draft revision is unchanged.
 12. Show the reset Custom draft, generated CSV File labels, idle Preview, and
@@ -216,9 +220,14 @@ matching batch row receives the existing focus behavior.
 State the lifecycle boundary: the query is process-memory presentation state,
 does not mark the C1 draft dirty, is not written by Save/Replace, survives mode
 switching, Clear saved draft, and handoff, and clears on successful Restore or
-Reset. Then use the shared review-state filter and visible-only density controls.
-Explain that find, filtering, and density change no candidate value, review
-decision, readiness, blocker, CSV order, or full-array handoff input.
+Reset. Set competitor sorting to Review state and feedback sorting to Primary
+label A–Z to prove that the controls are independent; combine sorting with find
+and filter, then use Mapping readiness while completing a missing required field
+to show the row move without changing its original card number. Original order
+restores authoritative display order. Explain that find, filtering, sorting, and
+density change no candidate value, review decision, readiness authority, blocker,
+generated CSV order, or full-array handoff input. Sort state shares the query's
+process-memory, draft-excluded lifecycle and clears on successful Restore or Reset.
 
 Hide a complete approved row under a different filter, then choose **Use approved
 mappings in Custom Analysis**. The handoff still uses the full underlying arrays

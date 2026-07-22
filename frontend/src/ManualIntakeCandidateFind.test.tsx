@@ -547,24 +547,41 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
   });
 
   it("keeps hidden approved rows and CSV order in the full-array handoff", async () => {
+    const competitorNames = ["Needle Approved First", "Hidden Approved Second"];
+    const competitors = competitorNames.map((name, index) => ({
+      ...createCompetitorCandidate(`competitor-${index + 1}`),
+      review_state: "approved_for_mapping" as const,
+      name,
+      genre: "Action roguelike",
+      platforms: "PC",
+      positioning: "Fast runs with clear choices",
+      differentiators: "Responsive combat",
+      source_label: `${name} source`,
+      source_url: `https://example.com/handoff-${index + 1}`,
+      source_type: "store page"
+    }));
+    const feedbackLabels = ["Needle feedback first", "Hidden feedback second"];
+    const feedback = feedbackLabels.map((source_label, index) => ({
+      ...createFeedbackCandidate(`feedback-${index + 1}`),
+      review_state: "approved_for_mapping" as const,
+      source_label,
+      feedback: source_label
+    }));
+    const result = createFirstManualIntakeDraft({
+      next_competitor_sequence: 3,
+      next_feedback_sequence: 3,
+      competitors,
+      feedback
+    }, {
+      randomUUID: () => "123e4567-e89b-42d3-a456-426614174009",
+      now: () => "2026-07-22T00:00:00.000Z"
+    });
+    if (!result.ok) throw new Error(`Find handoff fixture failed: ${result.code}`);
+    localStorage.setItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY, result.serialized);
     const onRequestHandoff = vi.fn();
     render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
-    submitCompetitorBatch([
-      competitorRow("Needle Approved First"),
-      competitorRow("Hidden Approved Second")
-    ]);
-    submitFeedbackBatch([
-      ["Needle feedback first", "Needle feedback first"],
-      ["Hidden feedback second", "Hidden feedback second"]
-    ]);
-    for (const name of [
-      "Competitor candidate 1 review state",
-      "Competitor candidate 2 review state",
-      "Feedback candidate 1 review state",
-      "Feedback candidate 2 review state"
-    ]) {
-      chooseReviewState(name, "approved_for_mapping");
-    }
+    fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
+    await screen.findByText("Draft restored. Saved revision 1; 2 competitors and 2 feedback candidates.");
 
     fireEvent.change(findInput(), { target: { value: "needle" } });
     expect(filterSummary()).toHaveTextContent(

@@ -492,6 +492,43 @@
   min-width: 0;
 }
 
+.sortControl {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  min-width: 0;
+}
+
+.sortLabel {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.sortSelect {
+  background: var(--gmi-color-surface);
+  border: 1px solid var(--gmi-color-border-strong);
+  border-radius: var(--gmi-radius-sm);
+  color: var(--gmi-color-ink);
+  font: inherit;
+  max-width: 100%;
+  min-height: 42px;
+  min-width: 0;
+  padding: 9px 11px;
+  width: 100%;
+}
+
+.sortSelect:focus-visible {
+  border-color: var(--gmi-color-primary);
+  outline: 3px solid var(--gmi-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.sortHelp {
+  color: var(--gmi-color-ink-muted);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .mappingRequirements {
   color: var(--gmi-color-ink-muted);
   margin: 0 0 12px;

@@ -97,15 +97,15 @@ language:
   requires an explicit contract slice to change. Current examples include
   public schema `3c.3`, deterministic mock default, optional OpenAI limited to
   competitor-summary generation, deterministic analyzers, exactly nine local
-  API operations, bounded local Manual Intake candidate find and bounded
-  candidate file import, accepted evidence limited to normalized current-run
-  `cmp-*` / `fb-*`, and no raw-input retention.
+  API operations, bounded local Manual Intake candidate find, bounded candidate
+  file import, bounded process-memory candidate sorting, accepted evidence
+  limited to normalized current-run `cmp-*` / `fb-*`, and no raw-input retention.
 - **Deferred but eligible** means unimplemented today but eligible for a future
   bounded implementation when it addresses a concrete user problem, completes
-  necessary planning, and receives explicit approval. Examples include candidate
-  sorting, broader, persistent, or cross-workspace search, candidate persistence,
-  project editing, run history, generated snapshots, decision logs, report
-  comparison, PDF, and visualization.
+  necessary planning, and receives explicit approval. Examples include broader,
+  persistent, or cross-workspace sorting/search, candidate persistence, project
+  editing, run history, generated snapshots, decision logs, report comparison,
+  PDF, and visualization.
 - **Deep-water / planning-required** means not prohibited, but too risky to
   implement without dedicated planning and explicit approval. Examples include
   source connectors, live search, crawling/scraping, automatic evidence
@@ -134,7 +134,8 @@ The durable runtime baseline is:
   including an ephemeral manual mapping workbench with bounded atomic competitor
   and feedback batch entry, bounded explicit competitor CSV and feedback TXT/CSV
   candidate file import, review-state filtering, card-density controls, selected
-  review actions, and bounded process-memory candidate find;
+  review actions, bounded process-memory candidate find, and independent bounded
+  process-memory competitor/feedback candidate sorting;
 - React generally does not read externally selected File contents. The sole
   exception is an explicit, bounded, Manual Intake-only local candidate import
   action used to create non-evidence Candidate rows. Custom Analysis continues

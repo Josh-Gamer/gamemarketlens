@@ -78,6 +78,12 @@ import {
   type ManualIntakeDraftStorage,
   type ManualIntakeDraftStorageReadResult
 } from "./manualIntakeDraft";
+import {
+  MANUAL_INTAKE_SORT_OPTIONS,
+  sortCompetitorCandidateRows,
+  sortFeedbackCandidateRows,
+  type ManualIntakeSortMode
+} from "./manualIntakeSorting";
 
 function candidateFilterLabel(filter: ManualIntakeCandidateFilter): string {
   return MANUAL_INTAKE_FILTER_OPTIONS.find((option) => option.key === filter)?.label ?? filter;
@@ -238,6 +244,10 @@ export function ManualIntakeWorkspace({
   const [selectedReviewFocusTarget, setSelectedReviewFocusTarget] =
     useState<"blockers" | "status" | null>(null);
   const [activeFilter, setActiveFilter] = useState<ManualIntakeCandidateFilter>("all");
+  const [competitorSortMode, setCompetitorSortMode] =
+    useState<ManualIntakeSortMode>("original");
+  const [feedbackSortMode, setFeedbackSortMode] =
+    useState<ManualIntakeSortMode>("original");
   const [findQuery, setFindQuery] = useState("");
   const [filterActionMessage, setFilterActionMessage] = useState("");
   const [filterFocusRequest, setFilterFocusRequest] = useState(0);
@@ -313,16 +323,22 @@ export function ManualIntakeWorkspace({
     [activeFilter, feedback]
   );
   const visibleCompetitors = useMemo(
-    () => filterMatchedCompetitors.filter(({ candidate }) =>
-      competitorCandidateMatchesFind(candidate, normalizedFindQuery)
+    () => sortCompetitorCandidateRows(
+      filterMatchedCompetitors.filter(({ candidate }) =>
+        competitorCandidateMatchesFind(candidate, normalizedFindQuery)
+      ),
+      competitorSortMode
     ),
-    [filterMatchedCompetitors, normalizedFindQuery]
+    [competitorSortMode, filterMatchedCompetitors, normalizedFindQuery]
   );
   const visibleFeedback = useMemo(
-    () => filterMatchedFeedback.filter(({ candidate }) =>
-      feedbackCandidateMatchesFind(candidate, normalizedFindQuery)
+    () => sortFeedbackCandidateRows(
+      filterMatchedFeedback.filter(({ candidate }) =>
+        feedbackCandidateMatchesFind(candidate, normalizedFindQuery)
+      ),
+      feedbackSortMode
     ),
-    [filterMatchedFeedback, normalizedFindQuery]
+    [feedbackSortMode, filterMatchedFeedback, normalizedFindQuery]
   );
   const activeFilterLabel = candidateFilterLabel(activeFilter);
   const fileImportViewRef = useRef({ activeFilter, normalizedFindQuery, activeFilterLabel });
@@ -1340,6 +1356,8 @@ export function ManualIntakeWorkspace({
     setSelectedReviewStatus("No selected review action has been applied.");
     setSelectedReviewFocusTarget(null);
     setActiveFilter("all");
+    setCompetitorSortMode("original");
+    setFeedbackSortMode("original");
     setFindQuery("");
     setFilterActionMessage("");
     setFilterFocusRequest(0);
@@ -1629,7 +1647,10 @@ export function ManualIntakeWorkspace({
     setSelectedReviewBlockers([]);
     setSelectedReviewStatus("Manual Intake selection and selected review action state were reset.");
     setSelectedReviewFocusTarget(null);
-    setActiveFilter("all"); setFindQuery(""); setFilterActionMessage(""); setFilterFocusRequest(0);
+    setActiveFilter("all");
+    setCompetitorSortMode("original");
+    setFeedbackSortMode("original");
+    setFindQuery(""); setFilterActionMessage(""); setFilterFocusRequest(0);
     setCompetitorBatchText(""); setCompetitorBatchErrors([]);
     setCompetitorBatchStatusMessage(""); setCompetitorBatchFocusTarget(null);
     setBatchText(""); setBatchErrors([]); setBatchStatusMessage(""); setBatchFocusTarget(null);
@@ -2508,6 +2529,25 @@ export function ManualIntakeWorkspace({
             </Typography>
             <StatusChip label={`${visibleCompetitors.length} of ${competitors.length}`} />
           </div>
+          <div className={workspaceStyles.sortControl}>
+            <label className={workspaceStyles.sortLabel} htmlFor="manual-intake-competitor-sort">
+              Sort competitor candidates
+            </label>
+            <select
+              aria-describedby="manual-intake-competitor-sort-help"
+              className={workspaceStyles.sortSelect}
+              id="manual-intake-competitor-sort"
+              onChange={(event) => setCompetitorSortMode(event.target.value as ManualIntakeSortMode)}
+              value={competitorSortMode}
+            >
+              {MANUAL_INTAKE_SORT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
+            <Typography className={workspaceStyles.sortHelp} component="p" id="manual-intake-competitor-sort-help">
+              Sorting changes display order only. Original candidate numbers and generated File order remain unchanged.
+            </Typography>
+          </div>
           <Typography className={workspaceStyles.mappingRequirements} component="p">
             <strong>Required mapping fields:</strong> Name, Genre, Platforms, Positioning,
             Differentiators, Source label, and Source URL. <strong>Optional:</strong> Source type.
@@ -2588,6 +2628,25 @@ export function ManualIntakeWorkspace({
               Player-feedback mapping candidates
             </Typography>
             <StatusChip label={`${visibleFeedback.length} of ${feedback.length}`} />
+          </div>
+          <div className={workspaceStyles.sortControl}>
+            <label className={workspaceStyles.sortLabel} htmlFor="manual-intake-feedback-sort">
+              Sort feedback candidates
+            </label>
+            <select
+              aria-describedby="manual-intake-feedback-sort-help"
+              className={workspaceStyles.sortSelect}
+              id="manual-intake-feedback-sort"
+              onChange={(event) => setFeedbackSortMode(event.target.value as ManualIntakeSortMode)}
+              value={feedbackSortMode}
+            >
+              {MANUAL_INTAKE_SORT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
+            <Typography className={workspaceStyles.sortHelp} component="p" id="manual-intake-feedback-sort-help">
+              Sorting changes display order only. Original candidate numbers and generated File order remain unchanged.
+            </Typography>
           </div>
           <Typography className={workspaceStyles.mappingRequirements} component="p">
             <strong>Required mapping fields:</strong> Source label and Feedback.

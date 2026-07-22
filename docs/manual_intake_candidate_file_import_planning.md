@@ -325,12 +325,12 @@ be physically aborted.
 
 On success:
 
-- active review-state filter and find query remain unchanged;
+- active review-state filter, find query, and section sort mode remain unchanged;
 - existing selected IDs remain selected because append does not make an existing
   row leave the view; imported rows start unselected;
 - existing collapse state remains unchanged and all imported rows start expanded;
-- the current arrays remain authority; no displayed filter/find derivation is
-  written back or sorted;
+- the current arrays remain authority; no displayed filter/find/sort derivation is
+  written back, and active display sorting does not alter import or source order;
 - if at least one imported row is visible under the current filter AND find,
   focus moves to the first visible imported row's first mapped field;
 - if none is visible, focus moves to the existing stable filter/find summary;

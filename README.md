@@ -43,7 +43,11 @@ Intake Bounded Candidate File Import MVP`, completed, fast-forward merged, and
 pushed on post-v0.7 current `main` at material implementation
 `1ee3de4b5955a085e7612bd130a7d1c282266a02`. C1 remains exactly one explicit
 browser-local draft; A7 adds no backend, API, Project Records reuse, evidence,
-provider, analyzer, or report/export change.
+provider, analyzer, or report/export change. `Phase 5A-A8 — Manual Intake Bounded
+Candidate Sorting` implementation and verification are complete on its approved
+feature branch. Validation results and limitations are recorded in
+`PROJECT_HANDOFF.md`; Git integration and pushed-main authority alignment remain
+pending.
 
 ## Current capabilities
 
@@ -131,6 +135,9 @@ current React workspace supports:
   guidance, accessible card-density controls, ID-keyed selected review actions,
   and one optional same-origin browser draft with explicit Save, Restore, Replace,
   and Clear;
+- independent competitor and feedback display sorting by Original order, Review
+  state, Mapping readiness, or Primary label A–Z, with original card numbers and
+  generated File order unchanged;
 - aggregate handoff blockers that identify only incomplete approved candidates
   by card number and exact missing fields;
 - explicit 7/8-column tab-separated competitor batch entry with no header,
@@ -188,6 +195,13 @@ order, decisions, readiness, blockers, and approved-only handoff remain
 authoritative. The raw query stays in process memory, makes no request, is
 excluded from the C1 draft and dirty calculation, survives mode switches and
 Save/Replace/handoff, and clears on successful Restore or Reset.
+
+Phase 5A-A8 adds two independent process-memory sort controls after the existing
+filter and local-find derivation. Original order, Review state, Mapping readiness,
+and Primary label A–Z change display order only through stable copied rows;
+authoritative arrays, card numbers, draft and dirty state, blockers, generated
+File order, network behavior, evidence, and backend contracts remain unchanged.
+Both controls clear to Original order on successful Restore or Reset.
 
 The C1 value is not app-encrypted, synced, or automatically expired and remains
 separate from Project Records.

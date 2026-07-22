@@ -2168,7 +2168,7 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     selectCandidateImportFile("Competitor CSV file", retryFile);
     fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveFocus();
+    await waitFor(() => expect(alert).toHaveFocus());
     expect(alert).toHaveTextContent("Competitor file import failed. No candidates were added.");
     expect(within(alert).getAllByRole("listitem")).toHaveLength(20);
     expect(alert).toHaveTextContent("130 more errors are not shown.");

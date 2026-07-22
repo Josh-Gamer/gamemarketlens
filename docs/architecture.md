@@ -179,6 +179,16 @@ presentation state: Save, Replace, Clear, mode switches, and handoff preserve it
 successful Restore and Reset clear it. It never enters draft dirty calculation,
 storage, network, readiness, blocker, serialization, or handoff authority.
 
+Phase 5A-A8 adds two independent controlled sort modes, one per candidate
+section. Visible rows follow the existing pipeline: authoritative indexed array,
+then review filter, then local find, then stable section-local sort, then render.
+Original order is the default; Review state, Mapping readiness, and Primary label
+A–Z operate on copied visible rows and use the authoritative array index as the
+final tie-breaker. Sort state is process-memory presentation state, excluded from
+draft serialization and dirty calculation, and cleared only by successful
+Restore or Reset. It changes no array order, IDs, card numbers, selection,
+collapse, blockers, generated File order, storage, request, or handoff authority.
+
 Phase 5A-A7 adds a dependency-free React-local strict UTF-8 parser and two
 independent explicit Manual Intake import actions for competitor CSV and feedback
 TXT/CSV. Selection only stores the File reference; only Import calls
