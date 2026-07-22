@@ -27,10 +27,11 @@ competitor and feedback batch panels; Phase 5A-A3A migrates candidate cards;
 Phase 5A-A3B migrates the Manual Intake workspace chrome and review controls;
 Phase 5A-A4 adds visible-only selection with confirmed atomic review actions;
 Phase 5A-A5 adds the bounded process-memory candidate find; Phase 5C-C1 adds one
-explicit same-origin saved browser draft; and the implemented/verified but still
-branch-local, uncommitted, unmerged, and unpushed Phase 5A-A7 adds bounded
-explicit candidate file import. These frontend slices preserve Streamlit and
-existing backend/workflow contracts. This division
+explicit same-origin saved browser draft; and completed, fast-forward-merged, and
+pushed Phase 5A-A7 adds bounded explicit candidate file import to the current
+React analyst workflow at material implementation
+`1ee3de4b5955a085e7612bd130a7d1c282266a02`. These frontend slices preserve
+Streamlit and existing backend/workflow contracts. This division
 does not require automatic feature parity or approve a full redesign or any
 adjacent runtime behavior.
 

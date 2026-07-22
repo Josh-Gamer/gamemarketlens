@@ -42,9 +42,9 @@ historical docs-only / planning-only decision. Its subject authority is
 Phase 5A-A7 — Manual Intake Bounded Candidate File Import MVP was later approved
 and now implements that no-dependency React-local bounded importer for canonical
 competitor CSV and feedback TXT/CSV, with atomic unapproved Candidate append and
-an explicit Manual Intake-only File-reading exception. A7 is verified on the
-current branch-local tree but remains uncommitted, unmerged, and unpushed with
-implementation SHA `-`.
+an explicit Manual Intake-only File-reading exception. A7 was completed,
+verified, fast-forward merged, and pushed at material implementation
+`1ee3de4b5955a085e7612bd130a7d1c282266a02`.
 
 The broader B2 candidate registry, durable review queue or backend queue,
 connectors, scoring, provenance enrichment, broader lifecycle management, and
@@ -112,8 +112,8 @@ Planning goals:
 Approval for mapping is not accepted evidence. In the current narrow React
 workbench, complete approved mappings may be serialized into fresh in-memory CSV
 Files for explicit Custom handoff; they become accepted evidence only after a
-fresh Preview, explicit Run, and backend normalization. A future import would
-only create upstream unapproved Candidates.
+fresh Preview, explicit Run, and backend normalization. The implemented bounded
+A7 import creates only upstream unapproved Candidates.
 
 ## Conceptual workbench flow
 
@@ -293,10 +293,10 @@ merged, and pushed only that single-draft contract.
 
 A6 selected the exact contract in
 [`manual_intake_candidate_file_import_planning.md`](manual_intake_candidate_file_import_planning.md),
-and the later approved A7 now implements and verifies that bounded React-local
-file importer on the current branch-local tree. It remains uncommitted, unmerged,
-and unpushed with implementation SHA `-`; this status does not approve adjacent
-runtime work.
+and the later approved A7 implemented, verified, fast-forward merged, and pushed
+that bounded React-local file importer at material implementation
+`1ee3de4b5955a085e7612bd130a7d1c282266a02`. This completed status does not
+approve adjacent runtime work.
 
 Neither the volatile-workbench approvals, Phase 5C-C0/C0.1 planning, nor the
 implemented C1 single draft approve the broader candidate lifecycle, durable

@@ -28,10 +28,12 @@
 - Phase 4C-B2 adds docs-only Assisted Manual Source Intake / Review Workbench
   Planning. It defines the broader assisted-workbench concept without itself
   implementing runtime behavior.
-- Phase 5A-A6 later selects the bounded Manual Intake candidate file-import
-  contract. Phase 5A-A7 now implements and verifies that React-local import on
-  the current branch-local tree; it remains uncommitted, unmerged, and unpushed
-  with implementation SHA `-`.
+- Phase 5A-A6 later selected the bounded Manual Intake candidate file-import
+  contract. Phase 5A-A7 then completed, verified, fast-forward merged, and pushed
+  that React-local import at material implementation
+  `1ee3de4b5955a085e7612bd130a7d1c282266a02`; the current runtime baseline now
+  includes bounded competitor CSV and feedback TXT/CSV import into unapproved
+  Candidate rows.
 - Phase 4C-C2 hardens Streamlit/CLI local project record wording and tests over
   existing metadata-only persistence surfaces. It does not change source-intake
   behavior or approve source candidates as runtime data.

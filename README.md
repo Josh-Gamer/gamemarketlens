@@ -38,9 +38,10 @@ Phase 5 now includes `Phase 5A-A1 — React Design System Foundation`, `Phase
 Candidate Cards Migration`, the frontend-only `Phase 5A-A3B — Manual Intake
 Workspace Chrome and Review Controls Migration`, `Phase 5A-A4 — Manual Intake
 Selected Review Actions`, `Phase 5A-A5 — Manual Intake Bounded Candidate Find`,
-`Phase 5C-C1 — Manual Intake Saved Browser Draft MVP`, and the implemented,
-verified, but still uncommitted/unmerged/unpushed branch-local `Phase 5A-A7 —
-Manual Intake Bounded Candidate File Import MVP`. C1 remains exactly one explicit
+`Phase 5C-C1 — Manual Intake Saved Browser Draft MVP`, and `Phase 5A-A7 — Manual
+Intake Bounded Candidate File Import MVP`, completed, fast-forward merged, and
+pushed on post-v0.7 current `main` at material implementation
+`1ee3de4b5955a085e7612bd130a7d1c282266a02`. C1 remains exactly one explicit
 browser-local draft; A7 adds no backend, API, Project Records reuse, evidence,
 provider, analyzer, or report/export change.
 
@@ -639,6 +640,8 @@ The v0.7 tag remains fixed at its Release target. D6 authority and closure
 documentation follows that target, so current pushed `main` may be later and
 remains the authority for present repository state. Phase 4 is complete at this
 checkpoint. Phase 5 now includes the bounded A1 through A5 Manual Intake slices,
-C1 single browser draft, and the implemented/verified but still branch-local,
-uncommitted, unmerged, and unpushed A7 bounded candidate file import. Adjacent
+C1 single browser draft, and the completed, fast-forward-merged, and pushed A7
+bounded candidate file import at material implementation
+`1ee3de4b5955a085e7612bd130a7d1c282266a02`. A7 is a post-v0.7 current-`main`
+capability and does not move or expand the fixed v0.7 tag or Release. Adjacent
 Phase 5 capabilities still require separate approval.

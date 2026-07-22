@@ -4,16 +4,19 @@
 
 Phase 5A-A6 was a docs-only / planning-only slice. It selected the contract and
 did not itself implement or approve runtime behavior. Phase 5A-A7 — Manual
-Intake Bounded Candidate File Import MVP was later explicitly approved and now
-implements that contract on its verified branch-local tree. A7 remains
-uncommitted, unmerged, and unpushed with implementation SHA `-`.
+Intake Bounded Candidate File Import MVP was later separately approved,
+implemented, verified, fast-forward merged, and pushed. Its material
+implementation is `1ee3de4b5955a085e7612bd130a7d1c282266a02`, with sole parent
+and baseline `be2829ef2a7bb1f1917d203c09a291931f7c7ec5`; current pushed `main`
+after the compact status correction is
+`f25b9250c0e16863397e8b4fb7f698bf301f0e04`.
 
 **Selected outcome:** Outcome 1 — bounded runtime owned by a dependency-free
 React-local TypeScript parser.
 
-**Implementation status:** Phase 5A-A7 is implemented and verified against pushed
-baseline `be2829ef2a7bb1f1917d203c09a291931f7c7ec5`; Git follow-through remains a
-separately authorized next action.
+**Implementation status:** Phase 5A-A7 is complete and pushed at material
+implementation `1ee3de4b5955a085e7612bd130a7d1c282266a02`; current pushed
+`main` is `f25b9250c0e16863397e8b4fb7f698bf301f0e04`.
 
 The implemented importer solves one narrow problem: a user who already has a
 competitor CSV or player-feedback TXT/CSV compatible with the current Custom
@@ -33,7 +36,7 @@ existing canonical Custom files
 -> current-run cmp-* / fb-* accepted evidence
 ```
 
-The A7 branch-local runtime now implements the second step under the exact bounded
+The implemented A7 runtime now provides the second step under the exact bounded
 contract below. Imported rows remain non-evidence Candidates until explicit human
 approval, handoff, fresh Preview, Run, and backend normalization.
 
@@ -624,7 +627,7 @@ the existing Preview-before-Run flow.
 - focused, compatibility, full offline, and Connected Chrome acceptance required
   by the current repository policy;
 - narrow documentation updates after runtime/browser acceptance, with
-  branch-local delivery status stated accurately.
+  delivery status stated accurately at each authority checkpoint.
 
 ### Approved implementation and authority files
 
@@ -693,9 +696,10 @@ File-reading behavior, fresh Preview-before-Run, metadata-only Project Records,
 raw-input/generated-snapshot retention, C1's one key/contract/version,
 autosave/Restore rules, find lifecycle, or delivery-surface strategy.
 
-**Conclusion:** Phase 5A-A7 — Manual Intake Bounded Candidate File Import MVP is
-implemented and verified on the approved branch-local file set at baseline
-`be2829ef2a7bb1f1917d203c09a291931f7c7ec5`. It remains uncommitted, unmerged,
-and unpushed with implementation SHA `-`; no PR, tag, or Release action occurred.
-The next action is separately authorized Git follow-through, not an adjacent
-runtime expansion.
+**Conclusion:** Phase 5A-A7 — Manual Intake Bounded Candidate File Import MVP was
+implemented, verified, fast-forward merged, and pushed at material implementation
+`1ee3de4b5955a085e7612bd130a7d1c282266a02`, with sole parent and baseline
+`be2829ef2a7bb1f1917d203c09a291931f7c7ec5`; current pushed `main` after the
+compact status correction is `f25b9250c0e16863397e8b4fb7f698bf301f0e04`.
+No A7 pull request, tag, or Release action occurred. This completed status does
+not authorize adjacent runtime expansion.
