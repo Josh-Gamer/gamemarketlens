@@ -259,16 +259,20 @@ normalized current-run evidence: source metadata is supplied metadata, not
 validation, credibility scoring, ranking, or freshness assessment. The Review
 consumes a strict subset of the existing schema `3c.3` JSON; it does not make a
 request, analyze, resolve citations, sort, score, parse Markdown, or change
-exports. In **Analyst shortlist**, show the initial `0 selected`, select one
-opportunity, risk, and recommendation candidate, and verify the grouped count and
-authoritative order. Demonstrate keyboard toggle focus, Remove returning to the
-origin card control, and Clear all returning to the summary. Explain that this
-current-response follow-up selection is analyst-owned: it is not analyzer output,
-new recommendation generation, evidence acceptance, source or Manual Intake
-approval, validation, ranking, freshness, final strategy, or persisted data.
+exports. In **Analyst shortlist**, show the initial `0 selected, 0 assessed, 0 not
+assessed`, select one opportunity, risk, and recommendation candidate, and verify
+the grouped count and authoritative order. Show each fresh `Not assessed`
+default, choose mixed follow-up dispositions, enter an optional note, and verify
+the `N / 500` counter and current-response-only/not-saved guidance. Demonstrate
+keyboard toggle focus, destructive Remove wording and origin-card focus return,
+then Clear all decision-discard wording and summary-focus return. Explain that
+this analyst-owned triage is not analyzer output, new recommendation generation,
+evidence acceptance, source or Manual Intake approval, validation, ranking,
+freshness, final strategy, a durable later-review queue, or persisted data.
 Switch to **Markdown**, **JSON**, **Trace**, **Audit**, and **Sources**, then back
-to **Review** to show the same shortlist survives all raw-tab round trips without
-changing their contents or downloads. Current-response Markdown/JSON downloads
+to **Review** to show the same shortlist, dispositions, and notes survive all raw-
+tab round trips without changing those views or downloads. Current-response
+Markdown/JSON downloads
 remain available throughout.
 
 Choose **Save metadata record** after the completed run. The success notice names

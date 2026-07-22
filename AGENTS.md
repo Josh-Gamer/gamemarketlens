@@ -99,8 +99,9 @@ language:
   competitor-summary generation, deterministic analyzers, exactly nine local
   API operations, bounded local Manual Intake candidate find, bounded candidate
   file import, bounded process-memory candidate sorting, a current-response-only
-  analyst-owned Structured Review shortlist, accepted evidence limited to
-  normalized current-run `cmp-*` / `fb-*`, and no raw-input retention.
+  analyst-owned Structured Review shortlist with volatile dispositions and
+  optional bounded analyst notes, accepted evidence limited to normalized
+  current-run `cmp-*` / `fb-*`, and no raw-input retention.
 - **Deferred but eligible** means unimplemented today but eligible for a future
   bounded implementation when it addresses a concrete user problem, completes
   necessary planning, and receives explicit approval. Examples include broader,
@@ -137,8 +138,8 @@ The durable runtime baseline is:
   candidate file import, review-state filtering, card-density controls, selected
   review actions, bounded process-memory candidate find, independent bounded
   process-memory competitor/feedback candidate sorting, and current-response-only
-  analyst-owned Structured Review selection over opportunities, risks, and
-  recommendation candidates;
+  analyst-owned Structured Review selection plus volatile decision triage over
+  opportunities, risks, and recommendation candidates;
 - React generally does not read externally selected File contents. The sole
   exception is an explicit, bounded, Manual Intake-only local candidate import
   action used to create non-evidence Candidate rows. Custom Analysis continues

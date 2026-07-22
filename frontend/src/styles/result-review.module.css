@@ -117,17 +117,101 @@
   padding: 0;
 }
 
-.shortlistItems > li {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: space-between;
+.decisionItem {
+  background: var(--gmi-color-surface);
+  border: 1px solid var(--gmi-color-border-strong);
+  border-radius: var(--gmi-radius-md);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
 }
 
-.shortlistItems > li > span {
-  flex: 1 1 140px;
+.decisionItemHeading {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
   min-width: 0;
+}
+
+.decisionItemHeading > div {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.decisionItemHeading h5 {
+  margin-bottom: 4px;
+}
+
+.decisionItemHeading p {
+  color: var(--gmi-color-ink-muted);
+  font-size: 0.82rem;
+  margin-bottom: 0;
+}
+
+.decisionItemHeading button {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.decisionField {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.decisionField label {
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.decisionField select,
+.decisionField textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+}
+
+.decisionField textarea {
+  resize: vertical;
+}
+
+.noteMeta {
+  align-items: flex-start;
+  color: var(--gmi-color-ink-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  gap: 6px 12px;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.noteMeta p {
+  margin-bottom: 0;
+}
+
+.noteMeta p:first-child {
+  flex: 1 1 180px;
+}
+
+.noteMeta p:last-child {
+  flex: 0 0 auto;
+  font-weight: 750;
+}
+
+.noteError {
+  background: var(--gmi-color-error-soft);
+  border: 1px solid var(--gmi-color-error);
+  border-radius: var(--gmi-radius-sm);
+  color: var(--gmi-color-error-dark);
+  margin-bottom: 0;
+  padding: 8px;
 }
 
 .shortlistToggle {

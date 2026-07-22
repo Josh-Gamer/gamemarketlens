@@ -161,8 +161,10 @@ current React workspace supports:
   `normalized_inputs` evidence only, with no network request or claim of
   validation, credibility, ranking, or freshness;
 - a current-response-only **Analyst shortlist** explicitly selects opportunities,
-  risks, and recommendation candidates for analyst follow-up, with grouped
-  removal and Clear all controls and no persistence or export;
+  risks, and recommendation candidates for analyst follow-up, then records one of
+  four analyst-owned dispositions and an optional 500-character rationale with
+  assessed/not-assessed counts, atomic discard controls, and no persistence or
+  export;
 - an explicit completed-run action that saves one new metadata-only record;
 - Project Records refresh, empty/root-error states, metadata-only list/show;
 - display-safe context, reference labels, run metadata, and C5 review metadata;
@@ -184,12 +186,14 @@ Review surface with strict consumed-subset parsing and safe fallback. Phase
 from normalized current-run evidence, failing closed per unresolved ID. Phase
 5B-B3 adds stateless section-index and Back focus continuity. Phase 5B-B4 adds
 an analyst-owned shortlist whose controlled state belongs to the completed-result
-presenter: it survives raw-tab and ordinary mode round trips for the same response
-and clears on response replacement, reset, confirmed handoff, unavailable Review,
-or presenter destruction. Remaining Custom, Project Records, and raw result-view
-presentation stays in its existing scoped external CSS. These slices add no
-endpoint, schema, storage, provider, analyzer, evidence, persistence, or
-report/export-contract change.
+presenter. Phase 5B-B6 extends that same atomic owner with exact current-response
+dispositions and optional notes only for shortlisted items: state survives raw-tab
+and ordinary mode round trips for the same response and clears on response
+replacement, reset, confirmed handoff, unavailable Review, or presenter
+destruction. Remaining Custom, Project Records, and raw result-view presentation
+stays in its existing scoped external CSS. These slices add no endpoint, schema,
+storage, provider, analyzer, evidence, persistence, or report/export-contract
+change.
 
 Phase 5C-C1 adds one versioned `localStorage` value at
 `gmi.manual-intake-draft`, capped at 524,288 UTF-8 bytes. Discovery never

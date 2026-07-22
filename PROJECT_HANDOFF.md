@@ -2328,8 +2328,11 @@ Review Current-Response Decision Triage MVP**:
 - Markdown, public JSON schema `3c.3`, raw views, Trace, Audit, Sources,
   downloads, analysis, evidence, and metadata-save payloads remain unchanged.
 
-Phase 5B-B6 remains proposed only, unapproved, and not implemented. No adjacent
-runtime slice is approved. Durable decision records, restoration, stable
+At the B5 pushed milestone, Phase 5B-B6 was proposed only, unapproved, and not
+implemented. That statement is historical: B6 was later explicitly approved as a
+bounded runtime slice and is recorded below. No adjacent runtime slice is approved.
+
+Durable decision records, restoration, stable
 cross-run identity, history, snapshots, retention/deletion, conflicts, and API
 expansion belong to future **Phase 5D — Analysis History / Decision Continuity**,
 whose preferred first planning candidate is **Phase 5D-D0 — Decision Continuity
@@ -2338,6 +2341,71 @@ Planning**.
 This compact post-push status correction changes only `PROJECT_HANDOFF.md` and
 `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
 resolved from GitHub rather than recorded recursively here.
+
+### Phase 5B-B6 — Structured Review Current-Response Decision Triage MVP local completion status
+
+Phase 5B-B6 is complete in the current approved worktree but remains local,
+uncommitted, unmerged, and unpushed on
+`codex/phase-5b-b6-structured-review-decision-triage`. The verified baseline
+is pushed `main` at `5a202b170e1e997fd5415ed8571ac029f4753859`; no staging,
+commit, merge, push, pull request, tag, or GitHub Release action was authorized
+or performed.
+
+- The final 18-file local scope is the approved governance/documentation set;
+  `frontend/src/App.test.tsx`, `CompletedResultPanel.tsx` and its test,
+  `CustomAnalysis.test.tsx`, `StructuredResultReview.tsx` and its test; new
+  `resultDecisionTriage.ts` and its test; the scoped Review CSS Module; and one
+  narrow `styles.css` reflow correction found during confirmed-handoff
+  acceptance. Package/lockfile and Vite/Vitest configuration are unchanged.
+- `CompletedResultPanel` owns one atomic response-local shortlist/disposition/note
+  state. The only dispositions are `not_assessed`, `advance`, `hold`, and
+  `no_current_follow_up`; new selections default to `not_assessed`; notes are
+  optional, capped at 500 characters, and keyed only by canonical `family:index`.
+- Same-response tab, mode, pending/failed rerun, save, and cancelled-handoff
+  continuity preserves triage. Successful response replacement, Start New,
+  unavailable Review, confirmed Project Records or Manual Intake handoff, item
+  removal, and Clear all discard the applicable state atomically with explicit
+  focus return and destructive wording when a meaningful decision or note exists.
+- Decision triage is analyst-owned presentation state only. It does not enter
+  preview/run/save payloads, analysis, accepted evidence, Trace, Audit, Sources,
+  Markdown/JSON, downloads, Project Records, browser/backend persistence,
+  provider/analyzer behavior, or public schema `3c.3`; the local API remains
+  exactly nine operations.
+- Final automated verification passed frontend typecheck; 11 helper tests; 28
+  Structured Review/presenter tests; 61 App/Custom lifecycle tests; Ruff format
+  and lint; mypy over 37 source files; 318/318 pytest tests; and the 590-module
+  production build. A pre-CSS canonical full suite passed 427/427. After the
+  reflow correction, the first full rerun passed 426/427 but one existing
+  metadata-save race test exceeded its 15-second budget at 15.774 seconds; its
+  unchanged exact focused rerun passed in 5.51 seconds, and the unchanged
+  default-parallel full rerun then passed 21/21 files and 427/427 tests in
+  283.22 seconds with no Worker/RPC or assertion failure. The existing Vite
+  chunk-size advisory remains informational.
+- Connected Chrome used FastAPI without reload on `127.0.0.1:8011` and strict-
+  port Vite on `127.0.0.1:5173`. Hades and a real fixture upload covered mixed
+  dispositions, whitespace and 500-character note semantics, removal/Clear
+  focus, raw/evidence isolation, pending/failed/successful reruns, metadata save,
+  Project Records and Manual Intake cancel/confirm handoffs, Start New, zero
+  decision-interaction requests, zero new browser storage, clean console, and
+  expected preview/run traffic only. A controlled backend stop/restart proved
+  failed-rerun preservation.
+- Confirmed Project Records handoff exposed one 320px overflow from the existing
+  long saved-reference project ID. The exact one-rule `min-width: 0` and
+  `overflow-wrap: anywhere` correction passed fresh 320, 390, and 640 CSS-pixel
+  checks with no page overflow or clipped triage controls; select, note, Clear
+  all, and focus return remained usable at 320px.
+- The Chrome integration performed real fixture uploads, but the native Windows
+  picker was not exercised. Markdown/JSON download buttons and raw outputs were
+  regression-covered, but the Chrome download event timed out, so browser
+  download completion, disk readback, and native Save As are not independently
+  claimed. Real Chrome 200% zoom was not independently verified because the
+  available automation surface could not observe browser chrome. Deterministic
+  reflow, keyboard, focus, interaction, console, and network acceptance were
+  completed instead.
+
+No adjacent runtime slice is approved. Durable decision records, restoration,
+cross-run identity, history, snapshots, retention/deletion, conflict handling,
+and API expansion remain future Phase 5D planning territory.
 
 ### Phase 5A-A8 — Manual Intake Bounded Candidate Sorting pushed status
 
@@ -2477,15 +2545,16 @@ test, style, and authority/documentation files.
 Phase 5B-B1.1, Phase 5B-B1 — Structured Result Review Core, Phase 5B-B2 —
 Structured Review Evidence Trace Navigation, Phase 5B-B2.1 — Evidence Detail
 Local Fail-Closed Contract Hardening, Phase 5B-B3 — Structured Review Local
-Navigation and Focus Continuity, and Phase 5B-B4 — Structured Review Analyst
-Shortlist are complete and pushed. B1 adds the shared strict structured Review
-and safe fallback while retaining raw tabs, current-response downloads, and all
-backend contracts. B2 adds local normalized current-response evidence trace
-navigation with one inline inspector. B2.1 hardens per-reference unresolved
-detail; B3 adds stateless local section navigation and focus continuity. B4 adds
-only a volatile analyst-owned current-response shortlist for opportunity, risk,
-and recommendation cards, with no effect on analyzer output, evidence, reports,
-downloads, persistence, or backend contracts.
+Navigation and Focus Continuity, Phase 5B-B4 — Structured Review Analyst
+Shortlist, and Phase 5B-B5 — Structured Review Decision Workflow Planning are
+complete and pushed. B1 adds the shared strict structured Review; B2/B2.1 add
+and harden local evidence trace; B3 adds local navigation/focus; B4 adds the
+volatile current-response shortlist; and B5 selected the bounded decision-triage
+contract. Phase 5B-B6 — Structured Review Current-Response Decision Triage MVP
+was explicitly approved and is complete in this worktree, but remains local,
+uncommitted, unmerged, and unpushed. B6 adds only response-local dispositions
+and optional notes for shortlisted items, with no effect on analyzer output,
+evidence, reports, downloads, persistence, or backend contracts.
 
 Phase 5C-C0 is complete and pushed as the docs-only Manual Intake draft
 persistence and recovery planning decision. Phase 5C-C0.1 is complete and pushed
@@ -2516,9 +2585,10 @@ are recorded above.
 Broader browser persistence, multiple or named drafts, autosave, draft history,
 IndexedDB, backend-owned draft persistence, Project Records draft reuse,
 cross-device sync, broader/persistent/cross-workspace sorting/search,
-connectors/crawlers, API, schema, provider, analyzer,
-accepted-evidence, and decision-workflow expansion remain unapproved; no adjacent
-runtime product slice is approved.
+connectors/crawlers, API, schema, provider, analyzer, accepted-evidence
+expansion, durable decision continuity, restoration, history, snapshots, and
+retention remain unapproved. B6 authorizes only volatile current-response triage;
+no adjacent runtime product slice is approved.
 
 ### Delivery-surface strategy
 

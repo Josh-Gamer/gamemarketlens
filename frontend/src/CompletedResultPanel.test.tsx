@@ -223,37 +223,56 @@ describe("CompletedResultPanel downloads", () => {
     expect(screen.getAllByRole("tab")).toHaveLength(6);
   });
 
-  it("retains shortlist state across raw tabs and clears it for a replacement response", async () => {
+  it("retains decision triage across raw tabs and clears before rendering a replacement response", async () => {
     const { rerender } = render(<ResultDataHarness runData={data} />);
     const summary = screen.getByRole("region", { name: "Analyst shortlist" });
     const opportunity = screen.getByRole("checkbox", {
-      name: "Add opportunity Validate replay depth to Analyst shortlist"
+      name: 'Add opportunity 1 "Validate replay depth" to Analyst shortlist'
     });
     fireEvent.click(opportunity);
+    fireEvent.change(within(summary).getByRole("combobox", {
+      name: 'Disposition for opportunity 1 "Validate replay depth"'
+    }), { target: { value: "advance" } });
+    fireEvent.change(within(summary).getByRole("textbox", {
+      name: 'Analyst note for opportunity 1 "Validate replay depth" (optional)'
+    }), { target: { value: "Private current-response rationale" } });
     expect(opportunity).toBeChecked();
-    expect(within(summary).getByText("1 selected")).toBeInTheDocument();
+    expect(within(summary).getByText("1 selected, 1 assessed, 0 not assessed")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("tab", { name: "JSON" }));
-    const rawJson = screen.getByRole("tabpanel");
-    expect(rawJson).toHaveTextContent('"schema_version": "3c.3"');
-    expect(rawJson).not.toHaveTextContent("Analyst shortlist");
-    expect(rawJson).not.toHaveTextContent("shortlistSelection");
+    for (const tabName of ["Markdown", "JSON", "Trace", "Audit", "Sources"] as const) {
+      fireEvent.click(screen.getByRole("tab", { name: tabName }));
+      const rawPanel = screen.getByRole("tabpanel");
+      expect(rawPanel).not.toHaveTextContent("Private current-response rationale");
+      expect(rawPanel).not.toHaveTextContent("Analyst shortlist");
+      expect(rawPanel).not.toHaveTextContent("decisionTriageState");
+      expect(rawPanel).not.toHaveTextContent("analyst_note");
+      expect(rawPanel).not.toHaveTextContent("disposition");
+    }
     fireEvent.click(screen.getByRole("tab", { name: "Review" }));
     expect(screen.getByRole("checkbox", {
-      name: "Remove opportunity Validate replay depth from Analyst shortlist"
+      name: 'Remove opportunity 1 "Validate replay depth" from Analyst shortlist and discard its current-response disposition and analyst note'
     })).toBeChecked();
-    expect(screen.getByText("1 selected")).toBeInTheDocument();
+    expect(within(summary).getByRole("combobox")).toHaveValue("advance");
+    expect(within(summary).getByRole("textbox")).toHaveValue("Private current-response rationale");
 
+    const replacementJson = structuredResultJson();
+    (replacementJson.opportunities_and_risks as JsonObject[])[0] = {
+      ...((replacementJson.opportunities_and_risks as JsonObject[])[0]),
+      title: "Replacement response opportunity"
+    };
     const replacement: CompletedRunData = {
       ...data,
-      json_export: structuredResultJson(),
+      json_export: replacementJson,
       run_metadata: { ...data.run_metadata, generated_at: "2026-07-12T00:00:00Z" }
     };
     rerender(<ResultDataHarness runData={replacement} />);
-    await waitFor(() => expect(screen.getByText("0 selected")).toBeInTheDocument());
-    expect(screen.getByRole("checkbox", {
-      name: "Add opportunity Validate replay depth to Analyst shortlist"
-    })).not.toBeChecked();
+    expect(screen.getByText("0 selected, 0 assessed, 0 not assessed")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: /Analyst note/ })).not.toBeInTheDocument();
+    expect(screen.queryByText("Private current-response rationale")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("checkbox", {
+      name: 'Add opportunity 1 "Replacement response opportunity" to Analyst shortlist'
+    })).not.toBeChecked());
   });
 
   it("keeps downloads and raw tabs available when structured Review fails closed", () => {
@@ -277,12 +296,17 @@ describe("CompletedResultPanel downloads", () => {
     const exampleResult = within(screen.getByRole("region", { name: "Hades result" }));
     const customResult = within(screen.getByRole("region", { name: "Custom test result" }));
     fireEvent.click(exampleResult.getByRole("checkbox", {
-      name: "Add opportunity Validate replay depth to Analyst shortlist"
+      name: 'Add opportunity 1 "Validate replay depth" to Analyst shortlist'
     }));
-    expect(within(exampleResult.getByRole("region", { name: "Analyst shortlist" }))
-      .getByText("1 selected")).toBeInTheDocument();
-    expect(within(customResult.getByRole("region", { name: "Analyst shortlist" }))
-      .getByText("0 selected")).toBeInTheDocument();
+    const exampleSummary = within(exampleResult.getByRole("region", { name: "Analyst shortlist" }));
+    const customSummary = within(customResult.getByRole("region", { name: "Analyst shortlist" }));
+    fireEvent.change(exampleSummary.getByRole("combobox"), { target: { value: "hold" } });
+    fireEvent.change(exampleSummary.getByRole("textbox"), { target: { value: "Example-only note" } });
+    expect(exampleSummary.getByText("1 selected, 1 assessed, 0 not assessed")).toBeInTheDocument();
+    expect(customSummary.getByText("0 selected, 0 assessed, 0 not assessed")).toBeInTheDocument();
+    expect(customSummary.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(customSummary.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(customResult.queryByText("Example-only note")).not.toBeInTheDocument();
 
     for (const [regionName, prefix] of [
       ["Hades result", "example-result"],

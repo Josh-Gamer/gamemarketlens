@@ -3,8 +3,18 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 
 import { StatusChip } from "./components/StatusChip";
 import {
+  RESULT_DECISION_DISPOSITIONS,
+  RESULT_DECISION_DISPOSITION_LABELS,
+  RESULT_DECISION_NOTE_MAX_LENGTH,
+  createEmptyResultDecisionTriageState,
+  groupResultDecisionTriage,
+  hasMeaningfulResultDecision,
+  summarizeResultDecisionTriage,
+  type ResultDecisionDisposition,
+  type ResultDecisionTriageState
+} from "./resultDecisionTriage";
+import {
   createResultShortlistKey,
-  groupResultShortlist,
   type ResultShortlistFamily,
   type ResultShortlistKey
 } from "./resultShortlist";
@@ -35,26 +45,32 @@ interface EvidenceInteraction {
 }
 
 interface ShortlistInteraction {
-  selection: ReadonlySet<ResultShortlistKey>;
+  state: ResultDecisionTriageState;
   toggle: (key: ResultShortlistKey, selected: boolean) => void;
   remove: (key: ResultShortlistKey, originToggleId: string) => void;
   clear: () => void;
+  updateDisposition: (key: ResultShortlistKey, disposition: ResultDecisionDisposition) => void;
+  updateNote: (key: ResultShortlistKey, note: string) => boolean;
 }
 
 interface StructuredResultReviewProps {
   input: unknown;
   idPrefix: string;
-  shortlistSelection?: ReadonlySet<ResultShortlistKey>;
+  decisionTriageState?: ResultDecisionTriageState;
+  onDecisionDispositionChange?: (key: ResultShortlistKey, disposition: ResultDecisionDisposition) => void;
+  onDecisionNoteChange?: (key: ResultShortlistKey, note: string) => boolean;
   onShortlistToggle?: (key: ResultShortlistKey, selected: boolean) => void;
   onShortlistRemove?: (key: ResultShortlistKey) => void;
   onShortlistClear?: () => void;
   onReviewAvailabilityChange?: (available: boolean) => void;
 }
 
-const EMPTY_SHORTLIST_SELECTION = new Set<ResultShortlistKey>();
+const EMPTY_DECISION_TRIAGE_STATE = createEmptyResultDecisionTriageState();
 const NOOP_SHORTLIST_TOGGLE = () => undefined;
 const NOOP_SHORTLIST_REMOVE = () => undefined;
 const NOOP_SHORTLIST_CLEAR = () => undefined;
+const NOOP_DECISION_DISPOSITION = () => undefined;
+const NOOP_DECISION_NOTE = () => true;
 
 const REVIEW_SECTIONS = [
   { key: "snapshot", label: "Executive snapshot" },
@@ -164,6 +180,11 @@ function shortlistToggleId(idPrefix: string, family: ResultShortlistFamily, inde
   return `${idPrefix}-shortlist-toggle-${family}-${index}`;
 }
 
+function shortlistItemContext(family: ResultShortlistFamily, index: number, title: string): string {
+  const familyLabel = family === "recommendation" ? "recommendation candidate" : family;
+  return `${familyLabel} ${index + 1} "${title}"`;
+}
+
 function ShortlistToggle({ family, index, title, idPrefix, interaction }: {
   family: ResultShortlistFamily;
   index: number;
@@ -173,12 +194,18 @@ function ShortlistToggle({ family, index, title, idPrefix, interaction }: {
 }) {
   const key = createResultShortlistKey(family, index);
   if (!key) return null;
-  const checked = interaction.selection.has(key);
-  const action = checked ? "Remove" : "Add";
-  const direction = checked ? "from" : "to";
+  const checked = interaction.state.shortlistSelection.has(key);
+  const decision = interaction.state.decisionByKey.get(key);
+  const destructive = checked && decision ? hasMeaningfulResultDecision(decision) : false;
+  const context = shortlistItemContext(family, index, title);
+  const accessibleName = checked
+    ? `Remove ${context} from Analyst shortlist${destructive
+      ? " and discard its current-response disposition and analyst note"
+      : ""}`
+    : `Add ${context} to Analyst shortlist`;
   return <label className={styles.shortlistToggle}>
     <input
-      aria-label={`${action} ${family} ${title} ${direction} Analyst shortlist`}
+      aria-label={accessibleName}
       checked={checked}
       id={shortlistToggleId(idPrefix, family, index)}
       onChange={(event) => interaction.toggle(key, event.currentTarget.checked)}
@@ -193,22 +220,53 @@ function AnalystShortlist({ review, idPrefix, interaction }: {
   idPrefix: string;
   interaction: ShortlistInteraction;
 }) {
-  const groups = groupResultShortlist(review, interaction.selection);
-  const selectedCount = groups.reduce((count, group) => count + group.items.length, 0);
+  const [noteErrors, setNoteErrors] = useState<ReadonlyMap<ResultShortlistKey, string>>(
+    () => new Map<ResultShortlistKey, string>()
+  );
+  const groups = groupResultDecisionTriage(review, interaction.state);
+  const summary = summarizeResultDecisionTriage(review, interaction.state);
+  const hasDecisions = groups.some((group) => group.items.some((item) =>
+    hasMeaningfulResultDecision(item.decision)
+  ));
   const headingId = `${idPrefix}-shortlist-heading`;
+
+  useEffect(() => {
+    setNoteErrors((current) => {
+      const retained = [...current].filter(([key]) => interaction.state.shortlistSelection.has(key));
+      return retained.length === current.size ? current : new Map(retained);
+    });
+  }, [interaction.state.shortlistSelection]);
+
+  function updateNote(key: ResultShortlistKey, note: string): void {
+    const accepted = interaction.updateNote(key, note);
+    setNoteErrors((current) => {
+      const next = new Map(current);
+      if (accepted) next.delete(key);
+      else next.set(key, "Analyst note must be 500 characters or fewer; the previous valid note was kept.");
+      return next;
+    });
+  }
+
+  const clearLabel = hasDecisions
+    ? "Clear all shortlisted items and discard current-response dispositions and analyst notes"
+    : undefined;
   return <section aria-labelledby={headingId} className={styles.shortlistSummary}>
     <div className={styles.shortlistHeading}>
       <div>
         <h3 id={headingId} tabIndex={-1}>Analyst shortlist</h3>
-        <p aria-live="polite" className={styles.shortlistCount}>{selectedCount} selected</p>
+        <p aria-live="polite" className={styles.shortlistCount}>
+          {summary.selected} selected, {summary.assessed} assessed, {summary.notAssessed} not assessed
+        </p>
       </div>
-      <button disabled={selectedCount === 0} onClick={interaction.clear} type="button">Clear all</button>
+      <button aria-label={clearLabel} disabled={summary.selected === 0}
+        onClick={interaction.clear} type="button">
+        {hasDecisions ? "Clear all and discard decisions" : "Clear all"}
+      </button>
     </div>
     <p className={styles.boundaryNote}>
-      This is an analyst-owned current-response follow-up selection, not analyzer output or new recommendation
-      generation. It does not change the analysis, accepted evidence, source or Manual Intake mapping approval,
-      exports, downloads, or saved records. It is not validation, credibility, ranking, freshness, final strategy,
-      or a guaranteed recommendation.
+      This is analyst-owned triage for the current response only. It is not saved, is not part of the analysis,
+      and does not change evidence, exports, downloads, saved records, or analyzer output. “Hold for later review”
+      does not create a durable queue. Refresh, remount, or a new successful response clears this state.
     </p>
     <div className={styles.shortlistGroups}>
       {groups.map((group) => <section aria-labelledby={`${idPrefix}-shortlist-${group.family}`}
@@ -217,18 +275,62 @@ function AnalystShortlist({ review, idPrefix, interaction }: {
         {group.items.length === 0
           ? <p className={styles.emptyState}>No selected {group.label.toLowerCase()}.</p>
           : <ul aria-label={`Selected ${group.label.toLowerCase()}`} className={styles.shortlistItems}>
-            {group.items.map((item) => <li key={item.key}>
-              <span>{item.title}</span>
-              <button
-                aria-label={`Remove ${item.family} ${item.title} from Analyst shortlist`}
-                id={`${idPrefix}-shortlist-remove-${item.family}-${item.index}`}
-                onClick={() => interaction.remove(
-                  item.key,
-                  shortlistToggleId(idPrefix, item.family, item.index)
-                )}
-                type="button"
-              >Remove</button>
-            </li>)}
+            {group.items.map((item) => {
+              const context = shortlistItemContext(item.family, item.index, item.title);
+              const dispositionId = `${idPrefix}-decision-disposition-${item.family}-${item.index}`;
+              const noteId = `${idPrefix}-decision-note-${item.family}-${item.index}`;
+              const noteHelperId = `${noteId}-helper`;
+              const noteCounterId = `${noteId}-counter`;
+              const noteErrorId = `${noteId}-error`;
+              const noteError = noteErrors.get(item.key);
+              const destructive = hasMeaningfulResultDecision(item.decision);
+              return <li className={styles.decisionItem} key={item.key}>
+                <div className={styles.decisionItemHeading}>
+                  <div>
+                    <h5>{item.title}</h5>
+                    <p>{context[0].toUpperCase() + context.slice(1)}</p>
+                  </div>
+                  <button
+                    aria-label={`Remove ${context} from Analyst shortlist${destructive
+                      ? " and discard its current-response disposition and analyst note"
+                      : ""}`}
+                    id={`${idPrefix}-shortlist-remove-${item.family}-${item.index}`}
+                    onClick={() => interaction.remove(
+                      item.key,
+                      shortlistToggleId(idPrefix, item.family, item.index)
+                    )}
+                    type="button"
+                  >{destructive ? "Remove and discard decision" : "Remove"}</button>
+                </div>
+                <div className={styles.decisionField}>
+                  <label htmlFor={dispositionId}>Disposition for {context}</label>
+                  <select id={dispositionId} onChange={(event) => interaction.updateDisposition(
+                    item.key,
+                    event.currentTarget.value as ResultDecisionDisposition
+                  )} value={item.decision.disposition}>
+                    {RESULT_DECISION_DISPOSITIONS.map((disposition) => <option key={disposition}
+                      value={disposition}>{RESULT_DECISION_DISPOSITION_LABELS[disposition]}</option>)}
+                  </select>
+                </div>
+                <div className={styles.decisionField}>
+                  <label htmlFor={noteId}>Analyst note for {context} (optional)</label>
+                  <textarea
+                    aria-describedby={`${noteHelperId} ${noteCounterId}${noteError ? ` ${noteErrorId}` : ""}`}
+                    aria-invalid={Boolean(noteError)}
+                    id={noteId}
+                    maxLength={RESULT_DECISION_NOTE_MAX_LENGTH}
+                    onChange={(event) => updateNote(item.key, event.currentTarget.value)}
+                    rows={4}
+                    value={item.decision.note}
+                  />
+                  <div className={styles.noteMeta}>
+                    <p id={noteHelperId}>Current response only. Not saved. Not part of the analysis. Maximum 500 characters.</p>
+                    <p id={noteCounterId}>{item.decision.note.length} / 500</p>
+                  </div>
+                  {noteError ? <p className={styles.noteError} id={noteErrorId}>{noteError}</p> : null}
+                </div>
+              </li>;
+            })}
           </ul>}
       </section>)}
     </div>
@@ -418,7 +520,9 @@ function AvailableReview({ review, idPrefix, interaction, shortlistInteraction }
 export function StructuredResultReview({
   input,
   idPrefix,
-  shortlistSelection = EMPTY_SHORTLIST_SELECTION,
+  decisionTriageState = EMPTY_DECISION_TRIAGE_STATE,
+  onDecisionDispositionChange = NOOP_DECISION_DISPOSITION,
+  onDecisionNoteChange = NOOP_DECISION_NOTE,
   onShortlistToggle = NOOP_SHORTLIST_TOGGLE,
   onShortlistRemove = NOOP_SHORTLIST_REMOVE,
   onShortlistClear = NOOP_SHORTLIST_CLEAR,
@@ -478,7 +582,7 @@ export function StructuredResultReview({
     const fallback = document.getElementById(pending.fallbackId);
     if (target instanceof HTMLElement && target.isConnected && !target.closest("[hidden]")) target.focus();
     else if (fallback instanceof HTMLElement && fallback.isConnected && !fallback.closest("[hidden]")) fallback.focus();
-  }, [shortlistSelection]);
+  }, [decisionTriageState.shortlistSelection]);
 
   if (parsed.status === "unavailable") {
     return <section aria-labelledby={`${idPrefix}-unavailable`} className={styles.unavailable}>
@@ -494,10 +598,12 @@ export function StructuredResultReview({
     closeEvidence
   };
   const shortlistInteraction: ShortlistInteraction = {
-    selection: shortlistSelection,
+    state: decisionTriageState,
     toggle: onShortlistToggle,
     remove: removeShortlistItem,
-    clear: clearShortlist
+    clear: clearShortlist,
+    updateDisposition: onDecisionDispositionChange,
+    updateNote: onDecisionNoteChange
   };
   return <AvailableReview idPrefix={idPrefix} interaction={interaction} review={parsed.review}
     shortlistInteraction={shortlistInteraction} />;

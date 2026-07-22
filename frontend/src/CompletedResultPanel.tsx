@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import {
-  clearResultShortlistSelection,
-  setResultShortlistSelection,
-  type ResultShortlistKey
-} from "./resultShortlist";
+  clearResultDecisionTriage,
+  createEmptyResultDecisionTriageState,
+  isResultDecisionNoteValid,
+  setResultDecisionDisposition,
+  setResultDecisionNote,
+  setResultDecisionTriageSelection,
+  type ResultDecisionDisposition,
+  type ResultDecisionTriageState
+} from "./resultDecisionTriage";
+import type { ResultShortlistKey } from "./resultShortlist";
 import { StructuredResultReview } from "./StructuredResultReview";
 import type { ApiError, ApiWarning, CompletedRunData } from "./types";
 
@@ -30,7 +36,9 @@ function ResultTabs({
   activeTab,
   onTabChange,
   idPrefix,
-  shortlistSelection,
+  decisionTriageState,
+  onDecisionDispositionChange,
+  onDecisionNoteChange,
   onShortlistToggle,
   onShortlistRemove,
   onShortlistClear,
@@ -40,7 +48,9 @@ function ResultTabs({
   activeTab: ResultTab;
   onTabChange: (tab: ResultTab) => void;
   idPrefix: string;
-  shortlistSelection: ReadonlySet<ResultShortlistKey>;
+  decisionTriageState: ResultDecisionTriageState;
+  onDecisionDispositionChange: (key: ResultShortlistKey, disposition: ResultDecisionDisposition) => void;
+  onDecisionNoteChange: (key: ResultShortlistKey, note: string) => boolean;
   onShortlistToggle: (key: ResultShortlistKey, selected: boolean) => void;
   onShortlistRemove: (key: ResultShortlistKey) => void;
   onShortlistClear: () => void;
@@ -48,13 +58,15 @@ function ResultTabs({
 }) {
   const content = useMemo(() => {
     if (activeTab === "review") return <StructuredResultReview
+      decisionTriageState={decisionTriageState}
       idPrefix={`${idPrefix}-review`}
       input={data.json_export}
+      onDecisionDispositionChange={onDecisionDispositionChange}
+      onDecisionNoteChange={onDecisionNoteChange}
       onReviewAvailabilityChange={onReviewAvailabilityChange}
       onShortlistClear={onShortlistClear}
       onShortlistRemove={onShortlistRemove}
       onShortlistToggle={onShortlistToggle}
-      shortlistSelection={shortlistSelection}
     />;
     if (activeTab === "json") return <JsonBlock value={data.json_export} />;
     if (activeTab === "trace") return <div className="split-content">
@@ -67,12 +79,14 @@ function ResultTabs({
   }, [
     activeTab,
     data,
+    decisionTriageState,
     idPrefix,
+    onDecisionDispositionChange,
+    onDecisionNoteChange,
     onReviewAvailabilityChange,
     onShortlistClear,
     onShortlistRemove,
-    onShortlistToggle,
-    shortlistSelection
+    onShortlistToggle
   ]);
   function keyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const current = TABS.findIndex((tab) => tab.id === activeTab);
@@ -100,28 +114,42 @@ export function CompletedResultPanel({ data, identity, warnings, errors, activeT
   activeTab: ResultTab; onTabChange: (tab: ResultTab) => void; busy?: boolean;
 }) {
   const previousData = useRef(data);
-  const [shortlistSelection, setShortlistSelection] = useState<ReadonlySet<ResultShortlistKey>>(
-    () => new Set<ResultShortlistKey>()
+  const [decisionTriageState, setDecisionTriageState] = useState<ResultDecisionTriageState>(
+    createEmptyResultDecisionTriageState
   );
   const onShortlistToggle = useCallback((key: ResultShortlistKey, selected: boolean) => {
-    setShortlistSelection((current) => setResultShortlistSelection(current, key, selected));
+    setDecisionTriageState((current) => setResultDecisionTriageSelection(current, key, selected));
   }, []);
   const onShortlistRemove = useCallback((key: ResultShortlistKey) => {
-    setShortlistSelection((current) => setResultShortlistSelection(current, key, false));
+    setDecisionTriageState((current) => setResultDecisionTriageSelection(current, key, false));
   }, []);
   const onShortlistClear = useCallback(() => {
-    setShortlistSelection((current) => clearResultShortlistSelection(current));
+    setDecisionTriageState((current) => clearResultDecisionTriage(current));
+  }, []);
+  const onDecisionDispositionChange = useCallback((
+    key: ResultShortlistKey,
+    disposition: ResultDecisionDisposition
+  ) => {
+    setDecisionTriageState((current) => setResultDecisionDisposition(current, key, disposition));
+  }, []);
+  const onDecisionNoteChange = useCallback((key: ResultShortlistKey, note: string): boolean => {
+    if (!isResultDecisionNoteValid(note)) return false;
+    setDecisionTriageState((current) => setResultDecisionNote(current, key, note));
+    return true;
   }, []);
   const onReviewAvailabilityChange = useCallback((available: boolean) => {
-    if (!available) setShortlistSelection((current) => clearResultShortlistSelection(current));
+    if (!available) setDecisionTriageState((current) => clearResultDecisionTriage(current));
   }, []);
 
   useEffect(() => {
     if (previousData.current === data) return;
     previousData.current = data;
-    setShortlistSelection((current) => clearResultShortlistSelection(current));
+    setDecisionTriageState((current) => clearResultDecisionTriage(current));
   }, [data]);
 
+  const presentedDecisionTriageState = previousData.current === data
+    ? decisionTriageState
+    : createEmptyResultDecisionTriageState();
   const meta = data.run_metadata;
   return <section aria-label={`${identity.title} result`} className="panel result-panel">
     <div className="section-heading"><span className="pill ok">{busy ? "Running new analysis" : "Completed"}</span></div>
@@ -138,13 +166,15 @@ export function CompletedResultPanel({ data, identity, warnings, errors, activeT
     <ResultTabs
       activeTab={activeTab}
       data={data}
+      decisionTriageState={presentedDecisionTriageState}
       idPrefix={identity.idPrefix}
+      onDecisionDispositionChange={onDecisionDispositionChange}
+      onDecisionNoteChange={onDecisionNoteChange}
       onReviewAvailabilityChange={onReviewAvailabilityChange}
       onShortlistClear={onShortlistClear}
       onShortlistRemove={onShortlistRemove}
       onShortlistToggle={onShortlistToggle}
       onTabChange={onTabChange}
-      shortlistSelection={shortlistSelection}
     />
   </section>;
 }

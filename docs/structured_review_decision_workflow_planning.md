@@ -2,21 +2,22 @@
 
 ## 1. Purpose and status
 
-**Phase 5B-B5 — Structured Review Decision Workflow Planning** is a
-`docs-only`, `planning-only`, no-runtime slice. It defines the decision semantics
-that may follow the implemented Phase 5B-B4 analyst shortlist.
+**Phase 5B-B5 — Structured Review Decision Workflow Planning** was the
+`docs-only`, `planning-only`, no-runtime slice that selected the decision
+semantics following the implemented Phase 5B-B4 analyst shortlist.
 
-B5 does not implement controls, notes, persistence, exports, Project Records,
-API operations, or a decision log. It changes no runtime capability. The future
-**Phase 5B-B6 — Structured Review Current-Response Decision Triage MVP** described
-here is proposed only, unapproved, and not implemented. B6 requires separate
-explicit approval before any runtime, test, style, or public-document change.
+At B5 completion, no controls, notes, persistence, exports, Project Records, API
+operations, or decision log had been implemented. **Phase 5B-B6 — Structured
+Review Current-Response Decision Triage MVP** was then separately approved and
+is now implemented locally on its feature branch. The implementation remains
+uncommitted, unmerged, and unpushed; GitHub pushed `main` remains at the B5
+planning baseline until separately authorized Git follow-through.
 
 This document distinguishes four states of authority:
 
-- current facts implemented by B4;
-- planning decisions approved for B5;
-- a proposed but unapproved B6 runtime contract; and
+- current pushed facts through B4;
+- historical planning decisions approved and pushed in B5;
+- the locally implemented, current-response-only B6 runtime; and
 - future Phase 5D durable continuity work.
 
 ## 2. Current B4 facts
@@ -122,13 +123,14 @@ The following are not eligible for decision state:
 Shortlist membership is a prerequisite. An unshortlisted item cannot bypass the
 shortlist and receive a disposition or analyst note.
 
-## 7. Proposed future runtime
+## 7. Approved local runtime
 
-The proposed future runtime is named:
+The approved runtime is named:
 
 **Phase 5B-B6 — Structured Review Current-Response Decision Triage MVP**
 
-Its status is **proposed only, unapproved, and not implemented**.
+Its status is **implemented locally, uncommitted, unmerged, and unpushed**. It
+remains a frontend-only, current-response-only, no-persistence slice.
 
 Primary user story:
 
@@ -140,7 +142,7 @@ Primary user story:
 
 ## 8. Exact conceptual state model
 
-The future B6 presenter state is conceptually:
+The locally implemented B6 presenter state is:
 
 ```text
 shortlistSelection:
@@ -412,7 +414,7 @@ Do not add any public or export field resembling `shortlist`, `decision`,
 
 ## 16. Accessibility
 
-A future B6 implementation must provide:
+The local B6 implementation provides:
 
 - explicit item, disposition, note, helper, and error relationships;
 - accessible names containing family and title, with duplicate-title controls
@@ -434,7 +436,7 @@ component-local CSS-in-JS.
 
 ## 17. Responsive expectations
 
-Future B6 deterministic acceptance must exercise:
+B6 deterministic acceptance exercises:
 
 ```text
 320 CSS px
@@ -452,9 +454,10 @@ breakpoint changes, or a complex modal. Real Chrome 200% remains governed by the
 stable conditional rule in `AGENTS.md`; the 640 px proxy is not proof of real
 browser zoom.
 
-## 18. Future B6 verification matrix
+## 18. B6 implementation verification matrix
 
-B5 records but does not execute these future runtime gates.
+B5 recorded these gates without executing them. The local B6 runtime is subject
+to this matrix before any Git follow-through.
 
 ### Pure helper tests
 
@@ -502,9 +505,9 @@ B5 records but does not execute these future runtime gates.
 - no File reads; and
 - exactly nine API operations.
 
-### Full future gates
+### Full implementation gates
 
-When B6 is separately approved, run:
+The approved local B6 slice runs:
 
 ```text
 frontend typecheck
@@ -524,7 +527,7 @@ Connected Chrome
 
 ## 19. Explicit out-of-scope
 
-B5 and the proposed B6 do not include:
+B5 and the locally implemented B6 do not include:
 
 - persistence or refresh recovery;
 - cross-session or cross-run matching;
@@ -548,7 +551,7 @@ B5 and the proposed B6 do not include:
 
 ## 20. Stop conditions
 
-Stop and return to planning if a future implementation requires any of:
+Stop and return to planning if a later expansion requires any of:
 
 1. surviving refresh;
 2. surviving a successful rerun;
@@ -594,8 +597,8 @@ durable identity, restoration, history and deletion
 
 ## 22. Exit criteria
 
-B5 is complete only when planning authority locks all of the following without
-leaving future Codex implementations to choose them independently:
+At its pushed completion, B5 had locked all of the following without leaving a
+future implementation to choose them independently:
 
 - selected terminology;
 - the exact four disposition values and meanings;
@@ -612,4 +615,8 @@ leaving future Codex implementations to choose them independently:
 - future verification matrix;
 - explicit out-of-scope items and stop conditions;
 - the Phase 5D handoff; and
-- B6 as proposed only, unapproved, and not implemented.
+- B6 as proposed only, unapproved, and not implemented at that time.
+
+Those remain the historical B5 exit criteria. B6 later received separate explicit
+approval and its local, uncommitted status is recorded in Sections 1, 7, and 18;
+the Phase 5D boundary remains unchanged.

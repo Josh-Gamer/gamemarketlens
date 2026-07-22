@@ -116,18 +116,23 @@ activation focuses the heading or matching index control and scrolls it with
 `auto`/`start`; hidden or disconnected targets are safe no-ops. It tracks no
 current section or scroll state, changes no URL or browser history, and leaves the
 single inspector mounted at its evidence origin. Phase 5B-B4 places one immutable
-shortlist key set in each `CompletedResultPanel`; controlled
-`StructuredResultReview` instances receive the state and callbacks. Keys combine
+shortlist key set in each `CompletedResultPanel`; Phase 5B-B6 evolves that owner
+into one atomic shortlist-and-decision state while controlled
+`StructuredResultReview` instances still receive state and callbacks. Keys combine
 the fixed opportunity, risk, or recommendation family with its authoritative
 parsed-array position, never content. The always-present Review summary groups
-selected titles in authoritative order and supports per-item Remove and Clear all.
-The state survives raw-tab, ordinary mode, pending/failed rerun, metadata-save,
-inspector, and local-navigation activity while the same completed response owner
-remains; response replacement, reset, confirmed handoff, unavailable Review, or
-presenter destruction clears it. It is analyst-owned follow-up selection, not
-analyzer output, evidence acceptance, source approval, persistence, Project
-Records data, or an export field. Raw tabs and current-response downloads remain
-unchanged. The structured Review does not reproduce the report's competitor
+selected titles in authoritative order and gives each selected item one of four
+exact dispositions plus an optional 500-character analyst note. Remove, checkbox
+unselect, and Clear all atomically discard membership and its draft; counts report
+selected, assessed, and not assessed. The state survives raw-tab, ordinary mode,
+pending/failed rerun, metadata-save, inspector, and local-navigation activity
+while the same completed response owner remains; response replacement, reset,
+confirmed handoff, unavailable Review, or presenter destruction clears it. A
+replacement render never presents the prior response's key map against new data.
+This is current-response analyst triage, not analyzer output, evidence acceptance,
+source approval, persistence, Project Records data, or an export field. Raw tabs
+and current-response downloads remain unchanged. The structured Review does not
+reproduce the report's competitor
 matrix; the complete matrix and report limitation wording remain in raw Markdown.
 Streamlit and CLI result presentation are unchanged. The local FastAPI wrapper
 still exposes exactly nine operations; current-response downloads do not add

@@ -2,7 +2,14 @@ import { useState } from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { setResultShortlistSelection, type ResultShortlistKey } from "./resultShortlist";
+import {
+  createEmptyResultDecisionTriageState,
+  isResultDecisionNoteValid,
+  setResultDecisionDisposition,
+  setResultDecisionNote,
+  setResultDecisionTriageSelection,
+  type ResultDecisionTriageState
+} from "./resultDecisionTriage";
 import { StructuredResultReview } from "./StructuredResultReview";
 import type { JsonObject } from "./types";
 
@@ -135,19 +142,29 @@ function ShortlistHarness({ input, onAvailabilityChange }: {
   onAvailabilityChange?: (available: boolean) => void;
 }) {
   const [defaultInput] = useState(structuredResultJson);
-  const [selection, setSelection] = useState<ReadonlySet<ResultShortlistKey>>(
-    () => new Set<ResultShortlistKey>()
+  const [decisionTriageState, setDecisionTriageState] = useState<ResultDecisionTriageState>(
+    createEmptyResultDecisionTriageState
   );
   return <StructuredResultReview
+    decisionTriageState={decisionTriageState}
     idPrefix="shortlist-test"
     input={input ?? defaultInput}
-    onReviewAvailabilityChange={onAvailabilityChange}
-    onShortlistClear={() => setSelection(new Set<ResultShortlistKey>())}
-    onShortlistRemove={(key) => setSelection((current) => setResultShortlistSelection(current, key, false))}
-    onShortlistToggle={(key, selected) => setSelection(
-      (current) => setResultShortlistSelection(current, key, selected)
+    onDecisionDispositionChange={(key, disposition) => setDecisionTriageState(
+      (current) => setResultDecisionDisposition(current, key, disposition)
     )}
-    shortlistSelection={selection}
+    onDecisionNoteChange={(key, note) => {
+      if (!isResultDecisionNoteValid(note)) return false;
+      setDecisionTriageState((current) => setResultDecisionNote(current, key, note));
+      return true;
+    }}
+    onReviewAvailabilityChange={onAvailabilityChange}
+    onShortlistClear={() => setDecisionTriageState(createEmptyResultDecisionTriageState())}
+    onShortlistRemove={(key) => setDecisionTriageState(
+      (current) => setResultDecisionTriageSelection(current, key, false)
+    )}
+    onShortlistToggle={(key, selected) => setDecisionTriageState(
+      (current) => setResultDecisionTriageSelection(current, key, selected)
+    )}
   />;
 }
 
@@ -204,7 +221,7 @@ describe("StructuredResultReview", () => {
     expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
   });
 
-  it("renders an analyst-owned zero-state summary and controls only the three eligible families", () => {
+  it("renders exact zero-state counts and decision controls only for the three shortlisted families", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     const storageSet = vi.spyOn(Storage.prototype, "setItem");
@@ -212,24 +229,26 @@ describe("StructuredResultReview", () => {
     render(<ShortlistHarness />);
 
     const summary = screen.getByRole("region", { name: "Analyst shortlist" });
-    const liveCount = within(summary).getByText("0 selected");
+    const liveCount = within(summary).getByText("0 selected, 0 assessed, 0 not assessed");
     expect(liveCount).toHaveAttribute("aria-live", "polite");
     expect(within(summary).getByRole("button", { name: "Clear all" })).toBeDisabled();
-    expect(within(summary).getByText(/analyst-owned current-response follow-up selection/i)).toHaveTextContent(
-      "not analyzer output or new recommendation generation"
+    expect(within(summary).getByText(/analyst-owned triage for the current response only/i)).toHaveTextContent(
+      "It is not saved, is not part of the analysis"
     );
-    expect(within(summary).getByText(/It does not change the analysis/i)).toHaveTextContent(
-      "exports, downloads, or saved records"
+    expect(within(summary).getByText(/does not create a durable queue/i)).toHaveTextContent(
+      "a new successful response clears this state"
     );
+    expect(within(summary).queryByRole("combobox")).not.toBeInTheDocument();
+    expect(within(summary).queryByRole("textbox")).not.toBeInTheDocument();
 
     const opportunity = screen.getByRole("checkbox", {
-      name: "Add opportunity Validate combat variety to Analyst shortlist"
+      name: 'Add opportunity 1 "Validate combat variety" to Analyst shortlist'
     });
     const risk = screen.getByRole("checkbox", {
-      name: "Add risk Bounded evidence to Analyst shortlist"
+      name: 'Add risk 1 "Bounded evidence" to Analyst shortlist'
     });
     const recommendation = screen.getByRole("checkbox", {
-      name: "Add recommendation Research combat variety to Analyst shortlist"
+      name: 'Add recommendation candidate 1 "Research combat variety" to Analyst shortlist'
     });
     expect(screen.getAllByRole("checkbox")).toHaveLength(3);
     expect(opportunity.id).toBe("shortlist-test-shortlist-toggle-opportunity-0");
@@ -240,31 +259,105 @@ describe("StructuredResultReview", () => {
     fireEvent.click(opportunity);
     expect(opportunity).toBeChecked();
     expect(opportunity).toHaveFocus();
-    fireEvent.click(risk);
-    fireEvent.click(recommendation);
-    expect(within(summary).getByText("3 selected")).toBeInTheDocument();
-    expect(within(summary).getByRole("button", { name: "Clear all" })).toBeEnabled();
-    expect(within(summary).getByRole("list", { name: "Selected opportunities" }))
-      .toHaveTextContent("Validate combat variety");
-    expect(within(summary).getByRole("list", { name: "Selected risks" }))
-      .toHaveTextContent("Bounded evidence");
-    expect(within(summary).getByRole("list", { name: "Selected recommendation candidates" }))
-      .toHaveTextContent("Research combat variety");
+    expect(within(summary).getByText("1 selected, 0 assessed, 1 not assessed")).toBeInTheDocument();
+    const disposition = within(summary).getByRole("combobox", {
+      name: 'Disposition for opportunity 1 "Validate combat variety"'
+    });
+    const note = within(summary).getByRole("textbox", {
+      name: 'Analyst note for opportunity 1 "Validate combat variety" (optional)'
+    });
+    expect(disposition).toHaveValue("not_assessed");
+    expect(within(disposition).getAllByRole("option").map((option) => option.textContent)).toEqual([
+      "Not assessed", "Advance for follow-up", "Hold for later review", "No current follow-up"
+    ]);
+    expect(note).toHaveValue("");
+    expect(note).toHaveAttribute("maxlength", "500");
+    expect(note.getAttribute("aria-describedby")?.split(" ")).toHaveLength(2);
+    expect(within(summary).getByText("0 / 500")).toBeInTheDocument();
+    expect(within(summary).getByText(
+      "Current response only. Not saved. Not part of the analysis. Maximum 500 characters."
+    )).toBeInTheDocument();
+    expect(within(summary).getAllByRole("combobox")).toHaveLength(1);
+    expect(within(summary).getAllByRole("textbox")).toHaveLength(1);
     expect(fetchMock).not.toHaveBeenCalled();
     expect(storageSet).not.toHaveBeenCalled();
     expect(storageRemove).not.toHaveBeenCalled();
   });
 
-  it("returns focus to the origin toggle after Remove and to the summary after fallback or Clear all", async () => {
+  it("updates disposition and note without moving focus, rejects over-limit text, and discards on uncheck", async () => {
+    render(<ShortlistHarness />);
+    const summary = screen.getByRole("region", { name: "Analyst shortlist" });
+    const opportunity = screen.getByRole("checkbox", {
+      name: 'Add opportunity 1 "Validate combat variety" to Analyst shortlist'
+    });
+    fireEvent.click(opportunity);
+    const disposition = within(summary).getByRole("combobox", {
+      name: 'Disposition for opportunity 1 "Validate combat variety"'
+    });
+    const note = within(summary).getByRole("textbox", {
+      name: 'Analyst note for opportunity 1 "Validate combat variety" (optional)'
+    });
+
+    disposition.focus();
+    fireEvent.change(disposition, { target: { value: "hold" } });
+    expect(disposition).toHaveFocus();
+    expect(disposition).toHaveValue("hold");
+    expect(within(summary).getByText("1 selected, 1 assessed, 0 not assessed")).toBeInTheDocument();
+    expect(within(summary).getByRole("button", {
+      name: 'Remove opportunity 1 "Validate combat variety" from Analyst shortlist and discard its current-response disposition and analyst note'
+    })).toHaveTextContent("Remove and discard decision");
+
+    note.focus();
+    fireEvent.change(note, { target: { value: "Investigate feasibility before action planning." } });
+    expect(note).toHaveFocus();
+    expect(note).toHaveValue("Investigate feasibility before action planning.");
+    expect(within(summary).getByText("47 / 500")).toBeInTheDocument();
+
+    fireEvent.change(note, { target: { value: "x".repeat(500) } });
+    expect(note).toHaveValue("x".repeat(500));
+    expect(within(summary).getByText("500 / 500")).toBeInTheDocument();
+    fireEvent.change(note, { target: { value: "y".repeat(501) } });
+    expect(note).toHaveValue("x".repeat(500));
+    const error = within(summary).getByText(
+      "Analyst note must be 500 characters or fewer; the previous valid note was kept."
+    );
+    expect(note).toHaveAttribute("aria-invalid", "true");
+    expect(note.getAttribute("aria-describedby")).toContain(error.id);
+
+    fireEvent.change(disposition, { target: { value: "not_assessed" } });
+    fireEvent.change(note, { target: { value: "  \n " } });
+    expect(note).toHaveValue("  \n ");
+    expect(note).toHaveAttribute("aria-invalid", "false");
+    expect(within(summary).getByRole("button", {
+      name: 'Remove opportunity 1 "Validate combat variety" from Analyst shortlist'
+    })).toHaveTextContent("Remove");
+
+    fireEvent.change(note, { target: { value: "Meaningful current-response rationale" } });
+    const destructiveCheckbox = screen.getByRole("checkbox", {
+      name: 'Remove opportunity 1 "Validate combat variety" from Analyst shortlist and discard its current-response disposition and analyst note'
+    });
+    destructiveCheckbox.focus();
+    fireEvent.click(destructiveCheckbox);
+    await waitFor(() => expect(opportunity).toHaveFocus());
+    expect(opportunity).not.toBeChecked();
+    expect(within(summary).queryByRole("combobox")).not.toBeInTheDocument();
+    expect(within(summary).queryByRole("textbox")).not.toBeInTheDocument();
+
+    fireEvent.click(opportunity);
+    expect(within(summary).getByRole("combobox")).toHaveValue("not_assessed");
+    expect(within(summary).getByRole("textbox")).toHaveValue("");
+  });
+
+  it("returns focus after Remove and Clear all while destructive wording covers dispositions and notes", async () => {
     render(<ShortlistHarness />);
     const summary = screen.getByRole("region", { name: "Analyst shortlist" });
     const heading = within(summary).getByRole("heading", { name: "Analyst shortlist" });
     const opportunity = screen.getByRole("checkbox", {
-      name: "Add opportunity Validate combat variety to Analyst shortlist"
+      name: 'Add opportunity 1 "Validate combat variety" to Analyst shortlist'
     });
     fireEvent.click(opportunity);
     const removeOpportunity = within(summary).getByRole("button", {
-      name: "Remove opportunity Validate combat variety from Analyst shortlist"
+      name: 'Remove opportunity 1 "Validate combat variety" from Analyst shortlist'
     });
     fireEvent.click(removeOpportunity);
     await waitFor(() => expect(opportunity).toHaveFocus());
@@ -272,25 +365,71 @@ describe("StructuredResultReview", () => {
 
     fireEvent.click(opportunity);
     const fallbackRemove = within(summary).getByRole("button", {
-      name: "Remove opportunity Validate combat variety from Analyst shortlist"
+      name: 'Remove opportunity 1 "Validate combat variety" from Analyst shortlist'
     });
     opportunity.remove();
     fireEvent.click(fallbackRemove);
     await waitFor(() => expect(heading).toHaveFocus());
 
     fireEvent.click(screen.getByRole("checkbox", {
-      name: "Add risk Bounded evidence to Analyst shortlist"
+      name: 'Add risk 1 "Bounded evidence" to Analyst shortlist'
     }));
     fireEvent.click(screen.getByRole("checkbox", {
-      name: "Add recommendation Research combat variety to Analyst shortlist"
+      name: 'Add recommendation candidate 1 "Research combat variety" to Analyst shortlist'
     }));
-    fireEvent.click(within(summary).getByRole("button", { name: "Clear all" }));
+    fireEvent.change(within(summary).getByRole("combobox", {
+      name: 'Disposition for risk 1 "Bounded evidence"'
+    }), { target: { value: "no_current_follow_up" } });
+    fireEvent.change(within(summary).getByRole("textbox", {
+      name: 'Analyst note for recommendation candidate 1 "Research combat variety" (optional)'
+    }), { target: { value: "Retain only in this mounted response." } });
+    expect(within(summary).getByText("2 selected, 1 assessed, 1 not assessed")).toBeInTheDocument();
+    const clear = within(summary).getByRole("button", {
+      name: "Clear all shortlisted items and discard current-response dispositions and analyst notes"
+    });
+    expect(clear).toHaveTextContent("Clear all and discard decisions");
+    fireEvent.click(clear);
     await waitFor(() => expect(heading).toHaveFocus());
-    expect(within(summary).getByText("0 selected")).toBeInTheDocument();
+    expect(within(summary).getByText("0 selected, 0 assessed, 0 not assessed")).toBeInTheDocument();
     for (const checkbox of screen.getAllByRole("checkbox")) expect(checkbox).not.toBeChecked();
   });
 
-  it("reports strict Review availability and omits shortlist UI when parsing fails closed", async () => {
+  it("keeps duplicate titles independent with ordinal names and unique decision-control IDs", () => {
+    const payload = structuredResultJson();
+    payload.opportunities_and_risks = [
+      ...payload.opportunities_and_risks as JsonObject[],
+      { ...((payload.opportunities_and_risks as JsonObject[])[0]) }
+    ];
+    const { container } = render(<ShortlistHarness input={payload} />);
+    const first = screen.getByRole("checkbox", {
+      name: 'Add opportunity 1 "Validate combat variety" to Analyst shortlist'
+    });
+    const second = screen.getByRole("checkbox", {
+      name: 'Add opportunity 2 "Validate combat variety" to Analyst shortlist'
+    });
+    fireEvent.click(first);
+    fireEvent.click(second);
+
+    const summary = screen.getByRole("region", { name: "Analyst shortlist" });
+    const firstNote = within(summary).getByRole("textbox", {
+      name: 'Analyst note for opportunity 1 "Validate combat variety" (optional)'
+    });
+    const secondNote = within(summary).getByRole("textbox", {
+      name: 'Analyst note for opportunity 2 "Validate combat variety" (optional)'
+    });
+    fireEvent.change(firstNote, { target: { value: "First duplicate only" } });
+    expect(firstNote).toHaveValue("First duplicate only");
+    expect(secondNote).toHaveValue("");
+    expect(firstNote.id).not.toBe(secondNote.id);
+    expect(within(summary).getAllByRole("combobox").map((control) => control.id)).toEqual([
+      "shortlist-test-decision-disposition-opportunity-0",
+      "shortlist-test-decision-disposition-opportunity-1"
+    ]);
+    const ids = [...container.querySelectorAll<HTMLElement>("[id]")].map((element) => element.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("fails closed when Review becomes unavailable and removes every triage control", async () => {
     const onAvailabilityChange = vi.fn();
     const { rerender } = render(<ShortlistHarness onAvailabilityChange={onAvailabilityChange} />);
     await waitFor(() => expect(onAvailabilityChange).toHaveBeenLastCalledWith(true));
