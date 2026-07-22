@@ -2342,14 +2342,19 @@ This compact post-push status correction changes only `PROJECT_HANDOFF.md` and
 `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
 resolved from GitHub rather than recorded recursively here.
 
-### Phase 5B-B6 — Structured Review Current-Response Decision Triage MVP local completion status
+### Phase 5B-B6 — Structured Review Current-Response Decision Triage MVP pushed status
 
-Phase 5B-B6 is complete in the current approved worktree but remains local,
-uncommitted, unmerged, and unpushed on
-`codex/phase-5b-b6-structured-review-decision-triage`. The verified baseline
-is pushed `main` at `5a202b170e1e997fd5415ed8571ac029f4753859`; no staging,
-commit, merge, push, pull request, tag, or GitHub Release action was authorized
-or performed.
+Phase 5B-B6 is complete. Implementation commit
+`1fbe03b60379356a3540f224f84352d4f8e142e0` (`feat: add structured review
+decision triage`) has sole parent
+`5a202b170e1e997fd5415ed8571ac029f4753859`. It was fast-forward merged into
+`main` and first-pushed. Post-merge typecheck, default-parallel 21-file /
+427-test Vitest, 590-module build, Ruff format/lint, mypy over 37 files,
+318-test pytest, `git diff --check`, and clean status passed; the existing Vite
+chunk-size advisory remained informational. After the first push, local
+`main`, local `origin/main`, direct remote `main`, and GitHub read-back all
+resolved to the implementation commit. No pull request, tag, or GitHub Release
+was created.
 
 - The final 18-file local scope is the approved governance/documentation set;
   `frontend/src/App.test.tsx`, `CompletedResultPanel.tsx` and its test,
@@ -2551,10 +2556,11 @@ complete and pushed. B1 adds the shared strict structured Review; B2/B2.1 add
 and harden local evidence trace; B3 adds local navigation/focus; B4 adds the
 volatile current-response shortlist; and B5 selected the bounded decision-triage
 contract. Phase 5B-B6 — Structured Review Current-Response Decision Triage MVP
-was explicitly approved and is complete in this worktree, but remains local,
-uncommitted, unmerged, and unpushed. B6 adds only response-local dispositions
-and optional notes for shortlisted items, with no effect on analyzer output,
-evidence, reports, downloads, persistence, or backend contracts.
+is complete and first-pushed at implementation commit
+`1fbe03b60379356a3540f224f84352d4f8e142e0` after a fast-forward merge. B6
+adds only response-local dispositions and optional notes for shortlisted items,
+with no effect on analyzer output, evidence, reports, downloads, persistence,
+or backend contracts.
 
 Phase 5C-C0 is complete and pushed as the docs-only Manual Intake draft
 persistence and recovery planning decision. Phase 5C-C0.1 is complete and pushed
