@@ -2262,6 +2262,28 @@ This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
 `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
 resolved from GitHub rather than recorded recursively here.
 
+### Phase 5A-A8 Docs-only Public Authority Alignment pushed status
+
+Phase 5A-A8 Docs-only Public Authority Alignment is complete. Docs-only
+implementation `b2e8df3ae72c82af59310e582fc7576294e125cb` (`docs: align Phase
+5A-A8 public authority`) is a non-merge commit with sole parent and verified
+baseline `66312e5b2def4c6db76a05022248c86aab072156`, changes exactly `README.md`
+and `docs/demo_walkthrough.md`, and was fast-forward merged and first-pushed.
+Those public/reviewer documents now describe A8 as complete, fast-forward
+merged, and pushed. The last pushed runtime implementation remains
+`b481774eacf3d2456753adbc718b08c97b4e94e3`.
+
+Runtime, tests, dependencies, configuration, API, schema, provider, analyzer,
+evidence, storage, privacy, retention, and report/export behavior are unchanged.
+Runtime gates were intentionally omitted—not passed because the implementation
+and status correction are pure Markdown. No pull request, tag, or GitHub Release
+action occurred. Phase 5B-B4 and adjacent runtime capabilities were neither
+approved nor started by this slice.
+
+This compact status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+resolved from GitHub in the next session rather than recorded recursively here.
+
 Phase 4 is complete at the fixed v0.7 Analyst Intake and Continuity checkpoint.
 Phase 5 now includes the bounded `Phase 5A-A1 — React Design System Foundation`,
 `Phase 5A-A2 — Bounded Competitor Batch Entry`, `Phase 5A-A3A — Manual Intake
