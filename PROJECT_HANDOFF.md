@@ -2282,14 +2282,30 @@ This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
 `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
 resolved from GitHub rather than recorded recursively here.
 
-### Phase 5B-B5 — Structured Review Decision Workflow Planning local status
+### Phase 5B-B5 — Structured Review Decision Workflow Planning first-pushed status
 
-The user approved the Phase 5B-B5 planning contract. Its repository authority is
+Phase 5B-B5 implementation commit
+`2d5363de78d91fa14dacf61fecd52e0a46a34958` (`docs: plan structured review
+decision workflow`) has sole parent and verified pushed baseline
+`e8a71a11d61ed309cef8be119ad13e5164e16349`, is non-merge, was fast-forward
+merged into primary `main`, and was first-pushed successfully. Local `main`,
+local `origin/main`, the direct remote ref, and GitHub read-back all resolved to
+the implementation commit after the first push.
+
+The exact implementation scope is three approved Markdown files:
+`PROJECT_HANDOFF.md`, `docs/history/milestone_history.md`, and
+`docs/structured_review_decision_workflow_planning.md`; 654 insertions and 1
+deletion. Markdown hierarchy, code fences, tables, relative links, duplicate
+headings, required terminology, UTF-8 without BOM, LF/final-LF/trailing
+whitespace, complete diff, and Git static checks passed. Runtime gates were
+intentionally omitted—not passed.
+
+The planning authority is
 [docs/structured_review_decision_workflow_planning.md](docs/structured_review_decision_workflow_planning.md).
-B5 is `docs-only` and `planning-only`; it adds no runtime capability and changes
-none of the current stable runtime, test, dependency, configuration, API, schema,
-storage, provider, analyzer, evidence, privacy, retention, report, export, or
-Project Records boundaries.
+B5 remains `docs-only` and `planning-only`; it adds no runtime capability and
+changes none of the current stable runtime, test, dependency, configuration,
+API, schema, storage, provider, analyzer, evidence, privacy, retention, report,
+export, or Project Records boundaries.
 
 B5 selects the exact contract for the proposed future **Phase 5B-B6 — Structured
 Review Current-Response Decision Triage MVP**:
@@ -2312,11 +2328,16 @@ Review Current-Response Decision Triage MVP**:
 - Markdown, public JSON schema `3c.3`, raw views, Trace, Audit, Sources,
   downloads, analysis, evidence, and metadata-save payloads remain unchanged.
 
-B6 is proposed only, unapproved, and not implemented. No adjacent runtime slice
-is approved. Durable decision records, restoration, stable cross-run identity,
-history, snapshots, retention/deletion, conflicts, and API expansion belong to
-future **Phase 5D — Analysis History / Decision Continuity**, whose preferred
-first planning candidate is **Phase 5D-D0 — Decision Continuity Planning**.
+Phase 5B-B6 remains proposed only, unapproved, and not implemented. No adjacent
+runtime slice is approved. Durable decision records, restoration, stable
+cross-run identity, history, snapshots, retention/deletion, conflicts, and API
+expansion belong to future **Phase 5D — Analysis History / Decision Continuity**,
+whose preferred first planning candidate is **Phase 5D-D0 — Decision Continuity
+Planning**.
+
+This compact post-push status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+resolved from GitHub rather than recorded recursively here.
 
 ### Phase 5A-A8 — Manual Intake Bounded Candidate Sorting pushed status
 
