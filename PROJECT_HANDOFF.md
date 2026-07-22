@@ -33,8 +33,8 @@ Phase 5C-C1 sole-parent baseline:
 `b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push status`)
 
 Last pushed runtime implementation:
-`b481774eacf3d2456753adbc718b08c97b4e94e3` (Phase 5A-A8 — Manual Intake
-Bounded Candidate Sorting)
+`f6ecccaf96a70839f2428a0ba572176ba147629a` (Phase 5B-B4 — Structured
+Review Analyst Shortlist)
 
 ### Maintenance — Public Documentation Lifecycle Status Governance pushed status
 
@@ -2210,6 +2210,77 @@ Structured Review, and Phase 5C owns Manual Intake persistence, recovery, and
 continuity. Returning to Phase 5A after a completed Phase 5C slice is not phase
 regression.
 
+### Phase 5B-B4 — Structured Review Analyst Shortlist pushed status
+
+Phase 5B-B4 is complete at implementation
+`f6ecccaf96a70839f2428a0ba572176ba147629a` (`feat: add structured review
+analyst shortlist`). Its sole parent and verified pushed baseline is
+`6656db3aff020266606a7a1c2f9d935d4fe0fdc2`; it is a non-merge commit, was
+fast-forward merged into `main`, and was first-pushed successfully. Local
+`main`, local `origin/main`, the direct remote ref, and GitHub read-back
+temporarily aligned to the implementation before this separate correction.
+
+- The exact 14-file scope is `AGENTS.md`, `README.md`,
+  `docs/architecture.md`, `docs/demo_walkthrough.md`,
+  `docs/project-positioning.md`, `frontend/src/App.test.tsx`,
+  `frontend/src/CompletedResultPanel.test.tsx`,
+  `frontend/src/CompletedResultPanel.tsx`,
+  `frontend/src/CustomAnalysis.test.tsx`,
+  `frontend/src/StructuredResultReview.test.tsx`,
+  `frontend/src/StructuredResultReview.tsx`,
+  `frontend/src/resultShortlist.test.ts`, `frontend/src/resultShortlist.ts`,
+  and `frontend/src/styles/result-review.module.css`: 894 insertions and 53
+  deletions.
+- `CompletedResultPanel` owns one volatile current-response shortlist keyed by
+  canonical family/index identity. Only opportunity, risk, and recommendation
+  cards are eligible, and the summary preserves fixed family and source-array
+  order without collapsing duplicate titles or evidence.
+- The shortlist is an analyst-owned review aid, not analyzer output, a new
+  recommendation, evidence, source validation, ranking, freshness claim, manual
+  approval, final strategy, or guaranteed recommendation. It never enters
+  analysis, preview/run/save payloads, Markdown/JSON, downloads, Project Records,
+  or browser/backend persistence.
+- Selection survives raw-tab round trips, ordinary app-mode changes,
+  pending/failed reruns, save attempts, and cancelled context handoffs while the
+  same presenter and response remain mounted. It clears on successful response
+  identity replacement, unavailable structured Review, Start New, and confirmed
+  Project Records or Manual Intake context handoff. Example and Custom
+  presenters remain isolated.
+- Native controlled checkboxes have unique prefixed IDs and family/title
+  accessible names. The selected-count announcement is polite, toggle focus is
+  retained, per-item Remove returns focus to the originating toggle, Clear all
+  returns focus to the summary heading, and repository-authored visuals remain
+  in the scoped CSS Module.
+- Verification passed frontend typecheck; 30/30 shortlist-focused tests; 61/61
+  adjacent App/Custom tests; the canonical Vitest 4 default-parallel 20-file /
+  414-test suite with no worker, retry, or timeout override; the 589-module
+  production build; Ruff format and lint; mypy over 37 source files; 318/318
+  offline pytest tests; and complete static diff/encoding/EOL checks. The existing
+  Vite chunk-size advisory remains informational.
+- Connected Chrome used FastAPI without reload on `127.0.0.1:8011` and
+  strict-port Vite on `127.0.0.1:5173`. Hades and real uploaded Custom runs
+  covered family selection, ordering, duplicate-safe identity, raw-tab
+  round-trips, evidence/index focus continuity, mode changes, pending/cancelled/
+  failed/successful reruns, metadata-save success/failure, Project Records and
+  Manual Intake handoffs, Start New, zero shortlist storage/network/payload
+  effects, clean console, and expected requests only.
+- Deterministic reflow passed at actual 320, 390, and 640 CSS-pixel widths with no
+  page overflow, clipping, out-of-bounds control, overlap, or loss of function.
+  Real Chrome 200% zoom was not independently verified because the available
+  automation surface could not observe browser chrome. Deterministic reflow,
+  keyboard, focus, interaction, console, and network acceptance were completed
+  instead.
+- Public schema `3c.3`, exactly nine local API operations, provider behavior,
+  deterministic analyzers, normalized current-run accepted evidence, Trace,
+  Audit, Sources, Markdown/JSON reports and downloads, Project Records, the C1
+  draft, Manual Intake, Streamlit, CLI, dependencies, storage, privacy, and
+  retention remain unchanged. No pull request, tag, or GitHub Release action
+  occurred.
+
+This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+resolved from GitHub rather than recorded recursively here.
+
 ### Phase 5A-A8 — Manual Intake Bounded Candidate Sorting pushed status
 
 Phase 5A-A8 is complete. Implementation commit
@@ -2347,14 +2418,16 @@ test, style, and authority/documentation files.
 
 Phase 5B-B1.1, Phase 5B-B1 — Structured Result Review Core, Phase 5B-B2 —
 Structured Review Evidence Trace Navigation, Phase 5B-B2.1 — Evidence Detail
-Local Fail-Closed Contract Hardening, and Phase 5B-B3 — Structured Review Local
-Navigation and Focus Continuity are complete and pushed. B1 adds the shared strict
-structured Review and safe fallback while retaining raw tabs, current-response
-downloads, and all backend contracts. B2 adds local normalized current-response
-evidence trace navigation with one inline inspector. B2.1 hardens per-reference
-unresolved detail; B3 adds stateless local section navigation and focus continuity
-while preserving strict core validation, accepted-evidence semantics, raw views,
-and backend contracts.
+Local Fail-Closed Contract Hardening, Phase 5B-B3 — Structured Review Local
+Navigation and Focus Continuity, and Phase 5B-B4 — Structured Review Analyst
+Shortlist are complete and pushed. B1 adds the shared strict structured Review
+and safe fallback while retaining raw tabs, current-response downloads, and all
+backend contracts. B2 adds local normalized current-response evidence trace
+navigation with one inline inspector. B2.1 hardens per-reference unresolved
+detail; B3 adds stateless local section navigation and focus continuity. B4 adds
+only a volatile analyst-owned current-response shortlist for opportunity, risk,
+and recommendation cards, with no effect on analyzer output, evidence, reports,
+downloads, persistence, or backend contracts.
 
 Phase 5C-C0 is complete and pushed as the docs-only Manual Intake draft
 persistence and recovery planning decision. Phase 5C-C0.1 is complete and pushed
@@ -2371,8 +2444,8 @@ Execution is complete and pushed. The active Windows canonical full-suite contra
 uses Vitest 4 default parallelism with no repository worker cap; A7 verified that
 contract at `availableParallelism = 8`. Maintenance — React Custom Form 320px
 Reflow Hardening remains the narrow-layout prerequisite. No Phase 4C-C17, Phase
-5A-A3C, Phase 5B-B3.1, Phase 5B-B4, or adjacent runtime capability beyond the
-completed C1/A5/A7/A8 pushed slices is approved. Deferred capabilities are not
+5A-A3C, Phase 5B-B3.1, or adjacent runtime capability beyond the completed
+C1/A5/A7/A8/B4 pushed slices is approved. Deferred capabilities are not
 permanently excluded; each still requires a concrete user problem, a bounded
 slice, and explicit approval. The Codex Environment Manual Action Root Resolution
 Hardening issue was not implemented by A3B and still requires a separately
