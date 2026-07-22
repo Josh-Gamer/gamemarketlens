@@ -330,6 +330,32 @@ candidate file import`), with sole parent and exact pushed baseline
   No implementation amendment, pull request, tag, or GitHub Release occurred.
   The next action is Phase 5A-A7 closure review and next product-slice decision.
 
+### Phase 5A-A7 Docs-only Authority Alignment pushed status
+
+Phase 5A-A7 Docs-only Authority Alignment is complete, fast-forward merged into
+`main`, and first-pushed at implementation
+`af44d38eb6f39c7d86ea80375db2a7fe4a1e35fa` (`docs: align Phase 5A-A7
+authority`), with sole parent and pushed baseline
+`f25b9250c0e16863397e8b4fb7f698bf301f0e04`.
+
+- The correction changed exactly `README.md`, `docs/demo_walkthrough.md`,
+  `docs/manual_intake_candidate_file_import_planning.md`,
+  `docs/assisted_manual_source_intake_review_workbench_planning.md`, and
+  `docs/source_intake_planning_index.md`.
+- Complete diff review, stale-wording classification, Markdown hierarchy, tables,
+  code fences, relative links, strict UTF-8 without BOM, LF/final-LF, trailing-
+  whitespace, file-mode, and Git static checks passed.
+- Runtime, frontend, typecheck, test, build, server, and browser gates were
+  omitted—not passed—because both commits are Markdown-only authority updates.
+- Runtime, API, schema `3c.3`, evidence, provider, analyzer, storage, privacy,
+  retention, Project Records, delivery-surface, and fixed v0.7 tag/Release
+  boundaries remain unchanged. No pull request, tag, or GitHub Release occurred.
+- This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+  resolved from GitHub in the next session rather than recorded recursively here.
+  The next action requires a separately approved Phase 5A-A8 decision/planning
+  prompt; Phase 5A-A8 is not started.
+
 ### Current v0.7 Release authority
 
 Current v0.7 Release authority was established through direct GitHub and
