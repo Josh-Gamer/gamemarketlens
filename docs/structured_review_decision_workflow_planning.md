@@ -7,17 +7,19 @@
 semantics following the implemented Phase 5B-B4 analyst shortlist.
 
 At B5 completion, no controls, notes, persistence, exports, Project Records, API
-operations, or decision log had been implemented. **Phase 5B-B6 — Structured
-Review Current-Response Decision Triage MVP** was then separately approved and
-is now implemented locally on its feature branch. The implementation remains
-uncommitted, unmerged, and unpushed; GitHub pushed `main` remains at the B5
-planning baseline until separately authorized Git follow-through.
+operations, or decision log had been implemented. B6 was proposed only,
+unapproved, and not implemented at that time. **Phase 5B-B6 — Structured Review
+Current-Response Decision Triage MVP** was later separately approved and is now
+**implemented, committed, fast-forward merged, pushed, and status-corrected**.
+Its material implementation is
+`1fbe03b60379356a3540f224f84352d4f8e142e0`; current pushed `main` at this B6
+closure review is `4d8de6817182497fc95bf9de8e48c89884c63ef4`.
 
 This document distinguishes four states of authority:
 
-- current pushed facts through B4;
+- B4 shortlist facts inherited by the current B6 runtime;
 - historical planning decisions approved and pushed in B5;
-- the locally implemented, current-response-only B6 runtime; and
+- the current pushed, current-response-only B6 runtime; and
 - future Phase 5D durable continuity work.
 
 ## 2. Current B4 facts
@@ -123,14 +125,15 @@ The following are not eligible for decision state:
 Shortlist membership is a prerequisite. An unshortlisted item cannot bypass the
 shortlist and receive a disposition or analyst note.
 
-## 7. Approved local runtime
+## 7. Shipped B6 runtime contract
 
-The approved runtime is named:
+The shipped runtime is named:
 
 **Phase 5B-B6 — Structured Review Current-Response Decision Triage MVP**
 
-Its status is **implemented locally, uncommitted, unmerged, and unpushed**. It
-remains a frontend-only, current-response-only, no-persistence slice.
+Its status is **implemented, committed, fast-forward merged, pushed, and
+status-corrected**. It remains a frontend-only, current-response-only,
+no-persistence slice.
 
 Primary user story:
 
@@ -142,7 +145,7 @@ Primary user story:
 
 ## 8. Exact conceptual state model
 
-The locally implemented B6 presenter state is:
+The implemented B6 presenter state is:
 
 ```text
 shortlistSelection:
@@ -414,7 +417,7 @@ Do not add any public or export field resembling `shortlist`, `decision`,
 
 ## 16. Accessibility
 
-The local B6 implementation provides:
+The B6 implementation provides:
 
 - explicit item, disposition, note, helper, and error relationships;
 - accessible names containing family and title, with duplicate-title controls
@@ -456,8 +459,11 @@ browser zoom.
 
 ## 18. B6 implementation verification matrix
 
-B5 recorded these gates without executing them. The local B6 runtime is subject
-to this matrix before any Git follow-through.
+At B5 completion, this matrix defined the future B6 acceptance contract without
+executing it. B6 later completed verification, commit, fast-forward merge, push,
+and status correction. `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md` are authoritative for the completed
+verification record.
 
 ### Pure helper tests
 
@@ -507,7 +513,7 @@ to this matrix before any Git follow-through.
 
 ### Full implementation gates
 
-The approved local B6 slice runs:
+At B5 completion, the acceptance contract required the future B6 slice to run:
 
 ```text
 frontend typecheck
@@ -527,7 +533,7 @@ Connected Chrome
 
 ## 19. Explicit out-of-scope
 
-B5 and the locally implemented B6 do not include:
+B5 and the implemented, pushed B6 do not include:
 
 - persistence or refresh recovery;
 - cross-session or cross-run matching;
@@ -618,5 +624,6 @@ future implementation to choose them independently:
 - B6 as proposed only, unapproved, and not implemented at that time.
 
 Those remain the historical B5 exit criteria. B6 later received separate explicit
-approval and its local, uncommitted status is recorded in Sections 1, 7, and 18;
-the Phase 5D boundary remains unchanged.
+approval and is now implemented, committed, fast-forward merged, pushed, and
+status-corrected, as recorded in Sections 1, 7, and 18. The Phase 5D boundary
+remains unchanged.
