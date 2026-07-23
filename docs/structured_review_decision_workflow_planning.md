@@ -579,17 +579,27 @@ Stop and return to planning if a later expansion requires any of:
 
 ## 21. Phase 5D boundary
 
-The future durable track is:
+The durable track is:
 
 **Phase 5D — Analysis History / Decision Continuity**
 
-Its preferred first planning candidate is:
+The separately approved, docs-only planning authority is
+[Phase 5D-D0 — Decision Continuity Planning](decision_continuity_planning.md).
+D0 closes the planning contract for snapshot-scoped identity, shortlisted-only
+decision-context projection, referenced evidence, backend-owned sidecars, atomic
+capture, private versions, API proposals, privacy, retention/deletion,
+idempotency/conflict, and old-record compatibility.
 
-**Phase 5D-D0 — Decision Continuity Planning**
+D0 does not change the B6 runtime. B6 remains current-response-only volatile
+triage owned by the mounted `CompletedResultPanel`; `family:index` remains valid
+only within that response, and successful result replacement still clears the
+triage. Project Records remains metadata-only, the API remains exactly nine
+operations, schema `3c.3` remains unchanged, and no decision context is retained.
 
-Phase 5D owns planning for durable decision records, stable cross-run identity,
-result relationships, snapshots, ownership and storage, retention and deletion,
-note privacy, compatibility, rerun drift, conflicts, and API expansion.
+The unique future runtime proposal is **Phase 5D-D1 — Snapshot-Scoped Decision
+Continuity Capture and Read-Only Restore MVP**. D1 is proposed only, not approved,
+and not implemented; the proposed read-only tenth operation is likewise not
+approved.
 
 The boundary is:
 
@@ -597,8 +607,11 @@ The boundary is:
 Phase 5B:
 current-response review and ephemeral decision triage
 
-Phase 5D:
-durable identity, restoration, history and deletion
+Phase 5D-D0:
+approved planning contract only
+
+Phase 5D-D1:
+proposed durable capture and read-only restore; no runtime approval
 ```
 
 ## 22. Exit criteria

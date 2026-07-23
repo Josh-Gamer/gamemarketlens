@@ -2211,6 +2211,45 @@ Structured Review, and Phase 5C owns Manual Intake persistence, recovery, and
 continuity. Returning to Phase 5A after a completed Phase 5C slice is not phase
 regression.
 
+### Phase 5D-D0 — Decision Continuity Planning delivery
+
+The verified starting GitHub pushed `main` is
+`d78bf11c633bedcd5d14430514eb5b464f48260a` (`docs: record Phase 5B-B6.1 push
+status`) with sole parent `0aba8026c9604097b5a87d12cb0b9c6f6a7588cf`.
+Phase 5D-D0 is an approved `docs-only`, `planning-only` contract delivery. Its
+canonical authority is
+[docs/decision_continuity_planning.md](docs/decision_continuity_planning.md).
+
+D0 records one bounded future continuity model: Project `1 -> 1..N` Run, Run
+`1 -> 0..1` private immutable decision-context projection, one decision record
+per projection, and one or more snapshot-scoped decision items. It selects
+backend-generated deterministic snapshot/decision identity, shortlisted items
+and only their referenced normalized evidence, `ProjectPersistenceService` over
+`LocalJsonStorage`, private snapshot/decision sidecars, atomic four-object initial
+capture, strict replay/conflict behavior, plaintext local retention disclosure,
+cascade-deletion planning, and compatibility with metadata-only records.
+
+D0 changes no runtime. Project Records remains metadata-only; the current B6
+shortlist/disposition/note state remains mounted-response-only and volatile;
+public schema `3c.3`, Markdown/JSON exports, the analysis pipeline, provider,
+analyzers, accepted-evidence semantics, storage behavior, raw-input retention,
+and generated-snapshot retention remain unchanged. The local FastAPI wrapper
+still has exactly nine operations.
+
+The unique future runtime candidate is **Phase 5D-D1 — Snapshot-Scoped Decision
+Continuity Capture and Read-Only Restore MVP**. D1 is proposed only, not approved,
+and not implemented. The optional continuity extension to existing
+`POST /api/projects` and the proposed run-scoped read-only tenth `GET` are planning
+contracts only and have no current API effect.
+
+The exact primary documentation scope is four files:
+`docs/decision_continuity_planning.md`,
+`docs/structured_review_decision_workflow_planning.md`, `PROJECT_HANDOFF.md`, and
+`docs/history/milestone_history.md`. No source, frontend, test, dependency,
+configuration, data, or asset file is in scope. Because this is a pure Markdown
+slice, Ruff format, Ruff lint, mypy, pytest, frontend typecheck, Vitest, frontend
+build, and browser acceptance are omitted—not passed.
+
 ### Phase 5B-B4 — Structured Review Analyst Shortlist pushed status
 
 Phase 5B-B4 is complete at implementation
