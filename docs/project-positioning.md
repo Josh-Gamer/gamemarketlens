@@ -161,8 +161,8 @@ adapter boundary without controlling the entire analysis.
 React completed-run save improve continuity without copying uploads or retaining
 report snapshots. Streamlit and React can copy saved display-safe context into a
 new draft, but both require fresh files and a new review before rerun. React
-does not recover saved files, preview, evidence, outputs, or history; CLI
-saved-record rerun remains unavailable.
+does not recover saved files, preview, evidence, outputs, or general run history;
+CLI saved-record rerun remains unavailable.
 
 **Explicit browser recovery over invisible persistence.** Manual Intake supports
 one same-origin saved draft, not a registry or history. Save and Replace disclose
@@ -171,10 +171,11 @@ autosave, automatic restore, app encryption, sync, or expiry. Restore and Clear
 are explicit, storage failures preserve current memory, and every draft action is
 network-free.
 
-**Local wrapper over production platform.** Nine current backend operations prove
-thin HTTP/React delivery for analysis plus bounded metadata continuity. Auth,
-deployment, broader APIs, generated clients, history, and multi-user
-infrastructure remain outside scope.
+**Local wrapper over production platform.** Ten current backend operations prove
+thin HTTP/React delivery for analysis plus bounded metadata continuity and one
+explicit run-scoped private decision-context read. Auth, deployment, broader
+APIs, generated clients, general run history, and multi-user infrastructure
+remain outside scope.
 
 ## Interview answer map
 

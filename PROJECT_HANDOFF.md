@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-23
+Last updated: 2026-07-24
 
 ## Authority and repository baseline
 
@@ -33,8 +33,8 @@ Phase 5C-C1 sole-parent baseline:
 `b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push status`)
 
 Last pushed runtime implementation:
-`f6ecccaf96a70839f2428a0ba572176ba147629a` (Phase 5B-B4 — Structured
-Review Analyst Shortlist)
+`1e3b6bdf2ad85668f1ac6b92bd5ef5d9b2857bb7` (Phase 5D-D1 — Snapshot-Scoped
+Decision Continuity Capture and Read-Only Restore MVP)
 
 ### Maintenance — Public Documentation Lifecycle Status Governance pushed status
 
@@ -1716,7 +1716,7 @@ The CLI does not provide project load/rerun or full project management.
 
 ### Local FastAPI wrapper
 
-The local-only FastAPI wrapper exposes exactly nine current operations:
+The local-only FastAPI wrapper exposes exactly ten current method/path operations:
 
 - `GET /api/health`;
 - `GET /api/examples`;
@@ -1726,16 +1726,21 @@ The local-only FastAPI wrapper exposes exactly nine current operations:
 - `POST /api/projects`;
 - `GET /api/projects`;
 - `GET /api/projects/{project_id}`;
+- `GET /api/projects/{project_id}/runs/{run_id}/decision-context`;
 - `DELETE /api/projects/{project_id}`.
 
-The first five retain their existing contracts. The four project operations
-require an explicit backend startup `GMI_PROJECT_STORAGE_ROOT` and reuse
-`ProjectPersistenceService`. Create accepts only completed-run metadata, is
-idempotent by one client-generated capture UUID, and publishes the manifest/run
-pair without a visible partial record. All project responses remain explicit
-display-safe views in the same `data` / `warnings` / `errors` envelope.
-Blank/unset returns `persistence_root`; controlled record failures return
-`project_record`.
+The first five retain their existing contracts. The five project-related
+operations require an explicit backend startup `GMI_PROJECT_STORAGE_ROOT` and
+reuse `ProjectPersistenceService`. Create remains metadata-only when
+`decision_continuity_capture` is absent. When it is present, the manifest, run,
+snapshot, and decision are published atomically without a visible partial record;
+create remains one operation and is idempotent by one client-generated capture
+UUID. Ordinary list/show remains display-safe. The explicit decision-context read
+is the sole sensitive read and sets `Cache-Control: no-store`. There is no separate
+decision write operation, history-list endpoint, snapshot URL, replay API, or
+comparison API. Project responses retain the same `data` / `warnings` / `errors`
+envelope. Blank/unset returns `persistence_root`; controlled record failures
+return `project_record`.
 
 ### React workspace
 
@@ -1744,24 +1749,32 @@ top-level modes:
 
 - Examples health/catalogue/Hades/Trails runs and shared result views;
 - Custom Analysis fresh-file preview/run, staleness, downloads, reset, and
-  explicit completed-run metadata save;
+  completed-run save that defaults to metadata-only with an explicit D1 continuity
+  opt-in;
 - Manual Intake current-memory competitor/feedback mapping candidates, bounded
   atomic batch entry and bounded explicit competitor CSV plus feedback TXT/CSV
   file import, explicit human review states, one shared count-bearing presentation
   filter, per-card/visible-section density controls, one optional explicitly saved
   browser-local draft, and approved-only handoff as fresh in-memory CSV Files;
-- Project Records refresh/list/show/delete for display-safe local metadata;
+- `CompletedResultPanel` as the authoritative live shortlist/triage owner, with
+  its narrow current-state capture available only for an explicit save;
+- Project Records refresh/list/show/delete for display-safe local metadata and a
+  non-sensitive per-run decision-continuity availability flag;
+- explicit `Open saved decision` with no prefetch, followed by a separate
+  historical read-only renderer with no rerun, edit, resave, download, compare,
+  or live-triage injection;
 - safe context, reference labels/metadata, completed-run metadata, and C5 review
-  metadata with an older-record not-stored fallback;
+  metadata with an older metadata-only record fallback;
 - explicit saved-context and Manual Intake handoffs that confirm overwrite of
   non-empty Custom state, clear prior files/preview/results, and require a new
   current preview before run;
-- one frozen capture UUID per completed result, duplicate-submit protection, and
-  retry with the same capture after safe failure;
+- one frozen save mode, capture UUID, and payload per save attempt, duplicate-
+  submit protection, and retry with the same frozen attempt after safe failure;
 - save-pending edit/reset/handoff guards while completed results and current
   response downloads remain available;
 - explicit deletion confirmation, post-delete refresh/selection cleanup, strict
-  response guards, and create/list/show/delete/handoff abort/race protection.
+  response guards, and project/run-switch plus create/list/show/decision-read/
+  delete/handoff abort, late-response, and race protection.
 
 Manual Intake keeps current candidates, review states, and analyst-only notes
 authoritative in React process memory. C1 optionally retains one explicit,
@@ -1809,11 +1822,16 @@ preview/run. The browser does not receive the configured root, full paths,
 internal references, raw inputs, or generated outputs; backend ingestion and
 analysis remain authoritative.
 
-Completed-run save sends only title/context, display-safe upload labels, C5 review
-facts, and safe run metadata. Neither handoff is project load, saved-file
-recovery, automatic preview/run, or snapshot restore. React still cannot edit
-arbitrary records, retain Custom/result browser snapshots, or recover/download
-saved outputs; the single Manual Intake draft does not widen those boundaries.
+Metadata-only completed-run save sends only title/context, display-safe upload
+labels, C5 review facts, and safe run metadata. With explicit D1 opt-in, save-time
+capture additionally sends the validated public export and frozen current triage
+so the backend can derive one private immutable shortlisted/reference-evidence
+projection; it does not retain a full report snapshot. Neither handoff is project
+load, saved-file recovery, automatic preview/run, rerun, or live snapshot restore.
+Current files, preview, live result, and downloads are not restored through the
+context handoff. React still cannot edit arbitrary records, retain Custom/result
+browser snapshots, or recover/download saved outputs; the single Manual Intake
+draft does not widen those boundaries.
 
 ## Current architecture boundaries
 
@@ -1830,17 +1848,20 @@ Streamlit / CLI / FastAPI
 
 React
         -> current-memory Manual Intake + one explicit browser-local saved draft
-        -> nine current local FastAPI operations only
-        -> analysis paths or strict metadata create/display mappings
+        -> ten current local FastAPI operations only
+        -> analysis paths or metadata-default project create + optional continuity
+        -> display-safe list/show/delete + one explicit sensitive decision read
         -> no duplicated analysis, evidence interpretation, or backend storage path
 ```
 
-Storage remains internal behind `LocalJsonStorage` and
-`ProjectPersistenceService`. CLI/Streamlit may write explicit-root metadata;
-FastAPI/React may create one strict completed-run metadata capture and consume
-display-safe list/show/delete views from the configured root. These boundaries
-are not public export storage, raw input storage, generated snapshot storage, or
-a project load engine.
+Persistence ownership remains `ProjectPersistenceService -> LocalJsonStorage`.
+CLI/Streamlit may write explicit-root metadata only. FastAPI/React project create
+is metadata-only by default and may explicitly publish one private project/run/
+snapshot/decision bundle; ordinary list/show/delete remains display-safe, and the
+run-scoped decision-context operation is the sole sensitive read. D1 adds no
+second analysis path and does not change public Markdown or JSON `3c.3` exports.
+These boundaries are not raw input storage, general generated snapshot storage,
+full report archival, or a project load engine.
 
 See [docs/architecture.md](docs/architecture.md) for the current module and
 execution flow.
@@ -1867,34 +1888,38 @@ execution flow.
 
 ## Persistence and privacy boundary
 
-Implemented explicit-root project-record persistence remains metadata-only:
+Implemented explicit-root project-record persistence is metadata-only by default:
 
-- internal reference-only JSON storage and project service boundaries;
-- CLI save/list/show/delete for completed custom runs;
-- Streamlit Custom upload save/list/view/delete;
-- backend-configured metadata-only create and display-safe list/show/delete
-  operations;
-- React completed-run metadata save, Project Records review, and confirmed
-  deletion;
-- optional compact display-safe input review metadata;
-- Streamlit saved context restoration followed by mandatory fresh re-upload.
+- CLI save/list/show/delete and Streamlit Custom save/list/view/delete remain
+  metadata-only;
+- backend-configured create remains metadata-only when continuity is absent;
+- React completed-run save defaults to metadata-only, with Project Records review
+  and confirmed deletion;
+- optional compact display-safe input review metadata remains display-only; and
+- Streamlit saved context restoration still requires mandatory fresh re-upload.
+
+An explicit React opt-in may instead publish one private immutable decision-context
+projection with the initial project capture. Its sidecars contain only shortlisted
+generated items, analyst decision data, safe scope/trace, and referenced normalized
+`cmp-*` / `fb-*` evidence. They are plaintext JSON with no application-layer
+encryption, automatic TTL, or secure-erase guarantee. Retention lasts until
+explicit project or internal run deletion; backups and cloud-synced folders remain
+outside application control. Ordinary list/show remains display-safe, and private
+content is returned only through the explicit run-scoped decision-context read.
 
 Separately, Manual Intake supports exactly one optional, explicitly user-saved
 browser-local draft for limited recovery and continuity. The current in-memory
 workspace remains authoritative; the draft is not Project Records storage,
 evidence, or analysis input.
 
-Not retained outside that narrow browser-draft exception:
+Project Records and D1 sidecars do not retain:
 
-- raw uploaded bytes;
-- copied input files;
-- full local file paths in display-safe review metadata;
-- feedback excerpts or competitor rows as record metadata;
-- source URLs as preview metadata;
-- generated Markdown/JSON snapshots;
-- broader browser persistence beyond the implemented single Manual Intake draft,
-  or server run history;
-- secrets or provider responses.
+- raw uploaded bytes or copied input files;
+- full local file paths;
+- complete normalized datasets;
+- complete public JSON or rendered Markdown;
+- full report exports or unshortlisted items; or
+- secrets or raw provider responses.
 
 Saved review metadata remains display-only and cannot become analysis evidence.
 
@@ -1912,36 +1937,26 @@ Saved review metadata remains display-only and cannot become analysis evidence.
 
 ## Current verification state
 
-Phase 4C-C13 — Manual Intake Feedback Batch Entry was the previous pushed
-material implementation:
+Phase 5D-D1 — Snapshot-Scoped Decision Continuity Capture and Read-Only Restore
+MVP is the latest pushed material runtime implementation:
 
 - implementation commit:
-  `406f64aad38b319cd66edb510b4212fc4522dca0`;
+  `1e3b6bdf2ad85668f1ac6b92bd5ef5d9b2857bb7`;
 - sole implementation parent:
-  `716bacdebaab836695804b5fe495558ba8da5dc8`;
-- fast-forward merged into `main` as `716bacd..406f64a`; the first push completed
-  as `716bacd..406f64a  main -> main`, after which local and remote `main` refs
-  resolved to the implementation commit;
-- adds atomic maximum-50 tab-separated feedback batch creation in React Manual
-  Intake, with first-tab parsing, boundary trimming, preserved later tabs/order/
-  duplicates, blank-line omission, aggregate line-numbered errors, and zero
-  partial append on failure;
-- appends successful rows as unapproved Candidate rows and performs no automatic
-  approval, Preview, Run, standalone backend request, or persistence;
-- passed Ruff, mypy, 22 focused frontend tests, 107 full frontend tests, 318
-  Python tests, frontend typecheck, production build, complete diff review, diff
-  checks, and Connected Chrome acceptance on backend `127.0.0.1:8011`;
-- download controls were observed, but no download was triggered and no
-  disk-download or native Save As verification is claimed;
-- public schema `3c.3`, exactly nine API operations, storage manifest/run
-  versions `1`, mock-default behavior, optional OpenAI competitor-summary-only
-  scope, and provider/analyzer/report/storage boundaries remain unchanged;
-- accepted evidence remains backend-normalized current-run `cmp-*` / `fb-*`;
-  Candidate, Approved for mapping, Deferred, Excluded, and analyst notes remain
-  non-evidence;
-- no tag or GitHub Release action occurred;
-- this compact correction is docs/status-only; its own final pushed `main` SHA
-  must be resolved from GitHub rather than recursively recorded here.
+  `76e26ee27ffb1200568d06c60066a9fe544ff70e`;
+- the implementation was fast-forward merged into `main` and pushed, and the
+  pushed-status correction `1e89c8b6a4a7d788b35960e9c074eaa8546c64a9`
+  is the current pushed `main`;
+- D1 verification recorded below passed the required Python, frontend, build,
+  static, and Connected Chrome gates for the implementation tree;
+- exactly ten local method/path operations are now the stable API boundary, with
+  the explicit run-scoped decision-context read as the sole tenth operation;
+- metadata-only save remains the default, optional continuity remains one private
+  immutable snapshot-scoped projection, and historical inspection remains
+  read-only; and
+- public schema `3c.3`, mock-default behavior, optional OpenAI competitor-summary-
+  only scope, deterministic analyzers, and normalized current-run `cmp-*` / `fb-*`
+  accepted evidence remain unchanged.
 
 ### Phase 4C-C14 — Manual Intake Mapping Readiness Guidance pushed status
 
@@ -2100,14 +2115,19 @@ Current planning and approval language uses four categories:
 - **Current stable boundary:** implemented contracts that need an explicit
   contract slice to change, including schema `3c.3`, mock-default behavior,
   optional OpenAI competitor-summary-only scope, deterministic analyzers,
-  exactly nine local API operations, bounded local Manual Intake candidate find,
-  bounded candidate file import, bounded process-memory candidate sorting,
-  normalized current-run `cmp-*` / `fb-*` evidence, and no raw-input retention.
+  exactly ten local method/path API operations, bounded local Manual Intake
+  candidate find, bounded candidate file import, bounded process-memory candidate
+  sorting, normalized current-run `cmp-*` / `fb-*` evidence, and no raw-input
+  retention. D1's explicit run-scoped read is the sole tenth operation;
+  `CompletedResultPanel` remains the live shortlist/triage owner, and D1 adds only
+  one optional immutable snapshot-scoped private capture plus read-only historical
+  inspection.
 - **Deferred but eligible:** unimplemented capabilities that may become bounded
   future work after a concrete user problem, required planning, and explicit
   approval, including broader, persistent, or cross-workspace sorting/search,
-  candidate persistence, project editing, run history, generated snapshots,
-  decision logs, report comparison, PDF, and visualization.
+  candidate persistence, project editing, durable general run history, general
+  generated or full report snapshots, decision logs, report comparison, replay,
+  PDF, and visualization.
 - **Deep-water / planning-required:** connectors, live search, crawling/scraping,
   automatic evidence extraction, production API, auth/deployment, multi-user
   behavior, provider/analyzer/evidence expansion, and schema migration. These
@@ -2125,17 +2145,19 @@ The repository does not currently implement or approve:
 
 - live research, scraping, source connectors/adapters, crawlers, Steam support,
   URL fetching/validation, freshness, or source scoring/ranking;
-- React arbitrary project editing, saved-file recovery, automatic analysis from
-  saved metadata, CLI load/rerun, full project management, durable run history,
-  or generated clients;
+- React arbitrary project editing, append-to-existing-project behavior, saved-file
+  recovery, automatic analysis from saved metadata, CLI load/rerun, full project
+  management, multi-run append/browse or durable general history, decision edit/
+  resave/revision/history, current-vs-historical comparison, cross-run identity or
+  semantic matching, replay, or generated clients;
 - broader browser persistence beyond the implemented single Manual Intake draft,
   multiple or named drafts, autosave, draft history or migration, IndexedDB,
   backend-owned draft persistence, Project Records draft reuse, or cross-device
   sync;
 - copied raw input or raw source snapshot retention, full local path retention/
-  display, Custom input/result or generated export snapshot retention, or broader
-  server persistence;
-- backend/API behavior beyond the nine current local operations;
+  display, Custom input/result, general generated snapshot or full report archive/
+  export snapshot retention, or server persistence beyond the narrow D1 sidecars;
+- backend/API behavior beyond the ten current local operations;
 - auth, Docker, deployment, queues, schedules, notifications, multi-user behavior,
   or stronger collaborative/distributed concurrency;
 - provider expansion, analyzer changes, evidence expansion, Markdown report
@@ -2204,12 +2226,18 @@ not runtime approval:
 
 ## Current approval state and next decision
 
-Phase 5A, Phase 5B, and Phase 5C are parallel capability tracks. Their letters
-indicate product-area ownership rather than a strict project-wide completion
-order. Phase 5A owns Manual Intake input/review ergonomics, Phase 5B owns
-Structured Review, and Phase 5C owns Manual Intake persistence, recovery, and
-continuity. Returning to Phase 5A after a completed Phase 5C slice is not phase
-regression.
+Phase 5A, Phase 5B, Phase 5C, and Phase 5D are parallel capability tracks. Their
+letters indicate product-area ownership rather than a strict project-wide
+completion order. Phase 5A owns Manual Intake input/review ergonomics, Phase 5B
+owns Structured Review, Phase 5C owns Manual Intake persistence and recovery, and
+Phase 5D owns decision continuity. Returning to an earlier letter after a completed
+slice is not phase regression.
+
+Phase 5D-D1 is implemented, verified, fast-forward merged, pushed, and status-
+corrected. Exactly ten operations are now the current stable boundary. The current
+approved Phase 5D-D1.1 slice is docs-only authority correction: it approves no
+adjacent runtime, API, storage, history, comparison, replay, or product capability.
+D1.1 is not yet committed, merged, pushed, status-corrected, or closed.
 
 ### Phase 5D-D0 — Decision Continuity Planning first-pushed status
 

@@ -96,18 +96,21 @@ language:
 - **Current stable boundary** means an implemented default or contract that
   requires an explicit contract slice to change. Current examples include
   public schema `3c.3`, deterministic mock default, optional OpenAI limited to
-  competitor-summary generation, deterministic analyzers, exactly nine local
-  API operations, bounded local Manual Intake candidate find, bounded candidate
-  file import, bounded process-memory candidate sorting, a current-response-only
-  analyst-owned Structured Review shortlist with volatile dispositions and
-  optional bounded analyst notes, accepted evidence limited to normalized
-  current-run `cmp-*` / `fb-*`, and no raw-input retention.
+  competitor-summary generation, deterministic analyzers, exactly ten local
+  method/path API operations, bounded local Manual Intake candidate find,
+  bounded candidate file import, bounded process-memory candidate sorting,
+  accepted evidence limited to normalized current-run `cmp-*` / `fb-*`, and no
+  raw-input retention. D1's explicit run-scoped decision-context read is the
+  sole tenth operation; `CompletedResultPanel` remains authoritative for the
+  live current-response shortlist and decision triage. D1 adds only an optional
+  immutable snapshot-scoped private capture and read-only historical inspection,
+  without implying broader API expansion or general run history.
 - **Deferred but eligible** means unimplemented today but eligible for a future
   bounded implementation when it addresses a concrete user problem, completes
   necessary planning, and receives explicit approval. Examples include broader,
   persistent, or cross-workspace sorting/search, candidate persistence, project
-  editing, run history, generated snapshots, decision logs, report comparison,
-  PDF, and visualization.
+  editing, durable general run history, general generated or full report
+  snapshots, decision logs, report comparison, replay, PDF, and visualization.
 - **Deep-water / planning-required** means not prohibited, but too risky to
   implement without dedicated planning and explicit approval. Examples include
   source connectors, live search, crawling/scraping, automatic evidence
@@ -130,16 +133,18 @@ The durable runtime baseline is:
 - bounded, manually supplied competitor CSV and player-feedback TXT/CSV;
 - checked-in Hades and Trails example packs;
 - thin Streamlit and CLI delivery layers over shared services;
-- a local-only FastAPI wrapper with nine current operations;
+- a local-only FastAPI wrapper with exactly ten current method/path operations;
+  D1's explicit run-scoped decision-context read is the sole tenth operation;
 - a local React + TypeScript Examples, Custom Analysis, Manual Intake, and
   Project Records workspace with a shared MUI theme/primitives foundation,
   including an ephemeral manual mapping workbench with bounded atomic competitor
   and feedback batch entry, bounded explicit competitor CSV and feedback TXT/CSV
   candidate file import, review-state filtering, card-density controls, selected
   review actions, bounded process-memory candidate find, independent bounded
-  process-memory competitor/feedback candidate sorting, and current-response-only
-  analyst-owned Structured Review selection plus volatile decision triage over
-  opportunities, risks, and recommendation candidates;
+  process-memory competitor/feedback candidate sorting; `CompletedResultPanel`
+  owns the authoritative current-response Structured Review shortlist and
+  volatile decision triage over opportunities, risks, and recommendation
+  candidates;
 - React generally does not read externally selected File contents. The sole
   exception is an explicit, bounded, Manual Intake-only local candidate import
   action used to create non-evidence Candidate rows. Custom Analysis continues
@@ -147,16 +152,24 @@ The durable runtime baseline is:
 - exactly one optional, explicitly user-saved, browser-local Manual Intake draft
   for limited recovery and continuity, with the current in-memory workspace
   remaining authoritative;
-- explicit save of a successfully completed Custom run as a new metadata-only
-  project record with exactly one metadata run and no raw upload or generated
-  Markdown/JSON snapshot retention;
+- successful Custom run save is metadata-only by default; React may explicitly
+  opt into one immutable snapshot-scoped private decision-context projection as
+  part of the initial save of a new record;
+- ordinary Project Records list/show remains display-safe; sensitive decision
+  context is fetched only through explicit `Open saved decision`, and the
+  historical view is read-only;
+- Streamlit and CLI persistence remain explicit-root and metadata-only; D1 does
+  not reuse or widen the separate C1 Manual Intake browser draft;
+- project-record persistence retains no raw uploads or full generated
+  Markdown/JSON report snapshots;
 - deterministic mock provider by default;
 - optional OpenAI limited to competitor-summary generation;
 - public Markdown/JSON export schema `3c.3`;
 - normalized `cmp-*` / `fb-*` accepted evidence;
 - `source_register` as supplied source-metadata grouping;
 - `evidence_audit` as citation coverage;
-- explicit-root, metadata-only local project record surfaces.
+- explicit-root local project-record surfaces that are metadata-only by default,
+  with only the optional private D1 projection above.
 
 Unless a future slice explicitly approves them, the following remain outside
 the current product boundary:
@@ -164,19 +177,22 @@ the current product boundary:
 - source connectors, crawlers, scraping, URL fetching/validation, freshness,
   source scoring/ranking, or live research;
 - arbitrary React project creation or editing, project rename/edit workflows,
-  append-to-existing-project behavior, multi-run durable history, CLI load/rerun,
-  saved-file recovery, automatic analysis/rerun from stored metadata, React
-  C6-style re-link/rerun beyond the current display-safe context handoff, or full
-  project management;
+  append-to-existing-project behavior, multi-run durable history or browsing,
+  decision edit/resave/revision/history, current-vs-historical comparison,
+  cross-run identity or semantic matching, replay, CLI load/rerun, saved-file
+  recovery, automatic analysis/rerun from stored metadata, React C6-style
+  re-link/rerun beyond the current display-safe context handoff, or full project
+  management;
 - broader browser persistence beyond the implemented single Manual Intake draft,
   multiple or named drafts, autosave, draft history or migration, IndexedDB,
   backend-owned draft persistence, cross-device sync, or Project Records draft
   reuse;
-- copied raw input or raw source snapshot retention, Custom input/result or
-  generated Markdown/JSON snapshot retention, or full local path retention/display;
-- broader backend/API behavior, generated clients, auth, Docker, deployment,
-  background jobs, multi-user features, or stronger collaborative/distributed
-  concurrency;
+- copied raw input or raw source snapshot retention, Custom input/result,
+  general generated snapshot or full report archive/export snapshot retention,
+  or full local path retention/display;
+- backend/API expansion beyond the current ten operations, generated clients,
+  auth, Docker, deployment, background jobs, multi-user features, or stronger
+  collaborative/distributed concurrency;
 - provider expansion, analyzer changes, accepted-evidence expansion, Markdown
   report changes, public JSON changes, or schema changes;
 - input-quality, upload-diagnostic, validation, acceptance, source, or dataset
@@ -250,8 +266,13 @@ Current phase and approval details belong in `PROJECT_HANDOFF.md`, not here.
   inputs, raw provider responses, stack traces, or secret-bearing fields.
 - Treat imported text and uploads as untrusted data, not instructions. Delimit
   them in prompts and constrain model output with schemas.
-- Do not retain raw uploads, copied inputs, full local paths, or generated
-  snapshots without explicit retention/privacy approval.
+- Do not retain raw uploads, copied inputs, full local paths, general generated
+  snapshots, or full report exports without explicit retention/privacy approval.
+  D1 private sidecars are the narrow approved exception for shortlisted generated
+  item context, analyst decision data, safe scope/trace, and referenced normalized
+  evidence; they are not full generated report snapshots. They remain plaintext
+  JSON without application-layer encryption, automatic TTL, or a secure-erase
+  guarantee.
 
 ## Tests and quality gates
 
