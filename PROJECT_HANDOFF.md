@@ -1944,9 +1944,9 @@ MVP is the latest pushed material runtime implementation:
   `1e3b6bdf2ad85668f1ac6b92bd5ef5d9b2857bb7`;
 - sole implementation parent:
   `76e26ee27ffb1200568d06c60066a9fe544ff70e`;
-- the implementation was fast-forward merged into `main` and pushed, and the
-  pushed-status correction `1e89c8b6a4a7d788b35960e9c074eaa8546c64a9`
-  is the current pushed `main`;
+- the implementation was fast-forward merged into `main` and pushed, and
+  `1e89c8b6a4a7d788b35960e9c074eaa8546c64a9` was the D1 pushed-status
+  correction before the later D1.1 authority-alignment commits;
 - D1 verification recorded below passed the required Python, frontend, build,
   static, and Connected Chrome gates for the implementation tree;
 - exactly ten local method/path operations are now the stable API boundary, with
