@@ -2236,6 +2236,41 @@ slice is not phase regression.
 Phase 5D-D1 is implemented, verified, fast-forward merged, pushed, and status-
 corrected. Exactly ten operations are now the current stable boundary.
 
+### Phase 5D-D1.2 — Decision Continuity Current-Main Pointer Historical Qualification pushed status
+
+Phase 5D-D1.2 is a completed docs-only authority / contract correction:
+
+- implementation commit
+  `432defc3672f9a0a6ef2f11107fd2d3f6076648a`
+  (`docs: qualify D1 current-main pointer`) is non-merge with sole parent
+  `2c47d301301d440c6c67cbde6af09adb80a263f3`;
+- the exact implementation scope is `PROJECT_HANDOFF.md`, with 3 insertions and
+  3 deletions;
+- it historically qualifies
+  `1e89c8b6a4a7d788b35960e9c074eaa8546c64a9` as the D1 pushed-status
+  correction before the later D1.1 authority-alignment commits, rather than a
+  permanent current-main pointer;
+- complete one-file diff review, targeted current-main authority classification,
+  Markdown heading/fence/table/relative-link checks, strict UTF-8 without BOM,
+  LF/final-LF/trailing-whitespace, file-mode, secret/machine-path, and Git static
+  checks passed;
+- runtime, Python, frontend, build, and browser gates were omitted—not passed
+  because this was a pure Markdown-only authority correction;
+- the implementation was fast-forward merged into `main` as
+  `2c47d301..432defc3` and first-pushed as
+  `2c47d30..432defc  main -> main`;
+- local `main`, local `origin/main`, GitHub commit/compare read-back, and GitHub
+  `main` file read-back aligned to the implementation;
+- the feature branch remains local-only, and no PR, tag, or GitHub Release was
+  created or modified; and
+- no runtime, API, storage, history, comparison, replay, schema, provider,
+  analyzer, evidence, privacy, retention, or product capability changed.
+
+This compact post-push status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`. Its exact final pushed `main` SHA must be
+resolved from GitHub rather than recorded recursively here. This correction does
+not approve D2 or another product slice.
+
 ### Phase 5D-D1.1 — Decision Continuity Stable Authority Alignment pushed status
 
 Phase 5D-D1.1 is a completed docs-only authority / contract correction:
