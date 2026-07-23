@@ -2234,10 +2234,38 @@ Phase 5D owns decision continuity. Returning to an earlier letter after a comple
 slice is not phase regression.
 
 Phase 5D-D1 is implemented, verified, fast-forward merged, pushed, and status-
-corrected. Exactly ten operations are now the current stable boundary. The current
-approved Phase 5D-D1.1 slice is docs-only authority correction: it approves no
-adjacent runtime, API, storage, history, comparison, replay, or product capability.
-D1.1 is not yet committed, merged, pushed, status-corrected, or closed.
+corrected. Exactly ten operations are now the current stable boundary.
+
+### Phase 5D-D1.1 — Decision Continuity Stable Authority Alignment pushed status
+
+Phase 5D-D1.1 is a completed docs-only authority / contract correction:
+
+- implementation commit
+  `34aee97b580e04062ae5b324ed86832f6d98fad2`
+  (`docs: align decision continuity authority`) is non-merge with sole parent
+  `1e89c8b6a4a7d788b35960e9c074eaa8546c64a9`;
+- the exact implementation scope is `AGENTS.md`, `PROJECT_HANDOFF.md`, and
+  `docs/project-positioning.md`, with 179 insertions and 129 deletions;
+- complete diff review, exact-scope review, Markdown heading/duplicate/fence/table/
+  relative-link checks, stale-wording classification, strict UTF-8 without BOM,
+  LF/final-LF/trailing-whitespace, file-mode, secret/machine-path, and Git static
+  checks passed;
+- runtime, Python, frontend, build, and browser gates were omitted—not passed
+  because this was a pure Markdown authority correction;
+- the implementation was fast-forward merged into `main` as
+  `1e89c8b6..34aee97` and first-pushed as
+  `1e89c8b..34aee97  main -> main`;
+- local `main`, local `origin/main`, the direct remote ref, GitHub commit/compare
+  read-back, and GitHub `main` file read-back aligned to the implementation;
+- the feature branch remains local-only, and no PR, tag, or GitHub Release was
+  created or modified; and
+- no adjacent runtime, API, storage, history, comparison, replay, schema,
+  provider, analyzer, evidence, privacy, retention, or product capability changed.
+
+This compact post-push status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`. Its exact final pushed `main` SHA must be
+resolved from GitHub rather than recorded recursively here. Phase 5D-D1.1 is
+closed; this status correction does not approve a further product slice.
 
 ### Phase 5D-D0 — Decision Continuity Planning first-pushed status
 
