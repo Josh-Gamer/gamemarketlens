@@ -1,7 +1,11 @@
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { CompletedResultPanel, type ResultTab } from "./CompletedResultPanel";
+import {
+  CompletedResultPanel,
+  type CompletedResultPanelHandle,
+  type ResultTab
+} from "./CompletedResultPanel";
 import type { CompletedRunData, JsonObject } from "./types";
 
 function structuredResultJson(): JsonObject {
@@ -324,5 +328,85 @@ describe("CompletedResultPanel downloads", () => {
         expect(document.getElementById(tab.getAttribute("aria-controls")!)).toBe(panel);
       }
     }
+  });
+
+  it("keeps triage authoritative locally and exposes an immutable save-time capture", async () => {
+    const ref = createRef<CompletedResultPanelHandle>();
+    const availability = vi.fn();
+    render(<CompletedResultPanel activeTab="review" data={data} errors={[]}
+      identity={{ eyebrow: "Custom analysis", title: "Capture test",
+        markdownFilename: "report.md", jsonFilename: "export.json", idPrefix: "capture-test" }}
+      onDecisionContinuityAvailabilityChange={availability}
+      onTabChange={() => undefined} ref={ref} warnings={[]} />);
+
+    await waitFor(() => expect(availability).toHaveBeenLastCalledWith({
+      available: false, shortlistedCount: 0
+    }));
+    expect(ref.current?.captureDecisionContinuity()).toEqual({ status: "unavailable" });
+
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: 'Add opportunity 1 "Validate replay depth" to Analyst shortlist'
+    }));
+    const shortlist = screen.getByRole("region", { name: "Analyst shortlist" });
+    fireEvent.change(within(shortlist).getByRole("combobox"), {
+      target: { value: "advance" }
+    });
+    fireEvent.change(within(shortlist).getByRole("textbox"), {
+      target: { value: "  save-time note\n" }
+    });
+    await waitFor(() => expect(availability).toHaveBeenLastCalledWith({
+      available: true, shortlistedCount: 1
+    }));
+
+    const capture = ref.current?.captureDecisionContinuity();
+    expect(capture).toEqual({
+      status: "available",
+      capture: {
+        json_export: data.json_export,
+        triage_items: [{
+          item_key: "opportunity:0",
+          disposition: "advance",
+          note: "  save-time note\n"
+        }]
+      }
+    });
+    expect(within(shortlist).getByRole("textbox")).toHaveValue("  save-time note\n");
+    expect(ref.current?.captureDecisionContinuity()).toEqual(capture);
+    expect(availability.mock.calls.every(([value]) =>
+      Object.keys(value as object).sort().join(",") === "available,shortlistedCount"
+    )).toBe(true);
+  });
+
+  it("re-publishes review availability for a replacement completed result", async () => {
+    const availability = vi.fn();
+    const identity = {
+      eyebrow: "Custom analysis", title: "Replacement capture test",
+      markdownFilename: "report.md", jsonFilename: "export.json", idPrefix: "replacement-capture-test"
+    };
+    const { rerender } = render(<CompletedResultPanel activeTab="review" data={data} errors={[]}
+      identity={identity} onDecisionContinuityAvailabilityChange={availability}
+      onTabChange={() => undefined} warnings={[]} />);
+
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: 'Add opportunity 1 "Validate replay depth" to Analyst shortlist'
+    }));
+    await waitFor(() => expect(availability).toHaveBeenLastCalledWith({
+      available: true, shortlistedCount: 1
+    }));
+
+    const replacementData = { ...data, rendered_markdown: `${data.rendered_markdown}\nreplacement` };
+    rerender(<CompletedResultPanel activeTab="review" data={replacementData} errors={[]}
+      identity={identity} onDecisionContinuityAvailabilityChange={availability}
+      onTabChange={() => undefined} warnings={[]} />);
+    await waitFor(() => expect(availability).toHaveBeenLastCalledWith({
+      available: false, shortlistedCount: 0
+    }));
+    const replacementToggle = await screen.findByRole("checkbox", {
+      name: 'Add opportunity 1 "Validate replay depth" to Analyst shortlist'
+    });
+    fireEvent.click(replacementToggle);
+    await waitFor(() => expect(availability).toHaveBeenLastCalledWith({
+      available: true, shortlistedCount: 1
+    }));
   });
 });

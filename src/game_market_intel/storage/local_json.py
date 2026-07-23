@@ -1,4 +1,4 @@
-"""Reference-only local filesystem JSON storage."""
+"""Local filesystem storage for bounded project and decision records."""
 
 from __future__ import annotations
 
@@ -13,7 +13,17 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from game_market_intel.storage.continuity_models import (
+    CURRENT_DECISION_VERSION,
+    CURRENT_SNAPSHOT_VERSION,
+    DecisionRecord,
+    ResultSnapshot,
+    decision_id_for_snapshot,
+    snapshot_id_for_run,
+    validate_snapshot_decision_relationship,
+)
 from game_market_intel.storage.errors import (
+    DecisionContinuityNotFoundError,
     StorageNotFoundError,
     StorageValidationError,
     StorageVersionError,
@@ -68,7 +78,7 @@ def _relative_windows_path_for_containment(
 
 
 class LocalJsonStorage:
-    """Store project manifests and run records under one explicit local root."""
+    """Store project, run, snapshot, and decision records under one local root."""
 
     def __init__(self, storage_root: Path) -> None:
         self._root = Path(storage_root).expanduser().resolve(strict=False)
@@ -90,7 +100,49 @@ class LocalJsonStorage:
         manifest: ProjectManifest,
         run_record: RunRecord,
     ) -> tuple[ProjectManifest, RunRecord]:
-        """Publish one complete project/run pair from a private staging directory."""
+        """Publish one complete metadata-only pair through project staging."""
+
+        self._publish_project_bundle(manifest, run_record)
+        return (
+            self.read_project(manifest.project_id),
+            self.read_run(manifest.project_id, run_record.run_id),
+        )
+
+    def create_project_with_continuity(
+        self,
+        manifest: ProjectManifest,
+        run_record: RunRecord,
+        snapshot: ResultSnapshot,
+        decision: DecisionRecord,
+    ) -> tuple[ProjectManifest, RunRecord, ResultSnapshot, DecisionRecord]:
+        """Publish one complete four-record continuity bundle atomically."""
+
+        self._publish_project_bundle(
+            manifest,
+            run_record,
+            snapshot=snapshot,
+            decision=decision,
+        )
+        stored_snapshot, stored_decision = self.read_decision_context(
+            manifest.project_id,
+            run_record.run_id,
+        )
+        return (
+            self.read_project(manifest.project_id),
+            self.read_run(manifest.project_id, run_record.run_id),
+            stored_snapshot,
+            stored_decision,
+        )
+
+    def _publish_project_bundle(
+        self,
+        manifest: ProjectManifest,
+        run_record: RunRecord,
+        *,
+        snapshot: ResultSnapshot | None = None,
+        decision: DecisionRecord | None = None,
+    ) -> None:
+        """Publish a validated pair or four-record bundle from one staging path."""
 
         project_id = self._validate_storage_id(manifest.project_id, "Project")
         run_id = self._validate_storage_id(run_record.run_id, "Run")
@@ -109,6 +161,27 @@ class LocalJsonStorage:
             raise StorageValidationError(
                 "Completed run metadata must reference exactly the project inputs."
             )
+        if (snapshot is None) != (decision is None):
+            raise StorageValidationError(
+                "Decision continuity publication requires both private sidecars."
+            )
+        if snapshot is not None and decision is not None:
+            try:
+                validate_snapshot_decision_relationship(snapshot, decision)
+            except ValueError as exc:
+                raise StorageValidationError(
+                    "Decision continuity records do not form one valid bundle."
+                ) from exc
+            if (
+                snapshot.project_id != project_id
+                or snapshot.run_id != run_id
+                or snapshot.snapshot_id != snapshot_id_for_run(run_id)
+                or decision.decision_id
+                != decision_id_for_snapshot(snapshot.snapshot_id)
+            ):
+                raise StorageValidationError(
+                    "Decision continuity records belong to a different project or run."
+                )
 
         project_dir = self._project_dir(project_id)
         transaction_root = self._ensure_under_root(self._root / ".transactions")
@@ -122,6 +195,15 @@ class LocalJsonStorage:
         try:
             self._projects_root.mkdir(parents=True, exist_ok=True)
             transaction_root.mkdir(parents=True, exist_ok=True)
+            if snapshot is not None and decision is not None:
+                self._atomic_write(
+                    staging_dir / "snapshots" / f"{snapshot.snapshot_id}.json",
+                    snapshot,
+                )
+                self._atomic_write(
+                    staging_dir / "decisions" / f"{decision.decision_id}.json",
+                    decision,
+                )
             self._atomic_write(
                 staging_dir / "runs" / f"{run_id}.json",
                 run_record,
@@ -133,10 +215,7 @@ class LocalJsonStorage:
                     "the service."
                 )
             staging_dir.replace(project_dir)
-        except StorageValidationError:
-            shutil.rmtree(staging_dir, ignore_errors=True)
-            raise
-        except StorageWriteError:
+        except (StorageValidationError, StorageWriteError):
             shutil.rmtree(staging_dir, ignore_errors=True)
             raise
         except OSError as exc:
@@ -150,7 +229,6 @@ class LocalJsonStorage:
                 transaction_root.rmdir()
             except OSError:
                 pass
-        return self.read_project(project_id), self.read_run(project_id, run_id)
 
     def read_project(self, project_id: str) -> ProjectManifest:
         project_id = self._validate_storage_id(project_id, "Project")
@@ -179,6 +257,8 @@ class LocalJsonStorage:
             ) from exc
 
     def delete_project(self, project_id: str) -> None:
+        """Hide one complete project atomically, then clean its private tombstone."""
+
         project_id = self._validate_storage_id(project_id, "Project")
         project_dir = self._project_dir(project_id)
         if not self._manifest_path(project_id).exists():
@@ -186,13 +266,30 @@ class LocalJsonStorage:
                 f"Project '{project_id}' was not found; create the project before "
                 "reading or deleting it."
             )
+        deletion_root = self._ensure_under_root(self._root / ".deletions")
+        tombstone = self._ensure_under_root(
+            deletion_root / f".{project_id}.{uuid.uuid4().hex}.tombstone"
+        )
         try:
-            shutil.rmtree(project_dir)
+            deletion_root.mkdir(parents=True, exist_ok=True)
+            project_dir.replace(tombstone)
         except OSError as exc:
             raise StorageWriteError(
-                f"Could not delete project '{project_id}'; check storage "
+                "The project record could not be hidden for deletion; check storage "
                 "permissions and retry."
             ) from exc
+        try:
+            shutil.rmtree(tombstone)
+        except OSError as exc:
+            raise StorageWriteError(
+                "The project record is no longer active, but private deletion "
+                "cleanup did not complete."
+            ) from exc
+        finally:
+            try:
+                deletion_root.rmdir()
+            except OSError:
+                pass
 
     def list_projects(self) -> tuple[ProjectManifest, ...]:
         if not self._projects_root.exists():
@@ -267,7 +364,111 @@ class LocalJsonStorage:
                 "restore or recreate the run record."
             ) from exc
 
+    def has_decision_continuity(self, project_id: str, run_id: str) -> bool:
+        """Return only non-sensitive sidecar availability for a valid run."""
+
+        project_id = self._validate_storage_id(project_id, "Project")
+        run_id = self._validate_storage_id(run_id, "Run")
+        self.read_run(project_id, run_id)
+        snapshot_id = snapshot_id_for_run(run_id)
+        decision_id = decision_id_for_snapshot(snapshot_id)
+        return self._snapshot_path(project_id, snapshot_id).exists() or (
+            self._decision_path(project_id, decision_id).exists()
+        )
+
+    def read_decision_context(
+        self,
+        project_id: str,
+        run_id: str,
+    ) -> tuple[ResultSnapshot, DecisionRecord]:
+        """Read and validate one complete private decision-context pair."""
+
+        project_id = self._validate_storage_id(project_id, "Project")
+        run_id = self._validate_storage_id(run_id, "Run")
+        manifest = self.read_project(project_id)
+        if run_id not in manifest.runs:
+            raise StorageValidationError(
+                "The saved decision context is orphaned from its project manifest."
+            )
+        run_record = self.read_run(project_id, run_id)
+        snapshot_id = snapshot_id_for_run(run_id)
+        decision_id = decision_id_for_snapshot(snapshot_id)
+        snapshot_path = self._snapshot_path(project_id, snapshot_id)
+        decision_path = self._decision_path(project_id, decision_id)
+        snapshot_exists = snapshot_path.exists()
+        decision_exists = decision_path.exists()
+        if not snapshot_exists and not decision_exists:
+            raise DecisionContinuityNotFoundError(
+                "No saved decision context is available for this run."
+            )
+        if not snapshot_exists or not decision_exists:
+            raise StorageValidationError(
+                "The saved decision context is incomplete; remove the project record."
+            )
+        snapshot_payload = self._read_json_object(
+            snapshot_path,
+            object_type="result snapshot",
+            project_id=project_id,
+            run_id=run_id,
+        )
+        decision_payload = self._read_json_object(
+            decision_path,
+            object_type="decision record",
+            project_id=project_id,
+            run_id=run_id,
+        )
+        self._require_private_version(
+            snapshot_payload,
+            version_field="snapshot_version",
+            current_version=CURRENT_SNAPSHOT_VERSION,
+            object_type="result snapshot",
+        )
+        self._require_private_version(
+            decision_payload,
+            version_field="decision_version",
+            current_version=CURRENT_DECISION_VERSION,
+            object_type="decision record",
+        )
+        try:
+            snapshot = ResultSnapshot.model_validate_json(
+                json.dumps(snapshot_payload, ensure_ascii=False)
+            )
+            decision = DecisionRecord.model_validate_json(
+                json.dumps(decision_payload, ensure_ascii=False)
+            )
+            validate_snapshot_decision_relationship(snapshot, decision)
+        except (TypeError, ValueError, ValidationError) as exc:
+            raise StorageValidationError(
+                "The saved decision context is invalid; remove the project record."
+            ) from exc
+        if snapshot.project_id != project_id or snapshot.run_id != run_id:
+            raise StorageValidationError(
+                "The saved decision context belongs to a different project or run."
+            )
+        review = run_record.input_review_metadata
+        if (
+            run_record.public_json_schema_version
+            != snapshot.source_public_json_schema_version
+            or run_record.safe_analysis_trace != snapshot.safe_analysis_trace
+            or review is None
+            or review.competitor_record_count != snapshot.scope_summary.competitor_count
+            or review.feedback_record_count != snapshot.scope_summary.feedback_count
+            or manifest.title != snapshot.scope_summary.project_name
+            or manifest.context.target_market != snapshot.scope_summary.target_market
+            or manifest.context.platforms != snapshot.scope_summary.platforms
+            or manifest.context.genre != snapshot.scope_summary.genre
+            or manifest.context.audience != snapshot.scope_summary.audience
+            or manifest.context.business_question
+            != snapshot.scope_summary.business_question
+        ):
+            raise StorageValidationError(
+                "The saved decision context does not match its project or run metadata."
+            )
+        return snapshot, decision
+
     def delete_run(self, project_id: str, run_id: str) -> ProjectManifest:
+        """Publish a replacement project directory without the target run bundle."""
+
         project_id = self._validate_storage_id(project_id, "Project")
         run_id = self._validate_storage_id(run_id, "Run")
         manifest = self.read_project(project_id)
@@ -277,20 +478,69 @@ class LocalJsonStorage:
                 f"Run '{run_id}' for project '{project_id}' was not found; rerun "
                 "the analysis or remove the stale run reference."
             )
-        try:
-            run_path.unlink()
-        except OSError as exc:
-            raise StorageWriteError(
-                f"Could not delete run '{run_id}' for project '{project_id}'; "
-                "check storage permissions and retry."
-            ) from exc
+        snapshot_id = snapshot_id_for_run(run_id)
+        decision_id = decision_id_for_snapshot(snapshot_id)
+        snapshot_path = self._snapshot_path(project_id, snapshot_id)
+        decision_path = self._decision_path(project_id, decision_id)
+        if snapshot_path.exists() != decision_path.exists():
+            raise StorageValidationError(
+                "The run decision context is incomplete and cannot be deleted safely."
+            )
 
+        project_dir = self._project_dir(project_id)
+        transaction_root = self._ensure_under_root(self._root / ".transactions")
+        staging_dir = self._ensure_under_root(
+            transaction_root / f".{project_id}.{run_id}.{uuid.uuid4().hex}.tmp"
+        )
+        deletion_root = self._ensure_under_root(self._root / ".deletions")
+        tombstone = self._ensure_under_root(
+            deletion_root / f".{project_id}.{uuid.uuid4().hex}.tombstone"
+        )
         updated_manifest = self._copy_manifest(
             manifest,
             runs=tuple(run for run in manifest.runs if run != run_id),
             updated_at=datetime.now(UTC),
         )
-        self._atomic_write(self._manifest_path(project_id), updated_manifest)
+        try:
+            transaction_root.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(project_dir, staging_dir)
+            self._ensure_under_root(staging_dir / "runs" / f"{run_id}.json").unlink()
+            self._ensure_under_root(
+                staging_dir / "snapshots" / f"{snapshot_id}.json"
+            ).unlink(missing_ok=True)
+            self._ensure_under_root(
+                staging_dir / "decisions" / f"{decision_id}.json"
+            ).unlink(missing_ok=True)
+            self._atomic_write(staging_dir / "manifest.json", updated_manifest)
+        except (OSError, StorageWriteError) as exc:
+            shutil.rmtree(staging_dir, ignore_errors=True)
+            raise StorageWriteError(
+                "The run record could not be prepared for safe deletion."
+            ) from exc
+        try:
+            deletion_root.mkdir(parents=True, exist_ok=True)
+            project_dir.replace(tombstone)
+            staging_dir.replace(project_dir)
+        except OSError as exc:
+            raise StorageWriteError(
+                "The run record could not be published as deleted safely."
+            ) from exc
+        try:
+            shutil.rmtree(tombstone)
+        except OSError as exc:
+            raise StorageWriteError(
+                "The run is no longer active, but private deletion cleanup did not "
+                "complete."
+            ) from exc
+        finally:
+            try:
+                transaction_root.rmdir()
+            except OSError:
+                pass
+            try:
+                deletion_root.rmdir()
+            except OSError:
+                pass
         return self.read_project(project_id)
 
     def _project_dir(self, project_id: str) -> Path:
@@ -304,6 +554,24 @@ class LocalJsonStorage:
 
     def _run_path(self, project_id: str, run_id: str) -> Path:
         return self._ensure_under_root(self._runs_dir(project_id) / f"{run_id}.json")
+
+    def _snapshots_dir(self, project_id: str) -> Path:
+        return self._ensure_under_root(self._project_dir(project_id) / "snapshots")
+
+    def _snapshot_path(self, project_id: str, snapshot_id: str) -> Path:
+        snapshot_id = self._validate_storage_id(snapshot_id, "Snapshot")
+        return self._ensure_under_root(
+            self._snapshots_dir(project_id) / f"{snapshot_id}.json"
+        )
+
+    def _decisions_dir(self, project_id: str) -> Path:
+        return self._ensure_under_root(self._project_dir(project_id) / "decisions")
+
+    def _decision_path(self, project_id: str, decision_id: str) -> Path:
+        decision_id = self._validate_storage_id(decision_id, "Decision")
+        return self._ensure_under_root(
+            self._decisions_dir(project_id) / f"{decision_id}.json"
+        )
 
     def _ensure_under_root(self, path: Path) -> Path:
         resolved = path.resolve(strict=False)
@@ -323,7 +591,11 @@ class LocalJsonStorage:
             ) from exc
         return resolved
 
-    def _atomic_write(self, target: Path, record: ProjectManifest | RunRecord) -> None:
+    def _atomic_write(
+        self,
+        target: Path,
+        record: ProjectManifest | RunRecord | ResultSnapshot | DecisionRecord,
+    ) -> None:
         target = self._ensure_under_root(target)
         temp_path = self._ensure_under_root(
             target.parent / f".{target.name}.{uuid.uuid4().hex}.tmp"
@@ -433,6 +705,24 @@ class LocalJsonStorage:
                 "future storage version; update the application before reading it."
             )
         return version
+
+    def _require_private_version(
+        self,
+        payload: dict[str, Any],
+        *,
+        version_field: str,
+        current_version: int,
+        object_type: str,
+    ) -> None:
+        version = payload.get(version_field)
+        if not isinstance(version, int):
+            raise StorageValidationError(
+                f"Saved {object_type} is missing a valid private version."
+            )
+        if version != current_version:
+            raise StorageVersionError(
+                f"Saved {object_type} uses an unsupported private version."
+            )
 
     def _copy_manifest(
         self,

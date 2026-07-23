@@ -9,6 +9,10 @@ class StorageNotFoundError(StorageError):
     """Raised when a requested project or run record is missing."""
 
 
+class DecisionContinuityNotFoundError(StorageNotFoundError):
+    """Raised when a valid run has no saved decision continuity sidecars."""
+
+
 class StorageValidationError(StorageError):
     """Raised when a storage record or identifier is malformed."""
 

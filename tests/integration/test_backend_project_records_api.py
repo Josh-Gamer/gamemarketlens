@@ -566,6 +566,7 @@ def test_list_and_show_return_only_explicit_display_safe_views(
         "provider": "mock",
         "model": "deterministic-mock-v1",
         "prompt_version": "mock-competitor-summary-v1",
+        "decision_continuity_available": False,
         "input_review_metadata": {
             "competitor_input_kind": "CSV",
             "feedback_input_kind": "TXT",
@@ -681,7 +682,7 @@ def test_delete_removes_only_storage_owned_records_and_not_original_inputs(
         "operation": "project_delete",
         "project_id": "project-alpha",
         "deleted": True,
-        "deleted_scope": "storage_owned_project_metadata_and_run_records_only",
+        "deleted_scope": "storage_owned_project_run_and_decision_context_records",
     }
     assert competitor.read_text(encoding="utf-8").startswith("name,genre")
     assert feedback.read_text(encoding="utf-8") == "keep me"
@@ -1142,7 +1143,7 @@ def test_create_write_failures_leave_no_project_run_or_transaction_orphan(
     assert list(root.rglob("*.json")) == []
 
 
-def test_route_set_is_exactly_nine_approved_method_path_operations(
+def test_route_set_is_exactly_ten_approved_method_path_operations(
     tmp_path: Path,
 ) -> None:
     operations = {
@@ -1161,5 +1162,6 @@ def test_route_set_is_exactly_nine_approved_method_path_operations(
         ("GET", "/api/projects"),
         ("POST", "/api/projects"),
         ("GET", "/api/projects/{project_id}"),
+        ("GET", "/api/projects/{project_id}/runs/{run_id}/decision-context"),
         ("DELETE", "/api/projects/{project_id}"),
     }

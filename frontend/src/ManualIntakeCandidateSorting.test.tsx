@@ -294,15 +294,37 @@ describe("Manual Intake candidate sorting integration", { timeout: 30_000 }, () 
   });
 
   it("composes feedback sorting after filter and find while counts and no-results semantics stay unchanged", async () => {
-    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
-    submitFeedbackBatch(["Zulu Needle", "alpha Needle", "Beta Other"]);
-    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
-    expect(screen.getByLabelText("Feedback candidate 4 source label")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Feedback candidate 4 source label"), {
-      target: { value: "Partial source" }
+    const feedback = [
+      {
+        ...createFeedbackCandidate("feedback-1"),
+        review_state: "deferred" as const,
+        source_label: "Zulu Needle",
+        feedback: "Zulu Needle feedback text."
+      },
+      {
+        ...createFeedbackCandidate("feedback-2"),
+        source_label: "alpha Needle",
+        feedback: "alpha Needle feedback text."
+      },
+      { ...createFeedbackCandidate("feedback-3"), source_label: "Beta Other" },
+      { ...createFeedbackCandidate("feedback-4"), source_label: "Partial source" },
+      createFeedbackCandidate("feedback-5")
+    ];
+    const result = createFirstManualIntakeDraft({
+      next_competitor_sequence: 1,
+      next_feedback_sequence: 6,
+      competitors: [],
+      feedback
+    }, {
+      randomUUID: () => "123e4567-e89b-42d3-a456-426614174012",
+      now: () => "2026-07-22T00:00:00.000Z"
     });
-    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
-    chooseReviewState("Feedback candidate 1 review state", "deferred");
+    if (!result.ok) throw new Error(`Feedback composition fixture failed: ${result.code}`);
+    localStorage.setItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY, result.serialized);
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
+    await screen.findByText("Draft restored. Saved revision 1; 0 competitors and 5 feedback candidates.");
+    expect(screen.getByLabelText("Feedback candidate 4 source label")).toBeInTheDocument();
 
     chooseSort("Sort feedback candidates", "mapping_readiness");
     expect(cardNumbers("Feedback")).toEqual([1, 2, 3, 4, 5]);
@@ -374,14 +396,9 @@ describe("Manual Intake candidate sorting integration", { timeout: 30_000 }, () 
 
     fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
     expect(screen.getByLabelText("Competitor candidate 1 name")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
-      target: { value: "Zulu manual" }
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Collapse competitor candidate 1" }));
     submitCompetitorBatch(["Alpha batch"]);
     await waitFor(() => expect(screen.getByLabelText("Competitor candidate 2 name")).toHaveFocus());
     expect(cardNumbers("Competitor")).toEqual([2, 1]);
-    fireEvent.click(screen.getByRole("button", { name: "Collapse competitor candidate 2" }));
 
     const imported = competitorCsvFile(["Beta import"]);
     selectImportFile("Competitor CSV file", imported);

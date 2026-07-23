@@ -328,6 +328,7 @@ def test_backend_app_imports_and_reports_local_health(
             "project_create",
             "project_list",
             "project_show",
+            "project_decision_context_read",
             "project_delete",
         ],
     }
@@ -350,6 +351,7 @@ def test_backend_exposes_only_approved_local_mvp_paths(
         "/api/custom/run",
         "/api/projects",
         "/api/projects/{project_id}",
+        "/api/projects/{project_id}/runs/{run_id}/decision-context",
     }
 
 

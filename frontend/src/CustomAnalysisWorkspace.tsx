@@ -8,7 +8,12 @@ import {
   previewCustom,
   runCustom
 } from "./api";
-import { CompletedResultPanel, type ResultTab } from "./CompletedResultPanel";
+import {
+  CompletedResultPanel,
+  type CompletedResultPanelHandle,
+  type DecisionContinuityAvailability,
+  type ResultTab
+} from "./CompletedResultPanel";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import formStyles from "./styles/shared/form.module.css";
 import type {
@@ -33,6 +38,7 @@ const MAX_FILE_BYTES = 1024 * 1024;
 type PreviewStatus = "idle" | "locally_invalid" | "previewing" | "current" | "stale" | "failed";
 type RunStatus = "idle" | "running" | "failed";
 type SaveStatus = "idle" | "saving" | "saved" | "failed";
+type SaveMode = "metadata_only" | "decision_continuity";
 type FieldErrors = Record<string, string>;
 
 function safeFilename(file: File): string {
@@ -129,6 +135,10 @@ export function CustomAnalysisWorkspace({
   const [saveCapture, setSaveCapture] = useState<ProjectCreateRequest | null>(null);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [saveEnvelope, setSaveEnvelope] = useState<ApiEnvelope<ProjectCreateData> | null>(null);
+  const [includeDecisionContinuity, setIncludeDecisionContinuity] = useState(false);
+  const [decisionContinuityAvailability, setDecisionContinuityAvailability] =
+    useState<DecisionContinuityAvailability>({ available: false, shortlistedCount: 0 });
+  const [frozenSaveMode, setFrozenSaveMode] = useState<SaveMode | null>(null);
   const [resultTab, setResultTab] = useState<ResultTab>("review");
   const [savedReference, setSavedReference] = useState<SavedProjectContextHandoff | null>(null);
   const [manualIntakeReference, setManualIntakeReference] = useState<ManualIntakeFileHandoff | null>(null);
@@ -136,6 +146,7 @@ export function CustomAnalysisWorkspace({
   const feedbackInput = useRef<HTMLInputElement>(null);
   const savedReferenceNotice = useRef<HTMLElement>(null);
   const manualIntakeNotice = useRef<HTMLElement>(null);
+  const resultPanelRef = useRef<CompletedResultPanelHandle>(null);
   const previewController = useRef<AbortController | null>(null);
   const runController = useRef<AbortController | null>(null);
   const saveController = useRef<AbortController | null>(null);
@@ -172,6 +183,12 @@ export function CustomAnalysisWorkspace({
   useEffect(() => {
     saveStatusRef.current = saveStatus;
   }, [saveStatus]);
+
+  useEffect(() => {
+    if (!decisionContinuityAvailability.available && frozenSaveMode === null) {
+      setIncludeDecisionContinuity(false);
+    }
+  }, [decisionContinuityAvailability.available, frozenSaveMode]);
 
   useEffect(() => () => {
     previewController.current?.abort(); runController.current?.abort(); saveController.current?.abort();
@@ -260,6 +277,9 @@ export function CustomAnalysisWorkspace({
         setRunWarnings(envelope.warnings);
         setCompleted({ data: envelope.data, title: previewSuccess.snapshot.values.title.trim(), warnings: envelope.warnings });
         setSaveCapture(captureResult.request); setSaveStatus(nextSaveStatus); saveStatusRef.current = nextSaveStatus;
+        setIncludeDecisionContinuity(false);
+        setDecisionContinuityAvailability({ available: false, shortlistedCount: 0 });
+        setFrozenSaveMode(null);
         setSaveEnvelope(captureResult.error
           ? { data: null, warnings: [], errors: [captureResult.error] }
           : null);
@@ -275,16 +295,58 @@ export function CustomAnalysisWorkspace({
       if (!isAbortError(error)) setRunStatus("failed"); else setRunStatus("idle");
     }
   }
-  async function saveCompletedMetadata(): Promise<void> {
+  async function saveCompletedRecord(): Promise<void> {
     if (!saveCapture || saveStatusRef.current === "saving" || saveStatusRef.current === "saved" ||
         busy || previewStatus === "previewing") return;
+    let request = saveCapture;
+    let mode = frozenSaveMode;
+    if (mode === null) {
+      mode = includeDecisionContinuity ? "decision_continuity" : "metadata_only";
+      if (mode === "decision_continuity") {
+        const captured = resultPanelRef.current?.captureDecisionContinuity();
+        if (!captured || captured.status !== "available") {
+          const envelope: ApiEnvelope<ProjectCreateData> = {
+            data: null,
+            warnings: [],
+            errors: [{
+              category: "decision_continuity_unavailable",
+              message: "Current shortlist and decision context could not be captured safely.",
+              field: null
+            }]
+          };
+          setSaveEnvelope(envelope);
+          saveStatusRef.current = "failed";
+          setSaveStatus("failed");
+          return;
+        }
+        request = { ...saveCapture, decision_continuity_capture: captured.capture };
+      }
+      setSaveCapture(request);
+      setFrozenSaveMode(mode);
+    }
     saveController.current?.abort();
     const controller = new AbortController(); saveController.current = controller;
     const requestId = ++saveRequestId.current;
     saveStatusRef.current = "saving"; setSaveStatus("saving"); setSaveEnvelope(null);
     try {
-      const envelope = await createProjectMetadata(saveCapture, controller.signal);
+      const envelope = await createProjectMetadata(request, controller.signal);
       if (requestId !== saveRequestId.current) return;
+      const expectedRetention = mode === "decision_continuity"
+        ? "decision_context_plaintext_json"
+        : "metadata_only";
+      if (envelope.data && envelope.data.retention !== expectedRetention) {
+        setSaveEnvelope({
+          data: null,
+          warnings: [],
+          errors: [{
+            category: "invalid_backend_response",
+            message: "The backend did not confirm the frozen save mode.",
+            field: null
+          }]
+        });
+        saveStatusRef.current = "failed"; setSaveStatus("failed");
+        return;
+      }
       setSaveEnvelope(envelope);
       const nextStatus: SaveStatus = envelope.data ? "saved" : "failed";
       saveStatusRef.current = nextStatus; setSaveStatus(nextStatus);
@@ -292,6 +354,23 @@ export function CustomAnalysisWorkspace({
       if (requestId !== saveRequestId.current || isAbortError(error)) return;
       saveStatusRef.current = "failed"; setSaveStatus("failed");
     }
+  }
+
+  function cancelSave(): void {
+    if (saveStatusRef.current !== "saving") return;
+    saveController.current?.abort();
+    saveRequestId.current += 1;
+    saveStatusRef.current = "failed";
+    setSaveStatus("failed");
+    setSaveEnvelope({
+      data: null,
+      warnings: [],
+      errors: [{
+        category: "request_canceled",
+        message: "Save canceled. Retry will reuse the same capture ID and frozen payload.",
+        field: null
+      }]
+    });
   }
 
   function applySavedContext(handoff: SavedProjectContextHandoff): void {
@@ -305,6 +384,8 @@ export function CustomAnalysisWorkspace({
     setLocalErrors({}); setPreviewStatus("idle"); setPreviewSuccess(null);
     setPreviewWarnings([]); setPreviewErrors([]); setRunStatus("idle"); setRunErrors([]); setRunWarnings([]);
     setCompleted(null); setSaveCapture(null); setSaveStatus("idle"); saveStatusRef.current = "idle"; setSaveEnvelope(null);
+    setIncludeDecisionContinuity(false); setFrozenSaveMode(null);
+    setDecisionContinuityAvailability({ available: false, shortlistedCount: 0 });
     setResultTab("review"); setManualIntakeReference(null); setSavedReference(handoff);
   }
 
@@ -327,6 +408,8 @@ export function CustomAnalysisWorkspace({
     setLocalErrors({}); setPreviewStatus("idle"); setPreviewSuccess(null);
     setPreviewWarnings([]); setPreviewErrors([]); setRunStatus("idle"); setRunErrors([]); setRunWarnings([]);
     setCompleted(null); setSaveCapture(null); setSaveStatus("idle"); saveStatusRef.current = "idle"; setSaveEnvelope(null);
+    setIncludeDecisionContinuity(false); setFrozenSaveMode(null);
+    setDecisionContinuityAvailability({ available: false, shortlistedCount: 0 });
     setResultTab("review"); setSavedReference(null); setManualIntakeReference(handoff);
   }
 
@@ -349,6 +432,8 @@ export function CustomAnalysisWorkspace({
     setLocalErrors({}); setPreviewStatus("idle"); setPreviewSuccess(null);
     setPreviewWarnings([]); setPreviewErrors([]); setRunStatus("idle"); setRunErrors([]); setRunWarnings([]);
     setCompleted(null); setSaveCapture(null); setSaveStatus("idle"); saveStatusRef.current = "idle"; setSaveEnvelope(null);
+    setIncludeDecisionContinuity(false); setFrozenSaveMode(null);
+    setDecisionContinuityAvailability({ available: false, shortlistedCount: 0 });
     setResultTab("review"); setSavedReference(null); setManualIntakeReference(null);
   }
 
@@ -364,6 +449,11 @@ export function CustomAnalysisWorkspace({
       <strong>{error.category}</strong>: {error.message}
     </span>)}
   </> : undefined;
+
+  const effectiveSaveMode = frozenSaveMode ?? (
+    includeDecisionContinuity ? "decision_continuity" : "metadata_only"
+  );
+  const continuitySelected = effectiveSaveMode === "decision_continuity";
 
   return <div className="custom-workspace">
     <div className="layout">
@@ -433,28 +523,69 @@ export function CustomAnalysisWorkspace({
         {completed ? <>
           <CompletedResultPanel activeTab={resultTab} busy={busy} data={completed.data}
             errors={[]} identity={{ eyebrow: "Custom analysis", title: completed.title, markdownFilename: "custom-analysis-report.md", jsonFilename: "custom-analysis-export.json", idPrefix: "custom-result" }}
-            onTabChange={setResultTab} warnings={completed.warnings} />
+            onDecisionContinuityAvailabilityChange={setDecisionContinuityAvailability}
+            onTabChange={setResultTab} ref={resultPanelRef} warnings={completed.warnings} />
           <section aria-labelledby="save-metadata-heading" className="panel save-panel">
-            <div className="section-heading"><h2 id="save-metadata-heading">Save completed run metadata</h2>
+            <div className="section-heading"><h2 id="save-metadata-heading">Save completed analysis</h2>
               <span className={saveStatus === "saved" ? "pill ok" : saveStatus === "failed" ? "pill danger" : "pill muted"}>{saveStatus}</span>
             </div>
-            <p>This saves title/context, display-safe input labels, input-review facts, and safe run metadata only. Files and generated Markdown/JSON are not retained.</p>
-            <button className="primary-button" disabled={!saveCapture || saveStatus === "saving" || saveStatus === "saved" || busy || previewStatus === "previewing"} type="button" onClick={() => void saveCompletedMetadata()}>
-              {saveStatus === "saving" ? "Saving…" : saveStatus === "failed"
-                ? saveCapture ? "Retry metadata save" : "Metadata unavailable"
-                : saveStatus === "saved" ? "Metadata saved" : "Save metadata record"}
-            </button>
-            {saveStatus === "saving" ? <p aria-live="polite">Metadata save in progress. Editing, reset, and saved-context replacement are temporarily unavailable.</p> : null}
+            <p>{continuitySelected
+              ? "This save includes display-safe run metadata plus the current shortlisted decision context."
+              : "This saves title/context, display-safe input labels, input-review facts, and safe run metadata only."}</p>
+            <label className="save-option">
+              <input aria-describedby={continuitySelected
+                ? "decision-continuity-help decision-continuity-disclosure"
+                : "decision-continuity-help"}
+                checked={continuitySelected}
+                disabled={!decisionContinuityAvailability.available || frozenSaveMode !== null ||
+                  saveStatus === "saving" || saveStatus === "saved"}
+                onChange={(event) => setIncludeDecisionContinuity(event.target.checked)}
+                type="checkbox" />
+              Include current shortlist and decision context
+            </label>
+            <p className="boundary-note" id="decision-continuity-help">
+              {decisionContinuityAvailability.available
+                ? `${decisionContinuityAvailability.shortlistedCount} shortlisted item${decisionContinuityAvailability.shortlistedCount === 1 ? "" : "s"} available.`
+                : "Select at least one item in an available Structured Review to enable continuity capture."}
+            </p>
+            {continuitySelected ? <div className="privacy-disclosure" id="decision-continuity-disclosure">
+              <p><strong>Plaintext local retention.</strong> Saved decision context is stored as plaintext JSON under the configured local Project Records storage root. There is no application-layer encryption.</p>
+              <p>It may contain analyst notes (sensitive commercial judgment), generated analysis text, source URLs, and referenced normalized evidence. It is retained until explicit project or internal run deletion; there is no automatic TTL.</p>
+              <p>Backups or cloud-synced folders are outside application control, and secure erase is not guaranteed. Raw upload files and full report exports are not stored.</p>
+            </div> : null}
+            <div className="workflow-actions">
+              <button className="primary-button" disabled={!saveCapture || saveStatus === "saving" ||
+                saveStatus === "saved" || busy || previewStatus === "previewing" ||
+                (continuitySelected && frozenSaveMode === null && !decisionContinuityAvailability.available)}
+                type="button" onClick={() => void saveCompletedRecord()}>
+                {saveStatus === "saving" ? "Saving…" : saveStatus === "failed"
+                  ? saveCapture ? `Retry ${continuitySelected ? "decision context" : "metadata"} save`
+                    : continuitySelected ? "Decision context unavailable" : "Metadata unavailable"
+                  : saveStatus === "saved"
+                    ? continuitySelected ? "Decision context saved" : "Metadata saved"
+                    : `Save ${continuitySelected ? "decision context" : "metadata record"}`}
+              </button>
+              {saveStatus === "saving" ? <button type="button" onClick={cancelSave}>Cancel save</button> : null}
+            </div>
+            {saveStatus === "saving" ? <p aria-live="polite">{continuitySelected
+              ? "Decision-context save in progress. Editing, reset, and saved-context replacement are temporarily unavailable."
+              : "Metadata save in progress. Editing, reset, and saved-context replacement are temporarily unavailable."}</p> : null}
             {saveStatus === "saved" && saveEnvelope?.data ? <div className="save-success" role="status">
-              <p><strong>Metadata saved.</strong> Project ID: <code>{saveEnvelope.data.project.project_id}</code></p>
-              <ul><li>Files not retained.</li><li>Generated outputs not retained.</li></ul>
+              <p><strong>{saveEnvelope.data.retention === "decision_context_plaintext_json" ? "Decision context saved." : "Metadata saved."}</strong> Project ID: <code>{saveEnvelope.data.project.project_id}</code></p>
+              {saveEnvelope.data.retention === "decision_context_plaintext_json"
+                ? <ul><li>Raw files not retained.</li><li>Full Markdown/JSON exports not retained.</li></ul>
+                : <ul><li>Files not retained.</li><li>Generated outputs not retained.</li></ul>}
               <p>Refresh Project Records to inspect this record.</p>
             </div> : null}
             {saveStatus === "failed" ? <>
               <p role="alert">{saveCapture
-                ? "Metadata was not saved. The completed result and downloads remain available; retry uses the same capture."
+                ? continuitySelected
+                  ? "The decision-context save did not complete. The current result and triage remain available; retry reuses the same capture ID and frozen payload."
+                  : "Metadata was not saved. The completed result and downloads remain available; retry uses the same capture."
                 : "Metadata cannot be saved because the completed run returned inconsistent safe metadata. The completed result and downloads remain available."}</p>
-              <EnvelopeMessages errors={saveEnvelope?.errors ?? []} label="Metadata save messages" warnings={saveEnvelope?.warnings ?? []} />
+              <EnvelopeMessages errors={saveEnvelope?.errors ?? []}
+                label={continuitySelected ? "Decision-context save messages" : "Metadata save messages"}
+                warnings={saveEnvelope?.warnings ?? []} />
             </> : null}
           </section>
         </> : null}

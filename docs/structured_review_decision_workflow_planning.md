@@ -583,35 +583,33 @@ The durable track is:
 
 **Phase 5D — Analysis History / Decision Continuity**
 
-The separately approved, docs-only planning authority is
+The approved historical planning authority is
 [Phase 5D-D0 — Decision Continuity Planning](decision_continuity_planning.md).
-D0 closes the planning contract for snapshot-scoped identity, shortlisted-only
-decision-context projection, referenced evidence, backend-owned sidecars, atomic
-capture, private versions, API proposals, privacy, retention/deletion,
+D0 closed the contract for snapshot-scoped identity, shortlisted-only decision-
+context projection, referenced evidence, backend-owned sidecars, atomic capture,
+private versions, API proposals, privacy, retention/deletion,
 idempotency/conflict, and old-record compatibility.
 
-D0 does not change the B6 runtime. B6 remains current-response-only volatile
-triage owned by the mounted `CompletedResultPanel`; `family:index` remains valid
-only within that response, and successful result replacement still clears the
-triage. Project Records remains metadata-only, the API remains exactly nine
-operations, schema `3c.3` remains unchanged, and no decision context is retained.
-
-The unique future runtime proposal is **Phase 5D-D1 — Snapshot-Scoped Decision
-Continuity Capture and Read-Only Restore MVP**. D1 is proposed only, not approved,
-and not implemented; the proposed read-only tenth operation is likewise not
-approved.
+Phase 5D-D1 implements that bounded contract without changing B6 ownership. B6
+remains current-response triage owned by the mounted `CompletedResultPanel`;
+`family:index` remains valid only within that response, and successful result
+replacement still clears live triage. Only an explicit opt-in save publishes the
+current shortlist and decisions as an immutable private projection. Project
+Records exposes a non-sensitive availability signal and performs the tenth,
+run-scoped read only after an explicit Open action. Schema `3c.3` remains
+unchanged.
 
 The boundary is:
 
 ```text
 Phase 5B:
-current-response review and ephemeral decision triage
+current-response review and authoritative live decision triage
 
 Phase 5D-D0:
-approved planning contract only
+historical approved planning contract
 
 Phase 5D-D1:
-proposed durable capture and read-only restore; no runtime approval
+explicit snapshot-scoped capture and separate read-only historical inspection
 ```
 
 ## 22. Exit criteria

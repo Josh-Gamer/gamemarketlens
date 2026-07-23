@@ -57,12 +57,17 @@ The inspector performs no request, analysis, citation resolution, validation,
 credibility scoring, ranking, freshness assessment, Markdown parsing, or
 persistence.
 
-After a successful Custom run, React can save one metadata-only Project Record
-and reuse its display-safe title/context in a reset draft. It does not restore
-Files, preview, evidence, outputs, or history, and another run still requires
-fresh files and a new Preview. Project Records never retains raw inputs,
-generated snapshots, candidate state, or full paths. The separate browser draft
-may retain candidate text and notes only after its explicit privacy disclosure.
+After a successful Custom run, React can save one metadata-only Project Record or
+explicitly include the authoritative current shortlist, four-value dispositions,
+untrimmed bounded notes, generated item context, and only referenced normalized
+evidence. Project Records reveals only availability until **Open saved decision**
+requests a separate historical read-only view; it never restores live triage or
+reruns analysis. Another run still requires fresh files and a new Preview. The
+private sidecars are plaintext JSON with no application-layer encryption,
+automatic TTL, or secure-erase guarantee. Raw uploads, full report exports,
+complete datasets, unshortlisted items, candidate state, and full paths are not
+retained. The separate browser draft remains unrelated and may retain candidate
+text and notes only after its own explicit privacy disclosure.
 
 Mock remains the deterministic default. Optional OpenAI is explicitly configured
 and limited to competitor-summary generation, while the remaining analyzers stay
@@ -127,11 +132,14 @@ developer-controlled.
   File contents; the sole exception is an explicit bounded Manual Intake-only
   local import that creates non-evidence Candidate rows. Custom continues not to
   read File contents;
-- the ninth operation adds strict, idempotent metadata capture through the
-  existing persistence service, with no visible partial record;
+- the ninth operation retains strict, idempotent project capture, while the sole
+  tenth operation adds explicit run-scoped historical decision reads; optional
+  continuity capture publishes one atomic four-object bundle with no visible
+  partial record;
 - optional OpenAI is narrow, typed, structured, and competitor-summary only;
 - deterministic analyzers remain provider-independent;
-- local records are explicit-root and metadata-only;
+- local records are explicit-root; metadata-only remains compatible, and D1
+  private sidecars are shortlisted, snapshot-scoped, plaintext JSON;
 - automated tests remain offline and use fake clients or mocked fetch.
 
 ## Key product and architecture trade-offs
@@ -180,18 +188,20 @@ infrastructure remain outside scope.
   and explicit competitor CSV plus feedback TXT/CSV candidate import, exact
   field-readiness guidance, visible-only confirmed selected review actions, one
   explicit browser-local saved draft, approved-only handoff, completed-run
-  metadata save, display-safe Project Records list/show/delete, and analyst-owned
-  current-response shortlist and disposition/note triage for opportunities, risks,
-  and recommendation candidates. The triage is neither analyzer output nor
-  persisted decision state.
+  metadata or opt-in decision-continuity save, display-safe Project Records
+  list/show/delete, explicit historical decision open, and analyst-owned current-
+  response shortlist and disposition/note triage. Live triage is neither analyzer
+  output nor evidence; only explicit save projects it into private continuity.
 - **Where is File content read?** The backend reads active Custom upload contents.
   In React, only an explicit bounded Manual Intake Import action reads a selected
   File locally to create non-evidence Candidate rows. Custom does not read File
   contents; Manual Intake handoff constructs new Files from approved mappings.
-- **What persists?** Optional explicit-root metadata-only records written by
-  Streamlit/CLI or a completed React run, plus one separately consented Manual
-  Intake browser draft. The draft may contain candidate text and notes but remains
-  non-evidence; raw upload files and generated snapshots are never retained.
+- **What persists?** Streamlit/CLI remain explicit-root metadata-only. A completed
+  React run may also opt into private snapshot/decision sidecars containing only
+  shortlisted generated context, referenced normalized evidence, disposition,
+  and note. Those sidecars are plaintext JSON retained until explicit deletion.
+  The separately consented Manual Intake browser draft remains independent; raw
+  uploads and full generated report snapshots are never retained.
 - **What does OpenAI do?** Optional competitor-summary generation only.
 - **What is accepted evidence?** Normalized current-run `cmp-*` and `fb-*`
   records, not preview facts, saved metadata, source candidates, analyst notes,
@@ -233,19 +243,22 @@ not connector output, verification, ranking, or credibility scoring.
 ### What do FastAPI and React prove?
 
 The local FastAPI wrapper proves that a thin HTTP delivery layer can expose five
-analysis operations plus four metadata-only project operations without a second
-persistence implementation. The project root exists only in backend startup
-configuration, and explicit display models prevent internal storage records
-from becoming public payloads.
+analysis operations plus five bounded project operations without a second
+persistence implementation. The sole new operation is the explicit run-scoped
+read; project create remains one operation with compatible metadata-only and
+opt-in atomic continuity modes. The project root exists only in backend startup
+configuration, and explicit display models keep list/show private-content-free.
 
 React proves that a typed local UI can keep Examples, Custom Analysis, Manual
 Intake, and Project Records state separate. Manual Intake owns current-memory
-candidate forms, analyst notes, and one explicit same-origin saved draft; App
-coordinates only typed one-time handoffs, navigation, and overwrite confirmation;
-Custom owns transferred Files and all preview/run/result/save state. Project
-Records remains independent and display-safe. The product adds no candidate
-registry, multiple/named drafts, autosave, automatic restore/approval, arbitrary
-project editing, saved-file recovery, automatic rerun, generated snapshots,
+candidate forms, analyst notes, and one explicit same-origin saved draft;
+`CompletedResultPanel` owns live triage and exposes only a narrow explicit capture;
+App coordinates only typed handoffs, navigation, and overwrite confirmation;
+Custom owns Files and preview/run/result/save lifecycle; Project Records owns an
+explicit race-safe historical read and separate read-only renderer. The product
+adds no candidate registry, multiple/named drafts, autosave, arbitrary project
+editing, saved-file recovery, automatic rerun, decision edit/resave/history,
+cross-run matching, comparison, replay, full report snapshots, general run
 history, or browser-selected path.
 
 ### Are recommendation candidates or the executive snapshot business strategy?

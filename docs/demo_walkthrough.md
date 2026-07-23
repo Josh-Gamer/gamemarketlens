@@ -7,11 +7,12 @@ understand the current product. The goal is to demonstrate a bounded,
 evidence-backed game-market workflow, not to recount implementation phases.
 
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
-nine backend operations, and the four-mode React Examples, Custom Analysis,
-Manual Intake, and Project Records workspace. Project Records is metadata-only
-and requires a backend-configured explicit root; the browser never selects or
-sees that root. Mock remains the offline default, optional OpenAI is competitor-
-summary only, and public schema remains `3c.3`.
+exactly ten backend operations, and the four-mode React Examples, Custom
+Analysis, Manual Intake, and Project Records workspace. Project Records requires
+a backend-configured explicit root; list/show remain display-safe and sensitive
+D1 context is fetched only after an explicit run-scoped Open action. The browser
+never selects or sees the root. Mock remains the offline default, optional OpenAI
+is competitor-summary only, and public schema remains `3c.3`.
 
 The current Release is `v0.7 — Analyst Intake and Continuity`, represented by
 annotated tag `v0.7-intake-continuity` at fixed peeled target
@@ -76,22 +77,31 @@ Manual Intake and display-safe continuity the main product story:
     disabled Run.
 13. Complete a fresh successful Preview, run deterministic mock analysis, inspect
     the default structured Review, use its six-section index and matching Back
-    focus continuity, open and switch inline evidence detail, close back to its
-    trigger, then switch explicitly to a raw result tab.
-14. Save the completed result as one metadata-only Project Record.
-15. Open Project Records and inspect display-safe context, reference labels,
-    review facts, and run metadata.
-16. Start the saved-context handoff, cancel once to preserve current state, then
-    confirm it into a reset editable Custom draft.
-17. Show that Files, preview, result, and downloads were not restored and that
-    fresh files plus a new successful Preview remain mandatory.
-18. Close on privacy and deliberate exclusions: the one browser draft is explicit,
-    non-evidence, not encrypted/synced/expired by the app, and separate from
-    metadata-only Project Records and generated-output retention.
+    focus continuity, and inspect one exact current-run evidence record.
+14. Shortlist at least one opportunity, risk, and recommendation; set mixed
+    dispositions and preserve an empty, whitespace-only, or bounded analyst note
+    as ordinary text. Explain that `CompletedResultPanel` still owns this live
+    state and successful result replacement clears it.
+15. Leave **Include current shortlist and decision context** unchecked and save
+    one metadata-only Project Record to prove compatibility.
+16. Save a second record with the continuity option explicitly checked. Read the
+    plaintext/no-encryption, sensitive-contents, no-TTL, backup/sync, no-secure-
+    erase, and raw-file/full-report exclusions before confirming.
+17. Open Project Records. Show **Saved decision available**, confirm ordinary
+    detail has not fetched sensitive context, then choose **Open saved decision**.
+18. Inspect the separate historical read-only view: scope, family, disposition,
+    note, generated analysis/rationale/caveat, referenced evidence, trace and
+    timestamps, and the no-freshness/no-verification/no-rerun disclosure. Confirm
+    there are no edit, resave, rerun, compare, raw-tab, or download controls.
+19. Close on privacy and deliberate exclusions: D1 sidecars are plaintext backend
+    JSON retained until explicit deletion; the separate Manual Intake browser
+    draft is never reused; raw files, complete datasets, unshortlisted items, and
+    full report exports are not stored.
 
-Keep the narration practical. The core proof is the movement from explicit
-human review to backend-owned evidence creation and then to metadata-only
-continuity. Do not read every result section, test case, or milestone aloud.
+Keep the narration practical. The core proof is the movement from explicit human
+review to backend-owned evidence, authoritative live triage, opt-in atomic
+continuity, and explicit read-only historical inspection. Do not read every
+result section, test case, or milestone aloud.
 
 ### Short Example proof
 
@@ -146,7 +156,7 @@ Start the local-only FastAPI delivery wrapper:
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-The nine current backend operations are:
+The ten current backend operations are:
 
 ```text
 GET /api/health
@@ -157,6 +167,7 @@ POST /api/custom/run
 POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}
+GET /api/projects/{project_id}/runs/{run_id}/decision-context
 DELETE /api/projects/{project_id}
 ```
 
@@ -263,49 +274,55 @@ exports. In **Analyst shortlist**, show the initial `0 selected, 0 assessed, 0 n
 assessed`, select one opportunity, risk, and recommendation candidate, and verify
 the grouped count and authoritative order. Show each fresh `Not assessed`
 default, choose mixed follow-up dispositions, enter an optional note, and verify
-the `N / 500` counter and current-response-only/not-saved guidance. Demonstrate
-keyboard toggle focus, destructive Remove wording and origin-card focus return,
-then Clear all decision-discard wording and summary-focus return. Explain that
-this analyst-owned triage is not analyzer output, new recommendation generation,
-evidence acceptance, source or Manual Intake approval, validation, ranking,
-freshness, final strategy, a durable later-review queue, or persisted data.
+the `N / 500` UTF-16-unit counter. Demonstrate keyboard toggle focus,
+destructive Remove wording and origin-card focus return, then Clear all decision-
+discard wording and summary-focus return. Explain that this analyst-owned live
+triage is not analyzer output, new recommendation generation, evidence acceptance,
+source or Manual Intake approval, validation, ranking, freshness, or final
+strategy. It persists only through explicit D1 capture.
 Switch to **Markdown**, **JSON**, **Trace**, **Audit**, and **Sources**, then back
 to **Review** to show the same shortlist, dispositions, and notes survive all raw-
 tab round trips without changing those views or downloads. Current-response
-Markdown/JSON downloads
-remain available throughout.
+Markdown/JSON downloads remain available throughout.
 
-Choose **Save metadata record** after the completed run. The success notice names
-the new project ID, states that uploads and generated outputs were not retained,
-and leaves current-response downloads available. In Project Records, inspect the
-new record's display-safe context, reference labels, review facts, and safe run
-metadata.
+First leave the continuity option unchecked and choose **Save metadata record**.
+Then create an independent completed result/capture, shortlist the three families,
+check **Include current shortlist and decision context**, inspect the full
+plaintext retention disclosure, and save. Confirm that cancel/failure leaves live
+triage in place and retry remains the same frozen mode and payload. Project
+Records detail shows only availability; it must not issue the sensitive read until
+**Open saved decision** is activated.
 
-Choose **Use context in Custom Analysis**. Cancel once to prove the current draft
-is preserved; confirm the second time to show navigation into copied editable
-context with empty File controls and no restored preview, result, or downloads.
-Fresh files and a new successful Preview remain required before another Run.
+In the historical view, inspect ordinary-text notes, generated context, and the
+referenced competitor/feedback evidence. State that it is saved historical
+context, not current analysis; no freshness claim, external verification, or
+rerun occurred. Use Back and confirm focus return. There are no edit, resave,
+rerun, compare, download, raw-tab, or live-triage injection controls.
 
 Close by stating that Manual Intake filter, density, selection, target, blocker,
 dialog, batch-entry, and handoff state stays process-memory-only. Candidate
 fields, review states, notes, sequences, and draft metadata enter one browser-
 local value only through explicit Save/Replace and remain non-evidence. Approved
-for mapping controls generated-CSV inclusion only. Browser-draft recovery and
-metadata-only Project Records are separate; neither provides project load,
-durable history, automatic analysis, or generated-output restoration.
+for mapping controls generated-CSV inclusion only. The browser draft and D1
+backend sidecars are separate. Decision sidecars are plaintext JSON, have no app
+encryption, automatic TTL, or secure-erase guarantee, and may be copied by backup
+or sync outside application control. Neither surface provides project load,
+general history, automatic analysis, or full generated-output restoration.
 
 ## Optional deeper technical review
 
 Keep implementation-level evidence outside the core 5–8 minute story:
 
-- **Backend reliability:** use automated service/storage tests for exact-replay
-  idempotency, mismatched-replay conflicts, atomic publish, and no-orphan
-  behavior. Do not manufacture browser replay payloads to prove those contracts.
-- **UI state discipline:** inspect focused abort/race, stale-preview, filter,
-  density, and handoff tests rather than replaying every edge case live.
-- **Storage and privacy:** inspect the explicit-root metadata record only when a
-  reviewer asks; keep root paths, raw inputs, and generated outputs out of the
-  browser and screenshots.
+- **Backend reliability:** use automated service/storage tests for pair/four-object
+  atomic publish, exact reconciliation, replay/conflict modes, strict projection,
+  sidecar version/relationship/orphan checks, and tombstone/cascade deletion. Do
+  not manufacture browser replay payloads to prove those contracts.
+- **UI state discipline:** inspect focused save-time capture, frozen retry,
+  explicit-only read, AbortController/sequence/identity invalidation, focus, and
+  no-browser-storage tests rather than replaying every edge case live.
+- **Storage and privacy:** inspect private fixtures only when a reviewer asks;
+  keep root paths, notes, evidence text, source URLs, and private payloads out of
+  list/show responses, logs, errors, screenshots, and URLs.
 - **Repository governance:** reserve LF/EOL and Windows worktree protocol details
   plus the full Python/frontend matrix for an engineering deep dive.
 
@@ -356,11 +373,12 @@ python -m game_market_intel.cli projects show <project_id> --project-storage-roo
 python -m game_market_intel.cli projects delete <project_id> --project-storage-root .gmi-projects-demo
 ```
 
-Records are metadata-only and explicit-root. The React action can add one record
-from a successful completed run, but no surface copies inputs, retains raw
-rows/excerpts or full paths, stores generated Markdown/JSON snapshots, makes
-saved metadata analysis input, or provides CLI load/rerun, saved-file recovery,
-automatic rerun, durable history, or full project management.
+CLI records remain metadata-only and explicit-root. React can add one metadata-
+only record or explicitly include the bounded private decision projection. No
+surface copies raw upload files or full paths, stores full generated Markdown/JSON
+reports, makes saved decisions analysis input, or provides CLI load/rerun, saved-
+file recovery, automatic rerun, decision editing/history, general durable run
+history, or full project management.
 
 ## What to inspect
 
@@ -380,7 +398,7 @@ Check that:
 - `evidence_audit` is citation coverage, not scoring;
 - `source_register` is supplied source-metadata grouping, not credibility
   ranking, URL validation, or freshness assessment;
-- current downloads do not imply generated snapshot retention;
+- current downloads do not imply full generated report snapshot retention;
 - mock is default and optional OpenAI remains competitor-summary only.
 
 The executive snapshot and recommendation candidates surface bounded supported
@@ -396,12 +414,13 @@ source scoring system, input quality/readiness scoring system, market-sizing
 model, GTM generator, localization advisor, or representative research study.
 
 Do not imply a durable candidate registry, multiple or named drafts, autosave,
-automatic restore/approval, arbitrary React project editing, saved-file recovery,
-automatic rerun, durable run history, draft history/migration/export, generated
-snapshot retention, copied raw upload files, or backend/API behavior beyond the
-nine current operations.
-The context handoff remains display-safe; Custom retains fresh-file preview/run
-and unchanged C10A/C10A.1 multipart contracts.
+arbitrary React project editing, saved-file recovery, automatic rerun, general
+run history, decision edit/resave/history, cross-run identity/inheritance,
+comparison, replay, analyst decision export, draft history/migration/export, full
+generated report retention, copied raw upload files, application-layer
+encryption, secure erase, or backend/API behavior beyond the ten current
+operations. The context handoff remains display-safe; Custom retains fresh-file
+preview/run and unchanged C10A/C10A.1 multipart contracts.
 
 Do not imply automatic analysis from saved metadata. Streamlit and React
 saved-context flows require fresh competitor and feedback uploads; CLI has no

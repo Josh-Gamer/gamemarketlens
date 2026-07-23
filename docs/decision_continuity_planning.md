@@ -2,22 +2,25 @@
 
 ## 1. Purpose, status, and authority
 
-Phase 5D-D0 is the approved planning contract for decision continuity. It is a
-`docs-only`, `planning-only` delivery with no runtime implementation and no
+Phase 5D-D0 is the approved historical planning contract for decision continuity.
+It was a `docs-only`, `planning-only` delivery and did not itself change runtime,
 persistence, API, public-schema, report, export, provider, analyzer, evidence,
-privacy, or retention behavior change.
+privacy, or retention behavior.
 
-The current runtime remains the Phase 5B-B6 current-response-only volatile
-triage described in
-[Structured Review decision workflow planning](structured_review_decision_workflow_planning.md).
-The local FastAPI wrapper still exposes exactly nine method/path operations,
-Project Records remains metadata-only, public JSON remains schema `3c.3`, raw
-inputs remain unretained, and no generated decision-context projection exists.
+Phase 5D-D1 now implements the bounded contract selected here. The Phase 5B-B6
+current-response triage described in
+[Structured Review decision workflow planning](structured_review_decision_workflow_planning.md)
+remains authoritative while mounted; an explicit opt-in save can additionally
+publish a private snapshot-scoped decision projection for later read-only review.
+The local FastAPI wrapper exposes exactly ten method/path operations, Project
+Records reveals only a non-sensitive availability flag until an explicit read,
+public JSON remains schema `3c.3`, and raw inputs and full report exports remain
+unretained.
 
 **Phase 5D-D1 — Snapshot-Scoped Decision Continuity Capture and Read-Only
-Restore MVP** is proposed only, not approved, and not implemented. This document
-does not grant implementation approval for D1 or for a tenth API operation.
-Historical planning never grants current runtime approval.
+Restore MVP** is the implemented runtime delivery of this contract. This D0
+document remains the canonical planning authority; historical planning alone
+never grants approval for later expansion beyond D1.
 
 ## 2. Primary user problem
 
@@ -26,12 +29,11 @@ Historical planning never grants current runtime approval.
 > historical decision context from Project Records without rerunning analysis or
 > retaining the raw uploaded files.
 
-The shortlist, disposition, and analyst notes are high-value analyst work. Today
-they exist only in the mounted completed response. Refresh, remount, browser-tab
-close, successful result replacement, and confirmed context handoff discard
-that work. Project Records can retain low-sensitivity metadata, but it cannot
-retain analyst decision context. This is a workflow-continuity problem, not only
-portfolio polish.
+The shortlist, disposition, and analyst notes are high-value analyst work. Before
+D1 they existed only in the mounted completed response: refresh, remount,
+browser-tab close, successful result replacement, and confirmed context handoff
+discarded that work. D1 addresses that workflow-continuity problem through an
+explicit private capture while leaving the live B6 owner and lifecycle intact.
 
 ## 3. Durable entity model
 
@@ -561,14 +563,15 @@ Restored state is not injected into the live `CompletedResultPanel`. The view
 does not edit, resave, inherit into a new run, expose raw tabs, offer Markdown or
 JSON download, or rerun/replay analysis.
 
-## 16. Unique future runtime proposal and acceptance
+## 16. Implemented D1 runtime slice and acceptance
 
-The only future runtime proposal produced by D0 is:
+D0 produced one bounded runtime proposal, now delivered as:
 
 **Phase 5D-D1 — Snapshot-Scoped Decision Continuity Capture and Read-Only
 Restore MVP**
 
-Status: **proposed only; not approved; not implemented**.
+Status: **implemented as the bounded runtime contract; no later expansion is
+implied**.
 
 Primary user story:
 
@@ -578,7 +581,7 @@ Primary user story:
 > notes, generated item detail, and referenced evidence without rerunning
 > analysis or retaining the raw upload files.
 
-### Proposed D1 in scope
+### D1 delivered scope
 
 - private snapshot/decision version `1` models;
 - shortlisted-item projection;

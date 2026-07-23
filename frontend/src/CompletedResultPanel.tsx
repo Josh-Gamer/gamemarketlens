@@ -1,5 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent
+} from "react";
 import { EnvelopeMessages } from "./EnvelopeMessages";
+import {
+  captureDecisionContinuity,
+  type DecisionContinuityCaptureResult
+} from "./decisionContinuity";
 import {
   clearResultDecisionTriage,
   createEmptyResultDecisionTriageState,
@@ -22,6 +35,25 @@ const TABS: Array<{ id: ResultTab; label: string }> = [
 ];
 export interface CompletedResultIdentity {
   eyebrow: string; title: string; markdownFilename: string; jsonFilename: string; idPrefix: string;
+}
+export interface DecisionContinuityAvailability {
+  available: boolean;
+  shortlistedCount: number;
+}
+export interface CompletedResultPanelHandle {
+  captureDecisionContinuity: () => DecisionContinuityCaptureResult;
+}
+interface CompletedResultPanelProps {
+  data: CompletedRunData;
+  identity: CompletedResultIdentity;
+  warnings: ApiWarning[];
+  errors: ApiError[];
+  activeTab: ResultTab;
+  onTabChange: (tab: ResultTab) => void;
+  busy?: boolean;
+  onDecisionContinuityAvailabilityChange?: (
+    availability: DecisionContinuityAvailability
+  ) => void;
 }
 const formatJson = (value: unknown) => JSON.stringify(value, null, 2);
 export function downloadText(filename: string, contents: string, mimeType: string): void {
@@ -109,14 +141,24 @@ function ResultTabs({
       id={`${idPrefix}-panel`} role="tabpanel" tabIndex={0}>{content}</div>
   </section>;
 }
-export function CompletedResultPanel({ data, identity, warnings, errors, activeTab, onTabChange, busy = false }: {
-  data: CompletedRunData; identity: CompletedResultIdentity; warnings: ApiWarning[]; errors: ApiError[];
-  activeTab: ResultTab; onTabChange: (tab: ResultTab) => void; busy?: boolean;
-}) {
+export const CompletedResultPanel = forwardRef<
+  CompletedResultPanelHandle,
+  CompletedResultPanelProps
+>(function CompletedResultPanel({
+  data,
+  identity,
+  warnings,
+  errors,
+  activeTab,
+  onTabChange,
+  busy = false,
+  onDecisionContinuityAvailabilityChange
+}, ref) {
   const previousData = useRef(data);
   const [decisionTriageState, setDecisionTriageState] = useState<ResultDecisionTriageState>(
     createEmptyResultDecisionTriageState
   );
+  const [reviewAvailableFor, setReviewAvailableFor] = useState<CompletedRunData | null>(null);
   const onShortlistToggle = useCallback((key: ResultShortlistKey, selected: boolean) => {
     setDecisionTriageState((current) => setResultDecisionTriageSelection(current, key, selected));
   }, []);
@@ -138,14 +180,32 @@ export function CompletedResultPanel({ data, identity, warnings, errors, activeT
     return true;
   }, []);
   const onReviewAvailabilityChange = useCallback((available: boolean) => {
+    setReviewAvailableFor(available ? data : null);
     if (!available) setDecisionTriageState((current) => clearResultDecisionTriage(current));
-  }, []);
+  }, [data]);
 
   useEffect(() => {
     if (previousData.current === data) return;
     previousData.current = data;
     setDecisionTriageState((current) => clearResultDecisionTriage(current));
   }, [data]);
+
+  const shortlistedCount = decisionTriageState.shortlistSelection.size;
+  useEffect(() => {
+    onDecisionContinuityAvailabilityChange?.({
+      available: previousData.current === data && reviewAvailableFor === data && shortlistedCount > 0,
+      shortlistedCount
+    });
+  }, [data, onDecisionContinuityAvailabilityChange, reviewAvailableFor, shortlistedCount]);
+
+  useImperativeHandle(ref, () => ({
+    captureDecisionContinuity: () => {
+      if (previousData.current !== data || reviewAvailableFor !== data) {
+        return { status: "unavailable" };
+      }
+      return captureDecisionContinuity(data.json_export, decisionTriageState);
+    }
+  }), [data, decisionTriageState, reviewAvailableFor]);
 
   const presentedDecisionTriageState = previousData.current === data
     ? decisionTriageState
@@ -177,4 +237,4 @@ export function CompletedResultPanel({ data, identity, warnings, errors, activeT
       onTabChange={onTabChange}
     />
   </section>;
-}
+});

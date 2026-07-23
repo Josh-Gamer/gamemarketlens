@@ -22,6 +22,7 @@ from starlette.responses import Response
 from game_market_intel.api.project_records import (
     ProjectCreateRequest,
     create_project_data,
+    decision_context_data,
     delete_project_data,
     list_projects_data,
     show_project_data,
@@ -49,6 +50,7 @@ from game_market_intel.services.projects import (
     ProjectPersistenceService,
 )
 from game_market_intel.storage import (
+    DecisionContinuityNotFoundError,
     StorageNotFoundError,
     StorageValidationError,
     StorageVersionError,
@@ -499,12 +501,15 @@ def _project_record_error_response(
     action: Literal["read", "create", "delete"] = "read",
     field: str | None = None,
 ) -> JSONResponse:
-    if isinstance(error, StorageNotFoundError):
+    if isinstance(error, DecisionContinuityNotFoundError):
+        message = "No saved decision context is available for this run."
+        status_code = 404
+    elif isinstance(error, StorageNotFoundError):
         message = "The requested project record was not found."
         status_code = 404
     elif isinstance(error, StorageWriteError):
         message = (
-            "The project metadata could not be saved safely."
+            "The project record could not be saved safely."
             if action == "create"
             else "The project record could not be deleted safely."
         )
@@ -539,7 +544,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             return _json_response(
                 _error(
                     "project_record",
-                    "The project metadata request could not be validated.",
+                    "The project capture request could not be validated.",
                 ),
                 status_code=422,
             )
@@ -611,6 +616,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
                     "project_create",
                     "project_list",
                     "project_show",
+                    "project_decision_context_read",
                     "project_delete",
                 ],
             }
@@ -636,10 +642,18 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         except _ApiRequestError as exc:
             return _api_request_error_response(exc)
         except ProjectCaptureConflictError:
+            conflict_message = (
+                "The capture ID conflicts with different project metadata."
+                if request.decision_continuity_capture is None
+                else (
+                    "The capture ID conflicts with a different completed-project "
+                    "capture."
+                )
+            )
             return _json_response(
                 _error(
                     "project_record",
-                    "The capture ID conflicts with different project metadata.",
+                    conflict_message,
                     field="capture_id",
                 ),
                 status_code=409,
@@ -650,6 +664,17 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             StorageVersionError,
             StorageWriteError,
         ) as exc:
+            if (
+                isinstance(exc, StorageWriteError)
+                and request.decision_continuity_capture is None
+            ):
+                return _json_response(
+                    _error(
+                        "project_record",
+                        "The project metadata could not be saved safely.",
+                    ),
+                    status_code=500,
+                )
             return _project_record_error_response(exc, action="create")
 
     @backend.get("/api/projects", response_model=ApiEnvelope)
@@ -681,6 +706,33 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             StorageWriteError,
         ) as exc:
             return _project_record_error_response(exc, field="project_id")
+
+    @backend.get(
+        "/api/projects/{project_id}/runs/{run_id}/decision-context",
+        response_model=ApiEnvelope,
+    )
+    def show_decision_context(project_id: str, run_id: str) -> JSONResponse:
+        try:
+            service = _configured_project_service(runtime_settings)
+            response = _json_response(
+                _success(decision_context_data(service, project_id, run_id)),
+                status_code=200,
+            )
+            response.headers["Cache-Control"] = "no-store"
+            return response
+        except _ApiRequestError as exc:
+            response = _api_request_error_response(exc)
+            response.headers["Cache-Control"] = "no-store"
+            return response
+        except (
+            StorageNotFoundError,
+            StorageValidationError,
+            StorageVersionError,
+            StorageWriteError,
+        ) as exc:
+            response = _project_record_error_response(exc)
+            response.headers["Cache-Control"] = "no-store"
+            return response
 
     @backend.delete("/api/projects/{project_id}", response_model=ApiEnvelope)
     def delete_project(project_id: str) -> JSONResponse | ApiEnvelope:

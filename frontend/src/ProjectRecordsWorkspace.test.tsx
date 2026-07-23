@@ -2,7 +2,12 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ProjectRecordsWorkspace } from "./ProjectRecordsWorkspace";
-import type { ApiEnvelope, ProjectListData, ProjectShowData } from "./types";
+import type {
+  ApiEnvelope,
+  ProjectDecisionContextData,
+  ProjectListData,
+  ProjectShowData
+} from "./types";
 
 function response(payload: unknown, status = 200): Response {
   return new Response(JSON.stringify(payload), { headers: { "Content-Type": "application/json" }, status });
@@ -30,6 +35,7 @@ function showData(projectId = "project-alpha", title = "Project Alpha", withRevi
       runs: [{
         run_id: `run-${projectId}`, created_at: "2026-07-12T10:00:00Z", provider_mode: "offline", public_json_schema_version: "3c.3",
         provider: "mock", model: "deterministic-mock-v1", prompt_version: "mock-competitor-summary-v1",
+        decision_continuity_available: false,
         input_review_metadata: withReview ? {
           competitor_input_kind: "CSV", feedback_input_kind: "TXT", competitor_record_count: 2, feedback_record_count: 4,
           required_competitor_columns_present: ["name"], required_competitor_columns_missing: [], competitor_source_type_status: "not_supplied",
@@ -38,6 +44,114 @@ function showData(projectId = "project-alpha", title = "Project Alpha", withRevi
           supplied_project_context_fields: ["Target market"], missing_project_context_fields: ["Genre"]
         } : null
       }]
+    }
+  };
+}
+
+function decisionData(
+  projectId = "project-alpha",
+  title = "Project Alpha",
+  runId = `run-${projectId}`
+): ProjectDecisionContextData {
+  const trace = {
+    generated_at: "2026-07-12T10:00:00Z",
+    provider: "mock" as const,
+    model: "deterministic-mock-v1",
+    prompt_version: "mock-competitor-summary-v1",
+    feedback_analyzer_version: "deterministic-keyword-rules-v1",
+    opportunity_risk_analyzer_version: "deterministic-opportunity-risk-rules-v1",
+    recommendation_candidate_analyzer_version: "deterministic-recommendation-candidate-rules-v1",
+    executive_snapshot_analyzer_version: "deterministic-executive-snapshot-v1"
+  };
+  const run = {
+    ...showData(projectId, title).project.runs[0],
+    run_id: runId,
+    decision_continuity_available: true
+  };
+  return {
+    operation: "project_run_decision_context",
+    project: { project_id: projectId, title },
+    run,
+    snapshot: {
+      snapshot_version: 1,
+      snapshot_id: `snapshot-${projectId}`,
+      project_id: projectId,
+      run_id: runId,
+      projection_kind: "decision_context_v1",
+      captured_at: "2026-07-12T10:05:00Z",
+      analysis_generated_at: "2026-07-12T10:00:00Z",
+      source_public_json_schema_version: "3c.3",
+      safe_analysis_trace: trace,
+      scope_summary: {
+        project_name: title,
+        target_market: "North America",
+        platforms: ["PC"],
+        genre: "Action",
+        audience: "Core players",
+        business_question: "What should be reviewed?",
+        competitor_count: 1,
+        feedback_count: 1,
+        game_source_label: "Supplied brief"
+      },
+      opportunities: [{
+        item_key: "opportunity:0",
+        family: "opportunity",
+        original_index: 0,
+        title: "Duplicate historical title",
+        analysis: "Historical generated analysis sentinel",
+        evidence_ids: ["cmp-111111111111", "fb-222222222222"]
+      }],
+      risks: [],
+      recommendations: [{
+        item_key: "recommendation:0",
+        family: "recommendation",
+        original_index: 0,
+        title: "Duplicate historical title",
+        recommendation_type: "research_followup_candidate",
+        rationale: "Historical rationale",
+        caveat: "Historical caveat",
+        supporting_evidence_ids: ["fb-222222222222"],
+        derived_from: ["Generated context only"]
+      }],
+      competitor_evidence: [{
+        evidence_id: "cmp-111111111111",
+        name: "Historical competitor",
+        genre: "Action",
+        platforms: ["PC"],
+        positioning: "Fast runs",
+        differentiators: ["Variety"],
+        source_label: "Competitor CSV",
+        source_url: "https://example.invalid/competitor",
+        source_type: "store page"
+      }],
+      feedback_evidence: [{
+        evidence_id: "fb-222222222222",
+        text: "Historical feedback evidence sentinel",
+        source_label: "Feedback TXT",
+        source_url: null,
+        source_type: null
+      }]
+    },
+    decision: {
+      decision_version: 1,
+      decision_id: `decision-${projectId}`,
+      snapshot_id: `snapshot-${projectId}`,
+      revision: 1,
+      items: [
+        { item_key: "opportunity:0", disposition: "advance", note: "  Historical note sentinel\n" },
+        { item_key: "recommendation:0", disposition: "not_assessed", note: "" }
+      ]
+    },
+    retention: {
+      storage_format: "plaintext_json",
+      application_layer_encryption: false,
+      sensitive_contents: ["analyst_notes", "referenced_normalized_evidence"],
+      retained_until: "explicit_project_or_internal_run_deletion",
+      automatic_ttl: false,
+      backup_or_cloud_sync_outside_application_control: true,
+      secure_erase_guaranteed: false,
+      raw_upload_files_stored: false,
+      full_report_exports_stored: false
     }
   };
 }
@@ -178,19 +292,27 @@ describe("Project Records workspace", () => {
       }
       if (path.endsWith("project-alpha") && init?.method === "DELETE") return Promise.resolve(response(envelope({
         operation: "project_delete", project_id: "project-alpha", deleted: true,
-        deleted_scope: "storage_owned_project_metadata_and_run_records_only"
+        deleted_scope: "storage_owned_project_run_and_decision_context_records"
       })));
-      return Promise.resolve(response(envelope(showData())));
+      if (path.endsWith("/decision-context")) {
+        return Promise.resolve(response(envelope(decisionData())));
+      }
+      const detail = showData();
+      detail.project.runs[0].decision_continuity_available = true;
+      return Promise.resolve(response(envelope(detail)));
     }));
     render(<ProjectRecordsWorkspace />);
     fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
-    const deleteButton = await screen.findByRole("button", { name: "Delete project metadata" });
+    fireEvent.click(await screen.findByRole("button", { name: /Open saved decision/ }));
+    expect(await screen.findByText("Historical feedback evidence sentinel")).toBeInTheDocument();
+    const deleteButton = await screen.findByRole("button", { name: "Delete project record" });
     expect(deleteButton).toBeDisabled();
     fireEvent.click(screen.getByRole("checkbox", { name: /Confirm deletion/ }));
     expect(deleteButton).toBeEnabled();
     fireEvent.click(deleteButton);
     expect(await screen.findByText("No saved project metadata records were found.")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Project Alpha" })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Project Records" })).toHaveFocus());
   });
 
   it("keeps the selected project visible after a failed delete", async () => {
@@ -206,8 +328,179 @@ describe("Project Records workspace", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
     await screen.findByRole("heading", { name: "Project Alpha" });
     fireEvent.click(screen.getByRole("checkbox", { name: /Confirm deletion/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Delete project metadata" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete project record" }));
     expect(await screen.findByText("The project record could not be deleted safely.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Project Alpha" })).toBeInTheDocument();
+  });
+
+  it("reads sensitive context only after explicit open and renders a separate read-only view", async () => {
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const path = String(input);
+      if (path === "/api/projects") return Promise.resolve(response(envelope(projects)));
+      if (path === "/api/projects/project-alpha") {
+        const detail = showData();
+        detail.project.runs[0].decision_continuity_available = true;
+        return Promise.resolve(response(envelope(detail)));
+      }
+      if (path.endsWith("/decision-context")) {
+        return Promise.resolve(response(envelope(decisionData())));
+      }
+      return Promise.resolve(response({ data: null, warnings: [], errors: [] }, 404));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ProjectRecordsWorkspace />);
+    fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
+    const open = await screen.findByRole("button", {
+      name: "Open saved decision for run run-project-alpha"
+    });
+    expect(screen.getByText("Saved decision available")).toBeInTheDocument();
+    expect(screen.queryByText("Historical feedback evidence sentinel")).not.toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([path]) => String(path).endsWith("/decision-context")))
+      .toBe(false);
+
+    fireEvent.click(open);
+    expect(await screen.findByText("Historical feedback evidence sentinel")).toBeInTheDocument();
+    expect(screen.getByText(/historical saved context, not current analysis/i)).toBeInTheDocument();
+    expect(screen.getByText("Historical generated analysis sentinel")).toBeInTheDocument();
+    expect(screen.getByText("Historical rationale")).toBeInTheDocument();
+    expect(screen.getByText(/Historical note sentinel/)).toBeInTheDocument();
+    expect(screen.getByText(/No rerun occurred/)).toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /download|rerun|resave/i })).not.toBeInTheDocument();
+    expect(fetchMock.mock.calls.filter(([path]) => String(path).endsWith("/decision-context")))
+      .toHaveLength(1);
+    expect(fetchMock.mock.calls.some(([path]) => /preview|custom\/run|examples\/.+\/run/.test(String(path))))
+      .toBe(false);
+
+    const historicalHeading = screen.getAllByRole("heading", { name: "Project Alpha" }).at(-1);
+    await waitFor(() => expect(historicalHeading).toHaveFocus());
+    fireEvent.click(screen.getByRole("button", { name: "Back to project record" }));
+    await waitFor(() => expect(open).toHaveFocus());
+    expect(screen.queryByText("Historical feedback evidence sentinel")).not.toBeInTheDocument();
+  });
+
+  it("keeps ordinary metadata usable after a safe decision read failure", async () => {
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
+      const path = String(input);
+      if (path === "/api/projects") return Promise.resolve(response(envelope(projects)));
+      if (path === "/api/projects/project-alpha") {
+        const detail = showData();
+        detail.project.runs[0].decision_continuity_available = true;
+        return Promise.resolve(response(envelope(detail)));
+      }
+      return Promise.resolve(response({
+        data: null,
+        warnings: [],
+        errors: [{ category: "project_record", message: "The requested project record is invalid or unsupported.", field: null }]
+      }, 422));
+    }));
+    render(<ProjectRecordsWorkspace />);
+    fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Open saved decision/ }));
+    expect(await screen.findByText("The requested project record is invalid or unsupported.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Project Alpha" })).toBeInTheDocument();
+    expect(screen.getByText("North America")).toBeInTheDocument();
+    expect(screen.queryByText("Historical feedback evidence sentinel")).not.toBeInTheDocument();
+  });
+
+  it("aborts a pending run read and ignores its late response when another run opens", async () => {
+    const lateFirstRun = deferred<Response>();
+    let firstRunSignal: AbortSignal | null = null;
+    const secondRun = decisionData("project-alpha", "Project Alpha", "run-alpha-second");
+    secondRun.snapshot.opportunities[0].analysis = "Second run historical analysis";
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const path = String(input);
+      if (path === "/api/projects") return Promise.resolve(response(envelope(projects)));
+      if (path === "/api/projects/project-alpha") {
+        const detail = showData();
+        detail.project.runs[0].decision_continuity_available = true;
+        detail.project.runs.push({
+          ...detail.project.runs[0],
+          run_id: "run-alpha-second",
+          decision_continuity_available: true
+        });
+        return Promise.resolve(response(envelope(detail)));
+      }
+      if (path.endsWith("/run-project-alpha/decision-context")) {
+        firstRunSignal = init?.signal as AbortSignal;
+        return lateFirstRun.promise;
+      }
+      if (path.endsWith("/run-alpha-second/decision-context")) {
+        return Promise.resolve(response(envelope(secondRun)));
+      }
+      return Promise.resolve(response({ data: null, warnings: [], errors: [] }, 404));
+    }));
+    render(<ProjectRecordsWorkspace />);
+    fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
+    fireEvent.click(await screen.findByRole("button", {
+      name: "Open saved decision for run run-project-alpha"
+    }));
+    await waitFor(() => expect(firstRunSignal).not.toBeNull());
+    const secondOpen = screen.getByRole("button", {
+      name: "Open saved decision for run run-alpha-second"
+    });
+    expect(secondOpen).toBeEnabled();
+    fireEvent.click(secondOpen);
+    expect(firstRunSignal!.aborted).toBe(true);
+    expect(await screen.findByText("Second run historical analysis")).toBeInTheDocument();
+    const firstRun = decisionData();
+    firstRun.snapshot.opportunities[0].analysis = "Late first run analysis";
+    lateFirstRun.resolve(response(envelope(firstRun)));
+    await waitFor(() => expect(screen.queryByText("Late first run analysis"))
+      .not.toBeInTheDocument());
+  });
+
+  it("aborts a pending decision read on unmount", async () => {
+    let decisionSignal: AbortSignal | null = null;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const path = String(input);
+      if (path === "/api/projects") return Promise.resolve(response(envelope(projects)));
+      if (path === "/api/projects/project-alpha") {
+        const detail = showData();
+        detail.project.runs[0].decision_continuity_available = true;
+        return Promise.resolve(response(envelope(detail)));
+      }
+      decisionSignal = init?.signal as AbortSignal;
+      return new Promise<Response>(() => undefined);
+    }));
+    const view = render(<ProjectRecordsWorkspace />);
+    fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Open saved decision/ }));
+    await waitFor(() => expect(decisionSignal).not.toBeNull());
+    view.unmount();
+    expect(decisionSignal!.aborted).toBe(true);
+  });
+
+  it("invalidates an aborted late decision response when the project changes", async () => {
+    const lateDecision = deferred<Response>();
+    let decisionSignal: AbortSignal | null = null;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const path = String(input);
+      if (path === "/api/projects") return Promise.resolve(response(envelope(projects)));
+      if (path === "/api/projects/project-alpha") {
+        const detail = showData();
+        detail.project.runs[0].decision_continuity_available = true;
+        return Promise.resolve(response(envelope(detail)));
+      }
+      if (path === "/api/projects/project-beta") {
+        return Promise.resolve(response(envelope(showData("project-beta", "Project Beta"))));
+      }
+      if (path.endsWith("/decision-context")) {
+        decisionSignal = init?.signal as AbortSignal;
+        return lateDecision.promise;
+      }
+      return Promise.resolve(response({ data: null, warnings: [], errors: [] }, 404));
+    }));
+    render(<ProjectRecordsWorkspace />);
+    fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Open saved decision/ }));
+    await waitFor(() => expect(decisionSignal).not.toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: /Project Beta/ }));
+    expect(decisionSignal!.aborted).toBe(true);
+    expect(await screen.findByRole("heading", { name: "Project Beta" })).toBeInTheDocument();
+    lateDecision.resolve(response(envelope(decisionData())));
+    await waitFor(() => expect(screen.queryByText("Historical feedback evidence sentinel"))
+      .not.toBeInTheDocument());
   });
 });

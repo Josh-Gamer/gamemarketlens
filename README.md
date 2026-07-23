@@ -16,11 +16,16 @@ analysis path. Mapping approval controls CSV inclusion only; backend normalizati
 still owns evidence creation.
 
 After a successful Custom run, the same local workspace can save one new
-metadata-only Project Record and reuse its display-safe title/context in a reset
-draft. Fresh files and a new successful Preview remain mandatory. Raw uploads,
-copied inputs, full local paths, generated outputs, and durable run history are
-not retained. The separate Manual Intake browser draft retains candidate fields,
-review states, and analyst notes only after explicit page-session consent.
+metadata-only Project Record or explicitly include the current shortlist,
+dispositions, analyst notes, generated item context, and only their referenced
+normalized evidence. Project Records fetches that sensitive plaintext JSON only
+after **Open saved decision** and renders it as historical, read-only context;
+there is no rerun, edit, or live-triage restore. Fresh files and a new successful
+Preview remain mandatory for new analysis. Raw uploads, copied inputs, full local
+paths, full report exports, and durable general run history are not retained. The
+separate Manual Intake browser draft retains candidate fields, review states, and
+analyst notes only after explicit page-session consent and is never reused for
+decision continuity.
 
 The runtime is offline-default. It normalizes supplied records into stable
 evidence IDs, derives deterministic analysis signals, validates citations, and
@@ -28,7 +33,7 @@ returns inspectable Markdown and JSON through thin delivery layers over shared
 Python services. Streamlit is the stable credential-free demo and reference
 analysis surface; the four-mode React workspace is the broader current analyst
 workspace and the primary product-evolution surface. CLI remains the
-headless shared-service proof. FastAPI remains a local nine-operation delivery
+headless shared-service proof. FastAPI remains a local ten-operation delivery
 wrapper. The implementation stays a modular monolith rather than introducing
 separate analysis logic or evidence semantics.
 
@@ -93,7 +98,7 @@ CLI project load/rerun is not implemented. Saved metadata never becomes
 accepted evidence or automatic analysis input.
 
 **Local FastAPI** is a delivery wrapper, not a separate backend analysis
-platform. It exposes nine current backend operations:
+platform. It exposes exactly ten current backend operations:
 
 ```text
 GET /api/health
@@ -104,6 +109,7 @@ POST /api/custom/run
 POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}
+GET /api/projects/{project_id}/runs/{run_id}/decision-context
 DELETE /api/projects/{project_id}
 ```
 
@@ -111,13 +117,16 @@ The wrapper reuses the example registry, custom preview/ingestion helpers,
 shared analysis service, and `ProjectPersistenceService`. Responses use the
 existing safe `data` / `warnings` / `errors` envelope. Project operations are
 disabled unless the backend starts with an explicit `GMI_PROJECT_STORAGE_ROOT`;
-the browser neither selects nor receives that root.
+the browser neither selects nor receives that root. The decision-context read is
+explicit, run-scoped, read-only, and returned with `Cache-Control: no-store`.
 
 C10A/C10A.1 multipart fields, bounded upload handling, and valid Example/Custom
-success contracts remain unchanged. The project surface now adds one strict
-metadata-only create operation to the display-safe list/show/delete views. It
-adds no history endpoint, generated snapshot retention, raw-input retention,
-auth, deployment behavior, or production API guarantee.
+success contracts remain unchanged. `POST /api/projects` remains metadata-only
+when its optional continuity object is absent; when present, the backend projects
+the validated schema `3c.3` export and current triage into one atomic private
+manifest/run/snapshot/decision bundle. There is no history list, edit, resave,
+replay, comparison, raw-input retention, full report snapshot, auth, deployment
+behavior, or production API guarantee.
 
 **React** is the current four-mode Examples, Custom Analysis, Manual Intake,
 and Project Records workspace, and the primary product-evolution surface for
@@ -162,15 +171,21 @@ current React workspace supports:
   validation, credibility, ranking, or freshness;
 - a current-response-only **Analyst shortlist** explicitly selects opportunities,
   risks, and recommendation candidates for analyst follow-up, then records one of
-  four analyst-owned dispositions and an optional 500-character rationale with
-  assessed/not-assessed counts, atomic discard controls, and no persistence or
-  export;
-- an explicit completed-run action that saves one new metadata-only record;
-- Project Records refresh, empty/root-error states, metadata-only list/show;
+  four analyst-owned dispositions and an optional note capped at 500 UTF-16 code
+  units (matching JavaScript string length), with assessed/not-assessed counts
+  and atomic discard controls;
+- an explicit completed-run save that defaults to metadata-only and can opt into
+  one immutable snapshot-scoped decision projection without moving live triage
+  ownership out of `CompletedResultPanel`;
+- Project Records refresh, empty/root-error states, display-safe list/show, and a
+  per-run non-sensitive continuity availability flag;
+- an explicit **Open saved decision** request and separate historical read-only
+  renderer for shortlisted item context, decisions, notes, and referenced evidence;
 - display-safe context, reference labels, run metadata, and C5 review metadata;
-- an explicit saved-context handoff into a new editable Custom draft;
+- an explicit saved-context handoff into a new editable Custom draft that never
+  injects historical decisions into live triage;
 - accessible overwrite confirmation plus complete file/preview/result reset;
-- explicit confirmed deletion of storage-owned project/run metadata;
+- explicit confirmed tombstone deletion of the storage-owned project directory;
 - safe warnings/errors plus cancellation and race-safe state handling.
 
 Phase 5A-A1 is a foundation, not a full redesign. Phase 5A-A2 uses its shared
@@ -287,9 +302,10 @@ does not satisfy a rule; the system does not fabricate a result to fill a
 section.
 
 Downloads are current-response-only Markdown/JSON downloads. Streamlit, CLI,
-FastAPI, and React do not retain generated report snapshots. Optional local
-project records are a separate metadata-only continuity surface and do not
-change public exports.
+FastAPI, and React do not retain full generated report snapshots. Optional D1
+continuity stores only shortlisted generated item context and its referenced
+normalized evidence in a private projection; it never changes public exports or
+becomes analysis input.
 
 ## Trust and evidence model
 
@@ -343,9 +359,11 @@ Streamlit default mock mode and inspect one cited result through its `cmp-*` or
 For the broader current product experience, use the React four-mode workspace:
 review a small synthetic candidate set in Manual Intake, inspect the explicit
 browser-draft retention disclosure, Save and Restore once, hand off complete
-approved mappings, complete a fresh Preview and deterministic mock Run, save the
-completed result as metadata-only context, and inspect the guarded Project
-Records handoff.
+approved mappings, complete a fresh Preview and deterministic mock Run, shortlist
+one item from each family, record mixed dispositions and notes, opt into decision-
+continuity save, then explicitly open the historical read-only context and its
+referenced evidence from Project Records. The metadata-only save remains the
+default path.
 
 ![Current Manual Intake and continuity workflow](docs/assets/releases/v0.7/react-manual-intake-workspace.png)
 
@@ -535,14 +553,23 @@ ingestion and citation-validation path used by analysis.
 
 Optional local records remain separate from preview and analysis. Streamlit and
 CLI may store completed-run metadata only under an explicit root. The backend
-now exposes strict metadata-only create plus display-safe list/show/delete from
-its startup-configured root. React may create one new record only from a
+supports the compatible metadata-only create plus an optional React D1 capture
+that atomically publishes private snapshot/decision sidecars. List responses
+remain non-sensitive; ordinary project detail adds only
+`decision_continuity_available`; complete private context is returned only by
+the explicit run-scoped read. React may create one new record only from a
 successful completed Custom run or copy a guarded record's safe title/context
-into a new draft. Saved review metadata never satisfies local validation or
-preview gating and is never appended to multipart requests.
-No surface copies raw input files, retains raw rows/excerpts or full local paths,
-or stores generated Markdown/JSON snapshots. Streamlit and React saved-context
-flows require fresh uploads; CLI does not provide saved-record rerun.
+into a new draft. Saved review or decision data never satisfies validation or
+preview gating and is never appended to multipart analysis requests.
+
+Decision sidecars are plaintext JSON with no application-layer encryption. They
+may contain sensitive analyst judgment, generated item text, referenced
+normalized evidence, feedback text, and source URLs; retention lasts until
+explicit project or internal run deletion, with no automatic TTL or secure-erase
+guarantee, and backups or cloud-synced folders remain outside application
+control. No surface copies raw input files, retains full local paths, or stores
+full generated Markdown/JSON reports. New analysis still requires fresh uploads;
+CLI does not provide saved-record rerun.
 
 ## Provider and output boundaries
 
@@ -603,8 +630,8 @@ normalized evidence. None of these fields adds a new observed market claim.
 
 Unknown `cmp-*` or `fb-*` citations fail before render/export. The public
 contract contains no credential, token, cookie, `.env`, raw provider response,
-stack trace, or secret-bearing field. Optional metadata-only local project
-records are not embedded in Markdown or public JSON.
+stack trace, or secret-bearing field. Private local project records and decision
+context are not embedded in Markdown or public JSON.
 
 Markdown labels player themes, opportunities/risks, recommendation candidates,
 and executive snapshot items as analysis/inference. It records dataset size and
@@ -629,9 +656,10 @@ revenue forecasting, launch guidance, or guaranteed recommendations.
 The current product does not include:
 
 - live research, scraping, crawlers, source connectors, URL fetching or validation, freshness, or source scoring/ranking;
-- multiple or named Manual Intake drafts, autosave, automatic restore, draft history/migration/export, durable candidate registry, automatic mapping approval, arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, or generated snapshot retention;
+- multiple or named Manual Intake drafts, autosave, automatic restore, draft history/migration/export, durable candidate registry, automatic mapping approval, arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, or full generated report snapshot retention;
+- decision edit/resave/history, cross-run matching or inheritance, comparison, replay, analyst decision export, or a general run-history interface;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
-- backend/API behavior beyond the nine current backend operations;
+- backend/API behavior beyond the ten current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;
 - provider expansion, analyzer changes, accepted-evidence expansion, report or public JSON changes, or a schema change.
 

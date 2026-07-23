@@ -2244,11 +2244,12 @@ analyzers, accepted-evidence semantics, storage behavior, raw-input retention,
 and generated-snapshot retention remain unchanged. The local FastAPI wrapper
 still has exactly nine operations.
 
-The unique future runtime candidate is **Phase 5D-D1 — Snapshot-Scoped Decision
-Continuity Capture and Read-Only Restore MVP**. D1 is proposed only, not approved,
-and not implemented. The optional continuity extension to existing
-`POST /api/projects` and the proposed run-scoped read-only tenth `GET` are planning
-contracts only and have no current API effect.
+At D0 completion, the unique future runtime candidate was **Phase 5D-D1 —
+Snapshot-Scoped Decision Continuity Capture and Read-Only Restore MVP**. It was
+then proposed only, not approved, and not implemented. The optional continuity
+extension to `POST /api/projects` and the run-scoped read-only tenth `GET` were
+planning contracts with no D0 runtime effect. The later D1 branch status is
+recorded below.
 
 The exact primary documentation scope is four files:
 `docs/decision_continuity_planning.md`,
@@ -2269,6 +2270,95 @@ occurred.
 This compact status correction changes only `PROJECT_HANDOFF.md` and
 `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
 resolved from GitHub rather than recorded recursively here.
+
+### Phase 5D-D1 — Snapshot-Scoped Decision Continuity Capture and Read-Only Restore MVP branch status
+
+Phase 5D-D1 is implemented and verified on
+`codex/phase-5d-d1-decision-continuity` from exact pushed-main baseline
+`76e26ee27ffb1200568d06c60066a9fe544ff70e` (`docs: record Phase 5D-D0 push
+status`), whose sole parent is `2b48e75d9209dc3fa42d64dce17d753bccd2577c`.
+This handoff update belongs to the single D1 implementation commit. The branch
+has not been merged or pushed; no pull request, tag, or GitHub Release was
+created.
+
+The delivered vertical slice covers the complete approved story: a successful
+Custom result can opt into save-time capture of the current authoritative
+shortlist, four-value dispositions, and untrimmed bounded notes; the backend
+projects the validated public schema `3c.3` export into private snapshot version
+`1` and decision version `1` sidecars; manifest, run, snapshot, and decision are
+published through one project-directory staging/rename path; Project Records
+exposes only a non-sensitive availability flag until an explicit run-scoped read;
+and a separate React process-memory historical view renders the saved context and
+referenced normalized evidence without rerun, edit, resave, comparison, download,
+or live-triage injection.
+
+`CompletedResultPanel` remains the only live shortlist/triage owner. Its narrow
+imperative capture reads current state only for an explicit save, rejects
+unavailable/replaced results and zero-shortlist capture, and does not create a
+parent mirror. Save mode, capture ID, and payload freeze on first attempt; cancel,
+abort, failure, `409`, and success preserve current triage, while retry reuses the
+same frozen attempt. Metadata-only save remains the unchecked compatible default.
+The separate C1 Manual Intake draft is unchanged and is never reused.
+
+`ProjectPersistenceService -> LocalJsonStorage` remains the only persistence
+owner. D1 adds deterministic snapshot/decision IDs, strict private frozen models,
+shortlisted-only projection, unique referenced `cmp-*` / `fb-*` evidence,
+complete-bundle replay/conflict checks, fail-closed sidecar reads, old-record
+compatibility, internal run-deletion cascade, and root-contained project-deletion
+tombstones. List and ordinary show never include notes, generated item content,
+evidence, source URLs, private IDs, or paths. The sole new method/path operation
+is `GET /api/projects/{project_id}/runs/{run_id}/decision-context`, so the local
+FastAPI wrapper now has exactly ten operations; successful reads set
+`Cache-Control: no-store`.
+
+Private sidecars are plaintext JSON with no application-layer encryption. They
+may contain sensitive analyst judgment, generated analysis, feedback text,
+source URLs, and referenced normalized evidence. Retention lasts until explicit
+project or internal run deletion; there is no automatic TTL or secure-erase
+guarantee, and backups/cloud-synced folders remain outside application control.
+Raw uploads, complete normalized datasets, unshortlisted items, complete public
+JSON, rendered Markdown, full report exports, full paths, provider raw responses,
+and secrets are not stored.
+
+Verification on the D1 source tree passed Ruff format and lint, mypy, focused and
+adjacent Python suites, and the full 349-test pytest suite before the test-cost
+audit. The audit changed only three existing frontend test files
+(`CustomAnalysis.test.tsx`, `ManualIntakeCandidateFind.test.tsx`, and
+`ManualIntakeCandidateSorting.test.tsx`); 145 protected non-test SHA-256 values
+matched byte-for-byte, and the default-parallel 22-file / 440-test frontend suite
+passed three consecutive runs with no timeout, Worker/RPC, retry, or configuration
+change. Browser acceptance then found and corrected a replacement-result
+availability publication race, historical-heading focus timing, deletion focus,
+and a 320-pixel Project Records intrinsic-width issue. Post-correction typecheck,
+the 15-test Project Records suite, the full default-parallel 22-file / 441-test
+suite in 300.38 seconds under clean verification resources, and the 594-module
+production build passed. One concurrent-services full-suite run reached 439/441
+with two timeouts; after the acceptance FastAPI/Vite processes were stopped, the
+clean-resource default-parallel rerun passed without governance changes. Final
+contract review added regression assertions only for both private sidecar
+versions, missing/relationship sidecars, missing-run reads, title/context/count
+mismatches, and final publication failure. The affected focused Python suite
+passed 27/27 in 7.42 seconds, the final full suite passed 355/355 in 123.49
+seconds, and the final full Ruff checks passed; non-test Python source was
+unchanged.
+
+Connected Chrome acceptance used FastAPI `127.0.0.1:8011`, strict-port Vite
+`127.0.0.1:4173`, fresh repository-external fixtures, and an isolated temporary
+storage root. It covered metadata-only and continuity saves, three-family mixed
+triage with blank/whitespace/exact-500-UTF-16 notes, explicit privacy disclosure,
+triage preservation, no sensitive list/show content, no decision prefetch,
+exactly one explicit decision read with `no-store`, complete read-only historical
+content, no restore analysis request, project switching, deletion/no orphan,
+metadata-only compatibility, keyboard/focus behavior, clean final console, and
+320/390/640 CSS-pixel reflow without page overflow or clipping. Controlled tests
+cover cancel/abort/failure/409 frozen retry and late-response races. Real Chrome
+200% zoom was not independently verified; the native Windows picker, download
+completion, and native Save As were not exercised.
+
+Public JSON schema `3c.3`, Markdown/JSON exports, provider behavior, analyzers,
+accepted-evidence semantics, analysis inputs, current-response downloads,
+Streamlit/CLI behavior, dependencies, package/lockfiles, and Vitest/Vite
+configuration are unchanged.
 
 ### Phase 5B-B4 — Structured Review Analyst Shortlist pushed status
 
@@ -2687,10 +2777,11 @@ are recorded above.
 Broader browser persistence, multiple or named drafts, autosave, draft history,
 IndexedDB, backend-owned draft persistence, Project Records draft reuse,
 cross-device sync, broader/persistent/cross-workspace sorting/search,
-connectors/crawlers, API, schema, provider, analyzer, accepted-evidence
-expansion, durable decision continuity, restoration, history, snapshots, and
-retention remain unapproved. B6 authorizes only volatile current-response triage;
-no adjacent runtime product slice is approved.
+connectors/crawlers, API expansion beyond D1's sole tenth read, schema, provider,
+analyzer, accepted-evidence expansion, general history, full report snapshots,
+decision edit/resave/inheritance/comparison/replay, and broader retention remain
+unapproved. D1 adds only explicit snapshot-scoped capture and read-only historical
+inspection; B6 remains the authoritative live current-response triage owner.
 
 ### Delivery-surface strategy
 
@@ -2720,8 +2811,8 @@ React-first if separately approved.
 
 CLI remains the headless, shared-service, automation-friendly analysis proof; it
 does not need every browser-workspace feature. FastAPI remains a local delivery
-wrapper with exactly nine operations, not a production API platform; Phase 5 UI
-work does not automatically approve a tenth operation.
+wrapper with exactly ten operations, not a production API platform. D1's explicit
+read is the sole tenth operation; no further API expansion is implied.
 
 The retention decision is: preserve Streamlit through any separately approved
 Phase 5A and Phase 5B work, freeze feature expansion by default, and re-evaluate

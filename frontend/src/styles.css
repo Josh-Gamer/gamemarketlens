@@ -267,19 +267,21 @@ dd {
 small { color: #53636b; }
 input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #a33c33 !important; }
 .project-workspace { margin-top: 14px; }
-.project-list, .project-detail-stack { display: grid; gap: 12px; }
+.project-list, .project-detail-stack { display: grid; gap: 12px; min-width: 0; }
 .project-card { align-items: start; display: grid; gap: 4px; text-align: left; width: 100%; }
 .project-card.selected { border-color: #37656f; box-shadow: inset 3px 0 0 #37656f; }
 .project-card span { color: #46565d; }
 .project-empty { min-height: 120px; }
-.project-section { border-top: 1px solid #d7dfe2; padding-top: 14px; }
-.project-section h3, .record-card h4, .review-metadata h5 { margin: 0 0 8px; }
-.record-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.record-card { border: 1px solid #d6dee1; border-radius: 8px; padding: 12px; }
+.project-section { border-top: 1px solid #d7dfe2; min-width: 0; padding-top: 14px; }
+.project-section h3, .record-card h4, .review-metadata h5 { margin: 0 0 8px; overflow-wrap: anywhere; }
+.record-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
+.record-card { border: 1px solid #d6dee1; border-radius: 8px; min-width: 0; padding: 12px; }
 .compact-meta { display: grid; gap: 7px; margin: 0; }
 .compact-meta div { border-left: 3px solid #9bb7bd; padding-left: 8px; }
 .review-metadata { background: #eef4f5; border-radius: 6px; margin-top: 12px; padding: 10px; }
 .review-metadata p { margin: 4px 0; }
+.saved-decision-availability { align-items: center; background: #eef7f1; border-left: 4px solid #397553; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: 12px; padding: 10px; }
+.saved-decision-availability p { margin: 0; }
 .handoff-panel, .delete-panel { border-top: 1px solid #d7dfe2; display: grid; gap: 10px; margin-top: 18px; padding-top: 16px; }
 .handoff-panel h3, .handoff-panel p, .delete-panel h3, .delete-panel p { margin: 0; }
 .delete-panel label { align-items: center; display: flex; gap: 8px; }
@@ -290,6 +292,10 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #a33c3
 .save-panel { display: grid; gap: 12px; }
 .save-panel > p, .save-success p, .save-success ul { margin: 0; }
 .save-panel .primary-button { justify-self: start; }
+.save-option { align-items: flex-start; display: flex; gap: 10px; }
+.save-option input { flex: 0 0 auto; margin-top: 3px; }
+.privacy-disclosure { background: #fff7df; border: 1px solid #d6b86f; border-radius: 8px; display: grid; gap: 8px; padding: 12px; }
+.privacy-disclosure p { margin: 0; overflow-wrap: anywhere; }
 .save-success { background: #eef7f1; border-left: 4px solid #397553; display: grid; gap: 8px; padding: 12px; }
 .save-success code { overflow-wrap: anywhere; }
 /* Replacement confirmation uses MUI Dialog with external module styles. */

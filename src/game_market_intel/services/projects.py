@@ -12,13 +12,21 @@ from typing import Literal
 from pydantic import ValidationError
 
 from game_market_intel.models import ProviderMode
+from game_market_intel.services.decision_continuity import (
+    DecisionContinuityBundle,
+    DecisionContinuityCaptureRequest,
+    build_decision_continuity_bundle,
+)
 from game_market_intel.storage import (
     DEFAULT_PUBLIC_JSON_SCHEMA_VERSION,
     CustomInputReviewMetadata,
+    DecisionContinuityNotFoundError,
+    DecisionRecord,
     InputReference,
     LocalJsonStorage,
     ProjectContext,
     ProjectManifest,
+    ResultSnapshot,
     RunRecord,
     SafeAnalysisTrace,
     StorageNotFoundError,
@@ -71,7 +79,7 @@ class ProjectRunRequest:
 
 @dataclass(frozen=True)
 class CompletedProjectRequest:
-    """Metadata-only capture of one completed React Custom Analysis result."""
+    """Capture one completed React Custom result with optional continuity."""
 
     capture_id: str
     title: str
@@ -83,6 +91,7 @@ class CompletedProjectRequest:
     provider_mode: ProviderMode
     public_json_schema_version: str
     safe_analysis_trace: SafeAnalysisTrace
+    decision_continuity_capture: DecisionContinuityCaptureRequest | None = None
 
 
 @dataclass(frozen=True)
@@ -93,6 +102,7 @@ class CompletedProjectResult:
     run: RunRecord
     created: bool
     idempotent_replay: bool
+    decision_continuity_captured: bool
 
 
 class ProjectCaptureConflictError(StorageValidationError):
@@ -176,7 +186,7 @@ class ProjectPersistenceService:
         self,
         request: CompletedProjectRequest,
     ) -> CompletedProjectResult:
-        """Atomically create one metadata-only project and completed run."""
+        """Atomically create one metadata pair or four-record continuity bundle."""
 
         capture_uuid = self._capture_uuid(request.capture_id)
         project_id = self._capture_storage_id("project", capture_uuid)
@@ -242,15 +252,40 @@ class ProjectPersistenceService:
         try:
             existing = self._storage.read_project(project_id)
         except StorageNotFoundError:
-            try:
-                created_project, created_run = self._storage.create_project_with_run(
-                    manifest,
-                    run_record,
+            continuity_capture = request.decision_continuity_capture
+            continuity_bundle = (
+                self._build_continuity_bundle(
+                    request,
+                    project_id=project_id,
+                    run_id=run_id,
+                    captured_at=datetime.now(UTC),
+                    capture=continuity_capture,
                 )
+                if continuity_capture is not None
+                else None
+            )
+            try:
+                if continuity_bundle is None:
+                    created_project, created_run = (
+                        self._storage.create_project_with_run(manifest, run_record)
+                    )
+                else:
+                    (
+                        created_project,
+                        created_run,
+                        _created_snapshot,
+                        _created_decision,
+                    ) = self._storage.create_project_with_continuity(
+                        manifest,
+                        run_record,
+                        continuity_bundle.snapshot,
+                        continuity_bundle.decision,
+                    )
             except (StorageValidationError, StorageWriteError) as exc:
                 return self._reconcile_completed_publication(
                     manifest,
                     run_record,
+                    continuity_bundle,
                     exc,
                 )
             return CompletedProjectResult(
@@ -258,12 +293,63 @@ class ProjectPersistenceService:
                 run=created_run,
                 created=True,
                 idempotent_replay=False,
+                decision_continuity_captured=continuity_bundle is not None,
             )
         if existing != manifest:
             raise ProjectCaptureConflictError(
                 "The completed-result capture ID already belongs to different metadata."
             )
-        return self._matching_completed_capture(manifest, run_record)
+        continuity_capture = request.decision_continuity_capture
+        if continuity_capture is None:
+            continuity_bundle = None
+        else:
+            try:
+                existing_snapshot, _existing_decision = (
+                    self._storage.read_decision_context(project_id, run_id)
+                )
+            except DecisionContinuityNotFoundError as exc:
+                raise ProjectCaptureConflictError(
+                    "The completed-result capture ID already belongs to different "
+                    "metadata."
+                ) from exc
+            continuity_bundle = self._build_continuity_bundle(
+                request,
+                project_id=project_id,
+                run_id=run_id,
+                captured_at=existing_snapshot.captured_at,
+                capture=continuity_capture,
+            )
+        return self._matching_completed_capture(
+            manifest,
+            run_record,
+            continuity_bundle,
+        )
+
+    def _build_continuity_bundle(
+        self,
+        request: CompletedProjectRequest,
+        *,
+        project_id: str,
+        run_id: str,
+        captured_at: datetime,
+        capture: DecisionContinuityCaptureRequest,
+    ) -> DecisionContinuityBundle:
+        return build_decision_continuity_bundle(
+            project_id=project_id,
+            run_id=run_id,
+            captured_at=captured_at,
+            title=request.title,
+            context_target_market=request.context.target_market,
+            context_platforms=request.context.platforms or (),
+            context_genre=request.context.genre,
+            context_audience=request.context.audience,
+            context_business_question=request.context.business_question,
+            input_review_metadata=request.input_review_metadata,
+            provider_mode=request.provider_mode,
+            public_json_schema_version=request.public_json_schema_version,
+            safe_analysis_trace=request.safe_analysis_trace,
+            capture=capture,
+        )
 
     def read_run(self, project_id: str, run_id: str) -> RunRecord:
         """Read a storage-internal run record."""
@@ -278,8 +364,22 @@ class ProjectPersistenceService:
             self._storage.read_run(project_id, run_id) for run_id in manifest.runs
         )
 
+    def decision_continuity_available(self, project_id: str, run_id: str) -> bool:
+        """Return a non-sensitive availability signal for one run."""
+
+        return self._storage.has_decision_continuity(project_id, run_id)
+
+    def read_decision_context(
+        self,
+        project_id: str,
+        run_id: str,
+    ) -> tuple[ResultSnapshot, DecisionRecord]:
+        """Read and validate one complete private decision-continuity bundle."""
+
+        return self._storage.read_decision_context(project_id, run_id)
+
     def delete_run(self, project_id: str, run_id: str) -> ProjectManifest:
-        """Delete a storage-internal run record from one project."""
+        """Delete a storage-internal run record and its private sidecars."""
 
         return self._storage.delete_run(project_id, run_id)
 
@@ -287,9 +387,10 @@ class ProjectPersistenceService:
         self,
         manifest: ProjectManifest,
         run_record: RunRecord,
+        continuity_bundle: DecisionContinuityBundle | None,
         publication_error: StorageValidationError | StorageWriteError,
     ) -> CompletedProjectResult:
-        """Reconcile only a complete stable pair after a publication exception."""
+        """Reconcile only one exact complete pair or four-record bundle."""
 
         try:
             existing_manifest = self._storage.read_project(manifest.project_id)
@@ -307,17 +408,24 @@ class ProjectPersistenceService:
             raise ProjectCaptureConflictError(
                 "The completed-result capture ID already belongs to different metadata."
             )
+        continuity_captured = self._match_continuity_bundle(
+            manifest.project_id,
+            run_record.run_id,
+            continuity_bundle,
+        )
         return CompletedProjectResult(
             project=existing_manifest,
             run=existing_run,
             created=False,
             idempotent_replay=True,
+            decision_continuity_captured=continuity_captured,
         )
 
     def _matching_completed_capture(
         self,
         manifest: ProjectManifest,
         run_record: RunRecord,
+        continuity_bundle: DecisionContinuityBundle | None,
     ) -> CompletedProjectResult:
         existing_manifest = self._storage.read_project(manifest.project_id)
         if existing_manifest != manifest:
@@ -336,12 +444,48 @@ class ProjectPersistenceService:
             raise ProjectCaptureConflictError(
                 "The completed-result capture ID already belongs to different metadata."
             )
+        continuity_captured = self._match_continuity_bundle(
+            manifest.project_id,
+            run_record.run_id,
+            continuity_bundle,
+        )
         return CompletedProjectResult(
             project=existing_manifest,
             run=existing_run,
             created=False,
             idempotent_replay=True,
+            decision_continuity_captured=continuity_captured,
         )
+
+    def _match_continuity_bundle(
+        self,
+        project_id: str,
+        run_id: str,
+        continuity_bundle: DecisionContinuityBundle | None,
+    ) -> bool:
+        if continuity_bundle is None:
+            if self._storage.has_decision_continuity(project_id, run_id):
+                raise ProjectCaptureConflictError(
+                    "The completed-result capture ID already belongs to different "
+                    "metadata."
+                )
+            return False
+        try:
+            existing_snapshot, existing_decision = self._storage.read_decision_context(
+                project_id, run_id
+            )
+        except DecisionContinuityNotFoundError as exc:
+            raise ProjectCaptureConflictError(
+                "The completed-result capture ID already belongs to different metadata."
+            ) from exc
+        if (
+            existing_snapshot != continuity_bundle.snapshot
+            or existing_decision != continuity_bundle.decision
+        ):
+            raise ProjectCaptureConflictError(
+                "The completed-result capture ID already belongs to different metadata."
+            )
+        return True
 
     def _capture_uuid(self, capture_id: str) -> uuid.UUID:
         self._reject_bytes(capture_id)

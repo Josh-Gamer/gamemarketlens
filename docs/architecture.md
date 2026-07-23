@@ -42,7 +42,7 @@ Saved metadata is not accepted evidence or analysis input.
 
 ### Local FastAPI delivery wrapper
 
-The wrapper exposes nine current backend operations:
+The wrapper exposes exactly ten current backend operations:
 
 ```text
 GET /api/health
@@ -53,28 +53,33 @@ POST /api/custom/run
 POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}
+GET /api/projects/{project_id}/runs/{run_id}/decision-context
 DELETE /api/projects/{project_id}
 ```
 
 It reuses the example registry, custom preview/ingestion helpers, shared
 analysis service, and `ProjectPersistenceService`. The fixed safe envelope
-separates `data`, `warnings`, and `errors`. The four project operations require
+separates `data`, `warnings`, and `errors`. The five project operations require
 an explicit backend startup `GMI_PROJECT_STORAGE_ROOT`; blank or unset produces
 a safe `persistence_root` error without revealing a path.
 
 Preview and Custom run retain the C10A/C10A.1 multipart, upload, error, and
-success contracts. Project create accepts only title/context, display-safe input
-labels, input-review facts, and safe run metadata. The service derives stable
-storage IDs from one capture UUID, recognizes exact replay, rejects conflicting
-replay, and atomically publishes the manifest/run pair. Create/list/show/delete
-use explicit display-safe mappings, never serialize storage models directly, and
-never return the root, `storage_internal_reference`, raw inputs, or generated
-outputs.
+success contracts. Project create accepts the existing metadata capture and one
+optional complete `decision_continuity_capture`. The service derives stable
+project/run IDs from the capture UUID and private snapshot/decision IDs with
+separate UUID5 namespaces, projects only shortlisted items and their referenced
+normalized evidence from validated schema `3c.3`, and publishes either the
+manifest/run pair or manifest/run/snapshot/decision bundle through the same
+project-directory staging path. Exact replay succeeds; metadata, mode, snapshot,
+or decision differences conflict. List and ordinary show remain display-safe;
+the explicit read returns one complete validated historical context with
+`Cache-Control: no-store`. No operation returns the root,
+`storage_internal_reference`, raw inputs, full exports, or private paths.
 
 ### React workspace
 
 The four-mode React Examples, Custom Analysis, Manual Intake, and Project
-Records workspace consumes the same nine operations. React generally does not
+Records workspace consumes the same ten operations. React generally does not
 read externally selected File contents. The sole exception is an explicit,
 bounded, Manual Intake-only local candidate import action used to create
 non-evidence Candidate rows. Custom Analysis continues not to read File contents;
@@ -129,21 +134,24 @@ pending/failed rerun, metadata-save, inspector, and local-navigation activity
 while the same completed response owner remains; response replacement, reset,
 confirmed handoff, unavailable Review, or presenter destruction clears it. A
 replacement render never presents the prior response's key map against new data.
-This is current-response analyst triage, not analyzer output, evidence acceptance,
-source approval, persistence, Project Records data, or an export field. Raw tabs
-and current-response downloads remain unchanged. The structured Review does not
-reproduce the report's competitor
-matrix; the complete matrix and report limitation wording remain in raw Markdown.
-Streamlit and CLI result presentation are unchanged. The local FastAPI wrapper
-still exposes exactly nine operations; current-response downloads do not add
-generated Markdown/JSON snapshot retention.
+The live state is current-response analyst triage, not analyzer output, evidence
+acceptance, source approval, or a public export field. Phase 5D-D1 does not move
+that authority: only an explicit save-time call reads an immutable snapshot from
+`CompletedResultPanel`; the parent keeps no triage mirror. Raw tabs and current-
+response downloads remain unchanged. The structured Review does not reproduce
+the report's competitor matrix; the complete matrix and report limitation wording
+remain in raw Markdown. Streamlit and CLI result presentation are unchanged. The
+local FastAPI wrapper exposes exactly ten operations; the D1 read is Project
+Records-only and current-response downloads still do not add full Markdown/JSON
+snapshot retention.
 
 All project-authored visual overrides remain in external global CSS or CSS
 Modules: there is no `sx`, `styled()`, inline style prop, generated-class
-selector, or theme `styleOverrides`. Unmigrated Custom, Project Records, and raw
-result-view surfaces remain scoped legacy CSS islands. The Phase 5B structured-
-Review slices change no API, schema, report/export, storage, provider, analyzer,
-accepted-evidence, or persistence contract.
+selector, or theme `styleOverrides`. Unmigrated Custom and raw result-view
+surfaces remain scoped legacy CSS islands. The Phase 5B structured-Review slices
+themselves changed no API, schema, report/export, storage, provider, analyzer,
+accepted-evidence, or persistence contract; D1 adds only the separately approved
+private continuity path.
 
 Manual Intake owns current-memory competitor/feedback candidate forms,
 human-selected review states, analyst-only notes, and the one explicit saved
@@ -229,19 +237,26 @@ Field requirements and C13 batch semantics are unchanged. Mapping approval
 is not evidence acceptance; only backend normalization creates `cmp-*` and
 `fb-*` evidence.
 
-After a successful Custom run, React freezes one metadata capture and sends only
-title/context, display-safe upload labels, C5 review facts, and safe run
-metadata. Duplicate submission is blocked; safe failure retains the completed
-result and reuses the same capture for retry. While a save is pending, edit,
-reset, and both handoff replacements are unavailable.
+After a successful Custom run, React freezes one capture ID and defaults to the
+existing metadata request. When the analyst explicitly includes current decision
+context, `CompletedResultPanel` supplies the current authoritative shortlist and
+triage only at save time; the request adds the validated schema `3c.3` export but
+never rendered Markdown. Mode and payload freeze on the first attempt. Cancel,
+abort, failure, and `409` preserve live triage; retry reuses the same capture ID,
+mode, and payload. Duplicate submission is blocked, and edit, reset, and both
+handoff replacements remain unavailable while a save is pending.
 
-Project Records loads summaries, opens display-safe context/input/run metadata,
-shows C5 review metadata or an older-record not-stored fallback, and deletes
-storage-owned metadata only after explicit confirmation. A guarded current detail
-can also produce a typed one-time handoff containing only title/context and the
-most recent saved review summary. Runtime guards reject unknown payloads, and
-abort/sequence protection prevents late create/list/show/delete responses from
-replacing newer state.
+Project Records loads summaries and display-safe context/input/run metadata
+without fetching sensitive context. Ordinary detail exposes only
+`decision_continuity_available`; **Open saved decision** performs the sole
+run-scoped read and renders a separate historical view in React process memory.
+It offers no edit, resave, rerun, comparison, download, raw tabs, or live-triage
+injection. A guarded current detail can still produce a typed one-time handoff
+containing only title/context and the most recent saved review summary. Runtime
+guards reject unknown payloads, while AbortController, sequence, project/run
+identity, mode/unmount, switch, and deletion invalidation prevent stale sensitive
+views. Confirmed project deletion atomically hides the whole directory under a
+private tombstone before recursive cleanup.
 
 App owns only cross-mode navigation, typed one-time handoff identity, and
 accessible overwrite confirmation. Custom owns transferred Files, title/context,
@@ -288,7 +303,7 @@ approval. Historical chronology is maintained in
 [the milestone history](history/milestone_history.md). Backend/API and React
 planning remain useful for deferred operation families, project records,
 retention, deployment, and production questions, but the current architecture
-ends at the nine local backend operations and the shipped delivery surfaces.
+ends at the ten local backend operations and the shipped delivery surfaces.
 
 ## Current runtime flow
 
@@ -321,7 +336,7 @@ flowchart TD
         CLCUSTOM -->|"--save-project + explicit root"| CLREC
     end
 
-    subgraph HTTP["Local-only FastAPI delivery wrapper: nine current backend operations"]
+    subgraph HTTP["Local-only FastAPI delivery wrapper: ten current backend operations"]
         HEALTH["GET /api/health"]
         CATALOG["GET /api/examples"]
         EXRUN["POST /api/examples/{example_id}/run"]
@@ -330,6 +345,7 @@ flowchart TD
         PCREATE["POST /api/projects"]
         PLIST["GET /api/projects"]
         PSHOW["GET /api/projects/{project_id}"]
+        DREAD["GET /api/projects/{project_id}/runs/{run_id}/decision-context"]
         PDELETE["DELETE /api/projects/{project_id}"]
         EXRUN --> EXROUTE
         CUPRE --> PREVIEW
@@ -344,8 +360,10 @@ flowchart TD
         RXFILES["Custom title/context + File references"]
         RXGATE["Current successful preview gating"]
         RXRESULT["Shared completed-result views"]
-        RXSAVE["Completed-run metadata-only save"]
+        RXTRIAGE["CompletedResultPanel-owned live shortlist and triage"]
+        RXSAVE["Metadata save or explicit decision-continuity capture"]
         RXPROJECTS["Display-safe Project Records list/show/delete"]
+        RXHIST["Separate read-only historical decision view"]
         RXHANDOFF["Typed display-safe saved-context handoff"]
         REACT --> HEALTH
         REACT --> CATALOG
@@ -359,22 +377,28 @@ flowchart TD
         CUPRE --> RXGATE
         RXGATE -->|"unchanged reviewed request"| CURHTTP
         RXFILES -->|"edit makes preview stale"| RXGATE
-        RXRESULT --> RXSAVE
-        RXSAVE -->|"frozen safe metadata"| PCREATE
+        RXRESULT --> RXTRIAGE
+        RXTRIAGE -->|"explicit save-time immutable capture"| RXSAVE
+        RXSAVE --> PCREATE
         REACT --> RXPROJECTS
         RXPROJECTS --> PLIST
         RXPROJECTS --> PSHOW
+        RXPROJECTS -->|"explicit Open saved decision"| DREAD
+        DREAD --> RXHIST
         RXPROJECTS --> PDELETE
         RXPROJECTS -->|"guarded current detail only"| RXHANDOFF
         RXHANDOFF -->|"new draft; files empty"| RXFILES
     end
 
-    subgraph STORE["Explicit-root metadata-only persistence"]
+    subgraph STORE["Explicit-root private project persistence"]
         PROJECTS["ProjectPersistenceService"]
         LOCALJSON["LocalJsonStorage"]
+        SIDECARS["manifest/run plus optional immutable snapshot/decision sidecars"]
         PROJECTS --> LOCALJSON
+        LOCALJSON --> SIDECARS
         PLIST --> PROJECTS
         PSHOW --> PROJECTS
+        DREAD --> PROJECTS
         PDELETE --> PROJECTS
     end
 
@@ -424,14 +448,15 @@ flowchart TD
     ENVELOPE --> RXRESULT
 ```
 
-The diagram exposes strict metadata-only project creation and record access
-without exposing a root or adding saved-file restore/rerun, history, generated
-snapshots, source connectors, deployment, or production API nodes. React's only
-external-File content read is the explicit bounded Manual Intake candidate import;
-Custom continues not to read File contents. Manual Intake also constructs fresh
-approved-only Files from structured current-memory candidates. Its optional saved
-browser draft and import reads never cross the local HTTP boundary; generated
-Files cross that boundary only for explicit preview/run requests.
+The diagram exposes compatible metadata-only creation plus one explicit private
+decision-context capture/read path without exposing the root or adding saved-file
+restore/rerun, general history, full report snapshots, source connectors,
+deployment, or production API nodes. React's only external-File content read is
+the explicit bounded Manual Intake candidate import; Custom continues not to
+read File contents. Manual Intake also constructs fresh approved-only Files from
+structured current-memory candidates. Its optional saved browser draft and import
+reads never cross the local HTTP boundary; generated Files cross that boundary
+only for explicit preview/run requests and are never reused by D1 continuity.
 
 ## Current execution sequence
 
@@ -458,10 +483,12 @@ Files cross that boundary only for explicit preview/run requests.
    schema `3c.3`, including safe trace, snapshot, audit, register, provider,
    timestamp, and normalized input metadata.
 8. The exact outputs return to Streamlit, CLI, or the safe FastAPI envelope.
-   React renders the envelope through shared result views and may save one frozen,
-   metadata-only completed-run capture. Optional Streamlit/CLI local records also
-   store metadata only; any restored context still requires fresh uploads before
-   rerun.
+   React renders the envelope through shared result views and may save one frozen
+   metadata-only capture or explicitly add current triage for backend projection
+   into the atomic four-object bundle. Project Records does not fetch the private
+   context during list/show; the analyst must explicitly open the historical
+   read-only view. Optional Streamlit/CLI local records remain metadata-only, and
+   any new analysis still requires fresh uploads.
 
 ## Module responsibilities
 
@@ -481,10 +508,11 @@ Files cross that boundary only for explicit preview/run requests.
 | `analysis/export.py` | Assemble public JSON schema `3c.3` from validated results |
 | `services/analysis.py` | Sample/Custom entry points over one citation-validating core |
 | `services/input_review.py` | Convert preview facts to compact display-safe record metadata |
-| `storage/`, `services/projects.py` | Explicit-root, metadata-only internal records and CRUD facade |
+| `services/decision_continuity.py` | Validate export/metadata equality and project shortlisted decision context |
+| `storage/`, `services/projects.py` | Explicit-root manifest/run records, optional immutable snapshot/decision sidecars, atomic publication, reads, and deletion |
 | `examples.py` | Checked-in example catalogue and shared-service routing |
-| `api/` | Nine-operation local-only FastAPI wrapper with strict project create/display mappings |
-| `frontend/` | Four-mode React workspace, MUI theme/primitives foundation, bounded Manual Intake batch/file-import mapping, and one explicit browser-local draft |
+| `api/` | Ten-operation local-only FastAPI wrapper with strict project create/display/read mappings |
+| `frontend/` | Four-mode React workspace, authoritative live triage bridge, read-only historical view, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
 | `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
 
@@ -513,10 +541,11 @@ React keeps Examples, Custom input/preview/run/result, Manual Intake, and
 Project Records state separate. Manual Intake review facts and analyst notes stay
 non-evidence planning data; only explicit Save/Replace may retain them in its one
 browser-local draft. Preview and saved Project Record review facts stay display-
-only. None become evidence or analysis input. A stale preview cannot gate a
-changed run. Current downloads
-are derived only from active analysis responses; Project Records has no saved-
-output download surface.
+only. Historical decisions remain React process-memory display data after the
+explicit read and never become evidence, analysis input, live triage, or browser
+storage. A stale preview cannot gate a changed run. Current downloads are derived
+only from active analysis responses; Project Records has no saved-output download
+surface.
 
 Storage and project-service modules remain internal continuity infrastructure.
 They are not public export storage, input-copying services, run-history engines,
@@ -565,35 +594,53 @@ cookie, `.env`, raw provider response, or secret field.
 
 ## Persistence and privacy boundary
 
-`LocalJsonStorage` and `ProjectPersistenceService` support explicit-root,
-metadata-only local records for implemented Streamlit and CLI surfaces. Records
-may contain display-safe project/run context, reference-only input metadata, and
-compact input review metadata.
+`LocalJsonStorage` and `ProjectPersistenceService` remain the only backend owner.
+Streamlit and CLI records stay metadata-only. React D1 may additionally publish:
 
-They do not retain:
+```text
+projects/<project_id>/
+  manifest.json
+  runs/<run_id>.json
+  snapshots/<snapshot_id>.json
+  decisions/<decision_id>.json
+```
 
-- raw upload bytes or copied input files;
-- raw competitor rows or feedback excerpts as record metadata;
-- full local paths in display-safe review metadata;
-- generated Markdown/JSON snapshots;
-- browser storage or server run history;
-- secrets or raw provider responses.
+The private `decision_context_v1` / snapshot version `1` projection contains
+scope, safe trace, shortlisted opportunity/risk/recommendation context, and only
+the normalized competitor/feedback evidence those items reference. Decision
+version `1`, revision `1`, stores one canonical item per shortlist key with one
+of four dispositions and an untrimmed note capped at 500 JavaScript UTF-16 code
+units. It excludes unshortlisted items, full normalized datasets, executive
+snapshot, competitor summary, feedback themes, complete public JSON, rendered
+Markdown, raw uploads, full paths, raw provider responses, and secrets.
+
+Manifest, run, snapshot, and decision are fully validated in a private staging
+project directory and exposed by one project-directory rename. Reconciliation
+accepts only an exact complete bundle. Reads fail closed on missing, corrupt,
+unsupported-version, mismatched, or orphaned sidecars and never return partial
+context. Old manifest/run-only records need no migration. Project deletion first
+renames the complete directory to a root-contained private tombstone, removes it
+recursively, and returns success only after cleanup; this is not secure erase.
+Internal run deletion cascades its deterministic snapshot and decision.
+
+Decision sidecars are plaintext JSON with no application-layer encryption. They
+may contain sensitive commercial judgment, generated analysis, feedback text,
+source URLs, and referenced normalized evidence. Retention lasts until explicit
+project or internal run deletion, with no automatic TTL. Backup/cloud-sync
+behavior and access by other OS users are outside application control, and no
+secure-erase guarantee is made.
 
 The separate Manual Intake draft is owned entirely by same-origin browser
 `localStorage`, not `LocalJsonStorage`, `ProjectPersistenceService`, FastAPI, or
-Project Records. It may contain raw candidate text and analyst notes only after
-page-session consent. It has no app encryption, sync, automatic expiry, history,
-or migration; explicit Clear or browser/profile storage removal deletes it, and
-the browser may make storage unavailable or clear it independently.
+Project Records. D1 never uses that key, localStorage, sessionStorage, IndexedDB,
+URL, or history state. The historical read exists only in React process memory.
 
-Streamlit and React saved-context flows require fresh competitor and feedback
-uploads and route the new run through ordinary ingestion and analysis. React
-copies only display-safe title/context from the already loaded guarded detail;
-it does not restore File references, old preview/evidence/results, or saved
-outputs. Its completed-run save retains only the strict metadata capture, never
-the current files or generated outputs. CLI has no project load/rerun. React has
-no arbitrary project editing, saved-file recovery, automatic rerun, history, or
-snapshot retention. Current-response downloads are not durable storage.
+New analysis still requires fresh competitor and feedback uploads through the
+ordinary ingestion and analysis path. Historical context cannot restore File
+references, preview, live evidence/results, or B6 triage. CLI has no project
+load/rerun. React has no arbitrary project editing, saved-file recovery, automatic
+rerun, decision edit/resave/history, comparison, cross-run matching, or general
+run-history surface. Current-response downloads are not durable storage.
 
 ## Verification boundary
 
@@ -606,16 +653,18 @@ All automated verification remains offline. Coverage is organized by contract:
 - Streamlit Examples, Custom preview/run, results, downloads, and metadata-only
   records;
 - CLI Examples, Custom, preview, output, and explicit-root record commands;
-- FastAPI app creation, nine current operations, safe envelopes, shared-service
-  reuse, multipart limits, project-create idempotency/no-orphan behavior,
-  project-record leakage controls, and export validation;
-- React API/UI states with mocked fetch, including Examples, Custom, completed-run
-  metadata save/retry/locking, Project Records, guarded saved-context handoff,
-  Manual Intake strict draft parsing/serialization, explicit recovery/conflict
-  actions, storage failures/events, zero draft fetches, fresh-preview gating,
-  late-response invalidation, confirmed deletion, and regressions;
-- storage/project-service isolation from public Markdown and JSON schema
-  `3c.3`.
+- FastAPI app creation, exactly ten current operations, safe envelopes, shared-
+  service reuse, multipart limits, metadata/continuity create idempotency and
+  conflict, explicit no-store read, no-orphan behavior, privacy leakage controls,
+  and export validation;
+- React API/UI states with mocked fetch, including Examples, Custom, metadata and
+  frozen continuity save/retry/cancel/locking, explicit-only historical reads,
+  read-only rendering, race invalidation, Project Records handoff/deletion,
+  Manual Intake strict draft parsing/serialization, zero decision browser
+  persistence, fresh-preview gating, and regressions;
+- storage/project-service atomic pair/four-object publication, exact
+  reconciliation, version/relationship validation, tombstone/cascade deletion,
+  and isolation from public Markdown and JSON schema `3c.3`.
 
 Live provider calls, live source calls, and production services are excluded
 from tests.
@@ -626,10 +675,12 @@ The following remain outside the current architecture: live scraping, source
 connectors/crawlers, URL fetching or validation, freshness, source scoring,
 candidate registries, runtime review queues, packet import, arbitrary React
 project editing, saved-file recovery, automatic saved-record rerun, CLI
-load/rerun, durable run history, generated snapshot retention, copied raw inputs,
-backend/API operations beyond the current nine, generated clients, auth,
-Docker, deployment, background jobs, multi-user features, provider/analyzer
-expansion, accepted-evidence expansion, report/JSON changes, and schema changes.
+load/rerun, durable general run history, full generated report snapshots, copied
+raw inputs, decision edit/resave/history, cross-run matching or inheritance,
+comparison, replay, analyst decision export, backend/API operations beyond the
+current ten, generated clients, auth, Docker, deployment, background jobs,
+multi-user features, provider/analyzer expansion, accepted-evidence expansion,
+report/JSON changes, and schema changes.
 
 Future work must arrive through separately approved bounded slices and keep
 delivery layers thin over shared services. Planning references include the

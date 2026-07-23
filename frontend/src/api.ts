@@ -1,9 +1,10 @@
 import type {
   ApiEnvelope, ApiError, ApiWarning, CustomPreviewData, CustomRequestSnapshot,
   CustomRunData, ExampleRunData, ExamplesData, HealthData, ProjectCreateData,
-  ProjectCreateRequest, ProjectDeleteData, ProjectListData, ProjectShowData,
-  SafeAnalysisTraceMetadata
+  ProjectCreateRequest, ProjectDecisionContextData, ProjectDeleteData,
+  ProjectListData, ProjectShowData, SafeAnalysisTraceMetadata
 } from "./types";
+import { isProjectDecisionContextData } from "./savedDecisionContext";
 
 const API_BASE = (import.meta.env.VITE_GMI_API_BASE ?? "").replace(/\/$/, "");
 const buildUrl = (path: string) => API_BASE ? `${API_BASE}${path}` : path;
@@ -107,7 +108,8 @@ function isProjectCreateData(value: unknown): value is ProjectCreateData {
   return hasExactKeys(value, ["operation", "project", "created", "idempotent_replay", "retention"]) &&
     value.operation === "project_create" && isProjectSummary(value.project) &&
     typeof value.created === "boolean" && typeof value.idempotent_replay === "boolean" &&
-    value.created !== value.idempotent_replay && value.retention === "metadata_only";
+    value.created !== value.idempotent_replay &&
+    ["metadata_only", "decision_context_plaintext_json"].includes(String(value.retention));
 }
 function isProjectContext(value: unknown): boolean {
   return hasExactKeys(value, ["target_market", "platforms", "genre", "audience", "business_question"]) &&
@@ -137,10 +139,13 @@ function isProjectReview(value: unknown): boolean {
     isStringArray(value.missing_project_context_fields);
 }
 function isProjectRun(value: unknown): boolean {
-  return hasExactKeys(value, ["run_id", "created_at", "provider_mode", "public_json_schema_version", "provider", "model", "prompt_version", "input_review_metadata"]) &&
-    typeof value.run_id === "string" && typeof value.created_at === "string" &&
+  return hasExactKeys(value, [
+    "run_id", "created_at", "provider_mode", "public_json_schema_version", "provider", "model",
+    "prompt_version", "input_review_metadata", "decision_continuity_available"
+  ]) && typeof value.run_id === "string" && typeof value.created_at === "string" &&
     typeof value.provider_mode === "string" && typeof value.public_json_schema_version === "string" &&
     typeof value.provider === "string" && typeof value.model === "string" && typeof value.prompt_version === "string" &&
+    typeof value.decision_continuity_available === "boolean" &&
     (value.input_review_metadata === null || isProjectReview(value.input_review_metadata));
 }
 function isProjectListData(value: unknown): value is ProjectListData {
@@ -159,7 +164,7 @@ function isProjectShowData(value: unknown): value is ProjectShowData {
 function isProjectDeleteData(value: unknown): value is ProjectDeleteData {
   return hasExactKeys(value, ["operation", "project_id", "deleted", "deleted_scope"]) &&
     value.operation === "project_delete" && typeof value.project_id === "string" && value.deleted === true &&
-    value.deleted_scope === "storage_owned_project_metadata_and_run_records_only";
+    value.deleted_scope === "storage_owned_project_run_and_decision_context_records";
 }
 export function isAbortError(error: unknown): boolean {
   return error instanceof DOMException ? error.name === "AbortError" :
@@ -308,6 +313,17 @@ export function listProjects(signal?: AbortSignal) {
 export function showProject(projectId: string, signal?: AbortSignal) {
   return apiRequest<ProjectShowData>(`/api/projects/${encodeURIComponent(projectId)}`,
     { signal }, isProjectShowData);
+}
+export function showProjectDecisionContext(
+  projectId: string,
+  runId: string,
+  signal?: AbortSignal
+) {
+  return apiRequest<ProjectDecisionContextData>(
+    `/api/projects/${encodeURIComponent(projectId)}/runs/${encodeURIComponent(runId)}/decision-context`,
+    { signal },
+    isProjectDecisionContextData
+  );
 }
 export function deleteProject(projectId: string, signal?: AbortSignal) {
   return apiRequest<ProjectDeleteData>(`/api/projects/${encodeURIComponent(projectId)}`,

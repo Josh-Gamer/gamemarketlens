@@ -1,4 +1,4 @@
-"""Display-safe API mappings for metadata-only local project records."""
+"""Display-safe API mappings for local project and decision records."""
 
 from __future__ import annotations
 
@@ -21,7 +21,11 @@ from game_market_intel.ingestion.loaders import (
     normalize_custom_platforms,
     normalize_custom_title,
 )
-from game_market_intel.models import ProviderMode, ProviderName
+from game_market_intel.models import AnalysisExport, ProviderMode, ProviderName
+from game_market_intel.services.decision_continuity import (
+    DecisionContinuityCaptureRequest,
+    DecisionTriageItemRequest,
+)
 from game_market_intel.services.projects import (
     CompletedProjectRequest,
     CompletedProjectResult,
@@ -36,6 +40,7 @@ from game_market_intel.storage import (
     SafeAnalysisTrace,
     SourceLabelCoverage,
     StorageValidationError,
+    utf16_code_unit_length,
 )
 
 _PROVIDER_MODE_BY_TRACE_PROVIDER: dict[ProviderName, ProviderMode] = {
@@ -163,6 +168,42 @@ class ProjectCreateRunMetadataRequest(_RequestModel):
         return self
 
 
+class ProjectDecisionTriageItemRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        frozen=True,
+        strict=True,
+        str_strip_whitespace=False,
+    )
+
+    item_key: str = Field(
+        pattern=r"^(opportunity|risk|recommendation):(0|[1-9][0-9]*)$"
+    )
+    disposition: Literal[
+        "not_assessed",
+        "advance",
+        "hold",
+        "no_current_follow_up",
+    ]
+    note: str = ""
+
+    @field_validator("note")
+    @classmethod
+    def _validate_note(cls, value: str) -> str:
+        if any(0xD800 <= ord(character) <= 0xDFFF for character in value):
+            raise ValueError("Analyst note contains an invalid Unicode surrogate")
+        if utf16_code_unit_length(value) > 500:
+            raise ValueError("Analyst note exceeds 500 UTF-16 code units")
+        return value
+
+
+class ProjectDecisionContinuityCaptureRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    json_export: AnalysisExport
+    triage_items: tuple[ProjectDecisionTriageItemRequest, ...] = Field(min_length=1)
+
+
 class ProjectCreateRequest(_RequestModel):
     capture_id: str = Field(min_length=1)
     title: str = Field(min_length=1)
@@ -172,6 +213,7 @@ class ProjectCreateRequest(_RequestModel):
     feedback_kind: Literal["feedback_txt", "feedback_csv"]
     input_review_metadata: CustomInputReviewMetadata
     run_metadata: ProjectCreateRunMetadataRequest
+    decision_continuity_capture: ProjectDecisionContinuityCaptureRequest | None = None
 
     @field_validator("title")
     @classmethod
@@ -252,6 +294,7 @@ class ProjectRunView(_DisplayModel):
     model: str
     prompt_version: str
     input_review_metadata: InputReviewMetadataView | None
+    decision_continuity_available: bool
 
 
 class ProjectDetailView(_DisplayModel):
@@ -352,7 +395,11 @@ def _input_review(
     )
 
 
-def _run(run: RunRecord) -> ProjectRunView:
+def _run(
+    run: RunRecord,
+    *,
+    decision_continuity_available: bool,
+) -> ProjectRunView:
     return ProjectRunView(
         run_id=run.run_id,
         created_at=run.created_at,
@@ -362,6 +409,7 @@ def _run(run: RunRecord) -> ProjectRunView:
         model=run.safe_analysis_trace.model,
         prompt_version=run.safe_analysis_trace.prompt_version,
         input_review_metadata=_input_review(run.input_review_metadata),
+        decision_continuity_available=decision_continuity_available,
     )
 
 
@@ -369,6 +417,22 @@ def create_project_data(
     service: ProjectPersistenceService,
     request: ProjectCreateRequest,
 ) -> dict[str, Any]:
+    continuity_request = request.decision_continuity_capture
+    continuity_capture = (
+        DecisionContinuityCaptureRequest(
+            json_export=continuity_request.json_export,
+            triage_items=tuple(
+                DecisionTriageItemRequest(
+                    item_key=item.item_key,
+                    disposition=item.disposition,
+                    note=item.note,
+                )
+                for item in continuity_request.triage_items
+            ),
+        )
+        if continuity_request is not None
+        else None
+    )
     result: CompletedProjectResult = service.create_completed_project(
         CompletedProjectRequest(
             capture_id=request.capture_id,
@@ -389,6 +453,7 @@ def create_project_data(
                 request.run_metadata.public_json_schema_version
             ),
             safe_analysis_trace=request.run_metadata.safe_analysis_trace,
+            decision_continuity_capture=continuity_capture,
         )
     )
     project = _summary(result.project)
@@ -397,7 +462,11 @@ def create_project_data(
         "project": project.model_dump(mode="json"),
         "created": result.created,
         "idempotent_replay": result.idempotent_replay,
-        "retention": "metadata_only",
+        "retention": (
+            "decision_context_plaintext_json"
+            if result.decision_continuity_captured
+            else "metadata_only"
+        ),
     }
 
 
@@ -428,11 +497,61 @@ def show_project_data(
             business_question=manifest.context.business_question,
         ),
         inputs=tuple(_input(reference) for reference in manifest.input_references),
-        runs=tuple(_run(run) for run in runs),
+        runs=tuple(
+            _run(
+                run,
+                decision_continuity_available=(
+                    service.decision_continuity_available(
+                        manifest.project_id,
+                        run.run_id,
+                    )
+                ),
+            )
+            for run in runs
+        ),
     )
     return {
         "operation": "project_show",
         "project": project.model_dump(mode="json"),
+    }
+
+
+def decision_context_data(
+    service: ProjectPersistenceService,
+    project_id: str,
+    run_id: str,
+) -> dict[str, Any]:
+    manifest = service.read_project(project_id)
+    run = service.read_run(project_id, run_id)
+    snapshot, decision = service.read_decision_context(project_id, run_id)
+    return {
+        "operation": "project_run_decision_context",
+        "project": {
+            "project_id": manifest.project_id,
+            "title": manifest.title,
+        },
+        "run": _run(
+            run,
+            decision_continuity_available=True,
+        ).model_dump(mode="json"),
+        "snapshot": snapshot.model_dump(mode="json"),
+        "decision": decision.model_dump(mode="json"),
+        "retention": {
+            "storage_format": "plaintext_json",
+            "application_layer_encryption": False,
+            "sensitive_contents": (
+                "analyst_notes",
+                "generated_analysis_text",
+                "source_urls",
+                "referenced_normalized_evidence",
+            ),
+            "retained_until": "explicit_project_or_internal_run_deletion",
+            "automatic_ttl": False,
+            "backup_or_cloud_sync_outside_application_control": True,
+            "secure_erase_guaranteed": False,
+            "raw_upload_files_stored": False,
+            "full_report_exports_stored": False,
+        },
     }
 
 
@@ -445,5 +564,5 @@ def delete_project_data(
         "operation": "project_delete",
         "project_id": project_id,
         "deleted": True,
-        "deleted_scope": "storage_owned_project_metadata_and_run_records_only",
+        "deleted_scope": "storage_owned_project_run_and_decision_context_records",
     }

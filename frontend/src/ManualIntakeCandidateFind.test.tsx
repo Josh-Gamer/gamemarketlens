@@ -205,7 +205,7 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
     fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
   }
 
-  function renderFindReviewFixture(): void {
+  function renderFindReviewFixture(scope: "full" | "approved" = "full"): void {
     const names = [
       "Needle Candidate",
       "Needle Deferred",
@@ -257,6 +257,10 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
     localStorage.setItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY, result.serialized);
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
+    if (scope === "approved") {
+      fireEvent.change(findInput(), { target: { value: "  NEEDLE  " } });
+      fireEvent.click(filterButton("Approved for mapping"));
+    }
   }
 
   it("normalizes find and reports All-view totals across competitor and feedback candidates", () => {
@@ -309,7 +313,7 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
       .toHaveAttribute("aria-expanded", "false");
   });
 
-  it("keeps review-state badge totals based on the complete workspace while find is active", () => {
+  it("keeps complete-workspace badge totals and composes find with the Candidate view", () => {
     renderFindReviewFixture();
     fireEvent.change(findInput(), { target: { value: "  NEEDLE  " } });
 
@@ -323,11 +327,6 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
     ] as const) {
       expect(within(filterButton(name)).getByText(count, { exact: true })).toBeInTheDocument();
     }
-  });
-
-  it("combines find with Candidate and approval review views", () => {
-    renderFindReviewFixture();
-    fireEvent.change(findInput(), { target: { value: "  NEEDLE  " } });
 
     fireEvent.click(filterButton("Candidate"));
     expect(filterSummary()).toHaveTextContent(
@@ -337,8 +336,11 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
     expect(screen.getByText("Feedback candidate 2", { selector: "legend" })).toBeInTheDocument();
     expect(screen.queryByText("Competitor candidate 5", { selector: "legend" }))
       .not.toBeInTheDocument();
+  });
 
-    fireEvent.click(filterButton("Approved for mapping"));
+  it("combines find with approved review views without repeating Candidate-view work", () => {
+    renderFindReviewFixture("approved");
+
     expect(filterSummary()).toHaveTextContent(
       "Find active: 2 matched under Approved for mapping; 2 match the review filter; 7 candidates in the workspace."
     );

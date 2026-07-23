@@ -32,6 +32,7 @@ function run(runId: string, createdAt: string, inputReview: ProjectInputReviewMe
     provider: "mock",
     model: "deterministic-mock-v1",
     prompt_version: "mock-competitor-summary-v1",
+    decision_continuity_available: false,
     input_review_metadata: inputReview
   };
 }
