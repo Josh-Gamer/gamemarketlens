@@ -2412,6 +2412,43 @@ No adjacent runtime slice is approved. Durable decision records, restoration,
 cross-run identity, history, snapshots, retention/deletion, conflict handling,
 and API expansion remain future Phase 5D planning territory.
 
+### Phase 5B-B6.1 — Structured Review Decision Workflow Authority Alignment pushed status
+
+Phase 5B-B6.1 is a `docs-only authority / contract correction`. Starting GitHub
+pushed `main` was `4d8de6817182497fc95bf9de8e48c89884c63ef4` (`docs: record
+Phase 5B-B6 push status`). Primary implementation
+`0aba8026c9604097b5a87d12cb0b9c6f6a7588cf` (`docs: align Phase 5B-B6
+planning authority`) is a non-merge commit with sole parent `4d8de6817182497fc95bf9de8e48c89884c63ef4`
+and changes exactly `docs/structured_review_decision_workflow_planning.md`. It
+was fast-forward merged into `main` and first-pushed; local `main`, local
+`origin/main`, direct remote `main`, and GitHub read-back aligned to the
+implementation commit.
+
+The planning authority now distinguishes the historical B5 state, the current
+implemented/committed/fast-forward-merged/pushed/status-corrected B6 state, and
+the future Phase 5D boundary. B5 still records B6 as proposed only, unapproved,
+and not implemented at B5 completion. B6 remains frontend-only,
+current-response-only, and non-persistent, with `CompletedResultPanel` ownership,
+controlled `StructuredResultReview` presentation, `family:index` identity, four
+exact dispositions, and the optional 500-character analyst note unchanged.
+
+Markdown heading hierarchy, duplicate headings, code fences, the disposition
+table, relative links, exact SHA/status terminology, UTF-8 without BOM,
+LF/final-LF/trailing-whitespace, file mode, secret/machine-path review, complete
+one-file diff, and `git diff --check` passed. Runtime gates were omitted—not
+passed—because the primary implementation and this correction are pure Markdown.
+
+Runtime, tests, dependencies, configuration, API, schema, provider, analyzer,
+evidence, storage, privacy, retention, and report/export behavior are unchanged.
+The FastAPI wrapper remains exactly nine operations; public schema remains
+`3c.3`; Project Records remains metadata-only; decision triage remains
+current-response-only; and no raw-input or generated-snapshot retention was
+added. No pull request, tag, or GitHub Release action occurred.
+
+This compact status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+resolved from GitHub rather than recorded recursively here.
+
 ### Phase 5A-A8 — Manual Intake Bounded Candidate Sorting pushed status
 
 Phase 5A-A8 is complete. Implementation commit
