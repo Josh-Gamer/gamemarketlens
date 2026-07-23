@@ -2211,11 +2211,19 @@ Structured Review, and Phase 5C owns Manual Intake persistence, recovery, and
 continuity. Returning to Phase 5A after a completed Phase 5C slice is not phase
 regression.
 
-### Phase 5D-D0 — Decision Continuity Planning delivery
+### Phase 5D-D0 — Decision Continuity Planning first-pushed status
 
-The verified starting GitHub pushed `main` is
+The verified starting GitHub pushed `main` was
 `d78bf11c633bedcd5d14430514eb5b464f48260a` (`docs: record Phase 5B-B6.1 push
 status`) with sole parent `0aba8026c9604097b5a87d12cb0b9c6f6a7588cf`.
+Primary implementation `2b48e75d9209dc3fa42d64dce17d753bccd2577c`
+(`docs: plan decision continuity`) is a non-merge commit with sole parent the
+starting baseline and exact four-file scope. It was fast-forward merged into
+primary `main` as `d78bf11..2b48e75` and first-pushed as
+`d78bf11..2b48e75  main -> main`. Local `main`, local `origin/main`, the direct
+remote ref, GitHub commit read-back, and GitHub `main` file read-back all aligned
+to the primary implementation.
+
 Phase 5D-D0 is an approved `docs-only`, `planning-only` contract delivery. Its
 canonical authority is
 [docs/decision_continuity_planning.md](docs/decision_continuity_planning.md).
@@ -2245,10 +2253,22 @@ contracts only and have no current API effect.
 The exact primary documentation scope is four files:
 `docs/decision_continuity_planning.md`,
 `docs/structured_review_decision_workflow_planning.md`, `PROJECT_HANDOFF.md`, and
-`docs/history/milestone_history.md`. No source, frontend, test, dependency,
-configuration, data, or asset file is in scope. Because this is a pure Markdown
-slice, Ruff format, Ruff lint, mypy, pytest, frontend typecheck, Vitest, frontend
-build, and browser acceptance are omitted—not passed.
+`docs/history/milestone_history.md`. Primary static validation passed complete
+four-file diff review, Markdown heading/fence/table/link checks, strict UTF-8
+without BOM, LF/final-LF/trailing-whitespace checks, unchanged existing file
+modes, new `100644` mode, and `git diff --check`.
+
+No source, frontend, test, dependency, configuration, data, or asset file changed.
+Because this is a pure Markdown slice, Ruff format, Ruff lint, mypy, pytest,
+frontend typecheck, Vitest, frontend build, and browser acceptance were
+omitted—not passed. No runtime, API, schema, provider, analyzer, evidence,
+report/export, storage, retention, raw-input, generated-snapshot, or browser-
+persistence behavior changed. No pull request, tag, or GitHub Release action
+occurred.
+
+This compact status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+resolved from GitHub rather than recorded recursively here.
 
 ### Phase 5B-B4 — Structured Review Analyst Shortlist pushed status
 
