@@ -2271,15 +2271,21 @@ This compact status correction changes only `PROJECT_HANDOFF.md` and
 `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
 resolved from GitHub rather than recorded recursively here.
 
-### Phase 5D-D1 — Snapshot-Scoped Decision Continuity Capture and Read-Only Restore MVP branch status
+### Phase 5D-D1 — Snapshot-Scoped Decision Continuity Capture and Read-Only Restore MVP pushed status
 
-Phase 5D-D1 is implemented and verified on
-`codex/phase-5d-d1-decision-continuity` from exact pushed-main baseline
+Phase 5D-D1 is complete at implementation
+`1e3b6bdf2ad85668f1ac6b92bd5ef5d9b2857bb7` (`feat: add snapshot-scoped
+decision continuity`). Its sole parent and verified pushed baseline is
 `76e26ee27ffb1200568d06c60066a9fe544ff70e` (`docs: record Phase 5D-D0 push
-status`), whose sole parent is `2b48e75d9209dc3fa42d64dce17d753bccd2577c`.
-This handoff update belongs to the single D1 implementation commit. The branch
-has not been merged or pushed; no pull request, tag, or GitHub Release was
-created.
+status`); it is a non-merge commit, was fast-forward merged into `main`, and was
+first-pushed successfully. Local `main`, local `origin/main`, the direct remote
+ref, and GitHub commit/branch read-back aligned to the implementation before this
+compact correction.
+
+This compact post-push status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`. Its exact final pushed `main` SHA must be
+resolved from GitHub rather than recorded recursively here. The feature branch
+remains local-only; no pull request, tag, or GitHub Release was created.
 
 The delivered vertical slice covers the complete approved story: a successful
 Custom result can opt into save-time capture of the current authoritative
