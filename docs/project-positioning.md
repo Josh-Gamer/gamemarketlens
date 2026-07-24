@@ -107,13 +107,14 @@ Review core; Phase 5B-B2 adds local normalized-evidence trace navigation; and
 Phase 5B-B3 adds stateless local focus navigation. Phase 5B-B4 adds an
 analyst-owned, current-response-only shortlist for explicit follow-up selection,
 and Phase 5B-B6 adds volatile disposition and optional-note triage within that
-shortlist without changing raw result views, downloads, persistence, or backend
-contracts. Visual overrides stay in external CSS Modules. None approves a full
-redesign or adjacent backend capability. This role split still does not
-require automatic cross-surface feature parity. Codex
-accelerated implementation, while product scope, architecture constraints,
-acceptance criteria, review, testing, and delivery decisions remained
-developer-controlled.
+shortlist. Phase 5B-B7 adds exact shortlist-to-source and source-to-shortlist
+focus continuity derived from the same family/index identity, without changing
+raw result views, downloads, persistence, or backend contracts. Visual overrides
+stay in external CSS Modules. None approves a full redesign or adjacent backend
+capability. This role split still does not require automatic cross-surface feature
+parity. Codex accelerated implementation, while product scope, architecture,
+acceptance criteria, review, testing, and delivery decisions remained developer-
+controlled.
 
 ## What the project demonstrates
 

@@ -135,15 +135,20 @@ while the same completed response owner remains; response replacement, reset,
 confirmed handoff, unavailable Review, or presenter destruction clears it. A
 replacement render never presents the prior response's key map against new data.
 The live state is current-response analyst triage, not analyzer output, evidence
-acceptance, source approval, or a public export field. Phase 5D-D1 does not move
-that authority: only an explicit save-time call reads an immutable snapshot from
-`CompletedResultPanel`; the parent keeps no triage mirror. Raw tabs and current-
-response downloads remain unchanged. The structured Review does not reproduce
-the report's competitor matrix; the complete matrix and report limitation wording
-remain in raw Markdown. Streamlit and CLI result presentation are unchanged. The
-local FastAPI wrapper exposes exactly ten operations; the D1 read is Project
-Records-only and current-response downloads still do not add full Markdown/JSON
-snapshot retention.
+acceptance, source approval, or a public export field. Phase 5B-B7 keeps that
+ownership unchanged while deriving native `Review source item` and `Back to
+shortlist decision` controls from the same family/index selection. Deterministic
+IDs target the authoritative source heading and exact shortlist action; local
+`auto`/`start` scrolling, verified focus, and polite status create no request,
+storage, URL/history, current-section, or durable navigation state. Phase 5D-D1
+does not move that authority: only an explicit save-time call reads an immutable
+snapshot from `CompletedResultPanel`; the parent keeps no triage mirror. Raw tabs
+and current-response downloads remain unchanged. The structured Review does not
+reproduce the report's competitor matrix; the complete matrix and report
+limitation wording remain in raw Markdown. Streamlit and CLI result presentation
+are unchanged. The local FastAPI wrapper exposes exactly ten operations; the D1
+read is Project Records-only and current-response downloads still do not add full
+Markdown/JSON snapshot retention.
 
 All project-authored visual overrides remain in external global CSS or CSS
 Modules: there is no `sx`, `styled()`, inline style prop, generated-class

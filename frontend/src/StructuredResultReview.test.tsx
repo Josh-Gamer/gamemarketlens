@@ -429,17 +429,348 @@ describe("StructuredResultReview", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  it("moves each shortlisted family to its exact source and back without changing triage or evidence state", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    const storageRemove = vi.spyOn(Storage.prototype, "removeItem");
+    const pushState = vi.spyOn(window.history, "pushState");
+    const replaceState = vi.spyOn(window.history, "replaceState");
+    const urlBefore = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    const historyLengthBefore = window.history.length;
+    render(<ShortlistHarness />);
+
+    expect(screen.queryByRole("button", { name: /^Back to shortlist decision for / })).not.toBeInTheDocument();
+    for (const name of [
+      'Add opportunity 1 "Validate combat variety" to Analyst shortlist',
+      'Add risk 1 "Bounded evidence" to Analyst shortlist',
+      'Add recommendation candidate 1 "Research combat variety" to Analyst shortlist'
+    ]) fireEvent.click(screen.getByRole("checkbox", { name }));
+
+    const summary = screen.getByRole("region", { name: "Analyst shortlist" });
+    fireEvent.change(within(summary).getByRole("combobox", {
+      name: 'Disposition for risk 1 "Bounded evidence"'
+    }), { target: { value: "hold" } });
+    fireEvent.change(within(summary).getByRole("combobox", {
+      name: 'Disposition for recommendation candidate 1 "Research combat variety"'
+    }), { target: { value: "advance" } });
+    fireEvent.change(within(summary).getByRole("textbox", {
+      name: 'Analyst note for opportunity 1 "Validate combat variety" (optional)'
+    }), { target: { value: "Preserve this current-response note." } });
+    const countBefore = within(summary).getByText(/3 selected, 2 assessed, 1 not assessed/).textContent;
+
+    const opportunityHeading = document.getElementById("shortlist-test-review-source-heading-opportunity-0")!;
+    const opportunityCard = opportunityHeading.closest("article")!;
+    fireEvent.click(within(opportunityCard).getByRole("button", { name: "View evidence fb-222222222222" }));
+    const inspector = screen.getByRole("region", { name: "Evidence detail" });
+    await waitFor(() => expect(within(inspector).getByRole("heading", { name: "Evidence detail" })).toHaveFocus());
+
+    const cases = [
+      { family: "opportunity", number: 1, title: "Validate combat variety", level: 5 },
+      { family: "risk", number: 1, title: "Bounded evidence", level: 5 },
+      { family: "recommendation candidate", idFamily: "recommendation", number: 1,
+        title: "Research combat variety", level: 4 }
+    ] as const;
+    for (const item of cases) {
+      const idFamily = "idFamily" in item ? item.idFamily : item.family;
+      const context = `${item.family} ${item.number} "${item.title}"`;
+      const action = within(summary).getByRole("button", { name: `Review source item for ${context}` });
+      expect(action).toHaveAttribute("type", "button");
+      expect(action.id).toBe(`shortlist-test-shortlist-source-action-${idFamily}-0`);
+      const heading = document.getElementById(
+        `shortlist-test-review-source-heading-${idFamily}-0`
+      )!;
+      expect(heading.tagName).toBe(item.level === 5 ? "H5" : "H4");
+      expect(heading).toHaveAccessibleName(item.title);
+      expect(heading).toHaveAttribute("tabindex", "-1");
+      const headingScroll = installScrollSpy(heading);
+      const headingFocus = vi.spyOn(heading, "focus");
+
+      action.focus();
+      fireEvent.click(action);
+      expect(headingScroll).toHaveBeenCalledOnce();
+      expect(headingScroll).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
+      expect(headingFocus).toHaveBeenCalledWith({ preventScroll: true });
+      expect(heading).toHaveFocus();
+      expect(screen.getByRole("status")).toHaveTextContent(`Opened source item for ${context}.`);
+
+      const back = within(heading.closest("article")!).getByRole("button", {
+        name: `Back to shortlist decision for ${context}`
+      });
+      expect(back).toHaveAttribute("type", "button");
+      expect(back.id).toBe(`shortlist-test-review-source-back-${idFamily}-0`);
+      const actionScroll = installScrollSpy(action);
+      const actionFocus = vi.spyOn(action, "focus");
+      back.focus();
+      fireEvent.click(back);
+      expect(actionScroll).toHaveBeenCalledOnce();
+      expect(actionScroll).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
+      expect(actionFocus).toHaveBeenCalledWith({ preventScroll: true });
+      expect(action).toHaveFocus();
+      expect(screen.getByRole("status")).toHaveTextContent(`Returned to shortlist decision for ${context}.`);
+      headingFocus.mockRestore();
+      actionFocus.mockRestore();
+    }
+
+    expect(within(summary).getByText(countBefore!)).toBeInTheDocument();
+    expect(within(summary).getByRole("combobox", {
+      name: 'Disposition for risk 1 "Bounded evidence"'
+    })).toHaveValue("hold");
+    expect(within(summary).getByRole("combobox", {
+      name: 'Disposition for recommendation candidate 1 "Research combat variety"'
+    })).toHaveValue("advance");
+    expect(within(summary).getByRole("textbox", {
+      name: 'Analyst note for opportunity 1 "Validate combat variety" (optional)'
+    })).toHaveValue("Preserve this current-response note.");
+    expect(screen.getByRole("region", { name: "Evidence detail" })).toBe(inspector);
+    expect(within(inspector).getByText("fb-222222222222")).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(storageSet).not.toHaveBeenCalled();
+    expect(storageRemove).not.toHaveBeenCalled();
+    expect(pushState).not.toHaveBeenCalled();
+    expect(replaceState).not.toHaveBeenCalled();
+    expect(`${window.location.pathname}${window.location.search}${window.location.hash}`).toBe(urlBefore);
+    expect(window.history.length).toBe(historyLengthBefore);
+  });
+
+  it("uses family and authoritative index for duplicate long titles and unique navigation IDs", () => {
+    const payload = structuredResultJson();
+    const duplicateTitle = `<unsafe duplicate> ${"long-title-segment ".repeat(24)}`;
+    const original = (payload.opportunities_and_risks as JsonObject[])[0];
+    payload.opportunities_and_risks = [
+      { ...original, title: duplicateTitle },
+      { ...original, title: duplicateTitle },
+      (payload.opportunities_and_risks as JsonObject[])[1]
+    ];
+    const { container } = render(<ShortlistHarness input={payload} />);
+    const firstToggle = screen.getByRole("checkbox", {
+      name: `Add opportunity 1 "${duplicateTitle}" to Analyst shortlist`
+    });
+    const secondToggle = screen.getByRole("checkbox", {
+      name: `Add opportunity 2 "${duplicateTitle}" to Analyst shortlist`
+    });
+    fireEvent.click(firstToggle);
+    fireEvent.click(secondToggle);
+
+    const summary = screen.getByRole("region", { name: "Analyst shortlist" });
+    const firstAction = within(summary).getByRole("button", {
+      name: `Review source item for opportunity 1 "${duplicateTitle}"`
+    });
+    const secondAction = within(summary).getByRole("button", {
+      name: `Review source item for opportunity 2 "${duplicateTitle}"`
+    });
+    const firstHeading = document.getElementById("shortlist-test-review-source-heading-opportunity-0")!;
+    const secondHeading = document.getElementById("shortlist-test-review-source-heading-opportunity-1")!;
+    expect(firstAction.id).toBe("shortlist-test-shortlist-source-action-opportunity-0");
+    expect(secondAction.id).toBe("shortlist-test-shortlist-source-action-opportunity-1");
+    expect(firstHeading.textContent).toBe(duplicateTitle);
+    expect(secondHeading.textContent).toBe(duplicateTitle);
+    expect(firstHeading.id).not.toContain("unsafe");
+    expect(secondHeading.id).not.toContain("long-title");
+
+    const firstScroll = installScrollSpy(firstHeading);
+    const secondScroll = installScrollSpy(secondHeading);
+    fireEvent.click(firstAction);
+    expect(firstHeading).toHaveFocus();
+    expect(firstScroll).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
+    const firstBack = within(firstHeading.closest("article")!).getByRole("button", {
+      name: `Back to shortlist decision for opportunity 1 "${duplicateTitle}"`
+    });
+    const firstActionScroll = installScrollSpy(firstAction);
+    fireEvent.click(firstBack);
+    expect(firstAction).toHaveFocus();
+    expect(firstActionScroll).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
+
+    fireEvent.click(secondAction);
+    expect(secondHeading).toHaveFocus();
+    expect(secondScroll).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
+    const secondBack = within(secondHeading.closest("article")!).getByRole("button", {
+      name: `Back to shortlist decision for opportunity 2 "${duplicateTitle}"`
+    });
+    const secondActionScroll = installScrollSpy(secondAction);
+    fireEvent.click(secondBack);
+    expect(secondAction).toHaveFocus();
+    expect(secondActionScroll).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
+
+    const ids = [...container.querySelectorAll<HTMLElement>("[id]")].map((element) => element.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it.each([
+    "missing",
+    "disconnected",
+    "hidden",
+    "unfocusable",
+    "scroll unavailable",
+    "scroll failure",
+    "focus failure",
+    "focus verification failure"
+  ] as const)("fails closed for a %s source target without partial triage mutation", (mode) => {
+    render(<ShortlistHarness />);
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: 'Add opportunity 1 "Validate combat variety" to Analyst shortlist'
+    }));
+    const summary = screen.getByRole("region", { name: "Analyst shortlist" });
+    const action = within(summary).getByRole("button", {
+      name: 'Review source item for opportunity 1 "Validate combat variety"'
+    });
+    const disposition = within(summary).getByRole("combobox", {
+      name: 'Disposition for opportunity 1 "Validate combat variety"'
+    });
+    const note = within(summary).getByRole("textbox", {
+      name: 'Analyst note for opportunity 1 "Validate combat variety" (optional)'
+    });
+    fireEvent.change(disposition, { target: { value: "hold" } });
+    fireEvent.change(note, { target: { value: "Keep this decision unchanged." } });
+    const heading = document.getElementById("shortlist-test-review-source-heading-opportunity-0")!;
+
+    if (mode === "missing") heading.id = "renamed-source-heading";
+    else if (mode === "disconnected") heading.remove();
+    else if (mode === "hidden") heading.closest("article")!.hidden = true;
+    else if (mode === "unfocusable") heading.removeAttribute("tabindex");
+    else if (mode === "scroll unavailable") {
+      Object.defineProperty(heading, "scrollIntoView", { configurable: true, value: undefined });
+    } else if (mode === "scroll failure") {
+      Object.defineProperty(heading, "scrollIntoView", {
+        configurable: true,
+        value: vi.fn(() => { throw new Error("private scroll detail"); })
+      });
+    } else if (mode === "focus failure") {
+      installScrollSpy(heading);
+      Object.defineProperty(heading, "focus", {
+        configurable: true,
+        value: vi.fn(() => { throw new Error("private focus detail"); })
+      });
+    } else {
+      installScrollSpy(heading);
+      Object.defineProperty(heading, "focus", { configurable: true, value: vi.fn() });
+    }
+
+    action.focus();
+    expect(() => fireEvent.click(action)).not.toThrow();
+    expect(action).toHaveFocus();
+    const status = screen.getByRole("status");
+    expect(status).toHaveAttribute("aria-live", "polite");
+    expect(status).toHaveTextContent(
+      "Navigation stopped. The requested source item is unavailable in the current Structured Review."
+    );
+    expect(disposition).toHaveValue("hold");
+    expect(note).toHaveValue("Keep this decision unchanged.");
+    expect(within(summary).getByText("1 selected, 1 assessed, 0 not assessed")).toBeInTheDocument();
+    expect(within(summary).getByRole("button", {
+      name: 'Remove opportunity 1 "Validate combat variety" from Analyst shortlist and discard its current-response disposition and analyst note'
+    })).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent("private scroll detail");
+    expect(document.body).not.toHaveTextContent("private focus detail");
+  });
+
+  it("keeps Back focused when its exact shortlist action is missing and preserves the inspector", async () => {
+    render(<ShortlistHarness />);
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: 'Add opportunity 1 "Validate combat variety" to Analyst shortlist'
+    }));
+    const summary = screen.getByRole("region", { name: "Analyst shortlist" });
+    const action = within(summary).getByRole("button", {
+      name: 'Review source item for opportunity 1 "Validate combat variety"'
+    });
+    const heading = document.getElementById("shortlist-test-review-source-heading-opportunity-0")!;
+    installScrollSpy(heading);
+    fireEvent.click(action);
+    const card = heading.closest("article")!;
+    fireEvent.click(within(card).getByRole("button", { name: "View evidence fb-222222222222" }));
+    const inspector = within(card).getByRole("region", { name: "Evidence detail" });
+    await waitFor(() => expect(within(inspector).getByRole("heading", { name: "Evidence detail" })).toHaveFocus());
+    const back = within(card).getByRole("button", {
+      name: 'Back to shortlist decision for opportunity 1 "Validate combat variety"'
+    });
+
+    action.remove();
+    back.focus();
+    expect(() => fireEvent.click(back)).not.toThrow();
+    expect(back).toHaveFocus();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Navigation stopped. The matching shortlist decision is unavailable in the current Structured Review."
+    );
+    expect(within(card).getByRole("region", { name: "Evidence detail" })).toBe(inspector);
+    expect(within(summary).getByText("1 selected, 0 assessed, 1 not assessed")).toBeInTheDocument();
+  });
+
+  it("uses the stable shortlist heading when the initiating action becomes unavailable", () => {
+    render(<ShortlistHarness />);
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: 'Add opportunity 1 "Validate combat variety" to Analyst shortlist'
+    }));
+    const summary = screen.getByRole("region", { name: "Analyst shortlist" });
+    const summaryHeading = within(summary).getByRole("heading", { name: "Analyst shortlist" });
+    const action = within(summary).getByRole("button", {
+      name: 'Review source item for opportunity 1 "Validate combat variety"'
+    }) as HTMLButtonElement;
+    const heading = document.getElementById("shortlist-test-review-source-heading-opportunity-0")!;
+    Object.defineProperty(heading, "scrollIntoView", {
+      configurable: true,
+      value: vi.fn(() => { action.disabled = true; })
+    });
+    Object.defineProperty(heading, "focus", {
+      configurable: true,
+      value: vi.fn(() => { throw new Error("private focus detail"); })
+    });
+
+    action.focus();
+    fireEvent.click(action);
+    expect(summaryHeading).toHaveFocus();
+    expect(screen.getByRole("status")).toHaveTextContent(/Navigation stopped/);
+    expect(within(summary).getByText("1 selected, 0 assessed, 1 not assessed")).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent("private focus detail");
+  });
+
+  it("derives source Back controls directly from current shortlist membership", () => {
+    render(<ShortlistHarness />);
+    const toggle = screen.getByRole("checkbox", {
+      name: 'Add opportunity 1 "Validate combat variety" to Analyst shortlist'
+    });
+    fireEvent.click(toggle);
+    expect(screen.getByRole("button", {
+      name: 'Back to shortlist decision for opportunity 1 "Validate combat variety"'
+    })).toBeInTheDocument();
+    expect(screen.getByRole("button", {
+      name: 'Review source item for opportunity 1 "Validate combat variety"'
+    })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: 'Remove opportunity 1 "Validate combat variety" from Analyst shortlist'
+    }));
+    expect(screen.queryByRole("button", {
+      name: 'Back to shortlist decision for opportunity 1 "Validate combat variety"'
+    })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", {
+      name: 'Review source item for opportunity 1 "Validate combat variety"'
+    })).not.toBeInTheDocument();
+    expect(screen.getByText("0 selected, 0 assessed, 0 not assessed")).toBeInTheDocument();
+  });
+
   it("fails closed when Review becomes unavailable and removes every triage control", async () => {
     const onAvailabilityChange = vi.fn();
     const { rerender } = render(<ShortlistHarness onAvailabilityChange={onAvailabilityChange} />);
     await waitFor(() => expect(onAvailabilityChange).toHaveBeenLastCalledWith(true));
     expect(screen.getByRole("region", { name: "Analyst shortlist" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: 'Add opportunity 1 "Validate combat variety" to Analyst shortlist'
+    }));
+    const sourceAction = screen.getByRole("button", {
+      name: 'Review source item for opportunity 1 "Validate combat variety"'
+    });
+    document.getElementById("shortlist-test-review-source-heading-opportunity-0")!.remove();
+    fireEvent.click(sourceAction);
+    expect(screen.getByRole("status")).toHaveTextContent(/Navigation stopped/);
 
     rerender(<ShortlistHarness input={{ schema_version: "3c.3" }}
       onAvailabilityChange={onAvailabilityChange} />);
     await waitFor(() => expect(onAvailabilityChange).toHaveBeenLastCalledWith(false));
     expect(screen.queryByRole("region", { name: "Analyst shortlist" })).not.toBeInTheDocument();
     expect(screen.queryByRole("checkbox", { name: /Analyst shortlist/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Review source item for / })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Back to shortlist decision for / })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Structured review unavailable" })).toBeInTheDocument();
   });
 
@@ -810,6 +1141,11 @@ describe("StructuredResultReview", () => {
   it.each([
     ["wrong schema", { ...structuredResultJson(), schema_version: "4.0" }],
     ["missing subtree", (() => { const payload = structuredResultJson(); delete payload.competitor_summary; return payload; })()],
+    ["empty source title", (() => {
+      const payload = structuredResultJson();
+      (payload.opportunities_and_risks as MutableRecord[])[0].title = "";
+      return payload;
+    })()],
     ["unexpected consumed key", (() => { const payload = structuredResultJson(); nested(payload, "executive_snapshot").unexpected = true; return payload; })()],
     ["throwing input", new Proxy({}, { get() { throw new Error("secret parser path"); } })]
   ])("fails closed for %s while preserving the completed-result escape hatch", (_label, input) => {

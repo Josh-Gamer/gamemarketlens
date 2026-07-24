@@ -83,8 +83,11 @@ Manual Intake and display-safe continuity the main product story:
     focus continuity, and inspect one exact current-run evidence record.
 14. Shortlist at least one opportunity, risk, and recommendation; set mixed
     dispositions and preserve an empty, whitespace-only, or bounded analyst note
-    as ordinary text. Explain that `CompletedResultPanel` still owns this live
-    state and successful result replacement clears it.
+    as ordinary text. From each selected item, activate **Review source item**,
+    confirm focus on its exact source heading, then use **Back to shortlist
+    decision** to return to the matching action while the triage and open evidence
+    detail remain unchanged. Explain that `CompletedResultPanel` still owns this
+    live state and successful result replacement clears it.
 15. Leave **Include current shortlist and decision context** unchecked and save
     one metadata-only Project Record to prove compatibility.
 16. Save a second record with the continuity option explicitly checked. Read the
@@ -303,7 +306,13 @@ destructive Remove wording and origin-card focus return, then Clear all decision
 discard wording and summary-focus return. Explain that this analyst-owned live
 triage is not analyzer output, new recommendation generation, evidence acceptance,
 source or Manual Intake approval, validation, ranking, freshness, or final
-strategy. It persists only through explicit D1 capture.
+strategy. It persists only through explicit D1 capture. For each selected family,
+activate its native **Review source item** action and confirm `auto`/`start` scroll
+plus focus on the exact family/index source heading. Use the source card's native
+**Back to shortlist decision** action to return to that item's exact shortlist
+action. Keep one evidence detail open and confirm membership, dispositions, note,
+counts, and the selected evidence remain unchanged; the local polite status is
+presentation only and creates no request, storage, URL, or history state.
 Switch to **Markdown**, **JSON**, **Trace**, **Audit**, and **Sources**, then back
 to **Review** to show the same shortlist, dispositions, and notes survive all raw-
 tab round trips without changing those views or downloads. Current-response

@@ -36,6 +36,63 @@ Last pushed runtime implementation:
 `d22e36fc3838cb21e77aa11445651f5d2f1c4bb4` (Phase 5A-A9 — Manual Intake
 Mapping Blocker-to-Field Navigation)
 
+### Phase 5B-B7 — Structured Review Shortlist-to-Origin Focus Continuity local implementation status
+
+Phase 5B-B7 is implemented and verified on
+`codex/phase-5b-b7-structured-review-shortlist-origin-focus` in the single local
+non-merge commit titled `feat: add Structured Review shortlist source
+navigation`. The commit has verified pushed `main`
+`e96301a5f3fa69c64c1ffe37688848cfae0674f7` as its sole parent and remains
+unmerged and unpushed. Its SHA is intentionally resolved from the branch tip
+rather than embedded recursively in its own content.
+
+- Each selected opportunity, risk, or recommendation now exposes a native
+  **Review source item** action. Existing family/index shortlist identity maps
+  directly to one stable semantic source heading, and a selected source card
+  derives one native **Back to shortlist decision** action that returns to the
+  exact shortlist control. Titles remain presentation only, so duplicate or long
+  titles cannot change identity or generate DOM IDs.
+- Component-local `auto`/`start` scroll, `preventScroll` focus, deterministic
+  active-element verification, and polite success/failure status add no timer,
+  retry, URL/history, storage, request, current-section, or durable navigation
+  state. Missing, disconnected, hidden, unfocusable, changed, or throwing targets
+  fail closed to the initiating action or stable shortlist heading without
+  partial triage mutation.
+- `CompletedResultPanel` remains the sole live shortlist/disposition/note owner.
+  Jump and Back preserve membership, mixed dispositions, notes, assessed counts,
+  evidence detail, current response, raw views, downloads, and save/capture
+  contracts. `StructuredResultReview` owns only presentation and local focus
+  navigation; the parent component and shortlist/triage helpers are unchanged.
+- Verification passed frontend typecheck; 1-file / 36-test focused and 2-file /
+  44-test adjacent Vitest; the default-parallel 25-file / 478-test suite in
+  325.11 seconds; the 596-module build with only the existing chunk-size advisory;
+  Ruff format over 70 files; Ruff lint; mypy over 39 source files; and 355/355
+  pytest. No worker cap, pool, isolation, parallelism, retry, or timeout contract
+  changed.
+- Browser acceptance used task-owned FastAPI `127.0.0.1:8011` without reload and
+  strict Vite `127.0.0.1:5173`. The Hades flow proved exact opportunity, risk,
+  and recommendation Jump/Back focus, actual `auto`/`start` calls, visible focus,
+  preserved mixed triage and open evidence detail during navigation, raw-tab
+  continuity, zero post-baseline requests, unchanged local/session storage,
+  IndexedDB, URL and history, and zero console warnings/errors or runtime
+  exceptions. Connected Chrome additionally proved native Enter and Space
+  activation. Exact 320/390/640 CSS-pixel reflow had no page overflow, target
+  clipping, control overlap, duplicate IDs, or functional loss. Real Chrome 200%
+  zoom, the native Windows picker, download completion, and Save As were not
+  independently verified. Task-owned tabs, instrumentation, services, ports, and
+  temporary logs were cleaned up.
+- Stable boundaries remain exactly ten local API operations, public schema
+  `3c.3`, deterministic mock default, optional OpenAI competitor-summary only,
+  deterministic analyzers, normalized current-run `cmp-*` / `fb-*` evidence,
+  metadata-only default save, explicit D1 continuity opt-in, and no raw-input or
+  full-report retention. Project Records, Manual Intake, C1, backend, storage,
+  provider, analyzer, evidence, report/export, privacy, and retention behavior are
+  unchanged.
+- Public/reviewer documents describe only the stable B7 capability. Precise
+  branch-local lifecycle status remains here; no completed pushed milestone row
+  was added. No merge, push, pull request, tag, or GitHub Release action occurred,
+  and no adjacent slice was approved or started.
+
 ### Phase 5A-A9 — Manual Intake Mapping Blocker-to-Field Navigation pushed status
 
 Phase 5A-A9 is complete at implementation

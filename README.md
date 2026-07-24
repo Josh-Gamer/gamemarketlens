@@ -181,7 +181,9 @@ current React workspace supports:
   risks, and recommendation candidates for analyst follow-up, then records one of
   four analyst-owned dispositions and an optional note capped at 500 UTF-16 code
   units (matching JavaScript string length), with assessed/not-assessed counts
-  and atomic discard controls;
+  and atomic discard controls; each selected item can move focus to its exact
+  family/index source heading and return to the matching shortlist action without
+  changing triage, evidence detail, raw views, downloads, or navigation state;
 - an explicit completed-run save that defaults to metadata-only and can opt into
   one immutable snapshot-scoped decision projection without moving live triage
   ownership out of `CompletedResultPanel`;
@@ -215,8 +217,11 @@ presenter. Phase 5B-B6 extends that same atomic owner with exact current-respons
 dispositions and optional notes only for shortlisted items: state survives raw-tab
 and ordinary mode round trips for the same response and clears on response
 replacement, reset, confirmed handoff, unavailable Review, or presenter
-destruction. Remaining Custom, Project Records, and raw result-view presentation
-stays in its existing scoped external CSS. These slices add no endpoint, schema,
+destruction. Phase 5B-B7 adds native shortlist-to-source and source-to-shortlist
+focus continuity using the same authoritative family/index keys; the local action
+status, scroll, and focus path add no navigation persistence or business state.
+Remaining Custom, Project Records, and raw result-view presentation stays in its
+existing scoped external CSS. These slices add no endpoint, schema,
 storage, provider, analyzer, evidence, persistence, or report/export-contract
 change.
 

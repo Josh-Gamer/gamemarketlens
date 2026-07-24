@@ -15,6 +15,7 @@ import {
 } from "./resultDecisionTriage";
 import {
   createResultShortlistKey,
+  isResultShortlistKey,
   type ResultShortlistFamily,
   type ResultShortlistKey
 } from "./resultShortlist";
@@ -52,6 +53,19 @@ interface ShortlistInteraction {
   updateDisposition: (key: ResultShortlistKey, disposition: ResultDecisionDisposition) => void;
   updateNote: (key: ResultShortlistKey, note: string) => boolean;
 }
+
+interface ReviewNavigationInteraction {
+  status: string | null;
+  openSource: (key: ResultShortlistKey, initiator: HTMLButtonElement) => void;
+  returnToShortlist: (key: ResultShortlistKey, initiator: HTMLButtonElement) => void;
+}
+
+interface ResultShortlistIdentity {
+  family: ResultShortlistFamily;
+  index: number;
+}
+
+type ReviewNavigationTargetKind = "source-heading" | "shortlist-action";
 
 interface StructuredResultReviewProps {
   input: unknown;
@@ -185,6 +199,96 @@ function shortlistItemContext(family: ResultShortlistFamily, index: number, titl
   return `${familyLabel} ${index + 1} "${title}"`;
 }
 
+function shortlistSourceActionId(idPrefix: string, family: ResultShortlistFamily, index: number): string {
+  return `${idPrefix}-shortlist-source-action-${family}-${index}`;
+}
+
+function reviewSourceHeadingId(idPrefix: string, family: ResultShortlistFamily, index: number): string {
+  return `${idPrefix}-review-source-heading-${family}-${index}`;
+}
+
+function reviewSourceBackId(idPrefix: string, family: ResultShortlistFamily, index: number): string {
+  return `${idPrefix}-review-source-back-${family}-${index}`;
+}
+
+function parseResultShortlistIdentity(key: ResultShortlistKey): ResultShortlistIdentity | null {
+  if (!isResultShortlistKey(key)) return null;
+  const separator = key.indexOf(":");
+  const family = key.slice(0, separator) as ResultShortlistFamily;
+  const index = Number(key.slice(separator + 1));
+  return createResultShortlistKey(family, index) === key ? { family, index } : null;
+}
+
+function resolveReviewSource(
+  review: StructuredResultReviewModel,
+  key: ResultShortlistKey
+): (ResultShortlistIdentity & { title: string }) | null {
+  const identity = parseResultShortlistIdentity(key);
+  if (!identity) return null;
+  const source = identity.family === "opportunity"
+    ? review.opportunities[identity.index]
+    : identity.family === "risk"
+      ? review.risks[identity.index]
+      : review.recommendationCandidates[identity.index];
+  return source ? { ...identity, title: source.title } : null;
+}
+
+function isVisibleNavigationElement(element: HTMLElement | null): element is HTMLElement {
+  return Boolean(element?.isConnected && !element.closest("[hidden]"));
+}
+
+function isReviewNavigationTarget(
+  element: HTMLElement | null,
+  kind: ReviewNavigationTargetKind
+): element is HTMLElement {
+  if (!isVisibleNavigationElement(element)
+    || typeof element.scrollIntoView !== "function"
+    || typeof element.focus !== "function") return false;
+  if (kind === "source-heading") {
+    return /^H[1-6]$/.test(element.tagName) && element.getAttribute("tabindex") === "-1";
+  }
+  return element instanceof HTMLButtonElement && element.type === "button" && !element.disabled;
+}
+
+function focusNavigationFallback(initiator: HTMLButtonElement, fallbackId: string): void {
+  const fallback = document.getElementById(fallbackId);
+  const candidates: Array<HTMLElement | null> = [initiator, fallback];
+  for (const candidate of candidates) {
+    if (!isVisibleNavigationElement(candidate)) continue;
+    const focusable = candidate instanceof HTMLButtonElement
+      ? candidate.type === "button" && !candidate.disabled
+      : candidate.getAttribute("tabindex") === "-1";
+    if (!focusable) continue;
+    if (document.activeElement === candidate) return;
+    try {
+      candidate.focus({ preventScroll: true });
+    } catch {
+      continue;
+    }
+    if (document.activeElement === candidate) return;
+  }
+}
+
+function moveReviewFocus({ target, kind, initiator, fallbackId }: {
+  target: HTMLElement | null;
+  kind: ReviewNavigationTargetKind;
+  initiator: HTMLButtonElement;
+  fallbackId: string;
+}): boolean {
+  if (isReviewNavigationTarget(target, kind)) {
+    try {
+      target.scrollIntoView({ behavior: "auto", block: "start" });
+      if (!isReviewNavigationTarget(target, kind)) throw new Error("Navigation target changed");
+      target.focus({ preventScroll: true });
+      if (document.activeElement === target) return true;
+    } catch {
+      // The component-local status below reports the stopped navigation without exposing diagnostics.
+    }
+  }
+  focusNavigationFallback(initiator, fallbackId);
+  return false;
+}
+
 function ShortlistToggle({ family, index, title, idPrefix, interaction }: {
   family: ResultShortlistFamily;
   index: number;
@@ -215,10 +319,31 @@ function ShortlistToggle({ family, index, title, idPrefix, interaction }: {
   </label>;
 }
 
-function AnalystShortlist({ review, idPrefix, interaction }: {
+function ReviewSourceBackControl({ family, index, title, idPrefix, navigation, shortlistInteraction }: {
+  family: ResultShortlistFamily;
+  index: number;
+  title: string;
+  idPrefix: string;
+  navigation: ReviewNavigationInteraction;
+  shortlistInteraction: ShortlistInteraction;
+}) {
+  const key = createResultShortlistKey(family, index);
+  if (!key || !shortlistInteraction.state.shortlistSelection.has(key)) return null;
+  const context = shortlistItemContext(family, index, title);
+  return <button
+    aria-label={`Back to shortlist decision for ${context}`}
+    className={styles.sourceBack}
+    id={reviewSourceBackId(idPrefix, family, index)}
+    onClick={(event) => navigation.returnToShortlist(key, event.currentTarget)}
+    type="button"
+  >Back to shortlist decision</button>;
+}
+
+function AnalystShortlist({ review, idPrefix, interaction, navigation }: {
   review: StructuredResultReviewModel;
   idPrefix: string;
   interaction: ShortlistInteraction;
+  navigation: ReviewNavigationInteraction;
 }) {
   const [noteErrors, setNoteErrors] = useState<ReadonlyMap<ResultShortlistKey, string>>(
     () => new Map<ResultShortlistKey, string>()
@@ -268,6 +393,9 @@ function AnalystShortlist({ review, idPrefix, interaction }: {
       and does not change evidence, exports, downloads, saved records, or analyzer output. “Hold for later review”
       does not create a durable queue. Refresh, remount, or a new successful response clears this state.
     </p>
+    {navigation.status ? <p aria-live="polite" className={styles.navigationStatus} role="status">
+      {navigation.status}
+    </p> : null}
     <div className={styles.shortlistGroups}>
       {groups.map((group) => <section aria-labelledby={`${idPrefix}-shortlist-${group.family}`}
         className={styles.shortlistGroup} key={group.family}>
@@ -290,17 +418,26 @@ function AnalystShortlist({ review, idPrefix, interaction }: {
                     <h5>{item.title}</h5>
                     <p>{context[0].toUpperCase() + context.slice(1)}</p>
                   </div>
-                  <button
-                    aria-label={`Remove ${context} from Analyst shortlist${destructive
-                      ? " and discard its current-response disposition and analyst note"
-                      : ""}`}
-                    id={`${idPrefix}-shortlist-remove-${item.family}-${item.index}`}
-                    onClick={() => interaction.remove(
-                      item.key,
-                      shortlistToggleId(idPrefix, item.family, item.index)
-                    )}
-                    type="button"
-                  >{destructive ? "Remove and discard decision" : "Remove"}</button>
+                  <div className={styles.decisionItemActions}>
+                    <button
+                      aria-label={`Review source item for ${context}`}
+                      className={styles.sourceNavigation}
+                      id={shortlistSourceActionId(idPrefix, item.family, item.index)}
+                      onClick={(event) => navigation.openSource(item.key, event.currentTarget)}
+                      type="button"
+                    >Review source item</button>
+                    <button
+                      aria-label={`Remove ${context} from Analyst shortlist${destructive
+                        ? " and discard its current-response disposition and analyst note"
+                        : ""}`}
+                      id={`${idPrefix}-shortlist-remove-${item.family}-${item.index}`}
+                      onClick={() => interaction.remove(
+                        item.key,
+                        shortlistToggleId(idPrefix, item.family, item.index)
+                      )}
+                      type="button"
+                    >{destructive ? "Remove and discard decision" : "Remove"}</button>
+                  </div>
                 </div>
                 <div className={styles.decisionField}>
                   <label htmlFor={dispositionId}>Disposition for {context}</label>
@@ -337,10 +474,19 @@ function AnalystShortlist({ review, idPrefix, interaction }: {
   </section>;
 }
 
-function FindingList({ items, emptyMessage, interaction, originGroup, idPrefix, shortlistInteraction }: {
+function FindingList({
+  items,
+  emptyMessage,
+  interaction,
+  navigation,
+  originGroup,
+  idPrefix,
+  shortlistInteraction
+}: {
   items: OpportunityRiskReviewItem[];
   emptyMessage: string;
   interaction: EvidenceInteraction;
+  navigation: ReviewNavigationInteraction;
   originGroup: "opportunity" | "risk";
   idPrefix: string;
   shortlistInteraction: ShortlistInteraction;
@@ -349,14 +495,18 @@ function FindingList({ items, emptyMessage, interaction, originGroup, idPrefix, 
   return <ul className={styles.cardList}>
     {items.map((item, index) => <li key={`${originGroup}:${index}`}>
       <Card className={[cardStyles.panel, styles.card].join(" ")} component="article" variant="outlined">
-        <div className={styles.cardHeading}><h5>{item.title}</h5><div className={styles.chipRow}>
-          <StatusChip label={`Classification: ${item.classification}`} tone="info" />
-          <ShortlistToggle family={originGroup} idPrefix={idPrefix} index={index}
-            interaction={shortlistInteraction} title={item.title} />
-        </div></div>
+        <div className={styles.cardHeading}><h5 className={styles.sourceHeading}
+          id={reviewSourceHeadingId(idPrefix, originGroup, index)} tabIndex={-1}>{item.title}</h5>
+          <div className={styles.chipRow}>
+            <StatusChip label={`Classification: ${item.classification}`} tone="info" />
+            <ShortlistToggle family={originGroup} idPrefix={idPrefix} index={index}
+              interaction={shortlistInteraction} title={item.title} />
+          </div></div>
         <p>{item.analysis}</p>
         <EvidenceLabels ids={item.evidenceIds} interaction={interaction}
           originKey={`${originGroup}-${index}`} />
+        <ReviewSourceBackControl family={originGroup} idPrefix={idPrefix} index={index}
+          navigation={navigation} shortlistInteraction={shortlistInteraction} title={item.title} />
       </Card>
     </li>)}
   </ul>;
@@ -382,15 +532,17 @@ function ReviewBackControl({ idPrefix, section }: { idPrefix: string; section: R
     type="button">Back to Review index</button>;
 }
 
-function AvailableReview({ review, idPrefix, interaction, shortlistInteraction }: {
+function AvailableReview({ review, idPrefix, interaction, navigation, shortlistInteraction }: {
   review: StructuredResultReviewModel;
   idPrefix: string;
   interaction: EvidenceInteraction;
+  navigation: ReviewNavigationInteraction;
   shortlistInteraction: ShortlistInteraction;
 }) {
   return <div className={styles.review}>
     <ReviewIndex idPrefix={idPrefix} />
-    <AnalystShortlist idPrefix={idPrefix} interaction={shortlistInteraction} review={review} />
+    <AnalystShortlist idPrefix={idPrefix} interaction={shortlistInteraction}
+      navigation={navigation} review={review} />
     <section aria-labelledby={`${idPrefix}-snapshot`}>
       <div className={styles.sectionHeading}><h3 className={styles.sectionTarget} id={`${idPrefix}-snapshot`} tabIndex={-1}>Executive snapshot</h3>
         <StatusChip label={`Classification: ${review.executiveSnapshot.classification}`} tone="info" /></div>
@@ -475,13 +627,13 @@ function AvailableReview({ review, idPrefix, interaction, shortlistInteraction }
           <h4 id={`${idPrefix}-opportunities`}>Opportunities</h4>
           <FindingList emptyMessage="No opportunities were returned for this completed result."
             idPrefix={idPrefix} interaction={interaction} items={review.opportunities}
-            originGroup="opportunity" shortlistInteraction={shortlistInteraction} />
+            navigation={navigation} originGroup="opportunity" shortlistInteraction={shortlistInteraction} />
         </section>
         <section aria-labelledby={`${idPrefix}-risks`}>
           <h4 id={`${idPrefix}-risks`}>Risks</h4>
           <FindingList emptyMessage="No risks were returned for this completed result."
             idPrefix={idPrefix} interaction={interaction} items={review.risks}
-            originGroup="risk" shortlistInteraction={shortlistInteraction} />
+            navigation={navigation} originGroup="risk" shortlistInteraction={shortlistInteraction} />
         </section>
       </div>
       <ReviewBackControl idPrefix={idPrefix} section={REVIEW_SECTIONS[4]} />
@@ -494,12 +646,14 @@ function AvailableReview({ review, idPrefix, interaction, shortlistInteraction }
         : <ol className={styles.cardList}>
           {review.recommendationCandidates.map((candidate, index) => <li key={`recommendation:${index}`}>
             <Card className={[cardStyles.panel, styles.card].join(" ")} component="article" variant="outlined">
-              <div className={styles.cardHeading}><h4>{candidate.title}</h4><div className={styles.chipRow}>
-                <StatusChip label={`Type: ${candidate.recommendationType}`} tone="neutral" />
-                <StatusChip label={`Classification: ${candidate.classification}`} tone="info" />
-                <ShortlistToggle family="recommendation" idPrefix={idPrefix} index={index}
-                  interaction={shortlistInteraction} title={candidate.title} />
-              </div></div>
+              <div className={styles.cardHeading}><h4 className={styles.sourceHeading}
+                id={reviewSourceHeadingId(idPrefix, "recommendation", index)} tabIndex={-1}>{candidate.title}</h4>
+                <div className={styles.chipRow}>
+                  <StatusChip label={`Type: ${candidate.recommendationType}`} tone="neutral" />
+                  <StatusChip label={`Classification: ${candidate.classification}`} tone="info" />
+                  <ShortlistToggle family="recommendation" idPrefix={idPrefix} index={index}
+                    interaction={shortlistInteraction} title={candidate.title} />
+                </div></div>
               <Metadata>
                 <MetadataItem label="Rationale">{candidate.rationale}</MetadataItem>
                 <MetadataItem label="Caveat">{candidate.caveat}</MetadataItem>
@@ -509,6 +663,8 @@ function AvailableReview({ review, idPrefix, interaction, shortlistInteraction }
               </Metadata>
               <EvidenceLabels ids={candidate.supportingEvidenceIds} interaction={interaction}
                 label="Supporting evidence IDs" originKey={`recommendation-${index}`} />
+              <ReviewSourceBackControl family="recommendation" idPrefix={idPrefix} index={index}
+                navigation={navigation} shortlistInteraction={shortlistInteraction} title={candidate.title} />
             </Card>
           </li>)}
         </ol>}
@@ -532,6 +688,7 @@ export function StructuredResultReview({
   const previousInput = useRef(input);
   const pendingShortlistFocus = useRef<{ targetId: string; fallbackId: string } | null>(null);
   const [selection, setSelection] = useState<EvidenceSelection | null>(null);
+  const [navigationStatus, setNavigationStatus] = useState<string | null>(null);
   const openEvidence = useCallback((nextSelection: EvidenceSelection) => {
     setSelection(nextSelection);
   }, []);
@@ -556,12 +713,45 @@ export function StructuredResultReview({
     };
     onShortlistClear();
   }, [idPrefix, onShortlistClear]);
+  const openReviewSource = useCallback((key: ResultShortlistKey, initiator: HTMLButtonElement) => {
+    const source = parsed.status === "available" ? resolveReviewSource(parsed.review, key) : null;
+    const selected = source ? decisionTriageState.shortlistSelection.has(key) : false;
+    const target = source && selected
+      ? document.getElementById(reviewSourceHeadingId(idPrefix, source.family, source.index))
+      : null;
+    const moved = moveReviewFocus({
+      target,
+      kind: "source-heading",
+      initiator,
+      fallbackId: `${idPrefix}-shortlist-heading`
+    });
+    setNavigationStatus(moved && source
+      ? `Opened source item for ${shortlistItemContext(source.family, source.index, source.title)}.`
+      : "Navigation stopped. The requested source item is unavailable in the current Structured Review.");
+  }, [decisionTriageState.shortlistSelection, idPrefix, parsed]);
+  const returnToShortlist = useCallback((key: ResultShortlistKey, initiator: HTMLButtonElement) => {
+    const source = parsed.status === "available" ? resolveReviewSource(parsed.review, key) : null;
+    const selected = source ? decisionTriageState.shortlistSelection.has(key) : false;
+    const target = source && selected
+      ? document.getElementById(shortlistSourceActionId(idPrefix, source.family, source.index))
+      : null;
+    const moved = moveReviewFocus({
+      target,
+      kind: "shortlist-action",
+      initiator,
+      fallbackId: `${idPrefix}-shortlist-heading`
+    });
+    setNavigationStatus(moved && source
+      ? `Returned to shortlist decision for ${shortlistItemContext(source.family, source.index, source.title)}.`
+      : "Navigation stopped. The matching shortlist decision is unavailable in the current Structured Review.");
+  }, [decisionTriageState.shortlistSelection, idPrefix, parsed]);
 
   useEffect(() => {
     if (previousInput.current === input) return;
     previousInput.current = input;
     pendingShortlistFocus.current = null;
     setSelection(null);
+    setNavigationStatus(null);
   }, [input]);
 
   useEffect(() => {
@@ -605,6 +795,11 @@ export function StructuredResultReview({
     updateDisposition: onDecisionDispositionChange,
     updateNote: onDecisionNoteChange
   };
-  return <AvailableReview idPrefix={idPrefix} interaction={interaction} review={parsed.review}
-    shortlistInteraction={shortlistInteraction} />;
+  const navigation: ReviewNavigationInteraction = {
+    status: navigationStatus,
+    openSource: openReviewSource,
+    returnToShortlist
+  };
+  return <AvailableReview idPrefix={idPrefix} interaction={interaction} navigation={navigation}
+    review={parsed.review} shortlistInteraction={shortlistInteraction} />;
 }

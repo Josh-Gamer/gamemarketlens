@@ -20,7 +20,10 @@
   margin-top: 0;
 }
 
-.sectionTarget:focus-visible {
+.sectionTarget:focus-visible,
+.sourceHeading:focus-visible,
+.sourceNavigation:focus-visible,
+.sourceBack:focus-visible {
   outline: 3px solid var(--gmi-color-primary);
   outline-offset: 4px;
 }
@@ -94,6 +97,14 @@
   margin-bottom: 0;
 }
 
+.navigationStatus {
+  background: var(--gmi-color-info-soft);
+  border-left: 4px solid var(--gmi-color-primary);
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+  padding: 8px 10px;
+}
+
 .shortlistGroups {
   display: grid;
   gap: 12px;
@@ -156,6 +167,19 @@
   min-width: 0;
   overflow-wrap: anywhere;
   white-space: normal;
+}
+
+.decisionItemActions {
+  display: flex;
+  flex: 0 1 240px;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.decisionItemActions button {
+  flex: 1 1 112px;
 }
 
 .decisionField {
@@ -237,7 +261,13 @@
   width: 18px;
 }
 
-.reviewBack {
+.sourceHeading {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.reviewBack,
+.sourceBack {
   margin-top: 16px;
   max-width: 100%;
   min-width: 0;
