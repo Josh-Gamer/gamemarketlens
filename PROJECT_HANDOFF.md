@@ -33,94 +33,45 @@ Phase 5C-C1 sole-parent baseline:
 `b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push status`)
 
 Last pushed runtime implementation:
-`2cd1f84535e3bb320360ee3ac0fec3aee790060b` (Phase 5D-D2 — Historical
-Decision Context Scanability MVP)
+`d22e36fc3838cb21e77aa11445651f5d2f1c4bb4` (Phase 5A-A9 — Manual Intake
+Mapping Blocker-to-Field Navigation)
 
-### Phase 5A-A9 — Manual Intake Blocker Navigation current branch status
+### Phase 5A-A9 — Manual Intake Mapping Blocker-to-Field Navigation pushed status
 
-Phase 5A-A9 is implemented and verified locally on active feature branch
-`codex/phase-5a-a9-manual-intake-blocker-navigation` from exact pushed `main`
-baseline `c0003abea222cea88de9be561b88cc86a60446b4` (`docs: record Phase 5D-D2
-push status`). The slice remains intentionally uncommitted and unpushed. No
-merge, pull request, tag, or GitHub Release action occurred.
+Phase 5A-A9 is complete at implementation
+`d22e36fc3838cb21e77aa11445651f5d2f1c4bb4` (`feat: add Manual Intake blocker
+field navigation`). The non-merge commit has sole parent and verified pushed
+baseline `c0003abea222cea88de9be561b88cc86a60446b4`, changes exactly 12 approved
+runtime, test, style, and authority/documentation files with 1,113 insertions
+and 22 deletions, and was fast-forward merged into `main`, post-merge verified,
+and first-pushed on 2026-07-24.
 
-- Only the aggregate approved-mapping blocker list is interactive. Each native
-  button carries stable candidate identity internally while continuing to show
-  the current original-array number and exact existing missing-field labels.
-  Selected-review blockers remain ID-free, plain non-interactive text.
-- A pure resolver re-finds current identity and array index, verifies candidate
-  family and Approved state, recomputes the canonical first missing field with
-  the existing helpers, and maps it to the existing stable field-control ID.
-- Activation preserves a visible filter/find/selection, otherwise switches only
-  a hiding filter to Approved with blockers and clears only a hiding find. A view
-  change clears selection and selected-review blockers once. Both sort modes and
-  every non-target collapse entry remain unchanged; only a collapsed target
-  expands before automatic scrolling and prevent-scroll focus.
-- Stale identity, wrong family, changed review state, completed mapping, missing
-  field mapping, unavailable DOM target, focus failure, or scroll failure stops
-  safely with final presentation state restored and focus handed to the stable
-  handoff heading.
-- Candidate fields, notes, review states, array order, draft and dirty authority,
-  generated File order, Preview/Run behavior, storage, network, URL/history,
+- Aggregate approved-mapping blockers now re-resolve stable candidate identity,
+  current original-array number, Approved state, and the canonical first missing
+  field before minimally reconciling filter/find, expanding only the target, and
+  focusing its existing field control. Selected-review blockers remain plain
+  non-interactive text; stale or unavailable targets fail closed with rollback.
+- Post-merge gates passed typecheck; focused 1-file / 12-test and 2-file / 57-test
+  Vitest; the default-parallel 25-file / 464-test suite in 398.79 seconds; the
+  596-module build; Ruff format over 70 files; Ruff lint; mypy over 39 source
+  files; 355/355 pytest with one dependency deprecation warning; and Git static
+  checks. No worker cap, retry, timeout, Worker/RPC, or unhandled-error contract
+  changed.
+- Same-tree connected Chrome evidence remains authoritative for native Enter and
+  Space activation, exact 320/390/640 CSS-pixel reflow, focus and rollback,
+  unchanged storage/network/URL/history behavior, and a clean page console. Real
+  Chrome 200% zoom, the native Windows picker, and Save As were not independently
+  verified; browser gates were not repeated after the exact-tree fast-forward.
+- Candidate values, review state, sort state, authoritative order, draft/dirty
+  state, generated File order, Preview/Run, storage, network, URL/history,
   backend/API, schema, provider, analyzer, evidence, report/export, privacy, and
-  retention contracts are unchanged.
-
-Final correction verification evidence on 2026-07-24:
-
-- The previously completed correction verification passed `npm run typecheck`,
-  focused A9 1-file / 12-test Vitest, helper plus A9 2-file / 57-test Vitest,
-  adjacent Manual Intake 10-file / 300-test Vitest, and the canonical
-  default-parallel full frontend 25-file / 464-test suite with no worker cap,
-  retry, timeout, Worker/RPC, or unhandled-error change.
-- The same correction tree passed the 596-module production build, Ruff format
-  over 70 files, Ruff lint, mypy over 39 source files, 355/355 pytest tests, and
-  `git diff --check`. Those automated gates were completed before this browser-
-  only follow-through and were not rerun here.
-- Connected Chrome completed the remaining keyboard gates in a new task-owned
-  `http://127.0.0.1:5173/` tab titled `Game Market Intelligence`, with FastAPI on
-  preflighted `127.0.0.1:8011` and strict-port Vite on `127.0.0.1:5173`.
-- Native Enter activation reconciled a target hidden by the Candidate filter and
-  active `Cobalt` find: it switched only to Approved with blockers, cleared the
-  hiding find and stale filter-action announcement, cleared the selected non-
-  target once, preserved both non-original sort modes, expanded only the target,
-  and focused `Competitor candidate 1 name`. The non-target card stayed collapsed;
-  candidate fields and Approved review state stayed unchanged.
-- Native Space activation covered the target-already-visible path. It preserved
-  the Approved with blockers filter, target-matching find, selected target, both
-  sort modes, and the existing filter-action announcement owner; it expanded only
-  the target and again focused `Competitor candidate 1 name` without changing
-  candidate fields or review state.
-- Across the full A9 interaction window, blocker/filter/find/sort/collapse/focus
-  actions added zero requests and zero loading failures. URL path, query, hash,
-  and history length stayed unchanged with no within-document navigation event;
-  localStorage, sessionStorage, and IndexedDB snapshots stayed unchanged. Preview
-  and Run remained idle, handoff was not triggered, and final page-scoped console
-  warnings/errors, uncaught exceptions, and unhandled rejections were zero.
-- Deterministic reflow at actual 320, 390, and 640 CSS-pixel viewport widths had
-  no page-level horizontal overflow, tested-content clipping, or filter-control
-  overlap. Blocker and live-status text wrapped within their containers, the
-  native blocker focus outline was visible at every width, and the target field
-  remained visible, enabled, and focusable.
-- The temporary viewport override, both task-owned browser tabs, exact service
-  processes, temporary logs, and ports 8011 and 5173 were cleaned up. Native
-  picker and Save As dialogs were not exercised.
-- Real Chrome 200% zoom was not independently verified because the available
-  automation surface could not observe browser chrome. Deterministic reflow,
-  keyboard, focus, interaction, console, and network acceptance were completed
-  instead.
-
-One existing workspace expectation was updated after the first adjacent run
-correctly exposed the new aggregate action label. The first full-suite run then
-exposed one new combined A9 test exceeding its 30-second per-test budget under
-parallel load; the test was split and its fixture reduced without widening any
-timeout or worker contract. The final full suite passed cleanly as recorded above.
-
-Public and stable authority review updated this handoff, `README.md`,
-`docs/architecture.md`, `docs/project-positioning.md`, and
-`docs/demo_walkthrough.md`. `AGENTS.md`, `docs/sample_report.md`, report/export
-contract text, and `docs/history/milestone_history.md` remain unchanged because
-A9 changes no governance rule, report/export behavior, or completed pushed
-milestone history.
+  retention contracts remain unchanged.
+- GitHub read-back confirmed the exact implementation SHA/title, one-commit
+  ancestry, and 12-file statistics. The feature branch remains local-only and
+  unpushed; no pull request, tag, or GitHub Release was created or changed.
+- This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
 
 ### Maintenance — Public Documentation Lifecycle Status Governance pushed status
 
@@ -3011,18 +2962,17 @@ uses Vitest 4 default parallelism with no repository worker cap; A7 verified tha
 contract at `availableParallelism = 8`. Maintenance — React Custom Form 320px
 Reflow Hardening remains the narrow-layout prerequisite. No Phase 4C-C17, Phase
 5A-A3C, Phase 5B-B3.1, or other adjacent runtime capability beyond the completed
-C1/A5/A7/A8/B4 pushed slices is approved. Phase 5A-A9 is the sole current
-separately approved adjacent slice and remains local, uncommitted, and unpushed as
-recorded above. Deferred capabilities are not permanently excluded; each still
-requires a concrete user problem, a bounded slice, and explicit approval. The
-Codex Environment Manual Action Root Resolution
+C1/A5/A7/A8/A9/B4 pushed slices is approved or started. Deferred capabilities are
+not permanently excluded; each still requires a concrete user problem, a bounded
+slice, and explicit approval. The Codex Environment Manual Action Root Resolution
 Hardening issue was not implemented by A3B and still requires a separately
 approved configuration/governance slice. C1 granted only its explicit
 single-draft browser-local recovery contract. A5 later separately implemented
 bounded local find, A7 implements bounded Manual Intake candidate file import,
-and A8 implements independent bounded process-memory competitor/feedback display
-sorting on the pushed current baseline. The validation results and limitations
-are recorded above.
+A8 implements independent bounded process-memory competitor/feedback display
+sorting, and A9 implements fail-closed local navigation from aggregate mapping
+blockers to current first-missing-field controls on the pushed current baseline.
+The validation results and limitations are recorded above.
 Broader browser persistence, multiple or named drafts, autosave, draft history,
 IndexedDB, backend-owned draft persistence, Project Records draft reuse,
 cross-device sync, broader/persistent/cross-workspace sorting/search,
