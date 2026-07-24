@@ -36,6 +36,42 @@ Last pushed runtime implementation:
 `a8f0a73b3b7a80a56a66d653269db1329dc1a167` (Phase 5B-B7 — Structured Review
 Shortlist-to-Origin Focus Continuity)
 
+### Phase 5E-E0 — Post-v0.7 Product Checkpoint and Next Release Decision local status
+
+Phase 5E-E0 is a `docs-only / review-only / decision-only` local implementation
+on `codex/phase-5e-e0-post-v07-product-checkpoint`, created in an isolated Codex
+worktree from verified pushed `main`
+`e2c28d30848bb791a65de04d90c7a00ef51a5b14`. The worktree was clean,
+non-divergent, and writable at branch creation. Exact local scope is the new
+`docs/post_v0_7_product_checkpoint.md` plus this compact handoff pointer;
+`docs/history/milestone_history.md` remains unchanged because its completed-slice
+ledger intentionally omits temporary branch-local states.
+
+- The checkpoint selects **Complete one bounded release-readiness correction
+  first** and Candidate D only. The primary analyst job is complete within the
+  bounded product contract; no blocking Manual Intake, Structured Review, or
+  historical-context runtime friction was found.
+- Screenshot decision: **Screenshot refresh should be the next release-readiness
+  slice**. Existing Streamlit and v0.6 assets remain accurate for their stated
+  roles, while the fixed v0.7 image is historical Release evidence and does not
+  represent post-v0.7 current `main` when captioned as current.
+- Streamlit decision: **Retain unchanged through the next Release**.
+- The unique proposed next slice is **Phase 5E-E1 — Current React Reviewer Story
+  and Asset Refresh**, `docs-and-assets-only / release-readiness`. It remains a
+  proposal only and is not approved or implemented by E0.
+- Runtime, frontend, backend, tests, dependencies, configuration, API, public
+  schema `3c.3`, private storage versions, provider, analyzers, evidence,
+  privacy, retention, reports, exports, downloads, and fixed v0.7 tag/Release
+  authority are unchanged. Exactly ten operations, metadata-only default save,
+  one optional immutable private decision projection, one explicit sensitive
+  read, and one C1 browser draft remain the stable boundary.
+- E0 uses proportional Markdown/static verification. Ruff, mypy, pytest,
+  frontend typecheck, Vitest, build, browser acceptance, real Chrome 200%, native
+  picker, downloads, and Save As are omitted—not passed.
+- This local implementation remains uncommitted, unmerged, and unpushed. No pull
+  request, tag, or GitHub Release was created or changed, no Git follow-through
+  occurred, and no adjacent implementation is approved.
+
 ### Phase 5B-B7 — Structured Review Shortlist-to-Origin Focus Continuity pushed status
 
 Phase 5B-B7 is complete at implementation
