@@ -593,7 +593,40 @@
   display: grid;
   gap: 4px;
   margin: 0;
+  min-width: 0;
   padding-left: 1.25rem;
+}
+
+.blockers > li {
+  min-width: 0;
+}
+
+.blockerAction {
+  appearance: none;
+  background: var(--gmi-color-surface);
+  border: 1px solid var(--gmi-color-border-strong);
+  border-radius: var(--gmi-radius-sm);
+  color: var(--gmi-color-primary-dark);
+  cursor: pointer;
+  font: inherit;
+  line-height: 1.45;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 8px 10px;
+  text-align: left;
+  white-space: normal;
+  width: 100%;
+}
+
+.blockerAction:hover {
+  background: var(--gmi-color-surface-muted);
+  border-color: var(--gmi-color-primary);
+}
+
+.blockerAction:focus-visible {
+  border-color: var(--gmi-color-primary);
+  outline: 3px solid var(--gmi-focus-ring-color);
+  outline-offset: 2px;
 }
 
 .handoffActions {

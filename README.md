@@ -157,8 +157,9 @@ current React workspace supports:
 - independent competitor and feedback display sorting by Original order, Review
   state, Mapping readiness, or Primary label A–Z, with original card numbers and
   generated File order unchanged;
-- aggregate handoff blockers that identify only incomplete approved candidates
-  by card number and exact missing fields;
+- aggregate handoff blockers that identify incomplete approved candidates by a
+  stable-ID-backed current card number and exact missing fields, then open the
+  current first missing field through a native local action;
 - explicit 7/8-column tab-separated competitor batch entry with no header,
   semicolon-split multi-value fields, atomic validation, a 25-record limit, and
   unapproved Candidate defaults;
@@ -233,7 +234,9 @@ AND semantics and derives visible cards only; original arrays, IDs, numbering,
 order, decisions, readiness, blockers, and approved-only handoff remain
 authoritative. The raw query stays in process memory, makes no request, is
 excluded from the C1 draft and dirty calculation, survives mode switches and
-Save/Replace/handoff, and clears on successful Restore or Reset.
+Save/Replace/handoff, and clears on successful Restore or Reset. Phase 5A-A9
+also clears it only when an activated aggregate handoff blocker is hidden by the
+current find; a visible target preserves it.
 
 Phase 5A-A8 adds two independent process-memory sort controls after the existing
 filter and local-find derivation. Original order, Review state, Mapping readiness,
@@ -241,6 +244,17 @@ and Primary label A–Z change display order only through stable copied rows;
 authoritative arrays, card numbers, draft and dirty state, blockers, generated
 File order, network behavior, evidence, and backend contracts remain unchanged.
 Both controls clear to Original order on successful Restore or Reset.
+
+Phase 5A-A9 turns only aggregate handoff blockers into native local navigation
+actions. Activation re-resolves the stable candidate ID against current arrays,
+reuses the existing missing-field helpers and original-array number, switches to
+Approved with blockers only when the filter hides the target, clears find only
+when find hides it, clears visible selection once if that view changes, expands
+only the target, and focuses the exact first missing control. Sort modes and all
+candidate/review data remain unchanged. Missing identity, wrong family, changed
+review state, completeness, or unavailable field target fails closed without a
+partial view change. The action is process-memory-only and adds no storage,
+network, URL, history, evidence, backend, schema, or handoff-order behavior.
 
 The C1 value is not app-encrypted, synced, or automatically expired and remains
 separate from Project Records.
@@ -274,7 +288,9 @@ through explicit Save or Replace. Restore is explicit and never runs on discover
 The selected-action panel applies one explicit target state only after confirmation.
 Approved for mapping fails closed for the whole selection and lists every blocked
 candidate by type, original card number, and the existing exact missing-field
-labels. Draft content remains planning data, not evidence or analysis input.
+labels. Those selected-review blockers remain non-interactive; A9 navigation is
+limited to the aggregate handoff blocker list. Draft content remains planning
+data, not evidence or analysis input.
 Mapping approval controls generated-CSV inclusion only; it is not evidence
 acceptance. C14/C15/C16 change no field requirement or C13 batch behavior. The
 backend still owns ingestion, normalization, evidence creation, provider

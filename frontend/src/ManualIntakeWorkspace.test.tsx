@@ -1143,8 +1143,8 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
 
     const blockers = screen.getByLabelText("Approved candidate mapping blockers");
     expect(Array.from(blockers.children).map((blocker) => blocker.textContent)).toEqual([
-      "Competitor candidate 1: Name, Source URL",
-      "Feedback candidate 1: Source label, Feedback"
+      "Competitor candidate 1: Name, Source URL. Go to first missing field: Name.",
+      "Feedback candidate 1: Source label, Feedback. Go to first missing field: Source label."
     ]);
     expect(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" })).toBeDisabled();
   });

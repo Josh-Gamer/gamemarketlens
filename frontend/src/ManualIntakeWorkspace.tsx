@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
@@ -47,10 +48,15 @@ import {
   type FeedbackMappingCandidate,
   type ManualIntakeCandidateFilter,
   type ManualIntakeFiles,
+  type ManualIntakeHandoffBlocker,
   type ManualIntakeMappingBlocker,
   type ManualIntakeReviewState,
   type ManualIntakeSelectedReviewActionPlan
 } from "./manualIntake";
+import {
+  resolveManualIntakeHandoffBlocker,
+  type ManualIntakeBlockerNavigationTarget
+} from "./manualIntakeBlockerNavigation";
 import {
   MANUAL_INTAKE_IMPORT_ERROR_DISPLAY_LIMIT,
   readCompetitorCandidateFile,
@@ -87,6 +93,42 @@ import {
 
 function candidateFilterLabel(filter: ManualIntakeCandidateFilter): string {
   return MANUAL_INTAKE_FILTER_OPTIONS.find((option) => option.key === filter)?.label ?? filter;
+}
+
+function isMappingFieldControl(
+  target: HTMLElement | null
+): target is HTMLInputElement | HTMLTextAreaElement {
+  return (
+    (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) &&
+    target.isConnected &&
+    !target.disabled &&
+    target.closest("[hidden]") === null
+  );
+}
+
+function blockerNavigationStatus(
+  target: ManualIntakeBlockerNavigationTarget,
+  filterChanged: boolean,
+  findCleared: boolean,
+  selectionCleared: boolean,
+  hadSelection: boolean
+): string {
+  const filterStatus = filterChanged
+    ? "The view changed to Approved with blockers."
+    : "The review filter was preserved.";
+  const findStatus = findCleared
+    ? "The candidate find was cleared."
+    : "The candidate find was preserved.";
+  const selectionStatus = selectionCleared
+    ? "Selection was cleared."
+    : hadSelection
+      ? "Selection was preserved."
+      : "No selection needed clearing.";
+  return (
+    `Opened ${target.candidateType} candidate ${target.candidateNumber} and focused ` +
+    `${target.firstMissingField}. ${filterStatus} ${findStatus} ${selectionStatus} ` +
+    "Both sort modes were preserved; no review states or candidate fields were changed."
+  );
 }
 
 const SELECTED_REVIEW_OPTIONS: ReadonlyArray<readonly [ManualIntakeReviewState, string]> = [
@@ -288,6 +330,7 @@ export function ManualIntakeWorkspace({
   const feedbackImportErrorSummary = useRef<HTMLDivElement>(null);
   const findInputRef = useRef<HTMLInputElement>(null);
   const filterSummaryRef = useRef<HTMLParagraphElement>(null);
+  const handoffHeadingRef = useRef<HTMLHeadingElement>(null);
   const selectedReviewApplyRef = useRef<HTMLButtonElement>(null);
   const selectedReviewBlockerRef = useRef<HTMLDivElement>(null);
   const selectedReviewStatusRef = useRef<HTMLParagraphElement>(null);
@@ -862,6 +905,111 @@ export function ManualIntakeWorkspace({
         `Selection cleared because the filter changed to ${candidateFilterLabel(filter)}.`
       );
     }
+  }
+
+  function stopBlockerNavigation(): void {
+    setStatusMessage(
+      "Mapping blocker navigation stopped because the candidate or target field is no longer available. " +
+      "No filter, find, sort, collapse, selection, candidate field, or review state was changed."
+    );
+    try {
+      handoffHeadingRef.current?.focus({ preventScroll: true });
+    } catch {
+      // The clicked blocker remains the browser fallback if heading focus is unavailable.
+    }
+  }
+
+  function openApprovedMappingBlocker(blocker: ManualIntakeHandoffBlocker): void {
+    const resolution = resolveManualIntakeHandoffBlocker(blocker, competitors, feedback);
+    if (!resolution.ok) {
+      stopBlockerNavigation();
+      return;
+    }
+    const target = resolution.target;
+    const targetMatchesFilter = target.candidateType === "Competitor"
+      ? competitorCandidateMatchesFilter(target.candidate, activeFilter)
+      : feedbackCandidateMatchesFilter(target.candidate, activeFilter);
+    const targetMatchesFind = target.candidateType === "Competitor"
+      ? competitorCandidateMatchesFind(target.candidate, normalizedFindQuery)
+      : feedbackCandidateMatchesFind(target.candidate, normalizedFindQuery);
+    const filterChanged = !targetMatchesFilter;
+    const findCleared = !targetMatchesFind;
+    const viewChanged = filterChanged || findCleared;
+    const hadSelection = selectedCandidateIds.size > 0;
+    const selectionCleared = viewChanged && hadSelection;
+    const targetWasCollapsed = collapsedCandidateIds.has(target.candidateId);
+    const previousFilter = activeFilter;
+    const previousFindQuery = findQuery;
+    const previousFilterActionMessage = filterActionMessage;
+    const previousSelectedCandidateIds = selectedCandidateIds;
+    const previousSelectedReviewBlockers = selectedReviewBlockers;
+    const previousSelectedReviewStatus = selectedReviewStatus;
+    const previousCollapsedCandidateIds = collapsedCandidateIds;
+
+    flushSync(() => {
+      if (filterChanged) setActiveFilter("approved_with_blockers");
+      if (findCleared) setFindQuery("");
+      if (viewChanged) {
+        setFilterActionMessage("");
+        if (hadSelection) setSelectedCandidateIds(new Set<string>());
+        setSelectedReviewBlockers([]);
+        if (hadSelection) {
+          setSelectedReviewStatus(
+            "Selection cleared because mapping-blocker navigation changed the candidate view. " +
+            "No review states were changed."
+          );
+        }
+      }
+      if (targetWasCollapsed) {
+        const nextCollapsedCandidateIds = new Set(collapsedCandidateIds);
+        nextCollapsedCandidateIds.delete(target.candidateId);
+        setCollapsedCandidateIds(nextCollapsedCandidateIds);
+      }
+    });
+
+    const rollbackView = (): void => {
+      flushSync(() => {
+        if (filterChanged) setActiveFilter(previousFilter);
+        if (findCleared) setFindQuery(previousFindQuery);
+        if (viewChanged) {
+          setFilterActionMessage(previousFilterActionMessage);
+          if (hadSelection) setSelectedCandidateIds(previousSelectedCandidateIds);
+          setSelectedReviewBlockers(previousSelectedReviewBlockers);
+          if (hadSelection) setSelectedReviewStatus(previousSelectedReviewStatus);
+        }
+        if (targetWasCollapsed) setCollapsedCandidateIds(previousCollapsedCandidateIds);
+      });
+    };
+
+    const renderedTarget = document.getElementById(target.targetControlId);
+    if (
+      !isMappingFieldControl(renderedTarget) ||
+      typeof renderedTarget.scrollIntoView !== "function"
+    ) {
+      rollbackView();
+      stopBlockerNavigation();
+      return;
+    }
+    try {
+      renderedTarget.scrollIntoView({ behavior: "auto", block: "start" });
+      renderedTarget.focus({ preventScroll: true });
+    } catch {
+      rollbackView();
+      stopBlockerNavigation();
+      return;
+    }
+    if (document.activeElement !== renderedTarget) {
+      rollbackView();
+      stopBlockerNavigation();
+      return;
+    }
+    setStatusMessage(blockerNavigationStatus(
+      target,
+      filterChanged,
+      findCleared,
+      selectionCleared,
+      hadSelection
+    ));
   }
 
   function requestSelectedReviewAction(): void {
@@ -2724,7 +2872,13 @@ export function ManualIntakeWorkspace({
         <div className={workspaceStyles.handoffLayout}>
           <div className={workspaceStyles.handoffContent}>
             <div className={workspaceStyles.handoffHeader}>
-              <Typography component="h2" id="manual-handoff-heading" variant="h2">
+              <Typography
+                component="h2"
+                id="manual-handoff-heading"
+                ref={handoffHeadingRef}
+                tabIndex={-1}
+                variant="h2"
+              >
                 Approved mapping handoff
               </Typography>
               <StatusChip
@@ -2748,9 +2902,16 @@ export function ManualIntakeWorkspace({
               className={workspaceStyles.blockers}
             >
               {readiness.approvedMappingBlockers.map((blocker) => <li
-                key={[blocker.candidateType, blocker.candidateNumber].join(":")}
+                key={[blocker.candidateType, blocker.candidateId].join(":")}
               >
-                {blocker.candidateType} candidate {blocker.candidateNumber}: {blocker.missingFields.join(", ")}
+                <button
+                  className={workspaceStyles.blockerAction}
+                  onClick={() => openApprovedMappingBlocker(blocker)}
+                  type="button"
+                >
+                  {blocker.candidateType} candidate {blocker.candidateNumber}: {blocker.missingFields.join(", ")}.
+                  {" "}Go to first missing field: {blocker.missingFields[0]}.
+                </button>
               </li>)}
             </ul> : null}
           </div>

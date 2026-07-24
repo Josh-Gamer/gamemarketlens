@@ -845,11 +845,13 @@ describe("Manual Intake CSV mapping", () => {
       approvedFeedbackCount: 2,
       approvedMappingBlockers: [
         {
+          candidateId: "c1",
           candidateType: "Competitor",
           candidateNumber: 1,
           missingFields: ["Name", "Source URL"]
         },
         {
+          candidateId: "f4",
           candidateType: "Feedback",
           candidateNumber: 4,
           missingFields: ["Feedback"]

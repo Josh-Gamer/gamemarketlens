@@ -85,10 +85,14 @@ export interface ManualIntakeMappingBlocker {
   missingFields: Array<CompetitorMappingFieldLabel | FeedbackMappingFieldLabel>;
 }
 
+export interface ManualIntakeHandoffBlocker extends ManualIntakeMappingBlocker {
+  candidateId: string;
+}
+
 export interface ManualIntakeReadiness {
   approvedCompetitorCount: number;
   approvedFeedbackCount: number;
-  approvedMappingBlockers: ManualIntakeMappingBlocker[];
+  approvedMappingBlockers: ManualIntakeHandoffBlocker[];
   allApprovedRowsComplete: boolean;
   ready: boolean;
 }
@@ -551,12 +555,13 @@ export function manualIntakeReadiness(
 ): ManualIntakeReadiness {
   const approvedCompetitors = approvedCompetitorCandidates(competitors);
   const approvedFeedback = approvedFeedbackCandidates(feedback);
-  const approvedMappingBlockers: ManualIntakeMappingBlocker[] = [];
+  const approvedMappingBlockers: ManualIntakeHandoffBlocker[] = [];
   competitors.forEach((candidate, index) => {
     if (candidate.review_state !== "approved_for_mapping") return;
     const missingFields = missingCompetitorMappingFields(candidate);
     if (missingFields.length) {
       approvedMappingBlockers.push({
+        candidateId: candidate.id,
         candidateType: "Competitor",
         candidateNumber: index + 1,
         missingFields
@@ -568,6 +573,7 @@ export function manualIntakeReadiness(
     const missingFields = missingFeedbackMappingFields(candidate);
     if (missingFields.length) {
       approvedMappingBlockers.push({
+        candidateId: candidate.id,
         candidateType: "Feedback",
         candidateNumber: index + 1,
         missingFields

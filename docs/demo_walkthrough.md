@@ -35,7 +35,10 @@ React analyst workflow at material implementation
 pushed `Phase 5A-A8 — Manual Intake Bounded Candidate Sorting` adds independent
 bounded process-memory competitor and feedback display sorting to the current
 React analyst workflow at material implementation
-`b481774eacf3d2456753adbc718b08c97b4e94e3`. Phase 5B-B4 adds the current
+`b481774eacf3d2456753adbc718b08c97b4e94e3`. Phase 5A-A9 adds stable-ID,
+fail-closed local navigation from aggregate handoff blockers to each candidate's
+current first missing field without changing candidate, review, sort, storage,
+network, URL/history, or handoff authority. Phase 5B-B4 adds the current
 Review's analyst-owned, current-response-only shortlist for explicit follow-up
 selection over opportunities, risks, and recommendation candidates. These
 frontend slices preserve Streamlit and existing backend/workflow contracts. This
@@ -247,6 +250,22 @@ restores authoritative display order. Explain that find, filtering, sorting, and
 density change no candidate value, review decision, readiness authority, blocker,
 generated CSV order, or full-array handoff input. Sort state shares the query's
 process-memory, draft-excluded lifecycle and clears on successful Restore or Reset.
+
+In the handoff panel, contrast the native aggregate blocker actions with the
+selected-review blocker's unchanged plain text. First activate a visible
+aggregate blocker: filter, find, selection, and both sorts remain intact; only a
+collapsed target opens, the page moves with non-animated scrolling, and focus
+lands on its current first missing field. Then exercise filter-hidden, find-
+hidden, and both-hidden targets. The action changes the filter to **Approved with
+blockers** only when needed, clears find only when needed, clears selection once
+when the view changes, preserves both sort modes and non-target collapse state,
+and reports the exact outcome in the workflow status. Complete a competitor and
+a feedback field from those targets and show blockers disappearing to readiness.
+Explain that every activation revalidates stable identity, family, Approved
+state, current missing fields, current original number, and the exact field
+control; stale or unavailable state stops safely at the handoff heading without
+a partial view change. Confirm no draft-dirty transition, storage write, request,
+or URL/history change.
 
 Hide a complete approved row under a different filter, then choose **Use approved
 mappings in Custom Analysis**. The handoff still uses the full underlying arrays

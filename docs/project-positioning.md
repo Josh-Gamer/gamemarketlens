@@ -27,11 +27,18 @@ insensitive substring semantics, then combines that match with the review-state
 filter using AND. It changes no candidate arrays, IDs, order, decisions,
 readiness, blockers, or approved-only handoff. The query stays in process memory,
 enters neither the saved draft nor its dirty state, makes no request, and clears
-only on successful Restore or Reset among the existing lifecycle actions. Two
-independent competitor/feedback controls sort the copied visible rows by original
-order, review state, mapping readiness, or primary label after filter and find.
-They preserve authoritative array order, card numbering, draft/dirty state,
-blockers, generated File order, requests, and approved-only handoff.
+on successful Restore or Reset; an aggregate blocker action also clears it only
+when it hides that current target. Two independent competitor/feedback controls
+sort the copied visible rows by original order, review state, mapping readiness,
+or primary label after filter and find. They preserve authoritative array order,
+card numbering, draft/dirty state, blockers, generated File order, requests, and
+approved-only handoff. Aggregate handoff blockers are now native local actions:
+each stable-ID activation revalidates the current approved candidate and first
+missing field, minimally reconciles filter/find, preserves both sorts and all
+non-target collapse state, expands only the target, and focuses that exact field.
+Stale or unavailable targets fail closed. Selected-review blockers remain plain
+text, and blocker navigation adds no request, storage, URL/history, evidence, or
+backend behavior.
 Reviewers can explicitly select visible cards and apply Candidate, Approved for
 mapping, Deferred, or Excluded through one confirmed atomic action; incomplete
 bulk Approved attempts fail closed with every exact missing-field blocker. Bounded

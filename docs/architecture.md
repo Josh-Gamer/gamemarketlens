@@ -199,7 +199,8 @@ only selection without changing review state. Searchable-field edits that remove
 an active card recover focus to the stable summary; Add/batch announcements
 classify filter-only, find-only, or combined hiding. The query is process-memory
 presentation state: Save, Replace, Clear, mode switches, and handoff preserve it;
-successful Restore and Reset clear it. It never enters draft dirty calculation,
+successful Restore and Reset clear it, while A9 clears it only when an activated
+aggregate blocker is find-hidden. It never enters draft dirty calculation,
 storage, network, readiness, blocker, serialization, or handoff authority.
 
 Phase 5A-A8 adds two independent controlled sort modes, one per candidate
@@ -211,6 +212,21 @@ final tie-breaker. Sort state is process-memory presentation state, excluded fro
 draft serialization and dirty calculation, and cleared only by successful
 Restore or Reset. It changes no array order, IDs, card numbers, selection,
 collapse, blockers, generated File order, storage, request, or handoff authority.
+
+Phase 5A-A9 adds a stable-ID navigation identity only to C14 aggregate handoff
+blockers. A pure resolver re-finds the current candidate and authoritative index,
+checks family and Approved state, recomputes the canonical first missing field
+with the unchanged C14 helpers, and derives the existing stable field-control ID.
+The selected-review blocker contract stays ID-free and renders as non-interactive
+text. A successful activation atomically changes the filter to Approved with
+blockers only when necessary, clears find only when necessary, clears selection
+and selected-review blockers once when that presentation view changes, preserves
+both sort modes and every non-target collapse entry, expands only the target,
+scrolls with automatic behavior, and focuses the field without a second scroll.
+Unavailable identity, family, review state, completeness, or DOM target rolls the
+presentation state back and hands focus to the stable handoff heading. The action
+creates no durable focus request and changes no candidate data, review state,
+draft/dirty state, storage, request, URL/history, generated File, or handoff order.
 
 Phase 5A-A7 adds a dependency-free React-local strict UTF-8 parser and two
 independent explicit Manual Intake import actions for competitor CSV and feedback
