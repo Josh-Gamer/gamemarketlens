@@ -33,8 +33,8 @@ Phase 5C-C1 sole-parent baseline:
 `b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push status`)
 
 Last pushed runtime implementation:
-`1e3b6bdf2ad85668f1ac6b92bd5ef5d9b2857bb7` (Phase 5D-D1 — Snapshot-Scoped
-Decision Continuity Capture and Read-Only Restore MVP)
+`2cd1f84535e3bb320360ee3ac0fec3aee790060b` (Phase 5D-D2 — Historical
+Decision Context Scanability MVP)
 
 ### Maintenance — Public Documentation Lifecycle Status Governance pushed status
 
@@ -2233,8 +2233,72 @@ owns Structured Review, Phase 5C owns Manual Intake persistence and recovery, an
 Phase 5D owns decision continuity. Returning to an earlier letter after a completed
 slice is not phase regression.
 
-Phase 5D-D1 is implemented, verified, fast-forward merged, pushed, and status-
-corrected. Exactly ten operations are now the current stable boundary.
+Phase 5D-D1 and Phase 5D-D2 are implemented, verified, fast-forward merged, and
+pushed. Exactly ten operations remain the current stable boundary.
+
+### Phase 5D-D2 — Historical Decision Context Scanability MVP pushed status
+
+Phase 5D-D2 is a completed `frontend-only runtime` slice:
+
+- implementation commit
+  `2cd1f84535e3bb320360ee3ac0fec3aee790060b`
+  (`feat: add historical decision context scanability`) is non-merge with sole
+  parent and starting pushed `main`
+  `1699f08a3edd7e7118faa45b9c2cdc1c1e039715`;
+- the exact implementation scope is 11 files: `README.md`,
+  `docs/architecture.md`, `docs/demo_walkthrough.md`,
+  `docs/project-positioning.md`, `frontend/src/App.test.tsx`,
+  `frontend/src/HistoricalDecisionContextView.module.css`,
+  `frontend/src/HistoricalDecisionContextView.test.tsx`,
+  `frontend/src/HistoricalDecisionContextView.tsx`,
+  `frontend/src/ProjectRecordsWorkspace.test.tsx`,
+  `frontend/src/historicalDecisionContext.test.ts`, and
+  `frontend/src/historicalDecisionContext.ts`, with 1,087 insertions and 65
+  deletions;
+- the already-open historical decision view now owns one raw controlled query,
+  derives trimmed case-insensitive substring matching locally, filters saved
+  decision and referenced evidence cards independently in stable order, and
+  reports matching-card counts rather than string occurrences;
+- matching covers the displayed decision title, family, disposition label,
+  analyst note, generated analysis/rationale/caveat/derived-from value, evidence
+  ID, competitor metadata, feedback metadata/text, and source URL. Clear restores
+  full totals and input focus; the non-sticky four-section index and matching Back
+  controls move deterministic focus without URL or history writes;
+- the query is component/process-memory-only and resets on historical-view close
+  and reopen, mode exit, project change, and run change. Find, Clear, index, and
+  Back issue no requests, persist no state, and add no highlighting, sorting,
+  ranking, editing, rerun, restore, or general Project Records search/history;
+- verification passed frontend typecheck, 4 focused files / 36 tests, the
+  canonical default-parallel 24-file / 452-test suite, production build, Ruff
+  format/check over 70 files, mypy over 39 source files, 355/355 pytest tests,
+  exact-scope and static integrity checks, and package/lock/config protection.
+  One initial full frontend run timed out only in an unchanged Custom Analysis
+  test; the unchanged focused diagnostic passed, bounded D2 test-cost reduction
+  followed, and the canonical full suite then passed without worker, retry,
+  timeout, dependency, or configuration changes;
+- Connected Chrome passed the explicit saved-decision read, all required matching
+  fields and count states, Clear/index/Back focus, close/reopen and mode/project/
+  run reset, zero additional interaction requests or history writes, clean
+  console and expected network behavior, and 320/390/640 CSS-pixel reflow. Real
+  Chrome 200% zoom was not independently verified because the automation surface
+  could not observe browser chrome; the native Windows picker and Save As dialog
+  were not exercised;
+- exactly ten API operations, public schema `3c.3`, private continuity contracts,
+  metadata-only default, mock-default and optional OpenAI competitor-summary-only
+  provider behavior, deterministic analyzers, normalized current-run `cmp-*` /
+  `fb-*` evidence, storage, plaintext privacy/retention limits, Streamlit, CLI,
+  reports, and exports remain unchanged. No raw uploads or full report snapshots
+  are retained; and
+- the implementation was fast-forward merged and first-pushed as
+  `1699f08..2cd1f84  main -> main`. The classified seven-document public-authority
+  audit found no current D2 contradiction; stable public capability wording was
+  already in the approved implementation scope. The feature branch remains
+  local-only, and no pull request, tag, or GitHub Release was created or changed.
+
+Phase 5D-D2 is formally closed. No adjacent product slice is approved. This
+compact post-push status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its exact final pushed `main` SHA must be
+resolved from GitHub rather than recorded recursively here.
 
 ### Phase 5D-D1.2 — Decision Continuity Current-Main Pointer Historical Qualification pushed status
 
