@@ -19,10 +19,17 @@ After a successful Custom run, the same local workspace can save one new
 metadata-only Project Record or explicitly include the current shortlist,
 dispositions, analyst notes, generated item context, and only their referenced
 normalized evidence. Project Records fetches that sensitive plaintext JSON only
-after **Open saved decision** and renders it as historical, read-only context;
-there is no rerun, edit, or live-triage restore. Fresh files and a new successful
-Preview remain mandatory for new analysis. Raw uploads, copied inputs, full local
-paths, full report exports, and durable general run history are not retained. The
+after **Open saved decision** and renders it as historical, read-only context.
+Within that already-open context, a component-local, process-memory-only find uses
+trimmed case-insensitive substring matching to filter saved decision and referenced
+evidence cards independently, reports card counts, and pairs a non-sticky four-
+section index with deterministic heading and Back focus. Find, Clear, index, and
+Back add zero requests and write no URL, history, or storage state; they do not
+highlight, sort, rank, edit, rerun, or restore live triage. This is not general
+Project Records search or run history, and it changes no API, storage, schema,
+provider, analyzer, or evidence contract. Fresh files and a new successful Preview
+remain mandatory for new analysis. Raw uploads, copied inputs, full local paths,
+full report exports, and durable general run history are not retained. The
 separate Manual Intake browser draft retains candidate fields, review states, and
 analyst notes only after explicit page-session consent and is never reused for
 decision continuity.
@@ -181,6 +188,8 @@ current React workspace supports:
   per-run non-sensitive continuity availability flag;
 - an explicit **Open saved decision** request and separate historical read-only
   renderer for shortlisted item context, decisions, notes, and referenced evidence;
+- bounded local find with independent matching-card counts plus a four-section
+  historical index and matching Back focus, all process-memory-only and request-free;
 - display-safe context, reference labels, run metadata, and C5 review metadata;
 - an explicit saved-context handoff into a new editable Custom draft that never
   injects historical decisions into live triage;

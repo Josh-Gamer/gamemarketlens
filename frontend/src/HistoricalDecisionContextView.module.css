@@ -16,9 +16,78 @@
   margin: 0;
 }
 
-.header h3:focus {
+.header h3:focus,
+.section h3:focus {
   outline: 3px solid var(--gmi-color-primary);
   outline-offset: 3px;
+}
+
+.findPanel,
+.index {
+  border: 1px solid var(--gmi-color-border);
+  border-radius: 0.75rem;
+  min-width: 0;
+  padding: 1rem;
+}
+
+.findLabel {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.findControls {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.findControls input {
+  flex: 1 1 18rem;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.findSummary {
+  color: var(--gmi-color-ink-muted);
+  margin: 0.75rem 0 0;
+}
+
+.index h3,
+.section h3 {
+  margin-top: 0;
+}
+
+.indexList {
+  display: grid;
+  gap: 0.5rem;
+  list-style-position: inside;
+  margin: 0;
+  padding: 0;
+}
+
+.indexList li,
+.section {
+  min-width: 0;
+}
+
+.indexList button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.backButton {
+  margin-top: 1rem;
+}
+
+.emptyState {
+  border: 1px dashed var(--gmi-color-border);
+  border-radius: 0.75rem;
+  color: var(--gmi-color-ink-muted);
+  padding: 1rem;
 }
 
 .eyebrow,
@@ -110,7 +179,10 @@
 }
 
 @media (max-width: 390px) {
-  .header button {
+  .header button,
+  .findControls button,
+  .indexList button,
+  .backButton {
     width: 100%;
   }
 }

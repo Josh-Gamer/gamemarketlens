@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ProjectRecordsWorkspace } from "./ProjectRecordsWorkspace";
@@ -305,6 +305,9 @@ describe("Project Records workspace", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Open saved decision/ }));
     expect(await screen.findByText("Historical feedback evidence sentinel")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Find within saved decision context" }), {
+      target: { value: "Historical note sentinel" }
+    });
     const deleteButton = await screen.findByRole("button", { name: "Delete project record" });
     expect(deleteButton).toBeDisabled();
     fireEvent.click(screen.getByRole("checkbox", { name: /Confirm deletion/ }));
@@ -312,6 +315,8 @@ describe("Project Records workspace", () => {
     fireEvent.click(deleteButton);
     expect(await screen.findByText("No saved project metadata records were found.")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Project Alpha" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("searchbox", { name: "Find within saved decision context" }))
+      .not.toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("heading", { name: "Project Records" })).toHaveFocus());
   });
 
@@ -365,19 +370,115 @@ describe("Project Records workspace", () => {
     expect(screen.getByText("Historical rationale")).toBeInTheDocument();
     expect(screen.getByText(/Historical note sentinel/)).toBeInTheDocument();
     expect(screen.getByText(/No rerun occurred/)).toBeInTheDocument();
-    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
-    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /download|rerun|resave/i })).not.toBeInTheDocument();
-    expect(fetchMock.mock.calls.filter(([path]) => String(path).endsWith("/decision-context")))
-      .toHaveLength(1);
-    expect(fetchMock.mock.calls.some(([path]) => /preview|custom\/run|examples\/.+\/run/.test(String(path))))
-      .toBe(false);
-
     const historicalHeading = screen.getAllByRole("heading", { name: "Project Alpha" }).at(-1);
     await waitFor(() => expect(historicalHeading).toHaveFocus());
+    const findInput = screen.getByRole("searchbox", { name: "Find within saved decision context" });
+    const decisionRequestCount = fetchMock.mock.calls.filter(([path]) =>
+      String(path).endsWith("/decision-context")).length;
+    fireEvent.change(findInput, { target: { value: "Historical note sentinel" } });
+    expect(screen.getByText("1 of 2 saved decision cards · 0 of 2 referenced evidence cards"))
+      .toBeInTheDocument();
+    const scopeIndex = screen.getByRole("button", { name: "Scope and capture metadata" });
+    fireEvent.click(scopeIndex);
+    const scopeHeading = screen.getByRole("heading", { name: "Scope and capture metadata" });
+    expect(scopeHeading).toHaveFocus();
+    fireEvent.click(within(scopeHeading.closest("section")!).getByRole("button", {
+      name: "Back to historical context index"
+    }));
+    expect(scopeIndex).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(findInput).toHaveValue("");
+    expect(findInput).toHaveFocus();
+    expect(screen.getByText("2 of 2 saved decision cards · 2 of 2 referenced evidence cards"))
+      .toBeInTheDocument();
+    expect(fetchMock.mock.calls.filter(([path]) => String(path).endsWith("/decision-context")))
+      .toHaveLength(decisionRequestCount);
+    expect(decisionRequestCount).toBe(1);
+    expect(fetchMock.mock.calls.some(([path]) => /preview|custom\/run|examples\/.+\/run/.test(String(path))))
+      .toBe(false);
+    expect(screen.queryByRole("button", {
+      name: /edit|download|rerun|resave|compare|raw tab|restore live triage/i
+    })).not.toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("button", { name: "Back to project record" }));
     await waitFor(() => expect(open).toHaveFocus());
     expect(screen.queryByText("Historical feedback evidence sentinel")).not.toBeInTheDocument();
+    fireEvent.click(open);
+    const reopenedInput = await screen.findByRole("searchbox", {
+      name: "Find within saved decision context"
+    });
+    expect(reopenedInput).toHaveValue("");
+    expect(screen.getByText("2 of 2 saved decision cards · 2 of 2 referenced evidence cards"))
+      .toBeInTheDocument();
+    expect(fetchMock.mock.calls.filter(([path]) => String(path).endsWith("/decision-context")))
+      .toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Back to project record" }));
+    await waitFor(() => expect(open).toHaveFocus());
+  });
+
+  it("clears the local find query when another saved run opens and the selected project changes", async () => {
+    const secondRun = decisionData("project-alpha", "Project Alpha", "run-alpha-second");
+    secondRun.snapshot.opportunities[0].analysis = "Second run historical analysis";
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const path = String(input);
+      if (path === "/api/projects") return Promise.resolve(response(envelope(projects)));
+      if (path === "/api/projects/project-alpha") {
+        const detail = showData();
+        detail.project.runs[0].decision_continuity_available = true;
+        detail.project.runs.push({
+          ...detail.project.runs[0],
+          run_id: "run-alpha-second",
+          decision_continuity_available: true
+        });
+        return Promise.resolve(response(envelope(detail)));
+      }
+      if (path === "/api/projects/project-beta") {
+        const detail = showData("project-beta", "Project Beta");
+        detail.project.runs[0].decision_continuity_available = true;
+        return Promise.resolve(response(envelope(detail)));
+      }
+      if (path.endsWith("/run-project-alpha/decision-context")) {
+        return Promise.resolve(response(envelope(decisionData())));
+      }
+      if (path.endsWith("/run-alpha-second/decision-context")) {
+        return Promise.resolve(response(envelope(secondRun)));
+      }
+      if (path.includes("project-beta") && path.endsWith("/decision-context")) {
+        return Promise.resolve(response(envelope(decisionData("project-beta", "Project Beta"))));
+      }
+      return Promise.resolve(response({ data: null, warnings: [], errors: [] }, 404));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ProjectRecordsWorkspace />);
+    fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
+    fireEvent.click(await screen.findByRole("button", {
+      name: "Open saved decision for run run-project-alpha"
+    }));
+    const firstFind = await screen.findByRole("searchbox", {
+      name: "Find within saved decision context"
+    });
+    fireEvent.change(firstFind, { target: { value: "Historical note sentinel" } });
+    fireEvent.click(screen.getByRole("button", {
+      name: "Open saved decision for run run-alpha-second"
+    }));
+    expect(await screen.findByText("Second run historical analysis")).toBeInTheDocument();
+    const secondFind = screen.getByRole("searchbox", {
+      name: "Find within saved decision context"
+    });
+    expect(secondFind).toHaveValue("");
+    fireEvent.change(secondFind, { target: { value: "Second run historical analysis" } });
+    fireEvent.click(screen.getByRole("button", { name: /Project Beta/ }));
+    await screen.findByRole("heading", { name: "Project Beta" });
+    expect(screen.queryByRole("searchbox", { name: "Find within saved decision context" }))
+      .not.toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", {
+      name: "Open saved decision for run run-project-beta"
+    }));
+    expect(await screen.findByRole("searchbox", {
+      name: "Find within saved decision context"
+    })).toHaveValue("");
+    expect(fetchMock.mock.calls.filter(([path]) => String(path).endsWith("/decision-context")))
+      .toHaveLength(3);
   });
 
   it("keeps ordinary metadata usable after a safe decision read failure", async () => {

@@ -91,8 +91,13 @@ Manual Intake and display-safe continuity the main product story:
     detail has not fetched sensitive context, then choose **Open saved decision**.
 18. Inspect the separate historical read-only view: scope, family, disposition,
     note, generated analysis/rationale/caveat, referenced evidence, trace and
-    timestamps, and the no-freshness/no-verification/no-rerun disclosure. Confirm
-    there are no edit, resave, rerun, compare, raw-tab, or download controls.
+    timestamps, and the no-freshness/no-verification/no-rerun disclosure. Use
+    bounded local find to show decision-only, evidence-only, and zero-match card
+    counts; Clear back to full totals; then activate all four index and matching
+    Back controls to prove heading/focus continuity. Confirm these interactions
+    make zero requests, preserve URL/history, and offer no highlighting, sorting,
+    ranking, general Project Records search/history, edit, resave, rerun, compare,
+    raw-tab, or download controls.
 19. Close on privacy and deliberate exclusions: D1 sidecars are plaintext backend
     JSON retained until explicit deletion; the separate Manual Intake browser
     draft is never reused; raw files, complete datasets, unshortlisted items, and
@@ -296,8 +301,21 @@ Records detail shows only availability; it must not issue the sensitive read unt
 In the historical view, inspect ordinary-text notes, generated context, and the
 referenced competitor/feedback evidence. State that it is saved historical
 context, not current analysis; no freshness claim, external verification, or
-rerun occurred. Use Back and confirm focus return. There are no edit, resave,
-rerun, compare, download, raw-tab, or live-triage injection controls.
+rerun occurred. Use the local find for a decision title, displayed family and
+disposition label, analyst note, generated analysis/rationale/caveat/derived-from
+value, evidence ID, competitor/source metadata, feedback text, and a source-URL
+fragment. Show independent `X of N` decision-card and `Y of M` evidence-card
+counts, plus decision-only, evidence-only, and complete zero-match states. Clear
+and confirm full totals and input focus. Activate the exact four-section index—
+Scope and capture metadata; Saved shortlist and decisions; Referenced normalized
+evidence; Retention and privacy—and each matching Back control. Confirm heading
+and index-button focus, unchanged URL/history, and zero additional requests. The
+query is process-memory-only and clears on close, project/run switch, deletion,
+ordinary mode switch, and unmount. There is no highlighting, sorting, ranking,
+general Project Records search/history, edit, resave, rerun, compare, download,
+raw-tab, or live-triage injection. This presentation capability changes no API,
+storage, schema, provider, analyzer, or accepted-evidence contract. Use Back to
+project record and confirm focus return.
 
 Close by stating that Manual Intake filter, density, selection, target, blocker,
 dialog, batch-entry, and handoff state stays process-memory-only. Candidate

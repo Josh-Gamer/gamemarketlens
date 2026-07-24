@@ -250,8 +250,20 @@ Project Records loads summaries and display-safe context/input/run metadata
 without fetching sensitive context. Ordinary detail exposes only
 `decision_continuity_available`; **Open saved decision** performs the sole
 run-scoped read and renders a separate historical view in React process memory.
-It offers no edit, resave, rerun, comparison, download, raw tabs, or live-triage
-injection. A guarded current detail can still produce a typed one-time handoff
+`HistoricalDecisionContextView` alone owns the raw controlled query. A dependency-
+free presentation helper derives searchable text and stable card matches without
+mutating or reordering the validated response; the strict response guard remains
+separate. Trimmed case-insensitive substring matching independently filters saved
+decision and referenced evidence cards, and the status reports matching cards,
+not string occurrences. A non-sticky four-section index moves deterministic focus
+to Scope and capture metadata, Saved shortlist and decisions, Referenced normalized
+evidence, or Retention and privacy; each section returns focus to its own index
+button. Typing, Clear, index, Back, and filtering add zero requests and no URL,
+history, or storage state. There is no highlighting, sorting, ranking, general
+Project Records search, or general run history. It offers no edit, resave, rerun,
+comparison, download, raw tabs, or live-triage injection, and changes no API,
+storage, private/public schema, provider, analyzer, or evidence contract. A guarded
+current detail can still produce a typed one-time handoff
 containing only title/context and the most recent saved review summary. Runtime
 guards reject unknown payloads, while AbortController, sequence, project/run
 identity, mode/unmount, switch, and deletion invalidation prevent stale sensitive

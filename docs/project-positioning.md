@@ -62,8 +62,14 @@ explicitly include the authoritative current shortlist, four-value dispositions,
 untrimmed bounded notes, generated item context, and only referenced normalized
 evidence. Project Records reveals only availability until **Open saved decision**
 requests a separate historical read-only view; it never restores live triage or
-reruns analysis. Another run still requires fresh files and a new Preview. The
-private sidecars are plaintext JSON with no application-layer encryption,
+reruns analysis. That opened view adds bounded process-memory-only substring find
+across decision fields, notes, and referenced evidence, independent matching-card
+counts, and a four-section focus index with matching Back controls. Those controls
+add zero requests and no URL, history, or saved query state. They do not highlight,
+sort, rank, or become general Project Records search/history, and no API, storage,
+schema, provider, analyzer, or evidence contract changes. Another run still
+requires fresh files and a new Preview. The private sidecars are plaintext JSON
+with no application-layer encryption,
 automatic TTL, or secure-erase guarantee. Raw uploads, full report exports,
 complete datasets, unshortlisted items, candidate state, and full paths are not
 retained. The separate browser draft remains unrelated and may retain candidate

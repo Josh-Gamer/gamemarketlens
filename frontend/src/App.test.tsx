@@ -7,7 +7,10 @@ import type {
   ExampleRunData,
   ExamplesData,
   HealthData,
-  JsonObject
+  JsonObject,
+  ProjectDecisionContextData,
+  ProjectListData,
+  ProjectShowData
 } from "./types";
 
 const healthEnvelope: ApiEnvelope<HealthData> = {
@@ -245,6 +248,152 @@ function installFetchMock(
       );
     })
   );
+}
+
+const appProjects: ProjectListData = {
+  operation: "project_list",
+  projects: [{
+    project_id: "project-alpha",
+    title: "Project Alpha",
+    created_at: "2026-07-12T09:00:00Z",
+    updated_at: "2026-07-12T10:00:00Z",
+    run_count: 1
+  }]
+};
+
+function appProjectShow(): ProjectShowData {
+  return {
+    operation: "project_show",
+    project: {
+      project_id: "project-alpha",
+      title: "Project Alpha",
+      created_at: "2026-07-12T09:00:00Z",
+      updated_at: "2026-07-12T10:00:00Z",
+      context: {
+        target_market: "North America",
+        platforms: ["PC"],
+        genre: "Action",
+        audience: "Core players",
+        business_question: "What should be reviewed?"
+      },
+      inputs: [],
+      runs: [{
+        run_id: "run-alpha",
+        created_at: "2026-07-12T10:00:00Z",
+        provider_mode: "offline",
+        public_json_schema_version: "3c.3",
+        provider: "mock",
+        model: "deterministic-mock-v1",
+        prompt_version: "mock-competitor-summary-v1",
+        input_review_metadata: null,
+        decision_continuity_available: true
+      }]
+    }
+  };
+}
+
+function appDecisionContext(): ProjectDecisionContextData {
+  const trace = {
+    generated_at: "2026-07-12T10:00:00Z",
+    provider: "mock" as const,
+    model: "deterministic-mock-v1",
+    prompt_version: "mock-competitor-summary-v1",
+    feedback_analyzer_version: "deterministic-keyword-rules-v1",
+    opportunity_risk_analyzer_version: "deterministic-opportunity-risk-rules-v1",
+    recommendation_candidate_analyzer_version: "deterministic-recommendation-candidate-rules-v1",
+    executive_snapshot_analyzer_version: "deterministic-executive-snapshot-v1"
+  };
+  return {
+    operation: "project_run_decision_context",
+    project: { project_id: "project-alpha", title: "Project Alpha" },
+    run: appProjectShow().project.runs[0],
+    snapshot: {
+      snapshot_version: 1,
+      snapshot_id: "snapshot-alpha",
+      project_id: "project-alpha",
+      run_id: "run-alpha",
+      projection_kind: "decision_context_v1",
+      captured_at: "2026-07-12T10:05:00Z",
+      analysis_generated_at: "2026-07-12T10:00:00Z",
+      source_public_json_schema_version: "3c.3",
+      safe_analysis_trace: trace,
+      scope_summary: {
+        project_name: "Project Alpha",
+        target_market: "North America",
+        platforms: ["PC"],
+        genre: "Action",
+        audience: "Core players",
+        business_question: "What should be reviewed?",
+        competitor_count: 1,
+        feedback_count: 1,
+        game_source_label: "Supplied brief"
+      },
+      opportunities: [{
+        item_key: "opportunity:0",
+        family: "opportunity",
+        original_index: 0,
+        title: "Historical app lifecycle item",
+        analysis: "Historical app lifecycle analysis",
+        evidence_ids: ["cmp-111111111111"]
+      }],
+      risks: [],
+      recommendations: [],
+      competitor_evidence: [{
+        evidence_id: "cmp-111111111111",
+        name: "Historical competitor",
+        genre: "Action",
+        platforms: ["PC"],
+        positioning: "Fast runs",
+        differentiators: ["Variety"],
+        source_label: "Competitor CSV",
+        source_url: "https://example.invalid/competitor",
+        source_type: "store page"
+      }],
+      feedback_evidence: []
+    },
+    decision: {
+      decision_version: 1,
+      decision_id: "decision-alpha",
+      snapshot_id: "snapshot-alpha",
+      revision: 1,
+      items: [{
+        item_key: "opportunity:0",
+        disposition: "advance",
+        note: "Historical app lifecycle note"
+      }]
+    },
+    retention: {
+      storage_format: "plaintext_json",
+      application_layer_encryption: false,
+      sensitive_contents: ["analyst_notes", "referenced_normalized_evidence"],
+      retained_until: "explicit_project_or_internal_run_deletion",
+      automatic_ttl: false,
+      backup_or_cloud_sync_outside_application_control: true,
+      secure_erase_guaranteed: false,
+      raw_upload_files_stored: false,
+      full_report_exports_stored: false
+    }
+  };
+}
+
+function installProjectLifecycleFetchMock() {
+  const fetchMock = vi.fn((input: RequestInfo | URL) => {
+    const path = String(input);
+    if (path === "/api/health") return Promise.resolve(jsonResponse(healthEnvelope));
+    if (path === "/api/examples") return Promise.resolve(jsonResponse(examplesEnvelope));
+    if (path === "/api/projects") {
+      return Promise.resolve(jsonResponse({ data: appProjects, warnings: [], errors: [] }));
+    }
+    if (path === "/api/projects/project-alpha") {
+      return Promise.resolve(jsonResponse({ data: appProjectShow(), warnings: [], errors: [] }));
+    }
+    if (path === "/api/projects/project-alpha/runs/run-alpha/decision-context") {
+      return Promise.resolve(jsonResponse({ data: appDecisionContext(), warnings: [], errors: [] }));
+    }
+    return Promise.resolve(jsonResponse({ data: null, warnings: [], errors: [] }, 404));
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
 }
 
 async function renderCompletedHadesExample(): Promise<void> {
@@ -489,6 +638,36 @@ describe("App", { timeout: 15_000 }, () => {
     ).toBeInTheDocument();
     expect(document.body.textContent).not.toContain("Traceback");
     expect(document.body.textContent).not.toContain("OPENAI_API_KEY");
+  });
+
+  it("clears historical find state after leaving and remounting Project Records", async () => {
+    const fetchMock = installProjectLifecycleFetchMock();
+    render(<App />);
+    await screen.findByText("Backend ok");
+    fireEvent.click(screen.getByRole("tab", { name: "Project Records" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
+    fireEvent.click(await screen.findByRole("button", {
+      name: "Open saved decision for run run-alpha"
+    }));
+    const firstFind = await screen.findByRole("searchbox", {
+      name: "Find within saved decision context"
+    });
+    fireEvent.change(firstFind, { target: { value: "Historical app lifecycle note" } });
+    expect(firstFind).toHaveValue("Historical app lifecycle note");
+
+    fireEvent.click(screen.getByRole("tab", { name: "Examples" }));
+    expect(screen.queryByRole("searchbox", { name: "Find within saved decision context" }))
+      .not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Project Records" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
+    fireEvent.click(await screen.findByRole("button", {
+      name: "Open saved decision for run run-alpha"
+    }));
+    expect(await screen.findByRole("searchbox", {
+      name: "Find within saved decision context"
+    })).toHaveValue("");
+    expect(fetchMock.mock.calls.filter(([path]) => String(path).endsWith("/decision-context")))
+      .toHaveLength(2);
   });
 
   it("provides accessible four-mode keyboard navigation without unapproved controls", async () => {
