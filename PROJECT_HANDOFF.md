@@ -1160,8 +1160,12 @@ The one-time Phase 5A-A4 browser criterion is now a stable contributor and
 browser-acceptance policy. The authoritative full rule for future UI slices is
 in [AGENTS.md](AGENTS.md): deterministic `320` / `390` / `640 px` reflow and
 interaction acceptance is mandatory, while real Chrome `200%` page zoom is a
-conditional manual gate. The `640 px` desktop zoom-pressure proxy is not proof
-of real browser zoom. Phase 5A-A4's historical result remains unchanged: real
+conditional real-browser acceptance requirement. When that gate is mandatory,
+agent-automated verification is allowed only when automation can both set and
+authoritatively observe exact `200%`; otherwise the coding agent must pause for
+user-assisted manual setting and explicit confirmation before continuing
+in-page acceptance. The `640 px` desktop zoom-pressure proxy is not proof of
+real browser zoom. Phase 5A-A4's historical result remains unchanged: real
 Chrome `200%` was not independently verified. This docs-only governance slice
 changes no product, runtime, API, schema, provider, analyzer, evidence, storage,
 privacy, or retention behavior.
