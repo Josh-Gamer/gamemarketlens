@@ -2526,8 +2526,90 @@ owns Structured Review, Phase 5C owns Manual Intake persistence and recovery, an
 Phase 5D owns decision continuity. Returning to an earlier letter after a completed
 slice is not phase regression.
 
-Phase 5D-D1 and Phase 5D-D2 are implemented, verified, fast-forward merged, and
-pushed. Exactly ten operations remain the current stable boundary.
+Phase 5D-D1, Phase 5D-D1.3, and Phase 5D-D2 are implemented, verified,
+fast-forward merged, and pushed. Exactly ten operations remain the current
+stable boundary.
+
+### Phase 5D-D1.3 — Decision Continuity Rejected-Save Atomicity and Optional-Context Read-Back Hardening pushed status
+
+Phase 5D-D1.3 is a completed `vertical runtime / contract hardening` slice:
+
+- implementation commit
+  `b68ef60ab8b26e0ce694182c12c90869f3164df1`
+  (`fix: harden decision continuity save atomicity`) is non-merge with sole
+  parent and starting pushed `main`
+  `bd2fdc08567f7e78bac29f15eb67d11e1917f075`;
+- the exact implementation scope is 12 files / 530 insertions / 100 deletions:
+  runtime `src/game_market_intel/api/app.py`,
+  `src/game_market_intel/api/project_records.py`,
+  `src/game_market_intel/services/projects.py`, and
+  `src/game_market_intel/storage/local_json.py`; tests
+  `tests/integration/test_backend_decision_continuity_api.py`,
+  `tests/integration/test_backend_project_records_api.py`,
+  `tests/unit/test_decision_continuity_storage.py`,
+  `frontend/src/CustomAnalysis.test.tsx`, and
+  `frontend/src/ProjectRecordsWorkspace.test.tsx`; and documentation
+  `PROJECT_HANDOFF.md`, `docs/architecture.md`, and
+  `docs/decision_continuity_planning.md`;
+- the E4-discovered omitted-context regression began when the manifest used the
+  generic persistence fallback while the private continuity projection used the
+  established Custom-upload fallback. Local storage published the four-object
+  directory before deterministic read/semantic validation, so the later context
+  mismatch returned `422` after a durable record existed. Availability also
+  treated sidecar filename presence as sufficient. Existing tests exercised
+  normal context and read failures separately, not this post-publication mismatch
+  and its required non-success/zero-state invariant;
+- completed Custom context is now canonicalized once before both manifest and
+  private projection construction. The complete staged JSON bundle is read back,
+  compared, and semantically validated before publication; incomplete
+  post-publication failures can remove only the exact newly created bundle,
+  while exact replay remains successful and conflicts are never rolled back;
+- a valid create with omitted optional context now succeeds and its explicit
+  `no-store` read returns the same canonical context. A rejected create leaves no
+  published record, sidecar, staging directory, or deletion tombstone.
+  `decision_context_available` now fails closed through the same complete-bundle
+  validation as the explicit read, rather than reflecting filenames;
+- verification passed Ruff format over 107 files, Ruff lint, mypy over 39 source
+  files, focused 105/105 pytest, full 360/360 pytest, frontend typecheck, focused
+  3-file / 73-test Vitest, canonical default-parallel 25-file / 478-test Vitest,
+  596-module production build, exact ten-operation regression, static integrity,
+  documentation, scope, encoding, newline, and diff checks;
+- Connected Chrome used FastAPI on `127.0.0.1:8011` and Vite on
+  `127.0.0.1:5173`. It passed the real omitted-context save/read flow, one
+  explicit `200` decision-context read with `Cache-Control: no-store`, controlled
+  rejected `422` and retry `409` flows with identical frozen payload and no
+  phantom Project Record, metadata-only save, fail-closed corrupt-sidecar
+  availability, keyboard/focus behavior, clean console and expected network, and
+  exact 320/390/640 CSS-pixel reflow without page overflow or clipped controls.
+  Real Chrome 200% zoom was not independently verified because browser chrome
+  was not observable; the Chrome file chooser used only checked-in localhost
+  fixtures, while the native Windows picker and Save As dialog were not exercised;
+- the implementation was fast-forward merged and first-pushed as
+  `bd2fdc0..b68ef60  main -> main`. Exactly ten API operations, public schema
+  `3c.3`, mock default, optional OpenAI competitor-summary-only behavior,
+  deterministic analyzers, normalized current-run `cmp-*` / `fb-*` evidence,
+  metadata-only default, bounded opt-in private projection, sole explicit
+  run-scoped sensitive read, and the existing plaintext privacy/retention limits
+  remain unchanged. No raw uploads or full report snapshots are retained, and no
+  broader history, edit, rerun, or comparison capability was added; and
+- E4 was not resumed. Its protected local branch
+  `codex/phase-5e-e4-v08-release-preparation` still contains only its uncommitted
+  `PROJECT_HANDOFF.md` draft (SHA-256
+  `0907FE7B45597930382F92D8A8A431BCC9E716BDCDAF9D1AA5DB88F3969BF39A`) and
+  untracked `docs/v0_8_evidence_to_decision_release_preparation.md` draft
+  (SHA-256
+  `FE7286CB3C56877C139E9C63C41FDDB8675EC42B881EF306210C4A7D0051173E`), unchanged
+  before and after D1.3. E4 remains blocked pending a fresh exact-tree acceptance
+  rerun. No remote feature branch, pull request, tag, or GitHub Release was
+  created or changed.
+
+The next action, only under a new prompt and separate continuation approval or
+that prompt's explicit E4 authority, is to safely update the protected E4 branch
+to the new pushed `main` and rerun its complete exact-tree acceptance from the
+beginning. This compact post-push status correction changes only
+`PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its exact final
+pushed `main` SHA must be resolved non-recursively from GitHub rather than
+recorded here.
 
 ### Phase 5D-D2 — Historical Decision Context Scanability MVP pushed status
 
