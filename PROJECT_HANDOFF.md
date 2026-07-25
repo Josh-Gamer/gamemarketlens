@@ -36,6 +36,31 @@ Last pushed runtime implementation:
 `a8f0a73b3b7a80a56a66d653269db1329dc1a167` (Phase 5B-B7 — Structured Review
 Shortlist-to-Origin Focus Continuity)
 
+### Phase 5F-F0 — Current-Response Analyst Decision Brief Handoff Contract Planning
+
+Phase 5F-F0 is the currently approved `docs-only / planning-only` slice. It
+starts from verified pushed `main`
+`2d3bd3a61b30e2f64c0dbe2652a67ea188945e5d` (`docs: sync v0.8 Release
+authority`) on local-only branch
+`codex/phase-5f-f0-analyst-decision-brief-handoff-planning`.
+
+- Exact primary scope is new
+  `docs/analyst_decision_brief_handoff_planning.md` plus this compact
+  `PROJECT_HANDOFF.md` pointer.
+- The planning contract selects a proposed current-response-only Analyst Decision
+  Brief: `decision_brief_v1`, one explicit Markdown download, fixed filename
+  `analyst-decision-brief.md`, and zero request or application persistence.
+- Current live ownership remains in `CompletedResultPanel`; existing analysis
+  Markdown/JSON, D1 private continuity, and the read-only historical Project
+  Records view remain separate contracts.
+- Runtime, API, public schema `3c.3`, storage, provider, analyzers, accepted
+  evidence, privacy, retention, reports, exports, dependencies, configuration,
+  data, assets, and product behavior are unchanged.
+- Future runtime is not approved. No staging, commit, merge, push, pull request,
+  tag, or GitHub Release is authorized or performed by this planning slice.
+- The next step is user review of the exact two-file unstaged planning diff and a
+  separate decision about any later Git or runtime authorization.
+
 ### v0.8 Evidence-to-Decision Release publication and authority sync
 
 Phase 5E-E4 remains complete at material implementation and fixed Release target
