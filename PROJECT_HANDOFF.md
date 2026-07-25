@@ -36,6 +36,39 @@ Last pushed runtime implementation:
 `a8f0a73b3b7a80a56a66d653269db1329dc1a167` (Phase 5B-B7 — Structured Review
 Shortlist-to-Origin Focus Continuity)
 
+### Maintenance — Browser Verification Current Authority Alignment pushed status
+
+Maintenance — Browser Verification Current Authority Alignment is complete at
+implementation `8a18297a054f6fe6e7f440a4ab861d4d866514a1` (`docs: align
+browser verification authority`). The `docs-only authority / contract correction`
+non-merge commit has sole parent and starting pushed baseline
+`e4916af2bf6beb97ffe8cfd495df5457aed3258b`, changes exactly
+`PROJECT_HANDOFF.md` with 6 insertions and 2 deletions, was fast-forward merged
+into local `main`, and was first-pushed successfully on 2026-07-25.
+
+- The current Handoff now matches the current AGENTS policy: real Chrome `200%`
+  is a conditional real-browser acceptance requirement. Agent-automated
+  verification is allowed only when automation can both set and authoritatively
+  observe exact `200%`; otherwise the coding agent must pause for the user to
+  set `200%` only on the approved test page, wait for explicit confirmation, and
+  only then continue in-page acceptance. The `640 px` proxy and
+  `devicePixelRatio` remain supporting evidence, not sole proof.
+- The earlier Browser Zoom Governance pushed-status wording remains accurate
+  historical evidence, and the Phase 5A-A4 result that real Chrome `200%` was not
+  independently verified remains unchanged.
+- No runtime, test, dependency, configuration, or product-behavior change
+  occurred. The API remains exactly ten operations, public schema `3c.3` remains
+  current, and provider, analyzers, evidence, storage, privacy, and retention
+  boundaries are unchanged. Runtime and browser gates were omitted — not passed.
+  `AGENTS.md` and `.codex/environments/environment.toml` are unchanged. The
+  separate Environment Automatic Setup correction remains unapproved,
+  unimplemented, and unstarted.
+- No `gh`, Computer Use, pull request, remote feature-branch push, tag, GitHub
+  Release action, Release-version selection, or adjacent-slice approval occurred.
+- This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own pushed status SHA is resolved from
+  GitHub and is not recorded recursively here.
+
 ### Maintenance — Codex Execution and User-Assisted Browser Verification Governance pushed status
 
 Maintenance — Codex Execution and User-Assisted Browser Verification Governance
