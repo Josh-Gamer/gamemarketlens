@@ -36,6 +36,61 @@ Last pushed runtime implementation:
 `a8f0a73b3b7a80a56a66d653269db1329dc1a167` (Phase 5B-B7 — Structured Review
 Shortlist-to-Origin Focus Continuity)
 
+### Maintenance — Codex Execution and User-Assisted Browser Verification Governance pushed status
+
+Maintenance — Codex Execution and User-Assisted Browser Verification Governance
+is complete at implementation
+`4ccfbe77dbebb80850d062ec6698127c73b22c77` (`docs: govern Codex execution
+and browser verification`). The `governance / docs-only` non-merge commit has sole
+parent and starting pushed baseline
+`917cd14dba2541c524dd0e164ae230f61e604d74`, changed exactly `AGENTS.md` with
+165 insertions and 28 deletions, was fast-forward merged into local `main`, and
+was first-pushed successfully on 2026-07-25.
+
+- Coding agents are prohibited from every `gh` command and must not ask the user
+  to refresh sandbox `gh` authentication. Native Git owns repository Git objects,
+  refs, ancestry, merge, push, and separately authorized annotated-tag authority;
+  the available GitHub connector is preferred for the read-only platform state
+  it supports. Computer Use is neither guaranteed nor authorized by default and
+  may operate GitHub only when a specific platform action is available and
+  explicitly authorized; unmet login, MFA, or permission requirements stop the
+  action. Git writes, pull requests, tags, and each Release read-back, create,
+  draft, edit, and publish action remain independent explicit authorization
+  boundaries.
+- Ordinary Codex Python execution must directly use the current-worktree
+  `.venv\Scripts\python.exe` from the repository root, after verifying the
+  interpreter, editable metadata and `direct_url.json`, package imports, and
+  import roots all belong to that worktree. Bare or system Python, another
+  worktree environment, manual virtual-environment creation, `pip install`, and
+  other manual recovery are prohibited. Automatic Setup is a separate
+  execution-affecting tracked-config surface.
+- A mandatory real Chrome `200%` gate first checks whether automation can both
+  set and authoritatively observe the exact value. If either capability is
+  unavailable, the agent must pause, ask the user to set and visibly confirm
+  `200%` only on the approved test page, and wait for the explicit reply before
+  in-page acceptance. User-set zoom and agent-performed in-page checks are
+  reported separately. `devicePixelRatio`, CSS viewport measurements, and the
+  `640 px` proxy are supporting evidence only. Existing windows, unrelated tabs,
+  private browser state, and the user-established zoom state remain protected.
+- The read-only Environment audit kept
+  `.codex/environments/environment.toml` byte-for-byte unchanged at Git blob
+  `f62e84a8293e2ef732c240c5c8be03d21fa1462d` and SHA-256
+  `ac0a9a2801d4b6ede79cc5f34f0ea5f212d282c1d4276e8752da87da85a5a378`.
+  Python quality, Streamlit, and FastAPI Actions already invoke the worktree-local
+  interpreter, while automatic Setup still contains a bare-Python bootstrap and
+  dependency installation. A separate execution-affecting Environment config
+  correction is recommended but was not approved, implemented, or started; it
+  did not block this `AGENTS.md`-only governance slice.
+- No runtime, test, dependency, configuration, or product-behavior change
+  occurred. The API remains exactly ten operations, public schema `3c.3` remains
+  current, and provider, analyzers, evidence, storage, privacy, and retention
+  boundaries are unchanged. Runtime and browser gates were omitted — not passed.
+  No Computer Use, `gh`, pull request, tag, GitHub Release action, Release-version
+  selection, or adjacent-slice approval occurred.
+- This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own pushed status SHA is resolved from
+  GitHub and is not recorded recursively here.
+
 ### Phase 5E-E1 — Current React Reviewer Story and Asset Refresh pushed status
 
 Phase 5E-E1 is complete at implementation
