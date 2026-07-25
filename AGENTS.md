@@ -286,13 +286,21 @@ Current phase and approval details belong in `PROJECT_HANDOFF.md`, not here.
   behavior, or runtime behavior changed. Report omitted gates as omitted, not
   passed.
 
-Canonical commands, subject to the Windows policy below:
+Canonical commands, subject to the Windows policy and interpreter preflight
+below. Run them from the current worktree repository root:
 
 ```powershell
-python -m ruff format --check .
-python -m ruff check .
-python -m mypy src
-python -m pytest
+$Repo = (Get-Location).Path
+$Python = Join-Path $Repo ".venv\Scripts\python.exe"
+
+if (-not (Test-Path -LiteralPath $Python -PathType Leaf)) {
+    throw "Missing current-worktree Python virtual environment."
+}
+
+& $Python -m ruff format --check .
+& $Python -m ruff check .
+& $Python -m mypy src
+& $Python -m pytest
 git diff --check
 ```
 
@@ -368,6 +376,45 @@ permissions, edit another copy and copy it back, or move the repository into a
 temporary patch root. Report the environment blocker.
 
 ## Mandatory Windows verification execution policy
+
+### Worktree-local Python interpreter authority
+
+For ordinary coding-agent execution in an already prepared Codex worktree,
+every Python invocation MUST directly call the current worktree's
+`.venv\Scripts\python.exe`. This applies to ordinary shell commands, manual
+verification, Ruff, mypy, pytest, FastAPI, Streamlit, Python scripts, import
+probes, and any task-specific Python execution. Resolve the interpreter from the
+current repository root as shown in `Tests and quality gates`; do not rely on
+`PATH` or virtual-environment activation alone.
+
+Do not invoke `python`, `python3`, or `py` as an executable, use a system-level
+Python, or use the `.venv` from the primary checkout or another worktree. Before
+the first Python execution in a task, invoke the preflight through the exact
+current-worktree executable and verify all of the following:
+
+1. `.venv\Scripts\python.exe` exists in the current worktree.
+2. `sys.executable` resolves to that exact worktree-local interpreter.
+3. `game_market_intel.__file__` resolves inside the current worktree.
+4. Editable distribution metadata and its `direct_url.json` exist.
+5. `direct_url.json` identifies an editable install rooted at the current
+   worktree.
+6. Imports and package site directories do not resolve to the primary checkout,
+   another worktree, or system site-packages.
+
+If any check fails, stop and report an environment blocker. Do not recover by
+using a system interpreter, invoking bare `python` / `python3` / `py`, manually
+creating `.venv`, running `pip install` or `pip install -e`, changing `PATH` or
+an IDE interpreter, reusing another worktree's `.venv`, changing repository
+configuration, or installing or upgrading dependencies.
+
+This authority governs ordinary coding-agent task execution and prohibited
+manual recovery; it does not change the supported Codex Environment automatic
+Setup lifecycle. A coding agent must not manually invoke system Python to
+reproduce, replace, or bypass Setup. Automatic Setup is a separate,
+execution-affecting tracked-config surface: changing it requires separately
+approved scope, authorization for a config-only local validation commit, and
+fresh-worktree acceptance. These rules do not authorize a change to
+`.codex/environments/environment.toml`.
 
 Known stable Windows sandbox restrictions MUST be treated as environment
 constraints, not as verification attempts that need to be intentionally
@@ -486,9 +533,9 @@ substitute nor proof that real Chrome page zoom was set to `200%`. Do not bind
 this stable rule to a viewport height, device model, or specific Chrome profile.
 
 Supporting `200%` text enlargement without loss of content or functionality
-remains the goal. Real browser page zoom at `200%` is a conditional manual
-acceptance requirement and MUST be performed when a slice changes any of the
-following:
+remains the goal. Real browser page zoom at `200%` is a conditional
+real-browser acceptance requirement and MUST be performed when a slice changes
+any of the following:
 
 - the global typography system;
 - global font size, line height, or text scaling;
@@ -500,14 +547,61 @@ following:
 - an area with existing evidence of a browser-zoom problem; or
 - acceptance criteria that explicitly require real browser zoom.
 
-For other UI slices, real `200%` verification remains recommended. An automation
-surface's inability to observe browser chrome does not by itself make real zoom
-a blocker when every mandatory deterministic gate is complete. Reports MUST
-distinguish user-performed manual verification, automated verification, and a
-state that was not independently verified.
+For other UI slices, real `200%` verification remains recommended. Reports MUST
+distinguish user-performed manual zoom setting and browser-chrome confirmation,
+agent-automated real-zoom verification, agent-performed in-page acceptance under
+a user-established zoom state, and a state that was not independently verified.
 
-When real Chrome `200%` cannot be independently established, use or minimally
-adapt this limitation without changing its meaning:
+**User-assisted real Chrome 200% verification.** When real Chrome `200%` is a
+mandatory gate, first determine whether the available automation can both:
+
+1. set actual Chrome page zoom to exactly `200%`; and
+2. independently observe browser chrome or another authoritative browser
+   indication that proves the exact `200%` state.
+
+Only when both capabilities are available may the coding agent report
+agent-automated real-zoom verification. If either capability is unavailable, do
+not perform a meaningless proxy attempt. Before entering real-zoom in-page
+acceptance, pause and ask the user to set Chrome page zoom to `200%` only on the
+current approved test page, visibly confirm that exact value in the browser UI,
+and reply explicitly when complete. Wait for that reply; this request is not
+background work or an asynchronous promise, and the mandatory gate may not
+continue before confirmation.
+
+After user confirmation, the coding agent may continue under that
+user-established zoom state and inspect reflow, horizontal overflow, clipping,
+overlapping controls, keyboard behavior, focus and focus return, dialogs,
+critical interactions, console output, and network behavior. Report the split
+accurately, for example:
+
+```text
+Real Chrome page zoom was set to 200% by the user and visibly confirmed in the
+browser UI. The coding agent then performed the required in-page interaction,
+focus, reflow, console, and network acceptance under that user-established zoom
+state.
+```
+
+If the user cannot or does not confirm the manual setting, the real-zoom gate is
+not completed. When that gate is mandatory, stop; do not downgrade it to a pass,
+substitute the `640 px` proxy or any other evidence, or fabricate an automated
+attempt.
+
+`devicePixelRatio`, CSS viewport measurements, the `640 px` proxy, Device
+Toolbar, CSS zoom, font-size overrides, screenshot scaling, image enlargement,
+and content emulation are supporting evidence only and cannot independently
+prove real Chrome `200%`. If a device-pixel-ratio change is recorded, state
+explicitly that it is not the sole proof.
+
+Operate only the approved test page. Do not change zoom on unrelated tabs or
+windows, close the user's existing windows, or inspect or manipulate unrelated
+private browser state. After the user establishes the zoom state, do not reset or
+change it. The user decides whether to restore zoom after acceptance unless the
+user explicitly authorizes the coding agent to do so.
+
+When real zoom is not mandatory and cannot be independently established, the
+automation surface's inability to observe browser chrome is not itself a blocker
+when every mandatory deterministic gate is complete. Use or minimally adapt this
+limitation without changing its meaning:
 
 ```text
 Real Chrome 200% zoom was not independently verified because the available
@@ -521,33 +615,33 @@ Device Toolbar, CSS viewport emulation, the `640 px` proxy, CSS font-size
 overrides, screenshot scaling, image enlargement, and browser screenshot
 comparison without an independently established zoom state may support reflow,
 layout-pressure, or visual evidence, but they are not proof that real browser
-page zoom was set to `200%`. If the user sets and observes real zoom, report it
-as user-performed manual verification rather than Codex automated verification.
+page zoom was set to `200%`.
 
-Report mandatory reflow acceptance separately from conditional real-zoom status.
-Do not fabricate a failed attempt merely because browser chrome is unobservable,
-or repeat a known-meaningless automation step only to demonstrate that expected
-limitation. Do not present a viewport proxy, CSS emulation, or screenshot
-scaling as browser-chrome evidence. Real-zoom status never overrides a failed
-mandatory reflow, keyboard, focus, dialog, or functional gate; any such
-mandatory failure remains a blocker.
+Report mandatory deterministic reflow acceptance separately from conditional or
+mandatory real-zoom status. Do not fabricate a failed attempt merely because
+browser chrome is unobservable, or repeat a known-meaningless automation step
+only to demonstrate that expected limitation. Do not present a viewport proxy,
+CSS emulation, screenshot scaling, or device-pixel-ratio change as
+browser-chrome evidence. Real-zoom status never overrides a failed mandatory
+reflow, keyboard, focus, dialog, or functional gate; any such mandatory failure
+remains a blocker.
 
-Full pytest:
+After the worktree-local interpreter preflight above, run full pytest with:
 
 ```powershell
-python -m pytest --basetemp C:\tmp\gmi-pytest-<slice-id>
+& $Python -m pytest --basetemp C:\tmp\gmi-pytest-<slice-id>
 ```
 
 Focused pytest must use a separate unique basetemp:
 
 ```powershell
-python -m pytest <focused-paths> --basetemp C:\tmp\gmi-pytest-<slice-id>-focused
+& $Python -m pytest <focused-paths> --basetemp C:\tmp\gmi-pytest-<slice-id>-focused
 ```
 
 Mypy:
 
 ```powershell
-python -m mypy src --cache-dir C:\tmp\gmi-mypy-<slice-id>
+& $Python -m mypy src --cache-dir C:\tmp\gmi-mypy-<slice-id>
 ```
 
 Do not reuse another slice's pytest basetemp or mypy cache directory.
@@ -650,6 +744,49 @@ documentation under the existing documentation policy only when developer
 workflow, public commands, or material repository status is affected.
 
 ## Change and Git discipline
+
+### GitHub CLI, native Git, connector, and Computer Use authority
+
+Coding agents MUST NOT run any `gh` CLI command. The prohibition includes
+authentication, API reads, repository operations, pull request operations,
+Release operations, and Actions operations. The Codex sandbox must not depend on
+a user's local `gh` credential; repository workflows must remain executable
+through native Git and an approved connector, and a user must not be asked to
+refresh sandbox `gh` authentication for a coding-agent task.
+
+Native Git is the repository authority for fetches; branches and refs; commits;
+ancestry; trees and blobs; diffs; status; worktrees; merges; pushes; annotated
+tag-object and peeled-target verification; and, only after exact separate
+authorization, tag creation and tag push. This division of responsibility does
+not grant a Git write: branch, commit, merge, push, pull request, and tag actions
+continue to require their own explicit user authorization.
+
+Use the available GitHub connector first for pushed-`main` read-back, commit
+metadata, comparisons, repository files, and any other read-only GitHub platform
+state the connector actually supports. If a needed interface is unavailable,
+report that limitation accurately; do not fall back to `gh`.
+
+Computer Use may operate GitHub only after the user explicitly authorizes the
+specific GitHub platform action. Typical eligible actions are reading live
+Release state when the connector has no Release interface, creating or editing
+a draft or published GitHub Release, and publishing a Release. Annotated tags
+remain native-Git actions under separate exact authorization. Computer Use
+cannot bypass GitHub login, MFA, or repository permissions; stop and ask the
+user to handle an unmet login, MFA, or permission requirement. Preserve the
+user's unrelated browser windows and tabs, operate only the approved repository,
+and do not inspect or manipulate unrelated private browser state.
+
+Release read-back, create, draft, edit, and publish are distinct authorization
+boundaries. Permission to use Computer Use does not itself authorize a Release,
+and permission for one Release action does not authorize another. Pull requests,
+tags, and Releases remain subject to the approval gate above. A task without an
+explicit GitHub platform-write authorization has no platform-write authority.
+
+If Release metadata cannot be re-read through the connector and the current task
+does not modify or depend on that Release, the missing interface is not a Git
+workflow blocker. Distinguish Git tag authority reverified in the current task
+from previously recorded Release authority. Do not claim that unobserved Release
+metadata was reverified, and do not claim that the Release changed.
 
 ### Codex worktree branch preparation
 
