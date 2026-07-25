@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-25
+Last updated: 2026-07-26
 
 ## Authority and repository baseline
 
@@ -36,30 +36,41 @@ Last pushed runtime implementation:
 `a8f0a73b3b7a80a56a66d653269db1329dc1a167` (Phase 5B-B7 — Structured Review
 Shortlist-to-Origin Focus Continuity)
 
-### Phase 5F-F0 — Current-Response Analyst Decision Brief Handoff Contract Planning
+### Phase 5F-F0 — Current-Response Analyst Decision Brief Handoff Contract Planning pushed status
 
-Phase 5F-F0 is the currently approved `docs-only / planning-only` slice. It
-starts from verified pushed `main`
+Phase 5F-F0 planning is complete at material implementation
+`ba891458bce10d37e2ac26a47a618cacfcf04240` (`docs: plan analyst decision brief
+handoff`). The `docs-only / planning-only` non-merge commit has sole parent and
+exact starting pushed baseline
 `2d3bd3a61b30e2f64c0dbe2652a67ea188945e5d` (`docs: sync v0.8 Release
-authority`) on local-only branch
-`codex/phase-5f-f0-analyst-decision-brief-handoff-planning`.
+authority`), tree `a6416319f92551875bf9aed6a5d6e2a405674e53`, and exact primary scope
+`PROJECT_HANDOFF.md` plus new
+`docs/analyst_decision_brief_handoff_planning.md` with 1,050 insertions and no
+deletions. It was fast-forward merged into local `main` and first-pushed
+successfully on 2026-07-26.
 
-- Exact primary scope is new
-  `docs/analyst_decision_brief_handoff_planning.md` plus this compact
-  `PROJECT_HANDOFF.md` pointer.
 - The planning contract selects a proposed current-response-only Analyst Decision
-  Brief: `decision_brief_v1`, one explicit Markdown download, fixed filename
-  `analyst-decision-brief.md`, and zero request or application persistence.
-- Current live ownership remains in `CompletedResultPanel`; existing analysis
-  Markdown/JSON, D1 private continuity, and the read-only historical Project
-  Records view remain separate contracts.
-- Runtime, API, public schema `3c.3`, storage, provider, analyzers, accepted
-  evidence, privacy, retention, reports, exports, dependencies, configuration,
-  data, assets, and product behavior are unchanged.
-- Future runtime is not approved. No staging, commit, merge, push, pull request,
-  tag, or GitHub Release is authorized or performed by this planning slice.
-- The next step is user review of the exact two-file unstaged planning diff and a
-  separate decision about any later Git or runtime authorization.
+  Brief: `decision_brief_v1`, Markdown only, fixed filename
+  `analyst-decision-brief.md`, exact `text/markdown;charset=utf-8`, explicit user
+  action, zero request, and zero application persistence.
+- `CompletedResultPanel` remains the future action owner. Existing analysis
+  Markdown/JSON, D1 optional private continuity, and the read-only historical
+  Project Records view remain separate contracts.
+- The approved planning tree passed complete diff and scope review; Markdown
+  heading, fence, table, and relative-link checks; UTF-8 without BOM, LF, final-LF,
+  trailing-whitespace, mode, secret, machine-path, exact-identifier, and
+  `git diff --check` verification. Runtime gates were omitted — not passed because
+  the slice changes only Markdown planning authority.
+- Runtime and product behavior are unchanged. The API remains exactly ten
+  method/path operations; public schema `3c.3`, storage, provider, analyzers,
+  accepted evidence, privacy, retention, existing reports/exports, dependencies,
+  configuration, data, and assets are unchanged.
+- Future frontend-only runtime implementation remains unapproved and unstarted.
+  No remote feature-branch push, pull request, tag, or GitHub Release action
+  occurred.
+- This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own pushed-status SHA is resolved from
+  GitHub after the second push and is not recorded recursively here.
 
 ### v0.8 Evidence-to-Decision Release publication and authority sync
 
