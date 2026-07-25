@@ -195,6 +195,8 @@ describe("Project Records workspace", () => {
     render(<ProjectRecordsWorkspace onRequestContextHandoff={onHandoff} />);
     fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
     expect(await screen.findByRole("heading", { name: "Project Alpha" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Open saved decision/ }))
+      .not.toBeInTheDocument();
     expect(screen.getByText("North America")).toBeInTheDocument();
     expect(screen.getByText("Competitor CSV upload")).toBeInTheDocument();
     expect(screen.getByText("Public JSON schema")).toBeInTheDocument();

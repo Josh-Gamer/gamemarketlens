@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import importlib
 import json
 from pathlib import Path
 from typing import Any
@@ -122,6 +123,43 @@ def _request(*, capture_id: str = CAPTURE_ID) -> dict[str, Any]:
     }
 
 
+def _omitted_context_request(
+    *,
+    capture_id: str = CAPTURE_ID,
+) -> dict[str, Any]:
+    request = _request(capture_id=capture_id)
+    fallback = "Not supplied by custom upload"
+    request["context"] = {
+        "target_market": None,
+        "platforms": [],
+        "genre": None,
+        "audience": None,
+        "business_question": None,
+    }
+    game = request["decision_continuity_capture"]["json_export"]["normalized_inputs"][
+        "game"
+    ]
+    game.update(
+        {
+            "target_market": fallback,
+            "platforms": [fallback],
+            "genre": fallback,
+            "audience": fallback,
+            "business_question": fallback,
+        }
+    )
+    review = request["input_review_metadata"]
+    review["supplied_project_context_fields"] = []
+    review["missing_project_context_fields"] = [
+        "Target market",
+        "Platforms",
+        "Genre",
+        "Audience",
+        "Business question",
+    ]
+    return request
+
+
 def _created_identity(client: TestClient, request: dict[str, Any]) -> tuple[str, str]:
     response = client.post("/api/projects", json=request)
     assert response.status_code == 200
@@ -197,6 +235,70 @@ def test_continuity_create_replay_privacy_and_explicit_read_contract(
     assert decision_data["retention"]["secure_erase_guaranteed"] is False
     assert decision_data["retention"]["raw_upload_files_stored"] is False
     assert decision_data["retention"]["full_report_exports_stored"] is False
+
+
+def test_omitted_custom_context_capture_is_canonical_readable_and_atomic(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "records"
+    client = _client(root)
+    request = _omitted_context_request()
+
+    response = client.post("/api/projects", json=request)
+
+    assert response.status_code == 200
+    created = _envelope(response)["data"]
+    assert created["created"] is True
+    project_id = created["project"]["project_id"]
+    projects = _envelope(client.get("/api/projects"))["data"]["projects"]
+    assert [project["project_id"] for project in projects] == [project_id]
+    detail_response = client.get(f"/api/projects/{project_id}")
+    detail = _envelope(detail_response)["data"]["project"]
+    fallback = "Not supplied by custom upload"
+    assert detail["context"] == {
+        "target_market": fallback,
+        "platforms": [fallback],
+        "genre": fallback,
+        "audience": fallback,
+        "business_question": fallback,
+    }
+    run = detail["runs"][0]
+    assert run["decision_continuity_available"] is True
+
+    read_response = client.get(
+        f"/api/projects/{project_id}/runs/{run['run_id']}/decision-context"
+    )
+    assert read_response.status_code == 200
+    assert read_response.headers["cache-control"] == "no-store"
+    scope = _envelope(read_response)["data"]["snapshot"]["scope_summary"]
+    assert {
+        key: scope[key]
+        for key in (
+            "target_market",
+            "platforms",
+            "genre",
+            "audience",
+            "business_question",
+        )
+    } == detail["context"]
+    project_files = {
+        path.relative_to(root / "projects" / project_id).as_posix()
+        for path in (root / "projects" / project_id).rglob("*.json")
+    }
+    snapshot_id = snapshot_id_for_run(run["run_id"])
+    assert project_files == {
+        "manifest.json",
+        f"runs/{run['run_id']}.json",
+        f"snapshots/{snapshot_id}.json",
+        f"decisions/{decision_id_for_snapshot(snapshot_id)}.json",
+    }
+    assert not (root / ".transactions").exists()
+    assert not (root / ".deletions").exists()
+
+    replay = client.post("/api/projects", json=request)
+    assert replay.status_code == 200
+    assert _envelope(replay)["data"]["idempotent_replay"] is True
+    assert len(_envelope(client.get("/api/projects"))["data"]["projects"]) == 1
 
 
 def test_continuity_mismatch_reference_and_strict_optional_object_fail_before_storage(
@@ -328,7 +430,7 @@ def test_no_continuity_missing_and_corrupt_sidecars_are_safe_no_store_errors(
     for private_text in ("preserve whitespace", "feedback_evidence", str(root)):
         assert private_text not in body
     detail = _envelope(client.get(f"/api/projects/{continuity_project}"))["data"]
-    assert detail["project"]["runs"][0]["decision_continuity_available"] is True
+    assert detail["project"]["runs"][0]["decision_continuity_available"] is False
 
 
 @pytest.mark.parametrize(
@@ -378,7 +480,7 @@ def test_sidecar_failures_return_safe_no_store_422_while_metadata_remains_usable
 
     detail = _envelope(client.get(f"/api/projects/{project_id}"))["data"]
     assert detail["project"]["project_id"] == project_id
-    assert detail["project"]["runs"][0]["decision_continuity_available"] is True
+    assert detail["project"]["runs"][0]["decision_continuity_available"] is False
 
 
 def test_delete_continuity_project_removes_the_complete_active_bundle(
@@ -500,6 +602,58 @@ def test_incomplete_post_publication_bundle_is_never_replay_success(
     assert response.status_code == 422
     assert _envelope(response)["data"] is None
     assert "Publication result was unavailable" not in response.text
+    assert client.get("/api/projects").json()["data"]["projects"] == []
+    assert not list((tmp_path / "records" / "projects").glob("*"))
+    assert not (tmp_path / "records" / ".transactions").exists()
+    assert not (tmp_path / "records" / ".deletions").exists()
+
+
+def test_success_response_mapping_failure_rolls_back_only_the_new_bundle(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = tmp_path / "records"
+
+    def reject_success_response(_result: Any) -> dict[str, Any]:
+        raise ValueError("controlled response mapping failure")
+
+    app_module = importlib.import_module("game_market_intel.api.app")
+    monkeypatch.setattr(app_module, "create_project_data", reject_success_response)
+    client = _client(root)
+    response = client.post("/api/projects", json=_request())
+
+    assert response.status_code == 422
+    assert _envelope(response)["data"] is None
+    assert "controlled response mapping failure" not in response.text
+    assert client.get("/api/projects").json()["data"]["projects"] == []
+    assert not list((root / "projects").glob("*"))
+    assert not (root / ".transactions").exists()
+    assert not (root / ".deletions").exists()
+
+
+def test_success_response_failure_never_rolls_back_an_exact_replay(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = tmp_path / "records"
+    client = _client(root)
+    request = _request()
+    project_id, run_id = _created_identity(client, request)
+
+    def reject_success_response(_result: Any) -> dict[str, Any]:
+        raise ValueError("controlled replay response mapping failure")
+
+    app_module = importlib.import_module("game_market_intel.api.app")
+    monkeypatch.setattr(app_module, "create_project_data", reject_success_response)
+    replay = client.post("/api/projects", json=request)
+
+    assert replay.status_code == 422
+    assert _envelope(replay)["data"] is None
+    projects = client.get("/api/projects").json()["data"]["projects"]
+    assert [project["project_id"] for project in projects] == [project_id]
+    detail = client.get(f"/api/projects/{project_id}").json()["data"]["project"]
+    assert detail["runs"][0]["run_id"] == run_id
+    assert detail["runs"][0]["decision_continuity_available"] is True
 
 
 def test_route_set_is_exactly_ten_operations(tmp_path: Path) -> None:

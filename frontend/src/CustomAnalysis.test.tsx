@@ -1526,6 +1526,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(bodies[1]).toBe(bodies[0]);
     expect(bodies[2]).toBe(bodies[0]);
     const body = JSON.parse(bodies[0]) as Record<string, unknown>;
+    expect(body.context).toEqual({ platforms: [] });
     const capture = body.decision_continuity_capture as {
       json_export: JsonObject;
       triage_items: Array<{ item_key: string; disposition: string; note: string }>;

@@ -517,11 +517,17 @@ only for explicit preview/run requests and are never reused by D1 continuity.
    timestamp, and normalized input metadata.
 8. The exact outputs return to Streamlit, CLI, or the safe FastAPI envelope.
    React renders the envelope through shared result views and may save one frozen
-   metadata-only capture or explicitly add current triage for backend projection
-   into the atomic four-object bundle. Project Records does not fetch the private
-   context during list/show; the analyst must explicitly open the historical
-   read-only view. Optional Streamlit/CLI local records remain metadata-only, and
-   any new analysis still requires fresh uploads.
+   metadata-only capture or explicitly add current triage for backend projection.
+   For continuity, the backend canonicalizes completed Custom context once, then
+   validates the manifest, run, snapshot, decision, and their staged JSON
+   round-trip before publishing the atomic four-object bundle. The API explicitly
+   validates and serializes success data; if that last mapping rejects a newly
+   published bundle, an exact manifest/run-guarded rollback removes it. A rejected
+   new create is therefore not exposed as a partial or unreadable project. Project
+   Records does not fetch the private context during list/show; availability is
+   true only for a complete bundle that passes the same semantic validation as the
+   explicit historical read. Optional Streamlit/CLI local records remain
+   metadata-only, and any new analysis still requires fresh uploads.
 
 ## Module responsibilities
 

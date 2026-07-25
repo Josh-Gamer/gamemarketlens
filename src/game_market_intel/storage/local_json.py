@@ -103,10 +103,7 @@ class LocalJsonStorage:
         """Publish one complete metadata-only pair through project staging."""
 
         self._publish_project_bundle(manifest, run_record)
-        return (
-            self.read_project(manifest.project_id),
-            self.read_run(manifest.project_id, run_record.run_id),
-        )
+        return manifest, run_record
 
     def create_project_with_continuity(
         self,
@@ -123,16 +120,7 @@ class LocalJsonStorage:
             snapshot=snapshot,
             decision=decision,
         )
-        stored_snapshot, stored_decision = self.read_decision_context(
-            manifest.project_id,
-            run_record.run_id,
-        )
-        return (
-            self.read_project(manifest.project_id),
-            self.read_run(manifest.project_id, run_record.run_id),
-            stored_snapshot,
-            stored_decision,
-        )
+        return manifest, run_record, snapshot, decision
 
     def _publish_project_bundle(
         self,
@@ -166,22 +154,12 @@ class LocalJsonStorage:
                 "Decision continuity publication requires both private sidecars."
             )
         if snapshot is not None and decision is not None:
-            try:
-                validate_snapshot_decision_relationship(snapshot, decision)
-            except ValueError as exc:
-                raise StorageValidationError(
-                    "Decision continuity records do not form one valid bundle."
-                ) from exc
-            if (
-                snapshot.project_id != project_id
-                or snapshot.run_id != run_id
-                or snapshot.snapshot_id != snapshot_id_for_run(run_id)
-                or decision.decision_id
-                != decision_id_for_snapshot(snapshot.snapshot_id)
-            ):
-                raise StorageValidationError(
-                    "Decision continuity records belong to a different project or run."
-                )
+            self._validate_decision_context_bundle(
+                manifest,
+                run_record,
+                snapshot,
+                decision,
+            )
 
         project_dir = self._project_dir(project_id)
         transaction_root = self._ensure_under_root(self._root / ".transactions")
@@ -209,6 +187,13 @@ class LocalJsonStorage:
                 run_record,
             )
             self._atomic_write(staging_dir / "manifest.json", manifest)
+            self._reconcile_staged_project_bundle(
+                staging_dir,
+                manifest,
+                run_record,
+                snapshot=snapshot,
+                decision=decision,
+            )
             if project_dir.exists():
                 raise StorageValidationError(
                     f"Project '{project_id}' already exists; replay it through "
@@ -229,6 +214,65 @@ class LocalJsonStorage:
                 transaction_root.rmdir()
             except OSError:
                 pass
+
+    def _reconcile_staged_project_bundle(
+        self,
+        staging_dir: Path,
+        manifest: ProjectManifest,
+        run_record: RunRecord,
+        *,
+        snapshot: ResultSnapshot | None,
+        decision: DecisionRecord | None,
+    ) -> None:
+        """Read back and validate the complete staging bundle before publication."""
+
+        try:
+            staged_manifest = ProjectManifest.model_validate_json(
+                (staging_dir / "manifest.json").read_text(encoding="utf-8")
+            )
+            staged_run = RunRecord.model_validate_json(
+                (staging_dir / "runs" / f"{run_record.run_id}.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            staged_snapshot = (
+                ResultSnapshot.model_validate_json(
+                    (
+                        staging_dir / "snapshots" / f"{snapshot.snapshot_id}.json"
+                    ).read_text(encoding="utf-8")
+                )
+                if snapshot is not None
+                else None
+            )
+            staged_decision = (
+                DecisionRecord.model_validate_json(
+                    (
+                        staging_dir / "decisions" / f"{decision.decision_id}.json"
+                    ).read_text(encoding="utf-8")
+                )
+                if decision is not None
+                else None
+            )
+        except (OSError, TypeError, ValueError, ValidationError) as exc:
+            raise StorageValidationError(
+                "The completed project staging bundle is invalid or incomplete."
+            ) from exc
+        if (
+            staged_manifest != manifest
+            or staged_run != run_record
+            or staged_snapshot != snapshot
+            or staged_decision != decision
+        ):
+            raise StorageValidationError(
+                "The completed project staging bundle changed during reconciliation."
+            )
+        if staged_snapshot is not None and staged_decision is not None:
+            self._validate_decision_context_bundle(
+                staged_manifest,
+                staged_run,
+                staged_snapshot,
+                staged_decision,
+            )
 
     def read_project(self, project_id: str) -> ProjectManifest:
         project_id = self._validate_storage_id(project_id, "Project")
@@ -290,6 +334,43 @@ class LocalJsonStorage:
                 deletion_root.rmdir()
             except OSError:
                 pass
+
+    def rollback_created_project(
+        self,
+        expected_manifest: ProjectManifest,
+        expected_run: RunRecord,
+    ) -> None:
+        """Remove only an exact bundle created by the current failed request."""
+
+        project_id = self._validate_storage_id(expected_manifest.project_id, "Project")
+        project_dir = self._project_dir(project_id)
+        if not project_dir.exists():
+            return
+        try:
+            stored_manifest = self.read_project(project_id)
+            stored_run = self.read_run(project_id, expected_run.run_id)
+        except (
+            StorageNotFoundError,
+            StorageValidationError,
+            StorageVersionError,
+        ) as exc:
+            raise StorageWriteError(
+                "The newly created project record could not be rolled back safely."
+            ) from exc
+        if stored_manifest != expected_manifest or stored_run != expected_run:
+            raise StorageWriteError(
+                "The newly created project record could not be rolled back safely."
+            )
+        try:
+            shutil.rmtree(project_dir)
+        except OSError as exc:
+            raise StorageWriteError(
+                "The newly created project record could not be rolled back safely."
+            ) from exc
+        if project_dir.exists():
+            raise StorageWriteError(
+                "The newly created project record could not be rolled back safely."
+            )
 
     def list_projects(self) -> tuple[ProjectManifest, ...]:
         if not self._projects_root.exists():
@@ -365,16 +446,17 @@ class LocalJsonStorage:
             ) from exc
 
     def has_decision_continuity(self, project_id: str, run_id: str) -> bool:
-        """Return only non-sensitive sidecar availability for a valid run."""
+        """Return true only when the complete private context passes read validation."""
 
-        project_id = self._validate_storage_id(project_id, "Project")
-        run_id = self._validate_storage_id(run_id, "Run")
-        self.read_run(project_id, run_id)
-        snapshot_id = snapshot_id_for_run(run_id)
-        decision_id = decision_id_for_snapshot(snapshot_id)
-        return self._snapshot_path(project_id, snapshot_id).exists() or (
-            self._decision_path(project_id, decision_id).exists()
-        )
+        try:
+            self.read_decision_context(project_id, run_id)
+        except (
+            DecisionContinuityNotFoundError,
+            StorageValidationError,
+            StorageVersionError,
+        ):
+            return False
+        return True
 
     def read_decision_context(
         self,
@@ -436,18 +518,50 @@ class LocalJsonStorage:
             decision = DecisionRecord.model_validate_json(
                 json.dumps(decision_payload, ensure_ascii=False)
             )
-            validate_snapshot_decision_relationship(snapshot, decision)
         except (TypeError, ValueError, ValidationError) as exc:
             raise StorageValidationError(
                 "The saved decision context is invalid; remove the project record."
             ) from exc
-        if snapshot.project_id != project_id or snapshot.run_id != run_id:
+        self._validate_decision_context_bundle(
+            manifest,
+            run_record,
+            snapshot,
+            decision,
+        )
+        return snapshot, decision
+
+    def _validate_decision_context_bundle(
+        self,
+        manifest: ProjectManifest,
+        run_record: RunRecord,
+        snapshot: ResultSnapshot,
+        decision: DecisionRecord,
+    ) -> None:
+        """Apply one semantic contract before publication and during every read."""
+
+        try:
+            validate_snapshot_decision_relationship(snapshot, decision)
+        except ValueError as exc:
             raise StorageValidationError(
-                "The saved decision context belongs to a different project or run."
-            )
+                "Decision continuity records do not form one valid bundle."
+            ) from exc
+        project_reference_ids = {
+            reference.reference_id for reference in manifest.input_references
+        }
+        expected_provider_mode = (
+            "offline" if snapshot.safe_analysis_trace.provider == "mock" else "online"
+        )
         review = run_record.input_review_metadata
         if (
-            run_record.public_json_schema_version
+            run_record.project_id != manifest.project_id
+            or run_record.run_id not in manifest.runs
+            or set(run_record.input_reference_ids) != project_reference_ids
+            or snapshot.project_id != manifest.project_id
+            or snapshot.run_id != run_record.run_id
+            or snapshot.snapshot_id != snapshot_id_for_run(run_record.run_id)
+            or decision.decision_id != decision_id_for_snapshot(snapshot.snapshot_id)
+            or run_record.provider_mode != expected_provider_mode
+            or run_record.public_json_schema_version
             != snapshot.source_public_json_schema_version
             or run_record.safe_analysis_trace != snapshot.safe_analysis_trace
             or review is None
@@ -464,7 +578,6 @@ class LocalJsonStorage:
             raise StorageValidationError(
                 "The saved decision context does not match its project or run metadata."
             )
-        return snapshot, decision
 
     def delete_run(self, project_id: str, run_id: str) -> ProjectManifest:
         """Publish a replacement project directory without the target run bundle."""

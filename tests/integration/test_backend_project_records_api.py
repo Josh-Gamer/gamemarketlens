@@ -978,12 +978,8 @@ def test_create_uses_custom_blank_length_and_platform_normalization(
     assert len(project["context"]["target_market"]) == 500
     assert project["context"]["platforms"] == ["PC", "Nintendo Switch"]
     assert project["context"]["genre"] == "Action roguelike"
-    assert project["context"]["audience"] == (
-        "Not supplied by project persistence service"
-    )
-    assert project["context"]["business_question"] == (
-        "Not supplied by project persistence service"
-    )
+    assert project["context"]["audience"] == "Not supplied by custom upload"
+    assert project["context"]["business_question"] == ("Not supplied by custom upload")
 
 
 @pytest.mark.parametrize(

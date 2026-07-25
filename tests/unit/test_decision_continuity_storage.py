@@ -180,6 +180,55 @@ def test_four_object_publication_is_complete_and_readable(tmp_path: Path) -> Non
     assert not (root / ".transactions").exists()
 
 
+def test_semantic_mismatch_is_rejected_before_publication(tmp_path: Path) -> None:
+    root = tmp_path / "records"
+    storage = LocalJsonStorage(root)
+    manifest, run, snapshot, decision = _records()
+    mismatched_manifest = manifest.model_copy(
+        update={
+            "context": manifest.context.model_copy(
+                update={"target_market": "Different target market"}
+            )
+        }
+    )
+
+    with pytest.raises(StorageValidationError, match="does not match"):
+        storage.create_project_with_continuity(
+            mismatched_manifest,
+            run,
+            snapshot,
+            decision,
+        )
+
+    assert not (root / "projects" / manifest.project_id).exists()
+    assert not (root / ".transactions").exists()
+    assert not (root / ".deletions").exists()
+
+
+def test_staging_reconciliation_failure_leaves_zero_publication(
+    tmp_path: Path,
+    monkeypatch: MonkeyPatch,
+) -> None:
+    root = tmp_path / "records"
+    storage = LocalJsonStorage(root)
+    manifest, run, snapshot, decision = _records()
+
+    def fail_reconciliation(*_args: Any, **_kwargs: Any) -> None:
+        raise StorageValidationError("controlled staging reconciliation failure")
+
+    monkeypatch.setattr(
+        LocalJsonStorage,
+        "_reconcile_staged_project_bundle",
+        fail_reconciliation,
+    )
+    with pytest.raises(StorageValidationError, match="controlled staging"):
+        storage.create_project_with_continuity(manifest, run, snapshot, decision)
+
+    assert not (root / "projects" / manifest.project_id).exists()
+    assert not list((root / ".transactions").glob("**/*"))
+    assert not (root / ".deletions").exists()
+
+
 @pytest.mark.parametrize("fail_on_write", [1, 2, 3, 4])
 def test_every_bundle_write_failure_leaves_no_active_partial_project(
     tmp_path: Path,
@@ -289,7 +338,7 @@ def test_missing_corrupt_unsupported_versions_and_relationship_sidecars_fail_clo
             payload["runs"] = []
             manifest_path.write_text(json.dumps(payload), encoding="utf-8")
 
-        assert storage.has_decision_continuity(manifest.project_id, run.run_id)
+        assert not storage.has_decision_continuity(manifest.project_id, run.run_id)
         expected = (
             StorageVersionError
             if case.startswith("future_")

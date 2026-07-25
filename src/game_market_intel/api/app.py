@@ -22,6 +22,7 @@ from starlette.responses import Response
 from game_market_intel.api.project_records import (
     ProjectCreateRequest,
     create_project_data,
+    create_project_result,
     decision_context_data,
     delete_project_data,
     list_projects_data,
@@ -638,7 +639,18 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
     ) -> JSONResponse | ApiEnvelope:
         try:
             service = _configured_project_service(runtime_settings)
-            return _success(create_project_data(service, request))
+            result = create_project_result(service, request)
+            try:
+                return _json_response(
+                    _success(create_project_data(result)),
+                    status_code=200,
+                )
+            except (TypeError, ValueError, ValidationError) as exc:
+                if result.created:
+                    service.rollback_completed_project(result)
+                raise StorageValidationError(
+                    "The completed project success response could not be built safely."
+                ) from exc
         except _ApiRequestError as exc:
             return _api_request_error_response(exc)
         except ProjectCaptureConflictError:

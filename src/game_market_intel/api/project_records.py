@@ -249,6 +249,14 @@ class ProjectSummaryView(_DisplayModel):
     run_count: int
 
 
+class ProjectCreateDataView(_DisplayModel):
+    operation: Literal["project_create"] = "project_create"
+    project: ProjectSummaryView
+    created: bool
+    idempotent_replay: bool
+    retention: Literal["metadata_only", "decision_context_plaintext_json"]
+
+
 class ProjectContextView(_DisplayModel):
     target_market: str
     platforms: tuple[str, ...]
@@ -413,10 +421,10 @@ def _run(
     )
 
 
-def create_project_data(
+def create_project_result(
     service: ProjectPersistenceService,
     request: ProjectCreateRequest,
-) -> dict[str, Any]:
+) -> CompletedProjectResult:
     continuity_request = request.decision_continuity_capture
     continuity_capture = (
         DecisionContinuityCaptureRequest(
@@ -433,7 +441,7 @@ def create_project_data(
         if continuity_request is not None
         else None
     )
-    result: CompletedProjectResult = service.create_completed_project(
+    return service.create_completed_project(
         CompletedProjectRequest(
             capture_id=request.capture_id,
             title=request.title,
@@ -456,18 +464,20 @@ def create_project_data(
             decision_continuity_capture=continuity_capture,
         )
     )
-    project = _summary(result.project)
-    return {
-        "operation": "project_create",
-        "project": project.model_dump(mode="json"),
-        "created": result.created,
-        "idempotent_replay": result.idempotent_replay,
-        "retention": (
+
+
+def create_project_data(result: CompletedProjectResult) -> dict[str, Any]:
+    data = ProjectCreateDataView(
+        project=_summary(result.project),
+        created=result.created,
+        idempotent_replay=result.idempotent_replay,
+        retention=(
             "decision_context_plaintext_json"
             if result.decision_continuity_captured
             else "metadata_only"
         ),
-    }
+    )
+    return data.model_dump(mode="json")
 
 
 def list_projects_data(service: ProjectPersistenceService) -> dict[str, Any]:

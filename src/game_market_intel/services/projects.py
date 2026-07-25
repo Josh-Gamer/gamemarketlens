@@ -11,6 +11,11 @@ from typing import Literal
 
 from pydantic import ValidationError
 
+from game_market_intel.ingestion.loaders import (
+    CustomInputError,
+    normalize_custom_context,
+    normalize_custom_platforms,
+)
 from game_market_intel.models import ProviderMode
 from game_market_intel.services.decision_continuity import (
     DecisionContinuityBundle,
@@ -200,15 +205,14 @@ class ProjectPersistenceService:
             request.feedback_display_label,
             label="feedback input label",
         )
+        completed_context = self._completed_project_context(request.context)
         try:
             manifest = ProjectManifest(
                 project_id=project_id,
                 title=self._safe_capture_text(request.title, label="project title"),
                 created_at=timestamp,
                 updated_at=timestamp,
-                context=self._project_context(
-                    self._safe_capture_context(request.context)
-                ),
+                context=completed_context,
                 input_references=(
                     self._input_reference(
                         ProjectInputReferenceRequest(
@@ -256,6 +260,7 @@ class ProjectPersistenceService:
             continuity_bundle = (
                 self._build_continuity_bundle(
                     request,
+                    project_context=manifest.context,
                     project_id=project_id,
                     run_id=run_id,
                     captured_at=datetime.now(UTC),
@@ -282,12 +287,22 @@ class ProjectPersistenceService:
                         continuity_bundle.decision,
                     )
             except (StorageValidationError, StorageWriteError) as exc:
-                return self._reconcile_completed_publication(
-                    manifest,
-                    run_record,
-                    continuity_bundle,
-                    exc,
-                )
+                try:
+                    return self._reconcile_completed_publication(
+                        manifest,
+                        run_record,
+                        continuity_bundle,
+                        exc,
+                    )
+                except ProjectCaptureConflictError:
+                    raise
+                except (
+                    StorageValidationError,
+                    StorageVersionError,
+                    StorageWriteError,
+                ):
+                    self._storage.rollback_created_project(manifest, run_record)
+                    raise
             return CompletedProjectResult(
                 project=created_project,
                 run=created_run,
@@ -314,6 +329,7 @@ class ProjectPersistenceService:
                 ) from exc
             continuity_bundle = self._build_continuity_bundle(
                 request,
+                project_context=manifest.context,
                 project_id=project_id,
                 run_id=run_id,
                 captured_at=existing_snapshot.captured_at,
@@ -329,6 +345,7 @@ class ProjectPersistenceService:
         self,
         request: CompletedProjectRequest,
         *,
+        project_context: ProjectContext,
         project_id: str,
         run_id: str,
         captured_at: datetime,
@@ -339,11 +356,11 @@ class ProjectPersistenceService:
             run_id=run_id,
             captured_at=captured_at,
             title=request.title,
-            context_target_market=request.context.target_market,
-            context_platforms=request.context.platforms or (),
-            context_genre=request.context.genre,
-            context_audience=request.context.audience,
-            context_business_question=request.context.business_question,
+            context_target_market=project_context.target_market,
+            context_platforms=project_context.platforms,
+            context_genre=project_context.genre,
+            context_audience=project_context.audience,
+            context_business_question=project_context.business_question,
             input_review_metadata=request.input_review_metadata,
             provider_mode=request.provider_mode,
             public_json_schema_version=request.public_json_schema_version,
@@ -382,6 +399,15 @@ class ProjectPersistenceService:
         """Delete a storage-internal run record and its private sidecars."""
 
         return self._storage.delete_run(project_id, run_id)
+
+    def rollback_completed_project(self, result: CompletedProjectResult) -> None:
+        """Remove only the exact new bundle whose success response was rejected."""
+
+        if not result.created:
+            raise StorageValidationError(
+                "Only a newly created completed-project bundle may be rolled back."
+            )
+        self._storage.rollback_created_project(result.project, result.run)
 
     def _reconcile_completed_publication(
         self,
@@ -507,6 +533,43 @@ class ProjectPersistenceService:
             f"{prefix}:{capture_id}",
         )
         return f"{prefix}-{derived.hex}"
+
+    def _completed_project_context(
+        self,
+        context: ProjectContextRequest,
+    ) -> ProjectContext:
+        """Canonicalize completed Custom context before projection or publication."""
+
+        safe_context = self._safe_capture_context(context)
+        try:
+            return ProjectContext(
+                target_market=normalize_custom_context(
+                    safe_context.target_market,
+                    "Target market",
+                    "target_market",
+                ),
+                platforms=normalize_custom_platforms(safe_context.platforms),
+                genre=normalize_custom_context(
+                    safe_context.genre,
+                    "Genre",
+                    "genre",
+                ),
+                audience=normalize_custom_context(
+                    safe_context.audience,
+                    "Audience",
+                    "audience",
+                ),
+                business_question=normalize_custom_context(
+                    safe_context.business_question,
+                    "Business question",
+                    "business_question",
+                ),
+            )
+        except (CustomInputError, TypeError, ValueError, ValidationError) as exc:
+            raise StorageValidationError(
+                "Completed project context is invalid; review the Custom input "
+                "context and retry."
+            ) from exc
 
     def _safe_capture_context(
         self,

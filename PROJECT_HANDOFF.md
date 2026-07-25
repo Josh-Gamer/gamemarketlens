@@ -2017,15 +2017,23 @@ The local-only FastAPI wrapper exposes exactly ten current method/path operation
 The first five retain their existing contracts. The five project-related
 operations require an explicit backend startup `GMI_PROJECT_STORAGE_ROOT` and
 reuse `ProjectPersistenceService`. Create remains metadata-only when
-`decision_continuity_capture` is absent. When it is present, the manifest, run,
-snapshot, and decision are published atomically without a visible partial record;
-create remains one operation and is idempotent by one client-generated capture
-UUID. Ordinary list/show remains display-safe. The explicit decision-context read
-is the sole sensitive read and sets `Cache-Control: no-store`. There is no separate
-decision write operation, history-list endpoint, snapshot URL, replay API, or
-comparison API. Project responses retain the same `data` / `warnings` / `errors`
-envelope. Blank/unset returns `persistence_root`; controlled record failures
-return `project_record`.
+`decision_continuity_capture` is absent. When it is present, completed Custom
+context is canonicalized once before both manifest construction and private
+projection; a legitimately omitted value uses the existing Custom-upload fallback.
+The manifest, run, snapshot, and decision are validated as one complete bundle in
+staging before atomic publication. A rejected new create leaves no published
+record; the narrow post-publication response-mapping safeguard removes only the
+exact newly created manifest/run bundle and never an idempotent replay.
+
+Create remains one operation and is idempotent by one client-generated capture
+UUID. Ordinary list/show remains display-safe, and its non-sensitive availability
+flag is true only when the complete private bundle passes the same version,
+identity, relationship, and semantic validation as the explicit read. The
+explicit decision-context read is the sole sensitive read and sets
+`Cache-Control: no-store`. There is no separate decision write operation,
+history-list endpoint, snapshot URL, replay API, or comparison API. Project
+responses retain the same `data` / `warnings` / `errors` envelope. Blank/unset
+returns `persistence_root`; controlled record failures return `project_record`.
 
 ### React workspace
 

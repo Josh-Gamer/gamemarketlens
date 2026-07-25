@@ -319,9 +319,19 @@ DecisionRecord
 ```
 
 All four objects must validate, write under one private staging directory, and
-publish by one project-directory publication. If any step fails, the active
-publication is none. No manifest-only, snapshot-only, or decision-only active
-record may remain.
+publish by one project-directory publication. D1.3 makes the previously implicit
+read-after-save requirement explicit: one canonical completed-Custom context feeds
+both manifest metadata and private scope; the staged files must parse, equal the
+validated models, and pass the same complete-bundle semantic validator used by the
+reader before publication. Legitimately omitted context uses the long-standing
+Custom-upload fallback rather than a persistence-only placeholder.
+
+If any pre-publication step fails, the active publication is none. If explicit
+success-response validation still rejects after publication, an exact
+manifest/run identity guard removes only that newly created bundle before the
+non-success response is returned. No manifest-only, snapshot-only,
+decision-only, staging, or deletion-tombstone record may remain after a rejected
+new create; an existing exact idempotent replay is never rolled back.
 
 The first runtime does not support adding a snapshot to an existing metadata-only
 project, appending a decision to an existing run, modifying a saved decision, or
@@ -511,11 +521,17 @@ Existing metadata-only records continue to list, show, and delete. Their
 receive no automatic migration, and a snapshot cannot be reconstructed without
 the original completed response. The first runtime does not upgrade them.
 
+The availability indicator is not a filename-existence test. It is true only when
+the complete private bundle passes the reader's supported-version, identity,
+relationship, and semantic checks. A missing, corrupt, unsupported, mismatched,
+or orphaned sidecar therefore fails closed to `false` without adding private
+content to list/show.
+
 The first private reader supports snapshot version `1` and decision version `1`.
 If either private sidecar has a newer version, project metadata remains
-displayable but decision-context load returns an unsupported-version error. The
-reader does not best-effort parse, automatically rewrite, or downgrade the
-sidecar.
+displayable, availability is `false`, and an explicit decision-context load
+returns an unsupported-version error. The reader does not best-effort parse,
+automatically rewrite, or downgrade the sidecar.
 
 The saved context retains safe provider, model, prompt, and analyzer versions.
 Opening it does not rerun or regenerate analysis and does not reinterpret the
