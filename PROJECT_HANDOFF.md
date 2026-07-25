@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-24
+Last updated: 2026-07-25
 
 ## Authority and repository baseline
 
@@ -35,6 +35,67 @@ Phase 5C-C1 sole-parent baseline:
 Last pushed runtime implementation:
 `a8f0a73b3b7a80a56a66d653269db1329dc1a167` (Phase 5B-B7 — Structured Review
 Shortlist-to-Origin Focus Continuity)
+
+### Phase 5E-E1 — Current React Reviewer Story and Asset Refresh pushed status
+
+Phase 5E-E1 is complete at implementation
+`4da8ddd3daec273fbd166e264d2e3e771550f5f9` (`docs: refresh current React
+reviewer story and asset`). The `docs-and-assets-only / release-readiness`
+non-merge commit has sole parent and starting pushed baseline
+`f68fa859b73b78ef082e2e68fbbe2f2606c24a98`, changes exactly `README.md`,
+`docs/demo_walkthrough.md`, `docs/project-positioning.md`,
+`docs/decision_continuity_planning.md`, `docs/post_v0_7_product_checkpoint.md`,
+and `docs/assets/current/react-structured-review-decision-workflow.png`, was
+fast-forward merged into local `main`, and was first-pushed successfully on
+2026-07-25.
+
+- The one new current React asset is a direct 1920 × 1440 Chrome content
+  viewport capture at a natural scroll position, with SHA-256
+  `801d8213c3498f0c607333166a48dad2c5c625ae44e598accb198fe620998264`.
+  Its claim is limited to current Structured Review and analyst decision
+  workflow evidence; it is not a complete four-mode workspace view. The shell
+  and active Custom Analysis workflow were verified separately in browser
+  acceptance.
+- Existing `docs/assets/streamlit-demo.png`,
+  `docs/assets/react-workspace.png`, and
+  `docs/assets/releases/v0.7/react-manual-intake-workspace.png` are unchanged.
+  Streamlit remains the current credential-free reference, v0.6 is historical
+  comparison, and the fixed v0.7 asset is historical Release evidence.
+- The core walkthrough is compressed from 19 steps to seven beats across
+  bounded analyst intake, explicit human mapping, backend-owned normalization
+  and evidence, Structured Review, live shortlist and decision triage, opt-in
+  immutable continuity, and explicit read-only historical inspection. The
+  timed dry run completed in 5:14, and the product-first 60-second pitch is
+  approximately 166 English words. D0 is explicitly qualified as its
+  completion-time state, and E0's local/uncommitted statement is explicitly
+  limited to implementation-review time.
+- Browser acceptance passed the four-mode shell, active Custom workflow, fresh
+  Preview, deterministic mock Run, active Review, one exact normalized
+  evidence inspector, shortlist-to-source and matching Back focus, preserved
+  dispositions/note and URL/history, expected network, clean console,
+  keyboard/focus, and 320/390/640 reflow. The user set and visibly confirmed
+  real Chrome 200%; Codex completed the required in-page acceptance under that
+  user-established zoom state.
+- The exact implementation tree passed Ruff format over 107 files, Ruff lint,
+  mypy over 39 source files, 355 pytest tests, frontend typecheck, the canonical
+  25-file / 478-test Vitest suite, and the Vite build with only the existing
+  non-blocking chunk-size advisory. PNG integrity, privacy, links, Markdown,
+  UTF-8/LF, and Git checks passed. These results were inherited through Git
+  delivery because staged, committed, merged, and first-pushed trees remained
+  byte-for-byte identical.
+- Runtime, frontend behavior, API, public schema `3c.3`, storage, provider,
+  analyzers, evidence, privacy, retention, reports, exports, and downloads are
+  unchanged. No dependency, interpreter, test, CSS, runtime, or configuration
+  change occurred.
+- No `gh` command was used; only native Git and the available GitHub connector
+  established authority and delivery read-back. Python use remained limited to
+  the existing E1 worktree-local `.venv`, with editable metadata and imports
+  resolving to that worktree. No pull request, remote feature-branch push, tag,
+  GitHub Release, Release-version selection, or adjacent slice approval
+  occurred.
+- This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
 
 ### Phase 5E-E0 — Post-v0.7 Product Checkpoint and Next Release Decision pushed status
 
