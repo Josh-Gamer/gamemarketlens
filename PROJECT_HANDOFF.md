@@ -36,48 +36,59 @@ Last pushed runtime implementation:
 `a8f0a73b3b7a80a56a66d653269db1329dc1a167` (Phase 5B-B7 — Structured Review
 Shortlist-to-Origin Focus Continuity)
 
-### Phase 5E-E4 — v0.8 Evidence-to-Decision Release Preparation continuation status
+### Phase 5E-E4 — v0.8 Evidence-to-Decision Release Preparation pushed status
 
-Phase 5E-E2 and Phase 5E-E3 were completed as prior web-based, read-only
-decisions without repository implementation commits, merges, pushes, or separate
-milestone rows. The initial E4 attempt started from
-`bd2fdc08567f7e78bac29f15eb67d11e1917f075`, created two protected local drafts,
-and stopped before staging or delivery after browser acceptance exposed a real
-omitted-context rejected-save atomicity and read-back blocker.
+Phase 5E-E4 is complete at material implementation
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`
+(`docs: prepare v0.8 evidence-to-decision release`). The non-merge commit has
+sole parent and continuation baseline
+`cf4c6b525c78855b1cbec43928d545834b53ecbe`, tree
+`935706eca496966b4a6493bab954499afa7806c3`, and exact primary scope
+`PROJECT_HANDOFF.md` plus new
+`docs/v0_8_evidence_to_decision_release_preparation.md` with 499 insertions and
+no deletions.
 
-Phase 5D-D1.3 separately corrected that blocker at material implementation
-`b68ef60ab8b26e0ce694182c12c90869f3164df1` (`fix: harden decision continuity
-save atomicity`) and pushed-status baseline
-`cf4c6b525c78855b1cbec43928d545834b53ecbe`. E4 now continues directly from
-that pushed baseline and reruns the complete exact-tree acceptance from the
-beginning; the initial E4 results remain historical diagnostics rather than the
-v0.8 acceptance result.
-
-- E4 is the first repository formalization of the legitimate E2/E3 decisions.
-  The selected identity is version `v0.8`, Release title
-  `v0.8 — Evidence-to-Decision Workflow`, and future annotated tag
-  `v0.8-evidence-to-decision`.
-- The canonical preparation and acceptance record is
-  [docs/v0_8_evidence_to_decision_release_preparation.md](docs/v0_8_evidence_to_decision_release_preparation.md).
-- The preferred future Release target is the material E4 continuation commit
-  containing that document after its exact pushed SHA and tree identity are
-  independently resolved. This Handoff records the SHA only after first push. A
-  later compact status correction may advance `main` without replacing the
-  selected candidate target.
-- The current published tag and GitHub Release remain v0.7. No v0.8 tag or
-  GitHub Release exists, and E4 does not create, push, draft, edit, or publish
-  either one.
-- Environment correction remains deferred and non-blocking. E4 leaves
-  `.codex/environments/environment.toml` unchanged.
-- Fresh continuation acceptance passed worktree authority; Ruff format/lint,
-  mypy, and 360/360 pytest tests; frontend typecheck, default-parallel 25-file /
+- E4 is the first repository formalization of the legitimate web-only Phase
+  5E-E2 and Phase 5E-E3 decisions; no separate E2/E3 implementation commits or
+  milestone rows are invented.
+- The initial E4 attempt at `bd2fdc08567f7e78bac29f15eb67d11e1917f075`
+  stopped before staging or delivery after exposing a real omitted-context
+  rejected-save atomicity and read-back blocker. Phase 5D-D1.3 separately closed
+  that blocker at material implementation
+  `b68ef60ab8b26e0ce694182c12c90869f3164df1` and pushed-status baseline
+  `cf4c6b525c78855b1cbec43928d545834b53ecbe`; the continuation reran acceptance
+  from the beginning rather than reusing the stopped result.
+- Fresh exact-tree acceptance passed worktree authority; Ruff format/lint, mypy,
+  and 360/360 pytest tests; frontend typecheck, default-parallel 25-file /
   478-test Vitest, and 596-module build; exact ten-operation/runtime boundaries;
-  CLI, Streamlit, FastAPI/React service smoke; the full decision-continuity trust
-  path; 320/390/640 CSS-pixel reflow; reviewer-asset integrity/privacy; a 6:35
-  seven-beat dry run; and user-established real Chrome 200% in-page acceptance.
-- This pre-commit status does not claim the material commit, merge, pushes, or
-  candidate SHA. Delivery facts are added only after they occur; tag and Release
-  remain absent throughout E4.
+  CLI, Streamlit, FastAPI/React service smoke; controlled rejected-create zero
+  state, frozen-capture retry, complete-bundle/no-prefetch/explicit `no-store`
+  history, and metadata-only compatibility; 320/390/640 CSS-pixel reflow;
+  reviewer-asset integrity/privacy; a 6:35 seven-beat dry run; and in-page
+  acceptance under user-set and visibly confirmed real Chrome 200% zoom.
+- The material commit was fast-forward merged into clean primary `main` and
+  first-pushed successfully. Local `main`, local `origin/main`, direct remote
+  `main`, and GitHub connector read-back aligned at
+  `e9479b22df34756aa5e90702290fbe61b3efd5bb` before this compact correction.
+- The preferred future v0.8 tag target remains exactly the material commit
+  `e9479b22df34756aa5e90702290fbe61b3efd5bb`, even though this later status
+  correction advances `main`. The selected identity is version `v0.8`, Release
+  title `v0.8 — Evidence-to-Decision Workflow`, and future annotated tag
+  `v0.8-evidence-to-decision`.
+- Repository authority continues to record v0.7 as the current published tag and
+  GitHub Release. No v0.8 tag or Release was created, drafted, edited, or
+  published; no pull request or remote feature branch was created.
+- `.codex/environments/environment.toml` is unchanged. The feature branch remains
+  local-only and unpushed. The exact named preservation stash remains
+  intentionally retained as a local recovery artifact after delivery.
+- The canonical preparation, Release notes, exclusions, target rule, and factual
+  acceptance record are in
+  [docs/v0_8_evidence_to_decision_release_preparation.md](docs/v0_8_evidence_to_decision_release_preparation.md).
+  Tag or Release follow-through is not approved by E4 and requires separate,
+  explicit authorization.
+- This compact correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own pushed-status SHA is intentionally
+  omitted here and must be resolved non-recursively from GitHub after delivery.
 
 ### Maintenance — Browser Verification Current Authority Alignment pushed status
 
