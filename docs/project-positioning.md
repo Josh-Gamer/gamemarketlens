@@ -9,112 +9,25 @@ without treating mapping state as evidence or retaining generated outputs.
 
 ## 60-second pitch
 
-I built Game Market Intelligence Agent to explore how AI can support a real game
-publishing and market-analysis workflow without becoming a generic chatbot or
-pretending that small supplied inputs are representative research.
+Game Market Intelligence Agent turns a small, supplied set of competitor and
+player-feedback inputs into a decision-ready, inspectable brief. In React—the
+primary product surface—an analyst explicitly reviews and maps planning
+candidates before fresh files reach the backend. Only backend normalization
+creates stable `cmp-*` / `fb-*` evidence; the Structured Review keeps findings
+and recommendation candidates cited, while the analyst owns the live shortlist,
+mixed dispositions, and notes.
 
-The v0.6 Local Analysis Workspace checkpoint established an offline-default path
-across Streamlit, CLI, local FastAPI, and React. Reviewers can run checked-in
-examples or supply bounded competitor and player-feedback files; the backend
-normalizes accepted rows into stable `cmp-*` and `fb-*` evidence, validates
-citations, and exports inspectable Markdown plus public JSON schema `3c.3`.
+Continuity is bounded and deliberate. Saving is metadata-only by default; an
+explicit opt-in can capture one immutable decision projection, which Project
+Records reveals only through a separate read-only action. It retains neither raw
+uploads nor full reports and never reruns analysis.
 
-The current React workspace provides a broader four-mode analyst workflow.
-Manual Intake requires explicit human review, shows exact non-scoring mapping
-blockers, and provides presentation-only filters and density controls. Its local
-find matches only approved competitor and feedback content with trimmed, case-
-insensitive substring semantics, then combines that match with the review-state
-filter using AND. It changes no candidate arrays, IDs, order, decisions,
-readiness, blockers, or approved-only handoff. The query stays in process memory,
-enters neither the saved draft nor its dirty state, makes no request, and clears
-on successful Restore or Reset; an aggregate blocker action also clears it only
-when it hides that current target. Two independent competitor/feedback controls
-sort the copied visible rows by original order, review state, mapping readiness,
-or primary label after filter and find. They preserve authoritative array order,
-card numbering, draft/dirty state, blockers, generated File order, requests, and
-approved-only handoff. Aggregate handoff blockers are now native local actions:
-each stable-ID activation revalidates the current approved candidate and first
-missing field, minimally reconciles filter/find, preserves both sorts and all
-non-target collapse state, expands only the target, and focuses that exact field.
-Stale or unavailable targets fail closed. Selected-review blockers remain plain
-text, and blocker navigation adds no request, storage, URL/history, evidence, or
-backend behavior.
-Reviewers can explicitly select visible cards and apply Candidate, Approved for
-mapping, Deferred, or Excluded through one confirmed atomic action; incomplete
-bulk Approved attempts fail closed with every exact missing-field blocker. Bounded
-atomic batch surfaces create unapproved Candidate rows from explicit textarea
-text: competitors use fixed 7/8-column tab-separated rows with semicolon multi-
-values and a 25-record limit; feedback retains its first-tab two-field contract
-and 50-record limit. One optional same-origin browser draft supports explicit
-Save, Restore, Replace, and Clear with page-session retention consent, no
-autosave or automatic restore, and zero network requests. Only complete Approved
-for mapping rows become fresh in-memory CSV Files, and a fresh successful Preview
-is still required before Run. Mapping approval and saved draft state remain non-
-evidence; only backend normalization creates accepted evidence.
-
-Completed Hades, Trails, and Custom results now open on a shared structured
-Review before the unchanged Markdown, JSON, Trace, Audit, and Sources raw tabs.
-The Review presents the decision-relevant consumed schema `3c.3` subset in fixed
-order and labels supplied scope and analysis/inference. Evidence IDs are semantic
-controls: an analyst can inspect one exact normalized current-run competitor or
-feedback record inline, switch references, and close back to the trigger without
-leaving the decision card. Missing, duplicate, or malformed detail fails closed
-for that ID without hiding the other Review sections, raw views, or downloads.
-The inspector performs no request, analysis, citation resolution, validation,
-credibility scoring, ranking, freshness assessment, Markdown parsing, or
-persistence.
-
-After a successful Custom run, React can save one metadata-only Project Record or
-explicitly include the authoritative current shortlist, four-value dispositions,
-untrimmed bounded notes, generated item context, and only referenced normalized
-evidence. Project Records reveals only availability until **Open saved decision**
-requests a separate historical read-only view; it never restores live triage or
-reruns analysis. That opened view adds bounded process-memory-only substring find
-across decision fields, notes, and referenced evidence, independent matching-card
-counts, and a four-section focus index with matching Back controls. Those controls
-add zero requests and no URL, history, or saved query state. They do not highlight,
-sort, rank, or become general Project Records search/history, and no API, storage,
-schema, provider, analyzer, or evidence contract changes. Another run still
-requires fresh files and a new Preview. The private sidecars are plaintext JSON
-with no application-layer encryption,
-automatic TTL, or secure-erase guarantee. Raw uploads, full report exports,
-complete datasets, unshortlisted items, candidate state, and full paths are not
-retained. The separate browser draft remains unrelated and may retain candidate
-text and notes only after its own explicit privacy disclosure.
-
-Mock remains the deterministic default. Optional OpenAI is explicitly configured
-and limited to competitor-summary generation, while the remaining analyzers stay
-provider-independent. The architecture remains a modular monolith with thin
-delivery layers, typed contracts, explicit privacy boundaries, and offline tests.
-
-`v0.7 — Analyst Intake and Continuity` is the current GitHub Release checkpoint,
-represented by annotated tag `v0.7-intake-continuity` at fixed peeled target
-`708caad3a40cf64ba0ba70d930e79aa153af55f2`. It captures explicit human review,
-approved-only mapping, and privacy-preserving metadata continuity. Phase 4 is
-complete at this checkpoint; current `main` remains authoritative and may be
-later because post-Release governance does not move the tag.
-
-React is the primary product-evolution workspace, while Streamlit remains the
-stable credential-free demo and reference analysis surface. Phase 5A-A1
-establishes the bounded MUI theme/shared-primitives foundation; Phase 5A-A2 uses
-it for symmetric competitor/feedback batch panels; Phase 5A-A3A migrates
-candidate cards; and Phase 5A-A3B migrates the Manual Intake workspace chrome
-and review controls. Phase 5A-A4 adds visible-only card selection and confirmed
-atomic review-state actions. Phase 5C-C1 adds one explicit saved browser draft
-without changing backend, Project Records, evidence, provider, analyzer, schema,
-or report/export contracts. Phase 5B-B1 adds the strict shared structured-result
-Review core; Phase 5B-B2 adds local normalized-evidence trace navigation; and
-Phase 5B-B3 adds stateless local focus navigation. Phase 5B-B4 adds an
-analyst-owned, current-response-only shortlist for explicit follow-up selection,
-and Phase 5B-B6 adds volatile disposition and optional-note triage within that
-shortlist. Phase 5B-B7 adds exact shortlist-to-source and source-to-shortlist
-focus continuity derived from the same family/index identity, without changing
-raw result views, downloads, persistence, or backend contracts. Visual overrides
-stay in external CSS Modules. None approves a full redesign or adjacent backend
-capability. This role split still does not require automatic cross-surface feature
-parity. Codex accelerated implementation, while product scope, architecture,
-acceptance criteria, review, testing, and delivery decisions remained developer-
-controlled.
+The deterministic mock is the credential-free default. Optional OpenAI is
+limited to competitor-summary generation, while the remaining analyzers stay
+deterministic. React drives product evolution, Streamlit remains the stable
+reference surface, and thin local delivery layers reuse one typed application
+core. This is evidence-backed analysis over bounded supplied inputs—not live
+research, crawling, or representative market measurement.
 
 ## What the project demonstrates
 

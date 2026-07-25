@@ -47,7 +47,8 @@ the exact parent, and the Release state. No tag or Release write occurred.
 The isolated E0 branch is
 `codex/phase-5e-e0-post-v07-product-checkpoint`, created from the exact verified
 pushed baseline after fetch, clean-tree, divergence, branch-conflict, worktree,
-and writability checks. E0 remains local and uncommitted.
+and writability checks. At implementation-review time, E0 remained local and
+uncommitted. Current delivery status is recorded in `PROJECT_HANDOFF.md`.
 
 ## 3. Product evolution since v0.7
 

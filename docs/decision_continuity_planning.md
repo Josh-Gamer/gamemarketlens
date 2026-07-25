@@ -621,8 +621,9 @@ Primary user story:
 - provider, analyzer, or evidence expansion; and
 - public-schema change.
 
-D0 does not approve D1 implementation, promise D1 delivery, or pre-approve the
-proposed tenth API operation.
+At D0 completion, D0 did not approve D1 implementation, promise D1 delivery,
+or pre-approve the proposed tenth API operation. D1 was later independently
+approved, implemented, and delivered.
 
 ### Future backend acceptance requirements
 

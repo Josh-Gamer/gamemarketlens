@@ -386,25 +386,30 @@ Streamlit default mock mode and inspect one cited result through its `cmp-*` or
 
 ![Streamlit credential-free reference demo](docs/assets/streamlit-demo.png)
 
-For the broader current product experience, use the React four-mode workspace:
-review a small synthetic candidate set in Manual Intake, inspect the explicit
-browser-draft retention disclosure, Save and Restore once, hand off complete
-approved mappings, complete a fresh Preview and deterministic mock Run, shortlist
-one item from each family, record mixed dispositions and notes, opt into decision-
-continuity save, then explicitly open the historical read-only context and its
-referenced evidence from Project Records. The metadata-only save remains the
-default path.
+For a five-to-eight-minute review of the current React analyst workflow, follow
+the [portfolio demo walkthrough](docs/demo_walkthrough.md). It moves through
+bounded intake, explicit mapping, fresh backend normalization, evidence-backed
+Review, live analyst triage, opt-in immutable continuity, and explicit read-only
+historical inspection.
 
-![Current Manual Intake and continuity workflow](docs/assets/releases/v0.7/react-manual-intake-workspace.png)
+![Current Structured Review and analyst decision workflow evidence](docs/assets/current/react-structured-review-decision-workflow.png)
+
+This current-main image is focused evidence for the Structured Review and
+analyst decision workflow. It is not a complete view of the four-mode workspace;
+the shell and active Custom Analysis workflow are verified separately in the
+live walkthrough.
+
+The fixed v0.7 image remains historical Release evidence for the Manual Intake
+workspace captured at that tag.
+
+![Historical v0.7 Manual Intake workspace](docs/assets/releases/v0.7/react-manual-intake-workspace.png)
 
 The earlier image remains the historical v0.6-era Local Analysis Workspace
-checkpoint rather than a picture of the current Manual Intake workflow.
+checkpoint rather than a picture of the current workflow.
 
 ![Historical v0.6 React workspace](docs/assets/react-workspace.png)
 
-For a guided five-to-eight-minute review, follow the
-[portfolio demo walkthrough](docs/demo_walkthrough.md). Historical phase
-chronology lives in
+Historical phase chronology lives in
 [docs/history/milestone_history.md](docs/history/milestone_history.md), not in
 this public overview.
 

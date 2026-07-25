@@ -47,74 +47,42 @@ any adjacent runtime behavior.
 
 ## 5-8 minute core path
 
-Use one short checked-in Example to establish the evidence contract, then make
-Manual Intake and display-safe continuity the main product story:
+Use this seven-beat path. The target timings total 7 minutes 15 seconds and leave
+room for one short transition without turning the review into a control audit.
 
-1. State the product promise and trust boundary: bounded supplied inputs become
-   cited decision support, not live or representative market research.
-2. Run one checked-in Example in deterministic mock mode and trace one result
-   through its `cmp-*` or `fb-*` citation.
-3. Open Manual Intake, select one canonical competitor CSV and one feedback
-   TXT/CSV, and point out that selection alone does not read or mutate. Invoke
-   each explicit Import action, show the new unapproved Candidate rows in source
-   order, then add representative analyst notes. Import is local, atomic, and
-   network-free; it does not retain the File or create evidence.
-4. Assign mixed Candidate, Approved for mapping, Deferred, and Excluded states.
-5. Choose Save browser draft, inspect the page-session retention disclosure,
-   cancel once for focus/zero-write proof, then confirm and inspect revision 1.
-6. Reload and show discovery-only behavior: no automatic Restore, no raw candidate
-   content in the summary, and no focus move. Restore explicitly, edit, and Save
-   revision 2 while the draft UUID and creation time stay stable.
-7. Select one competitor and one feedback card, inspect the counts, clear them,
-   use Select all visible, then change filter to show selection clearing.
-8. Select complete visible cards, target Deferred, cancel the confirmation once,
-   then confirm and show the atomic review-state update and stable status focus.
-9. Select a set containing an incomplete row and try Approved for mapping. Show
-   every exact blocker and zero mutation, complete the fields, then confirm it.
-10. Use the shared review-state filter, local find, independent section sort
-    controls, and per-card/visible-section density controls. Show a non-original
-    sort while preserving original card numbering and generated File order.
-11. Leave one complete approved row hidden by the filter and perform the
-    approved-only full-array handoff; confirm the saved draft revision is unchanged.
-12. Show the reset Custom draft, generated CSV File labels, idle Preview, and
-    disabled Run.
-13. Complete a fresh successful Preview, run deterministic mock analysis, inspect
-    the default structured Review, use its six-section index and matching Back
-    focus continuity, and inspect one exact current-run evidence record.
-14. Shortlist at least one opportunity, risk, and recommendation; set mixed
-    dispositions and preserve an empty, whitespace-only, or bounded analyst note
-    as ordinary text. From each selected item, activate **Review source item**,
-    confirm focus on its exact source heading, then use **Back to shortlist
-    decision** to return to the matching action while the triage and open evidence
-    detail remain unchanged. Explain that `CompletedResultPanel` still owns this
-    live state and successful result replacement clears it.
-15. Leave **Include current shortlist and decision context** unchecked and save
-    one metadata-only Project Record to prove compatibility.
-16. Save a second record with the continuity option explicitly checked. Read the
-    plaintext/no-encryption, sensitive-contents, no-TTL, backup/sync, no-secure-
-    erase, and raw-file/full-report exclusions before confirming.
-17. Open Project Records. Show **Saved decision available**, confirm ordinary
-    detail has not fetched sensitive context, then choose **Open saved decision**.
-18. Inspect the separate historical read-only view: scope, family, disposition,
-    note, generated analysis/rationale/caveat, referenced evidence, trace and
-    timestamps, and the no-freshness/no-verification/no-rerun disclosure. Use
-    bounded local find to show decision-only, evidence-only, and zero-match card
-    counts; Clear back to full totals; then activate all four index and matching
-    Back controls to prove heading/focus continuity. Confirm these interactions
-    make zero requests, preserve URL/history, and offer no highlighting, sorting,
-    ranking, general Project Records search/history, edit, resave, rerun, compare,
-    raw-tab, or download controls.
-19. Close on privacy and deliberate exclusions: D1 sidecars are plaintext backend
-    JSON retained until explicit deletion; the separate Manual Intake browser
-    draft is never reused; raw files, complete datasets, unshortlisted items, and
-    full report exports are not stored.
+1. **Bounded intake — 0:45.** In Manual Intake, create one small synthetic
+   competitor candidate and one synthetic feedback candidate. State that these
+   rows are planning inputs, not accepted evidence.
+2. **Explicit mapping — 1:00.** Approve one row from each family for mapping,
+   expose one exact missing-field blocker, correct it, and hand the approved rows
+   to Custom Analysis as fresh in-memory Files. Approval permits mapping only.
+3. **Backend authority — 1:00.** Confirm Custom Analysis is the active workflow,
+   complete a fresh Preview, then run the deterministic mock. Only backend
+   ingestion and normalization create the current `cmp-*` / `fb-*` evidence.
+4. **Structured Review — 1:15.** Keep **Review** active, identify the result tabs
+   and decision-relevant sections, then open and close one exact normalized
+   evidence inspector with keyboard focus returning to its trigger.
+5. **Analyst triage — 1:15.** Shortlist one opportunity, one risk, and one
+   recommendation candidate; apply mixed dispositions and one bounded synthetic
+   note. Use **Review source item**, then the matching **Back to shortlist
+   decision** action. Confirm the triage, URL, and history remain unchanged.
+6. **Opt-in continuity — 1:00.** Explain that save is metadata-only by default.
+   Explicitly include current decision context, read the plaintext/no-encryption,
+   sensitive-contents, no-TTL, backup/sync, no-secure-erase, and raw-file/full-
+   report exclusions, then save and open Project Records.
+7. **Historical close — 1:00.** Choose **Open saved decision**, inspect one saved
+   decision and one referenced normalized evidence record, and close on the
+   read-only, no-rerun, no-freshness, no-raw-upload, and no-full-report boundary.
+   Finish with the 60-second positioning: React is the primary analyst surface,
+   Streamlit is the stable reference, mock is the credential-free default, and
+   this is bounded supplied-input analysis rather than live research.
 
 Keep the narration practical. The core proof is the movement from explicit human
-review to backend-owned evidence, authoritative live triage, opt-in atomic
+review to backend-owned evidence, authoritative live triage, opt-in immutable
 continuity, and explicit read-only historical inspection. Do not read every
 result section, test case, or milestone aloud.
 
-### Short Example proof
+### Optional Short Example proof
 
 Run from the repository root:
 
@@ -142,12 +110,27 @@ Do not run the optional persistence flow during the core path. Preview facts are
 display-only and are not analysis, accepted evidence, diagnostics, validation
 scoring, source scoring, dataset readiness scoring, persistence, or retention.
 
-## Core React analyst workflow
+## Current React evidence and optional technical review
 
-[Current Manual Intake and continuity screenshot](assets/releases/v0.7/react-manual-intake-workspace.png)
+![Current Structured Review and analyst decision workflow evidence](assets/current/react-structured-review-decision-workflow.png)
 
-The [historical v0.6-era React workspace screenshot](assets/react-workspace.png)
-remains unchanged for comparison.
+This direct current-main viewport capture is evidence for the current Structured
+Review and analyst decision workflow only. It is not a complete four-mode
+workspace overview; the shell and active Custom Analysis workflow are verified
+separately in the live seven-beat walkthrough.
+
+The fixed v0.7 image remains historical Release evidence for the Manual Intake
+workspace captured at that tag.
+
+![Historical v0.7 Manual Intake workspace](assets/releases/v0.7/react-manual-intake-workspace.png)
+
+The v0.6-era image remains historical evidence for the earlier Local Analysis
+Workspace checkpoint.
+
+![Historical v0.6 React workspace](assets/react-workspace.png)
+
+Use the material below only when a reviewer requests implementation-level detail;
+do not repeat it during the timed seven-beat core path.
 
 The live React shell uses the Phase 5A-A1 MUI theme, shared cards/buttons/status/
 alert primitives, accessible MUI overwrite dialog, and MUI Title field.
@@ -156,10 +139,9 @@ error alerts. Phase 5A-A3A adds MUI-backed candidate cards, and Phase 5A-A3B
 applies the same foundation to Manual Intake workspace sections, filters, density
 controls, readiness, handoff, and reset controls. Phase 5A-A4 adds controlled MUI
 checkboxes, a selected-action panel, exact fail-closed blocker alert, and an
-accessible confirmation dialog. Repository-authored visuals
-stay in external CSS Modules. The current v0.7 screenshot remains historical
-Release evidence and is not rewritten to claim that the later foundation existed
-at the fixed tag.
+accessible confirmation dialog. Repository-authored visuals stay in external CSS
+Modules. The v0.7 screenshot remains historical Release evidence and is not
+rewritten to claim that the later foundation existed at the fixed tag.
 
 Start the local-only FastAPI delivery wrapper:
 
@@ -355,7 +337,7 @@ encryption, automatic TTL, or secure-erase guarantee, and may be copied by backu
 or sync outside application control. Neither surface provides project load,
 general history, automatic analysis, or full generated-output restoration.
 
-## Optional deeper technical review
+### Engineering evidence for the optional technical review
 
 Keep implementation-level evidence outside the core 5–8 minute story:
 
