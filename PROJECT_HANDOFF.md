@@ -36,59 +36,53 @@ Last pushed runtime implementation:
 `a8f0a73b3b7a80a56a66d653269db1329dc1a167` (Phase 5B-B7 — Structured Review
 Shortlist-to-Origin Focus Continuity)
 
-### Phase 5E-E4 — v0.8 Evidence-to-Decision Release Preparation pushed status
+### v0.8 Evidence-to-Decision Release publication and authority sync
 
-Phase 5E-E4 is complete at material implementation
+Phase 5E-E4 remains complete at material implementation and fixed Release target
 `e9479b22df34756aa5e90702290fbe61b3efd5bb`
 (`docs: prepare v0.8 evidence-to-decision release`). The non-merge commit has
-sole parent and continuation baseline
-`cf4c6b525c78855b1cbec43928d545834b53ecbe`, tree
+sole parent `cf4c6b525c78855b1cbec43928d545834b53ecbe`, tree
 `935706eca496966b4a6493bab954499afa7806c3`, and exact primary scope
 `PROJECT_HANDOFF.md` plus new
 `docs/v0_8_evidence_to_decision_release_preparation.md` with 499 insertions and
-no deletions.
+no deletions. The later E4 pushed-status commit is
+`4705ec6ee9429193581a3c01b43779a7b6805055` (`docs: record Phase 5E-E4 push
+status`).
 
-- E4 is the first repository formalization of the legitimate web-only Phase
-  5E-E2 and Phase 5E-E3 decisions; no separate E2/E3 implementation commits or
-  milestone rows are invented.
-- The initial E4 attempt at `bd2fdc08567f7e78bac29f15eb67d11e1917f075`
-  stopped before staging or delivery after exposing a real omitted-context
-  rejected-save atomicity and read-back blocker. Phase 5D-D1.3 separately closed
-  that blocker at material implementation
-  `b68ef60ab8b26e0ce694182c12c90869f3164df1` and pushed-status baseline
-  `cf4c6b525c78855b1cbec43928d545834b53ecbe`; the continuation reran acceptance
-  from the beginning rather than reusing the stopped result.
-- Fresh exact-tree acceptance passed worktree authority; Ruff format/lint, mypy,
-  and 360/360 pytest tests; frontend typecheck, default-parallel 25-file /
-  478-test Vitest, and 596-module build; exact ten-operation/runtime boundaries;
-  CLI, Streamlit, FastAPI/React service smoke; controlled rejected-create zero
-  state, frozen-capture retry, complete-bundle/no-prefetch/explicit `no-store`
-  history, and metadata-only compatibility; 320/390/640 CSS-pixel reflow;
+- Separately authorized Release follow-through created annotated tag
+  `v0.8-evidence-to-decision`, tag object
+  `a31416ecc23af36a00400ca8157bc08d4630fc52`, with peeled target exactly
+  `e9479b22df34756aa5e90702290fbe61b3efd5bb`. The tag remains on the material
+  commit while later documentation advances `main`.
+- The published GitHub Release is
+  [`v0.8 — Evidence-to-Decision Workflow`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.8-evidence-to-decision),
+  Release ID `359781791`, latest, non-draft, and non-prerelease, published at
+  `2026-07-25T14:55:49Z`. Live edit-form read-back matched the canonical 5,460-
+  character body exactly and reported `draft=false`, `prerelease=false`, and
+  `make_latest=true`; the live Release page linked the tag and material commit.
+- E4 exact-target acceptance remains the Release-quality evidence: worktree
+  authority; Ruff format/lint, mypy, and 360/360 pytest tests; frontend
+  typecheck, default-parallel 25-file / 478-test Vitest, and 596-module build;
+  exact ten-operation/runtime boundaries; CLI, Streamlit, FastAPI/React service
+  smoke; the decision-continuity trust path; 320/390/640 CSS-pixel reflow;
   reviewer-asset integrity/privacy; a 6:35 seven-beat dry run; and in-page
   acceptance under user-set and visibly confirmed real Chrome 200% zoom.
-- The material commit was fast-forward merged into clean primary `main` and
-  first-pushed successfully. Local `main`, local `origin/main`, direct remote
-  `main`, and GitHub connector read-back aligned at
-  `e9479b22df34756aa5e90702290fbe61b3efd5bb` before this compact correction.
-- The preferred future v0.8 tag target remains exactly the material commit
-  `e9479b22df34756aa5e90702290fbe61b3efd5bb`, even though this later status
-  correction advances `main`. The selected identity is version `v0.8`, Release
-  title `v0.8 — Evidence-to-Decision Workflow`, and future annotated tag
-  `v0.8-evidence-to-decision`.
-- Repository authority continues to record v0.7 as the current published tag and
-  GitHub Release. No v0.8 tag or Release was created, drafted, edited, or
-  published; no pull request or remote feature branch was created.
-- `.codex/environments/environment.toml` is unchanged. The feature branch remains
-  local-only and unpushed. The exact named preservation stash remains
-  intentionally retained as a local recovery artifact after delivery.
-- The canonical preparation, Release notes, exclusions, target rule, and factual
-  acceptance record are in
+- The v0.7 annotated tag object
+  `3f3cd510e66b5e23a8dc4311a8b10eee55d319d9` and peeled target
+  `708caad3a40cf64ba0ba70d930e79aa153af55f2` remain fixed historical authority.
+- This compact post-Release authority sync starts from pushed `main`
+  `4705ec6ee9429193581a3c01b43779a7b6805055` and changes only current Markdown
+  authority. Its own authority-sync SHA and the resulting current pushed `main`
+  are intentionally resolved after commit and second push rather than recorded
+  recursively inside the commit; neither changes the fixed Release target.
+- No runtime, API, schema, provider, analyzer, evidence, storage, privacy,
+  retention, report/export, dependency, configuration, or asset behavior
+  changes. No pull request or remote feature branch is created. The feature
+  branch remains local-only and unpushed, and the exact named preservation stash
+  remains intentionally retained as a local recovery artifact.
+- The canonical preparation, published Release notes, exclusions, target rule,
+  acceptance record, and verified live Release facts are in
   [docs/v0_8_evidence_to_decision_release_preparation.md](docs/v0_8_evidence_to_decision_release_preparation.md).
-  Tag or Release follow-through is not approved by E4 and requires separate,
-  explicit authorization.
-- This compact correction changes only `PROJECT_HANDOFF.md` and
-  `docs/history/milestone_history.md`; its own pushed-status SHA is intentionally
-  omitted here and must be resolved non-recursively from GitHub after delivery.
 
 ### Maintenance — Browser Verification Current Authority Alignment pushed status
 
@@ -728,10 +722,10 @@ authority`), with sole parent and pushed baseline
   The next action requires a separately approved Phase 5A-A8 decision/planning
   prompt; Phase 5A-A8 is not started.
 
-### Current v0.7 Release authority
+### Fixed historical v0.7 Release authority
 
-Current v0.7 Release authority was established through direct GitHub and
-remote-ref verification:
+The fixed historical v0.7 Release authority was established through direct
+GitHub and remote-ref verification:
 
 - annotated tag: `v0.7-intake-continuity`;
 - annotated tag object: `3f3cd510e66b5e23a8dc4311a8b10eee55d319d9`;
@@ -2437,6 +2431,7 @@ Known tag anchors:
 | `v0.5-portfolio-demo` | `cadd587c563d4c0af7eabece190b13a1dcdec899` |
 | `v0.6-local-workspace` | `c2b5c7c3293324b69b8ee983b43271b87d8f45b7` |
 | `v0.7-intake-continuity` | `708caad3a40cf64ba0ba70d930e79aa153af55f2` |
+| `v0.8-evidence-to-decision` | `e9479b22df34756aa5e90702290fbe61b3efd5bb` |
 
 `v0.5-portfolio-demo` is the historical Phase 2 portfolio release and does not
 contain Phase 4C or C10B. `v0.6-local-workspace` is the Local Analysis Workspace
@@ -2445,12 +2440,13 @@ FastAPI, React Examples and Custom Analysis, and metadata-only Project Records
 workspace under schema `3c.3` and mock-default behavior, without raw-input or
 generated-snapshot retention.
 
-`v0.7-intake-continuity` is the current Analyst Intake and Continuity Release
-checkpoint. Its peeled target is fixed at
-`708caad3a40cf64ba0ba70d930e79aa153af55f2`; D6 documentation/governance commits
-follow that target and do not move it. Current pushed `main` remains the
-authority for present repository state and is later than all three Release
-anchors.
+`v0.7-intake-continuity` remains the fixed historical Analyst Intake and
+Continuity Release checkpoint at peeled target
+`708caad3a40cf64ba0ba70d930e79aa153af55f2`. The current Release checkpoint is
+`v0.8-evidence-to-decision`, fixed at material peeled target
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`; its later post-Release authority
+sync does not move the tag. Current pushed `main` remains the authority for
+present repository state and is later than every fixed Release anchor.
 
 Verification must follow the mandatory Windows widened-execution policy in
 [AGENTS.md](AGENTS.md).

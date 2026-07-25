@@ -721,19 +721,23 @@ at `c2b5c7c3293324b69b8ee983b43271b87d8f45b7` (`docs: record Phase 4C-D2
 delivery`). It checkpoints the D2-era Streamlit, CLI, local FastAPI, React
 Examples and Custom Analysis, and metadata-only Project Records workspace.
 
-`v0.7-intake-continuity` is the current annotated Release checkpoint. Its fixed
-peeled target is `708caad3a40cf64ba0ba70d930e79aa153af55f2`, and GitHub Release
-`v0.7 — Analyst Intake and Continuity` is Release ID `354836133`, latest,
-non-draft, and non-prerelease. It was created at `2026-07-16T02:30:16Z` and
-published at `2026-07-16T02:41:14Z`. At the time of D5, the tag and Release had
-not yet been created; a later separately authorized release action created them.
+`v0.7-intake-continuity` remains the fixed historical Analyst Intake and
+Continuity checkpoint at peeled target
+`708caad3a40cf64ba0ba70d930e79aa153af55f2`. Its GitHub Release remains Release
+ID `354836133`; later Phase 5 work did not move or expand that tag.
 
-The v0.7 tag remains fixed at its Release target. D6 authority and closure
-documentation follows that target, so current pushed `main` may be later and
-remains the authority for present repository state. Phase 4 is complete at this
-checkpoint. Phase 5 now includes the bounded A1 through A5 Manual Intake slices,
-C1 single browser draft, and the completed, fast-forward-merged, and pushed A7
-bounded candidate file import at material implementation
-`1ee3de4b5955a085e7612bd130a7d1c282266a02`. A7 is a post-v0.7 current-`main`
-capability and does not move or expand the fixed v0.7 tag or Release. Adjacent
-Phase 5 capabilities still require separate approval.
+`v0.8-evidence-to-decision` is the current annotated Release checkpoint. Its
+annotated tag object is `a31416ecc23af36a00400ca8157bc08d4630fc52`, fixed
+peeled target is `e9479b22df34756aa5e90702290fbe61b3efd5bb`, and GitHub
+Release [`v0.8 — Evidence-to-Decision Workflow`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.8-evidence-to-decision)
+is Release ID `359781791`, latest, non-draft, and non-prerelease, published at
+`2026-07-25T14:55:49Z`. Its live body exactly matches the canonical notes in
+[the v0.8 preparation and acceptance record](docs/v0_8_evidence_to_decision_release_preparation.md).
+
+The v0.8 tag remains fixed at the E4 material commit. The earlier E4 status
+commit `4705ec6ee9429193581a3c01b43779a7b6805055` and the later post-Release
+authority-sync commit advance `main` without moving the Release target. Current
+pushed `main` remains the authority for present repository state. Runtime,
+public schema `3c.3`, provider, analyzers, accepted evidence, privacy, retention,
+and delivery-surface boundaries are unchanged by Release publication; adjacent
+capabilities still require separate approval.

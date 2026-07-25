@@ -14,11 +14,12 @@ D1 context is fetched only after an explicit run-scoped Open action. The browser
 never selects or sees the root. Mock remains the offline default, optional OpenAI
 is competitor-summary only, and public schema remains `3c.3`.
 
-The current Release is `v0.7 — Analyst Intake and Continuity`, represented by
-annotated tag `v0.7-intake-continuity` at fixed peeled target
-`708caad3a40cf64ba0ba70d930e79aa153af55f2`. Phase 4 is complete at this
-checkpoint. Later D6 governance commits do not move the tag; current pushed
-`main` remains the authority for present repository state.
+The current Release is
+[`v0.8 — Evidence-to-Decision Workflow`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.8-evidence-to-decision),
+represented by annotated tag `v0.8-evidence-to-decision` at fixed peeled target
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. The post-Release authority sync
+does not move that tag; current pushed `main` remains the authority for present
+repository state. The fixed v0.7 checkpoint remains historical Release evidence.
 
 Use Streamlit as the shortest credential-free evidence proof and stable reference
 analysis surface. Use React for the current analyst workflow and as the primary

@@ -22,8 +22,10 @@ repository formalization of the legitimate E2/E3 decisions; it does not invent
 repository delivery history for E2 or E3 and does not present the stopped initial
 attempt as a delivered slice.
 
-E4 prepares the candidate but does not create or publish the annotated tag or
-GitHub Release. GitHub pushed `main`, [AGENTS.md](../AGENTS.md), and
+E4 prepared the candidate and did not itself create or publish the annotated tag
+or GitHub Release. A later separately authorized complete Release follow-through
+created both at the fixed material target and performed the post-Release authority
+sync recorded below. GitHub pushed `main`, [AGENTS.md](../AGENTS.md), and
 [PROJECT_HANDOFF.md](../PROJECT_HANDOFF.md) remain higher authority for current
 repository state. Historical milestone statements remain time-scoped evidence,
 not standing implementation approval.
@@ -270,10 +272,11 @@ v0.8 does not add or claim:
 - GTM strategy, localization advice, market sizing, revenue forecasting, launch
   guidance, or representative market claims.
 
-## 8. Draft GitHub Release notes
+## 8. Published GitHub Release notes
 
-The following body is prepared for a later, separately authorized GitHub Release
-creation.
+The following 5,460-character body was published unchanged in the separately
+authorized GitHub Release
+[`v0.8 — Evidence-to-Decision Workflow`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.8-evidence-to-decision).
 
 ### v0.8 — Evidence-to-Decision Workflow
 
@@ -380,17 +383,20 @@ stored-record migration. Existing v0.7 users can continue using the same local
 setup and stable Streamlit/CLI analysis paths; newer React workflow stages are
 additive within the same local modular-monolith boundary.
 
-## 9. Future Release-target contract
+## 9. Fixed Release-target contract
 
-The preferred future Release target is the material Phase 5E-E4
-continuation implementation commit containing this document, after its exact
-pushed SHA and tree identity are independently resolved. [PROJECT_HANDOFF.md](../PROJECT_HANDOFF.md) records
-that SHA after delivery. The commit cannot self-record its own SHA.
+The fixed Release target is material Phase 5E-E4 implementation commit
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`, tree
+`935706eca496966b4a6493bab954499afa7806c3`. Annotated tag
+`v0.8-evidence-to-decision`, tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52`, peels exactly to that commit, and
+published GitHub Release ID `359781791` uses that tag.
 
-A later compact pushed-status correction may advance `main` without replacing or
-moving the selected Release target. Later annotated-tag creation must explicitly
-target the material E4 implementation SHA, not the later status-correction or
-authority-sync commit. Later authority-sync commits must not move the tag.
+The later E4 pushed-status commit
+`4705ec6ee9429193581a3c01b43779a7b6805055` and the post-Release authority-sync
+commit advance `main` without replacing or moving the fixed Release target. The
+authority-sync commit and resulting current pushed `main` are resolved after the
+second push rather than recursively recorded inside that commit.
 
 ## 10. Acceptance matrix
 
@@ -415,7 +421,7 @@ continue; and **Not applicable** means the item was outside E4 acceptance.
 | Real Chrome 200% | Passed — user-established | Automation could not both set exact page zoom and authoritatively observe browser chrome. The user set Chrome page zoom to 200% on the approved test page and visibly confirmed that exact value; the coding agent then passed in-page reflow, evidence inspector, replacement dialog, keyboard/focus, historical read, `no-store`, console, and expected-network acceptance without changing or restoring zoom. |
 | Timed walkthrough | Passed | The fresh exact-tree seven-beat dry run completed in 6:35, within the 5–8 minute target. E1's 5:14 remains separately labeled historical evidence. |
 | Reviewer assets | Passed | The current PNG is valid 1920 × 1440 with SHA-256 `801d8213c3498f0c607333166a48dad2c5c625ae44e598accb198fe620998264`; visual privacy review found only synthetic reviewer-safe content. Current Streamlit, historical v0.6, and fixed v0.7 assets remained byte-identical, and links/captions/claims stayed correctly scoped. |
-| Live GitHub Release metadata | Not independently verified | The connector exposes no Release metadata interface; Computer Use and `gh` were not authorized. Repository authority, native refs, and the verified absence of a v0.8 tag remain the available evidence. |
+| Live GitHub Release metadata | Passed — post-Release | Native Git read back annotated tag object `a31416ecc23af36a00400ca8157bc08d4630fc52` and peeled target `e9479b22df34756aa5e90702290fbe61b3efd5bb`. Connected signed-in Chrome read back published Release ID `359781791`, exact title and 5,460-character body, latest/non-draft/non-prerelease flags, publication timestamp `2026-07-25T14:55:49Z`, Release URL, tag, and material commit. The connector still exposes no Release interface; `gh` remained prohibited and unused. |
 | Native file picker, native Save As, disk download read-back | Not applicable | E4 claims neither native-dialog coverage nor browser download read-back; current release-readiness claims do not depend on them. |
 
 All required pre-commit acceptance gates passed on the continuation candidate.
@@ -439,18 +445,24 @@ reproducibility blocker was demonstrated.
 future Environment correction remains a separate execution-affecting config
 slice and is not approved by E4.
 
-## 12. Authorization boundary
+## 12. E4 authorization boundary and Release follow-through
 
-E4 does not authorize or perform:
+E4 itself did not authorize or perform tag creation/push, GitHub Release writes
+or live Release read-back, post-Release authority sync, a pull request, a remote
+feature-branch push, or Environment modification. That remains the correct
+historical boundary of the preparation slice.
 
-- annotated or lightweight tag creation;
-- tag push, move, deletion, or replacement;
-- GitHub Release create, draft, edit, publish, or live Release read-back through
-  an unauthorized surface;
-- post-Release authority sync;
-- a pull request or remote feature-branch push; or
-- Environment modification.
+A later explicit user authorization separately approved the complete Release
+follow-through for exact tag `v0.8-evidence-to-decision` at exact material target
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`, published Release
+`v0.8 — Evidence-to-Decision Workflow`, live tag/Release read-back, this compact
+post-Release authority sync, its commit, the second `main` push, and final
+verification. Before this sync, tag creation/push, Release publication, and live
+read-back succeeded with the fixed metadata recorded above.
 
-The workflow stops after the two authorized non-tag `main` pushes and final
-authority read-back. Tag and Release follow-through require separate user
-approval.
+The later authorization does not permit moving, deleting, or recreating the tag;
+creating a pull request or remote feature branch; changing Environment, runtime,
+API, schema, provider, analyzer, evidence, storage, privacy, retention, reports,
+exports, dependencies, configuration, or assets; or implementing an adjacent
+slice. The authority-sync commit and resulting pushed `main` are resolved after
+delivery rather than self-recorded inside this commit.
