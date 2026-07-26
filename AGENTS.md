@@ -102,9 +102,12 @@ language:
   accepted evidence limited to normalized current-run `cmp-*` / `fb-*`, and no
   raw-input retention. D1's explicit run-scoped decision-context read is the
   sole tenth operation; `CompletedResultPanel` remains authoritative for the
-  live current-response shortlist and decision triage. D1 adds only an optional
-  immutable snapshot-scoped private capture and read-only historical inspection,
-  without implying broader API expansion or general run history.
+  live current-response shortlist and decision triage and can explicitly produce
+  one deterministic, disclosure-gated, current-response-only
+  `decision_brief_v1` Markdown download from that state with zero request or
+  application persistence. D1 adds only an optional immutable snapshot-scoped
+  private capture and read-only historical inspection, without implying broader
+  API expansion or general run history.
 - **Deferred but eligible** means unimplemented today but eligible for a future
   bounded implementation when it addresses a concrete user problem, completes
   necessary planning, and receives explicit approval. Examples include broader,
@@ -144,7 +147,8 @@ The durable runtime baseline is:
   process-memory competitor/feedback candidate sorting; `CompletedResultPanel`
   owns the authoritative current-response Structured Review shortlist and
   volatile decision triage over opportunities, risks, and recommendation
-  candidates;
+  candidates, plus the explicit disclosure-gated `decision_brief_v1` Markdown
+  download generated only from one valid current response and its live triage;
 - React generally does not read externally selected File contents. The sole
   exception is an explicit, bounded, Manual Intake-only local candidate import
   action used to create non-evidence Candidate rows. Custom Analysis continues

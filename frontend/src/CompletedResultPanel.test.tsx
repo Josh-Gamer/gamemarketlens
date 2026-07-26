@@ -11,6 +11,11 @@ import type { CompletedRunData, JsonObject } from "./types";
 function structuredResultJson(): JsonObject {
   return {
     schema_version: "3c.3",
+    generated_at: "2026-07-11T00:00:00Z",
+    provider_metadata: {
+      provider: "mock", model: "deterministic-mock-v1",
+      prompt_version: "mock-v1", mode: "offline"
+    },
     normalized_inputs: {
       game: {
         name: "Project Aurora", genre: "Action roguelike", platforms: ["PC"],
@@ -58,6 +63,14 @@ function structuredResultJson(): JsonObject {
     executive_snapshot: {
       classification: "analysis/inference", items: [],
       coverage_note: "No supported primary item was selected from this bounded set."
+    },
+    analysis_trace: {
+      generated_at: "2026-07-11T00:00:00Z", provider: "mock",
+      model: "deterministic-mock-v1", prompt_version: "mock-v1",
+      feedback_analyzer_version: "feedback-v1",
+      opportunity_risk_analyzer_version: "opportunity-risk-v1",
+      recommendation_candidate_analyzer_version: "recommendation-v1",
+      executive_snapshot_analyzer_version: "snapshot-v1"
     }
   };
 }
@@ -67,9 +80,18 @@ const data: CompletedRunData = {
   json_export: structuredResultJson(),
   run_metadata: {
     schema_version: "3c.3", generated_at: "2026-07-11T00:00:00Z",
-    provider: "mock", model: null, prompt_version: null, provider_mode: "offline"
+    provider: "mock", model: "deterministic-mock-v1",
+    prompt_version: "mock-v1", provider_mode: "offline"
   },
-  analysis_trace: { provider: "mock" }, executive_snapshot: { classification: "analysis/inference" },
+  analysis_trace: {
+    generated_at: "2026-07-11T00:00:00Z", provider: "mock",
+    model: "deterministic-mock-v1", prompt_version: "mock-v1",
+    feedback_analyzer_version: "feedback-v1",
+    opportunity_risk_analyzer_version: "opportunity-risk-v1",
+    recommendation_candidate_analyzer_version: "recommendation-v1",
+    executive_snapshot_analyzer_version: "snapshot-v1"
+  },
+  executive_snapshot: { classification: "analysis/inference" },
   evidence_audit: [{ review_marker: "retained audit" }], source_register: [{ review_marker: "retained sources" }]
 };
 function ResultHarness() {
@@ -408,5 +430,136 @@ describe("CompletedResultPanel downloads", () => {
     await waitFor(() => expect(availability).toHaveBeenLastCalledWith({
       available: true, shortlistedCount: 1
     }));
+  });
+
+  it("keeps the brief action visible with an associated reason and shows exact disclosure on every attempt", async () => {
+    const createObjectURL = vi.fn();
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal("URL", { createObjectURL, revokeObjectURL });
+    const actionName = "Download analyst decision brief";
+    render(<ResultHarness />);
+    const action = screen.getByRole("button", { name: actionName });
+    expect(action).toBeDisabled();
+    const reasonId = action.getAttribute("aria-describedby");
+    expect(reasonId).toBeTruthy();
+    expect(document.getElementById(reasonId!)).toHaveTextContent(
+      "Shortlist at least one current opportunity, risk, or recommendation candidate to download a brief."
+    );
+
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: 'Add opportunity 1 "Validate replay depth" to Analyst shortlist'
+    }));
+    await waitFor(() => expect(action).toBeEnabled());
+    action.focus();
+    fireEvent.click(action);
+    const dialog = screen.getByRole("alertdialog", { name: "Download analyst decision brief?" });
+    expect(within(dialog).getByText(
+      "This file contains your supplied project title and scope/business context, analyst dispositions and notes, generated analysis, rationale, and caveats, and normalized competitor or feedback evidence referenced by shortlisted items. Referenced evidence may include feedback text and supplied source labels, source types, and source URLs when present. After download, the file leaves application control and may be copied by your download folder, email, messaging tools, backups, or cloud sync. The file has no application-layer encryption, automatic TTL, or secure-erase guarantee. It excludes raw uploads, the complete normalized dataset, unshortlisted generated items, and the full generated analysis report. It is an analyst-owned decision handoff based on bounded supplied inputs, not verified market truth or final strategy. Cancel creates no file or state change."
+    )).toBeInTheDocument();
+    expect(within(dialog).getAllByRole("button").map((button) => button.textContent)).toEqual([
+      "Cancel", "Download brief"
+    ]);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(action).toHaveFocus());
+    expect(createObjectURL).not.toHaveBeenCalled();
+    expect(revokeObjectURL).not.toHaveBeenCalled();
+
+    fireEvent.click(action);
+    expect(screen.getByRole("alertdialog", { name: "Download analyst decision brief?" })).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole("alertdialog"), { key: "Escape" });
+    await waitFor(() => expect(action).toHaveFocus());
+    expect(createObjectURL).not.toHaveBeenCalled();
+  });
+
+  it("captures current triage only on confirmation and performs one fixed download with focus return", async () => {
+    const createObjectURL = vi.fn().mockReturnValue("blob:decision-brief");
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal("URL", { createObjectURL, revokeObjectURL });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    render(<ResultHarness />);
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: 'Add opportunity 1 "Validate replay depth" to Analyst shortlist'
+    }));
+    const shortlist = screen.getByRole("region", { name: "Analyst shortlist" });
+    fireEvent.change(within(shortlist).getByRole("combobox"), { target: { value: "advance" } });
+    fireEvent.change(within(shortlist).getByRole("textbox"), {
+      target: { value: "  current confirmation note\n" }
+    });
+    const action = screen.getByRole("button", { name: "Download analyst decision brief" });
+    await waitFor(() => expect(action).toBeEnabled());
+    fireEvent.click(action);
+    expect(createObjectURL).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Download brief" }));
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:decision-brief");
+    const blob = createObjectURL.mock.calls[0][0] as Blob;
+    expect(blob.type).toBe("text/markdown;charset=utf-8");
+    const anchor = click.mock.instances[0] as HTMLAnchorElement;
+    expect(anchor.download).toBe("analyst-decision-brief.md");
+    const contents = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.addEventListener("load", () => resolve(String(reader.result)));
+      reader.addEventListener("error", () => reject(reader.error));
+      reader.readAsText(blob);
+    });
+    expect(contents).toContain("disposition: advance (Advance for follow-up)");
+    expect(contents).toContain("Supplied analyst note (28 UTF-16 code units, 2 logical lines).");
+    expect(contents).toContain('    1: "  current confirmation note"');
+    await waitFor(() => expect(action).toHaveFocus());
+    expect(within(shortlist).getByRole("textbox")).toHaveValue("  current confirmation note\n");
+  });
+
+  it("fails confirmation safely after a same-object contract mutation without a Blob or triage loss", async () => {
+    const response = { ...data, run_metadata: { ...data.run_metadata } };
+    const createObjectURL = vi.fn();
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal("URL", { createObjectURL, revokeObjectURL });
+    render(<ResultDataHarness runData={response} />);
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: 'Add opportunity 1 "Validate replay depth" to Analyst shortlist'
+    }));
+    const shortlist = screen.getByRole("region", { name: "Analyst shortlist" });
+    fireEvent.change(within(shortlist).getByRole("textbox"), { target: { value: "retained note" } });
+    const action = screen.getByRole("button", { name: "Download analyst decision brief" });
+    await waitFor(() => expect(action).toBeEnabled());
+    fireEvent.click(action);
+    response.run_metadata.model = "";
+    fireEvent.click(screen.getByRole("button", { name: "Download brief" }));
+    const error = await screen.findByRole("alert");
+    expect(error).toHaveTextContent(
+      "The analyst decision brief could not be generated from the current response and triage. Review the current shortlist and try again."
+    );
+    expect(error).toHaveFocus();
+    expect(error).not.toHaveTextContent("retained note");
+    expect(createObjectURL).not.toHaveBeenCalled();
+    expect(revokeObjectURL).not.toHaveBeenCalled();
+    expect(within(shortlist).getByDisplayValue("retained note")).toBeInTheDocument();
+  });
+
+  it("clears an open disclosure and old eligibility when a successful replacement response arrives", async () => {
+    const identity = {
+      eyebrow: "Custom analysis", title: "Brief replacement test",
+      markdownFilename: "report.md", jsonFilename: "export.json", idPrefix: "brief-replacement-test"
+    };
+    const { rerender } = render(<CompletedResultPanel activeTab="review" data={data} errors={[]}
+      identity={identity} onTabChange={() => undefined} warnings={[]} />);
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: 'Add opportunity 1 "Validate replay depth" to Analyst shortlist'
+    }));
+    const action = screen.getByRole("button", { name: "Download analyst decision brief" });
+    await waitFor(() => expect(action).toBeEnabled());
+    fireEvent.click(action);
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+
+    const replacement = { ...data, rendered_markdown: `${data.rendered_markdown}\nnew response` };
+    rerender(<CompletedResultPanel activeTab="review" data={replacement} errors={[]}
+      identity={identity} onTabChange={() => undefined} warnings={[]} />);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    const replacementAction = screen.getByRole("button", { name: "Download analyst decision brief" });
+    await waitFor(() => expect(replacementAction).toBeDisabled());
+    expect(replacementAction).toHaveAccessibleDescription(
+      "Shortlist at least one current opportunity, risk, or recommendation candidate to download a brief."
+    );
   });
 });

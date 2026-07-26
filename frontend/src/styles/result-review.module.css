@@ -443,6 +443,39 @@
   margin-bottom: 0;
 }
 
+.briefAction {
+  display: grid;
+  gap: 6px;
+  max-width: 280px;
+  min-width: 0;
+}
+
+.briefAvailability {
+  color: var(--gmi-color-ink-muted);
+  font-size: 0.82rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.briefDisclosure {
+  overflow-wrap: anywhere;
+}
+
+.briefError {
+  background: var(--gmi-color-error-soft);
+  border: 1px solid var(--gmi-color-error);
+  border-radius: var(--gmi-radius-sm);
+  color: var(--gmi-color-error-dark);
+  margin: 14px 0 0;
+  overflow-wrap: anywhere;
+  padding: 10px;
+}
+
+.briefError:focus {
+  outline: 3px solid var(--gmi-color-primary);
+  outline-offset: 2px;
+}
+
 @media (max-width: 640px) {
   .metadata,
   .findingColumns,

@@ -84,8 +84,8 @@ function structuredResultJson(): JsonObject {
         }
       ],
       provider: "mock",
-      model: "deterministic-mock-v1",
-      prompt_version: "mock-competitor-summary-v1"
+      model: "mock",
+      prompt_version: "v1"
     },
     player_feedback_themes: [
       {
@@ -135,11 +135,16 @@ function structuredResultJson(): JsonObject {
       ],
       coverage_note: "The snapshot cites normalized current-run evidence IDs."
     },
-    generated_at: "2026-07-19T00:00:00Z",
-    provider_metadata: { provider: "mock" },
+    generated_at: "2026-07-11T00:00:00Z",
+    provider_metadata: { provider: "mock", model: "mock", prompt_version: "v1", mode: "offline" },
     evidence_audit: [],
     source_register: [],
-    analysis_trace: {},
+    analysis_trace: {
+      generated_at: "2026-07-11T00:00:00Z", provider: "mock", model: "mock", prompt_version: "v1",
+      feedback_analyzer_version: "feedback-v1", opportunity_risk_analyzer_version: "opportunity-risk-v1",
+      recommendation_candidate_analyzer_version: "recommendation-v1",
+      executive_snapshot_analyzer_version: "executive-snapshot-v1"
+    },
     markdown: "# Raw report"
   };
 }
@@ -402,9 +407,12 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
       target: { value: "Keep through ordinary input edits." }
     });
     expect(screen.getByText("1 selected, 1 assessed, 0 not assessed")).toBeInTheDocument();
+    const briefAction = screen.getByRole("button", { name: "Download analyst decision brief" });
+    await waitFor(() => expect(briefAction).toBeEnabled());
     const title = screen.getByLabelText("Title");
     fireEvent.change(title, { target: { value: "New draft" } });
     expect(screen.getByRole("heading", { name: "Custom test" })).toBeInTheDocument();
+    expect(briefAction).toBeEnabled();
     expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
     expect(screen.getByLabelText('Disposition for opportunity 1 "Validate combat variety"')).toHaveValue("hold");
     expect(screen.getByLabelText('Analyst note for opportunity 1 "Validate combat variety" (optional)'))
@@ -413,6 +421,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(title).toHaveValue("");
     expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Analyst shortlist" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Download analyst decision brief" })).not.toBeInTheDocument();
     expect(screen.queryByDisplayValue("Keep through ordinary input edits.")).not.toBeInTheDocument();
     expect(screen.queryByText("SERVER_RETURNED_SENTINEL")).not.toBeInTheDocument();
   });
@@ -484,9 +493,12 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
       target: { value: "Keep only until the next success." }
     });
     expect(screen.getByText("1 selected, 1 assessed, 0 not assessed")).toBeInTheDocument();
+    const briefAction = screen.getByRole("button", { name: "Download analyst decision brief" });
+    await waitFor(() => expect(briefAction).toBeEnabled());
 
     fireEvent.click(textButton("Run analysis"));
     expect(await screen.findByText("Preview: current. Run: running.")).toBeInTheDocument();
+    expect(briefAction).toBeEnabled();
     expect(screen.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
     expect(screen.getByRole("checkbox", {
@@ -504,6 +516,9 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     await waitFor(() => expect(screen.queryByRole("region", { name: "Evidence detail" })).not.toBeInTheDocument());
     await waitFor(() => expect(within(screen.getByRole("region", { name: "Analyst shortlist" }))
       .getByText("0 selected, 0 assessed, 0 not assessed")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("button", {
+      name: "Download analyst decision brief"
+    })).toBeDisabled());
     expect(screen.queryByDisplayValue("Keep only until the next success.")).not.toBeInTheDocument();
     for (const button of screen.getAllByRole("button", { name: /View evidence/ })) {
       expect(button).toHaveAttribute("aria-expanded", "false");
@@ -1107,6 +1122,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
       .toHaveValue("Failure must not clear this note.");
     expect(screen.getByText("1 selected, 1 assessed, 0 not assessed")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Download Markdown" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Download analyst decision brief" })).toBeEnabled();
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Revised draft" } });
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Custom test" })).toBeInTheDocument();
@@ -1139,6 +1155,12 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     const storageSet = vi.spyOn(Storage.prototype, "setItem");
     const storageRemove = vi.spyOn(Storage.prototype, "removeItem");
     const indexedOpen = vi.fn(); vi.stubGlobal("indexedDB", { open: indexedOpen });
+    const createObjectURL = vi.fn().mockReturnValue("blob:custom-decision-brief");
+    const revokeObjectURL = vi.fn();
+    class TestUrl extends URL {}
+    Object.assign(TestUrl, { createObjectURL, revokeObjectURL });
+    vi.stubGlobal("URL", TestUrl);
+    const downloadClick = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     const fetchMock = installFetch(); render(<App />); await openCustom(); fillRequired();
     fireEvent.click(screen.getByRole("button", { name: "Review inputs" })); await screen.findByText("Current preview");
     fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
@@ -1148,7 +1170,42 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
     fireEvent.click(screen.getAllByRole("button", { name: "View evidence fb-222222222222" })[0]);
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    fireEvent.click(screen.getByRole("tab", { name: "JSON" }));
+    for (const name of [
+      'Add opportunity 1 "Validate combat variety" to Analyst shortlist',
+      'Add risk 1 "Bounded evidence" to Analyst shortlist',
+      'Add recommendation candidate 1 "Research combat variety" to Analyst shortlist'
+    ]) fireEvent.click(screen.getByRole("checkbox", { name }));
+    fireEvent.change(screen.getByLabelText('Disposition for opportunity 1 "Validate combat variety"'), {
+      target: { value: "advance" }
+    });
+    fireEvent.change(screen.getByLabelText('Disposition for risk 1 "Bounded evidence"'), {
+      target: { value: "hold" }
+    });
+    fireEvent.change(screen.getByLabelText('Analyst note for risk 1 "Bounded evidence" (optional)'), {
+      target: { value: "  integration note\n" }
+    });
+    const briefAction = screen.getByRole("button", { name: "Download analyst decision brief" });
+    await waitFor(() => expect(briefAction).toBeEnabled());
+    fireEvent.click(briefAction);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(briefAction).toHaveFocus());
+    expect(createObjectURL).not.toHaveBeenCalled();
+    fireEvent.click(briefAction);
+    fireEvent.click(screen.getByRole("button", { name: "Download brief" }));
+    await waitFor(() => expect(briefAction).toHaveFocus());
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(downloadClick).toHaveBeenCalledTimes(1);
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:custom-decision-brief");
+    const briefBlob = createObjectURL.mock.calls[0][0] as Blob;
+    expect(briefBlob.type).toBe("text/markdown;charset=utf-8");
+    expect((downloadClick.mock.instances[0] as HTMLAnchorElement).download)
+      .toBe("analyst-decision-brief.md");
+    expect(textButton("Save metadata record")).toBeEnabled();
+    expect(screen.getByLabelText("Include current shortlist and decision context")).toBeEnabled();
+    const jsonTab = screen.getByRole("tab", { name: "JSON" });
+    fireEvent.click(jsonTab);
+    expect(document.getElementById(jsonTab.getAttribute("aria-controls")!))
+      .not.toHaveTextContent("integration note");
     expect(fetchMock).toHaveBeenCalledTimes(requestCountBeforeReviewInteraction);
 
     expect(fileReader).not.toHaveBeenCalled(); expect(text).not.toHaveBeenCalled(); expect(arrayBuffer).not.toHaveBeenCalled();

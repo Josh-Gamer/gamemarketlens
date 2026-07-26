@@ -299,7 +299,22 @@ presentation only and creates no request, storage, URL, or history state.
 Switch to **Markdown**, **JSON**, **Trace**, **Audit**, and **Sources**, then back
 to **Review** to show the same shortlist, dispositions, and notes survive all raw-
 tab round trips without changing those views or downloads. Current-response
-Markdown/JSON downloads remain available throughout.
+Markdown and JSON downloads remain available throughout.
+
+Before shortlisting, point out the visible disabled analyst-brief action and its
+availability reason. With one valid selection, activate **Download analyst
+decision brief** and read the complete trust/privacy disclosure. Cancel once and
+confirm focus returns to the action with no file, request, or storage effect. Open
+the disclosure again—every attempt requires it—then choose **Download brief**.
+Inspect `analyst-decision-brief.md`: its fixed title and eight ordered sections
+identify `decision_brief_v1`, preserve authoritative decision order and note
+classification, include only unique first-referenced normalized evidence, and
+state the bounded current-response/privacy limits. Dynamic content remains plain
+text. Confirm that the original report downloads are byte-for-byte separate and
+that no API request, browser/app persistence, Project Records write, D1 capture,
+or historical export occurred. Pending or failed reruns retain the same-response
+action; a new completed response, reset, confirmed handoff, unavailable Review,
+or presenter destruction clears it with the live triage.
 
 First leave the continuity option unchecked and choose **Save metadata record**.
 Then create an independent completed result/capture, shortlist the three families,
@@ -445,11 +460,11 @@ model, GTM generator, localization advisor, or representative research study.
 Do not imply a durable candidate registry, multiple or named drafts, autosave,
 arbitrary React project editing, saved-file recovery, automatic rerun, general
 run history, decision edit/resave/history, cross-run identity/inheritance,
-comparison, replay, analyst decision export, draft history/migration/export, full
-generated report retention, copied raw upload files, application-layer
-encryption, secure erase, or backend/API behavior beyond the ten current
-operations. The context handoff remains display-safe; Custom retains fresh-file
-preview/run and unchanged C10A/C10A.1 multipart contracts.
+comparison, replay, historical or multi-record analyst decision export, draft
+history/migration/export, full generated report retention, copied raw upload
+files, application-layer encryption, secure erase, or backend/API behavior beyond
+the ten current operations. The context handoff remains display-safe; Custom
+retains fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
 
 Do not imply automatic analysis from saved metadata. Streamlit and React
 saved-context flows require fresh competitor and feedback uploads; CLI has no

@@ -36,6 +36,70 @@ Last pushed runtime implementation:
 `a8f0a73b3b7a80a56a66d653269db1329dc1a167` (Phase 5B-B7 — Structured Review
 Shortlist-to-Origin Focus Continuity)
 
+### Phase 5F-F1 — Current-Response Analyst Decision Brief Download MVP implementation acceptance
+
+Phase 5F-F1 is the approved `frontend-only runtime` delivery of the F0 contract.
+The exact starting pushed baseline is
+`9bc2bd425c0db92176d0f0d984c0ec3dbbb2ab29` (`docs: record Phase 5F-F0 push
+status`). The verified implementation tree is prepared on local branch
+`codex/phase-5f-f1-analyst-decision-brief-download` for the scoped non-merge
+commit `feat: add analyst decision brief download`; Git integration and both
+approved pushes remain pending at this pre-commit checkpoint.
+
+- `CompletedResultPanel` remains the sole owner of the mounted completed response,
+  live shortlist, decision triage, disclosure, response-identity binding, capture,
+  and fixed `analyst-decision-brief.md` download. The artifact contract is
+  `decision_brief_v1`, Markdown only, `text/markdown;charset=utf-8`, explicit
+  current-response action only, zero request, and zero application persistence.
+- New pure module `frontend/src/analystDecisionBrief.ts` validates all response,
+  metadata, canonical decision-key, note, and referenced-evidence invariants;
+  creates one deep immutable confirmation-time capture; and formats deterministic
+  UTF-8/LF Markdown with the fixed H1 and eight fixed H2 sections. Dynamic content
+  remains plain text rather than Markdown or HTML structure.
+- The disclosure is shown on every attempt and explains supplied/generated
+  content, normalized referenced evidence, external-file lifecycle, plaintext/no
+  TTL/no secure-erase limits, exclusions, and bounded-evidence trust limits.
+  Cancel, Escape, validation failure, and formatter/download failure create no
+  partial artifact and return or move focus safely.
+- Existing analysis Markdown, public JSON schema `3c.3`, six result tabs, D1
+  optional private continuity, metadata-only save, and read-only historical
+  Project Records remain independent and unchanged. Project Records provides no
+  decision-brief action or export.
+- Frontend verification passed typecheck; focused default-parallel 3-file / 88-test
+  Vitest in 132.54 seconds; canonical default-parallel 26-file / 504-test Vitest
+  in 401.08 seconds with no worker cap, retries, skips, or configuration change;
+  and a 597-module production build. Ruff format and lint passed, mypy passed over
+  39 source files, and pytest passed 360 tests with one known Starlette
+  deprecation warning.
+- Static acceptance confirmed exactly ten FastAPI method/path operations, no
+  backend/API/schema/provider/analyzer/evidence/storage/dependency/config/data or
+  asset diff, no new storage key, no formatter network/DOM/storage/clock/random
+  path, fixed filename/MIME, UTF-8 without BOM, LF, final LF, and clean
+  `git diff --check`.
+- Connected Chrome acceptance used FastAPI `127.0.0.1:8011` and Vite
+  `127.0.0.1:5173` with checked-in competitor and feedback fixtures. It covered
+  fresh Custom upload/preview/mock run, three-family mixed triage, empty,
+  whitespace-only, multiline, Unicode/emoji and exact 500-unit note scenarios;
+  disclosure on every attempt; Cancel/Escape/focus return; controlled failure;
+  one Blob/click/revoke; deterministic artifact content; existing Markdown/JSON
+  isolation; zero brief network, storage, IndexedDB, URL, or history mutation;
+  metadata-only and D1 saves; Project Records/historical exclusion; failed and
+  successful reruns; reset; and confirmed Manual Intake and saved-context
+  handoffs. Native Save As and the native Windows file picker were not exercised.
+- Deterministic reflow passed at actual 320, 390, and 640 CSS-pixel widths with
+  equal document/body client and scroll widths, no page horizontal overflow,
+  clipped content, overlap, or function loss, including dialog, controls, error,
+  long-note, and source-URL checks.
+- Real Chrome page zoom was set to 200% by the user and visibly confirmed in the
+  browser UI. The coding agent then completed disclosure, focus trap/return,
+  Escape, controlled error, content wrapping, horizontal-overflow, successful
+  download, console, and network acceptance under that user-established zoom
+  state. The successful attempt produced exactly one
+  `analyst-decision-brief.md` browser event and one 6,846-byte Markdown Blob with
+  the exact MIME, fixed eight-section order, `decision_brief_v1`, Unicode note,
+  whitespace-only note, and completed download; console errors/warnings and brief
+  network requests were zero. The coding agent did not change or restore zoom.
+
 ### Phase 5F-F0 — Current-Response Analyst Decision Brief Handoff Contract Planning pushed status
 
 Phase 5F-F0 planning is complete at material implementation
@@ -49,26 +113,26 @@ authority`), tree `a6416319f92551875bf9aed6a5d6e2a405674e53`, and exact primary 
 deletions. It was fast-forward merged into local `main` and first-pushed
 successfully on 2026-07-26.
 
-- The planning contract selects a proposed current-response-only Analyst Decision
-  Brief: `decision_brief_v1`, Markdown only, fixed filename
-  `analyst-decision-brief.md`, exact `text/markdown;charset=utf-8`, explicit user
-  action, zero request, and zero application persistence.
-- `CompletedResultPanel` remains the future action owner. Existing analysis
-  Markdown/JSON, D1 optional private continuity, and the read-only historical
-  Project Records view remain separate contracts.
+- The planning contract selected the current-response-only Analyst Decision
+  Brief contract implemented by F1: `decision_brief_v1`, Markdown only, fixed
+  filename `analyst-decision-brief.md`, exact
+  `text/markdown;charset=utf-8`, explicit user action, zero request, and zero
+  application persistence.
+- `CompletedResultPanel` is the F1 action owner. Existing analysis Markdown/JSON,
+  D1 optional private continuity, and the read-only historical Project Records
+  view remain separate contracts.
 - The approved planning tree passed complete diff and scope review; Markdown
   heading, fence, table, and relative-link checks; UTF-8 without BOM, LF, final-LF,
   trailing-whitespace, mode, secret, machine-path, exact-identifier, and
   `git diff --check` verification. Runtime gates were omitted — not passed because
-  the slice changes only Markdown planning authority.
-- Runtime and product behavior are unchanged. The API remains exactly ten
-  method/path operations; public schema `3c.3`, storage, provider, analyzers,
-  accepted evidence, privacy, retention, existing reports/exports, dependencies,
-  configuration, data, and assets are unchanged.
-- Future frontend-only runtime implementation remains unapproved and unstarted.
-  No remote feature-branch push, pull request, tag, or GitHub Release action
-  occurred.
-- This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  the slice changed only Markdown planning authority.
+- At the F0 milestone, runtime and product behavior were unchanged. The API
+  remained exactly ten method/path operations; public schema `3c.3`, storage,
+  provider, analyzers, accepted evidence, privacy, retention, existing
+  reports/exports, dependencies, configuration, data, and assets were unchanged.
+- The later F1 runtime delivery is recorded above. F0 itself created no remote
+  feature-branch push, pull request, tag, or GitHub Release action.
+- This compact pushed-status correction changed only `PROJECT_HANDOFF.md` and
   `docs/history/milestone_history.md`; its own pushed-status SHA is resolved from
   GitHub after the second push and is not recorded recursively here.
 
@@ -2613,8 +2677,14 @@ Phase 5D owns decision continuity. Returning to an earlier letter after a comple
 slice is not phase regression.
 
 Phase 5D-D1, Phase 5D-D1.3, and Phase 5D-D2 are implemented, verified,
-fast-forward merged, and pushed. Exactly ten operations remain the current
-stable boundary.
+fast-forward merged, and pushed. The stable current API boundary remains exactly
+ten operations.
+
+Phase 5F-F1 — Current-Response Analyst Decision Brief Download MVP is the active
+approved `frontend-only runtime` slice. Its implementation and complete
+browser/automated acceptance are complete on the local approved feature branch;
+the scoped implementation commit, fast-forward integration, and authorized
+push/read-back sequence remain pending at this pre-commit checkpoint.
 
 ### Phase 5D-D1.3 — Decision Continuity Rejected-Save Atomicity and Optional-Context Read-Back Hardening pushed status
 

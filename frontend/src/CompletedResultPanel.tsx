@@ -1,3 +1,9 @@
+import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogTitle from "@mui/material/DialogTitle";
 import {
   forwardRef,
   useCallback,
@@ -9,6 +15,11 @@ import {
   type KeyboardEvent
 } from "react";
 import { EnvelopeMessages } from "./EnvelopeMessages";
+import {
+  assessAnalystDecisionBriefAvailability,
+  createAnalystDecisionBrief,
+  type AnalystDecisionBriefUnavailableReason
+} from "./analystDecisionBrief";
 import {
   captureDecisionContinuity,
   type DecisionContinuityCaptureResult
@@ -25,6 +36,9 @@ import {
 } from "./resultDecisionTriage";
 import type { ResultShortlistKey } from "./resultShortlist";
 import { StructuredResultReview } from "./StructuredResultReview";
+import briefStyles from "./styles/result-review.module.css";
+import buttonStyles from "./styles/shared/button.module.css";
+import dialogStyles from "./styles/shared/dialog.module.css";
 import type { ApiError, ApiWarning, CompletedRunData } from "./types";
 
 export type ResultTab = "review" | "markdown" | "json" | "trace" | "audit" | "sources";
@@ -55,12 +69,32 @@ interface CompletedResultPanelProps {
     availability: DecisionContinuityAvailability
   ) => void;
 }
+interface AnalystDecisionBriefDialogState {
+  response: CompletedRunData;
+  opener: HTMLButtonElement;
+}
+const ANALYST_DECISION_BRIEF_DISCLOSURE = "This file contains your supplied project title and scope/business context, analyst dispositions and notes, generated analysis, rationale, and caveats, and normalized competitor or feedback evidence referenced by shortlisted items. Referenced evidence may include feedback text and supplied source labels, source types, and source URLs when present. After download, the file leaves application control and may be copied by your download folder, email, messaging tools, backups, or cloud sync. The file has no application-layer encryption, automatic TTL, or secure-erase guarantee. It excludes raw uploads, the complete normalized dataset, unshortlisted generated items, and the full generated analysis report. It is an analyst-owned decision handoff based on bounded supplied inputs, not verified market truth or final strategy. Cancel creates no file or state change.";
+const ANALYST_DECISION_BRIEF_ERROR = "The analyst decision brief could not be generated from the current response and triage. Review the current shortlist and try again.";
 const formatJson = (value: unknown) => JSON.stringify(value, null, 2);
+function analystDecisionBriefUnavailableMessage(reason: AnalystDecisionBriefUnavailableReason): string {
+  if (reason === "shortlist_empty") {
+    return "Shortlist at least one current opportunity, risk, or recommendation candidate to download a brief.";
+  }
+  if (reason === "review_unavailable") {
+    return "Analyst decision brief unavailable because Structured Review is unavailable for this response.";
+  }
+  return "Analyst decision brief unavailable because the current response, triage, or referenced evidence is incomplete.";
+}
 export function downloadText(filename: string, contents: string, mimeType: string): void {
   const url = URL.createObjectURL(new Blob([contents], { type: mimeType }));
   const link = document.createElement("a");
-  link.href = url; link.download = filename; document.body.append(link); link.click(); link.remove();
-  URL.revokeObjectURL(url);
+  link.href = url; link.download = filename; document.body.append(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
 }
 function JsonBlock({ value }: { value: unknown }) { return <pre className="json-block">{formatJson(value)}</pre>; }
 function ResultTabs({
@@ -159,6 +193,11 @@ export const CompletedResultPanel = forwardRef<
     createEmptyResultDecisionTriageState
   );
   const [reviewAvailableFor, setReviewAvailableFor] = useState<CompletedRunData | null>(null);
+  const [briefDialog, setBriefDialog] = useState<AnalystDecisionBriefDialogState | null>(null);
+  const [briefError, setBriefError] = useState<string | null>(null);
+  const [briefSubmitting, setBriefSubmitting] = useState(false);
+  const briefSubmittingRef = useRef(false);
+  const briefErrorRef = useRef<HTMLParagraphElement>(null);
   const onShortlistToggle = useCallback((key: ResultShortlistKey, selected: boolean) => {
     setDecisionTriageState((current) => setResultDecisionTriageSelection(current, key, selected));
   }, []);
@@ -181,12 +220,20 @@ export const CompletedResultPanel = forwardRef<
   }, []);
   const onReviewAvailabilityChange = useCallback((available: boolean) => {
     setReviewAvailableFor(available ? data : null);
-    if (!available) setDecisionTriageState((current) => clearResultDecisionTriage(current));
+    if (!available) {
+      setDecisionTriageState((current) => clearResultDecisionTriage(current));
+      setBriefDialog(null);
+      setBriefError(null);
+    }
   }, [data]);
 
   useEffect(() => {
     if (previousData.current === data) return;
     previousData.current = data;
+    briefSubmittingRef.current = false;
+    setBriefSubmitting(false);
+    setBriefDialog(null);
+    setBriefError(null);
     setDecisionTriageState((current) => clearResultDecisionTriage(current));
   }, [data]);
 
@@ -210,6 +257,58 @@ export const CompletedResultPanel = forwardRef<
   const presentedDecisionTriageState = previousData.current === data
     ? decisionTriageState
     : createEmptyResultDecisionTriageState();
+  const briefAvailability = useMemo(() => {
+    if (previousData.current !== data || reviewAvailableFor !== data) {
+      return { status: "unavailable", reason: "review_unavailable" } as const;
+    }
+    return assessAnalystDecisionBriefAvailability(data, presentedDecisionTriageState);
+  }, [data, presentedDecisionTriageState, reviewAvailableFor]);
+  const returnBriefFocus = useCallback((opener: HTMLButtonElement) => {
+    queueMicrotask(() => {
+      if (opener.isConnected && !opener.disabled) opener.focus();
+    });
+  }, []);
+  const openBriefDialog = useCallback((opener: HTMLButtonElement) => {
+    setBriefError(null);
+    setBriefDialog({ response: data, opener });
+  }, [data]);
+  const cancelBriefDialog = useCallback(() => {
+    if (!briefDialog || briefSubmittingRef.current) return;
+    const { opener } = briefDialog;
+    setBriefError(null);
+    setBriefDialog(null);
+    returnBriefFocus(opener);
+  }, [briefDialog, returnBriefFocus]);
+  const confirmBriefDownload = useCallback(() => {
+    if (!briefDialog || briefSubmittingRef.current) return;
+    briefSubmittingRef.current = true;
+    setBriefSubmitting(true);
+    setBriefError(null);
+    const artifact = previousData.current === data && reviewAvailableFor === data
+      ? createAnalystDecisionBrief(data, decisionTriageState, briefDialog.response)
+      : { status: "unavailable" as const, reason: "response_replaced" as const };
+    let succeeded = false;
+    if (artifact.status === "success") {
+      try {
+        downloadText(artifact.filename, artifact.markdown, artifact.mimeType);
+        succeeded = true;
+      } catch {
+        succeeded = false;
+      }
+    }
+    briefSubmittingRef.current = false;
+    setBriefSubmitting(false);
+    if (succeeded) {
+      const { opener } = briefDialog;
+      setBriefDialog(null);
+      returnBriefFocus(opener);
+    } else {
+      setBriefError(ANALYST_DECISION_BRIEF_ERROR);
+    }
+  }, [briefDialog, data, decisionTriageState, returnBriefFocus, reviewAvailableFor]);
+  useEffect(() => {
+    if (briefError) briefErrorRef.current?.focus();
+  }, [briefError]);
   const meta = data.run_metadata;
   return <section aria-label={`${identity.title} result`} className="panel result-panel">
     <div className="section-heading"><span className="pill ok">{busy ? "Running new analysis" : "Completed"}</span></div>
@@ -218,6 +317,18 @@ export const CompletedResultPanel = forwardRef<
       <div className="result-actions">
         <button type="button" onClick={() => downloadText(identity.markdownFilename, data.rendered_markdown, "text/markdown;charset=utf-8")}>Download Markdown</button>
         <button type="button" onClick={() => downloadText(identity.jsonFilename, formatJson(data.json_export), "application/json;charset=utf-8")}>Download JSON</button>
+        <div className={briefStyles.briefAction}>
+          <button
+            aria-describedby={briefAvailability.status === "unavailable" ? `${identity.idPrefix}-brief-unavailable` : undefined}
+            disabled={briefAvailability.status === "unavailable"}
+            onClick={(event) => openBriefDialog(event.currentTarget)}
+            type="button"
+          >Download analyst decision brief</button>
+          {briefAvailability.status === "unavailable" ? <p
+            className={briefStyles.briefAvailability}
+            id={`${identity.idPrefix}-brief-unavailable`}
+          >{analystDecisionBriefUnavailableMessage(briefAvailability.reason)}</p> : null}
+        </div>
       </div></div>
     <dl aria-label="Run metadata" className="metric-grid">
       <div><dt>Schema</dt><dd>{meta.schema_version}</dd></div><div><dt>Provider</dt><dd>{meta.provider ?? "Not returned"}</dd></div>
@@ -236,5 +347,49 @@ export const CompletedResultPanel = forwardRef<
       onShortlistToggle={onShortlistToggle}
       onTabChange={onTabChange}
     />
+    {briefDialog ? <Dialog
+      aria-describedby={`${identity.idPrefix}-brief-disclosure`}
+      aria-labelledby={`${identity.idPrefix}-brief-dialog-title`}
+      disableRestoreFocus
+      onClose={cancelBriefDialog}
+      open
+      role="alertdialog"
+      slotProps={{ paper: { className: dialogStyles.paper, elevation: 0 } }}
+    >
+      <DialogTitle
+        className={dialogStyles.title}
+        component="h2"
+        id={`${identity.idPrefix}-brief-dialog-title`}
+      >Download analyst decision brief?</DialogTitle>
+      <DialogContent className={dialogStyles.content}>
+        <DialogContentText
+          className={[dialogStyles.description, briefStyles.briefDisclosure].join(" ")}
+          id={`${identity.idPrefix}-brief-disclosure`}
+        >{ANALYST_DECISION_BRIEF_DISCLOSURE}</DialogContentText>
+        {briefError ? <p
+          className={briefStyles.briefError}
+          ref={briefErrorRef}
+          role="alert"
+          tabIndex={-1}
+        >{briefError}</p> : null}
+      </DialogContent>
+      <DialogActions className={dialogStyles.actions}>
+        <Button
+          autoFocus
+          className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+          disabled={briefSubmitting}
+          onClick={cancelBriefDialog}
+          type="button"
+          variant="outlined"
+        >Cancel</Button>
+        <Button
+          className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+          disabled={briefSubmitting}
+          onClick={confirmBriefDownload}
+          type="button"
+          variant="contained"
+        >Download brief</Button>
+      </DialogActions>
+    </Dialog> : null}
   </section>;
 });

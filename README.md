@@ -184,6 +184,11 @@ current React workspace supports:
   and atomic discard controls; each selected item can move focus to its exact
   family/index source heading and return to the matching shortlist action without
   changing triage, evidence detail, raw views, downloads, or navigation state;
+- an explicit **Download analyst decision brief** action that revalidates and
+  deep-captures the current response plus live triage only after a per-download
+  privacy disclosure, then produces fixed `decision_brief_v1` Markdown with the
+  canonical decisions and unique referenced evidence; it makes no request,
+  persists nothing, and leaves existing report Markdown/JSON unchanged;
 - an explicit completed-run save that defaults to metadata-only and can opt into
   one immutable snapshot-scoped decision projection without moving live triage
   ownership out of `CompletedResultPanel`;
@@ -331,11 +336,15 @@ The deterministic analyzers can return no supported item when the bounded input
 does not satisfy a rule; the system does not fabricate a result to fill a
 section.
 
-Downloads are current-response-only Markdown/JSON downloads. Streamlit, CLI,
-FastAPI, and React do not retain full generated report snapshots. Optional D1
-continuity stores only shortlisted generated item context and its referenced
-normalized evidence in a private projection; it never changes public exports or
-becomes analysis input.
+Analysis-report downloads remain current-response-only Markdown/JSON downloads.
+React additionally offers the separate fixed `decision_brief_v1` Markdown handoff
+only after live shortlist/triage validation and per-download disclosure. It embeds
+only shortlisted decisions and their unique referenced normalized evidence, makes
+zero requests, and is not retained by the application. Streamlit, CLI, FastAPI,
+and React do not retain full generated report snapshots. Optional D1 continuity
+stores only shortlisted generated item context and its referenced normalized
+evidence in a private projection; it never changes public exports or becomes
+analysis input.
 
 ## Trust and evidence model
 
@@ -692,7 +701,7 @@ The current product does not include:
 
 - live research, scraping, crawlers, source connectors, URL fetching or validation, freshness, or source scoring/ranking;
 - multiple or named Manual Intake drafts, autosave, automatic restore, draft history/migration/export, durable candidate registry, automatic mapping approval, arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, or full generated report snapshot retention;
-- decision edit/resave/history, cross-run matching or inheritance, comparison, replay, analyst decision export, or a general run-history interface;
+- decision edit/resave/history, cross-run matching or inheritance, comparison, replay, historical or multi-record analyst decision export, or a general run-history interface;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
 - backend/API behavior beyond the ten current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;

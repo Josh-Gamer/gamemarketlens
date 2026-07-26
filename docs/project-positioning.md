@@ -4,8 +4,9 @@
 
 An offline-default game-market analyst workflow that pairs explicit human review
 of bounded competitor and player-feedback candidates with cited analysis,
-explicit browser-local draft recovery, and display-safe completed-run continuity—
-without treating mapping state as evidence or retaining generated outputs.
+explicit browser-local draft recovery, display-safe completed-run continuity, and
+a disclosure-gated current-response decision handoff—without treating mapping
+state as evidence or retaining generated outputs.
 
 ## 60-second pitch
 
@@ -14,8 +15,11 @@ player-feedback inputs into a decision-ready, inspectable brief. In React—the
 primary product surface—an analyst explicitly reviews and maps planning
 candidates before fresh files reach the backend. Only backend normalization
 creates stable `cmp-*` / `fb-*` evidence; the Structured Review keeps findings
-and recommendation candidates cited, while the analyst owns the live shortlist,
-mixed dispositions, and notes.
+and recommendation candidates cited; the analyst owns the live shortlist, mixed
+dispositions, and notes. After an explicit disclosure, the analyst can download
+one deterministic current-response-only decision brief containing selected
+decisions and only their referenced normalized evidence, with no API or
+persistence effect.
 
 Continuity is bounded and deliberate. Saving is metadata-only by default; an
 explicit opt-in can capture one immutable decision projection, which Project
@@ -47,6 +51,8 @@ research, crawling, or representative market measurement.
 - `evidence_audit` reports citation coverage;
 - `source_register` groups supplied source metadata without scoring;
 - public Markdown/JSON schema `3c.3` remains explicit and inspectable;
+- the separate `decision_brief_v1` download is disclosure-gated, deterministic,
+  current-response-only, and referenced-evidence-only;
 - mock-default execution makes the demo and tests reproducible.
 
 ### Architecture and delivery discipline
@@ -55,6 +61,8 @@ research, crawling, or representative market measurement.
 - Streamlit, CLI, local FastAPI, and React reuse shared services;
 - the React MUI foundation centralizes theme and shared primitive presentation
   while external CSS Modules preserve an inspectable styling boundary;
+- `CompletedResultPanel` alone owns the live shortlist and the pure confirm-time
+  decision-brief capture/format path; the download adds no request or persistence;
 - React never duplicates analysis. It generally does not read externally selected
   File contents; the sole exception is an explicit bounded Manual Intake-only
   local import that creates non-evidence Candidate rows. Custom continues not to
@@ -91,6 +99,12 @@ new draft, but both require fresh files and a new review before rerun. React
 does not recover saved files, preview, evidence, outputs, or general run history;
 CLI saved-record rerun remains unavailable.
 
+**Explicit current-response handoff over export persistence.** The disclosure-
+gated decision brief is created from one valid live response and its current
+triage only after confirmation. It is deterministic and referenced-evidence-only,
+but it is not a stored report, historical export, D1 projection, or new public
+schema contract.
+
 **Explicit browser recovery over invisible persistence.** Manual Intake supports
 one same-origin saved draft, not a registry or history. Save and Replace disclose
 that candidate text and notes stay in the current browser profile; there is no
@@ -118,8 +132,11 @@ remain outside scope.
   explicit browser-local saved draft, approved-only handoff, completed-run
   metadata or opt-in decision-continuity save, display-safe Project Records
   list/show/delete, explicit historical decision open, and analyst-owned current-
-  response shortlist and disposition/note triage. Live triage is neither analyzer
-  output nor evidence; only explicit save projects it into private continuity.
+  response shortlist and disposition/note triage, plus one disclosure-gated
+  deterministic current-response-only analyst decision brief download. Live
+  triage is neither analyzer output nor evidence; the download has no request or
+  persistence effect, and only explicit save projects triage into private
+  continuity.
 - **Where is File content read?** The backend reads active Custom upload contents.
   In React, only an explicit bounded Manual Intake Import action reads a selected
   File locally to create non-evidence Candidate rows. Custom does not read File
@@ -180,9 +197,10 @@ configuration, and explicit display models keep list/show private-content-free.
 React proves that a typed local UI can keep Examples, Custom Analysis, Manual
 Intake, and Project Records state separate. Manual Intake owns current-memory
 candidate forms, analyst notes, and one explicit same-origin saved draft;
-`CompletedResultPanel` owns live triage and exposes only a narrow explicit capture;
-App coordinates only typed handoffs, navigation, and overwrite confirmation;
-Custom owns Files and preview/run/result/save lifecycle; Project Records owns an
+`CompletedResultPanel` owns live triage, its disclosure-gated current-response
+brief, and only a narrow explicit save capture. App coordinates typed handoffs,
+navigation, and overwrite confirmation. Custom owns Files and the
+preview/run/result/save lifecycle; Project Records owns an
 explicit race-safe historical read and separate read-only renderer. The product
 adds no candidate registry, multiple/named drafts, autosave, arbitrary project
 editing, saved-file recovery, automatic rerun, decision edit/resave/history,

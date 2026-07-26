@@ -142,13 +142,19 @@ IDs target the authoritative source heading and exact shortlist action; local
 `auto`/`start` scrolling, verified focus, and polite status create no request,
 storage, URL/history, current-section, or durable navigation state. Phase 5D-D1
 does not move that authority: only an explicit save-time call reads an immutable
-snapshot from `CompletedResultPanel`; the parent keeps no triage mirror. Raw tabs
-and current-response downloads remain unchanged. The structured Review does not
-reproduce the report's competitor matrix; the complete matrix and report
-limitation wording remain in raw Markdown. Streamlit and CLI result presentation
-are unchanged. The local FastAPI wrapper exposes exactly ten operations; the D1
-read is Project Records-only and current-response downloads still do not add full
-Markdown/JSON snapshot retention.
+snapshot from `CompletedResultPanel`; the parent keeps no triage mirror. Phase
+5F-F1 adds a separate disclosure-gated `Download analyst decision brief` action
+owned by the same current-response presenter. Its pure TypeScript helper validates
+the current schema/metadata/trace and live shortlist, deep-captures only on
+confirmation, resolves unique referenced normalized evidence, and formats fixed
+`decision_brief_v1` Markdown. The action creates one browser-local download and
+no request, application persistence, report/schema field, or historical/D1
+export. Raw Markdown/JSON tabs and downloads remain unchanged. The structured
+Review does not reproduce the report's competitor matrix; the complete matrix
+and report limitation wording remain in raw Markdown. Streamlit and CLI result
+presentation are unchanged. The local FastAPI wrapper exposes exactly ten
+operations; the D1 read is Project Records-only and current-response downloads
+still do not add full Markdown/JSON snapshot retention.
 
 All project-authored visual overrides remain in external global CSS or CSS
 Modules: there is no `sx`, `styled()`, inline style prop, generated-class
@@ -394,6 +400,7 @@ flowchart TD
         RXGATE["Current successful preview gating"]
         RXRESULT["Shared completed-result views"]
         RXTRIAGE["CompletedResultPanel-owned live shortlist and triage"]
+        RXBRIEF["Disclosure-gated current-response decision brief"]
         RXSAVE["Metadata save or explicit decision-continuity capture"]
         RXPROJECTS["Display-safe Project Records list/show/delete"]
         RXHIST["Separate read-only historical decision view"]
@@ -411,6 +418,7 @@ flowchart TD
         RXGATE -->|"unchanged reviewed request"| CURHTTP
         RXFILES -->|"edit makes preview stale"| RXGATE
         RXRESULT --> RXTRIAGE
+        RXTRIAGE -->|"confirm-time immutable capture; zero request"| RXBRIEF
         RXTRIAGE -->|"explicit save-time immutable capture"| RXSAVE
         RXSAVE --> PCREATE
         REACT --> RXPROJECTS
@@ -700,7 +708,9 @@ All automated verification remains offline. Coverage is organized by contract:
   frozen continuity save/retry/cancel/locking, explicit-only historical reads,
   read-only rendering, race invalidation, Project Records handoff/deletion,
   Manual Intake strict draft parsing/serialization, zero decision browser
-  persistence, fresh-preview gating, and regressions;
+  persistence, fresh-preview gating, deterministic current-response brief
+  validation/formatting, disclosure/focus/download behavior, zero brief
+  request/storage effects, and regressions;
 - storage/project-service atomic pair/four-object publication, exact
   reconciliation, version/relationship validation, tombstone/cascade deletion,
   and isolation from public Markdown and JSON schema `3c.3`.
@@ -716,10 +726,10 @@ candidate registries, runtime review queues, packet import, arbitrary React
 project editing, saved-file recovery, automatic saved-record rerun, CLI
 load/rerun, durable general run history, full generated report snapshots, copied
 raw inputs, decision edit/resave/history, cross-run matching or inheritance,
-comparison, replay, analyst decision export, backend/API operations beyond the
-current ten, generated clients, auth, Docker, deployment, background jobs,
-multi-user features, provider/analyzer expansion, accepted-evidence expansion,
-report/JSON changes, and schema changes.
+comparison, replay, historical or multi-record analyst decision export,
+backend/API operations beyond the current ten, generated clients, auth, Docker,
+deployment, background jobs, multi-user features, provider/analyzer expansion,
+accepted-evidence expansion, report/JSON changes, and schema changes.
 
 Future work must arrive through separately approved bounded slices and keep
 delivery layers thin over shared services. Planning references include the
