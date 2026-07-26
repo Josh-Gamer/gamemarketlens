@@ -33,16 +33,18 @@ Phase 5C-C1 sole-parent baseline:
 `b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push status`)
 
 Last pushed runtime implementation:
-`6194ce3399e34d6fb06b813bdc700fd4ee68aca9` (Phase 5F-F1 — Current-Response
-Analyst Decision Brief Download MVP)
+`9046e4c515cca1b0cb7653c8335c1121b4b7baba` (Phase 6A-A1 — Bounded Official
+Steam News Candidate Intake MVP)
 
 ### Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP implementation status
 
 Phase 6A-A1 is the approved bounded `vertical runtime / experimental source
-intake` slice prepared from exact pushed `main` baseline
-`92835faab1010475d818c7674b9a8fd5093f689f`. Its material implementation SHA and
-first-push verification are recorded by the compact post-push correction rather
-than guessed in the implementation tree.
+intake` slice prepared from exact pushed `main` baseline and sole parent
+`92835faab1010475d818c7674b9a8fd5093f689f`. Its non-merge material commit is
+`9046e4c515cca1b0cb7653c8335c1121b4b7baba` (`feat: add bounded Steam news
+candidate intake`) with tree `46ec5e4e16c3662e6f9c7ad65c0c1e4016ace464`.
+Its exact material scope is 28 files, 3,718 insertions, and 133 deletions. It was
+fast-forward merged and first-pushed to `main`.
 
 - Backend: adds only `POST /api/source-candidates/steam-news/fetch`, the sole
   eleventh method/path operation, and one dedicated source module over `httpx`.
@@ -79,12 +81,15 @@ than guessed in the implementation tree.
   public-response reconnaissance confirmed the expected News envelope and fields;
   its raw body was not retained, logged, or committed; the live request was not
   repeated during browser acceptance.
-- Branch verification passed Ruff format over 114 files, Ruff lint, mypy over 41
-  source files, 185 focused backend tests, and the 445-test full Python suite with
-  two known warnings. Frontend verification passed typecheck, 50 focused tests
-  across four files, the canonical default-parallel 29-file / 548-test suite, and
+- Pre-merge branch verification passed Ruff format over 114 files, Ruff lint,
+  mypy over 41 source files, 185 focused backend tests, and the
+  445-test full Python suite with two known warnings. Frontend verification
+  passed typecheck, 50 focused tests across four files, the canonical
+  default-parallel 29-file / 548-test suite, and
   the 600-module production build without a worker cap, retries, or configuration
-  changes.
+  changes. Post-merge clean `main` independently passed Ruff format/lint, mypy over
+  41 files, 445 pytest tests with one known warning, frontend typecheck, the same
+  default-parallel 29-file / 548-test suite, and the same 600-module build.
 - Connected Chrome acceptance used the injected fake upstream on backend port
   `8011` and frontend port `4173`. It passed strict/partial/empty/all-failed and
   cancellation flows; untrusted plain-text rendering; review, mapping, C1,
