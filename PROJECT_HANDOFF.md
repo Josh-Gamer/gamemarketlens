@@ -2527,18 +2527,19 @@ Saved review metadata remains display-only and cannot become analysis evidence.
 
 ## Current verification state
 
-Phase 5F-F1 — Current-Response Analyst Decision Brief Download MVP is the latest
+Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP is the latest
 pushed material runtime implementation:
 
-- implementation commit `6194ce3399e34d6fb06b813bdc700fd4ee68aca9`
-  has sole parent `9bc2bd425c0db92176d0f0d984c0ec3dbbb2ab29` and exact tree
-  `d7695a32ca7f82eb29fb187fe7a691314d28218b`;
+- implementation commit `9046e4c515cca1b0cb7653c8335c1121b4b7baba`
+  has sole parent `92835faab1010475d818c7674b9a8fd5093f689f` and exact tree
+  `46ec5e4e16c3662e6f9c7ad65c0c1e4016ace464`;
 - the implementation was fast-forward merged into `main`, first-pushed, and
   confirmed by local, direct-remote, GitHub commit, and GitHub file read-back;
 - branch, post-merge, static, Connected Chrome, 320/390/640 CSS-pixel reflow, and
   user-established real Chrome 200% acceptance passed for the exact tree;
-- exactly ten local method/path operations remain the stable API boundary, with
-  D1's explicit run-scoped decision-context read as the sole tenth operation;
+- exactly eleven local method/path operations are the stable API boundary, with
+  D1's explicit run-scoped decision-context read as the sole tenth operation and
+  A1's fixed Steam News candidate fetch as the sole eleventh operation;
 - public schema `3c.3`, existing Markdown/JSON exports, metadata-only save,
   optional D1 private continuity, and read-only Project Records remain unchanged;
   and
@@ -2832,9 +2833,9 @@ Phase 5D-D1, Phase 5D-D1.3, and Phase 5D-D2 are implemented, verified,
 fast-forward merged, and pushed. Phase 6A-A1 adds only the separately approved
 sole eleventh operation; the stable current API boundary is exactly eleven.
 
-Phase 5F-F1 — Current-Response Analyst Decision Brief Download MVP remains the
-latest pushed runtime implementation at
-`6194ce3399e34d6fb06b813bdc700fd4ee68aca9`.
+Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP is the latest
+pushed runtime implementation at
+`9046e4c515cca1b0cb7653c8335c1121b4b7baba`.
 
 Phase 6A-A0 — External Source Acquisition Direction and Official Steam News Pilot
 Contract Planning is complete as the historical `docs-only / planning-only /
