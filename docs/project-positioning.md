@@ -120,11 +120,11 @@ autosave, automatic restore, app encryption, sync, or expiry. Restore and Clear
 are explicit, storage failures preserve current memory, and every draft action is
 network-free.
 
-**Local wrapper over production platform.** Ten current backend operations prove
-thin HTTP/React delivery for analysis plus bounded metadata continuity and one
-explicit run-scoped private decision-context read. Auth, deployment, broader
-APIs, generated clients, general run history, and multi-user infrastructure
-remain outside scope.
+**Local wrapper over production platform.** Eleven current backend operations
+prove thin HTTP/React delivery for analysis, one bounded official Steam News
+candidate-intake method, bounded metadata continuity, and one explicit run-scoped
+private decision-context read. Auth, deployment, broader APIs, generated clients,
+general run history, and multi-user infrastructure remain outside scope.
 
 ## Interview answer map
 
@@ -133,18 +133,18 @@ remain outside scope.
 - **Why is it not a chatbot wrapper?** Structured inputs, typed contracts,
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.
-- **What does React support now?** Examples, fresh-file Custom preview/run,
-  Manual Intake mapping with bounded atomic competitor/feedback batch creation
-  and explicit competitor CSV plus feedback TXT/CSV candidate import, exact
+- **What does React support now?** Examples, fresh-file Custom preview/run, one
+  bounded official Steam News Source Candidate fetch/review with metadata-only
+  competitor draft mapping, Manual Intake bounded batch/file candidate creation,
   field-readiness guidance, visible-only confirmed selected review actions, one
   explicit browser-local saved draft, approved-only handoff, completed-run
   metadata or opt-in decision-continuity save, display-safe Project Records
-  list/show/delete, explicit historical decision open, and analyst-owned current-
-  response shortlist and disposition/note triage, plus one disclosure-gated
+  list/show/delete, explicit historical decision open, analyst-owned current-
+  response shortlist and disposition/note triage, and one disclosure-gated
   deterministic current-response-only analyst decision brief download. Live
-  triage is neither analyzer output nor evidence; the download has no request or
-  persistence effect, and only explicit save projects triage into private
-  continuity.
+  triage and source candidates are neither analyzer output nor evidence; the
+  download has no request or persistence effect, and only explicit save projects
+  triage into private continuity.
 - **Where is File content read?** The backend reads active Custom upload contents.
   In React, only an explicit bounded Manual Intake Import action reads a selected
   File locally to create non-evidence Candidate rows. Custom does not read File
@@ -159,8 +159,9 @@ remain outside scope.
 - **What is accepted evidence?** Normalized current-run `cmp-*` and `fb-*`
   records, not preview facts, saved metadata, source candidates, analyst notes,
   or `approved for mapping` review state.
-- **Why no source connectors yet?** They require separate compliance, evidence,
-  retention, schema, and testing decisions.
+- **Why only one bounded source method?** A1's fixed public Steam News method is
+  experimental; broader connectors require separate compliance, evidence,
+  retention, schema, testing, and product-value decisions.
 - **How was AI used?** Codex accelerated implementation under
   developer-controlled scope, architecture, acceptance, review, testing, and
   delivery decisions.
@@ -184,27 +185,32 @@ inspect. Optional OpenAI proves the provider boundary while remaining limited
 to competitor-summary generation; it does not control player-theme analysis,
 opportunities/risks, recommendation candidates, or the executive snapshot.
 
-### Why are there no source connectors, Steam integration, or crawlers?
+### Why only one bounded Steam News method, not general connectors or crawlers?
 
-The product currently treats traceable user-supplied files as its evidence
-boundary. Live collection introduces compliance, retention, freshness,
-normalization, evidence-mapping, schema, and testing decisions. Those choices
-need separate approval and should not be hidden inside an otherwise small UI or
-backend change. Current `source_register` data groups supplied metadata; it is
-not connector output, verification, ranking, or credibility scoring.
+The product still treats normalized records derived from traceable user-supplied
+files as its accepted-evidence boundary. A1 retrieves only volatile, non-evidence
+Steam News Source Candidates and copies only provenance metadata into an
+unapproved draft after an explicit analyst action. Broader live collection
+introduces compliance, retention, freshness, normalization, evidence-mapping,
+schema, testing, and product-value decisions that need separate approval. Current
+`source_register` data groups supplied metadata; it is not verification, ranking,
+credibility scoring, or automatic connector evidence.
 
 ### What do FastAPI and React prove?
 
 The local FastAPI wrapper proves that a thin HTTP delivery layer can expose five
-analysis operations plus five bounded project operations without a second
-persistence implementation. The sole new operation is the explicit run-scoped
-read; project create remains one operation with compatible metadata-only and
-opt-in atomic continuity modes. The project root exists only in backend startup
-configuration, and explicit display models keep list/show private-content-free.
+analysis operations, one bounded source-candidate operation, and five bounded
+project operations without a second analysis or persistence implementation. D1's
+explicit run-scoped read remains the sole tenth operation, and A1's fixed Steam
+News fetch is the sole eleventh. Project create retains compatible metadata-only
+and opt-in atomic continuity modes. The project root exists only in backend
+startup configuration, and explicit display models keep list/show
+private-content-free.
 
 React proves that a typed local UI can keep Examples, Custom Analysis, Manual
-Intake, and Project Records state separate. Manual Intake owns current-memory
-candidate forms, analyst notes, and one explicit same-origin saved draft;
+Intake, and Project Records state separate. Manual Intake owns the volatile Steam
+News Source Candidate panel, current-memory mapping forms, analyst notes, and one
+explicit same-origin saved draft;
 `CompletedResultPanel` owns live triage, its disclosure-gated current-response
 brief, and only a narrow explicit save capture. App coordinates typed handoffs,
 navigation, and overwrite confirmation. Custom owns Files and the

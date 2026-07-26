@@ -466,10 +466,12 @@ recommendations.
 
 ## What not to claim
 
-Do not present the project as a live research agent, crawler, Steam integration,
-source connector, production backend/API platform, deployed multi-user product,
-source scoring system, input quality/readiness scoring system, market-sizing
-model, GTM generator, localization advisor, or representative research study.
+Do not present the project as a general live research agent, crawler, broad
+Steam integration, general-purpose source connector, production backend/API
+platform, deployed multi-user product, source scoring system, input-quality or
+readiness-scoring system, market-sizing model, GTM generator, localization
+advisor, or representative research study. A1 is only one fixed official Steam
+News provenance-assistance method with volatile non-evidence candidates.
 
 Do not imply a durable candidate registry, multiple or named drafts, autosave,
 arbitrary React project editing, saved-file recovery, automatic rerun, general
@@ -477,7 +479,7 @@ run history, decision edit/resave/history, cross-run identity/inheritance,
 comparison, replay, historical or multi-record analyst decision export, draft
 history/migration/export, full generated report retention, copied raw upload
 files, application-layer encryption, secure erase, or backend/API behavior beyond
-the ten current operations. The context handoff remains display-safe; Custom
+the eleven current operations. The context handoff remains display-safe; Custom
 retains fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
 
 Do not imply automatic analysis from saved metadata. Streamlit and React
