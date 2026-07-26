@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from contextlib import suppress
 from dataclasses import dataclass
-from typing import Annotated, Any, Literal
+from datetime import datetime
+from typing import Annotated, Any, Literal, cast
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.exception_handlers import (
@@ -50,6 +51,12 @@ from game_market_intel.services.projects import (
     ProjectCaptureConflictError,
     ProjectPersistenceService,
 )
+from game_market_intel.sources import (
+    HttpxSteamNewsClient,
+    SteamNewsClient,
+    SteamNewsFetchRequest,
+    fetch_steam_news_candidates,
+)
 from game_market_intel.storage import (
     DecisionContinuityNotFoundError,
     StorageNotFoundError,
@@ -60,6 +67,7 @@ from game_market_intel.storage import (
 
 _CUSTOM_PATHS = frozenset({"/api/custom/preview", "/api/custom/run"})
 _PROJECT_CREATE_PATH = "/api/projects"
+_STEAM_NEWS_LOCAL_PATH = "/api/source-candidates/steam-news/fetch"
 _MULTIPART_BODY_PARSE_DETAIL = "There was an error parsing the body"
 _CUSTOM_FIELDS = frozenset(
     {
@@ -88,6 +96,11 @@ type ErrorCategory = Literal[
     "citation_validation",
     "persistence_root",
     "project_record",
+    "source_input",
+    "source_timeout",
+    "source_rate_limited",
+    "source_upstream",
+    "source_response_invalid",
     "unexpected_internal",
 ]
 
@@ -524,7 +537,12 @@ def _project_record_error_response(
     )
 
 
-def create_app(settings: AppSettings | None = None) -> FastAPI:
+def create_app(
+    settings: AppSettings | None = None,
+    *,
+    steam_news_client: SteamNewsClient | None = None,
+    steam_news_clock: Callable[[], datetime] | None = None,
+) -> FastAPI:
     """Create the local backend wrapper without requiring credentials."""
 
     runtime_settings = settings or load_settings(env_file=None)
@@ -536,11 +554,30 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         openapi_url=None,
     )
 
+    @backend.middleware("http")
+    async def _steam_news_no_store(
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Response]],
+    ) -> Response:
+        response = await call_next(request)
+        if request.url.path == _STEAM_NEWS_LOCAL_PATH:
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
     @backend.exception_handler(RequestValidationError)
     async def _request_validation_error_handler(
         request: Request,
         exc: RequestValidationError,
     ) -> Response:
+        if request.method == "POST" and request.url.path == _STEAM_NEWS_LOCAL_PATH:
+            return _json_response(
+                _error(
+                    "source_input",
+                    "The Steam News request must contain 1 to 5 unique uint32 AppIDs.",
+                    field="app_ids",
+                ),
+                status_code=400,
+            )
         if request.method == "POST" and request.url.path == _PROJECT_CREATE_PATH:
             return _json_response(
                 _error(
@@ -614,6 +651,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
                     "example_run",
                     "custom_preview",
                     "custom_run",
+                    "steam_news_candidate_fetch",
                     "project_create",
                     "project_list",
                     "project_show",
@@ -632,6 +670,52 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
                 ]
             }
         )
+
+    @backend.post(_STEAM_NEWS_LOCAL_PATH, response_model=ApiEnvelope)
+    async def fetch_steam_news_source_candidates(
+        source_request: SteamNewsFetchRequest,
+        http_request: Request,
+    ) -> JSONResponse:
+        if http_request.query_params:
+            return _json_response(
+                _error(
+                    "source_input",
+                    (
+                        "Unexpected query parameters are not allowed for "
+                        "Steam News intake."
+                    ),
+                ),
+                status_code=400,
+            )
+        client = (
+            steam_news_client
+            if steam_news_client is not None
+            else HttpxSteamNewsClient()
+        )
+        if steam_news_clock is None:
+            result = await fetch_steam_news_candidates(client, source_request.app_ids)
+        else:
+            result = await fetch_steam_news_candidates(
+                client,
+                source_request.app_ids,
+                clock=steam_news_clock,
+            )
+        envelope = ApiEnvelope(
+            data=result.data,
+            warnings=[
+                ApiWarning(category=issue.category, message=issue.message)
+                for issue in result.warnings
+            ],
+            errors=[
+                ApiError(
+                    category=cast(ErrorCategory, issue.category),
+                    message=issue.message,
+                    field=issue.field,
+                )
+                for issue in result.errors
+            ],
+        )
+        return _json_response(envelope, status_code=result.status_code)
 
     @backend.post("/api/projects", response_model=ApiEnvelope)
     def create_project(

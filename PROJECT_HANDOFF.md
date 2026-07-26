@@ -36,7 +36,85 @@ Last pushed runtime implementation:
 `6194ce3399e34d6fb06b813bdc700fd4ee68aca9` (Phase 5F-F1 — Current-Response
 Analyst Decision Brief Download MVP)
 
-### Phase 6A-A0 — External Source Acquisition Direction and Official Steam News Pilot Contract Planning pushed material status
+### Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP implementation status
+
+Phase 6A-A1 is the approved bounded `vertical runtime / experimental source
+intake` slice prepared from exact pushed `main` baseline
+`92835faab1010475d818c7674b9a8fd5093f689f`. Its material implementation SHA and
+first-push verification are recorded by the compact post-push correction rather
+than guessed in the implementation tree.
+
+- Backend: adds only `POST /api/source-candidates/steam-news/fetch`, the sole
+  eleventh method/path operation, and one dedicated source module over `httpx`.
+  Input is strict 1–5 unique uint32 AppIDs with no extra/query fields. Each AppID
+  uses only fixed public keyless
+  `GET https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/` with ordered
+  `appid`, `count=5`, and `maxlength=1200` parameters.
+- Network safety: redirects, retries, auth, cookies, environment proxy trust,
+  pagination, discovery, candidate-URL following, and arbitrary hosts/paths are
+  absent. Per-AppID time, overall time, concurrency, response bytes, MIME,
+  UTF-8/JSON/schema, field sizes/types, Unicode, timestamps, tags, URLs, and
+  response AppID are bounded or validated fail-closed.
+- Data safety: raw response bodies, headers, author, feed type, and unexpected
+  fields are discarded. Output contains only fixed safe candidate fields, uses
+  one response-local timestamp and ordinal ID scheme, and returns safe
+  success/partial/empty/all-failed envelopes with `Cache-Control: no-store`.
+- React: Manual Intake owns an explicit AppID form, race/cancellation-safe fetch,
+  deterministic grouped Source Candidate cards, Candidate/Deferred/Excluded
+  review, plain-text untrusted-content rendering, explicit source open/copy, and
+  metadata-only unapproved competitor Candidate draft creation. Source content is
+  never copied into evidence-bearing fields or analyst notes.
+- Lifecycle: source results are process-memory-only; successful/partial/empty
+  responses replace atomically, while invalid/failed/cancelled/stale/all-failed
+  attempts preserve prior results. Successful draft Restore, Reset, and unmount
+  clear sources. Ordinary edits, draft Save/Clear, mode changes, Custom handoff,
+  and Custom run preserve mounted source state. C1 serialization excludes it.
+- Boundaries: accepted evidence remains normalized current-run `cmp-*` / `fb-*`.
+  Schema `3c.3`, reports/exports, mock default, optional OpenAI competitor-summary
+  scope, deterministic analyzers, C1, Project Records, D1, decision brief,
+  privacy, and retention do not expand.
+- Automated verification makes zero live Steam requests and uses injected fake
+  clients/transports. Official Steam authentication, ISteamNews, Web API Terms,
+  and Reviews documentation was re-checked on 2026-07-26. One bounded authorized
+  public-response reconnaissance confirmed the expected News envelope and fields;
+  its raw body was not retained, logged, or committed; the live request was not
+  repeated during browser acceptance.
+- Branch verification passed Ruff format over 114 files, Ruff lint, mypy over 41
+  source files, 185 focused backend tests, and the 445-test full Python suite with
+  two known warnings. Frontend verification passed typecheck, 50 focused tests
+  across four files, the canonical default-parallel 29-file / 548-test suite, and
+  the 600-module production build without a worker cap, retries, or configuration
+  changes.
+- Connected Chrome acceptance used the injected fake upstream on backend port
+  `8011` and frontend port `4173`. It passed strict/partial/empty/all-failed and
+  cancellation flows; untrusted plain-text rendering; review, mapping, C1,
+  handoff, normalized run, report/JSON/brief, Project Records, and D1 boundaries;
+  exact 320/390/640 CSS-pixel reflow; clean console; and expected local network
+  behavior. Real Chrome page zoom was set to 200% by the user and visibly
+  confirmed in the browser UI; the coding agent then passed in-page reflow,
+  clipping, interaction, keyboard, focus-return, dialog, console, and network
+  acceptance under that user-established state. Chrome reported one completed
+  3,308-byte decision-brief download; the native Save As dialog and native file
+  picker were not exercised.
+- The product proxy required zero copy/paste and zero page switches from fetched
+  candidate to metadata-only competitor draft, but still required analyst entry
+  of five evidence-bearing competitor fields plus an independent feedback row
+  before the existing normalization/run path. Candidate facts still require an
+  explicit source open or URL copy for validation. The browser fixture was
+  synthetic and promotional by design, so this is continuation evidence rather
+  than real-user validation or proof of reduced research burden.
+
+This implementation review is not legal advice. Official documentation and terms must be re-checked again before any later connector expansion.
+
+A1 closes as an experiment at a product checkpoint. An HTTP 200 or attractive
+panel is not product success: the operator walkthrough must show fewer real
+provenance-gathering steps before any next slice is considered. Phase 6A-A2,
+Steam Reviews, crawlers, SteamKit, SteamDB, additional endpoints, source
+persistence, and every broader acquisition expansion remain unapproved. The
+feature branch remains local-only; no pull request, tag, or GitHub Release action
+is part of this slice.
+
+### Historical Phase 6A-A0 — External Source Acquisition Direction and Official Steam News Pilot Contract Planning pushed material status
 
 Phase 6A-A0 is complete as the approved `docs-only / planning-only /
 decision-only` slice. Its exact starting pushed baseline and sole material parent
@@ -2211,20 +2289,23 @@ The CLI does not provide project load/rerun or full project management.
 
 ### Local FastAPI wrapper
 
-The local-only FastAPI wrapper exposes exactly ten current method/path operations:
+The local-only FastAPI wrapper exposes exactly eleven current method/path operations:
 
 - `GET /api/health`;
 - `GET /api/examples`;
 - `POST /api/examples/{example_id}/run`;
 - `POST /api/custom/preview`;
 - `POST /api/custom/run`;
+- `POST /api/source-candidates/steam-news/fetch`;
 - `POST /api/projects`;
 - `GET /api/projects`;
 - `GET /api/projects/{project_id}`;
 - `GET /api/projects/{project_id}/runs/{run_id}/decision-context`;
 - `DELETE /api/projects/{project_id}`.
 
-The first five retain their existing contracts. The five project-related
+The first five retain their existing analysis contracts. The sole source
+operation is the fixed, public, bounded, no-store A1 Steam News candidate fetch;
+it neither creates evidence nor persists source content. The five project-related
 operations require an explicit backend startup `GMI_PROJECT_STORAGE_ROOT` and
 reuse `ProjectPersistenceService`. Create remains metadata-only when
 `decision_continuity_capture` is absent. When it is present, completed Custom
@@ -2258,7 +2339,8 @@ top-level modes:
   atomic batch entry and bounded explicit competitor CSV plus feedback TXT/CSV
   file import, explicit human review states, one shared count-bearing presentation
   filter, per-card/visible-section density controls, one optional explicitly saved
-  browser-local draft, and approved-only handoff as fresh in-memory CSV Files;
+  browser-local draft, approved-only handoff as fresh in-memory CSV Files, and the
+  separate process-memory-only A1 Steam News Source Candidate panel;
 - `CompletedResultPanel` as the authoritative live shortlist/triage owner, with
   its narrow current-state capture available only for an explicit save;
 - Project Records refresh/list/show/delete for display-safe local metadata and a
@@ -2351,7 +2433,7 @@ Streamlit / CLI / FastAPI
 
 React
         -> current-memory Manual Intake + one explicit browser-local saved draft
-        -> ten current local FastAPI operations only
+        -> eleven current local FastAPI operations only
         -> analysis paths or metadata-default project create + optional continuity
         -> display-safe list/show/delete + one explicit sensitive decision read
         -> no duplicated analysis, evidence interpretation, or backend storage path
@@ -2621,10 +2703,11 @@ Current planning and approval language uses four categories:
 - **Current stable boundary:** implemented contracts that need an explicit
   contract slice to change, including schema `3c.3`, mock-default behavior,
   optional OpenAI competitor-summary-only scope, deterministic analyzers,
-  exactly ten local method/path API operations, bounded local Manual Intake
-  candidate find, bounded candidate file import, bounded process-memory candidate
-  sorting, normalized current-run `cmp-*` / `fb-*` evidence, and no raw-input
-  retention. D1's explicit run-scoped read is the sole tenth operation;
+  exactly eleven local method/path API operations, bounded local Manual Intake
+  candidate find/import/sorting, the fixed A1 Steam News Source Candidate panel,
+  normalized current-run `cmp-*` / `fb-*` evidence, and no raw-input retention.
+  D1's explicit run-scoped read is the sole tenth operation and A1's fixed public
+  Steam News candidate fetch is the sole eleventh operation;
   `CompletedResultPanel` remains the live shortlist/triage owner, and D1 adds only
   one optional immutable snapshot-scoped private capture plus read-only historical
   inspection.
@@ -2649,8 +2732,9 @@ not permanent rejections unless explicitly labeled that way.
 
 The repository does not currently implement or approve:
 
-- live research, scraping, source connectors/adapters, crawlers, Steam support,
-  URL fetching/validation, freshness, or source scoring/ranking;
+- live research, scraping, source connectors/adapters or URL fetching beyond
+  A1's single fixed public Steam News method, crawlers, candidate-URL following/
+  validation, Steam support beyond News, freshness, or source scoring/ranking;
 - React arbitrary project editing, append-to-existing-project behavior, saved-file
   recovery, automatic analysis from saved metadata, CLI load/rerun, full project
   management, multi-run append/browse or durable general history, decision edit/
@@ -2663,7 +2747,7 @@ The repository does not currently implement or approve:
 - copied raw input or raw source snapshot retention, full local path retention/
   display, Custom input/result, general generated snapshot or full report archive/
   export snapshot retention, or server persistence beyond the narrow D1 sidecars;
-- backend/API behavior beyond the ten current local operations;
+- backend/API behavior beyond the eleven current local operations;
 - auth, Docker, deployment, queues, schedules, notifications, multi-user behavior,
   or stronger collaborative/distributed concurrency;
 - provider expansion, analyzer changes, evidence expansion, Markdown report
@@ -2740,24 +2824,24 @@ Phase 5D owns decision continuity. Returning to an earlier letter after a comple
 slice is not phase regression.
 
 Phase 5D-D1, Phase 5D-D1.3, and Phase 5D-D2 are implemented, verified,
-fast-forward merged, and pushed. The stable current API boundary remains exactly
-ten operations.
+fast-forward merged, and pushed. Phase 6A-A1 adds only the separately approved
+sole eleventh operation; the stable current API boundary is exactly eleven.
 
 Phase 5F-F1 — Current-Response Analyst Decision Brief Download MVP remains the
 latest pushed runtime implementation at
 `6194ce3399e34d6fb06b813bdc700fd4ee68aca9`.
 
 Phase 6A-A0 — External Source Acquisition Direction and Official Steam News Pilot
-Contract Planning is complete as a `docs-only / planning-only / decision-only`
-slice. Its **Conditional Go** decision selects controlled external source
-acquisition and official public Steam News only as the first future pilot
-candidate. The verified material commit
-`1ec0045a6482f692c9b7fa261dec44eded9ea8e1` was fast-forwarded and first-pushed;
-this compact pushed-status correction closes its current authority record without
-self-recording the correction SHA. Phase 6A-A1 remains proposed only, unapproved,
-and unstarted. No runtime, eleventh API operation, Steam request, connector,
-Reviews ingestion, crawler, SteamKit, schema, provider, analyzer, evidence,
-persistence, tag, or Release action is approved.
+Contract Planning is complete as the historical `docs-only / planning-only /
+decision-only` contract at verified material commit
+`1ec0045a6482f692c9b7fa261dec44eded9ea8e1`. Its **Conditional Go** selected the
+bounded public Steam News pilot. Phase 6A-A1 implements and closes only that
+experimental vertical slice as the sole eleventh operation with volatile
+non-evidence Source Candidates and metadata-only draft creation. Schema,
+provider, analyzers, accepted evidence, reports/exports, C1, Project Records, D1,
+privacy, and retention remain unchanged. A2, Reviews ingestion, crawlers,
+SteamKit, persistence expansion, additional endpoints, tags, and Releases remain
+unapproved; the next step is a product checkpoint.
 
 ### Phase 5D-D1.3 — Decision Continuity Rejected-Save Atomicity and Optional-Context Read-Back Hardening pushed status
 
@@ -3543,7 +3627,7 @@ The validation results and limitations are recorded above.
 Broader browser persistence, multiple or named drafts, autosave, draft history,
 IndexedDB, backend-owned draft persistence, Project Records draft reuse,
 cross-device sync, broader/persistent/cross-workspace sorting/search,
-connectors/crawlers, API expansion beyond D1's sole tenth read, schema, provider,
+connectors/crawlers beyond A1, API expansion beyond A1's sole eleventh operation, schema, provider,
 analyzer, accepted-evidence expansion, general history, full report snapshots,
 decision edit/resave/inheritance/comparison/replay, and broader retention remain
 unapproved. D1 adds only explicit snapshot-scoped capture and read-only historical
@@ -3577,8 +3661,9 @@ React-first if separately approved.
 
 CLI remains the headless, shared-service, automation-friendly analysis proof; it
 does not need every browser-workspace feature. FastAPI remains a local delivery
-wrapper with exactly ten operations, not a production API platform. D1's explicit
-read is the sole tenth operation; no further API expansion is implied.
+wrapper with exactly eleven operations, not a production API platform. D1's
+explicit read is the sole tenth operation and A1's fixed Steam News fetch is the
+sole eleventh; no further API expansion is implied.
 
 The retention decision is: preserve Streamlit through any separately approved
 Phase 5A and Phase 5B work, freeze feature expansion by default, and re-evaluate

@@ -656,7 +656,7 @@ def test_success_response_failure_never_rolls_back_an_exact_replay(
     assert detail["runs"][0]["decision_continuity_available"] is True
 
 
-def test_route_set_is_exactly_ten_operations(tmp_path: Path) -> None:
+def test_route_set_is_exactly_eleven_operations(tmp_path: Path) -> None:
     operations = {
         (method, route.path)
         for route in _client(tmp_path / "records").app.routes
@@ -669,6 +669,7 @@ def test_route_set_is_exactly_ten_operations(tmp_path: Path) -> None:
         ("POST", "/api/examples/{example_id}/run"),
         ("POST", "/api/custom/preview"),
         ("POST", "/api/custom/run"),
+        ("POST", "/api/source-candidates/steam-news/fetch"),
         ("GET", "/api/projects"),
         ("POST", "/api/projects"),
         ("GET", "/api/projects/{project_id}"),

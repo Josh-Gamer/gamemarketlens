@@ -2,9 +2,11 @@ import type {
   ApiEnvelope, ApiError, ApiWarning, CustomPreviewData, CustomRequestSnapshot,
   CustomRunData, ExampleRunData, ExamplesData, HealthData, ProjectCreateData,
   ProjectCreateRequest, ProjectDecisionContextData, ProjectDeleteData,
-  ProjectListData, ProjectShowData, SafeAnalysisTraceMetadata
+  ProjectListData, ProjectShowData, SafeAnalysisTraceMetadata,
+  SteamNewsCandidateFetchData
 } from "./types";
 import { isProjectDecisionContextData } from "./savedDecisionContext";
+import { isSteamNewsCandidateFetchData } from "./steamNewsSourceCandidates";
 
 const API_BASE = (import.meta.env.VITE_GMI_API_BASE ?? "").replace(/\/$/, "");
 const buildUrl = (path: string) => API_BASE ? `${API_BASE}${path}` : path;
@@ -194,6 +196,18 @@ export async function apiRequest<T>(
   }
 }
 export const getHealth = () => apiRequest<HealthData>("/api/health");
+export function fetchSteamNewsCandidates(appIds: number[], signal?: AbortSignal) {
+  return apiRequest<SteamNewsCandidateFetchData>(
+    "/api/source-candidates/steam-news/fetch",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ app_ids: appIds }),
+      signal
+    },
+    isSteamNewsCandidateFetchData
+  );
+}
 export const listExamples = () => apiRequest<ExamplesData>("/api/examples");
 export const runExample = (exampleId: string) =>
   apiRequest<ExampleRunData>(`/api/examples/${encodeURIComponent(exampleId)}/run`,

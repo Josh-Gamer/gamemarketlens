@@ -11,7 +11,23 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import Typography from "@mui/material/Typography";
 
+import { fetchSteamNewsCandidates, isAbortError } from "./api";
 import { StatusChip } from "./components/StatusChip";
+import { SteamNewsSourceCandidatePanel } from "./SteamNewsSourceCandidatePanel";
+import {
+  currentSteamNewsCompetitorLink,
+  parseSteamNewsAppIds,
+  planSteamNewsCompetitorDraft,
+  setSteamNewsReviewState,
+  type SteamNewsCompetitorLink,
+  type SteamNewsReviewState
+} from "./steamNewsSourceCandidates";
+import type {
+  ApiError,
+  ApiWarning,
+  SteamNewsCandidateFetchData,
+  SteamNewsSourceCandidate
+} from "./types";
 import candidateCardStyles from "./styles/manual-intake-candidate-cards.module.css";
 import workspaceStyles from "./styles/manual-intake-workspace.module.css";
 import alertStyles from "./styles/shared/alert.module.css";
@@ -243,6 +259,35 @@ export function ManualIntakeWorkspace({
     draftConflict
   );
   const workspaceHasCandidates = competitors.length > 0 || feedback.length > 0;
+  const [steamNewsAppIdInput, setSteamNewsAppIdInput] = useState("");
+  const [steamNewsInputError, setSteamNewsInputError] = useState("");
+  const [steamNewsLoading, setSteamNewsLoading] = useState(false);
+  const [steamNewsData, setSteamNewsData] = useState<SteamNewsCandidateFetchData | null>(null);
+  const [steamNewsWarnings, setSteamNewsWarnings] = useState<ApiWarning[]>([]);
+  const [steamNewsErrors, setSteamNewsErrors] = useState<ApiError[]>([]);
+  const [steamNewsReviewStates, setSteamNewsReviewStates] =
+    useState<Record<string, SteamNewsReviewState>>({});
+  const [steamNewsCreatedCompetitorIds, setSteamNewsCreatedCompetitorIds] =
+    useState<Record<string, string>>({});
+  const [steamNewsStatus, setSteamNewsStatus] =
+    useState("No Steam News source candidates have been fetched.");
+  const steamNewsAbortControllerRef = useRef<AbortController | null>(null);
+  const steamNewsRequestGenerationRef = useRef(0);
+  const steamNewsInputRef = useRef<HTMLInputElement>(null);
+  const steamNewsLinkedCompetitors = useMemo(() => {
+    const links: Record<string, SteamNewsCompetitorLink> = {};
+    for (const group of steamNewsData?.app_results ?? []) {
+      for (const candidate of group.candidates) {
+        const link = currentSteamNewsCompetitorLink(
+          candidate.candidate_id,
+          steamNewsCreatedCompetitorIds,
+          competitors
+        );
+        if (link) links[candidate.candidate_id] = link;
+      }
+    }
+    return links;
+  }, [competitors, steamNewsCreatedCompetitorIds, steamNewsData]);
 
   function replaceLoadedDraftAuthority(authority: ManualIntakeDraftAuthority | null): void {
     loadedDraftAuthorityRef.current = authority;
@@ -531,6 +576,9 @@ export function ManualIntakeWorkspace({
   useEffect(() => () => {
     fileImportRequestId.current += 1;
     fileImportActiveRef.current = false;
+    steamNewsRequestGenerationRef.current += 1;
+    steamNewsAbortControllerRef.current?.abort();
+    steamNewsAbortControllerRef.current = null;
   }, []);
 
   function announceFilterAction(message: string): void {
@@ -636,6 +684,161 @@ export function ManualIntakeWorkspace({
     setCompetitorImportStatus("");
     setFeedbackImportStatus("");
     setFileImportFocusTarget(null);
+  }
+
+  function clearSteamNewsSourceCandidates(
+    focusInput: boolean,
+    message = "Fetched Steam News source candidates cleared. Current competitor and feedback rows were preserved."
+  ): void {
+    steamNewsRequestGenerationRef.current += 1;
+    steamNewsAbortControllerRef.current?.abort();
+    steamNewsAbortControllerRef.current = null;
+    setSteamNewsLoading(false);
+    setSteamNewsAppIdInput("");
+    setSteamNewsInputError("");
+    setSteamNewsData(null);
+    setSteamNewsWarnings([]);
+    setSteamNewsErrors([]);
+    setSteamNewsReviewStates({});
+    setSteamNewsCreatedCompetitorIds({});
+    setSteamNewsStatus(message);
+    if (focusInput) queueMicrotask(() => steamNewsInputRef.current?.focus());
+  }
+
+  function changeSteamNewsAppIdInput(value: string): void {
+    setSteamNewsAppIdInput(value);
+    setSteamNewsInputError("");
+  }
+
+  async function requestSteamNewsCandidates(): Promise<void> {
+    if (steamNewsLoading) return;
+    const parsed = parseSteamNewsAppIds(steamNewsAppIdInput);
+    if (!parsed.success) {
+      setSteamNewsInputError(parsed.message);
+      setSteamNewsStatus("Steam News fetch was not started. Existing source candidates were preserved.");
+      queueMicrotask(() => steamNewsInputRef.current?.focus());
+      return;
+    }
+    const generation = steamNewsRequestGenerationRef.current + 1;
+    steamNewsRequestGenerationRef.current = generation;
+    const controller = new AbortController();
+    steamNewsAbortControllerRef.current = controller;
+    setSteamNewsInputError("");
+    setSteamNewsLoading(true);
+    setSteamNewsStatus(`Fetching ${parsed.appIds.length} bounded Steam News AppID request${parsed.appIds.length === 1 ? "" : "s"}.`);
+    try {
+      const envelope = await fetchSteamNewsCandidates(parsed.appIds, controller.signal);
+      if (generation !== steamNewsRequestGenerationRef.current) return;
+      setSteamNewsWarnings([...envelope.warnings]);
+      setSteamNewsErrors([...envelope.errors]);
+      if (!envelope.data) {
+        setSteamNewsStatus(
+          "Steam News fetch did not return a usable group. The previous completed source response was preserved."
+        );
+        return;
+      }
+      const reviewStates: Record<string, SteamNewsReviewState> = {};
+      for (const group of envelope.data.app_results) {
+        for (const candidate of group.candidates) {
+          reviewStates[candidate.candidate_id] = "candidate";
+        }
+      }
+      setSteamNewsData(envelope.data);
+      setSteamNewsReviewStates(reviewStates);
+      setSteamNewsCreatedCompetitorIds({});
+      setSteamNewsStatus(
+        `Fetched ${envelope.data.total_candidate_count} current-response source candidate${envelope.data.total_candidate_count === 1 ? "" : "s"}. Review is required before any metadata-only draft creation.`
+      );
+    } catch (error) {
+      if (generation !== steamNewsRequestGenerationRef.current || isAbortError(error)) return;
+      setSteamNewsErrors([{
+        category: "network_error",
+        message: "The local backend is unavailable. Start the local backend and try again.",
+        field: null
+      }]);
+      setSteamNewsStatus(
+        "Steam News fetch failed safely. The previous completed source response was preserved."
+      );
+    } finally {
+      if (generation === steamNewsRequestGenerationRef.current) {
+        steamNewsAbortControllerRef.current = null;
+        setSteamNewsLoading(false);
+      }
+    }
+  }
+
+  function cancelSteamNewsFetch(): void {
+    if (!steamNewsAbortControllerRef.current) return;
+    steamNewsRequestGenerationRef.current += 1;
+    steamNewsAbortControllerRef.current.abort();
+    steamNewsAbortControllerRef.current = null;
+    setSteamNewsLoading(false);
+    setSteamNewsStatus(
+      "Steam News fetch cancelled. The previous completed source response and mapping rows were preserved."
+    );
+    queueMicrotask(() => steamNewsInputRef.current?.focus());
+  }
+
+  function changeSteamNewsReviewState(
+    candidateId: string,
+    state: SteamNewsReviewState
+  ): void {
+    if (steamNewsLoading) return;
+    const exists = steamNewsData?.app_results.some((group) =>
+      group.candidates.some((candidate) => candidate.candidate_id === candidateId)
+    );
+    if (!exists) return;
+    setSteamNewsReviewStates((current) =>
+      setSteamNewsReviewState(current, candidateId, state)
+    );
+    setSteamNewsStatus(
+      `Source candidate review state changed to ${state}. No network request or competitor-row change occurred.`
+    );
+  }
+
+  function createSteamNewsCompetitorDraft(candidate: SteamNewsSourceCandidate): void {
+    if (steamNewsLoading || currentSteamNewsCompetitorLink(
+      candidate.candidate_id,
+      steamNewsCreatedCompetitorIds,
+      competitors
+    )) return;
+    const allocation = planManualIntakeSequenceAllocation(nextCompetitorId.current, 1);
+    if (!allocation) {
+      setSteamNewsStatus(
+        "Competitor candidate draft was not created because its safe ID limit was reached."
+      );
+      return;
+    }
+    const competitor = planSteamNewsCompetitorDraft(
+      candidate,
+      `competitor-${allocation.first}`
+    );
+    nextCompetitorId.current = allocation.last;
+    setCandidatesCollapsed([competitor.id], false);
+    setCompetitors((current) => [...current, competitor]);
+    setSteamNewsCreatedCompetitorIds((current) => ({
+      ...current,
+      [candidate.candidate_id]: competitor.id
+    }));
+    setSteamNewsStatus(
+      `Created competitor candidate ${competitors.length + 1} with source metadata only. Five evidence-bearing facts remain blank and require analyst completion.`
+    );
+    setFileImportFocusTarget({
+      kind: "candidate",
+      family: "competitor",
+      id: competitor.id
+    });
+  }
+
+  async function copySteamNewsSourceUrl(candidate: SteamNewsSourceCandidate): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(candidate.source_url);
+      setSteamNewsStatus("Source URL copied. Candidate review and mapping state were unchanged.");
+    } catch {
+      setSteamNewsStatus(
+        "Source URL could not be copied. Candidate review and mapping state were unchanged."
+      );
+    }
   }
 
   function selectImportFile(
@@ -1546,6 +1749,10 @@ export function ManualIntakeWorkspace({
       setDraftStatusMessage("Saved draft unavailable. Current memory is preserved.");
       return;
     }
+    clearSteamNewsSourceCandidates(
+      false,
+      "Successful browser draft restore cleared current-response Steam News source candidates."
+    );
     setCandidateCollections({
       competitors: latest.draft.competitors,
       feedback: latest.draft.feedback
@@ -1786,6 +1993,10 @@ export function ManualIntakeWorkspace({
   }
   function resetWorkspace(): void {
     invalidateFileImports();
+    clearSteamNewsSourceCandidates(
+      false,
+      "Manual Intake Reset cleared current-response Steam News source candidates."
+    );
     markPersistedWorkspaceDirty();
     setCandidateCollections({ competitors: [], feedback: [] });
     setCollapsedCandidateIds(new Set<string>());
@@ -1933,13 +2144,32 @@ export function ManualIntakeWorkspace({
           <li>Draft actions make zero backend requests and do not retain filesystem paths or generated reports.</li>
           <li>
             Only an explicit bounded Manual Intake Import action reads a selected local candidate file.
-            Custom Analysis still does not read selected files; neither surface fetches or validates URLs,
-            scores, ranks, or automatically approves candidates.
+            Custom Analysis still does not read selected files or fetch URLs. The Steam News panel calls
+            one fixed public API method but never follows candidate URLs, scores, ranks, or approves candidates.
           </li>
           <li>Reset and handoff never save; refresh or browser close discards unsaved current-memory changes.</li>
         </ul>
       </CardContent>
     </Card>
+    <SteamNewsSourceCandidatePanel
+      appIdInput={steamNewsAppIdInput}
+      data={steamNewsData}
+      errors={steamNewsErrors}
+      inputError={steamNewsInputError}
+      inputRef={steamNewsInputRef}
+      linkedCompetitors={steamNewsLinkedCompetitors}
+      loading={steamNewsLoading}
+      onCancel={cancelSteamNewsFetch}
+      onClear={() => clearSteamNewsSourceCandidates(true)}
+      onCopySourceUrl={copySteamNewsSourceUrl}
+      onCreateCompetitor={createSteamNewsCompetitorDraft}
+      onFetch={requestSteamNewsCandidates}
+      onInputChange={changeSteamNewsAppIdInput}
+      onReviewState={changeSteamNewsReviewState}
+      reviewStates={steamNewsReviewStates}
+      statusMessage={steamNewsStatus}
+      warnings={steamNewsWarnings}
+    />
     <Card
       aria-labelledby="manual-intake-draft-heading"
       className={[cardStyles.panel, workspaceStyles.panel, workspaceStyles.draftPanel].join(" ")}

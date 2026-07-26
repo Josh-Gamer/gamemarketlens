@@ -96,12 +96,13 @@ language:
 - **Current stable boundary** means an implemented default or contract that
   requires an explicit contract slice to change. Current examples include
   public schema `3c.3`, deterministic mock default, optional OpenAI limited to
-  competitor-summary generation, deterministic analyzers, exactly ten local
+  competitor-summary generation, deterministic analyzers, exactly eleven local
   method/path API operations, bounded local Manual Intake candidate find,
   bounded candidate file import, bounded process-memory candidate sorting,
   accepted evidence limited to normalized current-run `cmp-*` / `fb-*`, and no
-  raw-input retention. D1's explicit run-scoped decision-context read is the
-  sole tenth operation; `CompletedResultPanel` remains authoritative for the
+  raw-input retention. D1's explicit run-scoped decision-context read remains the
+  sole tenth operation; A1's explicit bounded Steam News candidate fetch is the
+  sole eleventh operation; `CompletedResultPanel` remains authoritative for the
   live current-response shortlist and decision triage and can explicitly produce
   one deterministic, disclosure-gated, current-response-only
   `decision_brief_v1` Markdown download from that state with zero request or
@@ -136,8 +137,13 @@ The durable runtime baseline is:
 - bounded, manually supplied competitor CSV and player-feedback TXT/CSV;
 - checked-in Hades and Trails example packs;
 - thin Streamlit and CLI delivery layers over shared services;
-- a local-only FastAPI wrapper with exactly ten current method/path operations;
-  D1's explicit run-scoped decision-context read is the sole tenth operation;
+- a local-only FastAPI wrapper with exactly eleven current method/path operations;
+  D1's explicit run-scoped decision-context read is the sole tenth operation and
+  A1's bounded Steam News candidate fetch is the sole eleventh operation;
+- one explicit, fixed, public `ISteamNews/GetNewsForApp/v2/` source request for
+  1–5 user-supplied AppIDs, with fixed count/maxlength, fail-closed validation,
+  bounded concurrency/time/bytes, no redirects/retries/auth/pagination, and
+  process-memory-only non-evidence Source Candidates;
 - a local React + TypeScript Examples, Custom Analysis, Manual Intake, and
   Project Records workspace with a shared MUI theme/primitives foundation,
   including an ephemeral manual mapping workbench with bounded atomic competitor
@@ -178,7 +184,8 @@ The durable runtime baseline is:
 Unless a future slice explicitly approves them, the following remain outside
 the current product boundary:
 
-- source connectors, crawlers, scraping, URL fetching/validation, freshness,
+- source connectors or URL fetching beyond A1's single fixed public Steam News
+  method, crawlers, scraping, candidate-URL following/validation, freshness,
   source scoring/ranking, or live research;
 - arbitrary React project creation or editing, project rename/edit workflows,
   append-to-existing-project behavior, multi-run durable history or browsing,
@@ -194,7 +201,7 @@ the current product boundary:
 - copied raw input or raw source snapshot retention, Custom input/result,
   general generated snapshot or full report archive/export snapshot retention,
   or full local path retention/display;
-- backend/API expansion beyond the current ten operations, generated clients,
+- backend/API expansion beyond the current eleven operations, generated clients,
   auth, Docker, deployment, background jobs, multi-user features, or stronger
   collaborative/distributed concurrency;
 - provider expansion, analyzer changes, accepted-evidence expansion, Markdown

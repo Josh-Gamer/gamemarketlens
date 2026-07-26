@@ -28,6 +28,40 @@ export interface HealthData {
   capabilities: string[];
 }
 
+export interface SteamNewsSourceCandidate {
+  candidate_id: string;
+  source_contract: "steam_news_candidate_v1";
+  source_family: "official_steam_news";
+  collection_method: "official_public_api";
+  app_id: number;
+  news_gid: string;
+  title: string;
+  source_url: string;
+  is_external_url: boolean;
+  feed_label: string;
+  feed_name: string;
+  published_at_unix: number;
+  published_at_utc: string;
+  fetched_at_utc: string;
+  source_excerpt: string;
+  tags: string[];
+}
+
+export interface SteamNewsAppResult {
+  app_id: number;
+  candidate_count: number;
+  candidates: SteamNewsSourceCandidate[];
+}
+
+export interface SteamNewsCandidateFetchData {
+  operation: "steam_news_candidate_fetch";
+  source_contract: "steam_news_candidate_v1";
+  requested_app_ids: number[];
+  fetched_at_utc: string;
+  app_results: SteamNewsAppResult[];
+  total_candidate_count: number;
+}
+
 export interface ExampleSummary {
   id: string;
   label: string;

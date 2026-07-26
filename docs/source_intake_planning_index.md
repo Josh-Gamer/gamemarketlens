@@ -4,12 +4,13 @@
 
 - [Phase 6A-A0 — External Source Acquisition Direction and Official Steam News
   Pilot Contract Planning](external_source_acquisition_steam_news_pilot_planning.md)
-  is the current `docs-only / planning-only / decision-only` source-intake
-  decision. It selects controlled external source acquisition and official
-  public Steam News as the first future pilot candidate.
-- Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP remains proposed
-  only, unapproved, and unstarted. No connector, Steam API runtime, network
-  behavior, eleventh API operation, or evidence-contract change exists.
+  is the completed `docs-only / planning-only / decision-only` source-intake
+  decision that selected the pilot contract.
+- Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP is the completed
+  experimental implementation of that contract: one fixed public method, the
+  sole eleventh API operation, process-memory-only non-evidence Source Candidates,
+  and metadata-only competitor Candidate draft creation. A2 and every expansion
+  beyond this fixed slice remain unapproved.
 - Phase 4B-D1 docs-only consolidation.
 - Phase 4B-D3 reaffirms this file as the preferred compact source-intake entry
   point for reviewer docs and future Project Sources use.
@@ -47,10 +48,10 @@
   behavior or approve source candidates as runtime data.
 - This file is a compact ChatGPT Project Sources entry point for
   source-intake and source-family feasibility planning.
-- It does not add runtime source collection, connectors, crawlers, URL
-  fetching, URL validation, source freshness tracking, source scoring,
-  diagnostics, report changes, JSON/schema changes, backend/API behavior,
-  deployment, or tags.
+- Outside the completed A1 fixed Steam News method and eleventh operation, this
+  index does not add source collection, connectors, crawlers, candidate-URL
+  following/validation, freshness, scoring, diagnostics, report/schema changes,
+  broader backend/API behavior, deployment, or tags.
 - Detailed source-family docs remain authoritative for deep review,
   source-specific implementation prompts, and future approval gates.
 
@@ -63,9 +64,10 @@
 - Add the relevant detailed source-family doc only when the next slice needs
   deep source-specific context.
 - Do not upload the entire `docs/` folder by default.
-- After Phase 4C-B0, treat Source Intake / Evidence Review Layer as the selected
-  next productization planning track. This is still planning only; runtime
-  connector implementation remains unapproved.
+- Phase 6A-A1 is the sole implemented runtime exception to the earlier
+  planning-only source-intake baseline. Use its A0 contract for exact source,
+  lifecycle, safety, and product-checkpoint boundaries; do not infer approval for
+  another connector or endpoint.
 - After Phase 4C-B1, use
   `docs/source_candidate_lifecycle_evidence_review_planning.md` for the
   candidate-to-evidence review boundary before opening deeper source-family docs.
@@ -106,13 +108,15 @@
   display-safe metadata, reference-only inputs, no copied raw inputs, no
   generated snapshots, and no load/rerun behavior.
 - React Manual Intake provides bounded ephemeral review/mapping, atomic batch
-  entry, process-memory find, exactly one explicit browser-local draft, and A7
-  competitor CSV / feedback TXT/CSV import into unapproved Candidate rows.
-- The local FastAPI wrapper remains exactly ten operations; D1's explicit
-  run-scoped decision-context read is the sole tenth operation.
-- No live research, scraping, connectors, crawlers, URL fetching/validation,
-  source freshness tracking, source scoring, additional backend/API behavior,
-  deployment, or schema change exists in the current runtime.
+  entry, process-memory find, exactly one explicit browser-local draft, A7
+  competitor CSV / feedback TXT/CSV import, and the A1 volatile official Steam
+  News Source Candidate panel.
+- The local FastAPI wrapper has exactly eleven operations: D1's explicit
+  run-scoped decision-context read is the sole tenth operation and A1's fixed
+  Steam News candidate fetch is the sole eleventh operation.
+- No general live research, scraping, crawler, additional connector or endpoint,
+  candidate-URL following/validation, freshness tracking, scoring, deployment,
+  or schema change exists in the current runtime.
 
 ## Source candidate / accepted evidence boundary
 
@@ -177,14 +181,13 @@ configs, validators, source scoring systems, connectors, crawlers, or blanket
 implementation approval. The A7 file-import plan is current contract authority
 for its separately approved, bounded implementation only.
 
-## Current A0 direction and historical pre-approval path
+## Current A1 implementation and historical pre-approval path
 
-- [Phase 6A-A0](external_source_acquisition_steam_news_pilot_planning.md) is the
-  current docs-only decision: **Conditional Go** for controlled external source
-  acquisition, with official public Steam News selected as the first future
-  pilot candidate.
-- Phase 6A-A1 remains proposed only, unapproved, and unstarted. A0 adds no Steam
-  request, connector, network behavior, or eleventh API operation.
+- [Phase 6A-A0](external_source_acquisition_steam_news_pilot_planning.md) records
+  the completed **Conditional Go** planning decision and A1 contract.
+- Phase 6A-A1 implements only that bounded contract: an explicit fixed public
+  Steam News request, one eleventh operation, safe volatile Source Candidates,
+  and metadata-only unapproved competitor Candidate draft creation.
 - `docs/source_connector_preapproval_steam_store.md` remains historical authority
   for the Phase 4C-A0 public Steam/store-page pre-approval. Phase 4C-A2 paused
   that path at pre-approval; Store HTML and undocumented endpoints are not the
@@ -192,9 +195,9 @@ for its separately approved, bounded implementation only.
 - Steam Reviews require separate UGC-specific planning. A generic crawler is
   rejected for the first pilot; SteamKit, partner APIs, SteamDB, and automatic
   competitor discovery remain deferred or out of scope as recorded in A0.
-- Runtime impact: no runtime source collection, connectors, URL fetching,
-  validation, freshness, scoring, report/schema changes, provider/analyzer/
-  evidence changes, persistence expansion, deployment, or tag/Release action.
+- Runtime impact is limited to A1. There is no report/schema, provider/analyzer,
+  accepted-evidence, C1, Project Records, D1, persistence, deployment, tag, or
+  Release change. The next step is a product checkpoint, not automatic A2 work.
 
 ## Source-family decision summary
 
@@ -402,8 +405,8 @@ Demo/reviewer polish:
   and documentation impact.
 - When the next slice needs deep source-specific context, upload the relevant
   detailed doc in addition to this index.
-- Do not expand Steam/store or source-intake planning further unless the user
-  explicitly approves a new bounded planning slice.
+- Do not expand Steam/store or source intake beyond A1 unless the user explicitly
+  approves a new bounded slice after the product checkpoint.
 
 ## Explicit non-goals
 

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { getHealth, listExamples, runExample } from "./api";
+import { fetchSteamNewsCandidates, getHealth, listExamples, runExample } from "./api";
 import type { ApiEnvelope, ExamplesData, HealthData } from "./types";
 
 function jsonResponse(payload: unknown, status = 200): Response {
@@ -20,6 +20,46 @@ describe("api client", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(envelope)));
 
     await expect(listExamples()).resolves.toEqual(envelope);
+  });
+
+  it("posts exact Steam AppIDs and rejects widened source-candidate data", async () => {
+    const sourceData = {
+      operation: "steam_news_candidate_fetch",
+      source_contract: "steam_news_candidate_v1",
+      requested_app_ids: [440],
+      fetched_at_utc: "2026-07-26T18:00:00Z",
+      app_results: [{ app_id: 440, candidate_count: 0, candidates: [] }],
+      total_candidate_count: 0
+    };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ data: sourceData, warnings: [], errors: [] }))
+      .mockResolvedValueOnce(jsonResponse({
+        data: { ...sourceData, hidden: "not allowed" },
+        warnings: [],
+        errors: []
+      }));
+    vi.stubGlobal("fetch", fetchMock);
+    const controller = new AbortController();
+
+    await expect(fetchSteamNewsCandidates([440], controller.signal)).resolves.toEqual({
+      data: sourceData,
+      warnings: [],
+      errors: []
+    });
+    const [path, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(path).toBe("/api/source-candidates/steam-news/fetch");
+    expect(init.method).toBe("POST");
+    expect(init.body).toBe(JSON.stringify({ app_ids: [440] }));
+    expect(init.signal).toBe(controller.signal);
+    await expect(fetchSteamNewsCandidates([440])).resolves.toEqual({
+      data: null,
+      warnings: [],
+      errors: [{
+        category: "invalid_backend_response",
+        message: "The local backend returned an unreadable response.",
+        field: null
+      }]
+    });
   });
 
   it("returns safe health errors when the backend is unavailable", async () => {

@@ -40,7 +40,7 @@ returns inspectable Markdown and JSON through thin delivery layers over shared
 Python services. Streamlit is the stable credential-free demo and reference
 analysis surface; the four-mode React workspace is the broader current analyst
 workspace and the primary product-evolution surface. CLI remains the
-headless shared-service proof. FastAPI remains a local ten-operation delivery
+headless shared-service proof. FastAPI remains a local eleven-operation delivery
 wrapper. The implementation stays a modular monolith rather than introducing
 separate analysis logic or evidence semantics.
 
@@ -63,6 +63,14 @@ are recorded in `PROJECT_HANDOFF.md`. A8 adds only independent bounded
 process-memory sorting; the backend, API, Project Records reuse, schema, provider,
 analyzer, evidence, report/export, storage, privacy, and retention boundaries
 remain unchanged.
+
+Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP is now the
+implemented experimental source-acquisition slice. It adds one explicit fixed
+public Steam News fetch into process-memory-only Source Candidates and a
+metadata-only competitor Candidate draft action. It does not expand accepted
+evidence, reports/exports, providers, analyzers, C1, Project Records, D1, or
+retention. A2, Steam Reviews, crawlers, SteamKit, additional endpoints, and
+persistence expansion remain unapproved; the next step is a product checkpoint.
 
 ## Current capabilities
 
@@ -105,7 +113,7 @@ CLI project load/rerun is not implemented. Saved metadata never becomes
 accepted evidence or automatic analysis input.
 
 **Local FastAPI** is a delivery wrapper, not a separate backend analysis
-platform. It exposes exactly ten current backend operations:
+platform. It exposes exactly eleven current backend operations:
 
 ```text
 GET /api/health
@@ -113,6 +121,7 @@ GET /api/examples
 POST /api/examples/{example_id}/run
 POST /api/custom/preview
 POST /api/custom/run
+POST /api/source-candidates/steam-news/fetch
 POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}
@@ -122,7 +131,12 @@ DELETE /api/projects/{project_id}
 
 The wrapper reuses the example registry, custom preview/ingestion helpers,
 shared analysis service, and `ProjectPersistenceService`. Responses use the
-existing safe `data` / `warnings` / `errors` envelope. Project operations are
+existing safe `data` / `warnings` / `errors` envelope. The Steam News operation
+accepts 1–5 known AppIDs, calls only the fixed public
+`ISteamNews/GetNewsForApp/v2/` method with bounded time/concurrency/bytes and
+fixed query limits, validates each AppID response fail-closed, and returns only
+volatile non-evidence Source Candidates with `Cache-Control: no-store`. Project
+operations are
 disabled unless the backend starts with an explicit `GMI_PROJECT_STORAGE_ROOT`;
 the browser neither selects nor receives that root. The decision-context read is
 explicit, run-scoped, read-only, and returned with `Cache-Control: no-store`.
@@ -154,6 +168,9 @@ current React workspace supports:
   guidance, accessible card-density controls, ID-keyed selected review actions,
   and one optional same-origin browser draft with explicit Save, Restore, Replace,
   and Clear;
+- an explicit Steam News Source Candidate panel for 1–5 known AppIDs, with
+  plain-text review, Candidate/Deferred/Excluded states, explicit source-link
+  opening/copying, and metadata-only competitor Candidate draft creation;
 - independent competitor and feedback display sorting by Original order, Review
   state, Mapping readiness, or Primary label A–Z, with original card numbers and
   generated File order unchanged;
@@ -282,7 +299,9 @@ exception is an explicit, bounded, Manual Intake-only local candidate import
 action used to create non-evidence Candidate rows. Custom Analysis continues not
 to read File contents. Selection alone does not read; the explicit Import action
 uses `File.arrayBuffer()` locally, appends atomically, and makes zero backend
-requests. Manual Intake does not fetch URLs. Draft actions remain network-free.
+requests. Manual Intake does not fetch arbitrary URLs; its sole external fetch
+is the explicit A1 fixed public Steam News API operation. Source URLs are never
+followed automatically. Draft actions remain network-free.
 Its one shared presentation filter shows All, Candidate, Approved
 for mapping, Approved with blockers, Deferred, or Excluded rows across both
 candidate types with combined counts. Approved with blockers is derived only from
@@ -699,11 +718,11 @@ revenue forecasting, launch guidance, or guaranteed recommendations.
 
 The current product does not include:
 
-- live research, scraping, crawlers, source connectors, URL fetching or validation, freshness, or source scoring/ranking;
+- live research, scraping, crawlers, source connectors or URL fetching beyond A1's single fixed public Steam News method, candidate-URL following/validation, freshness, or source scoring/ranking;
 - multiple or named Manual Intake drafts, autosave, automatic restore, draft history/migration/export, durable candidate registry, automatic mapping approval, arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, or full generated report snapshot retention;
 - decision edit/resave/history, cross-run matching or inheritance, comparison, replay, historical or multi-record analyst decision export, or a general run-history interface;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
-- backend/API behavior beyond the ten current backend operations;
+- backend/API behavior beyond the eleven current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;
 - provider expansion, analyzer changes, accepted-evidence expansion, report or public JSON changes, or a schema change.
 
@@ -717,7 +736,7 @@ The current product does not include:
 
 Roadmap work remains capability-focused and separately approved: more usable
 local workflows, clearer import and review UX, and bounded continuity features
-may precede higher-risk source connectors, broader backend/API behavior,
+may precede higher-risk source connectors beyond the A1 pilot, broader backend/API behavior,
 retention, deployment, or production infrastructure. Planning documents capture
 decision boundaries and future questions; they are not current runtime
 capability, implemented behavior, or blanket approval.

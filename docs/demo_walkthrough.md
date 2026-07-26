@@ -7,7 +7,7 @@ understand the current product. The goal is to demonstrate a bounded,
 evidence-backed game-market workflow, not to recount implementation phases.
 
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
-exactly ten backend operations, and the four-mode React Examples, Custom
+exactly eleven backend operations, and the four-mode React Examples, Custom
 Analysis, Manual Intake, and Project Records workspace. Project Records requires
 a backend-configured explicit root; list/show remain display-safe and sensitive
 D1 context is fetched only after an explicit run-scoped Open action. The browser
@@ -46,42 +46,55 @@ frontend slices preserve Streamlit and existing backend/workflow contracts. This
 division does not require automatic feature parity or approve a full redesign or
 any adjacent runtime behavior.
 
+Phase 6A-A1 adds the experimental provenance-assistance beat: an analyst enters
+1–5 known AppIDs, explicitly fetches at most five current official Steam News
+Source Candidates per AppID, reviews plain text and provenance, and may create an
+unapproved competitor Candidate carrying metadata only. The panel does not follow
+candidate URLs, treat content as evidence, persist results, or change analysis.
+The demo should close this beat with a product checkpoint: did it reduce real
+provenance-gathering work enough to justify any separately approved next slice?
+
 ## 5-8 minute core path
 
 Use this seven-beat path. The target timings total 7 minutes 15 seconds and leave
 room for one short transition without turning the review into a control audit.
 
-1. **Bounded intake — 0:45.** In Manual Intake, create one small synthetic
-   competitor candidate and one synthetic feedback candidate. State that these
-   rows are planning inputs, not accepted evidence.
-2. **Explicit mapping — 1:00.** Approve one row from each family for mapping,
-   expose one exact missing-field blocker, correct it, and hand the approved rows
-   to Custom Analysis as fresh in-memory Files. Approval permits mapping only.
+1. **Bounded source assistance — 1:00.** In Manual Intake, enter one known AppID
+   and explicitly fetch official Steam News Source Candidates. Review the fixed
+   provenance, plain-text excerpt, published/fetched times, and tags. Copy or open
+   one source only through its explicit action, set one item to Deferred or
+   Excluded, and create one metadata-only unapproved competitor Candidate from
+   another. State that fetched content is volatile planning material, not evidence.
+2. **Complete intake and mapping — 1:00.** Supply the competitor facts manually,
+   add one synthetic feedback Candidate, approve one row from each family for
+   mapping, expose and correct one missing-field blocker, then hand the approved
+   rows to Custom Analysis as fresh in-memory Files. Approval permits mapping only.
 3. **Backend authority — 1:00.** Confirm Custom Analysis is the active workflow,
    complete a fresh Preview, then run the deterministic mock. Only backend
-   ingestion and normalization create the current `cmp-*` / `fb-*` evidence.
-4. **Structured Review — 1:15.** Keep **Review** active, identify the result tabs
+   ingestion and normalization create current `cmp-*` / `fb-*` evidence.
+4. **Structured Review — 1:00.** Keep **Review** active, identify the result tabs
    and decision-relevant sections, then open and close one exact normalized
    evidence inspector with keyboard focus returning to its trigger.
 5. **Analyst triage — 1:15.** Shortlist one opportunity, one risk, and one
    recommendation candidate; apply mixed dispositions and one bounded synthetic
-   note. Use **Review source item**, then the matching **Back to shortlist
-   decision** action. Confirm the triage, URL, and history remain unchanged.
+   note. Use **Review source item**, then **Back to shortlist decision**. Confirm
+   the triage, URL, and history remain unchanged.
 6. **Opt-in continuity — 1:00.** Explain that save is metadata-only by default.
    Explicitly include current decision context, read the plaintext/no-encryption,
    sensitive-contents, no-TTL, backup/sync, no-secure-erase, and raw-file/full-
    report exclusions, then save and open Project Records.
-7. **Historical close — 1:00.** Choose **Open saved decision**, inspect one saved
-   decision and one referenced normalized evidence record, and close on the
-   read-only, no-rerun, no-freshness, no-raw-upload, and no-full-report boundary.
-   Finish with the 60-second positioning: React is the primary analyst surface,
-   Streamlit is the stable reference, mock is the credential-free default, and
-   this is bounded supplied-input analysis rather than live research.
+7. **Historical and product-checkpoint close — 1:00.** Choose **Open saved
+   decision**, inspect one decision and referenced evidence record, and close on
+   the read-only/no-rerun/no-raw-upload/no-full-report boundary. Then ask whether
+   the Steam News beat measurably reduced provenance-gathering steps. A2, Reviews,
+   crawlers, SteamKit, additional endpoints, and persistence remain unapproved.
 
-Keep the narration practical. The core proof is the movement from explicit human
-review to backend-owned evidence, authoritative live triage, opt-in immutable
-continuity, and explicit read-only historical inspection. Do not read every
-result section, test case, or milestone aloud.
+Keep the narration practical. The proof is the movement from bounded source
+assistance through explicit human mapping to backend-owned evidence,
+authoritative live triage, opt-in immutable continuity, and explicit read-only
+historical inspection. The Steam News panel earns follow-on work only if it saves
+real analyst effort; an HTTP 200 or attractive panel is not product success. Do
+not read every result section, test case, or milestone aloud.
 
 ### Optional Short Example proof
 
@@ -150,7 +163,7 @@ Start the local-only FastAPI delivery wrapper:
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-The ten current backend operations are:
+The eleven current backend operations are:
 
 ```text
 GET /api/health
@@ -158,6 +171,7 @@ GET /api/examples
 POST /api/examples/{example_id}/run
 POST /api/custom/preview
 POST /api/custom/run
+POST /api/source-candidates/steam-news/fetch
 POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}

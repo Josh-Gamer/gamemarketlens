@@ -2,8 +2,9 @@
 
 ## One-line pitch
 
-An offline-default game-market analyst workflow that pairs explicit human review
-of bounded competitor and player-feedback candidates with cited analysis,
+An offline-default game-market analyst workflow that pairs one bounded official
+Steam News provenance-assistance pilot and explicit human review of competitor and
+player-feedback candidates with cited analysis,
 explicit browser-local draft recovery, display-safe completed-run continuity, and
 a disclosure-gated current-response decision handoff—without treating mapping
 state as evidence or retaining generated outputs.
@@ -12,8 +13,11 @@ state as evidence or retaining generated outputs.
 
 Game Market Intelligence Agent turns a small, supplied set of competitor and
 player-feedback inputs into a decision-ready, inspectable brief. In React—the
-primary product surface—an analyst explicitly reviews and maps planning
-candidates before fresh files reach the backend. Only backend normalization
+primary product surface—an analyst may explicitly fetch a bounded set of official
+Steam News Source Candidates for known AppIDs, then reviews and maps planning
+candidates before fresh files reach the backend. The source results are volatile,
+plain-text, non-evidence material; creating a competitor Candidate copies only
+provenance metadata, never news content or an approval. Only backend normalization
 creates stable `cmp-*` / `fb-*` evidence; the Structured Review keeps findings
 and recommendation candidates cited; the analyst owns the live shortlist, mixed
 dispositions, and notes. After an explicit disclosure, the analyst can download
@@ -30,8 +34,9 @@ The deterministic mock is the credential-free default. Optional OpenAI is
 limited to competitor-summary generation, while the remaining analyzers stay
 deterministic. React drives product evolution, Streamlit remains the stable
 reference surface, and thin local delivery layers reuse one typed application
-core. This is evidence-backed analysis over bounded supplied inputs—not live
-research, crawling, or representative market measurement.
+core. This is evidence-backed analysis over bounded supplied inputs plus one
+fixed experimental provenance-assistance method—not general live research,
+crawling, or representative market measurement.
 
 ## What the project demonstrates
 
@@ -67,8 +72,9 @@ research, crawling, or representative market measurement.
   File contents; the sole exception is an explicit bounded Manual Intake-only
   local import that creates non-evidence Candidate rows. Custom continues not to
   read File contents;
-- the ninth operation retains strict, idempotent project capture, while the sole
-  tenth operation adds explicit run-scoped historical decision reads; optional
+- the ninth operation retains strict, idempotent project capture, the sole tenth
+  operation adds explicit run-scoped historical decision reads, and the sole
+  eleventh operation adds the bounded fixed Steam News candidate fetch; optional
   continuity capture publishes one atomic four-object bundle with no visible
   partial record;
 - optional OpenAI is narrow, typed, structured, and competitor-summary only;
@@ -79,10 +85,12 @@ research, crawling, or representative market measurement.
 
 ## Key product and architecture trade-offs
 
-**Bounded inputs over live collection.** Manual inputs keep the workflow
-reproducible and evidence mapping explicit. Source connectors, URL fetching,
-freshness, and scoring add compliance, retention, mapping, and test risk and
-therefore require separate approval.
+**Bounded provenance assistance over general live collection.** Manual inputs
+keep evidence mapping explicit. The A1 experiment permits one fixed public Steam
+News method only to reduce known-AppID provenance gathering; its candidates stay
+volatile and non-evidence. Additional connectors, candidate-URL following,
+freshness, scoring, and persistence still require separate approval and a product
+value checkpoint.
 
 **Plain orchestration over a large agent stack.** The current pipeline is short
 and typed. LangChain, LangGraph, LlamaIndex, vector storage, and general RAG

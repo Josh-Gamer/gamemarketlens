@@ -14,8 +14,10 @@ report, and export boundaries:
 
 The runtime accepts the checked-in Hades and Trails example packs or bounded,
 manually supplied title/context, competitor CSV, and player-feedback TXT/CSV.
-It remains offline-default and performs no live research, scraping, connector
-execution, URL fetching, freshness checks, or source scoring.
+It remains offline-default for analysis and performs no live research, scraping,
+crawling, freshness checks, or source scoring. A1 adds one explicit fixed public
+Steam News candidate fetch; its results remain process-memory non-evidence and
+never enter analysis automatically.
 
 All completed analysis paths normalize accepted records into stable `cmp-*`
 and `fb-*` evidence, derive the competitor matrix, invoke the narrow
@@ -42,7 +44,7 @@ Saved metadata is not accepted evidence or analysis input.
 
 ### Local FastAPI delivery wrapper
 
-The wrapper exposes exactly ten current backend operations:
+The wrapper exposes exactly eleven current backend operations:
 
 ```text
 GET /api/health
@@ -50,6 +52,7 @@ GET /api/examples
 POST /api/examples/{example_id}/run
 POST /api/custom/preview
 POST /api/custom/run
+POST /api/source-candidates/steam-news/fetch
 POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}
@@ -59,7 +62,13 @@ DELETE /api/projects/{project_id}
 
 It reuses the example registry, custom preview/ingestion helpers, shared
 analysis service, and `ProjectPersistenceService`. The fixed safe envelope
-separates `data`, `warnings`, and `errors`. The five project operations require
+separates `data`, `warnings`, and `errors`. The source operation accepts only
+1–5 unique AppIDs and owns one fixed keyless
+`ISteamNews/GetNewsForApp/v2/` request per AppID with fixed query parameters,
+redirects/retries/auth/pagination disabled, bounded concurrency/time/bytes, and
+strict response validation. It discards raw bodies and unapproved upstream
+fields, returns process-memory-only Source Candidates, and sets
+`Cache-Control: no-store`. The five project operations require
 an explicit backend startup `GMI_PROJECT_STORAGE_ROOT`; blank or unset produces
 a safe `persistence_root` error without revealing a path.
 
@@ -79,12 +88,21 @@ the explicit read returns one complete validated historical context with
 ### React workspace
 
 The four-mode React Examples, Custom Analysis, Manual Intake, and Project
-Records workspace consumes the same ten operations. React generally does not
+Records workspace consumes the same eleven operations. React generally does not
 read externally selected File contents. The sole exception is an explicit,
 bounded, Manual Intake-only local candidate import action used to create
 non-evidence Candidate rows. Custom Analysis continues not to read File contents;
 it retains fresh multipart uploads and current successful preview gating, while
 the backend remains ingestion and analysis authority.
+
+Manual Intake also owns the volatile A1 Steam News panel. An explicit fetch
+replaces only source results after a successful/partial/empty response; invalid,
+failed, cancelled, stale, or all-failed attempts preserve the prior source view.
+Review state is Candidate, Deferred, or Excluded. Source content renders as plain
+text, source URLs open or copy only through explicit actions, and Create
+competitor Candidate copies only fixed provenance metadata into an unapproved
+row. Source Candidates are excluded from the C1 draft and every analysis,
+report/export, Project Records, D1, brief, and persistence path.
 
 Phase 5A-A1 adds the React presentation foundation without creating another
 application path. `AppThemeProvider` supplies a checked-in MUI v9 theme with
@@ -152,7 +170,7 @@ no request, application persistence, report/schema field, or historical/D1
 export. Raw Markdown/JSON tabs and downloads remain unchanged. The structured
 Review does not reproduce the report's competitor matrix; the complete matrix
 and report limitation wording remain in raw Markdown. Streamlit and CLI result
-presentation are unchanged. The local FastAPI wrapper exposes exactly ten
+presentation are unchanged. The local FastAPI wrapper exposes exactly eleven
 operations; the D1 read is Project Records-only and current-response downloads
 still do not add full Markdown/JSON snapshot retention.
 
@@ -342,7 +360,7 @@ approval. Historical chronology is maintained in
 [the milestone history](history/milestone_history.md). Backend/API and React
 planning remain useful for deferred operation families, project records,
 retention, deployment, and production questions, but the current architecture
-ends at the ten local backend operations and the shipped delivery surfaces.
+ends at the eleven local backend operations and the shipped delivery surfaces.
 
 ## Current runtime flow
 
@@ -375,12 +393,13 @@ flowchart TD
         CLCUSTOM -->|"--save-project + explicit root"| CLREC
     end
 
-    subgraph HTTP["Local-only FastAPI delivery wrapper: ten current backend operations"]
+    subgraph HTTP["Local-only FastAPI delivery wrapper: eleven current backend operations"]
         HEALTH["GET /api/health"]
         CATALOG["GET /api/examples"]
         EXRUN["POST /api/examples/{example_id}/run"]
         CUPRE["POST /api/custom/preview"]
         CURHTTP["POST /api/custom/run"]
+        SCFETCH["POST /api/source-candidates/steam-news/fetch"]
         PCREATE["POST /api/projects"]
         PLIST["GET /api/projects"]
         PSHOW["GET /api/projects/{project_id}"]
@@ -395,6 +414,7 @@ flowchart TD
         REACT["React workspace"]
         RXEX["Examples catalogue and selection"]
         RXMANUAL["Ephemeral Manual Intake batch/import/candidates/review states"]
+        RXNEWS["Volatile Steam News Source Candidates"]
         RXMAP["Approved-only deterministic CSV Files"]
         RXFILES["Custom title/context + File references"]
         RXGATE["Current successful preview gating"]
@@ -410,6 +430,10 @@ flowchart TD
         REACT --> RXEX
         RXEX --> EXRUN
         REACT --> RXMANUAL
+        RXMANUAL --> RXNEWS
+        RXNEWS -->|"explicit bounded fetch"| SCFETCH
+        SCFETCH -->|"validated non-evidence candidates"| RXNEWS
+        RXNEWS -->|"metadata-only draft"| RXMANUAL
         RXMANUAL -->|"explicit human approval"| RXMAP
         RXMAP -->|"typed handoff; no automatic preview"| RXFILES
         REACT --> RXFILES
@@ -491,8 +515,8 @@ flowchart TD
 
 The diagram exposes compatible metadata-only creation plus one explicit private
 decision-context capture/read path without exposing the root or adding saved-file
-restore/rerun, general history, full report snapshots, source connectors,
-deployment, or production API nodes. React's only external-File content read is
+restore/rerun, general history, full report snapshots, source connectors beyond
+the single fixed A1 operation, deployment, or production API nodes. React's only external-File content read is
 the explicit bounded Manual Intake candidate import; Custom continues not to
 read File contents. Manual Intake also constructs fresh approved-only Files from
 structured current-memory candidates. Its optional saved browser draft and import
@@ -558,7 +582,8 @@ only for explicit preview/run requests and are never reused by D1 continuity.
 | `services/decision_continuity.py` | Validate export/metadata equality and project shortlisted decision context |
 | `storage/`, `services/projects.py` | Explicit-root manifest/run records, optional immutable snapshot/decision sidecars, atomic publication, reads, and deletion |
 | `examples.py` | Checked-in example catalogue and shared-service routing |
-| `api/` | Ten-operation local-only FastAPI wrapper with strict project create/display/read mappings |
+| `sources/steam_news.py` | Fixed public Steam News transport, bounds, validation, and safe candidate projection |
+| `api/` | Eleven-operation local-only FastAPI wrapper with strict source and project mappings |
 | `frontend/` | Four-mode React workspace, authoritative live triage bridge, read-only historical view, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
 | `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
@@ -700,10 +725,12 @@ All automated verification remains offline. Coverage is organized by contract:
 - Streamlit Examples, Custom preview/run, results, downloads, and metadata-only
   records;
 - CLI Examples, Custom, preview, output, and explicit-root record commands;
-- FastAPI app creation, exactly ten current operations, safe envelopes, shared-
+- FastAPI app creation, exactly eleven current operations, safe envelopes, shared-
   service reuse, multipart limits, metadata/continuity create idempotency and
   conflict, explicit no-store read, no-orphan behavior, privacy leakage controls,
-  and export validation;
+  and export validation, plus fixed Steam News request construction, bounds,
+  fail-closed response handling, no-store behavior, and zero-live-call fake-client
+  coverage;
 - React API/UI states with mocked fetch, including Examples, Custom, metadata and
   frozen continuity save/retry/cancel/locking, explicit-only historical reads,
   read-only rendering, race invalidation, Project Records handoff/deletion,
@@ -721,13 +748,14 @@ from tests.
 ## Future boundaries and history
 
 The following remain outside the current architecture: live scraping, source
-connectors/crawlers, URL fetching or validation, freshness, source scoring,
+connectors or URL fetching beyond A1's single fixed public Steam News method,
+crawlers, candidate-URL following/validation, freshness, source scoring,
 candidate registries, runtime review queues, packet import, arbitrary React
 project editing, saved-file recovery, automatic saved-record rerun, CLI
 load/rerun, durable general run history, full generated report snapshots, copied
 raw inputs, decision edit/resave/history, cross-run matching or inheritance,
 comparison, replay, historical or multi-record analyst decision export,
-backend/API operations beyond the current ten, generated clients, auth, Docker,
+backend/API operations beyond the current eleven, generated clients, auth, Docker,
 deployment, background jobs, multi-user features, provider/analyzer expansion,
 accepted-evidence expansion, report/JSON changes, and schema changes.
 

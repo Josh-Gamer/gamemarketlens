@@ -1,6 +1,50 @@
 # Phase 6A-A0 — External Source Acquisition Direction and Official Steam News Pilot Contract Planning
 
-## 1. Purpose and status
+## Current implementation closure — Phase 6A-A1
+
+Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP is implemented
+and closed as the bounded experimental vertical slice authorized from this A0
+contract. It adds exactly one runtime source method and no adjacent capability:
+
+- local operation: `POST /api/source-candidates/steam-news/fetch`, the sole
+  eleventh method/path operation;
+- upstream operation: fixed public keyless
+  `GET https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/` only;
+- request scope: 1–5 unique known AppIDs, fixed `count=5` and `maxlength=1200`;
+- transport: no redirects, retries, auth, cookies, environment proxy trust,
+  pagination, discovery, or candidate-URL following; concurrency, per-AppID time,
+  overall time, and response bytes are bounded;
+- response handling: strict UTF-8/JSON/schema/field validation, fail-closed per
+  AppID, safe partial/empty/all-failed semantics, raw-body and unapproved-field
+  discard, and `Cache-Control: no-store`;
+- React lifecycle: process-memory-only Source Candidates, deterministic ordering,
+  Candidate/Deferred/Excluded review, plain-text display, explicit source
+  open/copy, and metadata-only unapproved competitor Candidate draft creation;
+- unchanged boundaries: accepted evidence remains normalized current-run
+  `cmp-*` / `fb-*`; schema `3c.3`, reports/exports, provider/analyzers, C1,
+  Project Records, D1, decision brief, privacy, and retention do not expand.
+
+Official Steam authentication, ISteamNews, Web API Terms, and Reviews documentation
+were re-checked on 2026-07-26. One bounded, authorized public-response
+reconnaissance confirmed the expected News envelope/fields; its raw body was not
+retained, logged, or committed. Automated tests use only fake clients/transports
+and make zero live Steam requests.
+
+This implementation review is not legal advice. Official documentation and terms must be re-checked again before any later connector expansion.
+
+A1 closes at a product checkpoint. An upstream HTTP 200 or presentable panel is
+not product success: follow-on work is eligible only if an analyst walkthrough
+shows that the fixed panel materially reduces provenance-gathering steps. Phase
+6A-A2, Steam Reviews, crawlers, SteamKit, SteamDB, additional endpoints, source
+persistence, and all broader acquisition remain unapproved.
+
+The numbered sections below preserve the historical A0 planning decision and the
+proposed-at-that-time A1 contract. Their “current”, “future”, “proposed”, and
+“unapproved” statements describe the A0 decision point and are superseded for A1
+status only by this closure, `AGENTS.md`, and `PROJECT_HANDOFF.md`; they do not
+authorize any adjacent implementation.
+
+## 1. Historical A0 purpose and status
 
 Phase 6A-A0 is an approved `docs-only / planning-only / decision-only` slice. It
 selects a strategic direction and records a bounded contract for a possible
