@@ -119,14 +119,22 @@ persistence, and every broader acquisition expansion remain unapproved. The
 feature branch remains local-only; no pull request, tag, or GitHub Release action
 is part of this slice.
 
-### Phase 6A-A1.2 — Bounded Steam News Response Validation Compatibility Hardening
+### Phase 6A-A1.2 — Bounded Steam News Response Validation Compatibility Hardening pushed status
 
-Phase 6A-A1.2 is a `runtime compatibility hardening / regression closure` of the
-existing A1 source operation, not a new user story. The local API remains exactly
-eleven method/path operations, and the fixed upstream request remains
-`count=5` / `maxlength=1200` with the existing response-byte, transport, MIME,
-UTF-8, JSON, URL, timing, concurrency, no-retry, no-auth, no-cookie, no-proxy,
-and no-pagination boundaries.
+Phase 6A-A1.2 is complete at material implementation
+`e23a39931096f17a984faf973254c93baede7d6f` (`fix: harden Steam news response
+compatibility`). The non-merge commit has sole parent and exact starting pushed
+baseline `a9505cb50f65fdf839463464b4c309ec715fc6a7`, tree
+`2cb38d8cbf68a677b3f235f53ad91188f5c52624`, and exact 16-file scope with 716
+insertions and 96 deletions. It was fast-forward merged into clean primary
+`main` and first-pushed as `a9505cb..e23a399  main -> main`; native remote and
+GitHub commit/file read-back aligned to the implementation.
+
+This `runtime compatibility hardening / regression closure` changes no user
+story. The local API remains exactly eleven method/path operations, and the fixed
+upstream request remains `count=5` / `maxlength=1200` with the existing
+response-byte, transport, MIME, UTF-8, JSON, URL, timing, concurrency, no-retry,
+no-auth, no-cookie, no-proxy, and no-pagination boundaries.
 
 - Matching excerpts are normalized and fully safety-validated to an internal
   receive ceiling of 2,048 Unicode scalars / 8,192 UTF-8 bytes before
@@ -149,12 +157,42 @@ and no-pagination boundaries.
   Project Records, D1, decision brief, persistence, privacy, and retention remain
   unchanged.
 
+Focused verification passed 107 backend tests with one known warning and four
+frontend files / 54 tests. Full verification passed Ruff format over 114 files,
+Ruff lint, mypy over 41 source files, 467 pytest tests with one known warning,
+frontend typecheck, the canonical default-parallel 29-file / 552-test Vitest
+suite, the 600-module production build with the existing chunk-size advisory,
+and complete diff/EOL/BOM/static checks.
+
+Bounded production verification used exactly one product fetch for AppID 548430
+and one for AppID 1091500 through backend port `8011` and frontend port `5173`,
+with no retry. AppID 548430 returned HTTP 200, five candidates with ordinals 1–5,
+four projected excerpts, zero omissions, and one count-only `source_partial`
+warning. AppID 1091500 returned HTTP 200, three matching candidates with original
+ordinals 2/4/5, two omissions, zero projected excerpts, and one count-only
+`source_partial` warning. The UI rendered both warning/candidate results; the
+second flow passed review-state change and metadata-only draft creation with only
+source label/URL/type filled. The console was clean, exactly two distinct product
+responses were observed, no raw response or full source content was retained or
+reported, the test tab closed, ports were released, and temporary logs were
+removed.
+
+The fixed `v0.8-evidence-to-decision` tag object remains
+`a31416ecc23af36a00400ca8157bc08d4630fc52` with peeled target
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. The feature branch remains local-only;
+no pull request, tag, or GitHub Release action occurred.
+
 The prior product checkpoint remains Result D. The six-game checkpoint has not
 been validly rerun; A1.2 addresses runtime readiness only and neither verifies nor
 disproves A1 product value. The Disco Elysium negative case remains unresolved.
 Steam Reviews, crawlers, SteamKit, SteamDB, pagination, game-name-first runtime,
 additional endpoints, source persistence, and every adjacent acquisition slice
-remain unapproved.
+remain unapproved. The next action is a read-only Phase 6A-A1.2 closure review,
+not an automatic product-checkpoint rerun.
+
+This compact pushed-status correction changes only this handoff and
+`docs/history/milestone_history.md`. Its own final pushed `main` SHA is resolved
+from GitHub after the second push rather than recorded recursively here.
 
 ### Historical Phase 6A-A0 — External Source Acquisition Direction and Official Steam News Pilot Contract Planning pushed material status
 
