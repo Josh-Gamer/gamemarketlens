@@ -2,12 +2,20 @@
 
 ## Purpose and status
 
+- [Phase 6A-A0 — External Source Acquisition Direction and Official Steam News
+  Pilot Contract Planning](external_source_acquisition_steam_news_pilot_planning.md)
+  is the current `docs-only / planning-only / decision-only` source-intake
+  decision. It selects controlled external source acquisition and official
+  public Steam News as the first future pilot candidate.
+- Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP remains proposed
+  only, unapproved, and unstarted. No connector, Steam API runtime, network
+  behavior, eleventh API operation, or evidence-contract change exists.
 - Phase 4B-D1 docs-only consolidation.
 - Phase 4B-D3 reaffirms this file as the preferred compact source-intake entry
   point for reviewer docs and future Project Sources use.
-- Phase 4C-A0 selects
-  `docs/source_connector_preapproval_steam_store.md` as the current
-  Steam/store source connector pre-approval planning path.
+- Phase 4C-A0 historically selected
+  `docs/source_connector_preapproval_steam_store.md` as the Steam/store source
+  connector pre-approval planning path.
 - Phase 4C-A2 records a docs-only scope-boundary / runtime-gate audit after
   Phase 4C-A0 and Phase 4C-A1. Steam/store planning is paused at the source
   connector pre-approval level for now.
@@ -100,7 +108,8 @@
 - React Manual Intake provides bounded ephemeral review/mapping, atomic batch
   entry, process-memory find, exactly one explicit browser-local draft, and A7
   competitor CSV / feedback TXT/CSV import into unapproved Candidate rows.
-- The local FastAPI wrapper remains exactly nine operations.
+- The local FastAPI wrapper remains exactly ten operations; D1's explicit
+  run-scoped decision-context read is the sole tenth operation.
 - No live research, scraping, connectors, crawlers, URL fetching/validation,
   source freshness tracking, source scoring, additional backend/API behavior,
   deployment, or schema change exists in the current runtime.
@@ -168,21 +177,24 @@ configs, validators, source scoring systems, connectors, crawlers, or blanket
 implementation approval. The A7 file-import plan is current contract authority
 for its separately approved, bounded implementation only.
 
-## Current selected pre-approval path
+## Current A0 direction and historical pre-approval path
 
-- `docs/source_connector_preapproval_steam_store.md`: Phase 4C-A0 docs-only
-  Steam/store source connector pre-approval planning.
-- Selected source family: public Steam / store app pages and public
-  store-visible app metadata.
-- Approval decision: `Accept for source connector pre-approval planning only`.
-- Phase 4C-A2 audit result: pause Steam/store planning at this pre-approval
-  level for now; no Steam support or source connector exists.
+- [Phase 6A-A0](external_source_acquisition_steam_news_pilot_planning.md) is the
+  current docs-only decision: **Conditional Go** for controlled external source
+  acquisition, with official public Steam News selected as the first future
+  pilot candidate.
+- Phase 6A-A1 remains proposed only, unapproved, and unstarted. A0 adds no Steam
+  request, connector, network behavior, or eleventh API operation.
+- `docs/source_connector_preapproval_steam_store.md` remains historical authority
+  for the Phase 4C-A0 public Steam/store-page pre-approval. Phase 4C-A2 paused
+  that path at pre-approval; Store HTML and undocumented endpoints are not the
+  selected pilot or a fallback.
+- Steam Reviews require separate UGC-specific planning. A generic crawler is
+  rejected for the first pilot; SteamKit, partner APIs, SteamDB, and automatic
+  competitor discovery remain deferred or out of scope as recorded in A0.
 - Runtime impact: no runtime source collection, connectors, URL fetching,
-  URL validation, source freshness tracking, source scoring, report/schema
-  changes, backend/API behavior, deployment, or tags.
-- Comparison-only paths: SteamDB / third-party Steam-derived sources and
-  official Steam API / SteamKit candidates remain comparison references, not
-  selected runtime or implementation paths.
+  validation, freshness, scoring, report/schema changes, provider/analyzer/
+  evidence changes, persistence expansion, deployment, or tag/Release action.
 
 ## Source-family decision summary
 

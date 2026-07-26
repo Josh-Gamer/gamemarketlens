@@ -36,6 +36,40 @@ Last pushed runtime implementation:
 `6194ce3399e34d6fb06b813bdc700fd4ee68aca9` (Phase 5F-F1 — Current-Response
 Analyst Decision Brief Download MVP)
 
+### Phase 6A-A0 — External Source Acquisition Direction and Official Steam News Pilot Contract Planning material checkpoint
+
+Phase 6A-A0 is the approved `docs-only / planning-only / decision-only` slice.
+Its exact starting pushed baseline is
+`d5b137aa3bb68772d1b98b75038f18ff4d96db4a` (`docs: record Phase 5F-F1 push
+status`). The exact primary scope is the new planning contract,
+`docs/source_intake_planning_index.md`, this handoff, and
+`docs/history/milestone_history.md` on local-only branch
+`codex/phase-6a-a0-external-source-steam-news-planning`. The intended non-merge
+material title is `docs: plan bounded official Steam news source pilot`.
+Commit, fast-forward merge, first push, GitHub read-back, compact status
+correction, and second push have not occurred at this material checkpoint.
+
+- Decision: **Conditional Go** for controlled external source acquisition.
+  Official public Steam News is selected only as the first future pilot candidate.
+- Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP is proposed
+  only, unapproved, and unstarted. A0 does not approve runtime or a network call.
+- Current Steam official documentation still lists public keyless
+  `GetNewsForApp/v2`; the authenticated publisher-key method is separate. Current
+  Web API Terms and Reviews fields were re-checked, with Reviews kept behind a
+  separate UGC planning gate. This is not legal advice, and official sources must
+  be re-checked before implementation.
+- Exactly ten API operations, public schema `3c.3`, mock-default and optional
+  OpenAI competitor-summary-only behavior, deterministic analyzers, normalized
+  current-run `cmp-*` / `fb-*` evidence, C1, Project Records, D1, reports/exports,
+  the decision brief, privacy, retention, dependencies, configuration, data, and
+  assets remain unchanged.
+- No connector, Steam request, Steam API client, eleventh operation, Reviews,
+  crawler, SteamKit, automatic mapping, evidence change, schema change, provider
+  change, persistence expansion, remote feature branch, pull request, tag, or
+  GitHub Release action is approved or created.
+- The planning authority is
+  [docs/external_source_acquisition_steam_news_pilot_planning.md](docs/external_source_acquisition_steam_news_pilot_planning.md).
+
 ### Phase 5F-F1 — Current-Response Analyst Decision Brief Download MVP pushed status
 
 Phase 5F-F1 is complete at implementation
@@ -2696,11 +2730,20 @@ Phase 5D-D1, Phase 5D-D1.3, and Phase 5D-D2 are implemented, verified,
 fast-forward merged, and pushed. The stable current API boundary remains exactly
 ten operations.
 
-Phase 5F-F1 — Current-Response Analyst Decision Brief Download MVP is implemented,
-verified, fast-forward merged, and first-pushed at
-`6194ce3399e34d6fb06b813bdc700fd4ee68aca9`. This compact pushed-status correction
-closes its public authority record. No adjacent runtime, release, or other next
-slice is approved.
+Phase 5F-F1 — Current-Response Analyst Decision Brief Download MVP remains the
+latest pushed runtime implementation at
+`6194ce3399e34d6fb06b813bdc700fd4ee68aca9`.
+
+Phase 6A-A0 — External Source Acquisition Direction and Official Steam News Pilot
+Contract Planning is the current approved `docs-only / planning-only /
+decision-only` slice. Its decision is **Conditional Go** for controlled external
+source acquisition and selects official public Steam News only as the first
+future pilot candidate. Phase 6A-A1 remains proposed only, unapproved, and
+unstarted. The material commit, fast-forward merge, both pushes, and final
+read-back remain pending at this material checkpoint. No runtime, eleventh API
+operation, Steam request, connector, Reviews ingestion, crawler, SteamKit,
+schema, provider, analyzer, evidence, persistence, tag, or Release action is
+approved.
 
 ### Phase 5D-D1.3 — Decision Continuity Rejected-Save Atomicity and Optional-Context Read-Back Hardening pushed status
 
