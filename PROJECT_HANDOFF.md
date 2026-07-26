@@ -36,28 +36,35 @@ Last pushed runtime implementation:
 `6194ce3399e34d6fb06b813bdc700fd4ee68aca9` (Phase 5F-F1 — Current-Response
 Analyst Decision Brief Download MVP)
 
-### Phase 6A-A0 — External Source Acquisition Direction and Official Steam News Pilot Contract Planning material checkpoint
+### Phase 6A-A0 — External Source Acquisition Direction and Official Steam News Pilot Contract Planning pushed material status
 
-Phase 6A-A0 is the approved `docs-only / planning-only / decision-only` slice.
-Its exact starting pushed baseline is
-`d5b137aa3bb68772d1b98b75038f18ff4d96db4a` (`docs: record Phase 5F-F1 push
-status`). The exact primary scope is the new planning contract,
-`docs/source_intake_planning_index.md`, this handoff, and
-`docs/history/milestone_history.md` on local-only branch
-`codex/phase-6a-a0-external-source-steam-news-planning`. The intended non-merge
-material title is `docs: plan bounded official Steam news source pilot`.
-Commit, fast-forward merge, first push, GitHub read-back, compact status
-correction, and second push have not occurred at this material checkpoint.
+Phase 6A-A0 is complete as the approved `docs-only / planning-only /
+decision-only` slice. Its exact starting pushed baseline and sole material parent
+is `d5b137aa3bb68772d1b98b75038f18ff4d96db4a` (`docs: record Phase 5F-F1 push
+status`). The non-merge material commit is
+`1ec0045a6482f692c9b7fa261dec44eded9ea8e1` (`docs: plan bounded official Steam
+news source pilot`) with tree `02ad00ec9bf4fc39489358ba24de12cc578d7943`.
+Its exact scope is four Markdown files, 884 insertions, and 23 deletions: the new
+planning contract, `docs/source_intake_planning_index.md`, this handoff, and
+`docs/history/milestone_history.md`.
 
 - Decision: **Conditional Go** for controlled external source acquisition.
   Official public Steam News is selected only as the first future pilot candidate.
-- Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP is proposed
-  only, unapproved, and unstarted. A0 does not approve runtime or a network call.
-- Current Steam official documentation still lists public keyless
-  `GetNewsForApp/v2`; the authenticated publisher-key method is separate. Current
-  Web API Terms and Reviews fields were re-checked, with Reviews kept behind a
-  separate UGC planning gate. This is not legal advice, and official sources must
-  be re-checked before implementation.
+- Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP remains proposed
+  only, unapproved, and unstarted. A0 approves no runtime or network call.
+- The official Steam authentication, ISteamNews, Web API Terms, and Reviews pages
+  were re-checked. The current public keyless method remains distinct from the
+  authenticated publisher-key method; Reviews remain behind a separate UGC gate.
+  This is not legal advice, and official sources must be re-checked before runtime
+  implementation.
+- Complete and staged diff/scope, headings, internal links, Markdown tables, code
+  fences, UTF-8 without BOM, LF/final LF, trailing whitespace, secret/private-path
+  patterns, targeted authority wording, file modes, and `git diff --check` were
+  verified. Staged, commit, and fast-forward merge trees all matched
+  `02ad00ec9bf4fc39489358ba24de12cc578d7943`.
+- Local `main` fast-forwarded without a merge commit; the first push advanced
+  remote `main` from the exact baseline to the material commit. Native Git direct
+  remote read-back and GitHub commit/file read-back agreed with that material.
 - Exactly ten API operations, public schema `3c.3`, mock-default and optional
   OpenAI competitor-summary-only behavior, deterministic analyzers, normalized
   current-run `cmp-*` / `fb-*` evidence, C1, Project Records, D1, reports/exports,
@@ -66,9 +73,15 @@ correction, and second push have not occurred at this material checkpoint.
 - No connector, Steam request, Steam API client, eleventh operation, Reviews,
   crawler, SteamKit, automatic mapping, evidence change, schema change, provider
   change, persistence expansion, remote feature branch, pull request, tag, or
-  GitHub Release action is approved or created.
+  GitHub Release action was created. Fixed tag `v0.8-evidence-to-decision`
+  remains unchanged.
+- This compact correction is limited to this handoff and milestone history. Its
+  own pushed-status SHA is resolved after the second push rather than recursively
+  self-recorded.
 - The planning authority is
   [docs/external_source_acquisition_steam_news_pilot_planning.md](docs/external_source_acquisition_steam_news_pilot_planning.md).
+
+Runtime verification omitted as not applicable to a pure Markdown planning slice.
 
 ### Phase 5F-F1 — Current-Response Analyst Decision Brief Download MVP pushed status
 
@@ -2735,15 +2748,16 @@ latest pushed runtime implementation at
 `6194ce3399e34d6fb06b813bdc700fd4ee68aca9`.
 
 Phase 6A-A0 — External Source Acquisition Direction and Official Steam News Pilot
-Contract Planning is the current approved `docs-only / planning-only /
-decision-only` slice. Its decision is **Conditional Go** for controlled external
-source acquisition and selects official public Steam News only as the first
-future pilot candidate. Phase 6A-A1 remains proposed only, unapproved, and
-unstarted. The material commit, fast-forward merge, both pushes, and final
-read-back remain pending at this material checkpoint. No runtime, eleventh API
-operation, Steam request, connector, Reviews ingestion, crawler, SteamKit,
-schema, provider, analyzer, evidence, persistence, tag, or Release action is
-approved.
+Contract Planning is complete as a `docs-only / planning-only / decision-only`
+slice. Its **Conditional Go** decision selects controlled external source
+acquisition and official public Steam News only as the first future pilot
+candidate. The verified material commit
+`1ec0045a6482f692c9b7fa261dec44eded9ea8e1` was fast-forwarded and first-pushed;
+this compact pushed-status correction closes its current authority record without
+self-recording the correction SHA. Phase 6A-A1 remains proposed only, unapproved,
+and unstarted. No runtime, eleventh API operation, Steam request, connector,
+Reviews ingestion, crawler, SteamKit, schema, provider, analyzer, evidence,
+persistence, tag, or Release action is approved.
 
 ### Phase 5D-D1.3 — Decision Continuity Rejected-Save Atomicity and Optional-Context Read-Back Hardening pushed status
 
