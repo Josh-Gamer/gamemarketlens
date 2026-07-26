@@ -90,6 +90,25 @@ describe("Steam News exact response guard", () => {
     expect(isSteamNewsCandidateFetchData(valid)).toBe(true);
   });
 
+  it("accepts original ordinal gaps and rejects reordered or duplicate ordinals", () => {
+    const second = { ...candidate, candidate_id: "steam-news-440-2", news_gid: "gid-2" };
+    const fourth = { ...candidate, candidate_id: "steam-news-440-4", news_gid: "gid-4" };
+    const gapped = data({
+      app_results: [{ app_id: 440, candidate_count: 2, candidates: [second, fourth] }],
+      total_candidate_count: 2
+    });
+
+    expect(isSteamNewsCandidateFetchData(gapped)).toBe(true);
+    expect(isSteamNewsCandidateFetchData(data({
+      app_results: [{ app_id: 440, candidate_count: 2, candidates: [fourth, second] }],
+      total_candidate_count: 2
+    }))).toBe(false);
+    expect(isSteamNewsCandidateFetchData(data({
+      app_results: [{ app_id: 440, candidate_count: 2, candidates: [second, second] }],
+      total_candidate_count: 2
+    }))).toBe(false);
+  });
+
   it.each([
     { ...data(), hidden: "not allowed" },
     data({ total_candidate_count: 2 }),

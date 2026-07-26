@@ -29,6 +29,7 @@ OVERALL_TIMEOUT_SECONDS = 15.0
 MAX_CONCURRENCY = 2
 UINT32_MAX = 4_294_967_295
 MAX_TIMESTAMP = 4_102_444_800
+_SOURCE_EXCERPT_RECEIVE_CAP = (2_048, 8_192)
 
 _SOURCE_FIELD_CAPS = {
     "news_gid": (128, 512),
@@ -197,6 +198,8 @@ class SteamNewsIssue:
 class SteamNewsAppResult:
     app_id: int
     candidates: tuple[SteamNewsCandidate, ...]
+    mismatched_item_count: int = 0
+    truncated_excerpt_count: int = 0
 
     def to_data(self) -> dict[str, Any]:
         payload = [candidate.to_data() for candidate in self.candidates]
@@ -244,6 +247,7 @@ def _validate_bounded_text(
     field: str,
     single_line: bool,
     require_non_empty: bool,
+    caps: tuple[int, int] | None = None,
 ) -> str:
     if type(value) is not str:
         raise SteamNewsResponseInvalidError
@@ -263,7 +267,7 @@ def _validate_bounded_text(
             and (codepoint <= 0x1F or codepoint == 0x7F)
         ):
             raise SteamNewsResponseInvalidError
-    scalar_cap, byte_cap = _SOURCE_FIELD_CAPS[field]
+    scalar_cap, byte_cap = caps or _SOURCE_FIELD_CAPS[field]
     if len(normalized) > scalar_cap:
         raise SteamNewsResponseInvalidError
     try:
@@ -273,6 +277,26 @@ def _validate_bounded_text(
     if byte_length > byte_cap:
         raise SteamNewsResponseInvalidError
     return normalized
+
+
+def _validate_and_project_source_excerpt(value: Any) -> tuple[str, bool]:
+    normalized = _validate_bounded_text(
+        value,
+        field="source_excerpt",
+        single_line=False,
+        require_non_empty=False,
+        caps=_SOURCE_EXCERPT_RECEIVE_CAP,
+    )
+    scalar_cap, byte_cap = _SOURCE_FIELD_CAPS["source_excerpt"]
+    projected: list[str] = []
+    projected_bytes = 0
+    for character in normalized:
+        encoded_length = len(character.encode("utf-8"))
+        if len(projected) >= scalar_cap or projected_bytes + encoded_length > byte_cap:
+            break
+        projected.append(character)
+        projected_bytes += encoded_length
+    return "".join(projected), len(projected) < len(normalized)
 
 
 def _validate_source_url(value: Any) -> str:
@@ -342,7 +366,7 @@ def _validate_news_item(
     app_id: int,
     ordinal: int,
     fetched_at_utc: str,
-) -> SteamNewsCandidate:
+) -> tuple[SteamNewsCandidate, bool]:
     if type(item) is not dict:
         raise SteamNewsResponseInvalidError
     required = {
@@ -362,7 +386,10 @@ def _validate_news_item(
     if item_app_id != app_id or type(item["is_external_url"]) is not bool:
         raise SteamNewsResponseInvalidError
     published_at = _strict_integer(item["date"], minimum=0, maximum=MAX_TIMESTAMP)
-    return SteamNewsCandidate(
+    source_excerpt, excerpt_was_truncated = _validate_and_project_source_excerpt(
+        item["contents"]
+    )
+    candidate = SteamNewsCandidate(
         candidate_id=f"steam-news-{app_id}-{ordinal}",
         app_id=app_id,
         news_gid=_validate_bounded_text(
@@ -388,14 +415,10 @@ def _validate_news_item(
         published_at_unix=published_at,
         published_at_utc=_utc_timestamp(published_at),
         fetched_at_utc=fetched_at_utc,
-        source_excerpt=_validate_bounded_text(
-            item["contents"],
-            field="source_excerpt",
-            single_line=False,
-            require_non_empty=False,
-        ),
+        source_excerpt=source_excerpt,
         tags=_validate_tags(item.get("tags")),
     )
+    return candidate, excerpt_was_truncated
 
 
 def validate_steam_news_response(
@@ -428,19 +451,35 @@ def validate_steam_news_response(
         raise SteamNewsResponseInvalidError
     if len(newsitems) > STEAM_NEWS_COUNT:
         raise SteamNewsResponseInvalidError
-    candidates = tuple(
-        _validate_news_item(
+    candidates: list[SteamNewsCandidate] = []
+    mismatched_item_count = 0
+    truncated_excerpt_count = 0
+    for ordinal, item in enumerate(newsitems, start=1):
+        if type(item) is not dict or "appid" not in item:
+            raise SteamNewsResponseInvalidError
+        item_app_id = _strict_integer(item["appid"], minimum=1, maximum=UINT32_MAX)
+        if item_app_id != app_id:
+            mismatched_item_count += 1
+            continue
+        candidate, excerpt_was_truncated = _validate_news_item(
             item,
             app_id=app_id,
             ordinal=ordinal,
             fetched_at_utc=fetched_at_utc,
         )
-        for ordinal, item in enumerate(newsitems, start=1)
-    )
+        candidates.append(candidate)
+        truncated_excerpt_count += int(excerpt_was_truncated)
+    if newsitems and not candidates:
+        raise SteamNewsResponseInvalidError
     gids = [candidate.news_gid for candidate in candidates]
     if len(set(gids)) != len(gids):
         raise SteamNewsResponseInvalidError
-    return SteamNewsAppResult(app_id=app_id, candidates=candidates)
+    return SteamNewsAppResult(
+        app_id=app_id,
+        candidates=tuple(candidates),
+        mismatched_item_count=mismatched_item_count,
+        truncated_excerpt_count=truncated_excerpt_count,
+    )
 
 
 def _error_for_app(
@@ -462,6 +501,38 @@ def _error_for_app(
         category=category,
         message=messages[category],
         field=f"app_ids[{index}]",
+    )
+
+
+def _partial_warning(
+    *,
+    app_id: int,
+    mismatched_item_count: int,
+    truncated_excerpt_count: int,
+) -> SteamNewsIssue:
+    clauses: list[str] = []
+    if mismatched_item_count:
+        item = "item" if mismatched_item_count == 1 else "items"
+        verb = "was" if mismatched_item_count == 1 else "were"
+        pronoun = "it" if mismatched_item_count == 1 else "they"
+        clauses.append(
+            f"{mismatched_item_count} {item} {verb} excluded because "
+            f"{pronoun} belonged to another AppID"
+        )
+    if truncated_excerpt_count:
+        excerpt = "excerpt" if truncated_excerpt_count == 1 else "excerpts"
+        verb = "was" if truncated_excerpt_count == 1 else "were"
+        clauses.append(
+            f"{truncated_excerpt_count} {excerpt} {verb} shortened to the "
+            "display-safe limit"
+        )
+    return SteamNewsIssue(
+        category="source_partial",
+        message=(
+            f"Steam News returned a partial validated result for AppID {app_id}: "
+            + "; ".join(clauses)
+            + "."
+        ),
     )
 
 
@@ -499,6 +570,12 @@ async def _fetch_one(
             warning = SteamNewsIssue(
                 category="source_empty",
                 message=f"Steam News returned no items for AppID {app_id}.",
+            )
+        elif app_result.mismatched_item_count or app_result.truncated_excerpt_count:
+            warning = _partial_warning(
+                app_id=app_id,
+                mismatched_item_count=app_result.mismatched_item_count,
+                truncated_excerpt_count=app_result.truncated_excerpt_count,
             )
         return _IndexedResult(index=index, app_result=app_result, warning=warning)
     except asyncio.CancelledError:

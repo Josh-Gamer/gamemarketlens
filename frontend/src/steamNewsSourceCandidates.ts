@@ -96,14 +96,22 @@ export function parseSteamNewsAppIds(input: string): SteamNewsAppIdParseResult {
   return { success: true, appIds };
 }
 
+function candidateOrdinal(candidateId: unknown, appId: number): number | null {
+  if (typeof candidateId !== "string") return null;
+  const prefix = `steam-news-${appId}-`;
+  if (!candidateId.startsWith(prefix)) return null;
+  const suffix = candidateId.slice(prefix.length);
+  if (!/^[1-5]$/.test(suffix)) return null;
+  return Number(suffix);
+}
+
 function isCandidate(
   value: unknown,
   appId: number,
-  ordinal: number,
   fetchedAt: string
 ): value is SteamNewsSourceCandidate {
   if (!hasExactKeys(value, SOURCE_CANDIDATE_KEYS)) return false;
-  return value.candidate_id === `steam-news-${appId}-${ordinal}` &&
+  return candidateOrdinal(value.candidate_id, appId) !== null &&
     value.source_contract === "steam_news_candidate_v1" &&
     value.source_family === "official_steam_news" &&
     value.collection_method === "official_public_api" &&
@@ -124,9 +132,14 @@ function isAppResult(value: unknown, fetchedAt: string): value is SteamNewsAppRe
       !isUint32(value.app_id) || !Array.isArray(value.candidates) ||
       !Number.isInteger(value.candidate_count) || value.candidate_count !== value.candidates.length ||
       value.candidates.length > 5) return false;
-  return value.candidates.every((candidate, index) =>
-    isCandidate(candidate, value.app_id as number, index + 1, fetchedAt)
-  );
+  let previousOrdinal = 0;
+  for (const candidate of value.candidates) {
+    if (!isCandidate(candidate, value.app_id, fetchedAt)) return false;
+    const ordinal = candidateOrdinal(candidate.candidate_id, value.app_id);
+    if (ordinal === null || ordinal <= previousOrdinal) return false;
+    previousOrdinal = ordinal;
+  }
+  return true;
 }
 
 export function isSteamNewsCandidateFetchData(

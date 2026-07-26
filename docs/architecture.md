@@ -64,11 +64,19 @@ It reuses the example registry, custom preview/ingestion helpers, shared
 analysis service, and `ProjectPersistenceService`. The fixed safe envelope
 separates `data`, `warnings`, and `errors`. The source operation accepts only
 1–5 unique AppIDs and owns one fixed keyless
-`ISteamNews/GetNewsForApp/v2/` request per AppID with fixed query parameters,
-redirects/retries/auth/pagination disabled, bounded concurrency/time/bytes, and
-strict response validation. It discards raw bodies and unapproved upstream
-fields, returns process-memory-only Source Candidates, and sets
-`Cache-Control: no-store`. The five project operations require
+`ISteamNews/GetNewsForApp/v2/` request per AppID with `count=5` and
+`maxlength=1200`, redirects/retries/auth/pagination disabled, bounded
+concurrency/time/response bytes, and unchanged MIME, UTF-8, JSON, URL, and field
+validation. A1.2 separates the internal safe receive ceiling of 2,048 Unicode
+scalars / 8,192 UTF-8 bytes from the public 1,200-scalar / 4,800-byte excerpt
+projection. Matching excerpts are fully safety-validated before deterministic
+exact-prefix projection. Valid foreign-AppID items are discarded before their
+other fields are read, while matching candidates retain original response
+ordinals. One count-only `source_partial` warning reports omission/projection;
+all-mismatch and invalid matching responses remain fail-closed. The operation
+discards raw bodies and unapproved upstream fields, returns process-memory-only
+Source Candidates, and sets `Cache-Control: no-store`. The five project
+operations require
 an explicit backend startup `GMI_PROJECT_STORAGE_ROOT`; blank or unset produces
 a safe `persistence_root` error without revealing a path.
 

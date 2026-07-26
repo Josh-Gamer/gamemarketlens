@@ -102,7 +102,13 @@ language:
   accepted evidence limited to normalized current-run `cmp-*` / `fb-*`, and no
   raw-input retention. D1's explicit run-scoped decision-context read remains the
   sole tenth operation; A1's explicit bounded Steam News candidate fetch is the
-  sole eleventh operation; `CompletedResultPanel` remains authoritative for the
+  sole eleventh operation. A1.2 hardens only that operation's response
+  compatibility: safe excerpts may be received up to 2,048 Unicode scalars and
+  8,192 UTF-8 bytes before deterministic exact-prefix projection to the unchanged
+  public 1,200-scalar / 4,800-byte cap; valid foreign-AppID items are omitted with
+  original ordinals preserved and one count-only `source_partial` warning. Invalid
+  matching items and nonempty all-mismatch responses still fail closed.
+  `CompletedResultPanel` remains authoritative for the
   live current-response shortlist and decision triage and can explicitly produce
   one deterministic, disclosure-gated, current-response-only
   `decision_brief_v1` Markdown download from that state with zero request or

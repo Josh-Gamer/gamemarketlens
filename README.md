@@ -64,13 +64,21 @@ process-memory sorting; the backend, API, Project Records reuse, schema, provide
 analyzer, evidence, report/export, storage, privacy, and retention boundaries
 remain unchanged.
 
-Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP is now the
-implemented experimental source-acquisition slice. It adds one explicit fixed
-public Steam News fetch into process-memory-only Source Candidates and a
-metadata-only competitor Candidate draft action. It does not expand accepted
-evidence, reports/exports, providers, analyzers, C1, Project Records, D1, or
-retention. A2, Steam Reviews, crawlers, SteamKit, additional endpoints, and
-persistence expansion remain unapproved; the next step is a product checkpoint.
+Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP is the implemented
+experimental source-acquisition slice. Phase 6A-A1.2 hardens its existing response
+compatibility without adding a user story or operation: safe upstream excerpts
+are validated against an internal 2,048-scalar / 8,192-byte receive ceiling before
+deterministic exact-prefix projection to the unchanged public 1,200-scalar /
+4,800-byte limit. Valid foreign-AppID items are omitted, matching candidates keep
+their original response ordinals, and one count-only `source_partial` warning
+reports omissions and projection; all-mismatch and invalid matching responses
+remain fail-closed. The request remains `count=5` and `maxlength=1200`, and Source
+Candidates remain process-memory-only non-evidence. Schema `3c.3`, reports/exports,
+providers, analyzers, C1, Project Records, D1, persistence, privacy, and retention
+do not expand. The prior product checkpoint remains Result D, the six-game
+checkpoint has not been validly rerun, and A1 product value remains unproven.
+A2, Steam Reviews, crawlers, SteamKit, SteamDB, pagination, game-name-first
+runtime, additional endpoints, and persistence expansion remain unapproved.
 
 ## Current capabilities
 

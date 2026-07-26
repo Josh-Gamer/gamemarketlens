@@ -119,6 +119,43 @@ persistence, and every broader acquisition expansion remain unapproved. The
 feature branch remains local-only; no pull request, tag, or GitHub Release action
 is part of this slice.
 
+### Phase 6A-A1.2 — Bounded Steam News Response Validation Compatibility Hardening
+
+Phase 6A-A1.2 is a `runtime compatibility hardening / regression closure` of the
+existing A1 source operation, not a new user story. The local API remains exactly
+eleven method/path operations, and the fixed upstream request remains
+`count=5` / `maxlength=1200` with the existing response-byte, transport, MIME,
+UTF-8, JSON, URL, timing, concurrency, no-retry, no-auth, no-cookie, no-proxy,
+and no-pagination boundaries.
+
+- Matching excerpts are normalized and fully safety-validated to an internal
+  receive ceiling of 2,048 Unicode scalars / 8,192 UTF-8 bytes before
+  deterministic projection to the longest exact prefix within the unchanged
+  public 1,200-scalar / 4,800-byte cap. Unsafe content beyond the projection
+  boundary still fails closed, and projection adds no ellipsis or other content.
+- Every item still requires an exact valid uint32 `appid`. A valid mismatched item
+  is omitted immediately without mapping or reading its other fields. Matching
+  candidates preserve original response ordinals; duplicate GID validation is
+  limited to returned matching candidates.
+- At least one valid matching candidate can return with one aggregate count-only
+  `source_partial` warning for mismatched omissions and excerpt projection.
+  Nonempty all-mismatch responses and every other invalid matching response remain
+  `source_response_invalid`; valid empty behavior remains `source_empty`.
+- React accepts strictly increasing candidate-ordinal gaps through its existing
+  warning, review, source action, and metadata-only draft workflow. No panel,
+  action, layout, or lifecycle was added.
+- Source Candidates remain process-memory-only non-evidence. Public schema `3c.3`,
+  reports/exports, normalized `cmp-*` / `fb-*` evidence, providers, analyzers, C1,
+  Project Records, D1, decision brief, persistence, privacy, and retention remain
+  unchanged.
+
+The prior product checkpoint remains Result D. The six-game checkpoint has not
+been validly rerun; A1.2 addresses runtime readiness only and neither verifies nor
+disproves A1 product value. The Disco Elysium negative case remains unresolved.
+Steam Reviews, crawlers, SteamKit, SteamDB, pagination, game-name-first runtime,
+additional endpoints, source persistence, and every adjacent acquisition slice
+remain unapproved.
+
 ### Historical Phase 6A-A0 — External Source Acquisition Direction and Official Steam News Pilot Contract Planning pushed material status
 
 Phase 6A-A0 is complete as the approved `docs-only / planning-only /

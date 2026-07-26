@@ -62,6 +62,53 @@ describe("api client", () => {
     });
   });
 
+  it("accepts source_partial with a validated original-ordinal gap", async () => {
+    const sourceData = {
+      operation: "steam_news_candidate_fetch",
+      source_contract: "steam_news_candidate_v1",
+      requested_app_ids: [440],
+      fetched_at_utc: "2026-07-26T18:00:00Z",
+      app_results: [{
+        app_id: 440,
+        candidate_count: 1,
+        candidates: [{
+          candidate_id: "steam-news-440-2",
+          source_contract: "steam_news_candidate_v1",
+          source_family: "official_steam_news",
+          collection_method: "official_public_api",
+          app_id: 440,
+          news_gid: "gid-2",
+          title: "Safe title",
+          source_url: "https://store.steampowered.com/news/app/440/view/2",
+          is_external_url: false,
+          feed_label: "Community Announcements",
+          feed_name: "steam_community_announcements",
+          published_at_unix: 1_700_000_000,
+          published_at_utc: "2023-11-14T22:13:20Z",
+          fetched_at_utc: "2026-07-26T18:00:00Z",
+          source_excerpt: "Projected excerpt",
+          tags: []
+        }]
+      }],
+      total_candidate_count: 1
+    };
+    const warning = {
+      category: "source_partial",
+      message: "Steam News returned a partial validated result for AppID 440."
+    };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({
+      data: sourceData,
+      warnings: [warning],
+      errors: []
+    })));
+
+    await expect(fetchSteamNewsCandidates([440])).resolves.toEqual({
+      data: sourceData,
+      warnings: [warning],
+      errors: []
+    });
+  });
+
   it("returns safe health errors when the backend is unavailable", async () => {
     vi.stubGlobal(
       "fetch",

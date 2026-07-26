@@ -13,9 +13,9 @@ import type {
   SteamNewsSourceCandidate
 } from "./types";
 
-function candidate(appId: number, suffix = "1"): SteamNewsSourceCandidate {
+function candidate(appId: number, suffix = "1", ordinal = 1): SteamNewsSourceCandidate {
   return {
-    candidate_id: `steam-news-${appId}-1`,
+    candidate_id: `steam-news-${appId}-${ordinal}`,
     source_contract: "steam_news_candidate_v1",
     source_family: "official_steam_news",
     collection_method: "official_public_api",
@@ -46,11 +46,27 @@ function sourceData(appId = 440, suffix = "1"): SteamNewsCandidateFetchData {
   };
 }
 
+function partialSourceData(appId = 440): SteamNewsCandidateFetchData {
+  const candidates = [
+    candidate(appId, "gap-two", 2),
+    candidate(appId, "gap-four", 4)
+  ];
+  return {
+    operation: "steam_news_candidate_fetch",
+    source_contract: "steam_news_candidate_v1",
+    requested_app_ids: [appId],
+    fetched_at_utc: candidates[0].fetched_at_utc,
+    app_results: [{ app_id: appId, candidate_count: 2, candidates }],
+    total_candidate_count: 2
+  };
+}
+
 function envelope(
   data: SteamNewsCandidateFetchData | null,
-  errors: ApiEnvelope<SteamNewsCandidateFetchData>["errors"] = []
+  errors: ApiEnvelope<SteamNewsCandidateFetchData>["errors"] = [],
+  warnings: ApiEnvelope<SteamNewsCandidateFetchData>["warnings"] = []
 ): ApiEnvelope<SteamNewsCandidateFetchData> {
-  return { data, warnings: [], errors };
+  return { data, warnings, errors };
 }
 
 function jsonResponse(payload: unknown, status = 200): Response {
@@ -156,6 +172,57 @@ describe("Manual Intake Steam News lifecycle", { timeout: 20_000 }, () => {
       "competitor-2-name"
     );
     expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("accepts partial success with stable gapped review and mapping state", async () => {
+    const warning = {
+      category: "source_partial",
+      message: "1 item was excluded; 1 excerpt was shortened."
+    };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse(envelope(sourceData(440, "old"))))
+      .mockResolvedValueOnce(jsonResponse(envelope(partialSourceData(), [], [warning])));
+    vi.stubGlobal("fetch", fetchMock);
+    renderWorkspace();
+
+    await fetchSource("440");
+    expect(screen.getByText("News title old")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Fetch news candidates" }));
+    await screen.findByText("News title gap-two");
+
+    expect(screen.queryByText("News title old")).not.toBeInTheDocument();
+    expect(screen.getByText("News title gap-four")).toBeInTheDocument();
+    expect(screen.getByText(warning.message)).toBeInTheDocument();
+    const secondActions = screen.getByRole("group", {
+      name: "Review actions for News title gap-two"
+    });
+    const fourthActions = screen.getByRole("group", {
+      name: "Review actions for News title gap-four"
+    });
+    fireEvent.click(within(secondActions).getByRole("button", { name: "Defer" }));
+    fireEvent.click(within(fourthActions).getByRole("button", { name: "Exclude" }));
+    expect(within(secondActions).getByRole("button", { name: "Defer" })).toBeDisabled();
+    expect(within(fourthActions).getByRole("button", { name: "Exclude" })).toBeDisabled();
+    fireEvent.click(within(secondActions).getByRole("button", { name: "Candidate" }));
+    expect(within(secondActions).getByRole("button", { name: "Candidate" })).toBeDisabled();
+    expect(within(fourthActions).getByRole("button", { name: "Exclude" })).toBeDisabled();
+
+    fireEvent.click(within(secondActions).getByRole("button", {
+      name: "Create competitor candidate draft"
+    }));
+    await waitFor(() => expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveFocus());
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("");
+    expect(screen.getByLabelText("Competitor candidate 1 source label")).toHaveValue(
+      "Steam News · AppID 440 · Community Announcements"
+    );
+    expect(screen.getByLabelText("Competitor candidate 1 source URL")).toHaveValue(
+      "https://store.steampowered.com/news/app/440/view/gap-two"
+    );
+    expect(screen.getByLabelText("Competitor candidate 1 source type")).toHaveValue(
+      "official Steam news"
+    );
+    expect(screen.getByLabelText("Competitor candidate 1 provenance note")).toHaveValue("");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("preserves an old response on all-failed, rejects late cancelled data, and replaces atomically", async () => {

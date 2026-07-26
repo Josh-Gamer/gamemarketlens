@@ -143,6 +143,58 @@ def test_success_contract_discards_unapproved_fields_and_is_not_cached() -> None
     assert "unexpected" not in serialized
 
 
+def test_partial_validated_response_keeps_gapped_ordinals_and_safe_warning() -> None:
+    fake = _FakeClient(
+        {
+            440: _response(
+                440,
+                [
+                    {"appid": 570, "title": "foreign title", "contents": "secret"},
+                    _item(440, "matching", contents="x" * 1_203),
+                ],
+            )
+        }
+    )
+    response = _client(fake).post(_PATH, json={"app_ids": [440]})
+
+    assert response.status_code == 200
+    payload = _assert_envelope(response)
+    assert payload["errors"] == []
+    assert payload["warnings"] == [
+        {
+            "category": "source_partial",
+            "message": (
+                "Steam News returned a partial validated result for AppID 440: "
+                "1 item was excluded because it belonged to another AppID; "
+                "1 excerpt was shortened to the display-safe limit."
+            ),
+        }
+    ]
+    candidate = payload["data"]["app_results"][0]["candidates"][0]
+    assert candidate["candidate_id"] == "steam-news-440-2"
+    assert candidate["source_excerpt"] == "x" * 1_200
+    assert len(candidate["source_excerpt"].encode("utf-8")) == 1_200
+    for forbidden in ("570", "foreign title", "secret", "matching"):
+        assert forbidden not in json.dumps(payload["warnings"])
+
+
+def test_all_mismatched_items_return_invalid_response_with_null_data() -> None:
+    fake = _FakeClient({440: _response(440, [{"appid": 570}, {"appid": 730}])})
+    response = _client(fake).post(_PATH, json={"app_ids": [440]})
+
+    assert response.status_code == 502
+    payload = _assert_envelope(response)
+    assert payload["data"] is None
+    assert payload["warnings"] == []
+    assert payload["errors"] == [
+        {
+            "category": "source_response_invalid",
+            "message": "Steam News returned an invalid response for AppID 440.",
+            "field": "app_ids[0]",
+        }
+    ]
+
+
 def test_partial_success_preserves_request_order_and_safe_error() -> None:
     fake = _FakeClient(
         {

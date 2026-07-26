@@ -88,9 +88,17 @@ crawling, or representative market measurement.
 **Bounded provenance assistance over general live collection.** Manual inputs
 keep evidence mapping explicit. The A1 experiment permits one fixed public Steam
 News method only to reduce known-AppID provenance gathering; its candidates stay
-volatile and non-evidence. Additional connectors, candidate-URL following,
-freshness, scoring, and persistence still require separate approval and a product
-value checkpoint.
+volatile and non-evidence. A1.2 adds no user story: it validates safe excerpts to
+an internal 2,048-scalar / 8,192-byte receive ceiling before exact-prefix
+projection to the unchanged public 1,200-scalar / 4,800-byte limit, and omits
+valid foreign-AppID items while preserving matching original ordinals. A single
+count-only partial warning makes those compatibility adjustments visible;
+all-mismatch and other invalid matching responses still fail closed. The prior
+product checkpoint remains Result D, the six-game checkpoint has not been validly
+rerun, and A1 product value is neither verified nor disproved by runtime
+hardening. Additional connectors, candidate-URL following, Reviews, crawlers,
+SteamKit, SteamDB, pagination, game-name-first runtime, freshness, scoring, and
+persistence still require separate approval.
 
 **Plain orchestration over a large agent stack.** The current pipeline is short
 and typed. LangChain, LangGraph, LlamaIndex, vector storage, and general RAG

@@ -305,6 +305,135 @@ def test_missing_tags_maps_to_empty_and_item_order_is_preserved() -> None:
     assert result.candidates[1].tags == ("patchnotes", "update")
 
 
+def test_excerpt_at_projection_cap_is_unchanged_without_truncation() -> None:
+    contents = "x" * 1_200
+    result = _validated(_response(items=[_item(contents=contents)]))
+
+    assert result.candidates[0].source_excerpt == contents
+    assert result.truncated_excerpt_count == 0
+
+
+@pytest.mark.parametrize("scalar_count", [1_203, 2_048])
+def test_safe_receive_text_is_projected_to_the_public_cap(scalar_count: int) -> None:
+    contents = "x" * scalar_count
+    result = _validated(_response(items=[_item(contents=contents)]))
+
+    assert result.candidates[0].source_excerpt == "x" * 1_200
+    assert result.truncated_excerpt_count == 1
+
+
+@pytest.mark.parametrize(
+    "contents",
+    [
+        "x" * 2_049,
+        "\U0001f600" * 2_048 + "x",
+    ],
+)
+def test_excerpt_above_either_receive_ceiling_fails_closed(contents: str) -> None:
+    with pytest.raises(steam_news.SteamNewsResponseInvalidError):
+        _validated(_response(items=[_item(contents=contents)]))
+
+
+def test_exact_receive_byte_ceiling_is_accepted_and_projected_safely() -> None:
+    contents = "\U0001f600" * 2_048
+    result = _validated(_response(items=[_item(contents=contents)]))
+    projected = result.candidates[0].source_excerpt
+
+    assert len(contents) == 2_048
+    assert len(contents.encode("utf-8")) == 8_192
+    assert projected == "\U0001f600" * 1_200
+    assert len(projected) == 1_200
+    assert len(projected.encode("utf-8")) == 4_800
+    assert not projected.endswith("…")
+    assert result.truncated_excerpt_count == 1
+
+
+@pytest.mark.parametrize("unsafe", ["\x00", "\ud800", "\x01"])
+def test_unsafe_content_after_projection_boundary_still_fails_closed(
+    unsafe: str,
+) -> None:
+    with pytest.raises(steam_news.SteamNewsResponseInvalidError):
+        _validated(_response(items=[_item(contents="x" * 1_200 + unsafe)]))
+
+
+def test_foreign_items_are_omitted_before_other_fields_are_read() -> None:
+    result = _validated(
+        _response(
+            items=[
+                {"appid": 570, "title": 7, "contents": "foreign secret"},
+                _item(gid="matching"),
+            ]
+        )
+    )
+
+    assert [candidate.candidate_id for candidate in result.candidates] == [
+        "steam-news-440-2"
+    ]
+    assert result.mismatched_item_count == 1
+    assert result.truncated_excerpt_count == 0
+    assert "foreign secret" not in json.dumps(result.to_data())
+
+
+def test_multiple_foreign_items_preserve_matching_response_ordinals() -> None:
+    result = _validated(
+        _response(
+            items=[
+                {"appid": 570},
+                _item(gid="matching-2"),
+                {"appid": 730},
+                _item(gid="matching-4"),
+                _item(gid="matching-5"),
+            ]
+        )
+    )
+
+    assert [candidate.candidate_id for candidate in result.candidates] == [
+        "steam-news-440-2",
+        "steam-news-440-4",
+        "steam-news-440-5",
+    ]
+    assert result.mismatched_item_count == 2
+
+
+def test_all_foreign_items_fail_closed_instead_of_becoming_empty() -> None:
+    with pytest.raises(steam_news.SteamNewsResponseInvalidError):
+        _validated(_response(items=[{"appid": 570}, {"appid": 730}]))
+
+
+@pytest.mark.parametrize(
+    "item",
+    [
+        {},
+        {"appid": True},
+        {"appid": "570"},
+        {"appid": -1},
+        {"appid": 4_294_967_296},
+    ],
+)
+def test_missing_or_invalid_item_appid_still_fails_closed(item: dict[str, Any]) -> None:
+    with pytest.raises(steam_news.SteamNewsResponseInvalidError):
+        _validated(_response(items=[item]))
+
+
+def test_duplicate_gid_scope_uses_only_matching_candidates() -> None:
+    result = _validated(
+        _response(
+            items=[
+                {"appid": 570, "gid": "duplicate"},
+                _item(gid="duplicate"),
+                _item(gid="matching-unique"),
+            ]
+        )
+    )
+
+    assert [candidate.news_gid for candidate in result.candidates] == [
+        "duplicate",
+        "matching-unique",
+    ]
+    with pytest.raises(steam_news.SteamNewsResponseInvalidError):
+        _validated(_response(items=[_item(gid="duplicate"), _item(gid="duplicate")]))
+
+
 @pytest.mark.parametrize(
     ("response", "app_id"),
     [
@@ -339,7 +468,6 @@ def test_invalid_envelopes_and_atomic_group_rules_fail_closed(
         (lambda item: item.update(title=7), "wrong title type"),
         (lambda item: item.update(is_external_url=1), "wrong bool type"),
         (lambda item: item.update(appid=True), "bool AppID"),
-        (lambda item: item.update(appid=570), "item AppID mismatch"),
         (lambda item: item.update(date=True), "bool timestamp"),
         (lambda item: item.update(date=-1), "timestamp below bound"),
         (lambda item: item.update(date=4_102_444_801), "timestamp above bound"),
@@ -352,7 +480,6 @@ def test_invalid_envelopes_and_atomic_group_rules_fail_closed(
         (lambda item: item.update(feedlabel="x" * 129), "feed label cap"),
         (lambda item: item.update(feedname="x" * 129), "feed name cap"),
         (lambda item: item.update(url="https://example.com/" + "x" * 2_050), "URL cap"),
-        (lambda item: item.update(contents="x" * 1_201), "excerpt cap"),
         (lambda item: item.update(title="bad\x00value"), "NUL"),
         (lambda item: item.update(title="bad\tvalue"), "single-line control"),
         (lambda item: item.update(contents="bad\x01value"), "excerpt control"),
@@ -412,6 +539,102 @@ class _StaticClient:
         if callable(action):
             action = await action()
         return action
+
+
+def test_operation_keeps_exact_projection_cap_without_warning() -> None:
+    client = _StaticClient({440: _response(440, [_item(440, contents="x" * 1_200)])})
+    result = asyncio.run(
+        steam_news.fetch_steam_news_candidates(client, [440], clock=_CLOCK)
+    )
+
+    assert result.status_code == 200
+    assert result.warnings == ()
+    assert result.data is not None
+    assert result.data["app_results"][0]["candidates"][0]["source_excerpt"] == (
+        "x" * 1_200
+    )
+
+
+def test_operation_reports_one_aggregate_count_only_partial_warning() -> None:
+    client = _StaticClient(
+        {
+            440: _response(
+                440,
+                [
+                    {"appid": 570, "title": "foreign title", "url": "foreign url"},
+                    _item(440, "matching-2", contents="x" * 1_203),
+                    {"appid": 730, "contents": "foreign excerpt", "gid": "foreign"},
+                    _item(440, "matching-4"),
+                ],
+            )
+        }
+    )
+    result = asyncio.run(
+        steam_news.fetch_steam_news_candidates(client, [440], clock=_CLOCK)
+    )
+
+    assert result.status_code == 200
+    assert result.data is not None
+    assert [
+        candidate["candidate_id"]
+        for candidate in result.data["app_results"][0]["candidates"]
+    ] == ["steam-news-440-2", "steam-news-440-4"]
+    assert len(result.warnings) == 1
+    warning = result.warnings[0]
+    assert warning.category == "source_partial"
+    assert warning.message == (
+        "Steam News returned a partial validated result for AppID 440: "
+        "2 items were excluded because they belonged to another AppID; "
+        "1 excerpt was shortened to the display-safe limit."
+    )
+    serialized = json.dumps(warning.__dict__)
+    for forbidden in (
+        "570",
+        "730",
+        "foreign title",
+        "foreign url",
+        "foreign excerpt",
+        "foreign",
+        "matching-2",
+        "steam-news-440-2",
+    ):
+        assert forbidden not in serialized
+
+
+def test_operation_maps_all_mismatched_items_to_invalid_response() -> None:
+    client = _StaticClient({440: _response(440, [{"appid": 570}, {"appid": 730}])})
+    result = asyncio.run(
+        steam_news.fetch_steam_news_candidates(client, [440], clock=_CLOCK)
+    )
+
+    assert result.status_code == 502
+    assert result.data is None
+    assert result.warnings == ()
+    assert [error.category for error in result.errors] == ["source_response_invalid"]
+
+
+def test_mixed_success_partial_and_failure_order_remains_stable() -> None:
+    client = _StaticClient(
+        {
+            440: _response(440, [{"appid": 570}, _item(440, "partial")]),
+            570: _response(570, [{"appid": 730}]),
+            730: _response(730, [_item(730, "success")]),
+        }
+    )
+    result = asyncio.run(
+        steam_news.fetch_steam_news_candidates(client, [440, 570, 730], clock=_CLOCK)
+    )
+
+    assert result.status_code == 200
+    assert result.data is not None
+    assert [group["app_id"] for group in result.data["app_results"]] == [440, 730]
+    assert result.data["app_results"][0]["candidates"][0]["candidate_id"] == (
+        "steam-news-440-2"
+    )
+    assert [warning.category for warning in result.warnings] == ["source_partial"]
+    assert [(error.category, error.field) for error in result.errors] == [
+        ("source_response_invalid", "app_ids[1]")
+    ]
 
 
 def test_operation_preserves_request_and_item_order_with_partial_success() -> None:
@@ -544,35 +767,37 @@ def test_maximum_concurrency_is_two() -> None:
 def test_per_app_and_overall_timeouts_are_explicit_and_cancel_work(
     monkeypatch: MonkeyPatch,
 ) -> None:
-    cancelled = 0
+    for per_app_timeout, overall_timeout in ((0.01, 0.1), (0.1, 0.01)):
+        cancelled = 0
 
-    class NeverClient:
-        async def fetch_news(self, _app_id: int) -> steam_news.SteamNewsHttpResponse:
-            nonlocal cancelled
-            try:
-                await asyncio.Event().wait()
-            except asyncio.CancelledError:
-                cancelled += 1
-                raise
-            raise AssertionError("unreachable")
+        class NeverClient:
+            async def fetch_news(
+                self, _app_id: int
+            ) -> steam_news.SteamNewsHttpResponse:
+                nonlocal cancelled
+                try:
+                    await asyncio.Event().wait()
+                except asyncio.CancelledError:
+                    cancelled += 1
+                    raise
+                raise AssertionError("unreachable")
 
-    monkeypatch.setattr(steam_news, "PER_APP_TIMEOUT_SECONDS", 0.01)
-    monkeypatch.setattr(steam_news, "OVERALL_TIMEOUT_SECONDS", 0.02)
-    result = asyncio.run(
-        steam_news.fetch_steam_news_candidates(
-            NeverClient(),
-            [440, 570, 730],
-            clock=_CLOCK,
+        monkeypatch.setattr(steam_news, "PER_APP_TIMEOUT_SECONDS", per_app_timeout)
+        monkeypatch.setattr(steam_news, "OVERALL_TIMEOUT_SECONDS", overall_timeout)
+        result = asyncio.run(
+            steam_news.fetch_steam_news_candidates(
+                NeverClient(),
+                [440, 570],
+                clock=_CLOCK,
+            )
         )
-    )
 
-    assert result.status_code == 504
-    assert [error.category for error in result.errors] == [
-        "source_timeout",
-        "source_timeout",
-        "source_timeout",
-    ]
-    assert cancelled == 3
+        assert result.status_code == 504
+        assert [error.category for error in result.errors] == [
+            "source_timeout",
+            "source_timeout",
+        ]
+        assert cancelled == 2
 
 
 def test_caller_cancellation_propagates_and_cancels_upstream() -> None:

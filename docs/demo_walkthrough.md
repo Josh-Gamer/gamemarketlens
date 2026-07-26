@@ -49,10 +49,16 @@ any adjacent runtime behavior.
 Phase 6A-A1 adds the experimental provenance-assistance beat: an analyst enters
 1–5 known AppIDs, explicitly fetches at most five current official Steam News
 Source Candidates per AppID, reviews plain text and provenance, and may create an
-unapproved competitor Candidate carrying metadata only. The panel does not follow
-candidate URLs, treat content as evidence, persist results, or change analysis.
-The demo should close this beat with a product checkpoint: did it reduce real
-provenance-gathering work enough to justify any separately approved next slice?
+unapproved competitor Candidate carrying metadata only. A1.2 hardens only the
+existing response boundary: safely overlong excerpts are exact-prefix projected
+to the unchanged display limit, and valid foreign-AppID items are omitted without
+renumbering matching candidates. One count-only `source_partial` warning may
+appear beside usable candidates; all-mismatch or otherwise invalid matching data
+still fails closed. The fixed request remains `count=5` / `maxlength=1200`, and
+the panel still does not follow candidate URLs, treat content as evidence, persist
+results, or change analysis. The prior checkpoint remains Result D, the six-game
+checkpoint has not been validly rerun, and this compatibility work does not prove
+or disprove A1 product value.
 
 ## 5-8 minute core path
 

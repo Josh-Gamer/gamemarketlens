@@ -114,6 +114,39 @@ describe("SteamNewsSourceCandidatePanel", () => {
     expect(screen.getByText(/Review and mapping actions are temporarily disabled/)).toBeInTheDocument();
   });
 
+  it("renders source_partial beside an original-ordinal-gap candidate", () => {
+    const gapCandidate = {
+      ...data.app_results[0].candidates[0],
+      candidate_id: "steam-news-440-2"
+    };
+    const gapData: SteamNewsCandidateFetchData = {
+      ...data,
+      app_results: [{ app_id: 440, candidate_count: 1, candidates: [gapCandidate] }]
+    };
+    const panelProps = props();
+    render(<SteamNewsSourceCandidatePanel
+      {...panelProps}
+      data={gapData}
+      reviewStates={{ "steam-news-440-2": "candidate" }}
+      warnings={[{
+        category: "source_partial",
+        message: "1 item was excluded; 1 excerpt was shortened."
+      }]}
+    />);
+
+    expect(screen.getByText("1 item was excluded; 1 excerpt was shortened.")).toBeInTheDocument();
+    expect(screen.getByText("<script>not executed</script> [b]Patch[/b]")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Defer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Exclude" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copy source URL" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create competitor candidate draft" }));
+
+    expect(panelProps.onReviewState).toHaveBeenNthCalledWith(1, "steam-news-440-2", "deferred");
+    expect(panelProps.onReviewState).toHaveBeenNthCalledWith(2, "steam-news-440-2", "excluded");
+    expect(panelProps.onCopySourceUrl).toHaveBeenCalledWith(gapCandidate);
+    expect(panelProps.onCreateCompetitor).toHaveBeenCalledWith(gapCandidate);
+  });
+
   it("renders partial errors and valid empty groups without inventing evidence", () => {
     const emptyData: SteamNewsCandidateFetchData = {
       ...data,
