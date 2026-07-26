@@ -33,18 +33,26 @@ Phase 5C-C1 sole-parent baseline:
 `b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push status`)
 
 Last pushed runtime implementation:
-`a8f0a73b3b7a80a56a66d653269db1329dc1a167` (Phase 5B-B7 — Structured Review
-Shortlist-to-Origin Focus Continuity)
+`6194ce3399e34d6fb06b813bdc700fd4ee68aca9` (Phase 5F-F1 — Current-Response
+Analyst Decision Brief Download MVP)
 
-### Phase 5F-F1 — Current-Response Analyst Decision Brief Download MVP implementation acceptance
+### Phase 5F-F1 — Current-Response Analyst Decision Brief Download MVP pushed status
 
-Phase 5F-F1 is the approved `frontend-only runtime` delivery of the F0 contract.
-The exact starting pushed baseline is
+Phase 5F-F1 is complete at implementation
+`6194ce3399e34d6fb06b813bdc700fd4ee68aca9` (`feat: add analyst decision brief
+download`). The approved `frontend-only runtime` non-merge commit has sole parent
+and exact starting pushed baseline
 `9bc2bd425c0db92176d0f0d984c0ec3dbbb2ab29` (`docs: record Phase 5F-F0 push
-status`). The verified implementation tree is prepared on local branch
-`codex/phase-5f-f1-analyst-decision-brief-download` for the scoped non-merge
-commit `feat: add analyst decision brief download`; Git integration and both
-approved pushes remain pending at this pre-commit checkpoint.
+status`), tree `d7695a32ca7f82eb29fb187fe7a691314d28218b`, and exact primary scope of
+12 files with 1,713 insertions and 66 deletions. It was fast-forward merged into
+local `main` and first-pushed successfully on 2026-07-26. Local `main`, local
+`origin/main`, direct remote `main`, GitHub commit read-back, and GitHub `main`
+file read-back all resolved to the implementation commit and content.
+
+- The feature branch `codex/phase-5f-f1-analyst-decision-brief-download` remains
+  local-only and unpushed. No pull request, tag, GitHub Release, force push, or
+  merge commit was created; fixed annotated tag `v0.8-evidence-to-decision` and
+  its Release were unchanged.
 
 - `CompletedResultPanel` remains the sole owner of the mounted completed response,
   live shortlist, decision triage, disclosure, response-identity binding, capture,
@@ -65,12 +73,16 @@ approved pushes remain pending at this pre-commit checkpoint.
   optional private continuity, metadata-only save, and read-only historical
   Project Records remain independent and unchanged. Project Records provides no
   decision-brief action or export.
-- Frontend verification passed typecheck; focused default-parallel 3-file / 88-test
-  Vitest in 132.54 seconds; canonical default-parallel 26-file / 504-test Vitest
-  in 401.08 seconds with no worker cap, retries, skips, or configuration change;
-  and a 597-module production build. Ruff format and lint passed, mypy passed over
-  39 source files, and pytest passed 360 tests with one known Starlette
+- Branch verification passed frontend typecheck; focused default-parallel 3-file /
+  88-test Vitest in 132.54 seconds; canonical default-parallel 26-file / 504-test
+  Vitest in 401.08 seconds; a 597-module production build; Ruff format and lint;
+  mypy over 39 source files; and 360 pytest tests with one known Starlette
   deprecation warning.
+- Post-merge verification on the identical implementation tree passed Ruff format
+  and lint, mypy over 39 source files, 360 pytest tests in 111.29 seconds,
+  frontend typecheck, canonical default-parallel 26-file / 504-test Vitest in
+  388.42 seconds, and the 597-module production build in 4.60 seconds. Neither
+  verification used a worker cap, retries, skips, or configuration changes.
 - Static acceptance confirmed exactly ten FastAPI method/path operations, no
   backend/API/schema/provider/analyzer/evidence/storage/dependency/config/data or
   asset diff, no new storage key, no formatter network/DOM/storage/clock/random
@@ -99,6 +111,9 @@ approved pushes remain pending at this pre-commit checkpoint.
   the exact MIME, fixed eight-section order, `decision_brief_v1`, Unicode note,
   whitespace-only note, and completed download; console errors/warnings and brief
   network requests were zero. The coding agent did not change or restore zoom.
+- This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own pushed-status SHA is resolved from
+  GitHub after the second push and is not recorded recursively here.
 
 ### Phase 5F-F0 — Current-Response Analyst Decision Brief Handoff Contract Planning pushed status
 
@@ -2378,26 +2393,27 @@ Saved review metadata remains display-only and cannot become analysis evidence.
 
 ## Current verification state
 
-Phase 5D-D1 — Snapshot-Scoped Decision Continuity Capture and Read-Only Restore
-MVP is the latest pushed material runtime implementation:
+Phase 5F-F1 — Current-Response Analyst Decision Brief Download MVP is the latest
+pushed material runtime implementation:
 
-- implementation commit:
-  `1e3b6bdf2ad85668f1ac6b92bd5ef5d9b2857bb7`;
-- sole implementation parent:
-  `76e26ee27ffb1200568d06c60066a9fe544ff70e`;
-- the implementation was fast-forward merged into `main` and pushed, and
-  `1e89c8b6a4a7d788b35960e9c074eaa8546c64a9` was the D1 pushed-status
-  correction before the later D1.1 authority-alignment commits;
-- D1 verification recorded below passed the required Python, frontend, build,
-  static, and Connected Chrome gates for the implementation tree;
-- exactly ten local method/path operations are now the stable API boundary, with
-  the explicit run-scoped decision-context read as the sole tenth operation;
-- metadata-only save remains the default, optional continuity remains one private
-  immutable snapshot-scoped projection, and historical inspection remains
-  read-only; and
-- public schema `3c.3`, mock-default behavior, optional OpenAI competitor-summary-
-  only scope, deterministic analyzers, and normalized current-run `cmp-*` / `fb-*`
-  accepted evidence remain unchanged.
+- implementation commit `6194ce3399e34d6fb06b813bdc700fd4ee68aca9`
+  has sole parent `9bc2bd425c0db92176d0f0d984c0ec3dbbb2ab29` and exact tree
+  `d7695a32ca7f82eb29fb187fe7a691314d28218b`;
+- the implementation was fast-forward merged into `main`, first-pushed, and
+  confirmed by local, direct-remote, GitHub commit, and GitHub file read-back;
+- branch, post-merge, static, Connected Chrome, 320/390/640 CSS-pixel reflow, and
+  user-established real Chrome 200% acceptance passed for the exact tree;
+- exactly ten local method/path operations remain the stable API boundary, with
+  D1's explicit run-scoped decision-context read as the sole tenth operation;
+- public schema `3c.3`, existing Markdown/JSON exports, metadata-only save,
+  optional D1 private continuity, and read-only Project Records remain unchanged;
+  and
+- mock-default behavior, optional OpenAI competitor-summary-only scope,
+  deterministic analyzers, normalized current-run `cmp-*` / `fb-*` accepted
+  evidence, privacy, and retention boundaries remain unchanged.
+
+Phase 5D-D1 remains the decision-continuity baseline; its implementation and
+subsequent authority-alignment details remain recorded below.
 
 ### Phase 4C-C14 — Manual Intake Mapping Readiness Guidance pushed status
 
@@ -2680,11 +2696,11 @@ Phase 5D-D1, Phase 5D-D1.3, and Phase 5D-D2 are implemented, verified,
 fast-forward merged, and pushed. The stable current API boundary remains exactly
 ten operations.
 
-Phase 5F-F1 — Current-Response Analyst Decision Brief Download MVP is the active
-approved `frontend-only runtime` slice. Its implementation and complete
-browser/automated acceptance are complete on the local approved feature branch;
-the scoped implementation commit, fast-forward integration, and authorized
-push/read-back sequence remain pending at this pre-commit checkpoint.
+Phase 5F-F1 — Current-Response Analyst Decision Brief Download MVP is implemented,
+verified, fast-forward merged, and first-pushed at
+`6194ce3399e34d6fb06b813bdc700fd4ee68aca9`. This compact pushed-status correction
+closes its public authority record. No adjacent runtime, release, or other next
+slice is approved.
 
 ### Phase 5D-D1.3 — Decision Continuity Rejected-Save Atomicity and Optional-Context Read-Back Hardening pushed status
 
