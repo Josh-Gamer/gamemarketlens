@@ -70,6 +70,38 @@ The sole next required action is a separately approved bounded identity-source
 feasibility review before any identity runtime approval. Do not begin that review
 or an implementation without separate authorization.
 
+#### Phase 6B-B0 material delivery and first-push status
+
+Material commit `7b575e12bfdac4e8d11a0f96d6b000931c6d08a9`
+(`docs: formalize game-name-first research boundaries`) has sole parent
+`a92d057d966856f1820c148298477e5397299b1b`, tree
+`477aa57b6fc4a00bc05a1f85aea9f75ae1dd2232`, and exact nine-Markdown-file /
+1,020-insertion / 41-deletion scope. It is a non-merge, docs-only/planning-only
+commit. Complete diff, Markdown structure, duplicate-heading, code-fence, table,
+relative-link, Mermaid, UTF-8/BOM/EOL/trailing-whitespace, file-mode,
+secret/private-path, terminology, API/schema/provider/evidence, stale-authority,
+approved-scope, staged-tree, cached-diff, and `git diff --check` verification
+passed. Runtime, frontend, browser, and source-call gates were omitted—not passed
+because this was a pure Markdown planning slice; no runtime, browser, provider, or
+live source call occurred.
+
+The material commit was fast-forward merged into local `main` and first-pushed as
+`a92d057..7b575e1`. Local `main`, local `origin/main`, direct-remote, GitHub
+commit/compare, and key-file read-back aligned to the material commit. The
+feature branch remains local-only and absent from the remote. The fixed
+`v0.8-evidence-to-decision` annotated-tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52` and peeled commit
+`e9479b22df34756aa5e90702290fbe61b3efd5bb` remain unchanged; no pull request,
+tag, or GitHub Release action occurred.
+
+This delivery changes no runtime, source, API, provider, analyzer, evidence,
+persistence, C1, Project Records, D1, privacy, or retention boundary. The current
+surface remains exactly eleven operations with schema `3c.3`, deterministic mock
+default, optional OpenAI competitor-summary only, deterministic analyzers, and
+normalized current-run `cmp-*` / `fb-*` accepted evidence. The identity-only
+future candidate remains unimplemented, and the feasibility stop gate remains
+mandatory.
+
 ### Phase 6A-A1 — Product Checkpoint Result Closure and Authority Alignment
 
 Phase 6A-A1 remains implemented and technically stable after A1.2. Its current
