@@ -1,6 +1,6 @@
 # Phase 6A-A0 — External Source Acquisition Direction and Official Steam News Pilot Contract Planning
 
-## Current implementation closure — Phase 6A-A1 and A1.2
+## Current implementation and product-result closure — Phase 6A-A1 and A1.2
 
 Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP is the bounded
 experimental vertical slice authorized from this A0 contract. Phase 6A-A1.2 —
@@ -45,11 +45,57 @@ existing product operation and must not retain, log, or commit raw responses.
 
 This implementation review is not legal advice. Official documentation and terms must be re-checked again before any later connector expansion.
 
-The prior product checkpoint remains Result D. The six-game checkpoint has not
-been validly rerun, and A1.2 runtime readiness neither verifies nor disproves A1
-product value. Phase 6A-A2, Steam Reviews, crawlers, SteamKit, SteamDB,
-pagination, game-name-first runtime, additional endpoints, source persistence,
-and all broader acquisition remain unapproved.
+The product-checkpoint history is now closed without merging attempt data:
+
+- Attempt 1 remains historical **Result D — Invalid Checkpoint**. Pre-A1.2
+  production response-validation compatibility blockers prevented a valid
+  comparison, so it is blocker-discovery evidence only.
+- Attempt 2 remains historical **Result D — Invalid Checkpoint**. Codex browser
+  tab control failed after **Open source**, so it is blocker-discovery evidence
+  only.
+- Attempt 3 is the first valid completed frozen six-game comparison and
+  supersedes current product-decision authority. It is **Result B — Mixed /
+  Narrow Convenience Only**, with **moderate-high** confidence and the evidence
+  label **Codex-operated real-data product-proxy evidence**.
+
+Attempt 3 completed 2 of 3 A1 tasks. Its median search actions plus browser/app
+context switches fell from 10 to 7, **exactly 30%** on that frozen workflow
+metric, and 2 of 3 matched candidate-creation pairs favored A1. Source relevance
+and provenance strength remained inconsistent, so A1 did not reach Result A.
+This evidence does not prove human analyst efficiency, product-market fit,
+general research-time reduction, reliable source quality across games, or broad
+automated research; no human-user validation occurred.
+
+The decision is to retain the existing Steam News implementation as-is as one
+optional bounded official-source adapter and Manual Intake provenance helper.
+Steam News expansion is held pending human validation. That gate applies before
+increased News count, pagination, source ranking, source persistence, additional
+Steam News-specific workflow, automatic extraction, promotion to a primary
+workflow, stronger human-efficiency claims, or another Steam source family. It
+does not block broader product north-star planning, and Result B does not approve
+A2, Reviews, Store HTML, crawlers, SteamKit, SteamDB, another connector, a generic
+HTTP framework, additional endpoints, or any persistence or evidence expansion.
+
+The primary product direction is:
+
+```text
+game name
+-> confirmed canonical game identity
+-> bounded automated source acquisition
+-> reviewable structured fact proposals
+-> accepted evidence
+-> analysis
+-> decision-ready output
+```
+
+A1 is one optional bounded adapter inside that direction. Manual Intake remains
+fallback, correction, private-input, and analyst override rather than the final
+primary happy path. The only recommended next product-decision review is **Phase
+6B-B0 — Game-Name-First Product North Star and Autonomous Research Boundary
+Planning**. It is unapproved, unstarted, and planning-required; this closure does
+not select an identity provider, Steam search method, endpoint, crawler,
+automatic-extraction architecture, orchestration framework, persistence model,
+or schema change.
 
 The numbered sections below preserve the historical A0 planning decision and the
 proposed-at-that-time A1 contract. Their “current”, “future”, “proposed”, and

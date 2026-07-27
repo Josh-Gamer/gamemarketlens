@@ -9,8 +9,16 @@
 - Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP is the completed
   experimental implementation of that contract: one fixed public method, the
   sole eleventh API operation, process-memory-only non-evidence Source Candidates,
-  and metadata-only competitor Candidate draft creation. A2 and every expansion
-  beyond this fixed slice remain unapproved.
+  and metadata-only competitor Candidate draft creation. A1.2 made that existing
+  operation technically stable without adding a user story. The first valid
+  six-game checkpoint is **Result B — Mixed / Narrow Convenience Only** at
+  moderate-high confidence, supported only by Codex-operated real-data product-
+  proxy evidence. Retain A1 as-is; hold Steam News expansion pending human
+  validation.
+- The recommended next source/product decision is **Phase 6B-B0 — Game-Name-First
+  Product North Star and Autonomous Research Boundary Planning**. It is
+  unapproved, unstarted, and planning-required; it replaces automatic A2 as the
+  next review direction without approving any runtime architecture.
 - Phase 4B-D1 docs-only consolidation.
 - Phase 4B-D3 reaffirms this file as the preferred compact source-intake entry
   point for reviewer docs and future Project Sources use.
@@ -197,7 +205,10 @@ for its separately approved, bounded implementation only.
   competitor discovery remain deferred or out of scope as recorded in A0.
 - Runtime impact is limited to A1. There is no report/schema, provider/analyzer,
   accepted-evidence, C1, Project Records, D1, persistence, deployment, tag, or
-  Release change. The next step is a product checkpoint, not automatic A2 work.
+  Release change. The valid checkpoint closed as Result B: retain A1 as one
+  optional bounded adapter, hold Steam News expansion pending human validation,
+  and move the next recommended review to the unapproved, unstarted Phase 6B-B0
+  game-name-first planning decision rather than automatic A2 work.
 
 ## Source-family decision summary
 
@@ -405,8 +416,9 @@ Demo/reviewer polish:
   and documentation impact.
 - When the next slice needs deep source-specific context, upload the relevant
   detailed doc in addition to this index.
-- Do not expand Steam/store or source intake beyond A1 unless the user explicitly
-  approves a new bounded slice after the product checkpoint.
+- Do not expand Steam News or another source family beyond A1 unless human
+  validation first supports that expansion and the user separately approves a
+  bounded slice. Phase 6B-B0 planning does not itself grant runtime approval.
 
 ## Explicit non-goals
 

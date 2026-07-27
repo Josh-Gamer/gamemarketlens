@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-26
+Last updated: 2026-07-27
 
 ## Authority and repository baseline
 
@@ -35,6 +35,67 @@ Phase 5C-C1 sole-parent baseline:
 Last pushed runtime implementation:
 `9046e4c515cca1b0cb7653c8335c1121b4b7baba` (Phase 6A-A1 — Bounded Official
 Steam News Candidate Intake MVP)
+
+### Phase 6A-A1 — Product Checkpoint Result Closure and Authority Alignment
+
+Phase 6A-A1 remains implemented and technically stable after A1.2. Its current
+product checkpoint is **Result B — Mixed / Narrow Convenience Only**, supported
+by **Codex-operated real-data product-proxy evidence** at **moderate-high**
+confidence. Attempt 3 is the first valid completed six-game comparison and
+supersedes the current product-decision authority; it does not erase or combine
+the two earlier invalid attempts.
+
+- Attempt 1 remains historical **Result D — Invalid Checkpoint** because the
+  pre-A1.2 production response-validation compatibility blockers prevented a
+  valid comparison.
+- Attempt 2 remains historical **Result D — Invalid Checkpoint** because Codex
+  browser tab control failed after **Open source**. It is blocker-discovery
+  evidence only.
+- Attempt 3 completed the frozen comparison independently: A1 completed **2 of 3
+  tasks**; median search actions plus browser/app context switches fell from 10
+  to 7, an **exactly 30%** reduction on that frozen workflow metric; and **2 of 3
+  matched pairs favored A1** for candidate creation.
+
+The valid result supports a real but limited provenance convenience for bounded
+known-AppID tasks, especially source-metadata capture and metadata-only competitor
+Candidate creation. It does not earn Result A: source relevance and provenance
+strength were inconsistent, one A1 task did not complete, and no human user
+performed or scored the study. It therefore does not prove human analyst
+productivity, general research-time reduction, product-market fit, reliable
+source quality across games, or broad automated research.
+
+The product decision is to **retain the current Steam News implementation as-is**
+as one optional bounded official-source adapter and Manual Intake provenance
+helper, while **holding Steam News expansion pending human validation**. Human
+validation is required before increased News count, pagination, source ranking,
+source persistence, additional Steam News-specific workflow, automatic
+extraction, promotion to a primary workflow, stronger human-efficiency claims,
+or another Steam source family. That gate does not block broader product
+north-star planning and does not approve Reviews, Store HTML, a crawler,
+SteamKit, SteamDB, another connector, or a generic HTTP framework.
+
+The primary product direction is game-name-first:
+
+```text
+game name
+-> confirmed canonical game identity
+-> bounded automated source acquisition
+-> reviewable structured fact proposals
+-> accepted evidence
+-> analysis
+-> decision-ready output
+```
+
+A1 is only one optional bounded official-source adapter inside that direction.
+Manual Intake remains necessary as fallback, correction, private-input, and
+analyst-override capability; it is not the final primary happy path.
+
+The only recommended next product-decision review is **Phase 6B-B0 —
+Game-Name-First Product North Star and Autonomous Research Boundary Planning**.
+It is unapproved, unstarted, and planning-required. This closure does not choose
+an identity provider, Steam search method, endpoint, crawler, extraction or
+orchestration architecture, persistence model, or schema change, and it does not
+implement that review.
 
 ### Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP implementation status
 
@@ -182,13 +243,16 @@ The fixed `v0.8-evidence-to-decision` tag object remains
 `e9479b22df34756aa5e90702290fbe61b3efd5bb`. The feature branch remains local-only;
 no pull request, tag, or GitHub Release action occurred.
 
-The prior product checkpoint remains Result D. The six-game checkpoint has not
-been validly rerun; A1.2 addresses runtime readiness only and neither verifies nor
-disproves A1 product value. The Disco Elysium negative case remains unresolved.
-Steam Reviews, crawlers, SteamKit, SteamDB, pagination, game-name-first runtime,
-additional endpoints, source persistence, and every adjacent acquisition slice
-remain unapproved. The next action is a read-only Phase 6A-A1.2 closure review,
-not an automatic product-checkpoint rerun.
+At A1.2 closure, historical Attempt 1 remained **Result D — Invalid
+Checkpoint** because the pre-A1.2 response-validation blockers had prevented a
+valid comparison. A1.2 addressed runtime readiness only and did not itself prove
+or disprove product value. Historical Attempt 2 later remained **Result D —
+Invalid Checkpoint** because browser tab control failed after **Open source**.
+Those blocker-discovery results remain separate; the valid Attempt 3 Result B
+above now supersedes current product-decision authority. The edge/low-yield
+failure remains a material product limitation. Steam Reviews, crawlers, SteamKit,
+SteamDB, pagination, additional endpoints, source persistence, and every adjacent
+acquisition implementation remain unapproved.
 
 This compact pushed-status correction changes only this handoff and
 `docs/history/milestone_history.md`. Its own final pushed `main` SHA is resolved

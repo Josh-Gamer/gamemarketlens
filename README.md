@@ -75,10 +75,26 @@ reports omissions and projection; all-mismatch and invalid matching responses
 remain fail-closed. The request remains `count=5` and `maxlength=1200`, and Source
 Candidates remain process-memory-only non-evidence. Schema `3c.3`, reports/exports,
 providers, analyzers, C1, Project Records, D1, persistence, privacy, and retention
-do not expand. The prior product checkpoint remains Result D, the six-game
-checkpoint has not been validly rerun, and A1 product value remains unproven.
-A2, Steam Reviews, crawlers, SteamKit, SteamDB, pagination, game-name-first
-runtime, additional endpoints, and persistence expansion remain unapproved.
+do not expand.
+
+The first valid completed six-game product proxy closed as **Result B — Mixed /
+Narrow Convenience Only** at moderate-high confidence: A1 completed 2 of 3 tasks,
+reduced the frozen median search-actions-plus-context-switch metric by exactly
+30%, and favored A1 in 2 of 3 matched candidate-creation pairs. This is
+Codex-operated real-data product-proxy evidence, not human-user validation or a
+claim that general research time fell by 30%; source relevance and provenance
+strength remained inconsistent.
+
+The current Steam News implementation is retained as-is as one optional bounded
+official-source adapter. Expansion is held pending human validation, which has
+not occurred and is not a blocker for broader game-name-first north-star
+planning. Manual Intake remains the fallback, correction, private-input, and
+analyst-override path rather than the final primary happy path. Phase 6B-B0 —
+Game-Name-First Product North Star and Autonomous Research Boundary Planning is
+the recommended next review but remains unapproved, unstarted, and planning-
+required. A2, Steam Reviews, Store HTML, crawlers, SteamKit, SteamDB, pagination,
+additional endpoints, automatic extraction, source persistence, and every other
+source expansion remain unapproved.
 
 ## Current capabilities
 

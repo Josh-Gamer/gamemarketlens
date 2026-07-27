@@ -56,9 +56,15 @@ renumbering matching candidates. One count-only `source_partial` warning may
 appear beside usable candidates; all-mismatch or otherwise invalid matching data
 still fails closed. The fixed request remains `count=5` / `maxlength=1200`, and
 the panel still does not follow candidate URLs, treat content as evidence, persist
-results, or change analysis. The prior checkpoint remains Result D, the six-game
-checkpoint has not been validly rerun, and this compatibility work does not prove
-or disprove A1 product value.
+results, or change analysis. The first valid six-game product proxy closed as
+**Result B — Mixed / Narrow Convenience Only** at moderate-high confidence. A1
+completed 2 of 3 tasks, the frozen median search-actions-plus-context-switch
+metric fell by exactly 30%, and 2 of 3 matched candidate-creation pairs favored
+A1. This is Codex-operated real-data product-proxy evidence, not human-user
+validation or a general research-time claim. Source relevance and provenance
+strength remained inconsistent, so the demo presents A1 only as an auxiliary
+provenance beat; the implementation is retained as-is and expansion is held
+pending human validation.
 
 ## 5-8 minute core path
 
@@ -91,9 +97,11 @@ room for one short transition without turning the review into a control audit.
    report exclusions, then save and open Project Records.
 7. **Historical and product-checkpoint close — 1:00.** Choose **Open saved
    decision**, inspect one decision and referenced evidence record, and close on
-   the read-only/no-rerun/no-raw-upload/no-full-report boundary. Then ask whether
-   the Steam News beat measurably reduced provenance-gathering steps. A2, Reviews,
-   crawlers, SteamKit, additional endpoints, and persistence remain unapproved.
+   the read-only/no-rerun/no-raw-upload/no-full-report boundary. State that the
+   valid checkpoint found mixed, narrow provenance convenience, not human-user
+   validation: retain the Steam News beat as-is and hold expansion pending human
+   validation. A2, Reviews, crawlers, SteamKit, additional endpoints, and
+   persistence remain unapproved.
 
 Keep the narration practical. The proof is the movement from bounded source
 assistance through explicit human mapping to backend-owned evidence,

@@ -87,18 +87,32 @@ crawling, or representative market measurement.
 
 **Bounded provenance assistance over general live collection.** Manual inputs
 keep evidence mapping explicit. The A1 experiment permits one fixed public Steam
-News method only to reduce known-AppID provenance gathering; its candidates stay
+News method only for known-AppID provenance gathering; its candidates stay
 volatile and non-evidence. A1.2 adds no user story: it validates safe excerpts to
 an internal 2,048-scalar / 8,192-byte receive ceiling before exact-prefix
 projection to the unchanged public 1,200-scalar / 4,800-byte limit, and omits
 valid foreign-AppID items while preserving matching original ordinals. A single
 count-only partial warning makes those compatibility adjustments visible;
-all-mismatch and other invalid matching responses still fail closed. The prior
-product checkpoint remains Result D, the six-game checkpoint has not been validly
-rerun, and A1 product value is neither verified nor disproved by runtime
-hardening. Additional connectors, candidate-URL following, Reviews, crawlers,
-SteamKit, SteamDB, pagination, game-name-first runtime, freshness, scoring, and
-persistence still require separate approval.
+all-mismatch and other invalid matching responses still fail closed.
+
+The first valid six-game comparison is **Result B — Mixed / Narrow Convenience
+Only** at moderate-high confidence. It is Codex-operated real-data product-proxy
+evidence: A1 completed 2 of 3 tasks, reduced the frozen median search-actions-
+plus-context-switch metric by exactly 30%, and favored A1 in 2 of 3 matched
+candidate-creation pairs. The 30% figure is not a general research-time claim,
+and no human-user evidence exists. Source relevance and provenance strength were
+inconsistent, so the adapter is retained as-is for auxiliary provenance help and
+Steam News expansion is held pending human validation.
+
+The primary direction is game name to confirmed canonical identity, bounded
+automated source acquisition, reviewable structured fact proposals, accepted
+evidence, analysis, and decision-ready output. A1 is one optional bounded
+adapter inside that game-name-first direction. Manual Intake remains fallback,
+correction, private-input, and analyst override rather than the final primary
+happy path. Human validation is required before Steam News expansion but does not
+block broader north-star planning. Additional connectors, candidate-URL
+following, Reviews, Store HTML, crawlers, SteamKit, SteamDB, pagination,
+automatic extraction, freshness, scoring, and persistence remain unapproved.
 
 **Plain orchestration over a large agent stack.** The current pipeline is short
 and typed. LangChain, LangGraph, LlamaIndex, vector storage, and general RAG
