@@ -15,6 +15,7 @@ import {
   parseManualIntakeDraft,
   type ManualIntakeDraft
 } from "./manualIntakeDraft";
+import { gameIdentityCandidateId } from "./gameIdentity";
 import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
 import type {
   ApiEnvelope,
@@ -23,6 +24,21 @@ import type {
   ExamplesData,
   HealthData
 } from "./types";
+
+const { identityPanelTestState } = vi.hoisted(() => ({
+  identityPanelTestState: { enabled: false }
+}));
+
+vi.mock("./GameIdentityPanel", async () => {
+  const actual = await vi.importActual<typeof import("./GameIdentityPanel")>(
+    "./GameIdentityPanel"
+  );
+  return {
+    GameIdentityPanel: (props: Parameters<typeof actual.GameIdentityPanel>[0]) => (
+      identityPanelTestState.enabled ? <actual.GameIdentityPanel {...props} /> : null
+    )
+  };
+});
 
 const health: ApiEnvelope<HealthData> = {
   data: {
@@ -45,6 +61,54 @@ const health: ApiEnvelope<HealthData> = {
 
 const examples: ApiEnvelope<ExamplesData> = {
   data: { examples: [] },
+  warnings: [],
+  errors: []
+};
+
+const identityRequest = { mode: "name", game_name: "Volatile Identity Only" } as const;
+const identityCandidateId = gameIdentityCandidateId(identityRequest, 1942);
+
+const identityEnvelope = {
+  data: {
+    operation: "game_identity_resolve",
+    provider: "igdb",
+    request_mode: "name",
+    candidates: [{
+      candidate_id: identityCandidateId,
+      source: "igdb",
+      source_game_id: 1942,
+      canonical_title: "Volatile Identity Only",
+      alternative_titles: [],
+      localized_titles: [],
+      entity_class: "main/base game",
+      entity_status: "released",
+      version_or_parent_context: {
+        version_title: null,
+        version_parent: null,
+        parent_game: null
+      },
+      developer_names: ["Synthetic Developer"],
+      publisher_names: ["Synthetic Publisher"],
+      platforms: ["PC"],
+      release_context: {
+        first_release_date: 1_700_000_000,
+        releases: []
+      },
+      external_ids: [],
+      identity_provenance: {
+        provider: "igdb",
+        source_game_id: 1942,
+        information_url: "https://www.igdb.com/"
+      },
+      match_reasons: ["Exact canonical-title match."],
+      ambiguity_notes: ["Explicit confirmation is required before using this identity."],
+      requires_confirmation: true
+    }],
+    attribution: {
+      source: "IGDB",
+      information_url: "https://www.igdb.com/"
+    }
+  },
   warnings: [],
   errors: []
 };
@@ -132,6 +196,24 @@ function jsonResponse(payload: unknown, status = 200): Response {
     headers: { "Content-Type": "application/json" },
     status
   });
+}
+
+function installIdentityFetch() {
+  const mock = vi.fn().mockResolvedValue(jsonResponse(identityEnvelope));
+  vi.stubGlobal("fetch", mock);
+  return mock;
+}
+
+async function searchAndConfirmIdentity(): Promise<void> {
+  fireEvent.change(screen.getByLabelText(/Game name/), {
+    target: { value: "Volatile Identity Only" }
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Search IGDB" }));
+  await screen.findByRole("heading", { name: "Identity candidates" });
+  fireEvent.click(screen.getByRole("button", {
+    name: "Confirm identity: Volatile Identity Only"
+  }));
+  await screen.findByRole("heading", { name: "Confirmed identity" });
 }
 
 function installFetch() {
@@ -348,7 +430,82 @@ function competitorImportRow(name: string, reviewMarker = "Candidate source"): s
 
 describe("Manual Intake workspace", { timeout: 30_000 }, () => {
   beforeEach(() => {
+    identityPanelTestState.enabled = false;
     localStorage.clear();
+  });
+
+  it("excludes identity from the saved draft and clears it on Restore", async () => {
+    identityPanelTestState.enabled = true;
+    const fetchMock = installIdentityFetch();
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    await searchAndConfirmIdentity();
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Draft Mapping Rival" }
+    });
+    const savedDraft = await confirmInitialBrowserDraftSave();
+    expect(JSON.stringify(savedDraft)).not.toContain("Volatile Identity Only");
+    expect(JSON.stringify(savedDraft)).not.toContain(identityCandidateId);
+    expect(JSON.stringify(savedDraft)).not.toContain("source_game_id");
+
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Unsaved Mapping Rival" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
+    fireEvent.click(within(screen.getByRole("alertdialog", {
+      name: "Restore the saved browser draft?"
+    })).getByRole("button", { name: "Restore saved draft" }));
+
+    await waitFor(() => expect(screen.queryByRole("heading", {
+      name: "Confirmed identity"
+    })).not.toBeInTheDocument());
+    expect(screen.queryByRole("heading", { name: "Identity candidates" }))
+      .not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("clears confirmed identity on Manual Intake Reset", async () => {
+    identityPanelTestState.enabled = true;
+    const fetchMock = installIdentityFetch();
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    await searchAndConfirmIdentity();
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset Manual Intake" }));
+
+    await waitFor(() => expect(screen.queryByRole("heading", {
+      name: "Confirmed identity"
+    })).not.toBeInTheDocument());
+    expect(screen.queryByRole("heading", { name: "Identity candidates" }))
+      .not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("excludes identity from the Custom handoff and clears it", async () => {
+    identityPanelTestState.enabled = true;
+    const fetchMock = installIdentityFetch();
+    const onRequestHandoff = vi.fn();
+    render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
+    await searchAndConfirmIdentity();
+    fillApprovedPair();
+
+    fireEvent.click(screen.getByRole("button", {
+      name: "Use approved mappings in Custom Analysis"
+    }));
+
+    expect(onRequestHandoff).toHaveBeenCalledOnce();
+    const payload = onRequestHandoff.mock.calls[0]![0] as Record<string, unknown>;
+    expect(Object.keys(payload).sort()).toEqual([
+      "competitorCount",
+      "competitorFile",
+      "feedbackCount",
+      "feedbackFile"
+    ]);
+    expect(JSON.stringify(payload)).not.toContain("Volatile Identity Only");
+    expect(JSON.stringify(payload)).not.toContain("source_game_id");
+    await waitFor(() => expect(screen.queryByRole("heading", {
+      name: "Confirmed identity"
+    })).not.toBeInTheDocument());
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("renders empty workspace chrome with stable semantic relationships and perceptible reasons", () => {

@@ -25,22 +25,18 @@
   Steam News expansion remains held pending human validation, and no Reviews,
   crawler, Store, or additional source runtime is approved.
 - [Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval](igdb_identity_only_resolver_runtime_approval_planning.md)
-  is the current identity-source runtime-approval authority. It first records B3
-  as a web-only, read-only external decision input—not repository authority or a
-  milestone—and formalizes **Outcome 1 — Approve a Bounded Future
-  Implementation Slice** at **moderate-high** confidence. B4 selects one future
-  provider-neutral `POST /api/game-identities/resolve` operation, one explicit
-  IGDB adapter, Manual Intake ownership, backend-only
-  `GMI_IGDB_CLIENT_ID` / `GMI_IGDB_CLIENT_SECRET`, strict request-scoped Model D
-  token cleanup, volatile candidates, and mandatory explicit confirmation. It
-  implements none of them: current runtime remains exactly eleven operations,
-  and there is no IGDB adapter, credential, token, live request, persistence,
-  accepted evidence, source acquisition, analysis, schema/provider/analyzer
-  change, generic framework, catalogue/index/cache, or background job. Exact
-  next action: Prepare a separately approved Codex implementation prompt for the
-  exact bounded IGDB identity-only resolver slice, without creating credentials
-  or making live IGDB/Twitch calls during automated verification. That action is
-  not executed by B4.
+  remains the historical identity-source approval authority. It first records B3
+  as a web-only external decision input and formalized **Outcome 1 — Approve a
+  Bounded Future Implementation Slice** at moderate-high confidence. Phase 6C-C1
+  is the separately approved implementation follow-through: the provider-neutral
+  `POST /api/game-identities/resolve` sole twelfth operation, one explicit IGDB
+  adapter, Manual Intake ownership, backend-only `GMI_IGDB_CLIENT_ID` /
+  `GMI_IGDB_CLIENT_SECRET`, Model D token cleanup, volatile candidates, and
+  mandatory explicit confirmation. It creates no source acquisition, accepted
+  evidence, analysis, identity persistence, schema/provider/analyzer change,
+  generic framework, catalogue/index/cache, or background job. Automated proof is
+  synthetic/fake-transport only and makes no live IGDB/Twitch request; real search
+  quality remains unvalidated.
 - [Phase 6B-B2 — Steam Store HTML Name-Lookup Experimental Spike Contract
   Planning](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
   remains the historical held-Steam-route `docs-only / planning-only /
@@ -91,10 +87,10 @@
   behavior or approve source candidates as runtime data.
 - This file is a compact ChatGPT Project Sources entry point for
   source-intake and source-family feasibility planning.
-- Outside the completed A1 fixed Steam News method and eleventh operation, this
-  index does not add source collection, connectors, crawlers, candidate-URL
-  following/validation, freshness, scoring, diagnostics, report/schema changes,
-  broader backend/API behavior, deployment, or tags.
+- Outside the completed A1 fixed Steam News source-acquisition method and C1's
+  separate identity-only twelfth operation, this index records no additional
+  collection, connector, crawler, candidate-URL following/validation, freshness,
+  scoring, diagnostics, report/schema, backend/API, deployment, or tag behavior.
 - Detailed source-family docs remain authoritative for deep review,
   source-specific implementation prompts, and future approval gates.
 
@@ -150,16 +146,16 @@
 - Phase 4C-C2 aligns Streamlit/CLI local-records terminology and tests for
   display-safe metadata, reference-only inputs, no copied raw inputs, no
   generated snapshots, and no load/rerun behavior.
-- React Manual Intake provides bounded ephemeral review/mapping, atomic batch
-  entry, process-memory find, exactly one explicit browser-local draft, A7
-  competitor CSV / feedback TXT/CSV import, and the A1 volatile official Steam
-  News Source Candidate panel.
-- The local FastAPI wrapper has exactly eleven operations: D1's explicit
-  run-scoped decision-context read is the sole tenth operation and A1's fixed
-  Steam News candidate fetch is the sole eleventh operation.
-- No general live research, scraping, crawler, additional connector or endpoint,
-  candidate-URL following/validation, freshness tracking, scoring, deployment,
-  or schema change exists in the current runtime.
+- React Manual Intake provides volatile C1 identity search/confirmation, bounded
+  ephemeral review/mapping, atomic batch entry, process-memory find, exactly one
+  explicit browser-local draft that excludes identity, A7 competitor/feedback
+  import, and the A1 volatile official Steam News Source Candidate panel.
+- The local FastAPI wrapper has exactly twelve operations: D1's read is the sole
+  tenth, A1 Steam News fetch is the sole eleventh, and C1 IGDB identity resolution
+  is the sole twelfth.
+- No general live research, scraping, crawler, source acquisition beyond A1,
+  identity-provider path beyond fixed C1, candidate-URL following/validation,
+  freshness tracking, scoring, deployment, or schema change exists.
 
 ## Source candidate / accepted evidence boundary
 
@@ -238,14 +234,13 @@ for its separately approved, bounded implementation only.
 - Steam Reviews require separate UGC-specific planning. A generic crawler is
   rejected for the first pilot; SteamKit, partner APIs, SteamDB, and automatic
   competitor discovery remain deferred or out of scope as recorded in A0.
-- Runtime impact is limited to A1. There is no report/schema, provider/analyzer,
-  accepted-evidence, C1, Project Records, D1, persistence, deployment, tag, or
-  Release change. The valid checkpoint closed as Result B: retain A1 as one
-  optional bounded adapter and hold Steam News expansion pending human
-  validation. B0 supersedes only the next-direction authority by formalizing the
-  game-name-first plan rather than automatic A2 work. Its identity-only candidate
-  remains unimplemented; the later B3 input and B4 formalization completed the
-  identity-source feasibility gate without shipping runtime.
+- Source-acquisition runtime impact remains limited to A1. C1 later implements a
+  separate identity-only path with no report/schema, provider/analyzer, accepted-
+  evidence, Project Records, D1, persistence, deployment, tag, or Release change.
+  The A1 checkpoint closed as Result B: retain it as one optional bounded adapter
+  and hold Steam News expansion pending human validation. B0 formalized the game-
+  name-first direction; B3/B4 completed its identity feasibility gate, and C1
+  implements only the resulting bounded confirmation step.
 
 ## Source-family decision summary
 

@@ -24,6 +24,12 @@ class AppSettings(BaseSettings):
         default=None, validation_alias="OPENAI_API_KEY"
     )
     openai_model: str | None = Field(default=None, validation_alias="OPENAI_MODEL")
+    igdb_client_id: str | None = Field(
+        default=None, validation_alias="GMI_IGDB_CLIENT_ID"
+    )
+    igdb_client_secret: SecretStr | None = Field(
+        default=None, validation_alias="GMI_IGDB_CLIENT_SECRET"
+    )
     project_storage_root: Path | None = Field(
         default=None,
         validation_alias="GMI_PROJECT_STORAGE_ROOT",
@@ -32,6 +38,8 @@ class AppSettings(BaseSettings):
     @field_validator(
         "openai_api_key",
         "openai_model",
+        "igdb_client_id",
+        "igdb_client_secret",
         "project_storage_root",
         mode="before",
     )

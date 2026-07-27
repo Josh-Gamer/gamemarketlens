@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { StrictMode, useState } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   CompetitorCandidateCard,
@@ -13,6 +13,20 @@ import {
   type FeedbackMappingCandidate,
   type ManualIntakeReviewState
 } from "./manualIntake";
+import { GameIdentityPanel } from "./GameIdentityPanel";
+import fixtureDocument from "./fixtures/igdbIdentityCases.json";
+import {
+  IDENTITY_INFORMATION_URL,
+  gameIdentityCandidateId,
+  isGameIdentityResolveData,
+  rankGameIdentityCandidates,
+  validateGameIdentityInput,
+  type GameIdentityCandidate,
+  type GameIdentityEntityClass,
+  type GameIdentityEntityStatus,
+  type GameIdentityResolveData,
+  type NameGameIdentityRequest
+} from "./gameIdentity";
 
 const REVIEW_LABELS: Record<ManualIntakeReviewState, string> = {
   candidate: "Candidate",
@@ -449,5 +463,564 @@ describe("Manual Intake candidate cards", () => {
     expect(screen.getByRole("button", { name: "Expand feedback candidate 2" }))
       .toBeInTheDocument();
     expect(onRemove).not.toHaveBeenCalled();
+  });
+});
+
+interface RawNamedValue {
+  id?: number;
+  name?: string;
+  type?: string;
+  status?: string;
+  region?: string;
+}
+
+interface RawGame {
+  id: number;
+  name: string;
+  alternative_names?: RawNamedValue[];
+  game_localizations?: Array<{ name: string; region?: RawNamedValue }>;
+  game_type?: RawNamedValue;
+  game_status?: RawNamedValue;
+  version_parent?: { id: number; name: string };
+  version_title?: string;
+  parent_game?: { id: number; name: string };
+  platforms?: RawNamedValue[];
+  release_dates?: Array<{
+    human?: string;
+    platform?: RawNamedValue;
+    release_region?: RawNamedValue;
+    status?: RawNamedValue;
+  }>;
+}
+
+interface FixtureCase {
+  case_id: string;
+  category: string;
+  request: NameGameIdentityRequest;
+  games: RawGame[];
+  expected_order: number[];
+  intended_source_game_id: number;
+}
+
+interface FixtureDocument {
+  schema: string;
+  notice: string;
+  category_counts: Record<string, number>;
+  cases: FixtureCase[];
+}
+
+const fixture = fixtureDocument as FixtureDocument;
+const classMap: Record<string, GameIdentityEntityClass> = {
+  "main game": "main/base game",
+  remake: "remake",
+  remaster: "remaster",
+  edition: "version/edition",
+  version: "version/edition",
+  "dlc addon": "DLC",
+  expansion: "expansion"
+};
+const statusMap: Record<string, GameIdentityEntityStatus> = {
+  released: "released",
+  "early access": "Early Access",
+  delisted: "delisted"
+};
+
+function candidateFromRaw(
+  request: NameGameIdentityRequest,
+  game: RawGame
+): GameIdentityCandidate {
+  const gameClass = classMap[game.game_type?.type?.toLowerCase() ?? ""] ?? "unknown";
+  const gameStatus = statusMap[game.game_status?.status?.toLowerCase() ?? ""] ?? "unknown";
+  return {
+    candidate_id: gameIdentityCandidateId(request, game.id),
+    source: "igdb",
+    source_game_id: game.id,
+    canonical_title: game.name,
+    alternative_titles: game.alternative_names?.flatMap((item) => item.name ? [item.name] : []) ?? [],
+    localized_titles: game.game_localizations?.map((item) => item.name) ?? [],
+    entity_class: gameClass,
+    entity_status: gameStatus,
+    version_or_parent_context: {
+      version_title: game.version_title ?? null,
+      version_parent: game.version_parent ? {
+        source_game_id: game.version_parent.id,
+        name: game.version_parent.name
+      } : null,
+      parent_game: game.parent_game ? {
+        source_game_id: game.parent_game.id,
+        name: game.parent_game.name
+      } : null
+    },
+    developer_names: [],
+    publisher_names: [],
+    platforms: game.platforms?.flatMap((item) => item.name ? [item.name] : []) ?? [],
+    release_context: {
+      first_release_date: null,
+      releases: game.release_dates?.map((release) => ({
+        date: null,
+        human: release.human ?? null,
+        platform: release.platform?.name ?? null,
+        region: release.release_region?.region ?? null,
+        status: release.status?.name ?? null
+      })) ?? []
+    },
+    external_ids: [],
+    identity_provenance: {
+      provider: "igdb",
+      source_game_id: game.id,
+      information_url: IDENTITY_INFORMATION_URL
+    },
+    match_reasons: [],
+    ambiguity_notes: [],
+    requires_confirmation: true
+  };
+}
+
+function validData(candidate: GameIdentityCandidate) {
+  return {
+    operation: "game_identity_resolve",
+    provider: "igdb",
+    request_mode: "name",
+    candidates: [candidate],
+    attribution: { source: "IGDB", information_url: IDENTITY_INFORMATION_URL }
+  };
+}
+
+describe("game identity cross-language contract", () => {
+  it("freezes exactly 48 synthetic cases and the declared category counts", () => {
+    expect(fixture.schema).toBe("synthetic_identity_ordering_v1");
+    expect(fixture.notice).toContain("Fully synthetic");
+    expect(fixture.cases).toHaveLength(48);
+    const actualCounts = fixture.cases.reduce<Record<string, number>>((counts, item) => {
+      counts[item.category] = (counts[item.category] ?? 0) + 1;
+      return counts;
+    }, {});
+    expect(actualCounts).toEqual(fixture.category_counts);
+    expect(Object.values(actualCounts).reduce((total, count) => total + count, 0)).toBe(48);
+  });
+
+  it("matches Python ordering semantics for every frozen case", () => {
+    let topFiveSuccesses = 0;
+    for (const item of fixture.cases) {
+      const ranked = rankGameIdentityCandidates(
+        item.request,
+        item.games.map((game) => candidateFromRaw(item.request, game))
+      );
+      const order = ranked.map((candidate) => candidate.source_game_id);
+      expect(order, item.case_id).toEqual(item.expected_order);
+      expect(ranked.every((candidate) => candidate.requires_confirmation)).toBe(true);
+      if (order.slice(0, 5).includes(item.intended_source_game_id)) topFiveSuccesses += 1;
+    }
+    expect(topFiveSuccesses / fixture.cases.length).toBeGreaterThanOrEqual(0.95);
+  });
+
+  it("shares the deterministic response-local candidate ID algorithm", () => {
+    expect(gameIdentityCandidateId(
+      { mode: "name", game_name: "Synthetic Identity 01" },
+      10011
+    )).toBe("idc-20e8a23d6bb2");
+  });
+
+  it("does not treat missing release metadata as an edition-hint match", () => {
+    const request: NameGameIdentityRequest = {
+      mode: "name",
+      game_name: "Synthetic Quest",
+      release_or_edition: "Deluxe"
+    };
+    const ordinary = candidateFromRaw(request, { id: 100, name: "Synthetic Quest" });
+    const deluxe = candidateFromRaw(request, {
+      id: 200,
+      name: "Synthetic Quest",
+      version_title: "Deluxe"
+    });
+
+    const ranked = rankGameIdentityCandidates(request, [ordinary, deluxe]);
+
+    expect(ranked.map((item) => item.source_game_id)).toEqual([200, 100]);
+    const releaseReason = "Release or edition hint matches provider identity metadata.";
+    expect(ranked[0]!.match_reasons).toContain(releaseReason);
+    expect(ranked[1]!.match_reasons).not.toContain(releaseReason);
+  });
+
+  it("freezes the corrected release status field in synthetic provider shapes", () => {
+    const serialized = JSON.stringify(fixture);
+    expect(serialized).toContain('"status":{"name":');
+    expect(serialized).not.toContain('"status":{"status":');
+  });
+});
+
+describe("game identity browser boundary", () => {
+  const request: NameGameIdentityRequest = { mode: "name", game_name: "Synthetic Identity 01" };
+  const candidate = candidateFromRaw(request, fixture.cases[0]!.games[0]!);
+
+  it("accepts only the exact bounded attributed response contract", () => {
+    expect(isGameIdentityResolveData(validData(candidate))).toBe(true);
+    expect(isGameIdentityResolveData({
+      ...validData(candidate),
+      attribution: { source: "IGDB", information_url: "https://untrusted.test/" }
+    })).toBe(false);
+    expect(isGameIdentityResolveData({
+      ...validData(candidate),
+      candidates: [candidate, candidate]
+    })).toBe(false);
+    expect(isGameIdentityResolveData({ ...validData(candidate), extra: true })).toBe(false);
+  });
+
+  it("binds exact-ID response candidates and selection IDs to the request", () => {
+    const exactRequest = {
+      mode: "igdb_id",
+      igdb_id: candidate.source_game_id
+    } as const;
+    const exactCandidate = {
+      ...candidate,
+      candidate_id: gameIdentityCandidateId(exactRequest, candidate.source_game_id)
+    };
+    const exactData = {
+      ...validData(exactCandidate),
+      request_mode: "igdb_id"
+    };
+
+    expect(isGameIdentityResolveData(exactData, exactRequest)).toBe(true);
+    expect(isGameIdentityResolveData(exactData, {
+      mode: "igdb_id",
+      igdb_id: candidate.source_game_id + 1
+    })).toBe(false);
+    expect(isGameIdentityResolveData({
+      ...exactData,
+      candidates: [exactCandidate, {
+        ...exactCandidate,
+        source_game_id: candidate.source_game_id + 1,
+        candidate_id: gameIdentityCandidateId(
+          exactRequest,
+          candidate.source_game_id + 1
+        ),
+        identity_provenance: {
+          ...exactCandidate.identity_provenance,
+          source_game_id: candidate.source_game_id + 1
+        }
+      }]
+    }, exactRequest)).toBe(false);
+  });
+
+  it("rejects unsafe, overlong, coerced, or unexpectedly shaped response fields", () => {
+    expect(isGameIdentityResolveData({
+      ...validData(candidate),
+      request_mode: 7
+    })).toBe(false);
+    expect(isGameIdentityResolveData(validData({
+      ...candidate,
+      canonical_title: "unsafe\u0000title"
+    }))).toBe(false);
+    expect(isGameIdentityResolveData(validData({
+      ...candidate,
+      canonical_title: "x".repeat(301)
+    }))).toBe(false);
+    expect(isGameIdentityResolveData(validData({
+      ...candidate,
+      version_or_parent_context: {
+        ...candidate.version_or_parent_context,
+        unexpected: true
+      }
+    } as unknown as GameIdentityCandidate))).toBe(false);
+  });
+
+  it("mirrors strict browser name normalization and positive exact ID validation", () => {
+    expect(validateGameIdentityInput("name", {
+      gameName: "  Cafe\u0301  ",
+      igdbId: "",
+      platform: " PC ",
+      region: " EU ",
+      language: "zh-hans-cn",
+      releaseOrEdition: " Deluxe "
+    })).toEqual({
+      request: {
+        mode: "name",
+        game_name: "Café",
+        platform: "PC",
+        region: "EU",
+        language: "zh-Hans-CN",
+        release_or_edition: "Deluxe"
+      },
+      errors: {}
+    });
+    expect(validateGameIdentityInput("igdb_id", {
+      gameName: "",
+      igdbId: "true",
+      platform: "",
+      region: "",
+      language: "",
+      releaseOrEdition: ""
+    }).request).toBeNull();
+  });
+
+  it("rejects unsafe controls and malformed language tags before fetch", () => {
+    const result = validateGameIdentityInput("name", {
+      gameName: "Unsafe\u0000title",
+      igdbId: "",
+      platform: "",
+      region: "",
+      language: "en--US",
+      releaseOrEdition: ""
+    });
+    expect(result.request).toBeNull();
+    expect(result.errors).toHaveProperty("gameName");
+    expect(result.errors).toHaveProperty("language");
+  });
+});
+
+const { resolveGameIdentityMock } = vi.hoisted(
+  () => ({ resolveGameIdentityMock: vi.fn() })
+);
+
+vi.mock("./api", () => ({
+  isAbortError: (error: unknown) => error instanceof DOMException && error.name === "AbortError",
+  resolveGameIdentity: resolveGameIdentityMock
+}));
+
+const candidate: GameIdentityCandidate = {
+  candidate_id: "idc-20e8a23d6bb2",
+  source: "igdb",
+  source_game_id: 1942,
+  canonical_title: "<script>Plain text identity</script>",
+  alternative_titles: ["Synthetic Alias"],
+  localized_titles: ["Synthetic Localized Title"],
+  entity_class: "remake",
+  entity_status: "released",
+  version_or_parent_context: {
+    version_title: "Remake Edition",
+    version_parent: { source_game_id: 100, name: "Synthetic Parent" },
+    parent_game: null
+  },
+  developer_names: ["Synthetic Developer"],
+  publisher_names: ["Synthetic Publisher"],
+  platforms: ["PC"],
+  release_context: {
+    first_release_date: 1_700_000_000,
+    releases: [{
+      date: 1_700_000_000,
+      human: "2026",
+      platform: "PC",
+      region: "Worldwide",
+      status: "Full Release"
+    }]
+  },
+  external_ids: [],
+  identity_provenance: {
+    provider: "igdb",
+    source_game_id: 1942,
+    information_url: "https://www.igdb.com/"
+  },
+  match_reasons: ["Exact canonical-title match."],
+  ambiguity_notes: ["Explicit confirmation is required before using this identity."],
+  requires_confirmation: true
+};
+
+const data: GameIdentityResolveData = {
+  operation: "game_identity_resolve",
+  provider: "igdb",
+  request_mode: "name",
+  candidates: [candidate],
+  attribution: { source: "IGDB", information_url: "https://www.igdb.com/" }
+};
+
+function successfulEnvelope() {
+  return Promise.resolve({ data, warnings: [], errors: [] });
+}
+
+function enterNameAndSearch() {
+  fireEvent.change(screen.getByLabelText(/Game name/), {
+    target: { value: "<script>Plain text identity</script>" }
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Search IGDB" }));
+}
+
+describe("GameIdentityPanel", () => {
+  beforeEach(() => {
+    resolveGameIdentityMock.mockReset();
+  });
+
+  it("starts idle, exposes no browser credential fields, and never auto-fetches", () => {
+    render(<GameIdentityPanel resetRevision={0} />);
+
+    expect(screen.getByRole("heading", { name: "Game identity" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Name mode" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Exact IGDB ID mode" })).not.toBeChecked();
+    expect(screen.getByRole("link", { name: "Source: IGDB" }))
+      .toHaveAttribute("href", "https://www.igdb.com/");
+    expect(screen.queryByLabelText(/client secret/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/token/i)).not.toBeInTheDocument();
+    expect(resolveGameIdentityMock).not.toHaveBeenCalled();
+    expect(document.querySelectorAll("[aria-live]")).toHaveLength(1);
+  });
+
+  it("stays idle during the StrictMode development effect cycle", () => {
+    render(
+      <StrictMode>
+        <GameIdentityPanel resetRevision={0} />
+      </StrictMode>
+    );
+
+    expect(screen.getByText("No game identity lookup has been run.")).toBeInTheDocument();
+    expect(screen.queryByText(/cleared with the Manual Intake workspace/i))
+      .not.toBeInTheDocument();
+    expect(resolveGameIdentityMock).not.toHaveBeenCalled();
+  });
+
+  it("blocks invalid input locally with zero requests", () => {
+    render(<GameIdentityPanel resetRevision={0} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Search IGDB" }));
+
+    expect(resolveGameIdentityMock).not.toHaveBeenCalled();
+    expect(screen.getByText(/Enter 1–120 safe Unicode characters/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Game name/)).toHaveFocus();
+  });
+
+  it("focuses the first invalid optional hint before making a request", () => {
+    render(<GameIdentityPanel resetRevision={0} />);
+    fireEvent.change(screen.getByLabelText(/Game name/), {
+      target: { value: "Synthetic Quest" }
+    });
+    fireEvent.change(screen.getByLabelText(/Language hint/), {
+      target: { value: "en--US" }
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Search IGDB" }));
+
+    expect(resolveGameIdentityMock).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/Language hint/)).toHaveFocus();
+  });
+
+  it("shows fixed lifecycle labels without claiming live server telemetry and cancels", async () => {
+    resolveGameIdentityMock.mockImplementation(() => new Promise(() => undefined));
+    render(<GameIdentityPanel resetRevision={0} />);
+    enterNameAndSearch();
+
+    expect(await screen.findByText("Bounded request lifecycle")).toBeInTheDocument();
+    for (const stage of ["Connecting", "Validating", "Searching", "Cleaning up"]) {
+      expect(screen.getByText(stage)).toBeInTheDocument();
+    }
+    expect(screen.getByText(/not live per-stage telemetry/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Search IGDB" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    const signal = resolveGameIdentityMock.mock.calls[0]![1] as AbortSignal;
+    expect(signal.aborted).toBe(true);
+    expect(screen.queryByText("Bounded request lifecycle")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Identity candidates" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Search IGDB" })).toHaveFocus();
+  });
+
+  it("renders provider text literally and requires explicit confirmation", async () => {
+    resolveGameIdentityMock.mockImplementation(successfulEnvelope);
+    const view = render(<GameIdentityPanel resetRevision={0} />);
+    enterNameAndSearch();
+
+    expect(await screen.findByRole("heading", {
+      name: "<script>Plain text identity</script>"
+    })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("heading", {
+      name: "Identity candidates"
+    })).toHaveFocus());
+    expect(view.container.querySelector("script")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Confirmed identity" })).not.toBeInTheDocument();
+    expect(screen.getByText("Exact canonical-title match.")).toBeInTheDocument();
+    expect(screen.getByText(/Explicit confirmation is required/)).toBeInTheDocument();
+    for (const link of screen.getAllByRole("link", {
+      name: /Information source|Source: IGDB/
+    })) {
+      expect(link).toHaveAttribute("href", "https://www.igdb.com/");
+    }
+
+    fireEvent.click(screen.getByRole("button", {
+      name: "Confirm identity: <script>Plain text identity</script>"
+    }));
+    const confirmedHeading = screen.getByRole("heading", { name: "Confirmed identity" });
+    await waitFor(() => expect(confirmedHeading).toHaveFocus());
+    expect(screen.getByText(/confirmed only in this volatile Manual Intake view/i))
+      .toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Correct / clear identity" }));
+    expect(screen.queryByRole("heading", { name: "Confirmed identity" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Game name/)).toHaveFocus();
+  });
+
+  it("reranks current candidates for hint revisions with zero additional requests", async () => {
+    resolveGameIdentityMock.mockImplementation(successfulEnvelope);
+    render(<GameIdentityPanel resetRevision={0} />);
+    enterNameAndSearch();
+    const candidateHeading = await screen.findByRole("heading", {
+      name: "<script>Plain text identity</script>"
+    });
+    const initialCard = candidateHeading.closest("[data-candidate-id]");
+    const initialId = initialCard?.getAttribute("data-candidate-id");
+    fireEvent.click(screen.getByRole("button", {
+      name: "Confirm identity: <script>Plain text identity</script>"
+    }));
+
+    fireEvent.change(screen.getByLabelText(/Platform hint/), {
+      target: { value: "PC" }
+    });
+
+    expect(resolveGameIdentityMock).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("heading", { name: "Confirmed identity" }))
+      .not.toBeInTheDocument();
+    const rerankedCard = screen.getByRole("heading", {
+      name: "<script>Plain text identity</script>"
+    }).closest("[data-candidate-id]");
+    expect(rerankedCard?.getAttribute("data-candidate-id")).not.toBe(initialId);
+    expect(candidate.candidate_id).toBe("idc-20e8a23d6bb2");
+    expect(screen.getByText(/zero network requests/i)).toBeInTheDocument();
+  });
+
+  it("uses strict exact-ID mode and still requires confirmation", async () => {
+    resolveGameIdentityMock.mockResolvedValue({
+      data: { ...data, request_mode: "igdb_id" },
+      warnings: [],
+      errors: []
+    });
+    render(<GameIdentityPanel resetRevision={0} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Exact IGDB ID mode" }));
+    fireEvent.change(screen.getByRole("textbox", { name: /Exact IGDB ID/ }), {
+      target: { value: "1942" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Search IGDB" }));
+
+    await screen.findByRole("heading", { name: "Identity candidates" });
+    expect(resolveGameIdentityMock).toHaveBeenCalledWith(
+      { mode: "igdb_id", igdb_id: 1942 },
+      expect.any(AbortSignal)
+    );
+    expect(screen.queryByRole("heading", { name: "Confirmed identity" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("clears volatile results and confirmation on a parent reset revision", async () => {
+    resolveGameIdentityMock.mockImplementation(successfulEnvelope);
+    const view = render(<GameIdentityPanel resetRevision={0} />);
+    enterNameAndSearch();
+    await screen.findByRole("heading", { name: "Identity candidates" });
+    fireEvent.click(screen.getByRole("button", {
+      name: "Confirm identity: <script>Plain text identity</script>"
+    }));
+
+    view.rerender(<GameIdentityPanel resetRevision={1} />);
+
+    expect(screen.queryByRole("heading", { name: "Identity candidates" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Confirmed identity" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Game name/)).toHaveValue("");
+    expect(screen.getByText(/cleared with the Manual Intake workspace/i)).toBeInTheDocument();
+  });
+
+  it("aborts the active request on unmount", async () => {
+    resolveGameIdentityMock.mockImplementation(() => new Promise(() => undefined));
+    const view = render(<GameIdentityPanel resetRevision={0} />);
+    enterNameAndSearch();
+    await screen.findByText("Bounded request lifecycle");
+    const signal = resolveGameIdentityMock.mock.calls[0]![1] as AbortSignal;
+
+    view.unmount();
+
+    expect(signal.aborted).toBe(true);
   });
 });

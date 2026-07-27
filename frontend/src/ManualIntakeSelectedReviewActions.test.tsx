@@ -134,6 +134,10 @@ import type {
 } from "./manualIntake";
 import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
 
+vi.mock("./GameIdentityPanel", () => ({
+  GameIdentityPanel: () => null
+}));
+
 vi.mock("./ManualIntakeCandidateCards", () => {
   function MockCandidateCard<T extends {
     review_note: string;

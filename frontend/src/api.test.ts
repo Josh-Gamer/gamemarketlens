@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { fetchSteamNewsCandidates, getHealth, listExamples, runExample } from "./api";
+import {
+  fetchSteamNewsCandidates,
+  getHealth,
+  listExamples,
+  resolveGameIdentity,
+  runExample
+} from "./api";
 import type { ApiEnvelope, ExamplesData, HealthData } from "./types";
 
 function jsonResponse(payload: unknown, status = 200): Response {
@@ -109,7 +115,56 @@ describe("api client", () => {
     });
   });
 
-  it("returns safe health errors when the backend is unavailable", async () => {
+  it("posts one exact identity request with AbortSignal and keeps safe errors", async () => {
+    const envelope = {
+      data: null,
+      warnings: [],
+      errors: [{
+        category: "identity_configuration",
+        message: "Synthetic safe response.",
+        field: null
+      }]
+    };
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(envelope));
+    vi.stubGlobal("fetch", fetchMock);
+    const controller = new AbortController();
+    const request = { mode: "igdb_id", igdb_id: 1942 } as const;
+
+    await expect(resolveGameIdentity(request, controller.signal)).resolves.toEqual(envelope);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/game-identities/resolve",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify(request),
+        signal: controller.signal
+      })
+    );
+  });
+
+  it("rejects identity candidate data carried by a non-success response", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({
+      data: {
+        operation: "game_identity_resolve",
+        provider: "igdb",
+        request_mode: "igdb_id",
+        candidates: [],
+        attribution: { source: "IGDB", information_url: "https://www.igdb.com/" }
+      },
+      warnings: [],
+      errors: []
+    }, 503)));
+
+    const result = await resolveGameIdentity({ mode: "igdb_id", igdb_id: 1942 });
+
+    expect(result.data).toBeNull();
+    expect(result.errors).toEqual([{
+      category: "invalid_backend_response",
+      message: "The local backend returned an unreadable error response.",
+      field: null
+    }]);
+  });
+
+  it("returns safe health network errors when the backend is unavailable", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockRejectedValue(new Error("Traceback C:\\Users\\secret.env"))

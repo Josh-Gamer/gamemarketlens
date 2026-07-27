@@ -1,0 +1,3372 @@
+{
+  "schema": "synthetic_identity_ordering_v1",
+  "notice": "Fully synthetic cross-language contract data; not captured production or live IGDB data.",
+  "category_counts": {
+    "exact_canonical_title": 6,
+    "localized_or_alternative_title": 5,
+    "same_name_games": 5,
+    "sequel_original_ambiguity": 4,
+    "remake_remaster": 4,
+    "edition_version": 5,
+    "dlc_expansion": 5,
+    "demo_prologue": 3,
+    "tool_server_playtest": 3,
+    "soundtrack_bonus_content": 2,
+    "regional_platform_listing": 3,
+    "delisted_early_access": 3
+  },
+  "cases": [
+    {
+      "case_id": "identity-01",
+      "category": "exact_canonical_title",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 01"
+      },
+      "games": [
+        {
+          "id": 10011,
+          "name": "Synthetic Identity 01",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10012,
+          "name": "Synthetic Identity 01 Extra",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10011,
+        10012
+      ],
+      "intended_source_game_id": 10011
+    },
+    {
+      "case_id": "identity-02",
+      "category": "exact_canonical_title",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 02"
+      },
+      "games": [
+        {
+          "id": 10021,
+          "name": "Synthetic Identity 02",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10022,
+          "name": "Synthetic Identity 02 Extra",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10021,
+        10022
+      ],
+      "intended_source_game_id": 10021
+    },
+    {
+      "case_id": "identity-03",
+      "category": "exact_canonical_title",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 03"
+      },
+      "games": [
+        {
+          "id": 10031,
+          "name": "Synthetic Identity 03",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10032,
+          "name": "Synthetic Identity 03 Extra",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10031,
+        10032
+      ],
+      "intended_source_game_id": 10031
+    },
+    {
+      "case_id": "identity-04",
+      "category": "exact_canonical_title",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 04"
+      },
+      "games": [
+        {
+          "id": 10041,
+          "name": "Synthetic Identity 04",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10042,
+          "name": "Synthetic Identity 04 Extra",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10041,
+        10042
+      ],
+      "intended_source_game_id": 10041
+    },
+    {
+      "case_id": "identity-05",
+      "category": "exact_canonical_title",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 05"
+      },
+      "games": [
+        {
+          "id": 10051,
+          "name": "Synthetic Identity 05",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10052,
+          "name": "Synthetic Identity 05 Extra",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10051,
+        10052
+      ],
+      "intended_source_game_id": 10051
+    },
+    {
+      "case_id": "identity-06",
+      "category": "exact_canonical_title",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 06"
+      },
+      "games": [
+        {
+          "id": 10061,
+          "name": "Synthetic Identity 06",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10062,
+          "name": "Synthetic Identity 06 Extra",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10061,
+        10062
+      ],
+      "intended_source_game_id": 10061
+    },
+    {
+      "case_id": "identity-07",
+      "category": "localized_or_alternative_title",
+      "request": {
+        "mode": "name",
+        "game_name": "Alias 7"
+      },
+      "games": [
+        {
+          "id": 10071,
+          "name": "Synthetic Identity 07",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "alternative_names": [
+            {
+              "name": "Alias 7"
+            }
+          ],
+          "game_localizations": [
+            {
+              "name": "Localized 7",
+              "region": {
+                "name": "Japan"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10072,
+          "name": "Alias 7 Extra",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10071,
+        10072
+      ],
+      "intended_source_game_id": 10071
+    },
+    {
+      "case_id": "identity-08",
+      "category": "localized_or_alternative_title",
+      "request": {
+        "mode": "name",
+        "game_name": "Alias 8"
+      },
+      "games": [
+        {
+          "id": 10081,
+          "name": "Synthetic Identity 08",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "alternative_names": [
+            {
+              "name": "Alias 8"
+            }
+          ],
+          "game_localizations": [
+            {
+              "name": "Localized 8",
+              "region": {
+                "name": "Japan"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10082,
+          "name": "Alias 8 Extra",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10081,
+        10082
+      ],
+      "intended_source_game_id": 10081
+    },
+    {
+      "case_id": "identity-09",
+      "category": "localized_or_alternative_title",
+      "request": {
+        "mode": "name",
+        "game_name": "Alias 9"
+      },
+      "games": [
+        {
+          "id": 10091,
+          "name": "Synthetic Identity 09",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "alternative_names": [
+            {
+              "name": "Alias 9"
+            }
+          ],
+          "game_localizations": [
+            {
+              "name": "Localized 9",
+              "region": {
+                "name": "Japan"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10092,
+          "name": "Alias 9 Extra",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10091,
+        10092
+      ],
+      "intended_source_game_id": 10091
+    },
+    {
+      "case_id": "identity-10",
+      "category": "localized_or_alternative_title",
+      "request": {
+        "mode": "name",
+        "game_name": "Alias 10"
+      },
+      "games": [
+        {
+          "id": 10101,
+          "name": "Synthetic Identity 10",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "alternative_names": [
+            {
+              "name": "Alias 10"
+            }
+          ],
+          "game_localizations": [
+            {
+              "name": "Localized 10",
+              "region": {
+                "name": "Japan"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10102,
+          "name": "Alias 10 Extra",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10101,
+        10102
+      ],
+      "intended_source_game_id": 10101
+    },
+    {
+      "case_id": "identity-11",
+      "category": "localized_or_alternative_title",
+      "request": {
+        "mode": "name",
+        "game_name": "Alias 11"
+      },
+      "games": [
+        {
+          "id": 10111,
+          "name": "Synthetic Identity 11",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "alternative_names": [
+            {
+              "name": "Alias 11"
+            }
+          ],
+          "game_localizations": [
+            {
+              "name": "Localized 11",
+              "region": {
+                "name": "Japan"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10112,
+          "name": "Alias 11 Extra",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10111,
+        10112
+      ],
+      "intended_source_game_id": 10111
+    },
+    {
+      "case_id": "identity-12",
+      "category": "same_name_games",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 12",
+        "platform": "PC"
+      },
+      "games": [
+        {
+          "id": 10121,
+          "name": "Synthetic Identity 12",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10122,
+          "name": "Synthetic Identity 12",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10121,
+        10122
+      ],
+      "intended_source_game_id": 10121
+    },
+    {
+      "case_id": "identity-13",
+      "category": "same_name_games",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 13",
+        "platform": "PC"
+      },
+      "games": [
+        {
+          "id": 10131,
+          "name": "Synthetic Identity 13",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10132,
+          "name": "Synthetic Identity 13",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10131,
+        10132
+      ],
+      "intended_source_game_id": 10131
+    },
+    {
+      "case_id": "identity-14",
+      "category": "same_name_games",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 14",
+        "platform": "PC"
+      },
+      "games": [
+        {
+          "id": 10141,
+          "name": "Synthetic Identity 14",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10142,
+          "name": "Synthetic Identity 14",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10141,
+        10142
+      ],
+      "intended_source_game_id": 10141
+    },
+    {
+      "case_id": "identity-15",
+      "category": "same_name_games",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 15",
+        "platform": "PC"
+      },
+      "games": [
+        {
+          "id": 10151,
+          "name": "Synthetic Identity 15",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10152,
+          "name": "Synthetic Identity 15",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10151,
+        10152
+      ],
+      "intended_source_game_id": 10151
+    },
+    {
+      "case_id": "identity-16",
+      "category": "same_name_games",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 16",
+        "platform": "PC"
+      },
+      "games": [
+        {
+          "id": 10161,
+          "name": "Synthetic Identity 16",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10162,
+          "name": "Synthetic Identity 16",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10161,
+        10162
+      ],
+      "intended_source_game_id": 10161
+    },
+    {
+      "case_id": "identity-17",
+      "category": "sequel_original_ambiguity",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 17"
+      },
+      "games": [
+        {
+          "id": 10171,
+          "name": "Synthetic Identity 17",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "parent_game": {
+            "id": 11171,
+            "name": "Synthetic Identity 17 Origin"
+          }
+        },
+        {
+          "id": 10172,
+          "name": "Synthetic Identity 17 II",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10171,
+        10172
+      ],
+      "intended_source_game_id": 10171
+    },
+    {
+      "case_id": "identity-18",
+      "category": "sequel_original_ambiguity",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 18"
+      },
+      "games": [
+        {
+          "id": 10181,
+          "name": "Synthetic Identity 18",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "parent_game": {
+            "id": 11181,
+            "name": "Synthetic Identity 18 Origin"
+          }
+        },
+        {
+          "id": 10182,
+          "name": "Synthetic Identity 18 II",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10181,
+        10182
+      ],
+      "intended_source_game_id": 10181
+    },
+    {
+      "case_id": "identity-19",
+      "category": "sequel_original_ambiguity",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 19"
+      },
+      "games": [
+        {
+          "id": 10191,
+          "name": "Synthetic Identity 19",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "parent_game": {
+            "id": 11191,
+            "name": "Synthetic Identity 19 Origin"
+          }
+        },
+        {
+          "id": 10192,
+          "name": "Synthetic Identity 19 II",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10191,
+        10192
+      ],
+      "intended_source_game_id": 10191
+    },
+    {
+      "case_id": "identity-20",
+      "category": "sequel_original_ambiguity",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 20"
+      },
+      "games": [
+        {
+          "id": 10201,
+          "name": "Synthetic Identity 20",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "parent_game": {
+            "id": 11201,
+            "name": "Synthetic Identity 20 Origin"
+          }
+        },
+        {
+          "id": 10202,
+          "name": "Synthetic Identity 20 II",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10201,
+        10202
+      ],
+      "intended_source_game_id": 10201
+    },
+    {
+      "case_id": "identity-21",
+      "category": "remake_remaster",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 21",
+        "release_or_edition": "Remake"
+      },
+      "games": [
+        {
+          "id": 10211,
+          "name": "Synthetic Identity 21",
+          "game_type": {
+            "type": "Remake"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Remake"
+        },
+        {
+          "id": 10212,
+          "name": "Synthetic Identity 21",
+          "game_type": {
+            "type": "Remaster"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Remaster"
+        }
+      ],
+      "expected_order": [
+        10211,
+        10212
+      ],
+      "intended_source_game_id": 10211
+    },
+    {
+      "case_id": "identity-22",
+      "category": "remake_remaster",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 22",
+        "release_or_edition": "Remake"
+      },
+      "games": [
+        {
+          "id": 10221,
+          "name": "Synthetic Identity 22",
+          "game_type": {
+            "type": "Remake"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Remake"
+        },
+        {
+          "id": 10222,
+          "name": "Synthetic Identity 22",
+          "game_type": {
+            "type": "Remaster"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Remaster"
+        }
+      ],
+      "expected_order": [
+        10221,
+        10222
+      ],
+      "intended_source_game_id": 10221
+    },
+    {
+      "case_id": "identity-23",
+      "category": "remake_remaster",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 23",
+        "release_or_edition": "Remake"
+      },
+      "games": [
+        {
+          "id": 10231,
+          "name": "Synthetic Identity 23",
+          "game_type": {
+            "type": "Remake"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Remake"
+        },
+        {
+          "id": 10232,
+          "name": "Synthetic Identity 23",
+          "game_type": {
+            "type": "Remaster"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Remaster"
+        }
+      ],
+      "expected_order": [
+        10231,
+        10232
+      ],
+      "intended_source_game_id": 10231
+    },
+    {
+      "case_id": "identity-24",
+      "category": "remake_remaster",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 24",
+        "release_or_edition": "Remake"
+      },
+      "games": [
+        {
+          "id": 10241,
+          "name": "Synthetic Identity 24",
+          "game_type": {
+            "type": "Remake"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Remake"
+        },
+        {
+          "id": 10242,
+          "name": "Synthetic Identity 24",
+          "game_type": {
+            "type": "Remaster"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Remaster"
+        }
+      ],
+      "expected_order": [
+        10241,
+        10242
+      ],
+      "intended_source_game_id": 10241
+    },
+    {
+      "case_id": "identity-25",
+      "category": "edition_version",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 25",
+        "release_or_edition": "Deluxe Edition"
+      },
+      "games": [
+        {
+          "id": 10251,
+          "name": "Synthetic Identity 25",
+          "game_type": {
+            "type": "Edition"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Deluxe Edition",
+          "version_parent": {
+            "id": 12251,
+            "name": "Synthetic Identity 25 Base"
+          }
+        },
+        {
+          "id": 10252,
+          "name": "Synthetic Identity 25",
+          "game_type": {
+            "type": "Version"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Standard Version"
+        }
+      ],
+      "expected_order": [
+        10251,
+        10252
+      ],
+      "intended_source_game_id": 10251
+    },
+    {
+      "case_id": "identity-26",
+      "category": "edition_version",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 26",
+        "release_or_edition": "Deluxe Edition"
+      },
+      "games": [
+        {
+          "id": 10261,
+          "name": "Synthetic Identity 26",
+          "game_type": {
+            "type": "Edition"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Deluxe Edition",
+          "version_parent": {
+            "id": 12261,
+            "name": "Synthetic Identity 26 Base"
+          }
+        },
+        {
+          "id": 10262,
+          "name": "Synthetic Identity 26",
+          "game_type": {
+            "type": "Version"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Standard Version"
+        }
+      ],
+      "expected_order": [
+        10261,
+        10262
+      ],
+      "intended_source_game_id": 10261
+    },
+    {
+      "case_id": "identity-27",
+      "category": "edition_version",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 27",
+        "release_or_edition": "Deluxe Edition"
+      },
+      "games": [
+        {
+          "id": 10271,
+          "name": "Synthetic Identity 27",
+          "game_type": {
+            "type": "Edition"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Deluxe Edition",
+          "version_parent": {
+            "id": 12271,
+            "name": "Synthetic Identity 27 Base"
+          }
+        },
+        {
+          "id": 10272,
+          "name": "Synthetic Identity 27",
+          "game_type": {
+            "type": "Version"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Standard Version"
+        }
+      ],
+      "expected_order": [
+        10271,
+        10272
+      ],
+      "intended_source_game_id": 10271
+    },
+    {
+      "case_id": "identity-28",
+      "category": "edition_version",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 28",
+        "release_or_edition": "Deluxe Edition"
+      },
+      "games": [
+        {
+          "id": 10281,
+          "name": "Synthetic Identity 28",
+          "game_type": {
+            "type": "Edition"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Deluxe Edition",
+          "version_parent": {
+            "id": 12281,
+            "name": "Synthetic Identity 28 Base"
+          }
+        },
+        {
+          "id": 10282,
+          "name": "Synthetic Identity 28",
+          "game_type": {
+            "type": "Version"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Standard Version"
+        }
+      ],
+      "expected_order": [
+        10281,
+        10282
+      ],
+      "intended_source_game_id": 10281
+    },
+    {
+      "case_id": "identity-29",
+      "category": "edition_version",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 29",
+        "release_or_edition": "Deluxe Edition"
+      },
+      "games": [
+        {
+          "id": 10291,
+          "name": "Synthetic Identity 29",
+          "game_type": {
+            "type": "Edition"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Deluxe Edition",
+          "version_parent": {
+            "id": 12291,
+            "name": "Synthetic Identity 29 Base"
+          }
+        },
+        {
+          "id": 10292,
+          "name": "Synthetic Identity 29",
+          "game_type": {
+            "type": "Version"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ],
+          "version_title": "Standard Version"
+        }
+      ],
+      "expected_order": [
+        10291,
+        10292
+      ],
+      "intended_source_game_id": 10291
+    },
+    {
+      "case_id": "identity-30",
+      "category": "dlc_expansion",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 30"
+      },
+      "games": [
+        {
+          "id": 10301,
+          "name": "Synthetic Identity 30",
+          "game_type": {
+            "type": "DLC Addon"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10302,
+          "name": "Synthetic Identity 30 Collection",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10301,
+        10302
+      ],
+      "intended_source_game_id": 10301
+    },
+    {
+      "case_id": "identity-31",
+      "category": "dlc_expansion",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 31"
+      },
+      "games": [
+        {
+          "id": 10311,
+          "name": "Synthetic Identity 31",
+          "game_type": {
+            "type": "Expansion"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10312,
+          "name": "Synthetic Identity 31 Collection",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10311,
+        10312
+      ],
+      "intended_source_game_id": 10311
+    },
+    {
+      "case_id": "identity-32",
+      "category": "dlc_expansion",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 32"
+      },
+      "games": [
+        {
+          "id": 10321,
+          "name": "Synthetic Identity 32",
+          "game_type": {
+            "type": "DLC Addon"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10322,
+          "name": "Synthetic Identity 32 Collection",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10321,
+        10322
+      ],
+      "intended_source_game_id": 10321
+    },
+    {
+      "case_id": "identity-33",
+      "category": "dlc_expansion",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 33"
+      },
+      "games": [
+        {
+          "id": 10331,
+          "name": "Synthetic Identity 33",
+          "game_type": {
+            "type": "Expansion"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10332,
+          "name": "Synthetic Identity 33 Collection",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10331,
+        10332
+      ],
+      "intended_source_game_id": 10331
+    },
+    {
+      "case_id": "identity-34",
+      "category": "dlc_expansion",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 34"
+      },
+      "games": [
+        {
+          "id": 10341,
+          "name": "Synthetic Identity 34",
+          "game_type": {
+            "type": "DLC Addon"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10342,
+          "name": "Synthetic Identity 34 Collection",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10341,
+        10342
+      ],
+      "intended_source_game_id": 10341
+    },
+    {
+      "case_id": "identity-35",
+      "category": "demo_prologue",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 35"
+      },
+      "games": [
+        {
+          "id": 10351,
+          "name": "Synthetic Identity 35",
+          "game_type": {
+            "type": "Demo"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10352,
+          "name": "Synthetic Identity 35 Collection",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10351,
+        10352
+      ],
+      "intended_source_game_id": 10351
+    },
+    {
+      "case_id": "identity-36",
+      "category": "demo_prologue",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 36"
+      },
+      "games": [
+        {
+          "id": 10361,
+          "name": "Synthetic Identity 36",
+          "game_type": {
+            "type": "Prologue"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10362,
+          "name": "Synthetic Identity 36 Collection",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10361,
+        10362
+      ],
+      "intended_source_game_id": 10361
+    },
+    {
+      "case_id": "identity-37",
+      "category": "demo_prologue",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 37"
+      },
+      "games": [
+        {
+          "id": 10371,
+          "name": "Synthetic Identity 37",
+          "game_type": {
+            "type": "Demo"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10372,
+          "name": "Synthetic Identity 37 Collection",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10371,
+        10372
+      ],
+      "intended_source_game_id": 10371
+    },
+    {
+      "case_id": "identity-38",
+      "category": "tool_server_playtest",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 38"
+      },
+      "games": [
+        {
+          "id": 10381,
+          "name": "Synthetic Identity 38",
+          "game_type": {
+            "type": "Tool"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10382,
+          "name": "Synthetic Identity 38 Collection",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10381,
+        10382
+      ],
+      "intended_source_game_id": 10381
+    },
+    {
+      "case_id": "identity-39",
+      "category": "tool_server_playtest",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 39"
+      },
+      "games": [
+        {
+          "id": 10391,
+          "name": "Synthetic Identity 39",
+          "game_type": {
+            "type": "Dedicated Server"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10392,
+          "name": "Synthetic Identity 39 Collection",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10391,
+        10392
+      ],
+      "intended_source_game_id": 10391
+    },
+    {
+      "case_id": "identity-40",
+      "category": "tool_server_playtest",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 40"
+      },
+      "games": [
+        {
+          "id": 10401,
+          "name": "Synthetic Identity 40",
+          "game_type": {
+            "type": "Playtest"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10402,
+          "name": "Synthetic Identity 40 Collection",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10401,
+        10402
+      ],
+      "intended_source_game_id": 10401
+    },
+    {
+      "case_id": "identity-41",
+      "category": "soundtrack_bonus_content",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 41"
+      },
+      "games": [
+        {
+          "id": 10411,
+          "name": "Synthetic Identity 41",
+          "game_type": {
+            "type": "Soundtrack"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10412,
+          "name": "Synthetic Identity 41 Collection",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10411,
+        10412
+      ],
+      "intended_source_game_id": 10411
+    },
+    {
+      "case_id": "identity-42",
+      "category": "soundtrack_bonus_content",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 42"
+      },
+      "games": [
+        {
+          "id": 10421,
+          "name": "Synthetic Identity 42",
+          "game_type": {
+            "type": "Bonus Content"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10422,
+          "name": "Synthetic Identity 42 Collection",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10421,
+        10422
+      ],
+      "intended_source_game_id": 10421
+    },
+    {
+      "case_id": "identity-43",
+      "category": "regional_platform_listing",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 43",
+        "platform": "PC"
+      },
+      "games": [
+        {
+          "id": 10431,
+          "name": "Synthetic Identity 43",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10432,
+          "name": "Synthetic Identity 43",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10431,
+        10432
+      ],
+      "intended_source_game_id": 10431
+    },
+    {
+      "case_id": "identity-44",
+      "category": "regional_platform_listing",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 44",
+        "region": "Worldwide"
+      },
+      "games": [
+        {
+          "id": 10441,
+          "name": "Synthetic Identity 44",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10442,
+          "name": "Synthetic Identity 44",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10441,
+        10442
+      ],
+      "intended_source_game_id": 10441
+    },
+    {
+      "case_id": "identity-45",
+      "category": "regional_platform_listing",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 45",
+        "region": "Worldwide"
+      },
+      "games": [
+        {
+          "id": 10451,
+          "name": "Synthetic Identity 45",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10452,
+          "name": "Synthetic Identity 45",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Released"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10451,
+        10452
+      ],
+      "intended_source_game_id": 10451
+    },
+    {
+      "case_id": "identity-46",
+      "category": "delisted_early_access",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 46"
+      },
+      "games": [
+        {
+          "id": 10461,
+          "name": "Synthetic Identity 46",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Early Access"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10462,
+          "name": "Synthetic Identity 46",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Unrecognized Synthetic Status"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10461,
+        10462
+      ],
+      "intended_source_game_id": 10461
+    },
+    {
+      "case_id": "identity-47",
+      "category": "delisted_early_access",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 47"
+      },
+      "games": [
+        {
+          "id": 10471,
+          "name": "Synthetic Identity 47",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Delisted"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10472,
+          "name": "Synthetic Identity 47",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Unrecognized Synthetic Status"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10471,
+        10472
+      ],
+      "intended_source_game_id": 10471
+    },
+    {
+      "case_id": "identity-48",
+      "category": "delisted_early_access",
+      "request": {
+        "mode": "name",
+        "game_name": "Synthetic Identity 48"
+      },
+      "games": [
+        {
+          "id": 10481,
+          "name": "Synthetic Identity 48",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Delisted"
+          },
+          "platforms": [
+            {
+              "name": "PC"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2026",
+              "release_region": {
+                "region": "Worldwide"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10482,
+          "name": "Synthetic Identity 48",
+          "game_type": {
+            "type": "Main Game"
+          },
+          "game_status": {
+            "status": "Unrecognized Synthetic Status"
+          },
+          "platforms": [
+            {
+              "name": "Console"
+            }
+          ],
+          "release_dates": [
+            {
+              "human": "2025",
+              "release_region": {
+                "region": "Europe"
+              },
+              "status": {
+                "name": "Full Release"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_order": [
+        10481,
+        10482
+      ],
+      "intended_source_game_id": 10481
+    }
+  ]
+}

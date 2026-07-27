@@ -20,6 +20,10 @@ import {
 } from "./manualIntakeDraft";
 import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
 
+vi.mock("./GameIdentityPanel", () => ({
+  GameIdentityPanel: () => null
+}));
+
 const originalScrollIntoView = Object.getOwnPropertyDescriptor(
   HTMLElement.prototype,
   "scrollIntoView"

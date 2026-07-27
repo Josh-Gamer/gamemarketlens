@@ -2,28 +2,30 @@
 
 ## One-line pitch
 
-An offline-default game-market analyst workflow that pairs one bounded official
-Steam News provenance-assistance pilot and explicit human review of competitor and
-player-feedback candidates with cited analysis,
-explicit browser-local draft recovery, display-safe completed-run continuity, and
-a disclosure-gated current-response decision handoff—without treating mapping
-state as evidence or retaining generated outputs.
+An offline-default game-market analyst workflow that pairs one bounded, explicitly
+confirmed IGDB identity lookup and one official Steam News provenance-assistance
+pilot with human-reviewed competitor/player-feedback candidates, cited analysis,
+browser-local draft recovery, display-safe completed-run continuity, and a
+disclosure-gated decision handoff—without treating identity or mapping state as
+evidence or retaining generated outputs.
 
 ## 60-second pitch
 
 Game Market Intelligence Agent turns a small, supplied set of competitor and
 player-feedback inputs into a decision-ready, inspectable brief. In React—the
-primary product surface—an analyst may explicitly fetch a bounded set of official
+primary product surface—an analyst may explicitly resolve a game name or exact
+IGDB ID into at most five volatile, attributed candidates and must confirm one
+locally. The same Manual Intake workspace may explicitly fetch bounded official
 Steam News Source Candidates for known AppIDs, then reviews and maps planning
-candidates before fresh files reach the backend. The source results are volatile,
-plain-text, non-evidence material; creating a competitor Candidate copies only
-provenance metadata, never news content or an approval. Only backend normalization
-creates stable `cmp-*` / `fb-*` evidence; the Structured Review keeps findings
-and recommendation candidates cited; the analyst owns the live shortlist, mixed
-dispositions, and notes. After an explicit disclosure, the analyst can download
-one deterministic current-response-only decision brief containing selected
-decisions and only their referenced normalized evidence, with no API or
-persistence effect.
+candidates before fresh files reach the backend. Identity and source results are
+plain-text, volatile, and non-evidence; creating a competitor Candidate copies
+only provenance metadata, never news content or an approval. Only backend
+normalization creates stable `cmp-*` / `fb-*` evidence. The Structured Review
+keeps findings and recommendation candidates cited; the analyst owns the live
+shortlist, mixed dispositions, and notes. After an explicit disclosure, the
+analyst can download one deterministic current-response-only decision brief
+containing selected decisions and only their referenced normalized evidence,
+with no API or persistence effect.
 
 Continuity is bounded and deliberate. Saving is metadata-only by default; an
 explicit opt-in can capture one immutable decision projection, which Project
@@ -72,11 +74,11 @@ crawling, or representative market measurement.
   File contents; the sole exception is an explicit bounded Manual Intake-only
   local import that creates non-evidence Candidate rows. Custom continues not to
   read File contents;
-- the ninth operation retains strict, idempotent project capture, the sole tenth
-  operation adds explicit run-scoped historical decision reads, and the sole
-  eleventh operation adds the bounded fixed Steam News candidate fetch; optional
-  continuity capture publishes one atomic four-object bundle with no visible
-  partial record;
+- the ninth operation retains strict project capture, the sole tenth adds explicit
+  run-scoped historical decision reads, the sole eleventh adds bounded Steam News
+  candidate fetch, and the sole twelfth adds bounded IGDB identity resolution;
+  optional continuity capture publishes one atomic four-object bundle with no
+  visible partial record;
 - optional OpenAI is narrow, typed, structured, and competitor-summary only;
 - deterministic analyzers remain provider-independent;
 - local records are explicit-root; metadata-only remains compatible, and D1
@@ -104,41 +106,34 @@ and no human-user evidence exists. Source relevance and provenance strength were
 inconsistent, so the adapter is retained as-is for auxiliary provenance help and
 Steam News expansion is held pending human validation.
 
-**Game-name-first guided autonomy over AppID-first or black-box research.** Phase
-6B-B0 formalizes the future direction from game name to confirmed canonical
-identity, bounded acquisition, reviewable structured fact proposals, explicitly
-accepted evidence, existing analysis, and decision-ready output. Name-only
-resolution would never silently confirm a game, and each autonomous action would
-stop at the next mandatory review point rather than crawl the web into an opaque
-report. B0 originally made the bounded identity-source review a mandatory stop
-gate and selected no provider or method.
+**Game-name-first confirmation over AppID-first or black-box research.** Phase
+6B-B0 formalized the longer direction from game name to confirmed identity,
+bounded acquisition, reviewable proposals, accepted evidence, existing analysis,
+and decision-ready output. B4 then approved one bounded identity-only future
+slice. Phase 6C-C1 is the separately approved implementation of that slice: name
+or exact-ID input returns at most five attributed IGDB candidates, and the analyst
+must explicitly confirm one. It does not silently identify a game or continue
+into research.
 
-Phase 6B-B4 later completed and formalized that runtime-approval review as
-**Outcome 1 — Approve a Bounded Future Implementation Slice** at moderate-high
-confidence. It records bounded product judgment for authentication, backend-only
-secret ownership, attribution, revoke-before-publish, and fail-closed behavior.
-That approval is future eligibility, not a shipped capability: the current
-product has no game-name IGDB search, IGDB endpoint, credential or token flow,
-live IGDB/Twitch verification, candidate-selection runtime, or identity
-persistence, and the API remains exactly eleven operations. The approved future
-concept is `Manual Intake Game identity` → `POST /api/game-identities/resolve` →
-a provider-neutral shared identity resolver → one explicit IGDB adapter. It is
-unimplemented and still needs separate explicit implementation approval.
+C1 uses `Manual Intake Game identity` → `POST /api/game-identities/resolve` →
+provider-neutral `IdentityResolverService` → one `IgdbIdentityAdapter`. Backend-
+only credentials, one-active-lookup guard, authentication-uncertainty latch, and
+Model D acquire/validate/query/revoke-before-publish behavior make the fixed path
+fail closed. Identity remains volatile and never reaches draft persistence,
+Custom, Project Records, D1, evidence, analysis, reports, exports, or the brief.
+Synthetic fixtures prove deterministic contract behavior, not real IGDB search
+quality; no live token or provider call is part of automated verification.
 
-A1 remains the sole implemented external source request and one optional bounded
-adapter inside the direction. Manual AppID, manual IGDB ID, explicit manual
-selection, and Manual Intake remain fallback, correction, private-input, and
+A1 remains the sole implemented external source-acquisition request. C1 is the
+sole second fixed external network path and is identity-only. Manual AppID, exact
+IGDB ID, explicit manual selection, and Manual Intake remain fallbacks and
 analyst override. Phase 6B-B2 remains **Outcome 2 — Hold Steam HTML Runtime
-Experiment**. Phase 6B-B3 remains a web-only, read-only external decision input,
-not a repository milestone. Schema `3c.3`, mock default, OpenAI competitor-
-summary-only scope, provider-independent deterministic analyzers, and normalized
-current-run `cmp-*` / `fb-*` accepted evidence remain unchanged. Identity
-candidates and confirmed identity are not evidence. No catalogue, index, cache,
-background job, generic connector framework, or multi-provider aggregation is
-approved. Human validation is still required before Steam News expansion.
-Additional connectors, candidate-URL following, Reviews, Store HTML, crawlers,
-SteamKit, SteamDB, pagination, automatic extraction, freshness, scoring, and
-persistence remain unapproved.
+Experiment**; B3 remains a web-only external decision input. Schema `3c.3`, mock
+default, OpenAI competitor-summary-only scope, deterministic analyzers, and
+normalized current-run `cmp-*` / `fb-*` accepted evidence remain unchanged. No
+catalogue, index, cache, background job, generic connector framework, multi-
+provider aggregation, automatic Steam fallback, broader acquisition, freshness,
+scoring, or identity persistence is approved.
 
 **Plain orchestration over a large agent stack.** The current pipeline is short
 and typed. LangChain, LangGraph, LlamaIndex, vector storage, and general RAG
@@ -168,11 +163,12 @@ autosave, automatic restore, app encryption, sync, or expiry. Restore and Clear
 are explicit, storage failures preserve current memory, and every draft action is
 network-free.
 
-**Local wrapper over production platform.** Eleven current backend operations
-prove thin HTTP/React delivery for analysis, one bounded official Steam News
-candidate-intake method, bounded metadata continuity, and one explicit run-scoped
-private decision-context read. Auth, deployment, broader APIs, generated clients,
-general run history, and multi-user infrastructure remain outside scope.
+**Local wrapper over production platform.** Twelve current backend operations
+prove thin HTTP/React delivery for analysis, one bounded Steam News source-
+candidate method, one bounded identity-only IGDB resolver, metadata continuity,
+and one explicit run-scoped private decision-context read. Auth, deployment,
+broader APIs, generated clients, general run history, and multi-user
+infrastructure remain outside scope.
 
 ## Interview answer map
 
@@ -247,27 +243,27 @@ credibility scoring, or automatic connector evidence.
 ### What do FastAPI and React prove?
 
 The local FastAPI wrapper proves that a thin HTTP delivery layer can expose five
-analysis operations, one bounded source-candidate operation, and five bounded
-project operations without a second analysis or persistence implementation. D1's
-explicit run-scoped read remains the sole tenth operation, and A1's fixed Steam
-News fetch is the sole eleventh. Project create retains compatible metadata-only
-and opt-in atomic continuity modes. The project root exists only in backend
-startup configuration, and explicit display models keep list/show
-private-content-free.
+analysis operations, one bounded source-candidate operation, one bounded identity
+operation, and five bounded project operations without a second analysis or
+persistence implementation. D1's read is the sole tenth, A1's fixed Steam News
+fetch is the sole eleventh, and C1 identity resolution is the sole twelfth.
+Project create retains compatible metadata-only and opt-in atomic continuity
+modes. The project root exists only in backend startup configuration, and explicit
+display models keep list/show private-content-free.
 
 React proves that a typed local UI can keep Examples, Custom Analysis, Manual
-Intake, and Project Records state separate. Manual Intake owns the volatile Steam
-News Source Candidate panel, current-memory mapping forms, analyst notes, and one
-explicit same-origin saved draft;
-`CompletedResultPanel` owns live triage, its disclosure-gated current-response
-brief, and only a narrow explicit save capture. App coordinates typed handoffs,
-navigation, and overwrite confirmation. Custom owns Files and the
-preview/run/result/save lifecycle; Project Records owns an
+Intake, and Project Records state separate. Manual Intake owns volatile identity
+search/confirmation, the Steam News Source Candidate panel, current-memory mapping
+forms, analyst notes, and one explicit same-origin saved draft; identity is
+explicitly excluded from that draft. `CompletedResultPanel` owns live triage, its
+disclosure-gated current-response brief, and only a narrow explicit save capture.
+App coordinates typed handoffs, navigation, and overwrite confirmation. Custom
+owns Files and the preview/run/result/save lifecycle; Project Records owns an
 explicit race-safe historical read and separate read-only renderer. The product
-adds no candidate registry, multiple/named drafts, autosave, arbitrary project
-editing, saved-file recovery, automatic rerun, decision edit/resave/history,
-cross-run matching, comparison, replay, full report snapshots, general run
-history, or browser-selected path.
+adds no identity or candidate registry, multiple/named drafts, autosave, arbitrary
+project editing, saved-file recovery, automatic rerun, decision edit/resave/
+history, cross-run matching, comparison, replay, full report snapshots, general
+run history, or browser-selected path.
 
 ### Are recommendation candidates or the executive snapshot business strategy?
 

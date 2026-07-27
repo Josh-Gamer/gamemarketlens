@@ -9,6 +9,10 @@ import type {
   JsonObject, ProjectListData, ProjectShowData
 } from "./types";
 
+vi.mock("./GameIdentityPanel", () => ({
+  GameIdentityPanel: () => null
+}));
+
 const health: ApiEnvelope<HealthData> = {
   data: { status: "ok", runtime: "local-only", capabilities: ["examples_catalogue", "example_run", "custom_preview", "custom_run"] },
   warnings: [], errors: []

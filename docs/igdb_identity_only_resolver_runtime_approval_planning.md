@@ -605,7 +605,7 @@ release_dates.date
 release_dates.human
 release_dates.platform.name
 release_dates.release_region.region
-release_dates.status.status
+release_dates.status.name
 external_games.uid
 external_games.name
 external_games.external_game_source.name
@@ -987,7 +987,30 @@ After formalization, runtime remains unimplemented. The exact next action is:
 
 B4 does not execute that action.
 
-## 26. Legal-advice limitation
+## 26. Phase 6C-C1 implementation follow-through
+
+Phase 6C-C1 is the later, separately approved implementation of B4's exact
+identity-only slice. It adds the sole twelfth operation, provider-neutral
+`IdentityResolverService`, one `IgdbIdentityAdapter`, fixed bounded Twitch/IGDB
+transport, Model D cleanup-before-publish, the one-active-lookup guard and
+uncertainty latch, strict candidate projection, and the volatile Manual Intake
+confirmation surface. Backend-only credentials remain optional; missing values
+disable only this operation.
+
+The implementation re-read the current official field reference and corrected the
+sole frozen release-status allowlist field to `release_dates.status.name`. That
+name is now frozen in this canonical allowlist, adapter query, and regression
+tests. No other frozen field or B4 boundary changes.
+
+C1 creates no source acquisition, accepted evidence, analysis, report/export,
+public schema, provider/analyzer, C1 draft, Project Records, D1, identity
+persistence, raw-response retention, fallback, registry, catalogue, index, cache,
+background job, or additional operation. Automated verification uses only fully
+synthetic fixtures and fake transports. It creates no credential, token, validate,
+revoke, or live IGDB request and therefore does not establish real IGDB search
+quality, field completeness, latency, or revoke reliability.
+
+## 27. Legal-advice limitation
 
 This document records a bounded product, architecture, authentication, secret,
 and repository-authority decision based on current official documentation and a

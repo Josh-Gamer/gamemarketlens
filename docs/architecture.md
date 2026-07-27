@@ -16,8 +16,9 @@ The runtime accepts the checked-in Hades and Trails example packs or bounded,
 manually supplied title/context, competitor CSV, and player-feedback TXT/CSV.
 It remains offline-default for analysis and performs no live research, scraping,
 crawling, freshness checks, or source scoring. A1 adds one explicit fixed public
-Steam News candidate fetch; its results remain process-memory non-evidence and
-never enter analysis automatically.
+Steam News source-acquisition request. C1 adds a separate fixed Twitch/IGDB path
+for explicit identity-only lookup. Both return volatile non-evidence, and neither
+enters analysis automatically.
 
 All completed analysis paths normalize accepted records into stable `cmp-*`
 and `fb-*` evidence, derive the competitor matrix, invoke the narrow
@@ -44,7 +45,7 @@ Saved metadata is not accepted evidence or analysis input.
 
 ### Local FastAPI delivery wrapper
 
-The wrapper exposes exactly eleven current backend operations:
+The wrapper exposes exactly twelve current backend operations:
 
 ```text
 GET /api/health
@@ -53,6 +54,7 @@ POST /api/examples/{example_id}/run
 POST /api/custom/preview
 POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
+POST /api/game-identities/resolve
 POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}
@@ -61,9 +63,9 @@ DELETE /api/projects/{project_id}
 ```
 
 It reuses the example registry, custom preview/ingestion helpers, shared
-analysis service, and `ProjectPersistenceService`. The fixed safe envelope
-separates `data`, `warnings`, and `errors`. The source operation accepts only
-1–5 unique AppIDs and owns one fixed keyless
+analysis service, `IdentityResolverService`, and `ProjectPersistenceService`.
+The fixed safe envelope separates `data`, `warnings`, and `errors`. The source
+operation accepts only 1–5 unique AppIDs and owns one fixed keyless
 `ISteamNews/GetNewsForApp/v2/` request per AppID with `count=5` and
 `maxlength=1200`, redirects/retries/auth/pagination disabled, bounded
 concurrency/time/response bytes, and unchanged MIME, UTF-8, JSON, URL, and field
@@ -75,10 +77,23 @@ other fields are read, while matching candidates retain original response
 ordinals. One count-only `source_partial` warning reports omission/projection;
 all-mismatch and invalid matching responses remain fail-closed. The operation
 discards raw bodies and unapproved upstream fields, returns process-memory-only
-Source Candidates, and sets `Cache-Control: no-store`. The five project
-operations require
-an explicit backend startup `GMI_PROJECT_STORAGE_ROOT`; blank or unset produces
-a safe `persistence_root` error without revealing a path.
+Source Candidates, and sets `Cache-Control: no-store`.
+
+The identity operation is independently configured through backend-only
+`GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET`. One provider-neutral service
+owns Model D: acquire one token, validate it immediately, perform one fixed IGDB
+`games` query through the sole `IgdbIdentityAdapter`, successfully revoke and
+discard the token, then atomically publish at most five strictly projected
+candidates. Transport uses fixed endpoints, no redirects, cookies, retries,
+pagination, or ambient proxy credentials, plus bounded time and response bytes.
+The adapter allowlist includes the corrected `release_dates.status.name` field.
+A one-active-lookup process guard and authentication-uncertainty latch fail
+closed. Responses are no-store; candidates, confirmations, tokens, and raw
+responses are never persisted.
+
+The five project operations require an explicit backend startup
+`GMI_PROJECT_STORAGE_ROOT`; blank or unset produces a safe `persistence_root`
+error without revealing a path.
 
 Preview and Custom run retain the C10A/C10A.1 multipart, upload, error, and
 success contracts. Project create accepts the existing metadata capture and one
@@ -96,12 +111,22 @@ the explicit read returns one complete validated historical context with
 ### React workspace
 
 The four-mode React Examples, Custom Analysis, Manual Intake, and Project
-Records workspace consumes the same eleven operations. React generally does not
+Records workspace consumes the same twelve operations. React generally does not
 read externally selected File contents. The sole exception is an explicit,
 bounded, Manual Intake-only local candidate import action used to create
 non-evidence Candidate rows. Custom Analysis continues not to read File contents;
 it retains fresh multipart uploads and current successful preview gating, while
 the backend remains ingestion and analysis authority.
+
+Manual Intake owns the top-level volatile C1 Game identity section. Strict name
+or exact-ID input triggers only an explicit Search action. Name-mode hints rerank
+the already returned candidate set locally and issue zero additional requests.
+At most five plain-text cards show fixed IGDB attribution and source links;
+confirmation is mandatory and correction creates a new local identity revision.
+Abort, stale-response, unmount, restore, handoff, and workspace reset paths clear
+or invalidate identity state. Identity never enters the C1 browser draft, Custom
+requests, Project Records, D1, accepted evidence, analysis, reports, exports, or
+the decision brief.
 
 Manual Intake also owns the volatile A1 Steam News panel. An explicit fetch
 replaces only source results after a successful/partial/empty response; invalid,
@@ -178,7 +203,7 @@ no request, application persistence, report/schema field, or historical/D1
 export. Raw Markdown/JSON tabs and downloads remain unchanged. The structured
 Review does not reproduce the report's competitor matrix; the complete matrix
 and report limitation wording remain in raw Markdown. Streamlit and CLI result
-presentation are unchanged. The local FastAPI wrapper exposes exactly eleven
+presentation are unchanged. The local FastAPI wrapper exposes exactly twelve
 operations; the D1 read is Project Records-only and current-response downloads
 still do not add full Markdown/JSON snapshot retention.
 
@@ -368,7 +393,7 @@ approval. Historical chronology is maintained in
 [the milestone history](history/milestone_history.md). Backend/API and React
 planning remain useful for deferred operation families, project records,
 retention, deployment, and production questions, but the current architecture
-ends at the eleven local backend operations and the shipped delivery surfaces.
+ends at the twelve local backend operations and the shipped delivery surfaces.
 
 ## Current runtime flow
 
@@ -401,13 +426,14 @@ flowchart TD
         CLCUSTOM -->|"--save-project + explicit root"| CLREC
     end
 
-    subgraph HTTP["Local-only FastAPI delivery wrapper: eleven current backend operations"]
+    subgraph HTTP["Local-only FastAPI delivery wrapper: twelve current backend operations"]
         HEALTH["GET /api/health"]
         CATALOG["GET /api/examples"]
         EXRUN["POST /api/examples/{example_id}/run"]
         CUPRE["POST /api/custom/preview"]
         CURHTTP["POST /api/custom/run"]
         SCFETCH["POST /api/source-candidates/steam-news/fetch"]
+        IDRESOLVE["POST /api/game-identities/resolve"]
         PCREATE["POST /api/projects"]
         PLIST["GET /api/projects"]
         PSHOW["GET /api/projects/{project_id}"]
@@ -422,6 +448,7 @@ flowchart TD
         REACT["React workspace"]
         RXEX["Examples catalogue and selection"]
         RXMANUAL["Ephemeral Manual Intake batch/import/candidates/review states"]
+        RXIDENTITY["Volatile IGDB identity candidates and explicit confirmation"]
         RXNEWS["Volatile Steam News Source Candidates"]
         RXMAP["Approved-only deterministic CSV Files"]
         RXFILES["Custom title/context + File references"]
@@ -438,6 +465,8 @@ flowchart TD
         REACT --> RXEX
         RXEX --> EXRUN
         REACT --> RXMANUAL
+        RXMANUAL --> RXIDENTITY
+        RXIDENTITY -->|"explicit bounded lookup"| IDRESOLVE
         RXMANUAL --> RXNEWS
         RXNEWS -->|"explicit bounded fetch"| SCFETCH
         SCFETCH -->|"validated non-evidence candidates"| RXNEWS
@@ -476,6 +505,9 @@ flowchart TD
     end
 
     subgraph APP["Shared application and analysis services"]
+        IDENTITY["IdentityResolverService: Model D and process guard/latch"]
+        IGDBADAPTER["Sole IgdbIdentityAdapter: fixed field allowlist and projection"]
+        IGDBTRANSPORT["Fixed bounded Twitch/IGDB transport"]
         EXROUTE["Shared example analysis route"]
         PREVIEW["Shared custom preview / ingestion route"]
         CURUN["Shared custom analysis route"]
@@ -490,6 +522,10 @@ flowchart TD
         SOURCES["source_register: supplied metadata grouping"]
         MARKDOWN["Markdown report"]
         JSON["Public JSON schema 3c.3"]
+        IDRESOLVE --> IDENTITY
+        IDENTITY --> IGDBADAPTER
+        IGDBADAPTER --> IGDBTRANSPORT
+        IDENTITY -->|"revoke succeeds, then publish"| RXIDENTITY
         EXROUTE --> NORM
         CURUN --> NORM
         PREVIEW --> SLPRE
@@ -523,8 +559,9 @@ flowchart TD
 
 The diagram exposes compatible metadata-only creation plus one explicit private
 decision-context capture/read path without exposing the root or adding saved-file
-restore/rerun, general history, full report snapshots, source connectors beyond
-the single fixed A1 operation, deployment, or production API nodes. React's only external-File content read is
+restore/rerun, general history, full report snapshots, source acquisition beyond
+the fixed A1 operation, identity-provider paths beyond fixed C1, deployment, or
+production API nodes. React's only external-File content read is
 the explicit bounded Manual Intake candidate import; Custom continues not to
 read File contents. Manual Intake also constructs fresh approved-only Files from
 structured current-memory candidates. Its optional saved browser draft and import
@@ -591,8 +628,9 @@ only for explicit preview/run requests and are never reused by D1 continuity.
 | `storage/`, `services/projects.py` | Explicit-root manifest/run records, optional immutable snapshot/decision sidecars, atomic publication, reads, and deletion |
 | `examples.py` | Checked-in example catalogue and shared-service routing |
 | `sources/steam_news.py` | Fixed public Steam News transport, bounds, validation, and safe candidate projection |
-| `api/` | Eleven-operation local-only FastAPI wrapper with strict source and project mappings |
-| `frontend/` | Four-mode React workspace, authoritative live triage bridge, read-only historical view, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
+| `identity/` | Strict identity models, provider-neutral Model D service, sole IGDB adapter, fixed transport, and process guard/latch |
+| `api/` | Twelve-operation local-only FastAPI wrapper with strict source, identity, and project mappings |
+| `frontend/` | Four-mode React workspace, volatile identity confirmation, authoritative live triage bridge, read-only historical view, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
 | `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
 
@@ -733,19 +771,20 @@ All automated verification remains offline. Coverage is organized by contract:
 - Streamlit Examples, Custom preview/run, results, downloads, and metadata-only
   records;
 - CLI Examples, Custom, preview, output, and explicit-root record commands;
-- FastAPI app creation, exactly eleven current operations, safe envelopes, shared-
+- FastAPI app creation, exactly twelve current operations, safe envelopes, shared-
   service reuse, multipart limits, metadata/continuity create idempotency and
   conflict, explicit no-store read, no-orphan behavior, privacy leakage controls,
-  and export validation, plus fixed Steam News request construction, bounds,
-  fail-closed response handling, no-store behavior, and zero-live-call fake-client
-  coverage;
+  and export validation, plus fixed Steam News and identity request construction,
+  strict projection, Model D order and cleanup, cancellation, process guard/latch,
+  bounds, no-store behavior, and zero-live-call fake-transport coverage;
 - React API/UI states with mocked fetch, including Examples, Custom, metadata and
   frozen continuity save/retry/cancel/locking, explicit-only historical reads,
   read-only rendering, race invalidation, Project Records handoff/deletion,
-  Manual Intake strict draft parsing/serialization, zero decision browser
-  persistence, fresh-preview gating, deterministic current-response brief
-  validation/formatting, disclosure/focus/download behavior, zero brief
-  request/storage effects, and regressions;
+  Manual Intake strict draft parsing/serialization, volatile identity search,
+  local hint reranking, mandatory confirmation/correction, cancellation/stale
+  protection, zero identity/decision browser persistence, fresh-preview gating,
+  deterministic current-response brief validation/formatting, disclosure/focus/
+  download behavior, zero brief request/storage effects, and regressions;
 - storage/project-service atomic pair/four-object publication, exact
   reconciliation, version/relationship validation, tombstone/cascade deletion,
   and isolation from public Markdown and JSON schema `3c.3`.
@@ -753,29 +792,31 @@ All automated verification remains offline. Coverage is organized by contract:
 Live provider calls, live source calls, and production services are excluded
 from tests.
 
-## Future conceptual research architecture — planning only, not implemented
+## Future research orchestration after current C1 identity — planning only
 
-Phase 6B-B0 selects a future game-name-first, guided-autonomy direction. The
-nodes in this section are conceptual planning boundaries only. They are not part
-of the current runtime flow above, do not expose current endpoints, and do not
-change the exactly eleven-operation FastAPI surface.
+Phase 6B-B0 selects a broader game-name-first, guided-autonomy direction. C1 now
+implements only the bounded identity candidate and confirmation step shown at the
+start of this section. Every plan, orchestration, source-adapter, proposal, and
+evidence-acceptance node that follows remains conceptual and exposes no current
+endpoint beyond the exactly twelve-operation FastAPI surface.
 
 [Phase 6B-B2](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
 selects **Outcome 2 — Hold Steam HTML Runtime Experiment** at moderate-high
-confidence. Its disabled conceptual ownership boundary is React collection and
+confidence. Its disabled conceptual ownership boundary was React collection and
 plain-text candidate display, a strict local FastAPI envelope, shared Python
 identity validation and deterministic ordering, and one disposable Steam HTML
-adapter with an exact host/path/query allowlist. None is a current runtime node
-or a twelfth API operation. B2 does not approve a generic crawler or connector
-framework, multi-source adapters, a catalogue, index, cache, background work,
-persistence, or any live Steam Store request.
+adapter with an exact host/path/query allowlist. B2 itself added no runtime node
+or twelfth operation; later C1 uses only IGDB and adds no Steam HTML behavior.
+B2 does not approve a generic crawler or connector framework, multi-source
+adapters, a catalogue, index, cache, background work, persistence, or any live
+Steam Store request.
 
 ```mermaid
 flowchart TD
     NAME["Game name + bounded research objective"]
-    RESOLVER["Future bounded identity resolver"]
-    CANDIDATES["At most five identity candidates + visible provenance"]
-    CONFIRM["Mandatory canonical identity confirmation"]
+    RESOLVER["Current bounded C1 identity resolver"]
+    CANDIDATES["Current at-most-five volatile identity candidates + IGDB attribution"]
+    CONFIRM["Current mandatory local identity confirmation"]
     PLAN["Future bounded research-plan preview"]
     PLANCONFIRM["Material plan confirmation"]
     ORCH["Future shared research orchestration service"]
@@ -806,70 +847,68 @@ flowchart TD
     REVIEW -->|"insufficient accepted material"| INSUFFICIENT
 ```
 
-Conceptual ownership remains thin at delivery edges:
+Current and conceptual ownership remain thin at delivery edges:
 
-- React would collect name/question/hints and display candidates, plans, source
-  coverage, and proposals; it would never create accepted evidence.
-- A FastAPI route would map strict transport, safe envelopes, request scope, and
-  cancellation; it would not own orchestration logic.
-- A shared Python research-orchestration service would coordinate identity,
-  plans, adapters, proposals, budgets, cancellation, and fail-closed identity
-  revision invalidation.
-- An identity resolver would normalize bounded candidates and visible match
+- React currently collects bounded identity input/hints, displays candidates, and
+  owns local confirmation; future plan/source/proposal UI would still never create
+  accepted evidence.
+- The current identity FastAPI route maps strict transport, safe envelopes,
+  request scope, and cancellation; it does not own orchestration logic.
+- A future shared research-orchestration service would coordinate plans, source
+  adapters, proposals, budgets, cancellation, and fail-closed identity-revision
+  invalidation after current confirmation.
+- The current identity resolver normalizes bounded candidates and visible match
   reasons without silently confirming a game.
-- Source adapters would own source-specific allowlists, transport bounds,
+- Future source adapters would own source-specific allowlists, transport bounds,
   provenance, and safe projection without accepting evidence.
-- A proposal extractor would create typed review material, never evidence.
-- An evidence-acceptance service would validate explicit acceptance and map only
-  semantically compatible material to current competitor/feedback input models.
+- A future proposal extractor would create typed review material, never evidence.
+- A future evidence-acceptance service would validate explicit acceptance and map
+  only semantically compatible material to current competitor/feedback inputs.
 - Existing ingestion, normalization, analysis, citation validation, Markdown,
-  and JSON schema `3c.3` would remain the sole evidence-to-output path.
+  and JSON schema `3c.3` remain the sole evidence-to-output path.
 
-The selected first-runtime candidate remains identity-only. Phase 6B-B4 now
-formalizes **Outcome 1 — Approve a Bounded Future Implementation Slice** at
-moderate-high confidence for the exact provider-neutral
-`POST /api/game-identities/resolve` operation, but the operation remains
-unimplemented. The current surface is still exactly eleven operations; only a
-later separately approved and shipped implementation may increase it from 11 to
-12.
+Phase 6B-B4 historically formalized **Outcome 1 — Approve a Bounded Future
+Implementation Slice** at moderate-high confidence. Phase 6C-C1 is the later,
+separately approved implementation of exactly that identity-only step:
+`POST /api/game-identities/resolve` is current and the surface is exactly twelve
+operations.
 
-B4 selects Route B: the Manual Intake `Game identity` section issues one
-explicit action through the strict FastAPI envelope to shared Python
-`IdentityResolverService`, one explicit `IgdbIdentityAdapter`, Twitch auth
-transport, and the IGDB `games` transport. Model D owns one request-scoped token:
-acquire, immediately validate, perform exactly one IGDB query, successfully
-revoke, discard, then atomically publish. React receives no credential or token.
-The future environment names are `GMI_IGDB_CLIENT_ID` and
-`GMI_IGDB_CLIENT_SECRET`, backend-only.
+C1 follows B4 Route B. Manual Intake issues one explicit action through the
+strict envelope to shared Python `IdentityResolverService`, one explicit
+`IgdbIdentityAdapter`, and fixed Twitch/IGDB transport. Model D owns one request-
+scoped token: acquire, immediately validate, perform exactly one IGDB query,
+successfully revoke, discard, then atomically publish. React receives no
+credential or token. `GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET` are
+backend-only; missing values disable only the identity operation.
 
-This conceptual approved route is not a current runtime node. It adds no generic
-framework, adapter registry, automatic fallback, multi-provider aggregation,
-identity persistence, source acquisition, accepted evidence, analysis, C1,
-Project Records, D1, report/export, public schema, provider/analyzer change,
-catalogue, index, cache, or background work. B3 remains a web-only external
-input, not repository authority or a milestone; B4 is the first repository
-formalization.
+The current route adds no generic framework, adapter registry, automatic
+fallback, multi-provider aggregation, identity persistence, source acquisition,
+accepted evidence, analysis, C1 draft content, Project Records, D1, report/export,
+public schema, provider/analyzer change, catalogue, index, cache, or background
+work. B3 remains a web-only external input, not repository authority or a
+milestone; B4 remains the historical approval formalization.
 
-The future direction preserves process-memory-first identity candidates, plans,
-Source Candidates, and proposals. It adds no C1 or Project Records content, no
-raw-source or full-report retention, no background jobs, no cache/index, and no
-new provider scope. Any LLM proposal extraction would require a separate provider
-contract and is not covered by current OpenAI competitor-summary authority.
+The broader future direction remains process-memory-first for plans, Source
+Candidates, and proposals. It adds no C1 or Project Records content, raw-source
+or full-report retention, background jobs, cache/index, or new provider scope.
+Any LLM proposal extraction would require a separate provider contract and is not
+covered by current OpenAI competitor-summary authority.
 
 ## Future boundaries and history
 
-After B0 formalization, the following remain outside the current architecture:
-live scraping and source connectors or URL fetching beyond A1's single fixed
-public Steam News method,
-crawlers, candidate-URL following/validation, freshness, source scoring,
-candidate registries, runtime review queues, packet import, arbitrary React
-project editing, saved-file recovery, automatic saved-record rerun, CLI
-load/rerun, durable general run history, full generated report snapshots, copied
-raw inputs, decision edit/resave/history, cross-run matching or inheritance,
-comparison, replay, historical or multi-record analyst decision export,
-backend/API operations beyond the current eleven, generated clients, auth, Docker,
-deployment, background jobs, multi-user features, provider/analyzer expansion,
-accepted-evidence expansion, report/JSON changes, and schema changes.
+After B0 formalization and C1 implementation, the following remain outside the
+current architecture: live scraping, source acquisition or arbitrary URL fetching
+beyond A1's single fixed public Steam News method, identity-provider calls beyond
+C1's fixed Twitch authentication and IGDB `games` path, crawlers, candidate-URL
+following/validation, freshness, source scoring, candidate registries, runtime
+review queues, packet import, arbitrary React project editing, saved-file
+recovery, automatic saved-record rerun, CLI load/rerun, durable general run
+history, full generated report snapshots, copied raw inputs, decision edit/resave/
+history, cross-run matching or inheritance, comparison, replay, historical or
+multi-record analyst decision export, backend/API operations beyond the current
+twelve, generated clients, auth, Docker, deployment, background jobs, multi-user
+features, provider/analyzer expansion, accepted-evidence expansion, report/JSON
+changes, and schema changes.
 
 Future work must arrive through separately approved bounded slices and keep
 delivery layers thin over shared services. Planning references include the

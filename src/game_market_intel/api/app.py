@@ -36,6 +36,16 @@ from game_market_intel.examples import (
     get_example_pack_by_cli_id,
     run_example_pack_analysis,
 )
+from game_market_intel.identity import (
+    HttpxIgdbIdentityTransport,
+    IdentityCredentials,
+    IdentityResolveRequest,
+    IdentityResolverService,
+    IdentityServiceError,
+    IdentityServiceResult,
+    IdentityTransport,
+)
+from game_market_intel.identity.models import MAX_PROJECTED_RESPONSE_BYTES
 from game_market_intel.ingestion import (
     MAX_UPLOAD_BYTES,
     CustomInputError,
@@ -68,6 +78,7 @@ from game_market_intel.storage import (
 _CUSTOM_PATHS = frozenset({"/api/custom/preview", "/api/custom/run"})
 _PROJECT_CREATE_PATH = "/api/projects"
 _STEAM_NEWS_LOCAL_PATH = "/api/source-candidates/steam-news/fetch"
+_IDENTITY_LOCAL_PATH = "/api/game-identities/resolve"
 _MULTIPART_BODY_PARSE_DETAIL = "There was an error parsing the body"
 _CUSTOM_FIELDS = frozenset(
     {
@@ -101,6 +112,15 @@ type ErrorCategory = Literal[
     "source_rate_limited",
     "source_upstream",
     "source_response_invalid",
+    "identity_input",
+    "identity_configuration",
+    "identity_busy",
+    "identity_authentication",
+    "identity_timeout",
+    "identity_rate_limited",
+    "identity_upstream",
+    "identity_response_invalid",
+    "identity_cleanup_uncertain",
     "unexpected_internal",
 ]
 
@@ -537,15 +557,66 @@ def _project_record_error_response(
     )
 
 
+def _configured_identity_credentials(
+    settings: AppSettings,
+) -> IdentityCredentials | None:
+    if settings.igdb_client_id is None or settings.igdb_client_secret is None:
+        return None
+    return IdentityCredentials(
+        client_id=settings.igdb_client_id,
+        client_secret=settings.igdb_client_secret.get_secret_value(),
+    )
+
+
+def _identity_error_response(error: IdentityServiceError) -> JSONResponse:
+    return _json_response(
+        _error(
+            cast(ErrorCategory, error.category),
+            error.message,
+            field=error.field,
+        ),
+        status_code=error.status_code,
+    )
+
+
+def _identity_result_response(result: IdentityServiceResult) -> JSONResponse:
+    envelope = ApiEnvelope(
+        data=result.data,
+        warnings=[
+            ApiWarning(category=warning.category, message=warning.message)
+            for warning in result.warnings
+        ],
+    )
+    try:
+        response_bytes = len(envelope.model_dump_json().encode("utf-8", "strict"))
+    except (TypeError, ValueError, UnicodeError):
+        response_bytes = MAX_PROJECTED_RESPONSE_BYTES + 1
+    if response_bytes > MAX_PROJECTED_RESPONSE_BYTES:
+        return _json_response(
+            _error(
+                "identity_response_invalid",
+                "The projected identity response exceeded its bounded size.",
+            ),
+            status_code=502,
+        )
+    return _json_response(envelope, status_code=200)
+
+
 def create_app(
     settings: AppSettings | None = None,
     *,
     steam_news_client: SteamNewsClient | None = None,
     steam_news_clock: Callable[[], datetime] | None = None,
+    identity_transport: IdentityTransport | None = None,
+    identity_service: IdentityResolverService | None = None,
 ) -> FastAPI:
     """Create the local backend wrapper without requiring credentials."""
 
     runtime_settings = settings or load_settings(env_file=None)
+    resolved_identity_service = identity_service or IdentityResolverService(
+        identity_transport or HttpxIgdbIdentityTransport(),
+        _configured_identity_credentials(runtime_settings),
+    )
     backend = FastAPI(
         title="Game Market Intelligence Agent Local Backend",
         version="0.1.0",
@@ -555,12 +626,12 @@ def create_app(
     )
 
     @backend.middleware("http")
-    async def _steam_news_no_store(
+    async def _volatile_operations_no_store(
         request: Request,
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
         response = await call_next(request)
-        if request.url.path == _STEAM_NEWS_LOCAL_PATH:
+        if request.url.path in {_STEAM_NEWS_LOCAL_PATH, _IDENTITY_LOCAL_PATH}:
             response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -569,6 +640,14 @@ def create_app(
         request: Request,
         exc: RequestValidationError,
     ) -> Response:
+        if request.method == "POST" and request.url.path == _IDENTITY_LOCAL_PATH:
+            return _json_response(
+                _error(
+                    "identity_input",
+                    "The game identity request failed its strict input contract.",
+                ),
+                status_code=400,
+            )
         if request.method == "POST" and request.url.path == _STEAM_NEWS_LOCAL_PATH:
             return _json_response(
                 _error(
@@ -652,6 +731,7 @@ def create_app(
                     "custom_preview",
                     "custom_run",
                     "steam_news_candidate_fetch",
+                    "game_identity_resolve",
                     "project_create",
                     "project_list",
                     "project_show",
@@ -670,6 +750,28 @@ def create_app(
                 ]
             }
         )
+
+    @backend.post(_IDENTITY_LOCAL_PATH, response_model=ApiEnvelope)
+    async def resolve_game_identity(
+        identity_request: IdentityResolveRequest,
+        http_request: Request,
+    ) -> JSONResponse:
+        if http_request.query_params:
+            return _json_response(
+                _error(
+                    "identity_input",
+                    (
+                        "Unexpected query parameters are not allowed for game "
+                        "identity lookup."
+                    ),
+                ),
+                status_code=400,
+            )
+        try:
+            result = await resolved_identity_service.resolve(identity_request)
+        except IdentityServiceError as exc:
+            return _identity_error_response(exc)
+        return _identity_result_response(result)
 
     @backend.post(_STEAM_NEWS_LOCAL_PATH, response_model=ApiEnvelope)
     async def fetch_steam_news_source_candidates(

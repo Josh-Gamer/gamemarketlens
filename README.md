@@ -40,7 +40,7 @@ returns inspectable Markdown and JSON through thin delivery layers over shared
 Python services. Streamlit is the stable credential-free demo and reference
 analysis surface; the four-mode React workspace is the broader current analyst
 workspace and the primary product-evolution surface. CLI remains the
-headless shared-service proof. FastAPI remains a local eleven-operation delivery
+headless shared-service proof. FastAPI remains a local twelve-operation delivery
 wrapper. The implementation stays a modular monolith rather than introducing
 separate analysis logic or evidence semantics.
 
@@ -91,36 +91,37 @@ not occurred. Manual Intake remains the fallback, correction, private-input, and
 analyst-override path rather than the final primary happy path.
 
 [Phase 6B-B0](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md)
-now formalizes the future game-name-first product direction: confirmed canonical
-identity, a bounded research plan, reviewable structured fact proposals, explicit
-acceptance into the existing evidence path, and citation-valid output under
-guided autonomy. B0 originally made the bounded identity-source review a
-mandatory stop gate. [Phase 6B-B4](docs/igdb_identity_only_resolver_runtime_approval_planning.md)
-has completed that bounded identity-source runtime-approval review and formalized
-**Outcome 1 — Approve a Bounded Future Implementation Slice** at moderate-high
-confidence for one separately approved future IGDB identity-only resolver slice.
+formalizes the longer-term game-name-first direction. Its bounded identity-source
+review stop gate was completed by [Phase 6B-B4](docs/igdb_identity_only_resolver_runtime_approval_planning.md),
+which selected **Outcome 1 — Approve a Bounded Future Implementation Slice** at
+moderate-high confidence. Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP
+is the separately approved implementation of that one bounded identity step.
 
-B4 approved future eligibility in principle, not shipped capability. No IGDB
-identity resolver, credential flow, token lifecycle, candidate-selection runtime,
-identity persistence, source acquisition, evidence creation, analysis path,
-public schema change, or twelfth API operation has been implemented; the API
-remains exactly eleven operations. The future conceptual path is `Manual Intake
-Game identity` → `POST /api/game-identities/resolve` → a provider-neutral shared
-identity resolver → one explicit IGDB adapter. It remains unimplemented and needs
-separate explicit implementation approval. Manual AppID, manual IGDB ID, explicit
-manual selection, and Manual Intake remain fallbacks. Phase 6B-B2 remains
-**Outcome 2 — Hold Steam HTML Runtime Experiment**, while Phase 6B-B3 remains a
-web-only, read-only external decision input rather than a repository milestone.
+Manual Intake now owns a top-level volatile `Game identity` section with strict
+name and exact-IGDB-ID modes, optional local reranking hints, at most five
+plain-text candidates, fixed `Source: IGDB` attribution, and mandatory explicit
+confirmation. `POST /api/game-identities/resolve` is the sole twelfth operation.
+The provider-neutral `IdentityResolverService` uses one explicit
+`IgdbIdentityAdapter` and a dedicated backend-only transport. Model D performs
+one token acquisition, immediate validation, one fixed IGDB `games` query, and
+one bounded revoke before candidates can be published. A one-active-lookup guard
+and process-memory authentication-uncertainty latch fail closed without retry.
+The optional backend settings are `GMI_IGDB_CLIENT_ID` and
+`GMI_IGDB_CLIENT_SECRET`; missing values disable only this operation.
 
-Schema `3c.3`, mock default, OpenAI competitor-summary-only scope, deterministic
-analyzers, normalized current-run `cmp-*` / `fb-*` accepted evidence, and Steam
-News A1 as the sole implemented external source request remain unchanged.
-Identity candidates and confirmed identity are not evidence. There is no identity
-persistence, catalogue, index, cache, background job, generic connector
-framework, or multi-provider aggregation. A2, Steam Reviews, Store HTML,
-crawlers, SteamKit, SteamDB, pagination, additional endpoints, automatic
-extraction, source persistence, and every other source expansion remain
-unapproved.
+Identity candidates and confirmation remain page-session/process-memory state.
+They never enter the C1 draft, handoff, Custom requests, Project Records, D1,
+accepted evidence, analysis, reports, exports, or the decision brief. Phase
+6B-B3 remains a web-only external decision input, and Phase 6B-B2 remains
+**Outcome 2 — Hold Steam HTML Runtime Experiment**. A1 remains the sole external
+source-acquisition request, but it is no longer the sole fixed external network
+path: C1 is the sole second fixed path and is identity-only. Schema `3c.3`, mock
+default, OpenAI competitor-summary-only scope, deterministic analyzers, and
+normalized current-run `cmp-*` / `fb-*` accepted evidence remain unchanged.
+Synthetic fixtures verify deterministic contracts but do not prove real IGDB
+search quality. There is no identity persistence, catalogue, index, cache,
+background job, generic connector framework, multi-provider aggregation, or
+automatic Steam fallback.
 
 ## Current capabilities
 
@@ -163,7 +164,7 @@ CLI project load/rerun is not implemented. Saved metadata never becomes
 accepted evidence or automatic analysis input.
 
 **Local FastAPI** is a delivery wrapper, not a separate backend analysis
-platform. It exposes exactly eleven current backend operations:
+platform. It exposes exactly twelve current backend operations:
 
 ```text
 GET /api/health
@@ -172,6 +173,7 @@ POST /api/examples/{example_id}/run
 POST /api/custom/preview
 POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
+POST /api/game-identities/resolve
 POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}
@@ -185,8 +187,10 @@ existing safe `data` / `warnings` / `errors` envelope. The Steam News operation
 accepts 1–5 known AppIDs, calls only the fixed public
 `ISteamNews/GetNewsForApp/v2/` method with bounded time/concurrency/bytes and
 fixed query limits, validates each AppID response fail-closed, and returns only
-volatile non-evidence Source Candidates with `Cache-Control: no-store`. Project
-operations are
+volatile non-evidence Source Candidates with `Cache-Control: no-store`. The IGDB
+identity operation is also no-store and uses strict bounded request/response
+contracts, Model D cleanup-before-publish, one active lookup per process, and no
+retry or persistence. Project operations are
 disabled unless the backend starts with an explicit `GMI_PROJECT_STORAGE_ROOT`;
 the browser neither selects nor receives that root. The decision-context read is
 explicit, run-scoped, read-only, and returned with `Cache-Control: no-store`.
@@ -218,6 +222,10 @@ current React workspace supports:
   guidance, accessible card-density controls, ID-keyed selected review actions,
   and one optional same-origin browser draft with explicit Save, Restore, Replace,
   and Clear;
+- a top-level Manual Intake Game identity section with strict name/exact-ID
+  lookup, optional local hint reranking with zero additional requests, fixed IGDB
+  attribution, maximum-five plain-text cards, mandatory confirmation, correction,
+  cancellation/stale-response protection, and zero browser persistence;
 - an explicit Steam News Source Candidate panel for 1–5 known AppIDs, with
   plain-text review, Candidate/Deferred/Excluded states, explicit source-link
   opening/copying, and metadata-only competitor Candidate draft creation;
@@ -349,8 +357,10 @@ exception is an explicit, bounded, Manual Intake-only local candidate import
 action used to create non-evidence Candidate rows. Custom Analysis continues not
 to read File contents. Selection alone does not read; the explicit Import action
 uses `File.arrayBuffer()` locally, appends atomically, and makes zero backend
-requests. Manual Intake does not fetch arbitrary URLs; its sole external fetch
-is the explicit A1 fixed public Steam News API operation. Source URLs are never
+requests. Manual Intake does not fetch arbitrary URLs; its sole external source-
+acquisition fetch is the explicit A1 fixed public Steam News API operation. The
+separate C1 identity action uses only its fixed backend Twitch/IGDB path and never
+creates a Source Candidate. Source URLs are never
 followed automatically. Draft actions remain network-free.
 Its one shared presentation filter shows All, Candidate, Approved
 for mapping, Approved with blockers, Deferred, or Excluded rows across both
@@ -704,6 +714,18 @@ OPENAI_API_KEY=
 OPENAI_MODEL=
 ```
 
+The optional identity-only operation is independent of the analysis provider.
+It is unconfigured unless both backend-only placeholders are supplied locally:
+
+```dotenv
+GMI_IGDB_CLIENT_ID=
+GMI_IGDB_CLIENT_SECRET=
+```
+
+Blank or missing identity values disable only `POST /api/game-identities/resolve`;
+backend startup, mock/OpenAI analysis, Examples, Custom, Steam News, and Project
+Records remain available under their existing contracts.
+
 Never commit `.env` or expose credentials in screenshots, logs, reports, or
 exports. OpenAI mode must be explicitly selected. Missing configuration or a
 provider failure returns an actionable error and never silently falls back to
@@ -768,11 +790,11 @@ revenue forecasting, launch guidance, or guaranteed recommendations.
 
 The current product does not include:
 
-- live research, scraping, crawlers, source connectors or URL fetching beyond A1's single fixed public Steam News method, candidate-URL following/validation, freshness, or source scoring/ranking;
+- live research, scraping, crawlers, source acquisition or arbitrary URL fetching beyond A1's single fixed public Steam News method, identity-provider calls beyond C1's fixed Twitch authentication and IGDB `games` path, candidate-URL following/validation, freshness, or source scoring/ranking;
 - multiple or named Manual Intake drafts, autosave, automatic restore, draft history/migration/export, durable candidate registry, automatic mapping approval, arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, or full generated report snapshot retention;
 - decision edit/resave/history, cross-run matching or inheritance, comparison, replay, historical or multi-record analyst decision export, or a general run-history interface;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
-- backend/API behavior beyond the eleven current backend operations;
+- backend/API behavior beyond the twelve current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;
 - provider expansion, analyzer changes, accepted-evidence expansion, report or public JSON changes, or a schema change.
 

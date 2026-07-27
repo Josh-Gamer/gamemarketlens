@@ -363,7 +363,7 @@ def test_no_store_applies_to_framework_method_errors_on_the_source_path() -> Non
     assert fake.calls == []
 
 
-def test_backend_has_exactly_eleven_approved_method_path_operations() -> None:
+def test_backend_has_exactly_twelve_approved_method_path_operations() -> None:
     fake = _FakeClient({})
     operations = {
         (method, route.path)
@@ -379,6 +379,7 @@ def test_backend_has_exactly_eleven_approved_method_path_operations() -> None:
         ("POST", "/api/custom/preview"),
         ("POST", "/api/custom/run"),
         ("POST", _PATH),
+        ("POST", "/api/game-identities/resolve"),
         ("POST", "/api/projects"),
         ("GET", "/api/projects"),
         ("GET", "/api/projects/{project_id}"),

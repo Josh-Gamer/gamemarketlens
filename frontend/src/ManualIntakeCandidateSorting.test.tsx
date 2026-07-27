@@ -14,6 +14,10 @@ import {
 import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
 import type { ManualIntakeFiles } from "./manualIntake";
 
+vi.mock("./GameIdentityPanel", () => ({
+  GameIdentityPanel: () => null
+}));
+
 const REVIEW_LABELS: Record<ManualIntakeReviewState, string> = {
   candidate: "Candidate",
   approved_for_mapping: "Approved for mapping",

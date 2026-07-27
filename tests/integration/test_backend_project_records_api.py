@@ -1139,7 +1139,7 @@ def test_create_write_failures_leave_no_project_run_or_transaction_orphan(
     assert list(root.rglob("*.json")) == []
 
 
-def test_route_set_is_exactly_eleven_approved_method_path_operations(
+def test_route_set_is_exactly_twelve_approved_method_path_operations(
     tmp_path: Path,
 ) -> None:
     operations = {
@@ -1156,6 +1156,7 @@ def test_route_set_is_exactly_eleven_approved_method_path_operations(
         ("POST", "/api/custom/preview"),
         ("POST", "/api/custom/run"),
         ("POST", "/api/source-candidates/steam-news/fetch"),
+        ("POST", "/api/game-identities/resolve"),
         ("GET", "/api/projects"),
         ("POST", "/api/projects"),
         ("GET", "/api/projects/{project_id}"),

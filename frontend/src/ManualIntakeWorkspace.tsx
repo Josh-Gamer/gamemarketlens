@@ -13,6 +13,7 @@ import Typography from "@mui/material/Typography";
 
 import { fetchSteamNewsCandidates, isAbortError } from "./api";
 import { StatusChip } from "./components/StatusChip";
+import { GameIdentityPanel } from "./GameIdentityPanel";
 import { SteamNewsSourceCandidatePanel } from "./SteamNewsSourceCandidatePanel";
 import {
   currentSteamNewsCompetitorLink,
@@ -259,6 +260,7 @@ export function ManualIntakeWorkspace({
     draftConflict
   );
   const workspaceHasCandidates = competitors.length > 0 || feedback.length > 0;
+  const [identityResetRevision, setIdentityResetRevision] = useState(0);
   const [steamNewsAppIdInput, setSteamNewsAppIdInput] = useState("");
   const [steamNewsInputError, setSteamNewsInputError] = useState("");
   const [steamNewsLoading, setSteamNewsLoading] = useState(false);
@@ -1753,6 +1755,7 @@ export function ManualIntakeWorkspace({
       false,
       "Successful browser draft restore cleared current-response Steam News source candidates."
     );
+    setIdentityResetRevision((current) => current + 1);
     setCandidateCollections({
       competitors: latest.draft.competitors,
       feedback: latest.draft.feedback
@@ -1989,10 +1992,12 @@ export function ManualIntakeWorkspace({
       `Prepared ${files.competitorCount} competitor and ${files.feedbackCount} feedback mapping for Custom Analysis.` +
       persistenceWarning
     );
+    setIdentityResetRevision((current) => current + 1);
     onRequestHandoff(files);
   }
   function resetWorkspace(): void {
     invalidateFileImports();
+    setIdentityResetRevision((current) => current + 1);
     clearSteamNewsSourceCandidates(
       false,
       "Manual Intake Reset cleared current-response Steam News source candidates."
@@ -2140,7 +2145,10 @@ export function ManualIntakeWorkspace({
           that can create <code>cmp-*</code> or <code>fb-*</code> evidence.
         </Typography>
         <ul className={workspaceStyles.boundaryList}>
-          <li>Current candidates stay in page-session memory unless you explicitly save one browser draft.</li>
+          <li>
+            Mapping candidates stay in page-session memory unless you explicitly save one browser draft.
+            Game identity candidates and confirmation always remain volatile and are excluded from that draft.
+          </li>
           <li>Draft actions make zero backend requests and do not retain filesystem paths or generated reports.</li>
           <li>
             Only an explicit bounded Manual Intake Import action reads a selected local candidate file.
@@ -2151,6 +2159,7 @@ export function ManualIntakeWorkspace({
         </ul>
       </CardContent>
     </Card>
+    <GameIdentityPanel resetRevision={identityResetRevision} />
     <SteamNewsSourceCandidatePanel
       appIdInput={steamNewsAppIdInput}
       data={steamNewsData}

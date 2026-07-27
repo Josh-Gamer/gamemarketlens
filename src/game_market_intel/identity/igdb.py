@@ -1,0 +1,668 @@
+"""One explicit IGDB identity adapter with deterministic local projection."""
+
+from __future__ import annotations
+
+import json
+import unicodedata
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any, cast
+
+from game_market_intel.identity.models import (
+    MAX_CONTEXT_RELEASES,
+    MAX_EXTERNAL_IDS,
+    MAX_FINAL_CANDIDATES,
+    MAX_LIST_ITEMS,
+    MAX_WORKING_CANDIDATES,
+    EntityClass,
+    EntityStatus,
+    IdentityCandidate,
+    IdentityExternalId,
+    IdentityNamedReference,
+    IdentityProvenance,
+    IdentityRelease,
+    IdentityReleaseContext,
+    IdentityResolveRequest,
+    IdentityVersionContext,
+    IgdbIdIdentityRequest,
+    NameIdentityRequest,
+    normalize_bounded_text,
+)
+
+IGDB_INFORMATION_URL = "https://www.igdb.com/"
+IGDB_FIELDS = (
+    "id,name,slug,alternative_names.name,game_localizations.name,"
+    "game_localizations.region.name,game_type.type,game_status.status,"
+    "version_parent.id,version_parent.name,version_title,parent_game.id,"
+    "parent_game.name,involved_companies.developer,"
+    "involved_companies.publisher,involved_companies.company.name,platforms.name,"
+    "first_release_date,release_dates.date,release_dates.human,"
+    "release_dates.platform.name,release_dates.release_region.region,"
+    "release_dates.status.name,external_games.uid,external_games.name,"
+    "external_games.external_game_source.name"
+)
+
+_RECEIVE_ARRAY_CAP = 32
+_TEXT_CAPS: dict[str, tuple[int, int]] = {
+    "title": (300, 1200),
+    "slug": (200, 800),
+    "label": (200, 800),
+    "short": (128, 512),
+    "external": (256, 1024),
+}
+_GAME_KEYS = frozenset(
+    {
+        "id",
+        "name",
+        "slug",
+        "alternative_names",
+        "game_localizations",
+        "game_type",
+        "game_status",
+        "version_parent",
+        "version_title",
+        "parent_game",
+        "involved_companies",
+        "platforms",
+        "first_release_date",
+        "release_dates",
+        "external_games",
+    }
+)
+
+_GAME_TYPE_MAP: dict[str, EntityClass] = {
+    "main game": "main/base game",
+    "game": "main/base game",
+    "dlc addon": "DLC",
+    "dlc": "DLC",
+    "expansion": "expansion",
+    "standalone expansion": "standalone expansion",
+    "bundle": "bundle",
+    "mod": "mod",
+    "episode": "episode",
+    "season": "season",
+    "remake": "remake",
+    "remaster": "remaster",
+    "expanded game": "expanded game",
+    "port": "port",
+    "fork": "fork",
+    "pack": "pack",
+    "update": "update",
+    "version": "version/edition",
+    "edition": "version/edition",
+}
+_GAME_STATUS_MAP: dict[str, EntityStatus] = {
+    "released": "released",
+    "alpha": "alpha",
+    "beta": "beta",
+    "early access": "Early Access",
+    "offline": "offline",
+    "cancelled": "cancelled",
+    "canceled": "cancelled",
+    "rumored": "rumored",
+    "delisted": "delisted",
+}
+
+
+class IgdbProjectionError(Exception):
+    """The upstream identity payload could not be projected atomically."""
+
+
+class IgdbIdentityAdapter:
+    """One explicit adapter for the fixed IGDB identity-only contract."""
+
+    def build_query(self, request: IdentityResolveRequest) -> str:
+        return build_igdb_query(request)
+
+    def project_candidates(
+        self,
+        payload: Any,
+        request: IdentityResolveRequest,
+    ) -> tuple[IdentityCandidate, ...]:
+        return project_igdb_candidates(payload, request)
+
+
+def escape_apicalypse_string(value: str) -> str:
+    """Escape one already-validated APICalypse string literal."""
+
+    return value.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def build_igdb_query(request: IdentityResolveRequest) -> str:
+    if isinstance(request, NameIdentityRequest):
+        selector = f'search "{escape_apicalypse_string(request.game_name)}";'
+        limit = 20
+    else:
+        selector = f"where id = {request.igdb_id};"
+        limit = 1
+    return f"{selector}\nfields {IGDB_FIELDS};\nlimit {limit};"
+
+
+def _exact_mapping(
+    value: Any,
+    *,
+    allowed: frozenset[str],
+    required: frozenset[str] = frozenset(),
+) -> Mapping[str, Any]:
+    if type(value) is not dict:
+        raise IgdbProjectionError
+    keys = frozenset(value)
+    if not required.issubset(keys) or not keys.issubset(allowed):
+        raise IgdbProjectionError
+    return cast(Mapping[str, Any], value)
+
+
+def _array(value: Any, *, cap: int = _RECEIVE_ARRAY_CAP) -> Sequence[Any]:
+    if type(value) is not list or len(value) > cap:
+        raise IgdbProjectionError
+    return cast(Sequence[Any], value)
+
+
+def _positive_int(value: Any) -> int:
+    if type(value) is not int or value < 1:
+        raise IgdbProjectionError
+    return value
+
+
+def _optional_positive_int(value: Any) -> int | None:
+    return None if value is None else _positive_int(value)
+
+
+def _text(value: Any, cap: str = "label") -> str:
+    scalar_cap, byte_cap = _TEXT_CAPS[cap]
+    try:
+        return normalize_bounded_text(
+            value,
+            minimum_scalars=1,
+            maximum_scalars=scalar_cap,
+            maximum_bytes=byte_cap,
+        )
+    except ValueError as exc:
+        raise IgdbProjectionError from exc
+
+
+def _optional_text(value: Any, cap: str = "label") -> str | None:
+    return None if value is None else _text(value, cap)
+
+
+def _stable_unique(
+    values: Iterable[str], *, cap: int = MAX_LIST_ITEMS
+) -> tuple[str, ...]:
+    result: list[str] = []
+    seen: set[str] = set()
+    for value in values:
+        key = unicodedata.normalize("NFC", value).casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(value)
+        if len(result) > cap:
+            raise IgdbProjectionError
+    return tuple(result)
+
+
+def _named_reference(value: Any) -> IdentityNamedReference | None:
+    if value is None:
+        return None
+    item = _exact_mapping(
+        value,
+        allowed=frozenset({"id", "name"}),
+        required=frozenset({"id", "name"}),
+    )
+    return IdentityNamedReference(
+        source_game_id=_positive_int(item["id"]),
+        name=_text(item["name"], "title"),
+    )
+
+
+def _nested_name(value: Any, field: str) -> str | None:
+    if value is None:
+        return None
+    item = _exact_mapping(
+        value,
+        allowed=frozenset({"id", field}),
+        required=frozenset({field}),
+    )
+    if "id" in item:
+        _positive_int(item["id"])
+    return _text(item[field], "short")
+
+
+def _project_aliases(value: Any) -> tuple[str, ...]:
+    if value is None:
+        return ()
+    names: list[str] = []
+    for raw in _array(value):
+        item = _exact_mapping(
+            raw,
+            allowed=frozenset({"id", "name"}),
+            required=frozenset({"name"}),
+        )
+        if "id" in item:
+            _positive_int(item["id"])
+        names.append(_text(item["name"], "title"))
+    return _stable_unique(names)
+
+
+def _project_localizations(value: Any) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    if value is None:
+        return (), ()
+    names: list[str] = []
+    regions: list[str] = []
+    for raw in _array(value):
+        item = _exact_mapping(
+            raw,
+            allowed=frozenset({"id", "name", "region"}),
+            required=frozenset({"name"}),
+        )
+        if "id" in item:
+            _positive_int(item["id"])
+        names.append(_text(item["name"], "title"))
+        if "region" in item:
+            region = _nested_name(item["region"], "name")
+            if region is not None:
+                regions.append(region)
+    return _stable_unique(names), _stable_unique(regions)
+
+
+def _project_companies(value: Any) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    if value is None:
+        return (), ()
+    developers: list[str] = []
+    publishers: list[str] = []
+    for raw in _array(value):
+        item = _exact_mapping(
+            raw,
+            allowed=frozenset({"id", "developer", "publisher", "company"}),
+            required=frozenset({"company"}),
+        )
+        if "id" in item:
+            _positive_int(item["id"])
+        developer = item.get("developer", False)
+        publisher = item.get("publisher", False)
+        if type(developer) is not bool or type(publisher) is not bool:
+            raise IgdbProjectionError
+        company = _exact_mapping(
+            item["company"],
+            allowed=frozenset({"id", "name"}),
+            required=frozenset({"name"}),
+        )
+        if "id" in company:
+            _positive_int(company["id"])
+        name = _text(company["name"])
+        if developer:
+            developers.append(name)
+        if publisher:
+            publishers.append(name)
+    return _stable_unique(developers), _stable_unique(publishers)
+
+
+def _project_platforms(value: Any) -> tuple[str, ...]:
+    if value is None:
+        return ()
+    names: list[str] = []
+    for raw in _array(value):
+        item = _exact_mapping(
+            raw,
+            allowed=frozenset({"id", "name"}),
+            required=frozenset({"name"}),
+        )
+        if "id" in item:
+            _positive_int(item["id"])
+        names.append(_text(item["name"]))
+    return _stable_unique(names)
+
+
+def _project_releases(value: Any) -> tuple[IdentityRelease, ...]:
+    if value is None:
+        return ()
+    result: list[IdentityRelease] = []
+    for raw in _array(value, cap=MAX_CONTEXT_RELEASES):
+        item = _exact_mapping(
+            raw,
+            allowed=frozenset(
+                {"id", "date", "human", "platform", "release_region", "status"}
+            ),
+        )
+        if "id" in item:
+            _positive_int(item["id"])
+        date = _optional_positive_int(item.get("date"))
+        human = _optional_text(item.get("human"), "short")
+        platform = _nested_name(item.get("platform"), "name")
+        region = _nested_name(item.get("release_region"), "region")
+        status = _nested_name(item.get("status"), "name")
+        if all(part is None for part in (date, human, platform, region, status)):
+            raise IgdbProjectionError
+        result.append(
+            IdentityRelease(
+                date=date,
+                human=human,
+                platform=platform,
+                region=region,
+                status=status,
+            )
+        )
+    return tuple(result)
+
+
+def _project_external_ids(value: Any) -> tuple[IdentityExternalId, ...]:
+    if value is None:
+        return ()
+    result: list[IdentityExternalId] = []
+    seen: set[tuple[str, str]] = set()
+    for raw in _array(value, cap=MAX_EXTERNAL_IDS):
+        item = _exact_mapping(
+            raw,
+            allowed=frozenset({"id", "uid", "name", "external_game_source"}),
+            required=frozenset({"uid", "external_game_source"}),
+        )
+        if "id" in item:
+            _positive_int(item["id"])
+        source = _nested_name(item["external_game_source"], "name")
+        if source is None:
+            raise IgdbProjectionError
+        uid = _text(item["uid"], "external")
+        key = (source.casefold(), uid.casefold())
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(
+            IdentityExternalId(
+                source=source,
+                uid=uid,
+                name=_optional_text(item.get("name"), "title"),
+            )
+        )
+    return tuple(result)
+
+
+def _map_entity_class(value: Any) -> EntityClass:
+    provider_value = _nested_name(value, "type")
+    if provider_value is None:
+        return "unknown"
+    normalized = provider_value.casefold()
+    if normalized in {
+        "demo",
+        "prologue",
+        "playtest",
+        "test server",
+        "dedicated server",
+        "tool",
+        "soundtrack",
+        "bonus content",
+    }:
+        return "unknown"
+    return _GAME_TYPE_MAP.get(normalized, "unknown")
+
+
+def _map_entity_status(value: Any) -> EntityStatus:
+    provider_value = _nested_name(value, "status")
+    if provider_value is None:
+        return "unknown"
+    return _GAME_STATUS_MAP.get(provider_value.casefold(), "unknown")
+
+
+def _match_text(value: str) -> str:
+    return unicodedata.normalize("NFC", value).lower()
+
+
+def _title_rank(request_name: str, candidate: IdentityCandidate) -> tuple[int, str]:
+    query = _match_text(request_name)
+    canonical = _match_text(candidate.canonical_title)
+    aliases = [
+        _match_text(value)
+        for value in (*candidate.alternative_titles, *candidate.localized_titles)
+    ]
+    if canonical == query:
+        return 0, "Exact canonical-title match."
+    if query in aliases:
+        return 1, "Exact alternative or localized-title match."
+    if canonical.startswith(query):
+        return 2, "Canonical title begins with the requested name."
+    if any(alias.startswith(query) for alias in aliases):
+        return 3, "An alternative or localized title begins with the requested name."
+    if query in canonical:
+        return 4, "Requested name appears in the canonical title."
+    if any(query in alias for alias in aliases):
+        return 5, "Requested name appears in an alternative or localized title."
+    return 6, "Returned by the provider name search."
+
+
+def _contains_hint(hint: str | None, values: Iterable[str]) -> bool:
+    if hint is None:
+        return False
+    needle = _match_text(hint)
+    normalized_values = (_match_text(value) for value in values)
+    return any(
+        value and (needle in value or value in needle) for value in normalized_values
+    )
+
+
+def _selection_payload(
+    request: IdentityResolveRequest,
+    source_game_id: int,
+    selection_revision: int,
+) -> str:
+    if isinstance(request, NameIdentityRequest):
+        values: list[str | int | None] = [
+            "v1",
+            "name",
+            request.game_name,
+            request.platform,
+            request.region,
+            request.language,
+            request.release_or_edition,
+            selection_revision,
+            source_game_id,
+        ]
+    else:
+        values = ["v1", "igdb_id", request.igdb_id, selection_revision, source_game_id]
+    return json.dumps(values, ensure_ascii=False, separators=(",", ":"))
+
+
+def candidate_selection_id(
+    request: IdentityResolveRequest,
+    source_game_id: int,
+    *,
+    selection_revision: int = 0,
+) -> str:
+    value = 0xCBF29CE484222325
+    for byte in _selection_payload(request, source_game_id, selection_revision).encode(
+        "utf-8"
+    ):
+        value ^= byte
+        value = (value * 0x100000001B3) & 0xFFFFFFFFFFFFFFFF
+    return f"idc-{value:016x}"[:16]
+
+
+def _rank_key_and_notes(
+    request: IdentityResolveRequest,
+    candidate: IdentityCandidate,
+) -> tuple[tuple[int, int, int, int, int, int, int], tuple[str, ...], tuple[str, ...]]:
+    reasons: list[str] = []
+    ambiguity: list[str] = [
+        "Explicit confirmation is required before using this identity."
+    ]
+    if isinstance(request, NameIdentityRequest):
+        title_rank, title_reason = _title_rank(request.game_name, candidate)
+        reasons.append(title_reason)
+        platform_match = _contains_hint(request.platform, candidate.platforms)
+        region_values = [
+            release.region
+            for release in candidate.release_context.releases
+            if release.region
+        ]
+        region_match = _contains_hint(
+            request.region, cast(Iterable[str], region_values)
+        )
+        language_match = _contains_hint(request.language, candidate.localized_titles)
+        release_values = [
+            candidate.version_or_parent_context.version_title or "",
+            candidate.version_or_parent_context.version_parent.name
+            if candidate.version_or_parent_context.version_parent
+            else "",
+            candidate.version_or_parent_context.parent_game.name
+            if candidate.version_or_parent_context.parent_game
+            else "",
+            *(release.human or "" for release in candidate.release_context.releases),
+        ]
+        release_match = _contains_hint(request.release_or_edition, release_values)
+        if platform_match:
+            reasons.append("Platform hint matches provider identity metadata.")
+        if region_match:
+            reasons.append("Region hint matches provider release metadata.")
+        if language_match:
+            reasons.append("Language hint matches localized-title metadata.")
+        if release_match:
+            reasons.append(
+                "Release or edition hint matches provider identity metadata."
+            )
+    else:
+        title_rank = 0
+        platform_match = region_match = language_match = release_match = False
+        reasons.append("Exact IGDB ID requested; confirmation is still required.")
+    if candidate.entity_class == "unknown":
+        ambiguity.append(
+            "Provider entity type is missing, unrecognized, or intentionally not "
+            "inferred."
+        )
+    elif candidate.entity_class != "main/base game":
+        ambiguity.append(
+            f"Provider classifies this identity as {candidate.entity_class}."
+        )
+    if candidate.entity_status == "unknown":
+        ambiguity.append("Provider release status is missing or unrecognized.")
+    if candidate.version_or_parent_context.version_parent is not None:
+        ambiguity.append(
+            "This identity is a version or edition with a provider-supplied parent."
+        )
+    if candidate.version_or_parent_context.parent_game is not None:
+        ambiguity.append(
+            "This identity has a provider-supplied parent-game relationship."
+        )
+    entity_rank = (
+        0
+        if candidate.entity_class == "main/base game"
+        else 2
+        if candidate.entity_class == "unknown"
+        else 1
+    )
+    status_rank = (
+        0
+        if candidate.entity_status == "released"
+        else 2
+        if candidate.entity_status == "unknown"
+        else 1
+    )
+    key = (
+        title_rank,
+        0 if platform_match else 1,
+        0 if region_match or language_match else 1,
+        0 if release_match else 1,
+        entity_rank,
+        status_rank,
+        candidate.source_game_id,
+    )
+    return key, tuple(reasons), tuple(ambiguity)
+
+
+def rank_identity_candidates(
+    request: IdentityResolveRequest,
+    candidates: Sequence[IdentityCandidate],
+    *,
+    selection_revision: int = 0,
+) -> tuple[IdentityCandidate, ...]:
+    ranked: list[
+        tuple[tuple[int, int, int, int, int, int, int], IdentityCandidate]
+    ] = []
+    canonical_counts: dict[str, int] = {}
+    for candidate in candidates:
+        normalized = _match_text(candidate.canonical_title)
+        canonical_counts[normalized] = canonical_counts.get(normalized, 0) + 1
+    seen_selection_ids: set[str] = set()
+    for candidate in candidates:
+        key, reasons, ambiguity = _rank_key_and_notes(request, candidate)
+        if canonical_counts[_match_text(candidate.canonical_title)] > 1:
+            ambiguity = (
+                *ambiguity,
+                "Multiple returned identities share this canonical title.",
+            )
+        selection_id = candidate_selection_id(
+            request,
+            candidate.source_game_id,
+            selection_revision=selection_revision,
+        )
+        if selection_id in seen_selection_ids:
+            raise IgdbProjectionError
+        seen_selection_ids.add(selection_id)
+        ranked.append(
+            (
+                key,
+                candidate.model_copy(
+                    update={
+                        "candidate_id": selection_id,
+                        "match_reasons": reasons,
+                        "ambiguity_notes": ambiguity,
+                    }
+                ),
+            )
+        )
+    ranked.sort(key=lambda item: item[0])
+    return tuple(candidate for _, candidate in ranked[:MAX_FINAL_CANDIDATES])
+
+
+def _project_one(raw: Any, request: IdentityResolveRequest) -> IdentityCandidate:
+    item = _exact_mapping(raw, allowed=_GAME_KEYS, required=frozenset({"id", "name"}))
+    source_game_id = _positive_int(item["id"])
+    if "slug" in item:
+        _text(item["slug"], "slug")
+    localized_titles, _localization_regions = _project_localizations(
+        item.get("game_localizations")
+    )
+    developers, publishers = _project_companies(item.get("involved_companies"))
+    return IdentityCandidate(
+        candidate_id=candidate_selection_id(request, source_game_id),
+        source_game_id=source_game_id,
+        canonical_title=_text(item["name"], "title"),
+        alternative_titles=_project_aliases(item.get("alternative_names")),
+        localized_titles=localized_titles,
+        entity_class=_map_entity_class(item.get("game_type")),
+        entity_status=_map_entity_status(item.get("game_status")),
+        version_or_parent_context=IdentityVersionContext(
+            version_title=_optional_text(item.get("version_title"), "title"),
+            version_parent=_named_reference(item.get("version_parent")),
+            parent_game=_named_reference(item.get("parent_game")),
+        ),
+        developer_names=developers,
+        publisher_names=publishers,
+        platforms=_project_platforms(item.get("platforms")),
+        release_context=IdentityReleaseContext(
+            first_release_date=_optional_positive_int(item.get("first_release_date")),
+            releases=_project_releases(item.get("release_dates")),
+        ),
+        external_ids=_project_external_ids(item.get("external_games")),
+        identity_provenance=IdentityProvenance(source_game_id=source_game_id),
+        match_reasons=(),
+        ambiguity_notes=(),
+    )
+
+
+def project_igdb_candidates(
+    payload: Any,
+    request: IdentityResolveRequest,
+) -> tuple[IdentityCandidate, ...]:
+    if type(payload) is not list or len(payload) > MAX_WORKING_CANDIDATES:
+        raise IgdbProjectionError
+    if isinstance(request, IgdbIdIdentityRequest) and len(payload) > 1:
+        raise IgdbProjectionError
+    projected: list[IdentityCandidate] = []
+    ids: set[int] = set()
+    for raw in payload:
+        candidate = _project_one(raw, request)
+        if candidate.source_game_id in ids:
+            raise IgdbProjectionError
+        ids.add(candidate.source_game_id)
+        projected.append(candidate)
+    if isinstance(request, IgdbIdIdentityRequest) and projected:
+        if projected[0].source_game_id != request.igdb_id:
+            raise IgdbProjectionError
+    return rank_identity_candidates(request, projected)

@@ -13,6 +13,10 @@ import type {
   ProjectShowData
 } from "./types";
 
+vi.mock("./GameIdentityPanel", () => ({
+  GameIdentityPanel: () => null
+}));
+
 const healthEnvelope: ApiEnvelope<HealthData> = {
   data: {
     status: "ok",

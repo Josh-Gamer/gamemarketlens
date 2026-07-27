@@ -1,0 +1,683 @@
+from __future__ import annotations
+
+import asyncio
+import json
+from typing import Any
+
+import pytest
+from pydantic import TypeAdapter, ValidationError
+
+from game_market_intel.identity.igdb import (
+    IGDB_FIELDS,
+    IgdbProjectionError,
+    build_igdb_query,
+    candidate_selection_id,
+    project_igdb_candidates,
+)
+from game_market_intel.identity.models import (
+    IdentityResolveRequest,
+    IgdbIdIdentityRequest,
+    NameIdentityRequest,
+)
+from game_market_intel.identity.service import (
+    IdentityCredentials,
+    IdentityResolverService,
+    IdentityServiceError,
+)
+from game_market_intel.identity.transport import (
+    IdentityHttpResponse,
+    IdentityTransportTimeoutError,
+)
+
+_REQUEST_ADAPTER = TypeAdapter(IdentityResolveRequest)
+_CREDENTIALS = IdentityCredentials(
+    client_id="synthetic-client", client_secret="synthetic-secret"
+)
+_TOKEN = "synthetic-app-token"
+
+
+def _json_response(payload: Any, status_code: int = 200) -> IdentityHttpResponse:
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    return IdentityHttpResponse(
+        status_code=status_code,
+        content_type="application/json; charset=utf-8",
+        content_length=str(len(body)),
+        body=body,
+    )
+
+
+def _revoke_response(status_code: int = 200) -> IdentityHttpResponse:
+    return IdentityHttpResponse(
+        status_code=status_code,
+        content_type=None,
+        content_length="0",
+        body=b"",
+    )
+
+
+def _game(game_id: int = 1942, name: str = "Synthetic Quest") -> dict[str, Any]:
+    return {
+        "id": game_id,
+        "name": name,
+        "slug": "synthetic-quest",
+        "alternative_names": [{"name": "Synthetic Adventure"}],
+        "game_localizations": [
+            {"name": "Quete Synthetique", "region": {"name": "Europe"}}
+        ],
+        "game_type": {"type": "Main Game"},
+        "game_status": {"status": "Released"},
+        "version_parent": None,
+        "version_title": None,
+        "parent_game": None,
+        "involved_companies": [
+            {"developer": True, "publisher": False, "company": {"name": "Dev One"}},
+            {"developer": False, "publisher": True, "company": {"name": "Pub One"}},
+        ],
+        "platforms": [{"name": "PC"}],
+        "first_release_date": 1_700_000_000,
+        "release_dates": [
+            {
+                "date": 1_700_000_000,
+                "human": "2023",
+                "platform": {"name": "PC"},
+                "release_region": {"region": "Worldwide"},
+                "status": {"name": "Full Release"},
+            }
+        ],
+        "external_games": [
+            {
+                "uid": "synthetic-1942",
+                "name": "Synthetic Quest",
+                "external_game_source": {"name": "Synthetic Store"},
+            }
+        ],
+    }
+
+
+class FakeIdentityTransport:
+    def __init__(self) -> None:
+        self.calls: list[str] = []
+        self.token_response = _json_response(
+            {"access_token": _TOKEN, "expires_in": 3600, "token_type": "bearer"}
+        )
+        self.validate_response = _json_response(
+            {"client_id": _CREDENTIALS.client_id, "scopes": [], "expires_in": 3600}
+        )
+        self.games_response = _json_response([_game()])
+        self.revoke_response = _revoke_response()
+        self.token_error: BaseException | None = None
+        self.query_error: BaseException | None = None
+        self.revoke_error: BaseException | None = None
+        self.stage_timeouts: list[tuple[str, float]] = []
+
+    async def acquire_app_token(
+        self,
+        client_id: str,
+        client_secret: str,
+        *,
+        timeout_seconds: float,
+    ) -> IdentityHttpResponse:
+        assert client_id == _CREDENTIALS.client_id
+        assert client_secret == _CREDENTIALS.client_secret
+        assert 0 < timeout_seconds <= 4
+        self.stage_timeouts.append(("token", timeout_seconds))
+        self.calls.append("token")
+        if self.token_error is not None:
+            raise self.token_error
+        return self.token_response
+
+    async def validate_app_token(
+        self,
+        token: str,
+        *,
+        timeout_seconds: float,
+    ) -> IdentityHttpResponse:
+        assert token == _TOKEN
+        assert 0 < timeout_seconds <= 3
+        self.stage_timeouts.append(("validate", timeout_seconds))
+        self.calls.append("validate")
+        return self.validate_response
+
+    async def query_games(
+        self,
+        client_id: str,
+        token: str,
+        query: str,
+        *,
+        timeout_seconds: float,
+    ) -> IdentityHttpResponse:
+        assert client_id == _CREDENTIALS.client_id
+        assert token == _TOKEN
+        assert "fields " + IGDB_FIELDS in query
+        assert 0 < timeout_seconds <= 8
+        self.stage_timeouts.append(("query", timeout_seconds))
+        self.calls.append("query")
+        if self.query_error is not None:
+            raise self.query_error
+        return self.games_response
+
+    async def revoke_app_token(
+        self,
+        client_id: str,
+        token: str,
+        *,
+        timeout_seconds: float,
+    ) -> IdentityHttpResponse:
+        assert client_id == _CREDENTIALS.client_id
+        assert token == _TOKEN
+        assert 0 < timeout_seconds <= 4
+        self.stage_timeouts.append(("revoke", timeout_seconds))
+        self.calls.append("revoke")
+        if self.revoke_error is not None:
+            raise self.revoke_error
+        return self.revoke_response
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"mode": "name", "game_name": 123},
+        {"mode": "name", "game_name": ""},
+        {"mode": "name", "game_name": "bad\u0000name"},
+        {"mode": "name", "game_name": "Game", "unexpected": True},
+        {"mode": "igdb_id", "igdb_id": True},
+        {"mode": "igdb_id", "igdb_id": "1942"},
+        {"mode": "igdb_id", "igdb_id": 0},
+        {"mode": "igdb_id", "igdb_id": 1942, "game_name": "Game"},
+        {"mode": "missing", "game_name": "Game"},
+    ],
+)
+def test_strict_discriminated_request_rejects_invalid_input(
+    payload: dict[str, Any],
+) -> None:
+    with pytest.raises(ValidationError):
+        _REQUEST_ADAPTER.validate_python(payload)
+
+
+def test_name_request_normalizes_unicode_and_language_without_coercion() -> None:
+    request = _REQUEST_ADAPTER.validate_python(
+        {
+            "mode": "name",
+            "game_name": "  Cafe\u0301  ",
+            "platform": " PC ",
+            "region": " EU ",
+            "language": "zh-hans-cn",
+            "release_or_edition": " Deluxe ",
+        }
+    )
+    assert isinstance(request, NameIdentityRequest)
+    assert request.game_name == "Café"
+    assert request.platform == "PC"
+    assert request.region == "EU"
+    assert request.language == "zh-Hans-CN"
+    assert request.release_or_edition == "Deluxe"
+
+
+def test_queries_use_one_fixed_corrected_allowlist_and_escape_name() -> None:
+    request = NameIdentityRequest(
+        mode="name",
+        game_name='A "quote" \\ game',
+        platform="Platform Hint",
+        region="Region Hint",
+        language="zz-ZZ",
+        release_or_edition="Edition Hint",
+    )
+    query = build_igdb_query(request)
+    assert query.startswith('search "A \\"quote\\" \\\\ game";\n')
+    assert query.endswith("\nlimit 20;")
+    assert IGDB_FIELDS.split(",") == [
+        "id",
+        "name",
+        "slug",
+        "alternative_names.name",
+        "game_localizations.name",
+        "game_localizations.region.name",
+        "game_type.type",
+        "game_status.status",
+        "version_parent.id",
+        "version_parent.name",
+        "version_title",
+        "parent_game.id",
+        "parent_game.name",
+        "involved_companies.developer",
+        "involved_companies.publisher",
+        "involved_companies.company.name",
+        "platforms.name",
+        "first_release_date",
+        "release_dates.date",
+        "release_dates.human",
+        "release_dates.platform.name",
+        "release_dates.release_region.region",
+        "release_dates.status.name",
+        "external_games.uid",
+        "external_games.name",
+        "external_games.external_game_source.name",
+    ]
+    assert query.count("fields ") == 1
+    assert all(
+        hint not in query
+        for hint in ("Platform Hint", "Region Hint", "zz-ZZ", "Edition Hint")
+    )
+
+    id_query = build_igdb_query(IgdbIdIdentityRequest(mode="igdb_id", igdb_id=1942))
+    assert id_query.startswith("where id = 1942;\n")
+    assert id_query.endswith("\nlimit 1;")
+    assert "search " not in id_query
+
+
+def test_projection_is_strict_bounded_attributed_and_never_auto_confirms() -> None:
+    request = NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    candidates = project_igdb_candidates([_game()], request)
+    assert len(candidates) == 1
+    candidate = candidates[0]
+    assert candidate.candidate_id == candidate_selection_id(request, 1942)
+    assert candidate.candidate_id.startswith("idc-")
+    assert len(candidate.candidate_id) == 16
+    assert candidate.source == "igdb"
+    assert candidate.source_game_id == 1942
+    assert candidate.entity_class == "main/base game"
+    assert candidate.entity_status == "released"
+    assert candidate.release_context.releases[0].status == "Full Release"
+    assert candidate.requires_confirmation is True
+    assert candidate.identity_provenance.information_url == "https://www.igdb.com/"
+    assert "Exact canonical-title match." in candidate.match_reasons
+
+
+def test_empty_release_metadata_never_matches_an_edition_hint() -> None:
+    request = NameIdentityRequest(
+        mode="name",
+        game_name="Synthetic Quest",
+        release_or_edition="Deluxe",
+    )
+    ordinary = _game(100)
+    ordinary["release_dates"] = []
+    deluxe = _game(200)
+    deluxe["version_title"] = "Deluxe"
+    deluxe["release_dates"] = []
+
+    candidates = project_igdb_candidates([ordinary, deluxe], request)
+
+    assert [candidate.source_game_id for candidate in candidates] == [200, 100]
+    release_reason = "Release or edition hint matches provider identity metadata."
+    assert release_reason in candidates[0].match_reasons
+    assert release_reason not in candidates[1].match_reasons
+
+
+@pytest.mark.parametrize(
+    "mutator",
+    [
+        lambda payload: [payload[0], payload[0]],
+        lambda payload: [{**payload[0], "summary": "forbidden"}],
+        lambda payload: [{**payload[0], "name": "unsafe\u0000title"}],
+        lambda payload: [
+            {**payload[0], "release_dates": [{"status": {"status": "old"}}]}
+        ],
+    ],
+)
+def test_projection_fails_atomically_for_duplicate_forbidden_or_unsafe_items(
+    mutator: Any,
+) -> None:
+    request = NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    with pytest.raises(IgdbProjectionError):
+        project_igdb_candidates(mutator([_game()]), request)
+
+
+def test_service_publishes_only_after_exact_model_d_order() -> None:
+    transport = FakeIdentityTransport()
+    service = IdentityResolverService(transport, _CREDENTIALS)
+    result = asyncio.run(
+        service.resolve(NameIdentityRequest(mode="name", game_name="Synthetic Quest"))
+    )
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+    assert [candidate.source_game_id for candidate in result.data.candidates] == [1942]
+    assert result.warnings == ()
+
+
+def test_validation_failure_skips_query_and_revokes_once() -> None:
+    transport = FakeIdentityTransport()
+    transport.validate_response = _json_response(
+        {"client_id": "different-client", "scopes": [], "expires_in": 3600}
+    )
+    service = IdentityResolverService(transport, _CREDENTIALS)
+    with pytest.raises(IdentityServiceError, match="validated app token") as captured:
+        asyncio.run(
+            service.resolve(
+                NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+            )
+        )
+    assert captured.value.category == "identity_authentication"
+    assert transport.calls == ["token", "validate", "revoke"]
+
+
+def test_query_failure_revokes_once_and_publishes_nothing() -> None:
+    transport = FakeIdentityTransport()
+    transport.games_response = _json_response([], status_code=500)
+    service = IdentityResolverService(transport, _CREDENTIALS)
+    with pytest.raises(IdentityServiceError) as captured:
+        asyncio.run(
+            service.resolve(
+                NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+            )
+        )
+    assert captured.value.category == "identity_upstream"
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+
+
+def test_malformed_http_200_token_latches_and_later_calls_are_zero() -> None:
+    transport = FakeIdentityTransport()
+    transport.token_response = _json_response({"access_token": _TOKEN})
+    service = IdentityResolverService(transport, _CREDENTIALS)
+    request = NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    with pytest.raises(IdentityServiceError):
+        asyncio.run(service.resolve(request))
+    assert transport.calls == ["token"]
+    with pytest.raises(IdentityServiceError) as captured:
+        asyncio.run(service.resolve(request))
+    assert captured.value.category == "identity_cleanup_uncertain"
+    assert transport.calls == ["token"]
+
+
+def test_definitive_token_rejection_does_not_latch_or_retry() -> None:
+    transport = FakeIdentityTransport()
+    transport.token_response = _json_response({}, status_code=401)
+    service = IdentityResolverService(transport, _CREDENTIALS)
+    request = NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    for expected_calls in (1, 2):
+        with pytest.raises(IdentityServiceError) as captured:
+            asyncio.run(service.resolve(request))
+        assert captured.value.category == "identity_authentication"
+        assert transport.calls == ["token"] * expected_calls
+
+
+def test_revoke_failure_latches_and_discards_successful_query() -> None:
+    transport = FakeIdentityTransport()
+    transport.revoke_response = _revoke_response(status_code=503)
+    service = IdentityResolverService(transport, _CREDENTIALS)
+    request = NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    with pytest.raises(IdentityServiceError) as captured:
+        asyncio.run(service.resolve(request))
+    assert captured.value.category == "identity_cleanup_uncertain"
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+    with pytest.raises(IdentityServiceError):
+        asyncio.run(service.resolve(request))
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+
+
+def test_cancellation_after_token_attempts_one_revoke_and_re_raises() -> None:
+    transport = FakeIdentityTransport()
+    transport.query_error = asyncio.CancelledError()
+    service = IdentityResolverService(transport, _CREDENTIALS)
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(
+            service.resolve(
+                NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+            )
+        )
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+
+
+def test_cancellation_during_revoke_shields_one_cleanup_before_re_raising() -> None:
+    class BlockingRevokeTransport(FakeIdentityTransport):
+        def __init__(self) -> None:
+            super().__init__()
+            self.revoke_started = asyncio.Event()
+            self.allow_revoke = asyncio.Event()
+
+        async def revoke_app_token(
+            self,
+            client_id: str,
+            token: str,
+            *,
+            timeout_seconds: float,
+        ) -> IdentityHttpResponse:
+            assert client_id == _CREDENTIALS.client_id
+            assert token == _TOKEN
+            assert 0 < timeout_seconds <= 4
+            self.calls.append("revoke")
+            self.revoke_started.set()
+            await self.allow_revoke.wait()
+            return self.revoke_response
+
+    async def scenario() -> None:
+        transport = BlockingRevokeTransport()
+        service = IdentityResolverService(transport, _CREDENTIALS)
+        request = NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+        task = asyncio.create_task(service.resolve(request))
+        await transport.revoke_started.wait()
+        task.cancel()
+        await asyncio.sleep(0)
+        transport.allow_revoke.set()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert transport.calls == ["token", "validate", "query", "revoke"]
+
+        result = await service.resolve(request)
+        assert result.data.candidates[0].source_game_id == 1942
+        assert transport.calls == [
+            "token",
+            "validate",
+            "query",
+            "revoke",
+            "token",
+            "validate",
+            "query",
+            "revoke",
+        ]
+
+    asyncio.run(scenario())
+
+
+def test_projection_failure_revokes_once_and_publishes_nothing() -> None:
+    transport = FakeIdentityTransport()
+    transport.games_response = _json_response([{**_game(), "summary": "forbidden"}])
+    service = IdentityResolverService(transport, _CREDENTIALS)
+    with pytest.raises(IdentityServiceError) as captured:
+        asyncio.run(
+            service.resolve(
+                NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+            )
+        )
+    assert captured.value.category == "identity_response_invalid"
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+
+
+def test_token_timeout_latches_and_later_lookup_makes_zero_calls() -> None:
+    transport = FakeIdentityTransport()
+    transport.token_error = IdentityTransportTimeoutError()
+    service = IdentityResolverService(transport, _CREDENTIALS)
+    request = NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    with pytest.raises(IdentityServiceError) as captured:
+        asyncio.run(service.resolve(request))
+    assert captured.value.category == "identity_timeout"
+    assert transport.calls == ["token"]
+    with pytest.raises(IdentityServiceError) as latched:
+        asyncio.run(service.resolve(request))
+    assert latched.value.category == "identity_cleanup_uncertain"
+    assert transport.calls == ["token"]
+
+
+def test_revoke_timeout_discards_candidates_and_latches() -> None:
+    transport = FakeIdentityTransport()
+    transport.revoke_error = IdentityTransportTimeoutError()
+    service = IdentityResolverService(transport, _CREDENTIALS)
+    request = NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    with pytest.raises(IdentityServiceError) as captured:
+        asyncio.run(service.resolve(request))
+    assert captured.value.category == "identity_cleanup_uncertain"
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+    with pytest.raises(IdentityServiceError):
+        asyncio.run(service.resolve(request))
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+
+
+def test_unexpected_token_transport_failure_latches_and_blocks_later_calls() -> None:
+    transport = FakeIdentityTransport()
+    transport.token_error = RuntimeError("synthetic transport detail")
+    service = IdentityResolverService(transport, _CREDENTIALS)
+    request = NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+
+    with pytest.raises(IdentityServiceError) as captured:
+        asyncio.run(service.resolve(request))
+
+    assert captured.value.category == "identity_authentication"
+    assert "synthetic transport detail" not in str(captured.value)
+    assert transport.calls == ["token"]
+    with pytest.raises(IdentityServiceError) as latched:
+        asyncio.run(service.resolve(request))
+    assert latched.value.category == "identity_cleanup_uncertain"
+    assert transport.calls == ["token"]
+
+
+def test_unexpected_revoke_transport_failure_latches_and_discards_candidates() -> None:
+    transport = FakeIdentityTransport()
+    transport.revoke_error = RuntimeError("synthetic cleanup detail")
+    service = IdentityResolverService(transport, _CREDENTIALS)
+    request = NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+
+    with pytest.raises(IdentityServiceError) as captured:
+        asyncio.run(service.resolve(request))
+
+    assert captured.value.category == "identity_cleanup_uncertain"
+    assert "synthetic cleanup detail" not in str(captured.value)
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+    with pytest.raises(IdentityServiceError):
+        asyncio.run(service.resolve(request))
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+
+
+def test_busy_lookup_fails_immediately_with_zero_additional_calls() -> None:
+    class BlockingTokenTransport(FakeIdentityTransport):
+        def __init__(self) -> None:
+            super().__init__()
+            self.token_started = asyncio.Event()
+            self.allow_token = asyncio.Event()
+
+        async def acquire_app_token(
+            self,
+            client_id: str,
+            client_secret: str,
+            *,
+            timeout_seconds: float,
+        ) -> IdentityHttpResponse:
+            assert client_id == _CREDENTIALS.client_id
+            assert client_secret == _CREDENTIALS.client_secret
+            self.stage_timeouts.append(("token", timeout_seconds))
+            self.calls.append("token")
+            self.token_started.set()
+            await self.allow_token.wait()
+            return self.token_response
+
+    async def scenario() -> None:
+        transport = BlockingTokenTransport()
+        service = IdentityResolverService(transport, _CREDENTIALS)
+        request = NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+        active = asyncio.create_task(service.resolve(request))
+        await transport.token_started.wait()
+        with pytest.raises(IdentityServiceError) as captured:
+            await service.resolve(request)
+        assert captured.value.category == "identity_busy"
+        assert transport.calls == ["token"]
+        transport.allow_token.set()
+        result = await active
+        assert result.data.candidates[0].source_game_id == 1942
+        assert transport.calls == ["token", "validate", "query", "revoke"]
+
+    asyncio.run(scenario())
+
+
+def test_cancellation_before_coroutine_start_makes_zero_calls() -> None:
+    async def scenario() -> None:
+        transport = FakeIdentityTransport()
+        service = IdentityResolverService(transport, _CREDENTIALS)
+        task = asyncio.create_task(
+            service.resolve(
+                NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+            )
+        )
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert transport.calls == []
+
+    asyncio.run(scenario())
+
+
+def test_cancellation_during_token_acquisition_latches_uncertainty() -> None:
+    class BlockingTokenTransport(FakeIdentityTransport):
+        def __init__(self) -> None:
+            super().__init__()
+            self.token_started = asyncio.Event()
+            self.never_complete = asyncio.Event()
+
+        async def acquire_app_token(
+            self,
+            client_id: str,
+            client_secret: str,
+            *,
+            timeout_seconds: float,
+        ) -> IdentityHttpResponse:
+            assert client_id == _CREDENTIALS.client_id
+            assert client_secret == _CREDENTIALS.client_secret
+            self.calls.append("token")
+            self.token_started.set()
+            await self.never_complete.wait()
+            return self.token_response
+
+    async def scenario() -> None:
+        transport = BlockingTokenTransport()
+        service = IdentityResolverService(transport, _CREDENTIALS)
+        request = NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+        task = asyncio.create_task(service.resolve(request))
+        await transport.token_started.wait()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert transport.calls == ["token"]
+        with pytest.raises(IdentityServiceError) as captured:
+            await service.resolve(request)
+        assert captured.value.category == "identity_cleanup_uncertain"
+        assert transport.calls == ["token"]
+
+    asyncio.run(scenario())
+
+
+def test_monotonic_overall_deadline_reduces_later_stage_timeouts() -> None:
+    transport = FakeIdentityTransport()
+    clock_values = iter((0.0, 0.0, 17.0, 17.5, 18.0))
+    service = IdentityResolverService(
+        transport,
+        _CREDENTIALS,
+        clock=lambda: next(clock_values),
+    )
+    asyncio.run(
+        service.resolve(NameIdentityRequest(mode="name", game_name="Synthetic Quest"))
+    )
+    assert transport.stage_timeouts == [
+        ("token", 4.0),
+        ("validate", 3.0),
+        ("query", 2.5),
+        ("revoke", 2.0),
+    ]
+
+
+def test_clean_no_match_is_a_success_warning_after_revoke() -> None:
+    transport = FakeIdentityTransport()
+    transport.games_response = _json_response([])
+    service = IdentityResolverService(transport, _CREDENTIALS)
+    result = asyncio.run(
+        service.resolve(NameIdentityRequest(mode="name", game_name="Nothing Here"))
+    )
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+    assert result.data.candidates == ()
+    assert [warning.category for warning in result.warnings] == ["identity_no_matches"]
+
+
+def test_credentials_and_token_are_not_exposed_by_repr_or_errors() -> None:
+    credentials = IdentityCredentials(
+        client_id="visible-client-id",
+        client_secret="do-not-display-secret",
+    )
+    assert "do-not-display-secret" not in repr(credentials)
+    error = IdentityServiceError("identity_authentication", "safe", 502)
+    assert "do-not-display-secret" not in repr(error)
+    assert _TOKEN not in repr(error)

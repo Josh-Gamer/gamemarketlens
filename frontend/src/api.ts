@@ -5,6 +5,11 @@ import type {
   ProjectListData, ProjectShowData, SafeAnalysisTraceMetadata,
   SteamNewsCandidateFetchData
 } from "./types";
+import {
+  isGameIdentityResolveData,
+  type GameIdentityResolveData,
+  type GameIdentityResolveRequest
+} from "./gameIdentity";
 import { isProjectDecisionContextData } from "./savedDecisionContext";
 import { isSteamNewsCandidateFetchData } from "./steamNewsSourceCandidates";
 
@@ -173,7 +178,10 @@ export function isAbortError(error: unknown): boolean {
     isRecord(error) && error.name === "AbortError";
 }
 export async function apiRequest<T>(
-  path: string, init?: RequestInit, guard?: (data: unknown) => data is T
+  path: string,
+  init?: RequestInit,
+  guard?: (data: unknown) => data is T,
+  requireOkForData = false
 ): Promise<ApiEnvelope<T>> {
   const headers = new Headers(init?.headers);
   headers.set("Accept", "application/json");
@@ -186,7 +194,8 @@ export async function apiRequest<T>(
       if (isAbortError(error)) throw error;
       payload = null;
     }
-    if (isEnvelope(payload, guard)) return payload;
+    if (isEnvelope(payload, guard) &&
+        (!requireOkForData || response.ok || payload.data === null)) return payload;
     return clientError("invalid_backend_response", response.ok
       ? "The local backend returned an unreadable response."
       : "The local backend returned an unreadable error response.");
@@ -206,6 +215,23 @@ export function fetchSteamNewsCandidates(appIds: number[], signal?: AbortSignal)
       signal
     },
     isSteamNewsCandidateFetchData
+  );
+}
+export function resolveGameIdentity(
+  request: GameIdentityResolveRequest,
+  signal?: AbortSignal
+) {
+  return apiRequest<GameIdentityResolveData>(
+    "/api/game-identities/resolve",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+      signal
+    },
+    (data): data is GameIdentityResolveData =>
+      isGameIdentityResolveData(data, request),
+    true
   );
 }
 export const listExamples = () => apiRequest<ExamplesData>("/api/examples");

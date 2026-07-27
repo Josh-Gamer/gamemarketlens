@@ -13,6 +13,10 @@ import type {
   SteamNewsSourceCandidate
 } from "./types";
 
+vi.mock("./GameIdentityPanel", () => ({
+  GameIdentityPanel: () => null
+}));
+
 function candidate(appId: number, suffix = "1", ordinal = 1): SteamNewsSourceCandidate {
   return {
     candidate_id: `steam-news-${appId}-${ordinal}`,

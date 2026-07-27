@@ -96,13 +96,16 @@ language:
 - **Current stable boundary** means an implemented default or contract that
   requires an explicit contract slice to change. Current examples include
   public schema `3c.3`, deterministic mock default, optional OpenAI limited to
-  competitor-summary generation, deterministic analyzers, exactly eleven local
+  competitor-summary generation, deterministic analyzers, exactly twelve local
   method/path API operations, bounded local Manual Intake candidate find,
   bounded candidate file import, bounded process-memory candidate sorting,
   accepted evidence limited to normalized current-run `cmp-*` / `fb-*`, and no
   raw-input retention. D1's explicit run-scoped decision-context read remains the
   sole tenth operation; A1's explicit bounded Steam News candidate fetch is the
-  sole eleventh operation. A1.2 hardens only that operation's response
+  sole eleventh operation; C1's bounded IGDB identity-only resolver is the sole
+  twelfth operation. C1 is volatile, requires explicit confirmation, and creates
+  no source candidate, accepted evidence, analysis input, or identity persistence.
+  A1.2 hardens only the Steam News operation's response
   compatibility: safe excerpts may be received up to 2,048 Unicode scalars and
   8,192 UTF-8 bytes before deterministic exact-prefix projection to the unchanged
   public 1,200-scalar / 4,800-byte cap; valid foreign-AppID items are omitted with
@@ -143,20 +146,31 @@ The durable runtime baseline is:
 - bounded, manually supplied competitor CSV and player-feedback TXT/CSV;
 - checked-in Hades and Trails example packs;
 - thin Streamlit and CLI delivery layers over shared services;
-- a local-only FastAPI wrapper with exactly eleven current method/path operations;
-  D1's explicit run-scoped decision-context read is the sole tenth operation and
-  A1's bounded Steam News candidate fetch is the sole eleventh operation;
+- a local-only FastAPI wrapper with exactly twelve current method/path operations;
+  D1's explicit run-scoped decision-context read is the sole tenth operation,
+  A1's bounded Steam News candidate fetch is the sole eleventh operation, and
+  C1's bounded IGDB identity-only resolver is the sole twelfth operation;
 - one explicit, fixed, public `ISteamNews/GetNewsForApp/v2/` source request for
   1–5 user-supplied AppIDs, with fixed count/maxlength, fail-closed validation,
   bounded concurrency/time/bytes, no redirects/retries/auth/pagination, and
   process-memory-only non-evidence Source Candidates;
+- one explicit backend-only IGDB identity path using fixed Twitch token/validate/
+  revoke calls and one fixed IGDB `games` query, with Model D cleanup-before-
+  publish, a process-memory uncertainty latch, one-active-lookup guard, at most
+  five volatile candidates, and mandatory local confirmation; it retains no token,
+  raw response, candidate, or confirmed identity and creates no source candidate,
+  evidence, or analysis input;
 - a local React + TypeScript Examples, Custom Analysis, Manual Intake, and
   Project Records workspace with a shared MUI theme/primitives foundation,
   including an ephemeral manual mapping workbench with bounded atomic competitor
   and feedback batch entry, bounded explicit competitor CSV and feedback TXT/CSV
   candidate file import, review-state filtering, card-density controls, selected
   review actions, bounded process-memory candidate find, independent bounded
-  process-memory competitor/feedback candidate sorting; `CompletedResultPanel`
+  process-memory competitor/feedback candidate sorting. Manual Intake also owns
+  one top-level volatile `Game identity` section with name/exact-ID modes, local
+  hint reranking, fixed IGDB attribution, and explicit confirmation; identity is
+  excluded from C1 drafts, handoff, Custom requests, Project Records, D1, reports,
+  exports, and decision briefs. `CompletedResultPanel`
   owns the authoritative current-response Structured Review shortlist and
   volatile decision triage over opportunities, risks, and recommendation
   candidates, plus the explicit disclosure-gated `decision_brief_v1` Markdown
@@ -190,9 +204,11 @@ The durable runtime baseline is:
 Unless a future slice explicitly approves them, the following remain outside
 the current product boundary:
 
-- source connectors or URL fetching beyond A1's single fixed public Steam News
-  method, crawlers, scraping, candidate-URL following/validation, freshness,
-  source scoring/ranking, or live research;
+- source-acquisition connectors or URL fetching beyond A1's single fixed public
+  Steam News method; identity providers, arbitrary identity URLs, or upstream
+  calls beyond C1's four fixed Twitch/IGDB requests; crawlers, scraping,
+  candidate-URL following/validation, freshness, source scoring/ranking, or live
+  research;
 - arbitrary React project creation or editing, project rename/edit workflows,
   append-to-existing-project behavior, multi-run durable history or browsing,
   decision edit/resave/revision/history, current-vs-historical comparison,
@@ -207,7 +223,7 @@ the current product boundary:
 - copied raw input or raw source snapshot retention, Custom input/result,
   general generated snapshot or full report archive/export snapshot retention,
   or full local path retention/display;
-- backend/API expansion beyond the current eleven operations, generated clients,
+- backend/API expansion beyond the current twelve operations, generated clients,
   auth, Docker, deployment, background jobs, multi-user features, or stronger
   collaborative/distributed concurrency;
 - provider expansion, analyzer changes, accepted-evidence expansion, Markdown

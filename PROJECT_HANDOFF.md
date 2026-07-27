@@ -14,8 +14,8 @@ Baseline used to prepare Phase 5A-A4:
 `1d6ee8b43936f2eff61e289a5098eba414d23d11` (`docs: record Windows Vitest worker contract push status`)
 
 Latest verification-contract implementation:
-`54d0534479bd31ea27e51a6837e0e006d90bfb3b` (Maintenance — Windows Canonical
-Vitest Worker Cap Recalibration)
+`f746a11cadc5542d66ca13b4fc17e7b35e058817` (Tooling Maintenance —
+Vitest 4.1.10 Migration and Default-Parallel Windows Test Execution)
 
 Material v0.7 preparation implementation:
 `49bd123b2d952b0e3ea1d5f966edec1720560f31` (Phase 4C-D5 — v0.7 Release Preparation)
@@ -32,24 +32,65 @@ Phase 5C-C1 pushed-status baseline:
 Phase 5C-C1 sole-parent baseline:
 `b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push status`)
 
-Last pushed runtime implementation:
-`9046e4c515cca1b0cb7653c8335c1121b4b7baba` (Phase 6A-A1 — Bounded Official
-Steam News Candidate Intake MVP)
+Last pushed runtime implementation before Phase 6C-C1 delivery:
+`e23a39931096f17a984faf973254c93baede7d6f` (Phase 6A-A1.2 — Bounded
+Steam News Response Validation Compatibility Hardening)
 
-### Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval Authority Formalization
+### Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP
 
-Phase 6B-B4 is the current approved `docs-only / planning-authority-only /
-runtime-approval-record-only / authentication-and-secret-lifecycle-contract-only /
-repository-authority-formalization-only` authority. Its canonical subject is
-[the B4 IGDB identity-only resolver runtime-approval contract](docs/igdb_identity_only_resolver_runtime_approval_planning.md),
-researched from current official IGDB and Twitch documentation on 2026-07-27.
+Phase 6C-C1 is the current separately approved runtime slice, prepared from
+GitHub pushed `main` baseline `7510e5467656f11d30ba0588bfef59f68acf669a`
+on local-only branch `codex/phase-6c-c1-bounded-igdb-identity-only-resolver`.
+Its implementation delivery SHA remains intentionally pending until the first
+push; no merge, push, PR, tag, Release, credential creation, or live IGDB/Twitch
+call is claimed here.
 
-B4 formalizes **Outcome 1 — Approve a Bounded Future Implementation Slice** at
-**moderate-high** confidence. Approval is future implementation eligibility, not
-implementation. Runtime remains unchanged and unimplemented; the FastAPI surface
-still has exactly eleven operations. Only a later separately approved and
-shipped slice could add the sole future `POST /api/game-identities/resolve`
-operation and change the count from 11 to 12.
+The local FastAPI surface is now exactly twelve method/path operations.
+`POST /api/game-identities/resolve` is the sole twelfth operation. Manual Intake
+owns a top-level volatile Game identity section with strict name and exact-IGDB-ID
+modes, optional local hint reranking that performs zero additional requests, at
+most five plain-text `Source: IGDB` candidates, mandatory explicit confirmation,
+and local correction/revision behavior. Abort, stale, unmount, restore, handoff,
+and reset paths clear or invalidate identity state.
+
+Route B is implemented through provider-neutral `IdentityResolverService`, one
+explicit `IgdbIdentityAdapter`, and dedicated fixed bounded Twitch/IGDB transport.
+Model D performs one token acquisition, immediate validation, one IGDB `games`
+query, successful revoke/discard, then atomic candidate publication. A process-
+wide one-active-lookup guard and authentication-uncertainty latch fail closed.
+The corrected sole frozen release-status field is
+`release_dates.status.name`; no other frozen field or B4 boundary changes.
+
+`GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET` are backend-only optional
+settings. Missing values disable only the identity operation. Credentials, token
+material, raw responses, candidates, confirmation, and revision are never
+persisted. Identity is excluded from the C1 browser draft, handoff, Custom
+requests, Project Records, D1, normalized evidence, analysis, report/export,
+public schema `3c.3`, decision brief, and every retention path.
+
+C1 adds no source acquisition, automatic Steam fallback, provider registry,
+multi-provider aggregation, catalogue, index, cache, background job, auth,
+deployment, or multi-user behavior. A1 remains the sole external source-
+acquisition path; C1 is the sole second fixed external network path and is
+identity-only. Automated verification is synthetic/fake-transport only and
+cannot establish real IGDB search quality, field completeness, latency, or
+revoke reliability. `docs/sample_report.md` remains unchanged because identity
+never enters report/export.
+
+### Historical Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval Authority Formalization
+
+Phase 6B-B4 was the completed `docs-only / planning-authority-only / runtime-
+approval-record-only / authentication-and-secret-lifecycle-contract-only /
+repository-authority-formalization-only` decision. Its canonical historical
+subject is [the B4 IGDB identity-only resolver runtime-approval contract](docs/igdb_identity_only_resolver_runtime_approval_planning.md),
+researched from official IGDB and Twitch documentation on 2026-07-27.
+
+B4 formalized **Outcome 1 — Approve a Bounded Future Implementation Slice** at
+**moderate-high** confidence. At B4 completion, approval was future eligibility,
+not implementation: runtime still had eleven operations, and only a later
+separately approved implementation could add
+`POST /api/game-identities/resolve`. Phase 6C-C1 is that later implementation;
+this historical section records B4's state and does not override current C1 facts.
 
 The selected authentication contract is **Model D — Strict request-scoped
 acquire, validate, query, revoke**:
@@ -2743,7 +2784,7 @@ The CLI does not provide project load/rerun or full project management.
 
 ### Local FastAPI wrapper
 
-The local-only FastAPI wrapper exposes exactly eleven current method/path operations:
+The local-only FastAPI wrapper exposes exactly twelve current method/path operations:
 
 - `GET /api/health`;
 - `GET /api/examples`;
@@ -2751,16 +2792,20 @@ The local-only FastAPI wrapper exposes exactly eleven current method/path operat
 - `POST /api/custom/preview`;
 - `POST /api/custom/run`;
 - `POST /api/source-candidates/steam-news/fetch`;
+- `POST /api/game-identities/resolve`;
 - `POST /api/projects`;
 - `GET /api/projects`;
 - `GET /api/projects/{project_id}`;
 - `GET /api/projects/{project_id}/runs/{run_id}/decision-context`;
 - `DELETE /api/projects/{project_id}`.
 
-The first five retain their existing analysis contracts. The sole source
-operation is the fixed, public, bounded, no-store A1 Steam News candidate fetch;
-it neither creates evidence nor persists source content. The five project-related
-operations require an explicit backend startup `GMI_PROJECT_STORAGE_ROOT` and
+The first five retain their existing analysis contracts. The sole source-
+acquisition operation is the fixed, public, bounded, no-store A1 Steam News
+candidate fetch. The separate no-store C1 identity operation uses strict request/
+response models, one explicit IGDB adapter, Model D cleanup-before-publish, and a
+process guard/latch; neither operation creates evidence or persists content. The
+five project-related operations require an explicit backend startup
+`GMI_PROJECT_STORAGE_ROOT` and
 reuse `ProjectPersistenceService`. Create remains metadata-only when
 `decision_continuity_capture` is absent. When it is present, completed Custom
 context is canonicalized once before both manifest construction and private
@@ -2789,12 +2834,12 @@ top-level modes:
 - Custom Analysis fresh-file preview/run, staleness, downloads, reset, and
   completed-run save that defaults to metadata-only with an explicit D1 continuity
   opt-in;
-- Manual Intake current-memory competitor/feedback mapping candidates, bounded
-  atomic batch entry and bounded explicit competitor CSV plus feedback TXT/CSV
-  file import, explicit human review states, one shared count-bearing presentation
-  filter, per-card/visible-section density controls, one optional explicitly saved
-  browser-local draft, approved-only handoff as fresh in-memory CSV Files, and the
-  separate process-memory-only A1 Steam News Source Candidate panel;
+- Manual Intake top-level volatile C1 identity search/confirmation, current-memory
+  competitor/feedback mapping candidates, bounded atomic batch entry and bounded
+  explicit competitor/feedback file import, human review states, presentation
+  filter and density controls, one optional browser-local draft that excludes
+  identity, approved-only handoff as fresh in-memory CSV Files, and the separate
+  process-memory-only A1 Steam News Source Candidate panel;
 - `CompletedResultPanel` as the authoritative live shortlist/triage owner, with
   its narrow current-state capture available only for an explicit save;
 - Project Records refresh/list/show/delete for display-safe local metadata and a
@@ -2976,25 +3021,32 @@ Saved review metadata remains display-only and cannot become analysis evidence.
 
 ## Current verification state
 
-Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP is the latest
-pushed material runtime implementation:
+Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP is the current locally
+verified material runtime implementation prepared from pushed baseline
+`7510e5467656f11d30ba0588bfef59f68acf669a`:
 
-- implementation commit `9046e4c515cca1b0cb7653c8335c1121b4b7baba`
-  has sole parent `92835faab1010475d818c7674b9a8fd5093f689f` and exact tree
-  `46ec5e4e16c3662e6f9c7ad65c0c1e4016ace464`;
-- the implementation was fast-forward merged into `main`, first-pushed, and
-  confirmed by local, direct-remote, GitHub commit, and GitHub file read-back;
-- branch, post-merge, static, Connected Chrome, 320/390/640 CSS-pixel reflow, and
-  user-established real Chrome 200% acceptance passed for the exact tree;
-- exactly eleven local method/path operations are the stable API boundary, with
-  D1's explicit run-scoped decision-context read as the sole tenth operation and
-  A1's fixed Steam News candidate fetch as the sole eleventh operation;
-- public schema `3c.3`, existing Markdown/JSON exports, metadata-only save,
-  optional D1 private continuity, and read-only Project Records remain unchanged;
+- focused fake-transport and API verification passed 57 Python tests; the full
+  offline backend suite passed 524 tests with two known dependency warnings;
+- frontend typecheck and build passed; the unchanged Vitest 4 default-parallel
+  contract passed all 29 files and 577 tests after identity-aware test isolation;
+- Connected Chrome passed name and exact-ID lookup, one/five/zero-result states,
+  invalid-input zero request, busy/cancel/stale behavior, hint reranking, explicit
+  confirmation/correction, plain-text hostile content, Reset, draft Restore,
+  Steam News regression, Manual Intake mapping, and Custom handoff exclusion;
+- 320/390/640 CSS-pixel reflow had no page overflow, clipping, control overlap, or
+  lost keyboard/focus behavior; the user established and visibly confirmed real
+  Chrome 200%, then the coding agent completed in-page acceptance under that state;
+- all browser application requests were localhost-only through Vite on
+  `127.0.0.1:5174` and the fake-upstream FastAPI app on `127.0.0.1:8011`; a fresh
+  exact-current-code page produced no application warning/error or runtime
+  exception;
+- exactly twelve local method/path operations are now the stable API boundary,
+  with C1 identity resolution as the sole twelfth and
+  `release_dates.status.name` as the corrected sole frozen release-status field;
   and
-- mock-default behavior, optional OpenAI competitor-summary-only scope,
-  deterministic analyzers, normalized current-run `cmp-*` / `fb-*` accepted
-  evidence, privacy, and retention boundaries remain unchanged.
+- public schema `3c.3`, accepted evidence, providers/analyzers, reports/exports,
+  persistence, privacy, and retention remain unchanged. Git delivery facts remain
+  pending until the authorized commit, fast-forward merge, and first push.
 
 Phase 5D-D1 remains the decision-continuity baseline; its implementation and
 subsequent authority-alignment details remain recorded below.
@@ -3158,14 +3210,14 @@ Current planning and approval language uses four categories:
 - **Current stable boundary:** implemented contracts that need an explicit
   contract slice to change, including schema `3c.3`, mock-default behavior,
   optional OpenAI competitor-summary-only scope, deterministic analyzers,
-  exactly eleven local method/path API operations, bounded local Manual Intake
-  candidate find/import/sorting, the fixed A1 Steam News Source Candidate panel,
-  normalized current-run `cmp-*` / `fb-*` evidence, and no raw-input retention.
-  D1's explicit run-scoped read is the sole tenth operation and A1's fixed public
-  Steam News candidate fetch is the sole eleventh operation;
-  `CompletedResultPanel` remains the live shortlist/triage owner, and D1 adds only
-  one optional immutable snapshot-scoped private capture plus read-only historical
-  inspection.
+  exactly twelve local method/path operations, bounded Manual Intake identity,
+  candidate find/import/sorting, the fixed A1 Steam News panel, normalized
+  current-run `cmp-*` / `fb-*` evidence, and no raw-input retention. D1's read is
+  the sole tenth, A1 Steam News fetch is the sole eleventh, and C1 IGDB identity
+  resolution is the sole twelfth. `CompletedResultPanel` remains the live
+  shortlist/triage owner; C1 identity remains volatile and outside every evidence,
+  analysis, persistence, and export path; D1 remains one optional immutable
+  snapshot-scoped private capture plus read-only historical inspection.
 - **Deferred but eligible:** unimplemented capabilities that may become bounded
   future work after a concrete user problem, required planning, and explicit
   approval, including broader, persistent, or cross-workspace sorting/search,
@@ -3260,8 +3312,8 @@ Planning indexes and deep dives remain authority for their exact subjects, not
 claims that unimplemented runtime already exists:
 
 - [docs/igdb_identity_only_resolver_runtime_approval_planning.md](docs/igdb_identity_only_resolver_runtime_approval_planning.md):
-  canonical Phase 6B-B4 future runtime-approval authority; implementation remains
-  separately approved and unimplemented;
+  canonical historical B4 approval authority plus the time-scoped Phase 6C-C1
+  implementation follow-through and corrected frozen field;
 - [docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md):
   canonical Phase 6B-B0 product north-star and autonomous-research boundary;
 - [docs/structured_review_decision_workflow_planning.md](docs/structured_review_decision_workflow_planning.md);
@@ -3283,33 +3335,27 @@ owns Structured Review, Phase 5C owns Manual Intake persistence and recovery, an
 Phase 5D owns decision continuity. Returning to an earlier letter after a completed
 slice is not phase regression.
 
-Phase 5D-D1, Phase 5D-D1.3, and Phase 5D-D2 are implemented, verified,
-fast-forward merged, and pushed. Phase 6A-A1 adds only the separately approved
-sole eleventh operation; the stable current API boundary is exactly eleven.
+Phase 5D-D1, Phase 5D-D1.3, Phase 5D-D2, and Phase 6A-A1 are implemented,
+verified, fast-forward merged, and pushed. A1 remains the sole eleventh operation.
+The current Phase 6C-C1 implementation adds the sole twelfth operation; its Git
+delivery status remains pending until the authorized verification, commit, fast-
+forward merge, and main-only push complete.
 
-Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP is the latest
-pushed runtime implementation at
+Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP remains the latest
+pushed runtime implementation before C1 delivery at
 `9046e4c515cca1b0cb7653c8335c1121b4b7baba`.
 
-Phase 6A-A0 — External Source Acquisition Direction and Official Steam News Pilot
-Contract Planning is complete as the historical `docs-only / planning-only /
-decision-only` contract at verified material commit
-`1ec0045a6482f692c9b7fa261dec44eded9ea8e1`. Its **Conditional Go** selected the
-bounded public Steam News pilot. Phase 6A-A1 implements and closes only that
-experimental vertical slice as the sole eleventh operation with volatile
-non-evidence Source Candidates and metadata-only draft creation. Schema,
-provider, analyzers, accepted evidence, reports/exports, C1, Project Records, D1,
-privacy, and retention remain unchanged. B0 formalized the game-name-first,
-guided-autonomy direction and selected identity-only as the future first-runtime
-candidate. B4 now records Outcome 1 at moderate-high confidence and makes the
-exact bounded IGDB identity-only resolver eligible for a separately approved
-future implementation, while keeping runtime at eleven operations. B3 remains a
+Phase 6A-A0/A1 remain the bounded Steam News contract and implementation. B0
+formalized the game-name-first direction; B3/B4 completed its identity-source
+review, and B4 recorded Outcome 1 at moderate-high confidence. Phase 6C-C1 is the
+separately approved follow-through: one provider-neutral identity operation, one
+IGDB adapter, Model D, volatile candidates, and mandatory local confirmation. It
+adds no source acquisition, evidence, analysis, schema, persistence, provider,
+analyzer, Project Records, D1, report/export, tag, or Release change. B3 remains a
 web-only external input, not a milestone. A2, Reviews ingestion, crawlers,
-SteamKit, persistence expansion, any additional operation beyond the sole future
-identity operation, tags, and Releases remain unapproved. The exact next action
-is to prepare a separately approved Codex implementation prompt for that bounded
-slice without creating credentials or making live IGDB/Twitch calls during
-automated verification; that action is not executed here.
+SteamKit, identity persistence, broader provider/API behavior, and every operation
+beyond the current twelve remain unapproved. No credential creation or live
+IGDB/Twitch verification is part of C1 delivery.
 
 ### Phase 5D-D1.3 — Decision Continuity Rejected-Save Atomicity and Optional-Context Read-Back Hardening pushed status
 
@@ -4095,8 +4141,9 @@ The validation results and limitations are recorded above.
 Broader browser persistence, multiple or named drafts, autosave, draft history,
 IndexedDB, backend-owned draft persistence, Project Records draft reuse,
 cross-device sync, broader/persistent/cross-workspace sorting/search,
-connectors/crawlers beyond A1, API expansion beyond A1's sole eleventh operation, schema, provider,
-analyzer, accepted-evidence expansion, general history, full report snapshots,
+source-acquisition connectors/crawlers beyond A1, identity providers beyond C1,
+API expansion beyond the current twelve operations, schema, provider, analyzer,
+accepted-evidence expansion, general history, full report snapshots,
 decision edit/resave/inheritance/comparison/replay, and broader retention remain
 unapproved. D1 adds only explicit snapshot-scoped capture and read-only historical
 inspection; B6 remains the authoritative live current-response triage owner.
@@ -4129,9 +4176,10 @@ React-first if separately approved.
 
 CLI remains the headless, shared-service, automation-friendly analysis proof; it
 does not need every browser-workspace feature. FastAPI remains a local delivery
-wrapper with exactly eleven operations, not a production API platform. D1's
-explicit read is the sole tenth operation and A1's fixed Steam News fetch is the
-sole eleventh; no further API expansion is implied.
+wrapper with exactly twelve operations, not a production API platform. D1's
+explicit read is the sole tenth operation, A1's fixed Steam News fetch is the sole
+eleventh, and C1's fixed IGDB identity resolver is the sole twelfth; no further
+API expansion is implied.
 
 The retention decision is: preserve Streamlit through any separately approved
 Phase 5A and Phase 5B work, freeze feature expansion by default, and re-evaluate

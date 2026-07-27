@@ -7,7 +7,7 @@ understand the current product. The goal is to demonstrate a bounded,
 evidence-backed game-market workflow, not to recount implementation phases.
 
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
-exactly eleven backend operations, and the four-mode React Examples, Custom
+exactly twelve backend operations, and the four-mode React Examples, Custom
 Analysis, Manual Intake, and Project Records workspace. Project Records requires
 a backend-configured explicit root; list/show remain display-safe and sensitive
 D1 context is fetched only after an explicit run-scoped Open action. The browser
@@ -66,18 +66,25 @@ strength remained inconsistent, so the demo presents A1 only as an auxiliary
 provenance beat; the implementation is retained as-is and expansion is held
 pending human validation.
 
-Phase 6B-B0 now selects a game-name-first, guided-autonomy future direction, with
-an identity-only first-runtime candidate behind a mandatory bounded identity-
-source feasibility review. This is planning authority, not an additional demo
-beat: the current product does not resolve a game name, prepare a research plan,
-or extract structured fact proposals. Keep the seven-beat demo below grounded in
-the current runtime and present Manual Intake as the durable fallback/override,
-not as a hidden autonomous workflow.
+Phase 6C-C1 now implements only the first game-name-first step approved after B0
+and B4: one explicit Manual Intake name or exact-ID lookup, at most five attributed
+IGDB candidates, and mandatory local confirmation. It prepares no research plan,
+acquires no source evidence, and extracts no proposal. Because credentials are
+backend-only and optional, treat identity as a conditional prelude when configured;
+the credential-free seven-beat core remains valid. Manual Intake stays the durable
+fallback/override, not a hidden autonomous workflow.
 
 ## 5-8 minute core path
 
 Use this seven-beat path. The target timings total 7 minutes 15 seconds and leave
 room for one short transition without turning the review into a control audit.
+
+When a backend is intentionally configured, add a short identity prelude: search
+a bounded synthetic or approved demo name, point out `Source: IGDB`, change a
+local hint to show zero extra lookup, confirm one candidate, then use Correct
+identity to demonstrate revision clearing. State that this is volatile identity
+assistance, not evidence or validated real-search quality. Never expose credentials
+or perform an unapproved live call merely for the demo.
 
 1. **Bounded source assistance — 1:00.** In Manual Intake, enter one known AppID
    and explicitly fetch official Steam News Source Candidates. Review the fixed
@@ -185,7 +192,7 @@ Start the local-only FastAPI delivery wrapper:
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-The eleven current backend operations are:
+The twelve current backend operations are:
 
 ```text
 GET /api/health
@@ -194,6 +201,7 @@ POST /api/examples/{example_id}/run
 POST /api/custom/preview
 POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
+POST /api/game-identities/resolve
 POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}
@@ -203,7 +211,10 @@ DELETE /api/projects/{project_id}
 
 Set `GMI_PROJECT_STORAGE_ROOT` to an explicit local directory in the backend
 process before startup when demonstrating Project Records. Do not enter or show
-the root in the browser.
+the root in the browser. Identity lookup is independently optional and requires
+both backend-only `GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET`; blank values
+disable only that route. Never place or reveal either value in React, recordings,
+logs, screenshots, reports, or exports.
 
 In a second terminal, start the React four-mode workspace:
 
@@ -488,37 +499,29 @@ recommendations.
 
 ## What not to claim
 
-Do not present the project as a general live research agent, crawler, broad
-Steam integration, general-purpose source connector, production backend/API
-platform, deployed multi-user product, source scoring system, input-quality or
-readiness-scoring system, market-sizing model, GTM generator, localization
-advisor, or representative research study. A1 remains the sole implemented
-external source request: one fixed official Steam News provenance-assistance
-method with volatile non-evidence candidates.
+Do not present the project as a general live research agent, crawler, broad Steam
+integration, general-purpose connector, production backend/API platform, deployed
+multi-user product, source-scoring system, market-sizing model, GTM generator,
+localization advisor, or representative research study. A1 remains the sole
+implemented external source-acquisition request: one fixed official Steam News
+provenance-assistance method with volatile non-evidence candidates. C1 is the sole
+second fixed external network path and is identity-only.
 
-B0 originally made the bounded identity-source review a mandatory stop gate.
-Phase 6B-B4 has completed and formalized that review as **Outcome 1 — Approve a
-Bounded Future Implementation Slice** at moderate-high confidence, while Phase
-6B-B3 remains a web-only, read-only external decision input and not a repository
-milestone. B4 approved only one separately approved future IGDB identity-only
-resolver slice in principle; it did not ship that capability. The current demo
-still has no game-name identity lookup, IGDB endpoint, credential flow, candidate
-cards, or identity-confirmation runtime. The future concept remains `Manual
-Intake Game identity` → `POST /api/game-identities/resolve` → a provider-neutral
-shared identity resolver → one explicit IGDB adapter, and implementation still
-requires separate explicit approval.
+B4 historically approved one future IGDB identity-only slice; Phase 6C-C1 is the
+separately approved implementation. The current demo may show the Manual Intake
+name/exact-ID UI, the twelfth operation, at most five attributed cards, local hint
+reranking, explicit confirmation, and correction. Do not imply that confirmation
+starts acquisition, creates evidence, or persists identity.
 
-Do not claim IGDB identity resolution is implemented. Do not claim the API has
-twelve operations; it remains exactly eleven. Do not claim Twitch credentials or
-tokens exist, or that B4 made live IGDB/Twitch requests or validated live
-candidate quality. Do not claim identity is persisted or that identity candidates
-or confirmed identity are evidence. Phase 6B-B2 remains **Outcome 2 — Hold Steam
-HTML Runtime Experiment**. Manual AppID, manual IGDB ID, explicit manual
-selection, and Manual Intake remain fallbacks. Schema `3c.3`, mock default,
-OpenAI competitor-summary-only scope, provider-independent deterministic
-analyzers, normalized current-run `cmp-*` / `fb-*` accepted evidence, and the
-absence of a catalogue, index, cache, background job, generic connector
-framework, or multi-provider aggregation remain unchanged.
+Do not claim credentials or tokens exist in the repository, that automated tests
+made live IGDB/Twitch calls, or that synthetic fixtures validate real candidate
+quality. Do not claim identity persistence, export, evidence, automatic Steam
+fallback, a provider registry, or multi-provider aggregation. Phase 6B-B2 remains
+**Outcome 2 — Hold Steam HTML Runtime Experiment**. Manual AppID, exact IGDB ID,
+explicit manual selection, and Manual Intake remain fallbacks. Schema `3c.3`, mock
+default, OpenAI competitor-summary-only scope, deterministic analyzers, normalized
+current-run `cmp-*` / `fb-*` accepted evidence, and the absence of a catalogue,
+index, cache, background job, or generic connector framework remain unchanged.
 
 Do not imply a durable candidate registry, multiple or named drafts, autosave,
 arbitrary React project editing, saved-file recovery, automatic rerun, general
@@ -526,7 +529,7 @@ run history, decision edit/resave/history, cross-run identity/inheritance,
 comparison, replay, historical or multi-record analyst decision export, draft
 history/migration/export, full generated report retention, copied raw upload
 files, application-layer encryption, secure erase, or backend/API behavior beyond
-the eleven current operations. The context handoff remains display-safe; Custom
+the twelve current operations. The context handoff remains display-safe; Custom
 retains fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
 
 Do not imply automatic analysis from saved metadata. Streamlit and React
