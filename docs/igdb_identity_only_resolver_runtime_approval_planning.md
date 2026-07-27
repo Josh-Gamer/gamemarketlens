@@ -1018,4 +1018,29 @@ sanitized user-provided transcription of a written IGDB response. It is not
 legal advice, does not independently authenticate the correspondence, and does
 not authorize use outside the exact recorded scope. Terms, provider schema,
 commercial direction, deployment, persistence, or token-lifecycle changes
-require fresh review.
+continue to require fresh review.
+
+## 28. Phase 6D-D0 real-data checkpoint protocol relationship
+
+[Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol
+Planning](igdb_real_data_product_checkpoint_protocol_planning.md) is the later
+post-C1 planning authority for the real-provider question that B4 and C1 left
+unproven. C1 is implemented and closed as the sole twelfth operation; D0 neither
+reopens B4's historical eleven-operation baseline nor rewrites B4's original
+future-implementation approval wording.
+
+D0 selects **Outcome 1 — Approve a Separately Gated Future Checkpoint-Execution
+Slice** at **moderate-high** confidence. It freezes a 48-name plus 12-exact-ID
+design, a preselected 12-case operator subset, one external manifest/hash,
+maximum 60 product operations and 240 upstream calls, user-controlled backend-
+only credential governance, projected-metrics-only retention, and Pass / Mixed /
+Fail / Hold / Invalid rules. This is checkpoint-protocol eligibility only.
+
+Proposed **Phase 6D-D1 — Bounded IGDB Real-Data Product Checkpoint Execution**
+remains future, separately approval-gated, and unexecuted. D0 creates no app,
+credential, token, live request, real-data result, runtime, endpoint, source,
+evidence, analysis, persistence, schema, provider/analyzer, fallback, second
+provider, UX, tag, or Release change. Model D's request-scoped token-session
+classification retains residual official-interpretation uncertainty, and D0
+does not state that Twitch expressly requires immediate validation of every new
+request-scoped token.

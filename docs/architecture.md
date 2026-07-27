@@ -800,6 +800,14 @@ start of this section. Every plan, orchestration, source-adapter, proposal, and
 evidence-acceptance node that follows remains conceptual and exposes no current
 endpoint beyond the exactly twelve-operation FastAPI surface.
 
+[Phase 6D-D0](igdb_real_data_product_checkpoint_protocol_planning.md) owns only
+the future real-data product-checkpoint protocol for current C1 identity. It
+freezes evaluation cases, call budgets, credential governance, projected-metric
+retention, result taxonomy, stop conditions, and cleanup for one proposed,
+separately approval-gated D1 execution. D0 and proposed D1 are planning/execution
+governance, not current runtime nodes. They add no endpoint, storage, job,
+provider, fallback, source, evidence, analysis handoff, or diagram edge.
+
 [Phase 6B-B2](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
 selects **Outcome 2 — Hold Steam HTML Runtime Experiment** at moderate-high
 confidence. Its disabled conceptual ownership boundary was React collection and

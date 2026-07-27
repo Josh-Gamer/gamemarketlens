@@ -83,6 +83,49 @@ cannot establish real IGDB search quality, field completeness, latency, or
 revoke reliability. `docs/sample_report.md` remains unchanged because identity
 never enters report/export.
 
+### Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol Planning
+
+Phase 6D-D0 is the current `docs-only / planning-only / product-checkpoint-
+protocol-only / credential-governance-only / live-call-governance-only /
+evaluation-and-result-taxonomy-only / retention-and-cleanup-policy-only / no-
+runtime / no-live-call` authority. Its canonical subject is [the bounded IGDB
+real-data product checkpoint protocol](docs/igdb_real_data_product_checkpoint_protocol_planning.md),
+researched from current official IGDB and Twitch documentation on 2026-07-28.
+
+D0 selects **Outcome 1 — Approve a Separately Gated Future Checkpoint-Execution
+Slice** at **moderate-high** confidence. C1 remains the current shipped identity-
+only runtime, while synthetic fixtures remain contract proof rather than real-
+provider product evidence. D0 freezes a future 48-name plus 12-exact-ID design,
+a preselected 12-case operator subset, an external manifest/hash contract, a
+maximum 60-product-operation / 240-upstream-call budget, user-controlled backend-
+only credential governance, projected-metrics-only retention, and exact Pass /
+Mixed / Fail / Hold / Invalid rules.
+
+The proposed **Phase 6D-D1 — Bounded IGDB Real-Data Product Checkpoint
+Execution** remains future, separately approval-gated, and unexecuted. D0 creates
+no application, credential, token, manifest, real-data case, live request,
+checkpoint result, runtime, endpoint, persistence, source, evidence, provider,
+analyzer, schema, report/export, or UX change. Model D's request-scoped token-
+session classification retains residual official-interpretation uncertainty;
+D0 does not claim Twitch expressly requires immediate validation of every newly
+issued request-scoped token.
+
+Current stable facts remain unchanged: exactly twelve local method/path
+operations; `POST /api/game-identities/resolve` as the sole twelfth; schema
+`3c.3`; mock default; optional OpenAI competitor-summary only; deterministic
+provider-independent analyzers; current-run `cmp-*` / `fb-*` accepted evidence;
+A1 as the sole source-acquisition request; C1 as the sole second fixed external
+path and identity-only; and no identity, raw-input, or full-report retention.
+The fixed `v0.8-evidence-to-decision` tag and Release are unchanged.
+
+The only eligible next action after D0 delivery is:
+
+> Prepare a separately approved Phase 6D-D1 checkpoint-execution-only Codex
+> prompt against the frozen D0 protocol.
+
+That action still requires a separate user approval for credentials, application
+lifecycle, live calls, repository-external execution artifacts, and cleanup.
+
 ### Historical Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval Authority Formalization
 
 Phase 6B-B4 was the completed `docs-only / planning-authority-only / runtime-

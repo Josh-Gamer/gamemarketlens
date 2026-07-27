@@ -867,4 +867,29 @@ Exact next action:
 > IGDB identity-only resolver slice, without creating credentials or making live
 > IGDB/Twitch calls during automated verification.
 
-That action is not executed by B4 formalization.
+The action above was not executed by B4 formalization. This remains a historical
+B4-time statement and is not current runtime authority.
+
+## 28. Post-C1 relationship: Phase 6D-D0
+
+Phase 6C-C1 is the later, separately approved implementation follow-through from
+B4. It now ships the bounded IGDB identity-only resolver as the sole twelfth
+operation while preserving B0's primary user, game-name-first direction, guided
+autonomy, mandatory explicit confirmation, correction paths, and separation of
+identity from source acquisition, accepted evidence, and analysis.
+
+[Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol
+Planning](igdb_real_data_product_checkpoint_protocol_planning.md) follows C1
+without rewriting B0's historical baseline or earlier unimplemented-runtime
+statements. D0 formalizes only a protocol for testing C1's still-unproven real
+provider quality and bounded operator usefulness. It selects **Outcome 1 —
+Approve a Separately Gated Future Checkpoint-Execution Slice** at
+**moderate-high** confidence.
+
+D0 adds no runtime or live request. Proposed Phase 6D-D1 remains future,
+unapproved, and unexecuted. The current surface remains exactly twelve
+operations; `POST /api/game-identities/resolve` remains the sole twelfth;
+schema `3c.3`, providers/analyzers, accepted evidence, source acquisition,
+persistence, privacy, retention, reports/exports, and fixed v0.8 authority remain
+unchanged. Identity persistence, automatic fallback, a second provider,
+downstream handoff, UX hardening, and five-user validation remain outside D0.
