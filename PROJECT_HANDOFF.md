@@ -130,7 +130,53 @@ export, tags, and Release remain unchanged. The compact correction changes only
 this Handoff and milestone history; its own final SHA is resolved after the
 second push rather than recursively written here.
 
-Exact next action:
+#### Phase 6B-B4 public-authority alignment and first-push status
+
+Starting authority was pushed `main`
+`c4970bda40270ffc819f8174869247618352c21e`
+(`docs: record Phase 6B-B4 push status`), with sole parent
+`61dd0fc62f3c55f9be93e47caa83fb5092fc9e24` and tree
+`0056251943fa9c0e3a9a71f8af6962e4e4ade495`.
+
+Public-authority material commit
+`121ff6a21bb0d59b2a34ba259dc22b6e6ffa016e`
+(`docs: align Phase 6B-B4 public authority`) has that starting baseline as its
+sole parent, tree `c6e6c1c3aacda8b9ea8c59e49b9f77ac92e2239b`, and exact
+`README.md`, `docs/project-positioning.md`, and `docs/demo_walkthrough.md` scope:
+83 insertions and 23 deletions. README no longer makes the identity-source review
+a mandatory future gate; project positioning no longer says the first runtime is
+pending that review; the walkthrough no longer calls that review the next gate.
+All three now state that B4 completed the bounded approval review while approving
+only one unimplemented future IGDB identity-only resolver slice in principle.
+
+B4 remains **Outcome 1 — Approve a Bounded Future Implementation Slice** at
+moderate-high confidence. B3 remains a web-only, read-only external decision
+input and not a repository milestone. B0's historical stop-gate role and B2
+**Outcome 2 — Hold Steam HTML Runtime Experiment** remain accurate. Runtime is
+unchanged: the API remains exactly eleven operations; public schema `3c.3`, mock
+default, OpenAI competitor-summary-only scope, provider-independent deterministic
+analyzers, normalized current-run `cmp-*` / `fb-*` accepted evidence, Steam News
+A1, persistence, privacy, and retention remain unchanged. No IGDB adapter,
+credential, token, live request, identity persistence, or evidence expansion was
+created.
+
+Complete diff and Markdown heading/fence/table/relative-link, UTF-8/BOM/LF/final-
+LF/trailing-whitespace, file-mode, secret/private-path/ticket-metadata, stale-
+authority, exact-scope, staged-tree, cached-diff, static eleven-route recount,
+and `git diff --check` verification passed. Ruff, mypy, pytest, frontend
+typecheck, Vitest, build, FastAPI runtime, Streamlit, browser, and live IGDB/
+Twitch request gates were omitted—not passed because this was a pure Markdown
+three-file correction.
+
+The material commit was verified as a one-commit fast-forward descendant and
+first-pushed as `c4970bd..121ff6a` directly to `main`; `origin/main`, direct-
+remote, GitHub commit/compare, and all three canonical-file read-backs aligned.
+The feature branch remains local-only and absent from the remote. The fixed v0.8
+tag is unchanged; no pull request, tag, or Release action occurred. This compact
+status correction changes only this Handoff and milestone history; its own final
+SHA is not recursively recorded.
+
+Exact next action — unexecuted:
 
 > Prepare a separately approved Codex implementation prompt for the exact bounded
 > IGDB identity-only resolver slice, without creating credentials or making live
