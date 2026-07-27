@@ -126,6 +126,29 @@ The only eligible next action after D0 delivery is:
 That action still requires a separate user approval for credentials, application
 lifecycle, live calls, repository-external execution artifacts, and cleanup.
 
+D0 material commit `bbea6347ff2bb3d19fdc44f78a072144e9114b97`
+(`docs: plan bounded IGDB real-data checkpoint`) has sole parent
+`8e7f37c4ff29c32955002cba42b30b61b01fe345`, exact tree
+`93eed6340b9ec8c7ce10797e8f58ff5050a717f4`, and exact seven-Markdown-file /
+803-insertion / 2-deletion scope. Official research date was 2026-07-28; zero
+applications, credentials, tokens, token/validate/revoke/IGDB Games calls,
+runtime, browser, or checkpoint execution occurred.
+
+Complete diff/scope, Markdown headings/duplicates/fences/tables/links, canonical
+sections, UTF-8/BOM/LF/final-LF/trailing-whitespace, mode, security/privacy,
+authority wording, staged-tree, cached-diff, and `git diff --check` verification
+passed. Ruff, mypy, pytest, frontend typecheck, Vitest, Vite build, FastAPI,
+React, Streamlit, browser acceptance, Chrome 200%, and all live-provider gates
+were omitted—not passed. The material commit was fast-forward-only merged and
+first-pushed as `8e7f37c..bbea634`; native Git, direct-remote, GitHub commit /
+compare, and canonical-file read-backs aligned.
+
+The feature branch remains local-only and absent from the remote. No PR, tag, or
+Release action occurred. Fixed `v0.8-evidence-to-decision` remains unchanged at
+annotated-tag object `a31416ecc23af36a00400ca8157bc08d4630fc52` and peeled
+target `e9479b22df34756aa5e90702290fbe61b3efd5bb`. The exact next action remains
+the separately approved Phase 6D-D1 checkpoint-execution-only prompt above.
+
 ### Historical Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval Authority Formalization
 
 Phase 6B-B4 was the completed `docs-only / planning-authority-only / runtime-
