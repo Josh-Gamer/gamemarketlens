@@ -816,6 +816,26 @@ The sole next required action is:
 > any Game Name → Confirmed Canonical Game Identity runtime implementation is
 > considered.
 
-That review must remain read-only, source-specific, bounded, and separately
-approved. This document neither performs it nor contains an implementation prompt
-for it.
+That review remains read-only, source-specific, bounded, and separately
+approved; it is not performed here, and this document contains no implementation
+prompt for it.
+
+## 26. Post-B0 relationship: Phase 6B-B2
+
+[Phase 6B-B2 — Steam Store HTML Name-Lookup Experimental Spike Contract
+Planning](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
+performs one later, Steam-specific, read-only compliance and architecture review
+without changing this document's original outcome, north star, primary user,
+guided-autonomy strategy, identity-first direction, or explicit-confirmation
+invariant.
+
+B2 selects **Outcome 2 — Hold Steam HTML Runtime Experiment** at
+**moderate-high** confidence because current official authority does not support
+an acceptable Store HTML automation risk posture. Its disabled one-request /
+five-candidate contract is planning reference only. Steam HTML does not replace
+IGDB as the strongest current formal cross-platform provider candidate, does not
+make IGDB permanent or exclusive, does not approve multiple adapters, and does
+not replace or expand current Steam News A1. Manual AppID and Manual Intake
+remain control/fallback paths. Current exactly eleven operations, schema `3c.3`,
+provider, analyzer, evidence, persistence, privacy, and retention boundaries
+remain unchanged.

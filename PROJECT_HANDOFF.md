@@ -36,10 +36,41 @@ Last pushed runtime implementation:
 `9046e4c515cca1b0cb7653c8335c1121b4b7baba` (Phase 6A-A1 — Bounded Official
 Steam News Candidate Intake MVP)
 
+### Phase 6B-B2 — Steam Store HTML Name-Lookup Experimental Spike Contract Planning
+
+Phase 6B-B2 is the current approved `docs-only / planning-only /
+experimental-contract-only / compliance-and-architecture-boundary-only`
+authority. Its canonical subject document is [the B2 experimental contract](docs/steam_store_html_name_lookup_experimental_spike_contract_planning.md).
+Official Steam/Valve documentation, terms, `robots.txt`, and privacy authority
+were researched on 2026-07-27 without a live Steam Store candidate/search,
+product-page, Reviews, community, or candidate identity API request and without
+an account, cookie, API key, token, client secret, or other credential.
+
+B2 selects **Outcome 2 — Hold Steam HTML Runtime Experiment** at
+**moderate-high** confidence. The Subscriber Agreement contains broad automation
+restrictions, the exact accountless Store-page scope remains unresolved, the Web
+API Terms do not license Store HTML, and `robots.txt` is not permission. No
+explicit official public Store HTML automated-access license was found. The held
+conceptual route is bounded HTML scraping, not an official API or officially
+supported lookup, and commercial/public/multi-user/production use remains
+prohibited. No live spike or runtime is approved.
+
+Current runtime authority remains exactly eleven method/path operations, public
+schema `3c.3`, deterministic mock default, optional OpenAI competitor-summary
+only, deterministic provider-independent analyzers, and normalized current-run
+`cmp-*` / `fb-*` accepted evidence. A1 remains the sole implemented external
+source request and sole eleventh operation, retained as-is with expansion held
+pending human validation. Provider, evidence, persistence, C1, Project Records,
+D1, privacy, retention, and the fixed v0.8 Release authority remain unchanged.
+
+The sole next action is to hold Steam Store HTML identity lookup and return to a
+separately approved IGDB identity-source contract planning slice, while retaining
+manual AppID and Manual Intake fallback. That action is not executed by B2.
+
 ### Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research Boundary Planning
 
-Phase 6B-B0 is the current approved `docs-only / planning-only /
-product-and-architecture decision formalization` authority. Its canonical
+Phase 6B-B0 remains the stable approved `docs-only / planning-only /
+product-and-architecture decision formalization` strategic authority. Its canonical
 subject document is [the B0 planning contract](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md).
 B0 formalizes a game-name-first north star for the primary user, a game
 publishing / portfolio market analyst, with the Job to Be Done of confirming the

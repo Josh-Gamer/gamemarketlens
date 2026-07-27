@@ -760,6 +760,16 @@ nodes in this section are conceptual planning boundaries only. They are not part
 of the current runtime flow above, do not expose current endpoints, and do not
 change the exactly eleven-operation FastAPI surface.
 
+[Phase 6B-B2](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
+selects **Outcome 2 — Hold Steam HTML Runtime Experiment** at moderate-high
+confidence. Its disabled conceptual ownership boundary is React collection and
+plain-text candidate display, a strict local FastAPI envelope, shared Python
+identity validation and deterministic ordering, and one disposable Steam HTML
+adapter with an exact host/path/query allowlist. None is a current runtime node
+or a twelfth API operation. B2 does not approve a generic crawler or connector
+framework, multi-source adapters, a catalogue, index, cache, background work,
+persistence, or any live Steam Store request.
+
 ```mermaid
 flowchart TD
     NAME["Game name + bounded research objective"]
@@ -847,6 +857,7 @@ accepted-evidence expansion, report/JSON changes, and schema changes.
 Future work must arrive through separately approved bounded slices and keep
 delivery layers thin over shared services. Planning references include the
 [Phase 6B-B0 north-star and research boundary](game_name_first_product_north_star_autonomous_research_boundary_planning.md),
+[Phase 6B-B2 held Steam HTML experimental contract](steam_store_html_name_lookup_experimental_spike_contract_planning.md),
 [backend/API boundary](backend_api_boundary_planning.md),
 [Backend API / React contract boundary](backend_api_react_contract_boundary_planning.md),
 [source-intake index](source_intake_planning_index.md), and

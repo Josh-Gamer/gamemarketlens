@@ -17,13 +17,26 @@
   validation.
 - [Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research
   Boundary Planning](game_name_first_product_north_star_autonomous_research_boundary_planning.md)
-  is now the current approved strategic planning authority. It formalizes the
+  remains the stable strategic planning authority. It formalizes the
   game-name-first, guided-autonomy direction and replaces automatic A2 as the
   next product route without approving runtime. The identity-only future first-
   runtime candidate remains unimplemented, and a separately approved bounded
-  identity-source feasibility review is the mandatory pre-runtime gate. A1
-  remains optional, Steam News expansion remains held pending human validation,
-  and no Reviews, crawler, Store, or additional source work is approved.
+  identity-source feasibility review remains the pre-runtime gate. A1 remains
+  optional, Steam News expansion remains held pending human validation, and no
+  Reviews, crawler, Store, or additional source runtime is approved.
+- [Phase 6B-B2 — Steam Store HTML Name-Lookup Experimental Spike Contract
+  Planning](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
+  is the current identity-specific `docs-only / planning-only /
+  experimental-contract-only` entry. It selects **Outcome 2 — Hold Steam HTML
+  Runtime Experiment** at moderate-high confidence after official Steam/Valve
+  terms and robots research. The disabled conceptual route is bounded HTML
+  scraping, not an official API or current source-acquisition runtime. No Steam
+  Store name-search, app-page, Reviews, community, or candidate API request
+  occurred; no account, cookie, credential, parser, crawler, endpoint, evidence,
+  provider, cache, catalogue, index, persistence, or background job was added.
+  IGDB remains the strongest current formal cross-platform candidate, manual
+  AppID and Manual Intake remain fallback, and current Steam News A1 is separate
+  and unchanged.
 - Phase 4B-D1 docs-only consolidation.
 - Phase 4B-D3 reaffirms this file as the preferred compact source-intake entry
   point for reviewer docs and future Project Sources use.
