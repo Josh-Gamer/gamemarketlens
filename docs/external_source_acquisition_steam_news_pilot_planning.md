@@ -90,12 +90,17 @@ game name
 
 A1 is one optional bounded adapter inside that direction. Manual Intake remains
 fallback, correction, private-input, and analyst override rather than the final
-primary happy path. The only recommended next product-decision review is **Phase
-6B-B0 — Game-Name-First Product North Star and Autonomous Research Boundary
-Planning**. It is unapproved, unstarted, and planning-required; this closure does
-not select an identity provider, Steam search method, endpoint, crawler,
-automatic-extraction architecture, orchestration framework, persistence model,
-or schema change.
+primary happy path.
+
+[Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research
+Boundary Planning](game_name_first_product_north_star_autonomous_research_boundary_planning.md)
+now supersedes only the next product-direction authority. A1, A1.2, and their
+Result B closure remain the historical and technical authority for the shipped
+Steam News slice. B0 retains A1 as optional and does not reopen, expand, or
+promote it. Identity resolution and a future research plan are separate concerns;
+B0 selects no identity provider or source. Its identity-only future candidate
+remains unimplemented behind a separately approved feasibility review, with no
+new endpoint, crawler, extraction, orchestration, persistence, or schema change.
 
 The numbered sections below preserve the historical A0 planning decision and the
 proposed-at-that-time A1 contract. Their “current”, “future”, “proposed”, and

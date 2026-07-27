@@ -15,10 +15,15 @@
   moderate-high confidence, supported only by Codex-operated real-data product-
   proxy evidence. Retain A1 as-is; hold Steam News expansion pending human
   validation.
-- The recommended next source/product decision is **Phase 6B-B0 — Game-Name-First
-  Product North Star and Autonomous Research Boundary Planning**. It is
-  unapproved, unstarted, and planning-required; it replaces automatic A2 as the
-  next review direction without approving any runtime architecture.
+- [Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research
+  Boundary Planning](game_name_first_product_north_star_autonomous_research_boundary_planning.md)
+  is now the current approved strategic planning authority. It formalizes the
+  game-name-first, guided-autonomy direction and replaces automatic A2 as the
+  next product route without approving runtime. The identity-only future first-
+  runtime candidate remains unimplemented, and a separately approved bounded
+  identity-source feasibility review is the mandatory pre-runtime gate. A1
+  remains optional, Steam News expansion remains held pending human validation,
+  and no Reviews, crawler, Store, or additional source work is approved.
 - Phase 4B-D1 docs-only consolidation.
 - Phase 4B-D3 reaffirms this file as the preferred compact source-intake entry
   point for reviewer docs and future Project Sources use.
@@ -206,9 +211,10 @@ for its separately approved, bounded implementation only.
 - Runtime impact is limited to A1. There is no report/schema, provider/analyzer,
   accepted-evidence, C1, Project Records, D1, persistence, deployment, tag, or
   Release change. The valid checkpoint closed as Result B: retain A1 as one
-  optional bounded adapter, hold Steam News expansion pending human validation,
-  and move the next recommended review to the unapproved, unstarted Phase 6B-B0
-  game-name-first planning decision rather than automatic A2 work.
+  optional bounded adapter and hold Steam News expansion pending human
+  validation. B0 now supersedes only the next-direction authority by formalizing
+  the game-name-first plan rather than automatic A2 work; its identity-only
+  candidate remains unimplemented behind the identity-source feasibility gate.
 
 ## Source-family decision summary
 

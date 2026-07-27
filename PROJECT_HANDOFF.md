@@ -36,6 +36,40 @@ Last pushed runtime implementation:
 `9046e4c515cca1b0cb7653c8335c1121b4b7baba` (Phase 6A-A1 — Bounded Official
 Steam News Candidate Intake MVP)
 
+### Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research Boundary Planning
+
+Phase 6B-B0 is the current approved `docs-only / planning-only /
+product-and-architecture decision formalization` authority. Its canonical
+subject document is [the B0 planning contract](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md).
+B0 formalizes a game-name-first north star for the primary user, a game
+publishing / portfolio market analyst, with the Job to Be Done of confirming the
+intended game, preparing a bounded traceable source set, reviewing structured
+fact proposals, and converting only explicitly accepted material through the
+existing evidence and analysis path.
+
+The selected workflow is guided autonomy: identity confirmation, material plan
+confirmation, proposal review, evidence-path handoff, and final business
+interpretation remain mandatory human checkpoints. B0 selects **Game Name →
+Confirmed Canonical Game Identity MVP** as the future first-runtime candidate,
+but it remains unimplemented and has no runtime approval. A separately approved,
+bounded, read-only identity-source feasibility review is the mandatory stop gate
+before any implementation may be considered; B0 selects no identity provider,
+source method, endpoint, crawler, index, cache, or persistence architecture.
+
+Current runtime authority remains exactly eleven method/path operations, public
+schema `3c.3`, deterministic mock default, optional OpenAI limited to competitor-
+summary generation, deterministic provider-independent analyzers, and accepted
+evidence limited to normalized current-run `cmp-*` / `fb-*`. A1 remains one
+optional bounded official-source adapter, Steam News expansion remains held
+pending human validation, and Manual Intake remains fallback, correction,
+private-input, and analyst override. B0 changes no runtime, API, source,
+evidence, provider, analyzer, C1, Project Records, D1, privacy, retention,
+dependency, configuration, data, or asset boundary.
+
+The sole next required action is a separately approved bounded identity-source
+feasibility review before any identity runtime approval. Do not begin that review
+or an implementation without separate authorization.
+
 ### Phase 6A-A1 — Product Checkpoint Result Closure and Authority Alignment
 
 Phase 6A-A1 remains implemented and technically stable after A1.2. Its current
@@ -90,12 +124,12 @@ A1 is only one optional bounded official-source adapter inside that direction.
 Manual Intake remains necessary as fallback, correction, private-input, and
 analyst-override capability; it is not the final primary happy path.
 
-The only recommended next product-decision review is **Phase 6B-B0 —
-Game-Name-First Product North Star and Autonomous Research Boundary Planning**.
-It is unapproved, unstarted, and planning-required. This closure does not choose
-an identity provider, Steam search method, endpoint, crawler, extraction or
-orchestration architecture, persistence model, or schema change, and it does not
-implement that review.
+This A1 closure selected **Phase 6B-B0 — Game-Name-First Product North Star and
+Autonomous Research Boundary Planning** as the next product-decision review. B0
+is now approved and formalized by the current planning authority above, without
+choosing an identity provider, Steam search method, endpoint, crawler, runtime
+extraction, persistence model, or schema change. The transition from historical
+A1 recommendation to current B0 planning does not alter A1's result or runtime.
 
 #### Material delivery and first-push status
 
@@ -118,7 +152,8 @@ remain current. The feature branch remains local-only and absent from the remote
 the fixed `v0.8-evidence-to-decision` tag still resolves to annotated-tag object
 `a31416ecc23af36a00400ca8157bc08d4630fc52` and peeled commit
 `e9479b22df34756aa5e90702290fbe61b3efd5bb`. No pull request, tag, or GitHub
-Release action occurred, and Phase 6B-B0 remains unapproved and unstarted.
+Release action occurred. At that closure point, Phase 6B-B0 was unapproved and
+unstarted; the current B0 planning authority is recorded above.
 
 ### Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP implementation status
 
@@ -2972,6 +3007,8 @@ Current public/runtime documentation:
 Planning indexes and deep dives remain planning authority for their subjects,
 not runtime approval:
 
+- [docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md):
+  canonical Phase 6B-B0 product north-star and autonomous-research boundary;
 - [docs/structured_review_decision_workflow_planning.md](docs/structured_review_decision_workflow_planning.md);
 - [docs/source_intake_planning_index.md](docs/source_intake_planning_index.md);
 - [docs/source_candidate_lifecycle_evidence_review_planning.md](docs/source_candidate_lifecycle_evidence_review_planning.md);
@@ -3007,9 +3044,12 @@ bounded public Steam News pilot. Phase 6A-A1 implements and closes only that
 experimental vertical slice as the sole eleventh operation with volatile
 non-evidence Source Candidates and metadata-only draft creation. Schema,
 provider, analyzers, accepted evidence, reports/exports, C1, Project Records, D1,
-privacy, and retention remain unchanged. A2, Reviews ingestion, crawlers,
-SteamKit, persistence expansion, additional endpoints, tags, and Releases remain
-unapproved; the next step is a product checkpoint.
+privacy, and retention remain unchanged. B0 now formalizes the game-name-first,
+guided-autonomy direction and selects identity-only as the future first-runtime
+candidate without approving it. A2, Reviews ingestion, crawlers, SteamKit,
+persistence expansion, additional endpoints, tags, and Releases remain
+unapproved. The next required decision is a separately approved bounded
+identity-source feasibility review before any identity runtime is considered.
 
 ### Phase 5D-D1.3 — Decision Continuity Rejected-Save Atomicity and Optional-Context Read-Back Hardening pushed status
 

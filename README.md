@@ -87,12 +87,19 @@ strength remained inconsistent.
 
 The current Steam News implementation is retained as-is as one optional bounded
 official-source adapter. Expansion is held pending human validation, which has
-not occurred and is not a blocker for broader game-name-first north-star
-planning. Manual Intake remains the fallback, correction, private-input, and
-analyst-override path rather than the final primary happy path. Phase 6B-B0 —
-Game-Name-First Product North Star and Autonomous Research Boundary Planning is
-the recommended next review but remains unapproved, unstarted, and planning-
-required. A2, Steam Reviews, Store HTML, crawlers, SteamKit, SteamDB, pagination,
+not occurred. Manual Intake remains the fallback, correction, private-input, and
+analyst-override path rather than the final primary happy path.
+
+[Phase 6B-B0](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md)
+now formalizes the future game-name-first product direction: confirmed canonical
+identity, a bounded research plan, reviewable structured fact proposals, explicit
+acceptance into the existing evidence path, and citation-valid output under
+guided autonomy. This is planning authority, not shipped autonomous-research
+runtime. The product still has no game-name resolver, identity source, research-
+plan operation, source orchestration, or proposal extractor. The selected future
+first-runtime candidate is identity-only and remains unimplemented; a separately
+approved bounded identity-source feasibility review is mandatory before runtime
+approval. A2, Steam Reviews, Store HTML, crawlers, SteamKit, SteamDB, pagination,
 additional endpoints, automatic extraction, source persistence, and every other
 source expansion remain unapproved.
 
@@ -756,7 +763,9 @@ The current product does not include:
 - [Current architecture](docs/architecture.md) and [interview positioning](docs/project-positioning.md)
 - [Milestone history](docs/history/milestone_history.md)
 - [Backend/API boundary planning](docs/backend_api_boundary_planning.md) and [Backend API / React contract boundary planning](docs/backend_api_react_contract_boundary_planning.md)
-- [Source-intake planning index](docs/source_intake_planning_index.md) and [persistence/productization checkpoint](docs/post_c3_persistence_productization_decision.md)
+- [Game-name-first product north-star and autonomous-research boundary planning](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md)
+- [Source-intake planning index](docs/source_intake_planning_index.md) and
+  [persistence/productization checkpoint](docs/post_c3_persistence_productization_decision.md)
 
 Roadmap work remains capability-focused and separately approved: more usable
 local workflows, clearer import and review UX, and bounded continuity features

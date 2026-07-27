@@ -104,13 +104,20 @@ and no human-user evidence exists. Source relevance and provenance strength were
 inconsistent, so the adapter is retained as-is for auxiliary provenance help and
 Steam News expansion is held pending human validation.
 
-The primary direction is game name to confirmed canonical identity, bounded
-automated source acquisition, reviewable structured fact proposals, accepted
-evidence, analysis, and decision-ready output. A1 is one optional bounded
-adapter inside that game-name-first direction. Manual Intake remains fallback,
-correction, private-input, and analyst override rather than the final primary
-happy path. Human validation is required before Steam News expansion but does not
-block broader north-star planning. Additional connectors, candidate-URL
+**Game-name-first guided autonomy over AppID-first or black-box research.** Phase
+6B-B0 formalizes the future direction from game name to confirmed canonical
+identity, bounded acquisition, reviewable structured fact proposals, explicitly
+accepted evidence, existing analysis, and decision-ready output. Name-only
+resolution would never silently confirm a game, and each autonomous action would
+stop at the next mandatory review point rather than crawl the web into an opaque
+report.
+
+A1 remains one optional bounded adapter inside that direction. Manual Intake
+remains fallback, correction, private-input, and analyst override. The selected
+first-runtime candidate is identity-only, not an autonomous-research runtime,
+and it remains unimplemented pending a separately approved identity-source
+feasibility review. B0 selects no provider or method. Human validation is still
+required before Steam News expansion. Additional connectors, candidate-URL
 following, Reviews, Store HTML, crawlers, SteamKit, SteamDB, pagination,
 automatic extraction, freshness, scoring, and persistence remain unapproved.
 

@@ -753,10 +753,87 @@ All automated verification remains offline. Coverage is organized by contract:
 Live provider calls, live source calls, and production services are excluded
 from tests.
 
+## Future conceptual research architecture — planning only, not implemented
+
+Phase 6B-B0 selects a future game-name-first, guided-autonomy direction. The
+nodes in this section are conceptual planning boundaries only. They are not part
+of the current runtime flow above, do not expose current endpoints, and do not
+change the exactly eleven-operation FastAPI surface.
+
+```mermaid
+flowchart TD
+    NAME["Game name + bounded research objective"]
+    RESOLVER["Future bounded identity resolver"]
+    CANDIDATES["At most five identity candidates + visible provenance"]
+    CONFIRM["Mandatory canonical identity confirmation"]
+    PLAN["Future bounded research-plan preview"]
+    PLANCONFIRM["Material plan confirmation"]
+    ORCH["Future shared research orchestration service"]
+    ADAPTERS["Separately approved allowlisted source adapters"]
+    SOURCES["Volatile non-evidence Source Candidates"]
+    EXTRACTOR["Future typed proposal extractor"]
+    PROPOSALS["Reviewable Structured Fact Proposals"]
+    REVIEW["Explicit accept / edit / reject / defer"]
+    ACCEPT["Future evidence-acceptance service"]
+    CURRENT["Existing ingestion → normalization → cmp-* / fb-* evidence"]
+    ANALYSIS["Existing analysis + citation validation + schema 3c.3 output"]
+    INSUFFICIENT["Explicit insufficient-evidence result"]
+
+    NAME --> RESOLVER
+    RESOLVER --> CANDIDATES
+    CANDIDATES --> CONFIRM
+    CONFIRM --> PLAN
+    PLAN --> PLANCONFIRM
+    PLANCONFIRM --> ORCH
+    ORCH --> ADAPTERS
+    ADAPTERS --> SOURCES
+    SOURCES --> EXTRACTOR
+    EXTRACTOR --> PROPOSALS
+    PROPOSALS --> REVIEW
+    REVIEW -->|"accepted and semantically mappable"| ACCEPT
+    ACCEPT --> CURRENT
+    CURRENT --> ANALYSIS
+    REVIEW -->|"insufficient accepted material"| INSUFFICIENT
+```
+
+Conceptual ownership remains thin at delivery edges:
+
+- React would collect name/question/hints and display candidates, plans, source
+  coverage, and proposals; it would never create accepted evidence.
+- A FastAPI route would map strict transport, safe envelopes, request scope, and
+  cancellation; it would not own orchestration logic.
+- A shared Python research-orchestration service would coordinate identity,
+  plans, adapters, proposals, budgets, cancellation, and fail-closed identity
+  revision invalidation.
+- An identity resolver would normalize bounded candidates and visible match
+  reasons without silently confirming a game.
+- Source adapters would own source-specific allowlists, transport bounds,
+  provenance, and safe projection without accepting evidence.
+- A proposal extractor would create typed review material, never evidence.
+- An evidence-acceptance service would validate explicit acceptance and map only
+  semantically compatible material to current competitor/feedback input models.
+- Existing ingestion, normalization, analysis, citation validation, Markdown,
+  and JSON schema `3c.3` would remain the sole evidence-to-output path.
+
+The selected first-runtime candidate is identity-only, conceptually the
+`POST /api/game-identities/resolve` operation family. It remains unapproved and
+unimplemented. If separately approved and shipped later, that operation would
+increase the current count only at shipment; B0 itself adds none and the current
+surface remains exactly eleven operations. A bounded, read-only identity-source
+feasibility review is mandatory before any such runtime approval and selects no
+provider here.
+
+The future direction preserves process-memory-first identity candidates, plans,
+Source Candidates, and proposals. It adds no C1 or Project Records content, no
+raw-source or full-report retention, no background jobs, no cache/index, and no
+new provider scope. Any LLM proposal extraction would require a separate provider
+contract and is not covered by current OpenAI competitor-summary authority.
+
 ## Future boundaries and history
 
-The following remain outside the current architecture: live scraping, source
-connectors or URL fetching beyond A1's single fixed public Steam News method,
+After B0 formalization, the following remain outside the current architecture:
+live scraping and source connectors or URL fetching beyond A1's single fixed
+public Steam News method,
 crawlers, candidate-URL following/validation, freshness, source scoring,
 candidate registries, runtime review queues, packet import, arbitrary React
 project editing, saved-file recovery, automatic saved-record rerun, CLI
@@ -769,6 +846,7 @@ accepted-evidence expansion, report/JSON changes, and schema changes.
 
 Future work must arrive through separately approved bounded slices and keep
 delivery layers thin over shared services. Planning references include the
+[Phase 6B-B0 north-star and research boundary](game_name_first_product_north_star_autonomous_research_boundary_planning.md),
 [backend/API boundary](backend_api_boundary_planning.md),
 [Backend API / React contract boundary](backend_api_react_contract_boundary_planning.md),
 [source-intake index](source_intake_planning_index.md), and

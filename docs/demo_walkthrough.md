@@ -66,6 +66,14 @@ strength remained inconsistent, so the demo presents A1 only as an auxiliary
 provenance beat; the implementation is retained as-is and expansion is held
 pending human validation.
 
+Phase 6B-B0 now selects a game-name-first, guided-autonomy future direction, with
+an identity-only first-runtime candidate behind a mandatory bounded identity-
+source feasibility review. This is planning authority, not an additional demo
+beat: the current product does not resolve a game name, prepare a research plan,
+or extract structured fact proposals. Keep the seven-beat demo below grounded in
+the current runtime and present Manual Intake as the durable fallback/override,
+not as a hidden autonomous workflow.
+
 ## 5-8 minute core path
 
 Use this seven-beat path. The target timings total 7 minutes 15 seconds and leave
@@ -484,8 +492,11 @@ Do not present the project as a general live research agent, crawler, broad
 Steam integration, general-purpose source connector, production backend/API
 platform, deployed multi-user product, source scoring system, input-quality or
 readiness-scoring system, market-sizing model, GTM generator, localization
-advisor, or representative research study. A1 is only one fixed official Steam
-News provenance-assistance method with volatile non-evidence candidates.
+advisor, or representative research study. A1 remains one fixed official Steam
+News provenance-assistance method with volatile non-evidence candidates. B0 only
+selects a future direction: it adds no identity resolver, source acquisition,
+research-plan, proposal, evidence, analysis, or report runtime. The next gate is
+a separately approved identity-source feasibility review.
 
 Do not imply a durable candidate registry, multiple or named drafts, autosave,
 arbitrary React project editing, saved-file recovery, automatic rerun, general
@@ -510,4 +521,5 @@ not contain Phase 4C, the local-only FastAPI delivery wrapper, React, or C10B.
 - [Canonical sample report](sample_report.md)
 - [Interview positioning](project-positioning.md)
 - [Milestone history](history/milestone_history.md)
+- [Phase 6B-B0 game-name-first north-star planning](game_name_first_product_north_star_autonomous_research_boundary_planning.md)
 - [Backend/API boundary planning](backend_api_boundary_planning.md)
