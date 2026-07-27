@@ -97,6 +97,29 @@ an identity provider, Steam search method, endpoint, crawler, extraction or
 orchestration architecture, persistence model, or schema change, and it does not
 implement that review.
 
+#### Material delivery and first-push status
+
+The non-merge material commit is
+`45cb9a70b925383acea7310cb2e50f4ab8e976d8` (`docs: record Phase 6A-A1
+product checkpoint result`), with sole parent
+`dac9e9232e1eaa8c15e0549bfc4cfaa09533fd25` and tree
+`8eee07b28ffa2eab68609a90ddc87707ebee3304`. Its exact approved scope is seven
+Markdown files, 198 insertions, and 37 deletions. Markdown structure, encoding,
+links, tables, authority wording, boundaries, privacy paths, staged scope, and
+`git diff --check` passed; runtime gates were omitted—not passed—because this is
+a pure Markdown closure. The commit was fast-forward merged into the primary
+local `main` and first-pushed as `dac9e923..45cb9a7`; local Git, direct-remote,
+and GitHub commit, compare, and file read-back aligned to that material.
+
+No runtime, API operation, schema, provider, analyzer, accepted-evidence,
+persistence, privacy, retention, dependency, configuration, data, or asset
+surface changed. Exactly eleven method/path operations and public schema `3c.3`
+remain current. The feature branch remains local-only and absent from the remote;
+the fixed `v0.8-evidence-to-decision` tag still resolves to annotated-tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52` and peeled commit
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. No pull request, tag, or GitHub
+Release action occurred, and Phase 6B-B0 remains unapproved and unstarted.
+
 ### Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP implementation status
 
 Phase 6A-A1 is the approved bounded `vertical runtime / experimental source
