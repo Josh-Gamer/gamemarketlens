@@ -95,9 +95,40 @@ that B2 selected as its external next step. B0's north star and confirmation
 invariant remain unchanged, and B2 remains **Outcome 2 — Hold Steam HTML Runtime
 Experiment**. No Steam HTML runtime is approved.
 
-The material implementation SHA is pending until the first push and will be
-recorded by the compact pushed-status correction rather than recursively written
-into its own commit.
+#### Phase 6B-B4 material delivery and first-push status
+
+Material commit `61dd0fc62f3c55f9be93e47caa83fb5092fc9e24`
+(`docs: formalize IGDB identity resolver runtime approval`) has sole parent
+`a79db6e93d579732fd06e7f7d673bd668d7b985e`, tree
+`e87cb68706ff7cb45b106389f236e5cdb90fd919`, and exact seven-Markdown-file /
+1,226-insertion / 50-deletion scope. It is a non-merge, docs-only /
+planning-authority / runtime-approval formalization commit.
+
+Current official IGDB/Twitch documentation was reviewed on 2026-07-27. No token,
+validate, revoke, or IGDB data endpoint was called; no application, credential,
+token, live provider response, or private correspondence was created or retained.
+Complete-diff, Markdown heading/fence/table/relative-link, UTF-8/BOM/EOL/trailing-
+whitespace, file-mode, secret/private-path, terminology, API/schema/provider/
+evidence, stale-authority, approved-scope, staged-tree, cached-diff, and
+`git diff --check` verification passed. Runtime, frontend, browser, and provider
+request gates were omitted—not passed because this was pure Markdown authority
+formalization.
+
+The material commit was fast-forward merged into clean local `main` and first-
+pushed as `a79db6e..61dd0fc`. Local `main`, `origin/main`, direct-remote, GitHub
+commit/compare, and canonical-file read-back aligned. The feature branch remains
+local-only and absent from the remote. The fixed `v0.8-evidence-to-decision`
+annotated-tag object `a31416ecc23af36a00400ca8157bc08d4630fc52` and peeled
+commit `e9479b22df34756aa5e90702290fbe61b3efd5bb` remain unchanged; no pull
+request, tag, or Release action occurred.
+
+This delivery formalizes Outcome 1 at moderate-high confidence but implements no
+runtime. The surface remains exactly eleven operations; schema `3c.3`, mock/
+OpenAI boundary, deterministic analyzers, normalized `cmp-*` / `fb-*` accepted
+evidence, A1, persistence, privacy, retention, C1, Project Records, D1, report/
+export, tags, and Release remain unchanged. The compact correction changes only
+this Handoff and milestone history; its own final SHA is resolved after the
+second push rather than recursively written here.
 
 Exact next action:
 
