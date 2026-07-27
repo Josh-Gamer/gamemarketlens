@@ -492,11 +492,33 @@ Do not present the project as a general live research agent, crawler, broad
 Steam integration, general-purpose source connector, production backend/API
 platform, deployed multi-user product, source scoring system, input-quality or
 readiness-scoring system, market-sizing model, GTM generator, localization
-advisor, or representative research study. A1 remains one fixed official Steam
-News provenance-assistance method with volatile non-evidence candidates. B0 only
-selects a future direction: it adds no identity resolver, source acquisition,
-research-plan, proposal, evidence, analysis, or report runtime. The next gate is
-a separately approved identity-source feasibility review.
+advisor, or representative research study. A1 remains the sole implemented
+external source request: one fixed official Steam News provenance-assistance
+method with volatile non-evidence candidates.
+
+B0 originally made the bounded identity-source review a mandatory stop gate.
+Phase 6B-B4 has completed and formalized that review as **Outcome 1 — Approve a
+Bounded Future Implementation Slice** at moderate-high confidence, while Phase
+6B-B3 remains a web-only, read-only external decision input and not a repository
+milestone. B4 approved only one separately approved future IGDB identity-only
+resolver slice in principle; it did not ship that capability. The current demo
+still has no game-name identity lookup, IGDB endpoint, credential flow, candidate
+cards, or identity-confirmation runtime. The future concept remains `Manual
+Intake Game identity` → `POST /api/game-identities/resolve` → a provider-neutral
+shared identity resolver → one explicit IGDB adapter, and implementation still
+requires separate explicit approval.
+
+Do not claim IGDB identity resolution is implemented. Do not claim the API has
+twelve operations; it remains exactly eleven. Do not claim Twitch credentials or
+tokens exist, or that B4 made live IGDB/Twitch requests or validated live
+candidate quality. Do not claim identity is persisted or that identity candidates
+or confirmed identity are evidence. Phase 6B-B2 remains **Outcome 2 — Hold Steam
+HTML Runtime Experiment**. Manual AppID, manual IGDB ID, explicit manual
+selection, and Manual Intake remain fallbacks. Schema `3c.3`, mock default,
+OpenAI competitor-summary-only scope, provider-independent deterministic
+analyzers, normalized current-run `cmp-*` / `fb-*` accepted evidence, and the
+absence of a catalogue, index, cache, background job, generic connector
+framework, or multi-provider aggregation remain unchanged.
 
 Do not imply a durable candidate registry, multiple or named drafts, autosave,
 arbitrary React project editing, saved-file recovery, automatic rerun, general

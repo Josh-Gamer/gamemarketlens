@@ -110,16 +110,35 @@ identity, bounded acquisition, reviewable structured fact proposals, explicitly
 accepted evidence, existing analysis, and decision-ready output. Name-only
 resolution would never silently confirm a game, and each autonomous action would
 stop at the next mandatory review point rather than crawl the web into an opaque
-report.
+report. B0 originally made the bounded identity-source review a mandatory stop
+gate and selected no provider or method.
 
-A1 remains one optional bounded adapter inside that direction. Manual Intake
-remains fallback, correction, private-input, and analyst override. The selected
-first-runtime candidate is identity-only, not an autonomous-research runtime,
-and it remains unimplemented pending a separately approved identity-source
-feasibility review. B0 selects no provider or method. Human validation is still
-required before Steam News expansion. Additional connectors, candidate-URL
-following, Reviews, Store HTML, crawlers, SteamKit, SteamDB, pagination,
-automatic extraction, freshness, scoring, and persistence remain unapproved.
+Phase 6B-B4 later completed and formalized that runtime-approval review as
+**Outcome 1 — Approve a Bounded Future Implementation Slice** at moderate-high
+confidence. It records bounded product judgment for authentication, backend-only
+secret ownership, attribution, revoke-before-publish, and fail-closed behavior.
+That approval is future eligibility, not a shipped capability: the current
+product has no game-name IGDB search, IGDB endpoint, credential or token flow,
+live IGDB/Twitch verification, candidate-selection runtime, or identity
+persistence, and the API remains exactly eleven operations. The approved future
+concept is `Manual Intake Game identity` → `POST /api/game-identities/resolve` →
+a provider-neutral shared identity resolver → one explicit IGDB adapter. It is
+unimplemented and still needs separate explicit implementation approval.
+
+A1 remains the sole implemented external source request and one optional bounded
+adapter inside the direction. Manual AppID, manual IGDB ID, explicit manual
+selection, and Manual Intake remain fallback, correction, private-input, and
+analyst override. Phase 6B-B2 remains **Outcome 2 — Hold Steam HTML Runtime
+Experiment**. Phase 6B-B3 remains a web-only, read-only external decision input,
+not a repository milestone. Schema `3c.3`, mock default, OpenAI competitor-
+summary-only scope, provider-independent deterministic analyzers, and normalized
+current-run `cmp-*` / `fb-*` accepted evidence remain unchanged. Identity
+candidates and confirmed identity are not evidence. No catalogue, index, cache,
+background job, generic connector framework, or multi-provider aggregation is
+approved. Human validation is still required before Steam News expansion.
+Additional connectors, candidate-URL following, Reviews, Store HTML, crawlers,
+SteamKit, SteamDB, pagination, automatic extraction, freshness, scoring, and
+persistence remain unapproved.
 
 **Plain orchestration over a large agent stack.** The current pipeline is short
 and typed. LangChain, LangGraph, LlamaIndex, vector storage, and general RAG
