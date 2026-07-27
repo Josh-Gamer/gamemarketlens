@@ -36,11 +36,82 @@ Last pushed runtime implementation:
 `9046e4c515cca1b0cb7653c8335c1121b4b7baba` (Phase 6A-A1 — Bounded Official
 Steam News Candidate Intake MVP)
 
+### Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval Authority Formalization
+
+Phase 6B-B4 is the current approved `docs-only / planning-authority-only /
+runtime-approval-record-only / authentication-and-secret-lifecycle-contract-only /
+repository-authority-formalization-only` authority. Its canonical subject is
+[the B4 IGDB identity-only resolver runtime-approval contract](docs/igdb_identity_only_resolver_runtime_approval_planning.md),
+researched from current official IGDB and Twitch documentation on 2026-07-27.
+
+B4 formalizes **Outcome 1 — Approve a Bounded Future Implementation Slice** at
+**moderate-high** confidence. Approval is future implementation eligibility, not
+implementation. Runtime remains unchanged and unimplemented; the FastAPI surface
+still has exactly eleven operations. Only a later separately approved and
+shipped slice could add the sole future `POST /api/game-identities/resolve`
+operation and change the count from 11 to 12.
+
+The selected authentication contract is **Model D — Strict request-scoped
+acquire, validate, query, revoke**:
+
+```text
+explicit user action
+→ acquire one app access token
+→ immediately validate token
+→ execute exactly one IGDB games query
+→ successfully revoke token
+→ discard all token material
+→ atomically publish candidates
+```
+
+Immediate validation is the selected conservative contract, not a claim that
+Twitch explicitly requires immediate validation of every newly issued token.
+Official Twitch documentation does not expressly classify a token created, used,
+revoked, and discarded inside one request as or outside a maintained OAuth
+session; strict request scope is a mitigation, not Twitch support confirmation.
+
+Route B keeps product semantics provider-neutral while using one explicit IGDB
+adapter: Manual Intake owns a new conceptual `Game identity` section; FastAPI is
+a strict no-store transport boundary; shared Python owns normalization,
+deterministic reranking, one-query enforcement, cleanup-before-publish, and the
+process-memory uncertainty latch. React receives no credentials. The exact
+future environment names are `GMI_IGDB_CLIENT_ID` and
+`GMI_IGDB_CLIENT_SECRET`, both backend-only. The slice permits no identity
+persistence, raw-response retention, evidence, source acquisition, analysis,
+public schema, provider/analyzer, C1, Project Records, D1, report/export,
+catalogue/index/cache, generic framework, multi-provider, background, auth,
+deployment, or multi-user expansion.
+
+Phase 6B-B3 was a web-only, read-only review and external decision input. It had
+no repository file, branch/worktree, commit, merge, push, PR, tag, Release,
+runtime, credentials, token, or live request and is not a repository milestone.
+B4 records only a sanitized **user-provided transcription of a written IGDB
+response**. Original ticket metadata was not supplied for independent
+verification; no ticket number, dates, responder identity, or private
+correspondence is claimed or committed.
+
+B4 completes and formalizes the IGDB identity-source review that B0 required and
+that B2 selected as its external next step. B0's north star and confirmation
+invariant remain unchanged, and B2 remains **Outcome 2 — Hold Steam HTML Runtime
+Experiment**. No Steam HTML runtime is approved.
+
+The material implementation SHA is pending until the first push and will be
+recorded by the compact pushed-status correction rather than recursively written
+into its own commit.
+
+Exact next action:
+
+> Prepare a separately approved Codex implementation prompt for the exact bounded
+> IGDB identity-only resolver slice, without creating credentials or making live
+> IGDB/Twitch calls during automated verification.
+
+That action remains unexecuted.
+
 ### Phase 6B-B2 — Steam Store HTML Name-Lookup Experimental Spike Contract Planning
 
-Phase 6B-B2 is the current approved `docs-only / planning-only /
+Phase 6B-B2 remains the completed historical `docs-only / planning-only /
 experimental-contract-only / compliance-and-architecture-boundary-only`
-authority. Its canonical subject document is [the B2 experimental contract](docs/steam_store_html_name_lookup_experimental_spike_contract_planning.md).
+authority for the held Steam HTML route. Its canonical subject document is [the B2 experimental contract](docs/steam_store_html_name_lookup_experimental_spike_contract_planning.md).
 Official Steam/Valve documentation, terms, `robots.txt`, and privacy authority
 were researched on 2026-07-27 without a live Steam Store candidate/search,
 product-page, Reviews, community, or candidate identity API request and without
@@ -63,9 +134,10 @@ source request and sole eleventh operation, retained as-is with expansion held
 pending human validation. Provider, evidence, persistence, C1, Project Records,
 D1, privacy, retention, and the fixed v0.8 Release authority remain unchanged.
 
-The sole next action is to hold Steam Store HTML identity lookup and return to a
-separately approved IGDB identity-source contract planning slice, while retaining
-manual AppID and Manual Intake fallback. That action is not executed by B2.
+B2's then-next action was to hold Steam Store HTML identity lookup and return to
+a separately approved IGDB identity-source review while retaining manual AppID
+and Manual Intake fallback. That external review was later completed outside the
+repository and is first formalized by B4; B2's Outcome 2 remains unchanged.
 
 #### Phase 6B-B2 material delivery and first-push status
 
@@ -99,9 +171,10 @@ persistence, C1, Project Records, D1, privacy, retention, and fixed v0.8 authori
 remain unchanged. The feature branch remains local-only and absent from the
 remote. No pull request, tag, or Release was created or changed.
 
-Exact next action: Hold Steam Store HTML identity lookup and return to a
-separately approved IGDB identity-source contract planning slice, while retaining
-manual AppID and Manual Intake fallback. It remains unexecuted.
+Historical B2 next action: hold Steam Store HTML identity lookup and return to a
+separately approved IGDB identity-source review while retaining manual AppID and
+Manual Intake fallback. The review was later performed as the web-only B3 input
+and is first recorded by B4; no B2 runtime decision changed.
 
 ### Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research Boundary Planning
 
@@ -116,12 +189,13 @@ existing evidence and analysis path.
 
 The selected workflow is guided autonomy: identity confirmation, material plan
 confirmation, proposal review, evidence-path handoff, and final business
-interpretation remain mandatory human checkpoints. B0 selects **Game Name →
-Confirmed Canonical Game Identity MVP** as the future first-runtime candidate,
-but it remains unimplemented and has no runtime approval. A separately approved,
-bounded, read-only identity-source feasibility review is the mandatory stop gate
-before any implementation may be considered; B0 selects no identity provider,
-source method, endpoint, crawler, index, cache, or persistence architecture.
+interpretation remain mandatory human checkpoints. B0 selected **Game Name →
+Confirmed Canonical Game Identity MVP** as the future first-runtime candidate but
+did not itself approve runtime. Its separately approved bounded identity-source
+review was a mandatory stop gate; the later B3 external input and B4 formalization
+now close that review and approve future implementation eligibility. The
+resolver remains unimplemented, and B0 selected no identity provider, source
+method, endpoint, crawler, index, cache, or persistence architecture.
 
 Current runtime authority remains exactly eleven method/path operations, public
 schema `3c.3`, deterministic mock default, optional OpenAI limited to competitor-
@@ -133,9 +207,10 @@ private-input, and analyst override. B0 changes no runtime, API, source,
 evidence, provider, analyzer, C1, Project Records, D1, privacy, retention,
 dependency, configuration, data, or asset boundary.
 
-The sole next required action is a separately approved bounded identity-source
-feasibility review before any identity runtime approval. Do not begin that review
-or an implementation without separate authorization.
+B0's sole then-next required action was a separately approved bounded identity-
+source feasibility review before any runtime approval. The later web-only B3
+input and B4 repository formalization fulfill that review gate without changing
+B0's historical decision; implementation still requires separate authorization.
 
 #### Phase 6B-B0 material delivery and first-push status
 
@@ -166,8 +241,9 @@ persistence, C1, Project Records, D1, privacy, or retention boundary. The curren
 surface remains exactly eleven operations with schema `3c.3`, deterministic mock
 default, optional OpenAI competitor-summary only, deterministic analyzers, and
 normalized current-run `cmp-*` / `fb-*` accepted evidence. The identity-only
-future candidate remains unimplemented, and the feasibility stop gate remains
-mandatory.
+future candidate remains unimplemented. At B0 delivery the feasibility stop gate
+remained mandatory; the later B3 input and B4 formalization completed that gate
+without implementing runtime.
 
 ### Phase 6A-A1 — Product Checkpoint Result Closure and Authority Alignment
 
@@ -3103,9 +3179,12 @@ Current public/runtime documentation:
 - [docs/backend_api_react_contract_boundary_planning.md](docs/backend_api_react_contract_boundary_planning.md):
   React/backend boundary and C8-C11B evolution.
 
-Planning indexes and deep dives remain planning authority for their subjects,
-not runtime approval:
+Planning indexes and deep dives remain authority for their exact subjects, not
+claims that unimplemented runtime already exists:
 
+- [docs/igdb_identity_only_resolver_runtime_approval_planning.md](docs/igdb_identity_only_resolver_runtime_approval_planning.md):
+  canonical Phase 6B-B4 future runtime-approval authority; implementation remains
+  separately approved and unimplemented;
 - [docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md):
   canonical Phase 6B-B0 product north-star and autonomous-research boundary;
 - [docs/structured_review_decision_workflow_planning.md](docs/structured_review_decision_workflow_planning.md);
@@ -3143,12 +3222,17 @@ bounded public Steam News pilot. Phase 6A-A1 implements and closes only that
 experimental vertical slice as the sole eleventh operation with volatile
 non-evidence Source Candidates and metadata-only draft creation. Schema,
 provider, analyzers, accepted evidence, reports/exports, C1, Project Records, D1,
-privacy, and retention remain unchanged. B0 now formalizes the game-name-first,
-guided-autonomy direction and selects identity-only as the future first-runtime
-candidate without approving it. A2, Reviews ingestion, crawlers, SteamKit,
-persistence expansion, additional endpoints, tags, and Releases remain
-unapproved. The next required decision is a separately approved bounded
-identity-source feasibility review before any identity runtime is considered.
+privacy, and retention remain unchanged. B0 formalized the game-name-first,
+guided-autonomy direction and selected identity-only as the future first-runtime
+candidate. B4 now records Outcome 1 at moderate-high confidence and makes the
+exact bounded IGDB identity-only resolver eligible for a separately approved
+future implementation, while keeping runtime at eleven operations. B3 remains a
+web-only external input, not a milestone. A2, Reviews ingestion, crawlers,
+SteamKit, persistence expansion, any additional operation beyond the sole future
+identity operation, tags, and Releases remain unapproved. The exact next action
+is to prepare a separately approved Codex implementation prompt for that bounded
+slice without creating credentials or making live IGDB/Twitch calls during
+automated verification; that action is not executed here.
 
 ### Phase 5D-D1.3 — Decision Continuity Rejected-Save Atomicity and Optional-Context Read-Back Hardening pushed status
 

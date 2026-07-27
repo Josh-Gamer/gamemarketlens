@@ -757,5 +757,33 @@ spike may begin from this document.
 > identity-source contract planning slice, while retaining manual AppID and
 > Manual Intake fallback.
 
-This is the sole next action. It has not been executed, and B2 does not provide
-or authorize a runtime implementation prompt.
+This was B2's sole then-next action. B2 did not execute it and did not provide or
+authorize a runtime implementation prompt.
+
+## 35. Later Phase 6B-B4 relationship
+
+The IGDB identity-source review selected by B2 was later performed as the
+web-only, read-only B3 external decision input and is first recorded in
+[Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval](igdb_identity_only_resolver_runtime_approval_planning.md).
+B3 is not repository authority and has no file, commit, milestone row, runtime,
+credential, token, or live request of its own.
+
+B4 formalizes **Outcome 1 — Approve a Bounded Future Implementation Slice** at
+**moderate-high** confidence for one provider-neutral identity resolver operation
+with one explicit IGDB adapter and strict request-scoped Model D token cleanup.
+That decision does not alter B2's **Outcome 2 — Hold Steam HTML Runtime
+Experiment**, approve Steam HTML runtime, or make IGDB runtime current.
+
+Manual AppID and Manual Intake remain explicit fallback/control paths. The
+current runtime remains exactly eleven operations; no Steam HTML lookup, IGDB
+adapter, credential, token, identity persistence, evidence, source acquisition,
+analysis, schema/provider/analyzer change, generic framework, catalogue, index,
+cache, or background job exists.
+
+Exact next action after B4 formalization:
+
+> Prepare a separately approved Codex implementation prompt for the exact bounded
+> IGDB identity-only resolver slice, without creating credentials or making live
+> IGDB/Twitch calls during automated verification.
+
+That action is not executed by B4.

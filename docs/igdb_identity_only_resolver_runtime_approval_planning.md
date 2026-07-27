@@ -1,0 +1,998 @@
+# Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval
+
+## 1. Purpose and authority
+
+Phase 6B-B4 is the repository's canonical `docs-only / planning-authority-only /
+runtime-approval-record-only / authentication-and-secret-lifecycle-contract-only /
+repository-authority-formalization-only` record for one bounded future IGDB
+identity-only resolver slice.
+
+**Outcome: Outcome 1 — Approve a Bounded Future Implementation Slice.**
+
+**Confidence: moderate-high.**
+
+This outcome grants eligibility to prepare and separately approve a future
+implementation slice. It does not implement the resolver, create credentials,
+obtain a token, call IGDB or Twitch, add an API operation, or authorize any
+adjacent source, evidence, analysis, persistence, schema, provider, deployment,
+or commercial capability. Repository formalization is a hard prerequisite to an
+implementation prompt. Even after this document is pushed, implementation still
+requires separate explicit approval.
+
+Phase 6B-B4 is the first repository authority that records the Phase 6B-B3
+external decision input and the resulting runtime-approval decision. B3 is not a
+repository milestone.
+
+## 2. Research date and official sources
+
+Research date: **2026-07-27**.
+
+The read-only review used only current official IGDB and Twitch documentation:
+
+- [IGDB API documentation](https://api-docs.igdb.com/), including Getting
+  Started, Authentication, Requests, Rate Limits, examples, the `games`
+  endpoint, fields, filters, search, pagination, current Game Type and Game
+  Status tables, parent/version relations, deprecated fields, Partnership, and
+  FAQ;
+- [Twitch Authentication](https://dev.twitch.tv/docs/authentication/);
+- [Registering Your App](https://dev.twitch.tv/docs/authentication/register-app);
+- [Getting OAuth Access Tokens](https://dev.twitch.tv/docs/authentication/getting-tokens-oauth),
+  including the Client Credentials Grant Flow and app-token response fields;
+- [Validating Tokens](https://dev.twitch.tv/docs/authentication/validate-tokens);
+- [Revoking Access Tokens](https://dev.twitch.tv/docs/authentication/revoke-tokens);
+- [Twitch Developer Services Agreement](https://legal.twitch.com/en/legal/developer-agreement/),
+  including the current Schedule applicable to Twitch APIs, security, rate
+  limits, suspension, revocation, storage, termination, and Research wording.
+
+The review confirmed the documented server-to-server Client Credentials flow,
+app access tokens, token validation and revocation, secret-protection rules,
+IGDB application credentials, POST-based `games` queries, explicit field
+selection, exact-ID filters, name search, current rate limits, backend proxy
+posture, active-token limit, attribution/storage FAQ, current relation fields,
+and the deprecation of `games.category` in favor of `game_type` and
+`games.status` in favor of `game_status`.
+
+No request was made to `id.twitch.tv/oauth2/token`,
+`id.twitch.tv/oauth2/validate`, `id.twitch.tv/oauth2/revoke`, or
+`api.igdb.com/v4/games`. No application was registered, no OAuth flow was
+performed, and no live credential, token, or IGDB response was created or used.
+
+## 3. Repository baseline
+
+B4 started from GitHub pushed `main` at
+`a79db6e93d579732fd06e7f7d673bd668d7b985e` (`docs: record Phase 6B-B2 push
+status`). That non-merge commit has sole parent
+`1c3b9d579c9c202593311c7878471c273c05c59d` and changes only
+`PROJECT_HANDOFF.md` plus `docs/history/milestone_history.md` to record B2 push
+status.
+
+The B2 material commit is
+`1c3b9d579c9c202593311c7878471c273c05c59d`, with tree
+`cde9e97f8f5e879db2bc091030e51d29451f267c`. The B0 material commit is
+`7b575e12bfdac4e8d11a0f96d6b000931c6d08a9`, with tree
+`477aa57b6fc4a00bc05a1f85aea9f75ae1dd2232`. Both are ancestors of the starting
+`main`.
+
+The fixed Release authority remains annotated tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52`, peeled to
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`.
+
+Current stable runtime facts remain unchanged by B4:
+
+- exactly eleven FastAPI method/path operations;
+- public Markdown/JSON schema `3c.3`;
+- deterministic mock provider by default;
+- optional OpenAI limited to competitor-summary generation;
+- deterministic analyzers independent of provider choice;
+- accepted evidence limited to normalized current-run `cmp-*` / `fb-*`;
+- A1 Steam News as the sole implemented external source request and sole
+  eleventh operation;
+- B2's **Outcome 2 — Hold Steam HTML Runtime Experiment** remains unchanged;
+- no B3 repository file, commit, milestone row, branch, runtime, credential,
+  token, or live request existed at baseline; and
+- no IGDB adapter, identity operation, Twitch credential setting, token
+  lifecycle, or identity persistence existed at baseline.
+
+B4 itself keeps the current count at eleven. Only a later separately approved
+and shipped implementation could add one operation and change that count from
+11 to 12.
+
+## 4. Phase 6B-B3 web-only status
+
+**Phase 6B-B3 was a web-only, read-only review and external decision input.**
+
+B3 had no repository file, branch/worktree, commit, merge, push, pull request,
+tag, Release, runtime, credentials, token, or live IGDB/Twitch request. It must
+not be described as implemented, committed, merged, pushed, or as a repository
+milestone. It has no separate milestone-history row and no implementation SHA.
+Its decision input is recorded only as a clearly labeled section of this B4
+canonical authority.
+
+## 5. IGDB clarification status and limitations
+
+The external input is a **user-provided transcription of a written IGDB
+response**. No original ticket/email file, screenshot, complete headers, ticket
+number, reply date, responder identity, or complete correspondence was supplied.
+The repository therefore records only the sanitized summary below. It does not
+claim independent verification of the responder, ticket, date, wording,
+context, or support-authority level.
+
+**Original ticket metadata was not supplied for independent verification.**
+
+The summarized scope is exact and narrow:
+
+```text
+local
+single-user
+non-commercial
+portfolio / educational
+identity-only lookup
+public but non-monetized demo
+credentials excluded from open-source code
+```
+
+Repository-external evidence should retain the original ticket/email, submission
+and reply dates, ticket number, responder identity, complete submitted project
+description, and full correspondence context. None is invented or copied into
+this repository.
+
+## 6. Current-use classification
+
+Within the exact scope above, the sanitized transcription says:
+
+- the current local, single-user, non-commercial portfolio/educational use may
+  use IGDB;
+- no commercial partnership or Research approval is required for that exact
+  use, and the Twitch Agreement Schedule 1 Research provision does not apply to
+  that exact use;
+- a public but non-monetized portfolio demo may use the integration;
+- publishing credential-free open-source integration code does not change that
+  classification; and
+- no additional IGDB written approval is required before the first live local
+  request.
+
+These statements are a scoped record of the user-provided transcription, not an
+independent legal conclusion or permission for commercial SaaS.
+
+The current conclusion is invalidated before any of the following begins:
+
+```text
+paid hosted SaaS
+commercial deployment
+monetization
+multi-user hosted product
+production service offered to others
+materially broader research/data use
+```
+
+The commercial partnership trigger is **before commercial deployment or
+monetization begins**.
+
+### Attribution
+
+The first future slice must show, on every candidate or identity-selection
+surface:
+
+```text
+Source: IGDB
++ link to the information source
+```
+
+It must also retain one static About/Settings attribution. Per the sanitized
+transcription, per-field attribution is unnecessary, the IGDB logo is optional,
+and confirmed identity need not repeat attribution permanently after leaving the
+selection surface. Current public Markdown/JSON contains no identity. Any future
+export containing an IGDB ID or title requires a new review and at least a source
+link.
+
+### Storage and termination
+
+The sanitized transcription says request-local processing and storage of a
+projected or confirmed identity are allowed, IGDB ID plus title may be treated
+as a user-selected source reference, no mandatory TTL applies, and IGDB
+termination/revocation alone does not require deletion of existing metadata.
+B4 nevertheless prohibits identity persistence in the first slice, so it does
+not settle a durable-storage contract.
+
+**Future identity persistence requires a new review reconciling IGDB-specific
+written clarification with general Twitch termination wording.**
+
+## 7. Twitch authentication assessment
+
+Official Twitch documentation supports this narrow backend authentication shape:
+
+- a registered application provides a Client ID and Client Secret;
+- the Client Credentials Grant Flow is server-to-server and returns an app
+  access token with `access_token`, `expires_in`, and `token_type`;
+- access tokens, refresh tokens, and client secrets must be protected like
+  passwords;
+- Twitch documents `/validate` for checking token validity, associated client,
+  scopes, and expiry;
+- Twitch documents `/revoke` for both user and app access tokens; successful
+  revocation returns HTTP 200 with no body;
+- tokens may expire or be revoked, invalid tokens cause 401 responses, and
+  failure to meet applicable validation duties can lead to key revocation or
+  throttling; and
+- IGDB's FAQ currently says an application can have no more than 25 active
+  access tokens, with older tokens becoming inactive when the limit is exceeded.
+
+Twitch says apps that call Twitch APIs and maintain an OAuth session must
+validate at startup and hourly thereafter. B4 deliberately avoids retained OAuth
+state, token reuse, refresh tokens, startup validation, hourly jobs, and idle
+backend token ownership.
+
+Residual uncertainty remains:
+
+> Official Twitch documentation does not explicitly define whether a token
+> created, used, revoked, and discarded inside one request is a maintained OAuth
+> session. B4 treats strict request scope as a reasonable conservative
+> mitigation, not as Twitch support confirmation.
+
+Immediate validation of a newly issued app token is B4's conservative
+implementation contract. It must not be described as an explicit Twitch
+requirement to validate every newly issued token immediately.
+
+## 8. Token model comparison
+
+| Model | Lifecycle | Decision | Reason |
+| --- | --- | --- | --- |
+| A | Acquire once; reuse across actions; validate at startup/hourly. | Rejected. | Creates long-lived OAuth state, idle-backend and restart ownership, startup/hourly ambiguity, and background-work pressure. |
+| B | Acquire; query; discard the local reference. | Rejected. | Local discard is not upstream revocation and can accumulate active tokens toward the 25-token limit. |
+| C | Query; publish candidates; best-effort revoke. | Rejected. | Exposes unsafe partial success before cleanup and leaves ambiguous token state on revoke failure. |
+| D | Acquire; immediately validate; execute one query; successfully revoke; discard; atomically publish. | Selected. | Strict request scope, explicit cleanup-before-publish, no reuse, and no background validation minimize retained OAuth state and bound active-token risk. |
+
+## 9. Selected Model D
+
+The only approved future lifecycle is **Model D — Strict request-scoped
+acquire, validate, query, revoke**:
+
+```text
+explicit user action
+→ acquire one app access token
+→ immediately validate token
+→ execute exactly one IGDB games query
+→ successfully revoke token
+→ discard all token material
+→ atomically publish candidates
+```
+
+Required invariants:
+
+- one user action owns one bounded request scope;
+- at most one token is requested and it is never reused;
+- no refresh token is requested, accepted as workflow state, or stored;
+- validation must succeed before the IGDB query;
+- validation must report the configured Client ID, a valid app-token shape, and
+  positive remaining expiry; mismatch fails closed;
+- exactly one IGDB data query may occur;
+- candidate projection remains private until revocation is confirmed;
+- revocation success is a precondition to response publication;
+- token and credential material is never returned, logged, persisted, cached,
+  placed in an exception detail, or exposed to React; and
+- all token material is discarded after confirmed cleanup or a fail-closed
+  uncertainty response.
+
+## 10. Architecture decision
+
+B4 selects **Route B — Provider-neutral identity resolver operation with one
+explicit IGDB adapter**.
+
+```text
+React Manual Intake Game identity section
+→ POST /api/game-identities/resolve
+→ shared Python IdentityResolverService
+→ one explicit IgdbIdentityAdapter
+→ Twitch authentication transport
+→ IGDB games transport
+```
+
+This provider-neutral product path does not imply a generic provider framework.
+IGDB is the first approved adapter candidate, not a permanent or exclusive
+source.
+
+### React responsibilities
+
+React would collect a validated name or exact IGDB ID plus optional hints, issue
+one explicit Search IGDB action, show candidate ambiguity and attribution,
+require explicit local confirmation, and own volatile process-memory identity
+revision. React receives no credentials or tokens and creates no evidence.
+
+### FastAPI responsibilities
+
+FastAPI would perform strict body validation, reject query parameters, return the
+existing safe `data` / `warnings` / `errors` envelope with `Cache-Control:
+no-store`, and preserve cancellation and stale-response boundaries. It would not
+own ranking business logic and would expose no confirmation endpoint.
+
+### Shared Python service responsibilities
+
+`IdentityResolverService` would own normalization, Model D orchestration,
+one-query enforcement, candidate projection, deterministic reranking, result
+caps, cleanup-before-publish, and the process-memory authentication-uncertainty
+latch.
+
+### IGDB adapter responsibilities
+
+`IgdbIdentityAdapter` would own exact hosts and paths, fixed fields, strict
+request/response bounds, and provider-specific mapping. It would accept no
+arbitrary URL and provide no fallback.
+
+The future slice explicitly prohibits:
+
+```text
+adapter registry
+plugin discovery
+generic connector framework
+provider marketplace
+automatic fallback
+multi-provider aggregation
+cross-provider merge/dedup framework
+catalogue
+index
+cache
+background scheduler
+```
+
+Client-side IGDB access is rejected because it would expose token/credential
+material and conflicts with IGDB's documented no-browser-request posture.
+Manual IGDB ID, known Steam AppID, explicit manual selection, and Manual Intake
+remain explicit fallbacks.
+
+## 11. Endpoint, request, and response contract
+
+The exact future conceptual operation is:
+
+```text
+POST /api/game-identities/resolve
+```
+
+The provider-neutral path is intentional. The future slice would add exactly one
+operation, taking the count from 11 to 12 only when shipped. It adds no
+confirmation endpoint.
+
+### Strict request union
+
+The request is a strict discriminated union with no coercion and no unexpected
+fields.
+
+Name mode:
+
+```json
+{
+  "mode": "name",
+  "game_name": "Final Fantasy VII",
+  "platform": "PlayStation 5",
+  "region": "North America",
+  "language": "en-US",
+  "release_or_edition": "Remake"
+}
+```
+
+Constraints:
+
+| Field | Contract |
+| --- | --- |
+| `game_name` | Unicode NFC; trim; 1–120 Unicode scalars; at most 480 UTF-8 bytes. |
+| `platform` | Optional; 1–64 scalars. |
+| `region` | Optional; 2–32 scalars. |
+| `language` | Optional normalized tag-like value; 2–35 ASCII characters. |
+| `release_or_edition` | Optional; 1–120 scalars. |
+
+Every string rejects C0 controls, invalid Unicode/surrogates, non-string values,
+and values outside scalar/byte bounds. Invalid requests cause zero upstream
+calls.
+
+Exact-ID mode:
+
+```json
+{
+  "mode": "igdb_id",
+  "igdb_id": 1942
+}
+```
+
+`igdb_id` must be a positive JSON integer. String coercion is forbidden. Name
+and hint fields are forbidden in ID mode. ID failure does not fall back to a
+name query, and no second query is allowed. Hints affect local deterministic
+reranking only; they never cause an IGDB numeric-filter lookup or another query.
+
+### Safe response
+
+The response keeps the existing envelope:
+
+```text
+data
+warnings
+errors
+```
+
+Every response sets:
+
+```text
+Cache-Control: no-store
+```
+
+Projected `data` includes at least `operation`, `provider`, `request_mode`,
+`candidates`, and `attribution`. Candidate IDs have the form
+`idc-<12 lowercase hex>`. They are response-local, deterministic within one
+request revision, distinct from the IGDB ID and evidence IDs, never persistent,
+and invalidated by any query or hint revision.
+
+## 12. Secret and configuration contract
+
+The exact future environment names are:
+
+```text
+GMI_IGDB_CLIENT_ID
+GMI_IGDB_CLIENT_SECRET
+```
+
+Ownership is fixed:
+
+```text
+React:
+receives no Client ID, Client Secret, or token
+
+FastAPI/backend:
+sole credential and token owner
+
+repository:
+stores no real credentials
+
+tests:
+fake credentials only
+```
+
+Twitch documents Client IDs as public, but B4 conservatively keeps both the
+Client ID and Client Secret backend-only. Missing or blank credentials make the
+identity operation fail closed. There is no fallback to mock, OpenAI, another
+source, or a browser-supplied credential.
+
+A future `.env.example` change may add empty placeholders only when that
+implementation is separately approved; B4 does not modify it. The existing
+`GMI_PROVIDER`, OpenAI key/model, and analysis-provider configuration remain
+independent.
+
+Credentials and tokens must never enter a request, response, log, stack trace,
+health response, report, public JSON, analysis trace, C1 draft, Project Record,
+D1 sidecar, browser storage, URL/history entry, screenshot, fixture, or error
+detail.
+
+## 13. Transport, call, time, and byte bounds
+
+Only these official hosts are allowed:
+
+```text
+id.twitch.tv
+api.igdb.com
+```
+
+Only these conceptual calls are allowed:
+
+```text
+POST https://id.twitch.tv/oauth2/token
+GET  https://id.twitch.tv/oauth2/validate
+POST https://api.igdb.com/v4/games
+POST https://id.twitch.tv/oauth2/revoke
+```
+
+Call limits:
+
+```text
+authentication calls: maximum 1
+validation calls: maximum 1
+IGDB data calls: maximum 1
+revocation calls: maximum 1
+maximum upstream calls: 4
+```
+
+Timeouts:
+
+```text
+token acquisition: 4 seconds
+validation: 3 seconds
+IGDB query: 8 seconds
+revoke: 4 seconds
+overall operation: 20 seconds
+```
+
+Response caps:
+
+```text
+token response: 8 KiB
+validation response: 8 KiB
+IGDB response: 256 KiB
+projected public response: 192 KiB
+revoke response: 1 KiB
+```
+
+Result and concurrency bounds:
+
+```text
+name-mode working set: maximum 20
+final candidates: maximum 5
+active identity lookup: maximum 1 per backend process
+```
+
+Fixed disabled behavior:
+
+```text
+redirects: 0
+retries: 0
+pagination: 0
+second IGDB query: 0
+multi-query: 0
+background calls: 0
+images: 0
+webhooks: 0
+data dumps: 0
+cache: 0
+cookies: 0
+environment proxy trust: false
+raw response logging: 0
+token-body logging: 0
+query-body logging: 0
+```
+
+Name lookup uses one request:
+
+```text
+POST /v4/games
+
+search "<validated game_name>";
+fields <fixed allowlist>;
+limit 20;
+```
+
+Exact-ID lookup uses one request:
+
+```text
+POST /v4/games
+
+where id = <validated integer>;
+fields <same fixed allowlist>;
+limit 1;
+```
+
+## 14. Candidate projection
+
+The future public candidate allowlist is:
+
+```text
+candidate_id
+source
+source_game_id
+canonical_title
+alternative_titles
+localized_titles
+entity_class
+entity_status
+version_or_parent_context
+developer_names
+publisher_names
+platforms
+release_context
+external_ids
+identity_provenance
+match_reasons
+ambiguity_notes
+requires_confirmation
+```
+
+The one IGDB query may request only identity metadata from a fixed upstream
+allowlist such as:
+
+```text
+id
+name
+slug
+alternative_names.name
+game_localizations.name
+game_localizations.region.name
+game_type.type
+game_status.status
+version_parent.id
+version_parent.name
+version_title
+parent_game.id
+parent_game.name
+involved_companies.developer
+involved_companies.publisher
+involved_companies.company.name
+platforms.name
+first_release_date
+release_dates.date
+release_dates.human
+release_dates.platform.name
+release_dates.release_region.region
+release_dates.status.status
+external_games.uid
+external_games.name
+external_games.external_game_source.name
+```
+
+It must not request or project summaries, storyline, ratings, reviews,
+screenshots, artwork, videos, or popularity.
+
+All provider strings are untrusted plain text. The service applies NFC,
+scalar/byte caps, and unsafe-control rejection. It performs no HTML or Markdown
+interpretation and passes no arbitrary provider URL through to React.
+Attribution links are reconstructed from a validated allowlisted source
+reference or validated slug.
+
+## 15. Taxonomy
+
+The service maps only entity and release states explicitly supported by current
+provider-documented fields:
+
+```text
+main/base game
+DLC
+expansion
+standalone expansion
+bundle
+mod
+episode
+season
+remake
+remaster
+expanded game
+port
+fork
+pack
+update
+version/edition
+released
+alpha
+beta
+Early Access
+offline
+cancelled
+rumored
+delisted
+```
+
+It returns `unknown` for unclear sequel/prequel relations, demo, prologue,
+playtest, test server, dedicated server, tool, soundtrack, bonus content,
+missing game type, and suffix-only inference.
+
+B4 forbids LLM guessing, title-suffix guessing, treating franchise membership as
+sequel status, treating missing type as a base game, treating the first result
+as best, treating an exact title as confirmed, or treating one result as
+confirmed. The implementation must use current `game_type` and `game_status`
+tables and must not depend on deprecated `games.category` or `games.status`.
+
+## 16. Ordering and confirmation
+
+Name-mode candidates use this deterministic order:
+
+1. exact normalized canonical title;
+2. exact alternative/localized title;
+3. canonical prefix;
+4. alias/localized prefix;
+5. canonical substring;
+6. alias/localized substring;
+7. platform hint;
+8. region/language hint;
+9. release/edition hint;
+10. documented entity/release context; and
+11. stable numeric IGDB ID tie-break.
+
+No opaque confidence score is allowed. Every name-mode candidate has
+`requires_confirmation: true`. One result still requires explicit confirmation.
+
+## 17. React owner and lifecycle
+
+The first-runtime UI owner is **Manual Intake**. It adds a conceptual `Game
+identity` section at the top of Manual Intake content; it does not create a
+fifth React mode and does not insert identity resolution into the Custom
+Analysis title flow.
+
+The UX contract is:
+
+- one explicit `Search IGDB` action;
+- no typeahead, per-keystroke request, automatic retry, or credential UI;
+- duplicate click disabled and one active lookup;
+- visible Connecting, Validating, Searching, and Cleaning up states;
+- after publication, browse/sort/expand/confirm actions make zero network calls;
+- visible candidate attribution, keyboard/focus/status behavior, and
+  320/390/640 reflow; and
+- real Chrome 200% verification follows current `AGENTS.md` governance when the
+  implementation slice is tested.
+
+Lifecycle rules:
+
+- game name, request mode, or IGDB ID change clears candidates and confirmed
+  identity;
+- a hint change locally reranks, invalidates candidate IDs, and clears selection;
+- successful lookup atomically replaces candidates;
+- a failed, cancelled, or stale lookup publishes no new candidates;
+- same-revision previously valid candidates may remain visible; and
+- a stale response may never overwrite a newer revision.
+
+Confirmation is React process-memory-only:
+
+```text
+confirm candidate
+→ current identity revision N
+
+correct identity
+→ revision N+1
+→ clear identity-bound future state
+```
+
+The first slice has no downstream identity-bound runtime state. It retains only
+volatile display identity and revision and adds no backend confirmation endpoint.
+
+## 18. Revocation, cancellation, and uncertainty
+
+The only approved publication policy is:
+
+```text
+query succeeds
+→ revoke succeeds
+→ atomically publish candidates
+```
+
+Publish-before-revoke is forbidden.
+
+### Authentication-uncertainty latch
+
+If token issuance is indeterminate, revocation is not explicitly successful, a
+revoke times out, or transport failure prevents revocation confirmation, the
+service must:
+
+```text
+publish no new candidates
+make no automatic retry
+issue no second token
+disable further IGDB lookup in the current backend process
+return a safe operator-facing remediation message
+```
+
+The process-memory latch is a first-slice mitigation. Process restart must not be
+described as definitely eliminating an upstream active token, and cross-process
+accumulation remains a material residual risk.
+
+### Cancellation
+
+- cancellation before the token request makes zero calls;
+- cancellation during token acquisition latches if issuance is uncertain;
+- cancellation after acquisition attempts exactly one revoke;
+- cancellation during validation or query stops progression and then revokes;
+- cancellation after query but before revoke never publishes and then revokes;
+- cancellation during revoke awaits bounded cleanup;
+- client disconnect does not detach cleanup from the request scope;
+- React stale response or unmount publishes no candidates; and
+- no cancellation path creates a background job, second token, or retry loop.
+
+The official conceptual revoke form is:
+
+```text
+POST https://id.twitch.tv/oauth2/revoke
+
+client_id=<configured client id>
+token=<app access token>
+```
+
+Revoke failure always produces zero new candidates, the uncertainty latch, and a
+safe operator warning.
+
+## 19. Error and fallback contract
+
+All failures fail closed. The future implementation must explicitly cover:
+
+- invalid input with zero upstream calls;
+- missing/blank credentials and invalid Client ID/Secret;
+- token `400/401/403/429/5xx`, malformed/oversized token JSON, missing access
+  token, invalid token type, and unexpected token shape;
+- validation failure, configured Client ID mismatch, app-token identity
+  mismatch, malformed validation JSON, or insufficient expiry;
+- IGDB `401/403/429/5xx`, DNS/TLS/timeout, invalid MIME, malformed or oversized
+  JSON, duplicate IDs, missing required candidate fields, zero matches, and
+  excessive matches;
+- revoke failure, cancellation, stale response, provider-terms change,
+  credential revocation, and application suspension.
+
+Failure must never automatically fall back to Steam HTML, a Steam catalogue,
+Steam News, a search engine, RAWG, MobyGames, another provider, an arbitrary URL,
+an LLM, OpenAI, or a cached index.
+
+Allowed explicit user-controlled fallbacks are:
+
+```text
+refine game name
+adjust local hints
+enter exact IGDB ID
+enter known Steam AppID
+explicit manual identity selection
+Manual Intake
+```
+
+Known AppID remains the current bounded A1/manual fallback. It does not become an
+automatic second provider for the identity resolver.
+
+## 20. Testing and evaluation gates
+
+Future automated verification must use zero live IGDB, token, validate, or
+revoke calls; fake credentials only; injected fake transports; frozen synthetic
+IGDB-shaped fixtures; no captured production raw response; no pytest/Vitest
+network; and no provider fallback.
+
+### Authentication and backend gates
+
+Tests must prove:
+
+- exact `token → validate → query → revoke` order;
+- validation failure skips query and attempts revoke when a token exists;
+- query failure attempts revoke;
+- revoke failure publishes zero candidates;
+- cancellation after acquisition attempts revoke;
+- no second token, retry, token reuse, token persistence, secret/token leakage,
+  or more than four upstream calls;
+- future operation count exactly 12;
+- the strict discriminated union, no query params, rejected unexpected fields,
+  invalid-request zero transport, safe envelope, no-store header, response caps,
+  duplicate-ID handling, five-candidate cap, and deterministic ordering; and
+- no schema, provider, analyzer, accepted-evidence, or persistence change.
+
+### Frontend and boundary gates
+
+Frontend tests must prove explicit action, no typeahead, duplicate-submit
+prevention, cancellation, stale/race suppression, attribution, explicit
+confirmation even for one result, revision invalidation, local hint reranking,
+no browser credentials/storage/evidence/source acquisition/analysis, keyboard
+and focus behavior, 320/390/640 reflow, and real Chrome 200% handling under the
+current governance.
+
+Boundary tests must prove no C1, Project Records, D1, report/export, public
+schema, OpenAI, analyzer, accepted evidence, raw-response retention, identity
+persistence, catalogue, index, cache, or background job.
+
+### Frozen 48-case contract set
+
+| Family | Minimum |
+| --- | ---: |
+| Exact canonical title | 6 |
+| Localized or alternative title | 5 |
+| Same-name games | 5 |
+| Sequel/original ambiguity | 4 |
+| Remake/remaster | 4 |
+| Edition/version | 5 |
+| DLC/expansion | 5 |
+| Demo/prologue | 3 |
+| Tool/server/playtest | 3 |
+| Soundtrack/bonus content | 2 |
+| Regional/platform listing | 3 |
+| Delisted/Early Access | 3 |
+| Total | 48 |
+
+First-implementation acceptance uses frozen synthetic fixtures to verify
+projection, caps, ordering, taxonomy, confirmation, attribution, invalidation,
+and fail-closed auth/revoke behavior. Intended identity must appear in the top
+five for at least 95% of the frozen synthetic contract set, and silent
+auto-confirm must remain exactly zero. This gate does not prove real IGDB search
+quality.
+
+A later product checkpoint, not the first implementation merge blocker, must
+review real IGDB 48-name recall, latency, field completeness, revoke reliability,
+ambiguity quality, and actual provider changes. Its human gate is at least five
+primary-user participants with at least three tasks each.
+
+## 21. Risks and residual uncertainty
+
+Material residual risks remain:
+
+- Twitch does not expressly classify Model D's one-request lifecycle as outside
+  a maintained OAuth session;
+- token issuance or revocation can become indeterminate, and process restart
+  cannot prove that an upstream token ceased to be active;
+- multiple backend processes could still accumulate uncertain active tokens;
+- real IGDB search recall, field completeness, taxonomy coverage, and ambiguity
+  are unproven by synthetic fixtures;
+- IGDB/Twitch documentation, terms, schemas, rate limits, or enforcement may
+  change;
+- the user-provided written-response transcription and its authority/context are
+  not independently verified;
+- general Twitch termination wording and the IGDB-specific storage clarification
+  would require reconciliation before persistence; and
+- a future commercial, hosted, multi-user, monetized, or broader research use
+  invalidates the current-use classification.
+
+The selected contract contains these risks through no persistence, no reuse,
+one token, immediate validation, one query, strict cleanup-before-publish, an
+uncertainty latch, backend-only secrets, no browser transport, no fallback, and a
+separate implementation approval gate.
+
+## 22. Outcome
+
+**Outcome 1 — Approve a Bounded Future Implementation Slice.**
+
+**Confidence: moderate-high.**
+
+Approval is justified because the scoped clarification closes the exact current
+use's terms, Research, and separate-approval blocker; official Twitch docs
+support Client Credentials, validation, and revocation; Model D avoids retained
+token reuse and background validation; cleanup-before-publish fails closed; the
+first slice has no identity persistence; secrets remain backend-only; the
+adapter makes exactly one IGDB data query; no evidence, source-acquisition,
+analysis, schema, or provider scope changes; and the architecture, endpoint, UI,
+failure, and testing boundaries are closed.
+
+This is future implementation eligibility only. B4 is not runtime
+implementation. It leaves the repository at eleven current operations, and a
+later implementation still requires separate explicit approval.
+
+## 23. Approved and unapproved boundaries
+
+| Approved by B4 authority | Not approved by B4 |
+| --- | --- |
+| Eligibility for one later separately approved identity-only implementation slice. | Runtime implementation in B4. |
+| Route B with one explicit IGDB adapter behind a provider-neutral operation. | Adapter registry, plugin discovery, generic connector framework, or multiple providers. |
+| Model D request-scoped token lifecycle and uncertainty latch. | Token reuse, refresh-token state, startup/hourly validation jobs, or background cleanup. |
+| Backend-only `GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET` contract. | Credential creation, registration, setup UI, browser credentials, or repository secrets. |
+| One explicit user action, one token, one validation, one IGDB query, one revoke. | Retry, redirects, pagination, multi-query, fallback, catalogue, index, or cache. |
+| Manual Intake `Game identity` owner and mandatory local confirmation. | Fifth React mode, Custom Analysis integration, typeahead, or auto-confirmation. |
+| Volatile response-local candidates, attribution, and deterministic ordering. | Identity persistence, raw-response retention, Project Records, C1, D1, or exports. |
+| Future operation path `POST /api/game-identities/resolve`. | Confirmation endpoint or any other backend/API expansion. |
+| Frozen synthetic offline tests and later real/human checkpoint. | Live IGDB/Twitch calls during automated verification. |
+| Current manual AppID, exact IGDB ID, manual selection, and Manual Intake fallbacks. | Silent Steam HTML, Steam News, search-engine, LLM, or other-provider fallback. |
+
+B4 grants no source acquisition, accepted evidence, analysis, OpenAI/provider,
+analyzer, public schema, report/export, persistence, privacy/retention,
+commercial/deployment, multi-user, tag, or Release authority.
+
+## 24. Recommendation invalidation conditions
+
+B4 approval is invalid and requires a new review if any of the following occurs:
+
+```text
+official IGDB/Twitch terms materially change
+commercial or monetized use begins
+paid hosted SaaS
+multi-user/deployed product
+identity persistence is proposed
+raw IGDB response retention is proposed
+token reuse is proposed
+background validation becomes necessary
+strict revoke-before-publish cannot be guaranteed
+active-token risk cannot remain bounded
+attribution cannot be satisfied
+second query or pagination is required
+catalogue/index/cache is proposed
+multi-provider aggregation is proposed
+generic connector framework is proposed
+accepted-evidence or source-acquisition scope is proposed
+public schema/provider/analyzer scope changes
+IGDB game type/status schema materially changes
+repository authority materially changes before implementation
+```
+
+## 25. Repository formalization and next action
+
+B4 is complete as repository authority only after this canonical document and
+its linked Handoff, B0, B2, source-intake index, architecture, and milestone
+history updates are committed, fast-forward merged, pushed, status-corrected,
+pushed again, and read back from GitHub `main`.
+
+The material implementation SHA is intentionally **pending until the first push**
+to avoid a recursive self-reference. The compact post-push correction records
+the actual material SHA and delivery facts without changing the B4 contract.
+
+After formalization, runtime remains unimplemented. The exact next action is:
+
+> Prepare a separately approved Codex implementation prompt for the exact bounded
+> IGDB identity-only resolver slice, without creating credentials or making live
+> IGDB/Twitch calls during automated verification.
+
+B4 does not execute that action.
+
+## 26. Legal-advice limitation
+
+This document records a bounded product, architecture, authentication, secret,
+and repository-authority decision based on current official documentation and a
+sanitized user-provided transcription of a written IGDB response. It is not
+legal advice, does not independently authenticate the correspondence, and does
+not authorize use outside the exact recorded scope. Terms, provider schema,
+commercial direction, deployment, persistence, or token-lifecycle changes
+require fresh review.

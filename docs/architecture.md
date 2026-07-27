@@ -825,13 +825,30 @@ Conceptual ownership remains thin at delivery edges:
 - Existing ingestion, normalization, analysis, citation validation, Markdown,
   and JSON schema `3c.3` would remain the sole evidence-to-output path.
 
-The selected first-runtime candidate is identity-only, conceptually the
-`POST /api/game-identities/resolve` operation family. It remains unapproved and
-unimplemented. If separately approved and shipped later, that operation would
-increase the current count only at shipment; B0 itself adds none and the current
-surface remains exactly eleven operations. A bounded, read-only identity-source
-feasibility review is mandatory before any such runtime approval and selects no
-provider here.
+The selected first-runtime candidate remains identity-only. Phase 6B-B4 now
+formalizes **Outcome 1 — Approve a Bounded Future Implementation Slice** at
+moderate-high confidence for the exact provider-neutral
+`POST /api/game-identities/resolve` operation, but the operation remains
+unimplemented. The current surface is still exactly eleven operations; only a
+later separately approved and shipped implementation may increase it from 11 to
+12.
+
+B4 selects Route B: the Manual Intake `Game identity` section issues one
+explicit action through the strict FastAPI envelope to shared Python
+`IdentityResolverService`, one explicit `IgdbIdentityAdapter`, Twitch auth
+transport, and the IGDB `games` transport. Model D owns one request-scoped token:
+acquire, immediately validate, perform exactly one IGDB query, successfully
+revoke, discard, then atomically publish. React receives no credential or token.
+The future environment names are `GMI_IGDB_CLIENT_ID` and
+`GMI_IGDB_CLIENT_SECRET`, backend-only.
+
+This conceptual approved route is not a current runtime node. It adds no generic
+framework, adapter registry, automatic fallback, multi-provider aggregation,
+identity persistence, source acquisition, accepted evidence, analysis, C1,
+Project Records, D1, report/export, public schema, provider/analyzer change,
+catalogue, index, cache, or background work. B3 remains a web-only external
+input, not repository authority or a milestone; B4 is the first repository
+formalization.
 
 The future direction preserves process-memory-first identity candidates, plans,
 Source Candidates, and proposals. It adds no C1 or Project Records content, no
@@ -856,6 +873,7 @@ accepted-evidence expansion, report/JSON changes, and schema changes.
 
 Future work must arrive through separately approved bounded slices and keep
 delivery layers thin over shared services. Planning references include the
+[Phase 6B-B4 IGDB identity-only runtime-approval authority](igdb_identity_only_resolver_runtime_approval_planning.md),
 [Phase 6B-B0 north-star and research boundary](game_name_first_product_north_star_autonomous_research_boundary_planning.md),
 [Phase 6B-B2 held Steam HTML experimental contract](steam_store_html_name_lookup_experimental_spike_contract_planning.md),
 [backend/API boundary](backend_api_boundary_planning.md),

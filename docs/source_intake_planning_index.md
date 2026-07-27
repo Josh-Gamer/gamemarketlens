@@ -17,16 +17,33 @@
   validation.
 - [Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research
   Boundary Planning](game_name_first_product_north_star_autonomous_research_boundary_planning.md)
-  remains the stable strategic planning authority. It formalizes the
-  game-name-first, guided-autonomy direction and replaces automatic A2 as the
-  next product route without approving runtime. The identity-only future first-
-  runtime candidate remains unimplemented, and a separately approved bounded
-  identity-source feasibility review remains the pre-runtime gate. A1 remains
-  optional, Steam News expansion remains held pending human validation, and no
-  Reviews, crawler, Store, or additional source runtime is approved.
+  remains the stable strategic planning authority. It formalized the
+  game-name-first, guided-autonomy direction and replaced automatic A2 as the
+  next product route. Its identity-source feasibility stop gate has now been
+  completed by the later B3 external input and first formalized by B4, without
+  changing B0's north star or confirmation invariant. A1 remains optional,
+  Steam News expansion remains held pending human validation, and no Reviews,
+  crawler, Store, or additional source runtime is approved.
+- [Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval](igdb_identity_only_resolver_runtime_approval_planning.md)
+  is the current identity-source runtime-approval authority. It first records B3
+  as a web-only, read-only external decision input—not repository authority or a
+  milestone—and formalizes **Outcome 1 — Approve a Bounded Future
+  Implementation Slice** at **moderate-high** confidence. B4 selects one future
+  provider-neutral `POST /api/game-identities/resolve` operation, one explicit
+  IGDB adapter, Manual Intake ownership, backend-only
+  `GMI_IGDB_CLIENT_ID` / `GMI_IGDB_CLIENT_SECRET`, strict request-scoped Model D
+  token cleanup, volatile candidates, and mandatory explicit confirmation. It
+  implements none of them: current runtime remains exactly eleven operations,
+  and there is no IGDB adapter, credential, token, live request, persistence,
+  accepted evidence, source acquisition, analysis, schema/provider/analyzer
+  change, generic framework, catalogue/index/cache, or background job. Exact
+  next action: Prepare a separately approved Codex implementation prompt for the
+  exact bounded IGDB identity-only resolver slice, without creating credentials
+  or making live IGDB/Twitch calls during automated verification. That action is
+  not executed by B4.
 - [Phase 6B-B2 — Steam Store HTML Name-Lookup Experimental Spike Contract
   Planning](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
-  is the current identity-specific `docs-only / planning-only /
+  remains the historical held-Steam-route `docs-only / planning-only /
   experimental-contract-only` entry. It selects **Outcome 2 — Hold Steam HTML
   Runtime Experiment** at moderate-high confidence after official Steam/Valve
   terms and robots research. The disabled conceptual route is bounded HTML
@@ -225,9 +242,10 @@ for its separately approved, bounded implementation only.
   accepted-evidence, C1, Project Records, D1, persistence, deployment, tag, or
   Release change. The valid checkpoint closed as Result B: retain A1 as one
   optional bounded adapter and hold Steam News expansion pending human
-  validation. B0 now supersedes only the next-direction authority by formalizing
-  the game-name-first plan rather than automatic A2 work; its identity-only
-  candidate remains unimplemented behind the identity-source feasibility gate.
+  validation. B0 supersedes only the next-direction authority by formalizing the
+  game-name-first plan rather than automatic A2 work. Its identity-only candidate
+  remains unimplemented; the later B3 input and B4 formalization completed the
+  identity-source feasibility gate without shipping runtime.
 
 ## Source-family decision summary
 

@@ -838,4 +838,33 @@ make IGDB permanent or exclusive, does not approve multiple adapters, and does
 not replace or expand current Steam News A1. Manual AppID and Manual Intake
 remain control/fallback paths. Current exactly eleven operations, schema `3c.3`,
 provider, analyzer, evidence, persistence, privacy, and retention boundaries
-remain unchanged.
+remain unchanged by B2.
+
+## 27. Post-B0 relationship: Phase 6B-B4
+
+[Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval](igdb_identity_only_resolver_runtime_approval_planning.md)
+completes the bounded identity-source review and approval decision that B0 made a
+mandatory stop gate. B4 first records the web-only B3 external input and
+formalizes **Outcome 1 — Approve a Bounded Future Implementation Slice** at
+**moderate-high** confidence.
+
+B4 does not rewrite B0's historical decision, north star, primary user,
+guided-autonomy sequence, identity-correction rules, or mandatory explicit
+confirmation invariant. It approves one future provider-neutral
+`POST /api/game-identities/resolve` operation with one explicit IGDB adapter and
+strict request-scoped Model D token cleanup in principle, but the resolver
+remains unimplemented and still requires a separately approved implementation
+slice.
+
+No source acquisition, accepted evidence, analysis, provider/analyzer, public
+schema, report/export, identity persistence, C1, Project Records, D1, generic
+connector framework, catalogue/index/cache, or background behavior is approved.
+The current runtime remains exactly eleven operations.
+
+Exact next action:
+
+> Prepare a separately approved Codex implementation prompt for the exact bounded
+> IGDB identity-only resolver slice, without creating credentials or making live
+> IGDB/Twitch calls during automated verification.
+
+That action is not executed by B4 formalization.
