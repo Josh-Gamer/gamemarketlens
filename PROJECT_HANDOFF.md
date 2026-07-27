@@ -32,18 +32,24 @@ Phase 5C-C1 pushed-status baseline:
 Phase 5C-C1 sole-parent baseline:
 `b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push status`)
 
-Last pushed runtime implementation before Phase 6C-C1 delivery:
-`e23a39931096f17a984faf973254c93baede7d6f` (Phase 6A-A1.2 — Bounded
-Steam News Response Validation Compatibility Hardening)
+Last pushed runtime implementation:
+`c18f5573685ff0c05b463790a672e3976f41f26e` (`feat: add bounded IGDB
+identity resolver`; Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP) has
+sole parent `7510e5467656f11d30ba0588bfef59f68acf669a`, exact tree
+`ba80bebc82b118f360a6f4059fae87c23522caaf`, and exact baseline-relative scope
+of 42 files, 9,284 insertions, and 404 deletions. It was fast-forward merged to
+`main` and first-pushed as `7510e54..c18f557`; native Git, direct-remote,
+GitHub commit/compare, and key-file read-backs aligned with the verified tree.
 
 ### Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP
 
-Phase 6C-C1 is the current separately approved runtime slice, prepared from
-GitHub pushed `main` baseline `7510e5467656f11d30ba0588bfef59f68acf669a`
-on local-only branch `codex/phase-6c-c1-bounded-igdb-identity-only-resolver`.
-Its implementation delivery SHA remains intentionally pending until the first
-push; no merge, push, PR, tag, Release, credential creation, or live IGDB/Twitch
-call is claimed here.
+Phase 6C-C1 is the current stable shipped runtime slice, implemented from the
+verified GitHub `main` baseline above on local-only branch
+`codex/phase-6c-c1-bounded-igdb-identity-only-resolver`. The branch remains
+absent from the remote. Fixed `v0.8-evidence-to-decision` remains unchanged at
+tag object `a31416ecc23af36a00400ca8157bc08d4630fc52`, peeled commit
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. No PR, tag, Release, credential
+creation, or live IGDB/Twitch call occurred.
 
 The local FastAPI surface is now exactly twelve method/path operations.
 `POST /api/game-identities/resolve` is the sole twelfth operation. Manual Intake
@@ -3045,8 +3051,10 @@ verified material runtime implementation prepared from pushed baseline
   `release_dates.status.name` as the corrected sole frozen release-status field;
   and
 - public schema `3c.3`, accepted evidence, providers/analyzers, reports/exports,
-  persistence, privacy, and retention remain unchanged. Git delivery facts remain
-  pending until the authorized commit, fast-forward merge, and first push.
+  persistence, privacy, and retention remain unchanged; and
+- implementation commit `c18f5573685ff0c05b463790a672e3976f41f26e` was
+  fast-forward merged and first-pushed to `main` as `7510e54..c18f557`; all
+  native Git, direct-remote, GitHub commit/compare, and key-file read-backs passed.
 
 Phase 5D-D1 remains the decision-continuity baseline; its implementation and
 subsequent authority-alignment details remain recorded below.
@@ -3335,15 +3343,12 @@ owns Structured Review, Phase 5C owns Manual Intake persistence and recovery, an
 Phase 5D owns decision continuity. Returning to an earlier letter after a completed
 slice is not phase regression.
 
-Phase 5D-D1, Phase 5D-D1.3, Phase 5D-D2, and Phase 6A-A1 are implemented,
-verified, fast-forward merged, and pushed. A1 remains the sole eleventh operation.
-The current Phase 6C-C1 implementation adds the sole twelfth operation; its Git
-delivery status remains pending until the authorized verification, commit, fast-
-forward merge, and main-only push complete.
+Phase 5D-D1, Phase 5D-D1.3, Phase 5D-D2, Phase 6A-A1, and Phase 6C-C1 are
+implemented, verified, fast-forward merged, and pushed. A1 remains the sole
+eleventh operation; C1 is the sole twelfth operation.
 
-Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP remains the latest
-pushed runtime implementation before C1 delivery at
-`9046e4c515cca1b0cb7653c8335c1121b4b7baba`.
+Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP is the latest pushed
+runtime implementation at `c18f5573685ff0c05b463790a672e3976f41f26e`.
 
 Phase 6A-A0/A1 remain the bounded Steam News contract and implementation. B0
 formalized the game-name-first direction; B3/B4 completed its identity-source
