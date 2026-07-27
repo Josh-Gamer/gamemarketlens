@@ -67,6 +67,42 @@ The sole next action is to hold Steam Store HTML identity lookup and return to a
 separately approved IGDB identity-source contract planning slice, while retaining
 manual AppID and Manual Intake fallback. That action is not executed by B2.
 
+#### Phase 6B-B2 material delivery and first-push status
+
+The material documentation commit is
+`1c3b9d579c9c202593311c7878471c273c05c59d` (`docs: plan bounded Steam Store
+HTML name lookup spike`), with sole parent
+`7aa214c86316e834e9825100657b2a430d44df1a`, tree
+`cde9e97f8f5e879db2bc091030e51d29451f267c`, and exact six-Markdown-file /
+846-insertion / 9-deletion scope. The scope is docs-only, planning-only, and
+experimental-contract-only. It records Outcome 2 at moderate-high confidence and
+the 2026-07-27 official-source research; no live Steam search, app-page,
+Reviews, community, or candidate API request occurred, and no credential was
+used.
+
+Complete diff, Markdown heading hierarchy, duplicate-heading, code-fence, table,
+relative-link, official-link, UTF-8/BOM/LF/final-LF/trailing-whitespace, file-mode,
+secret/private-path, terminology, stable-boundary, approved/unapproved,
+no-live-request, no-runtime, no-auto-confirm, no-catalogue/index/cache/background,
+no-generic-framework, staged-tree, cached-diff, and `git diff --check` verification
+completed. Ruff, mypy, pytest, frontend typecheck, Vitest, build, FastAPI,
+Streamlit, browser, Steam live request, and provider request were omitted—not
+passed because this is a pure Markdown planning slice.
+
+The material commit was fast-forward-only merged into local `main` without a
+merge commit and first-pushed as `7aa214c..1c3b9d5`. Native Git and GitHub
+connector read-back aligned on SHA, title, ancestry, six changed files, stats,
+and canonical content. Current FastAPI remains exactly eleven operations; schema
+`3c.3`, mock default, OpenAI competitor-summary-only scope, deterministic
+analyzers, normalized current-run `cmp-*` / `fb-*` evidence, Steam News A1,
+persistence, C1, Project Records, D1, privacy, retention, and fixed v0.8 authority
+remain unchanged. The feature branch remains local-only and absent from the
+remote. No pull request, tag, or Release was created or changed.
+
+Exact next action: Hold Steam Store HTML identity lookup and return to a
+separately approved IGDB identity-source contract planning slice, while retaining
+manual AppID and Manual Intake fallback. It remains unexecuted.
+
 ### Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research Boundary Planning
 
 Phase 6B-B0 remains the stable approved `docs-only / planning-only /
