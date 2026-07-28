@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-27
+Last updated: 2026-07-28
 
 ## Authority and repository baseline
 
@@ -82,6 +82,41 @@ identity-only. Automated verification is synthetic/fake-transport only and
 cannot establish real IGDB search quality, field completeness, latency, or
 revoke reliability. `docs/sample_report.md` remains unchanged because identity
 never enters report/export.
+
+### Phase 6C-C1.1 — Twitch App-Token Validation Nullable-Scopes Compatibility Hardening
+
+Phase 6C-C1.1 is a backend-only runtime compatibility hardening and regression
+closure, not a new user story, operation, provider, or OAuth lifecycle. The first
+bounded live diagnostic remains historical **Result D — Invalid** because the
+current parser rejected the token-validation response before a valid product
+checkpoint could begin. A later separately authorized live-safe diagnostic—not
+this implementation slice—isolated only the sanitized response-shape fact that
+Twitch app-token validation supplied the required `scopes` key with JSON `null`.
+That fact is not evidence of a Twitch bug, a documentation violation, provider
+quality, or a D1 checkpoint result.
+
+The C1.1 parser now interprets `scopes: null` as an empty internal scope
+collection only at the Twitch app-token validation boundary. It continues to
+accept `scopes: []` and bounded string arrays. Missing `scopes`, every other
+non-array type, non-string array items, more than 32 items, unsafe or out-of-bound
+scope strings, unknown top-level keys, client mismatch, invalid expiry, non-null
+`login`/`user_id`, non-object payloads, non-JSON media types, invalid UTF-8/JSON,
+and responses over the unchanged 8 KiB cap still fail closed under the existing
+safe error taxonomy.
+
+Transport methods, URLs, headers, form bodies, response caps, stage/overall
+timeouts, Model D order, cleanup-before-publish, the authentication-uncertainty
+latch, safe API envelope, no-store behavior, and the exactly twelve-operation
+surface are unchanged. Schema `3c.3`, providers, analyzers, accepted evidence,
+storage, privacy, and retention are also unchanged. The implementation and all
+automated regressions use only synthetic payloads and fake transports: zero live
+Twitch or IGDB calls occur, and no credentials are accessed.
+
+D1 has not been rerun and remains on Hold. C1.1 does not perform live acceptance.
+After C1.1 delivery, the only eligible next action is a separately approved
+validation-only live acceptance with at most one token acquisition, one validate,
+one revoke, zero IGDB calls, and safe projection only. Only a successful result
+plus a new web review may support discussion of whether to reapprove D1.
 
 ### Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol Planning
 

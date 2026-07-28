@@ -1043,4 +1043,32 @@ evidence, analysis, persistence, schema, provider/analyzer, fallback, second
 provider, UX, tag, or Release change. Model D's request-scoped token-session
 classification retains residual official-interpretation uncertainty, and D0
 does not state that Twitch expressly requires immediate validation of every new
-request-scoped token.
+request-scoped token in D0.
+
+## 29. Phase 6C-C1.1 Nullable-Scopes Compatibility Hardening
+
+Phase 6C-C1.1 is the later, separately approved compatibility hardening of C1's
+existing Twitch app-token validation parser. The first bounded live diagnostic
+remains historical **Result D — Invalid**; it did not establish a D1 product
+checkpoint result. A later separately authorized live-safe diagnostic isolated
+only the sanitized fact that the required `scopes` field was present with JSON
+`null`. This record does not characterize that shape as a Twitch bug or a
+violation of provider documentation.
+
+The corrected parser accepts `scopes: null` only at the app-token validation
+boundary and normalizes it to an empty internal scope collection. Existing empty
+and bounded-string-array cases remain accepted under the same 32-item, 128-scalar,
+512-byte, and unsafe-character checks. Missing scopes, wrong types, non-string
+items, excess items, unsafe/out-of-bound strings, unknown keys, client mismatch,
+invalid expiry, non-null `login`/`user_id`, non-object payloads, MIME/UTF-8/JSON
+failures, and the unchanged 8 KiB response cap remain fail-closed.
+
+C1.1 changes no token parser, transport request, endpoint, method, header, form
+body, timeout, byte cap, Model D order, cleanup-before-publish behavior, latch,
+API envelope, operation count, schema, provider, analyzer, evidence, storage,
+privacy, or retention contract. Implementation and regression verification are
+fully synthetic and offline, make zero Twitch/IGDB calls, and access no
+credentials. D1 has not been rerun and remains on Hold. The next eligible action
+is only a separately approved validation-only live acceptance with at most one
+token, one validate, one revoke, zero IGDB calls, and safe projection; a new web
+review is still required before any discussion of reapproving D1.

@@ -606,8 +606,18 @@ def _validate_validation_payload(payload: Any, expected_client_id: str) -> None:
             "The validated token is not a server-to-server app token.",
             502,
         )
-    scopes = payload["scopes"]
-    if type(scopes) is not list or len(scopes) > 32:
+    raw_scopes = payload["scopes"]
+    if raw_scopes is None:
+        scopes: list[Any] = []
+    elif type(raw_scopes) is list:
+        scopes = raw_scopes
+    else:
+        raise IdentityServiceError(
+            "identity_response_invalid",
+            "Twitch returned an invalid token-validation response.",
+            502,
+        )
+    if len(scopes) > 32:
         raise IdentityServiceError(
             "identity_response_invalid",
             "Twitch returned an invalid token-validation response.",

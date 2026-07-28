@@ -686,4 +686,29 @@ After D0 is successfully pushed, the only eligible next action is:
 
 D1 remains unapproved. D0 generates no D1 prompt file and makes no live call. A
 later explicit authorization must separately approve credentials, application
-lifecycle, live calls, repository-external execution artifacts, and cleanup.
+lifecycle, live calls, repository-external execution artifacts, and cleanup
+under D0.
+
+## 22. Post-D0 C1.1 compatibility status
+
+The historical next action above was superseded after the first bounded live
+diagnostic ended as **Result D — Invalid** at app-token validation, before a
+valid D1 checkpoint could begin. A later separately authorized live-safe
+diagnostic isolated only the sanitized response-shape fact that the required
+Twitch app-token validation `scopes` field was present with JSON `null`. Neither
+diagnostic is a D1 rerun or provider-quality result, and this protocol does not
+characterize the shape as a Twitch bug or documentation violation.
+
+Phase 6C-C1.1 hardens only that existing validation boundary: `null` becomes an
+empty internal scope collection, while arrays retain the same bounds and all
+missing, wrong-type, unknown-key, authentication, MIME, UTF-8/JSON, and response-
+size failures remain closed. Transport, Model D, operation count, schema,
+providers/analyzers, evidence, persistence, privacy, and retention do not change;
+implementation and automated tests make zero live calls and access no
+credentials.
+
+D1 has not been rerun and remains on Hold. After C1.1 delivery, the current exact
+next action is only a separately approved validation-only live acceptance with
+at most one token, one validate, one revoke, zero IGDB calls, and safe projection.
+A successful acceptance and new web review are required before D1 reapproval can
+be considered.

@@ -70,7 +70,7 @@ class CountingTransport:
         assert token == _TOKEN
         self.calls.append("validate")
         return _json_response(
-            {"client_id": _CLIENT_ID, "scopes": [], "expires_in": 3600}
+            {"client_id": _CLIENT_ID, "scopes": None, "expires_in": 3600}
         )
 
     async def query_games(
@@ -119,7 +119,7 @@ def _assert_safe_envelope(response: Any) -> dict[str, Any]:
     return payload
 
 
-def test_success_is_strict_bounded_no_store_and_published_after_revoke() -> None:
+def test_nullable_scopes_success_is_no_store_and_published_after_revoke() -> None:
     transport = CountingTransport()
     with _configured_client(transport) as client:
         response = client.post(
@@ -225,7 +225,12 @@ def test_missing_credentials_affect_only_the_new_operation() -> None:
     transport = CountingTransport()
     with TestClient(
         create_app(
-            settings=AppSettings(GMI_PROVIDER="mock"), identity_transport=transport
+            settings=AppSettings(
+                GMI_PROVIDER="mock",
+                GMI_IGDB_CLIENT_ID=None,
+                GMI_IGDB_CLIENT_SECRET=None,
+            ),
+            identity_transport=transport,
         )
     ) as client:
         identity_response = client.post(

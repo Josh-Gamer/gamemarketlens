@@ -333,6 +333,236 @@ def test_service_publishes_only_after_exact_model_d_order() -> None:
     assert result.warnings == ()
 
 
+@pytest.mark.parametrize(
+    "scopes",
+    [
+        pytest.param(None, id="null"),
+        pytest.param([], id="empty-array"),
+        pytest.param(["synthetic:scope"], id="bounded-string-array"),
+    ],
+)
+def test_validation_accepts_nullable_and_bounded_scope_shapes(scopes: Any) -> None:
+    transport = FakeIdentityTransport()
+    transport.validate_response = _json_response(
+        {
+            "client_id": _CREDENTIALS.client_id,
+            "scopes": scopes,
+            "expires_in": 3600,
+        }
+    )
+    service = IdentityResolverService(transport, _CREDENTIALS)
+
+    result = asyncio.run(
+        service.resolve(NameIdentityRequest(mode="name", game_name="Synthetic Quest"))
+    )
+
+    assert [candidate.source_game_id for candidate in result.data.candidates] == [1942]
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        pytest.param(
+            {"client_id": _CREDENTIALS.client_id, "expires_in": 3600},
+            id="scopes-missing",
+        ),
+        pytest.param(
+            {
+                "client_id": _CREDENTIALS.client_id,
+                "scopes": "",
+                "expires_in": 3600,
+            },
+            id="scopes-empty-string",
+        ),
+        pytest.param(
+            {
+                "client_id": _CREDENTIALS.client_id,
+                "scopes": "synthetic:scope",
+                "expires_in": 3600,
+            },
+            id="scopes-string",
+        ),
+        pytest.param(
+            {
+                "client_id": _CREDENTIALS.client_id,
+                "scopes": {},
+                "expires_in": 3600,
+            },
+            id="scopes-object",
+        ),
+        pytest.param(
+            {
+                "client_id": _CREDENTIALS.client_id,
+                "scopes": 0,
+                "expires_in": 3600,
+            },
+            id="scopes-integer",
+        ),
+        pytest.param(
+            {
+                "client_id": _CREDENTIALS.client_id,
+                "scopes": 1.5,
+                "expires_in": 3600,
+            },
+            id="scopes-number",
+        ),
+        pytest.param(
+            {
+                "client_id": _CREDENTIALS.client_id,
+                "scopes": True,
+                "expires_in": 3600,
+            },
+            id="scopes-boolean",
+        ),
+        pytest.param(
+            {
+                "client_id": _CREDENTIALS.client_id,
+                "scopes": [None],
+                "expires_in": 3600,
+            },
+            id="scope-null-item",
+        ),
+        pytest.param(
+            {
+                "client_id": _CREDENTIALS.client_id,
+                "scopes": [1],
+                "expires_in": 3600,
+            },
+            id="scope-integer-item",
+        ),
+        pytest.param(
+            {
+                "client_id": _CREDENTIALS.client_id,
+                "scopes": [True],
+                "expires_in": 3600,
+            },
+            id="scope-boolean-item",
+        ),
+        pytest.param(
+            {
+                "client_id": _CREDENTIALS.client_id,
+                "scopes": ["synthetic:scope"] * 33,
+                "expires_in": 3600,
+            },
+            id="too-many-scopes",
+        ),
+        pytest.param(
+            {
+                "client_id": _CREDENTIALS.client_id,
+                "scopes": [""],
+                "expires_in": 3600,
+            },
+            id="empty-scope",
+        ),
+        pytest.param(
+            {
+                "client_id": _CREDENTIALS.client_id,
+                "scopes": ["unsafe\u0000scope"],
+                "expires_in": 3600,
+            },
+            id="unsafe-scope-control",
+        ),
+        pytest.param(
+            {
+                "client_id": _CREDENTIALS.client_id,
+                "scopes": ["x" * 129],
+                "expires_in": 3600,
+            },
+            id="scope-beyond-bound",
+        ),
+    ],
+)
+def test_validation_rejects_missing_or_malformed_scope_shapes(payload: Any) -> None:
+    transport = FakeIdentityTransport()
+    transport.validate_response = _json_response(payload)
+    service = IdentityResolverService(transport, _CREDENTIALS)
+
+    with pytest.raises(IdentityServiceError) as captured:
+        asyncio.run(
+            service.resolve(
+                NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+            )
+        )
+
+    assert captured.value.category == "identity_response_invalid"
+    assert transport.calls == ["token", "validate", "revoke"]
+
+
+@pytest.mark.parametrize(
+    ("payload", "expected_category"),
+    [
+        pytest.param(
+            {
+                "client_id": _CREDENTIALS.client_id,
+                "scopes": [],
+                "expires_in": 3600,
+                "unexpected": "rejected",
+            },
+            "identity_response_invalid",
+            id="unknown-key",
+        ),
+        pytest.param(
+            {"client_id": _CREDENTIALS.client_id, "scopes": [], "expires_in": 0},
+            "identity_authentication",
+            id="zero-expiry",
+        ),
+        pytest.param(
+            {"client_id": _CREDENTIALS.client_id, "scopes": [], "expires_in": -1},
+            "identity_authentication",
+            id="negative-expiry",
+        ),
+        pytest.param(
+            {
+                "client_id": _CREDENTIALS.client_id,
+                "scopes": [],
+                "expires_in": 1.5,
+            },
+            "identity_authentication",
+            id="non-integer-expiry",
+        ),
+        pytest.param(
+            {
+                "client_id": _CREDENTIALS.client_id,
+                "scopes": [],
+                "expires_in": 3600,
+                "login": "synthetic-login",
+            },
+            "identity_authentication",
+            id="non-null-login",
+        ),
+        pytest.param(
+            {
+                "client_id": _CREDENTIALS.client_id,
+                "scopes": [],
+                "expires_in": 3600,
+                "user_id": "synthetic-user",
+            },
+            "identity_authentication",
+            id="non-null-user-id",
+        ),
+        pytest.param([], "identity_response_invalid", id="top-level-array"),
+    ],
+)
+def test_validation_preserves_existing_fail_closed_checks(
+    payload: Any,
+    expected_category: str,
+) -> None:
+    transport = FakeIdentityTransport()
+    transport.validate_response = _json_response(payload)
+    service = IdentityResolverService(transport, _CREDENTIALS)
+
+    with pytest.raises(IdentityServiceError) as captured:
+        asyncio.run(
+            service.resolve(
+                NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+            )
+        )
+
+    assert captured.value.category == expected_category
+    assert transport.calls == ["token", "validate", "revoke"]
+
+
 def test_validation_failure_skips_query_and_revokes_once() -> None:
     transport = FakeIdentityTransport()
     transport.validate_response = _json_response(

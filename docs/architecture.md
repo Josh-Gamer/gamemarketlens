@@ -91,6 +91,19 @@ A one-active-lookup process guard and authentication-uncertainty latch fail
 closed. Responses are no-store; candidates, confirmations, tokens, and raw
 responses are never persisted.
 
+Phase 6C-C1.1 hardens only the Twitch app-token validation payload boundary. A
+sanitized live-safe diagnostic isolated a required `scopes` key whose value was
+JSON `null`; the prior parser required an array. The parser now maps only that
+`null` value to an empty internal scope collection. Empty and bounded string
+arrays retain their existing validation, while missing scopes, every other
+non-array type, non-string items, more than 32 entries, unsafe/out-of-bound
+strings, and unknown top-level keys still fail closed. The token parser,
+transport, endpoints, methods, headers, form bodies, timeouts, byte caps, Model D
+order, cleanup-before-publish, latch, API envelope, and operation count do not
+change. C1.1 implementation and regression tests make zero live provider calls
+and access no credentials; the diagnostic fact is neither provider-quality
+evidence nor a D1 result.
+
 The five project operations require an explicit backend startup
 `GMI_PROJECT_STORAGE_ROOT`; blank or unset produces a safe `persistence_root`
 error without revealing a path.
