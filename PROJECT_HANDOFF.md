@@ -32,19 +32,20 @@ Phase 5C-C1 pushed-status baseline:
 Phase 5C-C1 sole-parent baseline:
 `b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push status`)
 
-Last pushed runtime implementation:
-`c18f5573685ff0c05b463790a672e3976f41f26e` (`feat: add bounded IGDB
-identity resolver`; Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP) has
-sole parent `7510e5467656f11d30ba0588bfef59f68acf669a`, exact tree
-`ba80bebc82b118f360a6f4059fae87c23522caaf`, and exact baseline-relative scope
-of 42 files, 9,284 insertions, and 404 deletions. It was fast-forward merged to
-`main` and first-pushed as `7510e54..c18f557`; native Git, direct-remote,
-GitHub commit/compare, and key-file read-backs aligned with the verified tree.
+Last pushed runtime compatibility implementation:
+`dcb83e3057fd707ff6acf082e4b69cdb36149fab` (`fix: accept nullable Twitch app-
+token scopes`; Phase 6C-C1.1 — Twitch App-Token Validation Nullable-Scopes
+Compatibility Hardening) has sole parent
+`df3fc759a7106442b19573ed148b9f295d74d7bf`, exact tree
+`0d9a9d0e24227ec2fc98e827b502edca304b411c`, and exact seven-file /
+354-insertion / 8-deletion scope. It was fast-forward merged to `main` and first-
+pushed as `df3fc75..dcb83e3`; native Git and GitHub connector read-back aligned.
 
 ### Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP
 
-Phase 6C-C1 is the current stable shipped runtime slice, implemented from the
-verified GitHub `main` baseline above on local-only branch
+Phase 6C-C1 remains the current stable shipped primary identity runtime slice;
+C1.1 changes only its token-validation parser compatibility. C1 was implemented
+from its verified GitHub `main` baseline on local-only branch
 `codex/phase-6c-c1-bounded-igdb-identity-only-resolver`. The branch remains
 absent from the remote. Fixed `v0.8-evidence-to-decision` remains unchanged at
 tag object `a31416ecc23af36a00400ca8157bc08d4630fc52`, peeled commit
@@ -118,6 +119,43 @@ validation-only live acceptance with at most one token acquisition, one validate
 one revoke, zero IGDB calls, and safe projection only. Only a successful result
 plus a new web review may support discussion of whether to reapprove D1.
 
+#### Phase 6C-C1.1 material delivery and first-push status
+
+Material commit `dcb83e3057fd707ff6acf082e4b69cdb36149fab`
+(`fix: accept nullable Twitch app-token scopes`) has sole parent and verified
+starting pushed `main` `df3fc759a7106442b19573ed148b9f295d74d7bf`, exact
+tree `0d9a9d0e24227ec2fc98e827b502edca304b411c`, and exact seven-file /
+354-insertion / 8-deletion scope. Runtime changes only
+`src/game_market_intel/identity/service.py`; focused unit/API regressions change
+only `tests/unit/test_game_identity.py` and
+`tests/integration/test_backend_game_identity_api.py`; the remaining four files
+are the necessary current-authority documentation above.
+
+Current-worktree interpreter/editable-install preflight passed. Ruff format over
+128 files, Ruff lint, mypy over 46 source files, the 70-test focused identity/API
+suite, the complete 548-test offline backend suite, exact twelve-operation route
+recount, complete diff/scope, strict UTF-8 without BOM, LF/final-LF/trailing-
+whitespace, file-mode, staged-tree, and `git diff --check` gates passed. Transport
+and API app blobs remained respectively
+`e6049f07a311fc55aa7f03881a287af9857d0fc0` and
+`953151ec565b71590be0a48a604638ac545617dd`. Frontend typecheck, Vitest, build,
+browser acceptance, real Chrome 200%, native picker/download, and all live-
+provider gates were omitted—not passed because this slice changes no frontend,
+shared TypeScript contract, API shape/surface, or live-acceptance authority.
+
+The implementation was fast-forward-only merged and first-pushed as
+`df3fc75..dcb83e3`; native Git and GitHub commit/compare/file read-back aligned.
+GitHub `main` returned identical to the implementation, with service blob
+`471fcf667caccbc49d232e9a7aa5d80d915e2cf0` and unchanged transport/API blobs.
+The feature branch remains local-only. No PR, tag, or Release action occurred,
+and fixed `v0.8-evidence-to-decision` remains unchanged. Automated verification
+made zero live Twitch/IGDB calls and used no live credentials or provider payload.
+D1 remains not rerun and on Hold; live validation acceptance was not performed.
+
+This compact correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is resolved after
+the second push rather than recorded recursively here.
+
 ### Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol Planning
 
 Phase 6D-D0 is the current `docs-only / planning-only / product-checkpoint-
@@ -136,14 +174,15 @@ maximum 60-product-operation / 240-upstream-call budget, user-controlled backend
 only credential governance, projected-metrics-only retention, and exact Pass /
 Mixed / Fail / Hold / Invalid rules.
 
-The proposed **Phase 6D-D1 — Bounded IGDB Real-Data Product Checkpoint
-Execution** remains future, separately approval-gated, and unexecuted. D0 creates
-no application, credential, token, manifest, real-data case, live request,
-checkpoint result, runtime, endpoint, persistence, source, evidence, provider,
-analyzer, schema, report/export, or UX change. Model D's request-scoped token-
-session classification retains residual official-interpretation uncertainty;
-D0 does not claim Twitch expressly requires immediate validation of every newly
-issued request-scoped token.
+At D0 delivery, the proposed **Phase 6D-D1 — Bounded IGDB Real-Data Product
+Checkpoint Execution** remained future, separately approval-gated, and
+unexecuted. D0 created no application, credential, token, manifest, real-data
+case, live request, checkpoint result, runtime, endpoint, persistence, source,
+evidence, provider, analyzer, schema, report/export, or UX change. Model D's
+request-scoped token-session classification retained residual official-
+interpretation uncertainty; D0 did not claim Twitch expressly requires immediate
+validation of every newly issued request-scoped token. The later diagnostic and
+C1.1 status above do not constitute a D1 rerun or checkpoint result.
 
 Current stable facts remain unchanged: exactly twelve local method/path
 operations; `POST /api/game-identities/resolve` as the sole twelfth; schema
@@ -153,13 +192,14 @@ A1 as the sole source-acquisition request; C1 as the sole second fixed external
 path and identity-only; and no identity, raw-input, or full-report retention.
 The fixed `v0.8-evidence-to-decision` tag and Release are unchanged.
 
-The only eligible next action after D0 delivery is:
+The historical only eligible next action immediately after D0 delivery was:
 
 > Prepare a separately approved Phase 6D-D1 checkpoint-execution-only Codex
 > prompt against the frozen D0 protocol.
 
-That action still requires a separate user approval for credentials, application
-lifecycle, live calls, repository-external execution artifacts, and cleanup.
+That proposed action required separate user approval for credentials, application
+lifecycle, live calls, repository-external execution artifacts, and cleanup. The
+current post-C1.1 next action is the narrower validation-only acceptance above.
 
 D0 material commit `bbea6347ff2bb3d19fdc44f78a072144e9114b97`
 (`docs: plan bounded IGDB real-data checkpoint`) has sole parent
@@ -3444,12 +3484,15 @@ owns Structured Review, Phase 5C owns Manual Intake persistence and recovery, an
 Phase 5D owns decision continuity. Returning to an earlier letter after a completed
 slice is not phase regression.
 
-Phase 5D-D1, Phase 5D-D1.3, Phase 5D-D2, Phase 6A-A1, and Phase 6C-C1 are
-implemented, verified, fast-forward merged, and pushed. A1 remains the sole
-eleventh operation; C1 is the sole twelfth operation.
+Phase 5D-D1, Phase 5D-D1.3, Phase 5D-D2, Phase 6A-A1, Phase 6C-C1, and
+Phase 6C-C1.1 are implemented, verified, fast-forward merged, and pushed. A1
+remains the sole eleventh operation; C1 remains the sole twelfth operation, and
+C1.1 adds no operation or user story.
 
-Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP is the latest pushed
-runtime implementation at `c18f5573685ff0c05b463790a672e3976f41f26e`.
+Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP remains the primary shipped
+identity capability at `c18f5573685ff0c05b463790a672e3976f41f26e`. Phase
+6C-C1.1 is the latest pushed runtime compatibility hardening at
+`dcb83e3057fd707ff6acf082e4b69cdb36149fab`.
 
 Phase 6A-A0/A1 remain the bounded Steam News contract and implementation. B0
 formalized the game-name-first direction; B3/B4 completed its identity-source
