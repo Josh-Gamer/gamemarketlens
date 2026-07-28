@@ -26,6 +26,40 @@ def _json_response(payload: Any, status_code: int = 200) -> IdentityHttpResponse
     )
 
 
+def _external_games(count: int) -> list[dict[str, Any]]:
+    return [
+        {
+            "id": 9_500_000 + index,
+            "uid": f"synthetic-api-external-{index:02d}",
+            "name": f"Synthetic API External {index:02d}",
+            "external_game_source": {
+                "id": 9_600_001,
+                "name": "Synthetic API Registry",
+            },
+        }
+        for index in range(count)
+    ]
+
+
+def _compatibility_games_payload() -> list[dict[str, Any]]:
+    return [
+        {
+            "id": 9_400_001,
+            "name": "Synthetic Meridian",
+            "slug": "synthetic-private-provider-slug",
+            "game_type": {"id": 0, "type": "Main Game"},
+            "game_status": {"id": 0, "status": "Released"},
+            "external_games": _external_games(27),
+        },
+        {
+            "id": 9_400_002,
+            "name": "Synthetic Meridian Edition",
+            "game_type": {"id": 14, "type": "Edition"},
+            "game_status": {"id": 3, "status": "Early Access"},
+        },
+    ]
+
+
 class CountingTransport:
     def __init__(self) -> None:
         self.calls: list[str] = []
@@ -179,6 +213,62 @@ def test_nullable_scopes_success_is_no_store_and_published_after_revoke() -> Non
     assert candidate["requires_confirmation"] is True
     assert candidate["release_context"]["releases"][0]["status"] == "Full Release"
     assert transport.calls == ["token", "validate", "query", "revoke"]
+
+
+def test_compatibility_shape_returns_bounded_safe_candidates_after_revoke() -> None:
+    transport = CountingTransport()
+    transport.games_payload = _compatibility_games_payload()
+
+    with _configured_client(transport) as client:
+        response = client.post(
+            _IDENTITY_PATH,
+            json={"mode": "name", "game_name": "Synthetic Meridian"},
+        )
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert len(response.content) <= 192 * 1024
+    payload = _assert_safe_envelope(response)
+    assert payload["warnings"] == []
+    assert payload["errors"] == []
+    candidates = payload["data"]["candidates"]
+    assert len(candidates) == 2
+    assert all(len(candidate["external_ids"]) <= 12 for candidate in candidates)
+    primary = candidates[0]
+    assert primary["source_game_id"] == 9_400_001
+    assert primary["entity_class"] == "main/base game"
+    assert primary["entity_status"] == "released"
+    assert [external["uid"] for external in primary["external_ids"]] == [
+        f"synthetic-api-external-{index:02d}" for index in range(12)
+    ]
+    assert "synthetic-private-provider-slug" not in response.text
+    assert "synthetic-api-external-26" not in response.text
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+    assert transport.calls.count("query") == 1
+
+
+def test_late_malformed_external_item_returns_safe_error_after_revoke() -> None:
+    transport = CountingTransport()
+    transport.games_payload = _compatibility_games_payload()
+    transport.games_payload[0]["external_games"][12]["unexpected"] = "synthetic-invalid"
+
+    with _configured_client(transport) as client:
+        response = client.post(
+            _IDENTITY_PATH,
+            json={"mode": "name", "game_name": "Synthetic Meridian"},
+        )
+
+    assert response.status_code == 502
+    assert response.headers["cache-control"] == "no-store"
+    payload = _assert_safe_envelope(response)
+    assert payload["data"] is None
+    assert payload["warnings"] == []
+    assert [error["category"] for error in payload["errors"]] == [
+        "identity_response_invalid"
+    ]
+    assert "synthetic-invalid" not in response.text
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+    assert transport.calls.count("query") == 1
 
 
 @pytest.mark.parametrize(

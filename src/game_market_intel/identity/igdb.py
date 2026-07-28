@@ -42,6 +42,7 @@ IGDB_FIELDS = (
 )
 
 _RECEIVE_ARRAY_CAP = 32
+_EXTERNAL_GAMES_RECEIVE_CAP = 32
 _TEXT_CAPS: dict[str, tuple[int, int]] = {
     "title": (300, 1200),
     "slug": (200, 800),
@@ -163,6 +164,12 @@ def _positive_int(value: Any) -> int:
     return value
 
 
+def _non_negative_int(value: Any) -> int:
+    if type(value) is not int or value < 0:
+        raise IgdbProjectionError
+    return value
+
+
 def _optional_positive_int(value: Any) -> int | None:
     return None if value is None else _positive_int(value)
 
@@ -224,6 +231,19 @@ def _nested_name(value: Any, field: str) -> str | None:
     )
     if "id" in item:
         _positive_int(item["id"])
+    return _text(item[field], "short")
+
+
+def _taxonomy_name(value: Any, field: str) -> str | None:
+    if value is None:
+        return None
+    item = _exact_mapping(
+        value,
+        allowed=frozenset({"id", field}),
+        required=frozenset({field}),
+    )
+    if "id" in item:
+        _non_negative_int(item["id"])
     return _text(item[field], "short")
 
 
@@ -349,7 +369,7 @@ def _project_external_ids(value: Any) -> tuple[IdentityExternalId, ...]:
         return ()
     result: list[IdentityExternalId] = []
     seen: set[tuple[str, str]] = set()
-    for raw in _array(value, cap=MAX_EXTERNAL_IDS):
+    for raw in _array(value, cap=_EXTERNAL_GAMES_RECEIVE_CAP):
         item = _exact_mapping(
             raw,
             allowed=frozenset({"id", "uid", "name", "external_game_source"}),
@@ -361,22 +381,18 @@ def _project_external_ids(value: Any) -> tuple[IdentityExternalId, ...]:
         if source is None:
             raise IgdbProjectionError
         uid = _text(item["uid"], "external")
+        name = _optional_text(item.get("name"), "title")
         key = (source.casefold(), uid.casefold())
         if key in seen:
             continue
         seen.add(key)
-        result.append(
-            IdentityExternalId(
-                source=source,
-                uid=uid,
-                name=_optional_text(item.get("name"), "title"),
-            )
-        )
+        if len(result) < MAX_EXTERNAL_IDS:
+            result.append(IdentityExternalId(source=source, uid=uid, name=name))
     return tuple(result)
 
 
 def _map_entity_class(value: Any) -> EntityClass:
-    provider_value = _nested_name(value, "type")
+    provider_value = _taxonomy_name(value, "type")
     if provider_value is None:
         return "unknown"
     normalized = provider_value.casefold()
@@ -395,7 +411,7 @@ def _map_entity_class(value: Any) -> EntityClass:
 
 
 def _map_entity_status(value: Any) -> EntityStatus:
-    provider_value = _nested_name(value, "status")
+    provider_value = _taxonomy_name(value, "status")
     if provider_value is None:
         return "unknown"
     return _GAME_STATUS_MAP.get(provider_value.casefold(), "unknown")
