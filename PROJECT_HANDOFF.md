@@ -33,18 +33,19 @@ Phase 5C-C1 sole-parent baseline:
 `b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push status`)
 
 Last pushed runtime compatibility implementation:
-`dcb83e3057fd707ff6acf082e4b69cdb36149fab` (`fix: accept nullable Twitch app-
-token scopes`; Phase 6C-C1.1 — Twitch App-Token Validation Nullable-Scopes
+`d8e6ece4e491ab77999a19d8d6ae5f3670043ca7` (`fix: harden IGDB games
+response compatibility`; Phase 6C-C1.3 — Bounded IGDB Games Response
 Compatibility Hardening) has sole parent
-`df3fc759a7106442b19573ed148b9f295d74d7bf`, exact tree
-`0d9a9d0e24227ec2fc98e827b502edca304b411c`, and exact seven-file /
-354-insertion / 8-deletion scope. It was fast-forward merged to `main` and first-
-pushed as `df3fc75..dcb83e3`; native Git and GitHub connector read-back aligned.
+`5f190fbd54bcbd89e36055bba8acb2de6e1c5a7b`, exact tree
+`9b7b7cf48ee4d12cb704ebd255a5e71cb638670a`, and exact three-file /
+390-insertion / 10-deletion scope. It was fast-forward merged to `main` and first-
+pushed as `5f190fb..d8e6ece`; native Git and GitHub connector read-back aligned.
 
 ### Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP
 
 Phase 6C-C1 remains the current stable shipped primary identity runtime slice;
-C1.1 changes only its token-validation parser compatibility. C1 was implemented
+C1.1 and C1.3 change only token-validation and bounded games-response
+compatibility respectively. C1 was implemented
 from its verified GitHub `main` baseline on local-only branch
 `codex/phase-6c-c1-bounded-igdb-identity-only-resolver`. The branch remains
 absent from the remote. Fixed `v0.8-evidence-to-decision` remains unchanged at
@@ -156,6 +157,57 @@ This compact correction changes only `PROJECT_HANDOFF.md` and
 `docs/history/milestone_history.md`; its own final pushed SHA is resolved after
 the second push rather than recorded recursively here.
 
+### Phase 6C-C1.3 — Bounded IGDB Games Response Compatibility Hardening
+
+Phase 6C-C1.2 was a separately authorized diagnostic that ended at **Result A —
+Compatibility gap isolated**; it was not a D1 rerun, provider-quality result, live
+acceptance, commercial approval, or production-reliability claim. C1.3 is
+classified as **backend-only runtime compatibility hardening / regression
+closure** for that isolated gap.
+
+Material commit `d8e6ece4e491ab77999a19d8d6ae5f3670043ca7` (`fix: harden
+IGDB games response compatibility`) has sole parent
+`5f190fbd54bcbd89e36055bba8acb2de6e1c5a7b`, exact tree
+`9b7b7cf48ee4d12cb704ebd255a5e71cb638670a`, and exact three-file /
+390-insertion / 10-deletion scope: `src/game_market_intel/identity/igdb.py` plus
+focused unit and backend API regressions. Only the migrated taxonomy references
+`game_type.id` and `game_status.id` accept strict non-negative integers, including
+zero; booleans, floats, strings, and negative integers are rejected. Every other
+identifier remains positive-only, and no numeric taxonomy ID enters the public
+projection. `external_games` accepts at most 32 raw rows, validates all rows
+before returning any result, preserves provider order, performs stable case-
+insensitive first-occurrence deduplication, and projects at most 12 unique rows.
+A malformed row in positions 13–32 fails atomically, 33 rows fail closed, and the
+public candidate cap remains five.
+
+Feature-worktree and post-merge main-worktree interpreter/editable-install
+preflights, Ruff format and lint, mypy over 46 source files, 102 focused tests,
+and 580 full offline backend tests passed; the only pytest warning was the
+existing Starlette deprecation warning. Exact twelve-operation recount,
+encoding/EOL/mode, staged-tree, and Git static gates also passed. Frontend
+typecheck, Vitest, build, browser, real Chrome 200%, native picker/download, and
+live-provider acceptance were omitted—not passed because no frontend or shared
+TypeScript/API contract changed.
+
+The frozen `IGDB_FIELDS`, 20-result query limit, one-query cap, exact twelve
+method/path operations, and `POST /api/game-identities/resolve` as the sole
+twelfth operation are unchanged. The `token → validate → one games query →
+revoke` lifecycle, Model D cleanup-before-publish, timeouts, uncertainty latch,
+and no-retry, no-pagination, and no-fallback rules are unchanged. Schema `3c.3`,
+the deterministic mock default and optional OpenAI competitor-summary-only
+boundary, provider-independent analyzers, accepted-evidence limits, persistence,
+privacy, and retention are unchanged.
+
+Automated verification used only synthetic payloads and fake transports: zero
+live calls and no credential access. The implementation was fast-forward merged
+and first-pushed as `5f190fb..d8e6ece`; native Git, direct-remote, and GitHub
+connector read-back aligned. The feature branch remains local-only; fixed
+`v0.8-evidence-to-decision` is unchanged; no one-case live acceptance or D1
+rerun occurred, and no PR, tag, or Release action occurred. This compact
+correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is not recorded
+recursively.
+
 ### Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol Planning
 
 Phase 6D-D0 is the current `docs-only / planning-only / product-checkpoint-
@@ -182,7 +234,7 @@ evidence, provider, analyzer, schema, report/export, or UX change. Model D's
 request-scoped token-session classification retained residual official-
 interpretation uncertainty; D0 did not claim Twitch expressly requires immediate
 validation of every newly issued request-scoped token. The later diagnostic and
-C1.1 status above do not constitute a D1 rerun or checkpoint result.
+C1.1/C1.3 status above do not constitute a D1 rerun or checkpoint result.
 
 Current stable facts remain unchanged: exactly twelve local method/path
 operations; `POST /api/game-identities/resolve` as the sole twelfth; schema
@@ -199,7 +251,7 @@ The historical only eligible next action immediately after D0 delivery was:
 
 That proposed action required separate user approval for credentials, application
 lifecycle, live calls, repository-external execution artifacts, and cleanup. The
-current post-C1.1 next action is the narrower validation-only acceptance above.
+current post-C1.3 next action is the narrower validation-only acceptance above.
 
 D0 material commit `bbea6347ff2bb3d19fdc44f78a072144e9114b97`
 (`docs: plan bounded IGDB real-data checkpoint`) has sole parent
@@ -3484,15 +3536,17 @@ owns Structured Review, Phase 5C owns Manual Intake persistence and recovery, an
 Phase 5D owns decision continuity. Returning to an earlier letter after a completed
 slice is not phase regression.
 
-Phase 5D-D1, Phase 5D-D1.3, Phase 5D-D2, Phase 6A-A1, Phase 6C-C1, and
-Phase 6C-C1.1 are implemented, verified, fast-forward merged, and pushed. A1
-remains the sole eleventh operation; C1 remains the sole twelfth operation, and
-C1.1 adds no operation or user story.
+Phase 5D-D1, Phase 5D-D1.3, Phase 5D-D2, Phase 6A-A1, Phase 6C-C1, Phase
+6C-C1.1, and Phase 6C-C1.3 are implemented, verified, fast-forward merged, and
+pushed. A1 remains the sole eleventh operation; C1 remains the sole twelfth
+operation, and C1.1/C1.3 add no operation or user story.
 
 Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP remains the primary shipped
 identity capability at `c18f5573685ff0c05b463790a672e3976f41f26e`. Phase
-6C-C1.1 is the latest pushed runtime compatibility hardening at
-`dcb83e3057fd707ff6acf082e4b69cdb36149fab`.
+6C-C1.1 is the earlier token-validation compatibility hardening at
+`dcb83e3057fd707ff6acf082e4b69cdb36149fab`. Phase 6C-C1.3 is the latest pushed
+runtime compatibility hardening at
+`d8e6ece4e491ab77999a19d8d6ae5f3670043ca7`.
 
 Phase 6A-A0/A1 remain the bounded Steam News contract and implementation. B0
 formalized the game-name-first direction; B3/B4 completed its identity-source
