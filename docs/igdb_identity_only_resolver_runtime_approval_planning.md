@@ -1089,8 +1089,31 @@ Manual Intake retained as user-controlled fallback and analyst-override paths.
 Outcome 2 is **Decompose before remediation**. Ranking and operator-UX changes,
 broad query expansion, second query, pagination, automatic fallback, provider
 replacement or aggregation, remediation implementation, and D1 rerun remain
-held. A separately approved minimal diagnostic is the only next eligible review.
+held. At that time, a separately approved minimal diagnostic was the only
+next eligible review.
 
 This later result changes no B4 authentication, secret-lifecycle, no-store,
 operation-count, schema, provider/analyzer, evidence, privacy, retention, tag, or
-Release contract. B4's original planning facts remain historically correct.
+Release contract. B4's original planning facts remain historically correct for
+that delivery time.
+
+## 31. Phase 6C-C1.4 nested-collection compatibility follow-through
+
+Phase 6C-C1.4 is a later post-D1, diagnostic-driven hardening of the shipped C1
+adapter. It does not change B4's original Outcome 1 decision or retroactively
+alter the approval facts above. R1 and R2 isolated two compatibility paths; they
+were not a D1 rerun and do not supersede D1's Valid Fail.
+
+C1.4 treats `game_localizations.name` as optional expansion metadata only when
+the key is absent. A present `name`, optional positive `id`, and optional nested
+`region` remain strictly validated, and an empty or otherwise safeless row still
+fails closed. It also separates the bounded raw `release_dates` receive ceiling
+of 32 from the unchanged public projection maximum of 12, validating every
+received row before bounding the public tuple.
+
+No query field, search syntax, query count, candidate limit, ranking rule, public
+model, endpoint, schema, transport request, Model D lifecycle, operation count,
+provider, analyzer, evidence, privacy, or retention contract expands. Automated
+proof is synthetic and fake-transport only, with zero credential access and zero
+Twitch or IGDB calls. Any two-case post-hardening live acceptance remains a
+separate approval gate, and a full D1 rerun remains unapproved.

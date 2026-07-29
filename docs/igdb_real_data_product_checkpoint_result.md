@@ -224,15 +224,58 @@ rate exceeds the Fail threshold under the executed artifact contract. No
 retrospective alternative official metric is introduced here.
 
 Other limitations include the single-operator design, one frozen case inventory,
-one bounded provider path, and the absence of a separately approved diagnostic
-that isolates individual compatibility or coverage causes.
+and one bounded provider path. The later R1/R2 diagnostics isolate exactly two
+compatibility paths; they do not decompose or resolve every remaining error,
+search-coverage miss, or taxonomy condition.
+
+## Post-D1 diagnostic and C1.4 remediation follow-through
+
+R1 and R2 are repository-external diagnostic evidence, not a D1 rerun. They are
+bound to the later pushed-main diagnostic baseline and retain no private case
+value, raw provider response, query text, candidate ID, candidate title,
+credential, or token in this public record.
+
+| Artifact | Identity and classification |
+| --- | --- |
+| `gmi_phase6d_d1_1_r1_projection_diagnostic_result.json` | 5,352 bytes; SHA-256 `89c09cedda503a745aa57cc34a87fcda1a069cf22a173a7f7d4e586f3b014e23`; contract `igdb_projection_failure_path_diagnostic_v1`; attempt `phase6d-d1-1-r1-20260729T072720066Z`; overall **Hold — No diagnostic conclusion** |
+| `gmi_phase6d_d1_1_r2_name_projection_diagnostic_result.json` | 4,511 bytes; SHA-256 `17add19d2760f93d0b65227bf3e5e2a161de82712fe70dcbcc8a48353b2b55a8`; contract `igdb_name_projection_failure_path_diagnostic_v1`; attempt `phase6d-d1-1-r2-20260729T081752377Z`; overall **Result A — Non-target contamination confirmed** |
+
+R1's completed `exact-01` case-level finding is valid even though the artifact's
+overall result remains Hold: exact-ID mode reproduced the intended candidate's
+first failure at candidate index 0 and `$[0].release_dates` as
+`array_cap_exceeded`, with 13 rows observed against 12 allowed and cleanup
+confirmed before publish. Its second case did not execute, so R1 is not a complete
+two-case Result A.
+
+R2's `name-21` finding received 19 candidates and reproduced the first failure on
+non-target candidate index 1 at `$[1].game_localizations[0]` as
+`missing_required_key`, with one missing key, a distinct category from R1, and
+cleanup confirmed before publish.
+
+The current C1.4 branch repairs only those two diagnosed compatibility defects.
+It separates a 32-row raw `release_dates` receive bound from the unchanged
+12-row public projection while validating all received rows, and it permits a
+strictly validated `game_localizations` reference whose optional `name` key is
+absent. Present fields, empty-row rejection, candidate-set atomicity, query,
+ranking, public models, schema, Model D, and the exactly twelve-operation surface
+remain unchanged. Verification is offline with synthetic payloads and fake
+transports; no credentials are accessed and no Twitch or IGDB call is made.
+
+This follow-through does not change D1's **Valid Fail — quality thresholds
+failed**, does not restore C1 as the primary happy path, and does not claim that
+all 23 `identity_response_invalid` outcomes, Name Top-5, taxonomy, localized-title
+recall, or remaining failures are fixed. After successful C1.4 delivery, only a
+separately approved post-hardening live acceptance may retest `exact-01` and
+`name-21`. That acceptance is not a D1 rerun; no full D1 rerun is approved.
 
 ## Stable and approval boundaries
 
-This closure changes no runtime. The local FastAPI wrapper remains exactly twelve
-method/path operations, and `POST /api/game-identities/resolve` remains the sole
-twelfth operation. Public schema `3c.3`, deterministic mock default, optional
-OpenAI competitor-summary-only scope, provider-independent deterministic
+The original D1 closure changed no runtime. C1.4 changes only the two nested
+adapter-validation boundaries described above. The local FastAPI wrapper
+remains exactly twelve method/path operations, and
+`POST /api/game-identities/resolve` remains the sole twelfth operation. Public
+schema `3c.3`, deterministic mock default, optional OpenAI
+competitor-summary-only scope, provider-independent deterministic
 analyzers, and accepted evidence limited to current-run `cmp-*` / `fb-*` remain
 unchanged.
 
@@ -243,18 +286,21 @@ retention, and no report/export or Project Records expansion. A1 remains the
 sole source-acquisition request. The fixed `v0.8-evidence-to-decision` tag and
 Release remain unchanged.
 
-This result does not approve a diagnostic, remediation implementation, query
-change, taxonomy or status-normalization implementation, ranking change,
-operator-UX change, automatic fallback, second provider, provider aggregation,
-D1 rerun, endpoint or schema change, provider/analyzer/evidence change, or any
-persistence, privacy, or retention expansion.
+At the original D1 closure, this result did not approve a diagnostic or any
+remediation. The later R1/R2 evidence authorizes only the separately approved
+C1.4 compatibility slice described above. It approves no further diagnostic,
+post-hardening acceptance, query or taxonomy change, status normalization,
+ranking or operator-UX change, fallback, provider change, D1 rerun, endpoint or
+schema change, provider/analyzer/evidence change, or persistence, privacy, or
+retention expansion.
 
 ## Exact next eligible review
 
-After this authority-alignment slice is fully pushed and reviewed, a separately
-approved minimal live projection diagnostic may be considered. This slice does
-not approve or execute that diagnostic. Remediation and a D1 rerun remain
-separately approval-gated.
+After successful C1.4 delivery, a separately approved post-hardening live
+acceptance may retest only `exact-01` and `name-21` against the shipped C1.4
+runtime. That acceptance is not a D1 rerun and is not authorized by C1.4 itself.
+Taxonomy remediation, search changes, remaining failure diagnostics, and a full
+D1 rerun remain separately gated.
 
 ## Official-authority and legal limitation
 

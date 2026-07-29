@@ -125,6 +125,10 @@ but current evidence does not support it as the primary game-name-first happy
 path. It remains an experimental or optional bounded helper. Exact IGDB ID, known
 Steam AppID, explicit manual selection, and Manual Intake remain user-controlled
 fallback and analyst-override paths. Remediation and rerun are separately gated.
+Phase 6C-C1.4 hardens two diagnosed nested-response compatibility shapes:
+bounded release-date receive/projection separation and optional localization-name
+handling. This does not reverse D1's Valid Fail or restore C1 as the primary happy
+path.
 There is no identity persistence, catalogue, index, cache, background job,
 generic connector framework, multi-provider aggregation, or automatic Steam
 fallback.

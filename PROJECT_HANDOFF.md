@@ -210,6 +210,53 @@ correction changes only `PROJECT_HANDOFF.md` and
 `docs/history/milestone_history.md`; its own final pushed SHA is not recorded
 recursively.
 
+### Phase 6C-C1.4 — Bounded IGDB Nested-Collection Compatibility Hardening
+
+Phase 6C-C1.4 is a diagnostic-evidence-bound backend-only compatibility
+hardening and regression closure. The implementation branch changes only two
+independently diagnosed nested-response boundaries; it does not change query
+fields, search syntax, taxonomy, ranking, candidate limits, endpoints, the
+operation count, Model D, public models, or schema `3c.3`.
+
+The repository-external R1 artifact is
+`gmi_phase6d_d1_1_r1_projection_diagnostic_result.json`, 5,352 bytes, SHA-256
+`89c09cedda503a745aa57cc34a87fcda1a069cf22a173a7f7d4e586f3b014e23`, contract
+`igdb_projection_failure_path_diagnostic_v1`, attempt
+`phase6d-d1-1-r1-20260729T072720066Z`. Its overall result remains **Hold — No
+diagnostic conclusion** because its second case did not execute. Its valid
+case-level `exact-01` finding reproduced the intended candidate's first failure
+at `$[0].release_dates` as `array_cap_exceeded`, with 13 rows observed against
+the former 12-row receive bound and cleanup confirmed before publish.
+
+The repository-external R2 artifact is
+`gmi_phase6d_d1_1_r2_name_projection_diagnostic_result.json`, 4,511 bytes,
+SHA-256
+`17add19d2760f93d0b65227bf3e5e2a161de82712fe70dcbcc8a48353b2b55a8`, contract
+`igdb_name_projection_failure_path_diagnostic_v1`, attempt
+`phase6d-d1-1-r2-20260729T081752377Z`. It records **Result A — Non-target
+contamination confirmed**: `name-21` received 19 candidates and first failed on
+non-target candidate index 1 at `$[1].game_localizations[0]` with
+`missing_required_key`, one missing key, a distinct failure category from R1,
+and cleanup confirmed before publish.
+
+C1.4 separates `release_dates` receive validation from public projection. The
+adapter receives at most 32 rows, validates every received row in provider order,
+and publishes only the first 12 valid rows. Malformed rows 13–32 still fail the
+whole candidate set, and 33 or more rows fail closed. `game_localizations` retains
+the exact `id` / `name` / `region` allowlist while treating an absent `name` as
+optional expansion metadata. Every present field remains strictly validated; an
+empty row or a row without any validated safe member fails, and no candidate is
+skipped or partially published.
+
+The implementation and regression coverage are synthetic and fake-transport
+only. They access no credentials and make zero Twitch or IGDB calls. D1 remains
+**Valid Fail — quality thresholds failed**; C1 remains an experimental or
+optional bounded helper rather than the primary happy path. C1.4 does not claim
+to fix all 23 `identity_response_invalid` outcomes, Name Top-5, taxonomy,
+localized-title recall, or any remaining failure. A two-case post-hardening live
+acceptance for only `exact-01` and `name-21` remains separately approval-gated;
+no D1 rerun is approved.
+
 ### Phase 6D-D1 — Bounded IGDB Real-Data Product Checkpoint Result
 
 Phase 6D-D1 is complete. The canonical
@@ -3583,7 +3630,7 @@ The repository does not currently implement or approve:
 - copied raw input or raw source snapshot retention, full local path retention/
   display, Custom input/result, general generated snapshot or full report archive/
   export snapshot retention, or server persistence beyond the narrow D1 sidecars;
-- backend/API behavior beyond the eleven current local operations;
+- backend/API behavior beyond the twelve current local operations;
 - auth, Docker, deployment, queues, schedules, notifications, multi-user behavior,
   or stronger collaborative/distributed concurrency;
 - provider expansion, analyzer changes, evidence expansion, Markdown report

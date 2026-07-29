@@ -43,6 +43,7 @@ IGDB_FIELDS = (
 
 _RECEIVE_ARRAY_CAP = 32
 _EXTERNAL_GAMES_RECEIVE_CAP = 32
+_RELEASE_DATES_RECEIVE_CAP = 32
 _TEXT_CAPS: dict[str, tuple[int, int]] = {
     "title": (300, 1200),
     "slug": (200, 800),
@@ -272,15 +273,21 @@ def _project_localizations(value: Any) -> tuple[tuple[str, ...], tuple[str, ...]
         item = _exact_mapping(
             raw,
             allowed=frozenset({"id", "name", "region"}),
-            required=frozenset({"name"}),
         )
+        has_safe_member = False
         if "id" in item:
             _positive_int(item["id"])
-        names.append(_text(item["name"], "title"))
+            has_safe_member = True
+        if "name" in item:
+            names.append(_text(item["name"], "title"))
+            has_safe_member = True
         if "region" in item:
             region = _nested_name(item["region"], "name")
             if region is not None:
                 regions.append(region)
+                has_safe_member = True
+        if not has_safe_member:
+            raise IgdbProjectionError
     return _stable_unique(names), _stable_unique(regions)
 
 
@@ -336,7 +343,7 @@ def _project_releases(value: Any) -> tuple[IdentityRelease, ...]:
     if value is None:
         return ()
     result: list[IdentityRelease] = []
-    for raw in _array(value, cap=MAX_CONTEXT_RELEASES):
+    for raw in _array(value, cap=_RELEASE_DATES_RECEIVE_CAP):
         item = _exact_mapping(
             raw,
             allowed=frozenset(
@@ -352,15 +359,15 @@ def _project_releases(value: Any) -> tuple[IdentityRelease, ...]:
         status = _nested_name(item.get("status"), "name")
         if all(part is None for part in (date, human, platform, region, status)):
             raise IgdbProjectionError
-        result.append(
-            IdentityRelease(
-                date=date,
-                human=human,
-                platform=platform,
-                region=region,
-                status=status,
-            )
+        release = IdentityRelease(
+            date=date,
+            human=human,
+            platform=platform,
+            region=region,
+            status=status,
         )
+        if len(result) < MAX_CONTEXT_RELEASES:
+            result.append(release)
     return tuple(result)
 
 

@@ -15,6 +15,8 @@ from game_market_intel.identity.igdb import (
     project_igdb_candidates,
 )
 from game_market_intel.identity.models import (
+    IdentityRelease,
+    IdentityReleaseContext,
     IdentityResolveRequest,
     IgdbIdIdentityRequest,
     NameIdentityRequest,
@@ -104,6 +106,20 @@ def _external_games(count: int) -> list[dict[str, Any]]:
                 "id": 9_300_001,
                 "name": "Synthetic Registry",
             },
+        }
+        for index in range(count)
+    ]
+
+
+def _release_dates(count: int) -> list[dict[str, Any]]:
+    return [
+        {
+            "id": 9_400_000 + index,
+            "date": 1_700_000_000 + index,
+            "human": f"Synthetic Release {index:02d}",
+            "platform": {"id": 9_500_001, "name": "Synthetic Platform"},
+            "release_region": {"id": 9_600_001, "region": "Worldwide"},
+            "status": {"id": 9_700_001, "name": "Full Release"},
         }
         for index in range(count)
     ]
@@ -503,6 +519,183 @@ def test_external_games_reject_more_than_thirty_two_raw_items() -> None:
         project_igdb_candidates(
             [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
         )
+
+
+@pytest.mark.parametrize("raw_count", [13, 32])
+def test_release_dates_receive_cap_projects_first_twelve_in_provider_order(
+    raw_count: int,
+) -> None:
+    game = _game()
+    game["release_dates"] = _release_dates(raw_count)
+
+    candidate = project_igdb_candidates(
+        [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    )[0]
+
+    assert len(candidate.release_context.releases) == 12
+    assert [release.human for release in candidate.release_context.releases] == [
+        f"Synthetic Release {index:02d}" for index in range(12)
+    ]
+
+
+@pytest.mark.parametrize(("raw_count", "malformed_index"), [(13, 12), (32, 31)])
+def test_release_dates_validate_unpublished_late_rows_atomically(
+    raw_count: int,
+    malformed_index: int,
+) -> None:
+    game = _game()
+    release_dates = _release_dates(raw_count)
+    release_dates[malformed_index]["unexpected"] = "synthetic-invalid"
+    game["release_dates"] = release_dates
+
+    with pytest.raises(IgdbProjectionError):
+        project_igdb_candidates(
+            [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+        )
+
+
+def test_release_dates_reject_more_than_thirty_two_raw_rows() -> None:
+    game = _game()
+    game["release_dates"] = _release_dates(33)
+
+    with pytest.raises(IgdbProjectionError):
+        project_igdb_candidates(
+            [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+        )
+
+
+def test_public_release_context_model_still_rejects_more_than_twelve_rows() -> None:
+    releases = tuple(
+        IdentityRelease(human=f"Synthetic Release {index:02d}") for index in range(13)
+    )
+
+    with pytest.raises(ValidationError):
+        IdentityReleaseContext(releases=releases)
+
+
+def test_localization_id_only_is_valid_without_projecting_an_empty_title() -> None:
+    game = _game()
+    game["game_localizations"] = [{"id": 9_800_001}]
+
+    candidate = project_igdb_candidates(
+        [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    )[0]
+
+    assert candidate.localized_titles == ()
+
+
+def test_localization_region_only_is_strictly_validated_without_a_title() -> None:
+    game = _game()
+    game["game_localizations"] = [
+        {"region": {"id": 9_800_002, "name": "Synthetic Region"}}
+    ]
+
+    candidate = project_igdb_candidates(
+        [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    )[0]
+
+    assert candidate.localized_titles == ()
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        pytest.param(None, id="null"),
+        pytest.param(1942, id="wrong-type"),
+        pytest.param("", id="empty"),
+        pytest.param("   ", id="whitespace-only"),
+        pytest.param("unsafe\u0000title", id="unsafe-text"),
+        pytest.param("x" * 301, id="scalar-cap-overflow"),
+    ],
+)
+def test_localization_present_invalid_name_remains_fail_closed(name: Any) -> None:
+    game = _game()
+    game["game_localizations"] = [{"id": 9_800_003, "name": name}]
+
+    with pytest.raises(IgdbProjectionError):
+        project_igdb_candidates(
+            [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+        )
+
+
+def test_empty_localization_object_fails_closed() -> None:
+    game = _game()
+    game["game_localizations"] = [{}]
+
+    with pytest.raises(IgdbProjectionError):
+        project_igdb_candidates(
+            [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+        )
+
+
+@pytest.mark.parametrize("localization_id", [0, -1, True, 1.0, "1"])
+def test_localization_invalid_id_fails_closed(localization_id: Any) -> None:
+    game = _game()
+    game["game_localizations"] = [{"id": localization_id}]
+
+    with pytest.raises(IgdbProjectionError):
+        project_igdb_candidates(
+            [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+        )
+
+
+@pytest.mark.parametrize(
+    "region",
+    [
+        pytest.param(None, id="null-only"),
+        pytest.param({}, id="missing-name"),
+        pytest.param({"name": None}, id="invalid-name"),
+        pytest.param({"unexpected": "synthetic"}, id="unexpected-key"),
+    ],
+)
+def test_localization_malformed_region_fails_closed(region: Any) -> None:
+    game = _game()
+    game["game_localizations"] = [{"region": region}]
+
+    with pytest.raises(IgdbProjectionError):
+        project_igdb_candidates(
+            [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+        )
+
+
+def test_localization_unexpected_key_fails_closed() -> None:
+    game = _game()
+    game["game_localizations"] = [{"id": 9_800_004, "unexpected": "synthetic-invalid"}]
+
+    with pytest.raises(IgdbProjectionError):
+        project_igdb_candidates(
+            [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+        )
+
+
+def test_localizations_reject_more_than_thirty_two_raw_rows() -> None:
+    game = _game()
+    game["game_localizations"] = [{"id": 9_810_000 + index} for index in range(33)]
+
+    with pytest.raises(IgdbProjectionError):
+        project_igdb_candidates(
+            [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+        )
+
+
+def test_name_mode_accepts_non_target_localization_without_name() -> None:
+    intended = _game(9_820_001, "Synthetic Anchor")
+    non_target = _game(9_820_002, "Synthetic Detour")
+    non_target["game_localizations"] = [{"id": 9_820_003}]
+
+    candidates = project_igdb_candidates(
+        [intended, non_target],
+        NameIdentityRequest(mode="name", game_name="Synthetic Anchor"),
+    )
+
+    assert len(candidates) == 2
+    assert [candidate.source_game_id for candidate in candidates] == [
+        9_820_001,
+        9_820_002,
+    ]
+    assert candidates[0].canonical_title == "Synthetic Anchor"
+    assert candidates[1].localized_titles == ()
+    assert all(candidate.requires_confirmation is True for candidate in candidates)
 
 
 def test_projection_keeps_maximum_five_public_candidates() -> None:

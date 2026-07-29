@@ -46,11 +46,15 @@
   external inventory/hash, exact call budget, credential governance, projected-
   metrics-only retention, and Pass / Mixed / Fail / Hold / Invalid taxonomy.
   [Phase 6D-D1](igdb_real_data_product_checkpoint_result.md) was later separately
-  approved and completed as **Valid Fail — quality thresholds failed**. Broad
-  remediation and D1 rerun are held. The only next eligible review is a
-  separately approved minimal diagnostic; this index does not approve or execute
-  it. Neither D0 nor D1 adds source acquisition, an additional source family, or
-  runtime behavior.
+  approved and completed as **Valid Fail — quality thresholds failed**. R1 and R2
+  then isolated two distinct nested-response compatibility defects without
+  rerunning D1: release-date receive/public-cap coupling and a non-target
+  localization reference whose optional `name` key was absent. The current C1.4
+  branch implements only those two corrections; C1.4 becomes a shipped current
+  boundary only after successful delivery. After that delivery, the next eligible
+  action is a separately approved two-case post-hardening live acceptance for
+  only `exact-01` and `name-21`. No full D1 rerun is approved. Neither D0, D1, nor
+  C1.4 adds source acquisition or an additional source family.
 - [Phase 6B-B2 — Steam Store HTML Name-Lookup Experimental Spike Contract
   Planning](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
   remains the historical held-Steam-route `docs-only / planning-only /

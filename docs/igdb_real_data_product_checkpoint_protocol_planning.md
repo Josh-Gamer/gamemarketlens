@@ -747,6 +747,30 @@ an experimental or optional bounded helper. The remediation decision is
 **Outcome 2 — Decompose before remediation**. Ranking and operator-UX changes,
 broad query expansion, second query, pagination, automatic fallback, provider
 replacement or aggregation, remediation implementation, and D1 rerun remain held.
-Only a separately approved minimal diagnostic is next eligible for consideration.
-No runtime, operation, schema, provider/analyzer, evidence, persistence, privacy,
-retention, tag, or Release contract changes through this follow-through.
+At that time, only a separately approved minimal diagnostic was next eligible for
+consideration. No runtime, operation, schema, provider/analyzer, evidence,
+persistence, privacy, retention, tag, or Release contract changed through that
+historical follow-through.
+
+## 24. Post-D1.1 diagnostic and C1.4 relationship
+
+The later R1 and R2 attempts are bounded diagnostic follow-ups to D1. They are
+not a D1 rerun, do not add operations to the completed checkpoint ledger, and do
+not alter D0's historical thresholds, denominators, Pass / Mixed / Fail / Hold /
+Invalid rules, or the completed D1 **Valid Fail — quality thresholds failed**.
+R1's overall result remains Hold even though its completed `exact-01` case-level
+finding is valid; R2 records Result A for the separate `name-21` non-target
+contamination path.
+
+Phase 6C-C1.4 repairs only those diagnosed adapter defects. It raises the bounded
+raw `release_dates` receive ceiling to 32 while preserving the public maximum of
+12 and validating every received row before projection. It also permits a
+strictly validated `game_localizations` reference whose optional `name` is
+absent, while present fields, empty-row rejection, candidate-set atomicity, query
+and ranking behavior, Model D, operation count, and public models remain frozen.
+
+C1.4 performs only offline synthetic/fake-transport verification, accesses no
+credentials, and makes no Twitch or IGDB calls. A future two-case post-hardening
+live acceptance for only `exact-01` and `name-21` requires separate approval. It
+would not be a D1 rerun; a full D1 rerun and every taxonomy, search, remaining-
+failure, or coverage change remain separately gated.

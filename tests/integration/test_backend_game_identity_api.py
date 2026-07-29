@@ -60,6 +60,36 @@ def _compatibility_games_payload() -> list[dict[str, Any]]:
     ]
 
 
+def _release_dates(count: int) -> list[dict[str, Any]]:
+    return [
+        {
+            "id": 9_700_000 + index,
+            "date": 1_700_000_000 + index,
+            "human": f"Synthetic API Release {index:02d}",
+            "platform": {"id": 9_710_001, "name": "Synthetic API Platform"},
+            "release_region": {"id": 9_720_001, "region": "Worldwide"},
+            "status": {"id": 9_730_001, "name": "Full Release"},
+        }
+        for index in range(count)
+    ]
+
+
+def _nested_compatibility_games_payload() -> list[dict[str, Any]]:
+    return [
+        {
+            "id": 9_740_001,
+            "name": "Synthetic Horizon",
+            "slug": "synthetic-nested-provider-only-slug",
+            "release_dates": _release_dates(13),
+        },
+        {
+            "id": 9_740_002,
+            "name": "Synthetic Sidetrack",
+            "game_localizations": [{"id": 9_740_003}],
+        },
+    ]
+
+
 class CountingTransport:
     def __init__(self) -> None:
         self.calls: list[str] = []
@@ -267,6 +297,92 @@ def test_late_malformed_external_item_returns_safe_error_after_revoke() -> None:
         "identity_response_invalid"
     ]
     assert "synthetic-invalid" not in response.text
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+    assert transport.calls.count("query") == 1
+
+
+def test_nested_compatibility_shape_publishes_after_revoke() -> None:
+    transport = CountingTransport()
+    transport.games_payload = _nested_compatibility_games_payload()
+
+    with _configured_client(transport) as client:
+        response = client.post(
+            _IDENTITY_PATH,
+            json={"mode": "name", "game_name": "Synthetic Horizon"},
+        )
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    payload = _assert_safe_envelope(response)
+    assert payload["warnings"] == []
+    assert payload["errors"] == []
+    candidates = payload["data"]["candidates"]
+    assert len(candidates) == 2
+    assert candidates[0]["source_game_id"] == 9_740_001
+    release_rows = candidates[0]["release_context"]["releases"]
+    assert [release["human"] for release in release_rows] == [
+        f"Synthetic API Release {index:02d}" for index in range(12)
+    ]
+    assert candidates[1]["source_game_id"] == 9_740_002
+    assert candidates[1]["localized_titles"] == []
+    assert all(candidate["requires_confirmation"] is True for candidate in candidates)
+    assert "synthetic-nested-provider-only-slug" not in response.text
+    assert "Synthetic API Release 12" not in response.text
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+    assert transport.calls.count("token") == 1
+    assert transport.calls.count("validate") == 1
+    assert transport.calls.count("query") == 1
+    assert transport.calls.count("revoke") == 1
+
+
+def test_malformed_thirteenth_release_returns_safe_error_after_revoke() -> None:
+    transport = CountingTransport()
+    transport.games_payload = _nested_compatibility_games_payload()
+    transport.games_payload[0]["release_dates"][12]["unexpected"] = (
+        "synthetic-late-invalid"
+    )
+
+    with _configured_client(transport) as client:
+        response = client.post(
+            _IDENTITY_PATH,
+            json={"mode": "name", "game_name": "Synthetic Horizon"},
+        )
+
+    assert response.status_code == 502
+    assert response.headers["cache-control"] == "no-store"
+    payload = _assert_safe_envelope(response)
+    assert payload["data"] is None
+    assert payload["warnings"] == []
+    assert [error["category"] for error in payload["errors"]] == [
+        "identity_response_invalid"
+    ]
+    assert "synthetic-late-invalid" not in response.text
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+    assert transport.calls.count("query") == 1
+
+
+def test_malformed_localization_returns_safe_error_after_revoke() -> None:
+    transport = CountingTransport()
+    transport.games_payload = _nested_compatibility_games_payload()
+    transport.games_payload[1]["game_localizations"] = [
+        {"id": 9_740_003, "unexpected": "synthetic-localization-invalid"}
+    ]
+
+    with _configured_client(transport) as client:
+        response = client.post(
+            _IDENTITY_PATH,
+            json={"mode": "name", "game_name": "Synthetic Horizon"},
+        )
+
+    assert response.status_code == 502
+    assert response.headers["cache-control"] == "no-store"
+    payload = _assert_safe_envelope(response)
+    assert payload["data"] is None
+    assert payload["warnings"] == []
+    assert [error["category"] for error in payload["errors"]] == [
+        "identity_response_invalid"
+    ]
+    assert "synthetic-localization-invalid" not in response.text
     assert transport.calls == ["token", "validate", "query", "revoke"]
     assert transport.calls.count("query") == 1
 

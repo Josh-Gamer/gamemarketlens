@@ -104,6 +104,14 @@ change. C1.1 implementation and regression tests make zero live provider calls
 and access no credentials; the diagnostic fact is neither provider-quality
 evidence nor a D1 result.
 
+Phase 6C-C1.4 keeps the same adapter, query, public models, and atomic publication
+boundary while hardening two nested collections. `release_dates` has a raw receive
+cap of 32 and an unchanged public cap of 12; every received row is validated in
+provider order before only the first 12 are projected. `game_localizations.name`
+is optional only by key absence. Every present `id`, `name`, and `region` remains
+strictly validated, empty or malformed rows still fail closed, and the adapter
+never skips a candidate or publishes a partial candidate set.
+
 The later completed [Phase 6D-D1 real-data checkpoint](igdb_real_data_product_checkpoint_result.md)
 ended in **Valid Fail — quality thresholds failed**. C1 architecture remains
 shipped and unchanged, but 23/60 operations (38.3%) ended in atomic-projection
