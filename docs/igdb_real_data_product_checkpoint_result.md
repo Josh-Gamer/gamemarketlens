@@ -317,9 +317,51 @@ This closes only the two frozen C1.4 compatibility questions as **Result A — B
 compatibility corrections accepted**. It does not resolve taxonomy, status
 normalization, broader search coverage, remaining failures, ranking, operator
 UX, or D1, and it does not restore C1 as the primary game-name-first happy path.
-No third D1.2 attempt is required or authorized. The next eligible review is only
-a separately approved docs-only taxonomy-contract decision for
-silent unknown-to-base conversion; D1.2 does not approve or implement it.
+No third D1.2 attempt is required or authorized. At the D1.2 closure, the next
+eligible review was only a separately approved docs-only taxonomy-contract
+decision for silent unknown-to-base conversion; D1.2 did not approve or implement
+it.
+
+## Phase 6D-D1.3 taxonomy-contract follow-through
+
+D1.3 later formalized **Alternative B+ — Conservative product-semantic unknown
+with explicit provider-conflict ambiguity notes** at **moderate-high** confidence.
+It does not rerun or recalculate D1, change the D1 Fail, or alter D1.2's exact
+two-compatibility-path Result A.
+
+The seven frozen silent conversions show the contract conflict: provider-native
+`game_type` is an input signal, while public `entity_class` is the product-
+semantic claim an analyst may safely use. Provider `Main Game` or generic `Game`
+therefore cannot independently establish product-facing `main/base game`. Under
+the approved future contract and current C1 query/model/confirmation boundary,
+there is no valid automatic positive base path.
+
+A future mapper must project missing, null, generic, unrecognized, unsupported,
+unverified-main, provider-conflict, or insufficient metadata to `unknown` with a
+distinct deterministic safe ambiguity reason. Presence of `parent_game`,
+`version_parent`, or `version_title` may veto base but may not guess a precise
+child class. Taxonomy ambiguity alone must preserve a shape-valid candidate;
+`unknown` is an honest successful projection rather than an API failure.
+
+Human confirmation remains identity-only. It may confirm a provider record while
+public taxonomy stays unknown, and it must not convert unknown to base. Name and
+exact-ID modes must produce the same product-facing taxonomy and ambiguity reason
+for the same provider record. Current ranking is not changed or approved by
+D1.3; a later hardening must preserve unrelated ordering or stop for a separate
+ranking decision.
+
+The prospective silent-conversion definition, unknown-allowed outcome split,
+separate entity-class and entity-status expected-known denominators, and provider-
+native / product-expected / published three-layer comparison apply only to a
+future separately approved checkpoint. They do not introduce a retrospective D1
+metric.
+
+D1.3 changes documentation authority only. The current mapper, tests, query,
+public model and response shape, React presentation, exactly twelve operations,
+schema `3c.3`, Model D, provider/analyzer/evidence, report/export, persistence,
+privacy, retention, and fixed v0.8 authority remain unchanged. A bounded backend-
+only taxonomy projection hardening candidate may be considered next, but it
+remains separately approval-gated, unapproved, and unimplemented.
 
 ## Stable and approval boundaries
 
@@ -347,18 +389,18 @@ diagnostic, ranking or operator-UX change, fallback, provider change, D1 rerun,
 endpoint or schema change, provider/analyzer/evidence change, or persistence,
 privacy, or retention expansion is approved.
 
-## Exact next eligible review
+## Exact next eligible action
 
-> A separately approved docs-only taxonomy-contract decision for silent
-> unknown-to-base conversion may be considered next. This D1.2 closure does not
-> approve or implement that decision.
+> A separately approved bounded backend-only taxonomy projection hardening
+> candidate may now be considered against the D1.3 canonical contract.
 
-Released-status completeness or normalization, localized-title,
-alternative-title, and regional search coverage, remaining-failure
-diagnostics, ranking or operator-UX changes, query-field expansion, second
-query, pagination, retry, automatic fallback, provider replacement or
-aggregation, a full D1 rerun, and C1 primary-role restoration remain
-separately gated.
+That hardening is not approved, not implemented, and not prepared as a Codex
+implementation prompt by D1.3. Released-status completeness or normalization,
+localized-title, alternative-title, and regional search coverage, remaining-
+failure diagnostics, ranking or operator-UX changes, query-field expansion,
+second query, pagination, retry, automatic fallback, provider replacement or
+aggregation, a full D1 rerun, and C1 primary-role restoration remain separately
+gated.
 
 ## Official-authority and legal limitation
 

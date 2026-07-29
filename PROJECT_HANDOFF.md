@@ -382,11 +382,11 @@ The later R1 and R2 diagnostics completed the two projection-isolation items,
 Phase 6C-C1.4 shipped only those two diagnosed compatibility corrections, and
 Phase 6D-D1.2 subsequently accepted only those two frozen corrections. D1.2 did
 not rerun D1, recalculate its metrics, or restore C1 as the primary happy path.
-The remaining unfinished P0 item is a taxonomy-contract decision for silent
-unknown-to-base conversion. Released-status completeness or normalization,
-localized, alternative, and regional search coverage, remaining-failure
-diagnostics, ranking or operator-UX changes, query-field expansion, second
-query, pagination, retry, automatic fallback, provider replacement or
+At the D1.2 closure, the remaining unfinished P0 item was a taxonomy-contract
+decision for silent unknown-to-base conversion. Released-status completeness or
+normalization, localized, alternative, and regional search coverage, remaining-
+failure diagnostics, ranking or operator-UX changes, query-field expansion,
+second query, pagination, retry, automatic fallback, provider replacement or
 aggregation, a full D1 rerun, and C1 primary-role restoration remain separately
 gated.
 
@@ -469,16 +469,17 @@ production readiness, taxonomy or status-normalization acceptance, broad search-
 coverage acceptance, ranking acceptance, or operator-UX acceptance. No third
 D1.2 attempt is required or authorized.
 
-The remaining unfinished P0 item is a taxonomy-contract decision for silent
-unknown-to-base conversion. Released-status completeness or normalization,
-localized-title, alternative-title, and regional search coverage, remaining-
-failure diagnostics, ranking, operator UX, query-field expansion, second query,
-pagination, retry, automatic fallback, provider replacement or aggregation, a
-full D1 rerun, and C1 primary-role restoration remain separately gated.
+At the D1.2 closure, the remaining unfinished P0 item was a taxonomy-contract
+decision for silent unknown-to-base conversion. Released-status completeness or
+normalization, localized-title, alternative-title, and regional search coverage,
+remaining-failure diagnostics, ranking, operator UX, query-field expansion,
+second query, pagination, retry, automatic fallback, provider replacement or
+aggregation, a full D1 rerun, and C1 primary-role restoration remained separately
+gated.
 
-> A separately approved docs-only taxonomy-contract decision for
-> silent unknown-to-base conversion may be considered next. This D1.2 closure does
-> not approve or implement that decision.
+> At that historical D1.2 closure, a separately approved docs-only taxonomy-
+> contract decision for silent unknown-to-base conversion was next eligible;
+> D1.2 did not approve or implement that decision.
 
 #### Phase 6D-D1.2 material delivery and first-push status
 
@@ -510,9 +511,57 @@ remote `main`, GitHub commit/compare read-back, and all six GitHub default-branc
 file blobs aligned to the material commit. The feature branch remains local-only
 and absent remotely. No PR, tag, or GitHub Release action occurred; fixed
 `v0.8-evidence-to-decision` remains unchanged. No runtime or provider call
-occurred. D1 remains Valid Fail, C1 remains experimental or optional, and the
-separately approved taxonomy-contract review remains only eligible—not approved
-or started.
+occurred. D1 remains Valid Fail and C1 remains experimental or optional. At that
+D1.2 first push, the separately approved taxonomy-contract review was only
+eligible—not approved or started.
+
+### Phase 6D-D1.3 — Silent Unknown-to-Base Taxonomy Contract Decision
+
+Phase 6D-D1.3 is the completed `docs-only / taxonomy-contract decision /
+repository-authority formalization` of the [canonical D1.3 contract](docs/igdb_identity_taxonomy_contract_decision.md).
+It records **Alternative B+ — Conservative product-semantic unknown with
+explicit provider-conflict ambiguity notes** at **moderate-high** confidence.
+Provider-native `game_type` is an input signal, not final product-semantic
+authority. Under the approved future contract and current C1 query, fields,
+model, and identity-only confirmation boundary, there is no valid automatic
+positive path to `main/base game`.
+
+The future contract requires `Main Game` and generic `Game` to remain `unknown`
+without an independent, explicit, separately approved product-semantic base-game
+assertion. Missing, null, unrecognized, unsupported, unverified-main, provider-
+conflict, and insufficient-metadata ambiguity must remain visible through
+distinct deterministic safe notes. Parent/version relations may veto base but
+may not automatically select a precise child class. Taxonomy ambiguity alone
+must preserve shape-valid candidate availability; human confirmation confirms
+provider-record identity only; and the same provider record must receive the
+same taxonomy projection and reason in name and exact-ID modes.
+
+D1.3 changes documentation authority only. The current `_GAME_TYPE_MAP` still
+maps provider `main game` and `game` to `main/base game`; runtime, tests, public
+candidate model, React presentation, safe envelope, ranking, and query remain
+unchanged. Future hardening must preserve unrelated candidate ordering or stop
+for a separate ranking decision.
+
+D1 remains **Valid Fail — quality thresholds failed** with all frozen metrics,
+thresholds, denominators, worksheet, ledger, and seven silent conversions
+unchanged. D1.2 remains **Result A — Both compatibility corrections accepted**
+for only `exact-01` and `name-21`; it is not a D1 rerun and does not resolve
+taxonomy. C1 remains shipped only as an experimental or optional bounded helper,
+not the primary game-name-first happy path.
+
+Exactly twelve method/path operations, `POST /api/game-identities/resolve` as the
+sole twelfth operation, schema `3c.3`, deterministic mock default, optional
+OpenAI competitor-summary-only scope, deterministic provider-independent
+analyzers, current-run `cmp-*` / `fb-*` accepted evidence, Model D, provider,
+source, report/export, persistence, privacy, retention, and fixed v0.8 boundaries
+remain unchanged. D1.3 adds no endpoint, query field, provider, source
+acquisition, evidence, persistence, live call, or credential access. No case-
+level D1.3 artifact is required.
+
+> A separately approved bounded backend-only taxonomy projection hardening
+> candidate may now be considered against the D1.3 canonical contract. That
+> hardening is not approved or implemented by D1.3, no implementation prompt is
+> prepared here, and no D1 rerun is approved.
 
 ### Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol Planning
 

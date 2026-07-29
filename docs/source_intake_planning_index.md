@@ -56,12 +56,22 @@
   **Result A — Both compatibility corrections accepted**. The two-case gate is
   closed; D1 remains unchanged, and no full D1 rerun is approved.
 
-  A separately approved docs-only taxonomy-contract decision for
-  silent unknown-to-base conversion is the next eligible review only; D1.2 does
-  not approve or implement it. No broader source, accepted-evidence, provider,
-  search, persistence, automatic fallback, or additional source-family work is
-  approved.
-  D0, D1, R1/R2, C1.4, and D1.2 add no source acquisition.
+  [Phase 6D-D1.3](igdb_identity_taxonomy_contract_decision.md) later formalized
+  **Alternative B+ — Conservative product-semantic unknown with explicit
+  provider-conflict ambiguity notes** at moderate-high confidence. Provider-
+  native `Main Game` or generic `Game` cannot silently establish product-facing
+  base; taxonomy-ambiguous, shape-valid candidates remain available as `unknown`
+  with distinct deterministic reasons; confirmation remains identity-only; and
+  name/exact-ID semantic parity plus unchanged unrelated ordering are mandatory.
+
+  D1.3 adds no source acquisition, provider expansion, query change, endpoint,
+  accepted evidence, persistence, automatic fallback, or additional source
+  family. The next eligible action is consideration of a separately approved
+  bounded backend-only taxonomy projection hardening candidate. That hardening is
+  not approved or implemented by D1.3. D1 remains **Valid Fail — quality
+  thresholds failed**, C1 remains an experimental or optional bounded helper,
+  and no D1 rerun or primary-role restoration is approved. D0, D1, R1/R2, C1.4,
+  D1.2, and D1.3 add no source acquisition.
 - [Phase 6B-B2 — Steam Store HTML Name-Lookup Experimental Spike Contract
   Planning](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
   remains the historical held-Steam-route `docs-only / planning-only /

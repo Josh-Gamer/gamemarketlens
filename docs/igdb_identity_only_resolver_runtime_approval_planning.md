@@ -1150,9 +1150,49 @@ does not expressly classify every one-shot request-scoped app token as inside or
 outside a maintained OAuth session. D1.2 does not turn that uncertainty into a
 new blocker or a broader authorization.
 
-Taxonomy, released-status completeness or normalization, broader search coverage,
-remaining-failure diagnostics, ranking, operator UX, query-field expansion,
-second query, pagination, retry, automatic fallback, provider replacement or
-aggregation, a full D1 rerun, and C1 primary-role restoration remain separately
-gated. C1 remains an experimental or optional bounded helper rather than the
-primary game-name-first happy path.
+After D1.2, taxonomy, released-status completeness or normalization, broader
+search coverage, remaining-failure diagnostics, ranking, operator UX, query-
+field expansion, second query, pagination, retry, automatic fallback, provider
+replacement or aggregation, a full D1 rerun, and C1 primary-role restoration
+remained separately gated. C1 remained an experimental or optional bounded
+helper rather than the primary game-name-first happy path.
+
+## 33. Phase 6D-D1.3 taxonomy-contract follow-through
+
+B4's historical **Outcome 1 — Approve a Bounded Future Implementation Slice**
+remains unchanged. Its original provider-taxonomy mapping wording is historical
+approval input and must not be rewritten as if B4 already knew the later D1
+result.
+
+The later D1 evidence showed that provider `Main Game` and generic `Game` cannot
+independently support product-facing `main/base game`: all seven successfully
+projected unknown-allowed cases silently became base, and any one such conversion
+was sufficient for D1 Fail. D1.3 therefore becomes the later authority for any
+future taxonomy hardening and selects **Alternative B+ — Conservative product-
+semantic unknown with explicit provider-conflict ambiguity notes** at
+**moderate-high** confidence.
+
+Under that future contract, provider-native `game_type` is an input signal rather
+than final product-semantic authority. Current C1 has no independent, explicit,
+separately approved positive base-game assertion, so there is no valid automatic
+positive `main/base game` path. Missing, null, generic, unrecognized,
+unsupported, unverified-main, provider-conflict, and insufficient metadata must
+remain `unknown` with deterministic safe reasons. Parent/version relations may
+veto base but may not guess a precise child class. Taxonomy-unknown candidates
+remain available, confirmation remains identity-only, name and exact-ID
+projection must remain semantically equal, and unrelated ranking must remain
+unchanged or receive a separate decision.
+
+D1.3 is documentation authority only. The current mapper, tests, endpoint,
+query, operation count, public candidate model and response shape, schema `3c.3`,
+provider, analyzer, accepted-evidence, report/export, persistence, privacy,
+retention, and Model D token → validate → one Games query → revoke lifecycle
+remain unchanged. The local API remains exactly twelve method/path operations
+with the identity resolver as the sole twelfth operation. No credential was
+accessed and no Twitch or IGDB call occurred.
+
+A bounded backend-only taxonomy projection hardening candidate may now be
+considered against D1.3, but that implementation remains separately approval-
+gated, unapproved, and unimplemented. D1.3 authorizes no query expansion,
+endpoint, provider, evidence, persistence, dual-layer public taxonomy, ranking
+change, or D1 rerun.

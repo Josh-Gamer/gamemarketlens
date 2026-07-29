@@ -798,8 +798,49 @@ breach** and its observations and ledger were not reused. The independent fresh
 attempt `phase6d-d1-2-fresh-20260729T115503773Z` closed as **Result A — Both
 compatibility corrections accepted**.
 
-That Result A closes only the C1.4 `release_dates` receive/public-projection and
-optional `game_localizations.name` compatibility gates. It does not alter the D1
-result or protocol, authorize a full D1 rerun, resolve taxonomy or status
+That D1.2 Result A closes only the C1.4 `release_dates` receive/public-projection
+and optional `game_localizations.name` compatibility gates. It does not alter the
+D1 result or protocol, authorize a full D1 rerun, resolve taxonomy or status
 normalization, validate broader search coverage or remaining failures, or approve
 ranking, operator-UX, query, fallback, or provider changes.
+
+## 26. Prospective D1.3 taxonomy-metric clarification
+
+D0's historical protocol, execution authorization, thresholds, denominators, and
+Pass / Mixed / Fail / Hold / Invalid outcome remain unchanged. D1.3 does not
+retroactively rewrite D0, recalculate the completed D1, or alter D1.2.
+
+For a future separately approved checkpoint, the entity-class expected-known
+denominator and entity-status expected-known denominator **MUST** be defined and
+reported separately. The recommended denominator for each dimension is
+successfully projected intended candidates whose frozen manifest specifies a
+concrete expected value for that exact dimension. A class expectation **MUST
+NOT** be combined with a status expectation.
+
+A future silent unknown-to-base conversion **MUST** be counted when all three
+conditions hold:
+
+```text
+intended candidate successfully projected
+frozen product-semantic class is unknown/unsupported/ambiguous
+published product-facing class is main/base game
+```
+
+Provider `Main Game` and operator identity confirmation do not exempt a matching
+case from that count.
+
+A future unknown-allowed case **SHOULD** require both a manifest that explicitly
+permits product-semantic class unknown and successful projection of the intended
+candidate. Results **MUST** separately report `published unknown`, `published
+concrete non-base`, and `published main/base`.
+
+Future taxonomy reporting **SHOULD** retain three distinct layers: provider-
+native observed classification, frozen product-semantic expected classification,
+and published product-facing classification. A disagreement is a taxonomy
+disagreement and **MUST NOT** automatically be counted as operator error.
+
+These are prospective definitions only. D1's official 60-case metrics and
+**Valid Fail — quality thresholds failed** remain unchanged; D1.2 remains
+**Result A — Both compatibility corrections accepted**. D1.3 creates no new
+execution approval, live-call authority, credential authority, runtime or test
+change, or D1 rerun approval.
