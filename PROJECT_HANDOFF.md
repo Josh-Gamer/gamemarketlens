@@ -33,20 +33,22 @@ Phase 5C-C1 sole-parent baseline:
 `b25c4b8d3da86952f348fcc9bb5597207d9414f9` (`docs: record Phase 5C-C0.1 push status`)
 
 Last pushed runtime compatibility implementation:
-`d8e6ece4e491ab77999a19d8d6ae5f3670043ca7` (`fix: harden IGDB games
-response compatibility`; Phase 6C-C1.3 — Bounded IGDB Games Response
+`358cf9fbc8c91bd4831ba226d71383d01e80f926` (`fix: harden IGDB nested
+collection compatibility`; Phase 6C-C1.4 — Bounded IGDB Nested-Collection
 Compatibility Hardening) has sole parent
-`5f190fbd54bcbd89e36055bba8acb2de6e1c5a7b`, exact tree
-`9b7b7cf48ee4d12cb704ebd255a5e71cb638670a`, and exact three-file /
-390-insertion / 10-deletion scope. It was fast-forward merged to `main` and first-
-pushed as `5f190fb..d8e6ece`; native Git and GitHub connector read-back aligned.
+`2740d1ef4aff48e721b57ae75d0223424af2ff36`, exact tree
+`49ece315022633741b443de5c1a1060e2d1cf7ba`, and exact ten-file /
+509-insertion / 37-deletion scope. It was fast-forward merged to `main` and first-
+pushed as `2740d1e..358cf9f`; native Git, direct-remote, and GitHub connector
+read-back aligned.
 
 ### Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP
 
 Phase 6C-C1 remains the current stable shipped identity runtime implementation;
 the completed Phase 6D-D1 checkpoint does not support it as the primary game-
-name-first happy path. C1.1 and C1.3 change only token-validation and bounded
-games-response compatibility respectively. C1 was implemented
+name-first happy path. C1.1, C1.3, and C1.4 change only token-validation,
+bounded top-level games-response compatibility, and two diagnostic-backed
+nested-collection compatibility boundaries respectively. C1 was implemented
 from its verified GitHub `main` baseline on local-only branch
 `codex/phase-6c-c1-bounded-igdb-identity-only-resolver`. The branch remains
 absent from the remote. Fixed `v0.8-evidence-to-decision` remains unchanged at
@@ -212,9 +214,9 @@ recursively.
 
 ### Phase 6C-C1.4 — Bounded IGDB Nested-Collection Compatibility Hardening
 
-Phase 6C-C1.4 is a diagnostic-evidence-bound backend-only compatibility
-hardening and regression closure. The implementation branch changes only two
-independently diagnosed nested-response boundaries; it does not change query
+Phase 6C-C1.4 is a shipped diagnostic-evidence-bound backend-only compatibility
+hardening and regression closure. The material implementation changed only two
+independently diagnosed nested-response boundaries; it did not change query
 fields, search syntax, taxonomy, ranking, candidate limits, endpoints, the
 operation count, Model D, public models, or schema `3c.3`.
 
@@ -256,6 +258,28 @@ to fix all 23 `identity_response_invalid` outcomes, Name Top-5, taxonomy,
 localized-title recall, or any remaining failure. A two-case post-hardening live
 acceptance for only `exact-01` and `name-21` remains separately approval-gated;
 no D1 rerun is approved.
+
+The material commit is `358cf9fbc8c91bd4831ba226d71383d01e80f926`
+(`fix: harden IGDB nested collection compatibility`), with sole parent
+`2740d1ef4aff48e721b57ae75d0223424af2ff36`, exact tree
+`49ece315022633741b443de5c1a1060e2d1cf7ba`, and exact ten-file /
+509-insertion / 37-deletion scope. Both repository-external artifacts passed
+exact-byte/hash, UTF-8/BOM/EOL, JSON-contract, authority, privacy, and safe-field
+reconciliation. Official IGDB/Twitch authority review found no change to the
+frozen query, endpoint, headers, token, validation, or revocation lifecycle.
+
+Ruff format/lint passed with 129 files formatted as expected; mypy passed over
+46 source files; 132 focused and 610 full offline backend tests passed, plus two
+explicit exact-twelve-operation contract tests. Frontend typecheck, Vitest,
+build, browser/reflow, real Chrome 200%, native picker/download, live-provider,
+and post-hardening live acceptance gates were omitted—not passed. The material
+commit was fast-forward merged and first-pushed as `2740d1e..358cf9f`; native
+Git, direct-remote, and GitHub connector read-back aligned. The feature branch
+`codex/phase-6c-c1-4-igdb-nested-collection-compatibility` remains local-only;
+fixed `v0.8-evidence-to-decision` is unchanged; no PR, tag, Release, credential,
+live call, or D1 rerun occurred. This compact correction changes only
+`PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its own final
+pushed SHA is not recorded recursively.
 
 ### Phase 6D-D1 — Bounded IGDB Real-Data Product Checkpoint Result
 
