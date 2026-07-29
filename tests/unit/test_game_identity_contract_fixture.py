@@ -58,6 +58,9 @@ def test_python_projection_and_ordering_match_all_48_frozen_cases() -> None:
         assert len(actual_order) <= 5
         assert all(candidate.requires_confirmation is True for candidate in candidates)
         assert all(
+            candidate.entity_class != "main/base game" for candidate in candidates
+        )
+        assert all(
             candidate.identity_provenance.information_url == "https://www.igdb.com/"
             for candidate in candidates
         )

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any, cast
 
 from game_market_intel.identity.models import (
@@ -72,8 +73,6 @@ _GAME_KEYS = frozenset(
 )
 
 _GAME_TYPE_MAP: dict[str, EntityClass] = {
-    "main game": "main/base game",
-    "game": "main/base game",
     "dlc addon": "DLC",
     "dlc": "DLC",
     "expansion": "expansion",
@@ -103,6 +102,57 @@ _GAME_STATUS_MAP: dict[str, EntityStatus] = {
     "rumored": "rumored",
     "delisted": "delisted",
 }
+_UNSUPPORTED_GAME_TYPES = frozenset(
+    {
+        "demo",
+        "prologue",
+        "playtest",
+        "test server",
+        "dedicated server",
+        "tool",
+        "soundtrack",
+        "bonus content",
+    }
+)
+_PROVIDER_TYPE_MISSING_NOTE = (
+    "IGDB did not supply a game type; the product-facing class remains unknown."
+)
+_PROVIDER_TYPE_UNRECOGNIZED_NOTE = (
+    "IGDB returned a game type not recognized by the current product taxonomy; "
+    "no class was inferred."
+)
+_PROVIDER_TYPE_UNSUPPORTED_NOTE = (
+    "The provider game type is intentionally unsupported by the current product "
+    "taxonomy; the class remains unknown."
+)
+_PROVIDER_MAIN_UNVERIFIED_NOTE = (
+    "IGDB labels this record as Main Game, but product-semantic base-game status "
+    "is not independently established."
+)
+_PROVIDER_GAME_UNVERIFIED_NOTE = (
+    "IGDB labels this record as Game, but product-semantic base-game status is not "
+    "independently established."
+)
+_PROVIDER_METADATA_CONFLICT_NOTE = (
+    "IGDB labels this record as Main Game, but provider-supplied version or parent "
+    "metadata conflicts with publishing it as a base game."
+)
+_INSUFFICIENT_METADATA_NOTE = (
+    "The available provider metadata is insufficient for a safe product-facing class."
+)
+
+
+@dataclass(frozen=True)
+class _EntityProjection:
+    entity_class: EntityClass
+    taxonomy_note: str | None
+    provider_rank: int
+
+
+@dataclass(frozen=True)
+class _ProjectedCandidate:
+    candidate: IdentityCandidate
+    provider_rank: int
 
 
 class IgdbProjectionError(Exception):
@@ -398,23 +448,36 @@ def _project_external_ids(value: Any) -> tuple[IdentityExternalId, ...]:
     return tuple(result)
 
 
-def _map_entity_class(value: Any) -> EntityClass:
+def _project_entity_class(
+    value: Any,
+    version_context: IdentityVersionContext,
+) -> _EntityProjection:
     provider_value = _taxonomy_name(value, "type")
     if provider_value is None:
-        return "unknown"
+        return _EntityProjection("unknown", _PROVIDER_TYPE_MISSING_NOTE, 2)
     normalized = provider_value.casefold()
-    if normalized in {
-        "demo",
-        "prologue",
-        "playtest",
-        "test server",
-        "dedicated server",
-        "tool",
-        "soundtrack",
-        "bonus content",
-    }:
-        return "unknown"
-    return _GAME_TYPE_MAP.get(normalized, "unknown")
+    if normalized == "main game":
+        has_conflict = any(
+            (
+                version_context.version_title is not None,
+                version_context.version_parent is not None,
+                version_context.parent_game is not None,
+            )
+        )
+        note = (
+            _PROVIDER_METADATA_CONFLICT_NOTE
+            if has_conflict
+            else _PROVIDER_MAIN_UNVERIFIED_NOTE
+        )
+        return _EntityProjection("unknown", note, 0)
+    if normalized == "game":
+        return _EntityProjection("unknown", _PROVIDER_GAME_UNVERIFIED_NOTE, 0)
+    if normalized in _UNSUPPORTED_GAME_TYPES:
+        return _EntityProjection("unknown", _PROVIDER_TYPE_UNSUPPORTED_NOTE, 2)
+    entity_class = _GAME_TYPE_MAP.get(normalized)
+    if entity_class is None:
+        return _EntityProjection("unknown", _PROVIDER_TYPE_UNRECOGNIZED_NOTE, 2)
+    return _EntityProjection(entity_class, None, 1)
 
 
 def _map_entity_status(value: Any) -> EntityStatus:
@@ -500,10 +563,12 @@ def candidate_selection_id(
 def _rank_key_and_notes(
     request: IdentityResolveRequest,
     candidate: IdentityCandidate,
+    provider_rank: int,
 ) -> tuple[tuple[int, int, int, int, int, int, int], tuple[str, ...], tuple[str, ...]]:
     reasons: list[str] = []
     ambiguity: list[str] = [
-        "Explicit confirmation is required before using this identity."
+        *candidate.ambiguity_notes,
+        "Explicit confirmation is required before using this identity.",
     ]
     if isinstance(request, NameIdentityRequest):
         title_rank, title_reason = _title_rank(request.game_name, candidate)
@@ -543,12 +608,7 @@ def _rank_key_and_notes(
         title_rank = 0
         platform_match = region_match = language_match = release_match = False
         reasons.append("Exact IGDB ID requested; confirmation is still required.")
-    if candidate.entity_class == "unknown":
-        ambiguity.append(
-            "Provider entity type is missing, unrecognized, or intentionally not "
-            "inferred."
-        )
-    elif candidate.entity_class != "main/base game":
+    if candidate.entity_class not in {"main/base game", "unknown"}:
         ambiguity.append(
             f"Provider classifies this identity as {candidate.entity_class}."
         )
@@ -562,13 +622,7 @@ def _rank_key_and_notes(
         ambiguity.append(
             "This identity has a provider-supplied parent-game relationship."
         )
-    entity_rank = (
-        0
-        if candidate.entity_class == "main/base game"
-        else 2
-        if candidate.entity_class == "unknown"
-        else 1
-    )
+    entity_rank = provider_rank
     status_rank = (
         0
         if candidate.entity_status == "released"
@@ -590,7 +644,7 @@ def _rank_key_and_notes(
 
 def rank_identity_candidates(
     request: IdentityResolveRequest,
-    candidates: Sequence[IdentityCandidate],
+    candidates: Sequence[_ProjectedCandidate],
     *,
     selection_revision: int = 0,
 ) -> tuple[IdentityCandidate, ...]:
@@ -598,12 +652,15 @@ def rank_identity_candidates(
         tuple[tuple[int, int, int, int, int, int, int], IdentityCandidate]
     ] = []
     canonical_counts: dict[str, int] = {}
-    for candidate in candidates:
-        normalized = _match_text(candidate.canonical_title)
+    for projected in candidates:
+        normalized = _match_text(projected.candidate.canonical_title)
         canonical_counts[normalized] = canonical_counts.get(normalized, 0) + 1
     seen_selection_ids: set[str] = set()
-    for candidate in candidates:
-        key, reasons, ambiguity = _rank_key_and_notes(request, candidate)
+    for projected in candidates:
+        candidate = projected.candidate
+        key, reasons, ambiguity = _rank_key_and_notes(
+            request, candidate, projected.provider_rank
+        )
         if canonical_counts[_match_text(candidate.canonical_title)] > 1:
             ambiguity = (
                 *ambiguity,
@@ -633,7 +690,7 @@ def rank_identity_candidates(
     return tuple(candidate for _, candidate in ranked[:MAX_FINAL_CANDIDATES])
 
 
-def _project_one(raw: Any, request: IdentityResolveRequest) -> IdentityCandidate:
+def _project_one(raw: Any, request: IdentityResolveRequest) -> _ProjectedCandidate:
     item = _exact_mapping(raw, allowed=_GAME_KEYS, required=frozenset({"id", "name"}))
     source_game_id = _positive_int(item["id"])
     if "slug" in item:
@@ -642,19 +699,26 @@ def _project_one(raw: Any, request: IdentityResolveRequest) -> IdentityCandidate
         item.get("game_localizations")
     )
     developers, publishers = _project_companies(item.get("involved_companies"))
-    return IdentityCandidate(
+    version_context = IdentityVersionContext(
+        version_title=_optional_text(item.get("version_title"), "title"),
+        version_parent=_named_reference(item.get("version_parent")),
+        parent_game=_named_reference(item.get("parent_game")),
+    )
+    entity_projection = _project_entity_class(item.get("game_type"), version_context)
+    taxonomy_notes = (
+        (entity_projection.taxonomy_note,)
+        if entity_projection.taxonomy_note is not None
+        else ()
+    )
+    candidate = IdentityCandidate(
         candidate_id=candidate_selection_id(request, source_game_id),
         source_game_id=source_game_id,
         canonical_title=_text(item["name"], "title"),
         alternative_titles=_project_aliases(item.get("alternative_names")),
         localized_titles=localized_titles,
-        entity_class=_map_entity_class(item.get("game_type")),
+        entity_class=entity_projection.entity_class,
         entity_status=_map_entity_status(item.get("game_status")),
-        version_or_parent_context=IdentityVersionContext(
-            version_title=_optional_text(item.get("version_title"), "title"),
-            version_parent=_named_reference(item.get("version_parent")),
-            parent_game=_named_reference(item.get("parent_game")),
-        ),
+        version_or_parent_context=version_context,
         developer_names=developers,
         publisher_names=publishers,
         platforms=_project_platforms(item.get("platforms")),
@@ -665,8 +729,9 @@ def _project_one(raw: Any, request: IdentityResolveRequest) -> IdentityCandidate
         external_ids=_project_external_ids(item.get("external_games")),
         identity_provenance=IdentityProvenance(source_game_id=source_game_id),
         match_reasons=(),
-        ambiguity_notes=(),
+        ambiguity_notes=taxonomy_notes,
     )
+    return _ProjectedCandidate(candidate, entity_projection.provider_rank)
 
 
 def project_igdb_candidates(
@@ -677,15 +742,15 @@ def project_igdb_candidates(
         raise IgdbProjectionError
     if isinstance(request, IgdbIdIdentityRequest) and len(payload) > 1:
         raise IgdbProjectionError
-    projected: list[IdentityCandidate] = []
+    projected: list[_ProjectedCandidate] = []
     ids: set[int] = set()
     for raw in payload:
         candidate = _project_one(raw, request)
-        if candidate.source_game_id in ids:
+        if candidate.candidate.source_game_id in ids:
             raise IgdbProjectionError
-        ids.add(candidate.source_game_id)
+        ids.add(candidate.candidate.source_game_id)
         projected.append(candidate)
     if isinstance(request, IgdbIdIdentityRequest) and projected:
-        if projected[0].source_game_id != request.igdb_id:
+        if projected[0].candidate.source_game_id != request.igdb_id:
             raise IgdbProjectionError
     return rank_identity_candidates(request, projected)

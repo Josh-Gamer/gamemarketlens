@@ -91,6 +91,24 @@ A one-active-lookup process guard and authentication-uncertainty latch fail
 closed. Responses are no-store; candidates, confirmations, tokens, and raw
 responses are never persisted.
 
+Phase 6D-D1.4 makes the adapter the authoritative owner of the current public
+taxonomy projection and fixed taxonomy ambiguity notes. `Main Game`, generic
+`Game`, missing/null/unrecognized/unsupported provider types, and `Main Game`
+with version or parent context now publish as `unknown`; no current IGDB input
+produces `main/base game`. A private typed projection carries only the frozen
+provider-native entity rank through sorting and discards it before response
+publication. It is neither a public taxonomy field nor a displayed score.
+Recognized non-base classes and status ranking are unchanged.
+
+React local hint reranking continues to recompute selection-revision candidate
+IDs, hint ranks, and `match_reasons`, but it no longer reconstructs taxonomy,
+status, relationship, or duplicate-title ambiguity. Backend `ambiguity_notes`
+are copied item-for-item. Exact repository-owned main/game/conflict note
+constants supply the private defensive rank needed to preserve cross-language
+ordering; arbitrary note prose receives no priority. Public models, candidate
+keys, fixed query fields, API shape, twelve-operation surface, confirmation,
+no-store behavior, and persistence boundaries are unchanged.
+
 Phase 6C-C1.1 hardens only the Twitch app-token validation payload boundary. A
 sanitized live-safe diagnostic isolated a required `scopes` key whose value was
 JSON `null`; the prior parser required an array. The parser now maps only that
@@ -113,12 +131,14 @@ strictly validated, empty or malformed rows still fail closed, and the adapter
 never skips a candidate or publishes a partial candidate set.
 
 The later completed [Phase 6D-D1 real-data checkpoint](igdb_real_data_product_checkpoint_result.md)
-ended in **Valid Fail — quality thresholds failed**. C1 architecture remains
-shipped and unchanged, but 23/60 operations (38.3%) ended in atomic-projection
-safe errors and a separate taxonomy-contract failure occurred. The route remains
-fail-closed; current product evidence does not justify treating it as the primary
-game-name-first happy path. Ranking changes, a second query, automatic fallback,
-provider aggregation, and runtime remediation remain unapproved.
+ended in **Valid Fail — quality thresholds failed**: 23/60 operations (38.3%)
+ended in atomic-projection safe errors and a separate taxonomy-contract failure
+occurred. D1.4 prospectively hardens only that taxonomy publication and local
+rerank parity; it does not recalculate D1 or establish post-hardening provider
+quality. The route remains fail-closed, and current product evidence does not
+justify treating it as the primary game-name-first happy path. A second query,
+automatic fallback, provider aggregation, unrelated ranking changes, and wider
+runtime remediation remain unapproved.
 
 The five project operations require an explicit backend startup
 `GMI_PROJECT_STORAGE_ROOT`; blank or unset produces a safe `persistence_root`

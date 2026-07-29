@@ -42,6 +42,105 @@ Compatibility Hardening) has sole parent
 pushed as `2740d1e..358cf9f`; native Git, direct-remote, and GitHub connector
 read-back aligned.
 
+### Phase 6D-D1.4 — Bounded Taxonomy Projection and Local Rerank Parity Hardening
+
+Phase 6D-D1.4 is the current bounded vertical runtime / contract-hardening
+follow-through to the frozen D1.3 **Alternative B+** decision. The backend now
+owns authoritative public taxonomy projection and one exact, stable taxonomy
+ambiguity note. Provider `Main Game` and generic `Game` publish as `unknown`;
+missing, null, unrecognized, and intentionally unsupported provider types remain
+`unknown`; and `Main Game` plus `version_parent`, `version_title`, or
+`parent_game` publishes the fixed provider-metadata-conflict note without
+inferring a child class. The current IGDB adapter therefore has no automatic
+positive `main/base game` path.
+
+A private typed backend projection retains only the frozen provider-native
+entity rank needed for ordering: `Main Game` / `Game` (including relation
+conflict) before recognized non-base classes before ordinary unknowns. That
+private signal is discarded before publication. Current recognized non-base
+mappings, status ranking, candidate availability, atomic failure behavior,
+confirmation, fixed `IGDB_FIELDS`, Model D, one-query lifecycle, response cap,
+maximum-five projection, exactly twelve operations, and every public
+request/response key remain unchanged.
+
+React local hint reranking now recomputes only selection-revision candidate IDs,
+local hint ranks, and `match_reasons`. It preserves backend `ambiguity_notes`
+item-for-item, including exact text, order, and cardinality. Three exact
+repository-owned backend notes provide the private defensive main/game/conflict
+rank signal; arbitrary prose cannot. Repeated local reranking is idempotent,
+performs zero additional requests, writes no browser state, and leaves
+confirmation semantics unchanged.
+
+Synthetic/fake-only verification passed Ruff format/lint, mypy over 46 source
+files, 175 focused and 649 full offline Python tests, and frontend typecheck.
+The first default-parallel full Vitest acceptance stopped with 28/29 files and
+579/580 tests passed because the existing `preserves completed decision triage
+during input edits and clears it on reset` test exhausted its 15-second setup
+budget (reported 18.391 seconds); there was no assertion failure, and no retry
+occurred before separate authorization. The first authorized test-only correction
+removed unrelated full-App setup from that one test while leaving every business
+assertion intact. Three exact-test samples then passed on their first attempts
+in 5.36/4.99/6.53 seconds total (1.49/1.45/2.06 seconds in-test); the owning
+file passed 54/54, the focused D1.4 pair passed 86/86, the default-parallel
+suite passed 29/29 files and 580/580 tests in 366.90 seconds, and the 603-module
+build passed in 7.09 seconds with only the existing chunk-size advisory.
+
+After that old local material tree was fast-forwarded to local `main`, its one
+primary-worktree full-suite gate stopped at 28/29 files and 575/580 tests solely
+because five existing Custom Analysis tests exceeded the unchanged 15-second
+setup budget in 15.303–18.715 seconds; there was no assertion, Worker/RPC, or
+unhandled error. Contract diagnosis classified metadata recovery, failed-rerun
+triage preservation, and frozen decision-continuity save as workspace-only, while
+saved-context and Manual Intake replacement remained genuine App-shell
+integration. A continuation correctly stopped rather than weakening those two
+cross-workspace contracts.
+
+The later evidence-bound amendment moved only the three workspace-only setups to
+the real `CustomAnalysisWorkspace` and kept real Preview, Run, Review, evidence,
+triage, and save paths. The two App-shell bodies stayed byte-identical and alone
+received exact per-test `25_000` ms budgets; the suite default stayed `15_000` ms.
+Assertions, test count, default parallelism, retry, worker, Vitest configuration,
+and production behavior did not change. One over-anchored selector invocation
+selected zero tests (one file and 54 tests skipped, exit 0); it was neither a
+pass, failure, nor stability sample and was not rerun before separate approval.
+
+With approved suite-qualified selectors, the three workspace samples each passed
+3/3 targets with test phases 3.70/3.90/4.15 seconds, and the three App-shell
+samples each passed 2/2 targets with test phases 18.10/18.07/19.15 seconds. The
+default reporter did not emit individual-test milliseconds; file-local serial
+execution proves each target stayed below its applicable budget. The combined
+five passed 5/5, the owning file passed 54/54, the D1.4 focused pair passed
+86/86, typecheck passed, and the single final feature full suite passed 29/29
+files and 580/580 tests in 372.40 seconds. The 603-module build passed in 12.46
+seconds with only the existing chunk-size advisory.
+
+The first Python metadata probe incorrectly used
+`packages_distributions().get("game_market_intel", [])`; its empty reverse mapping
+triggered an extra assertion but was not a completed preflight or evidence of an
+environment defect. The corrected authoritative preflight resolved the declared
+`game-market-intelligence-agent` distribution, current-worktree interpreter and
+package import, venv-local metadata, editable `direct_url.json` root, and isolated
+site paths. Ruff format/lint, mypy over 46 source files, and 649/649 pytest then
+passed; pytest emitted only the existing Starlette/httpx deprecation warning.
+
+Connected Chrome acceptance used a synthetic loopback backend on
+`127.0.0.1:8011` and Vite on `127.0.0.1:5173`; it covered separate Main Game
+and relation-conflict projection, platform-hint local reranking with confirmation
+invalidation, exact-ID parity, keyboard workspace navigation, confirmation and
+correction focus behavior, and local invalid-input handling. Exactly four
+explicit lookup POSTs occurred; hint revision and invalid input added zero POSTs.
+The URL and empty local/session storage stayed unchanged, the console was clean,
+and exact 320/390/640 CSS-pixel reflow had no page-level horizontal overflow or
+offscreen visible interactive controls. Real Chrome 200% zoom was not
+independently verified. No credential or live IGDB/Twitch call was used.
+
+D1 remains **Valid Fail — quality thresholds failed** with all official metrics
+unchanged. D1.2 remains **Result A — Both compatibility corrections accepted**.
+C1 remains shipped only as an experimental or optional bounded helper, not the
+primary game-name-first happy path. The next eligible action is a separately
+approved bounded post-hardening checkpoint decision; D1.4 does not approve or
+perform a D1 rerun.
+
 ### Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP
 
 Phase 6C-C1 remains the current stable shipped identity runtime implementation;
@@ -522,11 +621,11 @@ repository-authority formalization` of the [canonical D1.3 contract](docs/igdb_i
 It records **Alternative B+ — Conservative product-semantic unknown with
 explicit provider-conflict ambiguity notes** at **moderate-high** confidence.
 Provider-native `game_type` is an input signal, not final product-semantic
-authority. Under the approved future contract and current C1 query, fields,
-model, and identity-only confirmation boundary, there is no valid automatic
-positive path to `main/base game`.
+authority. Under that contract and the C1 query, fields, model, and identity-only
+confirmation boundary, there is no valid automatic positive path to
+`main/base game`.
 
-The future contract requires `Main Game` and generic `Game` to remain `unknown`
+The D1.3 contract requires `Main Game` and generic `Game` to remain `unknown`
 without an independent, explicit, separately approved product-semantic base-game
 assertion. Missing, null, unrecognized, unsupported, unverified-main, provider-
 conflict, and insufficient-metadata ambiguity must remain visible through
@@ -536,11 +635,12 @@ must preserve shape-valid candidate availability; human confirmation confirms
 provider-record identity only; and the same provider record must receive the
 same taxonomy projection and reason in name and exact-ID modes.
 
-D1.3 changes documentation authority only. The current `_GAME_TYPE_MAP` still
-maps provider `main game` and `game` to `main/base game`; runtime, tests, public
-candidate model, React presentation, safe envelope, ranking, and query remain
-unchanged. Future hardening must preserve unrelated candidate ordering or stop
-for a separate ranking decision.
+D1.3 itself changed documentation authority only. At its publication,
+`_GAME_TYPE_MAP` still mapped provider `main game` and `game` to `main/base game`;
+runtime, tests, public candidate model, React presentation, safe envelope,
+ranking, and query remained unchanged. Its future-hardening gate required
+unrelated candidate ordering to remain frozen or receive a separate decision.
+D1.4 later implemented that gate as recorded in the current section above.
 
 D1 remains **Valid Fail — quality thresholds failed** with all frozen metrics,
 thresholds, denominators, worksheet, ledger, and seven silent conversions
@@ -558,10 +658,10 @@ remain unchanged. D1.3 adds no endpoint, query field, provider, source
 acquisition, evidence, persistence, live call, or credential access. No case-
 level D1.3 artifact is required.
 
-> A separately approved bounded backend-only taxonomy projection hardening
-> candidate may now be considered against the D1.3 canonical contract. That
-> hardening is not approved or implemented by D1.3, no implementation prompt is
-> prepared here, and no D1 rerun is approved.
+> At D1.3 delivery, one separately approved bounded backend-only taxonomy
+> projection hardening candidate was the next eligible action. D1.3 itself did
+> not approve or implement it, and no D1 rerun was approved. D1.4 is the later
+> separately approved implementation follow-through recorded above.
 
 #### Phase 6D-D1.3 material delivery and first-push status
 
@@ -598,12 +698,12 @@ matching PR. No PR, tag, or GitHub Release action occurred. Fixed
 `a31416ecc23af36a00400ca8157bc08d4630fc52`, peeled to
 `e9479b22df34756aa5e90702290fbe61b3efd5bb`.
 
-D1 remains Valid Fail, D1.2 remains the exact two-path Result A, C1 remains an
-experimental or optional bounded helper, and current runtime and stable
-boundaries remain unchanged. The exact next eligible action remains only
-consideration of a separately approved bounded backend-only taxonomy projection
-hardening candidate; it remains unapproved and unimplemented, and no D1 rerun is
-approved.
+At D1.3 delivery, D1 remained Valid Fail, D1.2 remained the exact two-path Result
+A, C1 remained an experimental or optional bounded helper, and runtime and
+stable boundaries remained unchanged. The then-next eligible action was the
+separately gated taxonomy hardening later implemented by D1.4. Current next
+action is the separately approved bounded post-hardening checkpoint decision;
+no D1 rerun is approved.
 
 ### Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol Planning
 

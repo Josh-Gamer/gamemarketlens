@@ -510,18 +510,61 @@ interface FixtureDocument {
 }
 
 const fixture = fixtureDocument as FixtureDocument;
+const MAIN_GAME_NOTE =
+  "IGDB labels this record as Main Game, but product-semantic base-game status " +
+  "is not independently established.";
+const GAME_NOTE =
+  "IGDB labels this record as Game, but product-semantic base-game status is not " +
+  "independently established.";
+const MAIN_GAME_CONFLICT_NOTE =
+  "IGDB labels this record as Main Game, but provider-supplied version or parent " +
+  "metadata conflicts with publishing it as a base game.";
+const MISSING_GAME_TYPE_NOTE =
+  "IGDB did not supply a game type; the product-facing class remains unknown.";
+const UNRECOGNIZED_GAME_TYPE_NOTE =
+  "IGDB returned a game type not recognized by the current product taxonomy; " +
+  "no class was inferred.";
+const UNSUPPORTED_GAME_TYPE_NOTE =
+  "The provider game type is intentionally unsupported by the current product " +
+  "taxonomy; the class remains unknown.";
+const unsupportedGameTypes = new Set([
+  "demo",
+  "prologue",
+  "playtest",
+  "test server",
+  "dedicated server",
+  "tool",
+  "soundtrack",
+  "bonus content"
+]);
 const classMap: Record<string, GameIdentityEntityClass> = {
-  "main game": "main/base game",
+  "dlc addon": "DLC",
+  dlc: "DLC",
+  expansion: "expansion",
+  "standalone expansion": "standalone expansion",
+  bundle: "bundle",
+  mod: "mod",
+  episode: "episode",
+  season: "season",
   remake: "remake",
   remaster: "remaster",
+  "expanded game": "expanded game",
+  port: "port",
+  fork: "fork",
+  pack: "pack",
+  update: "update",
   edition: "version/edition",
-  version: "version/edition",
-  "dlc addon": "DLC",
-  expansion: "expansion"
+  version: "version/edition"
 };
 const statusMap: Record<string, GameIdentityEntityStatus> = {
   released: "released",
+  alpha: "alpha",
+  beta: "beta",
   "early access": "Early Access",
+  offline: "offline",
+  cancelled: "cancelled",
+  canceled: "cancelled",
+  rumored: "rumored",
   delisted: "delisted"
 };
 
@@ -529,8 +572,47 @@ function candidateFromRaw(
   request: NameGameIdentityRequest,
   game: RawGame
 ): GameIdentityCandidate {
-  const gameClass = classMap[game.game_type?.type?.toLowerCase() ?? ""] ?? "unknown";
+  const providerType = game.game_type?.type?.trim().toLowerCase() ?? "";
+  const relationConflict = Boolean(
+    game.version_title || game.version_parent || game.parent_game
+  );
+  let gameClass: GameIdentityEntityClass = classMap[providerType] ?? "unknown";
+  let taxonomyNote: string | null = null;
+  if (!providerType) {
+    taxonomyNote = MISSING_GAME_TYPE_NOTE;
+  } else if (providerType === "main game") {
+    gameClass = "unknown";
+    taxonomyNote = relationConflict ? MAIN_GAME_CONFLICT_NOTE : MAIN_GAME_NOTE;
+  } else if (providerType === "game") {
+    gameClass = "unknown";
+    taxonomyNote = GAME_NOTE;
+  } else if (unsupportedGameTypes.has(providerType)) {
+    gameClass = "unknown";
+    taxonomyNote = UNSUPPORTED_GAME_TYPE_NOTE;
+  } else if (!(providerType in classMap)) {
+    taxonomyNote = UNRECOGNIZED_GAME_TYPE_NOTE;
+  }
   const gameStatus = statusMap[game.game_status?.status?.toLowerCase() ?? ""] ?? "unknown";
+  const ambiguityNotes = [
+    ...(taxonomyNote ? [taxonomyNote] : []),
+    "Explicit confirmation is required before using this identity."
+  ];
+  if (gameClass !== "main/base game" && gameClass !== "unknown") {
+    ambiguityNotes.push(`Provider classifies this identity as ${gameClass}.`);
+  }
+  if (gameStatus === "unknown") {
+    ambiguityNotes.push("Provider release status is missing or unrecognized.");
+  }
+  if (game.version_parent) {
+    ambiguityNotes.push(
+      "This identity is a version or edition with a provider-supplied parent."
+    );
+  }
+  if (game.parent_game) {
+    ambiguityNotes.push(
+      "This identity has a provider-supplied parent-game relationship."
+    );
+  }
   return {
     candidate_id: gameIdentityCandidateId(request, game.id),
     source: "igdb",
@@ -571,7 +653,7 @@ function candidateFromRaw(
       information_url: IDENTITY_INFORMATION_URL
     },
     match_reasons: [],
-    ambiguity_notes: [],
+    ambiguity_notes: ambiguityNotes,
     requires_confirmation: true
   };
 }
@@ -642,7 +724,97 @@ describe("game identity cross-language contract", () => {
     expect(ranked[1]!.match_reasons).not.toContain(releaseReason);
   });
 
-  it("freezes the corrected release status field in synthetic provider shapes", () => {
+  it("preserves every backend ambiguity note exactly during local rerank", () => {
+    const request: NameGameIdentityRequest = {
+      mode: "name",
+      game_name: "Synthetic Quest",
+      platform: "PC"
+    };
+    const backendNotes = [
+      MAIN_GAME_NOTE,
+      "Synthetic backend note retained twice.",
+      "Synthetic backend note retained twice."
+    ];
+    const inputCandidate: GameIdentityCandidate = {
+      ...candidateFromRaw(request, {
+        id: 77,
+        name: "Synthetic Quest",
+        game_type: { type: "Main Game" },
+        platforms: [{ name: "PC" }]
+      }),
+      ambiguity_notes: backendNotes
+    };
+    const inputSnapshot = JSON.stringify(inputCandidate);
+
+    expect(isGameIdentityResolveData(validData(inputCandidate))).toBe(true);
+    const [reranked] = rankGameIdentityCandidates(request, [inputCandidate], 9);
+
+    expect(reranked?.entity_class).toBe("unknown");
+    expect(reranked?.ambiguity_notes).toEqual(backendNotes);
+    expect(reranked?.ambiguity_notes).not.toBe(inputCandidate.ambiguity_notes);
+    expect(reranked?.match_reasons).toEqual([
+      "Exact canonical-title match.",
+      "Platform hint matches provider identity metadata."
+    ]);
+    expect(reranked?.candidate_id).toBe(gameIdentityCandidateId(request, 77, 9));
+    const [rerankedAgain] = rankGameIdentityCandidates(request, [reranked!], 10);
+    expect(rerankedAgain?.ambiguity_notes).toEqual(backendNotes);
+    expect(rerankedAgain?.candidate_id).toBe(gameIdentityCandidateId(request, 77, 10));
+    expect(JSON.stringify(inputCandidate)).toBe(inputSnapshot);
+  });
+
+  it("uses only owned taxonomy notes for private provider-priority parity", () => {
+    const request: NameGameIdentityRequest = {
+      mode: "name",
+      game_name: "Synthetic Tie"
+    };
+    const games: RawGame[] = [
+      { id: 300, name: "Synthetic Tie", game_type: { type: "Main Game" } },
+      { id: 200, name: "Synthetic Tie", game_type: { type: "Game" } },
+      {
+        id: 100,
+        name: "Synthetic Tie",
+        game_type: { type: "Main Game" },
+        version_title: "Synthetic Conflict"
+      },
+      { id: 50, name: "Synthetic Tie", game_type: { type: "Remake" } },
+      { id: 10, name: "Synthetic Tie", game_type: { type: "Synthetic Unknown" } }
+    ];
+
+    const ranked = rankGameIdentityCandidates(
+      request,
+      games.map((game) => candidateFromRaw(request, game))
+    );
+
+    expect(ranked.map((item) => item.source_game_id)).toEqual([100, 200, 300, 50, 10]);
+    expect(ranked.every((item) => item.entity_class !== "main/base game")).toBe(true);
+    expect(ranked[0]?.ambiguity_notes[0]).toBe(MAIN_GAME_CONFLICT_NOTE);
+    expect(ranked[1]?.ambiguity_notes[0]).toBe(GAME_NOTE);
+    expect(ranked[2]?.ambiguity_notes[0]).toBe(MAIN_GAME_NOTE);
+  });
+
+  it("does not infer provider priority from similar arbitrary prose", () => {
+    const request: NameGameIdentityRequest = {
+      mode: "name",
+      game_name: "Synthetic Tie"
+    };
+    const proseOnly: GameIdentityCandidate = {
+      ...candidateFromRaw(request, { id: 10, name: "Synthetic Tie" }),
+      ambiguity_notes: [
+        "IGDB labels this record as Main Game, but this is not an owned taxonomy note."
+      ]
+    };
+    const recognized = candidateFromRaw(request, {
+      id: 20,
+      name: "Synthetic Tie",
+      game_type: { type: "Remake" }
+    });
+
+    expect(rankGameIdentityCandidates(request, [proseOnly, recognized])
+      .map((item) => item.source_game_id)).toEqual([20, 10]);
+  });
+
+  it("continues to freeze the corrected release status field", () => {
     const serialized = JSON.stringify(fixture);
     expect(serialized).toContain('"status":{"name":');
     expect(serialized).not.toContain('"status":{"status":');
@@ -784,7 +956,7 @@ const candidate: GameIdentityCandidate = {
   canonical_title: "<script>Plain text identity</script>",
   alternative_titles: ["Synthetic Alias"],
   localized_titles: ["Synthetic Localized Title"],
-  entity_class: "remake",
+  entity_class: "unknown",
   entity_status: "released",
   version_or_parent_context: {
     version_title: "Remake Edition",
@@ -811,7 +983,11 @@ const candidate: GameIdentityCandidate = {
     information_url: "https://www.igdb.com/"
   },
   match_reasons: ["Exact canonical-title match."],
-  ambiguity_notes: ["Explicit confirmation is required before using this identity."],
+  ambiguity_notes: [
+    MAIN_GAME_CONFLICT_NOTE,
+    "Explicit confirmation is required before using this identity.",
+    "This identity is a version or edition with a provider-supplied parent."
+  ],
   requires_confirmation: true
 };
 
@@ -925,6 +1101,8 @@ describe("GameIdentityPanel", () => {
     expect(view.container.querySelector("script")).toBeNull();
     expect(screen.queryByRole("heading", { name: "Confirmed identity" })).not.toBeInTheDocument();
     expect(screen.getByText("Exact canonical-title match.")).toBeInTheDocument();
+    expect(screen.getByText(MAIN_GAME_CONFLICT_NOTE)).toBeInTheDocument();
+    expect(screen.getByText("unknown · released")).toBeInTheDocument();
     expect(screen.getByText(/Explicit confirmation is required/)).toBeInTheDocument();
     for (const link of screen.getAllByRole("link", {
       name: /Information source|Source: IGDB/
@@ -939,6 +1117,8 @@ describe("GameIdentityPanel", () => {
     await waitFor(() => expect(confirmedHeading).toHaveFocus());
     expect(screen.getByText(/confirmed only in this volatile Manual Intake view/i))
       .toBeInTheDocument();
+    expect(screen.getByText(/· unknown · released · revision/)).toBeInTheDocument();
+    expect(screen.getByText(MAIN_GAME_CONFLICT_NOTE)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Correct / clear identity" }));
     expect(screen.queryByRole("heading", { name: "Confirmed identity" })).not.toBeInTheDocument();
@@ -947,6 +1127,8 @@ describe("GameIdentityPanel", () => {
 
   it("reranks current candidates for hint revisions with zero additional requests", async () => {
     resolveGameIdentityMock.mockImplementation(successfulEnvelope);
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    const originalNotes = [...candidate.ambiguity_notes];
     render(<GameIdentityPanel resetRevision={0} />);
     enterNameAndSearch();
     const candidateHeading = await screen.findByRole("heading", {
@@ -970,7 +1152,11 @@ describe("GameIdentityPanel", () => {
     }).closest("[data-candidate-id]");
     expect(rerankedCard?.getAttribute("data-candidate-id")).not.toBe(initialId);
     expect(candidate.candidate_id).toBe("idc-20e8a23d6bb2");
+    expect(candidate.ambiguity_notes).toEqual(originalNotes);
+    expect(screen.getByText(MAIN_GAME_CONFLICT_NOTE)).toBeInTheDocument();
     expect(screen.getByText(/zero network requests/i)).toBeInTheDocument();
+    expect(storageSet).not.toHaveBeenCalled();
+    storageSet.mockRestore();
   });
 
   it("uses strict exact-ID mode and still requires confirmation", async () => {

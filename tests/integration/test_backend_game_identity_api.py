@@ -8,12 +8,21 @@ from fastapi.testclient import TestClient
 
 from game_market_intel.api.app import create_app
 from game_market_intel.config import AppSettings
+from game_market_intel.identity.igdb import IGDB_FIELDS
 from game_market_intel.identity.transport import IdentityHttpResponse
 
 _IDENTITY_PATH = "/api/game-identities/resolve"
 _CLIENT_ID = "synthetic-client"
 _SECRET = "synthetic-private-secret"
 _TOKEN = "synthetic-app-token"
+_MAIN_GAME_NOTE = (
+    "IGDB labels this record as Main Game, but product-semantic base-game status "
+    "is not independently established."
+)
+_MAIN_GAME_CONFLICT_NOTE = (
+    "IGDB labels this record as Main Game, but provider-supplied version or parent "
+    "metadata conflicts with publishing it as a base game."
+)
 
 
 def _json_response(payload: Any, status_code: int = 200) -> IdentityHttpResponse:
@@ -147,6 +156,7 @@ class CountingTransport:
     ) -> IdentityHttpResponse:
         assert client_id == _CLIENT_ID
         assert token == _TOKEN
+        assert query.count(f"fields {IGDB_FIELDS};") == 1
         assert query.count("release_dates.status.name") == 1
         self.calls.append("query")
         return _json_response(self.games_payload)
@@ -240,6 +250,9 @@ def test_nullable_scopes_success_is_no_store_and_published_after_revoke() -> Non
         "requires_confirmation",
     }
     assert candidate["candidate_id"].startswith("idc-")
+    assert candidate["entity_class"] == "unknown"
+    assert candidate["ambiguity_notes"][0] == _MAIN_GAME_NOTE
+    assert candidate["ambiguity_notes"].count(_MAIN_GAME_NOTE) == 1
     assert candidate["requires_confirmation"] is True
     assert candidate["release_context"]["releases"][0]["status"] == "Full Release"
     assert transport.calls == ["token", "validate", "query", "revoke"]
@@ -266,13 +279,71 @@ def test_compatibility_shape_returns_bounded_safe_candidates_after_revoke() -> N
     assert all(len(candidate["external_ids"]) <= 12 for candidate in candidates)
     primary = candidates[0]
     assert primary["source_game_id"] == 9_400_001
-    assert primary["entity_class"] == "main/base game"
+    assert primary["entity_class"] == "unknown"
+    assert primary["ambiguity_notes"][0] == _MAIN_GAME_NOTE
+    assert primary["ambiguity_notes"].count(_MAIN_GAME_NOTE) == 1
     assert primary["entity_status"] == "released"
     assert [external["uid"] for external in primary["external_ids"]] == [
         f"synthetic-api-external-{index:02d}" for index in range(12)
     ]
     assert "synthetic-private-provider-slug" not in response.text
     assert "synthetic-api-external-26" not in response.text
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+    assert transport.calls.count("query") == 1
+
+
+def test_success_response_remains_capped_at_five_candidates() -> None:
+    transport = CountingTransport()
+    transport.games_payload = [
+        {
+            **transport.games_payload[0],
+            "id": 9_450_000 + index,
+            "name": f"Synthetic Capped Candidate {index}",
+        }
+        for index in range(6)
+    ]
+
+    with _configured_client(transport) as client:
+        response = client.post(
+            _IDENTITY_PATH,
+            json={"mode": "name", "game_name": "Synthetic Capped Candidate"},
+        )
+
+    assert response.status_code == 200
+    payload = _assert_safe_envelope(response)
+    assert len(payload["data"]["candidates"]) == 5
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+
+
+@pytest.mark.parametrize(
+    "request_body",
+    [
+        {"mode": "name", "game_name": "Synthetic Quest"},
+        {"mode": "igdb_id", "igdb_id": 1942},
+    ],
+)
+def test_main_game_relation_conflict_is_unknown_with_mode_parity_after_revoke(
+    request_body: dict[str, Any],
+) -> None:
+    transport = CountingTransport()
+    transport.games_payload[0]["version_title"] = "Synthetic Conflict Edition"
+
+    with _configured_client(transport) as client:
+        response = client.post(_IDENTITY_PATH, json=request_body)
+
+    assert response.status_code == 200
+    payload = _assert_safe_envelope(response)
+    assert payload["warnings"] == []
+    assert payload["errors"] == []
+    candidate = payload["data"]["candidates"][0]
+    assert candidate["entity_class"] == "unknown"
+    assert candidate["ambiguity_notes"][0] == _MAIN_GAME_CONFLICT_NOTE
+    assert candidate["ambiguity_notes"].count(_MAIN_GAME_CONFLICT_NOTE) == 1
+    assert candidate["version_or_parent_context"] == {
+        "version_title": "Synthetic Conflict Edition",
+        "version_parent": None,
+        "parent_game": None,
+    }
     assert transport.calls == ["token", "validate", "query", "revoke"]
     assert transport.calls.count("query") == 1
 

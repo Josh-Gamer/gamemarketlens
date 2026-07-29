@@ -36,6 +36,29 @@ _CREDENTIALS = IdentityCredentials(
     client_id="synthetic-client", client_secret="synthetic-secret"
 )
 _TOKEN = "synthetic-app-token"
+_PROVIDER_TYPE_MISSING_NOTE = (
+    "IGDB did not supply a game type; the product-facing class remains unknown."
+)
+_PROVIDER_TYPE_UNRECOGNIZED_NOTE = (
+    "IGDB returned a game type not recognized by the current product taxonomy; "
+    "no class was inferred."
+)
+_PROVIDER_TYPE_UNSUPPORTED_NOTE = (
+    "The provider game type is intentionally unsupported by the current product "
+    "taxonomy; the class remains unknown."
+)
+_PROVIDER_MAIN_UNVERIFIED_NOTE = (
+    "IGDB labels this record as Main Game, but product-semantic base-game status "
+    "is not independently established."
+)
+_PROVIDER_GAME_UNVERIFIED_NOTE = (
+    "IGDB labels this record as Game, but product-semantic base-game status is not "
+    "independently established."
+)
+_PROVIDER_METADATA_CONFLICT_NOTE = (
+    "IGDB labels this record as Main Game, but provider-supplied version or parent "
+    "metadata conflicts with publishing it as a base game."
+)
 
 
 def _json_response(payload: Any, status_code: int = 200) -> IdentityHttpResponse:
@@ -323,7 +346,8 @@ def test_projection_is_strict_bounded_attributed_and_never_auto_confirms() -> No
     assert len(candidate.candidate_id) == 16
     assert candidate.source == "igdb"
     assert candidate.source_game_id == 1942
-    assert candidate.entity_class == "main/base game"
+    assert candidate.entity_class == "unknown"
+    assert candidate.ambiguity_notes[0] == _PROVIDER_MAIN_UNVERIFIED_NOTE
     assert candidate.entity_status == "released"
     assert candidate.release_context.releases[0].status == "Full Release"
     assert candidate.requires_confirmation is True
@@ -332,9 +356,222 @@ def test_projection_is_strict_bounded_attributed_and_never_auto_confirms() -> No
 
 
 @pytest.mark.parametrize(
+    ("provider_type", "expected_note"),
+    [
+        ("Main Game", _PROVIDER_MAIN_UNVERIFIED_NOTE),
+        ("Game", _PROVIDER_GAME_UNVERIFIED_NOTE),
+    ],
+)
+def test_base_like_provider_types_remain_unknown_with_one_exact_taxonomy_note(
+    provider_type: str,
+    expected_note: str,
+) -> None:
+    game = _game()
+    game["game_type"] = {"type": provider_type}
+
+    candidate = project_igdb_candidates(
+        [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    )[0]
+
+    assert candidate.entity_class == "unknown"
+    assert candidate.ambiguity_notes[0] == expected_note
+    assert candidate.ambiguity_notes.count(expected_note) == 1
+    assert candidate.requires_confirmation is True
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("version_parent", {"id": 3001, "name": "Synthetic Parent"}),
+        ("version_title", "Synthetic Edition"),
+        ("parent_game", {"id": 3002, "name": "Synthetic Parent Game"}),
+    ],
+)
+def test_main_game_relation_conflicts_remain_available_without_child_guessing(
+    field: str,
+    value: Any,
+) -> None:
+    game = _game()
+    game[field] = value
+
+    candidate = project_igdb_candidates(
+        [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    )[0]
+
+    assert candidate.entity_class == "unknown"
+    assert candidate.ambiguity_notes[0] == _PROVIDER_METADATA_CONFLICT_NOTE
+    assert candidate.ambiguity_notes.count(_PROVIDER_METADATA_CONFLICT_NOTE) == 1
+    assert candidate.requires_confirmation is True
+
+
+@pytest.mark.parametrize("explicit_null", [False, True])
+def test_missing_and_null_provider_types_share_the_exact_missing_note(
+    explicit_null: bool,
+) -> None:
+    game = _game()
+    if explicit_null:
+        game["game_type"] = None
+    else:
+        game.pop("game_type")
+
+    candidate = project_igdb_candidates(
+        [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    )[0]
+
+    assert candidate.entity_class == "unknown"
+    assert candidate.ambiguity_notes[0] == _PROVIDER_TYPE_MISSING_NOTE
+    assert candidate.ambiguity_notes.count(_PROVIDER_TYPE_MISSING_NOTE) == 1
+
+
+@pytest.mark.parametrize(
+    ("provider_type", "expected_note"),
+    [
+        ("Synthetic Unknown Type", _PROVIDER_TYPE_UNRECOGNIZED_NOTE),
+        ("Demo", _PROVIDER_TYPE_UNSUPPORTED_NOTE),
+        ("Prologue", _PROVIDER_TYPE_UNSUPPORTED_NOTE),
+        ("Playtest", _PROVIDER_TYPE_UNSUPPORTED_NOTE),
+        ("Test Server", _PROVIDER_TYPE_UNSUPPORTED_NOTE),
+        ("Dedicated Server", _PROVIDER_TYPE_UNSUPPORTED_NOTE),
+        ("Tool", _PROVIDER_TYPE_UNSUPPORTED_NOTE),
+        ("Soundtrack", _PROVIDER_TYPE_UNSUPPORTED_NOTE),
+        ("Bonus Content", _PROVIDER_TYPE_UNSUPPORTED_NOTE),
+    ],
+)
+def test_unrecognized_and_unsupported_types_use_exact_taxonomy_notes(
+    provider_type: str,
+    expected_note: str,
+) -> None:
+    game = _game()
+    game["game_type"] = {"type": provider_type}
+
+    candidate = project_igdb_candidates(
+        [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    )[0]
+
+    assert candidate.entity_class == "unknown"
+    assert candidate.ambiguity_notes[0] == expected_note
+    assert candidate.ambiguity_notes.count(expected_note) == 1
+
+
+@pytest.mark.parametrize(
+    ("provider_type", "expected_class"),
+    [
+        ("DLC Addon", "DLC"),
+        ("DLC", "DLC"),
+        ("Expansion", "expansion"),
+        ("Standalone Expansion", "standalone expansion"),
+        ("Bundle", "bundle"),
+        ("Mod", "mod"),
+        ("Episode", "episode"),
+        ("Season", "season"),
+        ("Remake", "remake"),
+        ("Remaster", "remaster"),
+        ("Expanded Game", "expanded game"),
+        ("Port", "port"),
+        ("Fork", "fork"),
+        ("Pack", "pack"),
+        ("Update", "update"),
+        ("Version", "version/edition"),
+        ("Edition", "version/edition"),
+    ],
+)
+def test_recognized_non_base_mappings_remain_frozen(
+    provider_type: str,
+    expected_class: str,
+) -> None:
+    game = _game()
+    game["game_type"] = {"type": provider_type}
+
+    candidate = project_igdb_candidates(
+        [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    )[0]
+
+    assert candidate.entity_class == expected_class
+
+
+def test_name_and_exact_id_modes_share_taxonomy_and_conflict_semantics() -> None:
+    game = _game()
+    game["version_title"] = "Synthetic Deluxe"
+    game["game_status"] = {"status": "Beta"}
+    game["release_dates"][0]["status"] = {"name": "Early Access"}
+    name_candidate = project_igdb_candidates(
+        [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    )[0]
+    exact_candidate = project_igdb_candidates(
+        [game], IgdbIdIdentityRequest(mode="igdb_id", igdb_id=1942)
+    )[0]
+
+    assert name_candidate.entity_class == exact_candidate.entity_class == "unknown"
+    assert (
+        name_candidate.ambiguity_notes[0]
+        == exact_candidate.ambiguity_notes[0]
+        == _PROVIDER_METADATA_CONFLICT_NOTE
+    )
+    assert name_candidate.requires_confirmation is True
+    assert exact_candidate.requires_confirmation is True
+
+
+def test_private_provider_rank_preserves_base_like_then_non_base_then_unknown() -> None:
+    games = [
+        _game(300, "Synthetic Tie"),
+        _game(200, "Synthetic Tie"),
+        _game(100, "Synthetic Tie"),
+        _game(50, "Synthetic Tie"),
+        _game(10, "Synthetic Tie"),
+    ]
+    games[1]["game_type"] = {"type": "Game"}
+    games[2]["version_title"] = "Synthetic Conflict"
+    games[3]["game_type"] = {"type": "Remake"}
+    games[4]["game_type"] = {"type": "Synthetic Unknown Type"}
+
+    candidates = project_igdb_candidates(
+        games, NameIdentityRequest(mode="name", game_name="Synthetic Tie")
+    )
+
+    assert [candidate.source_game_id for candidate in candidates] == [
+        100,
+        200,
+        300,
+        50,
+        10,
+    ]
+    assert all(candidate.entity_class != "main/base game" for candidate in candidates)
+
+
+def test_public_candidate_shape_has_no_private_taxonomy_signal() -> None:
+    candidate = project_igdb_candidates(
+        [_game()], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    )[0]
+    payload = candidate.model_dump(mode="json")
+
+    assert set(payload) == {
+        "candidate_id",
+        "source",
+        "source_game_id",
+        "canonical_title",
+        "alternative_titles",
+        "localized_titles",
+        "entity_class",
+        "entity_status",
+        "version_or_parent_context",
+        "developer_names",
+        "publisher_names",
+        "platforms",
+        "release_context",
+        "external_ids",
+        "identity_provenance",
+        "match_reasons",
+        "ambiguity_notes",
+        "requires_confirmation",
+    }
+    assert "game_type" not in json.dumps(payload)
+    assert "provider_rank" not in json.dumps(payload)
+
+
+@pytest.mark.parametrize(
     ("field", "label_field", "label", "candidate_field", "expected"),
     [
-        ("game_type", "type", "Main Game", "entity_class", "main/base game"),
+        ("game_type", "type", "Main Game", "entity_class", "unknown"),
         ("game_status", "status", "Released", "entity_status", "released"),
     ],
 )
@@ -773,7 +1010,8 @@ def test_service_accepts_reconstructed_compatibility_shape_only_after_revoke() -
     assert transport.calls.count("query") == 1
     primary = result.data.candidates[0]
     assert primary.source_game_id == 9_100_001
-    assert primary.entity_class == "main/base game"
+    assert primary.entity_class == "unknown"
+    assert primary.ambiguity_notes[0] == _PROVIDER_MAIN_UNVERIFIED_NOTE
     assert primary.entity_status == "released"
     assert len(primary.external_ids) == 12
     assert [external.uid for external in primary.external_ids] == [

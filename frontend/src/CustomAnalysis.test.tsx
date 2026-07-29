@@ -328,6 +328,24 @@ async function completeCustomRun(): Promise<void> {
   fireEvent.click(textButton("Run analysis"));
   await openMarkdownAndFind(/SERVER_RETURNED_SENTINEL/);
 }
+
+function renderDirectCustomWorkspace(): void {
+  render(<CustomAnalysisWorkspace
+    savedContextHandoff={null}
+    manualIntakeHandoff={null}
+    onHandoffApplied={vi.fn()}
+    onManualIntakeHandoffApplied={vi.fn()}
+    onStateDescriptorChange={vi.fn()}
+  />);
+}
+
+async function completeDirectCustomRun(): Promise<void> {
+  fillRequired();
+  fireEvent.click(textButton("Review inputs"));
+  await screen.findByText("Current preview");
+  fireEvent.click(textButton("Run analysis"));
+  await expectReviewSelected();
+}
 // Focused runs stay well below this limit; the suite budget only absorbs observed
 // Windows full-parallel worker and heavy-DOM scheduling delay without changing
 // assertions, production behavior, or parallel configuration.
@@ -397,8 +415,17 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
   });
 
   it("preserves completed decision triage during input edits and clears it on reset", async () => {
-    installFetch(); render(<App />); await completeCustomRun();
-    fireEvent.click(screen.getByRole("tab", { name: "Review" }));
+    installFetch();
+    render(<CustomAnalysisWorkspace
+      savedContextHandoff={null}
+      manualIntakeHandoff={null}
+      onHandoffApplied={vi.fn()}
+      onManualIntakeHandoffApplied={vi.fn()}
+      onStateDescriptorChange={vi.fn()}
+    />);
+    fillRequired();
+    fireEvent.click(textButton("Review inputs")); await screen.findByText("Current preview");
+    fireEvent.click(textButton("Run analysis")); await expectReviewSelected();
     fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
     expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("checkbox", {
@@ -706,10 +733,8 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
         return response({ data: runCalls === 1 ? inconsistentRun : recoveredRun, warnings: [], errors: [] });
       }
     });
-    render(<App />); await openCustom(); fillRequired();
-    fireEvent.click(screen.getByRole("button", { name: "Review inputs" }));
-    await screen.findByText("Current preview");
-    fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
+    renderDirectCustomWorkspace();
+    await completeDirectCustomRun();
 
     await openMarkdownAndFind(/INCONSISTENT_RUN_SENTINEL/);
     expect(screen.getByRole("button", { name: "Download Markdown" })).toBeEnabled();
@@ -1097,10 +1122,8 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
         ? response({ data: runData, warnings: [completedWarning], errors: [] })
         : response(failure, 400);
     }});
-    render(<App />); await openCustom(); fillRequired();
-    fireEvent.click(screen.getByRole("button", { name: "Review inputs" })); await screen.findByText("Current preview");
-    fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
-    await expectReviewSelected();
+    renderDirectCustomWorkspace();
+    await completeDirectCustomRun();
     fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
     fireEvent.click(screen.getByRole("checkbox", {
       name: 'Add risk 1 "Bounded evidence" to Analyst shortlist'
@@ -1292,7 +1315,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByRole("textbox", { name: "Title" })).toHaveValue("Unsaved draft");
   });
 
-  it("cancels without loss, then atomically replaces a completed draft and requires a fresh preview", async () => {
+  it("cancels without loss, then atomically replaces a completed draft and requires a fresh preview", { timeout: 25_000 }, async () => {
     installFetch();
     render(<App />); await openCustom(); fillRequired();
     const competitorInput = screen.getByLabelText("Competitor CSV") as HTMLInputElement;
@@ -1383,7 +1406,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.queryByRole("heading", { name: /Saved reference/ })).not.toBeInTheDocument();
   });
 
-  it("clears completed decision triage after a confirmed Manual Intake handoff", async () => {
+  it("clears completed decision triage after a confirmed Manual Intake handoff", { timeout: 25_000 }, async () => {
     const fetchMock = installFetch();
     render(<App />);
     await completeCustomRun();
@@ -1526,9 +1549,8 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
         errors: []
       });
     }});
-    render(<App />);
-    await completeCustomRun();
-    fireEvent.click(screen.getByRole("tab", { name: "Review" }));
+    renderDirectCustomWorkspace();
+    await completeDirectCustomRun();
     const include = screen.getByRole("checkbox", {
       name: "Include current shortlist and decision context"
     });

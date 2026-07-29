@@ -64,14 +64,18 @@
   with distinct deterministic reasons; confirmation remains identity-only; and
   name/exact-ID semantic parity plus unchanged unrelated ordering are mandatory.
 
-  D1.3 adds no source acquisition, provider expansion, query change, endpoint,
-  accepted evidence, persistence, automatic fallback, or additional source
-  family. The next eligible action is consideration of a separately approved
-  bounded backend-only taxonomy projection hardening candidate. That hardening is
-  not approved or implemented by D1.3. D1 remains **Valid Fail — quality
-  thresholds failed**, C1 remains an experimental or optional bounded helper,
-  and no D1 rerun or primary-role restoration is approved. D0, D1, R1/R2, C1.4,
-  D1.2, and D1.3 add no source acquisition.
+  D1.3 itself added no source acquisition, provider expansion, query change,
+  endpoint, accepted evidence, persistence, automatic fallback, or additional
+  source family. Phase 6D-D1.4 later implemented the separately approved bounded
+  taxonomy projection and local-rerank parity hardening: backend fixed notes own
+  public taxonomy, a discarded private provider-native rank preserves frozen
+  ordering, and React preserves backend ambiguity notes during local hint
+  revisions. D1.4 adds no source acquisition, query/auth/operation/provider/
+  evidence/persistence expansion, live call, or D1 rerun. D1 remains **Valid Fail
+  — quality thresholds failed**, C1 remains an experimental or optional bounded
+  helper, and primary-role restoration is not approved. The remaining gate is a
+  separately approved bounded post-hardening checkpoint decision; D0, D1, R1/R2,
+  C1.4, D1.2, D1.3, and D1.4 add no new source family.
 - [Phase 6B-B2 — Steam Store HTML Name-Lookup Experimental Spike Contract
   Planning](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
   remains the historical held-Steam-route `docs-only / planning-only /

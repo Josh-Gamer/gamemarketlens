@@ -148,6 +148,18 @@ const CANDIDATE_KEYS = [
   "ambiguity_notes", "requires_confirmation"
 ] as const;
 
+const PROVIDER_MAIN_UNVERIFIED_NOTE =
+  "IGDB labels this record as Main Game, but product-semantic base-game status is not independently established.";
+const PROVIDER_GAME_UNVERIFIED_NOTE =
+  "IGDB labels this record as Game, but product-semantic base-game status is not independently established.";
+const PROVIDER_METADATA_CONFLICT_NOTE =
+  "IGDB labels this record as Main Game, but provider-supplied version or parent metadata conflicts with publishing it as a base game.";
+const PROVIDER_MAIN_PRIORITY_NOTES = new Set<string>([
+  PROVIDER_MAIN_UNVERIFIED_NOTE,
+  PROVIDER_GAME_UNVERIFIED_NOTE,
+  PROVIDER_METADATA_CONFLICT_NOTE
+]);
+
 const PROVIDER_TITLE_SCALARS = 300;
 const PROVIDER_TITLE_BYTES = 1200;
 const PROVIDER_LABEL_SCALARS = 200;
@@ -454,19 +466,20 @@ export function gameIdentityCandidateId(
   return `idc-${hash.toString(16).padStart(16, "0").slice(0, 12)}`;
 }
 
+function localEntityRank(candidate: GameIdentityCandidate): number {
+  if (candidate.entity_class === "main/base game") return 0;
+  if (candidate.entity_class !== "unknown") return 1;
+  return candidate.ambiguity_notes.some((note) =>
+    PROVIDER_MAIN_PRIORITY_NOTES.has(note)) ? 0 : 2;
+}
+
 export function rankGameIdentityCandidates(
   request: GameIdentityResolveRequest,
   candidates: GameIdentityCandidate[],
   selectionRevision = 0
 ): GameIdentityCandidate[] {
-  const duplicateCounts = new Map<string, number>();
-  for (const candidate of candidates) {
-    const key = matchText(candidate.canonical_title);
-    duplicateCounts.set(key, (duplicateCounts.get(key) ?? 0) + 1);
-  }
   const ranked = candidates.map((candidate) => {
     const reasons: string[] = [];
-    const ambiguity = ["Explicit confirmation is required before using this identity."];
     let title = 0;
     let platformMatch = false;
     let regionMatch = false;
@@ -491,25 +504,7 @@ export function rankGameIdentityCandidates(
       if (languageMatch) reasons.push("Language hint matches localized-title metadata.");
       if (releaseMatch) reasons.push("Release or edition hint matches provider identity metadata.");
     } else reasons.push("Exact IGDB ID requested; confirmation is still required.");
-    if (candidate.entity_class === "unknown") {
-      ambiguity.push("Provider entity type is missing, unrecognized, or intentionally not inferred.");
-    } else if (candidate.entity_class !== "main/base game") {
-      ambiguity.push(`Provider classifies this identity as ${candidate.entity_class}.`);
-    }
-    if (candidate.entity_status === "unknown") {
-      ambiguity.push("Provider release status is missing or unrecognized.");
-    }
-    if (candidate.version_or_parent_context.version_parent) {
-      ambiguity.push("This identity is a version or edition with a provider-supplied parent.");
-    }
-    if (candidate.version_or_parent_context.parent_game) {
-      ambiguity.push("This identity has a provider-supplied parent-game relationship.");
-    }
-    if ((duplicateCounts.get(matchText(candidate.canonical_title)) ?? 0) > 1) {
-      ambiguity.push("Multiple returned identities share this canonical title.");
-    }
-    const entityRank = candidate.entity_class === "main/base game" ? 0 :
-      candidate.entity_class === "unknown" ? 2 : 1;
+    const entityRank = localEntityRank(candidate);
     const statusRank = candidate.entity_status === "released" ? 0 :
       candidate.entity_status === "unknown" ? 2 : 1;
     return {
@@ -519,7 +514,7 @@ export function rankGameIdentityCandidates(
           request, candidate.source_game_id, selectionRevision
         ),
         match_reasons: reasons,
-        ambiguity_notes: ambiguity
+        ambiguity_notes: [...candidate.ambiguity_notes]
       },
       key: [
         title, platformMatch ? 0 : 1, regionMatch || languageMatch ? 0 : 1,

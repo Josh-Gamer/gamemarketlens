@@ -333,22 +333,23 @@ The seven frozen silent conversions show the contract conflict: provider-native
 `game_type` is an input signal, while public `entity_class` is the product-
 semantic claim an analyst may safely use. Provider `Main Game` or generic `Game`
 therefore cannot independently establish product-facing `main/base game`. Under
-the approved future contract and current C1 query/model/confirmation boundary,
-there is no valid automatic positive base path.
+the D1.3 contract and C1 query/model/confirmation boundary, there is no valid
+automatic positive base path.
 
-A future mapper must project missing, null, generic, unrecognized, unsupported,
-unverified-main, provider-conflict, or insufficient metadata to `unknown` with a
-distinct deterministic safe ambiguity reason. Presence of `parent_game`,
-`version_parent`, or `version_title` may veto base but may not guess a precise
-child class. Taxonomy ambiguity alone must preserve a shape-valid candidate;
-`unknown` is an honest successful projection rather than an API failure.
+At D1.3 formalization, a future mapper was required to project missing, null,
+generic, unrecognized, unsupported, unverified-main, provider-conflict, or
+insufficient metadata to `unknown` with a distinct deterministic safe ambiguity
+reason. Presence of `parent_game`, `version_parent`, or `version_title` could veto
+base but could not guess a precise child class. Taxonomy ambiguity alone had to
+preserve a shape-valid candidate; `unknown` is an honest successful projection
+rather than an API failure.
 
 Human confirmation remains identity-only. It may confirm a provider record while
 public taxonomy stays unknown, and it must not convert unknown to base. Name and
 exact-ID modes must produce the same product-facing taxonomy and ambiguity reason
-for the same provider record. Current ranking is not changed or approved by
-D1.3; a later hardening must preserve unrelated ordering or stop for a separate
-ranking decision.
+for the same provider record. D1.3 did not change or approve ranking; it required
+a later hardening to preserve unrelated ordering or stop for a separate ranking
+decision.
 
 The prospective silent-conversion definition, unknown-allowed outcome split,
 separate entity-class and entity-status expected-known denominators, and provider-
@@ -356,12 +357,37 @@ native / product-expected / published three-layer comparison apply only to a
 future separately approved checkpoint. They do not introduce a retrospective D1
 metric.
 
-D1.3 changes documentation authority only. The current mapper, tests, query,
-public model and response shape, React presentation, exactly twelve operations,
-schema `3c.3`, Model D, provider/analyzer/evidence, report/export, persistence,
-privacy, retention, and fixed v0.8 authority remain unchanged. A bounded backend-
-only taxonomy projection hardening candidate may be considered next, but it
-remains separately approval-gated, unapproved, and unimplemented.
+D1.3 changed documentation authority only. At its publication, the mapper,
+tests, query, public model and response shape, React presentation, exactly twelve
+operations, schema `3c.3`, Model D, provider/analyzer/evidence, report/export,
+persistence, privacy, retention, and fixed v0.8 authority remained unchanged;
+D1.4 was still separately approval-gated.
+
+## Phase 6D-D1.4 bounded taxonomy follow-through
+
+D1.4 later implemented that projection contract prospectively. Current backend
+projection publishes provider `Main Game` and generic `Game` as `unknown` with
+fixed unverified notes, and publishes `Main Game` plus version/parent context as
+`unknown` with the fixed conflict note. Missing, explicit-null, unrecognized, and
+intentionally unsupported provider types retain distinct fixed unknown notes.
+Taxonomy ambiguity remains a successful, confirmation-required candidate rather
+than an API error, and no current IGDB input automatically publishes
+`main/base game`.
+
+A discarded private backend signal and exact-note frontend parity preserve the
+frozen provider-native candidate ordering while React local hint revisions keep
+backend ambiguity notes unchanged. Public candidate keys, query fields, API
+shape, exactly twelve operations, schema `3c.3`, Model D, provider/analyzer/
+evidence, report/export, persistence, privacy, retention, and fixed v0.8
+authority remain unchanged. Verification used only synthetic payloads and fake
+transports and made no live Twitch or IGDB call.
+
+This hardens the class of defect represented by the seven silent conversions; it
+does not alter the original seven D1 observations. The official D1 result
+remains **Valid Fail — quality thresholds failed** with every original metric,
+threshold, denominator, worksheet, and call ledger unchanged. The metrics were
+not recalculated, D1 was not rerun, and D1.4 does not claim that D1 would now
+pass. Any bounded post-hardening checkpoint decision remains separately gated.
 
 ## Stable and approval boundaries
 
@@ -383,24 +409,24 @@ Release remain unchanged.
 
 At the original D1 closure, this result did not approve a diagnostic or any
 remediation. The later R1/R2 evidence authorized only C1.4, and the later D1.2
-acceptance closed only the two exact C1.4 compatibility gates. No query or
-taxonomy change, status normalization, search-coverage change, remaining-failure
-diagnostic, ranking or operator-UX change, fallback, provider change, D1 rerun,
-endpoint or schema change, provider/analyzer/evidence change, or persistence,
-privacy, or retention expansion is approved.
+acceptance closed only the two exact C1.4 compatibility gates. Those authorities
+approved no taxonomy change, status normalization, search-coverage change,
+remaining-failure diagnostic, ranking or operator-UX change, fallback, provider
+change, D1 rerun, endpoint or schema change, provider/analyzer/evidence change,
+or persistence, privacy, or retention expansion. D1.4 is the later separate
+taxonomy-only approval recorded above.
 
 ## Exact next eligible action
 
-> A separately approved bounded backend-only taxonomy projection hardening
-> candidate may now be considered against the D1.3 canonical contract.
+> Decide whether to separately approve one bounded post-hardening checkpoint
+> against the D1.3 prospective metrics and D1.4 implementation evidence.
 
-That hardening is not approved, not implemented, and not prepared as a Codex
-implementation prompt by D1.3. Released-status completeness or normalization,
-localized-title, alternative-title, and regional search coverage, remaining-
-failure diagnostics, ranking or operator-UX changes, query-field expansion,
-second query, pagination, retry, automatic fallback, provider replacement or
-aggregation, a full D1 rerun, and C1 primary-role restoration remain separately
-gated.
+D1.4 is implemented, but it does not approve that checkpoint or a full D1 rerun.
+Released-status completeness or normalization, localized-title, alternative-
+title, and regional search coverage, remaining-failure diagnostics, ranking or
+operator-UX changes, query-field expansion, second query, pagination, retry,
+automatic fallback, provider replacement or aggregation, and C1 primary-role
+restoration remain separately gated.
 
 ## Official-authority and legal limitation
 

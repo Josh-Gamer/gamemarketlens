@@ -13,9 +13,11 @@ provider-conflict ambiguity notes.**
 
 **Confidence: moderate-high.**
 
-D1.3 is decision authority only. The current runtime remains unchanged, and the
-current mapper continues to behave as described below until a later separately
-approved bounded backend-only hardening ships.
+D1.3 itself is decision authority only. At its publication, the runtime remained
+unchanged pending separate approval. The later separately approved Phase
+6D-D1.4 implementation follow-through is recorded below; it implements this
+contract without changing the D1.3 outcome or retrospectively making D1.3 a
+runtime slice.
 
 ## Repository authority
 
@@ -76,30 +78,73 @@ primary happy path.
 C1 remains shipped and technically available only as an experimental or optional
 bounded helper, not the primary game-name-first happy-path foundation.
 
-## Current implementation facts
+## D1.3-time implementation facts
 
-Read-only inspection of the current Python, FastAPI, React, cross-language
-fixtures, and focused tests establishes these current facts:
+Read-only inspection of the Python, FastAPI, React, cross-language fixtures, and
+focused tests at D1.3 formalization established these then-current facts:
 
-- `_GAME_TYPE_MAP` maps provider `main game` and `game` to public
+- `_GAME_TYPE_MAP` mapped provider `main game` and `game` to public
   `main/base game`.
-- A missing or explicit-null `game_type`, an unrecognized label, and the current
-  recognized unsupported demo/tool-like values already map to `unknown`.
-- Public `EntityClass` already supports one `unknown` value.
-- The public candidate model does not retain raw provider taxonomy.
-- Current `ambiguity_notes` merge missing, unrecognized, and intentionally
-  unsupported taxonomy into one generic note and do not distinguish all D1.3
-  reason classes.
-- Name and exact-ID modes use the same candidate projection and ranking path.
-- Human confirmation is a volatile identity confirmation that stores the
-  returned candidate locally; it does not create a separate taxonomy decision.
-- Current Python and TypeScript ranking are coupled to public `entity_class` and
-  prefer `main/base game` over recognized non-base classes and `unknown` after
-  earlier title and hint criteria.
+- A missing or explicit-null `game_type`, an unrecognized label, and the then-
+  recognized unsupported demo/tool-like values mapped to `unknown`.
+- Public `EntityClass` already supported one `unknown` value.
+- The public candidate model did not retain raw provider taxonomy.
+- `ambiguity_notes` merged missing, unrecognized, and intentionally unsupported
+  taxonomy into one generic note and did not distinguish all D1.3 reason
+  classes.
+- Name and exact-ID modes used the same candidate projection and ranking path.
+- Human confirmation was and remains a volatile identity confirmation; it does
+  not create a separate taxonomy decision.
+- Python and TypeScript ranking were coupled to public `entity_class` and
+  preferred `main/base game` over recognized non-base classes and `unknown`
+  after earlier title and hint criteria.
 
-These are implementation facts, not a claim that D1.3 is already fixed. The
-current mapper still behaves as before until a later separately approved
-backend-only hardening ships.
+Those facts explain why D1.3 required a later separately approved hardening; they
+are historical implementation context, not the post-D1.4 runtime description.
+
+## Phase 6D-D1.4 implementation follow-through
+
+Phase 6D-D1.4 implements the D1.3 decision without reopening it. Backend
+projection now publishes `Main Game` and generic `Game` as `unknown`; missing,
+explicit-null, unrecognized, and intentionally unsupported provider types remain
+`unknown`; and a `Main Game` record with `version_parent`, `version_title`, or
+`parent_game` remains available as `unknown` with the conflict note. The current
+IGDB adapter has no automatic positive `main/base game` path, while the public
+enum retains that value for compatibility.
+
+The exact implemented taxonomy notes are:
+
+| Internal contract name | Exact public ambiguity-note text |
+| --- | --- |
+| `provider_type_missing` | `IGDB did not supply a game type; the product-facing class remains unknown.` |
+| `provider_type_unrecognized` | `IGDB returned a game type not recognized by the current product taxonomy; no class was inferred.` |
+| `provider_type_unsupported` | `The provider game type is intentionally unsupported by the current product taxonomy; the class remains unknown.` |
+| `provider_main_unverified` | `IGDB labels this record as Main Game, but product-semantic base-game status is not independently established.` |
+| `provider_game_unverified` | `IGDB labels this record as Game, but product-semantic base-game status is not independently established.` |
+| `provider_metadata_conflict` | `IGDB labels this record as Main Game, but provider-supplied version or parent metadata conflicts with publishing it as a base game.` |
+| `insufficient_metadata` | `The available provider metadata is insufficient for a safe product-facing class.` |
+
+`provider_game_unverified` is the concrete implementation detail for the generic
+provider `Game` case, not a public reason field. Every current unknown taxonomy
+projection receives exactly one primary taxonomy note, conflict takes precedence
+over unverified Main Game, and `insufficient_metadata` remains an internal
+complete-contract constant without a fabricated trigger.
+
+A private typed backend projection preserves the frozen provider-native entity
+rank—Main Game / Game, including conflict, before recognized non-base before
+ordinary unknown—and discards that signal before publication. React local hint
+reranking uses exact repository-owned main/game/conflict note constants for the
+same private ordering, recomputes only local match reasons and selection IDs, and
+preserves backend ambiguity notes exactly and idempotently. The frozen 48-case
+Python and frontend expected order remains unchanged.
+
+Name and exact-ID modes share class, primary taxonomy note, conflict behavior,
+and confirmation requirements. Public candidate keys, models, fixed query
+fields, API envelope, twelve operations, schema `3c.3`, Model D, provider,
+evidence, analyzer, and persistence boundaries remain unchanged. Automated and
+Connected Chrome acceptance used only synthetic/fake transport. D1 remains
+**Valid Fail — quality thresholds failed**, its metrics were not recalculated,
+and no D1 rerun occurred or became approved.
 
 ## Official IGDB findings and limitations
 
@@ -319,15 +364,16 @@ NOT** differ.
 
 ## Ranking boundary
 
-Current ranking consumes public `entity_class`. Future hardening **MUST NOT**
-silently change candidate ordering and **MUST** prove current unrelated ordering
-fixtures remain unchanged. It **MAY** use a private or transient provider-native
-signal to preserve frozen ordering while tightening public projection. If
-ordering cannot remain unchanged, implementation **MUST** stop for a separate
-ranking decision.
+At D1.3 formalization, ranking consumed public `entity_class`. The prospective
+hardening **MUST NOT** silently change candidate ordering and **MUST** prove
+unrelated ordering fixtures remain unchanged. D1.3 allowed a private or
+transient provider-native signal to preserve frozen ordering while tightening
+public projection; otherwise implementation had to stop for a separate ranking
+decision.
 
-D1.3 neither approves nor rejects current ranking and does not modify it. It only
-prevents taxonomy scope leakage into a later hardening.
+D1.3 neither approved nor rejected the then-current ranking and did not modify
+it. D1.4 later satisfied this gate with a discarded private backend signal and
+exact-note frontend parity while preserving the frozen 48-case order.
 
 ## Prospective checkpoint metrics
 
@@ -366,37 +412,35 @@ alternative official metric is introduced.
 
 ## Public/runtime impact
 
-### Current change
+### D1.3-time change
 
-The current change is documentation authority only.
+D1.3 itself changed documentation authority only. At that time, one later
+bounded implementation remained separately approval-gated.
 
-### Future hardening may modify
+### D1.4 current follow-through
 
-A separately approved future hardening may modify
-`src/game_market_intel/identity/igdb.py`, focused identity tests, and possibly
-internal deterministic reason handling.
+D1.4 later changed only the backend IGDB taxonomy projection, its focused tests,
+and the minimum React local-rerank parity helper/tests. It added exact bounded
+notes and a discarded private rank without adding a public field, endpoint,
+operation, query field, enum member, schema change, provider/analyzer/evidence
+change, or persistence path.
 
-### Future hardening should not require
+### Current unchanged boundaries
 
-It should not require a new endpoint or operation, query-field expansion, a new
-public candidate field, an `EntityClass` enum change, an API response-shape or
-schema `3c.3` change, a React type change, a provider/analyzer/evidence change,
-or a persistence change.
+The public candidate model, generic React presentation, safe envelope, exactly
+twelve method/path operations, schema `3c.3`, Model D, deterministic mock
+default, optional OpenAI limited to competitor-summary generation,
+deterministic provider-independent analyzers, current-run `cmp-*` / `fb-*`
+accepted evidence, reports/exports, persistence, privacy, retention, and fixed
+v0.8 tag and Release remain unchanged.
 
-### Current unchanged
+Dual-layer public taxonomy remains deferred and is not approved by D1.3 or
+D1.4.
 
-The runtime mapper, tests, public candidate model, React presentation, safe
-envelope, exactly twelve method/path operations, schema `3c.3`, Model D,
-deterministic mock default, optional OpenAI limited to competitor-summary
-generation, deterministic provider-independent analyzers, current-run `cmp-*` /
-`fb-*` accepted evidence, reports/exports, persistence, privacy, retention, and
-fixed v0.8 tag and Release remain unchanged.
+## D1.3 implementation acceptance criteria
 
-Dual-layer public taxonomy remains deferred and is not approved by D1.3.
-
-## Future implementation acceptance criteria
-
-These criteria govern only a later separately approved implementation.
+These criteria governed a later separately approved implementation. D1.4
+satisfies them without changing their normative meaning.
 
 ### Unit projection
 
@@ -437,8 +481,8 @@ allowed.
 
 ### Ranking
 
-Unrelated fixture ordering **MUST** remain unchanged. If it cannot, the future
-implementation **MUST** stop for separate ranking approval.
+Unrelated fixture ordering **MUST** remain unchanged. D1.4 preserved the frozen
+fixture ordering; any future ranking change still requires separate approval.
 
 ## Repository-external evidence boundary
 
@@ -466,11 +510,12 @@ action.
 
 ## Exact next eligible action
 
-> A separately approved bounded backend-only taxonomy projection hardening
-> candidate may now be considered against the D1.3 canonical contract.
+> Decide whether to separately approve one bounded post-hardening checkpoint
+> against the D1.3 prospective metrics and the D1.4 implementation evidence.
 
-That candidate is not approved, not implemented, and not prepared as a Codex
-implementation prompt by this task. No D1 rerun is approved.
+D1.4 is implemented and verified, but it does not authorize that checkpoint, a
+D1 rerun, compatibility or taxonomy expansion, ranking change, second provider,
+automatic fallback, source/evidence expansion, deployment, tag, or Release.
 
 ## Legal/authority limitation
 

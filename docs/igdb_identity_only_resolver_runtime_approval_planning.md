@@ -1167,13 +1167,13 @@ result.
 The later D1 evidence showed that provider `Main Game` and generic `Game` cannot
 independently support product-facing `main/base game`: all seven successfully
 projected unknown-allowed cases silently became base, and any one such conversion
-was sufficient for D1 Fail. D1.3 therefore becomes the later authority for any
-future taxonomy hardening and selects **Alternative B+ — Conservative product-
-semantic unknown with explicit provider-conflict ambiguity notes** at
-**moderate-high** confidence.
+was sufficient for D1 Fail. D1.3 became the later authority for a prospective
+taxonomy hardening and selected **Alternative B+ — Conservative product-semantic
+unknown with explicit provider-conflict ambiguity notes** at **moderate-high**
+confidence.
 
-Under that future contract, provider-native `game_type` is an input signal rather
-than final product-semantic authority. Current C1 has no independent, explicit,
+Under that D1.3 contract, provider-native `game_type` is an input signal rather
+than final product-semantic authority. C1 has no independent, explicit,
 separately approved positive base-game assertion, so there is no valid automatic
 positive `main/base game` path. Missing, null, generic, unrecognized,
 unsupported, unverified-main, provider-conflict, and insufficient metadata must
@@ -1183,16 +1183,35 @@ remain available, confirmation remains identity-only, name and exact-ID
 projection must remain semantically equal, and unrelated ranking must remain
 unchanged or receive a separate decision.
 
-D1.3 is documentation authority only. The current mapper, tests, endpoint,
-query, operation count, public candidate model and response shape, schema `3c.3`,
-provider, analyzer, accepted-evidence, report/export, persistence, privacy,
-retention, and Model D token → validate → one Games query → revoke lifecycle
-remain unchanged. The local API remains exactly twelve method/path operations
-with the identity resolver as the sole twelfth operation. No credential was
-accessed and no Twitch or IGDB call occurred.
+D1.3 itself was documentation authority only. At its publication, the mapper,
+tests, endpoint, query, operation count, public candidate model and response
+shape, schema `3c.3`, provider, analyzer, accepted-evidence, report/export,
+persistence, privacy, retention, and Model D token → validate → one Games query
+→ revoke lifecycle remained unchanged. The local API remained exactly twelve
+method/path operations with the identity resolver as the sole twelfth operation.
+No credential was accessed and no Twitch or IGDB call occurred.
 
-A bounded backend-only taxonomy projection hardening candidate may now be
-considered against D1.3, but that implementation remains separately approval-
-gated, unapproved, and unimplemented. D1.3 authorizes no query expansion,
-endpoint, provider, evidence, persistence, dual-layer public taxonomy, ranking
-change, or D1 rerun.
+## 34. Phase 6D-D1.4 bounded taxonomy implementation follow-through
+
+D1.4 is the later separately approved implementation of that projection
+contract. Backend taxonomy publication now maps provider `Main Game`, generic
+`Game`, missing/null/unrecognized/unsupported types, and Main Game with version
+or parent conflict to `unknown` with fixed bounded notes; no current IGDB input
+automatically publishes `main/base game`. A private provider-native rank preserves
+the frozen order and is discarded before publication. React local reranking
+matches only exact owned main/game/conflict notes for private ordering and
+preserves backend `ambiguity_notes` exactly while recomputing local match reasons
+and revision IDs.
+
+D1.4 does not change B4's authentication interpretation or Model D. It adds no
+query field, second query, retry, pagination, automatic fallback, endpoint,
+operation, provider, public field, schema, evidence, analyzer, report/export, or
+persistence path. The API remains exactly twelve operations with identity as the
+sole twelfth; automated and browser verification used only synthetic/fake
+transport, accessed no credentials, and made no live Twitch or IGDB call.
+
+D1 remains **Valid Fail — quality thresholds failed**, D1.2 remains **Result A —
+Both compatibility corrections accepted**, and C1 remains an experimental or
+optional bounded helper rather than the primary game-name-first happy path. No D1
+rerun or primary-role restoration is approved. The next eligible action is only
+a separately approved bounded post-hardening checkpoint decision.
