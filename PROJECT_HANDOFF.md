@@ -369,16 +369,23 @@ real-data evidence supports only an experimental or optional bounded-helper role
 Exact IGDB ID, known Steam AppID, explicit manual selection, and Manual Intake
 remain user-controlled fallback and analyst-override paths.
 
-The remediation decision is **Outcome 2 — Decompose before remediation**. P0 is
-atomic projection field-path isolation, name-mode non-target-candidate
-contamination isolation, and a taxonomy-contract decision for silent unknown-to-
-base conversion. P1 is released-status completeness/normalization and localized,
-alternative, and regional search coverage. Ranking and operator-UX changes,
-broad query-field expansion, second query, pagination, automatic fallback,
-provider replacement or aggregation, remediation implementation, and full D1
-rerun remain held. The only next eligible review is a separately approved minimal
-live projection diagnostic; this authority alignment does not approve or execute
-it.
+At the original D1 closure, the remediation decision was **Outcome 2 — Decompose
+before remediation**. P0 was atomic projection field-path isolation, name-mode
+non-target-candidate contamination isolation, and a taxonomy-contract decision
+for silent unknown-to-base conversion. P1 was released-status completeness or
+normalization and localized, alternative, and regional search coverage. Ranking
+and operator-UX changes, broad query-field expansion, second query, pagination,
+automatic fallback, provider replacement or aggregation, remediation
+implementation, and a full D1 rerun remained held.
+
+The later R1 and R2 diagnostics completed the two projection-isolation items, and
+Phase 6C-C1.4 shipped only those two diagnosed compatibility corrections. The
+current next eligible product action is a separately approved two-case
+post-hardening live acceptance limited to `exact-01` and `name-21`; it is not a
+D1 rerun. The taxonomy-contract decision, released-status completeness or
+normalization, localized, alternative, and regional search coverage, ranking or
+operator-UX changes, query expansion, fallback or provider changes,
+remaining-failure diagnostics, and a full D1 rerun remain separately gated.
 
 No runtime changed. Exactly twelve method/path operations, the sole twelfth
 identity route, schema `3c.3`, mock/OpenAI boundary, deterministic analyzers,
