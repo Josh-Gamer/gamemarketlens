@@ -563,6 +563,48 @@ level D1.3 artifact is required.
 > hardening is not approved or implemented by D1.3, no implementation prompt is
 > prepared here, and no D1 rerun is approved.
 
+#### Phase 6D-D1.3 material delivery and first-push status
+
+Material commit `fdd26c79d7988157c59da5ebdd6dd4fe33079c31` (`docs: formalize
+IGDB taxonomy contract`) is a non-merge commit with sole parent and frozen
+starting pushed `main` `13501ed580ffe54ebad4c9256ab03a3e80be54ee`, exact tree
+`348c85b2499018572748a8793d1a93a7cfb6d7a9`, and exact seven-Markdown-file /
+712-insertion / 45-deletion scope: `PROJECT_HANDOFF.md`,
+`docs/igdb_identity_taxonomy_contract_decision.md`,
+`docs/igdb_real_data_product_checkpoint_result.md`,
+`docs/igdb_real_data_product_checkpoint_protocol_planning.md`,
+`docs/igdb_identity_only_resolver_runtime_approval_planning.md`,
+`docs/source_intake_planning_index.md`, and
+`docs/history/milestone_history.md`.
+
+Complete seven-file diff and scope review, staged/working blob equality, Markdown
+heading, duplicate, fence, table, relative-link, strict UTF-8 without BOM,
+LF/final-LF/trailing-whitespace, file-mode, secret, private-value, local-path,
+canonical-section, official-link, stable-boundary, public-authority, and
+`git diff --check` checks passed. The identical material tree and proportional
+checks were repeated after fast-forwarding `main`. Ruff, mypy, pytest, frontend
+typecheck, Vitest, build, FastAPI, Streamlit, browser, real Chrome 200%, picker,
+download, Twitch, IGDB, and provider-call gates were omitted—not passed because
+this was a pure Markdown decision-authority slice. No live provider call or
+credential access occurred.
+
+The material commit was fast-forward merged to `main` as `13501ed..fdd26c7` with
+an identical tree and first-pushed successfully. Local `main`, local
+`origin/main`, direct remote `main`, GitHub commit/compare read-back, and all seven
+GitHub default-branch file blobs aligned to the material commit. The feature
+branch remains local-only and absent remotely, and GitHub PR search returned no
+matching PR. No PR, tag, or GitHub Release action occurred. Fixed
+`v0.8-evidence-to-decision` remains unchanged as annotated-tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52`, peeled to
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`.
+
+D1 remains Valid Fail, D1.2 remains the exact two-path Result A, C1 remains an
+experimental or optional bounded helper, and current runtime and stable
+boundaries remain unchanged. The exact next eligible action remains only
+consideration of a separately approved bounded backend-only taxonomy projection
+hardening candidate; it remains unapproved and unimplemented, and no D1 rerun is
+approved.
+
 ### Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol Planning
 
 Phase 6D-D0 is the historical `docs-only / planning-only / product-checkpoint-
