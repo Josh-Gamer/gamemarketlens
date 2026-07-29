@@ -315,6 +315,25 @@ current-run `cmp-*` / `fb-*` evidence, A1 source acquisition, Model D, no-store,
 privacy, retention, report/export, Project Records, and fixed v0.8 authority
 remain unchanged.
 
+#### Phase 6D-D1 material delivery and first-push status
+
+Material commit `c1ce688e87b0dd9fb6ac7a6a14e821dda424b445`
+(`docs: record Phase 6D-D1 fail result`) has sole parent
+`7ec0f5c3c9926e6c922082d3ecc951cbd191aa45`, exact tree
+`d6f42003b6eaf5162ce38d2240ca8a5b99004fb0`, and exact twelve-document /
+568-insertion / 73-deletion scope. Exact artifact reconciliation and static
+Markdown, scope, encoding, line-ending, link, authority, privacy, staged-tree,
+and `git diff --check` verification passed. Ruff, mypy, pytest, frontend,
+browser, and live-provider gates were omitted—not passed.
+
+The material commit was fast-forward merged into local `main` and first-pushed as
+`7ec0f5c..c1ce688`; native Git, direct-remote, and GitHub connector read-back
+aligned. The feature branch remains local-only. No PR, tag, or Release action
+occurred, and fixed `v0.8-evidence-to-decision` remains unchanged. This compact
+correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is not recorded
+recursively.
+
 ### Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol Planning
 
 Phase 6D-D0 is the historical `docs-only / planning-only / product-checkpoint-
