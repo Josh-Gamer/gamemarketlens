@@ -480,6 +480,40 @@ full D1 rerun, and C1 primary-role restoration remain separately gated.
 > silent unknown-to-base conversion may be considered next. This D1.2 closure does
 > not approve or implement that decision.
 
+#### Phase 6D-D1.2 material delivery and first-push status
+
+Material commit `7075ed216be2e46ed7a61eb7428398753f7a9abb` (`docs: close
+Phase 6D-D1.2 Result A`) is a non-merge commit with sole parent and frozen
+starting pushed `main` `c0433340ed461e64f940a5dafb00bef852df3e79`, exact tree
+`189a0995e0753f8f9275967e9e8d42ab97238f03`, and exact six-Markdown-file /
+259-insertion / 57-deletion scope: `PROJECT_HANDOFF.md`,
+`docs/igdb_real_data_product_checkpoint_result.md`,
+`docs/igdb_real_data_product_checkpoint_protocol_planning.md`,
+`docs/igdb_identity_only_resolver_runtime_approval_planning.md`,
+`docs/source_intake_planning_index.md`, and
+`docs/history/milestone_history.md`.
+
+The 8,786-byte repository-external v2 artifact passed exact-byte/hash, strict
+UTF-8/LF/final-LF, JSON contract, authority, attempt-isolation, exact case-order,
+2-operation / 8-call ledger, case-result, output-hygiene, cleanup, privacy, and
+repository audits. Complete scope and diff review, Markdown heading, duplicate,
+fence, table, relative-link, strict encoding/EOL/final-LF/trailing-whitespace,
+file-mode, secret, private-value, local-path, stable-boundary, and
+`git diff --check` checks passed. Ruff, mypy, pytest, frontend typecheck, Vitest,
+build, FastAPI, Streamlit, browser, real Chrome 200%, picker, download, Twitch,
+IGDB, and provider-call gates were omitted—not passed because this was a pure
+Markdown/result-authority slice.
+
+The material commit was fast-forward merged to `main` as `c043334..7075ed2` with
+an identical tree and first-pushed successfully. Native `origin/main`, direct
+remote `main`, GitHub commit/compare read-back, and all six GitHub default-branch
+file blobs aligned to the material commit. The feature branch remains local-only
+and absent remotely. No PR, tag, or GitHub Release action occurred; fixed
+`v0.8-evidence-to-decision` remains unchanged. No runtime or provider call
+occurred. D1 remains Valid Fail, C1 remains experimental or optional, and the
+separately approved taxonomy-contract review remains only eligible—not approved
+or started.
+
 ### Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol Planning
 
 Phase 6D-D0 is the historical `docs-only / planning-only / product-checkpoint-
