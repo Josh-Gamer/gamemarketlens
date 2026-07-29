@@ -46,15 +46,22 @@
   external inventory/hash, exact call budget, credential governance, projected-
   metrics-only retention, and Pass / Mixed / Fail / Hold / Invalid taxonomy.
   [Phase 6D-D1](igdb_real_data_product_checkpoint_result.md) was later separately
-  approved and completed as **Valid Fail — quality thresholds failed**. R1 and R2
-  then isolated two distinct nested-response compatibility defects without
-  rerunning D1: release-date receive/public-cap coupling and a non-target
-  localization reference whose optional `name` key was absent. The current C1.4
-  branch implements only those two corrections; C1.4 becomes a shipped current
-  boundary only after successful delivery. After that delivery, the next eligible
-  action is a separately approved two-case post-hardening live acceptance for
-  only `exact-01` and `name-21`. No full D1 rerun is approved. Neither D0, D1, nor
-  C1.4 adds source acquisition or an additional source family.
+  approved and completed as **Valid Fail — quality thresholds failed**. C1
+  remains the shipped bounded identity resolver but only an experimental or
+  optional helper, not the primary happy path. R1 and R2 then diagnosed two
+  distinct nested-response compatibility paths without rerunning D1: release-date
+  receive/public-cap coupling and a non-target localization reference whose
+  optional `name` key was absent. C1.4 shipped only those two bounded corrections.
+  D1.2 subsequently closed the exact `exact-01` / `name-21` acceptance gate as
+  **Result A — Both compatibility corrections accepted**. The two-case gate is
+  closed; D1 remains unchanged, and no full D1 rerun is approved.
+
+  A separately approved docs-only taxonomy-contract decision for
+  silent unknown-to-base conversion is the next eligible review only; D1.2 does
+  not approve or implement it. No broader source, accepted-evidence, provider,
+  search, persistence, automatic fallback, or additional source-family work is
+  approved.
+  D0, D1, R1/R2, C1.4, and D1.2 add no source acquisition.
 - [Phase 6B-B2 — Steam Store HTML Name-Lookup Experimental Spike Contract
   Planning](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
   remains the historical held-Steam-route `docs-only / planning-only /

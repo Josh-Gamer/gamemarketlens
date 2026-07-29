@@ -252,21 +252,74 @@ non-target candidate index 1 at `$[1].game_localizations[0]` as
 `missing_required_key`, with one missing key, a distinct category from R1, and
 cleanup confirmed before publish.
 
-The current C1.4 branch repairs only those two diagnosed compatibility defects.
-It separates a 32-row raw `release_dates` receive bound from the unchanged
-12-row public projection while validating all received rows, and it permits a
-strictly validated `game_localizations` reference whose optional `name` key is
-absent. Present fields, empty-row rejection, candidate-set atomicity, query,
-ranking, public models, schema, Model D, and the exactly twelve-operation surface
-remain unchanged. Verification is offline with synthetic payloads and fake
-transports; no credentials are accessed and no Twitch or IGDB call is made.
+The shipped C1.4 implementation repairs only those two diagnosed compatibility
+defects. It separates a 32-row raw `release_dates` receive bound from the
+unchanged 12-row public projection while validating all received rows, and it
+permits a strictly validated `game_localizations` reference whose optional
+`name` key is absent. Present fields, empty-row rejection, candidate-set
+atomicity, query, ranking, public models, schema, Model D, and the exactly
+twelve-operation surface remain unchanged. C1.4 verification used only synthetic
+payloads and fake transports; no credentials were accessed and no Twitch or IGDB
+call was made.
 
-This follow-through does not change D1's **Valid Fail — quality thresholds
-failed**, does not restore C1 as the primary happy path, and does not claim that
-all 23 `identity_response_invalid` outcomes, Name Top-5, taxonomy, localized-title
-recall, or remaining failures are fixed. After successful C1.4 delivery, only a
-separately approved post-hardening live acceptance may retest `exact-01` and
-`name-21`. That acceptance is not a D1 rerun; no full D1 rerun is approved.
+At C1.4 delivery, a separately approved post-hardening live acceptance was still
+required to retest only `exact-01` and `name-21`. The later D1.2 section below
+records that independent acceptance. Neither C1.4 nor D1.2 changes D1's **Valid
+Fail — quality thresholds failed**, restores C1 as the primary happy path, or
+claims that all 23 `identity_response_invalid` outcomes, Name Top-5, taxonomy,
+localized-title recall, or remaining failures are fixed. No full D1 rerun is
+approved.
+
+## Post-D1.2 two-case live acceptance follow-through
+
+D1.2 is a separate post-hardening acceptance, not a D1 rerun. D1's 60-case
+metrics, thresholds, denominators, operator worksheet, and **Valid Fail — quality
+thresholds failed** remain unchanged. R1 and R2 diagnosed only the
+`release_dates` receive/public-projection coupling and optional
+`game_localizations.name` path; C1.4 repaired only those two compatibility
+defects.
+
+The prior D1.2 attempt `phase6d-d1-2-20260729T111213244Z` remains independent
+**Invalid — Protocol breach**. Its exact-byte-verified artifact, observations,
+and ledger were not reused or combined. The valid fresh attempt is
+`phase6d-d1-2-fresh-20260729T115503773Z`, recorded in repository-external
+`gmi_phase6d_d1_2_fresh_protocol_clean_acceptance_result.json`, 8,786 bytes,
+SHA-256
+`f18266f3ec35281ff9c60969eaa099155beaf4003145697e1bf44c5e60360e9a`, contract
+`igdb_two_case_post_hardening_acceptance_v2`.
+
+The fresh attempt executed `exact-01` and then `name-21`, started and completed
+two product operations, and made exactly two token, two validate, two Games, and
+two revoke calls: eight upstream calls total. Retry, redirect, pagination, second
+query, fallback, concurrency, additional case, and protocol deviation all
+remained zero.
+
+- `exact-01` completed safely as
+  `compatibility_accepted_intended_correct`, publishing exactly one intended
+  correct candidate with 12 public release rows and cleanup before publication.
+  This accepts the C1.4 release-date receive/projection separation against the
+  original live provider shape.
+- `name-21` completed safely as
+  `compatibility_accepted_intended_present`, publishing five candidates with the
+  intended identity present and cleanup before publication. This accepts the
+  C1.4 optional localization-name handling against the original live
+  non-target-candidate shape.
+
+The output-hygiene probe and live baseline comparison passed: probe and live
+stdout were empty, live stderr stayed within baseline, no harness output or
+absolute repository path was visible, all four captures were deleted, and no
+warning or capture content was retained. Cleanup was confirmed for every
+acquired token. The sanitized artifact retains no raw provider data, private
+identity, credential, token, request/response, candidate title, or candidate ID.
+The acceptance made no repository or Git/GitHub write.
+
+This closes only the two frozen C1.4 compatibility questions as **Result A — Both
+compatibility corrections accepted**. It does not resolve taxonomy, status
+normalization, broader search coverage, remaining failures, ranking, operator
+UX, or D1, and it does not restore C1 as the primary game-name-first happy path.
+No third D1.2 attempt is required or authorized. The next eligible review is only
+a separately approved docs-only taxonomy-contract decision for
+silent unknown-to-base conversion; D1.2 does not approve or implement it.
 
 ## Stable and approval boundaries
 
@@ -287,20 +340,25 @@ sole source-acquisition request. The fixed `v0.8-evidence-to-decision` tag and
 Release remain unchanged.
 
 At the original D1 closure, this result did not approve a diagnostic or any
-remediation. The later R1/R2 evidence authorizes only the separately approved
-C1.4 compatibility slice described above. It approves no further diagnostic,
-post-hardening acceptance, query or taxonomy change, status normalization,
-ranking or operator-UX change, fallback, provider change, D1 rerun, endpoint or
-schema change, provider/analyzer/evidence change, or persistence, privacy, or
-retention expansion.
+remediation. The later R1/R2 evidence authorized only C1.4, and the later D1.2
+acceptance closed only the two exact C1.4 compatibility gates. No query or
+taxonomy change, status normalization, search-coverage change, remaining-failure
+diagnostic, ranking or operator-UX change, fallback, provider change, D1 rerun,
+endpoint or schema change, provider/analyzer/evidence change, or persistence,
+privacy, or retention expansion is approved.
 
 ## Exact next eligible review
 
-After successful C1.4 delivery, a separately approved post-hardening live
-acceptance may retest only `exact-01` and `name-21` against the shipped C1.4
-runtime. That acceptance is not a D1 rerun and is not authorized by C1.4 itself.
-Taxonomy remediation, search changes, remaining failure diagnostics, and a full
-D1 rerun remain separately gated.
+> A separately approved docs-only taxonomy-contract decision for silent
+> unknown-to-base conversion may be considered next. This D1.2 closure does not
+> approve or implement that decision.
+
+Released-status completeness or normalization, localized-title,
+alternative-title, and regional search coverage, remaining-failure
+diagnostics, ranking or operator-UX changes, query-field expansion, second
+query, pagination, retry, automatic fallback, provider replacement or
+aggregation, a full D1 rerun, and C1 primary-role restoration remain
+separately gated.
 
 ## Official-authority and legal limitation
 

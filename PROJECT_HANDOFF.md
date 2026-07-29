@@ -251,13 +251,13 @@ empty row or a row without any validated safe member fails, and no candidate is
 skipped or partially published.
 
 The implementation and regression coverage are synthetic and fake-transport
-only. They access no credentials and make zero Twitch or IGDB calls. D1 remains
-**Valid Fail — quality thresholds failed**; C1 remains an experimental or
-optional bounded helper rather than the primary happy path. C1.4 does not claim
-to fix all 23 `identity_response_invalid` outcomes, Name Top-5, taxonomy,
-localized-title recall, or any remaining failure. A two-case post-hardening live
-acceptance for only `exact-01` and `name-21` remains separately approval-gated;
-no D1 rerun is approved.
+only. They access no credentials and make zero Twitch or IGDB calls. At C1.4
+delivery, D1 remained **Valid Fail — quality thresholds failed**; C1 remained an
+experimental or optional bounded helper rather than the primary happy path; and
+the two-case post-hardening live acceptance remained separately approval-gated.
+C1.4 did not claim to fix all 23 `identity_response_invalid` outcomes, Name
+Top-5, taxonomy, localized-title recall, or any remaining failure, and it did not
+approve a D1 rerun. The later D1.2 closure is recorded below.
 
 The material commit is `358cf9fbc8c91bd4831ba226d71383d01e80f926`
 (`fix: harden IGDB nested collection compatibility`), with sole parent
@@ -378,14 +378,17 @@ and operator-UX changes, broad query-field expansion, second query, pagination,
 automatic fallback, provider replacement or aggregation, remediation
 implementation, and a full D1 rerun remained held.
 
-The later R1 and R2 diagnostics completed the two projection-isolation items, and
-Phase 6C-C1.4 shipped only those two diagnosed compatibility corrections. The
-current next eligible product action is a separately approved two-case
-post-hardening live acceptance limited to `exact-01` and `name-21`; it is not a
-D1 rerun. The taxonomy-contract decision, released-status completeness or
-normalization, localized, alternative, and regional search coverage, ranking or
-operator-UX changes, query expansion, fallback or provider changes,
-remaining-failure diagnostics, and a full D1 rerun remain separately gated.
+The later R1 and R2 diagnostics completed the two projection-isolation items,
+Phase 6C-C1.4 shipped only those two diagnosed compatibility corrections, and
+Phase 6D-D1.2 subsequently accepted only those two frozen corrections. D1.2 did
+not rerun D1, recalculate its metrics, or restore C1 as the primary happy path.
+The remaining unfinished P0 item is a taxonomy-contract decision for silent
+unknown-to-base conversion. Released-status completeness or normalization,
+localized, alternative, and regional search coverage, remaining-failure
+diagnostics, ranking or operator-UX changes, query-field expansion, second
+query, pagination, retry, automatic fallback, provider replacement or
+aggregation, a full D1 rerun, and C1 primary-role restoration remain separately
+gated.
 
 No runtime changed. Exactly twelve method/path operations, the sole twelfth
 identity route, schema `3c.3`, mock/OpenAI boundary, deterministic analyzers,
@@ -411,6 +414,71 @@ occurred, and fixed `v0.8-evidence-to-decision` remains unchanged. This compact
 correction changes only `PROJECT_HANDOFF.md` and
 `docs/history/milestone_history.md`; its own final pushed SHA is not recorded
 recursively.
+
+### Phase 6D-D1.2 — Two-Case Post-Hardening Live Acceptance Result
+
+Phase 6D-D1.2 is closed as **Result A — Both compatibility corrections
+accepted**, with high confidence for the exact two frozen compatibility shapes
+only. It is a separate two-case post-hardening acceptance, not a D1 rerun or a
+recalculation of D1 metrics.
+
+The prior attempt `phase6d-d1-2-20260729T111213244Z` remains historical
+**Invalid — Protocol breach** because an absolute repository path was emitted to
+terminal stderr. Its artifact was exact-byte verified, but its results were not
+reused and its call ledger was not combined with the fresh attempt.
+
+The valid fresh attempt is
+`phase6d-d1-2-fresh-20260729T115503773Z`, the second independent protocol-clean
+D1.2 attempt. Its repository-external artifact is
+`gmi_phase6d_d1_2_fresh_protocol_clean_acceptance_result.json`, 8,786 bytes,
+SHA-256
+`f18266f3ec35281ff9c60969eaa099155beaf4003145697e1bf44c5e60360e9a`, contract
+`igdb_two_case_post_hardening_acceptance_v2`. It executed only `exact-01` and
+then `name-21`: two product operations started and completed, with exactly two
+token, two validate, two Games, and two revoke calls, eight upstream calls total,
+and zero retry, redirect, pagination, second query, fallback, concurrency, or
+additional-case activity.
+
+`exact-01` completed safely as `compatibility_accepted_intended_correct`: one
+intended correct candidate was published, the exact single-candidate condition
+held, all 12 public release rows were present within the public cap, cleanup
+completed before publication, and neither the uncertainty latch nor a protocol
+deviation occurred. This accepts the C1.4 `release_dates` receive/projection
+separation against the original live provider shape.
+
+`name-21` completed safely as `compatibility_accepted_intended_present`: five
+candidates were published with the intended identity present, cleanup completed
+before publication, and neither the uncertainty latch nor a protocol deviation
+occurred. This accepts the C1.4 optional `game_localizations.name` handling
+against the original live non-target-candidate shape.
+
+The zero-call probe recorded zero product operations and upstream calls, probe
+and live stdout were empty, live stderr stayed within the probe baseline, no
+terminal harness output or absolute repository path was visible, all four
+captures were deleted, and no warning or capture content was retained. Cleanup
+was confirmed for every acquired token. No raw provider data, private identity,
+credential, or token value was retained. The acceptance changed no repository
+file, `HEAD`, `origin/main`, index, or worktree inventory and performed no branch,
+commit, merge, push, PR, tag, or Release write.
+
+D1 remains **Valid Fail — quality thresholds failed**. C1 remains shipped and
+technically available only as an experimental or optional bounded helper; the
+primary game-name-first happy path is not restored. This result is not full C1
+product acceptance, general IGDB quality validation, human-user validation,
+production readiness, taxonomy or status-normalization acceptance, broad search-
+coverage acceptance, ranking acceptance, or operator-UX acceptance. No third
+D1.2 attempt is required or authorized.
+
+The remaining unfinished P0 item is a taxonomy-contract decision for silent
+unknown-to-base conversion. Released-status completeness or normalization,
+localized-title, alternative-title, and regional search coverage, remaining-
+failure diagnostics, ranking, operator UX, query-field expansion, second query,
+pagination, retry, automatic fallback, provider replacement or aggregation, a
+full D1 rerun, and C1 primary-role restoration remain separately gated.
+
+> A separately approved docs-only taxonomy-contract decision for
+> silent unknown-to-base conversion may be considered next. This D1.2 closure does
+> not approve or implement that decision.
 
 ### Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol Planning
 

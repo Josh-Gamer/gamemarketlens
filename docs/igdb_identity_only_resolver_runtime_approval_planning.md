@@ -1115,5 +1115,44 @@ No query field, search syntax, query count, candidate limit, ranking rule, publi
 model, endpoint, schema, transport request, Model D lifecycle, operation count,
 provider, analyzer, evidence, privacy, or retention contract expands. Automated
 proof is synthetic and fake-transport only, with zero credential access and zero
-Twitch or IGDB calls. Any two-case post-hardening live acceptance remains a
-separate approval gate, and a full D1 rerun remains unapproved.
+Twitch or IGDB calls. At C1.4 delivery, two-case post-hardening live acceptance
+remained a separate approval gate, and a full D1 rerun remained unapproved. The
+later D1.2 acceptance is recorded below.
+
+## 32. Phase 6D-D1.2 bounded live-acceptance follow-through
+
+B4's historical **Outcome 1 — Approve a Bounded Future Implementation Slice**
+remains unchanged. C1, D1, R1/R2, C1.4, and D1.2 remain distinct authorities:
+C1 shipped the bounded volatile resolver; D1 closed as **Valid Fail — quality
+thresholds failed**; R1/R2 diagnosed two compatibility paths; C1.4 repaired only
+those paths; and D1.2 separately accepted both shipped corrections for the exact
+two frozen shapes.
+
+The fresh D1.2 attempt completed exactly two product operations in `exact-01`,
+then `name-21` order. Model D cleanup-before-publication completed for both. The
+ledger was exactly two token, two validate, two Games, and two revoke calls,
+eight upstream calls total, with zero retry, redirect, pagination, fallback,
+second query, concurrency, additional case, uncertainty latch, or protocol
+deviation. `exact-01` published one intended correct candidate with 12 public
+release rows; `name-21` published five candidates with the intended identity
+present.
+
+This bounded acceptance does not generalize to every IGDB schema shape or to
+real-search quality. Identity remains volatile, confirmation-required, no-store,
+and non-evidence. No operation, method/path endpoint, model, query, provider,
+analyzer, accepted-evidence boundary, persistence path, public schema, privacy,
+or retention contract changed. The local FastAPI wrapper remains exactly twelve
+method/path operations and the identity resolver remains the sole twelfth.
+
+The Model D interpretation uncertainty also remains: immediate validation is the
+project's conservative request-scoped contract. Official Twitch documentation
+does not expressly classify every one-shot request-scoped app token as inside or
+outside a maintained OAuth session. D1.2 does not turn that uncertainty into a
+new blocker or a broader authorization.
+
+Taxonomy, released-status completeness or normalization, broader search coverage,
+remaining-failure diagnostics, ranking, operator UX, query-field expansion,
+second query, pagination, retry, automatic fallback, provider replacement or
+aggregation, a full D1 rerun, and C1 primary-role restoration remain separately
+gated. C1 remains an experimental or optional bounded helper rather than the
+primary game-name-first happy path.

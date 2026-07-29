@@ -769,8 +769,37 @@ strictly validated `game_localizations` reference whose optional `name` is
 absent, while present fields, empty-row rejection, candidate-set atomicity, query
 and ranking behavior, Model D, operation count, and public models remain frozen.
 
-C1.4 performs only offline synthetic/fake-transport verification, accesses no
-credentials, and makes no Twitch or IGDB calls. A future two-case post-hardening
-live acceptance for only `exact-01` and `name-21` requires separate approval. It
-would not be a D1 rerun; a full D1 rerun and every taxonomy, search, remaining-
-failure, or coverage change remain separately gated.
+C1.4 performed only offline synthetic/fake-transport verification, accessed no
+credentials, and made no Twitch or IGDB calls. At C1.4 delivery, a future
+two-case post-hardening live acceptance for only `exact-01` and `name-21` still
+required separate approval. It would not be a D1 rerun; a full D1 rerun and every
+taxonomy, search, remaining-failure, or coverage change remained separately
+gated. The later independently approved D1.2 result is recorded below.
+
+## 25. Post-protocol D1, R1/R2, C1.4, and D1.2 relationship
+
+The authorities remain distinct:
+
+- D1 is the completed 60-case checkpoint under D0 and remains **Valid Fail —
+  quality thresholds failed**;
+- R1 and R2 are post-D1 diagnostic evidence for two compatibility paths, not a
+  continuation or reopening of D1;
+- C1.4 is bounded compatibility hardening for only those two diagnosed adapter
+  defects; and
+- D1.2 is a separate two-case post-hardening live acceptance of the shipped C1.4
+  corrections.
+
+D1.2 used only `exact-01` and `name-21` in that order. It did not reopen or add to
+the D1 60-case ledger, recalculate any D1 metric, change a denominator, alter D0's
+taxonomy or Pass / Mixed / Fail / Hold / Invalid rules, or authorize another D1
+execution. The first D1.2 attempt,
+`phase6d-d1-2-20260729T111213244Z`, remains historical **Invalid — Protocol
+breach** and its observations and ledger were not reused. The independent fresh
+attempt `phase6d-d1-2-fresh-20260729T115503773Z` closed as **Result A — Both
+compatibility corrections accepted**.
+
+That Result A closes only the C1.4 `release_dates` receive/public-projection and
+optional `game_localizations.name` compatibility gates. It does not alter the D1
+result or protocol, authorize a full D1 rerun, resolve taxonomy or status
+normalization, validate broader search coverage or remaining failures, or approve
+ranking, operator-UX, query, fallback, or provider changes.
