@@ -134,6 +134,54 @@ and exact 320/390/640 CSS-pixel reflow had no page-level horizontal overflow or
 offscreen visible interactive controls. Real Chrome 200% zoom was not
 independently verified. No credential or live IGDB/Twitch call was used.
 
+#### Phase 6D-D1.4 material delivery and first-push status
+
+Material commit `b6d27450fc43ec54afef1fef95d4ab47debe3b5d` (`fix: harden IGDB
+taxonomy projection parity`) is a non-merge commit with sole parent and frozen
+starting pushed `main` `1707fa8b942bdc7b8ba498c02919f0c69b272a85`, exact tree
+`606dd886bb2310535318308ae17b6e28f02ec9a9`, and exact 14-file /
+1,041-insertion / 246-deletion scope: `PROJECT_HANDOFF.md`,
+`docs/architecture.md`, `docs/history/milestone_history.md`,
+`docs/igdb_identity_only_resolver_runtime_approval_planning.md`,
+`docs/igdb_identity_taxonomy_contract_decision.md`,
+`docs/igdb_real_data_product_checkpoint_result.md`,
+`docs/source_intake_planning_index.md`,
+`frontend/src/CustomAnalysis.test.tsx`,
+`frontend/src/ManualIntakeCandidateCards.test.tsx`,
+`frontend/src/gameIdentity.ts`, `src/game_market_intel/identity/igdb.py`,
+`tests/integration/test_backend_game_identity_api.py`,
+`tests/unit/test_game_identity.py`, and
+`tests/unit/test_game_identity_contract_fixture.py`.
+
+Old commit `d870a20cf49c0801da15b237f033ccffcc99602c` was local-only,
+never pushed, preserved temporarily by the local-only safety branch through
+delivery, and superseded by the amended material commit. Clean local `main` was
+reset from that old commit to the frozen remote baseline and fast-forwarded to
+the amended material without a merge commit. The feature branch remains
+local-only and was not pushed.
+
+Final feature verification passed the corrected worktree-local distribution /
+editable-root / site-isolation preflight, Ruff format/lint, mypy over 46 source
+files, 649/649 pytest, typecheck, 29/29-file and 580/580-test default-parallel
+Vitest in 372.40 seconds, and the 603-module build in 12.46 seconds. Final
+primary-main verification independently passed the same corrected preflight,
+Ruff format/lint, mypy over 46 source files, 649/649 pytest, typecheck, 29/29
+files and 580/580 tests in 405.28 seconds, and the 603-module build in 5.20
+seconds. Pytest emitted only the existing Starlette/httpx warning; both builds
+emitted only the existing chunk-size advisory.
+
+Every production blob was byte-identical to the already accepted old material
+tree, so browser acceptance was not rerun after the evidence-bound test-only and
+documentation amendments. No live Twitch/IGDB call or credential access occurred.
+The amended material fast-forwarded remote `main` as `1707fa8..b6d2745`; local
+and remote refs, GitHub commit/one-commit compare, and all 14 GitHub default-
+branch blobs aligned. No PR, tag, or Release action occurred. Fixed
+`v0.8-evidence-to-decision` remains annotated-tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52`, peeled to
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. This compact status
+correction changes only this file and milestone history; its own pushed SHA is
+not self-recorded.
+
 D1 remains **Valid Fail — quality thresholds failed** with all official metrics
 unchanged. D1.2 remains **Result A — Both compatibility corrections accepted**.
 C1 remains shipped only as an experimental or optional bounded helper, not the
