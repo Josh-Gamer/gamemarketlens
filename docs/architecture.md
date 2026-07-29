@@ -104,6 +104,14 @@ change. C1.1 implementation and regression tests make zero live provider calls
 and access no credentials; the diagnostic fact is neither provider-quality
 evidence nor a D1 result.
 
+The later completed [Phase 6D-D1 real-data checkpoint](igdb_real_data_product_checkpoint_result.md)
+ended in **Valid Fail — quality thresholds failed**. C1 architecture remains
+shipped and unchanged, but 23/60 operations (38.3%) ended in atomic-projection
+safe errors and a separate taxonomy-contract failure occurred. The route remains
+fail-closed; current product evidence does not justify treating it as the primary
+game-name-first happy path. Ranking changes, a second query, automatic fallback,
+provider aggregation, and runtime remediation remain unapproved.
+
 The five project operations require an explicit backend startup
 `GMI_PROJECT_STORAGE_ROOT`; blank or unset produces a safe `persistence_root`
 error without revealing a path.
@@ -813,13 +821,15 @@ start of this section. Every plan, orchestration, source-adapter, proposal, and
 evidence-acceptance node that follows remains conceptual and exposes no current
 endpoint beyond the exactly twelve-operation FastAPI surface.
 
-[Phase 6D-D0](igdb_real_data_product_checkpoint_protocol_planning.md) owns only
-the future real-data product-checkpoint protocol for current C1 identity. It
-freezes evaluation cases, call budgets, credential governance, projected-metric
-retention, result taxonomy, stop conditions, and cleanup for one proposed,
-separately approval-gated D1 execution. D0 and proposed D1 are planning/execution
-governance, not current runtime nodes. They add no endpoint, storage, job,
-provider, fallback, source, evidence, analysis handoff, or diagram edge.
+[Phase 6D-D0](igdb_real_data_product_checkpoint_protocol_planning.md) remains the
+historical protocol authority that froze evaluation cases, call budgets,
+credential governance, projected-metric retention, result taxonomy, stop
+conditions, and cleanup. The later separately approved execution is closed by the
+[Phase 6D-D1 result authority](igdb_real_data_product_checkpoint_result.md) as a
+Valid Fail. D0 and D1 add no runtime node, endpoint, storage, job, provider,
+fallback, source, evidence, analysis handoff, or diagram edge. The conceptual
+flow below therefore starts with the shipped optional C1 helper, not a D1-
+validated primary foundation.
 
 [Phase 6B-B2](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
 selects **Outcome 2 — Hold Steam HTML Runtime Experiment** at moderate-high

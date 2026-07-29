@@ -121,8 +121,15 @@ only credentials, one-active-lookup guard, authentication-uncertainty latch, and
 Model D acquire/validate/query/revoke-before-publish behavior make the fixed path
 fail closed. Identity remains volatile and never reaches draft persistence,
 Custom, Project Records, D1, evidence, analysis, reports, exports, or the brief.
-Synthetic fixtures prove deterministic contract behavior, not real IGDB search
-quality; no live token or provider call is part of automated verification.
+Synthetic fixtures prove deterministic contract behavior; no live token or
+provider call is part of automated verification. The later completed
+[Phase 6D-D1 real-data checkpoint](igdb_real_data_product_checkpoint_result.md)
+was a **Valid Fail — quality thresholds failed**. Its cleanup and latency were
+healthy, but atomic-projection availability, taxonomy safety, and search coverage
+were insufficient. Present C1 as an experimental or optional bounded helper, not
+validated real-search quality or the primary game-name-first happy path. This is
+single-operator product-proxy evidence, not human-user validation or a general
+IGDB rejection.
 
 A1 remains the sole implemented external source-acquisition request. C1 is the
 sole second fixed external network path and is identity-only. Manual AppID, exact

@@ -35,18 +35,22 @@
   mandatory explicit confirmation. It creates no source acquisition, accepted
   evidence, analysis, identity persistence, schema/provider/analyzer change,
   generic framework, catalogue/index/cache, or background job. Automated proof is
-  synthetic/fake-transport only and makes no live IGDB/Twitch request; real search
-  quality remains unvalidated.
+  synthetic/fake-transport only. The later completed D1 real-data checkpoint does
+  not validate C1 as the primary happy path; it supports only an experimental or
+  optional bounded-helper role.
 - [Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol
-  Planning](igdb_real_data_product_checkpoint_protocol_planning.md) is the
-  current canonical identity product-checkpoint protocol. It selects **Outcome 1
-  — Approve a Separately Gated Future Checkpoint-Execution Slice** at moderate-
-  high confidence and freezes a future 48-name plus 12-exact-ID design, a
-  preselected 12-case operator subset, external manifest/hash, exact call budget,
-  credential governance, projected-metrics-only retention, and Pass / Mixed /
-  Fail / Hold / Invalid taxonomy. D0 is not source acquisition, a connector,
-  evidence intake, or an additional source family. It adds no runtime or live
-  request; proposed D1 remains future, separately approval-gated, and unexecuted.
+  Planning](igdb_real_data_product_checkpoint_protocol_planning.md) remains the
+  canonical historical protocol. It selected **Outcome 1 — Approve a Separately
+  Gated Future Checkpoint-Execution Slice** at moderate-high confidence and froze
+  the 48-name plus 12-exact-ID design, preselected 12-case operator subset,
+  external inventory/hash, exact call budget, credential governance, projected-
+  metrics-only retention, and Pass / Mixed / Fail / Hold / Invalid taxonomy.
+  [Phase 6D-D1](igdb_real_data_product_checkpoint_result.md) was later separately
+  approved and completed as **Valid Fail — quality thresholds failed**. Broad
+  remediation and D1 rerun are held. The only next eligible review is a
+  separately approved minimal diagnostic; this index does not approve or execute
+  it. Neither D0 nor D1 adds source acquisition, an additional source family, or
+  runtime behavior.
 - [Phase 6B-B2 — Steam Store HTML Name-Lookup Experimental Spike Contract
   Planning](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
   remains the historical held-Steam-route `docs-only / planning-only /

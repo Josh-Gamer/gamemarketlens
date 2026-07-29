@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-28
+Last updated: 2026-07-29
 
 ## Authority and repository baseline
 
@@ -43,9 +43,10 @@ pushed as `5f190fb..d8e6ece`; native Git and GitHub connector read-back aligned.
 
 ### Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP
 
-Phase 6C-C1 remains the current stable shipped primary identity runtime slice;
-C1.1 and C1.3 change only token-validation and bounded games-response
-compatibility respectively. C1 was implemented
+Phase 6C-C1 remains the current stable shipped identity runtime implementation;
+the completed Phase 6D-D1 checkpoint does not support it as the primary game-
+name-first happy path. C1.1 and C1.3 change only token-validation and bounded
+games-response compatibility respectively. C1 was implemented
 from its verified GitHub `main` baseline on local-only branch
 `codex/phase-6c-c1-bounded-igdb-identity-only-resolver`. The branch remains
 absent from the remote. Fixed `v0.8-evidence-to-decision` remains unchanged at
@@ -114,11 +115,11 @@ storage, privacy, and retention are also unchanged. The implementation and all
 automated regressions use only synthetic payloads and fake transports: zero live
 Twitch or IGDB calls occur, and no credentials are accessed.
 
-D1 has not been rerun and remains on Hold. C1.1 does not perform live acceptance.
-After C1.1 delivery, the only eligible next action is a separately approved
-validation-only live acceptance with at most one token acquisition, one validate,
-one revoke, zero IGDB calls, and safe projection only. Only a successful result
-plus a new web review may support discussion of whether to reapprove D1.
+At C1.1 delivery, D1 had not been rerun and remained on Hold; C1.1 did not
+perform live acceptance. The then-only eligible next action was a separately
+approved validation-only live acceptance with at most one token acquisition, one
+validate, one revoke, zero IGDB calls, and safe projection, followed by a new web
+review before any D1 reapproval discussion.
 
 #### Phase 6C-C1.1 material delivery and first-push status
 
@@ -151,7 +152,8 @@ GitHub `main` returned identical to the implementation, with service blob
 The feature branch remains local-only. No PR, tag, or Release action occurred,
 and fixed `v0.8-evidence-to-decision` remains unchanged. Automated verification
 made zero live Twitch/IGDB calls and used no live credentials or provider payload.
-D1 remains not rerun and on Hold; live validation acceptance was not performed.
+At that delivery, D1 remained not rerun and on Hold; live acceptance had not
+been performed.
 
 This compact correction changes only `PROJECT_HANDOFF.md` and
 `docs/history/milestone_history.md`; its own final pushed SHA is resolved after
@@ -208,9 +210,114 @@ correction changes only `PROJECT_HANDOFF.md` and
 `docs/history/milestone_history.md`; its own final pushed SHA is not recorded
 recursively.
 
+### Phase 6D-D1 — Bounded IGDB Real-Data Product Checkpoint Result
+
+Phase 6D-D1 is complete. The canonical
+[result and closure authority](docs/igdb_real_data_product_checkpoint_result.md)
+records **Fail**, classified as **Valid Fail — quality thresholds failed**, with
+**single-operator real-data product-proxy evidence**. This valid attempt is
+`phase6d-d1-20260729T041629346Z`; the prior D1 Hold and prior C1.5 Invalid remain
+separate historical attempts and are not combined with it.
+
+The attempt is bound to pushed-main baseline
+`7ec0f5c3c9926e6c922082d3ecc951cbd191aa45`, checkpoint contract
+`igdb_real_data_checkpoint_v1`, and inventory
+`gmi-phase-6d-d1-ground-truth-20260728-v2`. Its 78,364-byte artifact
+`gmi_phase6d_d1_ground_truth_inventory_v2.json` has SHA-256
+`8ae33c60c593a6d0b83dfa005d46b9a54b04ed3325711a9f5b50e25b3a0f3363`.
+The remaining repository-external artifact authority is:
+
+- checkpoint result: 77,672 bytes, SHA-256
+  `7c77e1b0f2c33a40a305267a51df2f6650416cd26a18478dec9c6864aae3dfe9`;
+- projected metrics: 75,771 bytes, SHA-256
+  `f4f82ce38dd087c7b86bd5fa19a4b89c44acf08245a6fcbefb2db15ec06710d6`;
+- operator worksheet: 3,913 bytes, SHA-256
+  `d95017d87e6bbb3679a028245d6db498761715dd9e12a4aa3ad1a22ee4d4b7e2`;
+  and
+- cleanup checklist: 430 bytes, SHA-256
+  `29539527bf7ade7a85594b4b9d1f5d4ca4d82d40bf1fa00d885d3c8bdf931ed3`.
+
+Exact-byte, contract, and cross-file validation confirmed one attempt ID, 60
+unique cases in frozen execution order, 48 name cases, 12 exact-ID cases, the
+preselected 12-case operator subset, all 37 aggregate fields, the operator
+worksheet, call ledger, privacy audit, and cleanup audit.
+
+Safe aggregate results are:
+
+- Name Top-1 22/48, Top-3 26/48, and Top-5 26/48;
+- exact-ID safe-terminal completion 12/12, correct publication 8/12, wrong
+  publication zero, and multi-result publication zero;
+- two-or-more disambiguating groups 26/48;
+- unexpected unknown 23/27 (85.2%) and silent unknown-to-base conversion 7;
+- operator final correctness 7/12, manual identity fallback 5/12, known Steam
+  AppID fallback 0/12, and safe no-match 2;
+- `identity_response_invalid` 23;
+- operational completion 60/60, median latency 7,014 ms, and nearest-rank P95
+  latency 8,509 ms; and
+- missing attribution, silent auto-confirm, cleanup unconfirmed, uncertainty
+  latch, and protocol deviations all zero.
+
+The call ledger is token 60, validate 60, Games 60, and revoke 60 for 240 total
+upstream calls, with retry, redirect, pagination, second query, fallback,
+concurrency, and protocol deviations all zero. The backend and frontend were
+stopped; temporary harness and stdout/stderr captures were deleted; the
+repository was clean. No credential or token value, raw provider data, browser
+identity storage, raw request/response, candidate object, or candidate title was
+retained in the artifacts.
+
+Aggregate failure decomposition shows 23/60 atomic projection safe errors: 19/48
+name and 4/12 exact-ID. Name operations further divide into 19 safe errors, two
+safe no-match outcomes, and 27 non-empty successfully projected responses. The
+intended identity was present in 26 of those 27; within those 26, Top-1 was 22/26
+and Top-3 and Top-5 were 26/26. Current aggregate evidence therefore does not
+support local candidate ranking as the primary root cause.
+
+Seven operator cases had usable candidates and were 7/7 correct. Five lacked a
+usable path: four safe projection errors and one safe no-match. The valid 7/12
+Fail metric reflects availability failures, not observed wrong selections from
+usable candidate cards, so operator-UX hardening is not justified by current
+evidence.
+
+Unexpected unknown is concentrated in release-status completeness or
+normalization: entity-status unknown accounts for 23/27 and entity-class unknown
+for 0/27. All seven successfully projected unknown-allowed cases became main/base
+game, exposing a provider-native versus product-semantic taxonomy conflict that
+is not safely repairable through a broad string map.
+
+Projection compatibility hardening is necessary but insufficient. Current Name
+Top-5 26/48 plus all 19 current name safe errors yields at most 45/48, below the
+46/48 Pass threshold; at least one search-coverage miss and the taxonomy Fail
+conditions would remain. The artifact's unexpected-unknown denominator is 27
+successfully projected expected-known intended candidates. D0 wording can also
+be read as every frozen expected-known case. That ambiguity requires prospective
+clarification but does not change this Fail under the executed artifact contract.
+
+The product decision is that C1 remains shipped and technically available but
+must not be treated as the primary game-name-first happy-path foundation. Current
+real-data evidence supports only an experimental or optional bounded-helper role.
+Exact IGDB ID, known Steam AppID, explicit manual selection, and Manual Intake
+remain user-controlled fallback and analyst-override paths.
+
+The remediation decision is **Outcome 2 — Decompose before remediation**. P0 is
+atomic projection field-path isolation, name-mode non-target-candidate
+contamination isolation, and a taxonomy-contract decision for silent unknown-to-
+base conversion. P1 is released-status completeness/normalization and localized,
+alternative, and regional search coverage. Ranking and operator-UX changes,
+broad query-field expansion, second query, pagination, automatic fallback,
+provider replacement or aggregation, remediation implementation, and full D1
+rerun remain held. The only next eligible review is a separately approved minimal
+live projection diagnostic; this authority alignment does not approve or execute
+it.
+
+No runtime changed. Exactly twelve method/path operations, the sole twelfth
+identity route, schema `3c.3`, mock/OpenAI boundary, deterministic analyzers,
+current-run `cmp-*` / `fb-*` evidence, A1 source acquisition, Model D, no-store,
+privacy, retention, report/export, Project Records, and fixed v0.8 authority
+remain unchanged.
+
 ### Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol Planning
 
-Phase 6D-D0 is the current `docs-only / planning-only / product-checkpoint-
+Phase 6D-D0 is the historical `docs-only / planning-only / product-checkpoint-
 protocol-only / credential-governance-only / live-call-governance-only /
 evaluation-and-result-taxonomy-only / retention-and-cleanup-policy-only / no-
 runtime / no-live-call` authority. Its canonical subject is [the bounded IGDB
@@ -250,8 +357,9 @@ The historical only eligible next action immediately after D0 delivery was:
 > prompt against the frozen D0 protocol.
 
 That proposed action required separate user approval for credentials, application
-lifecycle, live calls, repository-external execution artifacts, and cleanup. The
-current post-C1.3 next action is the narrower validation-only acceptance above.
+lifecycle, live calls, repository-external execution artifacts, and cleanup. At
+the later pre-D1 checkpoint, the post-C1.3 next action was the narrower
+validation-only acceptance described above.
 
 D0 material commit `bbea6347ff2bb3d19fdc44f78a072144e9114b97`
 (`docs: plan bounded IGDB real-data checkpoint`) has sole parent
@@ -273,8 +381,9 @@ compare, and canonical-file read-backs aligned.
 The feature branch remains local-only and absent from the remote. No PR, tag, or
 Release action occurred. Fixed `v0.8-evidence-to-decision` remains unchanged at
 annotated-tag object `a31416ecc23af36a00400ca8157bc08d4630fc52` and peeled
-target `e9479b22df34756aa5e90702290fbe61b3efd5bb`. The exact next action remains
-the separately approved Phase 6D-D1 checkpoint-execution-only prompt above.
+target `e9479b22df34756aa5e90702290fbe61b3efd5bb`. The Phase 6D-D1 section above
+records the later execution follow-through; D0's historical next action is no
+longer current authority.
 
 ### Historical Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval Authority Formalization
 

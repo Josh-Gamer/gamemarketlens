@@ -118,10 +118,16 @@ source-acquisition request, but it is no longer the sole fixed external network
 path: C1 is the sole second fixed path and is identity-only. Schema `3c.3`, mock
 default, OpenAI competitor-summary-only scope, deterministic analyzers, and
 normalized current-run `cmp-*` / `fb-*` accepted evidence remain unchanged.
-Synthetic fixtures verify deterministic contracts but do not prove real IGDB
-search quality. There is no identity persistence, catalogue, index, cache,
-background job, generic connector framework, multi-provider aggregation, or
-automatic Steam fallback.
+Synthetic fixtures verify deterministic contracts. The completed
+[Phase 6D-D1 real-data checkpoint](docs/igdb_real_data_product_checkpoint_result.md)
+then ended in **Valid Fail — quality thresholds failed**: C1 remains implemented,
+but current evidence does not support it as the primary game-name-first happy
+path. It remains an experimental or optional bounded helper. Exact IGDB ID, known
+Steam AppID, explicit manual selection, and Manual Intake remain user-controlled
+fallback and analyst-override paths. Remediation and rerun are separately gated.
+There is no identity persistence, catalogue, index, cache, background job,
+generic connector framework, multi-provider aggregation, or automatic Steam
+fallback.
 
 ## Current capabilities
 

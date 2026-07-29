@@ -66,13 +66,15 @@ strength remained inconsistent, so the demo presents A1 only as an auxiliary
 provenance beat; the implementation is retained as-is and expansion is held
 pending human validation.
 
-Phase 6C-C1 now implements only the first game-name-first step approved after B0
-and B4: one explicit Manual Intake name or exact-ID lookup, at most five attributed
-IGDB candidates, and mandatory local confirmation. It prepares no research plan,
-acquires no source evidence, and extracts no proposal. Because credentials are
-backend-only and optional, treat identity as a conditional prelude when configured;
-the credential-free seven-beat core remains valid. Manual Intake stays the durable
-fallback/override, not a hidden autonomous workflow.
+Phase 6C-C1 implements one explicit Manual Intake name or exact-ID lookup, at
+most five attributed IGDB candidates, and mandatory local confirmation. The later
+[Phase 6D-D1 checkpoint](igdb_real_data_product_checkpoint_result.md) ended in
+**Valid Fail — quality thresholds failed**. C1 remains a conditional, optional
+technical demonstration when already configured, not a validated primary happy
+path. It prepares no research plan, acquires no source evidence, and extracts no
+proposal. Do not use live IGDB merely for a demo. The credential-free Manual
+Intake-to-evidence seven-beat core remains the reliable demo path and the durable
+fallback/override.
 
 ## 5-8 minute core path
 

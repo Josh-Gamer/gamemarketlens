@@ -886,10 +886,31 @@ provider quality and bounded operator usefulness. It selects **Outcome 1 —
 Approve a Separately Gated Future Checkpoint-Execution Slice** at
 **moderate-high** confidence.
 
-D0 adds no runtime or live request. Proposed Phase 6D-D1 remains future,
-unapproved, and unexecuted. The current surface remains exactly twelve
-operations; `POST /api/game-identities/resolve` remains the sole twelfth;
-schema `3c.3`, providers/analyzers, accepted evidence, source acquisition,
-persistence, privacy, retention, reports/exports, and fixed v0.8 authority remain
-unchanged. Identity persistence, automatic fallback, a second provider,
-downstream handoff, UX hardening, and five-user validation remain outside D0.
+At D0 delivery, D0 added no runtime or live request. Proposed Phase 6D-D1
+remained future, unapproved, and unexecuted. The then-current surface remained
+exactly twelve operations; `POST /api/game-identities/resolve` remained the sole
+twelfth; schema `3c.3`, providers/analyzers, accepted evidence, source
+acquisition, persistence, privacy, retention, reports/exports, and fixed v0.8
+authority remained unchanged. Identity persistence, automatic fallback, a second
+provider, downstream handoff, UX hardening, and five-user validation remained
+outside D0.
+
+## 29. Post-B0 D1 relationship
+
+The wording above records the D0-time state and remains historically correct.
+Phase 6D-D1 was later separately approved and executed against the frozen
+protocol. Its canonical [result authority](igdb_real_data_product_checkpoint_result.md)
+records **Valid Fail — quality thresholds failed** with the evidence label
+**single-operator real-data product-proxy evidence**.
+
+C1 remains the shipped sole twelfth operation, but the completed checkpoint does
+not support it as the primary game-name-first happy-path foundation. Its current
+supported role is experimental or optional bounded identity assistance. Exact
+IGDB ID, known Steam AppID, explicit manual selection, and Manual Intake remain
+user-controlled fallback and analyst-override paths.
+
+This later result does not rewrite B0's north star, primary-user decision, guided-
+autonomy boundaries, or historical planning facts. It approves no automatic
+fallback, second provider, provider aggregation, ranking or operator-UX change,
+remediation, or D1 rerun. Only a separately approved minimal diagnostic is next
+eligible for consideration.

@@ -707,8 +707,46 @@ providers/analyzers, evidence, persistence, privacy, and retention do not change
 implementation and automated tests make zero live calls and access no
 credentials.
 
-D1 has not been rerun and remains on Hold. After C1.1 delivery, the current exact
-next action is only a separately approved validation-only live acceptance with
-at most one token, one validate, one revoke, zero IGDB calls, and safe projection.
-A successful acceptance and new web review are required before D1 reapproval can
-be considered.
+At C1.1 delivery, D1 had not been rerun and remained on Hold. The then-current
+exact next action was a separately approved validation-only live acceptance with
+at most one token, one validate, one revoke, zero IGDB calls, and safe projection,
+followed by a new web review before any D1 reapproval discussion.
+
+## 23. Phase 6D-D1 execution follow-through
+
+The D0 and C1.1 statements above remain historically correct for their respective
+delivery times. Phase 6D-D1 was later separately approved and executed against
+this frozen protocol. The canonical [D1 result authority](igdb_real_data_product_checkpoint_result.md)
+records **Fail**, classified as **Valid Fail — quality thresholds failed**, with
+the evidence label **single-operator real-data product-proxy evidence**.
+
+The completed attempt is `phase6d-d1-20260729T041629346Z`. It completed 48 name
+cases, 12 exact-ID cases, and the preselected 12-case operator subset: 60/60
+product operations, 240 upstream calls, no retry, redirect, pagination, second
+query, fallback, concurrency, protocol deviation, cleanup gap, retained raw
+provider data, or retained credential or token value.
+
+The Fail is independently triggered by Name Top-5 26/48, two-group completeness
+26/48, unexpected unknown 23/27 (85.2%), operator final correctness 7/12, and
+seven silent unknown-to-base conversions. Atomic projection availability accounts
+for 23/60 safe errors. Among the 27 non-empty successful name responses, the
+intended identity was present in 26 and ranked Top-5 in all 26. That conditional
+result does not prove ranking is perfect or IGDB search is generally good.
+
+Projection compatibility hardening is necessary but insufficient: changing all
+19 current name safe errors into Top-5 successes would produce at most 45/48,
+still below the 46/48 Pass threshold, while search coverage and taxonomy failures
+would remain. The artifact denominator for unexpected unknown is 27 successfully
+projected expected-known intended candidates. D0 wording can also be read as all
+frozen expected-known cases; that ambiguity must be clarified prospectively but
+does not change this Fail under the executed artifact contract.
+
+The product decision follows D0's Fail semantics: C1 remains shipped, but it is
+not supported as the primary game-name-first happy-path foundation. It may remain
+an experimental or optional bounded helper. The remediation decision is
+**Outcome 2 — Decompose before remediation**. Ranking and operator-UX changes,
+broad query expansion, second query, pagination, automatic fallback, provider
+replacement or aggregation, remediation implementation, and D1 rerun remain held.
+Only a separately approved minimal diagnostic is next eligible for consideration.
+No runtime, operation, schema, provider/analyzer, evidence, persistence, privacy,
+retention, tag, or Release contract changes through this follow-through.

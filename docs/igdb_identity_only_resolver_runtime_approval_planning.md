@@ -1036,14 +1036,14 @@ maximum 60 product operations and 240 upstream calls, user-controlled backend-
 only credential governance, projected-metrics-only retention, and Pass / Mixed /
 Fail / Hold / Invalid rules. This is checkpoint-protocol eligibility only.
 
-Proposed **Phase 6D-D1 — Bounded IGDB Real-Data Product Checkpoint Execution**
-remains future, separately approval-gated, and unexecuted. D0 creates no app,
-credential, token, live request, real-data result, runtime, endpoint, source,
-evidence, analysis, persistence, schema, provider/analyzer, fallback, second
-provider, UX, tag, or Release change. Model D's request-scoped token-session
-classification retains residual official-interpretation uncertainty, and D0
-does not state that Twitch expressly requires immediate validation of every new
-request-scoped token in D0.
+At D0 delivery, proposed **Phase 6D-D1 — Bounded IGDB Real-Data Product
+Checkpoint Execution** remained future, separately approval-gated, and
+unexecuted. D0 created no app, credential, token, live request, real-data result,
+runtime, endpoint, source, evidence, analysis, persistence, schema, provider/
+analyzer, fallback, second provider, UX, tag, or Release change. Model D's
+request-scoped token-session classification retained residual official-
+interpretation uncertainty, and D0 did not state that Twitch expressly requires
+immediate validation of every new request-scoped token.
 
 ## 29. Phase 6C-C1.1 Nullable-Scopes Compatibility Hardening
 
@@ -1063,12 +1063,34 @@ items, excess items, unsafe/out-of-bound strings, unknown keys, client mismatch,
 invalid expiry, non-null `login`/`user_id`, non-object payloads, MIME/UTF-8/JSON
 failures, and the unchanged 8 KiB response cap remain fail-closed.
 
-C1.1 changes no token parser, transport request, endpoint, method, header, form
+C1.1 changed no token parser, transport request, endpoint, method, header, form
 body, timeout, byte cap, Model D order, cleanup-before-publish behavior, latch,
 API envelope, operation count, schema, provider, analyzer, evidence, storage,
-privacy, or retention contract. Implementation and regression verification are
-fully synthetic and offline, make zero Twitch/IGDB calls, and access no
-credentials. D1 has not been rerun and remains on Hold. The next eligible action
-is only a separately approved validation-only live acceptance with at most one
-token, one validate, one revoke, zero IGDB calls, and safe projection; a new web
-review is still required before any discussion of reapproving D1.
+privacy, or retention contract. Implementation and regression verification were
+fully synthetic and offline, made zero Twitch/IGDB calls, and accessed no
+credentials. At C1.1 delivery, D1 had not been rerun and remained on Hold. The
+then-next eligible action was a separately approved validation-only live
+acceptance with at most one token, one validate, one revoke, zero IGDB calls, and
+safe projection, followed by a new web review before any D1 reapproval discussion.
+
+## 30. Post-B4 D1 relationship
+
+The C1.1-time state above remains historical. Phase 6D-D1 was later separately
+approved and executed. Its canonical [result authority](igdb_real_data_product_checkpoint_result.md)
+records **Valid Fail — quality thresholds failed** and the evidence label
+**single-operator real-data product-proxy evidence**. The valid result is distinct
+from the prior D1 Hold and the first bounded live diagnostic's historical Invalid
+classification.
+
+The completed checkpoint does not support C1 as the primary game-name-first
+happy-path foundation. C1 remains shipped as an experimental or optional bounded
+helper, with exact IGDB ID, known Steam AppID, explicit manual selection, and
+Manual Intake retained as user-controlled fallback and analyst-override paths.
+Outcome 2 is **Decompose before remediation**. Ranking and operator-UX changes,
+broad query expansion, second query, pagination, automatic fallback, provider
+replacement or aggregation, remediation implementation, and D1 rerun remain
+held. A separately approved minimal diagnostic is the only next eligible review.
+
+This later result changes no B4 authentication, secret-lifecycle, no-store,
+operation-count, schema, provider/analyzer, evidence, privacy, retention, tag, or
+Release contract. B4's original planning facts remain historically correct.

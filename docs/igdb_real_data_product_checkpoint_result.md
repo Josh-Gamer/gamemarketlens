@@ -1,0 +1,267 @@
+# Phase 6D-D1 — Bounded IGDB Real-Data Product Checkpoint Result
+
+## Purpose, status, and authority
+
+This document is the canonical repository result and closure authority for the
+completed Phase 6D-D1 bounded IGDB real-data product checkpoint. It records only
+safe aggregate evidence from the frozen, repository-external artifacts. It does
+not change runtime, approve remediation, or authorize another live execution.
+
+- Terminal result: **Fail**.
+- Classification: **Valid Fail — quality thresholds failed**.
+- Evidence label: **single-operator real-data product-proxy evidence**.
+- Official authority review date: **2026-07-29**.
+
+The prior D1 Hold and the prior C1.5 Invalid attempt remain separate historical
+attempts. They are not combined with this completed result.
+
+## Attempt, inventory, and repository baseline
+
+| Authority item | Frozen value |
+| --- | --- |
+| Attempt ID | `phase6d-d1-20260729T041629346Z` |
+| Inventory ID | `gmi-phase-6d-d1-ground-truth-20260728-v2` |
+| Inventory SHA-256 | `8ae33c60c593a6d0b83dfa005d46b9a54b04ed3325711a9f5b50e25b3a0f3363` |
+| Repository baseline | `7ec0f5c3c9926e6c922082d3ecc951cbd191aa45` |
+| Checkpoint contract | `igdb_real_data_checkpoint_v1` |
+
+The inventory remains repository-external. Its private case inputs, intended
+identities, verification material, and per-case data are not reproduced here.
+
+## Artifact identities
+
+| Repository-external artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `gmi_phase6d_d1_ground_truth_inventory_v2.json` | 78,364 | `8ae33c60c593a6d0b83dfa005d46b9a54b04ed3325711a9f5b50e25b3a0f3363` |
+| `gmi_phase6d_d1_checkpoint_result.json` | 77,672 | `7c77e1b0f2c33a40a305267a51df2f6650416cd26a18478dec9c6864aae3dfe9` |
+| `gmi_phase6d_d1_projected_metrics.json` | 75,771 | `f4f82ce38dd087c7b86bd5fa19a4b89c44acf08245a6fcbefb2db15ec06710d6` |
+| `gmi_phase6d_d1_operator_worksheet.json` | 3,913 | `d95017d87e6bbb3679a028245d6db498761715dd9e12a4aa3ad1a22ee4d4b7e2` |
+| `gmi_phase6d_d1_cleanup_checklist.json` | 430 | `29539527bf7ade7a85594b4b9d1f5d4ca4d82d40bf1fa00d885d3c8bdf931ed3` |
+
+The four result artifacts use, respectively,
+`igdb_real_data_checkpoint_result_v1`,
+`igdb_real_data_checkpoint_projected_metrics_v1`,
+`igdb_real_data_checkpoint_operator_worksheet_v1`, and
+`igdb_real_data_checkpoint_cleanup_v1`. Exact-byte and cross-file validation
+confirmed UTF-8 without BOM, LF-only line endings, final LF, valid JSON, one
+attempt ID, and the frozen inventory and repository identities.
+
+## Evidence classification and terminal taxonomy
+
+This is one bounded, single-operator product-proxy checkpoint. It is not
+human-user validation, representative market measurement, a production
+reliability study, or evidence that every IGDB use case fails.
+
+The execution completed all 60 product operations, stayed within the frozen
+call ledger, reported no protocol deviation, and completed cleanup. The result
+is therefore not Hold or Invalid. Multiple frozen Fail thresholds were met, so
+the terminal classification is **Valid Fail — quality thresholds failed**.
+
+This result must not be rewritten as provider rejection, Twitch or IGDB
+permission failure, Model D failure, general IGDB failure, or a final provider-
+replacement decision.
+
+## Aggregate metrics
+
+### Case and quality results
+
+| Metric | Result |
+| --- | ---: |
+| Name cases | 48 |
+| Exact-ID cases | 12 |
+| Operator cases | 12 |
+| Total product operations | 60 |
+| Name Top-1 | 22/48 |
+| Name Top-3 | 26/48 |
+| Name Top-5 | 26/48 |
+| Exact-ID safe-terminal completion | 12/12 |
+| Exact-ID correct publication | 8/12 |
+| Exact-ID wrong identity publication | 0 |
+| Exact-ID multi-result publication | 0 |
+| Two-or-more disambiguating groups | 26/48 |
+| Unexpected unknown | 23/27 (85.2%) |
+| Silent unknown-to-base conversion | 7 |
+| Operator final correctness | 7/12 |
+| Manual identity fallback | 5/12 |
+| Known Steam AppID fallback | 0/12 |
+| Safe no-match | 2 |
+| `identity_response_invalid` | 23 |
+| Operational completion | 60/60 |
+| Median latency | 7,014 ms |
+| P95 nearest-rank latency | 8,509 ms |
+| Missing attribution | 0 |
+| Silent auto-confirm | 0 |
+| Cleanup unconfirmed | 0 |
+| Uncertainty latch | 0 |
+
+### Call ledger
+
+| Call or deviation | Count |
+| --- | ---: |
+| Token | 60 |
+| Validate | 60 |
+| Games | 60 |
+| Revoke | 60 |
+| Total upstream | 240 |
+| Retry | 0 |
+| Redirect | 0 |
+| Pagination | 0 |
+| Second query | 0 |
+| Fallback | 0 |
+| Concurrency | 0 |
+| Protocol deviations | 0 |
+
+## Cleanup and privacy audit
+
+The backend and frontend were stopped. The temporary harness plus stdout and
+stderr captures were deleted, and the repository was clean. Cleanup was fully
+confirmed.
+
+The artifacts retain no credential or token value, raw provider data, browser
+identity storage, raw request, raw response, candidate object, or candidate
+title. The checkpoint did not change the repository during execution.
+
+## Fail threshold triggers
+
+The executed D0 taxonomy yields Fail independently through each of these safe
+aggregate results:
+
+- Name Top-5 is 26/48, at or below the Fail boundary of 41/48.
+- Two-group completeness is 26/48, at or below the Fail boundary of 28/48.
+- Unexpected unknown is 23/27 (85.2%), above the Fail boundary of 20%.
+- Operator final correctness is 7/12, at or below the Fail boundary of 8/12.
+- Seven silent unknown-to-base conversions occurred; any one is a Fail.
+
+Healthy operational completion, cleanup, attribution, confirmation, and latency
+do not override those quality and taxonomy failures.
+
+## Aggregate failure decomposition
+
+### Atomic projection availability
+
+`identity_response_invalid` occurred in 23/60 operations: 19/48 name operations
+and 4/12 exact-ID operations. These were cleanup-confirmed safe failures, not
+protocol deviations or cleanup failures.
+
+Name operations decompose into 19 safe errors, two safe no-match outcomes, and
+27 non-empty successfully projected responses. The intended identity was present
+in 26 of those 27 responses. Within the 26 intended-present responses, Top-1 was
+22/26 and Top-3 and Top-5 were both 26/26.
+
+Current aggregate evidence therefore does not support treating local candidate
+ranking as the primary root cause. Overall Top-5 failure is dominated by atomic
+projection availability, plus two no-match outcomes and one non-empty response
+without the intended identity. This does not prove that ranking is perfect,
+that IGDB search is generally good, or that projection repair guarantees Pass.
+
+### Operator availability
+
+Seven operator cases had usable candidates, and all seven ended correct. Five
+operator cases had no usable candidate path: four safe projection errors and one
+safe no-match. The checkpoint metric remains a valid 7/12 Fail, but the five
+incorrect tasks were availability failures rather than observed wrong selections
+from usable candidate cards. Current evidence does not justify operator-UX
+hardening.
+
+### Taxonomy contract
+
+The 23/27 unexpected-unknown result is entirely concentrated in entity-status
+unknown output; entity-class unknown contributed 0/27. The evidence points to
+release-status completeness or normalization, not broad entity-class unknown
+output.
+
+All seven successfully projected unknown-allowed cases were published as
+main/base game. That exposes a provider-native versus product-semantic taxonomy
+contract conflict and is not safely repairable through a broad string map.
+
+### Bounded projection counterfactual
+
+Current Name Top-5 is 26/48. Even if all 19 current name safe errors became
+Top-5 successes, the maximum would be 45/48, below the Pass threshold of 46/48.
+Projection compatibility hardening is necessary but insufficient: at least one
+search-coverage miss would still need resolution, and taxonomy Fail conditions
+would remain.
+
+## Product decision
+
+C1 remains shipped and technically available, but it must not be treated as the
+primary game-name-first happy-path foundation. Current real-data evidence
+supports only an experimental or optional bounded-helper role pending separately
+approved compatibility and taxonomy remediation.
+
+Exact IGDB ID, known Steam AppID, explicit manual selection, and Manual Intake
+remain user-controlled fallback and analyst-override paths. The result changes
+C1's supported product role; it does not remove the implementation.
+
+## Remediation decision
+
+The approved decision is **Outcome 2 — Decompose before remediation**.
+
+| Priority | Decision area |
+| --- | --- |
+| P0 | Atomic projection field-path isolation |
+| P0 | Name-mode non-target-candidate contamination isolation |
+| P0 | Taxonomy contract decision for silent unknown-to-base conversion |
+| P1 | Released-status completeness or normalization contract |
+| P1 | Localized, alternative, and regional search coverage |
+| Hold | Ranking changes |
+| Hold | Operator UX changes |
+| Hold | Broad query-field expansion |
+| Hold | Second query |
+| Hold | Pagination |
+| Hold | Automatic fallback |
+| Hold | Provider replacement |
+| Hold | Provider aggregation |
+| Hold | Full D1 rerun |
+
+## Metric wording limitation
+
+The artifact's unexpected-unknown denominator is 27 successfully projected
+expected-known intended candidates. D0 wording can also be read as referring to
+every frozen expected-known case. This ambiguity must be clarified prospectively
+before a future checkpoint, but it does not change this Fail because the recorded
+rate exceeds the Fail threshold under the executed artifact contract. No
+retrospective alternative official metric is introduced here.
+
+Other limitations include the single-operator design, one frozen case inventory,
+one bounded provider path, and the absence of a separately approved diagnostic
+that isolates individual compatibility or coverage causes.
+
+## Stable and approval boundaries
+
+This closure changes no runtime. The local FastAPI wrapper remains exactly twelve
+method/path operations, and `POST /api/game-identities/resolve` remains the sole
+twelfth operation. Public schema `3c.3`, deterministic mock default, optional
+OpenAI competitor-summary-only scope, provider-independent deterministic
+analyzers, and accepted evidence limited to current-run `cmp-*` / `fb-*` remain
+unchanged.
+
+Model D remains token → validate → one Games query → revoke, with one active
+lookup, the uncertainty latch, no retry, no redirect, no pagination, no second
+query, no automatic fallback, no identity persistence, no raw-response
+retention, and no report/export or Project Records expansion. A1 remains the
+sole source-acquisition request. The fixed `v0.8-evidence-to-decision` tag and
+Release remain unchanged.
+
+This result does not approve a diagnostic, remediation implementation, query
+change, taxonomy or status-normalization implementation, ranking change,
+operator-UX change, automatic fallback, second provider, provider aggregation,
+D1 rerun, endpoint or schema change, provider/analyzer/evidence change, or any
+persistence, privacy, or retention expansion.
+
+## Exact next eligible review
+
+After this authority-alignment slice is fully pushed and reviewed, a separately
+approved minimal live projection diagnostic may be considered. This slice does
+not approve or execute that diagnostic. Remediation and a D1 rerun remain
+separately approval-gated.
+
+## Official-authority and legal limitation
+
+This repository record is a product-checkpoint authority based on the exact
+frozen artifacts and the official-source review already completed for the
+approved execution. It is not legal advice, does not make a general provider
+compliance or reliability determination, and grants no permission beyond the
+bounded contracts recorded here. Any changed provider terms, schema, commercial
+scope, credential model, or live-execution design requires fresh review and
+separate approval.

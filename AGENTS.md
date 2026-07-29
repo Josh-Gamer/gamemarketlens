@@ -105,6 +105,14 @@ language:
   sole eleventh operation; C1's bounded IGDB identity-only resolver is the sole
   twelfth operation. C1 is volatile, requires explicit confirmation, and creates
   no source candidate, accepted evidence, analysis input, or identity persistence.
+  The completed Phase 6D-D1 real-data checkpoint ended in **Valid Fail — quality
+  thresholds failed**. C1 remains shipped and technically available, but it must
+  not be described as the primary game-name-first happy-path foundation; current
+  evidence supports only an experimental or optional bounded-helper role pending
+  separately approved compatibility and taxonomy remediation. Exact IGDB ID,
+  known Steam AppID, explicit manual selection, and Manual Intake remain user-
+  controlled fallbacks and analyst override paths. No automatic fallback, second
+  provider, ranking change, remediation, or D1 rerun is implied.
   A1.2 hardens only the Steam News operation's response
   compatibility: safe excerpts may be received up to 2,048 Unicode scalars and
   8,192 UTF-8 bytes before deterministic exact-prefix projection to the unchanged
