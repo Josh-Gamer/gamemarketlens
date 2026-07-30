@@ -146,17 +146,20 @@ This hardening adds no endpoint, query, field, schema, provider, persistence,
 evidence, analysis, report, export, or UI capability. Phase 6D-D1.8 later closed
 only its bounded synthetic/fake technical contract as **Pass — Released-status
 synthetic contract accepted**; that result does not establish real IGDB status
-completeness. A later separately approved [Phase 6D-D1.9 real-provider status
+completeness. A later separately approved [Phase 6D-D1.9 v1 real-provider status
 attempt](docs/igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
-occurred but is closed as **Invalid — protocol or evidence integrity breach**:
+occurred but remains **Invalid — protocol or evidence integrity breach** because
 the frozen result omitted the required protocol identity and protocol SHA-256
 authority. Its observations are not an accepted checkpoint or provider-quality
-result, and no real-provider or provider-completeness claim follows. D1 remains
-**Valid Fail — quality thresholds failed**, C1 remains an experimental or
-optional bounded helper rather than the primary game-name-first happy path, and
-all runtime boundaries remain unchanged. Search coverage, provider completeness,
-real quality, any fresh attempt, and primary-role restoration remain separately
-gated.
+result. Phase 6D-D1.9.3 now formalizes a separate [artifact-governed fresh-attempt
+v2 protocol](docs/igdb_released_status_fresh_attempt_v2_protocol.md), including
+64-ID historical exclusion and a zero-call pre-live contract guard, but no v2
+inventory, credential check, attempt, execution, or accepted provider result
+exists. D1 remains **Valid Fail — quality thresholds failed**, C1 remains an
+experimental or optional bounded helper rather than the primary game-name-first
+happy path, and all runtime boundaries remain unchanged. Search coverage,
+provider completeness, real quality, v2 execution, and primary-role restoration
+remain separately gated.
 
 There is no identity persistence, catalogue, index, cache, background job,
 generic connector framework, multi-provider aggregation, or automatic Steam

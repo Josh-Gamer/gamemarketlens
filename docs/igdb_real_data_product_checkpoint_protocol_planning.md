@@ -851,11 +851,17 @@ D1.8 later accepted only the shipped D1.7 synthetic/fake released-status
 technical contract. That closure does not retroactively modify this D0 protocol,
 its 60-case D1 denominator, its outcome taxonomy, or the completed D1 Valid Fail.
 
-At D1.8/D1.9 protocol formalization, the canonical [D1.9 protocol](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
+At D1.8/D1.9 protocol formalization, the canonical [historical D1.9 v1
+protocol](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
 made only a future authority review and separate execution approval eligible. A
 later separately approved exact-ID-only 16-case status attempt then occurred and
-is closed as **Invalid — protocol or evidence integrity breach**. It remains a
-separate attempt: it does not modify original D1, merge its denominator or
-metrics into D1, rerun D1, test name search or ranking, reopen taxonomy, or
-change a runtime/API/provider/schema/persistence contract. No D1 rerun or
-denominator merge is authorized, and any fresh attempt remains separately gated.
+remains **Invalid — protocol or evidence integrity breach**.
+
+Phase 6D-D1.9.3 now formalizes a separate [active fresh-attempt v2
+protocol](igdb_released_status_fresh_attempt_v2_protocol.md) with a new namespace,
+64-ID historical exclusion, exact artifact authority, and a pre-live guard. Both
+v1 and the v2 protocol remain separate from original D1: they do not modify D1,
+merge a denominator or metrics into D1, rerun D1, test name search or ranking,
+reopen taxonomy, or change a runtime/API/provider/schema/persistence contract.
+No D1 rerun or denominator merge is authorized, and v2 execution remains
+separately gated.

@@ -666,9 +666,10 @@ and call-ledger values. D1.2 remains Result A, D1.5.1 remains the taxonomy-
 contract Pass, D1.8 remains only the synthetic-contract Pass, and C1 remains an
 experimental or optional bounded helper with no primary-role restoration.
 
-## 29. Prospective protocol-authority clarification and exact next gate
+## 29. Historical prospective protocol-authority clarification
 
-Any separately approved fresh attempt must freeze an independent result block:
+D1.9.1 established that any separately approved fresh attempt must freeze an
+independent result block:
 
 ```text
 protocol_authority:
@@ -685,7 +686,7 @@ stream; and `contract_identity` is the frozen protocol/checkpoint contract
 identity. This block is separate from both the result artifact contract identity
 and the inventory contract identity. It must be frozen before any live call and
 remain immutable after freeze. Missing or mismatched authority remains Invalid.
-This prospective clarification does not repair the frozen D1.9 result, change a
+This historical clarification does not repair the frozen D1.9 v1 result, change a
 denominator, family, threshold, or terminal taxonomy, or authorize a fresh
 attempt.
 
@@ -693,8 +694,22 @@ Any fresh control ground truth must use freeze-date-current, affirmative, first-
 party, exact-product current-status authority. An older status statement plus no
 later exit statement found is not sufficient as the sole current-control proof.
 
-D1.9.1 changes documentation authority only. It performs no live provider call,
+D1.9.1 changed documentation authority only. It performed no live provider call,
 credential access, artifact write, runtime/test/configuration change,
 remediation, D1 rerun, or fresh D1.9 attempt.
 
-> Conduct a separately approved read-only fresh-attempt eligibility and protocol-integrity review before any new D1.9 attempt or execution prompt is considered.
+## 30. D1.9.2 decision input and D1.9.3 active v2 pointer
+
+A separately approved read-only Phase 6D-D1.9.2 review selected **Outcome 3 —
+Protocol correction required** at high confidence. That review is an external
+decision input, not a repository runtime milestone or provider result.
+
+Phase 6D-D1.9.3 creates the separate [active fresh-attempt v2
+protocol](igdb_released_status_fresh_attempt_v2_protocol.md). This file remains
+the immutable historical D1.8 closure, D1.9 v1 protocol, D1.9 v1 Invalid closure,
+and D1.9.1 authority. The v1 namespace, artifacts, attempt, cases, terminal
+classification, and call ledger remain historical and may not be reused by v2.
+D1.9.3 authorizes no v2 inventory, credential check, attempt, live call, result,
+sidecar, or execution prompt.
+
+> **Phase 6D-D1.9.4 — Fresh-Attempt v2 Execution Readiness Review is eligible for separate approval. No inventory creation, credential check, live call, attempt creation, or execution-prompt preparation is authorized by D1.9.3.**

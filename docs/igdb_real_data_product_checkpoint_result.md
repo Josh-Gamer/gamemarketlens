@@ -464,19 +464,21 @@ released-status completeness, and C1 primary-role restoration remain open and
 separately gated. Any prospective status checkpoint must use D1.6's independent
 expected-known denominator rather than a D1 denominator.
 
-## Phase 6D-D1.8 closure and Phase 6D-D1.9 prospective relationship
+## Phase 6D-D1.8 closure and Phase 6D-D1.9 separate-track relationship
 
 Phase 6D-D1.8 later accepted the shipped D1.7 synthetic/fake-only technical
 contract as **Pass — Released-status synthetic contract accepted**. It did not
 rerun this checkpoint, recalculate any metric, alter `23/27`, or supply real-
 provider quality evidence. D1 remains **Valid Fail — quality thresholds failed**.
 
-The canonical [D1.8 closure and D1.9 protocol](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
-formalizes a separate prospective 16-case exact-ID-only status denominator with
-12 released cases and four expected-known non-released controls. D1.9 is status-
-specific, not a D1 rerun, and does not test the original name-search or ranking
-questions. Its execution, credentials, external inventory, and live calls remain
-unapproved pending a fresh authority review and explicit user approval.
+The canonical [historical D1.9 v1 protocol and closure](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
+records a later separately approved 16-case exact-ID-only status attempt as
+**Invalid — protocol or evidence integrity breach**. Phase 6D-D1.9.3 separately
+formalizes an [active fresh-attempt v2 protocol](igdb_released_status_fresh_attempt_v2_protocol.md),
+but v2 remains protocol only and has no inventory, credential check, attempt, or
+execution. D1.8 synthetic Pass, D1.9 v1 Invalid, and D1.9 v2 protocol-only status
+are distinct authorities. Neither D1.9 path reruns D1, changes `23/27`, merges a
+denominator, or tests the original name-search or ranking questions.
 
 ## Stable and approval boundaries
 

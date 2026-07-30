@@ -97,15 +97,17 @@
   experimental or optional; no D1 rerun or recalculation occurred. Search
   coverage, provider completeness, and adjacent tracks remain separately gated.
 
-  The canonical [Phase 6D-D1.8 closure and Phase 6D-D1.9 protocol/current closure](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
+  The canonical [Phase 6D-D1.8 closure and historical Phase 6D-D1.9 v1
+  protocol/current closure](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
   records D1.8 as **Pass — Released-status synthetic contract accepted** only for
   the bounded synthetic/fake technical contract. The later separately approved
-  D1.9 real-provider status attempt is closed as **Invalid — protocol or evidence
+  D1.9 v1 real-provider status attempt remains **Invalid — protocol or evidence
   integrity breach** and supplies no accepted real-provider status or provider-
-  quality conclusion. The next route is only a separately approved read-only
-  fresh-attempt eligibility and protocol-integrity review; there is no automatic
-  fresh attempt. Neither phase creates accepted evidence or a source-intake
-  family.
+  quality conclusion. Phase 6D-D1.9.3 separately formalizes the [active v2
+  protocol](igdb_released_status_fresh_attempt_v2_protocol.md); it creates no
+  source-intake family, inventory, attempt, accepted evidence, or automatic
+  execution. **Phase 6D-D1.9.4 — Fresh-Attempt v2 Execution Readiness Review** is
+  the next separately eligible gate.
 
   D0, D1, R1/R2, C1.4, D1.2, D1.3, D1.4, D1.5.1, D1.6, D1.7, D1.8, and D1.9 add
   no new source family.

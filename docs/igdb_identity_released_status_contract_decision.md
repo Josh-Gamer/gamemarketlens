@@ -337,15 +337,23 @@ does not rewrite either decision, supply real-provider completeness, recalculate
 D1, or restore C1 as primary. D1.6 remains the selected contract and D1.7 remains
 the shipped implementation.
 
-The canonical [D1.8 closure and D1.9 protocol](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
+The canonical [D1.8 closure and historical D1.9 v1 protocol](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
 records the later separately approved 16-case exact-ID-only real-provider status
-attempt. Current closure is **Invalid — protocol or evidence integrity breach**
+attempt. Its closure remains **Invalid — protocol or evidence integrity breach**
 because the frozen result omitted required protocol identity and protocol
 SHA-256 authority. This is artifact/protocol invalidity, not evidence that D1.7
 crashed or failed its shipped technical contract. The attempt produced no
 accepted real-provider closure, and its invalid-attempt observations cannot
 approve remediation, reopen taxonomy, recalculate D1, or change any runtime or
-public contract. Any fresh attempt or remediation remains separately gated.
+public contract.
+
+Phase 6D-D1.9.3 separately formalizes the [active fresh-attempt v2
+protocol](igdb_released_status_fresh_attempt_v2_protocol.md) with a 64-ID
+historical exclusion authority, mandatory artifact sidecars, exact protocol
+authority, and a zero-call pre-live result-contract guard. It preserves the D1.6
+semantics and shipped D1.7 behavior. Exactly one fresh v2 attempt is only
+separately eligible; no real-provider acceptance, inventory, credential check,
+attempt, live call, or execution approval follows from D1.9.3.
 
 ## Authority limitation
 

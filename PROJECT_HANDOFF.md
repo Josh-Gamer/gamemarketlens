@@ -477,10 +477,83 @@ persistence, or fixed v0.8 boundary changed.
 
 Any future result must carry a separately frozen `protocol_authority` block with
 canonical path, Git blob SHA, exact byte count, exact byte-stream SHA-256, and
-contract identity; missing or mismatch remains Invalid. D1.9.1 authorizes no
+contract identity; missing or mismatch remains Invalid. D1.9.1 authorized no
 fresh attempt or execution prompt.
 
-> Conduct a separately approved read-only fresh-attempt eligibility and protocol-integrity review before any new D1.9 attempt or execution prompt is considered.
+### Phase 6D-D1.9.3 — Fresh-Attempt v2 Protocol and Artifact-Authority Formalization
+
+A separately approved read-only Phase 6D-D1.9.2 review selected **Outcome 3 —
+Protocol correction required** at high confidence. D1.9.3 closes that protocol-
+authority gap as:
+
+> **Outcome 1 — Fresh-attempt v2 protocol formalized; execution remains unapproved**
+
+The sole active contract is
+[`docs/igdb_released_status_fresh_attempt_v2_protocol.md`](docs/igdb_released_status_fresh_attempt_v2_protocol.md).
+The historical closure/protocol file remains immutable D1.8 closure, D1.9 v1
+protocol, D1.9 v1 Invalid closure, and D1.9.1 authority. Its v1 namespace,
+artifacts, cases, attempt identity, terminal classification, and call ledger may
+not be reused.
+
+The exact v2 identities are distinct:
+
+```text
+protocol: igdb_released_status_real_provider_fresh_attempt_protocol_v2
+inventory schema: igdb_released_status_real_provider_checkpoint_inventory_v2
+inventory/checkpoint contract: igdb_released_status_real_provider_checkpoint_v2
+result schema: igdb_released_status_real_provider_checkpoint_result_v2
+result contract: igdb_released_status_real_provider_checkpoint_result_contract_v2
+historical-overlap contract: igdb_released_status_historical_overlap_authority_v2
+pre-live guard: igdb_released_status_pre_live_result_contract_guard_v2
+```
+
+All seven historical repository-external JSON authorities were exact-byte,
+SHA-256, UTF-8/no-BOM, LF/final-LF, JSON-identity, and cross-artifact verified.
+The private reconciliation recovered 48 earlier unique intended IDs plus 16
+Invalid D1.9 v1 IDs: 64 unique historical IDs, zero duplicates, and zero cross-
+set overlap. No title, ID, URL, rationale, or mapping enters repository authority.
+Every future v2 case must also avoid the same title/product family, not only an
+exact ID.
+
+The only permitted future v2 namespace is:
+
+```text
+gmi_phase6d_d1_9_ground_truth_inventory_v2.json
+gmi_phase6d_d1_9_ground_truth_inventory_v2.json.sha256
+gmi_phase6d_d1_9_released_status_real_provider_checkpoint_result_v2.json
+gmi_phase6d_d1_9_released_status_real_provider_checkpoint_result_v2.json.sha256
+```
+
+Historical sidecars are preferred but optional only when exact frozen authority
+matches; historical artifacts and sidecars may not be regenerated. New v2
+sidecars are mandatory immediately after JSON freeze, use lowercase SHA-256,
+two ASCII spaces, canonical filename, and final LF, and may not be replaced after
+freeze.
+
+Exactly one fresh v2 attempt may only be considered for the unchanged D1.7
+runtime. It must be new, not continue the prior Hold or Invalid v1, use the
+`phase6d-d1-9-v2-` UTC identity prefix after all gates pass, and never restart or
+resample. The fixed 16-case sample, six released families, four controls,
+denominators, thresholds, terminal precedence, 64-call maximum, and zero-retry/
+redirect/pagination/second-query/fallback contract remain unchanged.
+
+Before credential configured/nonblank checking, attempt creation, or provider
+calls, the zero-call in-memory guard must validate exact inventory/result keys,
+protocol/repository/inventory/historical authority, v2 namespace and sidecars,
+terminal coverage and precedence, privacy allowlist, and the immutable next-
+action wording. Early Access and beta controls require freeze-date-current,
+affirmative first-party exact-product current-status authority; cancellation and
+delisting require affirmative first-party exact-scope authority. Stale, ambiguous,
+inaccessible, contradictory, or product-mismatched proof blocks selection.
+
+D1.9.3 creates no inventory, sidecar, case selection, credential check, attempt,
+result, execution prompt, or Twitch/IGDB call. It changes no runtime, test,
+configuration, API, schema, provider, analyzer, evidence, report/export,
+persistence, privacy, or fixed v0.8 authority. Exact material-commit and first-
+push facts are recorded only by the approved compact pushed-status correction
+after they exist.
+
+> **Phase 6D-D1.9.4 — Fresh-Attempt v2 Execution Readiness Review is eligible for separate approval. No inventory creation, credential check, live call, attempt creation, or execution-prompt preparation is authorized by D1.9.3.**
 
 #### Phase 6D-D1.9.1 material delivery and first-push status
 
@@ -4449,13 +4522,14 @@ contract Pass. D1.6 remains the canonical decision authority for explicit curren
 status plus a conservative released-only fallback, and D1.7 implements that
 bounded runtime contract with a frozen service-owned UTC instant and no status-
 derived ordering signal. D1.8 remains only the released-status synthetic-contract
-Pass. The later D1.9 attempt is closed as **Invalid — protocol or evidence
-integrity breach** and supplies no accepted provider-quality conclusion. D1
-remains Valid Fail, C1 remains experimental or optional, and search coverage,
-provider completeness, real quality, remediation, and every adjacent track remain
-separately gated. Before any fresh D1.9 attempt or execution prompt is considered,
-the next decision is only a separately approved read-only fresh-attempt
-eligibility and protocol-integrity review.
+Pass. The D1.9 v1 attempt remains **Invalid — protocol or evidence integrity
+breach** and supplies no accepted provider-quality conclusion. D1.9.3 formalizes
+only the separate active v2 protocol and authorizes no inventory, credential
+check, attempt, live call, or execution prompt. D1 remains Valid Fail, C1 remains
+experimental or optional, and search coverage, provider completeness, real
+quality, remediation, and every adjacent track remain separately gated.
+
+> **Phase 6D-D1.9.4 — Fresh-Attempt v2 Execution Readiness Review is eligible for separate approval. No inventory creation, credential check, live call, attempt creation, or execution-prompt preparation is authorized by D1.9.3.**
 
 ### Phase 5D-D1.3 — Decision Continuity Rejected-Save Atomicity and Optional-Context Read-Back Hardening pushed status
 
