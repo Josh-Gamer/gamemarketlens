@@ -328,6 +328,20 @@ or reinterpreted, and its 23/27 unexpected-unknown result is unchanged. D1.7 doe
 not prove real IGDB released-status completeness, search coverage, provider
 completeness, or C1 primary-role fitness.
 
+## D1.8 closure and D1.9 prospective relationship
+
+Phase 6D-D1.8 subsequently accepted this bounded synthetic/fake-only technical
+contract as **Pass — Released-status synthetic contract accepted**. That closure
+confirms the frozen D1.6 semantics and D1.7 implementation invariants only; it
+does not rewrite either decision, supply real-provider completeness, recalculate
+D1, or restore C1 as primary.
+
+The canonical [D1.8 closure and D1.9 protocol](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
+now formalizes an independent 16-case, exact-ID-only real-provider status
+checkpoint. D1.9 is not a D1 rerun, does not reopen taxonomy, and changes no
+runtime or public contract. Its execution, credentials, inventory, and live
+calls remain separately approval-gated.
+
 ## Authority limitation
 
 This is a bounded product-semantic decision based on the frozen D1 evidence,

@@ -143,12 +143,15 @@ there is no ranking expansion or unrelated ordering redesign, and the sole
 ordering effect is removal of the forbidden status-derived sort-key component.
 
 This hardening adds no endpoint, query, field, schema, provider, persistence,
-evidence, analysis, report, export, or UI capability. It is verified only with
-synthetic/fake inputs and does not establish real IGDB status completeness. D1
-remains **Valid Fail — quality thresholds failed**, and C1 remains an
-experimental or optional bounded helper rather than the primary game-name-first
-happy path. Search coverage, provider completeness, real quality, and primary-
-role restoration remain separately gated.
+evidence, analysis, report, export, or UI capability. Phase 6D-D1.8 later closed
+only its bounded synthetic/fake technical contract as **Pass — Released-status
+synthetic contract accepted**; that result does not establish real IGDB status
+completeness. The [Phase 6D-D1.9 prospective protocol](docs/igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
+now defines an exact-ID-only real-provider status checkpoint, but execution is
+unapproved and separately gated. D1 remains **Valid Fail — quality thresholds
+failed**, and C1 remains an experimental or optional bounded helper rather than
+the primary game-name-first happy path. Search coverage, provider completeness,
+real quality, and primary-role restoration remain separately gated.
 
 There is no identity persistence, catalogue, index, cache, background job,
 generic connector framework, multi-provider aggregation, or automatic Steam

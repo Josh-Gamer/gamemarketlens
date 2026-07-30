@@ -464,6 +464,20 @@ released-status completeness, and C1 primary-role restoration remain open and
 separately gated. Any prospective status checkpoint must use D1.6's independent
 expected-known denominator rather than a D1 denominator.
 
+## Phase 6D-D1.8 closure and Phase 6D-D1.9 prospective relationship
+
+Phase 6D-D1.8 later accepted the shipped D1.7 synthetic/fake-only technical
+contract as **Pass — Released-status synthetic contract accepted**. It did not
+rerun this checkpoint, recalculate any metric, alter `23/27`, or supply real-
+provider quality evidence. D1 remains **Valid Fail — quality thresholds failed**.
+
+The canonical [D1.8 closure and D1.9 protocol](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
+formalizes a separate prospective 16-case exact-ID-only status denominator with
+12 released cases and four expected-known non-released controls. D1.9 is status-
+specific, not a D1 rerun, and does not test the original name-search or ranking
+questions. Its execution, credentials, external inventory, and live calls remain
+unapproved pending a fresh authority review and explicit user approval.
+
 ## Stable and approval boundaries
 
 The original D1 closure changed no runtime. C1.4 changes only the two nested
@@ -496,9 +510,10 @@ runtime or product authority.
 
 ## Current separate approval gates
 
-> The next eligible status action is a separately approved synthetic/fake-only
-> prospective checkpoint using D1.6's independent expected-known denominator.
-> Any bounded live status-completeness checkpoint requires separate approval.
+> D1.8 is closed as **Pass — Released-status synthetic contract accepted** for
+> the bounded synthetic/fake technical contract. D1.9's prospective real-provider
+> status protocol is formalized, but execution remains unapproved and requires a
+> new authority review plus separate explicit user approval.
 
 Search coverage, localized-title, alternative-title, and regional discovery,
 remaining-failure diagnostics, provider completeness, ranking or operator-UX

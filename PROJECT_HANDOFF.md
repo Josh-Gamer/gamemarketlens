@@ -308,9 +308,88 @@ taxonomy projection and React parity tracks. D1 was not rerun, recalculated, or
 reinterpreted and remains **Valid Fail — quality thresholds failed**; C1 remains
 an experimental or optional bounded helper. This delivery used no live
 Twitch/IGDB calls or credential access and did not expand schema, provider,
-evidence, report/export, or persistence boundaries. A synthetic/fake-only
-prospective released-status contract checkpoint remains separately gated and
-requires separate approval.
+evidence, report/export, or persistence boundaries. The later D1.8 closure below
+subsequently accepted only the separately approved synthetic/fake technical
+contract.
+
+### Phase 6D-D1.8 closure and Phase 6D-D1.9 prospective protocol
+
+Phase 6D-D1.8 is closed as **Pass — Released-status synthetic contract
+accepted** at high confidence. Its classification is bounded synthetic/fake-only
+technical-contract closure. It accepts the exact case-sensitive mapping,
+absent/null-only released fallback, explicit-unrecognized and malformed
+fail-closed behavior, validation through the 32-row receive cap, one service-
+owned frozen UTC instant, exact note and ordering contracts, removal of status-
+derived backend/React ranking, 48-case cross-language parity, and the unchanged
+one-query, twelve-operation, Model D, and public boundaries. It does not provide
+real-provider completeness, search, ranking, UX, human-user, latency, D1 Pass,
+D1-rerun, or C1-primary-role evidence.
+
+The historical v1 repository-external result is 64,190 bytes with SHA-256
+`96382d3dbc02c1ef7481a647b8f9d6f49a851a95a867111f2cd1a6f42c80a316`,
+attempt `phase6d-d1-8-20260730T081013933Z`, and terminal **Invalid — protocol or
+evidence integrity breach**. It observed `0/51` cases; Vitest never ran; its fake
+ledger was zero; and it used no live call, credential, or repository write. The
+fresh v2 result is 72,996 bytes with SHA-256
+`791530c45b71ae3935e25fdd44e30da105ab52531890aa9896636ef971eebec3`,
+attempt `phase6d-d1-8-fresh-20260730T085223776Z`, preparation
+`phase6d-d1-8-v2-preparation-20260730T084332523Z`, and terminal Pass. It passed
+Python `230/230`, Vitest 2 files / 7 suites / 34 tests, all `51/51` cases, the
+frozen group/projection denominators, a `8/8/8/8` fake ledger, and privacy,
+cleanup, and repository-equality audits, with zero live/provider, credential,
+environment-mutation, or repository-write counts.
+
+Read-only reconciliation confirmed both exact byte streams, SHA sidecars, JSON,
+UTF-8 without BOM, LF/final-LF form, identities, denominators, ledgers, terminal
+results, and repository/release authority without rerunning either checkpoint.
+The first sandboxed v2 result write was denied before bytes; the later permitted
+serialization is the sole retained result and changed no checkpoint input or
+outcome. A later in-process repository-object comparison raised a non-
+reproducing exception; it is not called a pass. An independent terminal read-
+only comparison aligned the artifacts, repository objects, refs, worktrees,
+remote authority, and fixed tag without rerunning the checkpoint. Both facts are
+non-blocking audit notes.
+
+The canonical [D1.8 closure and D1.9 protocol](docs/igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
+formalizes D1.9 at moderate-high protocol confidence only. D1.9 is a future,
+separately approved, exact-ID-only, released-status-specific, credential-
+controlled, repository-write-free, single-operator real-provider checkpoint. Its
+evidence label is **single-operator real-provider released-status product-proxy
+evidence**. Execution remains unapproved and requires a new official web review,
+explicit user approval, exact current pushed `main`, user-controlled configured
+credentials, a frozen external inventory, and no authority contradiction.
+
+The future inventory contract is exactly 16 independent, previously unused IDs:
+12 released cases across six frozen two-case families plus Early Access, beta,
+cancelled, and delisted controls. It must be independently grounded, frozen and
+hashed before credential status or a live call, remain external, and never place
+titles, IDs, URLs, or private rationales in the repository. D1.9 must use the
+unchanged current exact-ID production path. It permits exactly 16 sequential
+product operations, at least one second apart, with a maximum of one token,
+validate, Games, and revoke call per operation and 64 upstream calls total. It
+forbids concurrency, retry, redirect, pagination, second query, title fallback,
+automatic provider fallback, runtime/config change, and repository mutation.
+
+Only projected safe audit fields and aggregate metrics may be retained. All 16
+cases remain in the denominator. The exact terminal taxonomy is **Pass — Bounded
+real-provider released-status checkpoint accepted**, **Valid Fail — real-
+provider released-status thresholds failed**, **Hold — no complete real-
+provider status conclusion**, or **Invalid — protocol or evidence integrity
+breach**, with precedence Invalid → Hold → Valid Fail → Pass and no Mixed result.
+Pass requires `16/16` safe completion and exact-ID correctness, `0/16` multi-
+result, at least `11/12` released correctness, `4/4` correct controls, at least
+`15/16` overall correctness, exact fallback-note semantics, and all safety,
+privacy, cleanup, attribution, budget, and protocol counts at zero where
+required.
+
+D1 remains **Valid Fail — quality thresholds failed** with `23/27` unexpected
+unknown and all original metrics unchanged. D1.2 and D1.5.1 remain accepted only
+for their bounded tracks. C1 remains experimental/optional. No D1.9 execution,
+credential access, live call, case inventory, D1 rerun, runtime/test/config/API/
+schema/provider/evidence/persistence/report/export change, PR, remote feature
+branch, tag, or Release is approved by this docs-only formalization.
+
+> Phase 6D-D1.9 — Bounded Real-Provider Released-Status Prospective Checkpoint Execution is now eligible for a new read-only web authority review and separate explicit user approval.
 
 #### Phase 6D-D1.6 material delivery and first-push status
 

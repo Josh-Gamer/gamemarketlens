@@ -843,4 +843,19 @@ These are prospective definitions only. D1's official 60-case metrics and
 **Valid Fail — quality thresholds failed** remain unchanged; D1.2 remains
 **Result A — Both compatibility corrections accepted**. D1.3 creates no new
 execution approval, live-call authority, credential authority, runtime or test
-change, or D1 rerun approval.
+change, or approval to rerun D1.
+
+## 27. D1.8 closure and D1.9 prospective status relationship
+
+D1.8 later accepted only the shipped D1.7 synthetic/fake released-status
+technical contract. That closure does not retroactively modify this D0 protocol,
+its 60-case D1 denominator, its outcome taxonomy, or the completed D1 Valid Fail.
+
+The canonical [D1.9 prospective protocol](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
+is a separate exact-ID-only status checkpoint with a new frozen 16-case
+denominator: 12 expected-released cases and four expected-known non-released
+controls. It does not rerun D1, test name search or ranking, reopen taxonomy, or
+change a runtime/API/provider/schema/persistence contract. Protocol
+formalization makes only a future fresh authority review and explicit approval
+eligible; no D1.9 execution, credential access, live call, inventory, or result
+is approved here.
