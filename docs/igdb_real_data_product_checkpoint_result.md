@@ -387,7 +387,60 @@ does not alter the original seven D1 observations. The official D1 result
 remains **Valid Fail — quality thresholds failed** with every original metric,
 threshold, denominator, worksheet, and call ledger unchanged. The metrics were
 not recalculated, D1 was not rerun, and D1.4 does not claim that D1 would now
-pass. Any bounded post-hardening checkpoint decision remains separately gated.
+pass.
+
+## Phase 6D-D1.5.1 bounded technical-contract closure
+
+D1.5.1 later closed the D1.3/D1.4 synthetic/fake-only contract as **Pass —
+Taxonomy post-hardening contract accepted**. The fresh attempt
+`phase6d-d1-5-1-20260730T030220709Z` used contract
+`igdb_taxonomy_post_hardening_contract_checkpoint_v2` and protocol SHA-256
+`a36ec8e90ada45b1b4be74f6c593bdff0c229db02b964803e588fcf484f3ef0b`.
+Repository-external artifact
+`gmi_phase6d_d1_5_1_taxonomy_post_hardening_contract_checkpoint_result_v2.json`
+is 32,784 bytes with SHA-256
+`db46b98e70d46bce4495211ba8d36eebb0993719fc4cc8eff00295bcfdf12ddc`.
+
+Read-only reconciliation confirmed 21/21 cases passed and observed with zero
+incomplete, 16/16 taxonomy projections and exact primary notes, zero silent
+unknown-to-base conversion, zero provider-rank or raw-`game_type` leak, fixed
+query/fields and exactly twelve operations, a 2/2/2/2 fake Model D ledger, zero
+live call, credential read, repository write, or v1 reuse, and passed privacy and
+cleanup.
+
+This **bounded technical-contract closure** closes the taxonomy projection and
+React local-rerank parity tracks only. It is not real IGDB quality, search-
+coverage, released-status completeness, or provider-completeness acceptance. It
+is not a D1 rerun or recalculation.
+
+## Phase 6D-D1.6 released-status contract follow-through
+
+The canonical [D1.5.1 closure and D1.6 decision](igdb_identity_released_status_contract_decision.md)
+selects **explicit-current-status authority + conservative released-only
+fallback** at **medium** confidence. Product `entity_status` is distinct from
+provider strings and from `entity_class`. An exact frozen `game_status.status`
+allowlist is highest priority; fuzzy, alias, similar, case-folded, or guessed
+mapping is prohibited.
+
+Only a missing or JSON-null `game_status` may be eligible for future `released`
+fallback. At least one structurally valid release row must have
+`status.name = Full Release`, a valid machine `date`, and a date not later than
+one UTC evaluation instant frozen at resolve-operation start for the entire
+candidate set. Explicit unrecognized game status remains `unknown`. `Full
+Release` is the current repository contract's exact provider value, not a
+permanent IGDB enum commitment.
+
+`first_release_date`, human text, title, exact-ID hit, one result, local hints,
+and human identity confirmation cannot independently infer `released`. Release
+rows cannot infer any other status. The fallback requires the fixed provenance/
+ambiguity note, name/exact-ID parity, an injected test clock, and no ordering or
+local-rerank use.
+
+D1.6 changes documentation authority only. No released-status fallback,
+exact-allowlist enforcement, clock injection, status-ordering removal, or test is
+implemented. Future status metrics use an independent prospective expected-known
+denominator and do not recalculate D1's 23/27. Search coverage and every adjacent
+track remain separately gated.
 
 ## Stable and approval boundaries
 
@@ -414,19 +467,21 @@ approved no taxonomy change, status normalization, search-coverage change,
 remaining-failure diagnostic, ranking or operator-UX change, fallback, provider
 change, D1 rerun, endpoint or schema change, provider/analyzer/evidence change,
 or persistence, privacy, or retention expansion. D1.4 is the later separate
-taxonomy-only approval recorded above.
+taxonomy-only runtime approval, D1.5.1 is its bounded technical-contract closure,
+and D1.6 is the later docs-only released-status decision. D1.6 does not approve
+runtime or test implementation.
 
-## Exact next eligible action
+## Current separate approval gates
 
-> Decide whether to separately approve one bounded post-hardening checkpoint
-> against the D1.3 prospective metrics and D1.4 implementation evidence.
+> Any D1.6 runtime or test implementation requires a separate explicit approved
+> slice.
 
-D1.4 is implemented, but it does not approve that checkpoint or a full D1 rerun.
-Released-status completeness or normalization, localized-title, alternative-
-title, and regional search coverage, remaining-failure diagnostics, ranking or
-operator-UX changes, query-field expansion, second query, pagination, retry,
-automatic fallback, provider replacement or aggregation, and C1 primary-role
-restoration remain separately gated.
+Search coverage, localized-title, alternative-title, and regional discovery,
+remaining-failure diagnostics, provider completeness, ranking or operator-UX
+changes, query-field expansion, second query, pagination, retry, automatic
+provider fallback, provider replacement or aggregation, a full D1 rerun, and C1
+primary-role restoration remain separately gated. No D1 rerun or recalculation
+occurred in D1.5.1 or D1.6.
 
 ## Official-authority and legal limitation
 

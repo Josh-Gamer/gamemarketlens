@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-29
+Last updated: 2026-07-30
 
 ## Authority and repository baseline
 
@@ -182,12 +182,75 @@ branch blobs aligned. No PR, tag, or Release action occurred. Fixed
 correction changes only this file and milestone history; its own pushed SHA is
 not self-recorded.
 
-D1 remains **Valid Fail — quality thresholds failed** with all official metrics
-unchanged. D1.2 remains **Result A — Both compatibility corrections accepted**.
-C1 remains shipped only as an experimental or optional bounded helper, not the
-primary game-name-first happy path. The next eligible action is a separately
-approved bounded post-hardening checkpoint decision; D1.4 does not approve or
-perform a D1 rerun.
+### Phase 6D-D1.5.1 — Taxonomy Post-Hardening Contract Checkpoint Closure
+
+Phase 6D-D1.5.1 closes the D1.3/D1.4 taxonomy contract as **Pass — Taxonomy
+post-hardening contract accepted**. The canonical closure and the related D1.6
+contract are in the [released-status contract decision](docs/igdb_identity_released_status_contract_decision.md).
+
+The fresh synthetic/fake-only attempt is
+`phase6d-d1-5-1-20260730T030220709Z`, contract
+`igdb_taxonomy_post_hardening_contract_checkpoint_v2`, protocol SHA-256
+`a36ec8e90ada45b1b4be74f6c593bdff0c229db02b964803e588fcf484f3ef0b`.
+Its 32,784-byte repository-external artifact
+`gmi_phase6d_d1_5_1_taxonomy_post_hardening_contract_checkpoint_result_v2.json`
+has SHA-256
+`db46b98e70d46bce4495211ba8d36eebb0993719fc4cc8eff00295bcfdf12ddc`.
+
+Read-only reconciliation confirmed 21/21 passed and observed with zero incomplete,
+16/16 taxonomy projections, 16/16 exact primary notes, zero silent unknown-to-
+base conversion, zero provider-rank or raw-`game_type` leak, the fixed twelve
+operations plus query/fields contract, exactly 2/2/2/2 fake token/validate/Games/
+revoke calls, zero live call, credential read, or repository write, passed privacy
+and cleanup, and zero v1 reuse. The checkpoint runner was not executed and the v1
+artifact was not read.
+
+This is a **bounded technical-contract closure**. It closes the taxonomy
+projection track and React local-rerank parity track within the already selected
+contract. It is not real IGDB quality, search-coverage, released-status
+completeness, or provider-completeness acceptance, and it is not a D1 rerun or
+recalculation.
+
+### Phase 6D-D1.6 — Released-Status Completeness and Product-Semantic Normalization Contract
+
+D1.6 selects **explicit-current-status authority + conservative released-only
+fallback** at **medium** confidence. `entity_status` is a product-semantic
+normalization, not provider string passthrough and not `entity_class` authority.
+Exact recognized `game_status.status` is highest priority. No fuzzy, alias,
+similar, case-folded, or guessed mapping is allowed.
+
+Only when the `game_status` key is absent or its value is JSON `null` may a future
+implementation infer `released`, and only from at least one structurally valid
+`release_dates` row whose `status.name` exactly equals the repository-frozen value
+`Full Release`, whose machine `date` is valid, and whose date is not later than
+one UTC evaluation instant frozen at resolve-operation start and reused for the
+whole candidate set. `Full Release` is not recorded as a permanent IGDB enum.
+Explicit but unrecognized `game_status` remains `unknown` and cannot be
+superseded by release history.
+
+`first_release_date`, human date text, titles, exact-ID hits, one-result responses,
+local hints, and human identity confirmation cannot independently imply
+`released`. Release rows cannot derive alpha, beta, Early Access, offline,
+cancelled, rumored, or delisted. Name and exact-ID modes share one contract, and
+status normalization cannot become ordering or local-rerank input. A fallback
+result requires the exact fixed safe provenance/ambiguity note in the canonical
+D1.6 decision. Future tests must use an injected clock.
+
+D1.6 is documentation authority only. No runtime fallback, exact-allowlist
+hardening, clock injection, status-ordering removal, or test is implemented in
+this slice. Query, fields, endpoint, exactly twelve operations, schema, provider,
+ranking implementation, persistence, privacy, retention, evidence, reports,
+exports, Model D, and fixed v0.8 remain unchanged. Any future status metric uses
+its own prospective expected-known denominator and cannot recalculate D1's 23/27.
+
+D1 remains **Valid Fail — quality thresholds failed** with all official metrics,
+thresholds, and denominators unchanged. D1.2 remains **Result A — Both
+compatibility corrections accepted**. C1 remains shipped only as an experimental
+or optional bounded helper, not the primary game-name-first happy path. No D1
+rerun or recalculation occurred. Runtime implementation of the D1.6 fallback,
+search coverage, localized/alternative/regional discovery, remaining-failure
+diagnostics, provider completeness, and C1 primary-role restoration remain
+separately gated.
 
 ### Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP
 
@@ -749,9 +812,11 @@ matching PR. No PR, tag, or GitHub Release action occurred. Fixed
 At D1.3 delivery, D1 remained Valid Fail, D1.2 remained the exact two-path Result
 A, C1 remained an experimental or optional bounded helper, and runtime and
 stable boundaries remained unchanged. The then-next eligible action was the
-separately gated taxonomy hardening later implemented by D1.4. Current next
-action is the separately approved bounded post-hardening checkpoint decision;
-no D1 rerun is approved.
+separately gated taxonomy hardening later implemented by D1.4. D1.5.1 later
+closed the bounded taxonomy projection and React parity checkpoint; D1.6 now
+formalizes only the prospective released-status contract. Its runtime/test
+implementation, search coverage, and adjacent tracks remain separately gated,
+and no D1 rerun is approved.
 
 ### Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol Planning
 
@@ -4106,6 +4171,13 @@ web-only external input, not a milestone. A2, Reviews ingestion, crawlers,
 SteamKit, identity persistence, broader provider/API behavior, and every operation
 beyond the current twelve remain unapproved. No credential creation or live
 IGDB/Twitch verification is part of C1 delivery.
+
+D1.5.1 is now closed only as the synthetic/fake-only bounded taxonomy technical
+contract Pass. D1.6 is now the docs-only authority for explicit current status
+plus a conservative released-only fallback, but no fallback or other status
+runtime/test change is implemented. D1 remains Valid Fail, C1 remains
+experimental or optional, and search coverage plus every adjacent track remain
+separately gated.
 
 ### Phase 5D-D1.3 — Decision Continuity Rejected-Save Atomicity and Optional-Context Read-Back Hardening pushed status
 

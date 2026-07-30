@@ -146,6 +146,36 @@ Connected Chrome acceptance used only synthetic/fake transport. D1 remains
 **Valid Fail — quality thresholds failed**, its metrics were not recalculated,
 and no D1 rerun occurred or became approved.
 
+## Phase 6D-D1.5.1 bounded closure and D1.6 separation
+
+D1.5.1 later closed the already selected D1.3 contract plus D1.4 implementation
+as **Pass — Taxonomy post-hardening contract accepted**. Fresh attempt
+`phase6d-d1-5-1-20260730T030220709Z`, contract
+`igdb_taxonomy_post_hardening_contract_checkpoint_v2`, protocol SHA-256
+`a36ec8e90ada45b1b4be74f6c593bdff0c229db02b964803e588fcf484f3ef0b`, produced
+repository-external artifact
+`gmi_phase6d_d1_5_1_taxonomy_post_hardening_contract_checkpoint_result_v2.json`,
+32,784 bytes, SHA-256
+`db46b98e70d46bce4495211ba8d36eebb0993719fc4cc8eff00295bcfdf12ddc`.
+
+Read-only reconciliation confirmed 21/21 passed and observed, zero incomplete,
+16/16 taxonomy projections and exact primary notes, zero silent conversion,
+provider-rank leak, or raw-`game_type` leak, fixed query/fields and twelve
+operations, exact 2/2/2/2 fake Model D calls, zero live call, credential read,
+repository write, or v1 reuse, and passed privacy and cleanup.
+
+This is a **bounded technical-contract closure**. It closes the taxonomy
+projection track and React local-rerank parity track. It is not real IGDB
+quality, search-coverage, released-status completeness, or provider-completeness
+acceptance and does not rerun or recalculate D1.
+
+The separate canonical [Phase 6D-D1.6 released-status decision](igdb_identity_released_status_contract_decision.md)
+selects explicit-current-status authority plus a conservative released-only
+fallback at medium confidence. That decision governs product `entity_status`,
+not `entity_class`; status MUST NOT infer class. D1.6 does not reopen D1.3,
+change this taxonomy decision, or implement runtime/tests. Search coverage and
+adjacent tracks remain separately gated.
+
 ## Official IGDB findings and limitations
 
 The only current external primary source used for this formalization is the
@@ -508,14 +538,16 @@ change, operation, accepted evidence, analyzer, report/export, persistence,
 privacy/retention, credential access, live call, deployment, tag, or Release
 action.
 
-## Exact next eligible action
+## Current separate approval gates
 
-> Decide whether to separately approve one bounded post-hardening checkpoint
-> against the D1.3 prospective metrics and the D1.4 implementation evidence.
+D1.5.1 closed only the bounded taxonomy projection and React local-rerank parity
+tracks. The D1.6 released-status decision is docs-only; any runtime or test
+implementation requires a separate explicit approval.
 
-D1.4 is implemented and verified, but it does not authorize that checkpoint, a
-D1 rerun, compatibility or taxonomy expansion, ranking change, second provider,
-automatic fallback, source/evidence expansion, deployment, tag, or Release.
+Search coverage, provider completeness, adjacent compatibility work, a second
+provider, source/evidence expansion, a D1 rerun, deployment, tag, and Release
+remain separately gated. No D1 metric, threshold, or denominator was changed or
+recalculated.
 
 ## Legal/authority limitation
 

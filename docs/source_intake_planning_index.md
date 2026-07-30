@@ -70,12 +70,30 @@
   taxonomy projection and local-rerank parity hardening: backend fixed notes own
   public taxonomy, a discarded private provider-native rank preserves frozen
   ordering, and React preserves backend ambiguity notes during local hint
-  revisions. D1.4 adds no source acquisition, query/auth/operation/provider/
-  evidence/persistence expansion, live call, or D1 rerun. D1 remains **Valid Fail
-  — quality thresholds failed**, C1 remains an experimental or optional bounded
-  helper, and primary-role restoration is not approved. The remaining gate is a
-  separately approved bounded post-hardening checkpoint decision; D0, D1, R1/R2,
-  C1.4, D1.2, D1.3, and D1.4 add no new source family.
+  revisions.
+
+  Phase 6D-D1.5.1 then closed only those taxonomy projection and React parity
+  tracks as **Pass — Taxonomy post-hardening contract accepted**. Fresh attempt
+  `phase6d-d1-5-1-20260730T030220709Z` produced the 32,784-byte v2 artifact with
+  SHA-256 `db46b98e70d46bce4495211ba8d36eebb0993719fc4cc8eff00295bcfdf12ddc`:
+  21/21 cases passed and were observed, zero were incomplete, 16/16 taxonomy
+  projections and exact primary notes matched, all silent-conversion/private-
+  leak counts were zero, the query/fields and twelve operations stayed fixed,
+  the fake Model D ledger was 2/2/2/2, and privacy and cleanup passed with zero
+  live calls, credential reads, repository writes, or v1 reuse. This is a
+  bounded technical-contract closure, not real-quality, search-coverage,
+  released-status-completeness, provider-completeness, or D1 acceptance.
+
+  The separate [Phase 6D-D1.6 released-status decision](igdb_identity_released_status_contract_decision.md)
+  selects explicit-current-status authority plus a conservative released-only
+  fallback at medium confidence. It is docs-only and adds no source family,
+  runtime, test, query, field, endpoint, operation, provider, ranking, evidence,
+  persistence, privacy, retention, or export change. D1 remains **Valid Fail —
+  quality thresholds failed** with unchanged metrics, thresholds, and
+  denominators; C1 remains experimental or optional; no D1 rerun or
+  recalculation occurred. Search coverage and adjacent tracks remain separately
+  gated. D0, D1, R1/R2, C1.4, D1.2, D1.3, D1.4, D1.5.1, and D1.6 add no new
+  source family.
 - [Phase 6B-B2 — Steam Store HTML Name-Lookup Experimental Spike Contract
   Planning](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
   remains the historical held-Steam-route `docs-only / planning-only /
