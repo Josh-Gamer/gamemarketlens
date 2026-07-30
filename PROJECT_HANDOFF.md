@@ -645,6 +645,44 @@ provider, evidence, privacy, D1 metric, or fixed v0.8 authority.
 
 > Conduct a separately approved Phase 6D-D1.9.6 Fresh-Attempt v2 Execution Readiness Re-review against the new pushed-main protocol authority.
 
+#### Phase 6D-D1.9.5 material delivery and first-push status
+
+Material commit `62400ca6d805b1e79f5720ecefcb47285512ad73` (`docs: close
+D1.9 v2 protocol contract gaps`) has sole parent
+`6658c80e50a6fc75f07efc536036c57c28ca2702`, tree
+`373c7aa6317d875f16fe30fcadb245001b0c58c0`, and exact 12-Markdown-file /
+1,035-insertion / 310-deletion scope. The corrected canonical protocol is
+`docs/igdb_released_status_fresh_attempt_v2_protocol.md`, Git blob
+`243b3a8956e2aea8d7b599c4ffc0a08e44da678b`, 70,887 exact raw Git bytes, and
+SHA-256 `67bbcea6fa90180d9f99c24cef37c6f20e4260f7b59645c5f904b03520d3a0c3`.
+The D1.9.3 blob/bytes/SHA-256 remain historical prior authority.
+
+Complete diff and approved-scope review; exact closed key/order, pool/slot,
+selection seed/digest, fixture, trigger, precedence, next-action, namespace,
+sidecar, 64-ID, privacy, and non-claim checks; Markdown heading, fence, table,
+and relative-link checks; UTF-8 without BOM, LF-only, final-LF, trailing-
+whitespace and mode checks; current runtime enum read-back; staged-scope review;
+and `git diff --check` passed. Runtime, Python, frontend, browser, Twitch, IGDB,
+credential, and artifact-execution gates were omitted—not passed and not required
+for this pure Markdown protocol-correction slice.
+
+Clean local `main` fast-forwarded and first-pushed `6658c80..62400ca`. GitHub
+connector read-back matched the implementation SHA/title, one-commit compare,
+exact 12-file statistics, and canonical protocol blob. Local `main`, refreshed
+`origin/main`, direct remote `main`, and GitHub aligned to the material commit.
+The local feature branch remains unpushed. Fixed tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52` still peels to
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`; no PR, tag, or Release action
+occurred.
+
+No inventory, candidate pool, case selection, actual title/ID/source, credential
+check, `.env` or provider-console access, attempt ID, Twitch/IGDB call, result,
+sidecar, harness, execution prompt, runtime/test/dependency/configuration change,
+remediation, or D1/D1.8/D1.9 rerun occurred. Only the separately approved D1.9.6
+read-only execution-readiness re-review is eligible. This compact status
+correction changes only this file and milestone history; its own pushed SHA is
+intentionally not self-recorded.
+
 #### Phase 6D-D1.9.1 material delivery and first-push status
 
 Material commit `297ff51eefd950f7a6019b7df03c5ed204367568` (`docs: close
