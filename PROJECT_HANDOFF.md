@@ -252,6 +252,23 @@ search coverage, localized/alternative/regional discovery, remaining-failure
 diagnostics, provider completeness, and C1 primary-role restoration remain
 separately gated.
 
+#### Phase 6D-D1.6 material delivery and first-push status
+
+Material commit `4861ea2fe6f5a0f63cda43e9f56574cdce7aee3a`
+(`docs: close taxonomy checkpoint and formalize status contract`) is the non-merge
+child of
+`b27e6d0def89d4b559dad321c9ee351ac074f9b7`, with tree
+`ce19414526e71cc539375aee0eef2e505e063211` and exact six-Markdown-file /
+505-insertion / 33-deletion scope. Clean primary `main` fast-forwarded from
+`b27e6d0` to `4861ea2` and native Git first-pushed `origin/main`.
+
+GitHub connector read-back confirmed the one-commit compare, material metadata,
+changed filenames and statistics, and all six default-branch blob SHAs. The R3
+feature branch remains local-only and absent remotely; no PR, tag, or Release was
+created, and fixed v0.8 remains unchanged. This compact status correction changes
+only this file and milestone history; its own pushed SHA is intentionally not
+self-recorded.
+
 ### Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP
 
 Phase 6C-C1 remains the current stable shipped identity runtime implementation;
