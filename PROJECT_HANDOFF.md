@@ -731,6 +731,46 @@ is eligible.
 
 > Conduct a separately approved Phase 6D-D1.9.8 Fresh-Attempt v2 Execution Readiness Re-review against the restored pushed-main lifecycle authority.
 
+#### Phase 6D-D1.9.7 material delivery and first-push status
+
+Material commit `880052689960d6caedc34b354c8bab29af7add3d` (`docs: restore
+D1.9 v2 credential gate ordering`) has sole parent
+`a755e3c6131076a4af487ba134911a4abfca8d77`, tree
+`d36a95f31e4a151ba419d80415f58a482eba7c5b`, and exact 12-Markdown-file /
+241-insertion / 99-deletion scope. Clean local `main` fast-forwarded
+`a755e3c6131076a4af487ba134911a4abfca8d77..880052689960d6caedc34b354c8bab29af7add3d`
+and native Git first-pushed that range. GitHub connector SHA/title, one-commit
+compare, all 12 per-file statistics, and canonical protocol blob read-back aligned
+with local `main`, `origin/main`, and direct remote main.
+
+Corrected canonical protocol
+`docs/igdb_released_status_fresh_attempt_v2_protocol.md` is Git blob
+`e8916657cd557a35929994835e7d96fddd7ba015`, 75,867 exact raw Git bytes, and
+SHA-256 `cffb94cbfd45817436e015fa69a76181126829b233f10c9d703439c35f37be3b`.
+D1.9.5's former blob/bytes/SHA-256 are historical prior authority. D1.9.6's sole
+**Outcome 2 — Protocol correction required** blocker is closed by D1.9.7's
+**Outcome 1 — Credential gate and one-final-attempt lifecycle authority restored;
+execution remains unapproved**. Guard → configured/nonblank credential gate →
+attempt ID → provider-call ordering is restored, and
+`credential_configuration_unavailable` is removed from Hold. D1.9.5 selection,
+closed-schema, four-fixture guard, thresholds, denominators, call-budget, privacy,
+sidecar, and precedence authority remains unchanged.
+
+Complete static Markdown, scope, encoding/EOL, file-mode, lifecycle, preserved-
+contract, full-diff, staged-diff, and `git diff --check` gates passed. Runtime,
+Python, frontend, browser, Twitch, IGDB, credential, and artifact-execution gates
+were omitted—not passed and not required for this pure Markdown lifecycle-protocol
+correction. Fixed `v0.8-evidence-to-decision` tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52` still peels to
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. The feature branch remained
+local-only; no PR, tag, or Release was created or changed.
+
+No inventory, candidate pool, case, credential check, `.env` or provider-console
+access, attempt, provider call, result, sidecar, harness, or execution prompt
+occurred. Only the separately approved D1.9.8 read-only re-review is eligible. This
+compact status correction changes only this file and milestone history; its own
+pushed SHA is intentionally not self-recorded.
+
 #### Phase 6D-D1.9.1 material delivery and first-push status
 
 Material commit `297ff51eefd950f7a6019b7df03c5ed204367568` (`docs: close
