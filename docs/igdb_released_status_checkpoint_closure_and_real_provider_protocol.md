@@ -16,9 +16,11 @@ D1.8 closure confidence is **high**. D1.9 protocol confidence is
 **moderate-high**. Neither confidence statement is confidence in future provider
 completeness, real-search quality, or C1 primary-role fitness.
 
-D1.9 is protocol-formalized but execution-unapproved. This documentation slice
-performs no checkpoint execution, credential access, live provider call, or
-runtime change.
+At D1.8/D1.9 protocol formalization, D1.9 was protocol-formalized but execution-
+unapproved. That earlier documentation slice performed no checkpoint execution,
+credential access, live provider call, or runtime change. The later separately
+approved D1.9 attempt and current closure authority are recorded in Sections 27
+through 29 below without rewriting that historical fact.
 
 ## 2. Repository and Release authority
 
@@ -35,9 +37,10 @@ The fixed v0.8 tag is unchanged: tag object
 `e9479b22df34756aa5e90702290fbe61b3efd5bb`. This slice creates no tag, Release,
 PR, or remote feature branch and does not change fixed-release authority.
 
-A future D1.9 execution must freeze the exact then-current pushed `main` after
-this documentation delivery and its compact status correction. The D1.7 commit
-is eligible ancestry, not permission to accept a subsequently moved baseline.
+At formalization, the prospective contract required any future D1.9 execution to
+freeze the exact then-current pushed `main` after that documentation delivery and
+its compact status correction. The D1.7 commit was eligible ancestry, not
+permission to accept a subsequently moved baseline.
 
 ## 3. Historical D1 and track relationship
 
@@ -169,6 +172,11 @@ retention, or fixed v0.8 authority.
 
 ## 10. D1.9 exact product question
 
+Sections 10 through 25 preserve the attempt-bound prospective protocol exactly
+as formalized during D1.8/D1.9. Their future tense and execution-unapproved
+language describe that historical formalization point; Sections 27 through 29
+state the later attempt and current closure authority.
+
 > Across a new, independently selected exact-ID-only real-provider sample, does the shipped D1.7 status projection correctly publish released and selected non-released product statuses often enough, without unsafe over-inference or lifecycle violations, to close the real-provider released-status track as a bounded checkpoint?
 
 This question intentionally isolates status projection. It does not test name
@@ -197,8 +205,8 @@ Its exact evidence label is:
 
 > **single-operator real-provider released-status product-proxy evidence**
 
-Execution remains unapproved. It will require a new web authority review,
-separate explicit user approval, the exact current pushed-main baseline,
+At formalization, execution remained unapproved and required a new web authority
+review, separate explicit user approval, the exact current pushed-main baseline,
 configured user-controlled credentials, a frozen external ground-truth
 inventory, and no official-authority contradiction.
 
@@ -531,9 +539,162 @@ changes; D1 rerun or recalculation; automatic fallback; a second provider;
 search/ranking remediation; C1 primary-role restoration; PR, remote feature
 branch, tag, or Release work.
 
-## 26. Exact next gated action
+## 26. Historical exact next gated action at formalization
+
+At D1.8/D1.9 protocol formalization, the exact next action was:
 
 > Phase 6D-D1.9 — Bounded Real-Provider Released-Status Prospective Checkpoint Execution is now eligible for a new read-only web authority review and separate explicit user approval.
 
-This sentence grants eligibility only. Do not generate an execution prompt or
-start D1.9 automatically.
+That sentence granted eligibility only, and no D1.9 execution occurred in that
+earlier docs-only slice. The later attempt was separately approved; Sections 27
+through 29 now govern its closure and the current next gate.
+
+## 27. Later D1.9 attempt and current Invalid closure
+
+The later separately approved D1.9 repository-external attempt executed as
+`phase6d-d1-9-20260730T165605304Z`. Its two frozen read-only artifact authorities
+are:
+
+- inventory `gmi_phase6d_d1_9_ground_truth_inventory_v1.json`: 17,619 bytes,
+  SHA-256 `9b6a0b5987baabbe803d4c9300c6d96751abecd887a0da015f33fe0c66659465`,
+  schema `igdb_released_status_real_provider_checkpoint_inventory_v1`, contract
+  `igdb_released_status_real_provider_checkpoint_v1`, and inventory identity
+  `gmi-phase-6d-d1-9-ground-truth-20260731-v1`; and
+- result `gmi_phase6d_d1_9_released_status_real_provider_checkpoint_result_v1.json`:
+  20,420 bytes, SHA-256
+  `549a3e7d5235e2bcf932c23840d001b03ff26f14f9c4e13f39f4fed580ce04f1`,
+  schema and result contract identity
+  `igdb_released_status_real_provider_checkpoint_result_v1`.
+
+Both byte streams are valid UTF-8 without BOM, LF-only, final-LF JSON. Their
+canonical filenames, contracts, attempt/inventory identities, and cross-artifact
+basename, byte-count, SHA-256, and contract references match. They remain
+repository-external and unmodified.
+
+The attempt-bound canonical protocol is Git blob
+`818e3144522e62f9a3e6fd61f45b7e27563a188c`. Its exact raw blob stream is 25,253
+bytes with SHA-256
+`ba2962e559e2591102806fcbb727992db88f7fedeafc5ce5849c57575e81c604`.
+GitHub's blob identity and the local raw Git object matched. The canonical
+protocol requires the result artifact to carry protocol identity and protocol
+SHA-256, and it classifies artifact/protocol mismatch as Invalid.
+
+The frozen result self-reports **Valid Fail — real-provider released-status
+thresholds failed**, `terminal_precedence_used` as `Valid Fail`, and zero
+self-reported protocol deviations. That self-report is not final closure
+authority. The result contains only the canonical protocol path and the 40-hex
+Git blob SHA under repository authority; it contains no independent protocol-
+authority block, protocol identity, protocol SHA-256, or protocol byte count. A
+40-hex Git blob identifier does not satisfy the separate 64-hex SHA-256
+requirement, and neither the result contract identity nor the inventory/checkpoint
+contract identity substitutes for the missing protocol-authority contract.
+
+With canonical precedence Invalid → Hold → Valid Fail → Pass, artifact/protocol
+mismatch takes priority. Current terminal closure is:
+
+> **Invalid — protocol or evidence integrity breach**
+
+The primary trigger is the frozen result artifact's omission of the protocol
+identity and protocol SHA-256 required by the canonical result contract. The
+artifact is not rewritten or retroactively repaired.
+
+## 28. Independent recomputation and invalid-attempt observations
+
+Independent recomputation from the frozen inventory confirmed 16 unique cases,
+16 unique exact IDs, and 16 distinct product/title families: 12 expected-released
+cases in six two-case families plus the four expected-known Early Access, beta,
+cancelled, and delisted controls. All 16 expected-known flags are true and all 16
+prior-overlap flags are false. Historical authority is complete at five of five
+artifacts and 48 historical intended IDs, with zero prospective overlap.
+
+Independent per-case recomputation from `projected_cases` produced these safe
+aggregates:
+
+```text
+safe completion: 16/16
+requested exact-ID correctness: 16/16
+multi-result: 0/16
+expected released correctness: 6/12
+controls correct: 4/4
+overall expected-status correctness: 10/16
+
+explicit-recognized: 4
+released-fallback: 6
+explicit-unrecognized-unknown: 0
+absent-or-null-without-qualifying-release: 6
+safe-error: 0
+
+fallback note exact-once: 6
+false released controls: 0
+wrong concrete statuses: 0
+safe errors: 0
+missing attribution: 0
+cleanup gaps: 0
+uncertainty latches: 0
+self-reported protocol deviations: 0
+median latency: 8613 ms
+nearest-rank p95 latency: 9511 ms
+```
+
+All six expected-released misses published `unknown` through
+`absent-or-null-without-qualifying-release`, with no safe error or wrong concrete
+status. Each of the six successful released fallbacks carried the exact fallback
+note once and no generic unknown note. The independently reconciled call ledger
+is 16 token, 16 validate, 16 Games, and 16 revoke calls, 64 total, with zero
+retry, redirect, pagination, second query, name/title fallback, automatic
+provider fallback, concurrency, or budget breach. Cleanup completed for all 16
+operations with zero uncertainty latch.
+
+> These observations are not an accepted D1.9 provider-quality result.
+
+They are retained only as invalid-attempt observations. They do not close the
+real-provider released-status track, approve remediation, establish real IGDB or
+provider completeness, or recalculate D1.
+
+A separate secondary prospective evidence-strength concern also remains: one
+beta control relied on an older first-party beta-state authority plus the
+absence of a later first-party 1.0-exit statement. Its freeze-date-current
+affirmative first-party status proof was weaker than the other controls. This is
+not promoted to a second primary Invalid trigger.
+
+Read-only reconciliation disclosed no private case value. The artifacts report
+zero credential/token leak, raw-provider retention, repository write, cleanup
+gap, or uncertainty latch; no artifact was copied into the repository or
+rewritten. D1 remains **Valid Fail — quality thresholds failed**, including
+`23/27` unexpected unknown and all original metrics, thresholds, denominators,
+and call-ledger values. D1.2 remains Result A, D1.5.1 remains the taxonomy-
+contract Pass, D1.8 remains only the synthetic-contract Pass, and C1 remains an
+experimental or optional bounded helper with no primary-role restoration.
+
+## 29. Prospective protocol-authority clarification and exact next gate
+
+Any separately approved fresh attempt must freeze an independent result block:
+
+```text
+protocol_authority:
+  canonical_path
+  git_blob_sha
+  byte_count
+  sha256
+  contract_identity
+```
+
+`canonical_path` is the attempt-bound protocol path; `git_blob_sha` is its exact
+attempt-bound Git blob; `byte_count` and `sha256` cover the exact Git blob byte
+stream; and `contract_identity` is the frozen protocol/checkpoint contract
+identity. This block is separate from both the result artifact contract identity
+and the inventory contract identity. It must be frozen before any live call and
+remain immutable after freeze. Missing or mismatched authority remains Invalid.
+This prospective clarification does not repair the frozen D1.9 result, change a
+denominator, family, threshold, or terminal taxonomy, or authorize a fresh
+attempt.
+
+Any fresh control ground truth must use freeze-date-current, affirmative, first-
+party, exact-product current-status authority. An older status statement plus no
+later exit statement found is not sufficient as the sole current-control proof.
+
+D1.9.1 changes documentation authority only. It performs no live provider call,
+credential access, artifact write, runtime/test/configuration change,
+remediation, D1 rerun, or fresh D1.9 attempt.
+
+> Conduct a separately approved read-only fresh-attempt eligibility and protocol-integrity review before any new D1.9 attempt or execution prompt is considered.

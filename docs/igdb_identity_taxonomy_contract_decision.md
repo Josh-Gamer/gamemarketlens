@@ -475,11 +475,14 @@ completeness.
 ### D1.8 closure and D1.9 separation
 
 D1.8 later accepted only the D1.7 released-status synthetic/fake technical
-contract. The [D1.9 prospective protocol](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
-is a new exact-ID-only real-provider status checkpoint with an independent
-16-case status denominator. It does not reopen taxonomy, reinterpret D1.5.1,
-recalculate D1, or change D1.4's entity projection or remaining rank dimensions.
-D1.9 execution remains separately approval-gated.
+contract. The [D1.9 protocol and current closure](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
+records a later separately approved exact-ID-only real-provider status attempt
+with an independent 16-case status denominator. That attempt is closed as
+**Invalid — protocol or evidence integrity breach** and supplies no accepted
+provider-quality conclusion. It does not reopen taxonomy, reinterpret or change
+the D1.5.1 taxonomy-contract Pass, recalculate D1, or change D1.4's entity
+projection or remaining rank dimensions. Any fresh status attempt remains
+separately approval-gated.
 
 ### Current unchanged boundaries
 

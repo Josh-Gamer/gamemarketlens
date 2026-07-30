@@ -845,17 +845,17 @@ These are prospective definitions only. D1's official 60-case metrics and
 execution approval, live-call authority, credential authority, runtime or test
 change, or approval to rerun D1.
 
-## 27. D1.8 closure and D1.9 prospective status relationship
+## 27. D1.8 closure and D1.9 status relationship
 
 D1.8 later accepted only the shipped D1.7 synthetic/fake released-status
 technical contract. That closure does not retroactively modify this D0 protocol,
 its 60-case D1 denominator, its outcome taxonomy, or the completed D1 Valid Fail.
 
-The canonical [D1.9 prospective protocol](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
-is a separate exact-ID-only status checkpoint with a new frozen 16-case
-denominator: 12 expected-released cases and four expected-known non-released
-controls. It does not rerun D1, test name search or ranking, reopen taxonomy, or
-change a runtime/API/provider/schema/persistence contract. Protocol
-formalization makes only a future fresh authority review and explicit approval
-eligible; no D1.9 execution, credential access, live call, inventory, or result
-is approved here.
+At D1.8/D1.9 protocol formalization, the canonical [D1.9 protocol](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
+made only a future authority review and separate execution approval eligible. A
+later separately approved exact-ID-only 16-case status attempt then occurred and
+is closed as **Invalid — protocol or evidence integrity breach**. It remains a
+separate attempt: it does not modify original D1, merge its denominator or
+metrics into D1, rerun D1, test name search or ranking, reopen taxonomy, or
+change a runtime/API/provider/schema/persistence contract. No D1 rerun or
+denominator merge is authorized, and any fresh attempt remains separately gated.

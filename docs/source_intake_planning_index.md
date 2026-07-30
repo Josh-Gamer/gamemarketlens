@@ -97,16 +97,18 @@
   experimental or optional; no D1 rerun or recalculation occurred. Search
   coverage, provider completeness, and adjacent tracks remain separately gated.
 
-  The canonical [Phase 6D-D1.8 closure and Phase 6D-D1.9 prospective protocol](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
-  records D1.8 as **Pass — Released-status synthetic contract accepted** for the
-  bounded synthetic/fake technical contract. It formalizes a future 16-case
-  exact-ID-only real-provider status checkpoint, but D1.9 execution, credentials,
-  inventory, and live calls remain unapproved pending a new authority review and
-  separate explicit user approval. Neither phase creates accepted evidence or a
-  source-intake family.
+  The canonical [Phase 6D-D1.8 closure and Phase 6D-D1.9 protocol/current closure](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
+  records D1.8 as **Pass — Released-status synthetic contract accepted** only for
+  the bounded synthetic/fake technical contract. The later separately approved
+  D1.9 real-provider status attempt is closed as **Invalid — protocol or evidence
+  integrity breach** and supplies no accepted real-provider status or provider-
+  quality conclusion. The next route is only a separately approved read-only
+  fresh-attempt eligibility and protocol-integrity review; there is no automatic
+  fresh attempt. Neither phase creates accepted evidence or a source-intake
+  family.
 
-  D0, D1, R1/R2, C1.4, D1.2, D1.3, D1.4, D1.5.1, D1.6, D1.7, D1.8, and the D1.9
-  prospective protocol add no new source family.
+  D0, D1, R1/R2, C1.4, D1.2, D1.3, D1.4, D1.5.1, D1.6, D1.7, D1.8, and D1.9 add
+  no new source family.
 - [Phase 6B-B2 — Steam Store HTML Name-Lookup Experimental Spike Contract
   Planning](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
   remains the historical held-Steam-route `docs-only / planning-only /

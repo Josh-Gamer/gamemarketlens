@@ -328,19 +328,24 @@ or reinterpreted, and its 23/27 unexpected-unknown result is unchanged. D1.7 doe
 not prove real IGDB released-status completeness, search coverage, provider
 completeness, or C1 primary-role fitness.
 
-## D1.8 closure and D1.9 prospective relationship
+## D1.8 closure and D1.9 relationship
 
 Phase 6D-D1.8 subsequently accepted this bounded synthetic/fake-only technical
 contract as **Pass — Released-status synthetic contract accepted**. That closure
 confirms the frozen D1.6 semantics and D1.7 implementation invariants only; it
 does not rewrite either decision, supply real-provider completeness, recalculate
-D1, or restore C1 as primary.
+D1, or restore C1 as primary. D1.6 remains the selected contract and D1.7 remains
+the shipped implementation.
 
 The canonical [D1.8 closure and D1.9 protocol](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
-now formalizes an independent 16-case, exact-ID-only real-provider status
-checkpoint. D1.9 is not a D1 rerun, does not reopen taxonomy, and changes no
-runtime or public contract. Its execution, credentials, inventory, and live
-calls remain separately approval-gated.
+records the later separately approved 16-case exact-ID-only real-provider status
+attempt. Current closure is **Invalid — protocol or evidence integrity breach**
+because the frozen result omitted required protocol identity and protocol
+SHA-256 authority. This is artifact/protocol invalidity, not evidence that D1.7
+crashed or failed its shipped technical contract. The attempt produced no
+accepted real-provider closure, and its invalid-attempt observations cannot
+approve remediation, reopen taxonomy, recalculate D1, or change any runtime or
+public contract. Any fresh attempt or remediation remains separately gated.
 
 ## Authority limitation
 

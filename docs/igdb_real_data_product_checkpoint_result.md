@@ -508,20 +508,28 @@ and D1.6 is the later docs-only released-status decision. D1.7 is the separately
 approved bounded implementation of that status contract; it grants no adjacent
 runtime or product authority.
 
-## Current separate approval gates
+## Current separate track authority and approval gates
 
-> D1.8 is closed as **Pass — Released-status synthetic contract accepted** for
-> the bounded synthetic/fake technical contract. D1.9's prospective real-provider
-> status protocol is formalized, but execution remains unapproved and requires a
-> new authority review plus separate explicit user approval.
+The three results remain separate:
 
-Search coverage, localized-title, alternative-title, and regional discovery,
-remaining-failure diagnostics, provider completeness, ranking or operator-UX
-changes beyond removal of the forbidden status key, query-field expansion,
-second query, pagination, retry, automatic provider fallback, provider
-replacement or aggregation, a full D1 rerun, and C1 primary-role restoration
-remain separately gated. No D1 rerun or recalculation occurred in D1.5.1, D1.6,
-or D1.7.
+- Original D1 remains **Valid Fail — quality thresholds failed**, including the
+  unchanged `23/27` unexpected-unknown result and every original metric,
+  threshold, denominator, and call-ledger value.
+- D1.8 remains **Pass — Released-status synthetic contract accepted** only for
+  the bounded synthetic/fake technical contract.
+- The later separately approved D1.9 real-provider status attempt is closed as
+  **Invalid — protocol or evidence integrity breach** because its frozen result
+  omitted required protocol identity and protocol SHA-256 authority.
+
+D1.9 observations remain invalid-attempt-only. They are not merged into D1 and
+do not establish an accepted provider-quality, real-provider completeness, or
+released-status result. Search coverage, localized-title, alternative-title,
+and regional discovery, remaining-failure diagnostics, provider completeness,
+ranking or operator-UX changes beyond removal of the forbidden status key,
+query-field expansion, second query, pagination, retry, automatic provider
+fallback, provider replacement or aggregation, a full D1 rerun, any fresh D1.9
+attempt, and C1 primary-role restoration remain separately gated. No D1 rerun or
+recalculation occurred in D1.5.1, D1.6, D1.7, D1.8, or D1.9.
 
 ## Official-authority and legal limitation
 

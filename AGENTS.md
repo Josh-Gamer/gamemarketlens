@@ -115,15 +115,19 @@ language:
   release rows, one service-owned frozen UTC evaluation instant, the exact
   inference note, and no status-derived backend or React ordering component.
   Phase 6D-D1.8 subsequently closed only that bounded synthetic/fake technical
-  contract as **Pass — Released-status synthetic contract accepted**. D1.9's
-  exact-ID-only real-provider status checkpoint protocol is formalized, but its
-  execution remains separately approval-gated. Exact IGDB ID, known Steam AppID,
-  explicit manual selection, and Manual Intake remain user-controlled fallbacks
-  and analyst override paths. Search coverage, provider completeness, real
-  quality, and primary-role restoration remain separately gated. No automatic
-  fallback, second provider, general ranking redesign, remediation beyond D1.7,
-  or D1 rerun is implied; D1.7's sole ordering effect is removal of the forbidden
-  status-derived sort-key component.
+  contract as **Pass — Released-status synthetic contract accepted**. The later
+  separately approved D1.9 exact-ID-only real-provider status attempt is closed
+  as **Invalid — protocol or evidence integrity breach** because its frozen result
+  omitted the required protocol identity and protocol SHA-256 authority. Its
+  observations remain invalid-attempt-only and supply no accepted real-provider
+  released-status or provider-quality conclusion. Exact IGDB ID, known Steam
+  AppID, explicit manual selection, and Manual Intake remain user-controlled
+  fallbacks and analyst override paths. C1 remains experimental or optional and
+  is not restored as primary. Search coverage, provider completeness, real
+  quality, any fresh attempt, and remediation remain separately gated. No
+  automatic fallback, second provider, general ranking redesign, remediation
+  beyond D1.7, or D1 rerun is implied; D1.7's sole ordering effect is removal of
+  the forbidden status-derived sort-key component.
   A1.2 hardens only the Steam News operation's response
   compatibility: safe excerpts may be received up to 2,048 Unicode scalars and
   8,192 UTF-8 bytes before deterministic exact-prefix projection to the unchanged

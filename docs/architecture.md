@@ -143,15 +143,16 @@ provider, persistence, evidence, reports, exports, and schema `3c.3` are
 unchanged.
 
 Phase 6D-D1.8 later accepted only this bounded synthetic/fake technical contract;
-it adds no real-provider architecture or provider-completeness claim. The
-[Phase 6D-D1.9 prospective protocol](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
-keeps the architecture unchanged: a separately approved execution would use the
-current exact-ID POST path, service, adapter, transport, Model D, safe envelope,
-query/fields, one-candidate cap, no-store behavior, guard, latch, and error
-mapping against one exact pushed-main authority. It adds no endpoint, operation,
-provider, schema, persistence, evidence, report/export, browser, or React path.
-D1.9 execution, credentials, live calls, and repository mutation remain
-unapproved.
+it adds no real-provider architecture or provider-completeness claim. The later
+separately approved [Phase 6D-D1.9 real-provider status attempt](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
+is closed as **Invalid — protocol or evidence integrity breach** and produced no
+accepted provider-quality conclusion. Phase 6D-D1.9.1 changes documentation
+authority only. D1.7 remains shipped, while real-provider status acceptance
+remains unresolved. No runtime node, edge, endpoint, operation, query, field,
+schema, provider, persistence, evidence, report/export, browser, or React path
+changed; the current exact-ID POST path, service, adapter, transport, Model D,
+safe envelope, one-candidate cap, no-store behavior, guard, latch, and error
+mapping remain exactly as shipped.
 
 Phase 6C-C1.1 hardens only the Twitch app-token validation payload boundary. A
 sanitized live-safe diagnostic isolated a required `scopes` key whose value was

@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-30
+Last updated: 2026-07-31
 
 ## Authority and repository baseline
 
@@ -312,7 +312,7 @@ evidence, report/export, or persistence boundaries. The later D1.8 closure below
 subsequently accepted only the separately approved synthetic/fake technical
 contract.
 
-### Phase 6D-D1.8 closure and Phase 6D-D1.9 prospective protocol
+### Phase 6D-D1.8 closure and Phase 6D-D1.9 protocol formalization history
 
 Phase 6D-D1.8 is closed as **Pass — Released-status synthetic contract
 accepted** at high confidence. Its classification is bounded synthetic/fake-only
@@ -350,46 +350,34 @@ only comparison aligned the artifacts, repository objects, refs, worktrees,
 remote authority, and fixed tag without rerunning the checkpoint. Both facts are
 non-blocking audit notes.
 
-The canonical [D1.8 closure and D1.9 protocol](docs/igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
-formalizes D1.9 at moderate-high protocol confidence only. D1.9 is a future,
-separately approved, exact-ID-only, released-status-specific, credential-
-controlled, repository-write-free, single-operator real-provider checkpoint. Its
-evidence label is **single-operator real-provider released-status product-proxy
-evidence**. Execution remains unapproved and requires a new official web review,
-explicit user approval, exact current pushed `main`, user-controlled configured
-credentials, a frozen external inventory, and no authority contradiction.
+At D1.8/D1.9 protocol formalization, the canonical [D1.8 closure and D1.9
+protocol](docs/igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
+formalized D1.9 at moderate-high protocol confidence only. D1.9 was then a
+future, separately approved, exact-ID-only, released-status-specific,
+credential-controlled, repository-write-free, single-operator real-provider
+checkpoint. Its evidence label was **single-operator real-provider released-
+status product-proxy evidence**. Execution remained unapproved and required a
+new official web review, explicit user approval, exact current pushed `main`,
+user-controlled configured credentials, a frozen external inventory, and no
+authority contradiction.
 
-The future inventory contract is exactly 16 independent, previously unused IDs:
-12 released cases across six frozen two-case families plus Early Access, beta,
-cancelled, and delisted controls. It must be independently grounded, frozen and
-hashed before credential status or a live call, remain external, and never place
-titles, IDs, URLs, or private rationales in the repository. D1.9 must use the
-unchanged current exact-ID production path. It permits exactly 16 sequential
-product operations, at least one second apart, with a maximum of one token,
-validate, Games, and revoke call per operation and 64 upstream calls total. It
-forbids concurrency, retry, redirect, pagination, second query, title fallback,
-automatic provider fallback, runtime/config change, and repository mutation.
+The protocol froze a future inventory contract of exactly 16 independent,
+previously unused IDs: 12 released cases across six two-case families plus Early
+Access, beta, cancelled, and delisted controls. It required independent grounding
+and hashing before credential status or a live call, repository-external
+retention, and no titles, IDs, URLs, or private rationales in the repository. It
+also froze the unchanged exact-ID production path, 16 sequential operations, a
+64-call maximum, no concurrency/retry/redirect/pagination/second query/title or
+provider fallback, and terminal precedence Invalid → Hold → Valid Fail → Pass.
 
-Only projected safe audit fields and aggregate metrics may be retained. All 16
-cases remain in the denominator. The exact terminal taxonomy is **Pass — Bounded
-real-provider released-status checkpoint accepted**, **Valid Fail — real-
-provider released-status thresholds failed**, **Hold — no complete real-
-provider status conclusion**, or **Invalid — protocol or evidence integrity
-breach**, with precedence Invalid → Hold → Valid Fail → Pass and no Mixed result.
-Pass requires `16/16` safe completion and exact-ID correctness, `0/16` multi-
-result, at least `11/12` released correctness, `4/4` correct controls, at least
-`15/16` overall correctness, exact fallback-note semantics, and all safety,
-privacy, cleanup, attribution, budget, and protocol counts at zero where
-required.
-
-D1 remains **Valid Fail — quality thresholds failed** with `23/27` unexpected
-unknown and all original metrics unchanged. D1.2 and D1.5.1 remain accepted only
-for their bounded tracks. C1 remains experimental/optional. No D1.9 execution,
-credential access, live call, case inventory, D1 rerun, runtime/test/config/API/
-schema/provider/evidence/persistence/report/export change, PR, remote feature
-branch, tag, or Release is approved by this docs-only formalization.
-
-> Phase 6D-D1.9 — Bounded Real-Provider Released-Status Prospective Checkpoint Execution is now eligible for a new read-only web authority review and separate explicit user approval.
+At that historical formalization point, D1 remained **Valid Fail — quality
+thresholds failed** with `23/27` unexpected unknown and all original metrics
+unchanged; D1.2 and D1.5.1 remained accepted only for their bounded tracks; C1
+remained experimental/optional; and no D1.9 execution occurred in that earlier
+docs-only slice. The exact historical next action was eligibility for a new
+read-only authority review and separate explicit execution approval. The later
+separately approved attempt and current Invalid closure are recorded in the next
+section.
 
 #### Phase 6D-D1.8/D1.9 material delivery and first-push status
 
@@ -409,15 +397,90 @@ material commit and is absent remotely. No PR, tag, or Release was created;
 fixed v0.8 tag object `a31416ecc23af36a00400ca8157bc08d4630fc52`
 still peels to `e9479b22df34756aa5e90702290fbe61b3efd5bb`.
 
-This delivery is docs-only. Ruff, mypy, pytest, Vitest, typecheck, build, FastAPI,
-React server, Streamlit, browser, live Twitch, live IGDB, and credential checks
-were omitted—not passed and not required for this docs-only slice. D1.8 remains
-only bounded synthetic/fake technical-contract closure; D1.9 execution and real-
-provider completeness remain unapproved; D1 remains Valid Fail and C1 remains
+That delivery was docs-only. Ruff, mypy, pytest, Vitest, typecheck, build,
+FastAPI, React server, Streamlit, browser, live Twitch, live IGDB, and credential
+checks were omitted—not passed. At that delivery, D1.8 remained only bounded
+synthetic/fake technical-contract closure and D1.9 execution and real-provider
+completeness were unapproved; D1 remained Valid Fail and C1 remained
 experimental/optional. No runtime, test, config, API, schema, provider, analyzer,
 evidence, persistence, privacy, retention, report, or export boundary changed.
-This compact correction changes only this file and milestone history; its own
-commit SHA is intentionally not self-recorded.
+That compact correction changed only this file and milestone history; its own
+commit SHA was intentionally not self-recorded.
+
+### Phase 6D-D1.9.1 — Invalid Attempt Closure and Execution-Artifact Authority Alignment
+
+The later separately approved D1.9 repository-external attempt executed as
+`phase6d-d1-9-20260730T165605304Z` and is now closed as:
+
+> **Invalid — protocol or evidence integrity breach**
+
+Its frozen read-only inventory
+`gmi_phase6d_d1_9_ground_truth_inventory_v1.json` is 17,619 bytes with SHA-256
+`9b6a0b5987baabbe803d4c9300c6d96751abecd887a0da015f33fe0c66659465`, schema
+`igdb_released_status_real_provider_checkpoint_inventory_v1`, contract
+`igdb_released_status_real_provider_checkpoint_v1`, and inventory identity
+`gmi-phase-6d-d1-9-ground-truth-20260731-v1`. Its frozen result
+`gmi_phase6d_d1_9_released_status_real_provider_checkpoint_result_v1.json` is
+20,420 bytes with SHA-256
+`549a3e7d5235e2bcf932c23840d001b03ff26f14f9c4e13f39f4fed580ce04f1`, schema
+and result contract identity
+`igdb_released_status_real_provider_checkpoint_result_v1`. Exact bytes,
+UTF-8/no-BOM, LF/final-LF form, JSON, canonical filenames, identities, and cross-
+artifact references independently matched without artifact mutation.
+
+The attempt-bound historical protocol is Git blob
+`818e3144522e62f9a3e6fd61f45b7e27563a188c`, 25,253 raw bytes, with SHA-256
+`ba2962e559e2591102806fcbb727992db88f7fedeafc5ce5849c57575e81c604`.
+The frozen result self-reports **Valid Fail — real-provider released-status
+thresholds failed**, but it contains only the canonical path and the 40-hex Git
+blob SHA. It omits the separately required protocol identity, protocol SHA-256,
+protocol byte count, and independent protocol-authority block. The Git blob SHA
+is not the required 64-hex SHA-256. Artifact/protocol mismatch therefore triggers
+Invalid ahead of the self-reported Valid Fail under Invalid → Hold → Valid Fail
+→ Pass precedence.
+
+Independent recomputation confirmed 16/16 safe completion and requested exact-ID
+correctness, 0/16 multi-result, 6/12 released correctness, 4/4 controls, and 10/16
+overall correctness. Paths were 4 explicit-recognized, 6 released-fallback, 6
+absent-or-null-without-qualifying-release, and zero explicit-unrecognized-unknown
+or safe-error. All six released misses were conservative `unknown`; there were
+zero wrong concrete statuses, false-released controls, safe errors, missing
+attribution, cleanup gaps, uncertainty latches, or self-reported deviations. All
+six successful fallbacks had the exact note once and no generic unknown note.
+Median latency was 8,613 ms and nearest-rank p95 was 9,511 ms. The reconciled
+ledger was 16 token, 16 validate, 16 Games, and 16 revoke calls, 64 total, with
+zero retry, redirect, pagination, second query, name/title fallback, automatic
+provider fallback, concurrency, or budget breach.
+
+> These observations are not an accepted D1.9 provider-quality result.
+
+They remain invalid-attempt-only. There is no accepted provider-quality,
+real-provider completeness, released-status-track closure, remediation
+acceptance, or D1 recalculation. A secondary prospective evidence-strength
+concern remains because one beta control used older first-party beta-state
+authority plus the absence of a later first-party 1.0-exit statement; future
+control evidence must instead be freeze-date-current, affirmative, first-party,
+exact-product current-status authority. This concern is not a separate primary
+Invalid trigger.
+
+The closure reconciliation disclosed no private case value and made no live
+provider call, credential access, artifact write, runtime/test/configuration
+change, remediation, or D1/D1.8/D1.9 rerun. It copied no artifact into the
+repository. D1 remains **Valid Fail — quality thresholds failed** with `23/27`
+unexpected unknown and every original metric, threshold, denominator, and call-
+ledger value unchanged. D1.2 remains Result A, D1.5.1 remains the taxonomy-
+contract Pass, and D1.8 remains only the synthetic-contract Pass. C1 remains
+experimental/optional, with exact IGDB ID, known Steam AppID, explicit manual
+selection, and Manual Intake as user-controlled fallback or analyst-override
+paths. No runtime, API, schema, provider, analyzer, evidence, report/export,
+persistence, or fixed v0.8 boundary changed.
+
+Any future result must carry a separately frozen `protocol_authority` block with
+canonical path, Git blob SHA, exact byte count, exact byte-stream SHA-256, and
+contract identity; missing or mismatch remains Invalid. D1.9.1 authorizes no
+fresh attempt or execution prompt.
+
+> Conduct a separately approved read-only fresh-attempt eligibility and protocol-integrity review before any new D1.9 attempt or execution prompt is considered.
 
 #### Phase 6D-D1.6 material delivery and first-push status
 
@@ -4360,9 +4423,14 @@ D1.5.1 remains closed only as the synthetic/fake-only bounded taxonomy technical
 contract Pass. D1.6 remains the canonical decision authority for explicit current
 status plus a conservative released-only fallback, and D1.7 implements that
 bounded runtime contract with a frozen service-owned UTC instant and no status-
-derived ordering signal. D1 remains Valid Fail, C1 remains experimental or
-optional, and search coverage, provider completeness, real quality, and every
-adjacent track remain separately gated.
+derived ordering signal. D1.8 remains only the released-status synthetic-contract
+Pass. The later D1.9 attempt is closed as **Invalid — protocol or evidence
+integrity breach** and supplies no accepted provider-quality conclusion. D1
+remains Valid Fail, C1 remains experimental or optional, and search coverage,
+provider completeness, real quality, remediation, and every adjacent track remain
+separately gated. Before any fresh D1.9 attempt or execution prompt is considered,
+the next decision is only a separately approved read-only fresh-attempt
+eligibility and protocol-integrity review.
 
 ### Phase 5D-D1.3 — Decision Continuity Rejected-Save Atomicity and Optional-Context Read-Back Hardening pushed status
 
