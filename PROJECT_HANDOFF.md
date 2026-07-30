@@ -294,10 +294,23 @@ pure rerank contract without live Twitch/IGDB calls, credential reads, or D1
 artifacts. Query text, `IGDB_FIELDS`, the one-Games-query Model D sequence, exactly
 twelve API operations, request/response schemas, public candidate keys,
 `EntityStatus`, provider count, persistence, evidence, reports, exports, and
-schema `3c.3` remain unchanged. D1 is not rerun, recalculated, or reinterpreted;
-it remains **Valid Fail — quality thresholds failed**, and C1 remains an
-experimental or optional bounded helper. This is an implementation-only local
-branch state; no merge, push, PR, tag, or Release is claimed.
+schema `3c.3` remain unchanged. Accepted implementation commit
+`c4cd94fadfc43982b8a1c248bd5904529bbf1689` (`fix: harden IGDB released status
+projection`) is the non-merge child of
+`f16bc1e760fb2bfe93c4820da34583a062319252`, with material tree
+`b5e9d9bad6afc32987315238468f25385a674fff` and exact 16-file / 984-insertion /
+101-deletion scope. Clean local `main` fast-forwarded to this material and native
+Git first-pushed it to `origin/main`; GitHub connector, direct remote, fetched
+`origin/main`, and local `main` read-back aligned. The local feature branch
+remains at the implementation commit and absent remotely; no PR, tag, or Release
+was created, and fixed v0.8 remains unchanged. D1.5.1 still closes only the
+taxonomy projection and React parity tracks. D1 was not rerun, recalculated, or
+reinterpreted and remains **Valid Fail — quality thresholds failed**; C1 remains
+an experimental or optional bounded helper. This delivery used no live
+Twitch/IGDB calls or credential access and did not expand schema, provider,
+evidence, report/export, or persistence boundaries. A synthetic/fake-only
+prospective released-status contract checkpoint remains separately gated and
+requires separate approval.
 
 #### Phase 6D-D1.6 material delivery and first-push status
 
