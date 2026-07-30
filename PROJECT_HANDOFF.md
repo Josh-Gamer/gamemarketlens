@@ -549,9 +549,36 @@ inaccessible, contradictory, or product-mismatched proof blocks selection.
 D1.9.3 creates no inventory, sidecar, case selection, credential check, attempt,
 result, execution prompt, or Twitch/IGDB call. It changes no runtime, test,
 configuration, API, schema, provider, analyzer, evidence, report/export,
-persistence, privacy, or fixed v0.8 authority. Exact material-commit and first-
-push facts are recorded only by the approved compact pushed-status correction
-after they exist.
+persistence, privacy, or fixed v0.8 authority.
+
+#### Phase 6D-D1.9.3 material delivery and first-push status
+
+Material commit `ddd56575ef02f5c12f93e7bd9e71b7c4c64493d4` (`docs: formalize
+D1.9 fresh-attempt v2 protocol`) has sole parent
+`35062d1f03aa9f5cc112bcf2c94dd9eeb1d2e805`, tree
+`14a7e26d83233b763b92963c96b08f6dbae64591`, and exact 12-Markdown-file /
+862-insertion / 71-deletion scope. Clean primary `main` fast-forwarded and native
+Git first-pushed `35062d1..ddd5657`; local `main`, refreshed `origin/main`, direct
+remote, GitHub commit/compare metadata, exact per-file statistics, and all twelve
+default-branch blob SHAs aligned. The feature branch remains local-only and
+absent remotely.
+
+The canonical protocol is
+`docs/igdb_released_status_fresh_attempt_v2_protocol.md`, Git blob
+`b541cb808a1f5a7786fd84a188b52bfd530366ae`, 29,941 exact bytes, and SHA-256
+`d02f5d438cf993c2734bea7701689f3451d8d3ae95016be6e7a18dc5cbe5c20a`.
+Read-only authority verified seven historical repository-external artifacts and
+64 unique historical intended IDs with zero duplicates and zero cross-artifact
+overlap. No inventory, case selection, sidecar, credential check, attempt, live
+call, result, execution prompt, remediation, or D1 rerun occurred.
+
+Runtime, Ruff, mypy, pytest, frontend, browser, Twitch, IGDB, and credential gates
+were omitted—not passed and not required for this pure Markdown slice. No PR,
+tag, or Release was created; fixed v0.8 tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52` still peels to
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. This compact correction changes
+only this file and milestone history; its own pushed SHA is intentionally not
+self-recorded.
 
 > **Phase 6D-D1.9.4 — Fresh-Attempt v2 Execution Readiness Review is eligible for separate approval. No inventory creation, credential check, live call, attempt creation, or execution-prompt preparation is authorized by D1.9.3.**
 
