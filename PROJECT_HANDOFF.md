@@ -482,6 +482,31 @@ fresh attempt or execution prompt.
 
 > Conduct a separately approved read-only fresh-attempt eligibility and protocol-integrity review before any new D1.9 attempt or execution prompt is considered.
 
+#### Phase 6D-D1.9.1 material delivery and first-push status
+
+Material commit `297ff51eefd950f7a6019b7df03c5ed204367568` (`docs: close
+Phase 6D-D1.9 invalid attempt`) has sole parent
+`6021e756384126921b1eb01ce5117ea527059b02`, tree
+`8bfea5a1e4feeb3e761940a0a1a901fb0b732234`, and exact 11-Markdown-file /
+389-insertion / 131-deletion scope. Clean primary `main` fast-forwarded and native
+Git first-pushed `6021e75..297ff51`; local `main`, refreshed `origin/main`, direct
+remote ref, GitHub commit metadata, and the one-commit per-file comparison aligned
+exactly. The feature branch remains local-only and absent remotely.
+
+The two frozen artifact authorities remain repository-external and unmodified at
+17,619 bytes / SHA-256
+`9b6a0b5987baabbe803d4c9300c6d96751abecd887a0da015f33fe0c66659465` and
+20,420 bytes / SHA-256
+`549a3e7d5235e2bcf932c23840d001b03ff26f14f9c4e13f39f4fed580ce04f1`.
+Closure remains **Invalid — protocol or evidence integrity breach**. Runtime and
+provider gates were omitted—not passed; there was no live call, credential access,
+artifact copy or rewrite, fresh attempt, remediation, or D1 rerun. No PR, tag, or
+Release was created; fixed v0.8 tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52` still peels to
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. This compact correction changes
+only this file and milestone history; its own pushed SHA is intentionally not
+self-recorded.
+
 #### Phase 6D-D1.6 material delivery and first-push status
 
 Material commit `4861ea2fe6f5a0f63cda43e9f56574cdce7aee3a`
