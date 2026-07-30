@@ -124,12 +124,17 @@ language:
   active v2 namespace, seven-artifact authority, exclusion of all 64 historical
   intended IDs, exact protocol authority, mandatory v2 sidecars, and the zero-call
   guard requirement. The later D1.9.4 read-only review selected **Outcome 2 —
-  Protocol correction required**. D1.9.5 closes only its deterministic-selection,
+  Protocol correction required**. D1.9.5 closed only its deterministic-selection,
   closed inventory/result schema, four-fixture guard, terminal-trigger, exact next-
-  action, and serialization gaps. Execution readiness remains unassessed. Only a
-  new read-only D1.9.6 re-review is eligible; D1.9.5 authorizes no inventory,
-  candidate pool, credential check, attempt, live call, result, harness, or
-  execution prompt. Exact IGDB ID, known Steam AppID,
+  action, and serialization gaps, but temporarily moved the credential configured/
+  nonblank check after attempt creation. D1.9.6 selected **Outcome 2 — Protocol
+  correction required** for that sole lifecycle blocker. D1.9.7 restores the
+  configured/nonblank credential gate to the pre-attempt boundary: a failed gate
+  creates no attempt or result and does not consume one-final-attempt authority.
+  D1.9.5's selection/schema/guard work remains valid. Execution readiness remains
+  unassessed; only a new read-only D1.9.8 re-review is eligible. D1.9.7 authorizes
+  no inventory, candidate pool, credential check, attempt, live call, result,
+  harness, or execution prompt. Exact IGDB ID, known Steam AppID,
   explicit manual selection, and Manual Intake remain user-controlled fallbacks
   and analyst override paths. C1 remains experimental or optional and is not
   restored as primary. Search coverage, provider completeness, real quality, any

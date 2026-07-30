@@ -484,11 +484,16 @@ conclusion.
 
 Phase 6D-D1.9.3 separately formalized an [active status-specific fresh-attempt v2
 protocol](igdb_released_status_fresh_attempt_v2_protocol.md). After D1.9.4 selected
-**Outcome 2 — Protocol correction required**, D1.9.5 closes only deterministic-
-selection and pre-live contract gaps. It does not reopen taxonomy, reinterpret or
+**Outcome 2 — Protocol correction required**, D1.9.5 closed deterministic-
+selection and pre-live contract gaps, but temporarily placed the configured/
+nonblank credential check after attempt creation. D1.9.6 selected **Outcome 2 —
+Protocol correction required** for that sole lifecycle blocker. D1.9.7 restores
+the credential gate to the pre-attempt boundary; a failed gate creates no attempt
+or result and consumes no one-final-attempt authority. D1.9.5's selection/schema/
+guard work remains unchanged. This does not reopen taxonomy, reinterpret or
 change the D1.5.1 taxonomy-contract Pass, recalculate D1, or change D1.4's entity
 projection or remaining rank dimensions. Execution readiness remains unassessed;
-only a new read-only D1.9.6 re-review is eligible, and any v2 attempt remains
+only a new read-only D1.9.8 re-review is eligible, and any v2 attempt remains
 separately execution-approval-gated.
 
 ### Current unchanged boundaries

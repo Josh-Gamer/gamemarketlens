@@ -105,12 +105,17 @@
   integrity breach** and supplies no accepted real-provider status or provider-
   quality conclusion. Phase 6D-D1.9.3 separately formalized the [active v2
   protocol](igdb_released_status_fresh_attempt_v2_protocol.md). D1.9.4 later
-  selected **Outcome 2 — Protocol correction required**, and D1.9.5 closes only
-  deterministic-selection and pre-live contract gaps. It creates no source-
-  intake family, inventory, candidate pool, attempt, accepted evidence, or
-  execution approval. Execution readiness remains unassessed; only **Phase
-  6D-D1.9.6 — Fresh-Attempt v2 Execution Readiness Re-review** is the next
-  separately eligible gate.
+  selected **Outcome 2 — Protocol correction required**, and D1.9.5 closed
+  deterministic-selection and pre-live contract gaps, but temporarily placed the
+  configured/nonblank credential check after attempt creation. D1.9.6 selected
+  **Outcome 2 — Protocol correction required** for that sole lifecycle blocker.
+  D1.9.7 restores the gate to the pre-attempt boundary; a failed gate creates no
+  attempt or result and consumes no one-final-attempt authority. D1.9.5's
+  selection/schema/guard work remains unchanged. D1.9.7 creates no source-intake
+  family, inventory, candidate pool, attempt, accepted evidence, or execution
+  approval. Execution readiness remains unassessed; only **Phase 6D-D1.9.8 —
+  Fresh-Attempt v2 Execution Readiness Re-review** is the next separately eligible
+  gate.
 
   D0, D1, R1/R2, C1.4, D1.2, D1.3, D1.4, D1.5.1, D1.6, D1.7, D1.8, and D1.9 add
   no new source family.

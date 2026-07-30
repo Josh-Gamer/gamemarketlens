@@ -1,16 +1,16 @@
-# Phase 6D-D1.9.5 — Fresh-Attempt v2 Deterministic Selection and Pre-Live Contract Closure
+# Phase 6D-D1.9.7 — Credential Gate and One-Final-Attempt Lifecycle Authority Restoration
 
 ## 1. Outcome, confidence, and scope
 
 Phase outcome:
 
-> **Outcome 1 — Deterministic selection and pre-live v2 contract gaps closed; execution remains unapproved**
+> **Outcome 1 — Credential gate and one-final-attempt lifecycle authority restored; execution remains unapproved**
 
 ```text
-Protocol-integrity confidence:
+Lifecycle-contract confidence:
 high
 
-Deterministic-selection contract confidence:
+Credential-governance confidence:
 high
 
 Execution readiness:
@@ -20,11 +20,13 @@ Real-provider completeness:
 not established
 ```
 
-This document is the sole active contract for any future Phase 6D-D1.9 fresh-attempt v2 consideration. It is documentation and artifact authority only. It creates no inventory, candidate pool, case selection, credential check, attempt, result, sidecar, execution prompt, pre-live harness, live provider call, runtime change, test change, configuration change, remediation, or D1 rerun.
+This document is the sole active contract for any future Phase 6D-D1.9 fresh-attempt v2 consideration. It is documentation and artifact authority only. It creates no inventory, candidate pool, case selection, credential check, attempt, result, sidecar, execution prompt, pre-live harness, live provider call, runtime change, test change, configuration change, remediation, or D1 rerun. Credential values and configured/nonblank status were not checked.
 
-A separately approved read-only Phase 6D-D1.9.2 review selected **Outcome 3 — Protocol correction required** at high confidence. Phase 6D-D1.9.3 then formalized the separate active v2 namespace, seven distinct identities, seven-artifact and 64-ID historical authority, mandatory new-v2 sidecars, exact protocol authority, and the zero-call guard requirement. It did not approve execution.
+A separately approved read-only Phase 6D-D1.9.2 review selected **Outcome 3 — Protocol correction required** at high confidence. Phase 6D-D1.9.3 then formalized the separate active v2 namespace, seven distinct identities, seven-artifact and 64-ID historical authority, mandatory new-v2 sidecars, exact protocol authority, the zero-call guard requirement, and the configured/nonblank credential check before attempt creation. It did not approve execution. Phase 6D-D1.9.4 later selected **Outcome 2 — Protocol correction required** for selection and pre-live contract gaps while judging the then-current attempt lifecycle and credential governance satisfied.
 
-The later read-only Phase 6D-D1.9.4 review selected its sole conclusion, **Outcome 2 — Protocol correction required**. It found GitHub authority, protocol blob authority, seven-artifact authority, 64-ID exclusion authority, artifact namespace, seven distinct protocol identities, status-specific ground-truth criteria, historical-sidecar exception, mandatory new-v2 sidecars, attempt lifecycle, credential governance, official-source authority, execution environment in principle, and product-learning value satisfied. It found two material blockers: selection independence remained underspecified, and the pre-live guard and exact result contract remained underspecified. Specifically, no deterministic pool-to-slot algorithm, pool minimum, ordering, tie-breaker, or insufficient-pool behavior was frozen; inventory cases used an open “contains at least” contract; nested inventory/result keys, types, nullability, and additional-key policy were not closed; four terminal-path fixtures and exhaustive machine-readable terminal identities were absent; and per-terminal exact next actions were incomplete. Phase 6D-D1.9.5 closes only those blockers. It does not assess execution readiness or approve inventory, candidate research, credentials, provider access, an attempt, a result, or execution-prompt preparation.
+Phase 6D-D1.9.5 correctly closed deterministic selection, ten-pool order, 3/2 pool minimums, selection seed and candidate digest, digest/integer-ID ordering, global exact-ID/title/product-family uniqueness, fixed v2 slots, closed inventory/result schemas, four synthetic guard fixtures, terminal precedence and strings, per-terminal next actions, serialization/publication, sidecars, thresholds, call budget, privacy, official-source, repository, seven-artifact, 64-ID exclusion, and product-learning authority. It temporarily moved the configured/nonblank credential check after attempt-ID creation, beyond that slice's approved selection/schema/guard correction scope.
+
+The later read-only Phase 6D-D1.9.6 re-review selected **Outcome 2 — Protocol correction required**. Its only material blocker was that lifecycle ordering. Missing or blank local credentials are a pre-attempt readiness blocker, not provider or authentication uncertainty, and must not consume the one-final-attempt identity. Phase 6D-D1.9.7 restores only the original credential-before-attempt boundary and its direct terminal/publication relationships. It does not redesign or reopen the valid D1.9.5 contracts listed above, assess execution readiness, or approve inventory, candidate research, credentials, provider access, an attempt, a result, a harness, or execution-prompt preparation.
 
 ## 2. Historical authority and active-protocol separation
 
@@ -159,11 +161,11 @@ gmi_phase6d_d1_9_ground_truth_inventory_v1.json
 gmi_phase6d_d1_9_released_status_real_provider_checkpoint_result_v1.json
 ```
 
-A future v2 execution must not overwrite, append to, rename, or derive sidecar authority from v1; reuse the v1 inventory, case set, attempt ID, terminal classification, or call ledger; or continue any v1 artifact or process. D1.9.5 creates none of the v2 files.
+A future v2 execution must not overwrite, append to, rename, or derive sidecar authority from v1; reuse the v1 inventory, case set, attempt ID, terminal classification, or call ledger; or continue any v1 artifact or process. D1.9.7 creates none of the v2 files.
 
 ## 8. One-final-attempt governance
 
-Exactly one fresh v2 attempt may be considered for the unchanged D1.7 runtime. It must state:
+Exactly one fresh v2 attempt may be considered for the unchanged D1.7 runtime. One-final-attempt governance begins only when a fresh v2 attempt ID is created after the configured/nonblank credential gate passes. A created attempt must state:
 
 ```text
 new_attempt: true
@@ -177,9 +179,13 @@ The attempt ID must match exactly:
 ^phase6d-d1-9-v2-[0-9]{8}T[0-9]{9}Z$
 ```
 
-The UTC timestamp is generated immediately after the guard and every preceding pre-attempt authority gate pass, before the configured/nonblank credential check. No case, artifact, ledger, selection, result, process, or terminal classification continues from v1. No provider call occurs before attempt creation. There is no automatic restart, replacement attempt, third attempt, or rerun after Pass, Valid Fail, Hold, or Invalid. Any later attempt requires new explicit user approval and a new read-only authority review.
+The attempt-ID timestamp and `created_at_utc` are generated at the same transition, only after the guard, every preceding pre-attempt authority gate, and the configured/nonblank credential gate pass. No case, artifact, ledger, selection, result, process, or terminal classification continues from v1. No provider call occurs before attempt creation.
 
-No case may be replaced after inventory freeze. Denominator repair, silent resampling, result-influenced selection, and execution designed to obtain a preferred threshold outcome are forbidden. D1.9.5 approves only this corrected governance contract, not an attempt.
+Authority mismatch, historical-artifact mismatch, pool insufficiency, selection-integrity preparation failure, inventory or inventory-sidecar failure, pre-live guard failure, missing or blank credentials, occupied v2 namespace, or repository/environment readiness blocking before attempt creation does not consume the final attempt. Each such event ends preparation with **Preparation blocked — no v2 attempt created**.
+
+After attempt creation, token acquisition uncertainty, token validation uncertainty, provider or network uncertainty, revoke or cleanup uncertainty, a protocol/evidence-integrity breach, or a complete quality result can produce terminal authority. There is no automatic restart, replacement attempt, third attempt, or rerun after Pass, Valid Fail, Hold, or Invalid. Any later attempt requires new explicit user approval and a new read-only authority review.
+
+No case may be replaced after inventory freeze. Denominator repair, silent resampling, result-influenced selection, execution designed to obtain a preferred threshold outcome, and treating any preparation command as attempt consumption are forbidden. D1.9.7 restores only this lifecycle relationship and does not approve an attempt.
 
 ## 9. Fixed sample, pool order, and slot namespace
 
@@ -562,7 +568,7 @@ contract_identity: string, igdb_released_status_real_provider_fresh_attempt_prot
 
 Additional keys and nulls are forbidden. A future execution must use the exact corrected protocol version on pushed `main`, read raw protocol bytes from Git, verify GitHub blob and local raw Git object equality, calculate the byte count and SHA-256 over those exact bytes, freeze the block before credential checking, and copy the identical immutable block into inventory and result. A 40-hex Git blob must never substitute for the 64-hex SHA-256 field.
 
-The D1.9.3 protocol Git blob, byte count, and SHA-256 are historical prior authority after this correction. The corrected implementation commit’s blob, exact bytes, and SHA-256 become current only after they exist and are pushed; pushed status authority records them without adding self-referential values to this protocol. D1.9.6 must reverify the corrected blob. A missing or mismatched block before attempt creation is a preparation blocker; after attempt creation it is `protocol_authority_mismatch` and Invalid.
+The D1.9.3 protocol Git blob, byte count, and SHA-256 remain historical prior authority. The D1.9.5 protocol Git blob, byte count, and SHA-256 become historical prior authority after this D1.9.7 correction. The D1.9.7 implementation commit's corrected blob, exact bytes, and SHA-256 become current only after they exist and are pushed; pushed status authority records those existing facts without adding self-referential values to this protocol. Phase 6D-D1.9.8 must reverify the corrected pushed-main blob. A missing or mismatched block before attempt creation is a preparation blocker; after attempt creation it is `protocol_authority_mismatch` and Invalid.
 
 ## 14. Exact `repository_authority` block
 
@@ -586,7 +592,7 @@ fixed_release_tag_object: a31416ecc23af36a00400ca8157bc08d4630fc52
 fixed_release_peeled_commit: e9479b22df34756aa5e90702290fbe61b3efd5bb
 ```
 
-Additional keys and nulls are forbidden. The block binds the exact pushed `main` accepted by a fresh Phase 6D-D1.9.6 read-only execution-readiness re-review. A moved or unreviewed baseline blocks attempt creation. Any runtime, test, configuration, dependency, or repository authority change after that review requires another read-only authority review and may not be silently accepted.
+Additional keys and nulls are forbidden. The block binds the exact pushed `main` accepted by a fresh Phase 6D-D1.9.8 read-only execution-readiness re-review. A moved or unreviewed baseline blocks attempt creation. Any runtime, test, configuration, dependency, or repository authority change after that review requires another read-only authority review and may not be silently accepted.
 
 ## 15. Exact historical-overlap blocks
 
@@ -624,7 +630,7 @@ Additional keys and nulls are forbidden. If any value cannot be proved before fr
 
 ## 16. Closed zero-call pre-live result-contract guard
 
-The guard identity remains `igdb_released_status_pre_live_result_contract_guard_v2`. It runs before credential configured/nonblank checking, attempt-ID creation, token acquisition, or any Twitch/IGDB/provider call. It requires no repository modification, production-test change, runtime patch, live provider call, credential, `.env` access, or retained artifact. A future separately approved execution may implement it in a repository-external temporary harness; D1.9.5 does not implement or run that harness.
+The guard identity remains `igdb_released_status_pre_live_result_contract_guard_v2`. It runs before credential configured/nonblank checking, attempt-ID creation, token acquisition, or any Twitch/IGDB/provider call. The guard, operator, future execution prompt, and any separately approved repository-external harness may not swap the credential gate and attempt-creation transition or offer an alternative order. The guard requires no repository modification, production-test change, runtime patch, live provider call, credential, `.env` access, or retained artifact. D1.9.7 does not implement or run a harness.
 
 ### 16.1 Guard coverage and exact result block
 
@@ -678,7 +684,7 @@ A `candidate_published` fixture row uses the Section 17.6 candidate-published pr
 
 For Pass and Valid Fail, latency is exactly minimum/p50/maximum `0/0/0`, status-path counts are explicit/fallback/no-published `16/0/0`, and all safe-error counts are `0`. For Hold and Invalid, latency is `0/0/0`, path counts are `0/0/16`, and only `identity_upstream` has safe-error count `1`. The Invalid fixture also retains the Hold condition to prove Invalid precedence.
 
-Every fixture uses the exact Section 17 fixed top-level scalars, Section 17.3 execution-classification values, authority blocks supplied to the guard, and Section 22.7 `non_claims` array. The repository, protocol, historical, official-source, and inventory authority values must be mutually value-equal to their guard inputs; all four `inventory_authority` booleans are `true`. `sample_design` uses fixed `16/12/4/16/16/16` counts, all five audit booleans `true`, the sole selection identity, released-family values of `2`, and control values of `1`. Every `pre_live_contract_guard` boolean is `true`. Every credential audit uses its first two booleans `true` and its other six booleans `false`; every privacy audit uses `safe_projection_allowlist_passed: true` and its other seven booleans `false`; every repository-write audit uses its three clean/external-only booleans `true` and its five mutation booleans `false`; and every cleanup audit uses its first six booleans `true` and `cleanup_uncertainty: false`. These are synthetic contract values only and perform no credential check, cleanup operation, repository write, or provider call.
+Every fixture uses the exact Section 17 fixed top-level scalars, Section 17.3 execution-classification values, authority blocks supplied to the guard, and Section 22.7 `non_claims` array. The repository, protocol, historical, official-source, and inventory authority values must be mutually value-equal to their guard inputs; all four `inventory_authority` booleans are `true`. `sample_design` uses fixed `16/12/4/16/16/16` counts, all five audit booleans `true`, the sole selection identity, released-family values of `2`, and control values of `1`. Every `pre_live_contract_guard` boolean is `true`. Every credential audit uses its first two booleans `true` and its other six booleans `false`; every privacy audit uses `safe_projection_allowlist_passed: true` and its other seven booleans `false`; every repository-write audit uses its three clean/external-only booleans `true` and its five mutation booleans `false`; and every cleanup audit uses its first six booleans `true` and `cleanup_uncertainty: false`. The synthetic fixtures model a later contract-valid created attempt after a simulated successful credential gate; they perform no real credential check and prove no credential value, application standing, authentication, or provider readiness. They perform no cleanup operation, repository write, or provider call.
 
 For each fixture, `terminal_precedence` is exactly `[Invalid, Hold, Valid Fail, Pass]`; `terminal_precedence_used.ordered_categories_considered` is the same array; `triggered_categories` is exactly the matrix value; and `selected_category` is its first member. `terminal_trigger.summary` is exactly its `trigger_identity`; its category, identity, and checks are exactly the matrix and Section 22 mapping. `terminal_result` and `next_gated_action` are the exact Section 22 strings for the selected category. No other field varies beyond the attempt timestamps, projected-case rows, aggregates, product-operation counts, and terminal values explicitly frozen in this subsection.
 
@@ -775,7 +781,7 @@ created_at_utc
 completed_at_utc
 ```
 
-`attempt_id` matches `^phase6d-d1-9-v2-[0-9]{8}T[0-9]{9}Z$`. `new_attempt` is boolean `true`; both continuation booleans are `false`. `created_at_utc` and `completed_at_utc` are non-null UTC millisecond timestamps; completion is not earlier than creation. No v1 attempt ID is accepted. Additional keys and nulls are forbidden.
+`attempt_id` matches `^phase6d-d1-9-v2-[0-9]{8}T[0-9]{9}Z$`. `new_attempt` is boolean `true`; both continuation booleans are `false`. `attempt_id` and `created_at_utc` are generated at the same post-credential-gate transition, only after both configured/nonblank checks pass. `created_at_utc` and `completed_at_utc` are non-null UTC millisecond timestamps; `completed_at_utc` is set only for a created attempt and is not earlier than creation. A failed credential gate creates no result artifact and therefore no `attempt_identity` object; the contract does not add a nullable no-attempt result. No v1 attempt ID is accepted. Additional keys and nulls are forbidden.
 
 ### 17.3 `execution_classifications`
 
@@ -915,7 +921,7 @@ Final serialization independently recomputes per-case fields, aggregate metrics,
 
 ## 18. Attempt creation order
 
-The exact sequence is:
+The only permitted sequence is:
 
 ```text
 1. verify GitHub current authority
@@ -933,8 +939,8 @@ The exact sequence is:
 13. create and verify mandatory inventory sidecar
 14. close inventory to edits
 15. run zero-call pre-live result-contract guard
-16. create fresh v2 attempt ID
-17. confirm credentials configured/nonblank only
+16. confirm credentials configured/nonblank only
+17. create fresh v2 attempt ID
 18. execute 16 sequential operations
 19. independently recompute terminal result
 20. serialize result exact bytes
@@ -942,17 +948,47 @@ The exact sequence is:
 22. cleanup and final repository audit
 ```
 
-No attempt exists before step 16. Any blocker through step 15 returns **Preparation blocked — no v2 attempt created**. After step 16, an unavailable configured/nonblank credential check is `credential_configuration_unavailable` and Hold; no provider call may occur before step 18.
+No attempt exists before step 17. No provider call exists before step 18. Any blocker through step 16 returns **Preparation blocked — no v2 attempt created**. No execution prompt, harness, operator, or later document may exchange steps 16 and 17, consume an attempt before step 17, or provide an alternative order.
 
 ## 19. Credential governance
 
 A future execution requires one dedicated user-owned and user-controlled Twitch application for local, single-user, non-commercial portfolio/evaluation use. Only backend environment variables `GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET` are used. They are configured outside chat and repository.
 
-Codex may check only configured/nonblank status after every earlier gate passes. Values may never be printed, copied, hashed, serialized, logged, retained, placed in UI, command output, artifacts, screenshots, Git objects, or reports. `.env` contents and provider console are not accessed. Application creation, rotation, revocation, and console work remain user actions. D1.9.5 performs no credential check.
+The pre-attempt credential gate may check only:
+
+```text
+GMI_IGDB_CLIENT_ID:
+configured and nonblank?
+GMI_IGDB_CLIENT_SECRET:
+configured and nonblank?
+```
+
+Values may never be printed, copied, hashed, serialized, logged, retained, placed in UI, command output, artifacts, screenshots, Git objects, or reports. Length, prefix, suffix, and any other secret-derived metadata are forbidden. The gate may not access `.env`, access the provider console, call a token endpoint, validate, revoke, call IGDB, or establish provider status. Application creation, rotation, revocation, and console work remain user actions. D1.9.7 performs no credential check.
+
+Only when both settings are `configured: true` and `nonblank: true` may the transition create the fresh v2 attempt ID and generate its timestamp. A successful configured/nonblank gate is not authentication success, application-standing proof, provider availability proof, token validity proof, legal/compliance approval, or provider-readiness evidence.
+
+If either setting is missing or blank, the only outcome is:
+
+> **Preparation blocked — no v2 attempt created**
+
+The safe final preparation facts are exactly:
+
+```text
+attempt_id_created: false
+credential_check_performed: true
+credential_values_printed_copied_hashed_serialized_logged_or_retained: false
+env_file_accessed: false
+provider_console_accessed: false
+provider_calls: 0
+result_json_created: false
+result_sidecar_created: false
+```
+
+A failed credential gate creates no attempt ID, result JSON, result sidecar, result-level `credential_audit`, Hold terminal, attempt-like preparation artifact, or one-final-attempt consumption. It may not be represented as provider or authentication uncertainty or as a zero-call Hold artifact. After configuration is corrected, a future separately approved execution may restart the pre-attempt readiness gates because no attempt previously existed.
 
 ## 20. Unchanged runtime and closed `call_ledger`
 
-The future attempt preserves exactly twelve API operations, `POST /api/game-identities/resolve`, exact-ID-only mode, 16 sequential product operations, at least one second between operation starts, the unchanged production service/adapter/transport/Model D/exact query/`IGDB_FIELDS`, one frozen UTC instant per operation, cleanup-before-publication, one-active-operation guard, uncertainty latch, no-store response, and a one-candidate maximum. No browser or React interaction is required. D1.9.5 changes none of this.
+The future attempt preserves exactly twelve API operations, `POST /api/game-identities/resolve`, exact-ID-only mode, 16 sequential product operations, at least one second between operation starts, the unchanged production service/adapter/transport/Model D/exact query/`IGDB_FIELDS`, one frozen UTC instant per operation, cleanup-before-publication, one-active-operation guard, uncertainty latch, no-store response, and a one-candidate maximum. No browser or React interaction is required. D1.9.7 changes none of this.
 
 The closed `call_ledger` has exactly:
 
@@ -1055,7 +1091,7 @@ env_file_accessed
 provider_console_accessed
 ```
 
-For any created attempt, the first two are `true`; the remaining six are `false`. Any prohibited-value `true` requires `privacy_or_secret_retention` and Invalid. Additional keys and nulls are forbidden.
+For any created attempt, the first two are `true`; the remaining six are `false`. A created attempt implies that both configured/nonblank checks already passed before `attempt_id` and `created_at_utc` were generated, so a created-attempt result never represents missing or blank credentials. A failed credential gate creates no result-level `credential_audit`; only the safe preparation facts in Section 19 may be reported. Any prohibited-value `true` requires `privacy_or_secret_retention` and Invalid. Additional keys, nullable credential fields, secret-derived metadata, and nulls are forbidden.
 
 ### 21.3 `privacy_audit`
 
@@ -1167,10 +1203,9 @@ A Valid Fail requires all 16 operations to be complete and auditable and no Inva
 
 ### 22.5 Hold mapping
 
-`trigger_identity` is the first member of `triggered_checks`. `triggered_checks` is a non-empty ordered unique subset of this exhaustive order:
+`trigger_identity` is the first member of `triggered_checks`. `triggered_checks` is a non-empty ordered unique subset of this exhaustive post-attempt order:
 
 ```text
-credential_configuration_unavailable
 authentication_uncertainty
 provider_or_network_uncertainty
 cleanup_uncertainty
@@ -1185,7 +1220,7 @@ terminal_result: Hold — external or cleanup uncertainty prevents a complete co
 next_gated_action: Resolve the stated external or cleanup uncertainty, then obtain separate approval for a new read-only authority review; do not resume or silently continue this attempt.
 ```
 
-A Hold result requires an existing attempt, no Invalid trigger, and uncertainty preventing a complete conclusion. Remaining cases may be `not_started`.
+A Hold result requires an existing attempt, no Invalid trigger, and a post-attempt external, authentication, provider, network, or cleanup uncertainty preventing a complete conclusion. Remaining cases may be `not_started`. Missing or blank credentials are pre-attempt blockers and may not use Hold or any alias such as `credential_missing`, `credential_blank`, `local_secret_unavailable`, `configuration_unavailable`, or `credential_preflight_failed`.
 
 ### 22.6 Invalid mapping
 
@@ -1266,9 +1301,12 @@ Cleanup stops on the first authentication or cleanup uncertainty, revokes every 
 
 | State | Attempt | Provider calls | Result JSON | Result sidecar | Required behavior |
 | --- | --- | ---: | --- | --- | --- |
-| Pre-attempt preparation blocker | none | `0` | none | none | Report only the exact preparation-blocked outcome; create no attempt-like artifact. |
-| Post-attempt Pass / Valid Fail / Hold / Invalid with contract-valid serialization | exactly one | actual ledger | exactly one canonical result | exactly one mandatory sidecar | Independently recompute terminal authority, publish no replacement attempt, and preserve the one-final-attempt rule. |
-| Result serialization integrity failure | exactly one | actual ledger | no artifact published as valid authority | no valid sidecar | Classify Invalid, delete provisional or malformed bytes, forbid replacement/retry/manual repair, and issue a final safe report disclosing result-contract serialization failure without private data. |
+| Pre-attempt authority/inventory/guard blocker | none | `0` | none | none | Report exact preparation blocker only. |
+| Pre-attempt credential missing/blank | none | `0` | none | none | Report **Preparation blocked — no v2 attempt created**; permit later preparation restart after configuration is corrected. |
+| Post-attempt Pass / Valid Fail / Hold / Invalid with valid serialization | exactly one | actual ledger | exactly one | exactly one | Preserve one-final-attempt rule. |
+| Result serialization integrity failure | exactly one | actual ledger | no valid authoritative result | no valid sidecar | Invalid; delete provisional bytes; no repair/retry/replacement. |
+
+Credential-gate failure may not enter post-attempt Hold or create a provisional attempt, provisional result, credential-failure sidecar, replacement attempt, or zero-call Hold artifact.
 
 If result serialization cannot safely and completely satisfy the closed contract, the terminal classification is **Invalid — protocol or evidence integrity breach** and the trigger is `result_contract_or_serialization_mismatch`. The malformed or provisional bytes are not authoritative, must be deleted, and may not be hand-edited. No required field, denominator, family, trigger, or precedence may be removed or changed; provider operations may not be rerun; and no replacement attempt may be created.
 
@@ -1280,16 +1318,20 @@ The original D1 remains **Valid Fail — quality thresholds failed**. Its unexpe
 
 C1 remains an experimental or optional bounded helper and is not the primary game-name-first happy path. There is no accepted real-provider conclusion, real IGDB completeness, provider completeness, search/ranking conclusion, human-user validation, D1 Pass, D1 rerun, C1 primary-role restoration, execution-readiness approval, attempt approval, or remediation approval.
 
-D1.9.5 creates no inventory, candidate pool, case record or selection, credential check, attempt ID, live Twitch/IGDB call, result, sidecar, guard harness, or checkpoint-execution prompt. It changes no runtime, test, dependency, configuration, API, schema, provider, analyzer, accepted evidence, report/export, persistence, privacy, or fixed v0.8 Release authority.
+D1.9.7 creates no inventory, candidate pool, case record or selection, credential check, attempt ID, live Twitch/IGDB call, result, sidecar, guard harness, or checkpoint-execution prompt. It changes no runtime, test, dependency, configuration, API, schema, provider, analyzer, accepted evidence, report/export, persistence, privacy, or fixed v0.8 Release authority.
+
+Phase 6D-D1.9.7 restores the configured/nonblank credential gate to the pre-attempt boundary. A failed credential gate creates no attempt or result and does not consume the one-final-attempt authority.
 
 Exactly twelve API operations, `POST /api/game-identities/resolve`, public schema `3c.3`, deterministic mock default, OpenAI competitor-summary-only scope, deterministic analyzers, accepted current-run `cmp-*`/`fb-*` evidence, one Games query, no retry/redirect/pagination/second query/provider fallback, identity no-store/no persistence, Model D, source/evidence/report/export/Project Records boundaries, and fixed v0.8 Release authority remain unchanged.
 
 ## 25. Approval boundary
 
-D1.9.5 approves only this docs-only protocol-contract correction, deterministic-selection authority, closed inventory/result schemas, zero-call guard contract, terminal taxonomy, publication matrix, and repository-authority alignment. It does not approve execution readiness, inventory creation, candidate research or pool construction, case selection, historical artifact access or rerun, credential configured/nonblank checking, `.env` access, provider-console work, Twitch/IGDB calls, attempt creation, result or sidecar creation, temporary harness implementation, checkpoint-execution-prompt preparation, runtime/test/configuration/dependency/schema work, remediation, D1 rerun, PR, tag, or Release.
+D1.9.5's deterministic selection, pool order and minimums, seed/digest and tie-break, case namespace, closed inventory/result schemas, four synthetic fixtures, terminal precedence, Pass/Valid Fail/Invalid mappings, thresholds, denominators, call budget, privacy, and sidecar authority remain unchanged. D1.9.7 approves only this docs-only lifecycle-protocol correction, configured/nonblank credential-gate ordering restoration, one-final-attempt lifecycle authority restoration, Hold-taxonomy consistency correction, publication-matrix alignment, and current documentation alignment.
 
-No automatic attempt follows this document. Only a new read-only Phase 6D-D1.9.6 re-review may become eligible after corrected pushed-main protocol authority is verified. That re-review must independently reassess authority and readiness; it may not treat D1.9.5 as inventory feasibility, credential readiness, provider readiness, attempt approval, or execution approval.
+D1.9.7 does not approve execution readiness, inventory creation, candidate research or pool construction, case selection, historical artifact access or rerun, credential configured/nonblank checking, `.env` access, provider-console work, Twitch/IGDB calls, attempt creation, result or sidecar creation, temporary harness implementation, checkpoint-execution-prompt preparation, runtime/test/configuration/dependency/schema work, remediation, D1 rerun, PR, tag, or Release. Execution remains unapproved.
+
+No automatic attempt follows this document. Only a new read-only Phase 6D-D1.9.8 re-review may become eligible after the restored pushed-main lifecycle authority is verified. That re-review must independently reassess authority and readiness; it may not treat D1.9.7 as inventory feasibility, credential readiness, provider readiness, attempt approval, execution-prompt eligibility, or execution approval.
 
 ## 26. Exact next gate
 
-> Conduct a separately approved Phase 6D-D1.9.6 Fresh-Attempt v2 Execution Readiness Re-review against the new pushed-main protocol authority.
+> Conduct a separately approved Phase 6D-D1.9.8 Fresh-Attempt v2 Execution Readiness Re-review against the restored pushed-main lifecycle authority.

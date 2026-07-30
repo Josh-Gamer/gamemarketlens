@@ -476,10 +476,15 @@ records a later separately approved 16-case exact-ID-only status attempt as
 **Invalid — protocol or evidence integrity breach**. Phase 6D-D1.9.3 separately
 formalized an [active fresh-attempt v2 protocol](igdb_released_status_fresh_attempt_v2_protocol.md).
 D1.9.4 later selected **Outcome 2 — Protocol correction required**, and D1.9.5
-closes only the deterministic-selection and pre-live contract gaps. Execution
-readiness remains unassessed; only a new read-only D1.9.6 re-review is eligible.
-V2 remains protocol only and has no inventory, candidate pool, credential check,
-attempt, live call, result, harness, execution prompt, or execution approval.
+closed the deterministic-selection and pre-live contract gaps, but temporarily
+placed the configured/nonblank credential check after attempt creation. D1.9.6
+selected **Outcome 2 — Protocol correction required** for that sole lifecycle
+blocker. D1.9.7 restores the gate to the pre-attempt boundary; a failed gate
+creates no attempt or result and consumes no one-final-attempt authority. D1.9.5's
+selection/schema/guard work remains unchanged. Execution readiness remains
+unassessed; only a new read-only D1.9.8 re-review is eligible. V2 remains protocol
+only and has no inventory, candidate pool, credential check, attempt, live call,
+result, harness, execution prompt, or execution approval.
 D1.8 synthetic Pass, D1.9 v1 Invalid, and D1.9 v2 protocol-only status are
 distinct authorities. Neither D1.9 path reruns D1, changes `23/27`, merges a
 denominator, or tests the original name-search or ranking questions.

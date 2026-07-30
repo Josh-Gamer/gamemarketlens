@@ -706,14 +706,19 @@ external decision input, not a repository runtime milestone or provider result.
 D1.9.3 then created the separate [active fresh-attempt v2
 protocol](igdb_released_status_fresh_attempt_v2_protocol.md).
 The later D1.9.4 read-only review selected **Outcome 2 — Protocol correction
-required**. D1.9.5 closes only the identified deterministic-selection, closed
+required**. D1.9.5 closed the identified deterministic-selection, closed
 inventory/result schema, four-fixture pre-live guard, terminal-trigger, exact
-next-action, and serialization gaps. Execution readiness remains unassessed.
+next-action, and serialization gaps, but temporarily placed the configured/
+nonblank credential check after attempt creation. D1.9.6 selected **Outcome 2 —
+Protocol correction required** for that sole lifecycle blocker. D1.9.7 restores
+the credential gate to the pre-attempt boundary; a failed gate creates no attempt
+or result and consumes no one-final-attempt authority. D1.9.5's selection/schema/
+guard work remains unchanged. Execution readiness remains unassessed.
 
 This file remains the immutable historical D1.8 closure, D1.9 v1 protocol, D1.9
 v1 Invalid closure, and D1.9.1 authority. The v1 namespace, artifacts, attempt,
 cases, terminal classification, and call ledger remain historical and may not be
-reused by v2. D1.9.5 authorizes no v2 inventory, candidate pool, credential check,
+reused by v2. D1.9.7 authorizes no v2 inventory, candidate pool, credential check,
 attempt, live call, result, sidecar, harness, or execution prompt.
 
-> Conduct a separately approved Phase 6D-D1.9.6 Fresh-Attempt v2 Execution Readiness Re-review against the new pushed-main protocol authority.
+> Conduct a separately approved Phase 6D-D1.9.8 Fresh-Attempt v2 Execution Readiness Re-review against the restored pushed-main lifecycle authority.

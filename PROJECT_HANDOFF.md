@@ -590,7 +590,7 @@ in principle, and product-learning value satisfied. Its two material blockers
 were underspecified selection independence and an underspecified pre-live guard
 and exact result contract.
 
-D1.9.5 closes only those gaps as:
+D1.9.5 closed only those gaps as:
 
 > **Outcome 1 — Deterministic selection and pre-live v2 contract gaps closed; execution remains unapproved**
 
@@ -635,15 +635,20 @@ sidecar after independent recomputation; serialization failure is Invalid,
 publishes no malformed bytes as authority, deletes provisional bytes, and
 forbids manual repair, provider rerun, or replacement attempt.
 
-D1.9.3's protocol blob/bytes/SHA-256 above become historical prior authority when
-the corrected protocol is committed and pushed. The corrected implementation
-commit's exact blob, bytes, and SHA-256 become current only after they exist and
-are read back from pushed `main`; D1.9.6 must reverify them. D1.9.5 creates no
-inventory, case, credential check, attempt, live call, result, sidecar, harness,
-or execution prompt and changes no runtime, test, dependency, configuration,
-provider, evidence, privacy, D1 metric, or fixed v0.8 authority.
+D1.9.3's protocol blob/bytes/SHA-256 became historical prior authority when the
+D1.9.5 protocol was committed and pushed. D1.9.5's exact protocol blob, bytes,
+and SHA-256 now become historical prior authority after D1.9.7's corrected
+protocol is committed and pushed. D1.9.6 reverified the D1.9.5 authority and
+selected **Outcome 2 — Protocol correction required** solely because the
+configured/nonblank credential gate had moved after attempt creation. D1.9.7
+restores that pre-attempt boundary; its exact blob, bytes, and SHA-256 become
+current only after they exist and are read back from pushed `main`, and D1.9.8
+must reverify them. D1.9.7 creates no inventory, case, credential check, attempt,
+live call, result, sidecar, harness, or execution prompt and changes no runtime,
+test, dependency, configuration, provider, evidence, privacy, D1 metric, or fixed
+v0.8 authority.
 
-> Conduct a separately approved Phase 6D-D1.9.6 Fresh-Attempt v2 Execution Readiness Re-review against the new pushed-main protocol authority.
+> Conduct a separately approved Phase 6D-D1.9.8 Fresh-Attempt v2 Execution Readiness Re-review against the restored pushed-main lifecycle authority.
 
 #### Phase 6D-D1.9.5 material delivery and first-push status
 
@@ -678,10 +683,53 @@ occurred.
 No inventory, candidate pool, case selection, actual title/ID/source, credential
 check, `.env` or provider-console access, attempt ID, Twitch/IGDB call, result,
 sidecar, harness, execution prompt, runtime/test/dependency/configuration change,
-remediation, or D1/D1.8/D1.9 rerun occurred. Only the separately approved D1.9.6
-read-only execution-readiness re-review is eligible. This compact status
-correction changes only this file and milestone history; its own pushed SHA is
+remediation, or D1/D1.8/D1.9 rerun occurred. At that delivery only the separately
+approved D1.9.6 read-only execution-readiness re-review was eligible. D1.9.6 later
+selected **Outcome 2 — Protocol correction required**. This compact status
+correction changed only this file and milestone history; its own pushed SHA is
 intentionally not self-recorded.
+
+#### Phase 6D-D1.9.7 — Credential Gate and One-Final-Attempt Lifecycle Authority Restoration
+
+D1.9.6 retained D1.9.5's GitHub/protocol/seven-artifact/64-ID authority, v2
+namespace and identities, status ground truth, deterministic selection, ten-pool
+order, 3/2 minimums, seed/digest and tie-break, global uniqueness, fixed slots,
+closed inventory/result schemas, four fixtures, terminal precedence and strings,
+next actions, serialization/publication, sidecars, thresholds, call budget,
+privacy, official sources, execution environment in principle, and product-
+learning value. Its sole material blocker was that D1.9.5 temporarily placed the
+configured/nonblank credential check after attempt-ID creation.
+
+D1.9.7 closes only that blocker as:
+
+> **Outcome 1 — Credential gate and one-final-attempt lifecycle authority restored; execution remains unapproved**
+
+Lifecycle-contract and credential-governance confidence are high. Execution
+readiness is not assessed and real-provider completeness is not established. The
+only permitted transition is zero-call guard → configured/nonblank credential
+gate → fresh v2 attempt ID → provider operations. No attempt exists before the
+post-gate ID transition and no provider call exists before the attempt. A missing
+or blank setting yields **Preparation blocked — no v2 attempt created**, no
+result or sidecar, zero provider calls, no Hold, and no one-final-attempt
+consumption. Credential values were not checked.
+
+The closed attempt/result key sets remain unchanged. A created attempt implies the
+credential gate passed; a failed gate has no result-level `credential_audit`.
+`credential_configuration_unavailable` is removed from Hold, whose exhaustive
+post-attempt triggers remain `authentication_uncertainty`,
+`provider_or_network_uncertainty`, `cleanup_uncertainty`, and
+`external_authority_uncertainty`. Invalid → Hold → Valid Fail → Pass precedence,
+Pass/Valid Fail/Invalid mappings, no Mixed, no restart/replacement/third attempt,
+no resampling, thresholds, denominators, 64-call maximum, sidecars, and privacy
+remain unchanged.
+
+D1.9.7 is docs-only and creates no inventory, pool, case, credential check,
+`.env` or provider-console access, attempt, live call, result, sidecar, harness,
+execution prompt, remediation, D1 rerun, runtime/test/dependency/configuration
+change, PR, tag, or Release. Only a separately approved D1.9.8 read-only re-review
+is eligible.
+
+> Conduct a separately approved Phase 6D-D1.9.8 Fresh-Attempt v2 Execution Readiness Re-review against the restored pushed-main lifecycle authority.
 
 #### Phase 6D-D1.9.1 material delivery and first-push status
 
@@ -4653,15 +4701,21 @@ derived ordering signal. D1.8 remains only the released-status synthetic-contrac
 Pass. The D1.9 v1 attempt remains **Invalid — protocol or evidence integrity
 breach** and supplies no accepted provider-quality conclusion. D1.9.3 formalized
 the separate active v2 authority; D1.9.4 later selected **Outcome 2 — Protocol
-correction required**. D1.9.5 closes only deterministic-selection and pre-live
+correction required**. D1.9.5 closed deterministic-selection and pre-live
 contract gaps as **Outcome 1 — Deterministic selection and pre-live v2 contract
-gaps closed; execution remains unapproved**. Execution readiness is unassessed,
-and no inventory, candidate pool, credential check, attempt, live call, result,
-harness, or execution prompt exists. D1 remains Valid Fail, C1 remains
-experimental or optional, and search coverage, provider completeness, real
-quality, remediation, and every adjacent track remain separately gated.
+gaps closed; execution remains unapproved**, but temporarily placed the
+configured/nonblank credential check after attempt creation. D1.9.6 selected
+**Outcome 2 — Protocol correction required** for that sole lifecycle blocker.
+D1.9.7 restores the gate to the pre-attempt boundary as **Outcome 1 — Credential
+gate and one-final-attempt lifecycle authority restored; execution remains
+unapproved**. A failed gate creates no attempt or result and consumes no final
+attempt; D1.9.5's selection/schema/guard work remains valid. Execution readiness
+is unassessed, and no inventory, candidate pool, credential check, attempt, live
+call, result, harness, or execution prompt exists. D1 remains Valid Fail, C1
+remains experimental or optional, and search coverage, provider completeness,
+real quality, remediation, and every adjacent track remain separately gated.
 
-> Conduct a separately approved Phase 6D-D1.9.6 Fresh-Attempt v2 Execution Readiness Re-review against the new pushed-main protocol authority.
+> Conduct a separately approved Phase 6D-D1.9.8 Fresh-Attempt v2 Execution Readiness Re-review against the restored pushed-main lifecycle authority.
 
 ### Phase 5D-D1.3 — Decision Continuity Rejected-Save Atomicity and Optional-Context Read-Back Hardening pushed status
 

@@ -154,12 +154,17 @@ authority. Its observations are not an accepted checkpoint or provider-quality
 result. Phase 6D-D1.9.3 formalized a separate [artifact-governed fresh-attempt
 v2 protocol](docs/igdb_released_status_fresh_attempt_v2_protocol.md). A later
 D1.9.4 read-only review selected **Outcome 2 — Protocol correction required**.
-Phase 6D-D1.9.5 now closes only the deterministic selection, closed inventory and
-result schemas, four-fixture zero-call guard, terminal taxonomy, exact next
-actions, and serialization contract gaps. Execution readiness is not assessed;
-only a new read-only D1.9.6 re-review is eligible. No v2 inventory, candidate
-pool, credential check, attempt, live call, result, harness, execution prompt, or
-accepted provider result exists. D1 remains **Valid Fail — quality thresholds
+Phase 6D-D1.9.5 closed the deterministic selection, closed inventory/result
+schemas, four-fixture zero-call guard, terminal taxonomy, exact next actions, and
+serialization gaps, but temporarily placed attempt creation before the configured/
+nonblank credential gate. D1.9.6 selected **Outcome 2 — Protocol correction
+required** for that sole lifecycle blocker. D1.9.7 restores the credential gate
+to the pre-attempt boundary; a failed gate creates no attempt or result and does
+not consume the one-final-attempt authority. D1.9.5's selection/schema/guard work
+remains valid. Execution readiness is not assessed; only a new read-only D1.9.8
+re-review is eligible. No v2 inventory, candidate pool, credential check, attempt,
+live call, result, harness, execution prompt, or accepted provider result exists.
+D1 remains **Valid Fail — quality thresholds
 failed**, C1 remains an experimental or optional bounded helper rather than the
 primary game-name-first happy path, and all runtime boundaries remain unchanged.
 Search coverage, provider completeness, real quality, v2 execution, and primary-
