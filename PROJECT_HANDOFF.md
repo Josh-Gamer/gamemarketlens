@@ -391,6 +391,34 @@ branch, tag, or Release is approved by this docs-only formalization.
 
 > Phase 6D-D1.9 — Bounded Real-Provider Released-Status Prospective Checkpoint Execution is now eligible for a new read-only web authority review and separate explicit user approval.
 
+#### Phase 6D-D1.8/D1.9 material delivery and first-push status
+
+Material commit `a18363514085964439861f03bc04649734614f49` (`docs: close
+status checkpoint and formalize live protocol`) is the non-merge sole child of
+starting pushed `main` `67acaf7281f2ea4f082ca37ad306662575327684`, with tree
+`2e9bebdc55109f1b52d4d5a78b66aa9ee82479de` and exact 11-Markdown-file /
+720-insertion / 21-deletion scope. Clean primary local `main` fast-forwarded
+`67acaf7..a183635` without a merge commit and native Git first-pushed that exact
+range to `origin/main`.
+
+Local `main`, local `origin/main`, direct remote `main`, and GitHub connector
+commit metadata all aligned to `a183635`. GitHub's one-commit compare reported
+exactly 11 files, 720 insertions, and 21 deletions, and all 11 default-branch blob
+SHAs matched the material tree. The feature branch remains local-only at the
+material commit and is absent remotely. No PR, tag, or Release was created;
+fixed v0.8 tag object `a31416ecc23af36a00400ca8157bc08d4630fc52`
+still peels to `e9479b22df34756aa5e90702290fbe61b3efd5bb`.
+
+This delivery is docs-only. Ruff, mypy, pytest, Vitest, typecheck, build, FastAPI,
+React server, Streamlit, browser, live Twitch, live IGDB, and credential checks
+were omitted—not passed and not required for this docs-only slice. D1.8 remains
+only bounded synthetic/fake technical-contract closure; D1.9 execution and real-
+provider completeness remain unapproved; D1 remains Valid Fail and C1 remains
+experimental/optional. No runtime, test, config, API, schema, provider, analyzer,
+evidence, persistence, privacy, retention, report, or export boundary changed.
+This compact correction changes only this file and milestone history; its own
+commit SHA is intentionally not self-recorded.
+
 #### Phase 6D-D1.6 material delivery and first-push status
 
 Material commit `4861ea2fe6f5a0f63cda43e9f56574cdce7aee3a`
