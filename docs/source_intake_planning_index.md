@@ -103,11 +103,14 @@
   the bounded synthetic/fake technical contract. The later separately approved
   D1.9 v1 real-provider status attempt remains **Invalid — protocol or evidence
   integrity breach** and supplies no accepted real-provider status or provider-
-  quality conclusion. Phase 6D-D1.9.3 separately formalizes the [active v2
-  protocol](igdb_released_status_fresh_attempt_v2_protocol.md); it creates no
-  source-intake family, inventory, attempt, accepted evidence, or automatic
-  execution. **Phase 6D-D1.9.4 — Fresh-Attempt v2 Execution Readiness Review** is
-  the next separately eligible gate.
+  quality conclusion. Phase 6D-D1.9.3 separately formalized the [active v2
+  protocol](igdb_released_status_fresh_attempt_v2_protocol.md). D1.9.4 later
+  selected **Outcome 2 — Protocol correction required**, and D1.9.5 closes only
+  deterministic-selection and pre-live contract gaps. It creates no source-
+  intake family, inventory, candidate pool, attempt, accepted evidence, or
+  execution approval. Execution readiness remains unassessed; only **Phase
+  6D-D1.9.6 — Fresh-Attempt v2 Execution Readiness Re-review** is the next
+  separately eligible gate.
 
   D0, D1, R1/R2, C1.4, D1.2, D1.3, D1.4, D1.5.1, D1.6, D1.7, D1.8, and D1.9 add
   no new source family.

@@ -580,7 +580,70 @@ tag, or Release was created; fixed v0.8 tag object
 only this file and milestone history; its own pushed SHA is intentionally not
 self-recorded.
 
-> **Phase 6D-D1.9.4 — Fresh-Attempt v2 Execution Readiness Review is eligible for separate approval. No inventory creation, credential check, live call, attempt creation, or execution-prompt preparation is authorized by D1.9.3.**
+#### Phase 6D-D1.9.5 — Fresh-Attempt v2 Deterministic Selection and Pre-Live Contract Closure
+
+The read-only D1.9.4 review selected its sole conclusion, **Outcome 2 — Protocol
+correction required**. It found GitHub/protocol/seven-artifact/64-ID authority,
+the v2 namespace and identities, status-specific ground truth, sidecar policy,
+attempt lifecycle, credential governance, official sources, execution environment
+in principle, and product-learning value satisfied. Its two material blockers
+were underspecified selection independence and an underspecified pre-live guard
+and exact result contract.
+
+D1.9.5 closes only those gaps as:
+
+> **Outcome 1 — Deterministic selection and pre-live v2 contract gaps closed; execution remains unapproved**
+
+Protocol-integrity and deterministic-selection contract confidence are high.
+Execution readiness is not assessed and real-provider completeness is not
+established. The corrected canonical protocol freezes the sole selection method
+`igdb_released_status_provider_blind_sha256_pool_selection_v2`: exact ten-pool
+order, two released-family slots and one control slot, minimum three qualified
+candidates per released pool and two per control pool, full adjudication before
+hashing, LF-delimited protocol/repository/method seed material, lowercase SHA-256
+candidate digests, digest-then-integer-ID ordering, no other tie-breaker, global
+exact-ID/title/product-family uniqueness, fixed `V2-R01`–`V2-R12` and
+`V2-C01`–`V2-C04` mapping, and fail-closed preparation outcomes. D1.9.5 performs
+no research, creates no pool, and selects no case.
+
+The inventory and result top-level and nested blocks are closed for exact keys,
+types, nullability, enums, cardinality, ordering, fixed values, and forbidden
+additional keys. This includes repository/protocol/historical/official-source
+authority, qualified/disqualified private pools, selected cases, attempt and
+inventory authority, sample design, projected cases with the unchanged runtime
+safe-error allowlist, aggregate ratios, call ledger, credentials, privacy,
+repository writes, cleanup, terminal authority, non-claims, and next action.
+Canonical pool serialization and `candidate_pool_sha256` are exact; private case,
+source, and disqualification data remain repository-external and absent from the
+safe result.
+
+The zero-call guard retains identity
+`igdb_released_status_pre_live_result_contract_guard_v2` and must run before a
+credential configured/nonblank check, attempt-ID creation, token acquisition, or
+provider call. Its closed result block must accept in-memory, non-retained Pass,
+Valid Fail, Hold, and Invalid fixtures, prove exact schemas and precedence, exact
+terminal/trigger/next-action mapping, zero calls, and no v1 reuse or v2 overwrite.
+Guard failure before attempt creation yields **Preparation blocked — no v2
+attempt created**, with no credential check, call, result, or sidecar. The guard
+is specified only; no harness is implemented or run.
+
+Terminal triggers are closed machine-readable identities with exact precedence
+Invalid → Hold → Valid Fail → Pass and no Mixed result. Per-terminal result and
+next-action strings are exact. A pre-attempt blocker creates no result; a
+contract-valid post-attempt terminal may publish only one result and mandatory
+sidecar after independent recomputation; serialization failure is Invalid,
+publishes no malformed bytes as authority, deletes provisional bytes, and
+forbids manual repair, provider rerun, or replacement attempt.
+
+D1.9.3's protocol blob/bytes/SHA-256 above become historical prior authority when
+the corrected protocol is committed and pushed. The corrected implementation
+commit's exact blob, bytes, and SHA-256 become current only after they exist and
+are read back from pushed `main`; D1.9.6 must reverify them. D1.9.5 creates no
+inventory, case, credential check, attempt, live call, result, sidecar, harness,
+or execution prompt and changes no runtime, test, dependency, configuration,
+provider, evidence, privacy, D1 metric, or fixed v0.8 authority.
+
+> Conduct a separately approved Phase 6D-D1.9.6 Fresh-Attempt v2 Execution Readiness Re-review against the new pushed-main protocol authority.
 
 #### Phase 6D-D1.9.1 material delivery and first-push status
 
@@ -4550,13 +4613,17 @@ status plus a conservative released-only fallback, and D1.7 implements that
 bounded runtime contract with a frozen service-owned UTC instant and no status-
 derived ordering signal. D1.8 remains only the released-status synthetic-contract
 Pass. The D1.9 v1 attempt remains **Invalid — protocol or evidence integrity
-breach** and supplies no accepted provider-quality conclusion. D1.9.3 formalizes
-only the separate active v2 protocol and authorizes no inventory, credential
-check, attempt, live call, or execution prompt. D1 remains Valid Fail, C1 remains
+breach** and supplies no accepted provider-quality conclusion. D1.9.3 formalized
+the separate active v2 authority; D1.9.4 later selected **Outcome 2 — Protocol
+correction required**. D1.9.5 closes only deterministic-selection and pre-live
+contract gaps as **Outcome 1 — Deterministic selection and pre-live v2 contract
+gaps closed; execution remains unapproved**. Execution readiness is unassessed,
+and no inventory, candidate pool, credential check, attempt, live call, result,
+harness, or execution prompt exists. D1 remains Valid Fail, C1 remains
 experimental or optional, and search coverage, provider completeness, real
 quality, remediation, and every adjacent track remain separately gated.
 
-> **Phase 6D-D1.9.4 — Fresh-Attempt v2 Execution Readiness Review is eligible for separate approval. No inventory creation, credential check, live call, attempt creation, or execution-prompt preparation is authorized by D1.9.3.**
+> Conduct a separately approved Phase 6D-D1.9.6 Fresh-Attempt v2 Execution Readiness Re-review against the new pushed-main protocol authority.
 
 ### Phase 5D-D1.3 — Decision Continuity Rejected-Save Atomicity and Optional-Context Read-Back Hardening pushed status
 

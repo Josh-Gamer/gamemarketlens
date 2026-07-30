@@ -120,12 +120,16 @@ language:
   **Invalid — protocol or evidence integrity breach** because its frozen result
   omitted the required protocol identity and protocol SHA-256 authority. Its
   observations remain invalid-attempt-only and supply no accepted real-provider
-  released-status or provider-quality conclusion. D1.9.3 formalizes the separate
-  active v2 protocol, including seven-artifact authority, exclusion of all 64
-  historical intended IDs, an exact protocol-authority block, mandatory v2
-  sidecars, and a zero-call pre-live result-contract guard. Exactly one fresh v2
-  attempt is only separately eligible; D1.9.3 authorizes no inventory, credential
-  check, attempt, live call, or execution prompt. Exact IGDB ID, known Steam AppID,
+  released-status or provider-quality conclusion. D1.9.3 formalized the separate
+  active v2 namespace, seven-artifact authority, exclusion of all 64 historical
+  intended IDs, exact protocol authority, mandatory v2 sidecars, and the zero-call
+  guard requirement. The later D1.9.4 read-only review selected **Outcome 2 —
+  Protocol correction required**. D1.9.5 closes only its deterministic-selection,
+  closed inventory/result schema, four-fixture guard, terminal-trigger, exact next-
+  action, and serialization gaps. Execution readiness remains unassessed. Only a
+  new read-only D1.9.6 re-review is eligible; D1.9.5 authorizes no inventory,
+  candidate pool, credential check, attempt, live call, result, harness, or
+  execution prompt. Exact IGDB ID, known Steam AppID,
   explicit manual selection, and Manual Intake remain user-controlled fallbacks
   and analyst override paths. C1 remains experimental or optional and is not
   restored as primary. Search coverage, provider completeness, real quality, any

@@ -482,11 +482,14 @@ with an independent 16-case status denominator. That attempt remains **Invalid â
 protocol or evidence integrity breach** and supplies no accepted provider-quality
 conclusion.
 
-Phase 6D-D1.9.3 separately formalizes an [active status-specific fresh-attempt v2
-protocol](igdb_released_status_fresh_attempt_v2_protocol.md). It does not reopen
-taxonomy, reinterpret or change the D1.5.1 taxonomy-contract Pass, recalculate
-D1, or change D1.4's entity projection or remaining rank dimensions. One v2
-status attempt is only separately eligible and remains execution-approval-gated.
+Phase 6D-D1.9.3 separately formalized an [active status-specific fresh-attempt v2
+protocol](igdb_released_status_fresh_attempt_v2_protocol.md). After D1.9.4 selected
+**Outcome 2 â€” Protocol correction required**, D1.9.5 closes only deterministic-
+selection and pre-live contract gaps. It does not reopen taxonomy, reinterpret or
+change the D1.5.1 taxonomy-contract Pass, recalculate D1, or change D1.4's entity
+projection or remaining rank dimensions. Execution readiness remains unassessed;
+only a new read-only D1.9.6 re-review is eligible, and any v2 attempt remains
+separately execution-approval-gated.
 
 ### Current unchanged boundaries
 

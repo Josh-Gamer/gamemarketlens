@@ -1,25 +1,30 @@
-# Phase 6D-D1.9.3 — Fresh-Attempt v2 Protocol and Artifact-Authority Formalization
+# Phase 6D-D1.9.5 — Fresh-Attempt v2 Deterministic Selection and Pre-Live Contract Closure
 
 ## 1. Outcome, confidence, and scope
 
 Phase outcome:
 
-> **Outcome 1 — Fresh-attempt v2 protocol formalized; execution remains unapproved**
+> **Outcome 1 — Deterministic selection and pre-live v2 contract gaps closed; execution remains unapproved**
 
 ```text
 Protocol-integrity confidence:
 high
 
-Evaluation-design confidence:
-moderate-high
+Deterministic-selection contract confidence:
+high
 
-Real-provider completeness confidence:
+Execution readiness:
+not assessed
+
+Real-provider completeness:
 not established
 ```
 
-This document is the sole active contract for any future Phase 6D-D1.9 fresh-attempt v2 consideration. It is documentation and artifact authority only. It creates no inventory, case selection, credential check, attempt, result, sidecar, execution prompt, live provider call, runtime change, test change, configuration change, remediation, or D1 rerun.
+This document is the sole active contract for any future Phase 6D-D1.9 fresh-attempt v2 consideration. It is documentation and artifact authority only. It creates no inventory, candidate pool, case selection, credential check, attempt, result, sidecar, execution prompt, pre-live harness, live provider call, runtime change, test change, configuration change, remediation, or D1 rerun.
 
-A separately approved read-only Phase 6D-D1.9.2 review selected **Outcome 3 — Protocol correction required** at high confidence. That external decision input found one fresh attempt eligible in principle but the historical v1 namespace occupied, the active protocol incomplete, the exact v2 identities undefined, the historical exclusion set incomplete at 48 rather than 64 IDs, and a zero-call pre-live result-contract guard required. D1.9.3 closes only those protocol-authority blockers.
+A separately approved read-only Phase 6D-D1.9.2 review selected **Outcome 3 — Protocol correction required** at high confidence. Phase 6D-D1.9.3 then formalized the separate active v2 namespace, seven distinct identities, seven-artifact and 64-ID historical authority, mandatory new-v2 sidecars, exact protocol authority, and the zero-call guard requirement. It did not approve execution.
+
+The later read-only Phase 6D-D1.9.4 review selected its sole conclusion, **Outcome 2 — Protocol correction required**. It found GitHub authority, protocol blob authority, seven-artifact authority, 64-ID exclusion authority, artifact namespace, seven distinct protocol identities, status-specific ground-truth criteria, historical-sidecar exception, mandatory new-v2 sidecars, attempt lifecycle, credential governance, official-source authority, execution environment in principle, and product-learning value satisfied. It found two material blockers: selection independence remained underspecified, and the pre-live guard and exact result contract remained underspecified. Specifically, no deterministic pool-to-slot algorithm, pool minimum, ordering, tie-breaker, or insufficient-pool behavior was frozen; inventory cases used an open “contains at least” contract; nested inventory/result keys, types, nullability, and additional-key policy were not closed; four terminal-path fixtures and exhaustive machine-readable terminal identities were absent; and per-terminal exact next actions were incomplete. Phase 6D-D1.9.5 closes only those blockers. It does not assess execution readiness or approve inventory, candidate research, credentials, provider access, an attempt, a result, or execution-prompt preparation.
 
 ## 2. Historical authority and active-protocol separation
 
@@ -154,7 +159,7 @@ gmi_phase6d_d1_9_ground_truth_inventory_v1.json
 gmi_phase6d_d1_9_released_status_real_provider_checkpoint_result_v1.json
 ```
 
-A future v2 execution must not overwrite, append to, rename, or derive sidecar authority from v1; reuse the v1 inventory, case set, attempt ID, terminal classification, or call ledger; or continue any v1 artifact or process. D1.9.3 creates none of the v2 files.
+A future v2 execution must not overwrite, append to, rename, or derive sidecar authority from v1; reuse the v1 inventory, case set, attempt ID, terminal classification, or call ledger; or continue any v1 artifact or process. D1.9.5 creates none of the v2 files.
 
 ## 8. One-final-attempt governance
 
@@ -166,64 +171,114 @@ continuation_of_prior_hold: false
 continuation_of_invalid_v1: false
 ```
 
-Its attempt ID begins with:
+The attempt ID must match exactly:
 
 ```text
-phase6d-d1-9-v2-
+^phase6d-d1-9-v2-[0-9]{8}T[0-9]{9}Z$
 ```
 
-and appends a UTC timestamp generated only after every pre-live gate passes. No case, artifact, ledger, selection, result, process, or terminal classification continues from v1. No provider call occurs before attempt creation. There is no automatic restart, third attempt, or rerun after Pass, Valid Fail, Hold, or Invalid. Any later attempt requires new explicit user approval and a new read-only authority review.
+The UTC timestamp is generated immediately after the guard and every preceding pre-attempt authority gate pass, before the configured/nonblank credential check. No case, artifact, ledger, selection, result, process, or terminal classification continues from v1. No provider call occurs before attempt creation. There is no automatic restart, replacement attempt, third attempt, or rerun after Pass, Valid Fail, Hold, or Invalid. Any later attempt requires new explicit user approval and a new read-only authority review.
 
-No case may be replaced after inventory freeze. Denominator repair, silent resampling, result-influenced selection, and execution designed to obtain a preferred threshold outcome are forbidden. D1.9.3 approves only this governance contract, not an attempt.
+No case may be replaced after inventory freeze. Denominator repair, silent resampling, result-influenced selection, and execution designed to obtain a preferred threshold outcome are forbidden. D1.9.5 approves only this corrected governance contract, not an attempt.
 
-## 9. Sample design and historical exclusion
+## 9. Fixed sample, pool order, and slot namespace
 
-The fixed sample remains:
+The fixed sample remains 16 cases: 12 expected released and four controls. Pool order, required slots, minimum qualified pool size, case IDs, and global slot ordinals are exactly:
+
+| Pool order | `pool_key` | Expected status | Required slots | Minimum qualified | Case IDs | Global ordinals |
+| ---: | --- | --- | ---: | ---: | --- | --- |
+| 1 | `established_standard_full_release` | `released` | 2 | 3 | `V2-R01`, `V2-R02` | 1, 2 |
+| 2 | `established_multiplatform_full_release` | `released` | 2 | 3 | `V2-R03`, `V2-R04` | 3, 4 |
+| 3 | `recent_full_release_within_18_months` | `released` | 2 | 3 | `V2-R05`, `V2-R06` | 5, 6 |
+| 4 | `early_access_to_1_0_transition` | `released` | 2 | 3 | `V2-R07`, `V2-R08` | 7, 8 |
+| 5 | `staggered_or_regional_full_release` | `released` | 2 | 3 | `V2-R09`, `V2-R10` | 9, 10 |
+| 6 | `edition_remaster_or_rerelease` | `released` | 2 | 3 | `V2-R11`, `V2-R12` | 11, 12 |
+| 7 | `early_access_control` | `Early Access` | 1 | 2 | `V2-C01` | 13 |
+| 8 | `beta_control` | `beta` | 1 | 2 | `V2-C02` | 14 |
+| 9 | `cancelled_control` | `cancelled` | 1 | 2 | `V2-C03` | 15 |
+| 10 | `delisted_control` | `delisted` | 1 | 2 | `V2-C04` | 16 |
+
+The case namespace is v2-only. No v1 case identity is permitted. If any released-family pool has fewer than three qualified candidates or any control pool has fewer than two, the only outcome is:
+
+> **Preparation blocked — no v2 inventory frozen and no attempt created**
+
+The minimum may not be reduced; another pool may not lend a candidate; families may not be merged; controls may not be substituted; and no execution prompt may define an exception.
+
+All 16 selected cases must have globally distinct exact IGDB IDs, exact normalized titles, and canonical product-family keys; have zero overlap with all 64 historical intended IDs; and have no historical title or product-family overlap. Only safe counts, hashes, audit completion, and zero-overlap booleans may enter repository or safe result reporting. Candidate titles, IDs, mappings, sources, rationales, disqualified records, and pools remain private and repository-external.
+
+## 10. Deterministic provider-blind selection authority
+
+The sole selection identity is:
 
 ```text
-Total cases: 16
-Expected released: 12
-Controls: 4
+igdb_released_status_provider_blind_sha256_pool_selection_v2
 ```
 
-The released sample is exactly two cases from each family:
+No future prompt or operator may define another method or use manual preference.
+
+### 10.1 Qualification completion before hashing
+
+Research and qualification use zero Twitch/IGDB API calls. Before any selection digest is calculated, all ten pools must have completed research and every discovered lead must be adjudicated. Reaching the minimum is not a reason to stop research. Expected IGDB outcome, v1 observation, likely-pass intuition, search rank, or source-strength scoring may not remove a qualified candidate. Prior provider outcomes may be used only to exclude historical cases.
+
+Qualification requires provider-response-independent exact identity, public numeric IGDB-ID binding, exact-product first-party status evidence, freeze-date currentness, 64-ID exclusion, same-title exclusion, same-product-family exclusion, and the status-specific ground-truth rules in Section 11. Every qualified candidate enters the private inventory pool authority. Every disqualified lead enters the private closed disqualification record or an exact safe count/reason authority; none may disappear silently. Qualified and disqualified pools exist only in the private repository-external inventory, never in repository docs or the safe result.
+
+### 10.2 Exact seed and candidate digest
+
+Construct the UTF-8 selection seed with exact LF characters and no other bytes:
 
 ```text
-established_standard_full_release
-established_multiplatform_full_release
-recent_full_release_within_18_months
-early_access_to_1_0_transition
-staggered_or_regional_full_release
-edition_remaster_or_rerelease
+selection_seed_material =
+    protocol_authority.sha256
+    + "\n"
+    + repository_authority.main_sha
+    + "\n"
+    + "igdb_released_status_provider_blind_sha256_pool_selection_v2"
+    + "\n"
 ```
 
-The four controls are exactly:
+For each qualified candidate construct:
 
 ```text
-Early Access
-beta
-cancelled
-delisted
+candidate_digest_material =
+    selection_seed_material
+    + pool_key
+    + "\n"
+    + decimal_exact_igdb_id_without_leading_zero
+    + "\n"
 ```
 
-All 16 cases must use distinct exact IGDB IDs, exact products, and product/title families; have zero overlap with all 64 historical intended IDs; use provider-response-independent ground truth, first-party status authority, and independently auditable public numeric-ID binding; and be selected and frozen before credential checking or live calls. A changed ID does not permit reuse of a historical title or product family. Prior provider outcomes may not influence replacement choice. Family, control, denominator, and threshold changes are forbidden.
+`selection_digest` is `lowercase_hex_sha256(UTF-8(candidate_digest_material))`. Title, normalized title, provider result, candidate order, discovery order, search rank, source-strength score, and manual preference are forbidden digest inputs. `selection_seed_material_sha256` is the 64-lowercase-hex SHA-256 of the exact UTF-8 `selection_seed_material` and is retained in `selection_contract`.
 
-Only safe counts, hashes, audit completion, and the zero-overlap boolean may enter repository or safe result reporting. IDs, titles, mappings, and rejected candidate pools remain private.
+### 10.3 Pool ordering and tie-break
 
-## 10. Selection-independence contract
+Within each pool, qualified candidates are ordered by `selection_digest` ascending in lowercase ASCII hexadecimal order, then by `exact_igdb_id` ascending as an integer. No other tie-breaker is permitted. A duplicate exact ID or SHA-256 collision that prevents unique ordering produces only:
 
-Case research and selection must use zero Twitch/IGDB API calls. Prior D1.9 v1 provider outcomes may be used only to exclude its 16 cases, never to favor or avoid another case because it is expected to pass or fail. Every family and control must be researched before final slot selection, and selection may not stop merely when a preferred likely-passing set has been found.
+> **Preparation blocked — deterministic selection authority failed**
 
-The inventory records the provider-response-blind, independently auditable selection method before freeze and retains safe selection metadata including:
+### 10.4 Global selection
 
-- selection method identity;
-- candidate qualification completion boolean;
-- family/control pool count;
-- selected-slot ordinal;
-- independence review boolean; and
-- historical-overlap audit result.
+Process pools strictly in the Section 9 order. Within each pool, walk the ordered qualified candidates and select the first candidate that does not reuse an exact IGDB ID, exact normalized title, or canonical product-family key selected earlier and does not overlap a historical exact ID, normalized title, or product family. Continue until the pool fills its exact slot count. Map selected candidates to that pool’s case IDs and global slot ordinals in order of selection.
 
-Rejected candidate titles, IDs, URLs, and pools remain private. If selection cannot be independently audited without hidden judgment or prior provider outcomes, inventory creation is blocked. All selected cases remain fixed after freeze. D1.9.3 selects no case.
+A candidate skipped by a global uniqueness constraint remains qualified, unselected, and auditable. If uniqueness skips leave any pool unable to fill its slots, the only outcome is:
+
+> **Preparation blocked — deterministic sample cannot be completed**
+
+The selection method, uniqueness rules, or minimums may not change, and no likely-passing replacement research may begin to repair the outcome.
+
+### 10.5 Text and family normalization
+
+Exact normalized-title comparison is:
+
+```text
+Unicode NFKC
+→ trim leading and trailing Unicode whitespace
+→ collapse each run of Unicode whitespace to one ASCII space
+→ Unicode casefold
+```
+
+`product_family_key` is a canonical private key frozen during qualification and independently reviewed before digest computation. Apply the same normalization pipeline to that key. It exists only for semantic family exclusion; it is not provider taxonomy, scoring, ranking, or public output. The source `product_family` label and normalized `product_family_key` both remain private.
+
+D1.9.5 creates no candidate pool, performs no research, and selects no case.
 
 ## 11. Status-specific ground-truth rules
 
@@ -245,7 +300,7 @@ Contradictory, stale, inaccessible, non-first-party-only, or product-mismatched 
 
 No control may be weakened or substituted after the first live call.
 
-## 12. v2 inventory contract
+## 12. Closed v2 inventory contract
 
 Future inventory filename:
 
@@ -253,51 +308,217 @@ Future inventory filename:
 gmi_phase6d_d1_9_ground_truth_inventory_v2.json
 ```
 
-Its exact top-level keys are:
+Every object defined in Sections 12–23 is closed. Keys are required, ordered exactly as listed, and use strict JSON types without coercion. Unknown keys, missing required keys, implicit defaults, duplicate object keys, `NaN`, positive or negative `Infinity`, and a JSON number outside its stated integer range are forbidden. `null` is forbidden unless a field explicitly permits it. Strings are UTF-8 and must contain neither an unpaired surrogate nor any C0/C1 control character. Arrays preserve their protocol-defined order. Every block has `additional keys: forbidden`.
+
+### 12.1 Inventory top level
+
+The exact top-level keys and types are:
+
+| Key | JSON type | Contract |
+| --- | --- | --- |
+| `artifact_kind` | string | fixed `ground_truth_inventory` |
+| `artifact_schema` | string | fixed `igdb_released_status_real_provider_checkpoint_inventory_v2` |
+| `artifact_version` | integer | fixed `2` |
+| `canonical_filename` | string | fixed `gmi_phase6d_d1_9_ground_truth_inventory_v2.json` |
+| `contract_identity` | string | fixed `igdb_released_status_real_provider_checkpoint_v2` |
+| `inventory_id` | string | matches `^gmi-phase-6d-d1-9-ground-truth-v2-[0-9]{8}T[0-9]{9}Z$` |
+| `phase` | string | fixed `Phase 6D-D1.9` |
+| `freeze_date` | string | calendar date `YYYY-MM-DD` |
+| `frozen_at_utc` | string | UTC `YYYY-MM-DDTHH:MM:SS.sssZ` |
+| `repository_authority` | object | exact Section 14 block |
+| `protocol_authority` | object | exact Section 13 block |
+| `historical_overlap_preflight` | object | exact Section 15 block |
+| `official_source_review` | object | exact Section 12.2 block |
+| `selection_contract` | object | exact Section 12.3 block |
+| `cases` | array | exactly 16 exact Section 12.8 objects in case-ID order |
+
+### 12.2 `official_source_review`
+
+Exact keys are:
 
 ```text
-artifact_kind
-artifact_schema
-artifact_version
-canonical_filename
-contract_identity
-inventory_id
-phase
-freeze_date
-frozen_at_utc
-repository_authority
-protocol_authority
-historical_overlap_preflight
-official_source_review
-selection_contract
-cases
+reviewed_at_utc
+reviewed_by
+official_source_urls
+material_contradiction_found
+credential_check_performed
+provider_or_oauth_calls
 ```
 
-Required fixed values are:
+`reviewed_at_utc` is a non-null UTC millisecond timestamp. `reviewed_by` is the fixed string `single_operator`. `official_source_urls` is an array of exactly the six HTTPS URLs listed in Section 3, in that order, with the IGDB documentation URL first and the five Twitch URLs following. `material_contradiction_found` is `false`; `credential_check_performed` is `false`; and `provider_or_oauth_calls` is integer `0`. Additional keys are forbidden.
+
+### 12.3 `selection_contract`
+
+Exact required keys are:
 
 ```text
-artifact_kind: ground_truth_inventory
-artifact_schema: igdb_released_status_real_provider_checkpoint_inventory_v2
-artifact_version: 2
-canonical_filename: gmi_phase6d_d1_9_ground_truth_inventory_v2.json
-contract_identity: igdb_released_status_real_provider_checkpoint_v2
-phase: Phase 6D-D1.9
+selection_method_identity
+selection_seed_material_sha256
+pool_order
+released_pool_minimum_qualified_count
+control_pool_minimum_qualified_count
+candidate_qualification_complete
+provider_calls_during_selection
+prior_provider_outcomes_used_only_for_exclusion
+no_threshold_seeking
+independence_review_passed
+historical_overlap_audit_passed
+historical_title_family_exclusion_passed
+global_distinct_exact_id_passed
+global_distinct_title_passed
+global_distinct_product_family_passed
+selected_case_count
+qualified_candidate_pools
 ```
 
-The inventory ID prefix is:
+Types and fixed values are:
 
 ```text
-gmi-phase-6d-d1-9-ground-truth-v2-
+selection_method_identity: string, igdb_released_status_provider_blind_sha256_pool_selection_v2
+selection_seed_material_sha256: string, 64 lowercase hexadecimal characters
+pool_order: array of exactly the ten Section 9 pool_key strings in fixed order
+released_pool_minimum_qualified_count: integer, 3
+control_pool_minimum_qualified_count: integer, 2
+candidate_qualification_complete: boolean, true
+provider_calls_during_selection: integer, 0
+prior_provider_outcomes_used_only_for_exclusion: boolean, true
+no_threshold_seeking: boolean, true
+independence_review_passed: boolean, true
+historical_overlap_audit_passed: boolean, true
+historical_title_family_exclusion_passed: boolean, true
+global_distinct_exact_id_passed: boolean, true
+global_distinct_title_passed: boolean, true
+global_distinct_product_family_passed: boolean, true
+selected_case_count: integer, 16
+qualified_candidate_pools: array of exactly ten Section 12.4 objects in pool_order
 ```
 
-Every case contains at least:
+Additional keys are forbidden.
+
+### 12.4 `qualified_candidate_pools[]`
+
+Each pool object has exactly:
+
+```text
+pool_key
+expected_product_status
+required_slot_count
+minimum_qualified_candidate_count
+qualification_complete
+qualified_candidate_count
+disqualified_candidate_count
+candidate_pool_sha256
+qualified_candidates
+disqualified_candidates
+```
+
+`pool_key`, `expected_product_status`, `required_slot_count`, and `minimum_qualified_candidate_count` use the exact Section 9 row. `qualification_complete` is boolean `true`. `qualified_candidate_count` is a non-negative integer equal to `qualified_candidates.length` and is at least three for released-family pools or two for control pools. `disqualified_candidate_count` is a non-negative integer equal to `disqualified_candidates.length`. `candidate_pool_sha256` is exactly 64 lowercase hexadecimal characters. `qualified_candidates` is a finite array of all qualified Section 12.5 objects, ordered by Section 10.3. `disqualified_candidates` is a finite array of all disqualified Section 12.6 records, ordered by `candidate_reference` ascending in Unicode scalar order. The first six pool objects have exactly two selected candidates; the last four have exactly one. Additional keys are forbidden.
+
+### 12.5 `qualified_candidates[]`
+
+Each qualified candidate has exactly:
+
+```text
+exact_igdb_id
+exact_title
+normalized_title
+product_family
+product_family_key
+identity_source_kind
+identity_source_url
+status_ground_truth_source_kind
+status_ground_truth_source_url
+supporting_status_source_urls
+ground_truth_review_date
+bounded_rationale
+historical_exact_id_overlap
+historical_title_or_product_family_overlap
+selection_digest
+selected
+selected_case_id
+selected_slot_ordinal
+```
+
+Types and constraints are:
+
+- `exact_igdb_id`: non-null positive JSON integer; its digest representation is base-10 digits without a leading zero.
+- `exact_title`, `product_family`: non-empty private strings of 1–240 Unicode scalars.
+- `normalized_title`, `product_family_key`: non-empty private strings of 1–240 Unicode scalars equal to the Section 10.5 normalization output.
+- `identity_source_kind`: fixed enum `public_numeric_igdb_id_binding`.
+- `identity_source_url`, `status_ground_truth_source_url`: non-empty absolute HTTPS URLs.
+- `status_ground_truth_source_kind`: one of `first_party_product_page`, `first_party_release_announcement`, `first_party_status_announcement`, `first_party_store_notice`, or `first_party_support_notice`.
+- `supporting_status_source_urls`: array of zero through 12 unique absolute HTTPS URLs in reviewer-frozen order; present even when empty.
+- `ground_truth_review_date`: calendar-date string `YYYY-MM-DD`, equal to the inventory `freeze_date`.
+- `bounded_rationale`: private non-empty string of 1–1,000 Unicode scalars, with no credential, token, provider response, or arbitrary provider prose.
+- `historical_exact_id_overlap`, `historical_title_or_product_family_overlap`: boolean `false`.
+- `selection_digest`: 64 lowercase hexadecimal characters computed by Section 10.2.
+- `selected`: boolean.
+- `selected_case_id`: for selected candidates, the exact mapped Section 9 case ID; otherwise `null`.
+- `selected_slot_ordinal`: for selected candidates, the mapped integer 1–16; otherwise `null`.
+
+A selected candidate’s case ID and ordinal are unique. An unselected candidate has both nullable fields `null`; partial nullability is forbidden. Additional keys are forbidden.
+
+### 12.6 `disqualified_candidates[]`
+
+Each private disqualification record has exactly:
+
+```text
+candidate_reference
+disqualification_reasons
+```
+
+`candidate_reference` is a non-empty stable private string of 1–128 Unicode scalars. `disqualification_reasons` is a non-empty ordered unique array drawn only from this precedence order:
+
+```text
+identity_binding_unproven
+first_party_status_evidence_missing
+status_evidence_stale
+status_evidence_contradictory
+product_scope_mismatch
+freeze_date_currentness_failed
+historical_exact_id_overlap
+historical_title_overlap
+historical_product_family_overlap
+same_pool_duplicate_exact_id
+same_pool_duplicate_normalized_title
+same_pool_duplicate_product_family
+status_specific_ground_truth_failed
+source_inaccessible
+qualification_contract_failure
+```
+
+Reasons appear in the order above. Additional keys are forbidden. No disqualified record enters repository docs or the safe result.
+
+### 12.7 `candidate_pool_sha256`
+
+The hashed payload is a closed JSON object with keys in exactly this order:
+
+```text
+pool_key
+expected_product_status
+required_slot_count
+minimum_qualified_candidate_count
+qualification_complete
+qualified_candidate_count
+disqualified_candidate_count
+qualified_candidates
+disqualified_candidates
+```
+
+It includes pool identity, qualification counts, every qualified-candidate audit field, and every disqualification record. It excludes `candidate_pool_sha256` itself, credentials, provider results, and all future attempt data. Canonical serialization is UTF-8; object keys in protocol order; array order preserved; no insignificant whitespace; `ensure_ascii = false`; no BOM; and no final LF inside the hashed payload. `candidate_pool_sha256` is the lowercase hexadecimal SHA-256 of those exact bytes.
+
+### 12.8 `cases[]`
+
+Each selected case is a closed object with exactly:
 
 ```text
 case_id
 frozen_family
 exact_igdb_id
 exact_title
+normalized_title
 product_family
+product_family_key
 expected_known
 expected_product_status
 identity_source_kind
@@ -308,48 +529,44 @@ supporting_status_source_urls
 ground_truth_review_date
 bounded_rationale
 selection_method_identity
+selection_digest
 selection_slot_ordinal
 prior_live_checkpoint_overlap
 ```
 
-`supporting_status_source_urls` may be an empty list but must remain present. `prior_live_checkpoint_overlap` is `false` for all 16 cases. The inventory is private and repository-external and may contain selected titles, IDs, URLs, and rationales; those values must not enter repository docs or the safe result.
+The array order is exactly `V2-R01` through `V2-R12`, then `V2-C01` through `V2-C04`. `case_id`, `frozen_family`, expected status, and ordinal match Section 9. Identity, title, family, source, review-date, rationale, and digest fields equal the selected Section 12.5 candidate. `expected_known` is boolean `true`. `selection_method_identity` is the Section 10 identity. `prior_live_checkpoint_overlap` is boolean `false`. No field is nullable and additional keys are forbidden.
 
-## 13. Exact protocol-authority block
+The inventory is private and repository-external. Selected titles, IDs, URLs, rationales, candidate pools, and disqualification records must not enter repository docs or the safe result. D1.9.5 creates none of these records.
 
-Both inventory and result contain exactly:
+## 13. Exact `protocol_authority` block
 
-```text
-protocol_authority:
-  canonical_path
-  git_blob_sha
-  byte_count
-  sha256
-  contract_identity
-```
-
-`canonical_path` is:
+Inventory and result each contain the same closed object with exactly:
 
 ```text
-docs/igdb_released_status_fresh_attempt_v2_protocol.md
+canonical_path
+git_blob_sha
+byte_count
+sha256
+contract_identity
 ```
 
-`contract_identity` is:
+Types and required values are:
 
 ```text
-igdb_released_status_real_provider_fresh_attempt_protocol_v2
+canonical_path: string, docs/igdb_released_status_fresh_attempt_v2_protocol.md
+git_blob_sha: string, exactly 40 lowercase hexadecimal characters
+byte_count: positive integer
+sha256: string, exactly 64 lowercase hexadecimal characters
+contract_identity: string, igdb_released_status_real_provider_fresh_attempt_protocol_v2
 ```
 
-A future execution must use the exact approved pushed-main version after D1.9.3 delivery and compact correction, read the raw protocol bytes from Git, verify GitHub blob and local raw Git object equality, calculate exact byte count and SHA-256 over the exact raw bytes, freeze the block before credential checking, and copy the identical immutable block into inventory and result. Any later protocol-file or authority change is rejected. A 40-hex Git blob must never substitute for the 64-hex SHA-256 field.
+Additional keys and nulls are forbidden. A future execution must use the exact corrected protocol version on pushed `main`, read raw protocol bytes from Git, verify GitHub blob and local raw Git object equality, calculate the byte count and SHA-256 over those exact bytes, freeze the block before credential checking, and copy the identical immutable block into inventory and result. A 40-hex Git blob must never substitute for the 64-hex SHA-256 field.
 
-A missing or mismatched block is:
+The D1.9.3 protocol Git blob, byte count, and SHA-256 are historical prior authority after this correction. The corrected implementation commit’s blob, exact bytes, and SHA-256 become current only after they exist and are pushed; pushed status authority records them without adding self-referential values to this protocol. D1.9.6 must reverify the corrected blob. A missing or mismatched block before attempt creation is a preparation blocker; after attempt creation it is `protocol_authority_mismatch` and Invalid.
 
-> **Invalid — protocol or evidence integrity breach**
+## 14. Exact `repository_authority` block
 
-The material-commit Git blob, exact byte count, and SHA-256 are recorded only in pushed status authority after the material commit exists. This protocol does not contain self-referential hashes.
-
-## 14. Repository authority block
-
-The future inventory and result bind exact then-current authority with:
+Inventory and result each contain the same closed object with exactly:
 
 ```text
 main_sha
@@ -361,97 +578,131 @@ fixed_release_tag_object
 fixed_release_peeled_commit
 ```
 
-The future attempt uses the final D1.9.3 pushed `main`, or a later exact pushed `main` explicitly accepted by a fresh execution-readiness review. A moved or unreviewed baseline blocks attempt creation. Runtime, test, or configuration changes after protocol approval require a new review and may not be silently accepted.
-
-## 15. Historical-overlap block
-
-The future inventory contains exactly this block shape:
+`main_sha`, `main_parent`, and `main_tree` are non-null 40-lowercase-hex Git object IDs; `main_title` is the exact non-empty sole-line commit subject; and the fixed Release values are exactly:
 
 ```text
-historical_overlap_preflight:
-  contract_identity
-  authority_complete
-  historical_artifacts_expected
-  historical_artifacts_verified
-  historical_intended_id_count
-  historical_intended_id_duplicate_count
-  prior_invalid_d1_9_case_count
-  prospective_overlap_count
-  zero_overlap
+fixed_release_tag: v0.8-evidence-to-decision
+fixed_release_tag_object: a31416ecc23af36a00400ca8157bc08d4630fc52
+fixed_release_peeled_commit: e9479b22df34756aa5e90702290fbe61b3efd5bb
 ```
 
-Required values are:
+Additional keys and nulls are forbidden. The block binds the exact pushed `main` accepted by a fresh Phase 6D-D1.9.6 read-only execution-readiness re-review. A moved or unreviewed baseline blocks attempt creation. Any runtime, test, configuration, dependency, or repository authority change after that review requires another read-only authority review and may not be silently accepted.
+
+## 15. Exact historical-overlap blocks
+
+Inventory key `historical_overlap_preflight` and result key `historical_authority` use the same closed schema and exactly these keys:
 
 ```text
-contract_identity: igdb_released_status_historical_overlap_authority_v2
-authority_complete: true
-historical_artifacts_expected: 7
-historical_artifacts_verified: 7
-historical_intended_id_count: 64
-historical_intended_id_duplicate_count: 0
-prior_invalid_d1_9_case_count: 16
-prospective_overlap_count: 0
-zero_overlap: true
+contract_identity
+authority_complete
+historical_artifacts_expected
+historical_artifacts_verified
+historical_intended_id_count
+historical_intended_id_duplicate_count
+prior_invalid_d1_9_case_count
+prospective_overlap_count
+zero_overlap
 ```
 
-If any value cannot be proved before freeze:
+Required strict types and values are:
+
+```text
+contract_identity: string, igdb_released_status_historical_overlap_authority_v2
+authority_complete: boolean, true
+historical_artifacts_expected: integer, 7
+historical_artifacts_verified: integer, 7
+historical_intended_id_count: integer, 64
+historical_intended_id_duplicate_count: integer, 0
+prior_invalid_d1_9_case_count: integer, 16
+prospective_overlap_count: integer, 0
+zero_overlap: boolean, true
+```
+
+Additional keys and nulls are forbidden. If any value cannot be proved before freeze, the only outcome is:
 
 > **Preparation blocked — no v2 attempt created**
 
-## 16. Zero-call pre-live result-contract guard
+## 16. Closed zero-call pre-live result-contract guard
 
-Before credential configured/nonblank checks, token acquisition, any Twitch/IGDB call, attempt ID creation, or the first operation, an in-memory guard with contract identity `igdb_released_status_pre_live_result_contract_guard_v2` must validate:
+The guard identity remains `igdb_released_status_pre_live_result_contract_guard_v2`. It runs before credential configured/nonblank checking, attempt-ID creation, token acquisition, or any Twitch/IGDB/provider call. It requires no repository modification, production-test change, runtime patch, live provider call, credential, `.env` access, or retained artifact. A future separately approved execution may implement it in a repository-external temporary harness; D1.9.5 does not implement or run that harness.
 
-1. exact inventory top-level keys;
-2. exact result top-level keys;
-3. exact protocol-authority block;
-4. inventory authority;
-5. repository authority;
-6. historical-overlap block;
-7. attempt identity shape;
-8. fixed denominator and family contract;
-9. fixed call budget;
-10. terminal precedence;
-11. privacy allowlist;
-12. canonical filenames;
-13. schema, version, and contract identities;
-14. sidecar format;
-15. no v1 artifact reuse;
-16. no existing v2 file overwrite;
-17. exact next-action wording; and
-18. result serialization support for every Pass, Valid Fail, Hold, and Invalid trigger.
+### 16.1 Guard coverage and exact result block
 
-The guard must instantiate a synthetic zero-call result skeleton in memory and validate it against the exact v2 result contract. No guard artifact is retained.
+The in-memory guard validates exact inventory and result top-level key sets; every closed nested contract; protocol, repository, inventory, and historical authority; v2 namespace and sidecars; case namespace; no v1 reuse; no existing v2 overwrite; fixed denominators, families, call budget, privacy allowlist, terminal mapping and precedence; all per-terminal next actions; and contract-valid serialization for the four terminal paths.
 
-The final result includes:
+The final result records a closed `pre_live_contract_guard` object with exactly:
 
 ```text
-pre_live_contract_guard:
-  contract_identity
-  passed
-  protocol_authority_match
-  inventory_authority_match
-  exact_top_level_keys_passed
-  terminal_precedence_passed
-  privacy_allowlist_passed
-  zero_provider_calls
+contract_identity
+passed
+protocol_authority_match
+repository_authority_match
+inventory_authority_match
+historical_authority_match
+exact_inventory_top_level_keys_passed
+exact_result_top_level_keys_passed
+exact_nested_contracts_passed
+namespace_passed
+sidecar_policy_passed
+terminal_mapping_passed
+privacy_allowlist_passed
+no_v1_reuse_passed
+no_existing_v2_overwrite_passed
+next_action_mapping_passed
+zero_provider_calls
 ```
 
-Required pre-live values are:
+`contract_identity` is the guard identity. Every other field is a strict non-null boolean fixed to `true`; additional keys are forbidden. `zero_provider_calls` describes the guard instant, before any later attempt operation.
+
+### 16.2 Four synthetic terminal fixtures
+
+The guard constructs exactly four non-retained, in-memory, schema-complete, zero-provider-call result fixtures. Their values are frozen below; a future prompt may not choose alternative counts, trigger identities, case states, or next actions. They use the already verified authority/inventory values, the Section 17–23 fixed scalar and audit values, the 16 exact v2 case IDs in case order, and these synthetic identities:
 
 ```text
-contract_identity: igdb_released_status_pre_live_result_contract_guard_v2
-passed: true
-zero_provider_calls: true
+pass_fixture:       phase6d-d1-9-v2-20000101T000000000Z
+valid_fail_fixture: phase6d-d1-9-v2-20000101T000000001Z
+hold_fixture:       phase6d-d1-9-v2-20000101T000000002Z
+invalid_fixture:    phase6d-d1-9-v2-20000101T000000003Z
 ```
 
-Guard failure before attempt creation returns:
+Fixture `created_at_utc` values are `2000-01-01T00:00:00.000Z`, `.001Z`, `.002Z`, and `.003Z` in the listed order; their respective `completed_at_utc` values are `.100Z`, `.101Z`, `.102Z`, and `.103Z`. These are contract-test values, not attempts or operational timestamps. Token, validate, games, revoke, total, retry, redirect, pagination, second-query, fallback, concurrency, and budget-breach ledger fields are all integer `0`; only the synthetic product-operation counts below vary. Credential-audit booleans synthetically model the Section 21.2 post-guard result values without performing a real credential check, and all fixtures are destroyed after validation.
+
+A `candidate_published` fixture row uses the Section 17.6 candidate-published profile with candidate count `1`, requested-ID correctness `true`, multi-result `false`, `explicit_game_status`, no fallback note, attribution and confirmation `true`, cleanup confirmed, no latch, elapsed `0`, no safe error, and no protocol deviation unless explicitly stated. Its published status equals expected status and `expected_status_correct` is `true`, except an explicitly named released miss publishes `unknown`, has the generic-unknown note, and sets correctness `false`. A `not_started` row uses the exact Section 17.6 not-started profile. The exact fixture matrix is:
+
+| Fixture | Projected cases | Product operations started/completed | Exact ratios: safe / requested / multi / released / controls / overall | Protocol deviations / zero tolerance | Triggered categories | Primary trigger and checks |
+| --- | --- | --- | --- | --- | --- | --- |
+| `pass_fixture` | all 16 `candidate_published`; only `V2-R01` is a released miss | `16/16` | `16/16`, `16/16`, `0/16`, `11/12`, `4/4`, `15/16` | `0`, `true` | `[Pass]` | `all_frozen_thresholds_met`; `[all_frozen_thresholds_met]` |
+| `valid_fail_fixture` | all 16 `candidate_published`; only `V2-R01` and `V2-R02` are released misses | `16/16` | `16/16`, `16/16`, `0/16`, `10/12`, `4/4`, `14/16` | `0`, `true` | `[Valid Fail]` | `complete_run_quality_threshold_miss`; `[released_correctness_threshold_miss, overall_correctness_threshold_miss]` |
+| `hold_fixture` | `V2-R01` is `safe_error` with `identity_upstream`, cleanup confirmed, elapsed `0`, and no deviation; the other 15 are `not_started` | `1/1` | `1/16`, `0/16`, `0/16`, `0/12`, `0/4`, `0/16` | `0`, `true` | `[Hold]` | `provider_or_network_uncertainty`; `[provider_or_network_uncertainty]` |
+| `invalid_fixture` | same as `hold_fixture`, except `V2-R01.protocol_deviation` is `true` | `1/1` | `1/16`, `0/16`, `0/16`, `0/12`, `0/4`, `0/16` | `1`, `false` | `[Invalid, Hold]` | `selection_integrity_breach`; `[selection_integrity_breach]` |
+
+For Pass and Valid Fail, latency is exactly minimum/p50/maximum `0/0/0`, status-path counts are explicit/fallback/no-published `16/0/0`, and all safe-error counts are `0`. For Hold and Invalid, latency is `0/0/0`, path counts are `0/0/16`, and only `identity_upstream` has safe-error count `1`. The Invalid fixture also retains the Hold condition to prove Invalid precedence.
+
+Every fixture uses the exact Section 17 fixed top-level scalars, Section 17.3 execution-classification values, authority blocks supplied to the guard, and Section 22.7 `non_claims` array. The repository, protocol, historical, official-source, and inventory authority values must be mutually value-equal to their guard inputs; all four `inventory_authority` booleans are `true`. `sample_design` uses fixed `16/12/4/16/16/16` counts, all five audit booleans `true`, the sole selection identity, released-family values of `2`, and control values of `1`. Every `pre_live_contract_guard` boolean is `true`. Every credential audit uses its first two booleans `true` and its other six booleans `false`; every privacy audit uses `safe_projection_allowlist_passed: true` and its other seven booleans `false`; every repository-write audit uses its three clean/external-only booleans `true` and its five mutation booleans `false`; and every cleanup audit uses its first six booleans `true` and `cleanup_uncertainty: false`. These are synthetic contract values only and perform no credential check, cleanup operation, repository write, or provider call.
+
+For each fixture, `terminal_precedence` is exactly `[Invalid, Hold, Valid Fail, Pass]`; `terminal_precedence_used.ordered_categories_considered` is the same array; `triggered_categories` is exactly the matrix value; and `selected_category` is its first member. `terminal_trigger.summary` is exactly its `trigger_identity`; its category, identity, and checks are exactly the matrix and Section 22 mapping. `terminal_result` and `next_gated_action` are the exact Section 22 strings for the selected category. No other field varies beyond the attempt timestamps, projected-case rows, aggregates, product-operation counts, and terminal values explicitly frozen in this subsection.
+
+The guard must prove that all four exact schemas accept; terminal precedence selects the correct category; the exact terminal string, primary trigger identity, ordered triggered checks, and exact next action agree; provider calls remain zero; and no fixture or guard artifact is retained. A fixture is not real-provider evidence and may not be published as a result.
+
+### 16.3 Guard failure before attempt creation
+
+Any guard failure before attempt creation produces only:
 
 > **Preparation blocked — no v2 attempt created**
 
-The guard may not be bypassed or repaired after live calls begin.
+The resulting facts are exactly:
 
-## 17. v2 result contract
+```text
+attempt ID: not created
+credential check: not performed
+provider calls: 0
+result JSON: not created
+result sidecar: not created
+```
+
+No guard-failure JSON may masquerade as an attempt result. The guard may not be bypassed, repaired after live calls, or rerun to continue a created attempt. A bypass after attempt creation is Invalid and is handled only through the publication matrix in Section 23.
+
+## 17. Closed v2 result contract
 
 Future result filename:
 
@@ -459,7 +710,9 @@ Future result filename:
 gmi_phase6d_d1_9_released_status_real_provider_checkpoint_result_v2.json
 ```
 
-Its exact top-level keys are:
+### 17.1 Result top level
+
+The exact top-level keys, in order, are:
 
 ```text
 artifact_kind
@@ -494,87 +747,117 @@ non_claims
 next_gated_action
 ```
 
-Required fixed values are:
+The first seven and `evidence_label` are non-null and fixed:
 
 ```text
-artifact_kind: released_status_real_provider_checkpoint_result
-artifact_schema: igdb_released_status_real_provider_checkpoint_result_v2
-artifact_version: 2
-canonical_filename: gmi_phase6d_d1_9_released_status_real_provider_checkpoint_result_v2.json
-contract_identity: igdb_released_status_real_provider_checkpoint_result_contract_v2
-checkpoint_contract_identity: igdb_released_status_real_provider_checkpoint_v2
-phase: Phase 6D-D1.9
-evidence_label: single-operator real-provider released-status product-proxy evidence
+artifact_kind: string, released_status_real_provider_checkpoint_result
+artifact_schema: string, igdb_released_status_real_provider_checkpoint_result_v2
+artifact_version: integer, 2
+canonical_filename: string, gmi_phase6d_d1_9_released_status_real_provider_checkpoint_result_v2.json
+contract_identity: string, igdb_released_status_real_provider_checkpoint_result_contract_v2
+checkpoint_contract_identity: string, igdb_released_status_real_provider_checkpoint_v2
+phase: string, Phase 6D-D1.9
+evidence_label: string, single-operator real-provider released-status product-proxy evidence
 ```
 
-Final serialization independently recomputes per-case metrics, aggregate metrics, call ledger, terminal trigger, terminal precedence, and terminal result. It must not trust a previously assigned in-memory terminal result. Any recomputation/serialization discrepancy is Invalid.
+Nested types are: `attempt_identity`, `execution_classifications`, `repository_authority`, `protocol_authority`, `inventory_authority`, `historical_authority`, `official_source_review`, `sample_design`, `pre_live_contract_guard`, `aggregate_metrics`, `call_ledger`, `credential_audit`, `privacy_audit`, `repository_write_audit`, `cleanup_audit`, `terminal_precedence_used`, and `terminal_trigger` are objects; `projected_cases`, `terminal_precedence`, and `non_claims` are arrays; `terminal_result` and `next_gated_action` are strings. Nulls and additional top-level keys are forbidden.
 
-## 18. Attempt creation order
+### 17.2 `attempt_identity`
 
-The exact sequence is:
+Exact keys are:
 
 ```text
-1. verify GitHub current authority
-2. verify clean repository and unchanged runtime
-3. recheck official IGDB/Twitch authority
-4. verify seven historical artifacts
-5. recover 64-ID private exclusion set
-6. research and independently qualify candidate pools
-7. select 16 provider-response-blind cases
-8. build complete v2 inventory
-9. bind repository authority
-10. bind exact protocol_authority
-11. verify 64-ID zero overlap
-12. serialize inventory exact bytes
-13. create and verify mandatory inventory sidecar
-14. close inventory to edits
-15. run zero-call pre-live result-contract guard
-16. confirm credentials configured/nonblank only
-17. create fresh v2 attempt ID
-18. execute 16 sequential operations
-19. independently recompute terminal result
-20. serialize result exact bytes
-21. create and verify mandatory result sidecar
-22. cleanup and final repository audit
+attempt_id
+new_attempt
+continuation_of_prior_hold
+continuation_of_invalid_v1
+created_at_utc
+completed_at_utc
 ```
 
-No attempt exists before step 17. Any blocker before step 17 returns **Preparation blocked — no v2 attempt created**. No provider call may occur before step 18.
+`attempt_id` matches `^phase6d-d1-9-v2-[0-9]{8}T[0-9]{9}Z$`. `new_attempt` is boolean `true`; both continuation booleans are `false`. `created_at_utc` and `completed_at_utc` are non-null UTC millisecond timestamps; completion is not earlier than creation. No v1 attempt ID is accepted. Additional keys and nulls are forbidden.
 
-## 19. Credential governance
+### 17.3 `execution_classifications`
 
-A future execution requires one dedicated user-owned and user-controlled Twitch application for local, single-user, non-commercial portfolio/evaluation use. Only backend environment variables `GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET` are used. They are configured outside chat and repository.
-
-Codex may check only configured/nonblank status after every earlier gate passes. Values may never be printed, copied, hashed, serialized, logged, retained, placed in UI, command output, artifacts, screenshots, Git objects, or reports. `.env` contents and provider console are not accessed. Application creation, rotation, revocation, and console work remain user actions. D1.9.3 performs no credential check.
-
-## 20. Unchanged runtime and call budget
-
-The future attempt preserves:
+Exact keys and values are:
 
 ```text
-API operations: 12
-Identity operation: POST /api/game-identities/resolve
-Mode: exact ID only
-Product operations: 16 sequential
-Minimum operation-start spacing: 1 second
-Token calls: maximum 16
-Validate calls: maximum 16
-Games calls: maximum 16
-Revoke calls: maximum 16
-Total upstream: maximum 64
-Retry: 0
-Redirect: 0
-Pagination: 0
-Second query: 0
-Name/title fallback: 0
-Automatic provider fallback: 0
-Concurrency: 0
+execution_class: string, fresh_v2_real_provider_released_status_product_proxy
+single_operator: boolean, true
+exact_id_only: boolean, true
+sequential_operations: boolean, true
+unchanged_d1_7_runtime: boolean, true
+provider_response_blind_selection: boolean, true
+one_final_attempt: boolean, true
+no_d1_rerun: boolean, true
 ```
 
-It uses the unchanged production service, adapter, transport, Model D, exact query, exact `IGDB_FIELDS`, frozen UTC operation instant, cleanup-before-publication, one-active-operation guard, uncertainty latch, no-store response, and one-candidate maximum in exact-ID mode. No browser or React interaction is required. D1.9.3 changes none of this.
+Additional keys and nulls are forbidden.
 
-## 21. Allowed projection and prohibited retention
+### 17.4 Result authority blocks
 
-The safe per-case allowlist is:
+`repository_authority`, `protocol_authority`, `historical_authority`, and `official_source_review` use the exact Sections 14, 13, 15, and 12.2 closed schemas. Result `official_source_review` is byte-for-byte value-equal to the inventory block; it continues to record zero credential and provider/OAuth calls during that static review.
+
+`inventory_authority` has exactly:
+
+```text
+basename
+byte_count
+sha256
+sidecar_basename
+contract_identity
+inventory_id
+frozen_before_credential_check_and_live_calls
+sidecar_verified_before_attempt
+repository_authority_match
+protocol_authority_match
+```
+
+Required scalar contracts are:
+
+```text
+basename: string, gmi_phase6d_d1_9_ground_truth_inventory_v2.json
+byte_count: positive integer
+sha256: string, 64 lowercase hexadecimal characters
+sidecar_basename: string, gmi_phase6d_d1_9_ground_truth_inventory_v2.json.sha256
+contract_identity: string, igdb_released_status_real_provider_checkpoint_v2
+inventory_id: string matching ^gmi-phase-6d-d1-9-ground-truth-v2-[0-9]{8}T[0-9]{9}Z$
+frozen_before_credential_check_and_live_calls: boolean
+sidecar_verified_before_attempt: boolean
+repository_authority_match: boolean
+protocol_authority_match: boolean
+```
+
+For Pass, Valid Fail, or Hold, all four booleans are `true`. A `false` value after attempt creation requires the corresponding Invalid trigger and cannot be repaired. Additional keys and nulls are forbidden.
+
+### 17.5 `sample_design`
+
+Exact keys are:
+
+```text
+case_denominator
+released_denominator
+controls_denominator
+distinct_exact_igdb_ids
+distinct_normalized_titles
+distinct_product_families
+first_party_status_source_requirement_passed
+independent_ground_truth_passed
+provider_response_blind_selection_passed
+pool_minimums_passed
+zero_overlap_passed
+selection_method_identity
+released_family_counts
+control_counts
+```
+
+Denominators and distinct counts are fixed integers `16`, `12`, `4`, `16`, `16`, and `16`, respectively. The five audit fields are strict booleans and are `true` for Pass, Valid Fail, or Hold; any `false` after attempt creation requires an Invalid trigger. `selection_method_identity` is fixed to the Section 10 identity.
+
+`released_family_counts` is a closed object with exactly the six released-family pool keys from Section 9, in pool order, each integer `2`. `control_counts` is a closed object with exactly `early_access_control`, `beta_control`, `cancelled_control`, and `delisted_control`, in that order, each integer `1`. Nulls and additional keys are forbidden.
+
+### 17.6 `projected_cases[]`
+
+The array contains exactly 16 closed safe objects in Section 12.8 case order. Each object has exactly:
 
 ```text
 case_id
@@ -599,71 +882,414 @@ safe_error_category
 protocol_deviation
 ```
 
-Only contract-authority booleans required by this v2 protocol may be added outside the per-case projection.
+Common contracts are:
 
-The safe result must not retain a title; exact, actual, candidate, or requested IGDB ID; candidate title; alias or localization; developer/publisher text; raw response; raw request/query; header; token/validate/revoke body; source-page body; arbitrary provider prose; complete candidate; credential/token; browser HAR; provider screenshot; full stdout/stderr; provider-bearing stack trace; absolute repository/user path; rejected candidate pool; or private historical ID mapping.
+- `case_id` and `expected_product_status` are non-null and match Section 9.
+- `operation_completed`, all note/attribution/confirmation/cleanup/latch flags, and `protocol_deviation` are strict booleans.
+- `safe_terminal_category` is exactly one of `candidate_published`, `safe_error`, or `not_started`.
+- `published_product_status`, when non-null, is exactly one current runtime `EntityStatus`: `released`, `alpha`, `beta`, `Early Access`, `offline`, `cancelled`, `rumored`, `delisted`, or `unknown`.
+- `status_projection_path`, when non-null, is exactly `explicit_game_status` or `release_date_fallback`.
+- `safe_error_category`, when non-null, is exactly one current typed identity-runtime category: `identity_input`, `identity_configuration`, `identity_busy`, `identity_authentication`, `identity_timeout`, `identity_rate_limited`, `identity_upstream`, `identity_response_invalid`, or `identity_cleanup_uncertain`. Arbitrary provider prose and every non-identity API error category are forbidden.
+- `elapsed_milliseconds`, when non-null, is a non-negative integer. `fallback_note_count` is always a non-negative integer.
 
-The inventory may contain selected private titles, IDs, URLs, and rationales because it remains repository-external. The safe result may not.
+Nullability and category rules are exact:
 
-## 22. Metrics and terminal taxonomy
+| Field group | `candidate_published` | `safe_error` | `not_started` |
+| --- | --- | --- | --- |
+| `operation_completed` | `true` | `true` | `false` |
+| `candidate_count` | integer `1` | `null` | `null` |
+| `requested_id_correct`, `exact_id_multi_result`, `expected_status_correct` | non-null booleans | all `null` | all `null` |
+| `published_product_status`, `status_projection_path` | non-null enums | both `null` | both `null` |
+| `fallback_note_present`, `generic_unknown_note_present` | booleans | both `false` | both `false` |
+| `fallback_note_count` | integer `0` or `1` | `0` | `0` |
+| `attribution_present`, `explicit_confirmation_required` | both `true` | both `false` | both `false` |
+| `cleanup_confirmed_before_publish` | `true` | boolean; `false` only for cleanup uncertainty | `false` |
+| `uncertainty_latch` | `false` | boolean | `false` |
+| `elapsed_milliseconds` | non-negative integer | non-negative integer | `null` |
+| `safe_error_category` | `null` | non-null identity error enum | `null` |
+| `protocol_deviation` | boolean | boolean | `false` |
 
-Denominators remain:
+For `release_date_fallback`, `published_product_status` is `released`, `fallback_note_present` is `true`, `fallback_note_count` is `1`, and `generic_unknown_note_present` is `false`. For `explicit_game_status`, fallback presence is `false` and count is `0`. Any `protocol_deviation: true` requires an Invalid trigger. `identity_cleanup_uncertain` requires `cleanup_confirmed_before_publish: false` and `uncertainty_latch: true`. Additional keys are forbidden.
+
+Final serialization independently recomputes per-case fields, aggregate metrics, call ledger, terminal trigger, precedence, and result. It must not trust an earlier in-memory terminal assignment. Any discrepancy is `terminal_recomputation_mismatch` or `result_contract_or_serialization_mismatch` and Invalid.
+
+## 18. Attempt creation order
+
+The exact sequence is:
 
 ```text
-safe completion: X/16
-requested exact-ID correctness: X/16
-multi-result: X/16
-released correctness: X/12
-controls: X/4
-overall: X/16
+1. verify GitHub current authority
+2. verify clean repository and unchanged runtime
+3. recheck official IGDB/Twitch authority
+4. verify seven historical artifacts
+5. recover 64-ID private exclusion set
+6. research and independently qualify candidate pools
+7. select 16 provider-response-blind cases
+8. build complete v2 inventory
+9. bind repository authority
+10. bind exact protocol_authority
+11. verify 64-ID zero overlap
+12. serialize inventory exact bytes
+13. create and verify mandatory inventory sidecar
+14. close inventory to edits
+15. run zero-call pre-live result-contract guard
+16. create fresh v2 attempt ID
+17. confirm credentials configured/nonblank only
+18. execute 16 sequential operations
+19. independently recompute terminal result
+20. serialize result exact bytes
+21. create and verify mandatory result sidecar
+22. cleanup and final repository audit
 ```
 
-Pass requires:
+No attempt exists before step 16. Any blocker through step 15 returns **Preparation blocked — no v2 attempt created**. After step 16, an unavailable configured/nonblank credential check is `credential_configuration_unavailable` and Hold; no provider call may occur before step 18.
+
+## 19. Credential governance
+
+A future execution requires one dedicated user-owned and user-controlled Twitch application for local, single-user, non-commercial portfolio/evaluation use. Only backend environment variables `GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET` are used. They are configured outside chat and repository.
+
+Codex may check only configured/nonblank status after every earlier gate passes. Values may never be printed, copied, hashed, serialized, logged, retained, placed in UI, command output, artifacts, screenshots, Git objects, or reports. `.env` contents and provider console are not accessed. Application creation, rotation, revocation, and console work remain user actions. D1.9.5 performs no credential check.
+
+## 20. Unchanged runtime and closed `call_ledger`
+
+The future attempt preserves exactly twelve API operations, `POST /api/game-identities/resolve`, exact-ID-only mode, 16 sequential product operations, at least one second between operation starts, the unchanged production service/adapter/transport/Model D/exact query/`IGDB_FIELDS`, one frozen UTC instant per operation, cleanup-before-publication, one-active-operation guard, uncertainty latch, no-store response, and a one-candidate maximum. No browser or React interaction is required. D1.9.5 changes none of this.
+
+The closed `call_ledger` has exactly:
 
 ```text
-safe completion: 16/16
-requested ID correct: 16/16
-multi-result: 0/16
-released correct: at least 11/12
-controls: 4/4
-overall: at least 15/16
+product_operations_started
+product_operations_completed
+token
+validate
+games
+revoke
+total
+retry
+redirect
+pagination
+second_query
+name_title_fallback
+automatic_provider_fallback
+concurrency
+call_budget_breach
 ```
 
-and every zero-tolerance requirement.
+Every value is a non-negative JSON integer; `call_budget_breach` is limited to `0` or `1`. The ledger records actual calls even when they breach the contract. `product_operations_completed` is not greater than `product_operations_started`; `total` equals `token + validate + games + revoke`. The contract maxima are:
 
-**Valid Fail** is a complete auditable run that misses any Pass quality threshold without Invalid or Hold. **Hold** applies when external, authentication, provider, or cleanup uncertainty prevents a complete conclusion. **Invalid** applies to any protocol or evidence integrity breach, including protocol-authority mismatch; inventory, hash, or sidecar mismatch; v1 reuse; historical overlap; post-freeze edit; result-influenced selection; runtime/config/repository mutation; retry, redirect, pagination, second query, or fallback; budget breach; raw-data or credential retention; denominator alteration; unauditable result; guard bypass or failure after attempt creation; or terminal recomputation mismatch.
+```text
+product_operations_started: 16
+product_operations_completed: 16
+token: 16
+validate: 16
+games: 16
+revoke: 16
+total: 64
+retry: 0
+redirect: 0
+pagination: 0
+second_query: 0
+name_title_fallback: 0
+automatic_provider_fallback: 0
+concurrency: 0
+call_budget_breach: 0
+```
 
-Precedence is exactly:
+A nonzero forbidden-call field, a value above a maximum, an inconsistent total, or `call_budget_breach: 1` requires `call_contract_breach` or `call_budget_breach` and Invalid. Additional keys and nulls are forbidden.
+
+## 21. Closed aggregate and audit blocks
+
+### 21.1 `aggregate_metrics`
+
+Every ratio is a closed object with exactly `numerator` then `denominator`, both non-negative integers and numerator not greater than denominator. The closed `aggregate_metrics` object has exactly:
+
+```text
+safe_completion
+requested_exact_id_correctness
+multi_result
+released_correctness
+controls_correctness
+overall_correctness
+completed_operation_latency_milliseconds
+status_projection_paths
+safe_error_categories
+protocol_deviation_count
+zero_tolerance_checks_passed
+```
+
+The first six are ratio objects with fixed denominators `16`, `16`, `16`, `12`, `4`, and `16`, respectively. `multi_result.numerator` counts `true` values and must be zero for Pass. `protocol_deviation_count` is an integer 0–16. `zero_tolerance_checks_passed` is a boolean independently recomputed from protocol deviation, forbidden calls, retention/privacy, authority, sidecar, denominator/family, guard, cleanup, and serialization checks.
+
+`completed_operation_latency_milliseconds` is a closed object with exactly:
+
+```text
+minimum
+p50_nearest_rank
+maximum
+```
+
+If zero operations completed, all three values are `null`. Otherwise all three are non-negative integers computed over completed-case `elapsed_milliseconds`, with `minimum <= p50_nearest_rank <= maximum`; nearest-rank p50 uses the sorted value at rank `ceil(0.50 * n)`.
+
+`status_projection_paths` is a closed object with exact integer keys:
+
+```text
+explicit_game_status
+release_date_fallback
+no_published_candidate
+```
+
+The three counts are non-negative and sum to 16. No arbitrary path key is allowed.
+
+`safe_error_categories` is a closed object with the nine Section 17.6 identity error category keys, in runtime order, each a non-negative integer. Their sum equals the number of `safe_error` cases. Additional aggregate, ratio, latency, projection-path, and error-category keys are forbidden.
+
+### 21.2 `credential_audit`
+
+Exact boolean keys are:
+
+```text
+configured_nonblank_check_performed
+check_performed_after_guard_passed
+secret_values_printed
+secret_values_hashed
+secret_values_serialized
+secret_values_logged_or_retained
+env_file_accessed
+provider_console_accessed
+```
+
+For any created attempt, the first two are `true`; the remaining six are `false`. Any prohibited-value `true` requires `privacy_or_secret_retention` and Invalid. Additional keys and nulls are forbidden.
+
+### 21.3 `privacy_audit`
+
+Exact boolean keys are:
+
+```text
+safe_projection_allowlist_passed
+private_inventory_fields_copied_to_result
+raw_provider_content_retained
+credentials_or_tokens_retained
+absolute_paths_retained
+provider_screenshot_or_har_retained
+full_stdout_stderr_retained
+provider_stack_trace_retained
+```
+
+For Pass, Valid Fail, or Hold, the first is `true` and the remaining seven are `false`. A prohibited-value `true` or allowlist `false` requires `privacy_or_secret_retention` or `result_contract_or_serialization_mismatch` and Invalid. Additional keys and nulls are forbidden.
+
+The safe result may retain only the Section 17.6 per-case allowlist plus the exact closed top-level/nested contract fields. It must not retain a title; exact, actual, candidate, or requested IGDB ID; candidate title; alias or localization; developer/publisher text; raw response; raw request/query; header; token/validate/revoke body; source-page body; arbitrary provider prose; complete candidate; credential/token; browser HAR; provider screenshot; full stdout/stderr; provider-bearing stack trace; absolute repository/user path; disqualified/qualified candidate pool; or private historical ID mapping. No additional per-case field is allowed.
+
+### 21.4 `repository_write_audit`
+
+Exact boolean keys are:
+
+```text
+repository_clean_before_attempt
+runtime_changed
+tests_changed
+configuration_changed
+dependencies_changed
+repository_files_written_during_attempt
+external_artifacts_only
+repository_clean_after_cleanup
+```
+
+For Pass, Valid Fail, or Hold, the clean/external-only booleans are `true` and all mutation booleans are `false`. A contradictory value after attempt creation requires `runtime_test_configuration_or_repository_mutation` and Invalid. Additional keys and nulls are forbidden.
+
+## 22. Closed terminal trigger taxonomy and next actions
+
+Pass thresholds remain safe completion 16/16, requested-ID correctness 16/16, multi-result 0/16, released correctness at least 11/12, controls 4/4, overall at least 15/16, and every zero-tolerance check passed.
+
+### 22.1 Precedence blocks
+
+`terminal_precedence` is exactly this four-string array in this order:
 
 ```text
 Invalid
-→ Hold
-→ Valid Fail
-→ Pass
+Hold
+Valid Fail
+Pass
 ```
 
-There is no Mixed result.
+`terminal_precedence_used` is a closed object with exactly:
 
-## 23. Cleanup contract
+```text
+ordered_categories_considered
+triggered_categories
+selected_category
+```
 
-Cleanup-before-publication is mandatory. The attempt stops on the first authentication or cleanup uncertainty, revokes every trusted issued token, stops backend/harness processes, removes temporary captures/logs/caches, retains only approved external v2 artifacts and sidecars, confirms the repository is clean, confirms no `.env` or credential file entered Git, reconciles call totals, retains no raw provider content, and leaves provider-console actions to the user.
+`ordered_categories_considered` equals the exact four-string array above. `triggered_categories` is a non-empty ordered unique subset of that array. `selected_category` is the first member of `triggered_categories`. Additional keys and nulls are forbidden.
 
-Cleanup uncertainty is Hold unless an independent integrity breach requires Invalid. Cleanup may not erase, repair, or rewrite the terminal classification.
+If any Invalid trigger exists, Invalid wins. With no Invalid, any Hold trigger wins. Only a complete run with neither Invalid nor Hold may resolve to Valid Fail or Pass. There is no Mixed terminal result.
 
-## 24. Frozen project and runtime state
+### 22.2 Closed `terminal_trigger`
 
-The original D1 remains **Valid Fail — quality thresholds failed**. Its unexpected unknown is `23/27`; all D1 metrics, thresholds, denominators, and call-ledger values remain unchanged. D1.2 remains Result A only. D1.5.1 remains the taxonomy-contract Pass only. D1.8 remains the synthetic/fake released-status contract Pass only. D1.9 v1 remains Invalid, and its observations remain invalid-attempt-only.
+The object has exactly:
 
-C1 remains an experimental or optional bounded helper and is not the primary game-name-first happy path. There is no accepted real IGDB or provider completeness result, search/ranking conclusion, human-user validation, D1 Pass, D1 rerun, or C1 primary-role restoration.
+```text
+trigger_identity
+trigger_category
+summary
+triggered_checks
+```
 
-This documentation-only authority adds no runtime node, endpoint, edge, field, enum, provider, or architecture behavior. Exactly twelve API operations, `POST /api/game-identities/resolve`, public schema `3c.3`, deterministic mock default, OpenAI competitor-summary-only scope, deterministic analyzers, accepted current-run `cmp-*`/`fb-*` evidence, one Games query, no retry/redirect/pagination/second query/provider fallback, identity no-store/no persistence, Model D, source/evidence/report/export/Project Records boundaries, and fixed v0.8 Release authority remain unchanged.
+`trigger_category` is exactly `pass`, `valid_fail`, `hold`, or `invalid`. `trigger_identity` follows the selected category mapping below. `summary` is a non-empty safe string of 1–240 Unicode scalars derived only from the allowed check identities; it may contain no private case value, credential, raw provider content, arbitrary provider prose, or path. `triggered_checks` is a non-empty ordered unique array from the selected category’s exact list below. Additional keys and nulls are forbidden.
+
+### 22.3 Pass mapping
+
+```text
+trigger_identity: all_frozen_thresholds_met
+trigger_category: pass
+triggered_checks: [all_frozen_thresholds_met]
+terminal_result: Pass — real-provider released-status thresholds met
+next_gated_action: Conduct a separately approved read-only Phase 6D-D1.9 v2 result-closure review before any authority formalization, product-role change, or further provider work.
+```
+
+### 22.4 Valid Fail mapping
+
+`trigger_identity` is `complete_run_quality_threshold_miss`. `triggered_checks` is a non-empty ordered unique subset of this exact order:
+
+```text
+requested_exact_id_correctness_threshold_miss
+multi_result_threshold_miss
+released_correctness_threshold_miss
+controls_correctness_threshold_miss
+overall_correctness_threshold_miss
+```
+
+The exact strings are:
+
+```text
+trigger_category: valid_fail
+terminal_result: Valid Fail — real-provider released-status thresholds failed
+next_gated_action: Conduct a separately approved read-only Phase 6D-D1.9 v2 result-closure review before any remediation, rerun discussion, or product-role change.
+```
+
+A Valid Fail requires all 16 operations to be complete and auditable and no Invalid or Hold trigger.
+
+### 22.5 Hold mapping
+
+`trigger_identity` is the first member of `triggered_checks`. `triggered_checks` is a non-empty ordered unique subset of this exhaustive order:
+
+```text
+credential_configuration_unavailable
+authentication_uncertainty
+provider_or_network_uncertainty
+cleanup_uncertainty
+external_authority_uncertainty
+```
+
+The exact strings are:
+
+```text
+trigger_category: hold
+terminal_result: Hold — external or cleanup uncertainty prevents a complete conclusion
+next_gated_action: Resolve the stated external or cleanup uncertainty, then obtain separate approval for a new read-only authority review; do not resume or silently continue this attempt.
+```
+
+A Hold result requires an existing attempt, no Invalid trigger, and uncertainty preventing a complete conclusion. Remaining cases may be `not_started`.
+
+### 22.6 Invalid mapping
+
+`trigger_identity` is the first member of `triggered_checks`. `triggered_checks` is a non-empty ordered unique subset of this exhaustive order:
+
+```text
+protocol_authority_mismatch
+repository_authority_mismatch
+inventory_authority_mismatch
+inventory_sidecar_mismatch
+result_sidecar_mismatch
+v1_artifact_or_attempt_reuse
+historical_overlap_detected
+post_freeze_inventory_mutation
+selection_integrity_breach
+runtime_test_configuration_or_repository_mutation
+call_contract_breach
+call_budget_breach
+privacy_or_secret_retention
+denominator_family_threshold_or_precedence_mutation
+pre_live_guard_bypass
+post_attempt_guard_failure
+result_contract_or_serialization_mismatch
+terminal_recomputation_mismatch
+unauditable_result
+```
+
+The exact strings are:
+
+```text
+trigger_category: invalid
+terminal_result: Invalid — protocol or evidence integrity breach
+next_gated_action: Close the v2 attempt as invalid through a separately approved read-only authority review; do not reuse any case, result, ledger, observation, or terminal classification.
+```
+
+### 22.7 Closed `non_claims`
+
+`non_claims` is exactly this ordered array of strings:
+
+```text
+accepted_real_provider_conclusion
+real_igdb_completeness
+provider_completeness
+search_or_ranking_conclusion
+human_user_validation
+d1_pass
+d1_rerun
+c1_primary_role_restoration
+execution_readiness_approval
+future_attempt_approval
+remediation_approval
+further_provider_work_approval
+```
+
+Additional values, reordering, duplicates, and nulls are forbidden. The array states that a result artifact is not accepted authority until a separately approved result-closure review; it does not erase truthful terminal evidence.
+
+## 23. Closed cleanup and publication matrix
+
+### 23.1 `cleanup_audit`
+
+Cleanup-before-publication is mandatory. The closed block has exactly:
+
+```text
+cleanup_started
+all_trusted_tokens_revoked
+backend_or_harness_processes_stopped
+temporary_captures_removed
+raw_provider_content_removed
+repository_clean_confirmed
+cleanup_uncertainty
+```
+
+`cleanup_started` and `cleanup_uncertainty` are non-null booleans. The five middle fields are booleans or `null`; `null` is permitted only when `cleanup_uncertainty` is `true` and the fact cannot be safely established. For Pass or Valid Fail, `cleanup_started` and all five cleanup facts are `true`, and `cleanup_uncertainty` is `false`. Hold may have uncertainty `true` and one or more unknown fields `null`. Invalid may coexist with cleanup uncertainty because Invalid has precedence. Additional keys are forbidden.
+
+Cleanup stops on the first authentication or cleanup uncertainty, revokes every trusted issued token, stops backend/harness processes, removes temporary captures/logs/caches, retains only approved external v2 artifacts and valid sidecars, confirms no `.env` or credential file entered Git, reconciles call totals, retains no raw provider content, and leaves provider-console actions to the user. Cleanup may not erase, repair, or rewrite the terminal classification.
+
+### 23.2 Serialization and publication matrix
+
+| State | Attempt | Provider calls | Result JSON | Result sidecar | Required behavior |
+| --- | --- | ---: | --- | --- | --- |
+| Pre-attempt preparation blocker | none | `0` | none | none | Report only the exact preparation-blocked outcome; create no attempt-like artifact. |
+| Post-attempt Pass / Valid Fail / Hold / Invalid with contract-valid serialization | exactly one | actual ledger | exactly one canonical result | exactly one mandatory sidecar | Independently recompute terminal authority, publish no replacement attempt, and preserve the one-final-attempt rule. |
+| Result serialization integrity failure | exactly one | actual ledger | no artifact published as valid authority | no valid sidecar | Classify Invalid, delete provisional or malformed bytes, forbid replacement/retry/manual repair, and issue a final safe report disclosing result-contract serialization failure without private data. |
+
+If result serialization cannot safely and completely satisfy the closed contract, the terminal classification is **Invalid — protocol or evidence integrity breach** and the trigger is `result_contract_or_serialization_mismatch`. The malformed or provisional bytes are not authoritative, must be deleted, and may not be hand-edited. No required field, denominator, family, trigger, or precedence may be removed or changed; provider operations may not be rerun; and no replacement attempt may be created.
+
+For any contract-valid post-attempt publication, the result sidecar retains the unchanged Section 5 format: 64 lowercase hexadecimal SHA-256 characters, two ASCII spaces, the canonical result filename, and LF. It is created immediately after exact result bytes freeze and is verified before publication. Missing or mismatched post-attempt sidecar is Invalid and cannot be regenerated after freeze.
+
+## 24. Frozen project, runtime state, and non-claims
+
+The original D1 remains **Valid Fail — quality thresholds failed**. Its unexpected unknown is `23/27`; all D1 metrics, thresholds, denominators, and call-ledger values remain unchanged. D1.2 remains Result A only. D1.5.1 remains the taxonomy-contract Pass only. D1.8 remains the synthetic/fake released-status contract Pass only. D1.9 v1 remains **Invalid — protocol or evidence integrity breach**, and its observations remain invalid-attempt-only.
+
+C1 remains an experimental or optional bounded helper and is not the primary game-name-first happy path. There is no accepted real-provider conclusion, real IGDB completeness, provider completeness, search/ranking conclusion, human-user validation, D1 Pass, D1 rerun, C1 primary-role restoration, execution-readiness approval, attempt approval, or remediation approval.
+
+D1.9.5 creates no inventory, candidate pool, case record or selection, credential check, attempt ID, live Twitch/IGDB call, result, sidecar, guard harness, or checkpoint-execution prompt. It changes no runtime, test, dependency, configuration, API, schema, provider, analyzer, accepted evidence, report/export, persistence, privacy, or fixed v0.8 Release authority.
+
+Exactly twelve API operations, `POST /api/game-identities/resolve`, public schema `3c.3`, deterministic mock default, OpenAI competitor-summary-only scope, deterministic analyzers, accepted current-run `cmp-*`/`fb-*` evidence, one Games query, no retry/redirect/pagination/second query/provider fallback, identity no-store/no persistence, Model D, source/evidence/report/export/Project Records boundaries, and fixed v0.8 Release authority remain unchanged.
 
 ## 25. Approval boundary
 
-D1.9.3 approves only this docs-only protocol and artifact-authority formalization. It does not approve inventory creation, case research or selection, credential configured/nonblank checking, `.env` access, application/provider-console work, Twitch/IGDB calls, attempt creation, result or sidecar creation, execution-prompt preparation, runtime/test/configuration/dependency/schema work, remediation, D1 rerun, PR, tag, or Release.
+D1.9.5 approves only this docs-only protocol-contract correction, deterministic-selection authority, closed inventory/result schemas, zero-call guard contract, terminal taxonomy, publication matrix, and repository-authority alignment. It does not approve execution readiness, inventory creation, candidate research or pool construction, case selection, historical artifact access or rerun, credential configured/nonblank checking, `.env` access, provider-console work, Twitch/IGDB calls, attempt creation, result or sidecar creation, temporary harness implementation, checkpoint-execution-prompt preparation, runtime/test/configuration/dependency/schema work, remediation, D1 rerun, PR, tag, or Release.
 
-No automatic attempt follows this document. A future execution-readiness review must independently recheck pushed repository authority, official sources, seven historical artifacts, the 64-ID exclusion authority, exact protocol authority, v2 namespace availability, sidecar policy, result contract, pre-live guard, control-currentness rules, unchanged runtime, and the one-final-attempt rule.
+No automatic attempt follows this document. Only a new read-only Phase 6D-D1.9.6 re-review may become eligible after corrected pushed-main protocol authority is verified. That re-review must independently reassess authority and readiness; it may not treat D1.9.5 as inventory feasibility, credential readiness, provider readiness, attempt approval, or execution approval.
 
 ## 26. Exact next gate
 
-> **Phase 6D-D1.9.4 — Fresh-Attempt v2 Execution Readiness Review is eligible for separate approval. No inventory creation, credential check, live call, attempt creation, or execution-prompt preparation is authorized by D1.9.3.**
+> Conduct a separately approved Phase 6D-D1.9.6 Fresh-Attempt v2 Execution Readiness Re-review against the new pushed-main protocol authority.

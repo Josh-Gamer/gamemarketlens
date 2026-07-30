@@ -347,13 +347,15 @@ accepted real-provider closure, and its invalid-attempt observations cannot
 approve remediation, reopen taxonomy, recalculate D1, or change any runtime or
 public contract.
 
-Phase 6D-D1.9.3 separately formalizes the [active fresh-attempt v2
-protocol](igdb_released_status_fresh_attempt_v2_protocol.md) with a 64-ID
-historical exclusion authority, mandatory artifact sidecars, exact protocol
-authority, and a zero-call pre-live result-contract guard. It preserves the D1.6
-semantics and shipped D1.7 behavior. Exactly one fresh v2 attempt is only
-separately eligible; no real-provider acceptance, inventory, credential check,
-attempt, live call, or execution approval follows from D1.9.3.
+Phase 6D-D1.9.3 separately formalized the [active fresh-attempt v2
+protocol](igdb_released_status_fresh_attempt_v2_protocol.md). D1.9.4 then selected
+**Outcome 2 — Protocol correction required**. D1.9.5 closes only its deterministic
+selection, closed inventory/result schemas, four-fixture zero-call guard,
+terminal taxonomy, exact next actions, and serialization gaps. It preserves the
+D1.6 semantics and shipped D1.7 behavior. Execution readiness remains unassessed;
+only a new read-only D1.9.6 re-review is eligible. No real-provider acceptance,
+inventory, candidate pool, credential check, attempt, live call, result, harness,
+execution prompt, or execution approval follows from D1.9.5.
 
 ## Authority limitation
 

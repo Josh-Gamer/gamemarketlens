@@ -151,15 +151,19 @@ attempt](docs/igdb_released_status_checkpoint_closure_and_real_provider_protocol
 occurred but remains **Invalid — protocol or evidence integrity breach** because
 the frozen result omitted the required protocol identity and protocol SHA-256
 authority. Its observations are not an accepted checkpoint or provider-quality
-result. Phase 6D-D1.9.3 now formalizes a separate [artifact-governed fresh-attempt
-v2 protocol](docs/igdb_released_status_fresh_attempt_v2_protocol.md), including
-64-ID historical exclusion and a zero-call pre-live contract guard, but no v2
-inventory, credential check, attempt, execution, or accepted provider result
-exists. D1 remains **Valid Fail — quality thresholds failed**, C1 remains an
-experimental or optional bounded helper rather than the primary game-name-first
-happy path, and all runtime boundaries remain unchanged. Search coverage,
-provider completeness, real quality, v2 execution, and primary-role restoration
-remain separately gated.
+result. Phase 6D-D1.9.3 formalized a separate [artifact-governed fresh-attempt
+v2 protocol](docs/igdb_released_status_fresh_attempt_v2_protocol.md). A later
+D1.9.4 read-only review selected **Outcome 2 — Protocol correction required**.
+Phase 6D-D1.9.5 now closes only the deterministic selection, closed inventory and
+result schemas, four-fixture zero-call guard, terminal taxonomy, exact next
+actions, and serialization contract gaps. Execution readiness is not assessed;
+only a new read-only D1.9.6 re-review is eligible. No v2 inventory, candidate
+pool, credential check, attempt, live call, result, harness, execution prompt, or
+accepted provider result exists. D1 remains **Valid Fail — quality thresholds
+failed**, C1 remains an experimental or optional bounded helper rather than the
+primary game-name-first happy path, and all runtime boundaries remain unchanged.
+Search coverage, provider completeness, real quality, v2 execution, and primary-
+role restoration remain separately gated.
 
 There is no identity persistence, catalogue, index, cache, background job,
 generic connector framework, multi-provider aggregation, or automatic Steam

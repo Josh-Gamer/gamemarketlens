@@ -146,10 +146,14 @@ Phase 6D-D1.8 later accepted only this bounded synthetic/fake technical contract
 it adds no real-provider architecture or provider-completeness claim. The later
 separately approved [Phase 6D-D1.9 v1 real-provider status attempt](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
 remains **Invalid — protocol or evidence integrity breach** and produced no
-accepted provider-quality conclusion. Phase 6D-D1.9.3 adds only a separate
+accepted provider-quality conclusion. Phase 6D-D1.9.3 added a separate
 [active v2 protocol and artifact-authority contract](igdb_released_status_fresh_attempt_v2_protocol.md).
-That document is not a runtime node and authorizes no execution. D1.7 remains
-shipped, while real-provider status acceptance remains unresolved. No runtime
+After D1.9.4 selected **Outcome 2 — Protocol correction required**, D1.9.5 closes
+only that protocol's deterministic-selection, closed schema, zero-call guard,
+terminal, next-action, and serialization gaps. It adds no architecture node and
+authorizes no execution; execution readiness remains unassessed and only a new
+read-only D1.9.6 re-review is eligible. D1.7 remains shipped, while real-provider
+status acceptance remains unresolved. No runtime
 node, edge, endpoint, operation, query, field, schema, provider, persistence,
 evidence, report/export, browser, or React path changed; the current exact-ID
 POST path, service, adapter, transport, Model D, safe envelope, one-candidate

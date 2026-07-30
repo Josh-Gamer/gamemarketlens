@@ -474,10 +474,14 @@ provider quality evidence. D1 remains **Valid Fail — quality thresholds failed
 The canonical [historical D1.9 v1 protocol and closure](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
 records a later separately approved 16-case exact-ID-only status attempt as
 **Invalid — protocol or evidence integrity breach**. Phase 6D-D1.9.3 separately
-formalizes an [active fresh-attempt v2 protocol](igdb_released_status_fresh_attempt_v2_protocol.md),
-but v2 remains protocol only and has no inventory, credential check, attempt, or
-execution. D1.8 synthetic Pass, D1.9 v1 Invalid, and D1.9 v2 protocol-only status
-are distinct authorities. Neither D1.9 path reruns D1, changes `23/27`, merges a
+formalized an [active fresh-attempt v2 protocol](igdb_released_status_fresh_attempt_v2_protocol.md).
+D1.9.4 later selected **Outcome 2 — Protocol correction required**, and D1.9.5
+closes only the deterministic-selection and pre-live contract gaps. Execution
+readiness remains unassessed; only a new read-only D1.9.6 re-review is eligible.
+V2 remains protocol only and has no inventory, candidate pool, credential check,
+attempt, live call, result, harness, execution prompt, or execution approval.
+D1.8 synthetic Pass, D1.9 v1 Invalid, and D1.9 v2 protocol-only status are
+distinct authorities. Neither D1.9 path reruns D1, changes `23/27`, merges a
 denominator, or tests the original name-search or ranking questions.
 
 ## Stable and approval boundaries
