@@ -455,6 +455,23 @@ notes and a discarded private rank without adding a public field, endpoint,
 operation, query field, enum member, schema change, provider/analyzer/evidence
 change, or persistence path.
 
+### D1.7 separate status-contract follow-through
+
+D1.5.1 later closed the D1.4 taxonomy projection and React parity tracks. Under
+the separate D1.6 released-status authority, D1.7 subsequently implements the
+exact case-sensitive status mapper, conservative released-only fallback, and
+service-owned frozen UTC instant. D1.7 also removes the status-derived backend
+and React sort-key component because D1.6 prohibits status from becoming an
+ordering signal. It retains D1.4's private entity rank, taxonomy projection,
+exact notes, and React note passthrough.
+
+This later status-only ordering correction does not rewrite D1.4's historical
+implementation or checkpoint evidence. There is no ranking expansion or
+unrelated ordering redesign; the sole ordering effect is removal of the
+forbidden status-derived key. D1.7 neither reopens the taxonomy track nor proves
+real IGDB quality, search coverage, released-status completeness, or provider
+completeness.
+
 ### Current unchanged boundaries
 
 The public candidate model, generic React presentation, safe envelope, exactly
@@ -512,7 +529,10 @@ allowed.
 ### Ranking
 
 Unrelated fixture ordering **MUST** remain unchanged. D1.4 preserved the frozen
-fixture ordering; any future ranking change still requires separate approval.
+fixture ordering under its then-current contract. D1.7 later received separate
+approval to remove only the status-derived backend and React sort-key component;
+all other rank dimensions and tie-breaks remain unchanged. Any further ranking
+change still requires separate approval.
 
 ## Repository-external evidence boundary
 
@@ -541,13 +561,14 @@ action.
 ## Current separate approval gates
 
 D1.5.1 closed only the bounded taxonomy projection and React local-rerank parity
-tracks. The D1.6 released-status decision is docs-only; any runtime or test
-implementation requires a separate explicit approval.
+tracks. D1.6 is the separate released-status decision, and D1.7 is its bounded
+runtime/test implementation. Neither changes the D1.5.1 taxonomy closure or
+reopens the D1.4 historical evidence.
 
-Search coverage, provider completeness, adjacent compatibility work, a second
-provider, source/evidence expansion, a D1 rerun, deployment, tag, and Release
-remain separately gated. No D1 metric, threshold, or denominator was changed or
-recalculated.
+Search coverage, provider completeness, adjacent compatibility work, any further
+ranking change, a second provider, source/evidence expansion, a D1 rerun,
+deployment, tag, and Release remain separately gated. No D1 metric, threshold,
+or denominator was changed or recalculated.
 
 ## Legal/authority limitation
 

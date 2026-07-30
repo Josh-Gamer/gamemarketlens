@@ -108,11 +108,18 @@ language:
   The completed Phase 6D-D1 real-data checkpoint ended in **Valid Fail — quality
   thresholds failed**. C1 remains shipped and technically available, but it must
   not be described as the primary game-name-first happy-path foundation; current
-  evidence supports only an experimental or optional bounded-helper role pending
-  separately approved compatibility and taxonomy remediation. Exact IGDB ID,
-  known Steam AppID, explicit manual selection, and Manual Intake remain user-
-  controlled fallbacks and analyst override paths. No automatic fallback, second
-  provider, ranking change, remediation, or D1 rerun is implied.
+  evidence supports only an experimental or optional bounded-helper role. The
+  compatibility and taxonomy contract tracks are closed. D1.7 implements the
+  separate released-status contract with an exact case-sensitive allowlist,
+  conservative released-only fallback from all strictly validated received
+  release rows, one service-owned frozen UTC evaluation instant, the exact
+  inference note, and no status-derived backend or React ordering component.
+  Exact IGDB ID, known Steam AppID, explicit manual selection, and Manual Intake
+  remain user-controlled fallbacks and analyst override paths. Search coverage,
+  provider completeness, real quality, and primary-role restoration remain
+  separately gated. No automatic fallback, second provider, general ranking
+  redesign, remediation beyond D1.7, or D1 rerun is implied; D1.7's sole ordering
+  effect is removal of the forbidden status-derived sort-key component.
   A1.2 hardens only the Steam News operation's response
   compatibility: safe excerpts may be received up to 2,048 Unicode scalars and
   8,192 UTF-8 bytes before deterministic exact-prefix projection to the unchanged
@@ -165,9 +172,13 @@ The durable runtime baseline is:
 - one explicit backend-only IGDB identity path using fixed Twitch token/validate/
   revoke calls and one fixed IGDB `games` query, with Model D cleanup-before-
   publish, a process-memory uncertainty latch, one-active-lookup guard, at most
-  five volatile candidates, and mandatory local confirmation; it retains no token,
-  raw response, candidate, or confirmed identity and creates no source candidate,
-  evidence, or analysis input;
+  five volatile candidates, and mandatory local confirmation; its status
+  projection uses the D1.7 exact case-sensitive allowlist and conservative
+  released-only fallback against one service-owned frozen UTC instant, validates
+  all received release rows while retaining the unchanged twelve-row public cap,
+  and supplies no backend or React status-derived ordering signal; it retains no
+  token, raw response, candidate, or confirmed identity and creates no source
+  candidate, evidence, or analysis input;
 - a local React + TypeScript Examples, Custom Analysis, Manual Intake, and
   Project Records workspace with a shared MUI theme/primitives foundation,
   including an ephemeral manual mapping workbench with bounded atomic competitor

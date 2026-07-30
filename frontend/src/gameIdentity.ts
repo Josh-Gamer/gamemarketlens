@@ -505,8 +505,6 @@ export function rankGameIdentityCandidates(
       if (releaseMatch) reasons.push("Release or edition hint matches provider identity metadata.");
     } else reasons.push("Exact IGDB ID requested; confirmation is still required.");
     const entityRank = localEntityRank(candidate);
-    const statusRank = candidate.entity_status === "released" ? 0 :
-      candidate.entity_status === "unknown" ? 2 : 1;
     return {
       candidate: {
         ...candidate,
@@ -518,7 +516,7 @@ export function rankGameIdentityCandidates(
       },
       key: [
         title, platformMatch ? 0 : 1, regionMatch || languageMatch ? 0 : 1,
-        releaseMatch ? 0 : 1, entityRank, statusRank, candidate.source_game_id
+        releaseMatch ? 0 : 1, entityRank, candidate.source_game_id
       ]
     };
   }).sort((left, right) => {

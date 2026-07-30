@@ -13,6 +13,7 @@ from game_market_intel.identity.models import IdentityResolveRequest
 _ROOT = Path(__file__).resolve().parents[2]
 _FIXTURE = _ROOT / "frontend" / "src" / "fixtures" / "igdbIdentityCases.json"
 _ADAPTER = TypeAdapter(IdentityResolveRequest)
+_EVALUATION_INSTANT = 1_800_000_000.0
 _EXPECTED_COUNTS = {
     "exact_canonical_title": 6,
     "localized_or_alternative_title": 5,
@@ -52,7 +53,11 @@ def test_python_projection_and_ordering_match_all_48_frozen_cases() -> None:
     successes = 0
     for case in cases:
         request = _ADAPTER.validate_python(case["request"])
-        candidates = project_igdb_candidates(case["games"], request)
+        candidates = project_igdb_candidates(
+            case["games"],
+            request,
+            evaluation_instant=_EVALUATION_INSTANT,
+        )
         actual_order = [candidate.source_game_id for candidate in candidates]
         assert actual_order == case["expected_order"], case["case_id"]
         assert len(actual_order) <= 5
@@ -82,7 +87,11 @@ def test_unknown_taxonomy_cases_never_silently_become_base_games() -> None:
         if case["category"] not in unknown_categories:
             continue
         request = _ADAPTER.validate_python(case["request"])
-        candidates = project_igdb_candidates(case["games"], request)
+        candidates = project_igdb_candidates(
+            case["games"],
+            request,
+            evaluation_instant=_EVALUATION_INSTANT,
+        )
         intended = next(
             candidate
             for candidate in candidates

@@ -75,11 +75,13 @@ class IdentityResolverService:
         *,
         adapter: IgdbIdentityAdapter | None = None,
         clock: Callable[[], float] = time.monotonic,
+        utc_clock: Callable[[], float] = time.time,
     ) -> None:
         self._transport = transport
         self._credentials = credentials
         self._adapter = adapter or IgdbIdentityAdapter()
-        self._clock = clock
+        self._deadline_clock = clock
+        self._utc_clock = utc_clock
         self._active_guard = threading.Lock()
         self._authentication_uncertain = False
 
@@ -125,7 +127,7 @@ class IdentityResolverService:
         self._authentication_uncertain = True
 
     def _remaining_timeout(self, deadline: float, stage_cap: float) -> float:
-        remaining = deadline - self._clock()
+        remaining = deadline - self._deadline_clock()
         if remaining <= 0:
             raise IdentityServiceError(
                 "identity_timeout",
@@ -401,7 +403,8 @@ class IdentityResolverService:
         request: IdentityResolveRequest,
         credentials: IdentityCredentials,
     ) -> IdentityServiceResult:
-        deadline = self._clock() + OVERALL_TIMEOUT_SECONDS
+        evaluation_instant = self._utc_clock()
+        deadline = self._deadline_clock() + OVERALL_TIMEOUT_SECONDS
         token = await self._acquire_token(credentials, deadline)
         pending_error: BaseException | None = None
         data: IdentityResolveData | None = None
@@ -414,7 +417,11 @@ class IdentityResolverService:
                 deadline,
             )
             try:
-                candidates = self._adapter.project_candidates(payload, request)
+                candidates = self._adapter.project_candidates(
+                    payload,
+                    request,
+                    evaluation_instant=evaluation_instant,
+                )
                 data = IdentityResolveData(
                     request_mode=request.mode,
                     candidates=candidates,

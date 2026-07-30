@@ -282,6 +282,52 @@ aggregation, D1 rerun, and C1 primary-role restoration remain separately gated.
 | One operation-frozen UTC evaluation instant contract | Live call, credential access, telemetry, or time persistence |
 | Prospective independent status metric denominator | D1 rerun, recalculation, or retrospective metric |
 
+## Phase 6D-D1.7 implementation follow-through
+
+Phase 6D-D1.7 subsequently implements this selected contract as a bounded
+backend-led runtime/contract-hardening slice. It does not rewrite the historical
+D1.6 decision above. Source ownership is fixed as follows:
+
+- `IdentityResolverService` owns one injected UTC epoch clock distinct from its
+  monotonic deadline clock, freezes the instant once before token acquisition,
+  and passes it explicitly through both name and exact-ID resolves;
+- `IgdbIdentityAdapter` owns the exact case-sensitive allowlist, absent/null/
+  explicit internal state, full validation of all received release rows, the
+  private released-only qualification signal, and the exact fallback note;
+- backend sorting removes its status-derived key while retaining every other
+  rank dimension and the numeric IGDB ID tie-break; and
+- React local reranking removes its status-derived key, preserves backend
+  ambiguity notes item-for-item, and does not reproduce provider status or clock
+  logic.
+
+The runtime recognizes only the eight exact values frozen above. Safe explicit
+unrecognized values remain `unknown` and are ineligible for fallback; malformed
+explicit status remains atomic fail-closed. Only key-absent or top-level JSON-
+null status may use a strictly validated exact `Full Release` row with a positive
+machine date at or before the frozen instant. Qualification examines all received
+rows up to the unchanged receive cap while public output remains the first 12
+rows in provider order. A successful fallback emits the frozen note exactly once
+in the specified ambiguity-note position.
+
+Verification is synthetic/fake-only. Unit tests use fixed injected UTC clocks and
+fake transports to cover the exact mapping matrix, absent/null distinction,
+malformed and explicit-unrecognized behavior, boundary/future dates, qualifying
+rows after the public cap, one-clock-read ownership, Model D cleanup, mode parity,
+exact note placement, and no status ordering. FastAPI tests use the existing
+`identity_service=` injection; React tests exercise the pure rerank and unchanged
+response guard. They provide no live/provider evidence and access no credentials
+or D1 artifacts.
+
+Query text, `IGDB_FIELDS`, one Games query, exactly twelve API operations,
+request/response schemas, public candidate keys, `EntityStatus`, candidate caps,
+provider count, Model D, persistence, evidence, analyzers, reports, exports,
+schema `3c.3`, and fixed v0.8 authority remain unchanged. There is no ranking
+expansion or unrelated ordering redesign; the sole ordering effect is removal of
+the forbidden status-derived sort-key component. D1 is not rerun, recalculated,
+or reinterpreted, and its 23/27 unexpected-unknown result is unchanged. D1.7 does
+not prove real IGDB released-status completeness, search coverage, provider
+completeness, or C1 primary-role fitness.
+
 ## Authority limitation
 
 This is a bounded product-semantic decision based on the frozen D1 evidence,

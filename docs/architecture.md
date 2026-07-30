@@ -98,16 +98,49 @@ with version or parent context now publish as `unknown`; no current IGDB input
 produces `main/base game`. A private typed projection carries only the frozen
 provider-native entity rank through sorting and discards it before response
 publication. It is neither a public taxonomy field nor a displayed score.
-Recognized non-base classes and status ranking are unchanged.
+Recognized non-base classes remain unchanged. D1.4 historically retained the
+then-current status rank; D1.7 later removes that separate status-derived signal
+under the released-status contract without rewriting D1.4 evidence.
 
 React local hint reranking continues to recompute selection-revision candidate
 IDs, hint ranks, and `match_reasons`, but it no longer reconstructs taxonomy,
 status, relationship, or duplicate-title ambiguity. Backend `ambiguity_notes`
 are copied item-for-item. Exact repository-owned main/game/conflict note
 constants supply the private defensive rank needed to preserve cross-language
-ordering; arbitrary note prose receives no priority. Public models, candidate
-keys, fixed query fields, API shape, twelve-operation surface, confirmation,
-no-store behavior, and persistence boundaries are unchanged.
+ordering; arbitrary note prose receives no priority.
+
+Phase 6D-D1.7 makes status projection an adapter-owned deterministic contract.
+The exact case-sensitive `game_status.status` allowlist is `Released`, `Alpha`,
+`Beta`, `Early Access`, `Offline`, `Cancelled`, `Rumored`, and `Delisted`;
+case-folded values, aliases, and safe unrecognized explicit values do not match.
+An internal three-state projection preserves key absence, top-level JSON `null`,
+and a valid explicit object. Explicit recognized status wins, safe unrecognized
+explicit status remains `unknown`, and malformed explicit status fails the whole
+candidate set closed.
+
+Only absent or top-level-null status is eligible for the conservative
+released-only fallback. The adapter validates every received release row in
+provider order up to the unchanged receive cap of 32 and returns a private
+qualification signal alongside only the unchanged first 12 public rows. At least
+one row must have exact `status.name == "Full Release"`, a valid positive machine
+`date`, and `date` at or before the resolve operation's frozen UTC instant. The
+private signal is discarded before publication. A successful fallback adds the
+fixed D1.7 inference note exactly once after any taxonomy note; React preserves
+that backend note item-for-item and never reproduces the allowlist, date check,
+clock comparison, or note generation.
+
+`IdentityResolverService` owns the operation-scoped UTC epoch clock separately
+from its monotonic deadline clock. It reads the UTC clock once before token
+acquisition and passes the frozen instant explicitly to the adapter for the
+whole name or exact-ID operation. The adapter calls no wall clock. Backend and
+React rank keys now contain title, hint, D1.4 entity rank, and stable numeric
+source-game-ID dimensions only; neither contains status. There is no ranking
+expansion or unrelated ordering redesign, and the sole ordering effect is
+removal of the forbidden status-derived sort-key component. Public models,
+candidate keys, `EntityStatus`, fixed query text and fields, API shape, exactly
+twelve operations, Model D cleanup-before-publish, confirmation, no-store,
+provider, persistence, evidence, reports, exports, and schema `3c.3` are
+unchanged.
 
 Phase 6C-C1.1 hardens only the Twitch app-token validation payload boundary. A
 sanitized live-safe diagnostic isolated a required `scopes` key whose value was

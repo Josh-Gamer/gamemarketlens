@@ -247,10 +247,57 @@ D1 remains **Valid Fail — quality thresholds failed** with all official metric
 thresholds, and denominators unchanged. D1.2 remains **Result A — Both
 compatibility corrections accepted**. C1 remains shipped only as an experimental
 or optional bounded helper, not the primary game-name-first happy path. No D1
-rerun or recalculation occurred. Runtime implementation of the D1.6 fallback,
-search coverage, localized/alternative/regional discovery, remaining-failure
+rerun or recalculation occurred. At D1.6 documentation closure, runtime
+implementation of the fallback and all adjacent remediation remained gated. The
+D1.7 follow-through below implements only that bounded status contract; search
+coverage, localized/alternative/regional discovery, remaining-failure
 diagnostics, provider completeness, and C1 primary-role restoration remain
 separately gated.
+
+### Phase 6D-D1.7 — Bounded Released-Status Projection and Frozen-Clock Hardening
+
+D1.7 implements the previously selected D1.6 runtime contract on local-only
+branch `codex/phase-6d-d1-7-released-status-frozen-clock`. The backend mapper now
+recognizes only the exact, case-sensitive provider values `Released`, `Alpha`,
+`Beta`, `Early Access`, `Offline`, `Cancelled`, `Rumored`, and `Delisted`. It
+preserves key-absent, top-level JSON-null, and structurally valid explicit status
+as separate internal states. Safe explicit values outside that allowlist remain
+`unknown` and cannot be overridden by release history; malformed explicit status
+still fails the whole candidate set closed.
+
+Only absent or top-level-null status can use the conservative released-only
+fallback. The adapter strictly validates every received release row, keeps
+provider order and the unchanged first-twelve public projection, and qualifies
+against all validated received rows up to the unchanged receive cap. A row
+qualifies only when `status.name` is exactly `Full Release`, its positive machine
+`date` is present, and `date` is at or before the operation's frozen UTC instant.
+When fallback actually publishes `released`, it appends this exact note once,
+after any D1.4 taxonomy note and before the existing confirmation and generic
+ambiguity notes:
+
+> IGDB did not supply a recognized game-level status; a dated Full Release record at or before the resolve operation's frozen UTC evaluation instant supports released status.
+
+`IdentityResolverService` owns a new UTC epoch clock distinct from the existing
+monotonic deadline clock. It reads and freezes the UTC instant exactly once at
+the start of each credentialed resolve, before token acquisition, and passes it
+explicitly into the deterministic `IgdbIdentityAdapter` projection for both name
+and exact-ID modes. The adapter has no wall-clock access. Backend ranking and
+React local reranking both remove the status-derived key component while
+retaining title, hint, D1.4 entity-rank, stable source-game-ID, selection-ID,
+revision, match-reason, and ambiguity-note behavior. There is no ranking
+expansion or unrelated ordering redesign; the sole ordering effect is removal of
+the forbidden status-derived sort-key component.
+
+Verification is synthetic/fake-only, uses injected UTC clocks and fake
+transports, and exercises the adapter, service, FastAPI safe envelope, and React
+pure rerank contract without live Twitch/IGDB calls, credential reads, or D1
+artifacts. Query text, `IGDB_FIELDS`, the one-Games-query Model D sequence, exactly
+twelve API operations, request/response schemas, public candidate keys,
+`EntityStatus`, provider count, persistence, evidence, reports, exports, and
+schema `3c.3` remain unchanged. D1 is not rerun, recalculated, or reinterpreted;
+it remains **Valid Fail — quality thresholds failed**, and C1 remains an
+experimental or optional bounded helper. This is an implementation-only local
+branch state; no merge, push, PR, tag, or Release is claimed.
 
 #### Phase 6D-D1.6 material delivery and first-push status
 
@@ -830,10 +877,10 @@ At D1.3 delivery, D1 remained Valid Fail, D1.2 remained the exact two-path Resul
 A, C1 remained an experimental or optional bounded helper, and runtime and
 stable boundaries remained unchanged. The then-next eligible action was the
 separately gated taxonomy hardening later implemented by D1.4. D1.5.1 later
-closed the bounded taxonomy projection and React parity checkpoint; D1.6 now
-formalizes only the prospective released-status contract. Its runtime/test
-implementation, search coverage, and adjacent tracks remain separately gated,
-and no D1 rerun is approved.
+closed the bounded taxonomy projection and React parity checkpoint; D1.6 then
+formalized the prospective released-status contract, and D1.7 later implemented
+that bounded runtime contract. Search coverage and adjacent tracks remain
+separately gated, and no D1 rerun is approved.
 
 ### Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol Planning
 
@@ -4189,12 +4236,13 @@ SteamKit, identity persistence, broader provider/API behavior, and every operati
 beyond the current twelve remain unapproved. No credential creation or live
 IGDB/Twitch verification is part of C1 delivery.
 
-D1.5.1 is now closed only as the synthetic/fake-only bounded taxonomy technical
-contract Pass. D1.6 is now the docs-only authority for explicit current status
-plus a conservative released-only fallback, but no fallback or other status
-runtime/test change is implemented. D1 remains Valid Fail, C1 remains
-experimental or optional, and search coverage plus every adjacent track remain
-separately gated.
+D1.5.1 remains closed only as the synthetic/fake-only bounded taxonomy technical
+contract Pass. D1.6 remains the canonical decision authority for explicit current
+status plus a conservative released-only fallback, and D1.7 implements that
+bounded runtime contract with a frozen service-owned UTC instant and no status-
+derived ordering signal. D1 remains Valid Fail, C1 remains experimental or
+optional, and search coverage, provider completeness, real quality, and every
+adjacent track remain separately gated.
 
 ### Phase 5D-D1.3 — Decision Continuity Rejected-Save Atomicity and Optional-Context Read-Back Hardening pushed status
 

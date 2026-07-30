@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from functools import partial
 from typing import Any
 
 import pytest
@@ -12,7 +13,9 @@ from game_market_intel.identity.igdb import (
     IgdbProjectionError,
     build_igdb_query,
     candidate_selection_id,
-    project_igdb_candidates,
+)
+from game_market_intel.identity.igdb import (
+    project_igdb_candidates as _project_igdb_candidates,
 )
 from game_market_intel.identity.models import (
     IdentityRelease,
@@ -23,8 +26,10 @@ from game_market_intel.identity.models import (
 )
 from game_market_intel.identity.service import (
     IdentityCredentials,
-    IdentityResolverService,
     IdentityServiceError,
+)
+from game_market_intel.identity.service import (
+    IdentityResolverService as _IdentityResolverService,
 )
 from game_market_intel.identity.transport import (
     IdentityHttpResponse,
@@ -36,6 +41,20 @@ _CREDENTIALS = IdentityCredentials(
     client_id="synthetic-client", client_secret="synthetic-secret"
 )
 _TOKEN = "synthetic-app-token"
+_EVALUATION_INSTANT = 1_800_000_000.0
+_RELEASED_STATUS_FALLBACK_NOTE = (
+    "IGDB did not supply a recognized game-level status; a dated Full Release record "
+    "at or before the resolve operation's frozen UTC evaluation instant supports "
+    "released status."
+)
+project_igdb_candidates = partial(
+    _project_igdb_candidates,
+    evaluation_instant=_EVALUATION_INSTANT,
+)
+IdentityResolverService = partial(
+    _IdentityResolverService,
+    utc_clock=lambda: _EVALUATION_INSTANT,
+)
 _PROVIDER_TYPE_MISSING_NOTE = (
     "IGDB did not supply a game type; the product-facing class remains unknown."
 )
@@ -986,6 +1005,344 @@ def test_projection_fails_atomically_for_duplicate_forbidden_or_unsafe_items(
         project_igdb_candidates(mutator([_game()]), request)
 
 
+def _request_for_mode(mode: str, game_id: int = 1942) -> IdentityResolveRequest:
+    if mode == "name":
+        return NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    return IgdbIdIdentityRequest(mode="igdb_id", igdb_id=game_id)
+
+
+@pytest.mark.parametrize(
+    ("provider_status", "expected_status"),
+    [
+        ("Released", "released"),
+        ("Alpha", "alpha"),
+        ("Beta", "beta"),
+        ("Early Access", "Early Access"),
+        ("Offline", "offline"),
+        ("Cancelled", "cancelled"),
+        ("Rumored", "rumored"),
+        ("Delisted", "delisted"),
+    ],
+)
+@pytest.mark.parametrize("mode", ["name", "igdb_id"])
+def test_explicit_status_allowlist_is_exact_and_mode_invariant(
+    provider_status: str,
+    expected_status: str,
+    mode: str,
+) -> None:
+    game = _game()
+    game["game_status"] = {"status": provider_status}
+
+    candidate = project_igdb_candidates(
+        [game],
+        _request_for_mode(mode),
+    )[0]
+
+    assert candidate.entity_status == expected_status
+    assert _RELEASED_STATUS_FALLBACK_NOTE not in candidate.ambiguity_notes
+
+
+@pytest.mark.parametrize(
+    "provider_status",
+    [
+        "released",
+        "RELEASED",
+        "Released ",
+        "early access",
+        "CANCELED",
+        "Canceled",
+        "cancelled",
+        "Cancelled ",
+        "Synthetic Unknown Status",
+    ],
+)
+def test_safe_noncanonical_or_unrecognized_explicit_status_stays_unknown(
+    provider_status: str,
+) -> None:
+    game = _game()
+    game["game_status"] = {"status": provider_status}
+
+    candidate = project_igdb_candidates(
+        [game],
+        NameIdentityRequest(mode="name", game_name="Synthetic Quest"),
+    )[0]
+
+    assert candidate.entity_status == "unknown"
+    assert _RELEASED_STATUS_FALLBACK_NOTE not in candidate.ambiguity_notes
+    assert "Provider release status is missing or unrecognized." in (
+        candidate.ambiguity_notes
+    )
+
+
+@pytest.mark.parametrize(
+    "game_status",
+    [
+        {},
+        {"status": None},
+        {"status": 7},
+        {"status": "unsafe\u0000status"},
+        {"status": "Released", "unexpected": True},
+        [],
+    ],
+)
+def test_malformed_explicit_status_fails_closed_without_fallback(
+    game_status: Any,
+) -> None:
+    valid = _game(1941, "Synthetic Valid")
+    malformed = _game()
+    malformed["game_status"] = game_status
+
+    with pytest.raises(IgdbProjectionError):
+        project_igdb_candidates(
+            [valid, malformed],
+            NameIdentityRequest(mode="name", game_name="Synthetic Quest"),
+        )
+
+
+@pytest.mark.parametrize("status_state", ["absent", "null"])
+@pytest.mark.parametrize("mode", ["name", "igdb_id"])
+def test_absent_and_null_status_use_same_bounded_fallback_with_exact_note_order(
+    status_state: str,
+    mode: str,
+) -> None:
+    game = _game()
+    if status_state == "absent":
+        game.pop("game_status")
+    else:
+        game["game_status"] = None
+
+    candidate = project_igdb_candidates(
+        [game],
+        _request_for_mode(mode),
+    )[0]
+
+    assert candidate.entity_status == "released"
+    assert candidate.ambiguity_notes[:3] == (
+        _PROVIDER_MAIN_UNVERIFIED_NOTE,
+        _RELEASED_STATUS_FALLBACK_NOTE,
+        "Explicit confirmation is required before using this identity.",
+    )
+    assert candidate.ambiguity_notes.count(_RELEASED_STATUS_FALLBACK_NOTE) == 1
+    assert "Provider release status is missing or unrecognized." not in (
+        candidate.ambiguity_notes
+    )
+
+
+@pytest.mark.parametrize(
+    ("release_dates", "first_release_date"),
+    [
+        (
+            [
+                {
+                    "date": int(_EVALUATION_INSTANT) + 1,
+                    "status": {"name": "Full Release"},
+                }
+            ],
+            None,
+        ),
+        ([{"status": {"name": "Full Release"}, "human": "Past"}], None),
+        ([{"date": 1_700_000_000, "status": {"name": "full release"}}], None),
+        ([{"date": 1_700_000_000, "status": {"name": "Full Release "}}], None),
+        ([{"date": 1_700_000_000, "human": "Past"}], None),
+        ([], None),
+        ([], 1_700_000_000),
+        ([{"human": "Past"}], None),
+    ],
+)
+def test_nonqualifying_release_history_never_infers_status(
+    release_dates: list[dict[str, Any]],
+    first_release_date: int | None,
+) -> None:
+    game = _game()
+    game.pop("game_status")
+    game["release_dates"] = release_dates
+    game["first_release_date"] = first_release_date
+
+    candidate = project_igdb_candidates(
+        [game],
+        NameIdentityRequest(mode="name", game_name="Synthetic Quest"),
+    )[0]
+
+    assert candidate.entity_status == "unknown"
+    assert _RELEASED_STATUS_FALLBACK_NOTE not in candidate.ambiguity_notes
+
+
+def test_release_date_equal_to_frozen_instant_qualifies() -> None:
+    game = _game()
+    game.pop("game_status")
+    game["release_dates"] = [
+        {"date": int(_EVALUATION_INSTANT), "status": {"name": "Full Release"}}
+    ]
+
+    candidate = project_igdb_candidates(
+        [game],
+        NameIdentityRequest(mode="name", game_name="Synthetic Quest"),
+    )[0]
+
+    assert candidate.entity_status == "released"
+    assert candidate.ambiguity_notes.count(_RELEASED_STATUS_FALLBACK_NOTE) == 1
+
+
+def test_explicit_status_always_wins_over_qualifying_release_history() -> None:
+    unknown_game = _game(100, "Synthetic Tie")
+    unknown_game["game_status"] = {"status": "Synthetic Unknown Status"}
+    beta_game = _game(200, "Synthetic Tie")
+    beta_game["game_status"] = {"status": "Beta"}
+
+    candidates = project_igdb_candidates(
+        [unknown_game, beta_game],
+        NameIdentityRequest(mode="name", game_name="Synthetic Tie"),
+    )
+    by_id = {candidate.source_game_id: candidate for candidate in candidates}
+
+    assert by_id[100].entity_status == "unknown"
+    assert by_id[200].entity_status == "beta"
+    assert all(
+        _RELEASED_STATUS_FALLBACK_NOTE not in candidate.ambiguity_notes
+        for candidate in candidates
+    )
+
+
+@pytest.mark.parametrize(("raw_count", "qualifying_index"), [(13, 12), (32, 31)])
+def test_fallback_uses_all_validated_received_rows_beyond_public_cap(
+    raw_count: int,
+    qualifying_index: int,
+) -> None:
+    game = _game()
+    game.pop("game_status")
+    releases = _release_dates(raw_count)
+    for release in releases:
+        release["status"] = {"id": 9_700_001, "name": "Early Access"}
+    releases[qualifying_index]["status"] = {
+        "id": 9_700_001,
+        "name": "Full Release",
+    }
+    game["release_dates"] = releases
+
+    candidate = project_igdb_candidates(
+        [game],
+        NameIdentityRequest(mode="name", game_name="Synthetic Quest"),
+    )[0]
+
+    assert candidate.entity_status == "released"
+    assert len(candidate.release_context.releases) == 12
+    assert [release.human for release in candidate.release_context.releases] == [
+        f"Synthetic Release {index:02d}" for index in range(12)
+    ]
+    assert all(
+        release.status == "Early Access"
+        for release in candidate.release_context.releases
+    )
+
+
+def test_status_only_differences_do_not_affect_backend_ordering() -> None:
+    released = _game(300, "Synthetic Tie")
+    released["game_status"] = {"status": "Released"}
+    beta = _game(200, "Synthetic Tie")
+    beta["game_status"] = {"status": "Beta"}
+    unknown = _game(100, "Synthetic Tie")
+    unknown["game_status"] = {"status": "Synthetic Unknown Status"}
+
+    candidates = project_igdb_candidates(
+        [released, beta, unknown],
+        NameIdentityRequest(mode="name", game_name="Synthetic Tie"),
+    )
+
+    assert [candidate.source_game_id for candidate in candidates] == [100, 200, 300]
+    assert [candidate.entity_status for candidate in candidates] == [
+        "unknown",
+        "beta",
+        "released",
+    ]
+
+
+@pytest.mark.parametrize("request_mode", ["name", "igdb_id"])
+def test_service_freezes_utc_once_before_token_for_name_and_exact_id_modes(
+    request_mode: str,
+) -> None:
+    events: list[str] = []
+
+    class EventTransport(FakeIdentityTransport):
+        async def acquire_app_token(
+            self,
+            client_id: str,
+            client_secret: str,
+            *,
+            timeout_seconds: float,
+        ) -> IdentityHttpResponse:
+            events.append("token")
+            return await super().acquire_app_token(
+                client_id,
+                client_secret,
+                timeout_seconds=timeout_seconds,
+            )
+
+    def utc_clock() -> float:
+        events.append("utc")
+        return _EVALUATION_INSTANT
+
+    game = _game()
+    game.pop("game_status")
+    transport = EventTransport()
+    transport.games_response = _json_response([game])
+    service = _IdentityResolverService(
+        transport,
+        _CREDENTIALS,
+        utc_clock=utc_clock,
+    )
+
+    result = asyncio.run(service.resolve(_request_for_mode(request_mode)))
+
+    assert events == ["utc", "token"]
+    assert result.data.candidates[0].entity_status == "released"
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+
+
+def test_service_reuses_one_frozen_utc_instant_across_candidates_and_release_rows() -> (
+    None
+):
+    utc_calls = 0
+
+    def utc_clock() -> float:
+        nonlocal utc_calls
+        utc_calls += 1
+        if utc_calls > 1:
+            raise AssertionError("UTC clock was read more than once")
+        return _EVALUATION_INSTANT
+
+    released = _game(100, "Synthetic Quest")
+    released.pop("game_status")
+    released["release_dates"] = [
+        {"date": int(_EVALUATION_INSTANT) + 1, "status": {"name": "Full Release"}},
+        {"date": int(_EVALUATION_INSTANT), "status": {"name": "Full Release"}},
+    ]
+    future = _game(200, "Synthetic Quest")
+    future.pop("game_status")
+    future["release_dates"] = [
+        {"date": int(_EVALUATION_INSTANT) + 1, "status": {"name": "Full Release"}},
+        {"date": int(_EVALUATION_INSTANT) + 2, "status": {"name": "Full Release"}},
+    ]
+    transport = FakeIdentityTransport()
+    transport.games_response = _json_response([future, released])
+    service = _IdentityResolverService(
+        transport,
+        _CREDENTIALS,
+        utc_clock=utc_clock,
+    )
+
+    result = asyncio.run(
+        service.resolve(NameIdentityRequest(mode="name", game_name="Synthetic Quest"))
+    )
+    by_id = {
+        candidate.source_game_id: candidate for candidate in result.data.candidates
+    }
+
+    assert utc_calls == 1
+    assert by_id[100].entity_status == "released"
+    assert by_id[200].entity_status == "unknown"
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+
+
 def test_service_publishes_only_after_exact_model_d_order() -> None:
     transport = FakeIdentityTransport()
     service = IdentityResolverService(transport, _CREDENTIALS)
@@ -1578,15 +1935,19 @@ def test_cancellation_during_token_acquisition_latches_uncertainty() -> None:
 
 def test_monotonic_overall_deadline_reduces_later_stage_timeouts() -> None:
     transport = FakeIdentityTransport()
+    game = _game()
+    game.pop("game_status")
+    transport.games_response = _json_response([game])
     clock_values = iter((0.0, 0.0, 17.0, 17.5, 18.0))
     service = IdentityResolverService(
         transport,
         _CREDENTIALS,
         clock=lambda: next(clock_values),
     )
-    asyncio.run(
+    result = asyncio.run(
         service.resolve(NameIdentityRequest(mode="name", game_name="Synthetic Quest"))
     )
+    assert result.data.candidates[0].entity_status == "released"
     assert transport.stage_timeouts == [
         ("token", 4.0),
         ("validate", 3.0),

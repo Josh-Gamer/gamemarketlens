@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import math
 import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from enum import Enum
 from typing import Any, cast
 
 from game_market_intel.identity.models import (
@@ -92,15 +94,14 @@ _GAME_TYPE_MAP: dict[str, EntityClass] = {
     "edition": "version/edition",
 }
 _GAME_STATUS_MAP: dict[str, EntityStatus] = {
-    "released": "released",
-    "alpha": "alpha",
-    "beta": "beta",
-    "early access": "Early Access",
-    "offline": "offline",
-    "cancelled": "cancelled",
-    "canceled": "cancelled",
-    "rumored": "rumored",
-    "delisted": "delisted",
+    "Released": "released",
+    "Alpha": "alpha",
+    "Beta": "beta",
+    "Early Access": "Early Access",
+    "Offline": "offline",
+    "Cancelled": "cancelled",
+    "Rumored": "rumored",
+    "Delisted": "delisted",
 }
 _UNSUPPORTED_GAME_TYPES = frozenset(
     {
@@ -140,6 +141,17 @@ _PROVIDER_METADATA_CONFLICT_NOTE = (
 _INSUFFICIENT_METADATA_NOTE = (
     "The available provider metadata is insufficient for a safe product-facing class."
 )
+_RELEASED_STATUS_FALLBACK_NOTE = (
+    "IGDB did not supply a recognized game-level status; a dated Full Release record "
+    "at or before the resolve operation's frozen UTC evaluation instant supports "
+    "released status."
+)
+
+
+class _GameStatusState(Enum):
+    ABSENT = "absent"
+    NULL = "null"
+    EXPLICIT = "explicit"
 
 
 @dataclass(frozen=True)
@@ -147,6 +159,18 @@ class _EntityProjection:
     entity_class: EntityClass
     taxonomy_note: str | None
     provider_rank: int
+
+
+@dataclass(frozen=True)
+class _StatusProjection:
+    state: _GameStatusState
+    entity_status: EntityStatus
+
+
+@dataclass(frozen=True)
+class _ReleaseProjection:
+    public_releases: tuple[IdentityRelease, ...]
+    has_qualifying_full_release: bool
 
 
 @dataclass(frozen=True)
@@ -169,8 +193,14 @@ class IgdbIdentityAdapter:
         self,
         payload: Any,
         request: IdentityResolveRequest,
+        *,
+        evaluation_instant: float,
     ) -> tuple[IdentityCandidate, ...]:
-        return project_igdb_candidates(payload, request)
+        return project_igdb_candidates(
+            payload,
+            request,
+            evaluation_instant=evaluation_instant,
+        )
 
 
 def escape_apicalypse_string(value: str) -> str:
@@ -285,6 +315,23 @@ def _nested_name(value: Any, field: str) -> str | None:
     return _text(item[field], "short")
 
 
+def _nested_name_with_raw(
+    value: Any,
+    field: str,
+) -> tuple[str | None, str | None]:
+    if value is None:
+        return None, None
+    item = _exact_mapping(
+        value,
+        allowed=frozenset({"id", field}),
+        required=frozenset({field}),
+    )
+    if "id" in item:
+        _positive_int(item["id"])
+    normalized = _text(item[field], "short")
+    return normalized, cast(str, item[field])
+
+
 def _taxonomy_name(value: Any, field: str) -> str | None:
     if value is None:
         return None
@@ -296,6 +343,18 @@ def _taxonomy_name(value: Any, field: str) -> str | None:
     if "id" in item:
         _non_negative_int(item["id"])
     return _text(item[field], "short")
+
+
+def _exact_taxonomy_name(value: Any, field: str) -> str:
+    item = _exact_mapping(
+        value,
+        allowed=frozenset({"id", field}),
+        required=frozenset({field}),
+    )
+    if "id" in item:
+        _non_negative_int(item["id"])
+    _text(item[field], "short")
+    return cast(str, item[field])
 
 
 def _project_aliases(value: Any) -> tuple[str, ...]:
@@ -389,10 +448,15 @@ def _project_platforms(value: Any) -> tuple[str, ...]:
     return _stable_unique(names)
 
 
-def _project_releases(value: Any) -> tuple[IdentityRelease, ...]:
+def _project_releases(
+    value: Any,
+    *,
+    evaluation_instant: float,
+) -> _ReleaseProjection:
     if value is None:
-        return ()
+        return _ReleaseProjection((), False)
     result: list[IdentityRelease] = []
+    has_qualifying_full_release = False
     for raw in _array(value, cap=_RELEASE_DATES_RECEIVE_CAP):
         item = _exact_mapping(
             raw,
@@ -406,7 +470,7 @@ def _project_releases(value: Any) -> tuple[IdentityRelease, ...]:
         human = _optional_text(item.get("human"), "short")
         platform = _nested_name(item.get("platform"), "name")
         region = _nested_name(item.get("release_region"), "region")
-        status = _nested_name(item.get("status"), "name")
+        status, raw_status = _nested_name_with_raw(item.get("status"), "name")
         if all(part is None for part in (date, human, platform, region, status)):
             raise IgdbProjectionError
         release = IdentityRelease(
@@ -416,9 +480,11 @@ def _project_releases(value: Any) -> tuple[IdentityRelease, ...]:
             region=region,
             status=status,
         )
+        if raw_status == "Full Release" and date is not None:
+            has_qualifying_full_release |= date <= evaluation_instant
         if len(result) < MAX_CONTEXT_RELEASES:
             result.append(release)
-    return tuple(result)
+    return _ReleaseProjection(tuple(result), has_qualifying_full_release)
 
 
 def _project_external_ids(value: Any) -> tuple[IdentityExternalId, ...]:
@@ -480,11 +546,16 @@ def _project_entity_class(
     return _EntityProjection(entity_class, None, 1)
 
 
-def _map_entity_status(value: Any) -> EntityStatus:
-    provider_value = _taxonomy_name(value, "status")
-    if provider_value is None:
-        return "unknown"
-    return _GAME_STATUS_MAP.get(provider_value.casefold(), "unknown")
+def _project_entity_status(item: Mapping[str, Any]) -> _StatusProjection:
+    if "game_status" not in item:
+        return _StatusProjection(_GameStatusState.ABSENT, "unknown")
+    if item["game_status"] is None:
+        return _StatusProjection(_GameStatusState.NULL, "unknown")
+    provider_value = _exact_taxonomy_name(item["game_status"], "status")
+    return _StatusProjection(
+        _GameStatusState.EXPLICIT,
+        _GAME_STATUS_MAP.get(provider_value, "unknown"),
+    )
 
 
 def _match_text(value: str) -> str:
@@ -564,7 +635,7 @@ def _rank_key_and_notes(
     request: IdentityResolveRequest,
     candidate: IdentityCandidate,
     provider_rank: int,
-) -> tuple[tuple[int, int, int, int, int, int, int], tuple[str, ...], tuple[str, ...]]:
+) -> tuple[tuple[int, int, int, int, int, int], tuple[str, ...], tuple[str, ...]]:
     reasons: list[str] = []
     ambiguity: list[str] = [
         *candidate.ambiguity_notes,
@@ -623,20 +694,12 @@ def _rank_key_and_notes(
             "This identity has a provider-supplied parent-game relationship."
         )
     entity_rank = provider_rank
-    status_rank = (
-        0
-        if candidate.entity_status == "released"
-        else 2
-        if candidate.entity_status == "unknown"
-        else 1
-    )
     key = (
         title_rank,
         0 if platform_match else 1,
         0 if region_match or language_match else 1,
         0 if release_match else 1,
         entity_rank,
-        status_rank,
         candidate.source_game_id,
     )
     return key, tuple(reasons), tuple(ambiguity)
@@ -648,9 +711,7 @@ def rank_identity_candidates(
     *,
     selection_revision: int = 0,
 ) -> tuple[IdentityCandidate, ...]:
-    ranked: list[
-        tuple[tuple[int, int, int, int, int, int, int], IdentityCandidate]
-    ] = []
+    ranked: list[tuple[tuple[int, int, int, int, int, int], IdentityCandidate]] = []
     canonical_counts: dict[str, int] = {}
     for projected in candidates:
         normalized = _match_text(projected.candidate.canonical_title)
@@ -690,7 +751,12 @@ def rank_identity_candidates(
     return tuple(candidate for _, candidate in ranked[:MAX_FINAL_CANDIDATES])
 
 
-def _project_one(raw: Any, request: IdentityResolveRequest) -> _ProjectedCandidate:
+def _project_one(
+    raw: Any,
+    request: IdentityResolveRequest,
+    *,
+    evaluation_instant: float,
+) -> _ProjectedCandidate:
     item = _exact_mapping(raw, allowed=_GAME_KEYS, required=frozenset({"id", "name"}))
     source_game_id = _positive_int(item["id"])
     if "slug" in item:
@@ -705,11 +771,24 @@ def _project_one(raw: Any, request: IdentityResolveRequest) -> _ProjectedCandida
         parent_game=_named_reference(item.get("parent_game")),
     )
     entity_projection = _project_entity_class(item.get("game_type"), version_context)
+    status_projection = _project_entity_status(item)
+    release_projection = _project_releases(
+        item.get("release_dates"),
+        evaluation_instant=evaluation_instant,
+    )
+    fallback_applied = (
+        status_projection.state in {_GameStatusState.ABSENT, _GameStatusState.NULL}
+        and release_projection.has_qualifying_full_release
+    )
+    entity_status: EntityStatus = (
+        "released" if fallback_applied else status_projection.entity_status
+    )
     taxonomy_notes = (
         (entity_projection.taxonomy_note,)
         if entity_projection.taxonomy_note is not None
         else ()
     )
+    status_notes = (_RELEASED_STATUS_FALLBACK_NOTE,) if fallback_applied else ()
     candidate = IdentityCandidate(
         candidate_id=candidate_selection_id(request, source_game_id),
         source_game_id=source_game_id,
@@ -717,19 +796,19 @@ def _project_one(raw: Any, request: IdentityResolveRequest) -> _ProjectedCandida
         alternative_titles=_project_aliases(item.get("alternative_names")),
         localized_titles=localized_titles,
         entity_class=entity_projection.entity_class,
-        entity_status=_map_entity_status(item.get("game_status")),
+        entity_status=entity_status,
         version_or_parent_context=version_context,
         developer_names=developers,
         publisher_names=publishers,
         platforms=_project_platforms(item.get("platforms")),
         release_context=IdentityReleaseContext(
             first_release_date=_optional_positive_int(item.get("first_release_date")),
-            releases=_project_releases(item.get("release_dates")),
+            releases=release_projection.public_releases,
         ),
         external_ids=_project_external_ids(item.get("external_games")),
         identity_provenance=IdentityProvenance(source_game_id=source_game_id),
         match_reasons=(),
-        ambiguity_notes=taxonomy_notes,
+        ambiguity_notes=(*taxonomy_notes, *status_notes),
     )
     return _ProjectedCandidate(candidate, entity_projection.provider_rank)
 
@@ -737,7 +816,13 @@ def _project_one(raw: Any, request: IdentityResolveRequest) -> _ProjectedCandida
 def project_igdb_candidates(
     payload: Any,
     request: IdentityResolveRequest,
+    *,
+    evaluation_instant: float,
 ) -> tuple[IdentityCandidate, ...]:
+    if type(evaluation_instant) not in {int, float} or evaluation_instant < 0:
+        raise IgdbProjectionError
+    if type(evaluation_instant) is float and not math.isfinite(evaluation_instant):
+        raise IgdbProjectionError
     if type(payload) is not list or len(payload) > MAX_WORKING_CANDIDATES:
         raise IgdbProjectionError
     if isinstance(request, IgdbIdIdentityRequest) and len(payload) > 1:
@@ -745,7 +830,11 @@ def project_igdb_candidates(
     projected: list[_ProjectedCandidate] = []
     ids: set[int] = set()
     for raw in payload:
-        candidate = _project_one(raw, request)
+        candidate = _project_one(
+            raw,
+            request,
+            evaluation_instant=evaluation_instant,
+        )
         if candidate.candidate.source_game_id in ids:
             raise IgdbProjectionError
         ids.add(candidate.candidate.source_game_id)

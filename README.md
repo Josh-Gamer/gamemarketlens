@@ -129,6 +129,27 @@ Phase 6C-C1.4 hardens two diagnosed nested-response compatibility shapes:
 bounded release-date receive/projection separation and optional localization-name
 handling. This does not reverse D1's Valid Fail or restore C1 as the primary happy
 path.
+
+Phase 6D-D1.7 implements the bounded released-status contract selected by D1.6.
+The backend accepts only the exact case-sensitive game-level statuses `Released`,
+`Alpha`, `Beta`, `Early Access`, `Offline`, `Cancelled`, `Rumored`, and `Delisted`.
+When game-level status is absent or JSON `null`, it may infer only `released` from
+an exact dated `Full Release` row at or before one UTC instant frozen by the
+identity service for the whole resolve operation. All received release rows are
+strictly validated for that decision even though the unchanged public projection
+still exposes at most twelve. The adapter remains deterministic and has no wall-
+clock access. Backend ranking and React local reranking no longer use status;
+there is no ranking expansion or unrelated ordering redesign, and the sole
+ordering effect is removal of the forbidden status-derived sort-key component.
+
+This hardening adds no endpoint, query, field, schema, provider, persistence,
+evidence, analysis, report, export, or UI capability. It is verified only with
+synthetic/fake inputs and does not establish real IGDB status completeness. D1
+remains **Valid Fail — quality thresholds failed**, and C1 remains an
+experimental or optional bounded helper rather than the primary game-name-first
+happy path. Search coverage, provider completeness, real quality, and primary-
+role restoration remain separately gated.
+
 There is no identity persistence, catalogue, index, cache, background job,
 generic connector framework, multi-provider aggregation, or automatic Steam
 fallback.

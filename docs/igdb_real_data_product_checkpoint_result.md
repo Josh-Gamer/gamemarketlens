@@ -436,11 +436,33 @@ rows cannot infer any other status. The fallback requires the fixed provenance/
 ambiguity note, name/exact-ID parity, an injected test clock, and no ordering or
 local-rerank use.
 
-D1.6 changes documentation authority only. No released-status fallback,
-exact-allowlist enforcement, clock injection, status-ordering removal, or test is
-implemented. Future status metrics use an independent prospective expected-known
-denominator and do not recalculate D1's 23/27. Search coverage and every adjacent
-track remain separately gated.
+D1.6 changed documentation authority only. At its closure no released-status
+fallback, exact-allowlist enforcement, clock injection, status-ordering removal,
+or related test was implemented. Future status metrics use an independent
+prospective expected-known denominator and do not recalculate D1's 23/27.
+
+## Phase 6D-D1.7 prospective runtime remediation follow-through
+
+D1.7 subsequently implements only the bounded D1.6 runtime contract. The adapter
+now enforces the exact case-sensitive status allowlist, preserves absent/null/
+explicit state, retains safe explicit unrecognized status as `unknown`, and uses
+an all-received-row private signal for the conservative released-only fallback.
+`IdentityResolverService` freezes one injected UTC epoch instant before token
+acquisition and passes it through the whole name or exact-ID projection. The
+exact fallback note is emitted once only when fallback publishes `released`.
+Backend and React rank keys no longer contain status; there is no ranking
+expansion or unrelated ordering redesign, and the sole ordering effect is
+removal of the forbidden status-derived sort-key component.
+
+This prospective hardening is tested with synthetic/fake-only inputs, injected
+clocks, and fake transports. It makes no live Twitch/IGDB call, reads no
+credential, and does not use or regenerate D1 artifacts. It addresses the future
+released-status runtime contract only: it does not change the D1 result, rerun or
+recalculate D1, modify the worksheet or call ledger, or reinterpret the recorded
+23/27 unexpected-unknown result. Search coverage, provider completeness, real
+released-status completeness, and C1 primary-role restoration remain open and
+separately gated. Any prospective status checkpoint must use D1.6's independent
+expected-known denominator rather than a D1 denominator.
 
 ## Stable and approval boundaries
 
@@ -468,20 +490,23 @@ remaining-failure diagnostic, ranking or operator-UX change, fallback, provider
 change, D1 rerun, endpoint or schema change, provider/analyzer/evidence change,
 or persistence, privacy, or retention expansion. D1.4 is the later separate
 taxonomy-only runtime approval, D1.5.1 is its bounded technical-contract closure,
-and D1.6 is the later docs-only released-status decision. D1.6 does not approve
-runtime or test implementation.
+and D1.6 is the later docs-only released-status decision. D1.7 is the separately
+approved bounded implementation of that status contract; it grants no adjacent
+runtime or product authority.
 
 ## Current separate approval gates
 
-> Any D1.6 runtime or test implementation requires a separate explicit approved
-> slice.
+> The next eligible status action is a separately approved synthetic/fake-only
+> prospective checkpoint using D1.6's independent expected-known denominator.
+> Any bounded live status-completeness checkpoint requires separate approval.
 
 Search coverage, localized-title, alternative-title, and regional discovery,
 remaining-failure diagnostics, provider completeness, ranking or operator-UX
-changes, query-field expansion, second query, pagination, retry, automatic
-provider fallback, provider replacement or aggregation, a full D1 rerun, and C1
-primary-role restoration remain separately gated. No D1 rerun or recalculation
-occurred in D1.5.1 or D1.6.
+changes beyond removal of the forbidden status key, query-field expansion,
+second query, pagination, retry, automatic provider fallback, provider
+replacement or aggregation, a full D1 rerun, and C1 primary-role restoration
+remain separately gated. No D1 rerun or recalculation occurred in D1.5.1, D1.6,
+or D1.7.
 
 ## Official-authority and legal limitation
 

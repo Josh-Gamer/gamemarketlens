@@ -9,12 +9,22 @@ from fastapi.testclient import TestClient
 from game_market_intel.api.app import create_app
 from game_market_intel.config import AppSettings
 from game_market_intel.identity.igdb import IGDB_FIELDS
+from game_market_intel.identity.service import (
+    IdentityCredentials,
+    IdentityResolverService,
+)
 from game_market_intel.identity.transport import IdentityHttpResponse
 
 _IDENTITY_PATH = "/api/game-identities/resolve"
 _CLIENT_ID = "synthetic-client"
 _SECRET = "synthetic-private-secret"
 _TOKEN = "synthetic-app-token"
+_EVALUATION_INSTANT = 1_800_000_000.0
+_RELEASED_STATUS_FALLBACK_NOTE = (
+    "IGDB did not supply a recognized game-level status; a dated Full Release "
+    "record at or before the resolve operation's frozen UTC evaluation instant "
+    "supports released status."
+)
 _MAIN_GAME_NOTE = (
     "IGDB labels this record as Main Game, but product-semantic base-game status "
     "is not independently established."
@@ -180,7 +190,12 @@ def _configured_client(transport: CountingTransport) -> TestClient:
         GMI_IGDB_CLIENT_ID=_CLIENT_ID,
         GMI_IGDB_CLIENT_SECRET=_SECRET,
     )
-    return TestClient(create_app(settings=settings, identity_transport=transport))
+    identity_service = IdentityResolverService(
+        transport,
+        IdentityCredentials(client_id=_CLIENT_ID, client_secret=_SECRET),
+        utc_clock=lambda: _EVALUATION_INSTANT,
+    )
+    return TestClient(create_app(settings=settings, identity_service=identity_service))
 
 
 def _assert_safe_envelope(response: Any) -> dict[str, Any]:
@@ -191,6 +206,91 @@ def _assert_safe_envelope(response: Any) -> dict[str, Any]:
     assert _SECRET not in serialized
     assert _TOKEN not in serialized
     return payload
+
+
+@pytest.mark.parametrize(
+    ("request_body", "request_mode"),
+    [
+        ({"mode": "name", "game_name": "Synthetic Fallback"}, "name"),
+        ({"mode": "igdb_id", "igdb_id": 1942}, "igdb_id"),
+    ],
+)
+def test_released_fallback_uses_fixed_service_clock_with_mode_parity(
+    request_body: dict[str, Any],
+    request_mode: str,
+) -> None:
+    transport = CountingTransport()
+    transport.games_payload = [
+        {
+            "id": 1942,
+            "name": "Synthetic Fallback",
+            "game_type": {"type": "Main Game"},
+            "release_dates": [
+                {
+                    "date": int(_EVALUATION_INSTANT),
+                    "status": {"name": "Full Release"},
+                }
+            ],
+        }
+    ]
+
+    with _configured_client(transport) as client:
+        response = client.post(_IDENTITY_PATH, json=request_body)
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    payload = _assert_safe_envelope(response)
+    assert payload["errors"] == []
+    assert payload["warnings"] == []
+    assert payload["data"]["request_mode"] == request_mode
+    candidate = payload["data"]["candidates"][0]
+    assert candidate["entity_status"] == "released"
+    assert candidate["ambiguity_notes"][0] == _MAIN_GAME_NOTE
+    assert candidate["ambiguity_notes"][1] == _RELEASED_STATUS_FALLBACK_NOTE
+    assert candidate["ambiguity_notes"].count(_RELEASED_STATUS_FALLBACK_NOTE) == 1
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+
+
+@pytest.mark.parametrize(
+    ("game_status", "release_date"),
+    [
+        ({"status": "Synthetic Unknown Status"}, int(_EVALUATION_INSTANT)),
+        (None, int(_EVALUATION_INSTANT) + 1),
+    ],
+)
+def test_released_fallback_does_not_override_explicit_unknown_or_future_release(
+    game_status: dict[str, str] | None,
+    release_date: int,
+) -> None:
+    transport = CountingTransport()
+    game: dict[str, Any] = {
+        "id": 1942,
+        "name": "Synthetic Nonqualifying",
+        "game_type": {"type": "Main Game"},
+        "release_dates": [
+            {
+                "date": release_date,
+                "status": {"name": "Full Release"},
+            }
+        ],
+    }
+    if game_status is not None:
+        game["game_status"] = game_status
+    transport.games_payload = [game]
+
+    with _configured_client(transport) as client:
+        response = client.post(
+            _IDENTITY_PATH,
+            json={"mode": "name", "game_name": "Synthetic Nonqualifying"},
+        )
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    payload = _assert_safe_envelope(response)
+    candidate = payload["data"]["candidates"][0]
+    assert candidate["entity_status"] == "unknown"
+    assert _RELEASED_STATUS_FALLBACK_NOTE not in candidate["ambiguity_notes"]
+    assert transport.calls == ["token", "validate", "query", "revoke"]
 
 
 def test_nullable_scopes_success_is_no_store_and_published_after_revoke() -> None:

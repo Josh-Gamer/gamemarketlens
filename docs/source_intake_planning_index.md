@@ -86,13 +86,17 @@
 
   The separate [Phase 6D-D1.6 released-status decision](igdb_identity_released_status_contract_decision.md)
   selects explicit-current-status authority plus a conservative released-only
-  fallback at medium confidence. It is docs-only and adds no source family,
-  runtime, test, query, field, endpoint, operation, provider, ranking, evidence,
-  persistence, privacy, retention, or export change. D1 remains **Valid Fail —
-  quality thresholds failed** with unchanged metrics, thresholds, and
-  denominators; C1 remains experimental or optional; no D1 rerun or
-  recalculation occurred. Search coverage and adjacent tracks remain separately
-  gated. D0, D1, R1/R2, C1.4, D1.2, D1.3, D1.4, D1.5.1, and D1.6 add no new
+  fallback at medium confidence. Phase 6D-D1.7 subsequently implements only that
+  bounded status contract: exact case-sensitive mapping, absent/null-only
+  released fallback from all validated received release rows, one service-owned
+  frozen UTC instant, the exact inference note, and removal of the forbidden
+  status-derived backend/React sort-key component. It adds no source family,
+  query, field, endpoint, operation, provider, evidence, persistence, privacy,
+  retention, or export capability. D1 remains **Valid Fail — quality thresholds
+  failed** with unchanged metrics, thresholds, and denominators; C1 remains
+  experimental or optional; no D1 rerun or recalculation occurred. Search
+  coverage, provider completeness, and adjacent tracks remain separately gated.
+  D0, D1, R1/R2, C1.4, D1.2, D1.3, D1.4, D1.5.1, D1.6, and D1.7 add no new
   source family.
 - [Phase 6B-B2 — Steam Store HTML Name-Lookup Experimental Spike Contract
   Planning](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
