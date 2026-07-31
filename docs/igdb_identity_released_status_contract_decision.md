@@ -347,20 +347,18 @@ accepted real-provider closure, and its invalid-attempt observations cannot
 approve remediation, reopen taxonomy, recalculate D1, or change any runtime or
 public contract.
 
-Phase 6D-D1.9.3 separately formalized the [active fresh-attempt v2
-protocol](igdb_released_status_fresh_attempt_v2_protocol.md). D1.9.4 then selected
-**Outcome 2 — Protocol correction required**. D1.9.5 closed its deterministic
-selection, closed inventory/result schemas, four-fixture zero-call guard,
-terminal taxonomy, exact next actions, and serialization gaps, but temporarily
-placed the configured/nonblank credential check after attempt creation. D1.9.6
-selected **Outcome 2 — Protocol correction required** for that sole lifecycle
-blocker. D1.9.7 restores the credential gate to the pre-attempt boundary; a
-failed gate creates no attempt or result and consumes no one-final-attempt
-authority. D1.9.5's selection/schema/guard work, D1.6 semantics, and shipped
-D1.7 behavior remain unchanged. Execution readiness remains unassessed; only a
-new read-only D1.9.8 re-review is eligible. No real-provider acceptance,
-inventory, candidate pool, credential check, attempt, live call, result, harness,
-execution prompt, or execution approval follows from D1.9.7.
+Phase 6D-D1.9.3 separately formalized the [fresh-attempt v2 protocol
+history](igdb_released_status_fresh_attempt_v2_protocol.md), and D1.9.4 through
+D1.9.8 completed its bounded pre-execution authority path. The separately approved
+D1.9.9 attempt occurred, but D1.9.10 rejected its self-reported Hold and closed it
+as **Invalid — protocol or evidence integrity breach** because historical product-
+family exclusion failed. That failure is at the evidence-selection and pre-live
+guard-authority level: it neither validates nor invalidates the D1.7 runtime
+contract, supplies no accepted real-provider completeness conclusion, and implies
+no D1.7 remediation. The frozen v2 inventory, result, ledger, and observations are
+invalid-attempt-only; diagnostic eligibility is not established, and no
+continuation, replacement attempt, rerun, remediation, or further provider work is
+approved. D1.6 semantics and shipped D1.7 behavior remain unchanged.
 
 ## Authority limitation
 

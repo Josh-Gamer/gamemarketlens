@@ -1335,3 +1335,78 @@ No automatic attempt follows this document. Only a new read-only Phase 6D-D1.9.8
 ## 26. Exact next gate
 
 > Conduct a separately approved Phase 6D-D1.9.8 Fresh-Attempt v2 Execution Readiness Re-review against the restored pushed-main lifecycle authority.
+## 27. Phase 6D-D1.9.10 Invalid closure authority
+
+The four exact frozen v2 files were independently reconciled without mutation:
+
+- `gmi_phase6d_d1_9_ground_truth_inventory_v2.json`: 65,479 bytes, SHA-256
+  `21a3eb8f8f017c807ed5bd17a539a4436e4b207d3a17c60d8a28443fd736a576`;
+- `gmi_phase6d_d1_9_ground_truth_inventory_v2.json.sha256`: exact inventory
+  sidecar;
+- `gmi_phase6d_d1_9_released_status_real_provider_checkpoint_result_v2.json`:
+  22,238 bytes, SHA-256
+  `15d7cab478e3bc32d675a9e23713eff70b67fd8f70a6fe18d9933a7b58179517`;
+- `gmi_phase6d_d1_9_released_status_real_provider_checkpoint_result_v2.json.sha256`:
+  exact result sidecar.
+
+Inventory `gmi-phase-6d-d1-9-ground-truth-v2-20260731T040636635Z` and attempt
+`phase6d-d1-9-v2-20260731T040636645Z` bind the immutable execution-time protocol
+authority recorded in Sections 13 and 14. The frozen result self-reported **Hold
+— external or cleanup uncertainty prevents a complete conclusion**, with
+`provider_or_network_uncertainty`. Phase 6D-D1.9.10 independently recomputed
+triggered categories `[Invalid, Hold]`, rejected that self-reported terminal, and
+selected:
+
+> **Outcome 3 — Frozen v2 artifacts reconciled; self-reported Hold rejected and attempt closed as Invalid because historical product-family exclusion failed. Diagnostic eligibility not established.**
+
+The authoritative terminal is **Invalid — protocol or evidence integrity
+breach**. Primary trigger is `historical_overlap_detected`; additional supported
+Invalid checks are `selection_integrity_breach`, `post_attempt_guard_failure`, and
+`terminal_recomputation_mismatch`. Independent reconciliation found zero new exact-
+ID overlap, zero new normalized-title overlap, and **at least two selected-case
+historical product-family collisions**. It rejected the frozen inventory/result
+assertions of zero historical overlap and a passing pre-live guard. No private
+case, title, ID, URL, family, mapping, or rationale is disclosed here.
+
+The inventory is an immutable invalid-attempt artifact whose sidecar validates
+only its exact bytes; it does not establish valid selection or historical-overlap
+authority. The result is an immutable self-reported-Hold artifact from an Invalid
+attempt whose sidecar validates only its exact bytes; independent closure rejects
+its terminal. All execution counts, metrics, ledger entries, cleanup facts, and
+observations are invalid-attempt-only and supply no accepted provider-quality or
+completeness conclusion. The attempt is consumed. Continuation and resume are
+forbidden; case/result/ledger/observation reuse is forbidden; diagnostic
+eligibility is not established; replacement attempt, rerun, remediation, and
+further provider work are not authorized.
+
+## 28. Phase 6D-D1.9.11 repository alignment boundary
+
+Phase 6D-D1.9.11 records:
+
+> **Outcome 1 — Fresh-attempt v2 Invalid closure formalized and repository authority aligned; self-reported Hold rejected; diagnostic eligibility remains not established.**
+
+Closure-authority and artifact-identity confidence are high. Accepted provider-
+quality evidence is none. This slice is docs-only and changes no frozen artifact,
+sidecar, runtime, test, configuration, dependency, API, schema, provider,
+analyzer, evidence path, persistence, or UI behavior. It performs no credential,
+`.env`, provider-console, Twitch, OAuth, IGDB, diagnostic, continuation,
+replacement-attempt, or rerun work.
+
+The first 75,867 bytes of this file remain the immutable artifact-bound execution
+protocol: Git blob `e8916657cd557a35929994835e7d96fddd7ba015`, SHA-256
+`cffb94cbfd45817436e015fa69a76181126829b233f10c9d703439c35f37be3b`.
+Only these closure sections follow that preserved prefix. The implementation
+commit's new file blob is post-closure protocol-history document authority only;
+it is not execution protocol authority, a replacement protocol, or a v3 protocol.
+Future artifact authority remains bound to the historical execution blob above.
+
+D1 remains **Valid Fail — quality thresholds failed** with `23/27` and every
+original metric, threshold, denominator, and ledger unchanged. D1.2 remains Result
+A only, D1.5.1 remains taxonomy-contract Pass only, D1.8 remains synthetic/fake
+released-status contract Pass only, D1.9 v1 and v2 remain Invalid with observations
+invalid-attempt-only, and C1 remains experimental or optional rather than primary.
+There is no automatic next technical slice, new attempt, execution protocol,
+diagnostic, remediation, continuation, replacement attempt, rerun, or further
+provider work.
+
+> **Stop. No diagnostic, remediation, continuation, replacement attempt, rerun, or further provider work is eligible without a separately approved read-only post-Invalid product-direction review.**

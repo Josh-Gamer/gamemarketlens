@@ -123,25 +123,26 @@ language:
   released-status or provider-quality conclusion. D1.9.3 formalized the separate
   active v2 namespace, seven-artifact authority, exclusion of all 64 historical
   intended IDs, exact protocol authority, mandatory v2 sidecars, and the zero-call
-  guard requirement. The later D1.9.4 read-only review selected **Outcome 2 —
-  Protocol correction required**. D1.9.5 closed only its deterministic-selection,
-  closed inventory/result schema, four-fixture guard, terminal-trigger, exact next-
-  action, and serialization gaps, but temporarily moved the credential configured/
-  nonblank check after attempt creation. D1.9.6 selected **Outcome 2 — Protocol
-  correction required** for that sole lifecycle blocker. D1.9.7 restores the
-  configured/nonblank credential gate to the pre-attempt boundary: a failed gate
-  creates no attempt or result and does not consume one-final-attempt authority.
-  D1.9.5's selection/schema/guard work remains valid. Execution readiness remains
-  unassessed; only a new read-only D1.9.8 re-review is eligible. D1.9.7 authorizes
-  no inventory, candidate pool, credential check, attempt, live call, result,
-  harness, or execution prompt. Exact IGDB ID, known Steam AppID,
-  explicit manual selection, and Manual Intake remain user-controlled fallbacks
-  and analyst override paths. C1 remains experimental or optional and is not
-  restored as primary. Search coverage, provider completeness, real quality, any
-  execution, and remediation remain separately gated. No automatic fallback,
-  second provider, general ranking redesign, remediation beyond D1.7, or D1 rerun
-  is implied; D1.7's sole ordering effect is removal of the forbidden status-
-  derived sort-key component.
+  guard requirement. D1.9.4 through D1.9.7 closed the deterministic-selection,
+  schema, guard, serialization, and credential-gate contract gaps. D1.9.8 then made
+  the separately approved D1.9.9 one-final v2 execution eligible, and that bounded
+  attempt occurred. Its frozen result self-reported Hold, but the D1.9.10 read-only
+  closure rejected that terminal and selected **Invalid — protocol or evidence
+  integrity breach** with primary trigger `historical_overlap_detected`: the
+  historical product-family exclusion failed. D1.9 v2 is consumed and frozen;
+  its inventory is an immutable invalid-attempt artifact, its result is an
+  immutable self-reported-Hold artifact from an Invalid attempt, and every
+  observation is invalid-attempt-only. There is no accepted real-provider or
+  provider-quality conclusion, and diagnostic eligibility is not established.
+  Continuation and case/result/ledger/observation reuse are forbidden; diagnostic,
+  remediation, replacement-attempt, rerun, and further-provider work each require
+  a separately approved read-only post-Invalid product-direction review. Exact
+  IGDB ID, known Steam AppID, explicit manual selection, and Manual Intake remain
+  user-controlled fallbacks and analyst override paths. C1 remains experimental or
+  optional and is not restored as primary. No automatic fallback, second provider,
+  general ranking redesign, remediation beyond D1.7, or D1 rerun is implied;
+  D1.7's sole ordering effect remains removal of the forbidden status-derived sort-
+  key component.
   A1.2 hardens only the Steam News operation's response
   compatibility: safe excerpts may be received up to 2,048 Unicode scalars and
   8,192 UTF-8 bytes before deterministic exact-prefix projection to the unchanged

@@ -698,27 +698,26 @@ D1.9.1 changed documentation authority only. It performed no live provider call,
 credential access, artifact write, runtime/test/configuration change,
 remediation, D1 rerun, or fresh D1.9 attempt.
 
-## 30. Post-v1 decision inputs and active v2 pointer
+## 30. Post-v1 decision inputs and v2 Invalid-closure relationship
 
 A separately approved read-only Phase 6D-D1.9.2 review selected **Outcome 3 —
-Protocol correction required** at high confidence. That review remains an
-external decision input, not a repository runtime milestone or provider result.
-D1.9.3 then created the separate [active fresh-attempt v2
-protocol](igdb_released_status_fresh_attempt_v2_protocol.md).
-The later D1.9.4 read-only review selected **Outcome 2 — Protocol correction
-required**. D1.9.5 closed the identified deterministic-selection, closed
-inventory/result schema, four-fixture pre-live guard, terminal-trigger, exact
-next-action, and serialization gaps, but temporarily placed the configured/
-nonblank credential check after attempt creation. D1.9.6 selected **Outcome 2 —
-Protocol correction required** for that sole lifecycle blocker. D1.9.7 restores
-the credential gate to the pre-attempt boundary; a failed gate creates no attempt
-or result and consumes no one-final-attempt authority. D1.9.5's selection/schema/
-guard work remains unchanged. Execution readiness remains unassessed.
+Protocol correction required** at high confidence. D1.9.3 through D1.9.7 then
+formalized and corrected the separate [fresh-attempt v2 protocol
+history](igdb_released_status_fresh_attempt_v2_protocol.md), and D1.9.8 completed
+its readiness re-review. The separately approved D1.9.9 one-final v2 attempt
+occurred and self-reported Hold. D1.9.10 independently selected **Outcome 3 —
+Frozen v2 artifacts reconciled; self-reported Hold rejected and attempt closed as
+Invalid because historical product-family exclusion failed. Diagnostic eligibility
+not established.** D1.9.11 records that closure as **Outcome 1 — Fresh-attempt v2
+Invalid closure formalized and repository authority aligned; self-reported Hold
+rejected; diagnostic eligibility remains not established**.
 
 This file remains the immutable historical D1.8 closure, D1.9 v1 protocol, D1.9
-v1 Invalid closure, and D1.9.1 authority. The v1 namespace, artifacts, attempt,
-cases, terminal classification, and call ledger remain historical and may not be
-reused by v2. D1.9.7 authorizes no v2 inventory, candidate pool, credential check,
-attempt, live call, result, sidecar, harness, or execution prompt.
-
-> Conduct a separately approved Phase 6D-D1.9.8 Fresh-Attempt v2 Execution Readiness Re-review against the restored pushed-main lifecycle authority.
+v1 Invalid closure, and D1.9.1 authority; none of those sections is rewritten.
+The v1 namespace, artifacts, attempt, cases, terminal classification, and call
+ledger remain historical and may not be reused. V2 is separately consumed and
+**Invalid — protocol or evidence integrity breach** with primary trigger
+`historical_overlap_detected`; its artifacts and observations are invalid-attempt-
+only and may not be reused by v1 or any future work. No accepted provider-quality
+conclusion, diagnostic eligibility, continuation, replacement attempt, rerun,
+remediation, or further provider work follows.

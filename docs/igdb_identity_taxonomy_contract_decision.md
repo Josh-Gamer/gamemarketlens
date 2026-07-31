@@ -482,19 +482,16 @@ with an independent 16-case status denominator. That attempt remains **Invalid �
 protocol or evidence integrity breach** and supplies no accepted provider-quality
 conclusion.
 
-Phase 6D-D1.9.3 separately formalized an [active status-specific fresh-attempt v2
-protocol](igdb_released_status_fresh_attempt_v2_protocol.md). After D1.9.4 selected
-**Outcome 2 — Protocol correction required**, D1.9.5 closed deterministic-
-selection and pre-live contract gaps, but temporarily placed the configured/
-nonblank credential check after attempt creation. D1.9.6 selected **Outcome 2 —
-Protocol correction required** for that sole lifecycle blocker. D1.9.7 restores
-the credential gate to the pre-attempt boundary; a failed gate creates no attempt
-or result and consumes no one-final-attempt authority. D1.9.5's selection/schema/
-guard work remains unchanged. This does not reopen taxonomy, reinterpret or
-change the D1.5.1 taxonomy-contract Pass, recalculate D1, or change D1.4's entity
-projection or remaining rank dimensions. Execution readiness remains unassessed;
-only a new read-only D1.9.8 re-review is eligible, and any v2 attempt remains
-separately execution-approval-gated.
+Phase 6D-D1.9.3 separately formalized the [status-specific fresh-attempt v2
+protocol history](igdb_released_status_fresh_attempt_v2_protocol.md), and D1.9.4
+through D1.9.8 completed its bounded pre-execution authority path. The separately
+approved D1.9.9 attempt occurred, but D1.9.10 rejected its self-reported Hold and
+closed it as **Invalid — protocol or evidence integrity breach** because historical
+product-family exclusion failed. That Invalid closure does not reopen the taxonomy
+contract, reinterpret or change D1.5.1's taxonomy-contract Pass-only result,
+recalculate D1, or change D1.4's entity projection or remaining rank dimensions.
+No taxonomy remediation, diagnostic, continuation, replacement attempt, or rerun
+is approved, and the v2 observations remain invalid-attempt-only.
 
 ### Current unchanged boundaries
 

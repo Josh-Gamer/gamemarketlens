@@ -103,19 +103,17 @@
   the bounded synthetic/fake technical contract. The later separately approved
   D1.9 v1 real-provider status attempt remains **Invalid — protocol or evidence
   integrity breach** and supplies no accepted real-provider status or provider-
-  quality conclusion. Phase 6D-D1.9.3 separately formalized the [active v2
-  protocol](igdb_released_status_fresh_attempt_v2_protocol.md). D1.9.4 later
-  selected **Outcome 2 — Protocol correction required**, and D1.9.5 closed
-  deterministic-selection and pre-live contract gaps, but temporarily placed the
-  configured/nonblank credential check after attempt creation. D1.9.6 selected
-  **Outcome 2 — Protocol correction required** for that sole lifecycle blocker.
-  D1.9.7 restores the gate to the pre-attempt boundary; a failed gate creates no
-  attempt or result and consumes no one-final-attempt authority. D1.9.5's
-  selection/schema/guard work remains unchanged. D1.9.7 creates no source-intake
-  family, inventory, candidate pool, attempt, accepted evidence, or execution
-  approval. Execution readiness remains unassessed; only **Phase 6D-D1.9.8 —
-  Fresh-Attempt v2 Execution Readiness Re-review** is the next separately eligible
-  gate.
+  quality conclusion. Phase 6D-D1.9.3 through D1.9.8 established the separate
+  [fresh-attempt v2 protocol history](igdb_released_status_fresh_attempt_v2_protocol.md),
+  and the separately approved D1.9.9 attempt occurred. D1.9.10 rejected its self-
+  reported Hold and closed it as **Invalid — protocol or evidence integrity
+  breach** because historical product-family exclusion failed; D1.9.11 records
+  that terminal authority. This closure creates no source-intake capability,
+  connector, crawler, source acquisition, accepted-evidence path, persistence, or
+  automatic provider fallback. The v2 artifacts and observations are invalid-
+  attempt-only, diagnostic eligibility is not established, and no diagnostic,
+  continuation, replacement attempt, remediation, rerun, or further provider work
+  is approved.
 
   D0, D1, R1/R2, C1.4, D1.2, D1.3, D1.4, D1.5.1, D1.6, D1.7, D1.8, and D1.9 add
   no new source family.

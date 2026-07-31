@@ -767,9 +767,111 @@ local-only; no PR, tag, or Release was created or changed.
 
 No inventory, candidate pool, case, credential check, `.env` or provider-console
 access, attempt, provider call, result, sidecar, harness, or execution prompt
-occurred. Only the separately approved D1.9.8 read-only re-review is eligible. This
-compact status correction changes only this file and milestone history; its own
-pushed SHA is intentionally not self-recorded.
+occurred. At that D1.9.7 delivery, only the separately approved D1.9.8 read-only
+re-review was eligible. This compact status correction changed only this file and
+milestone history; its own pushed SHA is intentionally not self-recorded.
+
+#### Phase 6D-D1.9.8 through D1.9.11 — v2 execution, Invalid closure, and repository alignment
+
+D1.9.8 completed the required read-only readiness re-review against D1.9.7's
+restored pushed-main lifecycle authority. Under later separate approval, D1.9.9
+performed the one-final v2 attempt. D1.9.10 then completed the separately approved
+read-only artifact and terminal reconciliation, selecting:
+
+> **Outcome 3 — Frozen v2 artifacts reconciled; self-reported Hold rejected and attempt closed as Invalid because historical product-family exclusion failed. Diagnostic eligibility not established.**
+
+D1.9.11 formalizes the repository result as:
+
+> **Outcome 1 — Fresh-attempt v2 Invalid closure formalized and repository authority aligned; self-reported Hold rejected; diagnostic eligibility remains not established.**
+
+Closure-authority and artifact-identity confidence are high. Accepted provider-
+quality evidence is none. Diagnostic eligibility is not established. Continuation
+or replacement attempt is not authorized.
+
+The attempt-bound repository authority is pushed `main`
+`0acfd13728b468b97594d1f6914f7a10b28cf5c2` (`docs: record Phase 6D-D1.9.7
+push status`), sole parent `880052689960d6caedc34b354c8bab29af7add3d`, tree
+`f84a6cb3ff636a3b1f93ef34f3449c071afa191f`. D1.9.7 material authority remains
+`880052689960d6caedc34b354c8bab29af7add3d`, sole parent
+`a755e3c6131076a4af487ba134911a4abfca8d77`, tree
+`d36a95f31e4a151ba419d80415f58a482eba7c5b`. The immutable artifact-bound
+execution protocol is Git blob `e8916657cd557a35929994835e7d96fddd7ba015`,
+75,867 bytes, SHA-256
+`cffb94cbfd45817436e015fa69a76181126829b233f10c9d703439c35f37be3b`.
+Fixed `v0.8-evidence-to-decision` remains annotated tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52`, peeled to
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`.
+
+The four frozen repository-external artifact identities are:
+
+- `gmi_phase6d_d1_9_ground_truth_inventory_v2.json`: 65,479 bytes, SHA-256
+  `21a3eb8f8f017c807ed5bd17a539a4436e4b207d3a17c60d8a28443fd736a576`;
+- `gmi_phase6d_d1_9_ground_truth_inventory_v2.json.sha256`: exact sidecar
+  verified;
+- `gmi_phase6d_d1_9_released_status_real_provider_checkpoint_result_v2.json`:
+  22,238 bytes, SHA-256
+  `15d7cab478e3bc32d675a9e23713eff70b67fd8f70a6fe18d9933a7b58179517`;
+- `gmi_phase6d_d1_9_released_status_real_provider_checkpoint_result_v2.json.sha256`:
+  exact sidecar verified.
+
+No artifact or sidecar was modified. Inventory
+`gmi-phase-6d-d1-9-ground-truth-v2-20260731T040636635Z` froze at
+`2026-07-31T04:06:36.635Z`. Attempt
+`phase6d-d1-9-v2-20260731T040636645Z` ran from
+`2026-07-31T04:06:36.645Z` through `2026-07-31T04:07:05.704Z`. Independent
+verification reproduced all ten pool hashes, all 26 candidate selection digests,
+pool ordering and slot mapping, within-v2 exact-ID/title/product-family uniqueness,
+result metrics, and call-ledger arithmetic. These mechanical passes do not cure
+the historical-exclusion breach.
+
+The frozen result self-reported **Hold — external or cleanup uncertainty prevents
+a complete conclusion**, selected `Hold`, and used trigger
+`provider_or_network_uncertainty`. D1.9.10 independently recomputed triggered
+categories `[Invalid, Hold]`, selected **Invalid — protocol or evidence integrity
+breach**, and set primary trigger `historical_overlap_detected`. Additional
+supported Invalid checks are `selection_integrity_breach`,
+`post_attempt_guard_failure`, and `terminal_recomputation_mismatch`. Independent
+reconciliation found zero new exact-ID overlap, zero new normalized-title overlap,
+and **at least two selected-case historical product-family collisions**; it
+rejected the frozen zero-overlap and passing-guard assertions. No private case,
+title, ID, URL, family, mapping, or rationale is disclosed.
+
+The attempt completed three operations and left 13 `not_started`. The invalid-
+attempt-only call ledger is token `3`, validate `3`, games `3`, revoke `3`, total
+`12`; retry, redirect, pagination, second query, name/title fallback, automatic
+provider fallback, concurrency, and call-budget breach are all zero. Invalid-
+attempt-only aggregates are safe completion `3/16`, requested exact-ID correctness
+`2/16`, multi-result `0/16`, released correctness `1/12`, controls correctness
+`0/4`, and overall correctness `1/16`; latency minimum/p50 nearest-rank/maximum is
+`6469/7413/8397 ms`; projection paths are explicit status `1`, release-date
+fallback `1`, and no published candidate `14`; `identity_response_invalid` is `1`
+and every other safe-error category is zero. Artifact-reported protocol deviation
+is zero.
+
+Cleanup reports all trusted tokens revoked, backend/harness processes stopped,
+temporary captures and raw provider content removed, repository clean confirmed,
+and no cleanup uncertainty. Privacy and repository-write blocks report no retained
+credentials, tokens, paths, raw provider content, screenshots/HAR, full output,
+provider stack trace, copied private inventory fields, repository mutation,
+runtime/test/configuration/dependency change, or retained repository artifact.
+
+The inventory is an immutable invalid-attempt artifact; its sidecar proves its
+exact bytes but not valid selection or historical-overlap authority. The result is
+an immutable self-reported-Hold artifact from an Invalid attempt; its sidecar
+proves its exact bytes but not its terminal. The attempt is consumed. Continuation
+and resume are forbidden, and no case, result, ledger, or observation may be reused.
+The recorded counts are not accepted provider-quality evidence, diagnostic input,
+D1 Pass/Fail input, completeness evidence, or future selection authority.
+
+D1.9.11 is docs-only. It performs no artifact mutation, credential check, `.env`
+or provider-console access, provider call, diagnostic, runtime/test/configuration/
+dependency change, continuation, replacement attempt, rerun, or remediation. D1
+remains Valid Fail with `23/27` and all original metrics, thresholds, denominators,
+and ledger unchanged; D1.2 remains Result A only; D1.5.1 taxonomy Pass only; D1.8
+synthetic Pass only; D1.9 v1 and v2 Invalid and invalid-attempt-only; C1 remains
+experimental or optional and not primary.
+
+> **Stop. No diagnostic, remediation, continuation, replacement attempt, rerun, or further provider work is eligible without a separately approved read-only post-Invalid product-direction review.**
 
 #### Phase 6D-D1.9.1 material delivery and first-push status
 
@@ -4714,8 +4816,9 @@ Phase 5D-D1, Phase 5D-D1.3, Phase 5D-D2, Phase 6A-A1, Phase 6C-C1, Phase
 pushed. A1 remains the sole eleventh operation; C1 remains the sole twelfth
 operation, and C1.1/C1.3 add no operation or user story.
 
-Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP remains the primary shipped
-identity capability at `c18f5573685ff0c05b463790a672e3976f41f26e`. Phase
+Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP remains the sole shipped
+identity capability at `c18f5573685ff0c05b463790a672e3976f41f26e`, but it
+remains experimental or optional and is not the primary game-name-first path. Phase
 6C-C1.1 is the earlier token-validation compatibility hardening at
 `dcb83e3057fd707ff6acf082e4b69cdb36149fab`. Phase 6C-C1.3 is the latest pushed
 runtime compatibility hardening at
@@ -4739,23 +4842,28 @@ status plus a conservative released-only fallback, and D1.7 implements that
 bounded runtime contract with a frozen service-owned UTC instant and no status-
 derived ordering signal. D1.8 remains only the released-status synthetic-contract
 Pass. The D1.9 v1 attempt remains **Invalid — protocol or evidence integrity
-breach** and supplies no accepted provider-quality conclusion. D1.9.3 formalized
-the separate active v2 authority; D1.9.4 later selected **Outcome 2 — Protocol
-correction required**. D1.9.5 closed deterministic-selection and pre-live
-contract gaps as **Outcome 1 — Deterministic selection and pre-live v2 contract
-gaps closed; execution remains unapproved**, but temporarily placed the
-configured/nonblank credential check after attempt creation. D1.9.6 selected
-**Outcome 2 — Protocol correction required** for that sole lifecycle blocker.
-D1.9.7 restores the gate to the pre-attempt boundary as **Outcome 1 — Credential
-gate and one-final-attempt lifecycle authority restored; execution remains
-unapproved**. A failed gate creates no attempt or result and consumes no final
-attempt; D1.9.5's selection/schema/guard work remains valid. Execution readiness
-is unassessed, and no inventory, candidate pool, credential check, attempt, live
-call, result, harness, or execution prompt exists. D1 remains Valid Fail, C1
-remains experimental or optional, and search coverage, provider completeness,
-real quality, remediation, and every adjacent track remain separately gated.
+breach** and supplies no accepted provider-quality conclusion.
 
-> Conduct a separately approved Phase 6D-D1.9.8 Fresh-Attempt v2 Execution Readiness Re-review against the restored pushed-main lifecycle authority.
+D1.9.3 through D1.9.7 formalized and corrected the separate v2 authority; D1.9.8
+completed its read-only readiness review; and the separately approved D1.9.9 one-
+final attempt occurred. D1.9.10 selected **Outcome 3 — Frozen v2 artifacts
+reconciled; self-reported Hold rejected and attempt closed as Invalid because
+historical product-family exclusion failed. Diagnostic eligibility not
+established.** D1.9.11 records **Outcome 1 — Fresh-attempt v2 Invalid closure
+formalized and repository authority aligned; self-reported Hold rejected;
+diagnostic eligibility remains not established.** V2 is **Invalid — protocol or
+evidence integrity breach**, primary trigger `historical_overlap_detected`; its
+inventory, result, ledger, and observations are immutable invalid-attempt-only
+authority. The attempt is consumed and supplies no accepted provider-quality or
+completeness conclusion.
+
+D1 remains Valid Fail with `23/27` and all original facts unchanged. C1 remains
+experimental or optional and not primary. Search coverage, provider completeness,
+real quality, diagnostic, remediation, and every adjacent track remain separately
+gated; diagnostic eligibility is not established, and no continuation, replacement
+attempt, rerun, or further provider work is authorized.
+
+> **Stop. No diagnostic, remediation, continuation, replacement attempt, rerun, or further provider work is eligible without a separately approved read-only post-Invalid product-direction review.**
 
 ### Phase 5D-D1.3 — Decision Continuity Rejected-Save Atomicity and Optional-Context Read-Back Hardening pushed status
 

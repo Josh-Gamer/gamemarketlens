@@ -472,22 +472,74 @@ rerun this checkpoint, recalculate any metric, alter `23/27`, or supply real-
 provider quality evidence. D1 remains **Valid Fail — quality thresholds failed**.
 
 The canonical [historical D1.9 v1 protocol and closure](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
-records a later separately approved 16-case exact-ID-only status attempt as
-**Invalid — protocol or evidence integrity breach**. Phase 6D-D1.9.3 separately
-formalized an [active fresh-attempt v2 protocol](igdb_released_status_fresh_attempt_v2_protocol.md).
-D1.9.4 later selected **Outcome 2 — Protocol correction required**, and D1.9.5
-closed the deterministic-selection and pre-live contract gaps, but temporarily
-placed the configured/nonblank credential check after attempt creation. D1.9.6
-selected **Outcome 2 — Protocol correction required** for that sole lifecycle
-blocker. D1.9.7 restores the gate to the pre-attempt boundary; a failed gate
-creates no attempt or result and consumes no one-final-attempt authority. D1.9.5's
-selection/schema/guard work remains unchanged. Execution readiness remains
-unassessed; only a new read-only D1.9.8 re-review is eligible. V2 remains protocol
-only and has no inventory, candidate pool, credential check, attempt, live call,
-result, harness, execution prompt, or execution approval.
-D1.8 synthetic Pass, D1.9 v1 Invalid, and D1.9 v2 protocol-only status are
-distinct authorities. Neither D1.9 path reruns D1, changes `23/27`, merges a
-denominator, or tests the original name-search or ranking questions.
+records the first separately approved 16-case exact-ID-only status attempt as
+**Invalid — protocol or evidence integrity breach**. Its observations remain
+invalid-attempt-only.
+
+### Phase 6D-D1.9 v2 artifact and terminal authority
+
+The [fresh-attempt v2 protocol history](igdb_released_status_fresh_attempt_v2_protocol.md)
+records the separate D1.9.3–D1.9.8 contract and readiness lineage. D1.9.9 then
+executed one separately approved final attempt. Its immutable inventory is
+`gmi_phase6d_d1_9_ground_truth_inventory_v2.json`, 65,479 bytes, SHA-256
+`21a3eb8f8f017c807ed5bd17a539a4436e4b207d3a17c60d8a28443fd736a576`;
+its immutable result is
+`gmi_phase6d_d1_9_released_status_real_provider_checkpoint_result_v2.json`,
+22,238 bytes, SHA-256
+`15d7cab478e3bc32d675a9e23713eff70b67fd8f70a6fe18d9933a7b58179517`.
+Both exact sidecars verify. The inventory ID is
+`gmi-phase-6d-d1-9-ground-truth-v2-20260731T040636635Z`; attempt
+`phase6d-d1-9-v2-20260731T040636645Z` ran from
+`2026-07-31T04:06:36.645Z` through `2026-07-31T04:07:05.704Z`. Both artifacts
+bind pushed `main` `0acfd13728b468b97594d1f6914f7a10b28cf5c2` and immutable
+execution-protocol blob `e8916657cd557a35929994835e7d96fddd7ba015`, 75,867
+bytes, SHA-256
+`cffb94cbfd45817436e015fa69a76181126829b233f10c9d703439c35f37be3b`.
+
+The frozen result self-reported **Hold — external or cleanup uncertainty prevents
+a complete conclusion**, selected category `Hold`, and trigger
+`provider_or_network_uncertainty`. D1.9.10 independently recomputed triggered
+categories `[Invalid, Hold]`, rejected the self-reported terminal, and selected
+**Invalid — protocol or evidence integrity breach**. Primary trigger is
+`historical_overlap_detected`; additional supported Invalid checks are
+`selection_integrity_breach`, `post_attempt_guard_failure`, and
+`terminal_recomputation_mismatch`. The independent historical reconciliation
+found zero new exact-ID overlap, zero new normalized-title overlap, and **at least
+two selected-case historical product-family collisions**. It therefore rejected
+the inventory/result assertions of zero historical overlap and a passing pre-live
+guard without disclosing any private case identity or mapping.
+
+Invalid-attempt-only execution facts are three completed operations and 13
+`not_started`; token/validate/games/revoke are `3/3/3/3`, total calls `12`, and
+retry/redirect/pagination/second-query/name-title fallback/automatic provider
+fallback/concurrency/call-budget breach are all zero. Projected aggregates are
+safe completion `3/16`, requested exact-ID correctness `2/16`, multi-result
+`0/16`, released correctness `1/12`, controls correctness `0/4`, and overall
+correctness `1/16`. Latency minimum/p50 nearest-rank/maximum is
+`6469/7413/8397 ms`; projection paths are explicit status `1`, release-date
+fallback `1`, and no published candidate `14`. `identity_response_invalid` is
+`1`; every other safe-error category and artifact-reported protocol-deviation
+count is zero. Cleanup reports every trusted token revoked, processes stopped,
+temporary captures and raw provider content removed, repository clean, and no
+cleanup uncertainty.
+
+Those counts are observations from an Invalid attempt, not accepted provider-
+quality evidence, diagnostic input, provider-completeness evidence, D1 Pass/Fail
+input, or future selection authority. The inventory is an **immutable invalid-
+attempt artifact** whose sidecar proves only its exact bytes; it does not establish
+valid selection or historical-overlap authority. The result is an **immutable
+self-reported-Hold artifact from an Invalid attempt** whose sidecar proves only
+its exact bytes; independent closure rejects its terminal. The attempt is consumed;
+continuation and resume are forbidden, case/result/ledger/observation reuse is
+forbidden, diagnostic eligibility is not established, and no replacement attempt,
+rerun, remediation, or further provider work is authorized. D1.9.11 formalizes
+**Outcome 1 — Fresh-attempt v2 Invalid closure formalized and repository authority
+aligned; self-reported Hold rejected; diagnostic eligibility remains not
+established**.
+
+D1.8 synthetic Pass, D1.9 v1 Invalid, and D1.9 v2 Invalid are distinct authorities.
+Neither D1.9 attempt reruns D1, changes `23/27`, merges a denominator, or tests the
+original name-search or ranking questions.
 
 ## Stable and approval boundaries
 
@@ -528,19 +580,24 @@ The three results remain separate:
   threshold, denominator, and call-ledger value.
 - D1.8 remains **Pass — Released-status synthetic contract accepted** only for
   the bounded synthetic/fake technical contract.
-- The later separately approved D1.9 real-provider status attempt is closed as
-  **Invalid — protocol or evidence integrity breach** because its frozen result
-  omitted required protocol identity and protocol SHA-256 authority.
+- The D1.9 v1 real-provider status attempt remains **Invalid — protocol or
+  evidence integrity breach** because its frozen result omitted required protocol
+  identity and protocol SHA-256 authority.
+- The D1.9 v2 real-provider status attempt remains **Invalid — protocol or
+  evidence integrity breach** because independent closure found historical
+  product-family exclusion failure and rejected its self-reported Hold.
 
-D1.9 observations remain invalid-attempt-only. They are not merged into D1 and
-do not establish an accepted provider-quality, real-provider completeness, or
-released-status result. Search coverage, localized-title, alternative-title,
-and regional discovery, remaining-failure diagnostics, provider completeness,
-ranking or operator-UX changes beyond removal of the forbidden status key,
-query-field expansion, second query, pagination, retry, automatic provider
-fallback, provider replacement or aggregation, a full D1 rerun, any fresh D1.9
-attempt, and C1 primary-role restoration remain separately gated. No D1 rerun or
-recalculation occurred in D1.5.1, D1.6, D1.7, D1.8, or D1.9.
+Both D1.9 attempts' observations remain invalid-attempt-only. They are not merged
+into D1 and do not establish an accepted provider-quality, real-provider
+completeness, or released-status result. Search coverage, localized-title,
+alternative-title and regional discovery, provider completeness, ranking or
+operator-UX changes beyond removal of the forbidden status key, query-field
+expansion, second query, pagination, retry, automatic provider fallback, provider
+replacement or aggregation, C1 primary-role restoration, and a full D1 rerun
+remain separately gated. Diagnostic eligibility for v2 is not established; no
+continuation, replacement attempt, remediation, rerun, or further provider work
+is approved. No D1 rerun or recalculation occurred in D1.5.1, D1.6, D1.7, D1.8,
+or either D1.9 attempt.
 
 ## Official-authority and legal limitation
 

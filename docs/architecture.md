@@ -147,23 +147,19 @@ it adds no real-provider architecture or provider-completeness claim. The later
 separately approved [Phase 6D-D1.9 v1 real-provider status attempt](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
 remains **Invalid — protocol or evidence integrity breach** and produced no
 accepted provider-quality conclusion. Phase 6D-D1.9.3 added a separate
-[active v2 protocol and artifact-authority contract](igdb_released_status_fresh_attempt_v2_protocol.md).
-After D1.9.4 selected **Outcome 2 — Protocol correction required**, D1.9.5 closed
-that protocol's deterministic-selection, closed-schema, zero-call-guard,
-terminal, next-action, and serialization gaps, but temporarily placed the
-configured/nonblank credential check after attempt creation. D1.9.6 selected
-**Outcome 2 — Protocol correction required** for that sole lifecycle blocker.
-D1.9.7 restores the credential gate to the pre-attempt boundary; a failed gate
-creates no attempt or result and consumes no one-final-attempt authority. The
-D1.9.5 selection/schema/guard contract remains unchanged. D1.9.7 adds no
-architecture node and authorizes no execution; execution readiness remains
-unassessed and only a new read-only D1.9.8 re-review is eligible. D1.7 remains
-shipped, while real-provider status acceptance remains unresolved. No runtime
-node, edge, endpoint, operation, query, field, schema, provider, persistence,
-evidence, report/export, browser, or React path changed; the current exact-ID
-POST path, service, adapter, transport, Model D, safe envelope, one-candidate
-cap, no-store behavior, guard, latch, and error mapping remain exactly as
-shipped.
+[v2 execution-protocol history and artifact-authority contract](igdb_released_status_fresh_attempt_v2_protocol.md),
+and D1.9.4 through D1.9.8 completed its bounded pre-execution authority path.
+The separately approved D1.9.9 attempt then occurred; D1.9.10 rejected its self-
+reported Hold and closed it as **Invalid — protocol or evidence integrity
+breach** with primary trigger `historical_overlap_detected`. D1.9.11 records that
+terminal authority only. It adds no runtime node, edge, endpoint, operation,
+query, field, schema, provider, storage, persistence, UI behavior, browser path,
+or React path; it changes neither the D1.7 architecture nor the shipped exact-ID
+POST path, service, adapter, transport, Model D, safe envelope, one-candidate cap,
+no-store behavior, guard, latch, or error mapping. No diagnostic architecture or
+new provider path is approved. The v2 artifacts and observations are invalid-
+attempt-only, diagnostic eligibility is not established, and there is no accepted
+real-provider status or completeness conclusion.
 
 Phase 6C-C1.1 hardens only the Twitch app-token validation payload boundary. A
 sanitized live-safe diagnostic isolated a required `scopes` key whose value was

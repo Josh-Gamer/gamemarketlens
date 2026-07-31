@@ -857,19 +857,20 @@ made only a future authority review and separate execution approval eligible. A
 later separately approved exact-ID-only 16-case status attempt then occurred and
 remains **Invalid — protocol or evidence integrity breach**.
 
-Phase 6D-D1.9.3 formalized a separate [active fresh-attempt v2
-protocol](igdb_released_status_fresh_attempt_v2_protocol.md) with a new namespace,
-64-ID historical exclusion, exact artifact authority, and a pre-live guard.
-D1.9.4 later selected **Outcome 2 — Protocol correction required**; D1.9.5 closed
-its deterministic-selection, closed-schema, four-fixture guard, terminal, next-
-action, and serialization gaps, but temporarily placed the configured/nonblank
-credential check after attempt creation. D1.9.6 selected **Outcome 2 — Protocol
-correction required** for that sole lifecycle blocker. D1.9.7 restores the gate
-to the pre-attempt boundary; a failed gate creates no attempt or result and
-consumes no one-final-attempt authority. D1.9.5's selection/schema/guard work
-remains unchanged. Execution readiness remains unassessed and only a new read-
-only D1.9.8 re-review is eligible. Both v1 and the corrected v2 protocol remain
-separate from original D1: they do not modify D1, merge a
-denominator or metrics into D1, rerun D1, test name search or ranking, reopen
-taxonomy, or change a runtime/API/provider/schema/persistence contract. No D1
-rerun, denominator merge, inventory, attempt, or v2 execution is authorized.
+Phase 6D-D1.9.3 formalized a separate [fresh-attempt v2 protocol
+history](igdb_released_status_fresh_attempt_v2_protocol.md) with a new namespace,
+64-ID historical exclusion, exact artifact authority, and a pre-live guard. Its
+closed lineage is D1.9.8 readiness re-review → separately approved D1.9.9 one-
+final attempt → self-reported Hold → D1.9.10 **Outcome 3 — Frozen v2 artifacts
+reconciled; self-reported Hold rejected and attempt closed as Invalid because
+historical product-family exclusion failed; diagnostic eligibility not
+established** → D1.9.11 repository alignment. D1.9.11 records **Outcome 1 — Fresh-
+attempt v2 Invalid closure formalized and repository authority aligned; self-
+reported Hold rejected; diagnostic eligibility remains not established**.
+
+The D0/D1 product question remains historically documented, but v2 supplies no
+accepted provider-quality result and changes no D1 metric, denominator, threshold,
+or ledger. No replacement attempt follows, diagnostic eligibility is not
+established, and there is no automatic next checkpoint. V1 and v2 remain separate
+from original D1: neither reruns D1, tests name search or ranking, reopens taxonomy,
+or changes a runtime/API/provider/schema/persistence contract.
