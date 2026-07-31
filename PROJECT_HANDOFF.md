@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-07-31
+Last updated: 2026-08-01
 
 ## Authority and repository baseline
 
@@ -41,6 +41,101 @@ Compatibility Hardening) has sole parent
 509-insertion / 37-deletion scope. It was fast-forward merged to `main` and first-
 pushed as `2740d1e..358cf9f`; native Git, direct-remote, and GitHub connector
 read-back aligned at that delivery.
+
+### Phase 6E-E5 — Provider-Neutral Progressive Multi-Source Identity Search MVP
+
+Phase 6E-E5 is the completed bounded runtime slice selected after two external
+read-only inputs. Phase 6E-E3.1's real-response diagnostic selected **Result C —
+No minimal hardening eligible**. Phase 6E-E4 was a web-only, read-only product
+decision input and did not create a repository milestone, commit, or runtime
+capability.
+
+E5 keeps exactly thirteen FastAPI method/path operations. The existing
+`POST /api/game-identities/wikidata/resolve` route now makes exactly one fixed
+`wbsearchentities` request per explicit resolve, with `limit=5`, a 131,072-byte
+decompressed response cap, stable first-QID deduplication, direct plain-text
+label plus optional description projection, and at most five volatile
+lightweight candidates. It makes no `wbgetentities` or related-label request,
+retry, redirect, pagination, claims inference, official-site validation, or
+Steam AppID validation. The independent guard, deadline, no-store response,
+CC0 attribution, explicit confirmation, and safe error/warning boundaries remain.
+
+React now presents one provider-neutral game-name Search that starts Wikidata
+and configured IGDB independently. Nonempty provider groups append in completion
+order, which is explicitly timing rather than quality; provider failures are
+isolated, duplicates remain separate, and there is no merge, cross-provider
+ranking, fallback, or automatic confirmation. The zero-request manual-title
+fallback remains available, while preferred language, IGDB hints, and exact IGDB
+ID remain inside Advanced options. Confirmed identity and research objective are
+separate volatile Manual Intake values: objective edits never invalidate identity
+or issue provider requests. Approved handoff combines only the confirmed title
+and current trimmed objective with fresh approved Files; provider identity and
+confirmation metadata remain excluded from Custom, Project Records, D1, evidence,
+analysis, reports, exports, persistence, and the decision brief.
+
+Material commit `9b58b00d3660e19b2d864d56c626a070a6482213` (`feat: add
+progressive multi-source identity search`) has sole parent
+`dd35e6520d8f3498f65a6e8a43037640bf3fba5a`, exact tree
+`7085b5e08f8700cf285a21e2d3bb975129f28922`, and exact 36-file /
+2,824-insertion / 1,643-deletion scope. Clean primary `main` fast-forwarded
+without a merge commit and first-pushed only `main` as `dd35e65..9b58b00`.
+Fetched `origin/main`, direct remote, and GitHub connector commit read-back all
+aligned at the material SHA and tree.
+
+Feature-tree and independent post-merge primary-tree verification passed their
+worktree-local interpreter/editable-install preflights, Ruff format/lint, mypy
+over 49 source files, 736/736 offline pytest, frontend typecheck, canonical
+33-file / 626-test default-parallel Vitest suites, 605-module builds, exact
+thirteen-operation recounts, and Git/static checks. Focused verification also
+passed 32 backend tests, the 3-file / 32-test E5 frontend set, the retained
+38-test historical identity panel set, and three independent exact-route tests.
+Pytest emitted only the existing Starlette/httpx deprecation warning; builds
+emitted only the existing chunk-size advisory. Test counts, default workers,
+timeouts, retries, assertions, and governance were not weakened.
+
+Repository-external fake-backend browser acceptance covered both provider
+completion orders; isolated provider failure, unavailable, empty, partial, and
+both-empty/fail states; duplicate Hades candidates in separate groups;
+confirmation while the other provider was pending; manual-title and objective
+zero-request behavior; exact-ID-only IGDB behavior; cancel, query/hint edits,
+Clear, Reset, Restore, navigation/deactivation, and stale-response protection;
+and approved-files handoff through Review Inputs and deterministic mock Run. The
+result remained schema `3c.3` with only normalized `cmp-*` / `fb-*` accepted
+evidence. Network, storage, IndexedDB, URL/history, and console inspections were
+clean apart from the expected local requests and development information.
+Responsive 320/390/640 CSS-pixel acceptance had no page-level overflow and kept
+all controls, wrapped descriptions, and provider-group order intact.
+
+The user set and confirmed exact Chrome 200% zoom. At that zoom the connected
+Chrome acceptance verified responsive reflow, keyboard Enter/Tab behavior,
+confirmation, repeated objective edits with zero provider calls, contained
+controls, wrapped descriptions, stable provider-group order, unchanged browser
+state, and no console warning/error. This is recorded as user-established exact
+zoom plus agent-observed page behavior, not as a browser-automation zoom API
+measurement.
+
+The bounded real Hades compatibility acceptance consumed exactly two live
+Wikidata requests: one direct local-route check and one connected-Chrome check.
+Both were successful single `wbsearchentities` calls with 2,220 decompressed
+bytes; upstream durations were 1,606 ms and 1,284 ms, and the direct route
+returned HTTP 200 in 1,723 ms. Each projected five lightweight candidates;
+`Q59756366` appeared and was explicitly confirmed in Chrome while an injected
+local IGDB 503 remained isolated. The final live ledger is 2 started / 2
+completed, exactly 2 `wbsearchentities`, and zero `wbgetentities`, related-label,
+retry, pagination, credential read, or live IGDB/Twitch/Steam call. The temporary
+harnesses, logs, and servers were removed or stopped. This narrow Hades
+compatibility result does not establish broad provider, identity-search, or
+ranking quality; any broader quality checkpoint remains separately gated.
+
+The feature branch remains local-only and unpushed. No PR, tag, or GitHub Release
+was created or changed. Public schema `3c.3`, accepted evidence, analyzers,
+reports/exports, persistence, privacy/retention, D1/D1.9 closures, and C1's
+experimental/optional status remain unchanged. Fixed
+`v0.8-evidence-to-decision` tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52` still peels to
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. This compact correction changes only
+this file and milestone history; its own pushed SHA is intentionally not
+self-recorded.
 
 ### Phase 6E-E3 — Bounded Wikidata Identity Fallback MVP
 
