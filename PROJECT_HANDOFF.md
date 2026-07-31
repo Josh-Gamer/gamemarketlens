@@ -42,6 +42,53 @@ Compatibility Hardening) has sole parent
 pushed as `2740d1e..358cf9f`; native Git, direct-remote, and GitHub connector
 read-back aligned at that delivery.
 
+### Maintenance — Runtime Slice Automatic Delivery Authorization Governance
+
+This completed governance-only, docs-only maintenance slice makes
+`AGENTS.md` the stable authority for automatic delivery authorization after a
+user explicitly approves a runtime implementation slice. Unless the prompt
+narrows authority, that runtime approval now includes the selected local branch,
+scoped implementation commits, exactly one direct-fast-forward or pull-request
+delivery path, normal compact status correction, applicable second push, and
+connector/native-Git read-back. Granting the envelope does not require every
+action and never removes verification, authority, scope, security, or browser
+stop conditions.
+
+Direct fast-forward and pull-request delivery are mutually exclusive for the
+same material change. Tag and GitHub Release actions remain non-executable unless
+the approved runtime slice is explicitly Release-qualified and supplies exact
+tag, target, message/body-source, Release metadata/state, and read-back/authority-
+sync instructions. Missing those details is an absent executable Release
+contract, not absent user authorization. Non-runtime task classes remain limited
+to their explicit prompt scope, and the separate Environment config-only
+validation-commit rule remains intact.
+
+Material commit `fe844d51d4036fdf8d7e2fd4b74ddb485331fe55` (`docs: authorize
+automatic runtime delivery`) has sole parent
+`2356ce021f5b5d9eda71f090b0614e8ce772e1a4`, exact tree
+`63524f410c2bf32e047272193841d96281e7be20`, and exact `AGENTS.md`-only
+206-insertion / 65-deletion scope. Heading hierarchy, 24 balanced code fences,
+four resolved relative links, UTF-8 without BOM, LF/final-LF, trailing whitespace,
+file mode, secret/private-path scan, contradictory-authorization search, targeted
+semantic assertions, complete diff review, and `git diff --check` passed in the
+feature worktree and again on primary `main` after a fast-forward merge.
+
+Clean primary `main` first-pushed only `main` as `2356ce0..fe844d5`. Native Git,
+direct remote, GitHub connector commit read-back, and the default-branch
+`AGENTS.md` blob `e429e1b6c633f011e71d012a53fadbba04985562` aligned. No runtime,
+test, dependency, configuration, data, asset, schema, provider, analyzer,
+evidence, API, or product behavior changed. Ruff, mypy, pytest, frontend
+typecheck, Vitest, build, FastAPI, React, browser, and provider gates were
+omitted—not passed because this was pure Markdown governance.
+
+The governance feature branch remains local-only and unpushed. No pull request,
+tag, or GitHub Release was created or changed. Fixed
+`v0.8-evidence-to-decision` tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52` still peels to
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. This compact correction changes only
+this file and milestone history; its own pushed SHA is intentionally not self-
+recorded.
+
 ### Phase 6E-E5 — Provider-Neutral Progressive Multi-Source Identity Search MVP
 
 Phase 6E-E5 is the completed bounded runtime slice selected after two external
@@ -5048,10 +5095,14 @@ Windows repository edits must follow the mandatory exact-edit protocol in
 Verification must follow the mandatory Windows widened-execution policy in
 [AGENTS.md](AGENTS.md).
 
-Git actions require exact user authorization. Use fast-forward merge only, do
-not force push, and do not touch tags without exact tag authorization. The
-canonical two-push follow-through and factual status rules are in
-[AGENTS.md](AGENTS.md).
+An explicitly approved runtime implementation slice carries the automatic
+delivery authorization envelope defined in [AGENTS.md](AGENTS.md), unless its
+prompt narrows that authority. Every other task class remains limited to its
+explicit prompt scope. Use exactly one direct-fast-forward or pull-request path,
+never force push, and execute tag or Release work only for a Release-qualified
+contract with the required exact specification. The canonical follow-through,
+stop conditions, factual status, and Environment config-only exception are in
+`AGENTS.md`.
 
 The GitHub-first repository authority and Project Sources fallback policy is
 also canonical in [AGENTS.md](AGENTS.md). Routine re-upload of repository
