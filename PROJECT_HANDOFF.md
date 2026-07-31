@@ -873,6 +873,55 @@ experimental or optional and not primary.
 
 > **Stop. No diagnostic, remediation, continuation, replacement attempt, rerun, or further provider work is eligible without a separately approved read-only post-Invalid product-direction review.**
 
+#### Phase 6D-D1.9.11 material delivery and first-push status
+
+Material commit `2f9a42f08439469566df6627f620f1cab9b58b8f` (`docs: close
+D1.9 v2 invalid attempt`) has sole parent
+`0acfd13728b468b97594d1f6914f7a10b28cf5c2`, tree
+`3103faa326ba0f369bd47c052f0a5e18faceb876`, and exact 12-Markdown-file /
+407-insertion / 181-deletion scope. Clean local `main` fast-forwarded
+`0acfd13728b468b97594d1f6914f7a10b28cf5c2..2f9a42f08439469566df6627f620f1cab9b58b8f`
+and native Git first-pushed that range. GitHub connector SHA/title, one-commit
+compare, all 12 per-file statistics, and appended protocol-history blob read-back
+aligned with clean local `main`, refreshed `origin/main`, and direct remote main.
+
+The immutable artifact-bound execution protocol remains Git blob
+`e8916657cd557a35929994835e7d96fddd7ba015`, 75,867 bytes, SHA-256
+`cffb94cbfd45817436e015fa69a76181126829b233f10c9d703439c35f37be3b`.
+The appended current document is post-closure protocol-history authority only:
+Git blob `6ae3419037d6c003696fdec8eb5b3c4278069a7b`, 80,596 bytes, SHA-256
+`ffb800058d8e8bbaee8b13bceb7eb961e6f8e66afa2b8e0cd1e0f9184821bdd0`.
+Its first 75,867 bytes remain exact-byte identical to the execution blob.
+
+The frozen 65,479-byte inventory SHA-256
+`21a3eb8f8f017c807ed5bd17a539a4436e4b207d3a17c60d8a28443fd736a576`,
+22,238-byte result SHA-256
+`15d7cab478e3bc32d675a9e23713eff70b67fd8f70a6fe18d9933a7b58179517`,
+and both sidecars were verified and not modified. D1.9.10 Outcome 3 and D1.9.11
+Outcome 1 remain authoritative: self-reported Hold is rejected, v2 is Invalid,
+primary trigger is `historical_overlap_detected`, and the safe breach aggregate is
+at least two selected-case historical product-family collisions. No private detail
+was disclosed. Diagnostic eligibility is not established; no continuation,
+replacement attempt, remediation, rerun, or further provider work is approved.
+
+Exact Markdown scope, encoding/EOL/final-LF, headings, fences, tables, relative
+links, modes, protocol-prefix, closure wording, full-diff, staged-diff, and
+`git diff --check` gates passed. The staged private-leak scan checked 200 private
+values against 407 additions and found zero matches. Python was used only for
+repository-external exact-byte, JSON-contract, recomputation, and private-leak
+verification; no runtime application or provider execution gate was run. Frontend,
+browser, Twitch, IGDB, credential, diagnostic, and artifact-execution gates were
+omitted—not passed and not required for this pure Markdown Invalid-closure slice.
+
+Fixed `v0.8-evidence-to-decision` tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52` still peels to
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. The feature branch remained local-
+only; no PR, tag, or Release was created or changed. No artifact mutation,
+credential/provider/diagnostic work, continuation, replacement, or rerun occurred.
+There is no automatic next technical slice. This compact status correction changes
+only this file and milestone history; its own pushed SHA is intentionally not self-
+recorded.
+
 #### Phase 6D-D1.9.1 material delivery and first-push status
 
 Material commit `297ff51eefd950f7a6019b7df03c5ed204367568` (`docs: close
