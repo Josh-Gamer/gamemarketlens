@@ -1,0 +1,260 @@
+# Phase 6E-E5 provider-neutral progressive identity search contract
+
+## Authority and decision lineage
+
+Phase 6E-E4 was a web-only, read-only product and architecture decision. It was
+not a repository implementation, commit, tag, Release, or milestone row. E4
+selected one game-name entry with React-owned bounded fan-out over the two
+already implemented provider-specific identity operations.
+
+Phase 6E-E3.1 was a repository-external real-response diagnostic. It selected
+**Result C — No minimal hardening eligible**. Its frozen observations were:
+
+- `wbsearchentities` returned HTTP 200 with ten valid unique QIDs;
+- the ten-entity full-claims response was 683,700 decompressed bytes and crossed
+  the former 524,288-byte production cap;
+- a first-five entity response stayed under that cap, but zero of those entities
+  satisfied the E3 rich projection;
+- the Hades item `Q59756366` was fifth in that frozen search;
+- no repository file, provider-quality conclusion, or live acceptance changed.
+
+E5 implements the separately approved E4 decision and supersedes only E3's
+initial Wikidata discovery contract. E3 remains historical evidence that the
+rich full-claims approach shipped and then failed the bounded real-Hades
+compatibility question. E5 does not reopen E3.1 as a claims-parser diagnostic.
+
+## Current user workflow
+
+Manual Intake exposes one primary identity workflow:
+
+```text
+enter one game name
+→ activate one Search
+→ React starts Wikidata and configured IGDB independently
+→ each source publishes its own status
+→ each nonempty source group appears when that source completes
+→ later nonempty groups append without reordering earlier groups
+→ explicitly confirm one provider candidate or the entered title manually
+→ enter or revise an optional research objective
+→ continue Manual Intake and the existing approved-only handoff
+```
+
+The primary surface has no IGDB-name, Wikidata-name, or analyst-confirmed radio
+modes. It performs no search on mount, type, blur, provider failure, or objective
+edit. Native form submission and the Search button invoke the same action.
+
+The static source roster is compile-time bounded to:
+
+- Wikidata — credential-free community-maintained discovery;
+- IGDB — optional configured identity helper.
+
+There is no runtime provider registry, dynamic discovery, connector framework,
+or new provider.
+
+## React orchestration and progressive groups
+
+One valid name Search starts exactly one frontend request to each current route:
+
+```text
+POST /api/game-identities/wikidata/resolve
+POST /api/game-identities/resolve  (mode: name)
+```
+
+The requests have separate `AbortController` instances and publish independently;
+there is no `Promise.all()` publication gate. One generation number invalidates
+older work. New Search, input edit, confirmation, explicit cancel, exact-ID
+action, reset, restore, successful handoff, inactive transition, and unmount
+cancel the applicable pending requests. Late stale completions cannot mutate
+provider state, result groups, confirmed identity, objective, storage, URL, or
+navigation state.
+
+A source receives an arrival sequence only when it completes with at least one
+valid candidate. Nonempty groups append in completion order and never reorder.
+Completion order records timing only; it is not a quality or relevance ranking.
+Provider-internal order remains authoritative.
+
+Empty, unavailable, failed, and canceled sources update only their own status and
+do not create an empty result group. `identity_configuration` from the unchanged
+IGDB operation is presented as IGDB unavailable rather than a global failure.
+A completed group remains reviewable and confirmable when the other source is
+empty, unavailable, failed, or canceled.
+
+E5 performs no cross-provider deduplication, title merge, ID reconciliation,
+provider precedence, unified ranking, scoring, automatic selection, or metadata
+combination. Identical titles from Wikidata and IGDB remain separate candidates
+in separate source groups.
+
+## Advanced and manual paths
+
+Collapsed `Advanced search options` contains preferred language, IGDB platform,
+region, and release/edition hints, plus exact IGDB ID. Language is sent to both
+name requests; the other hints are sent only to IGDB. Editing an advanced field
+performs no request, invalidates the current result/identity generation, and
+preserves the objective draft.
+
+`Resolve exact IGDB ID` cancels the active name generation and calls only the
+unchanged exact-ID mode of `POST /api/game-identities/resolve`. It publishes an
+IGDB group through the same presentation and still requires explicit
+confirmation. It never calls Wikidata.
+
+For every locally valid game name, `Use “<title>” manually` is the guaranteed
+credential-free terminal fallback. It makes zero provider requests, cancels
+pending work, ignores late responses, uses the normalized entered title, and
+publishes `analyst_supplied` with the visible wording
+`Analyst-confirmed — not externally verified`.
+
+## Confirmation and objective ownership
+
+Every provider candidate requires explicit local confirmation. Manual Intake owns
+two separate volatile values:
+
+```ts
+interface ConfirmedGameIdentity {
+  title: string;
+  confirmationKind:
+    | "analyst_supplied"
+    | "igdb_candidate"
+    | "wikidata_candidate";
+  revision: number;
+}
+
+researchObjective: string
+```
+
+Provider confirmation publishes only title, confirmation kind, and revision. No
+QID, IGDB ID, provenance, candidate metadata, or raw envelope enters the parent
+identity value. Confirmation cancels pending sources, preserves completed groups,
+focuses the confirmed heading, and reveals the objective.
+
+The objective is optional user-supplied research scope, not identity evidence,
+accepted evidence, or provider input. It is capped at 500 JavaScript UTF-16 code
+units, stays controlled and volatile, and is trimmed only at handoff. Objective
+editing makes zero requests and does not revise or clear confirmed identity or
+provider results.
+
+`Change game` clears only confirmed identity while preserving query, objective,
+and completed groups. `Clear game setup` cancels pending work and clears identity,
+query, advanced inputs, source states, groups, and objective.
+
+## Manual Intake handoff and privacy
+
+Confirmed identity and objective remain outside the Manual Intake browser draft,
+dirty calculation, localStorage, sessionStorage, IndexedDB, Project Records, and
+backend persistence. Restore, Reset, successful handoff, the existing applied-
+handoff lifecycle, and unmount clear both parent values.
+
+The existing handoff allowlist remains unchanged:
+
+```text
+handoffId
+competitorFile
+feedbackFile
+competitorCount
+feedbackCount
+title
+businessQuestion
+```
+
+With a confirmed identity, `title` is its title and `businessQuestion` is the
+trimmed current objective. Without a confirmed identity, both fields are empty
+even when a preserved objective draft exists. Approved-only fresh Files and
+counts are unchanged. No provider metadata enters generated files, Custom
+requests, Project Records, D1, reports, exports, decision briefs, or accepted
+evidence. Custom still requires a fresh Review Inputs action before Run.
+
+## Lightweight Wikidata route migration
+
+E5 retains the thirteenth operation and its exact path:
+
+```text
+POST /api/game-identities/wikidata/resolve
+```
+
+The strict local body still accepts only `game_name` and optional `language`
+(default `en`). The route remains explicit, no-store, credential-free, volatile,
+and protected by its own one-active guard.
+
+One local resolve performs exactly one upstream GET:
+
+```text
+https://www.wikidata.org/w/api.php
+
+action=wbsearchentities
+format=json
+formatversion=2
+search=<normalized game name>
+language=<normalized lower-case language>
+uselang=<normalized lower-case language>
+type=item
+limit=5
+maxlag=5
+```
+
+The fixed descriptive User-Agent, JSON/gzip headers, redirects disabled,
+`trust_env=False`, no auth, no supplied cookies, no retry, no pagination, 5-second
+stage timeout, 6-second overall monotonic deadline, and 131,072-byte decompressed
+search cap remain frozen. `search-continue` is ignored. No `wbgetentities`,
+related-label request, EntityData, SPARQL, Wikipedia, official-site, or Steam
+request exists in this path.
+
+The local response keeps its exact top-level data keys and projects at most five
+candidates with exactly:
+
+```text
+candidate_id
+source
+wikidata_id
+display_title
+description
+identity_provenance
+requires_confirmation
+```
+
+`display_title` is the provider-returned plain-text discovery label.
+`description` is optional plain-text discovery context. Neither field verifies a
+canonical game nor infers class, release status, developer, publisher, platform,
+official site, or Steam identity. E3 rich fields are absent rather than retained
+as empty compatibility fields.
+
+Rows require a valid QID and safe direct label. Missing or empty description
+becomes `null`; an unsafe optional description becomes `null` and increments only
+a count-based partial warning. Invalid row/QID/label is omitted. Unknown and HTML
+display fields are ignored. First QID occurrence wins, original upstream order is
+preserved, and there is no local relevance ranking. Candidate IDs are deterministic
+from provider, normalized query, normalized language, original ordinal, and QID.
+
+The route retains the safe `identity_input`, `identity_busy`,
+`identity_rate_limited`, `identity_timeout`, `identity_upstream`, and
+`identity_response_invalid` mappings. An empty/all-omitted search returns HTTP 200
+with `identity_no_matches` and, when applicable, a count-only `identity_partial`
+warning. It never produces IGDB credential categories.
+
+## Stable boundaries
+
+E5 leaves the local FastAPI surface at exactly thirteen method/path operations.
+It adds no backend aggregator, provider-list route, streaming, background job,
+provider, source acquisition, source candidate, accepted-evidence kind, analyzer,
+report/export field, public schema change, persistence, cache, history, auth,
+deployment, dependency, or Streamlit/CLI parity work.
+
+The existing IGDB route, models, Model D token lifecycle, guard/latch, response
+shape, ordering, status/taxonomy projection, no-store behavior, and optional or
+experimental positioning are unchanged. A1 remains the sole source-acquisition
+operation. Accepted evidence remains normalized current-run `cmp-*` / `fb-*`
+created only by backend ingestion and normalization. Schema `3c.3`, deterministic
+mock default, optional OpenAI competitor-summary-only scope, D1, and D1.9 remain
+unchanged.
+
+## Acceptance and remaining uncertainty
+
+E5 permits only two live Wikidata upstream calls: one direct local-route Hades
+case and one connected-browser Hades case. Each must be exactly one
+`wbsearchentities` request, with zero entity, related-label, retry, or pagination
+calls. The public compatibility target is `Q59756366` within the first five
+results. No live IGDB, Twitch, Steam, credential, or `.env` access is part of E5.
+
+Even a passing Hades case establishes only one bounded compatibility example.
+Wikidata is community-maintained; broad search quality, identity reconciliation,
+post-selection enrichment, provider precedence, and automatic information-to-
+evidence conversion remain unvalidated and separately approval-gated. Future
+providers and any post-selection metadata work require separate bounded approval.

@@ -24,23 +24,21 @@
   changing B0's north star or confirmation invariant. A1 remains optional,
   Steam News expansion remains held pending human validation, and no Reviews,
   crawler, Store, or additional source runtime is approved.
-- Phase 6E-E1 — Provider-Independent Analyst-Confirmed Game Setup and Manual
-  Intake Handoff MVP now supplies the durable credential-free setup path: a
-  bounded title, optional research objective, explicit non-verification wording,
-  and an optional title/objective handoff beside fresh approved-only Files. It is
-  process-memory user-supplied scope, not source acquisition, accepted evidence,
-  provider output, persistence, or an API/schema change. The file-only fallback
-  and Preview-before-Run gate remain. Phase 6E-E2 later supplied a web-only
-  Conditional Go input; E3 implements only its separately explicit credential-free
-  Wikidata identity helper.
+- Phase 6E-E1 historically introduced volatile analyst-confirmed title/objective
+  setup and approved-only handoff beside fresh Files. E5 preserves its privacy,
+  non-evidence, file-only fallback, and Preview-before-Run boundaries while
+  separating confirmed identity from the current research objective.
 - [Phase 6E-E2/E3 — Wikidata Identity Fallback Authority and Runtime Contract](wikidata_identity_fallback_feasibility_and_runtime_contract.md)
-  records E2 as web-only external decision input and E3 as the bounded runtime
-  follow-through: the sole thirteenth operation, at most three serial fixed Action
-  API calls, volatile CC0-attributed non-evidence candidates, mandatory analyst
-  confirmation, no automatic fallback, and title/objective-only E1 handoff.
-  It adds no credential, source acquisition, evidence, report/export field, or
-  persistence. No live Wikidata quality acceptance occurred; a future checkpoint
-  remains separately gated.
+  remains the historical authority for E2's web-only input and E3's richer fake-
+  only three-call contract. E5 supersedes that rich initial-discovery shape.
+- [Phase 6E-E5 — Provider-Neutral Progressive Multi-Source Identity Search MVP](provider_neutral_progressive_identity_search_contract.md)
+  is the current identity-search contract. One explicit React name Search starts
+  the existing Wikidata and configured IGDB routes independently; nonempty groups
+  append in completion order without provider fallback, reconciliation, merge,
+  cross-provider ranking, or automatic confirmation. Wikidata uses exactly one
+  fixed `wbsearchentities` request and lightweight direct search projection. Manual
+  title remains zero-call, exact ID remains IGDB-only, and identity/objective stay
+  volatile, separate, and excluded from evidence, analysis, persistence, and schema.
 - [Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval](igdb_identity_only_resolver_runtime_approval_planning.md)
   remains the historical identity-source approval authority. It first records B3
   as a web-only external decision input and formalized **Outcome 1 — Approve a
@@ -244,20 +242,20 @@
 - Phase 4C-C2 aligns Streamlit/CLI local-records terminology and tests for
   display-safe metadata, reference-only inputs, no copied raw inputs, no
   generated snapshots, and no load/rerun behavior.
-- React Manual Intake provides provider-independent analyst-confirmed game setup
-  with an optional research objective, volatile optional C1 IGDB and E3 Wikidata
-  identity search,
-  bounded ephemeral review/mapping, atomic batch entry, process-memory find,
-  exactly one explicit browser-local draft that excludes setup/identity, A7
-  competitor/feedback import, and the A1 volatile official Steam News Source
-  Candidate panel. Approved-only handoff may copy title/objective with fresh Files
-  or remain file-only; Custom still requires a fresh successful Preview.
-- The local FastAPI wrapper has exactly thirteen operations: D1's read is the
-  sole tenth, A1 Steam News fetch is the sole eleventh, C1 IGDB identity resolution
-  is the sole twelfth, and E3 Wikidata identity resolution is the sole thirteenth.
+- React Manual Intake provides E5 progressive identity search over fixed C1 IGDB
+  and one-call Wikidata routes, a zero-call manual path, separately controlled
+  research objective, bounded ephemeral review/mapping, atomic batch entry,
+  process-memory find, exactly one browser-local draft that excludes identity and
+  objective, A7 import, and the A1 Steam News panel. Approved-only handoff combines
+  confirmed title/current objective with fresh Files or remains file-only; Custom
+  still requires a fresh successful Preview.
+- The local FastAPI wrapper still has exactly thirteen operations: D1's read is
+  tenth, A1 Steam News fetch eleventh, IGDB identity resolution twelfth, and the
+  Wikidata identity route thirteenth. E5 adds no operation.
 - No general live research, scraping, crawler, source acquisition beyond A1,
-  identity-provider paths beyond fixed C1 and E3, candidate-URL following/validation,
-  freshness tracking, scoring, deployment, or schema change exists.
+  identity-provider path beyond fixed IGDB and one-call Wikidata, provider
+  reconciliation, candidate-URL following/validation, freshness tracking, scoring,
+  deployment, or schema change exists.
 
 ## Source candidate / accepted evidence boundary
 

@@ -29,14 +29,16 @@ const { identityPanelTestState } = vi.hoisted(() => ({
   identityPanelTestState: { enabled: false }
 }));
 
-vi.mock("./GameIdentityPanel", async () => {
-  const actual = await vi.importActual<typeof import("./GameIdentityPanel")>(
-    "./GameIdentityPanel"
-  );
+vi.mock("./ProgressiveGameIdentityPanel", async () => {
+  const actual = await vi.importActual<
+    typeof import("./ProgressiveGameIdentityPanel")
+  >("./ProgressiveGameIdentityPanel");
   return {
-    GameIdentityPanel: (props: Parameters<typeof actual.GameIdentityPanel>[0]) => (
-      identityPanelTestState.enabled ? <actual.GameIdentityPanel {...props} /> : null
-    )
+    ProgressiveGameIdentityPanel: (
+      props: Parameters<typeof actual.ProgressiveGameIdentityPanel>[0]
+    ) => identityPanelTestState.enabled
+      ? <actual.ProgressiveGameIdentityPanel {...props} />
+      : null
   };
 });
 
@@ -65,7 +67,11 @@ const examples: ApiEnvelope<ExamplesData> = {
   errors: []
 };
 
-const identityRequest = { mode: "name", game_name: "Volatile Identity Only" } as const;
+const identityRequest = {
+  mode: "name",
+  game_name: "Volatile Identity Only",
+  language: "en"
+} as const;
 const identityCandidateId = gameIdentityCandidateId(identityRequest, 1942);
 
 const identityEnvelope = {
@@ -199,7 +205,27 @@ function jsonResponse(payload: unknown, status = 200): Response {
 }
 
 function installIdentityFetch() {
-  const mock = vi.fn().mockResolvedValue(jsonResponse(identityEnvelope));
+  const mock = vi.fn((input: RequestInfo | URL) => {
+    if (String(input) === "/api/game-identities/wikidata/resolve") {
+      return Promise.resolve(jsonResponse({
+        data: {
+          operation: "wikidata_identity_resolve",
+          provider: "wikidata",
+          request_mode: "name",
+          requested_language: "en",
+          candidates: [],
+          attribution: {
+            source: "Wikidata",
+            information_url: "https://www.wikidata.org/",
+            license: "CC0"
+          }
+        },
+        warnings: [],
+        errors: []
+      }));
+    }
+    return Promise.resolve(jsonResponse(identityEnvelope));
+  });
   vi.stubGlobal("fetch", mock);
   return mock;
 }
@@ -208,27 +234,27 @@ async function searchAndConfirmIdentity(): Promise<void> {
   fireEvent.change(screen.getByLabelText(/Game name/), {
     target: { value: "Volatile Identity Only" }
   });
+  fireEvent.click(screen.getByRole("button", { name: "Search" }));
+  fireEvent.click(await screen.findByRole("button", {
+    name: "Confirm Volatile Identity Only from IGDB"
+  }));
+  await screen.findByRole("heading", { name: "Confirmed game: Volatile Identity Only" });
   fireEvent.change(screen.getByLabelText(/Research objective/), {
     target: { value: "  Compare synthetic retention signals.  " }
   });
-  fireEvent.click(screen.getByRole("button", { name: "Search IGDB" }));
-  await screen.findByRole("heading", { name: "Identity candidates" });
-  fireEvent.click(screen.getByRole("button", {
-    name: "Confirm identity: Volatile Identity Only"
-  }));
-  await screen.findByRole("heading", { name: "Confirmed game setup" });
 }
 
 function confirmAnalystSetup(
   title = "Synthetic Analyst Setup",
   objective = "Compare synthetic cohort signals."
 ): void {
-  fireEvent.click(screen.getByRole("radio", { name: "Analyst-confirmed mode" }));
-  fireEvent.change(screen.getByLabelText(/Game title/), { target: { value: title } });
+  fireEvent.change(screen.getByLabelText(/Game name/), { target: { value: title } });
+  fireEvent.click(screen.getByRole("button", {
+    name: `Use “${title.trim()}” manually`
+  }));
   fireEvent.change(screen.getByLabelText(/Research objective/), {
     target: { value: objective }
   });
-  fireEvent.click(screen.getByRole("button", { name: "Confirm analyst-supplied setup" }));
 }
 
 function installFetch() {
@@ -464,7 +490,9 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     expect(savedJson).not.toContain("Compare synthetic retention signals.");
     expect(savedJson).not.toContain(identityCandidateId);
     expect(savedJson).not.toContain("source_game_id");
-    expect(screen.getByRole("heading", { name: "Confirmed game setup" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", {
+      name: "Confirmed game: Volatile Identity Only"
+    })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Replace saved draft" })).toBeDisabled();
 
     fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
@@ -476,12 +504,11 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     })).getByRole("button", { name: "Restore saved draft" }));
 
     await waitFor(() => expect(screen.queryByRole("heading", {
-      name: "Confirmed game setup"
+      name: "Confirmed game: Volatile Identity Only"
     })).not.toBeInTheDocument());
     expect(screen.getByText("No confirmed game setup will be copied.")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Identity candidates" }))
-      .not.toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(screen.queryByLabelText("Progressive identity results")).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("clears confirmed setup on Manual Intake Reset", async () => {
@@ -493,12 +520,11 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     fireEvent.click(screen.getByRole("button", { name: "Reset Manual Intake" }));
 
     await waitFor(() => expect(screen.queryByRole("heading", {
-      name: "Confirmed game setup"
+      name: "Confirmed game: Volatile Identity Only"
     })).not.toBeInTheDocument());
     expect(screen.getByText("No confirmed game setup will be copied.")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Identity candidates" }))
-      .not.toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(screen.queryByLabelText("Progressive identity results")).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("allowlists canonical setup and clears it only after the handoff is applied", async () => {
@@ -533,17 +559,45 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     expect(payload.title).toBe("Volatile Identity Only");
     expect(payload.businessQuestion).toBe("Compare synthetic retention signals.");
     expect(JSON.stringify(payload)).not.toMatch(/source_game_id|identity_provenance|confirmationKind|1942/);
-    expect(screen.getByRole("heading", { name: "Confirmed game setup" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", {
+      name: "Confirmed game: Volatile Identity Only"
+    })).toBeInTheDocument();
 
     view.rerender(<ManualIntakeWorkspace
       handoffAppliedRevision={1}
       onRequestHandoff={onRequestHandoff}
     />);
     await waitFor(() => expect(screen.queryByRole("heading", {
-      name: "Confirmed game setup"
+      name: "Confirmed game: Volatile Identity Only"
     })).not.toBeInTheDocument());
     expect(screen.getByText("No confirmed game setup will be copied.")).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not hand off a preserved objective without a confirmed identity", () => {
+    identityPanelTestState.enabled = true;
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const onRequestHandoff = vi.fn();
+    render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
+    confirmAnalystSetup(
+      "Synthetic Analyst Setup",
+      "Objective preserved only inside the volatile identity workflow."
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Change game" }));
+    fillApprovedPair();
+
+    expect(screen.getByText("No confirmed game setup will be copied.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", {
+      name: "Use approved mappings in Custom Analysis"
+    }));
+
+    expect(onRequestHandoff).toHaveBeenCalledOnce();
+    expect(onRequestHandoff.mock.calls[0]![0]).toMatchObject({
+      title: "",
+      businessQuestion: ""
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("preserves confirmed setup across ordinary candidate review controls", () => {

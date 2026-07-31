@@ -1,23 +1,40 @@
-# Phase 6E-E2/E3 Wikidata identity fallback authority and runtime contract
+# Phase 6E-E2/E3 historical Wikidata authority and E5 discovery migration
 
-## Status and decision lineage
+## Current status and decision lineage
 
 Phase 6E-E2 was a web-only external decision input, not a repository runtime,
-commit, tag, or Release. Its official-source review was performed on 2026-07-31.
-That review selected a **Conditional Go** for one explicit, credential-free
-Wikidata identity alternative. RAWG, MobyGames, a Steam catalogue/index, and
-other providers remain held or deferred; they are not implemented here.
+commit, tag, or Release. It selected a **Conditional Go** for one explicit,
+credential-free Wikidata identity alternative. Phase 6E-E3 implemented the sole
+thirteenth operation with a rich full-claims candidate contract and fake-only
+verification. E3 added no automatic fallback, source acquisition, evidence,
+report/export field, or persistence.
 
-Phase 6E-E3 implements only that bounded alternative. Wikidata is not the
-primary identity authority, and the existing default remains IGDB name mode.
-The durable credential-free path remains provider-independent analyst-confirmed
-setup. E3 adds no automatic IGDB-to-Wikidata fallback, provider aggregation,
-source acquisition, evidence, report/export field, or persistence.
+The repository-external E3.1 diagnostic later selected **Result C — No minimal
+hardening eligible**: the ten-entity response crossed the former body cap, while
+zero of the first five entities satisfied the rich projection. Phase 6E-E4 then
+made a web-only, read-only product decision for provider-neutral progressive
+search over the existing Wikidata and IGDB routes; E4 was not a repository
+implementation or milestone.
 
-No live Wikidata entity request or live identity-quality acceptance occurred in
-this implementation slice. Automated and browser verification use injected
-fake data only. Any real-provider identity-quality checkpoint remains separately
-approval-gated.
+E5 is the current runtime contract. It retains the route and exactly thirteen
+FastAPI operations but replaces only initial Wikidata discovery with one fixed
+`wbsearchentities` request, `limit=5`, and lightweight direct label/optional-
+description candidates. React now starts Wikidata and configured IGDB from one
+explicit game-name Search, publishes nonempty groups in completion order without
+cross-provider merge or ranking, and requires explicit candidate or manual title
+confirmation. Confirmed identity and research objective are separate volatile
+values, so objective editing never invalidates identity.
+
+The canonical current details are in
+[the E5 provider-neutral progressive identity search contract](provider_neutral_progressive_identity_search_contract.md).
+E3 had no live Wikidata acceptance. E5 permits only a bounded Hades compatibility
+case, which cannot establish general Wikidata or cross-provider identity quality.
+RAWG, MobyGames, Steam catalogue search, future providers, claims enrichment, and
+post-selection enrichment remain separately approval-gated.
+
+The remainder of this document records the superseded E2/E3 contract as
+historical authority. Present-tense wording below is scoped to the E3 milestone
+and is not the current E5 initial discovery behavior.
 
 ## Official authority reviewed on 2026-07-31
 

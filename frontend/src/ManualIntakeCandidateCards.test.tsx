@@ -1011,18 +1011,8 @@ const wikidataCandidate: WikidataIdentityCandidate = {
   candidate_id: "wdc-0123456789ab",
   source: "wikidata",
   wikidata_id: "Q777",
-  canonical_title: "Synthetic Wikidata Quest",
-  alternative_titles: ["Synthetic WD Alias"],
+  display_title: "Synthetic Wikidata Quest",
   description: "Community-maintained synthetic description",
-  entity_class: "video_game",
-  developer_names: ["Synthetic WD Studio"],
-  publisher_names: ["Synthetic WD Publisher"],
-  platforms: ["PC"],
-  publication_dates: ["2026-07-31"],
-  official_website: "https://example.invalid/synthetic-game",
-  steam_app_ids: ["123456"],
-  match_reasons: ["Exact canonical-title match"],
-  ambiguity_notes: ["Explicit analyst confirmation is required."],
   identity_provenance: {
     provider: "wikidata",
     wikidata_id: "Q777",
@@ -1424,7 +1414,7 @@ describe("GameIdentityPanel", () => {
     })).not.toBeInTheDocument();
   });
 
-  it("runs Wikidata only after its explicit action and renders dynamic fields as plain text", async () => {
+  it("runs Wikidata only after its explicit action and renders lightweight fields as plain text", async () => {
     resolveWikidataIdentityMock.mockResolvedValue({
       data: wikidataData,
       warnings: [{ category: "identity_partial", message: "1 result was omitted safely." }],
@@ -1453,9 +1443,9 @@ describe("GameIdentityPanel", () => {
     );
     expect(screen.getByText("Community-maintained structured data · Confirmation required"))
       .toBeInTheDocument();
-    expect(screen.getByText("https://example.invalid/synthetic-game").closest("a"))
-      .toBeNull();
-    expect(screen.getByText("123456").closest("a")).toBeNull();
+    expect(screen.getByText("Community-maintained synthetic description"))
+      .toBeInTheDocument();
+    expect(screen.getByText("Q777").closest("a")).toBeNull();
     expect(screen.getByRole("link", { name: "Wikidata information source: Q777" }))
       .toHaveAttribute("href", "https://www.wikidata.org/wiki/Q777");
     expect(resolveGameIdentityMock).not.toHaveBeenCalled();

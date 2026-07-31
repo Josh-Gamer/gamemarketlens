@@ -13,8 +13,8 @@ import Typography from "@mui/material/Typography";
 
 import { fetchSteamNewsCandidates, isAbortError } from "./api";
 import { StatusChip } from "./components/StatusChip";
-import { GameIdentityPanel } from "./GameIdentityPanel";
-import type { ConfirmedGameSetup } from "./gameIdentity";
+import { ProgressiveGameIdentityPanel } from "./ProgressiveGameIdentityPanel";
+import type { ConfirmedGameIdentity } from "./gameIdentity";
 import { SteamNewsSourceCandidatePanel } from "./SteamNewsSourceCandidatePanel";
 import {
   currentSteamNewsCompetitorLink,
@@ -266,7 +266,10 @@ export function ManualIntakeWorkspace({
   );
   const workspaceHasCandidates = competitors.length > 0 || feedback.length > 0;
   const [identityResetRevision, setIdentityResetRevision] = useState(0);
-  const [confirmedGameSetup, setConfirmedGameSetup] = useState<ConfirmedGameSetup | null>(null);
+  const [confirmedGameIdentity, setConfirmedGameIdentity] = useState<
+    ConfirmedGameIdentity | null
+  >(null);
+  const [researchObjective, setResearchObjective] = useState("");
   const [steamNewsAppIdInput, setSteamNewsAppIdInput] = useState("");
   const [steamNewsInputError, setSteamNewsInputError] = useState("");
   const [steamNewsLoading, setSteamNewsLoading] = useState(false);
@@ -452,7 +455,8 @@ export function ManualIntakeWorkspace({
     if (handoffAppliedRevision === previousHandoffAppliedRevisionRef.current) return;
     previousHandoffAppliedRevisionRef.current = handoffAppliedRevision;
     setIdentityResetRevision((current) => current + 1);
-    setConfirmedGameSetup(null);
+    setConfirmedGameIdentity(null);
+    setResearchObjective("");
   }, [handoffAppliedRevision]);
 
   useEffect(() => {
@@ -1770,7 +1774,8 @@ export function ManualIntakeWorkspace({
       "Successful browser draft restore cleared current-response Steam News source candidates."
     );
     setIdentityResetRevision((current) => current + 1);
-    setConfirmedGameSetup(null);
+    setConfirmedGameIdentity(null);
+    setResearchObjective("");
     setCandidateCollections({
       competitors: latest.draft.competitors,
       feedback: latest.draft.feedback
@@ -2002,8 +2007,8 @@ export function ManualIntakeWorkspace({
       feedbackFile: files.feedbackFile,
       competitorCount: files.competitorCount,
       feedbackCount: files.feedbackCount,
-      title: confirmedGameSetup?.title ?? "",
-      businessQuestion: confirmedGameSetup?.businessQuestion ?? ""
+      title: confirmedGameIdentity?.title ?? "",
+      businessQuestion: confirmedGameIdentity ? researchObjective.trim() : ""
     };
     const authority = loadedDraftAuthorityRef.current;
     const persistenceWarning = authority && draftDirty
@@ -2020,7 +2025,8 @@ export function ManualIntakeWorkspace({
   function resetWorkspace(): void {
     invalidateFileImports();
     setIdentityResetRevision((current) => current + 1);
-    setConfirmedGameSetup(null);
+    setConfirmedGameIdentity(null);
+    setResearchObjective("");
     clearSteamNewsSourceCandidates(
       false,
       "Manual Intake Reset cleared current-response Steam News source candidates."
@@ -2182,9 +2188,12 @@ export function ManualIntakeWorkspace({
         </ul>
       </CardContent>
     </Card>
-    <GameIdentityPanel
+    <ProgressiveGameIdentityPanel
       active={active}
-      onConfirmedSetupChange={setConfirmedGameSetup}
+      confirmedIdentity={confirmedGameIdentity}
+      onConfirmedIdentityChange={setConfirmedGameIdentity}
+      onResearchObjectiveChange={setResearchObjective}
+      researchObjective={researchObjective}
       resetRevision={identityResetRevision}
     />
     <SteamNewsSourceCandidatePanel
@@ -3164,12 +3173,12 @@ export function ManualIntakeWorkspace({
               aria-label="Confirmed game setup handoff summary"
               className={workspaceStyles.setupHandoffSummary}
             >
-              {confirmedGameSetup ? <>
+              {confirmedGameIdentity ? <>
                 <p><strong>Confirmed game setup will be copied:</strong></p>
                 <dl>
-                  <div><dt>Game title</dt><dd>{confirmedGameSetup.title}</dd></div>
-                  {confirmedGameSetup.businessQuestion ? <div>
-                    <dt>Research objective</dt><dd>{confirmedGameSetup.businessQuestion}</dd>
+                  <div><dt>Game title</dt><dd>{confirmedGameIdentity.title}</dd></div>
+                  {researchObjective.trim() ? <div>
+                    <dt>Research objective</dt><dd>{researchObjective.trim()}</dd>
                   </div> : null}
                 </dl>
                 <p>Copied values are user-supplied scope, not evidence or external verification.</p>

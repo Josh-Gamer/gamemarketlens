@@ -12,6 +12,17 @@ load/rerun, schema changes, or any runtime implementation.
 The goal is to keep future backend/API planning aligned with the existing
 shared service concepts instead of creating a second analysis path.
 
+## Phase 6E-E5 current implementation note
+
+E5 preserves the exactly thirteen-operation local FastAPI surface. It adds no
+route and no backend aggregator: React explicitly calls the existing IGDB and
+Wikidata identity operations independently. The Wikidata route now performs one
+fixed `wbsearchentities` request per resolve and returns at most five lightweight
+direct-search candidates. Neither route calls the other, and no provider fallback,
+cross-provider reconciliation, persistence, evidence, analysis, schema, report,
+or deployment behavior is added. The current contract is
+[documented separately](provider_neutral_progressive_identity_search_contract.md).
+
 ## Phase 4C-C8 implementation note
 
 Phase 4C-C8 implements only a minimal local FastAPI wrapper subset after this

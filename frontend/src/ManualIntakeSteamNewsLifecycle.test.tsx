@@ -13,8 +13,8 @@ import type {
   SteamNewsSourceCandidate
 } from "./types";
 
-vi.mock("./GameIdentityPanel", () => ({
-  GameIdentityPanel: () => null
+vi.mock("./ProgressiveGameIdentityPanel", () => ({
+  ProgressiveGameIdentityPanel: () => null
 }));
 
 function candidate(appId: number, suffix = "1", ordinal = 1): SteamNewsSourceCandidate {

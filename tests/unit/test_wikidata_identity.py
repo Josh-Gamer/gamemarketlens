@@ -36,82 +36,9 @@ def _response(
     )
 
 
-def _item_value(qid: str) -> dict[str, Any]:
-    return {
-        "type": "wikibase-entityid",
-        "value": {
-            "entity-type": "item",
-            "id": qid,
-            "numeric-id": int(qid[1:]),
-        },
-    }
-
-
-def _statement(datavalue: dict[str, Any], rank: str = "normal") -> dict[str, Any]:
-    return {
-        "rank": rank,
-        "mainsnak": {"snaktype": "value", "datavalue": datavalue},
-    }
-
-
-def _item_claim(qid: str, rank: str = "normal") -> dict[str, Any]:
-    return _statement(_item_value(qid), rank)
-
-
-def _string_claim(value: str, rank: str = "normal") -> dict[str, Any]:
-    return _statement({"type": "string", "value": value}, rank)
-
-
-def _time_claim(
-    value: str,
-    precision: int,
-    *,
-    calendar: str = "http://www.wikidata.org/entity/Q1985727",
-) -> dict[str, Any]:
-    return _statement(
-        {
-            "type": "time",
-            "value": {
-                "time": value,
-                "precision": precision,
-                "calendarmodel": calendar,
-            },
-        }
-    )
-
-
-def _entity(
-    qid: str,
-    title: str,
-    class_qid: str = "Q7889",
-    *,
-    aliases: list[str] | None = None,
-    extra_claims: dict[str, list[dict[str, Any]]] | None = None,
-) -> dict[str, Any]:
-    claims = {"P31": [_item_claim(class_qid)]}
-    claims.update(extra_claims or {})
-    return {
-        "id": qid,
-        "type": "item",
-        "labels": {"en": {"language": "en", "value": title}},
-        "descriptions": {"en": {"language": "en", "value": f"Description for {title}"}},
-        "aliases": {
-            "en": [{"language": "en", "value": alias} for alias in (aliases or [])]
-        },
-        "claims": claims,
-    }
-
-
 class FakeClient:
-    def __init__(
-        self,
-        search: WikidataHttpResponse,
-        entities: WikidataHttpResponse | None = None,
-        related: WikidataHttpResponse | None = None,
-    ) -> None:
+    def __init__(self, search: WikidataHttpResponse) -> None:
         self.search = search
-        self.entities = entities
-        self.related = related
         self.calls: list[tuple[str, Any, str, float]] = []
 
     async def search_entities(
@@ -119,20 +46,6 @@ class FakeClient:
     ) -> WikidataHttpResponse:
         self.calls.append(("search", game_name, language, timeout_seconds))
         return self.search
-
-    async def get_entities(
-        self, qids: tuple[str, ...], language: str, *, timeout_seconds: float
-    ) -> WikidataHttpResponse:
-        self.calls.append(("entities", qids, language, timeout_seconds))
-        assert self.entities is not None
-        return self.entities
-
-    async def get_related_labels(
-        self, qids: tuple[str, ...], language: str, *, timeout_seconds: float
-    ) -> WikidataHttpResponse:
-        self.calls.append(("related", qids, language, timeout_seconds))
-        assert self.related is not None
-        return self.related
 
 
 def _resolve(
@@ -162,137 +75,126 @@ def test_request_is_strict_normalized_and_language_is_canonical() -> None:
         WikidataIdentityResolveRequest(game_name="Quest\n", language="en")
 
 
-def test_happy_path_projects_only_bounded_display_fields_in_three_serial_calls() -> (
-    None
-):
+def test_happy_path_projects_lightweight_rows_in_one_call_without_reordering() -> None:
     client = FakeClient(
-        _response({"search": [{"id": "Q100"}, {"id": "Q101"}]}),
         _response(
             {
-                "entities": {
-                    "Q100": _entity(
-                        "Q100",
-                        "Synthetic Quest",
-                        aliases=["Quest Synthetic"],
-                        extra_claims={
-                            "P178": [_item_claim("Q900")],
-                            "P123": [_item_claim("Q901")],
-                            "P400": [_item_claim("Q902")],
-                            "P577": [_time_claim("+2026-07-31T00:00:00Z", 11)],
-                            "P856": [_string_claim("https://example.invalid/game")],
-                            "P1733": [_string_claim("123456")],
-                        },
-                    ),
-                    "Q101": _entity(
-                        "Q101",
-                        "Synthetic Quest DLC",
-                        "Q1066707",
-                    ),
-                }
+                "search": [
+                    {
+                        "id": "Q101",
+                        "label": "Synthetic Quest DLC",
+                        "description": "First upstream row",
+                    },
+                    {
+                        "id": "Q100",
+                        "label": "Synthetic Quest",
+                        "description": "Second upstream row",
+                    },
+                ]
             }
-        ),
-        _response(
-            {
-                "entities": {
-                    "Q900": {
-                        "id": "Q900",
-                        "labels": {
-                            "en": {"language": "en", "value": "Synthetic Studio"}
-                        },
-                    },
-                    "Q901": {
-                        "id": "Q901",
-                        "labels": {
-                            "en": {"language": "en", "value": "Synthetic Publisher"}
-                        },
-                    },
-                    "Q902": {
-                        "id": "Q902",
-                        "labels": {
-                            "en": {"language": "en", "value": "Synthetic Platform"}
-                        },
-                    },
-                }
-            }
-        ),
+        )
     )
 
-    result = _resolve(client)
+    result = _resolve(client, language="zh-Hans-CN")
 
-    assert [call[0] for call in client.calls] == ["search", "entities", "related"]
-    assert [call[2] for call in client.calls] == ["en", "en", "en"]
+    assert [call[0] for call in client.calls] == ["search"]
+    assert client.calls[0][2] == "zh-hans-cn"
     assert [candidate.wikidata_id for candidate in result.data.candidates] == [
-        "Q100",
         "Q101",
+        "Q100",
     ]
     candidate = result.data.candidates[0]
-    assert candidate.canonical_title == "Synthetic Quest"
-    assert candidate.alternative_titles == ("Quest Synthetic",)
-    assert candidate.entity_class == "video_game"
-    assert candidate.developer_names == ("Synthetic Studio",)
-    assert candidate.publisher_names == ("Synthetic Publisher",)
-    assert candidate.platforms == ("Synthetic Platform",)
-    assert candidate.publication_dates == ("2026-07-31",)
-    assert candidate.official_website == "https://example.invalid/game"
-    assert candidate.steam_app_ids == ("123456",)
+    assert candidate.display_title == "Synthetic Quest DLC"
+    assert candidate.description == "First upstream row"
+    assert set(candidate.model_dump()) == {
+        "candidate_id",
+        "source",
+        "wikidata_id",
+        "display_title",
+        "description",
+        "identity_provenance",
+        "requires_confirmation",
+    }
     assert candidate.requires_confirmation is True
     assert candidate.identity_provenance.entity_url == (
-        "https://www.wikidata.org/wiki/Q100"
+        "https://www.wikidata.org/wiki/Q101"
     )
+    assert result.data.requested_language == "zh-Hans-CN"
     assert result.data.attribution.license == "CC0"
     assert result.warnings == ()
 
 
-def test_exact_alias_match_precedes_original_search_ordinal() -> None:
+def test_duplicate_qids_keep_first_ordinal_and_candidate_id_is_deterministic() -> None:
     client = FakeClient(
-        _response({"search": [{"id": "Q10"}, {"id": "Q11"}]}),
         _response(
             {
-                "entities": {
-                    "Q10": _entity("Q10", "Other Title"),
-                    "Q11": _entity(
-                        "Q11", "Canonical Elsewhere", aliases=["Synthetic Quest"]
-                    ),
-                }
+                "search": [
+                    {"id": "Q10", "label": "First title", "description": "First"},
+                    {"id": "Q10", "label": "Later title", "description": "Later"},
+                    {"id": "Q11", "label": "Second QID", "description": None},
+                ]
             }
-        ),
+        )
     )
 
-    result = _resolve(client)
+    first = _resolve(client)
+    second = _resolve(FakeClient(client.search))
 
-    assert [candidate.wikidata_id for candidate in result.data.candidates] == [
-        "Q11",
+    assert [candidate.wikidata_id for candidate in first.data.candidates] == [
         "Q10",
+        "Q11",
     ]
+    assert first.data.candidates[0].display_title == "First title"
+    assert (
+        first.data.candidates[0].candidate_id == second.data.candidates[0].candidate_id
+    )
+    assert first.warnings == ()
 
 
-def test_series_and_malformed_candidate_are_omitted_with_count_only_warning() -> None:
-    malformed = _entity("Q30", "Private Malformed Q30")
-    malformed["claims"]["P1733"] = [_string_claim("not-an-app-id")]
+def test_malformed_rows_and_description_are_omitted_with_count_only_warning() -> None:
     client = FakeClient(
-        _response({"search": [{"id": "Q20"}, {"id": "Q30"}]}),
         _response(
             {
-                "entities": {
-                    "Q20": _entity("Q20", "Private Series Q20", "Q7058673"),
-                    "Q30": malformed,
-                }
+                "search": [
+                    {"id": "Q20", "label": "Private Valid Q20", "description": 3},
+                    {"id": "bad", "label": "Private Invalid QID"},
+                    {"id": "Q30", "label": "Private\nInvalid title"},
+                ]
             }
-        ),
+        )
     )
 
     result = _resolve(client)
 
-    assert result.data.candidates == ()
-    assert [warning.category for warning in result.warnings] == [
-        "identity_no_matches",
-        "identity_partial",
-    ]
+    assert [candidate.wikidata_id for candidate in result.data.candidates] == ["Q20"]
+    assert result.data.candidates[0].description is None
+    assert [warning.category for warning in result.warnings] == ["identity_partial"]
     warning_text = " ".join(warning.message for warning in result.warnings)
-    assert "2" in warning_text
+    assert "3" in warning_text
     assert "Q20" not in warning_text
     assert "Q30" not in warning_text
     assert "Private" not in warning_text
+    assert [call[0] for call in client.calls] == ["search"]
+
+
+def test_more_than_five_search_rows_fail_closed_after_one_call() -> None:
+    client = FakeClient(
+        _response(
+            {
+                "search": [
+                    {"id": f"Q{index}", "label": f"Candidate {index}"}
+                    for index in range(1, 7)
+                ]
+            }
+        )
+    )
+
+    with pytest.raises(WikidataIdentityServiceError) as captured:
+        _resolve(client)
+
+    assert captured.value.category == "identity_response_invalid"
+    assert captured.value.status_code == 502
+    assert [call[0] for call in client.calls] == ["search"]
 
 
 def test_empty_search_stops_after_one_call() -> None:
@@ -378,7 +280,7 @@ def test_one_active_lookup_guard_is_independent_and_released() -> None:
     asyncio.run(scenario())
 
 
-def test_frozen_transport_parameters_have_exact_order_and_language_fallback() -> None:
+def test_frozen_transport_parameters_have_exact_order_and_one_search_call() -> None:
     class CapturingClient(HttpxWikidataIdentityClient):
         def __init__(self) -> None:
             self.captured: list[tuple[str, tuple[tuple[str, str], ...], float]] = []
@@ -396,8 +298,6 @@ def test_frozen_transport_parameters_have_exact_order_and_language_fallback() ->
     async def scenario() -> CapturingClient:
         client = CapturingClient()
         await client.search_entities("Synthetic Quest", "fr", timeout_seconds=5.0)
-        await client.get_entities(("Q1", "Q2"), "fr", timeout_seconds=7.0)
-        await client.get_related_labels(("Q3",), "en", timeout_seconds=4.0)
         return client
 
     client = asyncio.run(scenario())
@@ -413,37 +313,9 @@ def test_frozen_transport_parameters_have_exact_order_and_language_fallback() ->
                 ("language", "fr"),
                 ("uselang", "fr"),
                 ("type", "item"),
-                ("limit", "10"),
+                ("limit", "5"),
                 ("maxlag", "5"),
             ),
             5.0,
-        ),
-        (
-            "entities",
-            (
-                ("action", "wbgetentities"),
-                ("format", "json"),
-                ("formatversion", "2"),
-                ("ids", "Q1|Q2"),
-                ("props", "labels|descriptions|aliases|claims"),
-                ("languages", "fr|en"),
-                ("languagefallback", "1"),
-                ("maxlag", "5"),
-            ),
-            7.0,
-        ),
-        (
-            "related_labels",
-            (
-                ("action", "wbgetentities"),
-                ("format", "json"),
-                ("formatversion", "2"),
-                ("ids", "Q3"),
-                ("props", "labels"),
-                ("languages", "en"),
-                ("languagefallback", "1"),
-                ("maxlag", "5"),
-            ),
-            4.0,
-        ),
+        )
     ]

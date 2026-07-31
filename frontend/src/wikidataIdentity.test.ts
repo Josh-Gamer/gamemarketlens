@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  WIKIDATA_ENTITY_CLASS_LABELS,
   isWikidataIdentityResolveData,
   validateWikidataIdentityInput,
   wikidataEntityUrl
@@ -12,18 +11,8 @@ const candidate = {
   candidate_id: "wdc-0123456789ab",
   source: "wikidata",
   wikidata_id: "Q777",
-  canonical_title: "Synthetic Quest",
-  alternative_titles: ["Synthetic Alias"],
+  display_title: "Synthetic Quest",
   description: "Synthetic description",
-  entity_class: "video_game",
-  developer_names: ["Synthetic Studio"],
-  publisher_names: ["Synthetic Publisher"],
-  platforms: ["PC"],
-  publication_dates: ["2026-07-31"],
-  official_website: "https://example.invalid/game",
-  steam_app_ids: ["123456"],
-  match_reasons: ["Exact canonical-title match"],
-  ambiguity_notes: ["Confirmation required"],
   identity_provenance: {
     provider: "wikidata",
     wikidata_id: "Q777",
@@ -69,8 +58,7 @@ describe("Wikidata identity browser contract", () => {
     expect(wikidataEntityUrl("Q777")).toBe("https://www.wikidata.org/wiki/Q777");
     expect(wikidataEntityUrl("q777")).toBeNull();
     expect(wikidataEntityUrl("Q0")).toBeNull();
-    expect(WIKIDATA_ENTITY_CLASS_LABELS.downloadable_content)
-      .toBe("Downloadable content");
+
   });
 
   it.each([
@@ -96,17 +84,17 @@ describe("Wikidata identity browser contract", () => {
         }
       }]
     }],
-    ["unsafe website port", {
+    ["unsafe title", {
       ...data,
-      candidates: [{ ...candidate, official_website: "https://example.invalid:444/game" }]
+      candidates: [{ ...candidate, display_title: "Unsafe\nTitle" }]
     }],
-    ["noncanonical AppID", {
+    ["unsafe description", {
       ...data,
-      candidates: [{ ...candidate, steam_app_ids: ["00123456"] }]
+      candidates: [{ ...candidate, description: "Unsafe\u0000description" }]
     }],
-    ["invalid date", {
+    ["old rich E3 candidate shape", {
       ...data,
-      candidates: [{ ...candidate, publication_dates: ["2026-02-30"] }]
+      candidates: [{ ...candidate, canonical_title: "Synthetic Quest" }]
     }],
     ["wrong requested language", { ...data, requested_language: "fr" }]
   ])("fails closed for %s", (_label, value) => {

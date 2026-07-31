@@ -59,16 +59,19 @@ export type GameIdentityResolveRequest =
   | NameGameIdentityRequest
   | ExactGameIdentityRequest;
 
-export type GameSetupConfirmationKind =
+export type GameIdentityConfirmationKind =
   | "analyst_supplied"
   | "igdb_candidate"
   | "wikidata_candidate";
 
-export interface ConfirmedGameSetup {
+export interface ConfirmedGameIdentity {
   title: string;
-  businessQuestion: string;
-  confirmationKind: GameSetupConfirmationKind;
+  confirmationKind: GameIdentityConfirmationKind;
   revision: number;
+}
+
+export interface LegacyConfirmedGameSetup extends ConfirmedGameIdentity {
+  businessQuestion: string;
 }
 
 export interface AnalystGameSetupValidationResult {

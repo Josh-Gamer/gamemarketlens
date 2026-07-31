@@ -23,49 +23,18 @@ def _response(payload: Any, status_code: int = 200) -> WikidataHttpResponse:
     )
 
 
-def _item_claim(qid: str) -> dict[str, Any]:
-    return {
-        "rank": "normal",
-        "mainsnak": {
-            "snaktype": "value",
-            "datavalue": {
-                "type": "wikibase-entityid",
-                "value": {
-                    "entity-type": "item",
-                    "id": qid,
-                    "numeric-id": int(qid[1:]),
-                },
-            },
-        },
-    }
-
-
 class FakeWikidataClient:
     def __init__(self) -> None:
         self.calls: list[str] = []
-        self.search_response = _response({"search": [{"id": "Q4242"}]})
-        self.entity_response = _response(
+        self.search_response = _response(
             {
-                "entities": {
-                    "Q4242": {
+                "search": [
+                    {
                         "id": "Q4242",
-                        "type": "item",
-                        "labels": {
-                            "en": {
-                                "language": "en",
-                                "value": "Synthetic API Quest",
-                            }
-                        },
-                        "descriptions": {
-                            "en": {
-                                "language": "en",
-                                "value": "Synthetic integration candidate",
-                            }
-                        },
-                        "aliases": {"en": []},
-                        "claims": {"P31": [_item_claim("Q7889")]},
+                        "label": "Synthetic API Quest",
+                        "description": "Synthetic integration candidate",
                     }
-                }
+                ]
             }
         )
 
@@ -77,20 +46,6 @@ class FakeWikidataClient:
         assert 0 < timeout_seconds <= 5
         self.calls.append("search")
         return self.search_response
-
-    async def get_entities(
-        self, qids: tuple[str, ...], language: str, *, timeout_seconds: float
-    ) -> WikidataHttpResponse:
-        assert qids == ("Q4242",)
-        assert language == "en"
-        assert 0 < timeout_seconds <= 7
-        self.calls.append("entities")
-        return self.entity_response
-
-    async def get_related_labels(
-        self, qids: tuple[str, ...], language: str, *, timeout_seconds: float
-    ) -> WikidataHttpResponse:
-        raise AssertionError("No related-label call is required for this fixture")
 
 
 def _client(fake: FakeWikidataClient) -> TestClient:
@@ -126,21 +81,8 @@ def test_explicit_wikidata_route_returns_strict_non_evidence_envelope() -> None:
                 "candidate_id": payload["data"]["candidates"][0]["candidate_id"],
                 "source": "wikidata",
                 "wikidata_id": "Q4242",
-                "canonical_title": "Synthetic API Quest",
-                "alternative_titles": [],
+                "display_title": "Synthetic API Quest",
                 "description": "Synthetic integration candidate",
-                "entity_class": "video_game",
-                "developer_names": [],
-                "publisher_names": [],
-                "platforms": [],
-                "publication_dates": [],
-                "official_website": None,
-                "steam_app_ids": [],
-                "match_reasons": [
-                    "Exact canonical-title match",
-                    "Wikidata search result",
-                ],
-                "ambiguity_notes": [],
                 "identity_provenance": {
                     "provider": "wikidata",
                     "wikidata_id": "Q4242",
@@ -156,7 +98,7 @@ def test_explicit_wikidata_route_returns_strict_non_evidence_envelope() -> None:
         },
     }
     assert payload["data"]["candidates"][0]["candidate_id"].startswith("wdc-")
-    assert fake.calls == ["search", "entities"]
+    assert fake.calls == ["search"]
 
 
 def test_strict_request_and_query_fail_before_any_wikidata_call() -> None:

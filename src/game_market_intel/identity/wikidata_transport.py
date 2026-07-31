@@ -13,10 +13,8 @@ WIKIDATA_USER_AGENT = (
     "(https://github.com/Josh-Gamer/game-market-intelligence-agent)"
 )
 SEARCH_RESPONSE_BYTES = 131_072
-ENTITY_RESPONSE_BYTES = 524_288
-RELATED_LABEL_RESPONSE_BYTES = 262_144
 
-WikidataStage = Literal["search", "entities", "related_labels"]
+WikidataStage = Literal["search"]
 
 
 @dataclass(frozen=True)
@@ -49,28 +47,8 @@ class WikidataIdentityClient(Protocol):
         timeout_seconds: float,
     ) -> WikidataHttpResponse: ...
 
-    async def get_entities(
-        self,
-        qids: tuple[str, ...],
-        language: str,
-        *,
-        timeout_seconds: float,
-    ) -> WikidataHttpResponse: ...
 
-    async def get_related_labels(
-        self,
-        qids: tuple[str, ...],
-        language: str,
-        *,
-        timeout_seconds: float,
-    ) -> WikidataHttpResponse: ...
-
-
-_STAGE_CAPS: dict[WikidataStage, int] = {
-    "search": SEARCH_RESPONSE_BYTES,
-    "entities": ENTITY_RESPONSE_BYTES,
-    "related_labels": RELATED_LABEL_RESPONSE_BYTES,
-}
+_STAGE_CAPS: dict[WikidataStage, int] = {"search": SEARCH_RESPONSE_BYTES}
 _HEADERS = {
     "Accept": "application/json",
     "Accept-Encoding": "gzip",
@@ -89,12 +67,8 @@ def _validate_declared_length(value: str | None, cap: int) -> None:
         raise WikidataTransportResponseInvalidError
 
 
-def _language_values(language: str) -> str:
-    return language if language == "en" else f"{language}|en"
-
-
 class HttpxWikidataIdentityClient:
-    """Production client for only the three frozen serial GET stages."""
+    """Production client for the single frozen lightweight search GET."""
 
     async def _request(
         self,
@@ -159,51 +133,7 @@ class HttpxWikidataIdentityClient:
                 ("language", language),
                 ("uselang", language),
                 ("type", "item"),
-                ("limit", "10"),
-                ("maxlag", "5"),
-            ),
-            timeout_seconds=timeout_seconds,
-        )
-
-    async def get_entities(
-        self,
-        qids: tuple[str, ...],
-        language: str,
-        *,
-        timeout_seconds: float,
-    ) -> WikidataHttpResponse:
-        return await self._request(
-            "entities",
-            (
-                ("action", "wbgetentities"),
-                ("format", "json"),
-                ("formatversion", "2"),
-                ("ids", "|".join(qids)),
-                ("props", "labels|descriptions|aliases|claims"),
-                ("languages", _language_values(language)),
-                ("languagefallback", "1"),
-                ("maxlag", "5"),
-            ),
-            timeout_seconds=timeout_seconds,
-        )
-
-    async def get_related_labels(
-        self,
-        qids: tuple[str, ...],
-        language: str,
-        *,
-        timeout_seconds: float,
-    ) -> WikidataHttpResponse:
-        return await self._request(
-            "related_labels",
-            (
-                ("action", "wbgetentities"),
-                ("format", "json"),
-                ("formatversion", "2"),
-                ("ids", "|".join(qids)),
-                ("props", "labels"),
-                ("languages", _language_values(language)),
-                ("languagefallback", "1"),
+                ("limit", "5"),
                 ("maxlag", "5"),
             ),
             timeout_seconds=timeout_seconds,

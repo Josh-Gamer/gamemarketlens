@@ -21,6 +21,18 @@ unapproved future implementation, and time-scoped historical milestones.
 B0 does not approve a runtime, endpoint, identity source, connector, provider
 change, evidence change, schema change, persistence change, or deployment.
 
+### Current E5 implementation relationship
+
+Phase 6E-E5 is a later, separately approved implementation slice; it does not
+retroactively change B0's historical authority. The current Manual Intake path
+uses one game name and one explicit Search to start the existing Wikidata and
+configured IGDB routes independently. React appends nonempty source groups in
+completion order without backend aggregation, provider fallback, reconciliation,
+cross-provider ranking, or automatic confirmation. Wikidata initial discovery is
+one fixed lightweight `wbsearchentities` call. Confirmed identity and research
+objective are separate volatile state. The exact current authority is the
+[E5 runtime contract](provider_neutral_progressive_identity_search_contract.md).
+
 ## 2. Repository authority and baseline
 
 B0 was prepared against GitHub pushed `main` at

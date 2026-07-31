@@ -97,48 +97,54 @@ which selected **Outcome 1 — Approve a Bounded Future Implementation Slice** a
 moderate-high confidence. Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP
 is the separately approved implementation of that one bounded identity step.
 
-Manual Intake now owns a top-level volatile `Game identity and research setup`
-section. A credential-free analyst-confirmed mode accepts a bounded game title
-and optional research objective, requires explicit confirmation, and labels the
-result `Analyst-confirmed — not externally verified`. Name and exact-IGDB-ID
-modes remain as an optional experimental helper with local hint reranking, at
-most five plain-text candidates, fixed `Optional source: IGDB` attribution, and
-mandatory explicit confirmation. `POST /api/game-identities/resolve` remains the
-sole twelfth operation. The provider-neutral `IdentityResolverService` uses one
-explicit `IgdbIdentityAdapter` and a dedicated backend-only transport. Model D
-performs one token acquisition, immediate validation, one fixed IGDB `games`
-query, and one bounded revoke before candidates can be published. A one-active-
-lookup guard and process-memory authentication-uncertainty latch fail closed
-without retry. The optional backend settings are `GMI_IGDB_CLIENT_ID` and
-`GMI_IGDB_CLIENT_SECRET`; missing values disable only that optional operation.
+Manual Intake now owns one provider-neutral volatile identity workflow. One game-
+name field and one explicit Search start Wikidata and configured IGDB
+independently; each source reports its own status, and nonempty source groups
+append in completion order without cross-provider merge, deduplication, ranking,
+or automatic confirmation. Completion order records timing, not quality. The
+manual `Use “<title>” manually` action remains the zero-request credential-free
+terminal fallback. Preferred language, IGDB hints, and exact IGDB ID live inside
+collapsed Advanced options; exact ID calls only the unchanged IGDB operation.
 
-Phase 6E-E3 adds a separately explicit credential-free Wikidata name helper as
-the sole thirteenth operation, `POST /api/game-identities/wikidata/resolve`.
-It makes at most three serial fixed Action API requests, projects at most five
-CC0-attributed volatile non-evidence candidates, and requires analyst confirmation
-of every candidate. It is not an automatic IGDB fallback and does not validate
-official websites or Steam AppIDs. Only confirmed title and research objective
-may use the existing E1 handoff; QID and every Wikidata/provider field remain
-component-local. E3 adds no source acquisition, evidence, report/export field,
-or persistence. No live Wikidata identity-quality acceptance occurred; a future
-quality checkpoint remains separately gated. The exact frozen authority is in
-[the E2/E3 Wikidata contract](docs/wikidata_identity_fallback_feasibility_and_runtime_contract.md).
+`POST /api/game-identities/resolve` remains the sole twelfth operation and keeps
+its strict models, at-most-five rich candidate response, Model D token lifecycle,
+one-active guard, uncertainty latch, cleanup-before-publish, and safe failures.
+C1 remains experimental or optional rather than the primary happy-path authority;
+missing `GMI_IGDB_CLIENT_ID` or `GMI_IGDB_CLIENT_SECRET` disables only that
+optional operation.
 
-Confirmed setup remains page-session/process-memory state and never enters the
-Manual Intake browser draft or its dirty calculation. Approved-only handoff may
-copy only its trimmed title and research objective into Custom title and business
-question; file-only handoff remains valid, and Custom still requires a fresh
-successful Preview before Run. The local confirmation classification and all
-identity candidate/provider metadata remain outside handoff, Custom requests, Project
-Records, D1, accepted evidence, analysis, reports, exports, and the decision
-brief. Copied title and objective are user-supplied scope, not evidence or
-external verification. Phase 6B-B3 remains a web-only external decision input,
-and Phase 6B-B2 remains **Outcome 2 — Hold Steam HTML Runtime Experiment**.
-A1 remains the sole external source-acquisition request, but it is no longer
-the sole fixed external network path: C1 is the sole second fixed path and E3 is
-the sole third fixed path; both are identity-only. Schema `3c.3`, mock default, OpenAI competitor-summary-only scope,
-deterministic analyzers, and normalized current-run `cmp-*` / `fb-*` accepted
-evidence remain unchanged.
+`POST /api/game-identities/wikidata/resolve` remains the sole thirteenth operation.
+E5 replaces E3's rich full-claims initial discovery with exactly one fixed
+`wbsearchentities` request (`limit=5`) and at most five lightweight CC0-attributed
+candidates containing only QID, direct plain-text display title, optional plain-
+text description, derived provenance, and explicit-confirmation state. There is
+no `wbgetentities`, related-label stage, retry, pagination, claims inference,
+official-site validation, or Steam AppID validation. The independent guard,
+no-store response, strict bounds, and safe error/warning mappings remain.
+
+React confirms only title, confirmation kind, and revision. Manual Intake owns
+that identity separately from the optional research objective, so objective edits
+make zero provider requests and never invalidate identity. Both values remain
+volatile and outside the browser draft and dirty calculation. Approved-only
+handoff combines only a confirmed title and the current trimmed objective with
+fresh Files; without confirmed identity, both title and business question remain
+empty even when an objective draft exists. Custom still requires a fresh Review
+Inputs action before Run. No QID, IGDB ID, confirmation classification, or other
+provider metadata enters handoff, Custom requests, Project Records, D1, accepted
+evidence, analysis, reports, exports, or the decision brief.
+
+E3 historically shipped the rich fake-only Wikidata contract. The later E3.1
+real-response diagnostic selected **Result C — No minimal hardening eligible**,
+and E4 was a web-only, read-only decision input rather than a repository milestone.
+The current E5 contract is documented in
+[provider-neutral progressive identity search](docs/provider_neutral_progressive_identity_search_contract.md),
+with the superseded E2/E3 details retained as
+[historical authority](docs/wikidata_identity_fallback_feasibility_and_runtime_contract.md).
+A bounded Hades acceptance cannot establish broad identity-search quality. Future
+providers, reconciliation, and post-selection enrichment remain separately gated.
+A1 remains the sole external source-acquisition operation. Schema `3c.3`, mock
+default, OpenAI competitor-summary-only scope, deterministic analyzers, and
+normalized current-run `cmp-*` / `fb-*` accepted evidence remain unchanged.
 Synthetic fixtures verify deterministic contracts. The completed
 [Phase 6D-D1 real-data checkpoint](docs/igdb_real_data_product_checkpoint_result.md)
 then ended in **Valid Fail — quality thresholds failed**: C1 remains implemented,
@@ -149,9 +155,10 @@ fallback and analyst-override paths. Remediation and rerun are separately gated.
 Phase 6C-C1.4 hardens two diagnosed nested-response compatibility shapes:
 bounded release-date receive/projection separation and optional localization-name
 handling. This does not reverse D1's Valid Fail or restore C1 as the primary happy
-path. Phase 6E-E2 later supplied a web-only Conditional Go input and E3 implements
-only its explicit Wikidata alternative; there is no automatic fallback, source
-acquisition, or accepted live quality conclusion.
+path. Phase 6E-E2 supplied a web-only Conditional Go input, E3 historically
+implemented its explicit Wikidata alternative, and E5 separately migrated only
+initial discovery and React presentation. There is no automatic fallback, source
+acquisition, or broad accepted live quality conclusion.
 
 Phase 6D-D1.7 implements the bounded released-status contract selected by D1.6.
 The backend accepts only the exact case-sensitive game-level statuses `Released`,
@@ -189,8 +196,9 @@ remains an experimental or optional bounded helper rather than the primary game-
 name-first happy path, and all runtime boundaries remain unchanged.
 
 There is no identity persistence, catalogue, index, cache, background job,
-generic connector framework, multi-provider aggregation, or automatic Steam
-fallback.
+generic connector framework, backend provider aggregation, cross-provider
+reconciliation, automatic provider fallback, or automatic Steam fallback. The
+current multi-source behavior is bounded React fan-out over two existing routes.
 
 ## Current capabilities
 
@@ -260,9 +268,10 @@ fixed query limits, validates each AppID response fail-closed, and returns only
 volatile non-evidence Source Candidates with `Cache-Control: no-store`. The IGDB
 identity operation is also no-store and uses strict bounded request/response
 contracts, Model D cleanup-before-publish, one active lookup per process, and no
-retry or persistence. The separate credential-free Wikidata identity operation
-is explicit-only, no-store, bounded to three serial fixed Action API calls, and
-never an automatic fallback. Project operations are
+retry or persistence. The credential-free Wikidata identity operation is no-store
+and bounded to one fixed `wbsearchentities` call per explicit local resolve. React
+invokes both routes only after one explicit name Search; neither route invokes or
+falls back to the other. Project operations are
 disabled unless the backend starts with an explicit `GMI_PROJECT_STORAGE_ROOT`;
 the browser neither selects nor receives that root. The decision-context read is
 explicit, run-scoped, read-only, and returned with `Cache-Control: no-store`.
@@ -294,14 +303,14 @@ current React workspace supports:
   guidance, accessible card-density controls, ID-keyed selected review actions,
   and one optional same-origin browser draft with explicit Save, Restore, Replace,
   and Clear;
-- a top-level Manual Intake Game identity and research setup section with a
-  provider-independent analyst-confirmed mode, bounded title, optional research
-  objective, explicit non-verification wording, and mandatory confirmation;
-  existing name/exact-ID lookup remains an optional IGDB helper with local hint
-  reranking, maximum-five plain-text cards, correction, cancellation/stale-
-  response protection, and zero browser persistence; the separate Wikidata name
-  mode shows name/language only, calls its own route after **Search Wikidata**,
-  renders CC0-attributed volatile candidates, and requires confirmation;
+- a top-level Manual Intake provider-neutral identity workflow where one game
+  name and one explicit Search start independent Wikidata and configured IGDB
+  requests, nonempty provider groups append in completion order, and each source
+  reports its own state without cross-provider merge, deduplication, ranking, or
+  fallback; Advanced options hold preferred language, IGDB hints, and exact-ID-
+  only lookup, while a zero-request manual fallback always remains available;
+  confirmed identity and optional research objective are independent volatile
+  state, and every identity path still requires explicit local confirmation;
 - an explicit Steam News Source Candidate panel for 1–5 known AppIDs, with
   plain-text review, Candidate/Deferred/Excluded states, explicit source-link
   opening/copying, and metadata-only competitor Candidate draft creation;
@@ -424,10 +433,11 @@ React Custom uses fresh multipart uploads. A successful preview is valid only
 for the current title, context, and exact File references; editing any of those
 inputs makes the prior preview stale and requires preview again before run.
 Manual Intake handoff always transfers fresh approved-only Files and may copy
-only a confirmed title and research objective into Custom title and business
-question. Without confirmed setup it remains file-only and leaves both fields
-empty. Either path clears prior Custom preview/result/download/save state and
-requires a new explicit Review Inputs action; copied values remain user-supplied
+only a confirmed title and the current research objective into Custom title and
+business question. Without confirmed identity it remains file-only and leaves
+both fields empty, even if an objective draft is present. Either path clears
+prior Custom preview/result/download/save state and requires a new explicit Review
+Inputs action; copied values remain user-supplied
 scope rather than evidence or external verification. The separate saved-context
 handoff copies only title, target market, platforms, genre, audience, and business
 question. It clears both File controls and all prior preview/result/download
@@ -872,7 +882,11 @@ revenue forecasting, launch guidance, or guaranteed recommendations.
 
 The current product does not include:
 
-- live research, scraping, crawlers, source acquisition or arbitrary URL fetching beyond A1's single fixed public Steam News method, identity-provider calls beyond C1's fixed Twitch authentication and IGDB `games` path plus E3's three fixed Wikidata Action API requests, candidate-URL following/validation, freshness, or source scoring/ranking;
+- live research, scraping, crawlers, source acquisition or arbitrary URL fetching
+  beyond A1's single fixed public Steam News method, identity-provider calls beyond
+  C1's fixed Twitch authentication and IGDB `games` path plus E5's one fixed
+  Wikidata `wbsearchentities` request, candidate-URL following/validation,
+  freshness, or source scoring/ranking;
 - multiple or named Manual Intake drafts, autosave, automatic restore, draft history/migration/export, durable candidate registry, automatic mapping approval, arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, or full generated report snapshot retention;
 - decision edit/resave/history, cross-run matching or inheritance, comparison, replay, historical or multi-record analyst decision export, or a general run-history interface;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;

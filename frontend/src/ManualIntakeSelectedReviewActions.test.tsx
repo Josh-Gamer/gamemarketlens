@@ -134,8 +134,8 @@ import type {
 } from "./manualIntake";
 import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
 
-vi.mock("./GameIdentityPanel", () => ({
-  GameIdentityPanel: () => null
+vi.mock("./ProgressiveGameIdentityPanel", () => ({
+  ProgressiveGameIdentityPanel: () => null
 }));
 
 vi.mock("./ManualIntakeCandidateCards", () => {

@@ -2,27 +2,27 @@
 
 ## One-line pitch
 
-An offline-default game-market analyst workflow that starts with a provider-
-independent analyst-confirmed title and research objective, pairs human-reviewed
-competitor/player-feedback candidates with cited analysis, and supports bounded
-optional IGDB, Wikidata, and Steam News helpers, browser-local draft recovery, display-safe
-completed-run continuity, and a disclosure-gated decision handoff—without treating
-setup or mapping state as evidence or retaining generated outputs.
+An offline-default game-market analyst workflow that starts with progressive,
+provider-neutral identity discovery and explicit confirmation, keeps the research
+objective separate, pairs reviewed competitor/player-feedback candidates with
+cited analysis, and supports bounded IGDB, Wikidata, and Steam News helpers plus
+deliberate continuity—without treating identity or mapping state as evidence or
+retaining generated outputs.
 
 ## 60-second pitch
 
 Game Market Intelligence Agent turns a small, supplied set of competitor and
 player-feedback inputs into a decision-ready, inspectable brief. In React—the
-primary product surface—an analyst can establish a bounded game title and optional
-research objective without credentials, explicitly confirm that unverified setup,
-and map reviewed Manual Intake candidates. The approved-only handoff transfers
-fresh Files and, when confirmed, copies only title and objective into a new Custom
-draft; file-only handoff remains available and Preview-before-Run remains
-mandatory. The optional IGDB helper may instead produce at most five volatile,
-attributed candidates for explicit analyst confirmation. A separately explicit,
-credential-free Wikidata name helper may also produce at most five CC0-attributed
-volatile candidates, always with confirmation; it never runs automatically after
-IGDB. The same workspace may
+primary product surface—one game name and one explicit Search start credential-
+free Wikidata and configured IGDB independently. Each source reports its own state,
+and nonempty groups append in completion order without cross-provider merge,
+deduplication, ranking, fallback, or automatic confirmation. A manual zero-request
+fallback remains available. Advanced options contain language, IGDB hints, and
+exact-ID-only lookup. The analyst confirms one title; the optional research
+objective remains separate and causes no provider request or identity invalidation.
+Approved-only handoff combines only confirmed title and current objective with
+fresh Files; file-only handoff and Preview-before-Run remain mandatory safeguards.
+The same workspace may
 explicitly fetch bounded Steam News Source Candidates for known AppIDs. Setup,
 identity, source, and mapping states are non-evidence; only backend normalization
 creates stable `cmp-*` / `fb-*` evidence. The Structured Review keeps findings and
@@ -144,20 +144,21 @@ validated real-search quality or the primary game-name-first happy path. This is
 single-operator product-proxy evidence, not human-user validation or a general
 IGDB rejection.
 
-A1 remains the sole implemented external source-acquisition request. C1 is the
-sole second fixed external network path and E3 is the sole third fixed path; both
-are identity-only. E3 is credential-free, explicit-only, volatile non-evidence,
-and has no accepted live provider-quality result. Manual AppID, exact
-IGDB ID, explicit manual selection, and Manual Intake remain fallbacks and
-analyst override. Phase 6B-B2 remains **Outcome 2 — Hold Steam HTML Runtime
-Experiment**; B3 remains a web-only external decision input. Schema `3c.3`, mock
-default, OpenAI competitor-summary-only scope, deterministic analyzers, and
-normalized current-run `cmp-*` / `fb-*` accepted evidence remain unchanged.
-Catalogue, index, cache, background job, generic connector framework, multi-
-provider aggregation, automatic provider fallback, broader acquisition, freshness,
-scoring, and identity persistence stay outside scope. Phase 6E-E2 was a web-only
-Conditional Go input; E3 implements only its bounded explicit Wikidata helper.
-A future identity-quality checkpoint remains separately gated.
+A1 remains the sole implemented external source-acquisition request. C1's fixed
+IGDB path and E5's one-call Wikidata path remain identity-only. E5 changes initial
+Wikidata discovery to direct lightweight search results and lets React invoke both
+existing routes independently after one explicit Search. Completion order is not
+quality, and there is no backend aggregation, provider fallback, reconciliation,
+cross-provider ranking, or automatic confirmation. Manual title, exact IGDB ID,
+and known Steam AppID remain analyst-controlled paths. A bounded Hades acceptance
+cannot establish broad identity-search quality.
+
+Schema `3c.3`, mock default, OpenAI competitor-summary-only scope, deterministic
+analyzers, and normalized current-run `cmp-*` / `fb-*` accepted evidence remain
+unchanged. Catalogue, index, cache, background jobs, identity persistence, generic
+connector framework, provider expansion, broader acquisition, freshness, scoring,
+and post-selection enrichment remain separately gated. E3 is historical for the
+superseded rich fake-only Wikidata contract; E4 was web-only decision input.
 
 **Plain orchestration over a large agent stack.** The current pipeline is short
 and typed. LangChain, LangGraph, LlamaIndex, vector storage, and general RAG
@@ -277,12 +278,13 @@ modes. The project root exists only in backend startup configuration, and explic
 display models keep list/show private-content-free.
 
 React proves that a typed local UI can keep Examples, Custom Analysis, Manual
-Intake, and Project Records state separate. Manual Intake owns volatile analyst-
-confirmed setup, optional identity search, the Steam News Source Candidate panel,
-current-memory mapping forms, analyst notes, and one explicit same-origin saved
-draft; setup and identity remain excluded from that draft. App allowlists only
-fresh Files/counts plus optional title/business question across the Manual Intake
-handoff. `CompletedResultPanel` owns live triage, its disclosure-gated current-
+Intake, and Project Records state separate. Manual Intake owns progressive volatile
+identity search, per-provider states, explicit confirmation, a separately controlled
+research objective, the Steam News Source Candidate panel, mapping forms, analyst
+notes, and one explicit same-origin saved draft; identity and objective remain
+excluded from that draft. App allowlists only fresh Files/counts plus confirmed
+title and current objective across the Manual Intake handoff.
+`CompletedResultPanel` owns live triage, its disclosure-gated current-
 response brief, and only a narrow explicit save capture. App coordinates typed
 handoffs, navigation, and overwrite confirmation. Custom owns Files and the
 preview/run/result/save lifecycle; Project Records owns an explicit race-safe

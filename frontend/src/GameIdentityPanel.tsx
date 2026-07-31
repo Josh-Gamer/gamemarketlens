@@ -17,12 +17,11 @@ import {
   validateAnalystGameSetup,
   validateGameIdentityInput,
   validateResearchObjective,
-  type ConfirmedGameSetup,
+  type LegacyConfirmedGameSetup as ConfirmedGameSetup,
   type GameIdentityCandidate,
   type GameIdentityResolveRequest
 } from "./gameIdentity";
 import {
-  WIKIDATA_ENTITY_CLASS_LABELS,
   WIKIDATA_INFORMATION_URL,
   validateWikidataIdentityInput,
   type WikidataIdentityCandidate,
@@ -476,7 +475,7 @@ export function GameIdentityPanel({
     }
     const revision = identityRevision + 1;
     const setup: ConfirmedGameSetup = {
-      title: candidate.canonical_title,
+      title: candidate.display_title,
       businessQuestion: objective.businessQuestion,
       confirmationKind: "wikidata_candidate",
       revision
@@ -485,7 +484,7 @@ export function GameIdentityPanel({
     setConfirmedWikidata(candidate);
     publishConfirmedSetup(setup);
     setStatus(
-      `${candidate.canonical_title} is confirmed by the analyst from the volatile Wikidata candidate set at revision ${revision}.`
+      `${candidate.display_title} is confirmed by the analyst from the volatile Wikidata candidate set at revision ${revision}.`
     );
   };
 
@@ -815,7 +814,7 @@ export function GameIdentityPanel({
               IGDB review context: {confirmed.entity_class} · {confirmed.entity_status} · ID {confirmed.source_game_id}
             </p> : null}
             {confirmedWikidata ? <p>
-              Wikidata review context: {WIKIDATA_ENTITY_CLASS_LABELS[confirmedWikidata.entity_class]} · {confirmedWikidata.wikidata_id}
+              Wikidata review context: lightweight discovery · {confirmedWikidata.wikidata_id}
             </p> : null}
             <div className={styles.actions}>
               <Button variant="outlined" className={buttonStyles.secondary} onClick={correctSetup}>
@@ -903,68 +902,15 @@ export function GameIdentityPanel({
                 >
                   <CardContent className={cardStyles.content}>
                     <Typography component="h4" variant="h6">
-                      {candidate.canonical_title}
+                      {candidate.display_title}
                     </Typography>
+                    {candidate.description ? <p>{candidate.description}</p> : null}
                     <dl className={styles.details}>
-                      <div>
-                        <dt>Entity</dt>
-                        <dd>{WIKIDATA_ENTITY_CLASS_LABELS[candidate.entity_class]}</dd>
-                      </div>
-                      {candidate.alternative_titles.length > 0 ? <div>
-                        <dt>Aliases</dt>
-                        <dd>{joined(candidate.alternative_titles)}</dd>
-                      </div> : null}
-                      {candidate.description ? <div>
-                        <dt>Description</dt>
-                        <dd>{candidate.description}</dd>
-                      </div> : null}
-                      {candidate.developer_names.length > 0 ? <div>
-                        <dt>Developers</dt>
-                        <dd>{joined(candidate.developer_names)}</dd>
-                      </div> : null}
-                      {candidate.publisher_names.length > 0 ? <div>
-                        <dt>Publishers</dt>
-                        <dd>{joined(candidate.publisher_names)}</dd>
-                      </div> : null}
-                      {candidate.platforms.length > 0 ? <div>
-                        <dt>Platforms</dt>
-                        <dd>{joined(candidate.platforms)}</dd>
-                      </div> : null}
-                      {candidate.publication_dates.length > 0 ? <div>
-                        <dt>Publication dates</dt>
-                        <dd>{joined(candidate.publication_dates)}</dd>
-                      </div> : null}
-                      {candidate.official_website ? <div>
-                        <dt>Official website</dt>
-                        <dd>{candidate.official_website}</dd>
-                      </div> : null}
-                      {candidate.steam_app_ids.length > 0 ? <div>
-                        <dt>Steam App IDs</dt>
-                        <dd>{joined(candidate.steam_app_ids)}</dd>
-                      </div> : null}
-                      <div>
-                        <dt>Source</dt>
-                        <dd>Wikidata · {candidate.wikidata_id} · CC0</dd>
-                      </div>
+                      <div><dt>QID</dt><dd>{candidate.wikidata_id}</dd></div>
+                      <div><dt>Source</dt><dd>Wikidata</dd></div>
+                      <div><dt>License</dt><dd>CC0</dd></div>
                     </dl>
-                    <div className={styles.reasonGrid}>
-                      <div>
-                        <Typography component="h5" variant="subtitle2">
-                          Match reasons
-                        </Typography>
-                        <ul>{candidate.match_reasons.map((reason) => (
-                          <li key={reason}>{reason}</li>
-                        ))}</ul>
-                      </div>
-                      <div>
-                        <Typography component="h5" variant="subtitle2">
-                          Ambiguity notes
-                        </Typography>
-                        <ul>{candidate.ambiguity_notes.map((note) => (
-                          <li key={note}>{note}</li>
-                        ))}</ul>
-                      </div>
-                    </div>
+                    <p>Community-maintained lightweight discovery context.</p>
                     <div className={styles.cardActions}>
                       <a
                         href={candidate.identity_provenance.entity_url}
@@ -978,7 +924,7 @@ export function GameIdentityPanel({
                         className={buttonStyles.primary}
                         onClick={() => confirmWikidataIdentity(candidate)}
                       >
-                        Confirm Wikidata identity: {candidate.canonical_title}
+                        Confirm Wikidata identity: {candidate.display_title}
                       </Button>
                     </div>
                   </CardContent>

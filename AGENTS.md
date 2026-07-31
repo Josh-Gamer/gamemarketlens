@@ -103,11 +103,18 @@ language:
   raw-input retention. D1's explicit run-scoped decision-context read remains the
   sole tenth operation; A1's explicit bounded Steam News candidate fetch is the
   sole eleventh operation; C1's bounded IGDB identity-only resolver is the sole
-  twelfth operation; and E3's bounded credential-free Wikidata identity helper is
-  the sole thirteenth operation. C1 and E3 are volatile, require explicit local
-  confirmation, and create no source candidate, accepted evidence, analysis input,
-  or identity persistence. E3 is separately explicit and never an automatic IGDB
-  fallback. No live Wikidata identity-quality acceptance occurred in E3.
+  twelfth operation; and E3's credential-free Wikidata identity route remains the
+  sole thirteenth operation. E5 keeps that route count and migrates only Wikidata
+  initial discovery to one fixed `wbsearchentities` request with at most five
+  lightweight candidates. React starts Wikidata and configured IGDB independently
+  from one explicit game-name Search, appends nonempty groups in completion order,
+  and performs no cross-provider merge, ranking, automatic confirmation, or
+  automatic fallback. Both provider candidates are volatile, require explicit
+  local confirmation, and create no source candidate, accepted evidence, analysis
+  input, or identity persistence; manual entered-title confirmation remains the
+  credential-free terminal fallback. E3 had no live Wikidata identity-quality
+  acceptance, and E5's bounded Hades compatibility gate cannot establish broad
+  provider or search quality.
   The completed Phase 6D-D1 real-data checkpoint ended in **Valid Fail — quality
   thresholds failed**. C1 remains shipped and technically available, but it must
   not be described as the primary game-name-first happy-path foundation; current
@@ -142,10 +149,11 @@ language:
   a separately approved read-only post-Invalid product-direction review. Exact
   IGDB ID, known Steam AppID, explicit manual selection, and Manual Intake remain
   user-controlled fallbacks and analyst override paths. C1 remains experimental or
-  optional and is not restored as primary. No automatic fallback, second provider,
-  general ranking redesign, remediation beyond D1.7, or D1 rerun is implied;
-  D1.7's sole ordering effect remains removal of the forbidden status-derived sort-
-  key component.
+  optional and is not restored as primary. D1 implies no automatic fallback,
+  provider expansion, remediation beyond D1.7, or D1 rerun; E5's separately
+  approved progressive presentation adds no provider and does not alter that D1
+  conclusion. D1.7's sole ordering effect remains removal of the forbidden status-
+  derived sort-key component.
   A1.2 hardens only the Steam News operation's response
   compatibility: safe excerpts may be received up to 2,048 Unicode scalars and
   8,192 UTF-8 bytes before deterministic exact-prefix projection to the unchanged
@@ -206,12 +214,14 @@ The durable runtime baseline is:
   and supplies no backend or React status-derived ordering signal; it retains no
   token, raw response, candidate, or confirmed identity and creates no source
   candidate, evidence, or analysis input;
-- one separately explicit, credential-free Wikidata identity path using at most
-  three serial fixed Action API requests, one independent one-active-lookup guard,
-  strict class/property projection, at most five volatile candidates, CC0
-  attribution, and mandatory local confirmation; it is no automatic fallback,
-  retains no raw response, candidate, or confirmation, and creates no source
-  candidate, evidence, analysis input, report field, or persistence;
+- one credential-free Wikidata identity path using exactly one fixed
+  `wbsearchentities` Action API request per explicit local resolve, one independent
+  one-active-lookup guard, a 131,072-byte decompressed response cap, strict direct
+  label/optional-description projection, stable first-QID deduplication, at most
+  five volatile lightweight candidates, CC0 attribution, and mandatory local
+  confirmation; it has no full-claims or related-label stage, retains no raw
+  response, candidate, or confirmation, and creates no source candidate, evidence,
+  analysis input, report field, or persistence;
 - a local React + TypeScript Examples, Custom Analysis, Manual Intake, and
   Project Records workspace with a shared MUI theme/primitives foundation,
   including an ephemeral manual mapping workbench with bounded atomic competitor
@@ -219,17 +229,21 @@ The durable runtime baseline is:
   candidate file import, review-state filtering, card-density controls, selected
   review actions, bounded process-memory candidate find, independent bounded
   process-memory competitor/feedback candidate sorting. Manual Intake also owns
-  one top-level volatile `Game identity and research setup` section with IGDB
-  name, exact IGDB ID, Wikidata name, and provider-independent analyst-confirmed
-  modes plus an optional
-  research objective. Explicit confirmation freezes only a title, objective, and
-  local wording classification; an approved-only handoff may copy only the title
-  and objective into a fresh Custom draft, while file-only handoff remains valid.
-  Setup stays outside the C1 draft and dirty calculation, and confirmation
-  classification plus all provider identity metadata remain excluded from every
-  handoff, Custom request, Project Record, D1 path, report, export, and decision
-  brief. Title and objective are user-supplied scope, not accepted evidence or
-  external verification. `CompletedResultPanel`
+  one top-level volatile provider-neutral identity workflow with one game-name
+  field and one explicit Search that starts Wikidata and configured IGDB
+  independently. Nonempty source groups append in completion order, which is not
+  a quality ranking; provider failures are isolated, duplicates remain separate,
+  and every candidate requires explicit confirmation. A manual entered-title
+  action is the zero-request terminal fallback, while exact IGDB ID and provider-
+  specific hints remain inside collapsed Advanced options. Manual Intake owns the
+  confirmed identity and optional research objective as separate volatile values:
+  objective editing never invalidates identity, and an approved-only handoff
+  combines only the confirmed title and current trimmed objective with fresh Files.
+  File-only handoff remains valid. Both values stay outside the browser draft and
+  dirty calculation, and confirmation classification plus all provider identity
+  metadata remain excluded from every handoff, Custom request, Project Record, D1
+  path, report, export, and decision brief. Title and objective are user-supplied
+  scope, not accepted evidence or external verification. `CompletedResultPanel`
   owns the authoritative current-response Structured Review shortlist and
   volatile decision triage over opportunities, risks, and recommendation
   candidates, plus the explicit disclosure-gated `decision_brief_v1` Markdown
@@ -265,10 +279,9 @@ the current product boundary:
 
 - source-acquisition connectors or URL fetching beyond A1's single fixed public
   Steam News method; identity providers, arbitrary identity URLs, or upstream
-  calls beyond C1's four fixed Twitch/IGDB requests and E3's three fixed
-  Wikidata Action API requests; crawlers, scraping,
-  candidate-URL following/validation, freshness, source scoring/ranking, or live
-  research;
+  calls beyond C1's four fixed Twitch/IGDB requests and E5's one fixed Wikidata
+  `wbsearchentities` request per explicit resolve; crawlers, scraping, candidate-
+  URL following/validation, freshness, source scoring/ranking, or live research;
 - arbitrary React project creation or editing, project rename/edit workflows,
   append-to-existing-project behavior, multi-run durable history or browsing,
   decision edit/resave/revision/history, current-vs-historical comparison,

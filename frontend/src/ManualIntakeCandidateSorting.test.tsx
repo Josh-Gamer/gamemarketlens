@@ -14,8 +14,8 @@ import {
 import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
 import type { ManualIntakeFiles } from "./manualIntake";
 
-vi.mock("./GameIdentityPanel", () => ({
-  GameIdentityPanel: () => null
+vi.mock("./ProgressiveGameIdentityPanel", () => ({
+  ProgressiveGameIdentityPanel: () => null
 }));
 
 const REVIEW_LABELS: Record<ManualIntakeReviewState, string> = {

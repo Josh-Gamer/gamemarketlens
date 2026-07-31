@@ -9,8 +9,8 @@ import type {
   JsonObject, ManualIntakeFileHandoff, ProjectListData, ProjectShowData
 } from "./types";
 
-vi.mock("./GameIdentityPanel", () => ({
-  GameIdentityPanel: () => null
+vi.mock("./ProgressiveGameIdentityPanel", () => ({
+  ProgressiveGameIdentityPanel: () => null
 }));
 
 const health: ApiEnvelope<HealthData> = {

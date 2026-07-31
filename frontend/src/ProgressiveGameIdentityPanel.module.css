@@ -1,0 +1,191 @@
+.panel {
+  margin-block-end: 1.5rem;
+  min-inline-size: 0;
+}
+
+.headingRow,
+.actions,
+.cardActions,
+.sourceStatusRow,
+.groupHeading {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.headingRow,
+.sourceStatusRow,
+.groupHeading {
+  justify-content: space-between;
+}
+
+.headingRow > div,
+.searchForm,
+.advancedGrid,
+.resultGroup,
+.candidate,
+.candidate :global(.MuiCardContent-root) {
+  min-inline-size: 0;
+}
+
+.sourceIntro,
+.statusPanel,
+.resultGroup,
+.confirmedSummary {
+  border: 1px solid var(--gmi-color-border);
+  border-radius: var(--gmi-radius-md);
+  margin-block-start: 1rem;
+  min-inline-size: 0;
+  padding: 0.75rem;
+}
+
+.sourceIntro ul,
+.statusPanel ul,
+.resultGroup ul {
+  margin-block: 0.5rem 0;
+  padding-inline-start: 1.25rem;
+}
+
+.searchForm {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+}
+
+.actions {
+  align-items: stretch;
+}
+
+.advanced {
+  border-block: 1px solid var(--gmi-color-border);
+  padding-block: 0.75rem;
+}
+
+.advanced summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-block-size: 2.75rem;
+  padding-block: 0.65rem;
+}
+
+.advancedGrid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  margin-block-start: 0.75rem;
+}
+
+.statusPanel {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.sourceStatusRow {
+  border-block-end: 1px solid var(--gmi-color-border);
+  padding-block-end: 0.5rem;
+}
+
+.sourceStatusRow:last-child {
+  border-block-end: 0;
+  padding-block-end: 0;
+}
+
+.statusMessage,
+.sourceStatusRow span,
+.candidate dd,
+.candidate p,
+.resultGroup li,
+.sourceLink {
+  overflow-wrap: anywhere;
+}
+
+.results {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 1.25rem;
+}
+
+.groupHeading h3 {
+  margin-block: 0;
+}
+
+.candidateGrid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  margin-block-start: 0.75rem;
+}
+
+.candidate {
+  overflow: hidden;
+}
+
+.details {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+
+.details > div {
+  display: grid;
+  gap: 0.25rem;
+  grid-template-columns: minmax(7rem, 0.3fr) minmax(0, 1fr);
+}
+
+.details dt {
+  font-weight: 700;
+}
+
+.details dd {
+  margin: 0;
+}
+
+.cardActions {
+  justify-content: space-between;
+  margin-block-start: 0.75rem;
+}
+
+.confirmedSummary {
+  background: var(--gmi-color-surface-muted);
+}
+
+.confirmedSummary h3:focus {
+  outline: 3px solid var(--gmi-focus-ring-color);
+  outline-offset: 3px;
+}
+
+.objectiveField {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-start: 1rem;
+  max-inline-size: 48rem;
+}
+
+.counter {
+  margin: 0;
+  text-align: end;
+}
+
+@media (min-width: 40rem) {
+  .advancedGrid,
+  .candidateGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .advancedGrid > :first-child,
+  .advancedGrid > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 30rem) {
+  .actions > *,
+  .cardActions > :global(.MuiButton-root) {
+    inline-size: 100%;
+  }
+
+  .details > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

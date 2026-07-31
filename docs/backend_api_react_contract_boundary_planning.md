@@ -15,6 +15,18 @@ generated snapshot retention, raw input retention, or tag actions.
 The authority of this document is conceptual. Future implementation must still
 come through a separately approved bounded slice.
 
+## Phase 6E-E5 current implementation note
+
+E5 keeps orchestration at the React boundary: one explicit name Search starts
+the existing Wikidata and configured IGDB routes independently, separate source
+states settle progressively, and nonempty groups append in completion order. The
+backend remains two strict source-specific operations with no aggregation or
+cross-call. Wikidata initial discovery is one fixed lightweight
+`wbsearchentities` request. Confirmed identity and research objective are separate
+typed UI state and only the confirmed title plus current objective may enter the
+existing approved-only handoff. E5 adds no route, persistence, evidence, analysis,
+schema, report/export, provider, auth, deployment, or generated-client behavior.
+
 ## Phase 4C-C8 implementation note
 
 Phase 4C-C8 is the separately approved local backend wrapper MVP after C7. It

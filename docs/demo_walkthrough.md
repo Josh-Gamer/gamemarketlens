@@ -66,40 +66,36 @@ strength remained inconsistent, so the demo presents A1 only as an auxiliary
 provenance beat; the implementation is retained as-is and expansion is held
 pending human validation.
 
-Phase 6E-E1 makes the credential-free Manual Intake path start with a provider-
-independent analyst-confirmed game title and optional research objective. The UI
-requires explicit confirmation and states `Analyst-confirmed — not externally
-verified`. Approved mappings hand off as fresh Files; confirmed setup optionally
-copies only title and objective into Custom, while file-only handoff remains
-available and a fresh Review Inputs action remains mandatory. Title/objective are
-user-supplied scope, not evidence. Phase 6C-C1 remains a conditional, optional
-technical demonstration when already configured: one explicit name or exact-ID
-lookup, at most five attributed IGDB candidates, and mandatory local confirmation.
-The later [Phase 6D-D1 checkpoint](igdb_real_data_product_checkpoint_result.md)
-ended in **Valid Fail — quality thresholds failed**, so C1 is not a validated
-primary happy path. Do not use live IGDB merely for a demo.
+Phase 6E-E5 makes the Manual Intake identity path progressive and provider-neutral.
+One game name and one explicit Search start credential-free Wikidata and configured
+IGDB independently. Each source reports its own state, and nonempty source groups
+append in completion order without cross-provider merge, deduplication, ranking,
+fallback, or automatic confirmation. The zero-request manual action remains
+available; Advanced contains preferred language, IGDB hints, and exact-ID-only
+lookup. The analyst confirms only one title. Research objective is separate, makes
+no provider request, and does not invalidate identity. Approved-only handoff
+combines confirmed title and current objective with fresh Files; without confirmed
+identity both Custom fields stay empty. All identity data remains non-evidence.
 
 ## 5-8 minute core path
 
 Use this seven-beat path. The target timings total 7 minutes 15 seconds and leave
 room for one short transition without turning the review into a control audit.
 
-When a backend is intentionally configured, the optional IGDB alternative may
-search a bounded synthetic or approved demo name, point out `Optional source:
-IGDB`, change a local hint to show zero extra lookup, confirm one candidate, then
-use Correct setup to demonstrate revision clearing. The Wikidata alternative may
-be demonstrated only with an injected fake: explicitly switch to Wikidata name
-mode, activate **Search Wikidata**, inspect CC0 attribution and plain-text website/
-Steam AppID values, follow only the QID source link if navigation is required, and
-confirm one candidate. State that both paths are volatile identity assistance, not
-evidence or validated real-search quality. Never expose credentials or perform an
-unapproved live call merely for the demo.
+Use injected fake provider responses for the ordinary demo. Search one synthetic
+or approved game name and narrate independent provider progress as source groups
+arrive in completion order. Show that the same candidate title can appear in both
+groups without merging, that an unavailable IGDB does not suppress Wikidata, and
+that confirming one candidate cancels pending work while retaining the visible
+groups. Then edit only the research objective and show that identity remains
+confirmed with zero provider requests. Never expose credentials or make live
+IGDB/Twitch calls merely for a demo.
 
-1. **Analyst-confirmed setup — 0:45.** In Manual Intake, choose Analyst-
-   confirmed, enter a synthetic game title and optional research objective, and
-   confirm explicitly. Point out `Analyst-confirmed — not externally verified`,
-   then state that the setup is volatile user-supplied scope, not evidence, and
-   starts no lookup or source fetch.
+1. **Progressive identity and objective — 0:45.** In Manual Intake, search a
+   synthetic game name, observe the independent Wikidata and IGDB source states,
+   confirm one candidate or use the zero-request manual fallback, then enter an
+   optional research objective. State that identity and objective are volatile
+   user-supplied scope, not evidence, and that objective edits make no request.
 2. **Bounded intake and mapping — 1:15.** Optionally show the retained Steam News
    provenance helper with one known AppID, but do not depend on it. Supply one
    complete competitor and one synthetic feedback Candidate, approve both for
@@ -224,14 +220,14 @@ DELETE /api/projects/{project_id}
 
 Set `GMI_PROJECT_STORAGE_ROOT` to an explicit local directory in the backend
 process before startup when demonstrating Project Records. Do not enter or show
-the root in the browser. Identity lookup is independently optional and requires
-both backend-only `GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET`; blank values
-disable only that route. Never place or reveal either value in React, recordings,
-logs, screenshots, reports, or exports. The separate Wikidata route requires
-no credential, but it remains explicit-only and must use an injected fake during
-this slice's demo/acceptance; do not make a live entity request. Its candidates
-are volatile non-evidence, require confirmation, and send only title/objective
-through E1 handoff.
+the root in the browser. IGDB is independently optional and requires backend-only
+`GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET`; blank values make only that
+source unavailable. Never reveal either value in React, recordings, logs,
+screenshots, reports, or exports. Wikidata requires no credential and makes one
+fixed search call per explicit resolve. Use injected fake responses for ordinary
+demos; any separately authorized limited live acceptance is not a reusable demo
+permission. All candidates remain volatile non-evidence and require confirmation;
+only confirmed title plus current objective may enter the bounded handoff.
 
 In a second terminal, start the React four-mode workspace:
 
@@ -517,32 +513,26 @@ recommendations.
 ## What not to claim
 
 Do not present the project as a general live research agent, crawler, broad Steam
-integration, general-purpose connector, production backend/API platform, deployed
-multi-user product, source-scoring system, market-sizing model, GTM generator,
-localization advisor, or representative research study. A1 remains the sole
-implemented external source-acquisition request: one fixed official Steam News
-provenance-assistance method with volatile non-evidence candidates. C1 is the sole
-second fixed external network path and E3 is the sole third fixed path; both are
-identity-only. E3 is credential-free but never an automatic fallback, and no live
-Wikidata quality acceptance occurred.
+integration, connector platform, production backend/API, deployed multi-user
+product, source-scoring system, market-sizing model, GTM generator, localization
+advisor, or representative research study. A1 remains the sole external source-
+acquisition operation. C1 IGDB and E5 one-call Wikidata are identity-only.
 
-B4 historically approved one future IGDB identity-only slice; Phase 6C-C1 is the
-separately approved implementation. The current demo may show the Manual Intake
-name/exact-ID UI, the twelfth operation, at most five attributed cards, local hint
-reranking, explicit confirmation, and correction. E3 may show its separately
-explicit thirteenth operation, fake-backed Wikidata cards, CC0 attribution, and
-confirmation. Do not imply that confirmation
-starts acquisition, creates evidence, or persists identity.
+The demo may show one name Search starting both existing routes independently,
+source states and completion-ordered groups, lightweight CC0 Wikidata cards, rich
+IGDB cards when configured, Advanced exact-ID-only lookup, manual zero-call
+fallback, explicit confirmation, and identity/objective separation. Do not imply
+completion order is quality, that either backend calls the other, or that the UI
+merges, deduplicates, reconciles, or ranks candidates across providers.
 
 Do not claim credentials or tokens exist in the repository, that automated tests
-made live IGDB/Twitch calls, or that synthetic fixtures validate real candidate
-quality. Do not claim identity persistence, export, evidence, automatic Steam
-fallback, a provider registry, or multi-provider aggregation. Phase 6B-B2 remains
-**Outcome 2 — Hold Steam HTML Runtime Experiment**. Manual AppID, exact IGDB ID,
-explicit manual selection, and Manual Intake remain fallbacks. Schema `3c.3`, mock
-default, OpenAI competitor-summary-only scope, deterministic analyzers, normalized
-current-run `cmp-*` / `fb-*` accepted evidence, and the absence of a catalogue,
-index, cache, background job, or generic connector framework remain unchanged.
+made live provider calls, that bounded Hades acceptance validates broad candidate
+quality, or that confirmation starts acquisition, creates evidence, or persists
+identity. Do not claim identity export, provider registry, backend aggregation,
+automatic fallback, post-selection enrichment, or additional provider support.
+Schema `3c.3`, mock default, OpenAI competitor-summary-only scope, deterministic
+analyzers, normalized current-run `cmp-*` / `fb-*` evidence, and the absence of a
+catalogue, index, cache, background job, or generic connector remain unchanged.
 
 Do not imply a durable candidate registry, multiple or named drafts, autosave,
 arbitrary React project editing, saved-file recovery, automatic rerun, general
