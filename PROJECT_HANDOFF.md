@@ -80,6 +80,47 @@ or optional rather than primary; all D1/D1.9 closures remain unchanged. A possib
 Phase 6E-E2 alternative identity/source feasibility review remains unapproved and
 unimplemented.
 
+#### Phase 6E-E1 material delivery and first-push status
+
+Material commit `dd0d9812740ae4974daf8ba780f7b24229ab8460` (`feat: add
+analyst-confirmed game setup handoff`) has sole parent
+`67a8ce05c2e53b4c00a46e1505145a3cdf088d73`, tree
+`af5ed192f700ebf22023452f9738a9a7f8bf1621`, and exact 21-file /
+1,091-insertion / 249-deletion scope. Clean primary `main` fast-forwarded
+`67a8ce05c2e53b4c00a46e1505145a3cdf088d73..dd0d9812740ae4974daf8ba780f7b24229ab8460`
+without a merge commit and first-pushed only `main`; native Git, direct remote,
+GitHub commit metadata, and eight relevant default-branch blob SHAs aligned.
+
+Current-worktree and post-merge primary-worktree interpreter/editable-install
+preflights passed. Ruff format/lint, mypy over 46 source files, 704/704 full
+pytest, frontend typecheck, focused E1 regressions, the final feature 30-file /
+588-test default-parallel Vitest suite, the independent post-merge 30-file /
+588-test suite, both 603-module builds, exact twelve-operation recount, and Git
+static checks passed. One earlier feature full-suite run stopped at 585/588 only
+on three 30-second timeouts, including two unchanged Candidate Find tests; all
+three targets then passed 3/3 focused and the unchanged canonical full suite
+passed 588/588 without worker, retry, timeout, or configuration changes.
+
+In-app browser acceptance used FastAPI on `127.0.0.1:8011` and Vite on
+`127.0.0.1:5173`. It covered analyst confirmation, objective invalidation,
+Correct/Clear focus, approved mappings, overwrite Cancel/Confirm, exact Custom
+prefill, fresh Review and deterministic mock Run, Restore/Reset cleanup,
+file-only fallback, and 320/390/640 CSS-pixel reflow with no page-level
+horizontal overflow. Exactly two observed product requests were the expected
+200 responses for Custom Preview and Run; there was no provider request, failed
+request, console warning/error, or localStorage change. Real Chrome 200% zoom
+was not independently verified or exercised.
+
+The feature branch remains local-only and absent remotely. No PR, tag, or
+GitHub Release was created or changed. Fixed `v0.8-evidence-to-decision` tag
+object `a31416ecc23af36a00400ca8157bc08d4630fc52` still peels to
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. Exactly twelve operations, public
+schema `3c.3`, backend/provider/source, accepted evidence, analyzers, reports/
+exports, persistence, privacy/retention, D1/D1.9 closures, and C1 experimental/
+optional status remain unchanged. Phase 6E-E2 remains separately gated,
+unapproved, and unimplemented. This compact correction changes only this file
+and milestone history; its own pushed SHA is intentionally not self-recorded.
+
 ### Phase 6D-D1.4 — Bounded Taxonomy Projection and Local Rerank Parity Hardening
 
 Phase 6D-D1.4 is the current bounded vertical runtime / contract-hardening
