@@ -16,6 +16,16 @@ from game_market_intel.identity.transport import (
     HttpxIgdbIdentityTransport,
     IdentityTransport,
 )
+from game_market_intel.identity.wikidata import (
+    WikidataIdentityService,
+    WikidataIdentityServiceError,
+    WikidataIdentityServiceResult,
+)
+from game_market_intel.identity.wikidata_models import WikidataIdentityResolveRequest
+from game_market_intel.identity.wikidata_transport import (
+    HttpxWikidataIdentityClient,
+    WikidataIdentityClient,
+)
 
 __all__ = [
     "HttpxIgdbIdentityTransport",
@@ -28,4 +38,10 @@ __all__ = [
     "IgdbIdIdentityRequest",
     "IgdbIdentityAdapter",
     "NameIdentityRequest",
+    "HttpxWikidataIdentityClient",
+    "WikidataIdentityClient",
+    "WikidataIdentityResolveRequest",
+    "WikidataIdentityService",
+    "WikidataIdentityServiceError",
+    "WikidataIdentityServiceResult",
 ]

@@ -40,7 +40,7 @@ returns inspectable Markdown and JSON through thin delivery layers over shared
 Python services. Streamlit is the stable credential-free demo and reference
 analysis surface; the four-mode React workspace is the broader current analyst
 workspace and the primary product-evolution surface. CLI remains the
-headless shared-service proof. FastAPI remains a local twelve-operation delivery
+headless shared-service proof. FastAPI remains a local thirteen-operation delivery
 wrapper. The implementation stays a modular monolith rather than introducing
 separate analysis logic or evidence semantics.
 
@@ -112,19 +112,31 @@ lookup guard and process-memory authentication-uncertainty latch fail closed
 without retry. The optional backend settings are `GMI_IGDB_CLIENT_ID` and
 `GMI_IGDB_CLIENT_SECRET`; missing values disable only that optional operation.
 
+Phase 6E-E3 adds a separately explicit credential-free Wikidata name helper as
+the sole thirteenth operation, `POST /api/game-identities/wikidata/resolve`.
+It makes at most three serial fixed Action API requests, projects at most five
+CC0-attributed volatile non-evidence candidates, and requires analyst confirmation
+of every candidate. It is not an automatic IGDB fallback and does not validate
+official websites or Steam AppIDs. Only confirmed title and research objective
+may use the existing E1 handoff; QID and every Wikidata/provider field remain
+component-local. E3 adds no source acquisition, evidence, report/export field,
+or persistence. No live Wikidata identity-quality acceptance occurred; a future
+quality checkpoint remains separately gated. The exact frozen authority is in
+[the E2/E3 Wikidata contract](docs/wikidata_identity_fallback_feasibility_and_runtime_contract.md).
+
 Confirmed setup remains page-session/process-memory state and never enters the
 Manual Intake browser draft or its dirty calculation. Approved-only handoff may
 copy only its trimmed title and research objective into Custom title and business
 question; file-only handoff remains valid, and Custom still requires a fresh
 successful Preview before Run. The local confirmation classification and all
-IGDB candidate/provider metadata remain outside handoff, Custom requests, Project
+identity candidate/provider metadata remain outside handoff, Custom requests, Project
 Records, D1, accepted evidence, analysis, reports, exports, and the decision
 brief. Copied title and objective are user-supplied scope, not evidence or
 external verification. Phase 6B-B3 remains a web-only external decision input,
 and Phase 6B-B2 remains **Outcome 2 — Hold Steam HTML Runtime Experiment**.
 A1 remains the sole external source-acquisition request, but it is no longer
-the sole fixed external network path: C1 is the sole second fixed path and is
-identity-only. Schema `3c.3`, mock default, OpenAI competitor-summary-only scope,
+the sole fixed external network path: C1 is the sole second fixed path and E3 is
+the sole third fixed path; both are identity-only. Schema `3c.3`, mock default, OpenAI competitor-summary-only scope,
 deterministic analyzers, and normalized current-run `cmp-*` / `fb-*` accepted
 evidence remain unchanged.
 Synthetic fixtures verify deterministic contracts. The completed
@@ -137,9 +149,9 @@ fallback and analyst-override paths. Remediation and rerun are separately gated.
 Phase 6C-C1.4 hardens two diagnosed nested-response compatibility shapes:
 bounded release-date receive/projection separation and optional localization-name
 handling. This does not reverse D1's Valid Fail or restore C1 as the primary happy
-path. A possible Phase 6E-E2 alternative identity/source feasibility review
-remains separately gated, unapproved, and unimplemented; E1 adds no provider,
-source path, fallback, or automatic information fetch.
+path. Phase 6E-E2 later supplied a web-only Conditional Go input and E3 implements
+only its explicit Wikidata alternative; there is no automatic fallback, source
+acquisition, or accepted live quality conclusion.
 
 Phase 6D-D1.7 implements the bounded released-status contract selected by D1.6.
 The backend accepts only the exact case-sensitive game-level statuses `Released`,
@@ -221,7 +233,7 @@ CLI project load/rerun is not implemented. Saved metadata never becomes
 accepted evidence or automatic analysis input.
 
 **Local FastAPI** is a delivery wrapper, not a separate backend analysis
-platform. It exposes exactly twelve current backend operations:
+platform. It exposes exactly thirteen current backend operations:
 
 ```text
 GET /api/health
@@ -231,6 +243,7 @@ POST /api/custom/preview
 POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
 POST /api/game-identities/resolve
+POST /api/game-identities/wikidata/resolve
 POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}
@@ -247,7 +260,9 @@ fixed query limits, validates each AppID response fail-closed, and returns only
 volatile non-evidence Source Candidates with `Cache-Control: no-store`. The IGDB
 identity operation is also no-store and uses strict bounded request/response
 contracts, Model D cleanup-before-publish, one active lookup per process, and no
-retry or persistence. Project operations are
+retry or persistence. The separate credential-free Wikidata identity operation
+is explicit-only, no-store, bounded to three serial fixed Action API calls, and
+never an automatic fallback. Project operations are
 disabled unless the backend starts with an explicit `GMI_PROJECT_STORAGE_ROOT`;
 the browser neither selects nor receives that root. The decision-context read is
 explicit, run-scoped, read-only, and returned with `Cache-Control: no-store`.
@@ -284,7 +299,9 @@ current React workspace supports:
   objective, explicit non-verification wording, and mandatory confirmation;
   existing name/exact-ID lookup remains an optional IGDB helper with local hint
   reranking, maximum-five plain-text cards, correction, cancellation/stale-
-  response protection, and zero browser persistence;
+  response protection, and zero browser persistence; the separate Wikidata name
+  mode shows name/language only, calls its own route after **Search Wikidata**,
+  renders CC0-attributed volatile candidates, and requires confirmation;
 - an explicit Steam News Source Candidate panel for 1–5 known AppIDs, with
   plain-text review, Candidate/Deferred/Excluded states, explicit source-link
   opening/copying, and metadata-only competitor Candidate draft creation;
@@ -855,11 +872,11 @@ revenue forecasting, launch guidance, or guaranteed recommendations.
 
 The current product does not include:
 
-- live research, scraping, crawlers, source acquisition or arbitrary URL fetching beyond A1's single fixed public Steam News method, identity-provider calls beyond C1's fixed Twitch authentication and IGDB `games` path, candidate-URL following/validation, freshness, or source scoring/ranking;
+- live research, scraping, crawlers, source acquisition or arbitrary URL fetching beyond A1's single fixed public Steam News method, identity-provider calls beyond C1's fixed Twitch authentication and IGDB `games` path plus E3's three fixed Wikidata Action API requests, candidate-URL following/validation, freshness, or source scoring/ranking;
 - multiple or named Manual Intake drafts, autosave, automatic restore, draft history/migration/export, durable candidate registry, automatic mapping approval, arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, or full generated report snapshot retention;
 - decision edit/resave/history, cross-run matching or inheritance, comparison, replay, historical or multi-record analyst decision export, or a general run-history interface;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
-- backend/API behavior beyond the twelve current backend operations;
+- backend/API behavior beyond the thirteen current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;
 - provider expansion, analyzer changes, accepted-evidence expansion, report or public JSON changes, or a schema change.
 

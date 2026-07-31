@@ -27,6 +27,10 @@ import {
   type GameIdentityResolveData,
   type NameGameIdentityRequest
 } from "./gameIdentity";
+import type {
+  WikidataIdentityCandidate,
+  WikidataIdentityResolveData
+} from "./wikidataIdentity";
 
 const REVIEW_LABELS: Record<ManualIntakeReviewState, string> = {
   candidate: "Candidate",
@@ -940,13 +944,17 @@ describe("game identity browser boundary", () => {
   });
 });
 
-const { resolveGameIdentityMock } = vi.hoisted(
-  () => ({ resolveGameIdentityMock: vi.fn() })
+const { resolveGameIdentityMock, resolveWikidataIdentityMock } = vi.hoisted(
+  () => ({
+    resolveGameIdentityMock: vi.fn(),
+    resolveWikidataIdentityMock: vi.fn()
+  })
 );
 
 vi.mock("./api", () => ({
   isAbortError: (error: unknown) => error instanceof DOMException && error.name === "AbortError",
-  resolveGameIdentity: resolveGameIdentityMock
+  resolveGameIdentity: resolveGameIdentityMock,
+  resolveWikidataIdentity: resolveWikidataIdentityMock
 }));
 
 const candidate: GameIdentityCandidate = {
@@ -999,6 +1007,43 @@ const data: GameIdentityResolveData = {
   attribution: { source: "IGDB", information_url: "https://www.igdb.com/" }
 };
 
+const wikidataCandidate: WikidataIdentityCandidate = {
+  candidate_id: "wdc-0123456789ab",
+  source: "wikidata",
+  wikidata_id: "Q777",
+  canonical_title: "Synthetic Wikidata Quest",
+  alternative_titles: ["Synthetic WD Alias"],
+  description: "Community-maintained synthetic description",
+  entity_class: "video_game",
+  developer_names: ["Synthetic WD Studio"],
+  publisher_names: ["Synthetic WD Publisher"],
+  platforms: ["PC"],
+  publication_dates: ["2026-07-31"],
+  official_website: "https://example.invalid/synthetic-game",
+  steam_app_ids: ["123456"],
+  match_reasons: ["Exact canonical-title match"],
+  ambiguity_notes: ["Explicit analyst confirmation is required."],
+  identity_provenance: {
+    provider: "wikidata",
+    wikidata_id: "Q777",
+    entity_url: "https://www.wikidata.org/wiki/Q777"
+  },
+  requires_confirmation: true
+};
+
+const wikidataData: WikidataIdentityResolveData = {
+  operation: "wikidata_identity_resolve",
+  provider: "wikidata",
+  request_mode: "name",
+  requested_language: "en",
+  candidates: [wikidataCandidate],
+  attribution: {
+    source: "Wikidata",
+    information_url: "https://www.wikidata.org/",
+    license: "CC0"
+  }
+};
+
 function successfulEnvelope() {
   return Promise.resolve({ data, warnings: [], errors: [] });
 }
@@ -1013,14 +1058,16 @@ function enterNameAndSearch() {
 describe("GameIdentityPanel", () => {
   beforeEach(() => {
     resolveGameIdentityMock.mockReset();
+    resolveWikidataIdentityMock.mockReset();
   });
 
   it("starts idle, exposes no browser credential fields, and never auto-fetches", () => {
     render(<GameIdentityPanel resetRevision={0} />);
 
     expect(screen.getByRole("heading", { name: "Game identity and research setup" })).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "Name mode" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "IGDB name mode" })).toBeChecked();
     expect(screen.getByRole("radio", { name: "Exact IGDB ID mode" })).not.toBeChecked();
+    expect(screen.getByRole("radio", { name: "Wikidata name mode" })).not.toBeChecked();
     expect(screen.getByRole("radio", { name: "Analyst-confirmed mode" })).not.toBeChecked();
     expect(screen.getByRole("link", { name: "Optional source: IGDB" }))
       .toHaveAttribute("href", "https://www.igdb.com/");
@@ -1142,7 +1189,7 @@ describe("GameIdentityPanel", () => {
       onConfirmedSetupChange={onConfirmedSetupChange}
       resetRevision={1}
     />);
-    expect(screen.getByRole("radio", { name: "Name mode" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "IGDB name mode" })).toBeChecked();
     expect(screen.getByLabelText(/Game name/)).toHaveValue("");
     expect(screen.getByLabelText(/Research objective/)).toHaveValue("");
     expect(onConfirmedSetupChange).toHaveBeenLastCalledWith(null);
@@ -1339,5 +1386,139 @@ describe("GameIdentityPanel", () => {
 
     expect(signal.aborted).toBe(true);
     expect(onConfirmedSetupChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it("cancels an active Wikidata lookup when Manual Intake becomes inactive", async () => {
+    let publishResponse: ((response: {
+      data: WikidataIdentityResolveData;
+      warnings: [];
+      errors: [];
+    }) => void) | undefined;
+    resolveWikidataIdentityMock.mockImplementation(() => new Promise((resolve) => {
+      publishResponse = resolve;
+    }));
+    const view = render(<GameIdentityPanel active resetRevision={0} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Wikidata name mode" }));
+    fireEvent.change(screen.getByLabelText(/Game name/), {
+      target: { value: "Synthetic delayed lookup" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Search Wikidata" }));
+    await screen.findByText("Bounded request lifecycle");
+    const signal = resolveWikidataIdentityMock.mock.calls[0]![1] as AbortSignal;
+
+    view.rerender(<GameIdentityPanel active={false} resetRevision={0} />);
+
+    expect(signal.aborted).toBe(true);
+    expect(screen.getByText(
+      "Lookup canceled because Manual Intake is no longer active. No candidates were accepted."
+    )).toBeInTheDocument();
+    if (!publishResponse) throw new Error("Missing deferred Wikidata response.");
+    publishResponse({ data: wikidataData, warnings: [], errors: [] });
+    await waitFor(() => expect(screen.queryByRole("heading", {
+      name: "Wikidata identity candidates"
+    })).not.toBeInTheDocument());
+
+    view.rerender(<GameIdentityPanel active resetRevision={0} />);
+    expect(screen.queryByRole("heading", {
+      name: "Wikidata identity candidates"
+    })).not.toBeInTheDocument();
+  });
+
+  it("runs Wikidata only after its explicit action and renders dynamic fields as plain text", async () => {
+    resolveWikidataIdentityMock.mockResolvedValue({
+      data: wikidataData,
+      warnings: [{ category: "identity_partial", message: "1 result was omitted safely." }],
+      errors: []
+    });
+    render(<GameIdentityPanel resetRevision={0} />);
+
+    fireEvent.click(screen.getByRole("radio", { name: "Wikidata name mode" }));
+    expect(resolveWikidataIdentityMock).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText(/Platform hint/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Region hint/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Release or edition hint/)).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Game name/), {
+      target: { value: "Synthetic Wikidata Quest" }
+    });
+    fireEvent.change(screen.getByLabelText("Language"), {
+      target: { value: "en" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Search Wikidata" }));
+
+    await screen.findByRole("heading", { name: "Wikidata identity candidates" });
+    expect(resolveWikidataIdentityMock).toHaveBeenCalledTimes(1);
+    expect(resolveWikidataIdentityMock).toHaveBeenCalledWith(
+      { game_name: "Synthetic Wikidata Quest", language: "en" },
+      expect.any(AbortSignal)
+    );
+    expect(screen.getByText("Community-maintained structured data · Confirmation required"))
+      .toBeInTheDocument();
+    expect(screen.getByText("https://example.invalid/synthetic-game").closest("a"))
+      .toBeNull();
+    expect(screen.getByText("123456").closest("a")).toBeNull();
+    expect(screen.getByRole("link", { name: "Wikidata information source: Q777" }))
+      .toHaveAttribute("href", "https://www.wikidata.org/wiki/Q777");
+    expect(resolveGameIdentityMock).not.toHaveBeenCalled();
+  });
+
+  it("confirms only E1 setup fields and objective edits preserve Wikidata candidates", async () => {
+    resolveWikidataIdentityMock.mockResolvedValue({
+      data: wikidataData,
+      warnings: [],
+      errors: []
+    });
+    const onConfirmedSetupChange = vi.fn();
+    render(<GameIdentityPanel
+      onConfirmedSetupChange={onConfirmedSetupChange}
+      resetRevision={0}
+    />);
+    fireEvent.click(screen.getByRole("radio", { name: "Wikidata name mode" }));
+    fireEvent.change(screen.getByLabelText(/Game name/), {
+      target: { value: "Synthetic Wikidata Quest" }
+    });
+    fireEvent.change(screen.getByLabelText(/Research objective/), {
+      target: { value: "Understand synthetic positioning" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Search Wikidata" }));
+    await screen.findByRole("heading", { name: "Wikidata identity candidates" });
+
+    fireEvent.click(screen.getByRole("button", {
+      name: "Confirm Wikidata identity: Synthetic Wikidata Quest"
+    }));
+    expect(onConfirmedSetupChange).toHaveBeenLastCalledWith({
+      title: "Synthetic Wikidata Quest",
+      businessQuestion: "Understand synthetic positioning",
+      confirmationKind: "wikidata_candidate",
+      revision: 1
+    });
+    expect(screen.getByText("Wikidata candidate confirmed by analyst"))
+      .toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Research objective/), {
+      target: { value: "Revised objective" }
+    });
+    expect(screen.queryByRole("heading", { name: "Confirmed game setup" }))
+      .not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Wikidata identity candidates" }))
+      .toBeInTheDocument();
+    expect(resolveWikidataIdentityMock).toHaveBeenCalledTimes(1);
+    expect(onConfirmedSetupChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it("does not invoke Wikidata after an IGDB error", async () => {
+    resolveGameIdentityMock.mockResolvedValue({
+      data: null,
+      warnings: [],
+      errors: [{ category: "identity_upstream", message: "Safe IGDB error.", field: null }]
+    });
+    render(<GameIdentityPanel resetRevision={0} />);
+    enterNameAndSearch();
+
+    await screen.findByText("Safe IGDB error.");
+    expect(screen.getByText(
+      "Try Wikidata explicitly, confirm the title manually, revise the query, or use an exact IGDB ID."
+    )).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "IGDB name mode" })).toBeChecked();
+    expect(resolveWikidataIdentityMock).not.toHaveBeenCalled();
   });
 });

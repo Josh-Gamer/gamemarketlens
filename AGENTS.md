@@ -96,15 +96,18 @@ language:
 - **Current stable boundary** means an implemented default or contract that
   requires an explicit contract slice to change. Current examples include
   public schema `3c.3`, deterministic mock default, optional OpenAI limited to
-  competitor-summary generation, deterministic analyzers, exactly twelve local
+  competitor-summary generation, deterministic analyzers, exactly thirteen local
   method/path API operations, bounded local Manual Intake candidate find,
   bounded candidate file import, bounded process-memory candidate sorting,
   accepted evidence limited to normalized current-run `cmp-*` / `fb-*`, and no
   raw-input retention. D1's explicit run-scoped decision-context read remains the
   sole tenth operation; A1's explicit bounded Steam News candidate fetch is the
   sole eleventh operation; C1's bounded IGDB identity-only resolver is the sole
-  twelfth operation. C1 is volatile, requires explicit confirmation, and creates
-  no source candidate, accepted evidence, analysis input, or identity persistence.
+  twelfth operation; and E3's bounded credential-free Wikidata identity helper is
+  the sole thirteenth operation. C1 and E3 are volatile, require explicit local
+  confirmation, and create no source candidate, accepted evidence, analysis input,
+  or identity persistence. E3 is separately explicit and never an automatic IGDB
+  fallback. No live Wikidata identity-quality acceptance occurred in E3.
   The completed Phase 6D-D1 real-data checkpoint ended in **Valid Fail — quality
   thresholds failed**. C1 remains shipped and technically available, but it must
   not be described as the primary game-name-first happy-path foundation; current
@@ -184,10 +187,11 @@ The durable runtime baseline is:
 - bounded, manually supplied competitor CSV and player-feedback TXT/CSV;
 - checked-in Hades and Trails example packs;
 - thin Streamlit and CLI delivery layers over shared services;
-- a local-only FastAPI wrapper with exactly twelve current method/path operations;
+- a local-only FastAPI wrapper with exactly thirteen current method/path operations;
   D1's explicit run-scoped decision-context read is the sole tenth operation,
-  A1's bounded Steam News candidate fetch is the sole eleventh operation, and
-  C1's bounded IGDB identity-only resolver is the sole twelfth operation;
+  A1's bounded Steam News candidate fetch is the sole eleventh operation, C1's
+  bounded IGDB identity-only resolver is the sole twelfth operation, and E3's
+  bounded Wikidata identity helper is the sole thirteenth operation;
 - one explicit, fixed, public `ISteamNews/GetNewsForApp/v2/` source request for
   1–5 user-supplied AppIDs, with fixed count/maxlength, fail-closed validation,
   bounded concurrency/time/bytes, no redirects/retries/auth/pagination, and
@@ -202,6 +206,12 @@ The durable runtime baseline is:
   and supplies no backend or React status-derived ordering signal; it retains no
   token, raw response, candidate, or confirmed identity and creates no source
   candidate, evidence, or analysis input;
+- one separately explicit, credential-free Wikidata identity path using at most
+  three serial fixed Action API requests, one independent one-active-lookup guard,
+  strict class/property projection, at most five volatile candidates, CC0
+  attribution, and mandatory local confirmation; it is no automatic fallback,
+  retains no raw response, candidate, or confirmation, and creates no source
+  candidate, evidence, analysis input, report field, or persistence;
 - a local React + TypeScript Examples, Custom Analysis, Manual Intake, and
   Project Records workspace with a shared MUI theme/primitives foundation,
   including an ephemeral manual mapping workbench with bounded atomic competitor
@@ -209,8 +219,9 @@ The durable runtime baseline is:
   candidate file import, review-state filtering, card-density controls, selected
   review actions, bounded process-memory candidate find, independent bounded
   process-memory competitor/feedback candidate sorting. Manual Intake also owns
-  one top-level volatile `Game identity and research setup` section with name,
-  exact-ID, and provider-independent analyst-confirmed modes plus an optional
+  one top-level volatile `Game identity and research setup` section with IGDB
+  name, exact IGDB ID, Wikidata name, and provider-independent analyst-confirmed
+  modes plus an optional
   research objective. Explicit confirmation freezes only a title, objective, and
   local wording classification; an approved-only handoff may copy only the title
   and objective into a fresh Custom draft, while file-only handoff remains valid.
@@ -254,7 +265,8 @@ the current product boundary:
 
 - source-acquisition connectors or URL fetching beyond A1's single fixed public
   Steam News method; identity providers, arbitrary identity URLs, or upstream
-  calls beyond C1's four fixed Twitch/IGDB requests; crawlers, scraping,
+  calls beyond C1's four fixed Twitch/IGDB requests and E3's three fixed
+  Wikidata Action API requests; crawlers, scraping,
   candidate-URL following/validation, freshness, source scoring/ranking, or live
   research;
 - arbitrary React project creation or editing, project rename/edit workflows,
@@ -271,7 +283,7 @@ the current product boundary:
 - copied raw input or raw source snapshot retention, Custom input/result,
   general generated snapshot or full report archive/export snapshot retention,
   or full local path retention/display;
-- backend/API expansion beyond the current twelve operations, generated clients,
+- backend/API expansion beyond the current thirteen operations, generated clients,
   auth, Docker, deployment, background jobs, multi-user features, or stronger
   collaborative/distributed concurrency;
 - provider expansion, analyzer changes, accepted-evidence expansion, Markdown

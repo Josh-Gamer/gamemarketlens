@@ -5,7 +5,7 @@
 An offline-default game-market analyst workflow that starts with a provider-
 independent analyst-confirmed title and research objective, pairs human-reviewed
 competitor/player-feedback candidates with cited analysis, and supports bounded
-optional IGDB and Steam News helpers, browser-local draft recovery, display-safe
+optional IGDB, Wikidata, and Steam News helpers, browser-local draft recovery, display-safe
 completed-run continuity, and a disclosure-gated decision handoff—without treating
 setup or mapping state as evidence or retaining generated outputs.
 
@@ -19,7 +19,10 @@ and map reviewed Manual Intake candidates. The approved-only handoff transfers
 fresh Files and, when confirmed, copies only title and objective into a new Custom
 draft; file-only handoff remains available and Preview-before-Run remains
 mandatory. The optional IGDB helper may instead produce at most five volatile,
-attributed candidates for explicit analyst confirmation. The same workspace may
+attributed candidates for explicit analyst confirmation. A separately explicit,
+credential-free Wikidata name helper may also produce at most five CC0-attributed
+volatile candidates, always with confirmation; it never runs automatically after
+IGDB. The same workspace may
 explicitly fetch bounded Steam News Source Candidates for known AppIDs. Setup,
 identity, source, and mapping states are non-evidence; only backend normalization
 creates stable `cmp-*` / `fb-*` evidence. The Structured Review keeps findings and
@@ -78,7 +81,8 @@ crawling, or representative market measurement.
   read File contents;
 - the ninth operation retains strict project capture, the sole tenth adds explicit
   run-scoped historical decision reads, the sole eleventh adds bounded Steam News
-  candidate fetch, and the sole twelfth adds bounded IGDB identity resolution;
+  candidate fetch, the sole twelfth adds bounded IGDB identity resolution, and
+  the sole thirteenth adds bounded explicit Wikidata identity resolution;
   optional continuity capture publishes one atomic four-object bundle with no
   visible partial record;
 - optional OpenAI is narrow, typed, structured, and competitor-summary only;
@@ -141,17 +145,19 @@ single-operator product-proxy evidence, not human-user validation or a general
 IGDB rejection.
 
 A1 remains the sole implemented external source-acquisition request. C1 is the
-sole second fixed external network path and is identity-only. Manual AppID, exact
+sole second fixed external network path and E3 is the sole third fixed path; both
+are identity-only. E3 is credential-free, explicit-only, volatile non-evidence,
+and has no accepted live provider-quality result. Manual AppID, exact
 IGDB ID, explicit manual selection, and Manual Intake remain fallbacks and
 analyst override. Phase 6B-B2 remains **Outcome 2 — Hold Steam HTML Runtime
 Experiment**; B3 remains a web-only external decision input. Schema `3c.3`, mock
 default, OpenAI competitor-summary-only scope, deterministic analyzers, and
 normalized current-run `cmp-*` / `fb-*` accepted evidence remain unchanged.
 Catalogue, index, cache, background job, generic connector framework, multi-
-provider aggregation, automatic Steam fallback, broader acquisition, freshness,
-scoring, and identity persistence stay outside scope. A future Phase 6E-E2
-alternative identity/source feasibility review remains unapproved and
-unimplemented; E1 prepares no provider or source path for it.
+provider aggregation, automatic provider fallback, broader acquisition, freshness,
+scoring, and identity persistence stay outside scope. Phase 6E-E2 was a web-only
+Conditional Go input; E3 implements only its bounded explicit Wikidata helper.
+A future identity-quality checkpoint remains separately gated.
 
 **Plain orchestration over a large agent stack.** The current pipeline is short
 and typed. LangChain, LangGraph, LlamaIndex, vector storage, and general RAG
@@ -261,10 +267,11 @@ credibility scoring, or automatic connector evidence.
 ### What do FastAPI and React prove?
 
 The local FastAPI wrapper proves that a thin HTTP delivery layer can expose five
-analysis operations, one bounded source-candidate operation, one bounded identity
-operation, and five bounded project operations without a second analysis or
-persistence implementation. D1's read is the sole tenth, A1's fixed Steam News
-fetch is the sole eleventh, and C1 identity resolution is the sole twelfth.
+analysis operations, one bounded source-candidate operation, two separately
+explicit bounded identity operations, and five bounded project operations without
+a second analysis or persistence implementation. D1's read is the sole tenth,
+A1's fixed Steam News fetch is the sole eleventh, C1 IGDB identity resolution is
+the sole twelfth, and E3 Wikidata identity resolution is the sole thirteenth.
 Project create retains compatible metadata-only and opt-in atomic continuity
 modes. The project root exists only in backend startup configuration, and explicit
 display models keep list/show private-content-free.

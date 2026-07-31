@@ -11,6 +11,11 @@ import {
   type GameIdentityResolveRequest
 } from "./gameIdentity";
 import { isProjectDecisionContextData } from "./savedDecisionContext";
+import {
+  isWikidataIdentityResolveData,
+  type WikidataIdentityRequest,
+  type WikidataIdentityResolveData
+} from "./wikidataIdentity";
 import { isSteamNewsCandidateFetchData } from "./steamNewsSourceCandidates";
 
 const API_BASE = (import.meta.env.VITE_GMI_API_BASE ?? "").replace(/\/$/, "");
@@ -231,6 +236,23 @@ export function resolveGameIdentity(
     },
     (data): data is GameIdentityResolveData =>
       isGameIdentityResolveData(data, request),
+    true
+  );
+}
+export function resolveWikidataIdentity(
+  request: WikidataIdentityRequest,
+  signal?: AbortSignal
+) {
+  return apiRequest<WikidataIdentityResolveData>(
+    "/api/game-identities/wikidata/resolve",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+      signal
+    },
+    (data): data is WikidataIdentityResolveData =>
+      isWikidataIdentityResolveData(data, request),
     true
   );
 }

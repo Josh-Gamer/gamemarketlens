@@ -5,6 +5,7 @@ import {
   getHealth,
   listExamples,
   resolveGameIdentity,
+  resolveWikidataIdentity,
   runExample
 } from "./api";
 import type { ApiEnvelope, ExamplesData, HealthData } from "./types";
@@ -139,6 +140,63 @@ describe("api client", () => {
         signal: controller.signal
       })
     );
+  });
+
+  it("posts one exact Wikidata request and rejects an IGDB envelope", async () => {
+    const request = { game_name: "Synthetic Quest", language: "en" } as const;
+    const wikidataData = {
+      operation: "wikidata_identity_resolve",
+      provider: "wikidata",
+      request_mode: "name",
+      requested_language: "en",
+      candidates: [],
+      attribution: {
+        source: "Wikidata",
+        information_url: "https://www.wikidata.org/",
+        license: "CC0"
+      }
+    };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({
+        data: wikidataData,
+        warnings: [],
+        errors: []
+      }))
+      .mockResolvedValueOnce(jsonResponse({
+        data: {
+          operation: "game_identity_resolve",
+          provider: "igdb",
+          request_mode: "name",
+          candidates: [],
+          attribution: { source: "IGDB", information_url: "https://www.igdb.com/" }
+        },
+        warnings: [],
+        errors: []
+      }));
+    vi.stubGlobal("fetch", fetchMock);
+    const controller = new AbortController();
+
+    await expect(resolveWikidataIdentity(request, controller.signal)).resolves
+      .toEqual({ data: wikidataData, warnings: [], errors: [] });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "/api/game-identities/wikidata/resolve",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify(request),
+        signal: controller.signal
+      })
+    );
+    await expect(resolveWikidataIdentity(request)).resolves.toEqual({
+      data: null,
+      warnings: [],
+      errors: [{
+        category: "invalid_backend_response",
+        message: "The local backend returned an unreadable response.",
+        field: null
+      }]
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("rejects identity candidate data carried by a non-success response", async () => {

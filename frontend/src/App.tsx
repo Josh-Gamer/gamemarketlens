@@ -318,7 +318,8 @@ export default function App() {
         savedContextHandoff={pendingHandoff} />
     </section>
     <section aria-labelledby="mode-manual" hidden={mode !== "manual"} id="mode-panel-manual" role="tabpanel">
-      <ManualIntakeWorkspace handoffAppliedRevision={manualIntakeHandoffAppliedRevision}
+      <ManualIntakeWorkspace active={mode === "manual"}
+        handoffAppliedRevision={manualIntakeHandoffAppliedRevision}
         handoffDisabled={customState.saveBlocking}
         handoffDisabledReason="A metadata save is in progress; Manual Intake handoff is temporarily unavailable."
         onRequestHandoff={requestManualIntakeHandoff} />

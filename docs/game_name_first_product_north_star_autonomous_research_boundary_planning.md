@@ -933,6 +933,32 @@ metadata, source acquisition, accepted evidence, or automatic research. Phase
 6E-E1 adds no operation, backend behavior, source/provider, browser storage,
 Project Records, schema, analysis, report, export, or decision-brief capability.
 
-A possible future Phase 6E-E2 alternative identity/source feasibility review is
-unapproved and unimplemented. E1 does not prepare an adapter, fallback, provider
-registry, aggregation path, crawler, fetcher, or research-plan API for it.
+At E1 delivery, a possible Phase 6E-E2 alternative identity/source feasibility
+review was unapproved and unimplemented. E1 did not prepare an adapter, fallback,
+provider registry, aggregation path, crawler, fetcher, or research-plan API for
+it. This remains an accurate E1-time historical statement.
+
+## 31. Post-E1 relationship: Phase 6E-E2/E3
+
+Phase 6E-E2 later occurred only as a web-only external decision input and selected
+a Conditional Go for one explicit credential-free Wikidata alternative. It was
+not a repository commit or runtime. Phase 6E-E3 is the separately approved bounded
+implementation follow-through and adds only
+`POST /api/game-identities/wikidata/resolve` as the sole thirteenth operation.
+
+E3 preserves the default IGDB name mode and the durable analyst-confirmed setup
+path. A user must explicitly select Wikidata name mode and activate **Search
+Wikidata**; an IGDB error never changes mode or triggers a second provider. At
+most five volatile CC0-attributed candidates require analyst confirmation. Only
+confirmed title and research objective may reuse the E1 handoff. QID and every
+provider field remain outside Custom requests, browser draft, Project Records,
+D1, source acquisition, accepted evidence, analysis, reports, exports, and the
+decision brief.
+
+E3 is credential-free but not a quality-validation result. Its implementation
+and browser acceptance use fake/injected data and make no live Wikidata entity
+request. Any identity-quality checkpoint remains separately gated. RAWG,
+MobyGames, Steam catalogue/index work, aggregation, automatic fallback, broader
+research orchestration, and all downstream source/proposal/evidence steps remain
+unimplemented. The exact E2/E3 authority is the
+[Wikidata runtime contract](wikidata_identity_fallback_feasibility_and_runtime_contract.md).

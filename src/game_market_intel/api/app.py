@@ -38,14 +38,23 @@ from game_market_intel.examples import (
 )
 from game_market_intel.identity import (
     HttpxIgdbIdentityTransport,
+    HttpxWikidataIdentityClient,
     IdentityCredentials,
     IdentityResolveRequest,
     IdentityResolverService,
     IdentityServiceError,
     IdentityServiceResult,
     IdentityTransport,
+    WikidataIdentityClient,
+    WikidataIdentityResolveRequest,
+    WikidataIdentityService,
+    WikidataIdentityServiceError,
+    WikidataIdentityServiceResult,
 )
 from game_market_intel.identity.models import MAX_PROJECTED_RESPONSE_BYTES
+from game_market_intel.identity.wikidata_models import (
+    MAX_PROJECTED_RESPONSE_BYTES as MAX_WIKIDATA_RESPONSE_BYTES,
+)
 from game_market_intel.ingestion import (
     MAX_UPLOAD_BYTES,
     CustomInputError,
@@ -79,6 +88,7 @@ _CUSTOM_PATHS = frozenset({"/api/custom/preview", "/api/custom/run"})
 _PROJECT_CREATE_PATH = "/api/projects"
 _STEAM_NEWS_LOCAL_PATH = "/api/source-candidates/steam-news/fetch"
 _IDENTITY_LOCAL_PATH = "/api/game-identities/resolve"
+_WIKIDATA_IDENTITY_LOCAL_PATH = "/api/game-identities/wikidata/resolve"
 _MULTIPART_BODY_PARSE_DETAIL = "There was an error parsing the body"
 _CUSTOM_FIELDS = frozenset(
     {
@@ -602,6 +612,44 @@ def _identity_result_response(result: IdentityServiceResult) -> JSONResponse:
     return _json_response(envelope, status_code=200)
 
 
+def _wikidata_identity_error_response(
+    error: WikidataIdentityServiceError,
+) -> JSONResponse:
+    return _json_response(
+        _error(
+            cast(ErrorCategory, error.category),
+            error.message,
+            field=error.field,
+        ),
+        status_code=error.status_code,
+    )
+
+
+def _wikidata_identity_result_response(
+    result: WikidataIdentityServiceResult,
+) -> JSONResponse:
+    envelope = ApiEnvelope(
+        data=result.data,
+        warnings=[
+            ApiWarning(category=warning.category, message=warning.message)
+            for warning in result.warnings
+        ],
+    )
+    try:
+        response_bytes = len(envelope.model_dump_json().encode("utf-8", "strict"))
+    except (TypeError, ValueError, UnicodeError):
+        response_bytes = MAX_WIKIDATA_RESPONSE_BYTES + 1
+    if response_bytes > MAX_WIKIDATA_RESPONSE_BYTES:
+        return _json_response(
+            _error(
+                "identity_response_invalid",
+                "The projected Wikidata identity response exceeded its bounded size.",
+            ),
+            status_code=502,
+        )
+    return _json_response(envelope, status_code=200)
+
+
 def create_app(
     settings: AppSettings | None = None,
     *,
@@ -609,6 +657,8 @@ def create_app(
     steam_news_clock: Callable[[], datetime] | None = None,
     identity_transport: IdentityTransport | None = None,
     identity_service: IdentityResolverService | None = None,
+    wikidata_identity_client: WikidataIdentityClient | None = None,
+    wikidata_identity_service: WikidataIdentityService | None = None,
 ) -> FastAPI:
     """Create the local backend wrapper without requiring credentials."""
 
@@ -616,6 +666,12 @@ def create_app(
     resolved_identity_service = identity_service or IdentityResolverService(
         identity_transport or HttpxIgdbIdentityTransport(),
         _configured_identity_credentials(runtime_settings),
+    )
+    resolved_wikidata_identity_service = (
+        wikidata_identity_service
+        or WikidataIdentityService(
+            wikidata_identity_client or HttpxWikidataIdentityClient()
+        )
     )
     backend = FastAPI(
         title="Game Market Intelligence Agent Local Backend",
@@ -631,7 +687,11 @@ def create_app(
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
         response = await call_next(request)
-        if request.url.path in {_STEAM_NEWS_LOCAL_PATH, _IDENTITY_LOCAL_PATH}:
+        if request.url.path in {
+            _STEAM_NEWS_LOCAL_PATH,
+            _IDENTITY_LOCAL_PATH,
+            _WIKIDATA_IDENTITY_LOCAL_PATH,
+        }:
             response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -640,7 +700,10 @@ def create_app(
         request: Request,
         exc: RequestValidationError,
     ) -> Response:
-        if request.method == "POST" and request.url.path == _IDENTITY_LOCAL_PATH:
+        if request.method == "POST" and request.url.path in {
+            _IDENTITY_LOCAL_PATH,
+            _WIKIDATA_IDENTITY_LOCAL_PATH,
+        }:
             return _json_response(
                 _error(
                     "identity_input",
@@ -732,6 +795,7 @@ def create_app(
                     "custom_run",
                     "steam_news_candidate_fetch",
                     "game_identity_resolve",
+                    "wikidata_identity_resolve",
                     "project_create",
                     "project_list",
                     "project_show",
@@ -772,6 +836,28 @@ def create_app(
         except IdentityServiceError as exc:
             return _identity_error_response(exc)
         return _identity_result_response(result)
+
+    @backend.post(_WIKIDATA_IDENTITY_LOCAL_PATH, response_model=ApiEnvelope)
+    async def resolve_wikidata_game_identity(
+        identity_request: WikidataIdentityResolveRequest,
+        http_request: Request,
+    ) -> JSONResponse:
+        if http_request.query_params:
+            return _json_response(
+                _error(
+                    "identity_input",
+                    (
+                        "Unexpected query parameters are not allowed for Wikidata "
+                        "game identity lookup."
+                    ),
+                ),
+                status_code=400,
+            )
+        try:
+            result = await resolved_wikidata_identity_service.resolve(identity_request)
+        except WikidataIdentityServiceError as exc:
+            return _wikidata_identity_error_response(exc)
+        return _wikidata_identity_result_response(result)
 
     @backend.post(_STEAM_NEWS_LOCAL_PATH, response_model=ApiEnvelope)
     async def fetch_steam_news_source_candidates(

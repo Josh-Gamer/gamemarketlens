@@ -5,7 +5,11 @@ import CardContent from "@mui/material/CardContent";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
-import { isAbortError, resolveGameIdentity } from "./api";
+import {
+  isAbortError,
+  resolveGameIdentity,
+  resolveWikidataIdentity
+} from "./api";
 import {
   IDENTITY_INFORMATION_URL,
   RESEARCH_OBJECTIVE_MAX_CODE_UNITS,
@@ -17,16 +21,33 @@ import {
   type GameIdentityCandidate,
   type GameIdentityResolveRequest
 } from "./gameIdentity";
+import {
+  WIKIDATA_ENTITY_CLASS_LABELS,
+  WIKIDATA_INFORMATION_URL,
+  validateWikidataIdentityInput,
+  type WikidataIdentityCandidate,
+  type WikidataIdentityRequest
+} from "./wikidataIdentity";
 import styles from "./GameIdentityPanel.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
 
 const LIFECYCLE_STAGES = ["Connecting", "Validating", "Searching", "Cleaning up"] as const;
+const WIKIDATA_LIFECYCLE_STAGES = [
+  "Searching entities",
+  "Reading candidate metadata",
+  "Resolving related labels"
+] as const;
 const IGNORE_CONFIRMED_SETUP_CHANGE = () => undefined;
 
-type GameIdentityMode = "name" | "igdb_id" | "analyst_confirmed";
+type GameIdentityMode =
+  | "name"
+  | "igdb_id"
+  | "wikidata"
+  | "analyst_confirmed";
 
 interface GameIdentityPanelProps {
+  active?: boolean;
   resetRevision: number;
   onConfirmedSetupChange?: (setup: ConfirmedGameSetup | null) => void;
 }
@@ -71,6 +92,7 @@ function releaseLabel(candidate: GameIdentityCandidate): string[] {
 }
 
 export function GameIdentityPanel({
+  active = true,
   resetRevision,
   onConfirmedSetupChange = IGNORE_CONFIRMED_SETUP_CHANGE
 }: GameIdentityPanelProps) {
@@ -83,6 +105,12 @@ export function GameIdentityPanel({
   const [candidates, setCandidates] = useState<GameIdentityCandidate[]>([]);
   const [lastRequest, setLastRequest] = useState<GameIdentityResolveRequest | null>(null);
   const [confirmed, setConfirmed] = useState<GameIdentityCandidate | null>(null);
+  const [wikidataCandidates, setWikidataCandidates] = useState<
+    WikidataIdentityCandidate[]
+  >([]);
+  const [confirmedWikidata, setConfirmedWikidata] = useState<
+    WikidataIdentityCandidate | null
+  >(null);
   const [confirmedSetup, setConfirmedSetup] = useState<ConfirmedGameSetup | null>(null);
   const [identityRevision, setIdentityRevision] = useState(0);
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -116,6 +144,7 @@ export function GameIdentityPanel({
 
   const clearConfirmedSetup = () => {
     setConfirmed(null);
+    setConfirmedWikidata(null);
     publishConfirmedSetup(null);
   };
 
@@ -123,6 +152,7 @@ export function GameIdentityPanel({
     setBaseCandidates([]);
     setCandidates([]);
     setLastRequest(null);
+    setWikidataCandidates([]);
     clearConfirmedSetup();
     setWarnings([]);
     setErrors([]);
@@ -134,6 +164,16 @@ export function GameIdentityPanel({
     abortRef.current = null;
     setLoading(false);
   };
+
+  useEffect(() => {
+    if (active || !abortRef.current) return;
+    cancelActiveRequest();
+    focusResultsRef.current = false;
+    focusSearchRef.current = false;
+    setStatus(
+      "Lookup canceled because Manual Intake is no longer active. No candidates were accepted."
+    );
+  }, [active]);
 
   useEffect(() => () => {
     requestRevisionRef.current += 1;
@@ -161,11 +201,12 @@ export function GameIdentityPanel({
   }, [confirmedSetup]);
 
   useEffect(() => {
-    if (focusResultsRef.current && candidates.length > 0) {
+    if (focusResultsRef.current &&
+        (candidates.length > 0 || wikidataCandidates.length > 0)) {
       focusResultsRef.current = false;
       resultsHeadingRef.current?.focus();
     }
-  }, [candidates]);
+  }, [candidates, wikidataCandidates]);
 
   useEffect(() => {
     if (!loading && focusSearchRef.current) {
@@ -191,11 +232,19 @@ export function GameIdentityPanel({
       setBaseCandidates([]);
       setCandidates([]);
       setLastRequest(null);
+      setWikidataCandidates([]);
       setStatus("Identity query changed. Run a new explicit lookup to publish candidates.");
       return;
     }
 
     if (mode === "analyst_confirmed") return;
+    if (mode === "wikidata") {
+      setWikidataCandidates([]);
+      setStatus(
+        "Wikidata language changed. Run a new explicit lookup to publish candidates."
+      );
+      return;
+    }
     selectionRevisionRef.current += 1;
     const validation = validateGameIdentityInput(mode, nextInputs);
     setFieldErrors(validation.errors);
@@ -255,7 +304,64 @@ export function GameIdentityPanel({
       : "Identity mode changed. No lookup has been run for this revision.");
   };
 
+  const runWikidataLookup = async () => {
+    const validation = validateWikidataIdentityInput(
+      inputs.gameName,
+      inputs.language
+    );
+    setFieldErrors({ ...validation.errors });
+    if (!validation.request) {
+      setStatus("Fix the Wikidata identity fields before searching Wikidata.");
+      if (validation.errors.gameName) nameInputRef.current?.focus();
+      else languageInputRef.current?.focus();
+      return;
+    }
+    clearVolatileResult();
+    const request = validation.request as WikidataIdentityRequest;
+    const revision = requestRevisionRef.current + 1;
+    requestRevisionRef.current = revision;
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setLoading(true);
+    setStatus(
+      "Wikidata lookup is active. Candidates publish only after the fixed bounded stages complete."
+    );
+    try {
+      const envelope = await resolveWikidataIdentity(request, controller.signal);
+      if (revision !== requestRevisionRef.current) return;
+      setWarnings(envelope.warnings.map((warning) => warning.message));
+      setErrors(envelope.errors.map((error) => error.message));
+      if (envelope.data && envelope.errors.length === 0) {
+        setWikidataCandidates(envelope.data.candidates);
+        focusResultsRef.current = envelope.data.candidates.length > 0;
+        setStatus(envelope.data.candidates.length > 0
+          ? `${envelope.data.candidates.length} Wikidata candidate${envelope.data.candidates.length === 1 ? "" : "s"} published. Analyst confirmation is required.`
+          : "The bounded Wikidata lookup completed with no supported matching identities.");
+      } else {
+        setWikidataCandidates([]);
+        setStatus(
+          "The Wikidata identity lookup did not publish candidates. Review the safe error below."
+        );
+      }
+    } catch (error) {
+      if (revision !== requestRevisionRef.current || isAbortError(error)) return;
+      setErrors([
+        "The local backend is unavailable. Start it and try the explicit Wikidata lookup again."
+      ]);
+      setStatus("The Wikidata identity lookup did not publish candidates.");
+    } finally {
+      if (revision === requestRevisionRef.current) {
+        abortRef.current = null;
+        setLoading(false);
+      }
+    }
+  };
+
   const runLookup = async () => {
+    if (mode === "wikidata") {
+      await runWikidataLookup();
+      return;
+    }
     if (mode === "analyst_confirmed") return;
     const validation = validateGameIdentityInput(mode, inputs);
     setFieldErrors(validation.errors);
@@ -355,6 +461,34 @@ export function GameIdentityPanel({
     );
   };
 
+  const confirmWikidataIdentity = (candidate: WikidataIdentityCandidate) => {
+    const objective = validateResearchObjective(researchObjective);
+    if (objective.error) {
+      setFieldErrors((current) => ({
+        ...current,
+        researchObjective: objective.error ?? "Invalid research objective."
+      }));
+      setStatus(
+        "Fix the research objective before confirming this Wikidata candidate."
+      );
+      researchObjectiveInputRef.current?.focus();
+      return;
+    }
+    const revision = identityRevision + 1;
+    const setup: ConfirmedGameSetup = {
+      title: candidate.canonical_title,
+      businessQuestion: objective.businessQuestion,
+      confirmationKind: "wikidata_candidate",
+      revision
+    };
+    setIdentityRevision(revision);
+    setConfirmedWikidata(candidate);
+    publishConfirmedSetup(setup);
+    setStatus(
+      `${candidate.canonical_title} is confirmed by the analyst from the volatile Wikidata candidate set at revision ${revision}.`
+    );
+  };
+
   const confirmAnalystSetup = () => {
     const validation = validateAnalystGameSetup(analystTitle, researchObjective);
     setFieldErrors(validation.errors);
@@ -375,6 +509,7 @@ export function GameIdentityPanel({
     setAnalystTitle(validation.title);
     setResearchObjective(validation.businessQuestion);
     setConfirmed(null);
+    setConfirmedWikidata(null);
     publishConfirmedSetup(setup);
     setStatus(
       `${validation.title} is analyst-confirmed without external verification at setup revision ${revision}.`
@@ -424,11 +559,16 @@ export function GameIdentityPanel({
               Game identity and research setup
             </Typography>
             <Typography component="p" color="text.secondary">
-              Confirm a provider-independent title directly or use the optional IGDB helper. The confirmed setup stays in process memory and remains user-supplied scope, not evidence or analysis input.
+              Confirm a provider-independent title directly or use an optional IGDB or Wikidata helper. The confirmed setup stays in process memory and remains user-supplied scope, not evidence or analysis input.
             </Typography>
           </div>
-          <a href={IDENTITY_INFORMATION_URL} target="_blank" rel="noreferrer" className={styles.sourceLink}>
-            Optional source: IGDB
+          <a
+            href={mode === "wikidata" ? WIKIDATA_INFORMATION_URL : IDENTITY_INFORMATION_URL}
+            target="_blank"
+            rel="noreferrer"
+            className={styles.sourceLink}
+          >
+            {mode === "wikidata" ? "Optional source: Wikidata" : "Optional source: IGDB"}
           </a>
         </div>
 
@@ -441,7 +581,7 @@ export function GameIdentityPanel({
               checked={mode === "name"}
               onChange={() => changeMode("name")}
             />
-            Name mode
+            IGDB name mode
           </label>
           <label>
             <input
@@ -451,6 +591,15 @@ export function GameIdentityPanel({
               onChange={() => changeMode("igdb_id")}
             />
             Exact IGDB ID mode
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="game-identity-mode"
+              checked={mode === "wikidata"}
+              onChange={() => changeMode("wikidata")}
+            />
+            Wikidata name mode
           </label>
           <label>
             <input
@@ -525,6 +674,28 @@ export function GameIdentityPanel({
               fullWidth
             />
           </div>
+        ) : mode === "wikidata" ? (
+          <div className={styles.formGrid}>
+            <TextField
+              label="Game name"
+              value={inputs.gameName}
+              onChange={(event) => reviseInput("gameName", event.target.value)}
+              error={Boolean(fieldErrors.gameName)}
+              helperText={fieldErrors.gameName || "Required · 1–120 Unicode characters"}
+              inputRef={nameInputRef}
+              required
+              fullWidth
+            />
+            <TextField
+              label="Language"
+              value={inputs.language}
+              onChange={(event) => reviseInput("language", event.target.value)}
+              error={Boolean(fieldErrors.language)}
+              helperText={fieldErrors.language || "Optional · defaults to en"}
+              inputRef={languageInputRef}
+              fullWidth
+            />
+          </div>
         ) : (
           <div className={styles.analystSetup}>
             <Typography component="p" className={styles.trustLabel} id="analyst-confirmed-trust-label">
@@ -575,7 +746,7 @@ export function GameIdentityPanel({
               disabled={loading}
               ref={searchButtonRef}
             >
-              Search IGDB
+              {mode === "wikidata" ? "Search Wikidata" : "Search IGDB"}
             </Button>
             {loading ? (
               <Button variant="outlined" className={buttonStyles.secondary} onClick={cancelLookup}>
@@ -589,10 +760,15 @@ export function GameIdentityPanel({
           <div className={styles.lifecycle} aria-describedby="identity-lifecycle-note">
             <Typography component="h3" variant="subtitle1">Bounded request lifecycle</Typography>
             <ol>
-              {LIFECYCLE_STAGES.map((stage) => <li key={stage}>{stage}</li>)}
+              {(mode === "wikidata"
+                ? WIKIDATA_LIFECYCLE_STAGES
+                : LIFECYCLE_STAGES
+              ).map((stage) => <li key={stage}>{stage}</li>)}
             </ol>
             <Typography component="p" id="identity-lifecycle-note" color="text.secondary">
-              These are the fixed backend stages, not live per-stage telemetry. Results publish only after cleanup succeeds.
+              {mode === "wikidata"
+                ? "These are fixed lifecycle labels, not live telemetry. Results publish only after all bounded stages finish."
+                : "These are fixed backend stages, not live per-stage telemetry. Results publish only after cleanup succeeds."}
             </Typography>
           </div>
         ) : null}
@@ -610,6 +786,13 @@ export function GameIdentityPanel({
             <ul>{errors.map((error) => <li key={error}>{error}</li>)}</ul>
           </div>
         ) : null}
+        {mode !== "wikidata" && !loading &&
+          (errors.length > 0 || (lastRequest !== null && candidates.length === 0)) ? (
+            <p>
+              Try Wikidata explicitly, confirm the title manually, revise the query,
+              or use an exact IGDB ID.
+            </p>
+          ) : null}
 
         {confirmedSetup ? (
           <div className={styles.confirmedSummary}>
@@ -619,7 +802,9 @@ export function GameIdentityPanel({
             <p className={styles.trustLabel}>
               {confirmedSetup.confirmationKind === "analyst_supplied"
                 ? "Analyst-confirmed — not externally verified"
-                : "IGDB candidate confirmed by analyst"}
+                : confirmedSetup.confirmationKind === "wikidata_candidate"
+                  ? "Wikidata candidate confirmed by analyst"
+                  : "IGDB candidate confirmed by analyst"}
             </p>
             <dl className={styles.setupDetails}>
               <div><dt>Game title</dt><dd>{confirmedSetup.title}</dd></div>
@@ -628,6 +813,9 @@ export function GameIdentityPanel({
             </dl>
             {confirmed ? <p>
               IGDB review context: {confirmed.entity_class} · {confirmed.entity_status} · ID {confirmed.source_game_id}
+            </p> : null}
+            {confirmedWikidata ? <p>
+              Wikidata review context: {WIKIDATA_ENTITY_CLASS_LABELS[confirmedWikidata.entity_class]} · {confirmedWikidata.wikidata_id}
             </p> : null}
             <div className={styles.actions}>
               <Button variant="outlined" className={buttonStyles.secondary} onClick={correctSetup}>
@@ -686,6 +874,116 @@ export function GameIdentityPanel({
                   </Card>
                 );
               })}
+            </div>
+          </div>
+        ) : null}
+
+        {wikidataCandidates.length > 0 ? (
+          <div className={styles.results}>
+            <Typography
+              component="h3"
+              variant="h6"
+              ref={resultsHeadingRef}
+              tabIndex={-1}
+            >
+              Wikidata identity candidates
+            </Typography>
+            <div className={styles.notice}>
+              <p><strong>Source:</strong> Wikidata</p>
+              <p><strong>License:</strong> CC0</p>
+              <p>Community-maintained structured data · Confirmation required</p>
+            </div>
+            <div className={styles.candidateGrid}>
+              {wikidataCandidates.map((candidate) => (
+                <Card
+                  component="article"
+                  className={`${cardStyles.card} ${styles.candidate}`}
+                  data-candidate-id={candidate.candidate_id}
+                  key={candidate.candidate_id}
+                >
+                  <CardContent className={cardStyles.content}>
+                    <Typography component="h4" variant="h6">
+                      {candidate.canonical_title}
+                    </Typography>
+                    <dl className={styles.details}>
+                      <div>
+                        <dt>Entity</dt>
+                        <dd>{WIKIDATA_ENTITY_CLASS_LABELS[candidate.entity_class]}</dd>
+                      </div>
+                      {candidate.alternative_titles.length > 0 ? <div>
+                        <dt>Aliases</dt>
+                        <dd>{joined(candidate.alternative_titles)}</dd>
+                      </div> : null}
+                      {candidate.description ? <div>
+                        <dt>Description</dt>
+                        <dd>{candidate.description}</dd>
+                      </div> : null}
+                      {candidate.developer_names.length > 0 ? <div>
+                        <dt>Developers</dt>
+                        <dd>{joined(candidate.developer_names)}</dd>
+                      </div> : null}
+                      {candidate.publisher_names.length > 0 ? <div>
+                        <dt>Publishers</dt>
+                        <dd>{joined(candidate.publisher_names)}</dd>
+                      </div> : null}
+                      {candidate.platforms.length > 0 ? <div>
+                        <dt>Platforms</dt>
+                        <dd>{joined(candidate.platforms)}</dd>
+                      </div> : null}
+                      {candidate.publication_dates.length > 0 ? <div>
+                        <dt>Publication dates</dt>
+                        <dd>{joined(candidate.publication_dates)}</dd>
+                      </div> : null}
+                      {candidate.official_website ? <div>
+                        <dt>Official website</dt>
+                        <dd>{candidate.official_website}</dd>
+                      </div> : null}
+                      {candidate.steam_app_ids.length > 0 ? <div>
+                        <dt>Steam App IDs</dt>
+                        <dd>{joined(candidate.steam_app_ids)}</dd>
+                      </div> : null}
+                      <div>
+                        <dt>Source</dt>
+                        <dd>Wikidata · {candidate.wikidata_id} · CC0</dd>
+                      </div>
+                    </dl>
+                    <div className={styles.reasonGrid}>
+                      <div>
+                        <Typography component="h5" variant="subtitle2">
+                          Match reasons
+                        </Typography>
+                        <ul>{candidate.match_reasons.map((reason) => (
+                          <li key={reason}>{reason}</li>
+                        ))}</ul>
+                      </div>
+                      <div>
+                        <Typography component="h5" variant="subtitle2">
+                          Ambiguity notes
+                        </Typography>
+                        <ul>{candidate.ambiguity_notes.map((note) => (
+                          <li key={note}>{note}</li>
+                        ))}</ul>
+                      </div>
+                    </div>
+                    <div className={styles.cardActions}>
+                      <a
+                        href={candidate.identity_provenance.entity_url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Wikidata information source: {candidate.wikidata_id}
+                      </a>
+                      <Button
+                        variant="contained"
+                        className={buttonStyles.primary}
+                        onClick={() => confirmWikidataIdentity(candidate)}
+                      >
+                        Confirm Wikidata identity: {candidate.canonical_title}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
             </div>
           </div>
         ) : null}

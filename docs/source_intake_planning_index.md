@@ -30,8 +30,17 @@
   and an optional title/objective handoff beside fresh approved-only Files. It is
   process-memory user-supplied scope, not source acquisition, accepted evidence,
   provider output, persistence, or an API/schema change. The file-only fallback
-  and Preview-before-Run gate remain. Any future Phase 6E-E2 alternative identity
-  or source-feasibility work remains unapproved and unimplemented.
+  and Preview-before-Run gate remain. Phase 6E-E2 later supplied a web-only
+  Conditional Go input; E3 implements only its separately explicit credential-free
+  Wikidata identity helper.
+- [Phase 6E-E2/E3 — Wikidata Identity Fallback Authority and Runtime Contract](wikidata_identity_fallback_feasibility_and_runtime_contract.md)
+  records E2 as web-only external decision input and E3 as the bounded runtime
+  follow-through: the sole thirteenth operation, at most three serial fixed Action
+  API calls, volatile CC0-attributed non-evidence candidates, mandatory analyst
+  confirmation, no automatic fallback, and title/objective-only E1 handoff.
+  It adds no credential, source acquisition, evidence, report/export field, or
+  persistence. No live Wikidata quality acceptance occurred; a future checkpoint
+  remains separately gated.
 - [Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval](igdb_identity_only_resolver_runtime_approval_planning.md)
   remains the historical identity-source approval authority. It first records B3
   as a web-only external decision input and formalized **Outcome 1 — Approve a
@@ -175,8 +184,9 @@
   behavior or approve source candidates as runtime data.
 - This file is a compact ChatGPT Project Sources entry point for
   source-intake and source-family feasibility planning.
-- Outside the completed A1 fixed Steam News source-acquisition method and C1's
-  separate identity-only twelfth operation, this index records no additional
+- Outside the completed A1 fixed Steam News source-acquisition method, C1's
+  separate identity-only twelfth operation, and E3's separately explicit Wikidata
+  identity-only thirteenth operation, this index records no additional
   collection, connector, crawler, candidate-URL following/validation, freshness,
   scoring, diagnostics, report/schema, backend/API, deployment, or tag behavior.
 - Detailed source-family docs remain authoritative for deep review,
@@ -235,17 +245,18 @@
   display-safe metadata, reference-only inputs, no copied raw inputs, no
   generated snapshots, and no load/rerun behavior.
 - React Manual Intake provides provider-independent analyst-confirmed game setup
-  with an optional research objective, volatile optional C1 identity search,
+  with an optional research objective, volatile optional C1 IGDB and E3 Wikidata
+  identity search,
   bounded ephemeral review/mapping, atomic batch entry, process-memory find,
   exactly one explicit browser-local draft that excludes setup/identity, A7
   competitor/feedback import, and the A1 volatile official Steam News Source
   Candidate panel. Approved-only handoff may copy title/objective with fresh Files
   or remain file-only; Custom still requires a fresh successful Preview.
-- The local FastAPI wrapper has exactly twelve operations: D1's read is the sole
-  tenth, A1 Steam News fetch is the sole eleventh, and C1 IGDB identity resolution
-  is the sole twelfth.
+- The local FastAPI wrapper has exactly thirteen operations: D1's read is the
+  sole tenth, A1 Steam News fetch is the sole eleventh, C1 IGDB identity resolution
+  is the sole twelfth, and E3 Wikidata identity resolution is the sole thirteenth.
 - No general live research, scraping, crawler, source acquisition beyond A1,
-  identity-provider path beyond fixed C1, candidate-URL following/validation,
+  identity-provider paths beyond fixed C1 and E3, candidate-URL following/validation,
   freshness tracking, scoring, deployment, or schema change exists.
 
 ## Source candidate / accepted evidence boundary

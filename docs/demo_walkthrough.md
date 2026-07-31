@@ -7,7 +7,7 @@ understand the current product. The goal is to demonstrate a bounded,
 evidence-backed game-market workflow, not to recount implementation phases.
 
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
-exactly twelve backend operations, and the four-mode React Examples, Custom
+exactly thirteen backend operations, and the four-mode React Examples, Custom
 Analysis, Manual Intake, and Project Records workspace. Project Records requires
 a backend-configured explicit root; list/show remain display-safe and sensitive
 D1 context is fetched only after an explicit run-scoped Open action. The browser
@@ -87,9 +87,13 @@ room for one short transition without turning the review into a control audit.
 When a backend is intentionally configured, the optional IGDB alternative may
 search a bounded synthetic or approved demo name, point out `Optional source:
 IGDB`, change a local hint to show zero extra lookup, confirm one candidate, then
-use Correct setup to demonstrate revision clearing. State that this is volatile
-identity assistance, not evidence or validated real-search quality. Never expose
-credentials or perform an unapproved live call merely for the demo.
+use Correct setup to demonstrate revision clearing. The Wikidata alternative may
+be demonstrated only with an injected fake: explicitly switch to Wikidata name
+mode, activate **Search Wikidata**, inspect CC0 attribution and plain-text website/
+Steam AppID values, follow only the QID source link if navigation is required, and
+confirm one candidate. State that both paths are volatile identity assistance, not
+evidence or validated real-search quality. Never expose credentials or perform an
+unapproved live call merely for the demo.
 
 1. **Analyst-confirmed setup — 0:45.** In Manual Intake, choose Analyst-
    confirmed, enter a synthetic game title and optional research objective, and
@@ -200,7 +204,7 @@ Start the local-only FastAPI delivery wrapper:
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-The twelve current backend operations are:
+The thirteen current backend operations are:
 
 ```text
 GET /api/health
@@ -210,6 +214,7 @@ POST /api/custom/preview
 POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
 POST /api/game-identities/resolve
+POST /api/game-identities/wikidata/resolve
 POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}
@@ -222,7 +227,11 @@ process before startup when demonstrating Project Records. Do not enter or show
 the root in the browser. Identity lookup is independently optional and requires
 both backend-only `GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET`; blank values
 disable only that route. Never place or reveal either value in React, recordings,
-logs, screenshots, reports, or exports.
+logs, screenshots, reports, or exports. The separate Wikidata route requires
+no credential, but it remains explicit-only and must use an injected fake during
+this slice's demo/acceptance; do not make a live entity request. Its candidates
+are volatile non-evidence, require confirmation, and send only title/objective
+through E1 handoff.
 
 In a second terminal, start the React four-mode workspace:
 
@@ -513,12 +522,16 @@ multi-user product, source-scoring system, market-sizing model, GTM generator,
 localization advisor, or representative research study. A1 remains the sole
 implemented external source-acquisition request: one fixed official Steam News
 provenance-assistance method with volatile non-evidence candidates. C1 is the sole
-second fixed external network path and is identity-only.
+second fixed external network path and E3 is the sole third fixed path; both are
+identity-only. E3 is credential-free but never an automatic fallback, and no live
+Wikidata quality acceptance occurred.
 
 B4 historically approved one future IGDB identity-only slice; Phase 6C-C1 is the
 separately approved implementation. The current demo may show the Manual Intake
 name/exact-ID UI, the twelfth operation, at most five attributed cards, local hint
-reranking, explicit confirmation, and correction. Do not imply that confirmation
+reranking, explicit confirmation, and correction. E3 may show its separately
+explicit thirteenth operation, fake-backed Wikidata cards, CC0 attribution, and
+confirmation. Do not imply that confirmation
 starts acquisition, creates evidence, or persists identity.
 
 Do not claim credentials or tokens exist in the repository, that automated tests
@@ -537,7 +550,7 @@ run history, decision edit/resave/history, cross-run identity/inheritance,
 comparison, replay, historical or multi-record analyst decision export, draft
 history/migration/export, full generated report retention, copied raw upload
 files, application-layer encryption, secure erase, or backend/API behavior beyond
-the twelve current operations. The context handoff remains display-safe; Custom
+the thirteen current operations. The context handoff remains display-safe; Custom
 retains fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
 
 Do not imply automatic analysis from saved metadata. Streamlit and React

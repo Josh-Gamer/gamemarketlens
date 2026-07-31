@@ -181,6 +181,7 @@ interface ManualIntakeCandidateCollections {
 }
 
 interface ManualIntakeWorkspaceProps {
+  active?: boolean;
   handoffAppliedRevision?: number;
   handoffDisabled?: boolean;
   handoffDisabledReason?: string;
@@ -232,6 +233,7 @@ function sameDraftTarget(
 }
 
 export function ManualIntakeWorkspace({
+  active = true,
   handoffAppliedRevision = 0,
   handoffDisabled = false,
   handoffDisabledReason,
@@ -2181,6 +2183,7 @@ export function ManualIntakeWorkspace({
       </CardContent>
     </Card>
     <GameIdentityPanel
+      active={active}
       onConfirmedSetupChange={setConfirmedGameSetup}
       resetRevision={identityResetRevision}
     />

@@ -17,8 +17,9 @@ manually supplied title/context, competitor CSV, and player-feedback TXT/CSV.
 It remains offline-default for analysis and performs no live research, scraping,
 crawling, freshness checks, or source scoring. A1 adds one explicit fixed public
 Steam News source-acquisition request. C1 adds a separate fixed Twitch/IGDB path
-for explicit identity-only lookup. Both return volatile non-evidence, and neither
-enters analysis automatically.
+for explicit identity-only lookup. E3 adds a separately explicit credential-free
+Wikidata identity helper with no automatic fallback. All return volatile non-
+evidence, and none enters analysis automatically.
 
 All completed analysis paths normalize accepted records into stable `cmp-*`
 and `fb-*` evidence, derive the competitor matrix, invoke the narrow
@@ -45,7 +46,7 @@ Saved metadata is not accepted evidence or analysis input.
 
 ### Local FastAPI delivery wrapper
 
-The wrapper exposes exactly twelve current backend operations:
+The wrapper exposes exactly thirteen current backend operations:
 
 ```text
 GET /api/health
@@ -55,6 +56,7 @@ POST /api/custom/preview
 POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
 POST /api/game-identities/resolve
+POST /api/game-identities/wikidata/resolve
 POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}
@@ -79,7 +81,7 @@ all-mismatch and invalid matching responses remain fail-closed. The operation
 discards raw bodies and unapproved upstream fields, returns process-memory-only
 Source Candidates, and sets `Cache-Control: no-store`.
 
-The identity operation is independently configured through backend-only
+The IGDB identity operation is independently configured through backend-only
 `GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET`. One provider-neutral service
 owns Model D: acquire one token, validate it immediately, perform one fixed IGDB
 `games` query through the sole `IgdbIdentityAdapter`, successfully revoke and
@@ -90,6 +92,16 @@ The adapter allowlist includes the corrected `release_dates.status.name` field.
 A one-active-lookup process guard and authentication-uncertainty latch fail
 closed. Responses are no-store; candidates, confirmations, tokens, and raw
 responses are never persisted.
+
+The separate E3 Wikidata operation is credential-free and never runs as an
+automatic fallback. It owns one independent guard and at most three serial fixed
+Action API calls under one deadline, projects only direct allowlisted classes and
+properties, returns at most five CC0-attributed candidates, and requires explicit
+confirmation. Website and Steam AppID fields are plain display text, not verified
+or actionable. Raw responses and candidates are volatile; QID/provider metadata
+never enters E1 handoff, evidence, analysis, reports, exports, or persistence.
+No live identity-quality acceptance occurred in E3. The frozen contract is
+[documented separately](wikidata_identity_fallback_feasibility_and_runtime_contract.md).
 
 Phase 6D-D1.4 makes the adapter the authoritative owner of the current public
 taxonomy projection and fixed taxonomy ambiguity notes. `Main Game`, generic
@@ -212,7 +224,7 @@ the explicit read returns one complete validated historical context with
 ### React workspace
 
 The four-mode React Examples, Custom Analysis, Manual Intake, and Project
-Records workspace consumes the same twelve operations. React generally does not
+Records workspace consumes the same thirteen operations. React generally does not
 read externally selected File contents. The sole exception is an explicit,
 bounded, Manual Intake-only local candidate import action used to create
 non-evidence Candidate rows. Custom Analysis continues not to read File contents;
@@ -222,18 +234,22 @@ the backend remains ingestion and analysis authority.
 Manual Intake owns the top-level volatile Game identity and research setup
 section. Its provider-independent analyst-confirmed mode validates a bounded game
 title and optional 500-code-unit research objective locally, requires explicit
-confirmation, and marks the setup as not externally verified. Strict name or
+confirmation, and marks the setup as not externally verified. IGDB name or
 exact-ID input retains the optional C1 lookup path; name-mode hints rerank the
-already returned candidate set locally and issue zero additional requests. At
-most five plain-text cards show optional IGDB attribution and source links, with
-mandatory analyst confirmation. Editing title, objective, identity input, hints,
-or mode invalidates confirmation; objective-only IGDB edits preserve candidates
-and make no request. Abort, stale-response, unmount, successful restore, confirmed
-handoff, and workspace reset paths clear or invalidate setup state.
+already returned candidate set locally and issue zero additional requests. The
+separate E3 Wikidata name mode shows only name, optional language, and the shared
+objective, and calls its distinct route only after **Search Wikidata**. Provider
+candidate lists never merge. At most five plain-text cards show provider-specific
+attribution with mandatory analyst confirmation; Wikidata website and Steam AppID
+values remain non-actionable text, while only the validated QID source URL is a
+link. Editing title, objective, identity input, hints, or mode invalidates
+confirmation; objective-only edits preserve current provider candidates and make
+no request. Abort, stale-response, unmount, successful restore, confirmed handoff,
+and workspace reset paths clear or invalidate setup state.
 
 Only a confirmed trimmed title and objective may cross the typed approved-only
 Manual Intake handoff into Custom title and business question; file-only handoff
-remains valid. The confirmation classification and all IGDB/provider metadata
+remains valid. The confirmation classification and all identity/provider metadata
 stay local. Setup never enters the browser draft or dirty calculation, Project
 Records, D1, accepted evidence, analysis, reports, exports, or decision brief.
 
@@ -312,7 +328,7 @@ no request, application persistence, report/schema field, or historical/D1
 export. Raw Markdown/JSON tabs and downloads remain unchanged. The structured
 Review does not reproduce the report's competitor matrix; the complete matrix
 and report limitation wording remain in raw Markdown. Streamlit and CLI result
-presentation are unchanged. The local FastAPI wrapper exposes exactly twelve
+presentation are unchanged. The local FastAPI wrapper exposes exactly thirteen
 operations; the D1 read is Project Records-only and current-response downloads
 still do not add full Markdown/JSON snapshot retention.
 
@@ -505,7 +521,7 @@ approval. Historical chronology is maintained in
 [the milestone history](history/milestone_history.md). Backend/API and React
 planning remain useful for deferred operation families, project records,
 retention, deployment, and production questions, but the current architecture
-ends at the twelve local backend operations and the shipped delivery surfaces.
+ends at the thirteen local backend operations and the shipped delivery surfaces.
 
 ## Current runtime flow
 
@@ -538,7 +554,7 @@ flowchart TD
         CLCUSTOM -->|"--save-project + explicit root"| CLREC
     end
 
-    subgraph HTTP["Local-only FastAPI delivery wrapper: twelve current backend operations"]
+    subgraph HTTP["Local-only FastAPI delivery wrapper: thirteen current backend operations"]
         HEALTH["GET /api/health"]
         CATALOG["GET /api/examples"]
         EXRUN["POST /api/examples/{example_id}/run"]
@@ -546,6 +562,7 @@ flowchart TD
         CURHTTP["POST /api/custom/run"]
         SCFETCH["POST /api/source-candidates/steam-news/fetch"]
         IDRESOLVE["POST /api/game-identities/resolve"]
+        WDRESOLVE["POST /api/game-identities/wikidata/resolve"]
         PCREATE["POST /api/projects"]
         PLIST["GET /api/projects"]
         PSHOW["GET /api/projects/{project_id}"]
@@ -562,6 +579,7 @@ flowchart TD
         RXMANUAL["Ephemeral Manual Intake batch/import/candidates/review states"]
         RXSETUP["Volatile analyst-confirmed title and research objective"]
         RXIDENTITY["Optional volatile IGDB candidates and explicit confirmation"]
+        RXWIKIDATA["Separately explicit volatile Wikidata candidates + CC0"]
         RXNEWS["Volatile Steam News Source Candidates"]
         RXMAP["Approved-only deterministic CSV Files"]
         RXFILES["Custom title/context + File references"]
@@ -580,7 +598,10 @@ flowchart TD
         REACT --> RXMANUAL
         RXMANUAL --> RXSETUP
         RXMANUAL --> RXIDENTITY
+        RXMANUAL --> RXWIKIDATA
         RXIDENTITY -->|"explicit bounded lookup"| IDRESOLVE
+        RXWIKIDATA -->|"separate explicit lookup; no fallback"| WDRESOLVE
+        RXWIKIDATA -->|"analyst confirms title only"| RXSETUP
         RXIDENTITY -->|"analyst confirms canonical title"| RXSETUP
         RXMANUAL --> RXNEWS
         RXNEWS -->|"explicit bounded fetch"| SCFETCH
@@ -624,6 +645,8 @@ flowchart TD
         IDENTITY["IdentityResolverService: Model D and process guard/latch"]
         IGDBADAPTER["Sole IgdbIdentityAdapter: fixed field allowlist and projection"]
         IGDBTRANSPORT["Fixed bounded Twitch/IGDB transport"]
+        WDSERVICE["Bounded Wikidata identity service + independent guard"]
+        WDTRANSPORT["Fixed credential-free Wikidata Action API transport"]
         EXROUTE["Shared example analysis route"]
         PREVIEW["Shared custom preview / ingestion route"]
         CURUN["Shared custom analysis route"]
@@ -641,6 +664,9 @@ flowchart TD
         IDRESOLVE --> IDENTITY
         IDENTITY --> IGDBADAPTER
         IGDBADAPTER --> IGDBTRANSPORT
+        WDRESOLVE --> WDSERVICE
+        WDSERVICE --> WDTRANSPORT
+        WDSERVICE -->|"bounded projection; confirmation required"| RXWIKIDATA
         IDENTITY -->|"revoke succeeds, then publish"| RXIDENTITY
         EXROUTE --> NORM
         CURUN --> NORM
@@ -676,7 +702,7 @@ flowchart TD
 The diagram exposes compatible metadata-only creation plus one explicit private
 decision-context capture/read path without exposing the root or adding saved-file
 restore/rerun, general history, full report snapshots, source acquisition beyond
-the fixed A1 operation, identity-provider paths beyond fixed C1, deployment, or
+the fixed A1 operation, identity-provider paths beyond fixed C1 and E3, deployment, or
 production API nodes. React's only external-File content read is
 the explicit bounded Manual Intake candidate import; Custom continues not to
 read File contents. Manual Intake also constructs fresh approved-only Files from
@@ -744,8 +770,8 @@ only for explicit preview/run requests and are never reused by D1 continuity.
 | `storage/`, `services/projects.py` | Explicit-root manifest/run records, optional immutable snapshot/decision sidecars, atomic publication, reads, and deletion |
 | `examples.py` | Checked-in example catalogue and shared-service routing |
 | `sources/steam_news.py` | Fixed public Steam News transport, bounds, validation, and safe candidate projection |
-| `identity/` | Strict identity models, provider-neutral Model D service, sole IGDB adapter, fixed transport, and process guard/latch |
-| `api/` | Twelve-operation local-only FastAPI wrapper with strict source, identity, and project mappings |
+| `identity/` | Strict IGDB and Wikidata identity models; provider-neutral IGDB Model D service/adapter/transport; separate bounded Wikidata service/transport and guard |
+| `api/` | Thirteen-operation local-only FastAPI wrapper with strict source, identity, and project mappings |
 | `frontend/` | Four-mode React workspace, volatile identity confirmation, authoritative live triage bridge, read-only historical view, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
 | `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
@@ -887,7 +913,7 @@ All automated verification remains offline. Coverage is organized by contract:
 - Streamlit Examples, Custom preview/run, results, downloads, and metadata-only
   records;
 - CLI Examples, Custom, preview, output, and explicit-root record commands;
-- FastAPI app creation, exactly twelve current operations, safe envelopes, shared-
+- FastAPI app creation, exactly thirteen current operations, safe envelopes, shared-
   service reuse, multipart limits, metadata/continuity create idempotency and
   conflict, explicit no-store read, no-orphan behavior, privacy leakage controls,
   and export validation, plus fixed Steam News and identity request construction,
@@ -914,7 +940,7 @@ Phase 6B-B0 selects a broader game-name-first, guided-autonomy direction. C1 now
 implements only the bounded identity candidate and confirmation step shown at the
 start of this section. Every plan, orchestration, source-adapter, proposal, and
 evidence-acceptance node that follows remains conceptual and exposes no current
-endpoint beyond the exactly twelve-operation FastAPI surface.
+endpoint beyond the exactly thirteen-operation FastAPI surface.
 
 [Phase 6D-D0](igdb_real_data_product_checkpoint_protocol_planning.md) remains the
 historical protocol authority that froze evaluation cases, call budgets,
@@ -996,8 +1022,9 @@ Current and conceptual ownership remain thin at delivery edges:
 Phase 6B-B4 historically formalized **Outcome 1 — Approve a Bounded Future
 Implementation Slice** at moderate-high confidence. Phase 6C-C1 is the later,
 separately approved implementation of exactly that identity-only step:
-`POST /api/game-identities/resolve` is current and the surface is exactly twelve
-operations.
+`POST /api/game-identities/resolve` made the surface exactly twelve operations
+at that milestone. E3 later adds only the separately explicit Wikidata helper as
+the current thirteenth operation.
 
 C1 follows B4 Route B. Manual Intake issues one explicit action through the
 strict envelope to shared Python `IdentityResolverService`, one explicit
@@ -1025,14 +1052,15 @@ covered by current OpenAI competitor-summary authority.
 After B0 formalization and C1 implementation, the following remain outside the
 current architecture: live scraping, source acquisition or arbitrary URL fetching
 beyond A1's single fixed public Steam News method, identity-provider calls beyond
-C1's fixed Twitch authentication and IGDB `games` path, crawlers, candidate-URL
+C1's fixed Twitch authentication and IGDB `games` path plus E3's three fixed
+Wikidata Action API requests, crawlers, candidate-URL
 following/validation, freshness, source scoring, candidate registries, runtime
 review queues, packet import, arbitrary React project editing, saved-file
 recovery, automatic saved-record rerun, CLI load/rerun, durable general run
 history, full generated report snapshots, copied raw inputs, decision edit/resave/
 history, cross-run matching or inheritance, comparison, replay, historical or
 multi-record analyst decision export, backend/API operations beyond the current
-twelve, generated clients, auth, Docker, deployment, background jobs, multi-user
+thirteen, generated clients, auth, Docker, deployment, background jobs, multi-user
 features, provider/analyzer expansion, accepted-evidence expansion, report/JSON
 changes, and schema changes.
 
