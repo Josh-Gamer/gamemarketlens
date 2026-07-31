@@ -6,7 +6,7 @@ import { CustomAnalysisWorkspace } from "./CustomAnalysisWorkspace";
 import "./styles.css";
 import type {
   ApiEnvelope, CustomPreviewData, CustomRunData, ExamplesData, HealthData,
-  JsonObject, ProjectListData, ProjectShowData
+  JsonObject, ManualIntakeFileHandoff, ProjectListData, ProjectShowData
 } from "./types";
 
 vi.mock("./GameIdentityPanel", () => ({
@@ -360,7 +360,72 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(document.body.textContent).not.toContain("BROWSER_RAW_SENTINEL");
   });
 
+  it("applies only setup title and business question from a Manual Intake handoff", async () => {
+    const fetchMock = installFetch();
+    const onManualIntakeHandoffApplied = vi.fn();
+    const onStateDescriptorChange = vi.fn();
+    const competitorFile = new File(["synthetic competitor"], "competitors.csv");
+    const feedbackFile = new File(["synthetic feedback"], "player_feedback.csv");
+    const handoff: ManualIntakeFileHandoff = {
+      handoffId: 51,
+      competitorFile,
+      feedbackFile,
+      competitorCount: 3,
+      feedbackCount: 4,
+      title: "Synthetic Setup",
+      businessQuestion: "Compare supplied cohort signals."
+    };
+    expect(Object.keys(handoff).sort()).toEqual([
+      "businessQuestion", "competitorCount", "competitorFile", "feedbackCount",
+      "feedbackFile", "handoffId", "title"
+    ]);
+    const view = render(<CustomAnalysisWorkspace
+      savedContextHandoff={null}
+      manualIntakeHandoff={null}
+      onHandoffApplied={vi.fn()}
+      onManualIntakeHandoffApplied={onManualIntakeHandoffApplied}
+      onStateDescriptorChange={onStateDescriptorChange}
+    />);
+    fillAllFields();
+    view.rerender(<CustomAnalysisWorkspace
+      savedContextHandoff={null}
+      manualIntakeHandoff={handoff}
+      onHandoffApplied={vi.fn()}
+      onManualIntakeHandoffApplied={onManualIntakeHandoffApplied}
+      onStateDescriptorChange={onStateDescriptorChange}
+    />);
+
+    await waitFor(() => expect(onManualIntakeHandoffApplied).toHaveBeenCalledWith(51));
+    expect(screen.getByLabelText("Title")).toHaveValue("Synthetic Setup");
+    expect(screen.getByLabelText("Business question"))
+      .toHaveValue("Compare supplied cohort signals.");
+    for (const label of ["Target market", "Platforms", "Genre", "Audience"]) {
+      expect(screen.getByLabelText(label)).toHaveValue("");
+    }
+    expect(screen.getByText("Preview: idle. Run: idle.")).toBeInTheDocument();
+    expect(textButton("Run analysis")).toBeDisabled();
+    expect(screen.getByText(/3 competitor and 4 feedback mappings/)).toBeInTheDocument();
+    expect(screen.getByText(/copied title and research objective are user-supplied scope/i))
+      .toHaveTextContent("not evidence or external verification");
+
+    fireEvent.click(textButton("Review inputs"));
+    await screen.findByText("Current preview");
+    const previewCall = fetchMock.mock.calls.find(([path]) => String(path) === "/api/custom/preview");
+    const form = previewCall?.[1]?.body as FormData;
+    expect([...form.keys()]).toEqual([
+      "title", "competitors", "feedback", "business_question"
+    ]);
+    expect(form.get("competitors")).toBe(competitorFile);
+    expect(form.get("feedback")).toBe(feedbackFile);
+    fireEvent.change(screen.getByLabelText("Business question"), {
+      target: { value: "Changed objective" }
+    });
+    expect(screen.getByText("Inputs changed — review again")).toBeInTheDocument();
+    expect(textButton("Run analysis")).toBeDisabled();
+  });
+
   it("keeps custom form controls shrinkable within the bounded grid track", async () => {
+
     installFetch();
     render(<App />);
     await openCustom();
@@ -1427,7 +1492,10 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     const requestCountBeforeHandoff = fetchMock.mock.calls.length;
     fireEvent.click(textButton("Use approved mappings in Custom Analysis"));
     expect(screen.getByRole("alertdialog")).toHaveTextContent(
-      "Clear current title/context, selected files, preview state, completed results, downloads, and metadata save state."
+      "Clear the current title and context, selected files, preview state, completed result, downloads, and metadata save state."
+    );
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(
+      "No confirmed game setup will be copied; the title must be entered manually."
     );
     fireEvent.click(textButton("Confirm replacement"));
     expect(await screen.findByRole("heading", { name: /Manual Intake files/ })).toBeInTheDocument();

@@ -8,8 +8,12 @@ import Typography from "@mui/material/Typography";
 import { isAbortError, resolveGameIdentity } from "./api";
 import {
   IDENTITY_INFORMATION_URL,
+  RESEARCH_OBJECTIVE_MAX_CODE_UNITS,
   rankGameIdentityCandidates,
+  validateAnalystGameSetup,
   validateGameIdentityInput,
+  validateResearchObjective,
+  type ConfirmedGameSetup,
   type GameIdentityCandidate,
   type GameIdentityResolveRequest
 } from "./gameIdentity";
@@ -18,9 +22,13 @@ import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
 
 const LIFECYCLE_STAGES = ["Connecting", "Validating", "Searching", "Cleaning up"] as const;
+const IGNORE_CONFIRMED_SETUP_CHANGE = () => undefined;
+
+type GameIdentityMode = "name" | "igdb_id" | "analyst_confirmed";
 
 interface GameIdentityPanelProps {
   resetRevision: number;
+  onConfirmedSetupChange?: (setup: ConfirmedGameSetup | null) => void;
 }
 
 interface IdentityInputs {
@@ -62,14 +70,20 @@ function releaseLabel(candidate: GameIdentityCandidate): string[] {
   ].filter((value): value is string => Boolean(value)).join(" · ")).filter(Boolean);
 }
 
-export function GameIdentityPanel({ resetRevision }: GameIdentityPanelProps) {
-  const [mode, setMode] = useState<"name" | "igdb_id">("name");
+export function GameIdentityPanel({
+  resetRevision,
+  onConfirmedSetupChange = IGNORE_CONFIRMED_SETUP_CHANGE
+}: GameIdentityPanelProps) {
+  const [mode, setMode] = useState<GameIdentityMode>("name");
   const [inputs, setInputs] = useState<IdentityInputs>(EMPTY_INPUTS);
+  const [analystTitle, setAnalystTitle] = useState("");
+  const [researchObjective, setResearchObjective] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [baseCandidates, setBaseCandidates] = useState<GameIdentityCandidate[]>([]);
   const [candidates, setCandidates] = useState<GameIdentityCandidate[]>([]);
   const [lastRequest, setLastRequest] = useState<GameIdentityResolveRequest | null>(null);
   const [confirmed, setConfirmed] = useState<GameIdentityCandidate | null>(null);
+  const [confirmedSetup, setConfirmedSetup] = useState<ConfirmedGameSetup | null>(null);
   const [identityRevision, setIdentityRevision] = useState(0);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
@@ -79,9 +93,14 @@ export function GameIdentityPanel({ resetRevision }: GameIdentityPanelProps) {
   const requestRevisionRef = useRef(0);
   const selectionRevisionRef = useRef(0);
   const previousResetRevisionRef = useRef(resetRevision);
+  const setupChangeRef = useRef(onConfirmedSetupChange);
+  setupChangeRef.current = onConfirmedSetupChange;
   const focusResultsRef = useRef(false);
   const focusSearchRef = useRef(false);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const exactIdInputRef = useRef<HTMLInputElement | null>(null);
+  const analystTitleInputRef = useRef<HTMLInputElement | null>(null);
+  const researchObjectiveInputRef = useRef<HTMLInputElement | null>(null);
   const platformInputRef = useRef<HTMLInputElement | null>(null);
   const regionInputRef = useRef<HTMLInputElement | null>(null);
   const languageInputRef = useRef<HTMLInputElement | null>(null);
@@ -90,11 +109,21 @@ export function GameIdentityPanel({ resetRevision }: GameIdentityPanelProps) {
   const resultsHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const confirmedHeadingRef = useRef<HTMLHeadingElement | null>(null);
 
+  const publishConfirmedSetup = (setup: ConfirmedGameSetup | null) => {
+    setConfirmedSetup(setup);
+    setupChangeRef.current(setup);
+  };
+
+  const clearConfirmedSetup = () => {
+    setConfirmed(null);
+    publishConfirmedSetup(null);
+  };
+
   const clearVolatileResult = () => {
     setBaseCandidates([]);
     setCandidates([]);
     setLastRequest(null);
-    setConfirmed(null);
+    clearConfirmedSetup();
     setWarnings([]);
     setErrors([]);
   };
@@ -109,6 +138,7 @@ export function GameIdentityPanel({ resetRevision }: GameIdentityPanelProps) {
   useEffect(() => () => {
     requestRevisionRef.current += 1;
     abortRef.current?.abort();
+    setupChangeRef.current(null);
   }, []);
 
   useEffect(() => {
@@ -118,15 +148,17 @@ export function GameIdentityPanel({ resetRevision }: GameIdentityPanelProps) {
     selectionRevisionRef.current = 0;
     setMode("name");
     setInputs(EMPTY_INPUTS);
+    setAnalystTitle("");
+    setResearchObjective("");
     setFieldErrors({});
     setIdentityRevision(0);
     clearVolatileResult();
-    setStatus("Game identity state was cleared with the Manual Intake workspace.");
+    setStatus("Game identity and research setup state was cleared with the Manual Intake workspace.");
   }, [resetRevision]);
 
   useEffect(() => {
-    if (confirmed) confirmedHeadingRef.current?.focus();
-  }, [confirmed]);
+    if (confirmedSetup) confirmedHeadingRef.current?.focus();
+  }, [confirmedSetup]);
 
   useEffect(() => {
     if (focusResultsRef.current && candidates.length > 0) {
@@ -146,7 +178,7 @@ export function GameIdentityPanel({ resetRevision }: GameIdentityPanelProps) {
     const nextInputs = { ...inputs, [field]: value };
     setInputs(nextInputs);
     cancelActiveRequest();
-    setConfirmed(null);
+    clearConfirmedSetup();
     setWarnings([]);
     setErrors([]);
     if (field === "gameName" || field === "igdbId") {
@@ -163,6 +195,7 @@ export function GameIdentityPanel({ resetRevision }: GameIdentityPanelProps) {
       return;
     }
 
+    if (mode === "analyst_confirmed") return;
     selectionRevisionRef.current += 1;
     const validation = validateGameIdentityInput(mode, nextInputs);
     setFieldErrors(validation.errors);
@@ -185,15 +218,45 @@ export function GameIdentityPanel({ resetRevision }: GameIdentityPanelProps) {
       : "Hint changed. Run one explicit lookup to publish candidates for local reranking.");
   };
 
-  const changeMode = (nextMode: "name" | "igdb_id") => {
+  const reviseAnalystTitle = (value: string) => {
+    setAnalystTitle(value);
+    clearConfirmedSetup();
+    setFieldErrors((current) => {
+      if (!current.analystTitle) return current;
+      const next = { ...current };
+      delete next.analystTitle;
+      return next;
+    });
+    setStatus("Analyst-supplied title changed. Explicit setup confirmation is required.");
+  };
+
+  const reviseResearchObjective = (value: string) => {
+    setResearchObjective(value);
+    clearConfirmedSetup();
+    const validation = validateResearchObjective(value);
+    setFieldErrors((current) => {
+      const next = { ...current };
+      if (validation.error) next.researchObjective = validation.error;
+      else delete next.researchObjective;
+      return next;
+    });
+    setStatus(
+      "Research objective changed. Existing candidates remain available, but explicit setup reconfirmation is required."
+    );
+  };
+
+  const changeMode = (nextMode: GameIdentityMode) => {
     cancelActiveRequest();
     setMode(nextMode);
     setFieldErrors({});
     clearVolatileResult();
-    setStatus("Identity mode changed. No lookup has been run for this revision.");
+    setStatus(nextMode === "analyst_confirmed"
+      ? "Analyst-confirmed mode selected. Enter a title and confirm it explicitly."
+      : "Identity mode changed. No lookup has been run for this revision.");
   };
 
   const runLookup = async () => {
+    if (mode === "analyst_confirmed") return;
     const validation = validateGameIdentityInput(mode, inputs);
     setFieldErrors(validation.errors);
     if (!validation.request) {
@@ -269,22 +332,82 @@ export function GameIdentityPanel({ resetRevision }: GameIdentityPanelProps) {
   };
 
   const confirmIdentity = (candidate: GameIdentityCandidate) => {
+    const objective = validateResearchObjective(researchObjective);
+    const objectiveError = objective.error;
+    if (objectiveError) {
+      setFieldErrors((current) => ({ ...current, researchObjective: objectiveError }));
+      setStatus("Fix the research objective before confirming this IGDB candidate.");
+      researchObjectiveInputRef.current?.focus();
+      return;
+    }
     const revision = identityRevision + 1;
+    const setup: ConfirmedGameSetup = {
+      title: candidate.canonical_title,
+      businessQuestion: objective.businessQuestion,
+      confirmationKind: "igdb_candidate",
+      revision
+    };
     setIdentityRevision(revision);
     setConfirmed(candidate);
+    publishConfirmedSetup(setup);
     setStatus(
-      `${candidate.canonical_title} is confirmed only in this volatile Manual Intake view at identity revision ${revision}.`
+      `${candidate.canonical_title} is confirmed by the analyst for this volatile setup at revision ${revision}.`
     );
   };
 
-  const clearIdentity = () => {
+  const confirmAnalystSetup = () => {
+    const validation = validateAnalystGameSetup(analystTitle, researchObjective);
+    setFieldErrors(validation.errors);
+    if (!validation.title || Object.keys(validation.errors).length > 0) {
+      setStatus("Fix the analyst-confirmed setup fields before confirming.");
+      if (validation.errors.analystTitle) analystTitleInputRef.current?.focus();
+      else researchObjectiveInputRef.current?.focus();
+      return;
+    }
+    const revision = identityRevision + 1;
+    const setup: ConfirmedGameSetup = {
+      title: validation.title,
+      businessQuestion: validation.businessQuestion,
+      confirmationKind: "analyst_supplied",
+      revision
+    };
+    setIdentityRevision(revision);
+    setAnalystTitle(validation.title);
+    setResearchObjective(validation.businessQuestion);
+    setConfirmed(null);
+    publishConfirmedSetup(setup);
+    setStatus(
+      `${validation.title} is analyst-confirmed without external verification at setup revision ${revision}.`
+    );
+  };
+
+  const correctSetup = () => {
     const revision = identityRevision + 1;
     setIdentityRevision(revision);
-    setConfirmed(null);
+    clearConfirmedSetup();
     setStatus(
-      `Confirmed identity was corrected and cleared at identity revision ${revision}. Candidate results remain available for review.`
+      `Confirmed setup was reopened for correction at revision ${revision}. Editable values and any current candidates remain available.`
     );
-    nameInputRef.current?.focus();
+    queueMicrotask(() => {
+      if (mode === "analyst_confirmed") analystTitleInputRef.current?.focus();
+      else if (mode === "igdb_id") exactIdInputRef.current?.focus();
+      else nameInputRef.current?.focus();
+    });
+  };
+
+  const clearSetup = () => {
+    const revision = identityRevision + 1;
+    setIdentityRevision(revision);
+    setAnalystTitle("");
+    setResearchObjective("");
+    setFieldErrors({});
+    clearConfirmedSetup();
+    setStatus(`Confirmed setup and research objective were cleared at revision ${revision}.`);
+    queueMicrotask(() => {
+      if (mode === "analyst_confirmed") analystTitleInputRef.current?.focus();
+      else if (mode === "igdb_id") exactIdInputRef.current?.focus();
+      else nameInputRef.current?.focus();
+    });
   };
 
   return (
@@ -298,19 +421,19 @@ export function GameIdentityPanel({ resetRevision }: GameIdentityPanelProps) {
         <div className={styles.headingRow}>
           <div>
             <Typography component="h2" variant="h5" id="game-identity-heading">
-              Game identity
+              Game identity and research setup
             </Typography>
             <Typography component="p" color="text.secondary">
-              Resolve up to five provider-neutral identity candidates from IGDB. Results stay in process memory and never become evidence or analysis input.
+              Confirm a provider-independent title directly or use the optional IGDB helper. The confirmed setup stays in process memory and remains user-supplied scope, not evidence or analysis input.
             </Typography>
           </div>
           <a href={IDENTITY_INFORMATION_URL} target="_blank" rel="noreferrer" className={styles.sourceLink}>
-            Source: IGDB
+            Optional source: IGDB
           </a>
         </div>
 
         <fieldset className={styles.modeGroup}>
-          <legend>Lookup mode</legend>
+          <legend>Setup mode</legend>
           <label>
             <input
               type="radio"
@@ -328,6 +451,15 @@ export function GameIdentityPanel({ resetRevision }: GameIdentityPanelProps) {
               onChange={() => changeMode("igdb_id")}
             />
             Exact IGDB ID mode
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="game-identity-mode"
+              checked={mode === "analyst_confirmed"}
+              onChange={() => changeMode("analyst_confirmed")}
+            />
+            Analyst-confirmed mode
           </label>
         </fieldset>
 
@@ -380,7 +512,7 @@ export function GameIdentityPanel({ resetRevision }: GameIdentityPanelProps) {
               fullWidth
             />
           </div>
-        ) : (
+        ) : mode === "igdb_id" ? (
           <div className={styles.idField}>
             <TextField
               label="Exact IGDB ID"
@@ -388,28 +520,69 @@ export function GameIdentityPanel({ resetRevision }: GameIdentityPanelProps) {
               onChange={(event) => reviseInput("igdbId", event.target.value)}
               error={Boolean(fieldErrors.igdbId)}
               helperText={fieldErrors.igdbId || "Required positive integer · no name fallback"}
-              inputRef={nameInputRef}
+              inputRef={exactIdInputRef}
               required
               fullWidth
             />
           </div>
+        ) : (
+          <div className={styles.analystSetup}>
+            <Typography component="p" className={styles.trustLabel} id="analyst-confirmed-trust-label">
+              Analyst-confirmed — not externally verified
+            </Typography>
+            <TextField
+              aria-describedby="analyst-confirmed-trust-label"
+              error={Boolean(fieldErrors.analystTitle)}
+              fullWidth
+              helperText={fieldErrors.analystTitle || "Required · 1–120 safe Unicode characters"}
+              inputRef={analystTitleInputRef}
+              label="Game title"
+              onChange={(event) => reviseAnalystTitle(event.target.value)}
+              required
+              value={analystTitle}
+            />
+          </div>
         )}
 
+        <div className={styles.objectiveField}>
+          <TextField
+            error={Boolean(fieldErrors.researchObjective)}
+            fullWidth
+            helperText={fieldErrors.researchObjective || `${researchObjective.length}/${RESEARCH_OBJECTIVE_MAX_CODE_UNITS} · Optional · copied to Custom Analysis as the business question`}
+            inputRef={researchObjectiveInputRef}
+            label="Research objective"
+            multiline
+            minRows={2}
+            onChange={(event) => reviseResearchObjective(event.target.value)}
+            value={researchObjective}
+          />
+        </div>
+
         <div className={styles.actions}>
-          <Button
-            variant="contained"
-            className={buttonStyles.primary}
-            onClick={() => void runLookup()}
-            disabled={loading}
-            ref={searchButtonRef}
-          >
-            Search IGDB
-          </Button>
-          {loading ? (
-            <Button variant="outlined" className={buttonStyles.secondary} onClick={cancelLookup}>
-              Cancel
+          {mode === "analyst_confirmed" ? (
+            <Button
+              variant="contained"
+              className={buttonStyles.primary}
+              onClick={confirmAnalystSetup}
+            >
+              Confirm analyst-supplied setup
             </Button>
-          ) : null}
+          ) : <>
+            <Button
+              variant="contained"
+              className={buttonStyles.primary}
+              onClick={() => void runLookup()}
+              disabled={loading}
+              ref={searchButtonRef}
+            >
+              Search IGDB
+            </Button>
+            {loading ? (
+              <Button variant="outlined" className={buttonStyles.secondary} onClick={cancelLookup}>
+                Cancel
+              </Button>
+            ) : null}
+          </>}
         </div>
 
         {loading ? (
@@ -438,16 +611,32 @@ export function GameIdentityPanel({ resetRevision }: GameIdentityPanelProps) {
           </div>
         ) : null}
 
-        {confirmed ? (
+        {confirmedSetup ? (
           <div className={styles.confirmedSummary}>
             <Typography component="h3" variant="h6" ref={confirmedHeadingRef} tabIndex={-1}>
-              Confirmed identity
+              Confirmed game setup
             </Typography>
-            <p><strong>{confirmed.canonical_title}</strong> · {confirmed.entity_class} · {confirmed.entity_status} · revision {identityRevision}</p>
-            <p>Source: IGDB · IGDB ID {confirmed.source_game_id}</p>
-            <Button variant="outlined" className={buttonStyles.secondary} onClick={clearIdentity}>
-              Correct / clear identity
-            </Button>
+            <p className={styles.trustLabel}>
+              {confirmedSetup.confirmationKind === "analyst_supplied"
+                ? "Analyst-confirmed — not externally verified"
+                : "IGDB candidate confirmed by analyst"}
+            </p>
+            <dl className={styles.setupDetails}>
+              <div><dt>Game title</dt><dd>{confirmedSetup.title}</dd></div>
+              <div><dt>Research objective</dt><dd>{confirmedSetup.businessQuestion || "None supplied"}</dd></div>
+              <div><dt>Setup revision</dt><dd>{confirmedSetup.revision}</dd></div>
+            </dl>
+            {confirmed ? <p>
+              IGDB review context: {confirmed.entity_class} · {confirmed.entity_status} · ID {confirmed.source_game_id}
+            </p> : null}
+            <div className={styles.actions}>
+              <Button variant="outlined" className={buttonStyles.secondary} onClick={correctSetup}>
+                Correct setup
+              </Button>
+              <Button variant="outlined" className={buttonStyles.secondary} onClick={clearSetup}>
+                Clear setup
+              </Button>
+            </div>
           </div>
         ) : null}
 

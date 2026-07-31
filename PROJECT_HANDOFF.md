@@ -40,7 +40,45 @@ Compatibility Hardening) has sole parent
 `49ece315022633741b443de5c1a1060e2d1cf7ba`, and exact ten-file /
 509-insertion / 37-deletion scope. It was fast-forward merged to `main` and first-
 pushed as `2740d1e..358cf9f`; native Git, direct-remote, and GitHub connector
-read-back aligned.
+read-back aligned at that delivery.
+
+### Phase 6E-E1 — Provider-Independent Analyst-Confirmed Game Setup and Manual Intake Handoff MVP
+
+Manual Intake now owns a provider-independent credential-free setup path inside
+`Game identity and research setup`. The analyst-confirmed mode validates the
+existing bounded safe game-title contract plus an optional 500-JavaScript-code-
+unit research objective, requires an explicit confirmation, and visibly states
+`Analyst-confirmed — not externally verified`. Name and exact-ID modes remain the
+optional C1 IGDB helper. Confirming an IGDB candidate freezes only its canonical
+title and current objective; objective edits issue no request and require explicit
+reconfirmation.
+
+Confirmed setup is volatile React state. Relevant edits, mode changes, successful
+Restore, Reset, confirmed handoff, reset revision, and unmount clear or invalidate
+it. Save, Replace, and Clear retain their existing browser-draft behavior and do
+not serialize, restore, dirty, or otherwise mutate setup. Ordinary candidate,
+review, filter, find, sort, density, and source-candidate activity does not change
+it.
+
+The approved-only Manual Intake handoff continues to use
+`buildManualIntakeFiles()` for fresh `competitors.csv` and
+`player_feedback.csv`. Its exact additional allowlist is title and business
+question. A confirmed setup copies only those two values into Custom title and
+`business_question`; confirmation classification and provider metadata stay
+local. Without confirmed setup the same file-only handoff leaves both values
+empty. Either path replaces prior Custom work under the existing confirmed
+alertdialog flow, clears prior files/preview/result/download/save state, leaves
+Preview idle and Run disabled, and requires an explicit fresh Review Inputs action
+before Run.
+
+Title and objective remain user-supplied scope, not external verification or
+accepted evidence. E1 creates no backend/API operation, provider/source request,
+storage key, Project Records behavior, schema, accepted-evidence path, analyzer,
+report/export, or decision-brief change. The API remains exactly twelve
+method/path operations and public schema remains `3c.3`. C1 remains experimental
+or optional rather than primary; all D1/D1.9 closures remain unchanged. A possible
+Phase 6E-E2 alternative identity/source feasibility review remains unapproved and
+unimplemented.
 
 ### Phase 6D-D1.4 — Bounded Taxonomy Projection and Local Rerank Parity Hardening
 
@@ -978,13 +1016,15 @@ tag object `a31416ecc23af36a00400ca8157bc08d4630fc52`, peeled commit
 `e9479b22df34756aa5e90702290fbe61b3efd5bb`. No PR, tag, Release, credential
 creation, or live IGDB/Twitch call occurred.
 
-The local FastAPI surface is now exactly twelve method/path operations.
-`POST /api/game-identities/resolve` is the sole twelfth operation. Manual Intake
-owns a top-level volatile Game identity section with strict name and exact-IGDB-ID
-modes, optional local hint reranking that performs zero additional requests, at
-most five plain-text `Source: IGDB` candidates, mandatory explicit confirmation,
-and local correction/revision behavior. Abort, stale, unmount, restore, handoff,
-and reset paths clear or invalidate identity state.
+The local FastAPI surface remains exactly twelve method/path operations.
+`POST /api/game-identities/resolve` remains the sole twelfth operation. Within the
+Manual Intake Game identity and research setup section, C1 owns the optional strict
+name and exact-IGDB-ID modes, local hint reranking that performs zero additional
+requests, at most five plain-text `Optional source: IGDB` candidates, mandatory
+explicit analyst confirmation, and local correction/revision behavior. E1 adds a
+separate provider-independent analyst-confirmed mode without changing this route.
+Abort, stale, unmount, successful restore, confirmed handoff, and reset paths clear
+or invalidate the volatile setup/identity state.
 
 Route B is implemented through provider-neutral `IdentityResolverService`, one
 explicit `IgdbIdentityAdapter`, and dedicated fixed bounded Twitch/IGDB transport.
@@ -996,10 +1036,14 @@ The corrected sole frozen release-status field is
 
 `GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET` are backend-only optional
 settings. Missing values disable only the identity operation. Credentials, token
-material, raw responses, candidates, confirmation, and revision are never
-persisted. Identity is excluded from the C1 browser draft, handoff, Custom
-requests, Project Records, D1, normalized evidence, analysis, report/export,
-public schema `3c.3`, decision brief, and every retention path.
+material, raw responses, candidates, provider metadata, confirmation
+classification, and revision are never persisted. The browser draft excludes all
+setup/identity state. After explicit analyst confirmation, only canonical title
+and current objective may participate in E1's local setup and title/business-
+question handoff; no candidate/provider identity object crosses that boundary.
+Provider metadata remains excluded from Custom requests, Project Records, D1,
+normalized evidence, analysis, report/export, public schema `3c.3`, decision
+brief, and every retention path.
 
 C1 adds no source acquisition, automatic Steam fallback, provider registry,
 multi-provider aggregation, catalogue, index, cache, background job, auth,
@@ -1007,8 +1051,8 @@ deployment, or multi-user behavior. A1 remains the sole external source-
 acquisition path; C1 is the sole second fixed external network path and is
 identity-only. Automated verification is synthetic/fake-transport only and
 cannot establish real IGDB search quality, field completeness, latency, or
-revoke reliability. `docs/sample_report.md` remains unchanged because identity
-never enters report/export.
+revoke reliability. `docs/sample_report.md` remains unchanged because setup is
+user-supplied context and provider identity metadata never enters report/export.
 
 ### Phase 6C-C1.1 — Twitch App-Token Validation Nullable-Scopes Compatibility Hardening
 

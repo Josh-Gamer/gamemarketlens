@@ -66,41 +66,47 @@ strength remained inconsistent, so the demo presents A1 only as an auxiliary
 provenance beat; the implementation is retained as-is and expansion is held
 pending human validation.
 
-Phase 6C-C1 implements one explicit Manual Intake name or exact-ID lookup, at
-most five attributed IGDB candidates, and mandatory local confirmation. The later
-[Phase 6D-D1 checkpoint](igdb_real_data_product_checkpoint_result.md) ended in
-**Valid Fail — quality thresholds failed**. C1 remains a conditional, optional
-technical demonstration when already configured, not a validated primary happy
-path. It prepares no research plan, acquires no source evidence, and extracts no
-proposal. Do not use live IGDB merely for a demo. The credential-free Manual
-Intake-to-evidence seven-beat core remains the reliable demo path and the durable
-fallback/override.
+Phase 6E-E1 makes the credential-free Manual Intake path start with a provider-
+independent analyst-confirmed game title and optional research objective. The UI
+requires explicit confirmation and states `Analyst-confirmed — not externally
+verified`. Approved mappings hand off as fresh Files; confirmed setup optionally
+copies only title and objective into Custom, while file-only handoff remains
+available and a fresh Review Inputs action remains mandatory. Title/objective are
+user-supplied scope, not evidence. Phase 6C-C1 remains a conditional, optional
+technical demonstration when already configured: one explicit name or exact-ID
+lookup, at most five attributed IGDB candidates, and mandatory local confirmation.
+The later [Phase 6D-D1 checkpoint](igdb_real_data_product_checkpoint_result.md)
+ended in **Valid Fail — quality thresholds failed**, so C1 is not a validated
+primary happy path. Do not use live IGDB merely for a demo.
 
 ## 5-8 minute core path
 
 Use this seven-beat path. The target timings total 7 minutes 15 seconds and leave
 room for one short transition without turning the review into a control audit.
 
-When a backend is intentionally configured, add a short identity prelude: search
-a bounded synthetic or approved demo name, point out `Source: IGDB`, change a
-local hint to show zero extra lookup, confirm one candidate, then use Correct
-identity to demonstrate revision clearing. State that this is volatile identity
-assistance, not evidence or validated real-search quality. Never expose credentials
-or perform an unapproved live call merely for the demo.
+When a backend is intentionally configured, the optional IGDB alternative may
+search a bounded synthetic or approved demo name, point out `Optional source:
+IGDB`, change a local hint to show zero extra lookup, confirm one candidate, then
+use Correct setup to demonstrate revision clearing. State that this is volatile
+identity assistance, not evidence or validated real-search quality. Never expose
+credentials or perform an unapproved live call merely for the demo.
 
-1. **Bounded source assistance — 1:00.** In Manual Intake, enter one known AppID
-   and explicitly fetch official Steam News Source Candidates. Review the fixed
-   provenance, plain-text excerpt, published/fetched times, and tags. Copy or open
-   one source only through its explicit action, set one item to Deferred or
-   Excluded, and create one metadata-only unapproved competitor Candidate from
-   another. State that fetched content is volatile planning material, not evidence.
-2. **Complete intake and mapping — 1:00.** Supply the competitor facts manually,
-   add one synthetic feedback Candidate, approve one row from each family for
-   mapping, expose and correct one missing-field blocker, then hand the approved
-   rows to Custom Analysis as fresh in-memory Files. Approval permits mapping only.
-3. **Backend authority — 1:00.** Confirm Custom Analysis is the active workflow,
-   complete a fresh Preview, then run the deterministic mock. Only backend
-   ingestion and normalization create current `cmp-*` / `fb-*` evidence.
+1. **Analyst-confirmed setup — 0:45.** In Manual Intake, choose Analyst-
+   confirmed, enter a synthetic game title and optional research objective, and
+   confirm explicitly. Point out `Analyst-confirmed — not externally verified`,
+   then state that the setup is volatile user-supplied scope, not evidence, and
+   starts no lookup or source fetch.
+2. **Bounded intake and mapping — 1:15.** Optionally show the retained Steam News
+   provenance helper with one known AppID, but do not depend on it. Supply one
+   complete competitor and one synthetic feedback Candidate, approve both for
+   mapping, and show that approval permits File inclusion only. Confirm that the
+   handoff summary will copy title/objective with fresh approved-only Files.
+3. **Fresh Custom handoff and backend authority — 1:00.** Hand off to Custom,
+   verify title and business question were copied while the other context fields
+   remain blank, and note that the same action remains usable as a file-only
+   fallback. Complete the required fresh Review Inputs action, then run the
+   deterministic mock. Only backend ingestion and normalization create current
+   `cmp-*` / `fb-*` evidence.
 4. **Structured Review — 1:00.** Keep **Review** active, identify the result tabs
    and decision-relevant sections, then open and close one exact normalized
    evidence inspector with keyboard focus returning to its trigger.
@@ -120,8 +126,8 @@ or perform an unapproved live call merely for the demo.
    validation. A2, Reviews, crawlers, SteamKit, additional endpoints, and
    persistence remain unapproved.
 
-Keep the narration practical. The proof is the movement from bounded source
-assistance through explicit human mapping to backend-owned evidence,
+Keep the narration practical. The proof is the movement from explicitly confirmed
+user-supplied setup through human mapping to backend-owned evidence,
 authoritative live triage, opt-in immutable continuity, and explicit read-only
 historical inspection. The Steam News panel earns follow-on work only if it saves
 real analyst effort; an HTTP 200 or attractive panel is not product success. Do

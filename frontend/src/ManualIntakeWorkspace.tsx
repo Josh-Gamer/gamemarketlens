@@ -14,6 +14,7 @@ import Typography from "@mui/material/Typography";
 import { fetchSteamNewsCandidates, isAbortError } from "./api";
 import { StatusChip } from "./components/StatusChip";
 import { GameIdentityPanel } from "./GameIdentityPanel";
+import type { ConfirmedGameSetup } from "./gameIdentity";
 import { SteamNewsSourceCandidatePanel } from "./SteamNewsSourceCandidatePanel";
 import {
   currentSteamNewsCompetitorLink,
@@ -64,7 +65,7 @@ import {
   type FeedbackBatchParseError,
   type FeedbackMappingCandidate,
   type ManualIntakeCandidateFilter,
-  type ManualIntakeFiles,
+  type ManualIntakeHandoffRequest,
   type ManualIntakeHandoffBlocker,
   type ManualIntakeMappingBlocker,
   type ManualIntakeReviewState,
@@ -180,9 +181,10 @@ interface ManualIntakeCandidateCollections {
 }
 
 interface ManualIntakeWorkspaceProps {
+  handoffAppliedRevision?: number;
   handoffDisabled?: boolean;
   handoffDisabledReason?: string;
-  onRequestHandoff: (files: ManualIntakeFiles) => void;
+  onRequestHandoff: (handoff: ManualIntakeHandoffRequest) => void;
 }
 
 type ManualIntakeDraftConflictReason = "changed" | "cleared" | "invalid" | "moved";
@@ -230,6 +232,7 @@ function sameDraftTarget(
 }
 
 export function ManualIntakeWorkspace({
+  handoffAppliedRevision = 0,
   handoffDisabled = false,
   handoffDisabledReason,
   onRequestHandoff
@@ -261,6 +264,7 @@ export function ManualIntakeWorkspace({
   );
   const workspaceHasCandidates = competitors.length > 0 || feedback.length > 0;
   const [identityResetRevision, setIdentityResetRevision] = useState(0);
+  const [confirmedGameSetup, setConfirmedGameSetup] = useState<ConfirmedGameSetup | null>(null);
   const [steamNewsAppIdInput, setSteamNewsAppIdInput] = useState("");
   const [steamNewsInputError, setSteamNewsInputError] = useState("");
   const [steamNewsLoading, setSteamNewsLoading] = useState(false);
@@ -440,6 +444,14 @@ export function ManualIntakeWorkspace({
     : `Find active: ${visibleCandidateCount} matched under ${activeFilterLabel}; ` +
       `${reviewFilteredCandidateCount} match the review filter; ` +
       `${filterCounts.all} candidates in the workspace.`;
+  const previousHandoffAppliedRevisionRef = useRef(handoffAppliedRevision);
+
+  useEffect(() => {
+    if (handoffAppliedRevision === previousHandoffAppliedRevisionRef.current) return;
+    previousHandoffAppliedRevisionRef.current = handoffAppliedRevision;
+    setIdentityResetRevision((current) => current + 1);
+    setConfirmedGameSetup(null);
+  }, [handoffAppliedRevision]);
 
   useEffect(() => {
     const storage = browserManualIntakeDraftStorage();
@@ -1756,6 +1768,7 @@ export function ManualIntakeWorkspace({
       "Successful browser draft restore cleared current-response Steam News source candidates."
     );
     setIdentityResetRevision((current) => current + 1);
+    setConfirmedGameSetup(null);
     setCandidateCollections({
       competitors: latest.draft.competitors,
       feedback: latest.draft.feedback
@@ -1982,6 +1995,14 @@ export function ManualIntakeWorkspace({
   function requestHandoff(): void {
     if (!readiness.ready || handoffDisabled) return;
     const files = buildManualIntakeFiles(competitors, feedback);
+    const handoff: ManualIntakeHandoffRequest = {
+      competitorFile: files.competitorFile,
+      feedbackFile: files.feedbackFile,
+      competitorCount: files.competitorCount,
+      feedbackCount: files.feedbackCount,
+      title: confirmedGameSetup?.title ?? "",
+      businessQuestion: confirmedGameSetup?.businessQuestion ?? ""
+    };
     const authority = loadedDraftAuthorityRef.current;
     const persistenceWarning = authority && draftDirty
       ? ` Handoff does not save current Manual Intake edits. Saved revision ${authority.revision} remains unchanged.`
@@ -1992,12 +2013,12 @@ export function ManualIntakeWorkspace({
       `Prepared ${files.competitorCount} competitor and ${files.feedbackCount} feedback mapping for Custom Analysis.` +
       persistenceWarning
     );
-    setIdentityResetRevision((current) => current + 1);
-    onRequestHandoff(files);
+    onRequestHandoff(handoff);
   }
   function resetWorkspace(): void {
     invalidateFileImports();
     setIdentityResetRevision((current) => current + 1);
+    setConfirmedGameSetup(null);
     clearSteamNewsSourceCandidates(
       false,
       "Manual Intake Reset cleared current-response Steam News source candidates."
@@ -2147,7 +2168,7 @@ export function ManualIntakeWorkspace({
         <ul className={workspaceStyles.boundaryList}>
           <li>
             Mapping candidates stay in page-session memory unless you explicitly save one browser draft.
-            Game identity candidates and confirmation always remain volatile and are excluded from that draft.
+            Game identity candidates and confirmed game setup always remain volatile and are excluded from that draft.
           </li>
           <li>Draft actions make zero backend requests and do not retain filesystem paths or generated reports.</li>
           <li>
@@ -2159,7 +2180,10 @@ export function ManualIntakeWorkspace({
         </ul>
       </CardContent>
     </Card>
-    <GameIdentityPanel resetRevision={identityResetRevision} />
+    <GameIdentityPanel
+      onConfirmedSetupChange={setConfirmedGameSetup}
+      resetRevision={identityResetRevision}
+    />
     <SteamNewsSourceCandidatePanel
       appIdInput={steamNewsAppIdInput}
       data={steamNewsData}
@@ -3133,7 +3157,25 @@ export function ManualIntakeWorkspace({
                 label={`${readiness.approvedFeedbackCount} approved feedback`}
               />
             </div>
-            <Typography className={workspaceStyles.handoffReason} component="p" id="manual-intake-handoff-reason">
+            <div
+              aria-label="Confirmed game setup handoff summary"
+              className={workspaceStyles.setupHandoffSummary}
+            >
+              {confirmedGameSetup ? <>
+                <p><strong>Confirmed game setup will be copied:</strong></p>
+                <dl>
+                  <div><dt>Game title</dt><dd>{confirmedGameSetup.title}</dd></div>
+                  {confirmedGameSetup.businessQuestion ? <div>
+                    <dt>Research objective</dt><dd>{confirmedGameSetup.businessQuestion}</dd>
+                  </div> : null}
+                </dl>
+                <p>Copied values are user-supplied scope, not evidence or external verification.</p>
+              </> : <>
+                <p><strong>No confirmed game setup will be copied.</strong></p>
+                <p>Custom Analysis will require the title to be entered manually.</p>
+              </>}
+            </div>
+            <Typography component="p" className={workspaceStyles.handoffReason} id="manual-intake-handoff-reason">
               {handoffReason}
             </Typography>
             {readiness.approvedMappingBlockers.length ? <ul

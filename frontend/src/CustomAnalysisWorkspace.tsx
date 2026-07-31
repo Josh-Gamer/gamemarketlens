@@ -402,7 +402,7 @@ export function CustomAnalysisWorkspace({
     previewController.current?.abort(); runController.current?.abort(); saveController.current?.abort();
     previewRequestId.current += 1; runRequestId.current += 1; saveRequestId.current += 1;
     const next = revisionRef.current + 1; revisionRef.current = next; setRevision(next);
-    setValues(EMPTY_VALUES); setCompetitors(handoff.competitorFile); setFeedback(handoff.feedbackFile);
+    setValues({ ...EMPTY_VALUES, title: handoff.title, business_question: handoff.businessQuestion }); setCompetitors(handoff.competitorFile); setFeedback(handoff.feedbackFile);
     if (competitorInput.current) competitorInput.current.value = "";
     if (feedbackInput.current) feedbackInput.current.value = "";
     setLocalErrors({}); setPreviewStatus("idle"); setPreviewSuccess(null);
@@ -475,6 +475,11 @@ export function CustomAnalysisWorkspace({
         {manualIntakeReference ? <section aria-labelledby="manual-intake-reference-heading" className="saved-reference-notice" ref={manualIntakeNotice} tabIndex={-1}>
           <h3 id="manual-intake-reference-heading">Manual Intake files — fresh current-run inputs</h3>
           <p><strong>{manualIntakeReference.competitorCount} competitor and {manualIntakeReference.feedbackCount} feedback mappings</strong> were serialized into <code>competitors.csv</code> and <code>player_feedback.csv</code>.</p>
+          {manualIntakeReference.title ? <>
+            <p><strong>Copied game title:</strong> {manualIntakeReference.title}</p>
+            {manualIntakeReference.businessQuestion ? <p><strong>Copied research objective:</strong> {manualIntakeReference.businessQuestion}</p> : null}
+            <p>The copied title and research objective are user-supplied scope, not evidence or external verification.</p>
+          </> : <p>No confirmed game setup was copied. Enter the title manually before reviewing inputs.</p>}
           <p>The browser constructed these new File objects from explicit structured workbench input. Nothing was written to disk, and analyst-only notes were excluded.</p>
           <p>The files are not accepted evidence yet. Review Inputs must succeed before Run is enabled; backend ingestion and normalization remain the authority for <code>cmp-*</code> and <code>fb-*</code> evidence.</p>
         </section> : null}

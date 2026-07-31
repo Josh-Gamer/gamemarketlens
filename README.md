@@ -97,27 +97,36 @@ which selected **Outcome 1 — Approve a Bounded Future Implementation Slice** a
 moderate-high confidence. Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP
 is the separately approved implementation of that one bounded identity step.
 
-Manual Intake now owns a top-level volatile `Game identity` section with strict
-name and exact-IGDB-ID modes, optional local reranking hints, at most five
-plain-text candidates, fixed `Source: IGDB` attribution, and mandatory explicit
-confirmation. `POST /api/game-identities/resolve` is the sole twelfth operation.
-The provider-neutral `IdentityResolverService` uses one explicit
-`IgdbIdentityAdapter` and a dedicated backend-only transport. Model D performs
-one token acquisition, immediate validation, one fixed IGDB `games` query, and
-one bounded revoke before candidates can be published. A one-active-lookup guard
-and process-memory authentication-uncertainty latch fail closed without retry.
-The optional backend settings are `GMI_IGDB_CLIENT_ID` and
-`GMI_IGDB_CLIENT_SECRET`; missing values disable only this operation.
+Manual Intake now owns a top-level volatile `Game identity and research setup`
+section. A credential-free analyst-confirmed mode accepts a bounded game title
+and optional research objective, requires explicit confirmation, and labels the
+result `Analyst-confirmed — not externally verified`. Name and exact-IGDB-ID
+modes remain as an optional experimental helper with local hint reranking, at
+most five plain-text candidates, fixed `Optional source: IGDB` attribution, and
+mandatory explicit confirmation. `POST /api/game-identities/resolve` remains the
+sole twelfth operation. The provider-neutral `IdentityResolverService` uses one
+explicit `IgdbIdentityAdapter` and a dedicated backend-only transport. Model D
+performs one token acquisition, immediate validation, one fixed IGDB `games`
+query, and one bounded revoke before candidates can be published. A one-active-
+lookup guard and process-memory authentication-uncertainty latch fail closed
+without retry. The optional backend settings are `GMI_IGDB_CLIENT_ID` and
+`GMI_IGDB_CLIENT_SECRET`; missing values disable only that optional operation.
 
-Identity candidates and confirmation remain page-session/process-memory state.
-They never enter the C1 draft, handoff, Custom requests, Project Records, D1,
-accepted evidence, analysis, reports, exports, or the decision brief. Phase
-6B-B3 remains a web-only external decision input, and Phase 6B-B2 remains
-**Outcome 2 — Hold Steam HTML Runtime Experiment**. A1 remains the sole external
-source-acquisition request, but it is no longer the sole fixed external network
-path: C1 is the sole second fixed path and is identity-only. Schema `3c.3`, mock
-default, OpenAI competitor-summary-only scope, deterministic analyzers, and
-normalized current-run `cmp-*` / `fb-*` accepted evidence remain unchanged.
+Confirmed setup remains page-session/process-memory state and never enters the
+Manual Intake browser draft or its dirty calculation. Approved-only handoff may
+copy only its trimmed title and research objective into Custom title and business
+question; file-only handoff remains valid, and Custom still requires a fresh
+successful Preview before Run. The local confirmation classification and all
+IGDB candidate/provider metadata remain outside handoff, Custom requests, Project
+Records, D1, accepted evidence, analysis, reports, exports, and the decision
+brief. Copied title and objective are user-supplied scope, not evidence or
+external verification. Phase 6B-B3 remains a web-only external decision input,
+and Phase 6B-B2 remains **Outcome 2 — Hold Steam HTML Runtime Experiment**.
+A1 remains the sole external source-acquisition request, but it is no longer
+the sole fixed external network path: C1 is the sole second fixed path and is
+identity-only. Schema `3c.3`, mock default, OpenAI competitor-summary-only scope,
+deterministic analyzers, and normalized current-run `cmp-*` / `fb-*` accepted
+evidence remain unchanged.
 Synthetic fixtures verify deterministic contracts. The completed
 [Phase 6D-D1 real-data checkpoint](docs/igdb_real_data_product_checkpoint_result.md)
 then ended in **Valid Fail — quality thresholds failed**: C1 remains implemented,
@@ -128,7 +137,9 @@ fallback and analyst-override paths. Remediation and rerun are separately gated.
 Phase 6C-C1.4 hardens two diagnosed nested-response compatibility shapes:
 bounded release-date receive/projection separation and optional localization-name
 handling. This does not reverse D1's Valid Fail or restore C1 as the primary happy
-path.
+path. A possible Phase 6E-E2 alternative identity/source feasibility review
+remains separately gated, unapproved, and unimplemented; E1 adds no provider,
+source path, fallback, or automatic information fetch.
 
 Phase 6D-D1.7 implements the bounded released-status contract selected by D1.6.
 The backend accepts only the exact case-sensitive game-level statuses `Released`,
@@ -268,10 +279,12 @@ current React workspace supports:
   guidance, accessible card-density controls, ID-keyed selected review actions,
   and one optional same-origin browser draft with explicit Save, Restore, Replace,
   and Clear;
-- a top-level Manual Intake Game identity section with strict name/exact-ID
-  lookup, optional local hint reranking with zero additional requests, fixed IGDB
-  attribution, maximum-five plain-text cards, mandatory confirmation, correction,
-  cancellation/stale-response protection, and zero browser persistence;
+- a top-level Manual Intake Game identity and research setup section with a
+  provider-independent analyst-confirmed mode, bounded title, optional research
+  objective, explicit non-verification wording, and mandatory confirmation;
+  existing name/exact-ID lookup remains an optional IGDB helper with local hint
+  reranking, maximum-five plain-text cards, correction, cancellation/stale-
+  response protection, and zero browser persistence;
 - an explicit Steam News Source Candidate panel for 1–5 known AppIDs, with
   plain-text review, Candidate/Deferred/Excluded states, explicit source-link
   opening/copying, and metadata-only competitor Candidate draft creation;
@@ -393,10 +406,16 @@ separate from Project Records.
 React Custom uses fresh multipart uploads. A successful preview is valid only
 for the current title, context, and exact File references; editing any of those
 inputs makes the prior preview stale and requires preview again before run.
-The saved-context handoff copies only title, target market, platforms, genre,
-audience, and business question. It clears both File controls and all prior
-preview/result/download state, then requires fresh files and a new successful
-current preview. Historical saved review facts stay display-only.
+Manual Intake handoff always transfers fresh approved-only Files and may copy
+only a confirmed title and research objective into Custom title and business
+question. Without confirmed setup it remains file-only and leaves both fields
+empty. Either path clears prior Custom preview/result/download/save state and
+requires a new explicit Review Inputs action; copied values remain user-supplied
+scope rather than evidence or external verification. The separate saved-context
+handoff copies only title, target market, platforms, genre, audience, and business
+question. It clears both File controls and all prior preview/result/download
+state, then requires fresh files and a new successful current preview. Historical
+saved review facts stay display-only.
 
 React generally does not read externally selected File contents. The sole
 exception is an explicit, bounded, Manual Intake-only local candidate import

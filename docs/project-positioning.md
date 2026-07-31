@@ -2,30 +2,32 @@
 
 ## One-line pitch
 
-An offline-default game-market analyst workflow that pairs one bounded, explicitly
-confirmed IGDB identity lookup and one official Steam News provenance-assistance
-pilot with human-reviewed competitor/player-feedback candidates, cited analysis,
-browser-local draft recovery, display-safe completed-run continuity, and a
-disclosure-gated decision handoff—without treating identity or mapping state as
-evidence or retaining generated outputs.
+An offline-default game-market analyst workflow that starts with a provider-
+independent analyst-confirmed title and research objective, pairs human-reviewed
+competitor/player-feedback candidates with cited analysis, and supports bounded
+optional IGDB and Steam News helpers, browser-local draft recovery, display-safe
+completed-run continuity, and a disclosure-gated decision handoff—without treating
+setup or mapping state as evidence or retaining generated outputs.
 
 ## 60-second pitch
 
 Game Market Intelligence Agent turns a small, supplied set of competitor and
 player-feedback inputs into a decision-ready, inspectable brief. In React—the
-primary product surface—an analyst may explicitly resolve a game name or exact
-IGDB ID into at most five volatile, attributed candidates and must confirm one
-locally. The same Manual Intake workspace may explicitly fetch bounded official
-Steam News Source Candidates for known AppIDs, then reviews and maps planning
-candidates before fresh files reach the backend. Identity and source results are
-plain-text, volatile, and non-evidence; creating a competitor Candidate copies
-only provenance metadata, never news content or an approval. Only backend
-normalization creates stable `cmp-*` / `fb-*` evidence. The Structured Review
-keeps findings and recommendation candidates cited; the analyst owns the live
-shortlist, mixed dispositions, and notes. After an explicit disclosure, the
-analyst can download one deterministic current-response-only decision brief
-containing selected decisions and only their referenced normalized evidence,
-with no API or persistence effect.
+primary product surface—an analyst can establish a bounded game title and optional
+research objective without credentials, explicitly confirm that unverified setup,
+and map reviewed Manual Intake candidates. The approved-only handoff transfers
+fresh Files and, when confirmed, copies only title and objective into a new Custom
+draft; file-only handoff remains available and Preview-before-Run remains
+mandatory. The optional IGDB helper may instead produce at most five volatile,
+attributed candidates for explicit analyst confirmation. The same workspace may
+explicitly fetch bounded Steam News Source Candidates for known AppIDs. Setup,
+identity, source, and mapping states are non-evidence; only backend normalization
+creates stable `cmp-*` / `fb-*` evidence. The Structured Review keeps findings and
+recommendation candidates cited; the analyst owns the live shortlist, mixed
+dispositions, and notes. After an explicit disclosure, the analyst can download
+one deterministic current-response-only decision brief containing selected
+decisions and only their referenced normalized evidence, with no API or
+persistence effect.
 
 Continuity is bounded and deliberate. Saving is metadata-only by default; an
 explicit opt-in can capture one immutable decision projection, which Project
@@ -106,27 +108,34 @@ and no human-user evidence exists. Source relevance and provenance strength were
 inconsistent, so the adapter is retained as-is for auxiliary provenance help and
 Steam News expansion is held pending human validation.
 
-**Game-name-first confirmation over AppID-first or black-box research.** Phase
-6B-B0 formalized the longer direction from game name to confirmed identity,
-bounded acquisition, reviewable proposals, accepted evidence, existing analysis,
-and decision-ready output. B4 then approved one bounded identity-only future
-slice. Phase 6C-C1 is the separately approved implementation of that slice: name
-or exact-ID input returns at most five attributed IGDB candidates, and the analyst
-must explicitly confirm one. It does not silently identify a game or continue
-into research.
+**Provider-independent game setup over AppID-first or black-box research.** Phase
+6E-E1 makes the reliable credential-free path begin with a locally validated game
+title, optional research objective, and explicit analyst confirmation labelled as
+not externally verified. It can accompany approved Manual Intake mappings into a
+fresh Custom draft without becoming evidence, persistence, or an automatic
+research action; file-only handoff remains valid. Phase 6B-B0 still defines the
+longer direction from game name to confirmed identity, bounded acquisition,
+reviewable proposals, accepted evidence, existing analysis, and decision-ready
+output. B4 approved one bounded identity-only slice, and Phase 6C-C1 implements it
+as the optional helper: name or exact-ID input returns at most five attributed
+IGDB candidates, and the analyst must explicitly confirm one. It does not silently
+identify a game or continue into research.
 
-C1 uses `Manual Intake Game identity` → `POST /api/game-identities/resolve` →
-provider-neutral `IdentityResolverService` → one `IgdbIdentityAdapter`. Backend-
-only credentials, one-active-lookup guard, authentication-uncertainty latch, and
-Model D acquire/validate/query/revoke-before-publish behavior make the fixed path
-fail closed. Identity remains volatile and never reaches draft persistence,
-Custom, Project Records, D1, evidence, analysis, reports, exports, or the brief.
-Synthetic fixtures prove deterministic contract behavior; no live token or
-provider call is part of automated verification. The later completed
-[Phase 6D-D1 real-data checkpoint](igdb_real_data_product_checkpoint_result.md)
-was a **Valid Fail — quality thresholds failed**. Its cleanup and latency were
-healthy, but atomic-projection availability, taxonomy safety, and search coverage
-were insufficient. Present C1 as an experimental or optional bounded helper, not
+C1 uses `Manual Intake Game identity and research setup` →
+`POST /api/game-identities/resolve` → provider-neutral
+`IdentityResolverService` → one `IgdbIdentityAdapter`. Backend-only credentials,
+one-active-lookup guard, authentication-uncertainty latch, and Model D acquire/
+validate/query/revoke-before-publish behavior make the fixed path fail closed.
+Explicit confirmation may freeze only the canonical title plus current objective
+as local setup. Candidate IDs and all provider metadata remain volatile and never
+reach draft persistence, Custom, Project Records, D1, evidence, analysis, reports,
+exports, or the brief. Synthetic fixtures prove deterministic contract behavior;
+no live token or provider call is part of automated verification.
+The [later completed Phase 6D-D1 real-data
+checkpoint](igdb_real_data_product_checkpoint_result.md) recorded **Valid Fail —
+quality thresholds failed**. Cleanup and latency were healthy, but atomic-
+projection availability, taxonomy safety, and search coverage were insufficient.
+Present C1 as an experimental or optional bounded helper, not
 validated real-search quality or the primary game-name-first happy path. This is
 single-operator product-proxy evidence, not human-user validation or a general
 IGDB rejection.
@@ -137,10 +146,12 @@ IGDB ID, explicit manual selection, and Manual Intake remain fallbacks and
 analyst override. Phase 6B-B2 remains **Outcome 2 — Hold Steam HTML Runtime
 Experiment**; B3 remains a web-only external decision input. Schema `3c.3`, mock
 default, OpenAI competitor-summary-only scope, deterministic analyzers, and
-normalized current-run `cmp-*` / `fb-*` accepted evidence remain unchanged. No
-catalogue, index, cache, background job, generic connector framework, multi-
+normalized current-run `cmp-*` / `fb-*` accepted evidence remain unchanged.
+Catalogue, index, cache, background job, generic connector framework, multi-
 provider aggregation, automatic Steam fallback, broader acquisition, freshness,
-scoring, or identity persistence is approved.
+scoring, and identity persistence stay outside scope. A future Phase 6E-E2
+alternative identity/source feasibility review remains unapproved and
+unimplemented; E1 prepares no provider or source path for it.
 
 **Plain orchestration over a large agent stack.** The current pipeline is short
 and typed. LangChain, LangGraph, LlamaIndex, vector storage, and general RAG
@@ -259,14 +270,16 @@ modes. The project root exists only in backend startup configuration, and explic
 display models keep list/show private-content-free.
 
 React proves that a typed local UI can keep Examples, Custom Analysis, Manual
-Intake, and Project Records state separate. Manual Intake owns volatile identity
-search/confirmation, the Steam News Source Candidate panel, current-memory mapping
-forms, analyst notes, and one explicit same-origin saved draft; identity is
-explicitly excluded from that draft. `CompletedResultPanel` owns live triage, its
-disclosure-gated current-response brief, and only a narrow explicit save capture.
-App coordinates typed handoffs, navigation, and overwrite confirmation. Custom
-owns Files and the preview/run/result/save lifecycle; Project Records owns an
-explicit race-safe historical read and separate read-only renderer. The product
+Intake, and Project Records state separate. Manual Intake owns volatile analyst-
+confirmed setup, optional identity search, the Steam News Source Candidate panel,
+current-memory mapping forms, analyst notes, and one explicit same-origin saved
+draft; setup and identity remain excluded from that draft. App allowlists only
+fresh Files/counts plus optional title/business question across the Manual Intake
+handoff. `CompletedResultPanel` owns live triage, its disclosure-gated current-
+response brief, and only a narrow explicit save capture. App coordinates typed
+handoffs, navigation, and overwrite confirmation. Custom owns Files and the
+preview/run/result/save lifecycle; Project Records owns an explicit race-safe
+historical read and separate read-only renderer. The product
 adds no identity or candidate registry, multiple/named drafts, autosave, arbitrary
 project editing, saved-file recovery, automatic rerun, decision edit/resave/
 history, cross-run matching, comparison, replay, full report snapshots, general

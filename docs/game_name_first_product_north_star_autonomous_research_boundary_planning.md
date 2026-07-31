@@ -909,8 +909,30 @@ supported role is experimental or optional bounded identity assistance. Exact
 IGDB ID, known Steam AppID, explicit manual selection, and Manual Intake remain
 user-controlled fallback and analyst-override paths.
 
-This later result does not rewrite B0's north star, primary-user decision, guided-
+The D1 result does not rewrite B0's north star, primary-user decision, guided-
 autonomy boundaries, or historical planning facts. It approves no automatic
 fallback, second provider, provider aggregation, ranking or operator-UX change,
-remediation, or D1 rerun. Only a separately approved minimal diagnostic is next
-eligible for consideration.
+remediation, or D1 rerun. Later D1.9 closure authority remains separate and
+unchanged.
+
+## 30. Post-D1 relationship: Phase 6E-E1
+
+Phase 6E-E1 later ships the provider-independent credential-free setup and
+continuity path without rewriting this document's historical identity-source
+sequence. Manual Intake now permits a bounded analyst-supplied game title and
+optional research objective, requires explicit confirmation, and visibly states
+that the setup is not externally verified. Existing IGDB name/exact-ID modes
+remain as the optional C1 helper; confirming a candidate freezes only its
+canonical title plus the current objective for local setup wording.
+
+A confirmed setup may accompany approved-only fresh Files into a new Custom draft
+as title and business question. The same handoff remains valid with empty title
+and question, and Custom still requires a fresh successful Preview before Run.
+Setup is process-memory user-supplied context, not identity persistence, provider
+metadata, source acquisition, accepted evidence, or automatic research. Phase
+6E-E1 adds no operation, backend behavior, source/provider, browser storage,
+Project Records, schema, analysis, report, export, or decision-brief capability.
+
+A possible future Phase 6E-E2 alternative identity/source feasibility review is
+unapproved and unimplemented. E1 does not prepare an adapter, fallback, provider
+registry, aggregation path, crawler, fetcher, or research-plan API for it.

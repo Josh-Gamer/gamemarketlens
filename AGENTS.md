@@ -209,10 +209,16 @@ The durable runtime baseline is:
   candidate file import, review-state filtering, card-density controls, selected
   review actions, bounded process-memory candidate find, independent bounded
   process-memory competitor/feedback candidate sorting. Manual Intake also owns
-  one top-level volatile `Game identity` section with name/exact-ID modes, local
-  hint reranking, fixed IGDB attribution, and explicit confirmation; identity is
-  excluded from C1 drafts, handoff, Custom requests, Project Records, D1, reports,
-  exports, and decision briefs. `CompletedResultPanel`
+  one top-level volatile `Game identity and research setup` section with name,
+  exact-ID, and provider-independent analyst-confirmed modes plus an optional
+  research objective. Explicit confirmation freezes only a title, objective, and
+  local wording classification; an approved-only handoff may copy only the title
+  and objective into a fresh Custom draft, while file-only handoff remains valid.
+  Setup stays outside the C1 draft and dirty calculation, and confirmation
+  classification plus all provider identity metadata remain excluded from every
+  handoff, Custom request, Project Record, D1 path, report, export, and decision
+  brief. Title and objective are user-supplied scope, not accepted evidence or
+  external verification. `CompletedResultPanel`
   owns the authoritative current-response Structured Review shortlist and
   volatile decision triage over opportunities, risks, and recommendation
   candidates, plus the explicit disclosure-gated `decision_brief_v1` Markdown

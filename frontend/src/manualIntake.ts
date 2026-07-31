@@ -68,6 +68,11 @@ export interface ManualIntakeFiles {
   feedbackCount: number;
 }
 
+export interface ManualIntakeHandoffRequest extends ManualIntakeFiles {
+  title: string;
+  businessQuestion: string;
+}
+
 export type CompetitorMappingFieldLabel =
   | "Name"
   | "Genre"

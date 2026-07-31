@@ -1018,10 +1018,11 @@ describe("GameIdentityPanel", () => {
   it("starts idle, exposes no browser credential fields, and never auto-fetches", () => {
     render(<GameIdentityPanel resetRevision={0} />);
 
-    expect(screen.getByRole("heading", { name: "Game identity" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Game identity and research setup" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Name mode" })).toBeChecked();
     expect(screen.getByRole("radio", { name: "Exact IGDB ID mode" })).not.toBeChecked();
-    expect(screen.getByRole("link", { name: "Source: IGDB" }))
+    expect(screen.getByRole("radio", { name: "Analyst-confirmed mode" })).not.toBeChecked();
+    expect(screen.getByRole("link", { name: "Optional source: IGDB" }))
       .toHaveAttribute("href", "https://www.igdb.com/");
     expect(screen.queryByLabelText(/client secret/i)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/token/i)).not.toBeInTheDocument();
@@ -1052,7 +1053,103 @@ describe("GameIdentityPanel", () => {
     expect(screen.getByLabelText(/Game name/)).toHaveFocus();
   });
 
+  it("validates analyst-confirmed title and objective locally with zero requests", () => {
+    const onConfirmedSetupChange = vi.fn();
+    render(<GameIdentityPanel
+      onConfirmedSetupChange={onConfirmedSetupChange}
+      resetRevision={0}
+    />);
+    fireEvent.click(screen.getByRole("radio", { name: "Analyst-confirmed mode" }));
+
+    expect(screen.getByText("Analyst-confirmed — not externally verified")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Game title/), { target: { value: "   " } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm analyst-supplied setup" }));
+    expect(screen.getByText(/Enter 1–120 safe Unicode characters/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Game title/)).toHaveFocus();
+
+    fireEvent.change(screen.getByLabelText(/Game title/), {
+      target: { value: "🎮".repeat(121) }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm analyst-supplied setup" }));
+    expect(screen.getByText(/Enter 1–120 safe Unicode characters/)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Game title/), {
+      target: { value: "Synthetic Analyst Quest" }
+    });
+    fireEvent.change(screen.getByLabelText(/Research objective/), {
+      target: { value: "x".repeat(501) }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm analyst-supplied setup" }));
+    expect(screen.getByText("Use 500 characters or fewer.")).toBeInTheDocument();
+    expect(screen.getByLabelText(/Research objective/)).toHaveFocus();
+    expect(onConfirmedSetupChange).not.toHaveBeenCalledWith(expect.objectContaining({
+      confirmationKind: "analyst_supplied"
+    }));
+    expect(resolveGameIdentityMock).not.toHaveBeenCalled();
+  });
+
+  it("publishes, invalidates, corrects, clears, and resets bounded analyst setup", async () => {
+    const onConfirmedSetupChange = vi.fn();
+    const view = render(<GameIdentityPanel
+      onConfirmedSetupChange={onConfirmedSetupChange}
+      resetRevision={0}
+    />);
+    fireEvent.click(screen.getByRole("radio", { name: "Analyst-confirmed mode" }));
+    fireEvent.change(screen.getByLabelText(/Game title/), {
+      target: { value: "  Synthetic Analyst Quest  " }
+    });
+    fireEvent.change(screen.getByLabelText(/Research objective/), {
+      target: { value: "  Compare supplied retention signals.  " }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm analyst-supplied setup" }));
+
+    expect(onConfirmedSetupChange).toHaveBeenLastCalledWith({
+      title: "Synthetic Analyst Quest",
+      businessQuestion: "Compare supplied retention signals.",
+      confirmationKind: "analyst_supplied",
+      revision: 1
+    });
+    const summary = screen.getByRole("heading", { name: "Confirmed game setup" });
+    await waitFor(() => expect(summary).toHaveFocus());
+    expect(resolveGameIdentityMock).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText(/Research objective/), {
+      target: { value: "Revised objective" }
+    });
+    expect(onConfirmedSetupChange).toHaveBeenLastCalledWith(null);
+    expect(screen.queryByRole("heading", { name: "Confirmed game setup" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm analyst-supplied setup" }));
+    fireEvent.change(screen.getByLabelText(/Game title/), {
+      target: { value: "Synthetic Analyst Quest Revised" }
+    });
+    expect(onConfirmedSetupChange).toHaveBeenLastCalledWith(null);
+
+    fireEvent.click(screen.getByRole("button", { name: "Confirm analyst-supplied setup" }));
+    fireEvent.click(screen.getByRole("button", { name: "Correct setup" }));
+    await waitFor(() => expect(screen.getByLabelText(/Game title/)).toHaveFocus());
+    expect(screen.getByLabelText(/Game title/)).toHaveValue("Synthetic Analyst Quest Revised");
+    expect(screen.getByLabelText(/Research objective/)).toHaveValue("Revised objective");
+
+    fireEvent.click(screen.getByRole("button", { name: "Confirm analyst-supplied setup" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear setup" }));
+    expect(screen.getByLabelText(/Game title/)).toHaveValue("");
+    expect(screen.getByLabelText(/Research objective/)).toHaveValue("");
+    expect(onConfirmedSetupChange).toHaveBeenLastCalledWith(null);
+
+    fireEvent.change(screen.getByLabelText(/Game title/), { target: { value: "Reset Me" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm analyst-supplied setup" }));
+    view.rerender(<GameIdentityPanel
+      onConfirmedSetupChange={onConfirmedSetupChange}
+      resetRevision={1}
+    />);
+    expect(screen.getByRole("radio", { name: "Name mode" })).toBeChecked();
+    expect(screen.getByLabelText(/Game name/)).toHaveValue("");
+    expect(screen.getByLabelText(/Research objective/)).toHaveValue("");
+    expect(onConfirmedSetupChange).toHaveBeenLastCalledWith(null);
+  });
+
   it("focuses the first invalid optional hint before making a request", () => {
+
     render(<GameIdentityPanel resetRevision={0} />);
     fireEvent.change(screen.getByLabelText(/Game name/), {
       target: { value: "Synthetic Quest" }
@@ -1087,9 +1184,13 @@ describe("GameIdentityPanel", () => {
     expect(screen.getByRole("button", { name: "Search IGDB" })).toHaveFocus();
   });
 
-  it("renders provider text literally and requires explicit confirmation", async () => {
+  it("renders provider text literally and exposes only canonical setup after explicit confirmation", async () => {
     resolveGameIdentityMock.mockImplementation(successfulEnvelope);
-    const view = render(<GameIdentityPanel resetRevision={0} />);
+    const onConfirmedSetupChange = vi.fn();
+    const view = render(<GameIdentityPanel
+      onConfirmedSetupChange={onConfirmedSetupChange}
+      resetRevision={0}
+    />);
     enterNameAndSearch();
 
     expect(await screen.findByRole("heading", {
@@ -1099,30 +1200,55 @@ describe("GameIdentityPanel", () => {
       name: "Identity candidates"
     })).toHaveFocus());
     expect(view.container.querySelector("script")).toBeNull();
-    expect(screen.queryByRole("heading", { name: "Confirmed identity" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Confirmed game setup" })).not.toBeInTheDocument();
     expect(screen.getByText("Exact canonical-title match.")).toBeInTheDocument();
     expect(screen.getByText(MAIN_GAME_CONFLICT_NOTE)).toBeInTheDocument();
     expect(screen.getByText("unknown · released")).toBeInTheDocument();
     expect(screen.getByText(/Explicit confirmation is required/)).toBeInTheDocument();
     for (const link of screen.getAllByRole("link", {
-      name: /Information source|Source: IGDB/
+      name: /Information source|Optional source: IGDB/
     })) {
       expect(link).toHaveAttribute("href", "https://www.igdb.com/");
     }
 
+    fireEvent.change(screen.getByLabelText(/Research objective/), {
+      target: { value: "  Compare the supplied evidence.  " }
+    });
+    expect(resolveGameIdentityMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("heading", { name: "Identity candidates" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", {
       name: "Confirm identity: <script>Plain text identity</script>"
     }));
-    const confirmedHeading = screen.getByRole("heading", { name: "Confirmed identity" });
+    const confirmedHeading = screen.getByRole("heading", { name: "Confirmed game setup" });
     await waitFor(() => expect(confirmedHeading).toHaveFocus());
-    expect(screen.getByText(/confirmed only in this volatile Manual Intake view/i))
-      .toBeInTheDocument();
-    expect(screen.getByText(/· unknown · released · revision/)).toBeInTheDocument();
-    expect(screen.getByText(MAIN_GAME_CONFLICT_NOTE)).toBeInTheDocument();
+    expect(screen.getByText("IGDB candidate confirmed by analyst")).toBeInTheDocument();
+    expect(onConfirmedSetupChange).toHaveBeenLastCalledWith({
+      title: "<script>Plain text identity</script>",
+      businessQuestion: "Compare the supplied evidence.",
+      confirmationKind: "igdb_candidate",
+      revision: 1
+    });
+    const setupJson = JSON.stringify(onConfirmedSetupChange.mock.calls.at(-1)?.[0]);
+    expect(setupJson).not.toMatch(/1942|source_game_id|information_url|ambiguity_notes/);
 
-    fireEvent.click(screen.getByRole("button", { name: "Correct / clear identity" }));
-    expect(screen.queryByRole("heading", { name: "Confirmed identity" })).not.toBeInTheDocument();
-    expect(screen.getByLabelText(/Game name/)).toHaveFocus();
+    fireEvent.change(screen.getByLabelText(/Research objective/), {
+      target: { value: "Reconfirmed objective" }
+    });
+    expect(onConfirmedSetupChange).toHaveBeenLastCalledWith(null);
+    expect(resolveGameIdentityMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("heading", { name: "Identity candidates" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", {
+      name: "Confirm identity: <script>Plain text identity</script>"
+    }));
+    expect(onConfirmedSetupChange).toHaveBeenLastCalledWith(expect.objectContaining({
+      businessQuestion: "Reconfirmed objective",
+      revision: 2
+    }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Correct setup" }));
+    expect(screen.queryByRole("heading", { name: "Confirmed game setup" })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText(/Game name/)).toHaveFocus());
+    expect(screen.getByRole("heading", { name: "Identity candidates" })).toBeInTheDocument();
   });
 
   it("reranks current candidates for hint revisions with zero additional requests", async () => {
@@ -1145,7 +1271,7 @@ describe("GameIdentityPanel", () => {
     });
 
     expect(resolveGameIdentityMock).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole("heading", { name: "Confirmed identity" }))
+    expect(screen.queryByRole("heading", { name: "Confirmed game setup" }))
       .not.toBeInTheDocument();
     const rerankedCard = screen.getByRole("heading", {
       name: "<script>Plain text identity</script>"
@@ -1177,7 +1303,7 @@ describe("GameIdentityPanel", () => {
       { mode: "igdb_id", igdb_id: 1942 },
       expect.any(AbortSignal)
     );
-    expect(screen.queryByRole("heading", { name: "Confirmed identity" }))
+    expect(screen.queryByRole("heading", { name: "Confirmed game setup" }))
       .not.toBeInTheDocument();
   });
 
@@ -1193,14 +1319,18 @@ describe("GameIdentityPanel", () => {
     view.rerender(<GameIdentityPanel resetRevision={1} />);
 
     expect(screen.queryByRole("heading", { name: "Identity candidates" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Confirmed identity" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Confirmed game setup" })).not.toBeInTheDocument();
     expect(screen.getByLabelText(/Game name/)).toHaveValue("");
     expect(screen.getByText(/cleared with the Manual Intake workspace/i)).toBeInTheDocument();
   });
 
-  it("aborts the active request on unmount", async () => {
+  it("aborts the active request and clears parent setup on unmount", async () => {
     resolveGameIdentityMock.mockImplementation(() => new Promise(() => undefined));
-    const view = render(<GameIdentityPanel resetRevision={0} />);
+    const onConfirmedSetupChange = vi.fn();
+    const view = render(<GameIdentityPanel
+      onConfirmedSetupChange={onConfirmedSetupChange}
+      resetRevision={0}
+    />);
     enterNameAndSearch();
     await screen.findByText("Bounded request lifecycle");
     const signal = resolveGameIdentityMock.mock.calls[0]![1] as AbortSignal;
@@ -1208,5 +1338,6 @@ describe("GameIdentityPanel", () => {
     view.unmount();
 
     expect(signal.aborted).toBe(true);
+    expect(onConfirmedSetupChange).toHaveBeenLastCalledWith(null);
   });
 });

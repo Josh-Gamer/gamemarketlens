@@ -194,6 +194,8 @@ export interface ManualIntakeFileHandoff {
   feedbackFile: File;
   competitorCount: number;
   feedbackCount: number;
+  title: string;
+  businessQuestion: string;
 }
 
 export interface CustomWorkspaceStateDescriptor {

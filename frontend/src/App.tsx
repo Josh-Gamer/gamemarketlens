@@ -15,7 +15,7 @@ import { CompletedResultPanel, type ResultTab } from "./CompletedResultPanel";
 import { CustomAnalysisWorkspace } from "./CustomAnalysisWorkspace";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
-import type { ManualIntakeFiles } from "./manualIntake";
+import type { ManualIntakeHandoffRequest } from "./manualIntake";
 import { ProjectRecordsWorkspace } from "./ProjectRecordsWorkspace";
 import { StatusChip } from "./components/StatusChip";
 import { buildSavedProjectContextHandoff } from "./savedContextHandoff";
@@ -132,6 +132,7 @@ export default function App() {
   const [exampleTab, setExampleTab] = useState<ResultTab>("review");
   const [pendingHandoff, setPendingHandoff] = useState<SavedProjectContextHandoff | null>(null);
   const [pendingManualIntakeHandoff, setPendingManualIntakeHandoff] = useState<ManualIntakeFileHandoff | null>(null);
+  const [manualIntakeHandoffAppliedRevision, setManualIntakeHandoffAppliedRevision] = useState(0);
   const [handoffConfirmation, setHandoffConfirmation] = useState<HandoffConfirmation | null>(null);
   const [customState, setCustomState] = useState<CustomWorkspaceStateDescriptor>({ hasContent: false, busy: false, saveBlocking: false });
   const nextHandoffId = useRef(0);
@@ -157,6 +158,7 @@ export default function App() {
   }, []);
   const acknowledgeManualIntakeHandoff = useCallback((handoffId: number) => {
     setPendingManualIntakeHandoff((current) => current?.handoffId === handoffId ? null : current);
+    setManualIntakeHandoffAppliedRevision((current) => current + 1);
   }, []);
 
   useEffect(() => {
@@ -174,10 +176,18 @@ export default function App() {
     if (customState.hasContent) setHandoffConfirmation({ kind: "saved_context", handoff });
     else { setPendingHandoff(handoff); setMode("custom"); }
   }
-  function requestManualIntakeHandoff(files: ManualIntakeFiles): void {
+  function requestManualIntakeHandoff(request: ManualIntakeHandoffRequest): void {
     if (customState.saveBlocking) return;
     rememberHandoffFocus("manual-intake-handoff-trigger");
-    const handoff: ManualIntakeFileHandoff = { handoffId: ++nextHandoffId.current, ...files };
+    const handoff: ManualIntakeFileHandoff = {
+      handoffId: ++nextHandoffId.current,
+      competitorFile: request.competitorFile,
+      feedbackFile: request.feedbackFile,
+      competitorCount: request.competitorCount,
+      feedbackCount: request.feedbackCount,
+      title: request.title,
+      businessQuestion: request.businessQuestion
+    };
     if (customState.hasContent) setHandoffConfirmation({ kind: "manual_intake", handoff });
     else { setPendingManualIntakeHandoff(handoff); setMode("custom"); }
   }
@@ -265,9 +275,13 @@ export default function App() {
           <li>Clear selected files, preview state, completed results, and current-response downloads.</li>
           <li>Copy only the display-safe title and project context. Fresh files and a new successful preview will still be required.</li>
         </ul> : <ul className={dialogStyles.boundaries}>
-          <li>Cancel any active preview or run.</li>
-          <li>Clear current title/context, selected files, preview state, completed results, downloads, and metadata save state.</li>
-          <li>Transfer only fresh in-memory <code>competitors.csv</code> and <code>player_feedback.csv</code>. Review Inputs must be run explicitly before analysis.</li>
+          <li>Cancel any active preview or run and ignore any late response from that work.</li>
+          <li>Clear the current title and context, selected files, preview state, completed result, downloads, and metadata save state.</li>
+          <li>Transfer fresh in-memory <code>competitors.csv</code> and <code>player_feedback.csv</code>.</li>
+          {handoffConfirmation.handoff.title ? <li>
+            Copy the confirmed game title and research objective. These values are user-supplied scope, not evidence or external verification.
+          </li> : <li>No confirmed game setup will be copied; the title must be entered manually.</li>}
+          <li>Review Inputs must be run explicitly before analysis, and Run remains disabled until that review succeeds.</li>
         </ul>}
       </DialogContent>
       <DialogActions className={dialogStyles.actions}>
@@ -304,7 +318,8 @@ export default function App() {
         savedContextHandoff={pendingHandoff} />
     </section>
     <section aria-labelledby="mode-manual" hidden={mode !== "manual"} id="mode-panel-manual" role="tabpanel">
-      <ManualIntakeWorkspace handoffDisabled={customState.saveBlocking}
+      <ManualIntakeWorkspace handoffAppliedRevision={manualIntakeHandoffAppliedRevision}
+        handoffDisabled={customState.saveBlocking}
         handoffDisabledReason="A metadata save is in progress; Manual Intake handoff is temporarily unavailable."
         onRequestHandoff={requestManualIntakeHandoff} />
     </section>

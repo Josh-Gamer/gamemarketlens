@@ -4,6 +4,8 @@ import {
   gameIdentityCandidateId,
   isGameIdentityResolveData,
   rankGameIdentityCandidates,
+  validateAnalystGameSetup,
+  validateResearchObjective,
   type GameIdentityCandidate,
   type GameIdentityEntityStatus,
   type NameGameIdentityRequest
@@ -105,5 +107,31 @@ describe("rankGameIdentityCandidates status boundary", () => {
     expect(reranked?.candidate_id).toBe(gameIdentityCandidateId(request, 77, 9));
     expect(reranked?.candidate_id).not.toBe(input.candidate_id);
     expect(reranked?.entity_status).toBe("released");
+  });
+
+});
+
+describe("analyst-confirmed setup validation", () => {
+  it("trims bounded safe titles and optional research objectives deterministically", () => {
+    expect(validateAnalystGameSetup("  Synthetic Quest  ", "  Compare retention signals.  ")).toEqual({
+      title: "Synthetic Quest",
+      businessQuestion: "Compare retention signals.",
+      errors: {}
+    });
+    expect(validateAnalystGameSetup("Synthetic Quest", "   ")).toEqual({
+      title: "Synthetic Quest",
+      businessQuestion: "",
+      errors: {}
+    });
+  });
+
+  it("rejects whitespace-only, unsafe, scalar-over-limit, and raw objective-over-limit input", () => {
+    expect(validateAnalystGameSetup("   ", "").errors.analystTitle).toMatch(/1–120/);
+    expect(validateAnalystGameSetup("Unsafe\u0000title", "").errors.analystTitle).toMatch(/safe Unicode/);
+    expect(validateAnalystGameSetup("🎮".repeat(121), "").errors.analystTitle).toMatch(/1–120/);
+    expect(validateResearchObjective("x".repeat(501))).toEqual({
+      businessQuestion: "",
+      error: "Use 500 characters or fewer."
+    });
   });
 });

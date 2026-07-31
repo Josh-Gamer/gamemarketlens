@@ -208,12 +208,27 @@ async function searchAndConfirmIdentity(): Promise<void> {
   fireEvent.change(screen.getByLabelText(/Game name/), {
     target: { value: "Volatile Identity Only" }
   });
+  fireEvent.change(screen.getByLabelText(/Research objective/), {
+    target: { value: "  Compare synthetic retention signals.  " }
+  });
   fireEvent.click(screen.getByRole("button", { name: "Search IGDB" }));
   await screen.findByRole("heading", { name: "Identity candidates" });
   fireEvent.click(screen.getByRole("button", {
     name: "Confirm identity: Volatile Identity Only"
   }));
-  await screen.findByRole("heading", { name: "Confirmed identity" });
+  await screen.findByRole("heading", { name: "Confirmed game setup" });
+}
+
+function confirmAnalystSetup(
+  title = "Synthetic Analyst Setup",
+  objective = "Compare synthetic cohort signals."
+): void {
+  fireEvent.click(screen.getByRole("radio", { name: "Analyst-confirmed mode" }));
+  fireEvent.change(screen.getByLabelText(/Game title/), { target: { value: title } });
+  fireEvent.change(screen.getByLabelText(/Research objective/), {
+    target: { value: objective }
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Confirm analyst-supplied setup" }));
 }
 
 function installFetch() {
@@ -434,7 +449,7 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     localStorage.clear();
   });
 
-  it("excludes identity from the saved draft and clears it on Restore", async () => {
+  it("excludes confirmed setup from the saved draft and clears it on Restore", async () => {
     identityPanelTestState.enabled = true;
     const fetchMock = installIdentityFetch();
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
@@ -444,9 +459,13 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
       target: { value: "Draft Mapping Rival" }
     });
     const savedDraft = await confirmInitialBrowserDraftSave();
-    expect(JSON.stringify(savedDraft)).not.toContain("Volatile Identity Only");
-    expect(JSON.stringify(savedDraft)).not.toContain(identityCandidateId);
-    expect(JSON.stringify(savedDraft)).not.toContain("source_game_id");
+    const savedJson = JSON.stringify(savedDraft);
+    expect(savedJson).not.toContain("Volatile Identity Only");
+    expect(savedJson).not.toContain("Compare synthetic retention signals.");
+    expect(savedJson).not.toContain(identityCandidateId);
+    expect(savedJson).not.toContain("source_game_id");
+    expect(screen.getByRole("heading", { name: "Confirmed game setup" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Replace saved draft" })).toBeDisabled();
 
     fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
       target: { value: "Unsaved Mapping Rival" }
@@ -457,14 +476,15 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     })).getByRole("button", { name: "Restore saved draft" }));
 
     await waitFor(() => expect(screen.queryByRole("heading", {
-      name: "Confirmed identity"
+      name: "Confirmed game setup"
     })).not.toBeInTheDocument());
+    expect(screen.getByText("No confirmed game setup will be copied.")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Identity candidates" }))
       .not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("clears confirmed identity on Manual Intake Reset", async () => {
+  it("clears confirmed setup on Manual Intake Reset", async () => {
     identityPanelTestState.enabled = true;
     const fetchMock = installIdentityFetch();
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
@@ -473,21 +493,29 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     fireEvent.click(screen.getByRole("button", { name: "Reset Manual Intake" }));
 
     await waitFor(() => expect(screen.queryByRole("heading", {
-      name: "Confirmed identity"
+      name: "Confirmed game setup"
     })).not.toBeInTheDocument());
+    expect(screen.getByText("No confirmed game setup will be copied.")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Identity candidates" }))
       .not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("excludes identity from the Custom handoff and clears it", async () => {
+  it("allowlists canonical setup and clears it only after the handoff is applied", async () => {
     identityPanelTestState.enabled = true;
     const fetchMock = installIdentityFetch();
     const onRequestHandoff = vi.fn();
-    render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
+    const view = render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
     await searchAndConfirmIdentity();
     fillApprovedPair();
 
+    const handoffSummary = screen.getByLabelText("Confirmed game setup handoff summary");
+    expect(handoffSummary).toHaveTextContent("Confirmed game setup will be copied:");
+    expect(handoffSummary).toHaveTextContent("Volatile Identity Only");
+    expect(handoffSummary).toHaveTextContent("Compare synthetic retention signals.");
+    expect(screen.getByRole("button", {
+      name: "Use approved mappings in Custom Analysis"
+    })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", {
       name: "Use approved mappings in Custom Analysis"
     }));
@@ -495,20 +523,54 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     expect(onRequestHandoff).toHaveBeenCalledOnce();
     const payload = onRequestHandoff.mock.calls[0]![0] as Record<string, unknown>;
     expect(Object.keys(payload).sort()).toEqual([
+      "businessQuestion",
       "competitorCount",
       "competitorFile",
       "feedbackCount",
-      "feedbackFile"
+      "feedbackFile",
+      "title"
     ]);
-    expect(JSON.stringify(payload)).not.toContain("Volatile Identity Only");
-    expect(JSON.stringify(payload)).not.toContain("source_game_id");
+    expect(payload.title).toBe("Volatile Identity Only");
+    expect(payload.businessQuestion).toBe("Compare synthetic retention signals.");
+    expect(JSON.stringify(payload)).not.toMatch(/source_game_id|identity_provenance|confirmationKind|1942/);
+    expect(screen.getByRole("heading", { name: "Confirmed game setup" })).toBeInTheDocument();
+
+    view.rerender(<ManualIntakeWorkspace
+      handoffAppliedRevision={1}
+      onRequestHandoff={onRequestHandoff}
+    />);
     await waitFor(() => expect(screen.queryByRole("heading", {
-      name: "Confirmed identity"
+      name: "Confirmed game setup"
     })).not.toBeInTheDocument());
+    expect(screen.getByText("No confirmed game setup will be copied.")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("preserves confirmed setup across ordinary candidate review controls", () => {
+    identityPanelTestState.enabled = true;
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    confirmAnalystSetup();
+    fillApprovedPair();
+
+    fireEvent.click(candidateFilterButton("Approved for mapping"));
+    fireEvent.change(screen.getByLabelText("Find candidates"), {
+      target: { value: "Synthetic" }
+    });
+    fireEvent.change(screen.getByLabelText("Sort competitor candidates"), {
+      target: { value: "primary_label" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Collapse visible competitor cards" }));
+
+    const summary = screen.getByLabelText("Confirmed game setup handoff summary");
+    expect(summary).toHaveTextContent("Synthetic Analyst Setup");
+    expect(summary).toHaveTextContent("Compare synthetic cohort signals.");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("renders empty workspace chrome with stable semantic relationships and perceptible reasons", () => {
+
     const { container } = render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
 
     const manualHeading = screen.getByRole("heading", { name: "Manual Intake", level: 2 });
@@ -1628,7 +1690,9 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
       competitorCount: 1,
       feedbackCount: 1,
       competitorFile: expect.objectContaining({ name: "competitors.csv" }),
-      feedbackFile: expect.objectContaining({ name: "player_feedback.csv" })
+      feedbackFile: expect.objectContaining({ name: "player_feedback.csv" }),
+      title: "",
+      businessQuestion: ""
     });
     expect(fetchMock).not.toHaveBeenCalled();
     expect(storageGet).toHaveBeenCalled();
@@ -1669,12 +1733,16 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     expect(feedbackInput.files?.[0]?.name).toBe("old-feedback.txt");
   });
 
-  it("confirms atomic overwrite and replaces the existing draft with generated files", async () => {
+  it("preserves setup on overwrite cancel and applies only title and business question on confirm", async () => {
+    identityPanelTestState.enabled = true;
     const fetchMock = installFetch();
     render(<App />);
 
     await openMode("Custom Analysis");
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Existing draft" } });
+    for (const label of ["Target market", "Platforms", "Genre", "Audience", "Business question"]) {
+      fireEvent.change(screen.getByLabelText(label), { target: { value: `Old ${label}` } });
+    }
     fireEvent.change(screen.getByLabelText("Competitor CSV"), {
       target: { files: [new File(["old competitor"], "old-competitors.csv")] }
     });
@@ -1683,20 +1751,50 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     });
 
     await openMode("Manual Intake");
+    confirmAnalystSetup("  Synthetic Analyst Setup  ", "  Compare synthetic cohort signals.  ");
     fillApprovedPair();
+    const handoff = textButton("Use approved mappings in Custom Analysis");
     const requestCountBeforeHandoff = fetchMock.mock.calls.length;
-    fireEvent.click(textButton("Use approved mappings in Custom Analysis"));
+    handoff.focus();
+    fireEvent.click(handoff);
+    const dialog = screen.getByRole("alertdialog");
+    expect(dialog).toHaveTextContent("Clear the current title and context");
+    expect(dialog).toHaveTextContent("Copy the confirmed game title and research objective");
+    expect(dialog).toHaveTextContent("user-supplied scope, not evidence or external verification");
+    expect(dialog).toHaveTextContent("Review Inputs must be run explicitly");
+    fireEvent.click(textButton("Cancel"));
+    await waitFor(() => expect(handoff).toHaveFocus());
+    expect(screen.getByLabelText("Confirmed game setup handoff summary"))
+      .toHaveTextContent("Synthetic Analyst Setup");
+
+    fireEvent.click(handoff);
     fireEvent.click(textButton("Confirm replacement"));
     const noticeHeading = await screen.findByText(/Manual Intake files/, { selector: "h3" });
     expect(noticeHeading.parentElement).toHaveFocus();
     expect(screen.getByText("Custom Analysis", { selector: 'button[role="tab"]' }))
       .toHaveAttribute("aria-selected", "true");
-    expect(screen.getByLabelText("Title")).toHaveValue("");
+    expect(screen.getByLabelText("Title")).toHaveValue("Synthetic Analyst Setup");
+    expect(screen.getByLabelText("Business question"))
+      .toHaveValue("Compare synthetic cohort signals.");
+    for (const label of ["Target market", "Platforms", "Genre", "Audience"]) {
+      expect(screen.getByLabelText(label)).toHaveValue("");
+    }
     expect(screen.getByText("Preview: idle. Run: idle.")).toBeInTheDocument();
     expect(textButton("Run analysis")).toBeDisabled();
     expect(screen.getAllByText(/competitors.csv/)).toHaveLength(2);
     expect(screen.getAllByText(/player_feedback.csv/)).toHaveLength(2);
+    expect(screen.getByText(/Copied game title:/).parentElement).toHaveTextContent(
+      "Synthetic Analyst Setup"
+    );
+    expect(screen.getByText(/Copied research objective:/).parentElement).toHaveTextContent(
+      "Compare synthetic cohort signals."
+    );
+    expect(screen.getByText(/copied title and research objective are user-supplied scope/i))
+      .toHaveTextContent("not evidence or external verification");
     expect(fetchMock).toHaveBeenCalledTimes(requestCountBeforeHandoff);
+
+    await openMode("Manual Intake");
+    expect(screen.getByText("No confirmed game setup will be copied.")).toBeInTheDocument();
   });
 
   it("requires a fresh preview before enabling Run for generated Manual Intake files", async () => {

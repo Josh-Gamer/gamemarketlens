@@ -24,6 +24,14 @@
   changing B0's north star or confirmation invariant. A1 remains optional,
   Steam News expansion remains held pending human validation, and no Reviews,
   crawler, Store, or additional source runtime is approved.
+- Phase 6E-E1 — Provider-Independent Analyst-Confirmed Game Setup and Manual
+  Intake Handoff MVP now supplies the durable credential-free setup path: a
+  bounded title, optional research objective, explicit non-verification wording,
+  and an optional title/objective handoff beside fresh approved-only Files. It is
+  process-memory user-supplied scope, not source acquisition, accepted evidence,
+  provider output, persistence, or an API/schema change. The file-only fallback
+  and Preview-before-Run gate remain. Any future Phase 6E-E2 alternative identity
+  or source-feasibility work remains unapproved and unimplemented.
 - [Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval](igdb_identity_only_resolver_runtime_approval_planning.md)
   remains the historical identity-source approval authority. It first records B3
   as a web-only external decision input and formalized **Outcome 1 — Approve a
@@ -226,10 +234,13 @@
 - Phase 4C-C2 aligns Streamlit/CLI local-records terminology and tests for
   display-safe metadata, reference-only inputs, no copied raw inputs, no
   generated snapshots, and no load/rerun behavior.
-- React Manual Intake provides volatile C1 identity search/confirmation, bounded
-  ephemeral review/mapping, atomic batch entry, process-memory find, exactly one
-  explicit browser-local draft that excludes identity, A7 competitor/feedback
-  import, and the A1 volatile official Steam News Source Candidate panel.
+- React Manual Intake provides provider-independent analyst-confirmed game setup
+  with an optional research objective, volatile optional C1 identity search,
+  bounded ephemeral review/mapping, atomic batch entry, process-memory find,
+  exactly one explicit browser-local draft that excludes setup/identity, A7
+  competitor/feedback import, and the A1 volatile official Steam News Source
+  Candidate panel. Approved-only handoff may copy title/objective with fresh Files
+  or remain file-only; Custom still requires a fresh successful Preview.
 - The local FastAPI wrapper has exactly twelve operations: D1's read is the sole
   tenth, A1 Steam News fetch is the sole eleventh, and C1 IGDB identity resolution
   is the sole twelfth.

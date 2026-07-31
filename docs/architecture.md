@@ -219,15 +219,23 @@ non-evidence Candidate rows. Custom Analysis continues not to read File contents
 it retains fresh multipart uploads and current successful preview gating, while
 the backend remains ingestion and analysis authority.
 
-Manual Intake owns the top-level volatile C1 Game identity section. Strict name
-or exact-ID input triggers only an explicit Search action. Name-mode hints rerank
-the already returned candidate set locally and issue zero additional requests.
-At most five plain-text cards show fixed IGDB attribution and source links;
-confirmation is mandatory and correction creates a new local identity revision.
-Abort, stale-response, unmount, restore, handoff, and workspace reset paths clear
-or invalidate identity state. Identity never enters the C1 browser draft, Custom
-requests, Project Records, D1, accepted evidence, analysis, reports, exports, or
-the decision brief.
+Manual Intake owns the top-level volatile Game identity and research setup
+section. Its provider-independent analyst-confirmed mode validates a bounded game
+title and optional 500-code-unit research objective locally, requires explicit
+confirmation, and marks the setup as not externally verified. Strict name or
+exact-ID input retains the optional C1 lookup path; name-mode hints rerank the
+already returned candidate set locally and issue zero additional requests. At
+most five plain-text cards show optional IGDB attribution and source links, with
+mandatory analyst confirmation. Editing title, objective, identity input, hints,
+or mode invalidates confirmation; objective-only IGDB edits preserve candidates
+and make no request. Abort, stale-response, unmount, successful restore, confirmed
+handoff, and workspace reset paths clear or invalidate setup state.
+
+Only a confirmed trimmed title and objective may cross the typed approved-only
+Manual Intake handoff into Custom title and business question; file-only handoff
+remains valid. The confirmation classification and all IGDB/provider metadata
+stay local. Setup never enters the browser draft or dirty calculation, Project
+Records, D1, accepted evidence, analysis, reports, exports, or decision brief.
 
 Manual Intake also owns the volatile A1 Steam News panel. An explicit fetch
 replaces only source results after a successful/partial/empty response; invalid,
@@ -450,14 +458,17 @@ views. Confirmed project deletion atomically hides the whole directory under a
 private tombstone before recursive cleanup.
 
 App owns only cross-mode navigation, typed one-time handoff identity, and
-accessible overwrite confirmation. Custom owns transferred Files, title/context,
+accessible overwrite confirmation. The Manual Intake handoff allowlists fresh
+Files, counts, title, and business question; setup classification and provider
+metadata cannot cross it. Custom owns transferred Files, title/context,
 preview/run state, results, downloads, and save state. Confirming either handoff
 aborts and invalidates old requests, clears replaced state, leaves Preview idle
-and Run disabled, and requires a new explicit Review Inputs operation. React
-still cannot edit arbitrary projects, recover saved files or outputs, run
-automatically from saved metadata, expose the storage root, retain Custom/Project
-Records browser state, raw uploads, or generated snapshots. The one Manual Intake
-draft is separate, browser-local, non-evidence recovery state.
+and Run disabled, and requires a new explicit Review Inputs operation. A copied
+Manual Intake title/objective is user-supplied non-evidence scope. React still
+cannot edit arbitrary projects, recover saved files or outputs, run automatically
+from saved metadata, expose the storage root, retain Custom/Project Records
+browser state, raw uploads, or generated snapshots. The one Manual Intake draft
+is separate, browser-local, non-evidence recovery state.
 
 ## Shared service boundaries
 
@@ -549,7 +560,8 @@ flowchart TD
         REACT["React workspace"]
         RXEX["Examples catalogue and selection"]
         RXMANUAL["Ephemeral Manual Intake batch/import/candidates/review states"]
-        RXIDENTITY["Volatile IGDB identity candidates and explicit confirmation"]
+        RXSETUP["Volatile analyst-confirmed title and research objective"]
+        RXIDENTITY["Optional volatile IGDB candidates and explicit confirmation"]
         RXNEWS["Volatile Steam News Source Candidates"]
         RXMAP["Approved-only deterministic CSV Files"]
         RXFILES["Custom title/context + File references"]
@@ -566,14 +578,17 @@ flowchart TD
         REACT --> RXEX
         RXEX --> EXRUN
         REACT --> RXMANUAL
+        RXMANUAL --> RXSETUP
         RXMANUAL --> RXIDENTITY
         RXIDENTITY -->|"explicit bounded lookup"| IDRESOLVE
+        RXIDENTITY -->|"analyst confirms canonical title"| RXSETUP
         RXMANUAL --> RXNEWS
         RXNEWS -->|"explicit bounded fetch"| SCFETCH
         SCFETCH -->|"validated non-evidence candidates"| RXNEWS
         RXNEWS -->|"metadata-only draft"| RXMANUAL
-        RXMANUAL -->|"explicit human approval"| RXMAP
-        RXMAP -->|"typed handoff; no automatic preview"| RXFILES
+        RXMANUAL -->|"approved mapping"| RXMAP
+        RXMAP -->|"fresh Files; no automatic preview"| RXFILES
+        RXSETUP -->|"title + objective only; non-evidence"| RXFILES
         REACT --> RXFILES
         RXFILES -->|"fresh multipart uploads"| CUPRE
         CUPRE --> RXGATE

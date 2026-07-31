@@ -9,6 +9,7 @@ export const IDENTITY_MAX_REGION_SCALARS = 32;
 export const IDENTITY_MAX_REGION_BYTES = 128;
 export const IDENTITY_MAX_LANGUAGE_BYTES = 35;
 export const IDENTITY_MAX_RESPONSE_BYTES = 192 * 1024;
+export const RESEARCH_OBJECTIVE_MAX_CODE_UNITS = 500;
 
 export type GameIdentityEntityClass =
   | "main/base game"
@@ -57,6 +58,21 @@ export interface ExactGameIdentityRequest {
 export type GameIdentityResolveRequest =
   | NameGameIdentityRequest
   | ExactGameIdentityRequest;
+
+export type GameSetupConfirmationKind = "analyst_supplied" | "igdb_candidate";
+
+export interface ConfirmedGameSetup {
+  title: string;
+  businessQuestion: string;
+  confirmationKind: GameSetupConfirmationKind;
+  revision: number;
+}
+
+export interface AnalystGameSetupValidationResult {
+  title: string | null;
+  businessQuestion: string;
+  errors: Partial<Record<"analystTitle" | "researchObjective", string>>;
+}
 
 export interface GameIdentityNamedReference {
   source_game_id: number;
@@ -333,6 +349,36 @@ function normalizeBoundedText(
   if (scalarLength < minimumScalars || scalarLength > maximumScalars) return null;
   if (new TextEncoder().encode(normalized).byteLength > maximumBytes) return null;
   return normalized;
+}
+
+export function validateResearchObjective(value: string): {
+  businessQuestion: string;
+  error: string | null;
+} {
+  if (value.length > RESEARCH_OBJECTIVE_MAX_CODE_UNITS) {
+    return {
+      businessQuestion: "",
+      error: `Use ${RESEARCH_OBJECTIVE_MAX_CODE_UNITS} characters or fewer.`
+    };
+  }
+  return { businessQuestion: value.trim(), error: null };
+}
+
+export function validateAnalystGameSetup(
+  analystTitle: string,
+  researchObjective: string
+): AnalystGameSetupValidationResult {
+  const title = normalizeBoundedText(
+    analystTitle, 1, IDENTITY_MAX_NAME_SCALARS, IDENTITY_MAX_NAME_BYTES
+  );
+  const objective = validateResearchObjective(researchObjective);
+  const errors: AnalystGameSetupValidationResult["errors"] = {};
+  if (!title) {
+    errors.analystTitle =
+      "Enter 1–120 safe Unicode characters (480 UTF-8 bytes maximum).";
+  }
+  if (objective.error) errors.researchObjective = objective.error;
+  return { title, businessQuestion: objective.businessQuestion, errors };
 }
 
 function normalizeLanguage(value: string): string | null {

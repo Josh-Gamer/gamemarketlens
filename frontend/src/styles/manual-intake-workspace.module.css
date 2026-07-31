@@ -584,6 +584,42 @@
   gap: 8px;
 }
 
+.setupHandoffSummary {
+  background: var(--gmi-color-surface-muted);
+  border: 1px solid var(--gmi-color-border);
+  border-radius: var(--gmi-radius-md);
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+}
+
+.setupHandoffSummary p,
+.setupHandoffSummary dl {
+  margin: 0;
+}
+
+.setupHandoffSummary dl {
+  display: grid;
+  gap: 4px;
+}
+
+.setupHandoffSummary dl > div {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: minmax(8rem, 0.35fr) minmax(0, 1fr);
+}
+
+.setupHandoffSummary dt {
+  font-weight: 700;
+}
+
+.setupHandoffSummary dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .handoffReason {
   color: var(--gmi-color-ink-muted);
   margin: 0;
@@ -664,6 +700,10 @@
   .handoffHeader {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .setupHandoffSummary dl > div {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .filterButton.filterButton,
