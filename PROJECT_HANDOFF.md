@@ -42,16 +42,64 @@ Compatibility Hardening) has sole parent
 pushed as `2740d1e..358cf9f`; native Git, direct-remote, and GitHub connector
 read-back aligned at that delivery.
 
+### Phase 6E-E3 — Bounded Wikidata Identity Fallback MVP
+
+Phase 6E-E3 adds the separately explicit, credential-free
+`POST /api/game-identities/wikidata/resolve` as the sole thirteenth FastAPI
+method/path operation. IGDB name mode remains the default; Wikidata never runs as
+an automatic fallback. One explicit action may make at most three serial fixed
+Action API requests under one 16-second deadline and an independent process
+guard, then publish at most five volatile CC0-attributed non-evidence candidates.
+Every candidate requires local confirmation. Only confirmed title and research
+objective may reuse the E1 handoff; QID and all provider fields remain outside
+Custom, Project Records, D1, evidence, analysis, reports, exports, and persistence.
+
+Material commit `8d6865e97c34dcf497fd9314af748d26a3fba5b0` (`feat: add
+bounded Wikidata identity fallback`) has sole parent
+`0046100c6c808dbf24bc79b272f156156c85c9ee`, exact tree
+`425c4d0486cb0ab2ee5496cbb977a8e6c55728c4`, and exact 28-file /
+3,631-insertion / 104-deletion scope. Clean primary `main` fast-forwarded
+without a merge commit and first-pushed only `main` as
+`0046100c6c808dbf24bc79b272f156156c85c9ee..8d6865e97c34dcf497fd9314af748d26a3fba5b0`.
+
+Feature-tree and independent post-merge primary-tree verification passed their
+worktree-local interpreter/editable-install preflights, Ruff format/lint, mypy
+over 49 source files, 722/722 offline pytest, frontend typecheck, canonical
+31-file / 605-test default-parallel Vitest suites, 604-module builds, exact
+thirteen-operation recounts, and Git/static checks. Pytest emitted only the
+existing Starlette/httpx deprecation warning; builds emitted only the existing
+chunk-size advisory.
+
+In-app browser acceptance used an injected fake backend on
+`127.0.0.1:8011` and Vite on `127.0.0.1:5173`. It covered the explicit happy
+path through confirmation, E1 handoff, Review, and deterministic mock Run;
+empty/unsupported/partial projections; safe rate, maxlag, timeout, MIME, JSON,
+body-cap, and unavailable-backend failures; cancellation and stale-response
+protection across cancel, mode/query edits, navigation, reset, and unmount; zero
+automatic fallback after IGDB failure; unchanged local/session storage and
+IndexedDB; a clean console; and 320/390/640 CSS-pixel reflow without page-level
+overflow. The browser review directly caused two fixes: explicit next-step
+guidance after IGDB failure and cancellation when Manual Intake becomes inactive.
+Real Chrome 200% zoom was not independently verified.
+
+No live Wikidata entity request, live IGDB/Twitch/Steam call, credential read,
+PR, remote feature-branch push, tag, or Release action occurred. No real-provider
+Wikidata identity-quality conclusion was accepted. Public schema `3c.3`, accepted
+evidence, analyzers, reports/exports, persistence, D1/D1.9 closures, C1
+experimental/optional status, and the fixed v0.8 tag remain unchanged. This
+compact correction changes only this file and milestone history; its own pushed
+SHA is intentionally not self-recorded.
+
 ### Phase 6E-E1 — Provider-Independent Analyst-Confirmed Game Setup and Manual Intake Handoff MVP
 
-Manual Intake now owns a provider-independent credential-free setup path inside
-`Game identity and research setup`. The analyst-confirmed mode validates the
-existing bounded safe game-title contract plus an optional 500-JavaScript-code-
-unit research objective, requires an explicit confirmation, and visibly states
-`Analyst-confirmed — not externally verified`. Name and exact-ID modes remain the
-optional C1 IGDB helper. Confirming an IGDB candidate freezes only its canonical
-title and current objective; objective edits issue no request and require explicit
-reconfirmation.
+At E1 delivery, Manual Intake gained a provider-independent credential-free setup
+path inside `Game identity and research setup`. The analyst-confirmed mode
+validates the existing bounded safe game-title contract plus an optional
+500-JavaScript-code-unit research objective, requires an explicit confirmation,
+and visibly states `Analyst-confirmed — not externally verified`. Name and
+exact-ID modes remained the optional C1 IGDB helper. Confirming an IGDB candidate
+freezes only its canonical title and current objective; objective edits issue no
+request and require explicit reconfirmation.
 
 Confirmed setup is volatile React state. Relevant edits, mode changes, successful
 Restore, Reset, confirmed handoff, reset revision, and unmount clear or invalidate
@@ -4392,7 +4440,8 @@ The CLI does not provide project load/rerun or full project management.
 
 ### Local FastAPI wrapper
 
-The local-only FastAPI wrapper exposes exactly twelve current method/path operations:
+The local-only FastAPI wrapper exposes exactly thirteen current method/path
+operations:
 
 - `GET /api/health`;
 - `GET /api/examples`;
@@ -4401,6 +4450,7 @@ The local-only FastAPI wrapper exposes exactly twelve current method/path operat
 - `POST /api/custom/run`;
 - `POST /api/source-candidates/steam-news/fetch`;
 - `POST /api/game-identities/resolve`;
+- `POST /api/game-identities/wikidata/resolve`;
 - `POST /api/projects`;
 - `GET /api/projects`;
 - `GET /api/projects/{project_id}`;
@@ -4411,7 +4461,9 @@ The first five retain their existing analysis contracts. The sole source-
 acquisition operation is the fixed, public, bounded, no-store A1 Steam News
 candidate fetch. The separate no-store C1 identity operation uses strict request/
 response models, one explicit IGDB adapter, Model D cleanup-before-publish, and a
-process guard/latch; neither operation creates evidence or persists content. The
+process guard/latch. E3 adds a separately explicit no-store credential-free
+Wikidata identity operation with its own strict contract and process guard;
+neither identity helper creates evidence or persists content. The
 five project-related operations require an explicit backend startup
 `GMI_PROJECT_STORAGE_ROOT` and
 reuse `ProjectPersistenceService`. Create remains metadata-only when
@@ -4442,12 +4494,13 @@ top-level modes:
 - Custom Analysis fresh-file preview/run, staleness, downloads, reset, and
   completed-run save that defaults to metadata-only with an explicit D1 continuity
   opt-in;
-- Manual Intake top-level volatile C1 identity search/confirmation, current-memory
-  competitor/feedback mapping candidates, bounded atomic batch entry and bounded
-  explicit competitor/feedback file import, human review states, presentation
-  filter and density controls, one optional browser-local draft that excludes
-  identity, approved-only handoff as fresh in-memory CSV Files, and the separate
-  process-memory-only A1 Steam News Source Candidate panel;
+- Manual Intake top-level volatile C1 IGDB and separately explicit E3 Wikidata
+  identity search/confirmation, current-memory competitor/feedback mapping
+  candidates, bounded atomic batch entry and bounded explicit competitor/feedback
+  file import, human review states, presentation filter and density controls, one
+  optional browser-local draft that excludes identity, approved-only handoff as
+  fresh in-memory CSV Files, and the separate process-memory-only A1 Steam News
+  Source Candidate panel;
 - `CompletedResultPanel` as the authoritative live shortlist/triage owner, with
   its narrow current-state capture available only for an explicit save;
 - Project Records refresh/list/show/delete for display-safe local metadata and a
@@ -4629,8 +4682,12 @@ Saved review metadata remains display-only and cannot become analysis evidence.
 
 ## Current verification state
 
-Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP is the current locally
-verified material runtime implementation prepared from pushed baseline
+Phase 6E-E3 — Bounded Wikidata Identity Fallback MVP is the current verified
+material runtime implementation; its feature-tree, independent post-merge, and
+fake-backed browser results are recorded at the start of this handoff.
+
+Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP was the verified identity
+runtime at its delivery from pushed baseline
 `7510e5467656f11d30ba0588bfef59f68acf669a`:
 
 - focused fake-transport and API verification passed 57 Python tests; the full
@@ -4648,8 +4705,8 @@ verified material runtime implementation prepared from pushed baseline
   `127.0.0.1:5174` and the fake-upstream FastAPI app on `127.0.0.1:8011`; a fresh
   exact-current-code page produced no application warning/error or runtime
   exception;
-- exactly twelve local method/path operations are now the stable API boundary,
-  with C1 identity resolution as the sole twelfth and
+- exactly twelve local method/path operations were the stable API boundary at C1
+  delivery, with C1 identity resolution as the sole twelfth and
   `release_dates.status.name` as the corrected sole frozen release-status field;
   and
 - public schema `3c.3`, accepted evidence, providers/analyzers, reports/exports,
@@ -4820,14 +4877,15 @@ Current planning and approval language uses four categories:
 - **Current stable boundary:** implemented contracts that need an explicit
   contract slice to change, including schema `3c.3`, mock-default behavior,
   optional OpenAI competitor-summary-only scope, deterministic analyzers,
-  exactly twelve local method/path operations, bounded Manual Intake identity,
+  exactly thirteen local method/path operations, bounded Manual Intake identity,
   candidate find/import/sorting, the fixed A1 Steam News panel, normalized
   current-run `cmp-*` / `fb-*` evidence, and no raw-input retention. D1's read is
-  the sole tenth, A1 Steam News fetch is the sole eleventh, and C1 IGDB identity
-  resolution is the sole twelfth. `CompletedResultPanel` remains the live
-  shortlist/triage owner; C1 identity remains volatile and outside every evidence,
-  analysis, persistence, and export path; D1 remains one optional immutable
-  snapshot-scoped private capture plus read-only historical inspection.
+  the sole tenth, A1 Steam News fetch is the sole eleventh, C1 IGDB identity
+  resolution is the sole twelfth, and E3 Wikidata identity resolution is the sole
+  thirteenth. `CompletedResultPanel` remains the live shortlist/triage owner;
+  both identity helpers remain volatile and outside every evidence, analysis,
+  persistence, and export path; D1 remains one optional immutable snapshot-scoped
+  private capture plus read-only historical inspection.
 - **Deferred but eligible:** unimplemented capabilities that may become bounded
   future work after a concrete user problem, required planning, and explicit
   approval, including broader, persistent, or cross-workspace sorting/search,
@@ -4864,7 +4922,7 @@ The repository does not currently implement or approve:
 - copied raw input or raw source snapshot retention, full local path retention/
   display, Custom input/result, general generated snapshot or full report archive/
   export snapshot retention, or server persistence beyond the narrow D1 sidecars;
-- backend/API behavior beyond the twelve current local operations;
+- backend/API behavior beyond the thirteen current local operations;
 - auth, Docker, deployment, queues, schedules, notifications, multi-user behavior,
   or stronger collaborative/distributed concurrency;
 - provider expansion, analyzer changes, evidence expansion, Markdown report
@@ -4945,30 +5003,32 @@ owns Structured Review, Phase 5C owns Manual Intake persistence and recovery, an
 Phase 5D owns decision continuity. Returning to an earlier letter after a completed
 slice is not phase regression.
 
-Phase 5D-D1, Phase 5D-D1.3, Phase 5D-D2, Phase 6A-A1, Phase 6C-C1, Phase
-6C-C1.1, and Phase 6C-C1.3 are implemented, verified, fast-forward merged, and
-pushed. A1 remains the sole eleventh operation; C1 remains the sole twelfth
-operation, and C1.1/C1.3 add no operation or user story.
+Phase 5D-D1, Phase 5D-D1.3, Phase 5D-D2, Phase 6A-A1, Phase 6C-C1 and its
+bounded hardenings, Phase 6E-E1, and Phase 6E-E3 are implemented, verified,
+fast-forward merged, and pushed. A1 remains the sole eleventh operation, C1 the
+sole twelfth, and E3 the sole thirteenth; E1 added no operation.
 
-Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP remains the sole shipped
-identity capability at `c18f5573685ff0c05b463790a672e3976f41f26e`, but it
-remains experimental or optional and is not the primary game-name-first path. Phase
-6C-C1.1 is the earlier token-validation compatibility hardening at
-`dcb83e3057fd707ff6acf082e4b69cdb36149fab`. Phase 6C-C1.3 is the latest pushed
-runtime compatibility hardening at
-`d8e6ece4e491ab77999a19d8d6ae5f3670043ca7`.
+Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP remains shipped at
+`c18f5573685ff0c05b463790a672e3976f41f26e`, but it is experimental or optional
+and is not the primary game-name-first path. Phase 6C-C1.1 is the earlier token-
+validation compatibility hardening at
+`dcb83e3057fd707ff6acf082e4b69cdb36149fab`; Phase 6C-C1.3 is the later runtime
+compatibility hardening at `d8e6ece4e491ab77999a19d8d6ae5f3670043ca7`.
+E3 is the separate explicit credential-free Wikidata alternative at
+`8d6865e97c34dcf497fd9314af748d26a3fba5b0`; it has no accepted live-provider
+quality conclusion and does not restore any helper as the primary path.
 
 Phase 6A-A0/A1 remain the bounded Steam News contract and implementation. B0
-formalized the game-name-first direction; B3/B4 completed its identity-source
-review, and B4 recorded Outcome 1 at moderate-high confidence. Phase 6C-C1 is the
-separately approved follow-through: one provider-neutral identity operation, one
-IGDB adapter, Model D, volatile candidates, and mandatory local confirmation. It
-adds no source acquisition, evidence, analysis, schema, persistence, provider,
-analyzer, Project Records, D1, report/export, tag, or Release change. B3 remains a
-web-only external input, not a milestone. A2, Reviews ingestion, crawlers,
-SteamKit, identity persistence, broader provider/API behavior, and every operation
-beyond the current twelve remain unapproved. No credential creation or live
-IGDB/Twitch verification is part of C1 delivery.
+formalized the game-name-first direction; B3/B4 completed the IGDB identity-source
+review, and B4 recorded Outcome 1 at moderate-high confidence. C1 implements that
+bounded IGDB path. E2 was a web-only external Conditional Go input, and E3 is its
+separately approved bounded Wikidata follow-through. Both identity helpers return
+volatile non-evidence and require mandatory local confirmation. Neither adds
+accepted evidence, analysis, schema, persistence, analyzer, Project Records, D1,
+report/export, tag, or Release behavior. A2, Reviews ingestion, crawlers, SteamKit,
+identity persistence, broader provider/API behavior, and every operation beyond
+the current thirteen remain unapproved. No live Wikidata/IGDB/Twitch provider
+verification is accepted from E3 or C1 delivery.
 
 D1.5.1 remains closed only as the synthetic/fake-only bounded taxonomy technical
 contract Pass. D1.6 remains the canonical decision authority for explicit current
@@ -5783,9 +5843,9 @@ The validation results and limitations are recorded above.
 Broader browser persistence, multiple or named drafts, autosave, draft history,
 IndexedDB, backend-owned draft persistence, Project Records draft reuse,
 cross-device sync, broader/persistent/cross-workspace sorting/search,
-source-acquisition connectors/crawlers beyond A1, identity providers beyond C1,
-API expansion beyond the current twelve operations, schema, provider, analyzer,
-accepted-evidence expansion, general history, full report snapshots,
+source-acquisition connectors/crawlers beyond A1, identity providers beyond C1
+and E3, API expansion beyond the current thirteen operations, schema, provider,
+analyzer, accepted-evidence expansion, general history, full report snapshots,
 decision edit/resave/inheritance/comparison/replay, and broader retention remain
 unapproved. D1 adds only explicit snapshot-scoped capture and read-only historical
 inspection; B6 remains the authoritative live current-response triage owner.
@@ -5818,10 +5878,11 @@ React-first if separately approved.
 
 CLI remains the headless, shared-service, automation-friendly analysis proof; it
 does not need every browser-workspace feature. FastAPI remains a local delivery
-wrapper with exactly twelve operations, not a production API platform. D1's
+wrapper with exactly thirteen operations, not a production API platform. D1's
 explicit read is the sole tenth operation, A1's fixed Steam News fetch is the sole
-eleventh, and C1's fixed IGDB identity resolver is the sole twelfth; no further
-API expansion is implied.
+eleventh, C1's fixed IGDB identity resolver is the sole twelfth, and E3's fixed
+Wikidata identity resolver is the sole thirteenth; no further API expansion is
+implied.
 
 The retention decision is: preserve Streamlit through any separately approved
 Phase 5A and Phase 5B work, freeze feature expansion by default, and re-evaluate
