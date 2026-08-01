@@ -164,6 +164,70 @@ uncommitted and unshipped. This compact correction changes only
 is intentionally resolved after the second push rather than self-recorded. No
 PR, tag, or GitHub Release was created or changed.
 
+### Phase 6G-G1.0 — Repository-Wide Strict Mypy Baseline Restoration
+
+The original G1.0 worktree stopped without staging, commit, merge, or push when
+its required default-parallel frontend gate exposed the timing blocker later
+closed by G1.0.1. The approved continuation started from pushed `main` at
+`8e85e77f9703bc8f450f2bbb333fe7ab651699eb`, retained G1.0.1 unchanged, and
+migrated the original G1.0 type-restoration diff through a read-only full-index
+patch after proving zero changed-path overlap. The migration patch SHA-256 was
+`11db5c45c7b6f8c5c4fd8a4c9549cf042335ff49d48013ff79ab90ae821ded3d`.
+
+Material commit `18f02243440d05f596919819dbe26e13f477dbc2` (`fix: restore
+repository-wide strict mypy baseline`) has sole parent
+`8e85e77f9703bc8f450f2bbb333fe7ab651699eb`, tree
+`4865b1ca745cc98a18bdf7b6f6932bdcbca214b0`, and exact 22-file /
+177-insertion / 101-deletion scope: twenty Python test files, `AGENTS.md`, and
+`.codex/environments/environment.toml`. It restored the repository-wide strict
+mypy baseline from 71 errors in 20 test files to zero errors across 90 checked
+sources, added no `type: ignore`, exclusion, skip, xfail, retry, timeout, worker,
+production-code, dependency, `pyproject.toml`, frontend, report, or schema change,
+and changed the Environment Python Quality Action only from `mypy src` to
+`mypy src tests`.
+
+Verification passed Ruff, repository-wide strict mypy, 595 focused pytest tests,
+736/736 full pytest tests, the 3/3 exact-thirteen-route gate, 436 targeted
+schema/provider/identity/source/persistence/privacy/CLI contract tests, and an
+offline mock Hades CLI smoke at schema `3c.3` with no persistence. Frontend
+typecheck passed; the one explicitly authorized default-parallel full Vitest run
+passed 34/34 files and 647/647 tests in 529.15 seconds; and the 606-module build
+passed with only the existing chunk-size advisory. The five G1.0.1 Manual Intake
+60-second suite budgets remained unchanged, with no new timeout or Vitest config
+override. Browser functional acceptance, real Chrome 200%, visual reflow, and
+native picker/download gates were omitted—not passed because production and UI
+behavior did not change.
+
+The detached material-commit validation worktree initially lacked an automatic
+environment, so delivery stopped before merge or push. After the user explicitly
+authorized environment installation or reuse, an independent validation `.venv`
+was created from the continuation interpreter and the existing declared dev
+dependencies were installed without changing or upgrading repository dependency
+declarations. Its interpreter, imports, editable metadata, and site-packages
+resolved only to the detached validation worktree. The exact committed Environment
+Python Quality Action body then passed Ruff, `mypy src tests` with zero errors,
+and 736/736 pytest tests. This was user-authorized manual environment preparation
+and exact-body verification, not an automatic Setup or Environment UI claim.
+
+Clean primary `main` fast-forwarded `8e85e77..18f0224` without a merge commit and
+first-pushed only `main`. Native Git, direct remote, GitHub connector commit
+read-back, the connector's one-commit 22-file comparison, and key governance/config
+file read-back aligned. The G1 worktree remained 12 tracked / 27 untracked at
+diff SHA-256 `64328c39ebb8c30daf8f9a80a1f39c4b699170b3c9f143ab4cac805eef3a3aa1`;
+the original G1.0 source worktree remained 22 tracked / 0 untracked at diff
+SHA-256 `316e21718deedb9d6671f48187881453c2b0f368cfd0752eb1f60d2efde05362`.
+Their before/after preservation manifests remained byte-identical. The original
+G1.0 source is a preserved historical local source worktree superseded by this
+continuation; it was not merged directly or modified. G1 remains uncommitted,
+unshipped, and separately instruction-gated.
+
+This compact correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own pushed SHA is intentionally resolved
+after the second push rather than self-recorded. Exactly thirteen operations,
+public schema `3c.3`, provider/analyzer/evidence, React/Streamlit, persistence,
+privacy, and retention boundaries remain unchanged. No remote feature branch,
+pull request, tag, or GitHub Release was created or changed.
+
 ### Maintenance — Automatic Delivery Authorization for Approved Non-Runtime Slices
 
 This completed governance-only, docs-only maintenance slice extends the stable
