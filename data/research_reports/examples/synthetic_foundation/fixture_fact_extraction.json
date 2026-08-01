@@ -1,0 +1,186 @@
+{
+  "facts": [
+    {
+      "fact_type": "game_profile",
+      "subject": "Aster Vale: Signalbound identity",
+      "statement": "The synthetic metadata identifies Aster Vale: Signalbound as a fictional cooperative exploration game from the fictional Northstar Lantern Studio and Meridian Kite label.",
+      "classification": "observation",
+      "source_references": [
+        {"source_id": "src-469ad202e09f", "locator": "synthetic metadata identity paragraph"}
+      ],
+      "conflict_group": null,
+      "limitation": "Every named game and organization is fictional."
+    },
+    {
+      "fact_type": "game_profile",
+      "subject": "Platforms and player count",
+      "statement": "The synthetic metadata lists PC and Aurora Console and describes cooperative sessions for one to three players.",
+      "classification": "observation",
+      "source_references": [
+        {"source_id": "src-469ad202e09f", "locator": "synthetic platform and session metadata"}
+      ],
+      "conflict_group": null,
+      "limitation": "No live platform or release verification was performed."
+    },
+    {
+      "fact_type": "product_positioning",
+      "subject": "Cooperative expedition positioning",
+      "statement": "The fictional product page positions the game around cooperative floating-island expeditions, signal beacons, and route choices under a closing weather front.",
+      "classification": "observation",
+      "source_references": [
+        {"source_id": "src-ea8238cbcad4", "locator": "opening positioning description"}
+      ],
+      "conflict_group": null,
+      "limitation": "This is supplied fictional positioning, not audience validation."
+    },
+    {
+      "fact_type": "core_experience",
+      "subject": "Core loop",
+      "statement": "The supplied synthetic core loop is scout, calibrate, recover artifacts, and return to a shared airship.",
+      "classification": "observation",
+      "source_references": [
+        {"source_id": "src-ea8238cbcad4", "locator": "synthetic core-loop sentence"}
+      ],
+      "conflict_group": null,
+      "limitation": "The loop was not independently played or verified."
+    },
+    {
+      "fact_type": "strength_signal",
+      "subject": "Flexible tool specialization",
+      "statement": "The product description allows tool specialization without fixed classes, and the positive synthetic notes say specialization helped each player contribute.",
+      "classification": "quotation_summary",
+      "source_references": [
+        {"source_id": "src-ea8238cbcad4", "locator": "tool specialization description"},
+        {"source_id": "src-7c2c542a134e", "locator": "synthetic contribution notes"}
+      ],
+      "conflict_group": null,
+      "limitation": "The feedback examples are invented and too small for prevalence claims."
+    },
+    {
+      "fact_type": "core_experience",
+      "subject": "Route commitment pressure",
+      "statement": "The synthetic comparison describes route commitment under a closing weather front as a differentiator relative to the two fictional adjacent products.",
+      "classification": "observation",
+      "source_references": [
+        {"source_id": "src-7d5a27db4565", "locator": "synthetic relative-positioning comparison"},
+        {"source_id": "src-ea8238cbcad4", "locator": "weather-front route-choice description"}
+      ],
+      "conflict_group": null,
+      "limitation": "The comparison set is fictional and bounded to two invented products."
+    },
+    {
+      "fact_type": "player_feedback_signal",
+      "subject": "Route planning readability",
+      "statement": "Three fictional notes describe route planning as easy to discuss.",
+      "classification": "quotation_summary",
+      "source_references": [
+        {"source_id": "src-7c2c542a134e", "locator": "first synthetic note summary"}
+      ],
+      "conflict_group": null,
+      "limitation": "No real player sample or denominator exists."
+    },
+    {
+      "fact_type": "weakness_signal",
+      "subject": "Beacon coordination confusion",
+      "statement": "A synthetic note reports confusion with the original hidden beacon timing, and the fictional update says the mechanic was changed to a visible sequence after similar notes.",
+      "classification": "quotation_summary",
+      "source_references": [
+        {"source_id": "src-7c2c542a134e", "locator": "hidden beacon timing note"},
+        {"source_id": "src-e10bcf2c99a4", "locator": "beacon calibration change explanation"}
+      ],
+      "conflict_group": null,
+      "limitation": "The packet does not measure whether the change resolved the issue."
+    },
+    {
+      "fact_type": "player_feedback_signal",
+      "subject": "Forty-minute session target",
+      "statement": "Two fictional notes say the forty-minute session target felt achievable.",
+      "classification": "quotation_summary",
+      "source_references": [
+        {"source_id": "src-7c2c542a134e", "locator": "synthetic session-length notes"}
+      ],
+      "conflict_group": "session-length",
+      "limitation": "The separate synthetic note set contains contrary session-length feedback."
+    },
+    {
+      "fact_type": "player_feedback_signal",
+      "subject": "Longer planning sessions",
+      "statement": "Two fictional notes report route discussions sometimes extending sessions beyond one hour, with one preferring the pace and one wanting a faster default.",
+      "classification": "quotation_summary",
+      "source_references": [
+        {"source_id": "src-cddc0445f270", "locator": "complete synthetic conflict note set"}
+      ],
+      "conflict_group": "session-length",
+      "limitation": "The packet is too small to resolve the conflicting preferences."
+    },
+    {
+      "fact_type": "recent_development",
+      "subject": "Visible beacon sequence update",
+      "statement": "The fictional July update says beacon calibration changed to a visible three-step sequence and route previews now show storm intensity before commitment.",
+      "classification": "observation",
+      "source_references": [
+        {"source_id": "src-e10bcf2c99a4", "locator": "fictional update change list"}
+      ],
+      "conflict_group": null,
+      "limitation": "No live build or telemetry verifies the announced changes."
+    },
+    {
+      "fact_type": "competitor_signal",
+      "subject": "Fictional adjacent-product session range",
+      "statement": "The synthetic comparison contrasts a two-hour freeform navigation game and a ten-minute fixed-role coordination game with Aster Vale's intermediate target.",
+      "classification": "observation",
+      "source_references": [
+        {"source_id": "src-7d5a27db4565", "locator": "fictional adjacent-product descriptions"}
+      ],
+      "conflict_group": null,
+      "limitation": "The comparison includes no commercial or audience-performance evidence."
+    },
+    {
+      "fact_type": "opportunity_signal",
+      "subject": "Readable flexible cooperation",
+      "statement": "The combination of discussable route planning and flexible tool specialization is a supported follow-up signal for testing cooperative readability.",
+      "classification": "analysis_inference",
+      "source_references": [
+        {"source_id": "src-7c2c542a134e", "locator": "synthetic route-planning and contribution notes"},
+        {"source_id": "src-ea8238cbcad4", "locator": "flexible tool specialization description"}
+      ],
+      "conflict_group": null,
+      "limitation": "This is an inference from invented bounded material, not a product recommendation."
+    },
+    {
+      "fact_type": "risk_signal",
+      "subject": "Planning-time variability",
+      "statement": "Conflicting synthetic session-length notes make planning-time variability a supported risk signal requiring a larger controlled check.",
+      "classification": "analysis_inference",
+      "source_references": [
+        {"source_id": "src-7c2c542a134e", "locator": "forty-minute synthetic notes"},
+        {"source_id": "src-cddc0445f270", "locator": "long-session synthetic notes"}
+      ],
+      "conflict_group": "session-length",
+      "limitation": "The conflict cannot establish frequency, severity, or a preferred design response."
+    },
+    {
+      "fact_type": "next_check",
+      "subject": "Next evidence check",
+      "statement": "A next check should compare session duration and coordination clarity across a larger, explicitly sampled synthetic or approved dataset before any product decision.",
+      "classification": "analysis_inference",
+      "source_references": [
+        {"source_id": "src-cddc0445f270", "locator": "explicit unresolved-conflict limitation"},
+        {"source_id": "src-e10bcf2c99a4", "locator": "announced coordination change without outcome data"}
+      ],
+      "conflict_group": "session-length",
+      "limitation": "G1 performs no live collection or follow-up study."
+    },
+    {
+      "fact_type": "limitation",
+      "subject": "Commercial evidence not collected",
+      "statement": "The synthetic comparison explicitly contains no prices, audience sizes, revenue, market share, or verified commercial performance.",
+      "classification": "observation",
+      "source_references": [
+        {"source_id": "src-7d5a27db4565", "locator": "final comparison limitation sentence"}
+      ],
+      "conflict_group": null,
+      "limitation": "The report cannot support market sizing, forecasting, or final GTM strategy."
+    }
+  ]
+}

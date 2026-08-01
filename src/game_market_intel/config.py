@@ -24,6 +24,14 @@ class AppSettings(BaseSettings):
         default=None, validation_alias="OPENAI_API_KEY"
     )
     openai_model: str | None = Field(default=None, validation_alias="OPENAI_MODEL")
+    research_report_provider: Literal["mock", "openai"] = Field(
+        default="mock",
+        validation_alias="GMI_RESEARCH_REPORT_PROVIDER",
+    )
+    research_report_openai_model: str | None = Field(
+        default=None,
+        validation_alias="GMI_RESEARCH_REPORT_OPENAI_MODEL",
+    )
     igdb_client_id: str | None = Field(
         default=None, validation_alias="GMI_IGDB_CLIENT_ID"
     )
@@ -38,6 +46,7 @@ class AppSettings(BaseSettings):
     @field_validator(
         "openai_api_key",
         "openai_model",
+        "research_report_openai_model",
         "igdb_client_id",
         "igdb_client_secret",
         "project_storage_root",

@@ -2,6 +2,11 @@
 
 > Generated fully offline; no live research or external API call was performed.
 
+This remains the canonical current-analysis schema `3c.3` sample. It is not the
+separate G1 contract. See the
+[synthetic automatic-report sample](sample_automatic_research_report.md) for the
+isolated `automatic_research_report_v1` output.
+
 ## Analysis trace
 
 - Generated: 2026-07-03T04:08:53.027671+00:00

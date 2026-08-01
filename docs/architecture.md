@@ -7,7 +7,8 @@ delivery surfaces over shared application, ingestion, analysis, validation,
 report, and export boundaries:
 
 - Streamlit Examples and Custom workflows;
-- CLI `examples`, `sample`, `custom`, and `custom-preview`;
+- CLI `examples`, `sample`, `custom`, `custom-preview`, and the isolated G1
+  `research-report` proof;
 - a local-only FastAPI delivery wrapper;
 - the React Research Workspace, Custom Analysis, Project Records, and Examples
   workspace, with Research Workspace as the default destination.
@@ -23,10 +24,18 @@ order without provider fallback, reconciliation, cross-provider ranking, or
 automatic confirmation. All candidates remain volatile non-evidence, and none
 enters analysis automatically.
 
-All completed analysis paths normalize accepted records into stable `cmp-*`
-and `fb-*` evidence, derive the competitor matrix, invoke the narrow
+All completed current-analysis paths normalize accepted records into stable
+`cmp-*` and `fb-*` evidence, derive the competitor matrix, invoke the narrow
 competitor-summary provider, run deterministic analyzers, validate citations,
 and produce Markdown plus public JSON schema `3c.3`.
+
+The separate G1 CLI path takes only one registry-owned checked-in packet. It
+normalizes safe `src-*` records, obtains structured fact and fixed-report drafts
+from deterministic fixtures by default or two bounded OpenAI stages when
+explicitly configured, creates trusted `fact-*` and `claim-*` IDs in Python,
+validates every claim → fact → source relationship, and returns current-run
+Markdown plus `automatic_research_report_v1` JSON. It performs no live source
+acquisition and creates no report history or project record.
 
 ## Delivery layers
 
@@ -37,10 +46,13 @@ templates, display-safe preview facts, completed-result presentation,
 current-response Markdown/JSON downloads, and optional explicit-root,
 metadata-only local project records.
 
-The CLI reuses the same boundaries through `examples list`,
-`examples run <id>`, `sample`, `custom`, and `custom-preview`.
-Completed `custom` runs may be saved only with explicit opt-in flags and an
-explicit storage root. CLI project operations are list/show/delete only.
+The CLI reuses the current-analysis boundaries through `examples list`,
+`examples run <id>`, `sample`, `custom`, and `custom-preview`. Its independent
+`research-report list/run` commands expose only the checked-in G1 registry and
+write one staged current-response Markdown/JSON pair. Completed `custom` runs may
+be saved only with explicit opt-in flags and an explicit storage root. CLI project
+operations are list/show/delete only; G1 report output is not project or history
+persistence.
 
 Streamlit-only saved context restoration can prefill display-safe title/context
 fields, but fresh competitor and feedback uploads are required before rerun.
@@ -524,6 +536,14 @@ input ingestion, normalization, provider selection, deterministic analysis,
 citation validation, Markdown rendering, and JSON export remain independently
 testable without duplicating domain logic in a delivery layer.
 
+`run_research_report_example()` is a second, intentionally isolated shared
+service for the different G1 contract. It loads and normalizes a checked-in
+packet, runs the two provider-neutral stages, owns trusted IDs, derives ordered
+top findings, builds the exact citation audit, renders Markdown, and serializes
+the strict automatic-report export atomically in memory. It does not import or
+mutate `AnalysisExport`, accepted `cmp-*` / `fb-*` evidence, current analyzers, or
+schema `3c.3`.
+
 The plain-Python orchestration is intentional: the bounded workflow does not
 need LangChain, LangGraph, LlamaIndex, a vector database, live scraping, Docker,
 or production infrastructure to prove its product and trust model. Typed
@@ -845,16 +865,27 @@ contract change.
 
 ## Provider boundary
 
-Both provider modes implement the same competitor-summary protocol.
+Both current-analysis provider modes implement the same competitor-summary
+protocol.
 
-- Mock is the deterministic, credential-free, offline default.
-- OpenAI requires explicit provider, API-key, and model configuration.
+- Mock is the deterministic, credential-free, offline current-analysis default.
+- OpenAI requires explicit provider, API-key, and analysis-model configuration.
 - Missing configuration or provider failure does not silently fall back.
 - OpenAI receives bounded normalized competitor records only.
 - Imported content is treated as untrusted data in a versioned prompt.
 - Structured output is validated before crossing the provider boundary.
 - Player themes, opportunities/risks, recommendation candidates, and executive
   snapshot remain deterministic and provider-independent.
+
+G1 has independent provider-neutral extractor and synthesizer protocols. Fixture
+providers are its offline default and read strict checked-in outputs only. Its
+optional OpenAI adapters require `GMI_RESEARCH_REPORT_PROVIDER=openai`, an
+explicit `GMI_RESEARCH_REPORT_OPENAI_MODEL`, and `OPENAI_API_KEY`; they never
+borrow the analysis model or fall back. Each stage uses `responses.parse`,
+`store=False`, a strict Pydantic output type, 30-second client timeout, and zero
+retries. Extraction and synthesis make at most one call each, use no tools or web,
+and treat all supplied content as untrusted. Synthesis receives validated facts
+and safe Source Records, never complete source bodies.
 
 ## Evidence and output boundaries
 
@@ -881,6 +912,14 @@ JSON schema `3c.3` contains normalized inputs, safe provider metadata,
 rendered Markdown, `analysis_trace`, `executive_snapshot`,
 `evidence_audit`, and `source_register`. It contains no API key, token,
 cookie, `.env`, raw provider response, or secret field.
+
+G1 publishes a separate `automatic_research_report_v1` /
+`general_game_report_v1` contract with twelve fixed sections, ordered primary
+findings, `claim_evidence_audit`, strict research-object/revision ownership, and
+Python-derived `src-*` / `fact-*` / `claim-*` IDs. Its Source Register contains
+safe metadata, digest, and at-most-500-character excerpt only. Complete packet
+content, raw model request/response, credentials, paths, and hidden reasoning are
+excluded. A missing relationship blocks both Markdown and JSON publication.
 
 ## Persistence and privacy boundary
 
@@ -965,7 +1004,7 @@ All automated verification remains offline. Coverage is organized by contract:
 Live provider calls, live source calls, and production services are excluded
 from tests.
 
-## Planned Phase 6G architecture direction — not current runtime
+## Phase 6G architecture direction — G1 foundation shipped
 
 [Phase 6G-G0](game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
 is the canonical authority for the future product architecture. Its target
@@ -974,11 +1013,12 @@ reopen → Refine only when needed**. The current E5 identity workflow can infor
 the first selection step, but G0 does not promote either identity helper into a
 validated primary foundation.
 
-Every Phase 6G component below is illustrative planning. None exists as a new
-runtime node or endpoint, and the shipped FastAPI surface remains exactly
-thirteen operations. `Phase 6G-G1 — Generalized Evidence and LLM-Synthesized
-Automatic Report Foundation MVP` is the selected next candidate, but it remains
-unapproved and unimplemented.
+G1 now ships the checked-in-packet Source Record, structured-fact, generalized
+relationship-validation, fixed-section synthesis, deterministic Markdown/JSON,
+and CLI nodes shown below. It adds no FastAPI endpoint, so that surface remains
+exactly thirteen operations. Game-name selection, research orchestration, live
+source adapters, UI generation, and latest-five history remain illustrative
+planning and require separately approved slices.
 
 [Phase 6D-D0](igdb_real_data_product_checkpoint_protocol_planning.md) remains the
 historical protocol authority that froze evaluation cases, call budgets,
@@ -1003,23 +1043,25 @@ Steam Store request.
 
 ```mermaid
 flowchart TD
-    SELECT["Select the intended game"]
+    SELECT["Planned: select the intended game"]
     ORCH["Planned research orchestration service"]
-    ADAPTERS["Separately approved source adapters"]
-    SOURCES["Validated Source Records: src-*"]
-    EXTRACTOR["Planned bounded fact extraction service"]
-    FACTS["Validated Structured Facts: fact-*"]
-    EVIDENCE["Planned generalized evidence service"]
-    SYNTH["Planned report synthesis service"]
-    CLAIMS["Validated Report Claims: claim-*"]
-    REPORT["Automatic evidence-backed report"]
+    ADAPTERS["Separately approved live source adapters"]
+    PACKET["G1: checked-in bounded packet"]
+    SOURCES["G1: validated Source Records, src-*"]
+    EXTRACTOR["G1: fixture/OpenAI bounded fact extractor"]
+    FACTS["G1: validated Structured Facts, fact-*"]
+    EVIDENCE["G1: generalized relationship validation"]
+    SYNTH["G1: fixture/OpenAI fixed-report synthesizer"]
+    CLAIMS["G1: validated Report Claims, claim-*"]
+    REPORT["G1: current-run Markdown/JSON report"]
     HISTORY["Planned latest-five recent-report history"]
-    REFINE["Optional refinement / analyst override"]
+    REFINE["Planned optional refinement / analyst override"]
     CURRENT["Existing analysis service: Examples, Custom, cmp-* / fb-*, schema 3c.3"]
 
     SELECT --> ORCH
     ORCH --> ADAPTERS
     ADAPTERS --> SOURCES
+    PACKET --> SOURCES
     SOURCES --> EXTRACTOR
     EXTRACTOR --> FACTS
     FACTS --> EVIDENCE
@@ -1043,13 +1085,15 @@ Current and planned ownership remain thin at delivery edges:
 - Planned source adapters own source/domain allowlists, transport bounds,
   attribution, validation, and `src-*` projection; they do not create facts or
   reports by themselves.
-- A planned fact extraction service invokes a bounded configured extractor or
-  deterministic fixture and validates `fact-*` output against source provenance.
-- A planned generalized evidence service owns `src-*` → `fact-*` → `claim-*`
-  relationships, citation resolution, conflicts, and insufficient-evidence
-  states.
-- A planned report synthesis service validates a fixed report contract and
-  assembles cited Markdown/JSON without filling missing facts from model memory.
+- The shipped G1 fact-extraction boundary invokes its deterministic fixture or
+  explicitly configured bounded OpenAI extractor and validates `fact-*` output
+  against checked-in source provenance.
+- The shipped G1 generalized validation boundary owns `src-*` → `fact-*` →
+  `claim-*` relationships, citation resolution, conflicts, and insufficient-
+  evidence states for the isolated automatic report.
+- The shipped G1 report-synthesis boundary validates the fixed report contract and
+  assembles cited current-run Markdown/JSON without filling missing facts from
+  model memory.
 - A planned recent-report history service owns immutable publication,
   reopen/download/delete, latest-five eviction, and private-material disclosure.
 - The existing analysis service remains authoritative during migration for
@@ -1081,9 +1125,12 @@ not widen the current E5 contract.
 G0 supersedes B0 only as the future north-star and architecture-direction
 authority. B0 remains historical authority for the earlier guided-autonomy
 sequence, review checkpoints, rationale, baseline, and time-scoped boundaries.
-G0's planned LLM roles are bounded fact extraction, report synthesis, and optional
-relevance assistance; no model has been selected and current OpenAI authority
-remains competitor-summary only.
+G0's broader LLM roles remain bounded fact extraction, report synthesis, and
+optional relevance assistance. G1 implements only the first two roles over one
+checked-in packet with an explicit per-run research-report model configuration;
+it selects no repository-wide model and adds no relevance, acquisition, or
+orchestration role. Current-analysis OpenAI authority remains competitor-summary
+only.
 
 G0 also plans a separate bounded latest-five history for successful public-source
 automatic reports. Current Project Records remain metadata-only by default with
@@ -1106,8 +1153,9 @@ history, full generated report snapshots, copied raw inputs, decision edit/resav
 history, cross-run matching or inheritance, comparison, replay, historical or
 multi-record analyst decision export, backend/API operations beyond the current
 thirteen, generated clients, auth, Docker, deployment, background jobs, multi-user
-features, provider/analyzer expansion, accepted-evidence expansion, report/JSON
-changes, and schema changes.
+features, provider expansion beyond current-analysis competitor summary and G1
+extraction/synthesis, analyzer or accepted-evidence expansion, and report/schema
+changes beyond the two isolated contracts.
 
 Future work must arrive through separately approved bounded slices and keep
 delivery layers thin over shared services. Planning references include the

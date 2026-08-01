@@ -63,13 +63,13 @@ report history. B0 remains historical authority for its guided-autonomy
 decomposition, review checkpoints, original identity-first rationale, baseline,
 and time-scoped boundaries.
 
-G0 is planning authority, not shipped capability. It added no runtime, endpoint,
-provider/model, adapter, crawler, Reviews/Store/generic-web research, evidence,
-schema, report, persistence, retention, or deployment behavior. Phase 6G-G1 is
-the selected and eligible first implementation slice, but remains separately
-approval-gated, unapproved, and unimplemented. The current thirteen-operation,
-public schema `3c.3`, mock-default, provider, analyzer, accepted-evidence, privacy,
-and Project Records boundaries remain unchanged.
+G0 remains the planning authority for the future product journey beyond the
+bounded offline foundation. G1 implements the first separately approved runtime
+slice over checked-in synthetic packets, but it does not add live game-name
+integration, live source acquisition, automatic-report history, an API operation,
+or a UI. The existing thirteen-operation API, public schema `3c.3`, current
+analysis path, `cmp-*` / `fb-*` evidence, React/Streamlit, Project Records, D1,
+privacy, and retention contracts remain unchanged.
 
 ### Phase 6G-G0.1 — Automatic Research Report North-Star Public Authority Alignment
 
@@ -227,6 +227,51 @@ after the second push rather than self-recorded. Exactly thirteen operations,
 public schema `3c.3`, provider/analyzer/evidence, React/Streamlit, persistence,
 privacy, and retention boundaries remain unchanged. No remote feature branch,
 pull request, tag, or GitHub Release was created or changed.
+
+### Phase 6G-G1 — Generalized Evidence and LLM-Synthesized Automatic Report Foundation MVP
+
+G1 implements a separate offline automatic-report foundation over the checked-in
+`synthetic-foundation` source packet. The default CLI proof is
+`python -m game_market_intel.cli research-report list` followed by
+`python -m game_market_intel.cli research-report run synthetic-foundation` with
+explicit Markdown and JSON output paths. Outputs are current-run files only; G1
+does not create report history, Project Records, a storage root, or persistence.
+
+The pipeline strictly validates the bounded packet, assigns deterministic
+`game-*`, `src-*`, `fact-*`, and `claim-*` identifiers, validates claim → fact →
+source relationships, derives one-to-five primary top findings without another
+model call, and renders exactly twelve fixed-status sections. It publishes the
+independent `automatic_research_report_v1` / `general_game_report_v1` JSON
+contract and deterministic Markdown without full source bodies, provider payloads,
+credentials, local paths, or hidden reasoning. Existing schema `3c.3`,
+`AnalysisResult`, `AnalysisExport`, Markdown, `evidence_audit`, and
+`source_register` remain unchanged.
+
+The default fixture extractor and synthesizer are deterministic, offline, and
+read neither network nor environment. Optional OpenAI adapters use only the
+independent `GMI_RESEARCH_REPORT_PROVIDER` and
+`GMI_RESEARCH_REPORT_OPENAI_MODEL` settings, strict Responses parsing, versioned
+prompts, `store=False`, no tools, no retry or fallback, at most one extraction
+and one synthesis call, and no synthesis after extraction failure. Synthesis sees
+validated facts and safe source records rather than raw source bodies. All tests
+use fixtures or injected fake clients; no live provider call occurred.
+
+G1 is not game-name-to-live-research functionality. It adds no live identity
+reuse, Store/Reviews/News promotion, crawler, web search, URL fetch, arbitrary
+packet upload, API route, React/Streamlit report UI, background job, report
+history, latest-five retention, regeneration workflow, PDF, deployment, auth, or
+multi-user behavior. Browser functional acceptance, real Chrome 200%, visual
+reflow, and native picker/download gates were omitted—not passed because G1 adds
+no browser interface.
+
+Verification passed Ruff format/lint, repository-wide strict `mypy src tests`
+with zero errors across 111 sources, 207 focused and 806 full offline pytest
+tests, the exact thirteen-operation and schema `3c.3` gates, offline CLI list/run
+smokes, frontend typecheck, one explicitly authorized default-parallel 34-file /
+647-test Vitest run in 462.69 seconds, and the 606-module build. The successful
+frontend retry changed only the outer command wait limit after the first attempt
+was terminated by a 120-second orchestration timeout; no Vitest timeout, retry,
+worker, pool, parallelism, isolation, test, dependency, or configuration changed.
 
 ### Maintenance — Automatic Delivery Authorization for Approved Non-Runtime Slices
 
@@ -4927,11 +4972,12 @@ occurred.
 
 The approved future product direction is an automatic, evidence-backed market
 research report from a selected game: **Select game → Generate report → Inspect
-evidence → Download/reopen → optionally refine**. G0 plans controlled source
-families, bounded LLM fact extraction and synthesis roles, generalized
-`src-*` → `fact-*` → `claim-*` traceability, and latest-five public report
-history. This is planning authority, not current runtime; G1 remains unapproved
-and unimplemented.
+evidence → Download/reopen → optionally refine**. G1 now ships the bounded
+offline foundation for checked-in synthetic packets, deterministic
+`src-*` → `fact-*` → `claim-*` traceability, and optional bounded LLM extraction
+and synthesis. G0 remains planning authority for live game-name integration,
+controlled live source acquisition, refinement, reopening, and latest-five public
+report history; those capabilities are not current runtime.
 
 The shipped product is a portfolio-grade, productizable, evidence-backed game-
 market intelligence assistant for bounded manually supplied inputs. It remains
@@ -4942,6 +4988,8 @@ the future primary journey.
 
 Current positioning:
 
+- the G1 CLI turns one checked-in synthetic source packet into a separately
+  validated, citation-complete automatic Markdown/JSON report foundation;
 - small, traceable competitor and player-feedback inputs become a
   decision-ready brief;
 - normalized evidence and citation validation make claims inspectable;
@@ -5447,18 +5495,19 @@ Verification must follow the mandatory Windows widened-execution policy in
 
 ## Capability status
 
-Current planning and approval language uses four categories. G0 is the current
-future-product planning authority; its `src-*` → `fact-*` → `claim-*` evidence
-direction, bounded LLM roles, and latest-five report history are planned—not
-implemented—and G1 remains separately approval-gated:
+Current planning and approval language uses four categories. G1 implements the
+checked-in-packet `src-*` → `fact-*` → `claim-*` foundation and bounded optional
+LLM roles. G0 remains future-product planning authority for live source
+acquisition, game-name integration, refinement, and latest-five report history:
 
 - **Current stable boundary:** implemented contracts that need an explicit
   contract slice to change, including schema `3c.3`, mock-default behavior,
   optional OpenAI competitor-summary-only scope, deterministic analyzers,
   exactly thirteen local method/path operations, bounded Manual Intake identity,
   candidate find/import/sorting, the fixed A1 Steam News panel, normalized
-  current-run `cmp-*` / `fb-*` evidence, and no raw-input retention. D1's read is
-  the sole tenth, A1 Steam News fetch is the sole eleventh, C1 IGDB identity
+  current-run `cmp-*` / `fb-*` evidence, no raw-input retention, and G1's
+  checked-in-packet automatic-report foundation with its separate schema and CLI.
+  D1's read is the sole tenth, A1 Steam News fetch is the sole eleventh, C1 IGDB identity
   resolution is the sole twelfth, and E3 Wikidata identity resolution is the sole
   thirteenth. `CompletedResultPanel` remains the live shortlist/triage owner;
   both identity helpers remain volatile and outside every evidence, analysis,
@@ -5471,8 +5520,9 @@ implemented—and G1 remains separately approval-gated:
   generated or full report snapshots, decision logs, report comparison, replay,
   PDF, and visualization.
 - **Deep-water / planning-required:** connectors, live search, crawling/scraping,
-  automatic evidence extraction, production API, auth/deployment, multi-user
-  behavior, provider/analyzer/evidence expansion, and schema migration. These
+  automatic extraction from acquired live evidence, production API, auth/
+  deployment, multi-user behavior, provider/analyzer/evidence expansion beyond
+  G1, and migration of an existing public schema. These
   are not prohibited, but require dedicated planning and explicit approval.
 - **Rejected or permanent constraint:** reserved for an explicit user rejection
   or a conflict with the product's fundamental position. No current deferred
@@ -5503,11 +5553,13 @@ The repository does not currently implement or approve runtime for:
 - backend/API behavior beyond the thirteen current local operations;
 - auth, Docker, deployment, queues, schedules, notifications, multi-user behavior,
   or stronger collaborative/distributed concurrency;
-- provider expansion, analyzer changes, evidence expansion, Markdown report
-  changes, public JSON changes, or schema changes;
+- provider, analyzer, accepted-evidence, or schema changes outside G1's isolated
+  automatic-report contracts; changes to the existing schema `3c.3` Markdown or
+  JSON remain outside the current boundary;
 - input-quality, upload-diagnostic, validation, acceptance, source, or dataset
   readiness scoring;
-- packet import/parsing/validation;
+- arbitrary packet upload or path input; G1 parses only registry-owned checked-in
+  packets;
 - GTM strategy, localization advice, market sizing, revenue forecasting, launch
   guidance, or statistically representative claims;
 - automatic candidate approval, persistent or cross-workspace sorting, or
@@ -5589,11 +5641,12 @@ owns Structured Review, Phase 5C owns Manual Intake persistence and recovery, an
 Phase 5D owns decision continuity. Returning to an earlier letter after a completed
 slice is not phase regression.
 
-Phase 6G-G0 is the approved and delivered future-product planning authority. It
-selects Phase 6G-G1 as eligible future implementation, but G1 remains separately
-approval-gated, unapproved, and unimplemented. G0 does not authorize any runtime,
-source adapter, provider/model, endpoint, evidence, schema, report-history, or
-persistence change.
+Phase 6G-G0 remains the approved future-product planning authority. Phase 6G-G1
+is the delivered checked-in-packet offline foundation with deterministic generalized
+evidence, fixed-section Markdown/JSON, fixture mock providers, optional bounded
+OpenAI extraction/synthesis, and CLI list/run. G1 does not implement G0's live
+game-name journey, source acquisition, report API/UI, or recent-report history;
+those and every adjacent runtime slice remain separately approval-gated.
 
 Phase 5D-D1, Phase 5D-D1.3, Phase 5D-D2, Phase 6A-A1, Phase 6C-C1 and its
 bounded hardenings, Phase 6E-E1, and Phase 6E-E3 are implemented, verified,

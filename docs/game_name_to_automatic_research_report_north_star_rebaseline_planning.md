@@ -30,6 +30,22 @@ remains historical authority for the earlier guided-autonomy decomposition and
 continues to explain why identity, source material, proposals, accepted evidence,
 and analysis must not be collapsed into one unreviewable black box.
 
+### 1.1 Later G1 implementation relationship
+
+After G0 was approved, `Phase 6G-G1 — Generalized Evidence and LLM-Synthesized
+Automatic Report Foundation MVP` received its own bounded runtime approval and
+implemented Route 1. Its [current runtime contract](generalized_evidence_llm_automatic_report_foundation_contract.md)
+owns only checked-in packets, provider-neutral extraction/synthesis, trusted
+`src-*` → `fact-*` → `claim-*` relationships, the fixed report, deterministic
+fixture default, optional two-call OpenAI path, and CLI current-run files. It adds
+no live source acquisition, game-name orchestration, FastAPI/React/Streamlit
+surface, or report history.
+
+Statements below about what G0 itself did not approve remain accurate historical
+scope statements. Any wording that described G1 as unapproved or unimplemented
+records the G0 decision-time state and is superseded for current runtime status by
+the separately approved G1 contract. Routes 2–5 remain planning.
+
 ## 2. Repository authority and baseline
 
 G0 was prepared against GitHub pushed `main` at
@@ -672,8 +688,9 @@ finding prioritization. Optional real LLM configuration may be included only
 through an explicit provider-expansion contract; automated verification remains
 offline. No live source acquisition or report history is included.
 
-This is the selected first runtime candidate after G0, but it remains unapproved
-and unimplemented.
+At G0's decision date, this was the selected first runtime candidate and remained
+unapproved and unimplemented. The later separately approved G1 slice now
+implements only this Route 1 foundation under the contract linked in section 1.1.
 
 ### Route 2 — Research-object candidate quality and source-detail hardening
 
@@ -715,7 +732,7 @@ explicitly approved.
 | Automatic finding prioritization in the future report. | Removal of existing advanced shortlist/triage capabilities. |
 | Latest-five default report-history product contract. | Filesystem layout, migration, full report persistence, or automatic eviction runtime. |
 | Shared Python orchestration and thin delivery layers. | Background jobs, deployment, auth, multi-user behavior, or production infrastructure. |
-| Staged roadmap and selected G1 candidate. | Approval to implement G1 or any adjacent route. |
+| Staged roadmap and selected G1 candidate. | At G0 time, approval to implement G1 or any adjacent route; G1 was later approved separately, while adjacent routes remain unapproved. |
 
 ## 24. Stop and review conditions
 
@@ -772,7 +789,7 @@ G0 makes no live provider call, reads no credential or `.env`, performs no
 repository-external diagnostic, and establishes no provider-quality or human-user
 validation result.
 
-## 27. Exact next action
+## 27. Exact next action recorded by G0
 
 The next eligible action is:
 
@@ -783,4 +800,5 @@ The next eligible action is:
 > current thirteen-operation surface unless that prompt explicitly and safely
 > defines one.
 
-G0 itself authorizes no G1 runtime work.
+G0 itself authorized no G1 runtime work. That next action was later fulfilled by
+a separate explicit G1 approval; it does not broaden approval to Routes 2–5.

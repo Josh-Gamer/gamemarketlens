@@ -2,7 +2,13 @@ from pytest import MonkeyPatch
 
 from game_market_intel.config import load_settings
 
-PROVIDER_ENV_NAMES = ("GMI_PROVIDER", "OPENAI_API_KEY", "OPENAI_MODEL")
+PROVIDER_ENV_NAMES = (
+    "GMI_PROVIDER",
+    "GMI_RESEARCH_REPORT_PROVIDER",
+    "GMI_RESEARCH_REPORT_OPENAI_MODEL",
+    "OPENAI_API_KEY",
+    "OPENAI_MODEL",
+)
 
 
 def _clear_provider_environment(monkeypatch: MonkeyPatch) -> None:
@@ -20,6 +26,8 @@ def test_missing_env_file_defaults_to_mock(
     assert settings.provider == "mock"
     assert settings.openai_api_key is None
     assert settings.openai_model is None
+    assert settings.research_report_provider == "mock"
+    assert settings.research_report_openai_model is None
 
 
 def test_settings_load_committed_env_example(monkeypatch: MonkeyPatch) -> None:
@@ -30,6 +38,8 @@ def test_settings_load_committed_env_example(monkeypatch: MonkeyPatch) -> None:
     assert settings.provider == "mock"
     assert settings.openai_api_key is None
     assert settings.openai_model is None
+    assert settings.research_report_provider == "mock"
+    assert settings.research_report_openai_model is None
 
 
 def test_environment_configures_openai_and_masks_key(
@@ -48,3 +58,48 @@ def test_environment_configures_openai_and_masks_key(
     assert settings.openai_api_key.get_secret_value() == credential_marker
     assert settings.openai_model == "unit-test-model"
     assert credential_marker not in repr(settings)
+
+
+def test_blank_optional_provider_values_are_unset(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    _clear_provider_environment(monkeypatch)
+    monkeypatch.setenv("OPENAI_API_KEY", "   ")
+    monkeypatch.setenv("OPENAI_MODEL", "   ")
+    monkeypatch.setenv("GMI_RESEARCH_REPORT_OPENAI_MODEL", "   ")
+
+    settings = load_settings(None)
+
+    assert settings.openai_api_key is None
+    assert settings.openai_model is None
+    assert settings.research_report_openai_model is None
+
+
+def test_research_report_provider_is_independent(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    _clear_provider_environment(monkeypatch)
+    monkeypatch.setenv("GMI_PROVIDER", "openai")
+    monkeypatch.setenv("GMI_RESEARCH_REPORT_PROVIDER", "mock")
+    monkeypatch.setenv("OPENAI_MODEL", "existing-analysis-model")
+
+    settings = load_settings(None)
+
+    assert settings.provider == "openai"
+    assert settings.openai_model == "existing-analysis-model"
+    assert settings.research_report_provider == "mock"
+    assert settings.research_report_openai_model is None
+
+
+def test_research_report_openai_model_is_loaded_separately(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    _clear_provider_environment(monkeypatch)
+    monkeypatch.setenv("GMI_RESEARCH_REPORT_PROVIDER", "openai")
+    monkeypatch.setenv("GMI_RESEARCH_REPORT_OPENAI_MODEL", "research-model")
+
+    settings = load_settings(None)
+
+    assert settings.provider == "mock"
+    assert settings.research_report_provider == "openai"
+    assert settings.research_report_openai_model == "research-model"

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Literal
@@ -18,6 +20,8 @@ from game_market_intel.examples import (
 )
 from game_market_intel.ingestion import CustomInputPreview, preview_custom_inputs
 from game_market_intel.models import AnalysisResult, ProviderMode
+from game_market_intel.research_report_examples import RESEARCH_REPORT_EXAMPLES
+from game_market_intel.research_reports.models import ResearchReportResult
 from game_market_intel.services.analysis import (
     AnalysisPipelineError,
     run_custom_analysis,
@@ -31,6 +35,10 @@ from game_market_intel.services.projects import (
     ProjectInputReferenceRequest,
     ProjectPersistenceService,
     ProjectRunRequest,
+)
+from game_market_intel.services.research_reports import (
+    ResearchReportPipelineError,
+    run_research_report_example,
 )
 from game_market_intel.storage import (
     CustomInputReviewMetadata,
@@ -116,6 +124,30 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Example pack ID from examples list, for example: hades.",
     )
     _add_output_args(examples_run_parser)
+
+    research_report_parser = subparsers.add_parser(
+        "research-report",
+        help="List or run checked-in offline automatic-report foundation examples.",
+    )
+    research_report_subparsers = research_report_parser.add_subparsers(
+        dest="research_report_command",
+        required=True,
+    )
+    research_report_subparsers.add_parser(
+        "list",
+        help=(
+            "List bounded checked-in automatic-report examples without provider calls."
+        ),
+    )
+    research_report_run_parser = research_report_subparsers.add_parser(
+        "run",
+        help="Run one bounded checked-in automatic-report example.",
+    )
+    research_report_run_parser.add_argument(
+        "example_id",
+        help="Research-report example ID from research-report list.",
+    )
+    _add_output_args(research_report_run_parser)
 
     projects_parser = subparsers.add_parser(
         "projects",
@@ -238,6 +270,87 @@ def _write_output(path: Path, contents: str, label: str) -> None:
 def _write_result(result: AnalysisResult, markdown_out: Path, json_out: Path) -> None:
     _write_output(markdown_out, result.markdown, "Markdown report")
     _write_output(json_out, result.json_export, "JSON export")
+
+
+def _stage_output(path: Path, contents: str) -> Path:
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{path.name}.",
+        suffix=".tmp",
+        dir=path.parent,
+    )
+    temporary_path = Path(temporary_name)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(contents)
+            handle.flush()
+            os.fsync(handle.fileno())
+    except Exception:
+        temporary_path.unlink(missing_ok=True)
+        raise
+    return temporary_path
+
+
+def _write_research_report_result(
+    result: ResearchReportResult,
+    markdown_out: Path,
+    json_out: Path,
+) -> None:
+    markdown_target = markdown_out.resolve()
+    json_target = json_out.resolve()
+    if markdown_target == json_target:
+        raise RuntimeError(
+            "Markdown and JSON outputs must use different explicit paths."
+        )
+
+    targets = (
+        (markdown_target, result.markdown),
+        (json_target, result.json_export),
+    )
+    staged: dict[Path, Path] = {}
+    backups: dict[Path, Path] = {}
+    installed: list[Path] = []
+    rollback_failed = False
+    try:
+        for target, contents in targets:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            staged[target] = _stage_output(target, contents)
+        for target, _ in targets:
+            if target.exists():
+                descriptor, backup_name = tempfile.mkstemp(
+                    prefix=f".{target.name}.",
+                    suffix=".backup",
+                    dir=target.parent,
+                )
+                os.close(descriptor)
+                backup = Path(backup_name)
+                backup.unlink()
+                os.replace(target, backup)
+                backups[target] = backup
+        for target, _ in targets:
+            os.replace(staged[target], target)
+            installed.append(target)
+    except OSError:
+        for target in installed:
+            try:
+                target.unlink(missing_ok=True)
+            except OSError:
+                rollback_failed = True
+        for target, backup in backups.items():
+            try:
+                if backup.exists():
+                    os.replace(backup, target)
+            except OSError:
+                rollback_failed = True
+        message = "Could not atomically write the Markdown and JSON report outputs."
+        if rollback_failed:
+            message += " Recovery could not be completed; backup files were retained."
+        raise RuntimeError(message) from None
+    finally:
+        for temporary_path in staged.values():
+            temporary_path.unlink(missing_ok=True)
+        if not rollback_failed:
+            for backup in backups.values():
+                backup.unlink(missing_ok=True)
 
 
 def _run_sample(args: argparse.Namespace) -> None:
@@ -627,6 +740,31 @@ def _run_examples(args: argparse.Namespace) -> None:
         raise ValueError(f"Unsupported examples command: {args.examples_command}")
 
 
+def _list_research_report_examples() -> None:
+    print("Available offline automatic research report examples:")
+    for example in RESEARCH_REPORT_EXAMPLES:
+        print(
+            f"- {example.example_id}: {example.label} - {example.description} "
+            f"Disclosure: {example.disclosure}"
+        )
+
+
+def _run_research_report(args: argparse.Namespace) -> None:
+    if args.research_report_command == "list":
+        _list_research_report_examples()
+        return
+    if args.research_report_command != "run":
+        raise ValueError(
+            f"Unsupported research-report command: {args.research_report_command}"
+        )
+
+    result = run_research_report_example(args.example_id)
+    _write_research_report_result(result, args.markdown_out, args.json_out)
+    print(f"Wrote current-response Markdown report: {args.markdown_out}")
+    print(f"Wrote current-response JSON export: {args.json_out}")
+    print("No report history or project record was created.")
+
+
 def _run_projects(args: argparse.Namespace) -> None:
     service = ProjectPersistenceService(args.project_storage_root)
     if args.projects_command == "list":
@@ -703,12 +841,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             _run_custom_preview(args)
         elif args.command == "examples":
             _run_examples(args)
+        elif args.command == "research-report":
+            _run_research_report(args)
         elif args.command == "projects":
             _run_projects(args)
         else:
             parser.error(f"Unsupported command: {args.command}")
     except (
         AnalysisPipelineError,
+        ResearchReportPipelineError,
         RuntimeError,
         StorageError,
         ValueError,

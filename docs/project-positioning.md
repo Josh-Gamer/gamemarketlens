@@ -8,7 +8,9 @@ with bounded identity and provenance helpers plus deliberate continuity.
 
 **Approved evolution direction:** enter a game name and receive a trustworthy,
 traceable, downloadable game research report that can be refined when needed.
-This Phase 6G-G0 direction is planning, not a shipped automatic-report claim.
+G1 now ships only an offline checked-in-packet CLI foundation for that direction;
+game-name input, live research, UI delivery, and history remain planning, not a
+shipped end-to-end automatic-report claim.
 
 ## 60-second pitch
 
@@ -46,22 +48,22 @@ explicit opt-in can capture one immutable decision projection, which Project
 Records reveals only through a separate read-only action. It retains neither raw
 uploads nor full reports and never reruns analysis.
 
-The deterministic mock is the credential-free default. Optional OpenAI is
-limited to competitor-summary generation, while the remaining analyzers stay
-deterministic. React drives product evolution, Streamlit remains the stable
-reference surface, and thin local delivery layers reuse one typed application
-core. This is evidence-backed analysis over bounded supplied inputs plus one
-fixed experimental provenance-assistance method—not general live research,
-crawling, or representative market measurement.
+The deterministic mock is the credential-free default for current analysis;
+optional current-analysis OpenAI remains limited to competitor-summary
+generation. The independent G1 CLI proof uses checked-in packets and fixture
+extraction/synthesis by default, with optional OpenAI limited to one bounded call
+per stage. Python still owns IDs, section and citation validation, prioritization,
+and publication. React drives product evolution, Streamlit remains the stable
+reference surface, and thin delivery layers reuse typed shared services. This is
+not general live research, crawling, or representative market measurement.
 
 The approved G0 evolution direction changes the future default journey to Select
 game → Generate report → Inspect evidence → Download or reopen → Refine only
-when needed. It plans bounded LLM fact extraction and report synthesis under
-deterministic safety and citation ownership, generalized `src-*` → `fact-*` →
-`claim-*` evidence, and a latest-five recent-report history. The current optional
-research objective would become advanced focus, and Manual Intake would become a
-refinement/correction/private-input/analyst-override surface. None of that future
-runtime exists yet; G1 remains selected, unapproved, and unimplemented.
+when needed. G1 now proves the checked-in-packet `src-*` → `fact-*` → `claim-*`,
+bounded extraction/synthesis, fixed report, citation audit, and current-run
+Markdown/JSON foundation. G0's game-name orchestration, controlled live adapters,
+UI journey, optional refinement, and latest-five history remain unimplemented and
+separately gated.
 
 ## What the project demonstrates
 
@@ -103,7 +105,7 @@ runtime exists yet; G1 remains selected, unapproved, and unimplemented.
   the sole thirteenth adds bounded explicit Wikidata identity resolution;
   optional continuity capture publishes one atomic four-object bundle with no
   visible partial record;
-- optional OpenAI is narrow, typed, structured, and competitor-summary only;
+- current-analysis OpenAI remains competitor-summary-only; independent G1 OpenAI is limited to one structured fact-extraction and one structured synthesis call;
 - deterministic analyzers remain provider-independent;
 - local records are explicit-root; metadata-only remains compatible, and D1
   private sidecars are shortlisted, snapshot-scoped, plaintext JSON;
@@ -172,10 +174,12 @@ cross-provider ranking, or automatic confirmation. Manual title, exact IGDB ID,
 and known Steam AppID remain analyst-controlled paths. A bounded Hades acceptance
 cannot establish broad identity-search quality.
 
-Schema `3c.3`, mock default, OpenAI competitor-summary-only scope, deterministic
-analyzers, and normalized current-run `cmp-*` / `fb-*` accepted evidence remain
-unchanged. Catalogue, index, cache, background jobs, identity persistence, generic
-connector framework, provider expansion, broader acquisition, freshness, scoring,
+Schema `3c.3`, current-analysis mock default and OpenAI competitor-summary-only
+scope, deterministic analyzers, and normalized current-run `cmp-*` / `fb-*`
+accepted evidence remain unchanged. G1's separate
+`automatic_research_report_v1` uses checked-in `src-*` / `fact-*` / `claim-*`
+relationships only. Catalogue, cache, background jobs, identity persistence, live
+report acquisition/orchestration, broader provider expansion, freshness, scoring,
 and post-selection enrichment remain separately gated. E3 is historical for the
 superseded rich fake-only Wikidata contract; E4 was web-only decision input.
 
@@ -183,9 +187,10 @@ superseded rich fake-only Wikidata contract; E4 was web-only decision input.
 and typed. LangChain, LangGraph, LlamaIndex, vector storage, and general RAG
 would add operational surface without improving the bounded workflow.
 
-**Mock default over provider dependency.** Any reviewer can run the product
-without credentials, cost, or provider availability. Optional OpenAI proves the
-adapter boundary without controlling the entire analysis.
+**Mock default over provider dependency.** Any reviewer can run current analysis
+and the G1 fixture proof without credentials, cost, or provider availability.
+Optional OpenAI remains explicitly selected and narrowly stage-bounded in both
+isolated pipelines.
 
 **Metadata continuity over raw retention.** Streamlit/CLI local records and the
 React completed-run save improve continuity without copying uploads or retaining
@@ -244,7 +249,9 @@ remain outside current runtime scope.
   and note. Those sidecars are plaintext JSON retained until explicit deletion.
   The separately consented Manual Intake browser draft remains independent; raw
   uploads and full generated report snapshots are never retained.
-- **What does OpenAI do?** Optional competitor-summary generation only.
+- **What does OpenAI do?** In current analysis, optional competitor-summary
+  generation only. In the independent G1 CLI path, optional structured fact
+  extraction and fixed-report synthesis only, at one call per stage.
 - **What is accepted evidence?** Normalized current-run `cmp-*` and `fb-*`
   records, not preview facts, saved metadata, source candidates, analyst notes,
   or `approved for mapping` review state.
@@ -268,11 +275,12 @@ use case actually needs retrieval, long-running state, or tool orchestration.
 
 ### Why is deterministic mock mode the default?
 
-Any reviewer can run the product without credentials, network access, provider
-availability, or cost. Offline tests remain reliable, and behavior is easier to
-inspect. Optional OpenAI proves the provider boundary while remaining limited
-to competitor-summary generation; it does not control player-theme analysis,
-opportunities/risks, recommendation candidates, or the executive snapshot.
+Any reviewer can run current analysis and the G1 fixture report without
+credentials, network access, provider availability, or cost. Offline tests remain
+reliable and behavior stays inspectable. Optional current-analysis OpenAI remains
+competitor-summary-only; independent G1 OpenAI can replace the two fixture stages
+but cannot choose trusted IDs, bypass citation validation, acquire sources, or
+persist a report.
 
 ### Why only one bounded Steam News method, not general connectors or crawlers?
 

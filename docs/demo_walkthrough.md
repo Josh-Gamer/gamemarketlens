@@ -6,11 +6,12 @@ Use this guide when a reviewer or interviewer has five to eight minutes to
 understand the current product. The goal is to demonstrate a bounded,
 evidence-backed game-market workflow, not to recount implementation phases.
 
-This walkthrough demonstrates only shipped behavior: Search games → confirm a
-title → prepare manual competitor/player-feedback material → Custom Preview/Run
-→ inspect a cited result. The Phase 6G-G0 game-name-to-automatic-report direction
-is approved future planning, not a current demo capability. A reviewer should not
-expect entering a game name to collect sources or generate a report automatically.
+This walkthrough demonstrates shipped behavior: the primary React path remains
+Search games → confirm a title → prepare manual competitor/player-feedback
+material → Custom Preview/Run → inspect a cited result. G1 also ships an optional
+offline CLI proof over one synthetic checked-in packet. A reviewer should not
+expect entering a game name to collect sources or generate a report automatically;
+that G0 journey remains future work.
 
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
 exactly thirteen backend operations, and the four-mode React Research Workspace,
@@ -19,8 +20,10 @@ the default; initial mount requests backend health only, and the checked-in
 Examples catalogue loads once on first explicit entry. Project Records requires a
 backend-configured explicit root; list/show remain display-safe and sensitive D1
 context is fetched only after an explicit run-scoped Open action. The browser never
-selects or sees the root. Mock remains the offline default, optional OpenAI is
-competitor-summary only, and public schema remains `3c.3`.
+selects or sees the root. Current-analysis mock remains the offline default,
+optional current-analysis OpenAI is competitor-summary-only, and its public schema
+remains `3c.3`. The independent G1 CLI report defaults to checked-in fixtures and
+uses its own optional extraction/synthesis configuration and isolated schema.
 
 The current Release is
 [`v0.8 — Evidence-to-Decision Workflow`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.8-evidence-to-decision),
@@ -100,6 +103,26 @@ confirmation—including the same title—requires explicit reassociation before
 title/objective may be copied. The analyst may instead choose `Continue file-only`
 or Reset. The volatile association is excluded from browser draft v1, is not
 verification or evidence, and changes no backend operation or schema.
+
+## Optional 60-second G1 CLI foundation proof
+
+This optional proof supplements rather than replaces the React demo. It requires
+no credentials or network access:
+
+```powershell
+python -m game_market_intel.cli research-report list
+python -m game_market_intel.cli research-report run synthetic-foundation `
+  --markdown-out C:\tmp\gmi-g1-report.md `
+  --json-out C:\tmp\gmi-g1-report.json
+```
+
+Point out the synthetic disclosure, deterministic report trace, ordered Top
+findings, twelve fixed sections, claim → fact → source audit, fact register, and
+safe Source Register. State explicitly that this is synthetic checked-in G1
+foundation output, not live research or representative market evidence. The files
+are current-run output only: there is no report API, React surface, automatic save,
+Project Record, latest-five history, or live acquisition. The canonical fixed-ID,
+fixed-clock example is [the synthetic G1 sample](sample_automatic_research_report.md).
 
 ## 5-8 minute core path
 
@@ -567,9 +590,12 @@ made live provider calls, that bounded Hades acceptance validates broad candidat
 quality, or that confirmation starts acquisition, creates evidence, or persists
 identity. Do not claim identity export, provider registry, backend aggregation,
 automatic fallback, post-selection enrichment, or additional provider support.
-Schema `3c.3`, mock default, OpenAI competitor-summary-only scope, deterministic
-analyzers, normalized current-run `cmp-*` / `fb-*` evidence, and the absence of a
-catalogue, index, cache, background job, or generic connector remain unchanged.
+Schema `3c.3`, current-analysis mock default and OpenAI competitor-summary-only
+scope, deterministic analyzers, and normalized current-run `cmp-*` / `fb-*`
+evidence remain unchanged. G1 adds only the separate checked-in-packet CLI
+foundation and `automatic_research_report_v1`; catalogue, live report
+orchestration, index, cache, background job, history, and generic connectors remain
+absent.
 
 Do not imply a durable candidate registry, multiple or named drafts, autosave,
 arbitrary React project editing, saved-file recovery, automatic rerun, general
@@ -591,7 +617,9 @@ not contain Phase 4C, the local-only FastAPI delivery wrapper, React, or C10B.
 
 - [README](../README.md)
 - [Current architecture](architecture.md)
-- [Canonical sample report](sample_report.md)
+- [Canonical schema `3c.3` sample report](sample_report.md)
+- [Synthetic G1 automatic-report sample](sample_automatic_research_report.md)
+- [G1 runtime contract](generalized_evidence_llm_automatic_report_foundation_contract.md)
 - [Interview positioning](project-positioning.md)
 - [Milestone history](history/milestone_history.md)
 - [Phase 6G-G0 future automatic-report north-star planning](game_name_to_automatic_research_report_north_star_rebaseline_planning.md)

@@ -15,10 +15,11 @@ report path, LLM-assisted bounded fact extraction and synthesis, generalized
 evidence, and recent-report history. The earlier
 [Phase 6B-B0](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md)
 document is retained as historical authority for guided-autonomy decomposition,
-review checkpoints, rationale, and time-scoped boundaries. Neither planning
-document is current runtime authority. Phase 6G-G1 is selected as the next
-runtime candidate but remains unapproved and unimplemented; every runtime step
-still requires a separately approved, bounded slice.
+review checkpoints, rationale, and time-scoped boundaries. Phase 6G-G1 now ships
+only the separately approved checked-in-packet, provider-neutral source/fact/claim,
+fixed-report, fixture-default, optional bounded OpenAI, and CLI foundation. It is
+current runtime authority only for that offline foundation; live acquisition,
+game-name orchestration, UI delivery, and report history remain separately gated.
 
 ## Authority hierarchy
 
@@ -277,17 +278,20 @@ language:
 
 G0 is the current planning authority for the future product north star: select a
 game, generate an evidence-backed report, inspect evidence, download or reopen
-the report, and refine only when needed. Its planned `src-*` → `fact-*` →
-`claim-*` model, LLM extractor/synthesizer roles, and latest-five automatic-report
-history are approved direction, not shipped capability. B0 remains retained
-historical planning authority. `Phase 6G-G1 — Generalized Evidence and
-LLM-Synthesized Automatic Report Foundation MVP` is selected and eligible for a
-separate approval, but remains unapproved and unimplemented.
+the report, and refine only when needed. B0 remains retained historical planning
+authority. `Phase 6G-G1 — Generalized Evidence and LLM-Synthesized Automatic
+Report Foundation MVP` now implements the isolated checked-in-packet
+`src-*` → `fact-*` → `claim-*` foundation, fixed report contract, deterministic
+fixture default, optional two-call OpenAI extraction/synthesis path, and explicit
+CLI current-run files. G1 does not implement live source acquisition, game-name-
+to-report orchestration, UI delivery, project/report persistence, or G0's planned
+latest-five history; those remain future direction requiring separate approval.
 
 - **Current stable boundary** means an implemented default or contract that
   requires an explicit contract slice to change. Current examples include
-  public schema `3c.3`, deterministic mock default, optional OpenAI limited to
-  competitor-summary generation, deterministic analyzers, exactly thirteen local
+  public schema `3c.3`, deterministic current-analysis mock default, optional
+  current-analysis OpenAI limited to competitor-summary generation, deterministic
+  analyzers, exactly thirteen local
   method/path API operations, bounded local Manual Intake candidate find,
   bounded candidate file import, bounded process-memory candidate sorting,
   accepted evidence limited to normalized current-run `cmp-*` / `fb-*`, and no
@@ -471,10 +475,16 @@ The durable runtime baseline is:
   not reuse or widen the separate C1 Manual Intake browser draft;
 - project-record persistence retains no raw uploads or full generated
   Markdown/JSON report snapshots;
-- deterministic mock provider by default;
-- optional OpenAI limited to competitor-summary generation;
-- public Markdown/JSON export schema `3c.3`;
-- normalized `cmp-*` / `fb-*` accepted evidence;
+- deterministic mock provider by default for current analysis, with its optional
+  OpenAI path still limited to competitor-summary generation;
+- an independent G1 automatic-report path over registry-owned checked-in packets,
+  with deterministic fixture providers by default and optional OpenAI limited to
+  one fact-extraction plus one report-synthesis call, no retries or fallback;
+- isolated `automatic_research_report_v1` / `general_game_report_v1` Markdown and
+  JSON current-run files with fixed sections and Python-owned `src-*` / `fact-*` /
+  `claim-*` IDs, without report history or project persistence;
+- public Markdown/JSON export schema `3c.3` for the unchanged current analysis;
+- normalized `cmp-*` / `fb-*` accepted evidence for current analysis;
 - `source_register` as supplied source-metadata grouping;
 - `evidence_audit` as citation coverage;
 - explicit-root local project-record surfaces that are metadata-only by default,
@@ -505,8 +515,9 @@ the current product boundary:
 - backend/API expansion beyond the current thirteen operations, generated clients,
   auth, Docker, deployment, background jobs, multi-user features, or stronger
   collaborative/distributed concurrency;
-- provider expansion, analyzer changes, accepted-evidence expansion, Markdown
-  report changes, public JSON changes, or schema changes;
+- provider expansion beyond the current competitor-summary and G1 extraction/
+  synthesis stages, analyzer changes, accepted-evidence expansion, or report,
+  public JSON, or schema changes beyond the current isolated contracts;
 - input-quality, upload-diagnostic, validation, acceptance, source, or dataset
   readiness scoring;
 - full strategy recommendations, GTM strategy, localization advice, market

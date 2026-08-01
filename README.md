@@ -18,16 +18,19 @@ Select game
 → Refine only when needed
 ```
 
-The planned direction uses controlled source adapters, bounded structured fact
-extraction, generalized `src-*` → `fact-*` → `claim-*` relationships, report
-synthesis, and a latest-five recent-report history. Deterministic code remains in
-charge of network and credential bounds, identity revisions, IDs, schema and
-citation validation, conflicts, publication, retention, eviction, and deletion.
-This is approved product direction, not shipped capability. No extractor,
-synthesizer, generalized-evidence runtime, automatic report, report-history
-service, or latest-five eviction exists today. `Phase 6G-G1 — Generalized
-Evidence and LLM-Synthesized Automatic Report Foundation MVP` is selected but
-remains unapproved and unimplemented.
+The direction uses controlled source adapters, bounded structured fact extraction,
+generalized `src-*` → `fact-*` → `claim-*` relationships, report synthesis, and
+a latest-five recent-report history. Deterministic code remains in charge of
+network and credential bounds, identity revisions, IDs, schema and citation
+validation, conflicts, publication, retention, eviction, and deletion.
+
+`Phase 6G-G1 — Generalized Evidence and LLM-Synthesized Automatic Report
+Foundation MVP` now ships only the checked-in-packet, fixed-report foundation:
+strict generalized evidence contracts, deterministic fixture providers, an
+optional bounded two-call OpenAI extraction/synthesis path, and explicit CLI
+current-run Markdown/JSON files. It does not acquire live sources, start from a
+game name, add UI/API delivery, or implement report history. Those parts of G0
+remain future direction, not shipped capability.
 
 ### Current shipped product
 
@@ -281,6 +284,10 @@ custom analysis service.
 - `sample` and `custom` remain available for explicit analysis runs;
 - `custom-preview` returns display-safe input recognition facts without
   analysis, provider execution, report files, or persistence;
+- `research-report list` lists the synthetic G1 foundation with zero provider
+  calls or writes;
+- `research-report run synthetic-foundation` produces one isolated current-run
+  `automatic_research_report_v1` Markdown/JSON pair without history;
 - opt-in completed-run persistence requires both `--save-project` and an
   explicit `--project-storage-root`;
 - `projects list`, `projects show`, and `projects delete` manage only
@@ -714,6 +721,8 @@ python -m game_market_intel.cli examples run trails-first-chapter --markdown-out
 python -m game_market_intel.cli sample --markdown-out sample-report.md --json-out sample-report.json
 python -m game_market_intel.cli custom-preview --title "Custom Hades" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt
 python -m game_market_intel.cli custom --title "Custom Hades" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json
+python -m game_market_intel.cli research-report list
+python -m game_market_intel.cli research-report run synthetic-foundation --markdown-out automatic-report.md --json-out automatic-report.json
 ```
 
 Optional CLI persistence is explicit-root and metadata-only. A completed
@@ -843,8 +852,10 @@ CLI does not provide saved-record rerun.
 
 | Mode | Default | Credentials | Network | Purpose |
 | --- | --- | --- | --- | --- |
-| Mock | Yes | None | None | Deterministic demo and offline tests |
-| OpenAI | No | API key and model | Provider call only | Competitor-summary generation |
+| Analysis mock | Yes | None | None | Deterministic current analysis and offline tests |
+| Analysis OpenAI | No | API key and `OPENAI_MODEL` | Provider call only | Competitor-summary generation |
+| Research-report fixture | Yes | None | None | Checked-in G1 extraction/synthesis proof |
+| Research-report OpenAI | No | API key and explicit research-report model | Two provider calls maximum | Checked-in-packet fact extraction and report synthesis only |
 
 No configuration is required for mock mode. To enable OpenAI manually, copy the
 example environment file and set local values:
@@ -857,6 +868,10 @@ Copy-Item .env.example .env
 GMI_PROVIDER=openai
 OPENAI_API_KEY=
 OPENAI_MODEL=
+
+# Independent optional automatic-report stages; mock remains the default.
+GMI_RESEARCH_REPORT_PROVIDER=mock
+GMI_RESEARCH_REPORT_OPENAI_MODEL=
 ```
 
 The optional identity-only operation is independent of the analysis provider.
@@ -918,6 +933,15 @@ and executive snapshot items as analysis/inference. It records dataset size and
 limitations, keeps project context visibly user-supplied, and preserves the
 evidence register required to inspect substantive claims.
 
+The separate G1 output uses `automatic_research_report_v1` and
+`general_game_report_v1`, fixed sections, Python-owned `src-*` / `fact-*` /
+`claim-*` IDs, `top_finding_claim_ids`, and `claim_evidence_audit`. It is built
+from the registry-owned checked-in packet and never changes or embeds schema
+`3c.3`. Complete source bodies remain process-local; the public Source Register
+contains safe metadata, digest, and bounded excerpt only. See the
+[G1 runtime contract](docs/generalized_evidence_llm_automatic_report_foundation_contract.md)
+and [synthetic sample](docs/sample_automatic_research_report.md).
+
 ## Current limitations
 
 The bounded input set is small, manually supplied, and illustrative rather than
@@ -945,12 +969,13 @@ The current product does not include:
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
 - backend/API behavior beyond the thirteen current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;
-- provider expansion, analyzer changes, accepted-evidence expansion, report or public JSON changes, or a schema change.
+- provider expansion beyond the current competitor-summary and G1 extraction/synthesis stages, analyzer or accepted-evidence expansion, or report/schema changes beyond the two isolated contracts;
+- automatic report history, latest-five retention/eviction, report APIs, or UI delivery.
 
 ## Reviewer links and roadmap
 
-- [Portfolio demo walkthrough](docs/demo_walkthrough.md) and [canonical sample report](docs/sample_report.md)
-- [Current architecture](docs/architecture.md) and [interview positioning](docs/project-positioning.md)
+- [Portfolio demo walkthrough](docs/demo_walkthrough.md), [canonical schema `3c.3` sample](docs/sample_report.md), and [synthetic G1 sample](docs/sample_automatic_research_report.md)
+- [Current architecture](docs/architecture.md), [G1 runtime contract](docs/generalized_evidence_llm_automatic_report_foundation_contract.md), and [interview positioning](docs/project-positioning.md)
 - [Milestone history](docs/history/milestone_history.md)
 - [Backend/API boundary planning](docs/backend_api_boundary_planning.md) and [Backend API / React contract boundary planning](docs/backend_api_react_contract_boundary_planning.md)
 - [Current future product north-star planning](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md)

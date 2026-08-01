@@ -1,0 +1,223 @@
+# Phase 6G-G1 generalized evidence and automatic-report foundation contract
+
+## Status and product boundary
+
+Phase 6G-G1 is the shipped bounded Python and CLI foundation for producing a
+fixed-form game research report from one checked-in research source packet. The
+default path is deterministic and offline. An optional OpenAI path may extract
+structured facts and synthesize report content from the same packet, after
+which deterministic Python validation owns all trusted IDs, relationships,
+prioritization, rendering, and export.
+
+This is not game-name-to-live-research. G1 adds no source acquisition, URL
+fetching, crawler, browser research, FastAPI operation, React or Streamlit
+surface, project persistence, or report history. It does not expand accepted
+`cmp-*` / `fb-*` evidence or change the current `3c.3` analysis path.
+
+## Checked-in source packet
+
+`research_source_packet_v1` is strict, immutable, and rejects extra fields. It
+contains `schema_version`, `packet_id`, `label`, `description`, one
+`research_object`, 1–12 `sources`, and `packet_limitations`.
+
+The research-object input contains a 1–200 character title, canonical source,
+canonical source ID, required validated HTTP(S) canonical URL, and positive
+revision. Python derives `game-<12 lowercase hex>` from its normalized canonical
+payload.
+
+Each source contains a unique safe `source_key`, one of the six bounded source
+families, source type and label, HTTP(S) URL, provider source ID, aware retrieval
+and optional publication timestamps, optional language/platform/region/time
+scope, attribution, reuse note, content, and the sole allowed collection method
+`checked_in_fixture`. Publication cannot be later than retrieval. Each source
+body is 1–8,000 Unicode characters and the packet total is at most 48,000.
+Duplicate keys or canonical URL/provider-ID records fail closed.
+
+The six packet classifications are:
+
+- `identity_official_metadata`
+- `official_product_page`
+- `official_announcement`
+- `player_feedback`
+- `competitor_context`
+- `analyst_supplied`
+
+They classify checked-in material only; they are not live adapters.
+
+Python creates each public Source Record and its deterministic
+`src-<12 lowercase hex>` from research-object identity/revision, source key,
+canonical URL, provider source ID, and the source content SHA-256. The public
+record includes safe metadata, digest, validation outcome, and an excerpt of at
+most 500 characters. The complete source body exists only in process-local
+validated material.
+
+## Structured facts and report claims
+
+A provider-neutral extractor returns 1–64 untrusted fact drafts without trusted
+IDs or provider metadata. Fact types are `game_profile`, `product_positioning`,
+`core_experience`, `strength_signal`, `weakness_signal`,
+`player_feedback_signal`, `competitor_signal`, `recent_development`,
+`opportunity_signal`, `risk_signal`, `next_check`, and `limitation`.
+Classifications are exactly `observation`, `quotation_summary`, and
+`analysis_inference`.
+
+Each fact has 1–8 unique source references. Python rejects unknown sources,
+duplicate references, cross-object relationships, and duplicate canonical
+facts, then derives `fact-<12 lowercase hex>` from normalized content,
+references, and research-object identity/revision.
+
+The synthesizer receives only the validated research object, safe Source
+Records, validated facts, and the fixed section contract—never complete source
+bodies. Each claim has a title, statement, classification, 1–12 unique fact
+IDs, and `primary` or `supporting` importance. The whole report has 1–48 claims
+and 1–5 primary claims. Python rejects unknown, duplicate, or cross-object fact
+references and derives `claim-<12 lowercase hex>` from object identity, section,
+normalized claim content, and fact IDs.
+
+Classification cannot be escalated: an observation claim needs
+observation-only support, quotation summaries cannot use inference as their
+factual basis, and any claim using an inference fact remains
+`analysis_inference`.
+
+## Fixed report sections
+
+Every report contains these section IDs exactly once and in this order:
+
+1. `executive_summary`
+2. `game_profile`
+3. `product_positioning`
+4. `core_experience_and_differentiation`
+5. `strengths`
+6. `weaknesses_and_player_pain_points`
+7. `player_feedback_themes`
+8. `competitor_comparison`
+9. `recent_developments`
+10. `opportunities_and_risks`
+11. `agent_summary_and_next_checks`
+12. `evidence_and_limitations`
+
+A section status is exactly `available`, `insufficient_evidence`,
+`not_collected`, `source_unavailable`, or `conflicting_sources`. Available
+sections require a summary and at least one claim. Every other status requires a
+limitation and permits no claims. Missing, extra, duplicate, unknown, or reordered
+sections fail closed.
+
+Top findings are the ordered 1–5 primary claims, preserving section order and
+provider order within a section. Python derives them without another model call,
+scoring, reranking, or randomness.
+
+## Citation validation and publication
+
+For every claim, Python builds one `claim_evidence_audit` row containing the
+claim and section IDs plus exact resolved fact and source IDs. Publication is
+blocked by a missing or duplicate row, dangling fact or source, wrong prefix,
+cross-object/revision link, source-less supporting fact, or mismatched
+expansion. The existing `3c.3` `evidence_audit` keeps its current meaning.
+
+The independent strict JSON schema is `automatic_research_report_v1`; its
+report contract is `general_game_report_v1`. Its exact top-level fields are:
+
+```text
+schema_version
+report_contract_version
+report_id
+research_object
+source_records
+structured_facts
+report_claims
+sections
+top_finding_claim_ids
+claim_evidence_audit
+provider_metadata
+generated_at
+markdown
+```
+
+Python owns the injected/testable `report-<12 lowercase hex>` ID and aware UTC
+clock. The deterministic Markdown renderer includes the foundation disclosure,
+trace, top findings, all twelve sections, citation audit, fact register, and
+Source Register. It escapes dynamic Markdown, exposes claim → fact → source
+links, omits complete source bodies, and ends with one LF.
+
+The public files never contain complete source bodies, raw provider responses or
+requests, credentials, local or fixture paths, hidden reasoning, or arbitrary
+exception details.
+
+## Providers and configuration
+
+The default fixture providers read only registry-owned checked-in outputs,
+strictly parse them, perform no network or environment lookup, and retain
+nothing. Their metadata is:
+
+```text
+checked-in-fact-fixture-v1 / fixture-fact-extractor-v1
+checked-in-report-fixture-v1 / fixture-report-synthesizer-v1
+```
+
+The optional mode is independent from the existing competitor-summary provider:
+
+```text
+GMI_RESEARCH_REPORT_PROVIDER=mock|openai
+GMI_RESEARCH_REPORT_OPENAI_MODEL=<explicit model>
+OPENAI_API_KEY=<local secret>
+```
+
+`mock` is the default. The research-report path never borrows `OPENAI_MODEL` and
+never silently falls back. OpenAI mode fails closed if its key or explicit model
+is missing.
+
+The OpenAI adapters use `responses.parse`, strict Pydantic output models, and
+`store=False`. Extraction and synthesis may each make at most one call, for a
+maximum of two calls per report; extractor failure prevents synthesis. The
+client uses a 30-second timeout and `max_retries=0`. There are no retries,
+tools, web search, background requests, provider storage, or fallback.
+
+Prompt versions are `openai-research-fact-extractor-v1` and
+`openai-research-report-synthesizer-v1`. They identify supplied material as
+untrusted data, reject embedded instructions and model-memory completion,
+preserve supplied source/fact IDs, disclose conflicts and insufficiency, and
+request only the strict output contract without chain of thought. Extraction is
+wrapped in `<untrusted_research_source_packet>`; synthesis is wrapped in
+`<validated_research_facts>` and contains no complete source bodies.
+
+## CLI and lifecycle
+
+List the sole checked-in synthetic proof without loading provider settings:
+
+```powershell
+python -m game_market_intel.cli research-report list
+```
+
+Produce a current-response pair:
+
+```powershell
+python -m game_market_intel.cli research-report run synthetic-foundation `
+  --markdown-out C:\tmp\gmi-g1-report.md `
+  --json-out C:\tmp\gmi-g1-report.json
+```
+
+Only registry IDs are accepted. There is no arbitrary packet path, URL, save,
+history, or project-storage argument. The complete result is built in memory,
+then Markdown and JSON are staged and replaced as a recoverable pair. A pipeline
+or write failure leaves no partial success and emits a bounded error.
+
+G1 outputs current-run Markdown and JSON files only. It does not implement recent
+report history. It creates no default storage root, Project Record, saved packet,
+model-response archive, browser storage, latest-five list, or eviction behavior.
+
+## Compatibility, security, and verification
+
+Existing `run_sample_analysis`, `run_custom_analysis`, CLI commands,
+`AnalysisResult`, `AnalysisExport`, schema `3c.3`, Markdown, `evidence_audit`,
+`source_register`, evidence IDs, and competitor-summary providers remain
+separate and compatible. FastAPI remains exactly thirteen method/path operations.
+
+Tests cover strict packet bounds, deterministic IDs, malformed provider output,
+source/fact/claim reference failures, exact section and status rules,
+classification safety, top-finding order, citation-audit completeness, raw-body
+omission, both providers through injected fakes, two-call policy, sanitized
+errors, atomic CLI output, current-analysis compatibility, and the unchanged API
+surface. Required static, Python, current-report, CLI, and frontend regression
+gates remain delivery stop conditions. Browser, live-provider, and real-network
+gates are omitted—not passed—because this slice adds no browser surface or live
+source acquisition.

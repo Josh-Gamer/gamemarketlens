@@ -18,11 +18,18 @@
 - [Phase 6G-G0 — Game-Name-to-Automatic-Research-Report North-Star Rebaseline](game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
   is the current authority for the future product north star. It selects a
   bounded automatic evidence-backed report direction with controlled source
-  families, planned `src-*` → `fact-*` → `claim-*` evidence, bounded LLM fact
+  families, `src-*` → `fact-*` → `claim-*` evidence, bounded LLM fact
   extraction/report synthesis roles, optional refinement, and latest-five recent-
-  report history. G0 is planning only: it approves no crawler, Reviews, Store,
-  generic web research, source adapter, additional endpoint, provider/model,
-  report history runtime, or other implementation.
+  report history. G0 itself remains planning authority and approves no crawler,
+  Reviews, Store, generic web research, live source adapter, or history runtime.
+- [Phase 6G-G1 — Generalized Evidence and LLM-Synthesized Automatic Report
+  Foundation MVP](generalized_evidence_llm_automatic_report_foundation_contract.md)
+  now implements only the registry-owned checked-in-packet, fixed-report Python
+  and CLI foundation. Its six source-family values classify synthetic fixture
+  material; they add no live source family, connector, request, endpoint, source
+  candidate, current-analysis evidence, or history. Fixture providers are the
+  offline default; optional OpenAI is limited to one extraction and one synthesis
+  call over the same checked-in packet.
 - [Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research
   Boundary Planning](game_name_first_product_north_star_autonomous_research_boundary_planning.md)
   is retained as historical authority for the guided-autonomy decomposition,
@@ -242,9 +249,14 @@
 - Custom competitor CSV with optional `source_type` metadata.
 - Player-feedback TXT or CSV with optional source metadata.
 - Optional user-supplied project context fields.
-- Mock provider remains the default.
-- Optional OpenAI remains limited to the competitor-summary boundary.
-- Markdown plus JSON export use public schema `3c.3`.
+- Current-analysis mock remains the default; its optional OpenAI path remains
+  limited to the competitor-summary boundary.
+- Current-analysis Markdown plus JSON export use public schema `3c.3`.
+- G1 separately accepts only its registry-owned checked-in synthetic packet,
+  projects validated `src-*` Source Records, facts, and claims in process, and
+  emits current-run `automatic_research_report_v1` Markdown/JSON through CLI.
+  Complete source bodies are not exported, and no G1 packet/source/report is
+  persisted.
 - Current exports include `analysis_trace`, `executive_snapshot`,
   `evidence_audit`, and `source_register`.
 - Phase 4B-C2 adds CLI-only, explicit opt-in local persistence for completed
@@ -271,7 +283,8 @@
 - No general live research, scraping, crawler, source acquisition beyond A1,
   identity-provider path beyond fixed IGDB and one-call Wikidata, provider
   reconciliation, candidate-URL following/validation, freshness tracking, scoring,
-  deployment, or schema change exists.
+  deployment, or current-analysis schema change exists. G1 changes none of those
+  source boundaries.
 
 ## Source candidate / accepted evidence boundary
 
@@ -304,6 +317,10 @@
 
 ## Foundation docs map
 
+- `docs/generalized_evidence_llm_automatic_report_foundation_contract.md`:
+  current G1 runtime contract for checked-in packet classification, trusted
+  source/fact/claim relationships, fixed reports, providers, CLI, and explicit
+  no-live-source/no-history boundaries.
 - `docs/phase4_data_source_strategy.md`: canonical planning bridge from the
   manual research packet workflow to future source categories, collection
   modes, lifecycle, compliance boundaries, and connector prerequisites.
@@ -357,8 +374,9 @@ for its separately approved, bounded implementation only.
   and hold Steam News expansion pending human validation. B0 historically
   formalized the game-name-first direction; B3/B4 completed its identity
   feasibility gate, and C1 implements only the resulting bounded confirmation
-  step. G0 now owns the future automatic-report north star without changing any
-  of those current runtime facts.
+  step. G0 owns the future automatic-report north star; G1 later adds only its
+  checked-in offline report foundation and changes none of these live source or
+  identity runtime facts.
 
 ## Source-family decision summary
 
