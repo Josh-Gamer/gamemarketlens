@@ -47,37 +47,57 @@ runnable after every runtime slice.
 - If a requested action would materially widen the approved slice, stop and
   request direction.
 
-### Automatic delivery authorization for approved runtime slices
+### Automatic delivery authorization for explicitly approved slices
 
-When the user explicitly approves a runtime implementation slice, that approval
-automatically includes the complete delivery authorization envelope needed to
-finish that slice. Unless the approval or implementation prompt narrows the
-authority, no second action-by-action authorization is required to:
+When the user explicitly approves a runtime implementation slice or a bounded
+non-runtime slice that allows repository changes, that approval automatically
+includes the complete Git delivery authorization envelope needed to finish the
+slice. Unless the user or implementation prompt narrows the authority, no second
+action-by-action authorization is required.
 
-- create the approved local feature branch;
-- create one or more implementation commits strictly scoped to the slice;
-- fast-forward merge the verified material commit into `main`;
-- push `main`;
-- perform the normal compact post-push status correction;
-- create the status-correction commit and push `main` a second time;
-- for a selected pull-request delivery path, push the remote feature branch,
-  create or update the pull request, and complete the approved merge strategy;
-- for a Release-qualified slice, create and push the exactly specified annotated
-  tag and create, update, or publish the exactly specified GitHub Release; and
-- use connector and native-Git read-back to verify those operations and final
-  authority state.
+For a non-runtime slice, the automatic envelope becomes active only when at
+least one of these conditions is explicit:
+
+- the user says that the non-runtime slice is approved;
+- the user asks to modify, implement, add, align, or deliver a repository
+  artifact; or
+- an implementation prompt lists repository changes inside the approved scope.
+
+Ordinary discussion, questions, file inspection, code review, product advice,
+or a request to suggest next steps does not authorize repository changes. The
+non-runtime envelope can cover docs-only, planning-only, governance, test-only,
+diagnostic-only, verification-contract maintenance, documentation alignment,
+checkpoint closure or reconciliation, and other bounded non-runtime work that
+explicitly permits repository changes. Review-only work qualifies only when its
+approved scope includes a repository review artifact, decision formalization, or
+authority alignment.
+
+The default delivery envelope can authorize:
+
+- creation of the approved local feature branch;
+- one or more material commits strictly scoped to the slice;
+- fast-forward merge of the verified material commit into `main`;
+- push of `main`;
+- the normal compact post-push status correction;
+- creation of the status-correction commit and a second push of `main`;
+- connector and native-Git read-back of the resulting authority state;
+- for a selected pull-request delivery path, push of the remote feature branch,
+  creation or update of the pull request, and the approved merge strategy; and
+- for a Release-qualified slice with the executable specification below, the
+  exactly specified annotated-tag and GitHub Release actions.
 
 This envelope grants authority; it does not require every possible delivery
 action. The approved slice's delivery contract decides which authorized actions
-are actually executed. In particular, runtime approval does not by itself make
-every slice a pull-request, tag, or Release slice.
+are actually executed. Approval alone does not make a slice a pull-request, tag,
+or Release slice.
 
-Each runtime slice must use exactly one material delivery path:
+Each material slice must use exactly one delivery path. If the prompt does not
+select pull-request delivery, use direct fast-forward delivery by default:
 
 ```text
 direct fast-forward delivery:
 local feature branch
--> implementation commit
+-> material commit
 -> fast-forward merge into main
 -> push main
 -> compact status correction
@@ -89,7 +109,7 @@ or:
 ```text
 pull-request delivery:
 feature branch
--> implementation commit
+-> material commit
 -> push feature branch
 -> create or update pull request
 -> approved merge strategy
@@ -99,18 +119,18 @@ feature branch
 The paths are mutually exclusive for the same material change. Do not create a
 meaningless pull request after the material commit was directly merged and
 pushed to `main`, and do not describe both paths as executed. A prompt selecting
-direct fast-forward delivery forbids a pull request. A prompt selecting pull-
-request delivery forbids bypassing that pull request by directly pushing the
-same material commit to `main`.
+direct fast-forward delivery forbids a pull request. A prompt selecting `PR-only`
+or pull-request delivery forbids bypassing that pull request by directly pushing
+the same material commit to `main`.
 
-Runtime approval includes tag and GitHub Release authority only as part of the
-authorization envelope. Tag or Release execution requires the approved slice to
-be explicitly Release-qualified and to supply an executable specification with
-at least:
+Runtime and non-runtime approval can include tag and GitHub Release authority
+only as part of the authorization envelope. Tag or Release execution requires
+the approved slice to be explicitly Release-qualified and to supply an
+executable specification with at least:
 
 - the exact tag name;
 - the annotated-tag target rule;
-- the tag message or canonical release-preparation authority;
+- the tag message or canonical body source;
 - the exact GitHub Release title;
 - the exact Release body or canonical body source;
 - draft or published state;
@@ -120,15 +140,60 @@ at least:
 
 When that specification is absent, do not guess a tag name, derive one from a
 phase number, choose a semantic version, or create a Release. Report exactly:
-`Runtime delivery was authorized, but no executable tag or Release contract was
-part of this slice.` Missing executable Release details are not missing user
+`Delivery was authorized, but no executable tag or Release contract was part of
+this slice.` Missing executable Release details are not missing user
 authorization.
 
-The user or implementation prompt may narrow the automatic envelope with `no
-commit`, `local implementation only`, `no merge`, `no push`, `PR-only`, `direct-
-main-only`, `no tag`, `no Release`, `draft Release only`, `tag-only`, `Release-
-only`, `no status correction`, or another explicit restriction. The narrower
-instruction wins.
+#### Read-only and zero-repository-write overrides
+
+A narrower prompt always wins. Treat any of the following as prohibiting all
+repository writes for the task unless the user later explicitly replaces that
+instruction: `read-only`, `no repository writes`, `no branch`,
+`no commit`, `no merge`, `no push`, review-only without a
+repository artifact, a conversation-only product-direction review, a checkpoint
+that requests only a decision or
+recommendation, or a request to discuss first and approve implementation later.
+Do not create a document, branch, commit, merge, or push merely because a
+read-only review is non-runtime.
+
+```text
+explicitly approved docs-only implementation
+-> automatic Git delivery
+
+read-only product review
+-> zero repository writes
+```
+
+Other explicit narrowing such as `local implementation only`, `PR-only`,
+`direct-main-only`, `no tag`, `no Release`, `draft Release only`, `tag-only`,
+`Release-only`, or `no status correction` also wins and must be honored
+literally.
+
+#### Non-runtime class boundaries
+
+Docs-only, planning-only, and governance slices may use automatic commit, merge,
+and push only when the approved scope allows repository changes. Run
+proportional Markdown and static gates, report runtime gates as omitted—not
+passed, do not present planning as runtime capability, and do not record a
+runtime milestone as completed before it ships.
+
+Test-only slices may use automatic Git delivery but must not change production
+behavior under that label. Do not delete or skip tests, add retries, reduce
+assertions, or weaken worker, timeout, or configuration contracts to obtain a
+pass. A failed required test gate remains a stop condition.
+
+Diagnostic-only Git delivery does not authorize credentials, `.env` access,
+provider-console access, live requests, external uploads, private artifacts,
+call budgets, or retention. Those permissions must be separately explicit in
+the prompt. A repository-external diagnostic that produces no approved
+repository artifact should create no commit, and diagnostic observations do not
+automatically become accepted product evidence.
+
+Review-only work is read-only by default. Use automatic delivery only when the
+user explicitly approves a repository review record, decision formalization, or
+authority alignment. A conversation-only decision creates no repository write.
+
+#### Stop conditions, Environment exception, and tool authority
 
 Automatic delivery authorization never removes stop conditions. Stop on moved
 GitHub `main`; authority mismatch; a dirty tree or unrelated user changes;
@@ -136,30 +201,24 @@ branch or worktree conflict; failed required verification; an incomplete
 mandatory browser gate; an incomplete mandatory real-Chrome `200%` gate;
 non-fast-forward merge; rejected push; remote divergence; an existing tag whose
 target conflicts; conflicting Release metadata; login, MFA, or permission
-blockers; scope expansion; secret, credential, or private-data risk; or explicit
-user narrowing or revocation. Do not use delivery authority to bypass failed
-tests, authority reconciliation, the approved scope, or a safety boundary.
-
-This automatic envelope applies only to an explicitly approved runtime
-implementation slice. Read-only, review-only, planning-only, docs-only,
-test-only, diagnostic-only, checkpoint-execution-only, credential or live-
-provider work, and Release-readiness review without a selected Release action
-remain limited to their explicit prompt scope. Discussion, review, or file
-inspection does not imply Git delivery for those tasks; their prompt must
-authorize it or the user must later approve complete follow-through.
+blockers; scope expansion; secret or private-data risk; missing explicit
+credential or live-provider scope; or user narrowing or revocation. Do not use
+delivery authority to bypass failed tests, authority reconciliation, approved
+scope, or a safety boundary.
 
 The execution-affecting `.codex/environments/environment.toml` validation rule
-remains independent. Runtime approval does not authorize an additional config-
-only validation commit solely to validate an Environment change unless that
-Environment change is itself explicitly listed inside the approved runtime
-slice.
+remains independent. The automatic envelope does not authorize an additional
+config-only validation commit solely to validate an Environment change unless
+that Environment change is itself explicitly listed inside the approved slice.
 
 The tool and safety boundaries below remain unchanged. Coding agents never use
-`gh`; native Git owns repository and annotated-tag operations; the GitHub
-connector is preferred for supported read-only platform state; and Computer Use
-may act only on the approved repository and platform action without bypassing
-login, MFA, or permission requirements. Automatic authorization changes whether
-a second user authorization request is needed, not any tool safety boundary.
+`gh`; native Git owns fetches, refs, branches, commits, ancestry, fast-forward
+merges, pushes, annotated tags, trees, blobs, diffs, status, and worktrees. The
+GitHub connector is preferred for supported read-only platform state. Computer
+Use may act only on the approved repository and platform action and cannot
+bypass login, MFA, or permission requirements. Automatic authorization changes
+whether a second user authorization request is needed, not any tool safety
+boundary.
 
 ### Milestone numbering convention
 
@@ -922,18 +981,19 @@ ports, or service checks, require full fresh-worktree acceptance.
 
 ### Authorized local validation commit
 
-`verify` alone does not authorize a commit. Automatic runtime delivery
-authorization does not authorize an additional config-only validation commit
-used solely to validate an execution-affecting Environment change unless that
-Environment change is itself explicitly listed within the approved runtime
-slice. Otherwise, before fresh-worktree validation, obtain explicit authorization
-for the local config-only validation commit. Without applicable runtime-slice or
-separate config-commit authority, complete only the static review and stop. Once
-authorized, first complete static review on an independent config-only branch,
-create a local commit containing only `.codex/environments/environment.toml`, do
-not push it, and create the fresh Codex worktree/task from that exact commit. An
-uncommitted working-tree diff does not automatically appear in a new linked
-worktree; never describe a diff that was absent there as having passed fresh-
+`verify` alone does not authorize a commit. Automatic delivery authorization for
+explicitly approved slices does not authorize an additional config-only
+validation commit used solely to validate an execution-affecting Environment
+change unless that Environment change is itself explicitly listed within the
+approved slice. Otherwise, before fresh-worktree validation, obtain explicit
+authorization for the local config-only validation commit. Without applicable
+slice or separate config-commit authority, complete only the static review and
+stop. Once authorized, first complete static review on an independent config-only
+branch, create a local commit containing only
+`.codex/environments/environment.toml`, do not push it, and create the fresh
+Codex worktree/task from that exact commit. An uncommitted working-tree diff
+does not automatically appear in a new linked worktree; never describe a diff
+that was absent there as having passed fresh-
 worktree acceptance.
 
 ### Fresh-worktree acceptance
@@ -969,12 +1029,12 @@ independently verified. Never describe exact-body evidence as Action UI
 evidence.
 
 Acceptance remains subject to `Change and Git discipline` below. For an
-explicitly approved runtime implementation slice, the automatic delivery
-authorization above governs branch, commit, merge, push, pull-request, tag, and
-Release authority. For every other task, authorization for one action does not
-imply authorization for another. Update documentation under the existing
-documentation policy only when developer workflow, public commands, or material
-repository status is affected.
+explicitly approved slice that permits repository changes, the automatic
+delivery authorization above governs branch, commit, merge, push, pull-request,
+tag, and Release authority. Read-only and zero-repository-write instructions
+override that envelope, and discussion or inspection alone grants no Git action.
+Update documentation under the existing documentation policy only when developer
+workflow, public commands, or material repository status is affected.
 
 ## Change and Git discipline
 
@@ -990,9 +1050,11 @@ refresh sandbox `gh` authentication for a coding-agent task.
 Native Git is the repository authority for fetches; branches and refs; commits;
 ancestry; trees and blobs; diffs; status; worktrees; merges; pushes; annotated
 tag creation and push; and tag-object and peeled-target verification. Git writes
-must stay inside either the automatic delivery envelope for an approved runtime
-slice or the explicit Git scope of another task. This tool division grants no
-product scope, safety exception, or permission to ignore a narrower prompt.
+must stay inside the automatic delivery envelope for an explicitly approved
+slice that permits repository changes or the separately explicit Git scope of a
+task. Read-only and zero-repository-write instructions override both. This tool
+division grants no product scope, safety exception, or permission to ignore a
+narrower prompt.
 
 Use the available GitHub connector first for pushed-`main` read-back, commit
 metadata, comparisons, repository files, and any other read-only GitHub platform
@@ -1000,7 +1062,7 @@ state the connector actually supports. If a needed interface is unavailable,
 report that limitation accurately; do not fall back to `gh`.
 
 Computer Use may operate GitHub only when the platform action is part of an
-approved runtime delivery contract or is explicitly authorized for another task.
+approved delivery contract or is separately explicit in the task scope.
 Typical eligible actions are reading live Release state when the connector has
 no Release interface, creating or editing a draft or published GitHub Release,
 and publishing a Release. Annotated tags remain native-Git actions and require
@@ -1011,12 +1073,13 @@ and tabs, operate only the approved repository and platform action, and do not
 inspect or manipulate unrelated private browser state.
 
 Release read-back, create, draft, edit, and publish are distinct operations that
-must be covered by the executable Release contract. Automatic runtime delivery
-authority covers them only for a Release-qualified slice with that specification;
-permission to use Computer Use does not itself make a slice Release-qualified.
-Pull requests, tags, and Releases remain subject to the approval gate and any
-narrower prompt. A task outside the automatic runtime envelope without explicit
-GitHub platform-write authorization has no platform-write authority.
+must be covered by the executable Release contract. Automatic delivery
+authorization covers them only for a Release-qualified slice with that
+specification; permission to use Computer Use does not itself make a slice
+Release-qualified. Pull requests, tags, and Releases remain subject to the
+approval gate and any narrower prompt. A task outside the automatic envelope
+without explicit GitHub platform-write authorization has no platform-write
+authority.
 
 If Release metadata cannot be re-read through the connector and the current task
 does not modify or depend on that Release, the missing interface is not a Git
@@ -1056,15 +1119,15 @@ approved new-worktree workflow.
 
 - Preserve user-authored work in a dirty tree. Inspect status before editing and
   stop on unrelated changes that overlap the task.
-- An explicitly approved runtime implementation slice carries the automatic
-  delivery envelope above. Other task classes require Git delivery to be stated
-  in their prompt or subsequently approved; a request only to edit or verify is
-  not by itself Git-delivery authority.
+- An explicitly approved slice that permits repository changes carries the
+  automatic delivery envelope above. For non-runtime work, an explicit request
+  to modify, implement, add, align, or deliver a repository artifact satisfies
+  the activation rule. Discussion, inspection, and read-only scopes do not.
 - Use fast-forward merges only for direct delivery. Do not create unapproved
   merge commits or force push.
-- Do not create, move, delete, recreate, or push a tag unless a Release-qualified
-  runtime slice supplies the exact executable specification or another task
-  explicitly authorizes that exact tag action.
+- Do not create, move, delete, recreate, or push a tag unless the approved slice
+  is Release-qualified and supplies the exact executable specification, or the
+  task separately authorizes that exact tag action.
 - Stop on every stop condition listed above, including a dirty tree, unexpected
   detached state, branch divergence, failed verification, moved remote baseline,
   rejected push, remote divergence, or non-fast-forward merge.
@@ -1118,16 +1181,17 @@ release preparation implementation
 -> final verification
 ```
 
-For an explicitly approved runtime implementation slice, the automatic delivery
-envelope authorizes this sequence without action-by-action reauthorization once
-the Release-qualified executable specification exists. For other task classes,
-the prompt must explicitly authorize the Release follow-through. The sequence
-defines completion but does not make an underspecified slice Release-qualified;
-when required details are absent, make no tag or Release write and use the exact
-missing-contract report sentence above. If the user limits authority to `tag-
-only`, `Release-only`, `create-only`, `draft Release only`, `no-docs-follow-
-through`, or another narrower scope, honor that scope literally. Complete
-Release follow-through includes the compact post-release authority sync.
+For an explicitly approved runtime or non-runtime slice that permits repository
+changes, the automatic delivery envelope authorizes this sequence without
+action-by-action reauthorization once the Release-qualified executable
+specification exists. Read-only and zero-repository-write instructions still
+override the envelope. The sequence defines completion but does not make an
+underspecified slice Release-qualified; when required details are absent, make
+no tag or Release write and use the exact missing-contract report sentence
+above. If the user limits authority to `tag-only`, `Release-only`, `create-only`,
+`draft Release only`, `no-docs-follow-through`, or another narrower scope, honor
+that scope literally. Complete Release follow-through includes the compact post-
+release authority sync.
 
 After a tag and GitHub Release are created, repository authority documentation
 must be synchronized with the verified live state. If current docs still say the
@@ -1195,11 +1259,11 @@ accurate descriptions of earlier commits, branches, tags, or Releases. Do not
 rewrite Git history, commit messages, Release history, milestone chronology, or
 correct historical facts merely to remove a search term.
 
-After complete Git follow-through under either the automatic runtime envelope or
-an explicitly authorized non-runtime delivery, and after every selected push and
-compact status correction succeeds, perform a read-only or static public-
-authority stale-wording audit before reporting complete closure. At minimum,
-inspect:
+After complete Git follow-through under the automatic delivery envelope for an
+explicitly approved slice or under separately explicit Git delivery, and after
+every selected push and compact status correction succeeds, perform a read-only
+or static public-authority stale-wording audit before reporting complete
+closure. At minimum, inspect:
 
 - `AGENTS.md`;
 - `PROJECT_HANDOFF.md`;
