@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-01
+Last updated: 2026-08-02
 
 ## Authority and repository baseline
 
@@ -109,6 +109,60 @@ status correction changes exactly `PROJECT_HANDOFF.md` and
 after the second push rather than self-recorded. No runtime, API, schema,
 provider, analyzer, evidence, storage, privacy, retention, PR, tag, or GitHub
 Release action occurred.
+
+### Phase 6G-G1.0.1 — Manual Intake Test-Cost Stabilization
+
+Phase 6G-G1.0 stopped without staging, commit, merge, or push after its required
+default-parallel frontend gate reached 33/34 files and 645/646 tests: the combined
+same-title reassociation and Cancel-focus scenario exceeded its existing 30-second
+budget at approximately 33.3 seconds. Its separate local worktree still contains
+the uncommitted repository-wide strict-mypy zero-error restoration and remains
+unshipped.
+
+G1.0.1 selected **Result A — Baseline instability or unsafe cost margin
+confirmed**. Clean-baseline diagnostics reproduced timeout pressure across the
+same and adjacent large Manual Intake integration scenarios under default
+parallelism, while read-only comparison found no G1.0 runtime-executed change that
+explained the cost. The original combined scenario was split into two real-UI
+tests: one for same-title reassociation and handoff state, and one for Cancel focus,
+dialog disclosure, and zero storage/network side effects. All original 16 semantic
+contracts remain covered, no assertion was removed or weakened, and Workspace test
+count increased from 86 to 87.
+
+After further default-parallel runs exposed the same machine-sensitive margin in
+unchanged Manual Intake find, sorting, blocker-navigation, workspace, and Steam
+News lifecycle scenarios, the user explicitly expanded the test-only scope and
+authorized a weaker-machine timeout allowance. Material commit
+`f709e24df3cc116ca6615d1b6a5b525545f53566` (`test: stabilize Manual Intake
+parallel suite`) has sole parent `5cb60c323aa4d0216d5813b11b7c84abe6b575d1`,
+tree `89fdf9b4343937ea13c24ff0fbf0fb2196811794`, and exact five-test-file /
+308-insertion / 122-deletion scope. Exact role/name queries are now cached per
+render and scoped to their semantic sections in the measured hotspots. The five
+historically timing-sensitive integration describes use a 60-second per-test
+budget; retry, workers, pool, file parallelism, isolation, dependencies, global
+test configuration, production code, and test assertions remain unchanged.
+
+Verification passed frontend typecheck, one default-parallel 34-file / 647-test
+suite in 582.80 seconds, the 606-module production build, 736/736 pytest tests,
+the 3/3 exact-thirteen-route gate, and static/cached-tree integrity checks. The
+strict-mypy before/after diagnostic sets were ordered-identical at 71 errors in
+20 files across 90 sources with zero set delta; this inherited main debt was not
+passed here. Browser functional acceptance, real Chrome 200%, visual reflow, and
+native picker/download gates were omitted—not passed because production/UI
+behavior did not change.
+
+Clean primary `main` fast-forwarded `5cb60c3..f709e24` without a merge commit and
+first-pushed only `main`. Native Git, direct remote, GitHub connector commit
+read-back, and the connector's one-commit five-file comparison aligned. The G1
+worktree remained exactly 12 tracked / 27 untracked at diff SHA-256
+`64328c39ebb8c30daf8f9a80a1f39c4b699170b3c9f143ab4cac805eef3a3aa1`; the G1.0
+worktree remained exactly 22 tracked / 0 untracked at diff SHA-256
+`316e21718deedb9d6671f48187881453c2b0f368cfd0752eb1f60d2efde05362`. Both
+before/after preservation manifests were byte-identical. G1 and G1.0 remain
+uncommitted and unshipped. This compact correction changes only
+`PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its own pushed SHA
+is intentionally resolved after the second push rather than self-recorded. No
+PR, tag, or GitHub Release was created or changed.
 
 ### Maintenance — Automatic Delivery Authorization for Approved Non-Runtime Slices
 
