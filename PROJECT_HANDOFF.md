@@ -127,6 +127,41 @@ public schema `3c.3`, normalized current-run `cmp-*` / `fb-*` evidence, A1 as th
 sole source-acquisition operation, identity-only IGDB/Wikidata, deterministic mock
 default, and optional OpenAI competitor-summary-only scope remain unchanged.
 
+Material commit `cff4dfd12e75146b35590d692f735d62290513b7` (`feat: add
+search-first React workspace`) has sole parent
+`ec458ab1c9c0c3c49275d9ba260ec415814c150a`, tree
+`dd4dcedeae280ad93aa07f23ae7f94b3daa4e5a9`, and exact 23-file / 1,012-
+insertion / 419-deletion scope. Feature-worktree verification passed the current-
+worktree interpreter/editable-install preflight, Ruff format over 141 files, Ruff
+lint, mypy over 49 source files, 8 focused and 736 full offline pytest tests,
+frontend typecheck, default-parallel 33-file / 627-test Vitest, the 605-module
+production build, the exact thirteen-operation recount, and Git/static checks.
+The sole pytest warning was the existing Starlette `httpx` deprecation warning;
+the build retained the existing greater-than-500-kB chunk advisory.
+
+Fake-backed browser acceptance used only local FastAPI `8011` and Vite `5173`.
+It covered default/lazy shell loading, both provider completion orders, isolated
+failure/empty/cancel/stale paths, duplicate separation, manual and exact-ID paths,
+objective independence, confirmation/focus, bounded file import, mapping review
+controls, draft Save/Restore/Clear disclosure, approved and file-only handoff,
+overwrite confirmation, Preview, deterministic mock Run, result/triage continuity,
+clean console and local-only network, and 320/390/640 reflow without page overflow.
+The user set and confirmed real Chrome `200%`; the same search, confirm, objective,
+import, review, disclosure, privacy-dialog, handoff, Preview/Run, keyboard-navigation,
+state-retention, focus, containment, console, and local-network checks passed at
+that exact zoom. No live provider or credential action occurred.
+
+Clean primary `main` fast-forwarded without a merge commit and first-pushed only
+`main` as `ec458ab..cff4dfd`; local `main`, `origin/main`, and GitHub connector
+read-back aligned. Independent post-merge main-tree typecheck, 605-module build,
+3-file / 105-test focused Vitest, exact thirteen-operation recount, and Git/static
+checks passed. The feature branch remains local-only and unpushed. No pull request,
+tag, or GitHub Release was created or changed. Fixed `v0.8-evidence-to-decision`
+tag object `a31416ecc23af36a00400ca8157bc08d4630fc52` still peels to
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. This compact correction changes only
+this file and milestone history; its own pushed SHA is intentionally not self-
+recorded.
+
 ### Phase 6E-E5 — Provider-Neutral Progressive Multi-Source Identity Search MVP
 
 Phase 6E-E5 remains the completed bounded runtime slice selected after two external
