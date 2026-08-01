@@ -281,8 +281,8 @@ Project create retains compatible metadata-only and opt-in atomic continuity
 modes. The project root exists only in backend startup configuration, and explicit
 display models keep list/show private-content-free.
 
-React proves that a typed local UI can keep Examples, Custom Analysis, Manual
-Intake, and Project Records state separate. Manual Intake owns progressive volatile
+React proves that a typed local UI can keep Research Workspace, Custom Analysis,
+Project Records, and Examples state separate. Manual Intake owns progressive volatile
 identity search, per-provider states, explicit confirmation, a separately controlled
 research objective, the Steam News Source Candidate panel, mapping forms, analyst
 notes, and one explicit same-origin saved draft; identity and objective remain

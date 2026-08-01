@@ -629,8 +629,8 @@ directory in the backend process before startup. Blank or unset keeps only the
 three project operations disabled; the root is never supplied by or returned
 to the browser.
 
-In a second terminal, start the React Examples, Custom Analysis, Manual Intake,
-and Project Records workspace.
+In a second terminal, start the React Research Workspace, Custom Analysis,
+Project Records, and Examples workspace.
 Vite serves `http://127.0.0.1:5173` and proxies `/api` to
 `http://127.0.0.1:8000` by default. `VITE_GMI_BACKEND_ORIGIN` can select a
 different development origin; `VITE_GMI_API_BASE` can configure an explicit
