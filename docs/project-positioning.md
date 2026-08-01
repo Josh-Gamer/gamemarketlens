@@ -2,12 +2,13 @@
 
 ## One-line pitch
 
-An offline-default game-market analyst workflow that starts with progressive,
-provider-neutral identity discovery and explicit confirmation, keeps the research
-objective separate, pairs reviewed competitor/player-feedback candidates with
-cited analysis, and supports bounded IGDB, Wikidata, and Steam News helpers plus
-deliberate continuity—without treating identity or mapping state as evidence or
-retaining generated outputs.
+**Current demonstrated product:** an offline-default game-market analyst workflow
+that converts reviewed competitor/player-feedback inputs into cited analysis,
+with bounded identity and provenance helpers plus deliberate continuity.
+
+**Approved evolution direction:** enter a game name and receive a trustworthy,
+traceable, downloadable game research report that can be refined when needed.
+This Phase 6G-G0 direction is planning, not a shipped automatic-report claim.
 
 ## 60-second pitch
 
@@ -52,6 +53,15 @@ reference surface, and thin local delivery layers reuse one typed application
 core. This is evidence-backed analysis over bounded supplied inputs plus one
 fixed experimental provenance-assistance method—not general live research,
 crawling, or representative market measurement.
+
+The approved G0 evolution direction changes the future default journey to Select
+game → Generate report → Inspect evidence → Download or reopen → Refine only
+when needed. It plans bounded LLM fact extraction and report synthesis under
+deterministic safety and citation ownership, generalized `src-*` → `fact-*` →
+`claim-*` evidence, and a latest-five recent-report history. The current optional
+research objective would become advanced focus, and Manual Intake would become a
+refinement/correction/private-input/analyst-override surface. None of that future
+runtime exists yet; G1 remains selected, unapproved, and unimplemented.
 
 ## What the project demonstrates
 
@@ -125,13 +135,14 @@ Steam News expansion is held pending human validation.
 title, optional research objective, and explicit analyst confirmation labelled as
 not externally verified. It can accompany approved Manual Intake mappings into a
 fresh Custom draft without becoming evidence, persistence, or an automatic
-research action; file-only handoff remains valid. Phase 6B-B0 still defines the
-longer direction from game name to confirmed identity, bounded acquisition,
-reviewable proposals, accepted evidence, existing analysis, and decision-ready
-output. B4 approved one bounded identity-only slice, and Phase 6C-C1 implements it
-as the optional helper: name or exact-ID input returns at most five attributed
-IGDB candidates, and the analyst must explicitly confirm one. It does not silently
-identify a game or continue into research.
+research action; file-only handoff remains valid. Phase 6G-G0 now defines the
+future product direction from selected game to automatic evidence-backed report,
+evidence inspection, download/reopen, and optional refinement. Phase 6B-B0 is
+retained as historical authority for its guided-autonomy decomposition and review
+checkpoints. B4 approved one bounded identity-only slice, and Phase 6C-C1
+implements it as the optional helper: name or exact-ID input returns at most
+five attributed IGDB candidates and requires explicit confirmation. It never
+silently identifies a game or continues into research.
 
 C1 uses `Manual Intake Game identity and research setup` →
 `POST /api/game-identities/resolve` → provider-neutral
@@ -196,17 +207,18 @@ autosave, automatic restore, app encryption, sync, or expiry. Restore and Clear
 are explicit, storage failures preserve current memory, and every draft action is
 network-free.
 
-**Local wrapper over production platform.** Twelve current backend operations
+**Local wrapper over production platform.** Thirteen current backend operations
 prove thin HTTP/React delivery for analysis, one bounded Steam News source-
-candidate method, one bounded identity-only IGDB resolver, metadata continuity,
-and one explicit run-scoped private decision-context read. Auth, deployment,
-broader APIs, generated clients, general run history, and multi-user
-infrastructure remain outside scope.
+candidate method, two bounded identity-only resolvers, metadata continuity, and
+one explicit run-scoped private decision-context read. Auth, deployment, broader
+APIs, generated clients, general run history, and multi-user infrastructure
+remain outside current runtime scope.
 
 ## Interview answer map
 
-- **What is the product?** A bounded game-market workflow that converts supplied
-  competitor and player-feedback inputs into an evidence-backed brief.
+- **What is the product?** Today, a bounded game-market workflow that converts
+  supplied competitor and player-feedback inputs into an evidence-backed brief;
+  the approved future direction is an automatic, traceable game research report.
 - **Why is it not a chatbot wrapper?** Structured inputs, typed contracts,
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.

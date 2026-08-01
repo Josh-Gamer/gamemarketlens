@@ -2,15 +2,23 @@
 
 ## Project intent
 
-Build a portfolio-grade and productizable game market intelligence assistant
-that turns a small, traceable set of market and player inputs into a
-decision-ready report. The product must demonstrate reliable research,
-evidence-backed synthesis, and a clear path from supplied source material to
-recommendations.
+Build a portfolio-grade and productizable game market intelligence assistant.
+The current runtime turns a small, traceable set of manually supplied market and
+player inputs into a decision-ready report. The approved future product direction
+is simpler for the user: enter a game name and receive a trustworthy, traceable,
+downloadable game research report that can be refined when needed.
 
-The current runtime is bounded, offline-default, and manually supplied. The
-long-term roadmap may evolve toward a real Game Market Intelligence / Research
-Agent only through separately approved, bounded slices.
+The current runtime remains bounded, offline-default, and manually supplied.
+[Phase 6G-G0](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
+is the canonical planning authority for the future automatic evidence-backed
+report path, LLM-assisted bounded fact extraction and synthesis, generalized
+evidence, and recent-report history. The earlier
+[Phase 6B-B0](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md)
+document is retained as historical authority for guided-autonomy decomposition,
+review checkpoints, rationale, and time-scoped boundaries. Neither planning
+document is current runtime authority. Phase 6G-G1 is selected as the next
+runtime candidate but remains unapproved and unimplemented; every runtime step
+still requires a separately approved, bounded slice.
 
 ## Authority hierarchy
 
@@ -266,6 +274,15 @@ unless the user explicitly selects reviewer/interview polish.
 
 Use these four status categories in stable governance and current roadmap
 language:
+
+G0 is the current planning authority for the future product north star: select a
+game, generate an evidence-backed report, inspect evidence, download or reopen
+the report, and refine only when needed. Its planned `src-*` → `fact-*` →
+`claim-*` model, LLM extractor/synthesizer roles, and latest-five automatic-report
+history are approved direction, not shipped capability. B0 remains retained
+historical planning authority. `Phase 6G-G1 — Generalized Evidence and
+LLM-Synthesized Automatic Report Foundation MVP` is selected and eligible for a
+separate approval, but remains unapproved and unimplemented.
 
 - **Current stable boundary** means an implemented default or contract that
   requires an explicit contract slice to change. Current examples include

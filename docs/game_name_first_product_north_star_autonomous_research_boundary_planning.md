@@ -2,11 +2,19 @@
 
 ## 1. Purpose and status
 
+> **Historical authority notice:** Phase 6G-G0 now supersedes B0 only for the
+> future product north star, default product journey, bounded LLM roles,
+> generalized evidence direction, and recent-report history planning. See the
+> [current G0 north-star rebaseline](game_name_to_automatic_research_report_north_star_rebaseline_planning.md).
+> B0 remains authoritative for its historical guided-autonomy decomposition,
+> review checkpoints, original identity-first rationale, baseline, and time-
+> scoped boundaries. Neither document grants runtime implementation approval.
+
 Phase 6B-B0 is an approved `docs-only / planning-only / product-and-architecture
 decision formalization` slice. Its outcome is **Outcome 1 — Approve B0
-Formalization**. It selects the future product direction and records conceptual
-control contracts, human review boundaries, architecture ownership, evaluation,
-and stop gates. It changes no runtime behavior.
+Formalization**. At B0's authority point, it selected the future product direction
+and recorded conceptual control contracts, human review boundaries, architecture
+ownership, evaluation, and stop gates. It changed no runtime behavior.
 
 The confidence levels are deliberately different:
 
@@ -64,11 +72,11 @@ At that authority boundary:
 - `v0.8-evidence-to-decision` remains fixed at peeled commit
   `e9479b22df34756aa5e90702290fbe61b3efd5bb`.
 
-These are current runtime facts, not B0 deliverables.
+These were the runtime facts at B0's frozen authority point, not B0 deliverables.
 
 ## 3. B0 outcome and decision summary
 
-B0 formalizes the following decisions:
+B0 formalized the following decisions at its authority point:
 
 1. The product north star is game-name-first and identity-first.
 2. The primary user is a game publishing / portfolio market analyst.
@@ -92,8 +100,9 @@ B0 formalizes the following decisions:
 13. A separately approved identity-source feasibility review is mandatory before
     any runtime approval.
 
-B0 does not reopen the selected primary user, guided-autonomy direction, or
-identity-first route.
+At its authority point, B0 did not reopen the selected primary user,
+guided-autonomy direction, or identity-first route. G0 now owns the current
+future-product north star described in the supersession notice above.
 
 ## 4. Current product truth and A1 checkpoint
 
@@ -131,7 +140,7 @@ selected game-name-first direction.
 
 ## 5. Product north star
 
-The canonical north star is:
+B0's historical north-star decomposition was:
 
 ```text
 game name
@@ -143,9 +152,10 @@ game name
 → decision-ready output
 ```
 
-This complete path is not implemented. It is the selected future product
-direction. A1 is only one optional adapter within that direction, and Manual
-Intake remains available throughout as fallback and override.
+This complete path was not implemented. At B0's authority point, it was the
+selected future product direction. G0 now owns the current future-product north
+star. A1 remains only one optional bounded adapter, while Manual Intake remains
+the current fallback and analyst override rather than the future primary journey.
 
 The intended primary happy path should not require the analyst to know an AppID
 or another source-specific identifier before beginning. Automation means bounded,

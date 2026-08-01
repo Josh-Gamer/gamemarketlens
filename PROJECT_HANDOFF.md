@@ -42,6 +42,35 @@ Compatibility Hardening) has sole parent
 pushed as `2740d1e..358cf9f`; native Git, direct-remote, and GitHub connector
 read-back aligned at that delivery.
 
+### Phase 6G-G0 — Game-Name-to-Automatic-Research-Report North-Star Rebaseline
+
+Phase 6G-G0 completed with **Outcome 1 — Rebaseline the future product north
+star around automatic, evidence-backed game research reports** as a `docs-only /
+planning-only / product-and-architecture decision formalization` at material commit
+`168b184743d48a5896d076edb776c18f17e8ec5d` (`docs: rebaseline automatic
+research report north star`), with sole parent
+`4bc68b47ed193b03c15b79995f9326f7b6a36415`, tree
+`426afadc827b9f96bede3f8ecd90d53e6ec81d80`, and exact one-Markdown-file /
+786-insertion / 0-deletion scope. Its canonical authority is the
+[G0 north-star rebaseline](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md).
+
+G0 selects the future default journey **Select game → Generate report → Inspect
+evidence → Download/reopen → optionally refine**. It plans controlled source
+families, generalized `src-*` → `fact-*` → `claim-*` traceability, bounded LLM
+fact extraction and report synthesis with optional relevance assistance,
+deterministic validation and analysis ownership, and latest-five automatic public
+report history. B0 remains historical authority for its guided-autonomy
+decomposition, review checkpoints, original identity-first rationale, baseline,
+and time-scoped boundaries.
+
+G0 is planning authority, not shipped capability. It added no runtime, endpoint,
+provider/model, adapter, crawler, Reviews/Store/generic-web research, evidence,
+schema, report, persistence, retention, or deployment behavior. Phase 6G-G1 is
+the selected and eligible first implementation slice, but remains separately
+approval-gated, unapproved, and unimplemented. The current thirteen-operation,
+public schema `3c.3`, mock-default, provider, analyzer, accepted-evidence, privacy,
+and Project Records boundaries remain unchanged.
+
 ### Maintenance — Automatic Delivery Authorization for Approved Non-Runtime Slices
 
 This completed governance-only, docs-only maintenance slice extends the stable
@@ -2325,10 +2354,14 @@ and is first recorded by B4; no B2 runtime decision changed.
 
 ### Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research Boundary Planning
 
-Phase 6B-B0 remains the stable approved `docs-only / planning-only /
-product-and-architecture decision formalization` strategic authority. Its canonical
-subject document is [the B0 planning contract](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md).
-B0 formalizes a game-name-first north star for the primary user, a game
+Phase 6B-B0 is retained as approved historical `docs-only / planning-only /
+product-and-architecture decision formalization` authority for its guided-autonomy
+decomposition, review checkpoints, original identity-first rationale, baseline,
+and time-scoped boundaries. Its canonical subject document is
+[the B0 planning contract](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md).
+G0 supersedes B0 only for the current future product north star, default journey,
+bounded LLM roles, generalized evidence direction, and recent-report history
+planning. B0 formalized a game-name-first north star for the primary user, a game
 publishing / portfolio market analyst, with the Job to Be Done of confirming the
 intended game, preparing a bounded traceable source set, reviewing structured
 fact proposals, and converting only explicitly accepted material through the
@@ -2341,13 +2374,15 @@ Confirmed Canonical Game Identity MVP** as the future first-runtime candidate bu
 did not itself approve runtime. Its separately approved bounded identity-source
 review was a mandatory stop gate; the later B3 external input and B4 formalization
 now close that review and approve future implementation eligibility. The
-resolver remains unimplemented, and B0 selected no identity provider, source
-method, endpoint, crawler, index, cache, or persistence architecture.
+At B0's frozen authority point, the resolver remained unimplemented, and B0
+selected no identity provider, source method, endpoint, crawler, index, cache, or
+persistence architecture.
 
-Current runtime authority remains exactly eleven method/path operations, public
-schema `3c.3`, deterministic mock default, optional OpenAI limited to competitor-
-summary generation, deterministic provider-independent analyzers, and accepted
-evidence limited to normalized current-run `cmp-*` / `fb-*`. A1 remains one
+At B0's frozen authority point, runtime authority remained exactly eleven
+method/path operations, public schema `3c.3`, deterministic mock default, optional
+OpenAI limited to competitor-summary generation, deterministic provider-
+independent analyzers, and accepted evidence limited to normalized current-run
+`cmp-*` / `fb-*`. A1 remains one
 optional bounded official-source adapter, Steam News expansion remains held
 pending human validation, and Manual Intake remains fallback, correction,
 private-input, and analyst override. B0 changes no runtime, API, source,
@@ -4733,10 +4768,20 @@ occurred.
 
 ## Current product state
 
-The project is a portfolio-grade, productizable, evidence-backed game-market
-intelligence assistant for bounded manually supplied inputs. It remains an
-offline-default modular monolith, not a live research agent or production
-platform.
+The approved future product direction is an automatic, evidence-backed market
+research report from a selected game: **Select game → Generate report → Inspect
+evidence → Download/reopen → optionally refine**. G0 plans controlled source
+families, bounded LLM fact extraction and synthesis roles, generalized
+`src-*` → `fact-*` → `claim-*` traceability, and latest-five public report
+history. This is planning authority, not current runtime; G1 remains unapproved
+and unimplemented.
+
+The shipped product is a portfolio-grade, productizable, evidence-backed game-
+market intelligence assistant for bounded manually supplied inputs. It remains
+an offline-default modular monolith, not a live research agent or production
+platform. Manual Intake is the current preparation workflow and is planned to
+become correction, refinement, private-input, and analyst override rather than
+the future primary journey.
 
 Current positioning:
 
@@ -4966,7 +5011,7 @@ Streamlit / CLI / FastAPI
 
 React
         -> current-memory Manual Intake + one explicit browser-local saved draft
-        -> eleven current local FastAPI operations only
+        -> thirteen current local FastAPI operations only
         -> analysis paths or metadata-default project create + optional continuity
         -> display-safe list/show/delete + one explicit sensitive decision read
         -> no duplicated analysis, evidence interpretation, or backend storage path
@@ -5245,7 +5290,10 @@ Verification must follow the mandatory Windows widened-execution policy in
 
 ## Capability status
 
-Current planning and approval language uses four categories:
+Current planning and approval language uses four categories. G0 is the current
+future-product planning authority; its `src-*` → `fact-*` → `claim-*` evidence
+direction, bounded LLM roles, and latest-five report history are planned—not
+implemented—and G1 remains separately approval-gated:
 
 - **Current stable boundary:** implemented contracts that need an explicit
   contract slice to change, including schema `3c.3`, mock-default behavior,
@@ -5278,7 +5326,7 @@ not permanent rejections unless explicitly labeled that way.
 
 ## Current non-goals
 
-The repository does not currently implement or approve:
+The repository does not currently implement or approve runtime for:
 
 - live research, scraping, source connectors/adapters or URL fetching beyond
   A1's single fixed public Steam News method, crawlers, candidate-URL following/
@@ -5359,8 +5407,12 @@ claims that unimplemented runtime already exists:
 - [docs/igdb_identity_only_resolver_runtime_approval_planning.md](docs/igdb_identity_only_resolver_runtime_approval_planning.md):
   canonical historical B4 approval authority plus the time-scoped Phase 6C-C1
   implementation follow-through and corrected frozen field;
+- [docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md):
+  current Phase 6G-G0 future-product north star, bounded LLM/evidence direction,
+  report-history planning, and G1 eligibility boundary;
 - [docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md):
-  canonical Phase 6B-B0 product north-star and autonomous-research boundary;
+  historical Phase 6B-B0 guided-autonomy decomposition, review checkpoints,
+  original identity-first rationale, baseline, and time-scoped boundaries;
 - [docs/structured_review_decision_workflow_planning.md](docs/structured_review_decision_workflow_planning.md);
 - [docs/source_intake_planning_index.md](docs/source_intake_planning_index.md);
 - [docs/source_candidate_lifecycle_evidence_review_planning.md](docs/source_candidate_lifecycle_evidence_review_planning.md);
@@ -5380,6 +5432,12 @@ owns Structured Review, Phase 5C owns Manual Intake persistence and recovery, an
 Phase 5D owns decision continuity. Returning to an earlier letter after a completed
 slice is not phase regression.
 
+Phase 6G-G0 is the approved and delivered future-product planning authority. It
+selects Phase 6G-G1 as eligible future implementation, but G1 remains separately
+approval-gated, unapproved, and unimplemented. G0 does not authorize any runtime,
+source adapter, provider/model, endpoint, evidence, schema, report-history, or
+persistence change.
+
 Phase 5D-D1, Phase 5D-D1.3, Phase 5D-D2, Phase 6A-A1, Phase 6C-C1 and its
 bounded hardenings, Phase 6E-E1, and Phase 6E-E3 are implemented, verified,
 fast-forward merged, and pushed. A1 remains the sole eleventh operation, C1 the
@@ -5396,7 +5454,8 @@ E3 is the separate explicit credential-free Wikidata alternative at
 quality conclusion and does not restore any helper as the primary path.
 
 Phase 6A-A0/A1 remain the bounded Steam News contract and implementation. B0
-formalized the game-name-first direction; B3/B4 completed the IGDB identity-source
+historically formalized the game-name-first guided-autonomy direction; G0 now owns
+the future automatic-report north star. B3/B4 completed the IGDB identity-source
 review, and B4 recorded Outcome 1 at moderate-high confidence. C1 implements that
 bounded IGDB path. E2 was a web-only external Conditional Go input, and E3 is its
 separately approved bounded Wikidata follow-through. Both identity helpers return

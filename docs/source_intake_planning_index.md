@@ -15,15 +15,22 @@
   moderate-high confidence, supported only by Codex-operated real-data product-
   proxy evidence. Retain A1 as-is; hold Steam News expansion pending human
   validation.
+- [Phase 6G-G0 — Game-Name-to-Automatic-Research-Report North-Star Rebaseline](game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
+  is the current authority for the future product north star. It selects a
+  bounded automatic evidence-backed report direction with controlled source
+  families, planned `src-*` → `fact-*` → `claim-*` evidence, bounded LLM fact
+  extraction/report synthesis roles, optional refinement, and latest-five recent-
+  report history. G0 is planning only: it approves no crawler, Reviews, Store,
+  generic web research, source adapter, additional endpoint, provider/model,
+  report history runtime, or other implementation.
 - [Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research
   Boundary Planning](game_name_first_product_north_star_autonomous_research_boundary_planning.md)
-  remains the stable strategic planning authority. It formalized the
-  game-name-first, guided-autonomy direction and replaced automatic A2 as the
-  next product route. Its identity-source feasibility stop gate has now been
-  completed by the later B3 external input and first formalized by B4, without
-  changing B0's north star or confirmation invariant. A1 remains optional,
-  Steam News expansion remains held pending human validation, and no Reviews,
-  crawler, Store, or additional source runtime is approved.
+  is retained as historical authority for the guided-autonomy decomposition,
+  review checkpoints, original identity-first rationale, baseline, and time-
+  scoped boundaries. Its identity-source feasibility stop gate was completed by
+  the later B3 external input and B4 formalization. A1 remains optional, Steam
+  News expansion remains held pending human validation, and no Reviews, crawler,
+  Store, or additional source runtime is approved.
 - Phase 6E-E1 historically introduced volatile analyst-confirmed title/objective
   setup and approved-only handoff beside fresh Files. E5 preserves its privacy,
   non-evidence, file-only fallback, and Preview-before-Run boundaries while
@@ -196,6 +203,11 @@
   detailed planning doc.
 - Upload it with `PROJECT_HANDOFF.md`, `AGENTS.md`, `README.md`, and
   `docs/architecture.md`.
+- Use
+  `docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md`
+  for the current future product-direction discussion. Use B0 only when the
+  historical guided-autonomy decomposition, review checkpoints, or original
+  identity-first rationale is specifically needed.
 - Add the relevant detailed source-family doc only when the next slice needs
   deep source-specific context.
 - Do not upload the entire `docs/` folder by default.
@@ -342,9 +354,11 @@ for its separately approved, bounded implementation only.
   separate identity-only path with no report/schema, provider/analyzer, accepted-
   evidence, Project Records, D1, persistence, deployment, tag, or Release change.
   The A1 checkpoint closed as Result B: retain it as one optional bounded adapter
-  and hold Steam News expansion pending human validation. B0 formalized the game-
-  name-first direction; B3/B4 completed its identity feasibility gate, and C1
-  implements only the resulting bounded confirmation step.
+  and hold Steam News expansion pending human validation. B0 historically
+  formalized the game-name-first direction; B3/B4 completed its identity
+  feasibility gate, and C1 implements only the resulting bounded confirmation
+  step. G0 now owns the future automatic-report north star without changing any
+  of those current runtime facts.
 
 ## Source-family decision summary
 
@@ -485,12 +499,16 @@ Default new project web conversation:
 - `docs/architecture.md`
 - `docs/post_c3_persistence_productization_decision.md`
 - `docs/source_intake_planning_index.md`
+- `docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md`
 
 Source-intake / connector planning:
 
 - Default set above.
 - `docs/source_intake_productization_decision_checkpoint.md` when the next
-  source-intake/productization track or B0 decision is the discussion topic.
+  source-intake/productization track is the discussion topic.
+- `docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md`
+  only when B0's historical guided-autonomy decomposition, review checkpoints,
+  or original rationale is the discussion topic.
 - `docs/assisted_manual_source_intake_review_workbench_planning.md` when the
   assisted manual review workbench concept or B2 boundary is the discussion
   topic.
@@ -554,7 +572,9 @@ Demo/reviewer polish:
   detailed doc in addition to this index.
 - Do not expand Steam News or another source family beyond A1 unless human
   validation first supports that expansion and the user separately approves a
-  bounded slice. Phase 6B-B0 planning does not itself grant runtime approval.
+  bounded slice. G0 does not approve a crawler, Reviews, Store, generic web
+  research, a source adapter, or any additional runtime. B0 is retained as
+  historical planning authority and likewise grants no current runtime approval.
 
 ## Explicit non-goals
 

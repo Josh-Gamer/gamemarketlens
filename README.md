@@ -2,10 +2,39 @@
 
 ## Product overview
 
-Game Market Intelligence Agent turns bounded, manually supplied competitor and
-player-feedback inputs into a decision-ready, evidence-backed brief. It is a
-portfolio-grade and productizable workflow for game publishing and market
-analysis, not a generic chatbot or live research agent.
+### Future product direction
+
+> Enter a game name and receive a trustworthy, traceable, downloadable game
+> research report that can be refined when needed.
+
+[Phase 6G-G0](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
+is the canonical planning authority for this future default journey:
+
+```text
+Select game
+→ Generate report
+→ Inspect evidence
+→ Download or reopen
+→ Refine only when needed
+```
+
+The planned direction uses controlled source adapters, bounded structured fact
+extraction, generalized `src-*` → `fact-*` → `claim-*` relationships, report
+synthesis, and a latest-five recent-report history. Deterministic code remains in
+charge of network and credential bounds, identity revisions, IDs, schema and
+citation validation, conflicts, publication, retention, eviction, and deletion.
+This is approved product direction, not shipped capability. No extractor,
+synthesizer, generalized-evidence runtime, automatic report, report-history
+service, or latest-five eviction exists today. `Phase 6G-G1 — Generalized
+Evidence and LLM-Synthesized Automatic Report Foundation MVP` is selected but
+remains unapproved and unimplemented.
+
+### Current shipped product
+
+The current product turns bounded, manually supplied competitor and player-
+feedback inputs into a decision-ready, evidence-backed brief. It is a portfolio-
+grade workflow for game publishing and market analysis, not a generic chatbot or
+live research agent.
 
 The current React workflow opens on a search-first **Research Workspace**. One
 explicit **Search games** action discovers volatile identity candidates through
@@ -99,12 +128,17 @@ official-source adapter. Expansion is held pending human validation, which has
 not occurred. Manual Intake remains the fallback, correction, private-input, and
 analyst-override path rather than the final primary happy path.
 
+The earlier
 [Phase 6B-B0](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md)
-formalizes the longer-term game-name-first direction. Its bounded identity-source
-review stop gate was completed by [Phase 6B-B4](docs/igdb_identity_only_resolver_runtime_approval_planning.md),
-which selected **Outcome 1 — Approve a Bounded Future Implementation Slice** at
-moderate-high confidence. Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP
-is the separately approved implementation of that one bounded identity step.
+is retained as historical authority for guided-autonomy decomposition, review
+checkpoints, original rationale, baseline, and time-scoped milestone boundaries.
+Its bounded identity-source stop gate was completed by
+[Phase 6B-B4](docs/igdb_identity_only_resolver_runtime_approval_planning.md),
+and Phase 6C-C1 separately implemented that one bounded identity step. G0
+supersedes B0 only as the future product north-star authority. Manual Intake is
+still the current preparation path before Custom Analysis; its planned future
+role is refinement, correction, private input, and analyst override after or
+beside an automatic report, not an already-shipped redesign.
 
 Manual Intake now owns one provider-neutral volatile identity workflow. One game-
 name field and one explicit Search start Wikidata and configured IGDB
@@ -919,7 +953,8 @@ The current product does not include:
 - [Current architecture](docs/architecture.md) and [interview positioning](docs/project-positioning.md)
 - [Milestone history](docs/history/milestone_history.md)
 - [Backend/API boundary planning](docs/backend_api_boundary_planning.md) and [Backend API / React contract boundary planning](docs/backend_api_react_contract_boundary_planning.md)
-- [Game-name-first product north-star and autonomous-research boundary planning](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md)
+- [Current future product north-star planning](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
+- [Historical guided-autonomy and boundary-decomposition planning](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md)
 - [Source-intake planning index](docs/source_intake_planning_index.md) and
   [persistence/productization checkpoint](docs/post_c3_persistence_productization_decision.md)
 

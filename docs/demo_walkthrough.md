@@ -6,6 +6,12 @@ Use this guide when a reviewer or interviewer has five to eight minutes to
 understand the current product. The goal is to demonstrate a bounded,
 evidence-backed game-market workflow, not to recount implementation phases.
 
+This walkthrough demonstrates only shipped behavior: Search games → confirm a
+title → prepare manual competitor/player-feedback material → Custom Preview/Run
+→ inspect a cited result. The Phase 6G-G0 game-name-to-automatic-report direction
+is approved future planning, not a current demo capability. A reviewer should not
+expect entering a game name to collect sources or generate a report automatically.
+
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
 exactly thirteen backend operations, and the four-mode React Research Workspace,
 Custom Analysis, Project Records, and Examples workspace. Research Workspace is
@@ -588,5 +594,6 @@ not contain Phase 4C, the local-only FastAPI delivery wrapper, React, or C10B.
 - [Canonical sample report](sample_report.md)
 - [Interview positioning](project-positioning.md)
 - [Milestone history](history/milestone_history.md)
-- [Phase 6B-B0 game-name-first north-star planning](game_name_first_product_north_star_autonomous_research_boundary_planning.md)
+- [Phase 6G-G0 future automatic-report north-star planning](game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
+- [Historical Phase 6B-B0 guided-autonomy planning](game_name_first_product_north_star_autonomous_research_boundary_planning.md)
 - [Backend/API boundary planning](backend_api_boundary_planning.md)

@@ -965,14 +965,20 @@ All automated verification remains offline. Coverage is organized by contract:
 Live provider calls, live source calls, and production services are excluded
 from tests.
 
-## Future research orchestration after current E5 identity — planning only
+## Planned Phase 6G architecture direction — not current runtime
 
-Phase 6B-B0 selects a broader game-name-first, guided-autonomy direction. E5 now
-presents the two existing identity routes as one bounded progressive discovery
-and confirmation step. Every plan, orchestration, additional adapter, provider
-reconciliation, proposal, and evidence-acceptance node that follows remains
-conceptual and exposes no current endpoint beyond the exactly thirteen-operation
-FastAPI surface.
+[Phase 6G-G0](game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
+is the canonical authority for the future product architecture. Its target
+journey is **Select game → Generate report → Inspect evidence → Download or
+reopen → Refine only when needed**. The current E5 identity workflow can inform
+the first selection step, but G0 does not promote either identity helper into a
+validated primary foundation.
+
+Every Phase 6G component below is illustrative planning. None exists as a new
+runtime node or endpoint, and the shipped FastAPI surface remains exactly
+thirteen operations. `Phase 6G-G1 — Generalized Evidence and LLM-Synthesized
+Automatic Report Foundation MVP` is the selected next candidate, but it remains
+unapproved and unimplemented.
 
 [Phase 6D-D0](igdb_real_data_product_checkpoint_protocol_planning.md) remains the
 historical protocol authority that froze evaluation cases, call budgets,
@@ -997,59 +1003,58 @@ Steam Store request.
 
 ```mermaid
 flowchart TD
-    NAME["Game name; objective remains separate"]
-    RESOLVER["Current E5 React fan-out to fixed Wikidata and IGDB routes"]
-    CANDIDATES["Independent volatile source groups in completion order"]
-    CONFIRM["Current mandatory local identity confirmation"]
-    PLAN["Future bounded research-plan preview"]
-    PLANCONFIRM["Material plan confirmation"]
-    ORCH["Future shared research orchestration service"]
-    ADAPTERS["Separately approved allowlisted source adapters"]
-    SOURCES["Volatile non-evidence Source Candidates"]
-    EXTRACTOR["Future typed proposal extractor"]
-    PROPOSALS["Reviewable Structured Fact Proposals"]
-    REVIEW["Explicit accept / edit / reject / defer"]
-    ACCEPT["Future evidence-acceptance service"]
-    CURRENT["Existing ingestion → normalization → cmp-* / fb-* evidence"]
-    ANALYSIS["Existing analysis + citation validation + schema 3c.3 output"]
-    INSUFFICIENT["Explicit insufficient-evidence result"]
+    SELECT["Select the intended game"]
+    ORCH["Planned research orchestration service"]
+    ADAPTERS["Separately approved source adapters"]
+    SOURCES["Validated Source Records: src-*"]
+    EXTRACTOR["Planned bounded fact extraction service"]
+    FACTS["Validated Structured Facts: fact-*"]
+    EVIDENCE["Planned generalized evidence service"]
+    SYNTH["Planned report synthesis service"]
+    CLAIMS["Validated Report Claims: claim-*"]
+    REPORT["Automatic evidence-backed report"]
+    HISTORY["Planned latest-five recent-report history"]
+    REFINE["Optional refinement / analyst override"]
+    CURRENT["Existing analysis service: Examples, Custom, cmp-* / fb-*, schema 3c.3"]
 
-    NAME --> RESOLVER
-    RESOLVER --> CANDIDATES
-    CANDIDATES --> CONFIRM
-    CONFIRM --> PLAN
-    PLAN --> PLANCONFIRM
-    PLANCONFIRM --> ORCH
+    SELECT --> ORCH
     ORCH --> ADAPTERS
     ADAPTERS --> SOURCES
     SOURCES --> EXTRACTOR
-    EXTRACTOR --> PROPOSALS
-    PROPOSALS --> REVIEW
-    REVIEW -->|"accepted and semantically mappable"| ACCEPT
-    ACCEPT --> CURRENT
-    CURRENT --> ANALYSIS
-    REVIEW -->|"insufficient accepted material"| INSUFFICIENT
+    EXTRACTOR --> FACTS
+    FACTS --> EVIDENCE
+    EVIDENCE --> SYNTH
+    SYNTH --> CLAIMS
+    CLAIMS --> REPORT
+    REPORT --> HISTORY
+    REPORT --> REFINE
+    REFINE --> ORCH
+    CURRENT -.-> SYNTH
 ```
 
-Current and conceptual ownership remain thin at delivery edges:
+Current and planned ownership remain thin at delivery edges:
 
-- React currently starts independent fixed-provider requests, renders completion-
-  ordered groups and source states, and owns local confirmation; it creates no
-  accepted evidence or backend aggregation.
-- Each existing identity FastAPI route owns its strict transport, safe envelope,
-  request scope, and cancellation; neither route calls the other.
-- A future shared research-orchestration service would coordinate plans, source
-  adapters, proposals, budgets, cancellation, and fail-closed identity-revision
-  invalidation after current confirmation.
-- Current provider services project bounded source-specific candidates without
-  silently confirming a game or reconciling identities across providers.
-- Future source adapters would own source-specific allowlists, transport bounds,
-  provenance, and safe projection without accepting evidence.
-- A future proposal extractor would create typed review material, never evidence.
-- A future evidence-acceptance service would validate explicit acceptance and map
-  only semantically compatible material to current competitor/feedback inputs.
-- Existing ingestion, normalization, analysis, citation validation, Markdown,
-  and JSON schema `3c.3` remain the sole evidence-to-output path.
+- React and FastAPI remain thin delivery layers. The future UI collects game
+  selection, starts or cancels generation, and presents progress, reports,
+  evidence, history, and optional refinement; it does not create a second source,
+  evidence, or analysis path.
+- A planned research orchestration service owns research-object revision,
+  bounded presets and budgets, cancellation, stage outcomes, and publication.
+- Planned source adapters own source/domain allowlists, transport bounds,
+  attribution, validation, and `src-*` projection; they do not create facts or
+  reports by themselves.
+- A planned fact extraction service invokes a bounded configured extractor or
+  deterministic fixture and validates `fact-*` output against source provenance.
+- A planned generalized evidence service owns `src-*` → `fact-*` → `claim-*`
+  relationships, citation resolution, conflicts, and insufficient-evidence
+  states.
+- A planned report synthesis service validates a fixed report contract and
+  assembles cited Markdown/JSON without filling missing facts from model memory.
+- A planned recent-report history service owns immutable publication,
+  reopen/download/delete, latest-five eviction, and private-material disclosure.
+- The existing analysis service remains authoritative during migration for
+  Examples, Custom Analysis, normalized `cmp-*` / `fb-*`, deterministic analyzers,
+  citation validation, and schema `3c.3` output.
 
 Phase 6B-B4 historically formalized **Outcome 1 — Approve a Bounded Future
 Implementation Slice** at moderate-high confidence. Phase 6C-C1 then made
@@ -1073,11 +1078,19 @@ content, Project Records, D1, report/export, public schema, provider/analyzer
 change, catalogue, index, cache, or background work. Historical B3/B4 inputs do
 not widen the current E5 contract.
 
-The broader future direction remains process-memory-first for plans, Source
-Candidates, and proposals. It adds no C1 or Project Records content, raw-source
-or full-report retention, background jobs, cache/index, or new provider scope.
-Any LLM proposal extraction would require a separate provider contract and is not
-covered by current OpenAI competitor-summary authority.
+G0 supersedes B0 only as the future north-star and architecture-direction
+authority. B0 remains historical authority for the earlier guided-autonomy
+sequence, review checkpoints, rationale, baseline, and time-scoped boundaries.
+G0's planned LLM roles are bounded fact extraction, report synthesis, and optional
+relevance assistance; no model has been selected and current OpenAI authority
+remains competitor-summary only.
+
+G0 also plans a separate bounded latest-five history for successful public-source
+automatic reports. Current Project Records remain metadata-only by default with
+the narrow D1 opt-in decision projection; they do not store full reports, expose
+history endpoints, or perform eviction. Any report-history service, storage
+migration, private-material retention rule, or additional API operation still
+requires separate approval.
 
 ## Future boundaries and history
 
@@ -1098,8 +1111,9 @@ changes, and schema changes.
 
 Future work must arrive through separately approved bounded slices and keep
 delivery layers thin over shared services. Planning references include the
+[current Phase 6G-G0 future product north star](game_name_to_automatic_research_report_north_star_rebaseline_planning.md),
+[historical Phase 6B-B0 guided-autonomy boundary](game_name_first_product_north_star_autonomous_research_boundary_planning.md),
 [Phase 6B-B4 IGDB identity-only runtime-approval authority](igdb_identity_only_resolver_runtime_approval_planning.md),
-[Phase 6B-B0 north-star and research boundary](game_name_first_product_north_star_autonomous_research_boundary_planning.md),
 [Phase 6B-B2 held Steam HTML experimental contract](steam_store_html_name_lookup_experimental_spike_contract_planning.md),
 [backend/API boundary](backend_api_boundary_planning.md),
 [Backend API / React contract boundary](backend_api_react_contract_boundary_planning.md),
