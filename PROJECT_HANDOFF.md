@@ -71,6 +71,45 @@ approval-gated, unapproved, and unimplemented. The current thirteen-operation,
 public schema `3c.3`, mock-default, provider, analyzer, accepted-evidence, privacy,
 and Project Records boundaries remain unchanged.
 
+### Phase 6G-G0.1 — Automatic Research Report North-Star Public Authority Alignment
+
+Phase 6G-G0.1 completed the bounded `docs-only / public-authority alignment /
+planning-authority reconciliation / post-G0 documentation closure`. Material
+commit `dc4c405a58bc48d4d120809fdb34267b65bb666f` (`docs: align automatic
+report north star authority`) has sole parent
+`168b184743d48a5896d076edb776c18f17e8ec5d`, tree
+`a069a4646f5fa4dfa0355a611be1b715e8e5616e`, and exact nine-Markdown-file /
+319-insertion / 144-deletion scope.
+
+The material alignment preserved the canonical G0 document unchanged, made G0
+the current future-product planning authority across stable/public/architecture/
+positioning/demo/index/handoff/history surfaces, retained B0 with a conspicuous
+historical-authority notice, and kept G1 selected and eligible for separate
+approval but unapproved and unimplemented. The current shipped runtime remains
+separate from the future automatic-report direction.
+
+Complete diff and scope review, heading hierarchy, balanced code fences, Markdown
+table integrity, relative-link resolution, strict UTF-8 without BOM, LF and final
+LF, trailing-whitespace, unchanged file modes, added-line secret/private-path,
+current-versus-future contradiction, staged-tree, cached-diff, and
+`git diff --check` gates passed. The staged tree was
+`a069a4646f5fa4dfa0355a611be1b715e8e5616e`. The G0 canonical blob remained
+`858ce1eebac106941a02c329ddc177ca56e440c0`; the sample report and the E5,
+analyst decision brief, and decision continuity contracts remained unchanged.
+Runtime, Python, frontend, browser, and provider gates were omitted—not passed,
+because this was a pure documentation alignment slice.
+
+Clean primary `main` fast-forwarded `168b184..dc4c405` without a merge commit and
+first-pushed only `main`. Local `main`, fetched `origin/main`, direct remote, and
+GitHub connector read-back aligned at `dc4c405a58bc48d4d120809fdb34267b65bb666f`;
+the connector confirmed the one-commit comparison and all nine per-file
+statistics. The feature branch remains local-only and unpushed. This compact
+status correction changes exactly `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own pushed SHA is intentionally resolved
+after the second push rather than self-recorded. No runtime, API, schema,
+provider, analyzer, evidence, storage, privacy, retention, PR, tag, or GitHub
+Release action occurred.
+
 ### Maintenance — Automatic Delivery Authorization for Approved Non-Runtime Slices
 
 This completed governance-only, docs-only maintenance slice extends the stable
