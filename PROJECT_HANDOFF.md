@@ -42,6 +42,66 @@ Compatibility Hardening) has sole parent
 pushed as `2740d1e..358cf9f`; native Git, direct-remote, and GitHub connector
 read-back aligned at that delivery.
 
+### Maintenance — Automatic Delivery Authorization for Approved Non-Runtime Slices
+
+This completed governance-only, docs-only maintenance slice extends the stable
+`AGENTS.md` automatic delivery model to explicitly approved bounded non-runtime
+slices that permit repository changes. Qualifying docs-only, planning-only,
+governance, test-only, diagnostic-only, checkpoint closure/reconciliation,
+verification-contract maintenance, documentation alignment, and repository-
+artifact review work now carry the complete selected Git delivery envelope
+unless the user or prompt narrows it. Ordinary discussion, inspection, product
+advice, and requests for next-step suggestions still authorize no repository
+change.
+
+Read-only and zero-repository-write instructions override the envelope. This
+includes `read-only`, `no repository writes`, `no branch`, `no commit`,
+`no merge`, `no push`, review-only work without an approved repository artifact,
+conversation-only product-direction review, decision/recommendation-only
+checkpoints, and discuss-first tasks awaiting later implementation approval.
+Direct fast-forward and pull-request delivery remain mutually exclusive; direct
+fast-forward is the default when no pull-request path is selected. Tag and
+GitHub Release work remains Release-qualified and executable-specification-
+gated for both runtime and non-runtime slices.
+
+Docs/planning/governance work uses proportional Markdown/static gates and never
+presents planning as shipped runtime. Test-only delivery cannot change production
+behavior, weaken assertions, skip/retry tests, or relax worker/timeout/config
+contracts. Diagnostic-only Git authority grants no credential, `.env`, provider-
+console, live-request, external-upload, private-artifact, call-budget, or
+retention authority, and its observations do not become accepted evidence.
+Review-only remains read-only by default unless a repository review record,
+decision formalization, or authority alignment is explicitly approved. The
+separate Environment config-only validation-commit exception and all existing
+stop conditions and tool boundaries remain intact.
+
+Material commit `1e25c065207ebb3eea65ffe2b9a1556ce9a75d69` (`docs: authorize
+automatic non-runtime delivery`) has sole parent
+`1d29a789640f53cd30c8c12bc52da355ec153084`, exact tree
+`da5369b4b26d53bc80b1c1953ca54923c0f225bb`, and exact `AGENTS.md`-only
+173-insertion / 109-deletion scope. Heading hierarchy, 26 balanced code-fence
+markers, four resolved relative links, strict UTF-8 without BOM, LF/final-LF,
+trailing whitespace, file mode, secret/private-path scan, contradictory-
+authorization search, targeted semantic assertions, complete diff review, and
+`git diff --check` passed in the feature worktree and again on primary `main`
+after a fast-forward merge.
+
+Clean primary `main` first-pushed only `main` as `1d29a78..1e25c06`. Native Git,
+direct remote, GitHub connector commit read-back, and default-branch `AGENTS.md`
+blob `bf99fef6c73413b8d1cab696467c7b42d678e443` aligned. No runtime, test,
+dependency, configuration, data, asset, API, schema, provider, analyzer, evidence,
+storage, privacy, retention, or product behavior changed. Ruff, mypy, pytest,
+frontend typecheck, Vitest, build, FastAPI, React browser and provider gates were
+omitted—not passed because this was a pure Markdown governance slice.
+
+The governance feature branch remains local-only and unpushed. No remote feature
+branch, pull request, tag, or GitHub Release was created or changed. Fixed
+`v0.8-evidence-to-decision` tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52` still peels to
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. This compact correction changes only
+this file and milestone history; its own pushed SHA is intentionally not self-
+recorded.
+
 ### Maintenance — Runtime Slice Automatic Delivery Authorization Governance
 
 This completed governance-only, docs-only maintenance slice makes
