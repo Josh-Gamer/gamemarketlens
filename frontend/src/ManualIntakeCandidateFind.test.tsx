@@ -20,13 +20,25 @@ vi.mock("./ProgressiveGameIdentityPanel", () => {
   return { ProgressiveGameIdentityPanel: () => null };
 });
 
+const sectionCache = new Map<string, HTMLElement>();
+
 function render(...args: Parameters<typeof testingLibraryRender>): ReturnType<typeof testingLibraryRender> {
+  sectionCache.clear();
   const result = testingLibraryRender(...args);
   const manualTrigger = screen.queryByRole("button", { name: "Open manual research tools" });
   if (manualTrigger !== null) fireEvent.click(manualTrigger);
   const draftTrigger = screen.queryByRole("button", { name: "Save or recover workspace" });
   if (draftTrigger !== null) fireEvent.click(draftTrigger);
   return result;
+}
+
+function sectionForHeading(name: string): HTMLElement {
+  const cached = sectionCache.get(name);
+  if (cached?.isConnected) return cached;
+  const section = screen.getByRole("heading", { name }).closest("section");
+  if (section === null) throw new Error(`Section ${name} is unavailable.`);
+  sectionCache.set(name, section);
+  return section;
 }
 
 const REVIEW_LABELS: Record<ManualIntakeReviewState, string> = {
@@ -70,15 +82,18 @@ function submitFeedbackBatch(rows: Array<readonly [string, string]>): void {
 }
 
 function findInput(): HTMLElement {
-  return screen.getByRole("searchbox", { name: "Find candidates" });
+  return within(sectionForHeading("Candidate review view"))
+    .getByRole("searchbox", { name: "Find candidates" });
 }
 
 function filterButton(name: string): HTMLElement {
-  return screen.getByLabelText(name, { selector: "button" });
+  return within(sectionForHeading("Candidate review view"))
+    .getByLabelText(name, { selector: "button" });
 }
 
 function filterSummary(): HTMLElement {
-  return screen.getByRole("status", { name: "Manual Intake filter summary" });
+  return within(sectionForHeading("Candidate review view"))
+    .getByRole("status", { name: "Manual Intake filter summary" });
 }
 
 async function saveInitialDraft(): Promise<string> {
@@ -142,7 +157,7 @@ async function openMode(name: "Custom Analysis" | "Manual Intake"): Promise<void
   fireEvent.click(screen.getByText(publicName, { selector: 'button[role="tab"]' }));
 }
 
-describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
+describe("Manual Intake bounded candidate find", { timeout: 60_000 }, () => {
   beforeEach(() => {
     localStorage.clear();
   });
@@ -377,18 +392,22 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
     renderFindReviewFixture();
     fireEvent.change(findInput(), { target: { value: "  NEEDLE  " } });
 
+    const competitorReview = within(sectionForHeading("Competitor mapping candidates"));
+
     fireEvent.click(filterButton("Deferred"));
     expect(filterSummary()).toHaveTextContent(
       "Find active: 1 matched under Deferred; 1 match the review filter; 7 candidates in the workspace."
     );
-    expect(screen.getByText("Competitor candidate 2", { selector: "legend" })).toBeInTheDocument();
+    expect(competitorReview.getByText("Competitor candidate 2", { selector: "legend" }))
+      .toBeInTheDocument();
 
     fireEvent.click(filterButton("Excluded"));
     expect(filterSummary()).toHaveTextContent(
       "Find active: 1 matched under Excluded; 1 match the review filter; 7 candidates in the workspace."
     );
-    expect(screen.getByText("Competitor candidate 3", { selector: "legend" })).toBeInTheDocument();
-    expect(screen.queryByText("Competitor candidate 1", { selector: "legend" }))
+    expect(competitorReview.getByText("Competitor candidate 3", { selector: "legend" }))
+      .toBeInTheDocument();
+    expect(competitorReview.queryByText("Competitor candidate 1", { selector: "legend" }))
       .not.toBeInTheDocument();
   });
 

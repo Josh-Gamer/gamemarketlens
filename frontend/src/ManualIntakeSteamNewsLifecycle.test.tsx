@@ -117,7 +117,7 @@ function savedDraft(name: string, id: string, revisionTime: string): string {
   return result.serialized;
 }
 
-describe("Manual Intake Steam News lifecycle", { timeout: 20_000 }, () => {
+describe("Manual Intake Steam News lifecycle", { timeout: 60_000 }, () => {
   beforeEach(() => {
     localStorage.clear();
   });

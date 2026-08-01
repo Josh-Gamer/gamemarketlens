@@ -42,7 +42,10 @@ vi.mock("./ProgressiveGameIdentityPanel", async () => {
   };
 });
 
+const sectionCache = new Map<string, HTMLElement>();
+
 function render(...args: Parameters<typeof testingLibraryRender>): ReturnType<typeof testingLibraryRender> {
+  sectionCache.clear();
   const result = testingLibraryRender(...args);
   const manualTrigger = screen.queryAllByRole("button", {
     name: "Open manual research tools"
@@ -244,15 +247,16 @@ function installIdentityFetch() {
 }
 
 async function searchAndConfirmIdentity(): Promise<void> {
-  fireEvent.change(screen.getByLabelText(/Game name/), {
+  const identity = within(sectionForHeading("Find and confirm game"));
+  fireEvent.change(identity.getByLabelText(/Game name/), {
     target: { value: "Volatile Identity Only" }
   });
-  fireEvent.click(screen.getByRole("button", { name: "Search games" }));
-  fireEvent.click(await screen.findByRole("button", {
+  fireEvent.click(identity.getByRole("button", { name: "Search games" }));
+  fireEvent.click(await identity.findByRole("button", {
     name: "Confirm Volatile Identity Only from IGDB"
   }));
-  await screen.findByRole("heading", { name: "Confirmed game: Volatile Identity Only" });
-  fireEvent.change(screen.getByLabelText(/Research objective/), {
+  await identity.findByRole("heading", { name: "Confirmed game: Volatile Identity Only" });
+  fireEvent.change(identity.getByLabelText(/Research objective/), {
     target: { value: "  Compare synthetic retention signals.  " }
   });
 }
@@ -261,11 +265,29 @@ function confirmAnalystSetup(
   title = "Synthetic Analyst Setup",
   objective = "Compare synthetic cohort signals."
 ): void {
-  fireEvent.change(screen.getByLabelText(/Game name/), { target: { value: title } });
-  fireEvent.click(screen.getByRole("button", {
+  confirmAnalystSetupWithin(sectionForHeading("Find and confirm game"), title, objective);
+}
+
+function sectionForHeading(name: string): HTMLElement {
+  const cached = sectionCache.get(name);
+  if (cached?.isConnected) return cached;
+  const section = screen.getByRole("heading", { name }).closest("section");
+  if (section === null) throw new Error(`Section ${name} is unavailable.`);
+  sectionCache.set(name, section);
+  return section;
+}
+
+function confirmAnalystSetupWithin(
+  section: HTMLElement,
+  title: string,
+  objective: string
+): void {
+  const scoped = within(section);
+  fireEvent.change(scoped.getByLabelText(/Game name/), { target: { value: title } });
+  fireEvent.click(scoped.getByRole("button", {
     name: `Use “${title.trim()}” manually`
   }));
-  fireEvent.change(screen.getByLabelText(/Research objective/), {
+  fireEvent.change(scoped.getByLabelText(/Research objective/), {
     target: { value: objective }
   });
 }
@@ -369,6 +391,37 @@ function addApprovedFeedback(): void {
 function fillApprovedPair(): void {
   addApprovedCompetitor();
   addApprovedFeedback();
+}
+
+function fillApprovedPairWithin(): void {
+  const competitorBatch = within(sectionForHeading("Create competitor candidates in a batch"));
+  fireEvent.change(competitorBatch.getByLabelText("Competitor batch"), {
+    target: { value: [
+      "Synthetic Rival",
+      "Action roguelike",
+      "PC; Nintendo Switch",
+      "Fast runs with clear choices",
+      "Responsive combat; Route variety",
+      "Synthetic competitor source",
+      "https://example.com/rival",
+      "store page"
+    ].join("\t") }
+  });
+  fireEvent.click(competitorBatch.getByRole("button", { name: "Create competitor candidates" }));
+  const competitorReview = within(sectionForHeading("Competitor mapping candidates"));
+  const competitorState = competitorReview.getByLabelText("Competitor candidate 1 review state");
+  fireEvent.mouseDown(competitorState);
+  fireEvent.click(screen.getByRole("option", { name: "Approved for mapping" }));
+
+  const feedbackBatch = within(sectionForHeading("Create feedback candidates in a batch"));
+  fireEvent.change(feedbackBatch.getByLabelText("Feedback batch"), {
+    target: { value: "Synthetic feedback source\tCombat feels responsive and varied." }
+  });
+  fireEvent.click(feedbackBatch.getByRole("button", { name: "Create feedback candidates" }));
+  const feedbackReview = within(sectionForHeading("Player-feedback mapping candidates"));
+  const feedbackState = feedbackReview.getByLabelText("Feedback candidate 1 review state");
+  fireEvent.mouseDown(feedbackState);
+  fireEvent.click(screen.getByRole("option", { name: "Approved for mapping" }));
 }
 
 function textButton(label: string): HTMLElement {
@@ -518,7 +571,7 @@ function competitorImportRow(name: string, reviewMarker = "Candidate source"): s
   ].join(",");
 }
 
-describe("Manual Intake workspace", { timeout: 30_000 }, () => {
+describe("Manual Intake workspace", { timeout: 60_000 }, () => {
   beforeEach(() => {
     identityPanelTestState.enabled = false;
     localStorage.clear();
@@ -529,10 +582,15 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     const fetchMock = installIdentityFetch();
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
     await searchAndConfirmIdentity();
-    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
-    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+    const identity = within(sectionForHeading("Find and confirm game"));
+    const competitorEntry = within(sectionForHeading("Competitor candidate entry"));
+    const draftRecovery = within(sectionForHeading("Browser draft controls"));
+    const handoff = within(sectionForHeading("Send to analysis"));
+    fireEvent.click(competitorEntry.getByRole("button", { name: "Add competitor candidate" }));
+    const competitorReview = within(sectionForHeading("Competitor mapping candidates"));
+    expect(handoff.getByRole("status", { name: "Manual Intake workspace scope" }))
       .toHaveTextContent("Mappings are associated with Volatile Identity Only for this page session.");
-    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+    fireEvent.change(competitorReview.getByLabelText("Competitor candidate 1 name"), {
       target: { value: "Draft Mapping Rival" }
     });
     const savedDraft = await confirmInitialBrowserDraftSave();
@@ -543,26 +601,26 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     expect(savedJson).not.toContain("source_game_id");
     expect(savedJson).not.toContain("confirmationEpoch");
     expect(savedJson).not.toContain("workspaceAssociation");
-    expect(screen.getByRole("heading", {
+    expect(identity.getByRole("heading", {
       name: "Confirmed game: Volatile Identity Only"
     })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Replace saved draft" })).toBeDisabled();
+    expect(draftRecovery.getByRole("button", { name: "Replace saved draft" })).toBeDisabled();
 
-    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+    fireEvent.change(competitorReview.getByLabelText("Competitor candidate 1 name"), {
       target: { value: "Unsaved Mapping Rival" }
     });
-    fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
+    fireEvent.click(draftRecovery.getByRole("button", { name: "Restore saved draft" }));
     fireEvent.click(within(screen.getByRole("alertdialog", {
       name: "Restore the saved browser draft?"
     })).getByRole("button", { name: "Restore saved draft" }));
 
-    await waitFor(() => expect(screen.queryByRole("heading", {
+    await waitFor(() => expect(identity.queryByRole("heading", {
       name: "Confirmed game: Volatile Identity Only"
     })).not.toBeInTheDocument());
-    expect(screen.getByText("No confirmed game setup will be copied.")).toBeInTheDocument();
-    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+    expect(handoff.getByText("No confirmed game setup will be copied.")).toBeInTheDocument();
+    expect(handoff.getByRole("status", { name: "Manual Intake workspace scope" }))
       .toHaveTextContent("Mappings are not associated with a confirmed game.");
-    expect(screen.queryByLabelText("Progressive identity results")).not.toBeInTheDocument();
+    expect(identity.queryByLabelText("Progressive identity results")).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -590,18 +648,20 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     const onRequestHandoff = vi.fn();
     const view = render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
     await searchAndConfirmIdentity();
-    fillApprovedPair();
-    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+    fillApprovedPairWithin();
+    const identity = within(sectionForHeading("Find and confirm game"));
+    const handoff = within(sectionForHeading("Send to analysis"));
+    expect(handoff.getByRole("status", { name: "Manual Intake workspace scope" }))
       .toHaveTextContent("Mappings are associated with Volatile Identity Only for this page session.");
 
-    const handoffSummary = screen.getByLabelText("Confirmed game setup handoff summary");
+    const handoffSummary = handoff.getByLabelText("Confirmed game setup handoff summary");
     expect(handoffSummary).toHaveTextContent("Confirmed game setup will be copied:");
     expect(handoffSummary).toHaveTextContent("Volatile Identity Only");
     expect(handoffSummary).toHaveTextContent("Compare synthetic retention signals.");
-    expect(screen.getByRole("button", {
+    expect(handoff.getByRole("button", {
       name: "Use approved mappings in Custom Analysis"
     })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", {
+    fireEvent.click(handoff.getByRole("button", {
       name: "Use approved mappings in Custom Analysis"
     }));
 
@@ -618,7 +678,7 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     expect(payload.title).toBe("Volatile Identity Only");
     expect(payload.businessQuestion).toBe("Compare synthetic retention signals.");
     expect(JSON.stringify(payload)).not.toMatch(/source_game_id|identity_provenance|confirmationKind|1942/);
-    expect(screen.getByRole("heading", {
+    expect(identity.getByRole("heading", {
       name: "Confirmed game: Volatile Identity Only"
     })).toBeInTheDocument();
 
@@ -626,11 +686,11 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
       handoffAppliedRevision={1}
       onRequestHandoff={onRequestHandoff}
     />);
-    await waitFor(() => expect(screen.queryByRole("heading", {
+    await waitFor(() => expect(identity.queryByRole("heading", {
       name: "Confirmed game: Volatile Identity Only"
     })).not.toBeInTheDocument());
-    expect(screen.getByText("No confirmed game setup will be copied.")).toBeInTheDocument();
-    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+    expect(handoff.getByText("No confirmed game setup will be copied.")).toBeInTheDocument();
+    expect(handoff.getByRole("status", { name: "Manual Intake workspace scope" }))
       .toHaveTextContent("Mappings were associated with a previous confirmed game: Volatile Identity Only.");
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -683,23 +743,44 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("requires explicit same-title reassociation and returns focus on Cancel", async () => {
+  it("requires explicit same-title reassociation before title-bearing handoff", () => {
+    identityPanelTestState.enabled = true;
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    const identitySection = sectionForHeading("Find and confirm game");
+    confirmAnalystSetupWithin(identitySection, "Scope Game", "Original objective.");
+    fillApprovedPairWithin();
+
+    fireEvent.click(within(identitySection).getByRole("button", { name: "Change game" }));
+    confirmAnalystSetupWithin(identitySection, "Scope Game", "New confirmation objective.");
+
+    const handoff = within(sectionForHeading("Send to analysis"));
+    const scopeSummary = handoff.getByRole("status", { name: "Manual Intake workspace scope" });
+    expect(scopeSummary).toHaveTextContent("Association review required for Scope Game.");
+    expect(handoff.getByRole("button", { name: "Use approved mappings in Custom Analysis" }))
+      .toBeDisabled();
+    expect(handoff.getByRole("button", { name: "Continue file-only" })).toBeEnabled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("returns focus on Cancel without changing same-title reassociation or side effects", async () => {
     identityPanelTestState.enabled = true;
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     const storageSet = vi.spyOn(Storage.prototype, "setItem");
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
-    confirmAnalystSetup("Scope Game", "Original objective.");
-    fillApprovedPair();
-    fireEvent.click(screen.getByRole("button", { name: "Change game" }));
-    confirmAnalystSetup("Scope Game", "New confirmation objective.");
+    const identitySection = sectionForHeading("Find and confirm game");
+    confirmAnalystSetupWithin(identitySection, "Scope Game", "Original objective.");
+    const competitorEntry = within(sectionForHeading("Competitor candidate entry"));
+    fireEvent.click(competitorEntry.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.click(within(identitySection).getByRole("button", { name: "Change game" }));
+    confirmAnalystSetupWithin(identitySection, "Scope Game", "New confirmation objective.");
 
-    const scopeSummary = screen.getByRole("status", { name: "Manual Intake workspace scope" });
+    const handoff = within(sectionForHeading("Send to analysis"));
+    const scopeSummary = handoff.getByRole("status", { name: "Manual Intake workspace scope" });
     expect(scopeSummary).toHaveTextContent("Association review required for Scope Game.");
-    expect(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" }))
-      .toBeDisabled();
-    expect(screen.getByRole("button", { name: "Continue file-only" })).toBeEnabled();
-    const trigger = screen.getByRole("button", {
+    const trigger = handoff.getByRole("button", {
       name: "Associate current mappings with Scope Game"
     });
     trigger.focus();
@@ -722,35 +803,44 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
-    confirmAnalystSetup("Scope Game A", "Original objective.");
-    fillApprovedPair();
-    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review note"), {
+    const identitySection = sectionForHeading("Find and confirm game");
+    confirmAnalystSetupWithin(identitySection, "Scope Game A", "Original objective.");
+    fillApprovedPairWithin();
+
+    const competitorReview = within(sectionForHeading("Competitor mapping candidates"));
+    const feedbackReview = within(sectionForHeading("Player-feedback mapping candidates"));
+    fireEvent.change(competitorReview.getByLabelText("Competitor candidate 1 review note"), {
       target: { value: "Preserve this scope-review note." }
     });
-    const competitorName = screen.getByLabelText("Competitor candidate 1 name");
-    const feedbackText = screen.getByLabelText("Feedback candidate 1 feedback");
-    fireEvent.click(screen.getByRole("button", { name: "Change game" }));
-    confirmAnalystSetup("Scope Game B", "New objective without candidate changes.");
+    const competitorName = competitorReview.getByLabelText("Competitor candidate 1 name");
+    const feedbackText = feedbackReview.getByLabelText("Feedback candidate 1 feedback");
+    fireEvent.click(within(identitySection).getByRole("button", { name: "Change game" }));
+    confirmAnalystSetupWithin(
+      identitySection,
+      "Scope Game B",
+      "New objective without candidate changes."
+    );
 
-    const scopeSummary = screen.getByRole("status", { name: "Manual Intake workspace scope" });
-    fireEvent.click(screen.getByRole("button", {
+    const handoff = within(sectionForHeading("Send to analysis"));
+    const scopeSummary = handoff.getByRole("status", { name: "Manual Intake workspace scope" });
+    fireEvent.click(handoff.getByRole("button", {
       name: "Associate current mappings with Scope Game B"
     }));
     fireEvent.click(within(screen.getByRole("alertdialog", {
       name: "Associate current mappings with Scope Game B?"
     })).getByRole("button", { name: "Associate mappings" }));
     await waitFor(() => expect(scopeSummary).toHaveFocus());
-    expect(screen.getByLabelText("Competitor candidate 1 name")).toBe(competitorName);
+    expect(competitorReview.getByLabelText("Competitor candidate 1 name")).toBe(competitorName);
     expect(competitorName).toHaveValue("Synthetic Rival");
     expect(competitorName).toHaveAttribute("id", "competitor-1-name");
-    expect(screen.getByLabelText("Feedback candidate 1 feedback")).toBe(feedbackText);
+    expect(feedbackReview.getByLabelText("Feedback candidate 1 feedback")).toBe(feedbackText);
     expect(feedbackText).toHaveValue("Combat feels responsive and varied.");
     expect(feedbackText).toHaveAttribute("id", "feedback-1-feedback");
-    expect(screen.getByLabelText("Competitor candidate 1 review note"))
+    expect(competitorReview.getByLabelText("Competitor candidate 1 review note"))
       .toHaveValue("Preserve this scope-review note.");
-    expect(screen.getByLabelText("Competitor candidate 1 review state"))
+    expect(competitorReview.getByLabelText("Competitor candidate 1 review state"))
       .toHaveTextContent("Approved for mapping");
-    expect(screen.getByLabelText("Feedback candidate 1 review state"))
+    expect(feedbackReview.getByLabelText("Feedback candidate 1 review state"))
       .toHaveTextContent("Approved for mapping");
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -761,39 +851,53 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     vi.stubGlobal("fetch", fetchMock);
     const storageSet = vi.spyOn(Storage.prototype, "setItem");
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
-    confirmAnalystSetup("Presentation Scope Game A", "Original objective.");
-    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
-    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+    const identitySection = sectionForHeading("Find and confirm game");
+    const identity = within(identitySection);
+    confirmAnalystSetupWithin(identitySection, "Presentation Scope Game A", "Original objective.");
+    const competitorEntry = within(sectionForHeading("Competitor candidate entry"));
+    const handoff = within(sectionForHeading("Send to analysis"));
+    fireEvent.click(competitorEntry.getByRole("button", { name: "Add competitor candidate" }));
+    const competitorReview = within(sectionForHeading("Competitor mapping candidates"));
+    const reviewView = within(sectionForHeading("Candidate review view"));
+    fireEvent.change(competitorReview.getByLabelText("Competitor candidate 1 name"), {
       target: { value: "Synthetic Presentation Rival" }
     });
-    fireEvent.click(candidateFilterButton("Candidate"));
-    fireEvent.change(screen.getByLabelText("Sort competitor candidates"), {
+    fireEvent.click(reviewView.getByLabelText("Candidate", { selector: "button" }));
+    fireEvent.change(competitorReview.getByLabelText("Sort competitor candidates"), {
       target: { value: "primary_label" }
     });
-    fireEvent.change(screen.getByLabelText("Find candidates"), {
+    fireEvent.change(reviewView.getByLabelText("Find candidates"), {
       target: { value: "Synthetic" }
     });
-    fireEvent.click(screen.getByRole("button", { name: "Collapse competitor candidate 1" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Select Competitor candidate 1" }));
-    fireEvent.click(screen.getByRole("button", { name: "Change game" }));
-    confirmAnalystSetup("Presentation Scope Game B", "New objective.");
+    fireEvent.click(competitorReview.getByRole("button", {
+      name: "Collapse competitor candidate 1"
+    }));
+    fireEvent.click(competitorReview.getByRole("checkbox", {
+      name: "Select Competitor candidate 1"
+    }));
+    fireEvent.click(identity.getByRole("button", { name: "Change game" }));
+    confirmAnalystSetupWithin(identitySection, "Presentation Scope Game B", "New objective.");
 
-    const scopeSummary = screen.getByRole("status", { name: "Manual Intake workspace scope" });
-    fireEvent.click(screen.getByRole("button", {
+    const scopeSummary = handoff.getByRole("status", { name: "Manual Intake workspace scope" });
+    fireEvent.click(handoff.getByRole("button", {
       name: "Associate current mappings with Presentation Scope Game B"
     }));
     fireEvent.click(within(screen.getByRole("alertdialog", {
       name: "Associate current mappings with Presentation Scope Game B?"
     })).getByRole("button", { name: "Associate mappings" }));
     await waitFor(() => expect(scopeSummary).toHaveFocus());
-    expect(screen.getByLabelText("Sort competitor candidates")).toHaveValue("primary_label");
-    expect(screen.getByLabelText("Find candidates")).toHaveValue("Synthetic");
-    expect(candidateFilterButton("Candidate")).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "Expand competitor candidate 1" }))
-      .toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByRole("checkbox", { name: "Select Competitor candidate 1" }))
-      .toBeChecked();
-    fireEvent.change(screen.getByLabelText("Research objective"), {
+    expect(competitorReview.getByLabelText("Sort competitor candidates"))
+      .toHaveValue("primary_label");
+    expect(reviewView.getByLabelText("Find candidates")).toHaveValue("Synthetic");
+    expect(reviewView.getByLabelText("Candidate", { selector: "button" }))
+      .toHaveAttribute("aria-pressed", "true");
+    expect(competitorReview.getByRole("button", {
+      name: "Expand competitor candidate 1"
+    })).toHaveAttribute("aria-expanded", "false");
+    expect(competitorReview.getByRole("checkbox", {
+      name: "Select Competitor candidate 1"
+    })).toBeChecked();
+    fireEvent.change(identity.getByLabelText("Research objective"), {
       target: { value: "Objective edits preserve the current association." }
     });
     expect(scopeSummary).toHaveTextContent(

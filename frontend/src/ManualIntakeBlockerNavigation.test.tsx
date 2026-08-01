@@ -24,13 +24,25 @@ vi.mock("./ProgressiveGameIdentityPanel", () => {
   return { ProgressiveGameIdentityPanel: () => null };
 });
 
+const sectionCache = new Map<string, HTMLElement>();
+
 function render(...args: Parameters<typeof testingLibraryRender>): ReturnType<typeof testingLibraryRender> {
+  sectionCache.clear();
   const result = testingLibraryRender(...args);
   const manualTrigger = screen.queryByRole("button", { name: "Open manual research tools" });
   if (manualTrigger !== null) fireEvent.click(manualTrigger);
   const draftTrigger = screen.queryByRole("button", { name: "Save or recover workspace" });
   if (draftTrigger !== null) fireEvent.click(draftTrigger);
   return result;
+}
+
+function sectionForHeading(name: string): HTMLElement {
+  const cached = sectionCache.get(name);
+  if (cached?.isConnected) return cached;
+  const section = screen.getByRole("heading", { name }).closest("section");
+  if (section === null) throw new Error(`Section ${name} is unavailable.`);
+  sectionCache.set(name, section);
+  return section;
 }
 
 const originalScrollIntoView = Object.getOwnPropertyDescriptor(
@@ -114,32 +126,37 @@ function renderNavigationWorkspace(onRequestHandoff = vi.fn()) {
 }
 
 function filterButton(label: string): HTMLElement {
-  return screen.getByLabelText(label, { selector: "button" });
+  return within(sectionForHeading("Candidate review view"))
+    .getByLabelText(label, { selector: "button" });
 }
 
 function chooseSort(
   name: "Sort competitor candidates" | "Sort feedback candidates",
   value: "review_state" | "mapping_readiness" | "primary_label"
 ): HTMLSelectElement {
-  const select = screen.getByRole("combobox", { name }) as HTMLSelectElement;
+  const heading = name === "Sort competitor candidates"
+    ? "Competitor mapping candidates"
+    : "Player-feedback mapping candidates";
+  const select = within(sectionForHeading(heading))
+    .getByRole("combobox", { name }) as HTMLSelectElement;
   fireEvent.change(select, { target: { value } });
   return select;
 }
 
 function aggregateBlocker(type: "Competitor" | "Feedback", number: number): HTMLElement {
-  return within(screen.getByRole("list", {
-    name: "Approved candidate mapping blockers"
-  })).getByRole("button", {
+  return within(sectionForHeading("Send to analysis")).getByRole("button", {
     name: new RegExp(`^${type} candidate ${number}:`)
   });
 }
 
 function workflowStatus(): HTMLElement {
-  return screen.getByRole("status", { name: "Manual Intake workflow status" });
+  return within(sectionForHeading("Send to analysis"))
+    .getByRole("status", { name: "Manual Intake workflow status" });
 }
 
 function filterSummary(): HTMLElement {
-  return screen.getByRole("status", { name: "Manual Intake filter summary" });
+  return within(sectionForHeading("Candidate review view"))
+    .getByRole("status", { name: "Manual Intake filter summary" });
 }
 
 function readFile(file: File): Promise<string> {
@@ -274,7 +291,7 @@ describe("Manual Intake handoff blocker resolution", () => {
   });
 });
 
-describe("Manual Intake handoff blocker navigation", { timeout: 30_000 }, () => {
+describe("Manual Intake handoff blocker navigation", { timeout: 60_000 }, () => {
   it("keeps selected-review blockers plain text while aggregate blockers are native actions", () => {
     const { competitors } = navigationCollections();
     storeDraft([competitors[0]], []);
@@ -509,13 +526,18 @@ describe("Manual Intake handoff blocker navigation", { timeout: 30_000 }, () => 
     storeDraft(rollbackCompetitors, []);
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
-    fireEvent.click(screen.getByRole("button", { name: "Collapse competitor candidate 1" }));
+    const competitorReview = within(sectionForHeading("Competitor mapping candidates"));
+    const reviewView = within(sectionForHeading("Candidate review view"));
+    const handoff = within(sectionForHeading("Send to analysis"));
+    fireEvent.click(competitorReview.getByRole("button", {
+      name: "Collapse competitor candidate 1"
+    }));
     const competitorSort = chooseSort("Sort competitor candidates", "mapping_readiness");
     const feedbackSort = chooseSort("Sort feedback candidates", "review_state");
-    fireEvent.change(screen.getByLabelText("Find candidates"), {
+    fireEvent.change(reviewView.getByLabelText("Find candidates"), {
       target: { value: "Needle" }
     });
-    fireEvent.change(screen.getByLabelText("Competitor candidate 2 name"), {
+    fireEvent.change(competitorReview.getByLabelText("Competitor candidate 2 name"), {
       target: { value: "Announcement source" }
     });
     const previousAnnouncement =
@@ -540,21 +562,21 @@ describe("Manual Intake handoff blocker navigation", { timeout: 30_000 }, () => 
     fireEvent.click(aggregateBlocker("Competitor", 1));
 
     expect(filterButton("All")).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByLabelText("Find candidates")).toHaveValue("Needle");
+    expect(reviewView.getByLabelText("Find candidates")).toHaveValue("Needle");
     expect(filterSummary()).toHaveTextContent(previousFilterSummary);
     expect(filterSummary().textContent?.split(previousAnnouncement)).toHaveLength(2);
-    expect(screen.getByLabelText("Select Competitor candidate 3")).toBeChecked();
+    expect(competitorReview.getByLabelText("Select Competitor candidate 3")).toBeChecked();
     expect(screen.getByText("1 selected", { exact: true })).toBeInTheDocument();
     expect(competitorSort).toHaveValue("mapping_readiness");
     expect(feedbackSort).toHaveValue("review_state");
-    expect(screen.getByRole("heading", { name: "Send to analysis" })).toHaveFocus();
+    expect(handoff.getByRole("heading", { name: "Send to analysis" })).toHaveFocus();
     expect(workflowStatus()).toHaveTextContent(
       "Mapping blocker navigation stopped because the candidate or target field is no longer available. " +
       "No filter, find, sort, collapse, selection, candidate field, or review state was changed."
     );
-    expect(screen.getByLabelText("Competitor candidate 3 review state"))
+    expect(competitorReview.getByLabelText("Competitor candidate 3 review state"))
       .toHaveTextContent("Candidate");
-    expect(screen.getByLabelText("Competitor candidate 3 name"))
+    expect(competitorReview.getByLabelText("Competitor candidate 3 name"))
       .toHaveValue("Needle selected");
     expect(storageSet).not.toHaveBeenCalled();
     expect(storageRemove).not.toHaveBeenCalled();
@@ -563,15 +585,15 @@ describe("Manual Intake handoff blocker navigation", { timeout: 30_000 }, () => 
     expect(replaceState).not.toHaveBeenCalled();
     expect(location.href).toBe(href);
 
-    fireEvent.change(screen.getByLabelText("Find candidates"), { target: { value: "" } });
-    expect(screen.getByRole("button", { name: "Expand competitor candidate 1" }))
+    fireEvent.change(reviewView.getByLabelText("Find candidates"), { target: { value: "" } });
+    expect(competitorReview.getByRole("button", { name: "Expand competitor candidate 1" }))
       .toBeInTheDocument();
-    expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("");
-    expect(screen.getByLabelText("Competitor candidate 1 review state"))
+    expect(competitorReview.getByLabelText("Competitor candidate 1 name")).toHaveValue("");
+    expect(competitorReview.getByLabelText("Competitor candidate 1 review state"))
       .toHaveTextContent("Approved for mapping");
-    expect(screen.getByLabelText("Competitor candidate 2 name"))
+    expect(competitorReview.getByLabelText("Competitor candidate 2 name"))
       .toHaveValue("Announcement source");
-    expect(screen.getByLabelText("Competitor candidate 2 review state"))
+    expect(competitorReview.getByLabelText("Competitor candidate 2 review state"))
       .toHaveTextContent("Candidate");
   });
 

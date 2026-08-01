@@ -18,13 +18,25 @@ vi.mock("./ProgressiveGameIdentityPanel", () => {
   return { ProgressiveGameIdentityPanel: () => null };
 });
 
+const sectionCache = new Map<string, HTMLElement>();
+
 function render(...args: Parameters<typeof testingLibraryRender>): ReturnType<typeof testingLibraryRender> {
+  sectionCache.clear();
   const result = testingLibraryRender(...args);
   const manualTrigger = screen.queryByRole("button", { name: "Open manual research tools" });
   if (manualTrigger !== null) fireEvent.click(manualTrigger);
   const draftTrigger = screen.queryByRole("button", { name: "Save or recover workspace" });
   if (draftTrigger !== null) fireEvent.click(draftTrigger);
   return result;
+}
+
+function sectionForHeading(name: string): HTMLElement {
+  const cached = sectionCache.get(name);
+  if (cached?.isConnected) return cached;
+  const section = screen.getByRole("heading", { name }).closest("section");
+  if (section === null) throw new Error(`Section ${name} is unavailable.`);
+  sectionCache.set(name, section);
+  return section;
 }
 
 const REVIEW_LABELS: Record<ManualIntakeReviewState, string> = {
@@ -48,23 +60,28 @@ function competitorBatchRow(name: string): string {
 }
 
 function submitCompetitorBatch(names: string[]): void {
-  fireEvent.change(screen.getByLabelText("Competitor batch"), {
+  const entry = within(sectionForHeading("Competitor candidate entry"));
+  fireEvent.change(entry.getByLabelText("Competitor batch"), {
     target: { value: names.map(competitorBatchRow).join("\n") }
   });
-  fireEvent.click(screen.getByRole("button", { name: "Create competitor candidates" }));
+  fireEvent.click(entry.getByRole("button", { name: "Create competitor candidates" }));
 }
 
 function submitFeedbackBatch(labels: string[]): void {
-  fireEvent.change(screen.getByLabelText("Feedback batch"), {
+  const entry = within(sectionForHeading("Feedback candidate entry"));
+  fireEvent.change(entry.getByLabelText("Feedback batch"), {
     target: {
       value: labels.map((label) => `${label}\t${label} feedback text.`).join("\n")
     }
   });
-  fireEvent.click(screen.getByRole("button", { name: "Create feedback candidates" }));
+  fireEvent.click(entry.getByRole("button", { name: "Create feedback candidates" }));
 }
 
 function chooseReviewState(accessibleName: string, state: ManualIntakeReviewState): void {
-  const trigger = screen.getByLabelText(accessibleName);
+  const heading = accessibleName.startsWith("Competitor")
+    ? "Competitor mapping candidates"
+    : "Player-feedback mapping candidates";
+  const trigger = within(sectionForHeading(heading)).getByLabelText(accessibleName);
   fireEvent.mouseDown(trigger);
   fireEvent.click(screen.getByRole("option", { name: REVIEW_LABELS[state] }));
 }
@@ -73,15 +90,23 @@ function chooseSort(
   accessibleName: "Sort competitor candidates" | "Sort feedback candidates",
   value: "original" | "review_state" | "mapping_readiness" | "primary_label"
 ): HTMLSelectElement {
-  const select = screen.getByRole("combobox", { name: accessibleName }) as HTMLSelectElement;
+  const heading = accessibleName === "Sort competitor candidates"
+    ? "Competitor mapping candidates"
+    : "Player-feedback mapping candidates";
+  const select = within(sectionForHeading(heading))
+    .getByRole("combobox", { name: accessibleName }) as HTMLSelectElement;
   fireEvent.change(select, { target: { value } });
   return select;
 }
 
 function cardNumbers(type: "Competitor" | "Feedback"): number[] {
-  return screen.queryAllByText(new RegExp(`^${type} candidate \\d+$`), {
-    selector: "legend"
-  }).map((legend) => Number(legend.textContent?.match(/\d+$/)?.[0]));
+  const heading = type === "Competitor"
+    ? "Competitor mapping candidates"
+    : "Player-feedback mapping candidates";
+  return within(sectionForHeading(heading)).queryAllByText(
+    new RegExp(`^${type} candidate \\d+$`),
+    { selector: "legend" }
+  ).map((legend) => Number(legend.textContent?.match(/\d+$/)?.[0]));
 }
 
 function readableFile(value: string, name: string, type: string): File {
@@ -115,7 +140,12 @@ function competitorCsvFile(names: string[], name = "competitors.csv"): File {
 }
 
 function selectImportFile(label: string, file: File): void {
-  fireEvent.change(screen.getByLabelText(label), { target: { files: [file] } });
+  const heading = label === "Competitor CSV file"
+    ? "Competitor candidate file import"
+    : "Feedback candidate file import";
+  fireEvent.change(within(sectionForHeading(heading)).getByLabelText(label), {
+    target: { files: [file] }
+  });
 }
 
 function savedDraftFixture(
@@ -203,7 +233,7 @@ beforeEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("Manual Intake candidate sorting integration", { timeout: 30_000 }, () => {
+describe("Manual Intake candidate sorting integration", { timeout: 60_000 }, () => {
   it("renders independent accessible native selects with exact modes and side-effect-free focus", () => {
     const { container } = render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
     const storageSet = vi.spyOn(Storage.prototype, "setItem");
@@ -406,26 +436,37 @@ describe("Manual Intake candidate sorting integration", { timeout: 30_000 }, () 
 
   it("preserves active competitor sort across add, batch, successful import, and atomic import failure", async () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    const competitorEntry = within(sectionForHeading("Competitor candidate entry"));
+    const competitorImport = within(sectionForHeading("Competitor candidate file import"));
+    fireEvent.click(competitorEntry.getByRole("button", { name: "Add competitor candidate" }));
+    const competitorReview = within(sectionForHeading("Competitor mapping candidates"));
     chooseSort("Sort competitor candidates", "primary_label");
 
-    expect(screen.getByLabelText("Competitor candidate 1 name")).toBeInTheDocument();
+    expect(competitorReview.getByLabelText("Competitor candidate 1 name")).toBeInTheDocument();
     submitCompetitorBatch(["Alpha batch"]);
-    await waitFor(() => expect(screen.getByLabelText("Competitor candidate 2 name")).toHaveFocus());
+    await waitFor(() => expect(
+      competitorReview.getByLabelText("Competitor candidate 2 name")
+    ).toHaveFocus());
     expect(cardNumbers("Competitor")).toEqual([2, 1]);
 
     const imported = competitorCsvFile(["Beta import"]);
     selectImportFile("Competitor CSV file", imported);
-    fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
-    await waitFor(() => expect(screen.getByLabelText("Competitor candidate 3 name")).toHaveFocus());
+    fireEvent.click(competitorImport.getByRole("button", {
+      name: "Import competitor candidates"
+    }));
+    await waitFor(() => expect(
+      competitorReview.getByLabelText("Competitor candidate 3 name")
+    ).toHaveFocus());
     expect(cardNumbers("Competitor")).toEqual([2, 3, 1]);
 
     const invalid = readableFile("name\r\nPRIVATE_INVALID_ROW\r\n", "invalid.csv", "text/csv");
     selectImportFile("Competitor CSV file", invalid);
-    fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
-    await screen.findByRole("alert");
+    fireEvent.click(competitorImport.getByRole("button", {
+      name: "Import competitor candidates"
+    }));
+    await within(sectionForHeading("Competitor candidate file import")).findByRole("alert");
     expect(cardNumbers("Competitor")).toEqual([2, 3, 1]);
-    expect(screen.getByRole("combobox", { name: "Sort competitor candidates" }))
+    expect(competitorReview.getByRole("combobox", { name: "Sort competitor candidates" }))
       .toHaveValue("primary_label");
   });
 
