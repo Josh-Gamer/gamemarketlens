@@ -213,6 +213,40 @@ Preview/Run, Reset, keyboard/focus, containment, console, local-network, and
 storage checks also passed at that exact zoom. No live provider or credential
 action occurred.
 
+Material commit `722ac6a6f8cb7dddc54240be36792af852fd0be1` (`feat: add
+Manual Intake identity scope guard`) has sole parent
+`80844369c473f89452b608b261bcf4d079bcb56e`, tree
+`1f8aa8f26b4d2b2f8fc1bca849b0b9a8fa37d9bf`, and exact 15-file / 1,069-
+insertion / 120-deletion scope. The exact changed paths are `AGENTS.md`,
+`PROJECT_HANDOFF.md`, `README.md`, `docs/architecture.md`,
+`docs/demo_walkthrough.md`,
+`docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md`,
+`docs/project-positioning.md`,
+`docs/provider_neutral_progressive_identity_search_contract.md`,
+`docs/source_intake_planning_index.md`,
+`frontend/src/ManualIntakeSteamNewsLifecycle.test.tsx`,
+`frontend/src/ManualIntakeWorkspace.test.tsx`,
+`frontend/src/ManualIntakeWorkspace.tsx`,
+`frontend/src/manualIntakeWorkspaceScope.test.ts`,
+`frontend/src/manualIntakeWorkspaceScope.ts`, and
+`frontend/src/styles/manual-intake-workspace.module.css`.
+
+Clean primary `main` fast-forwarded without a merge commit and first-pushed only
+`main` as `8084436..722ac6a`. Native Git and GitHub connector read-back aligned
+the material commit and relevant default-branch blobs. Independent post-merge
+main-tree verification passed the primary-worktree interpreter/editable-install
+preflight, the 3-test exact-thirteen-route gate, frontend typecheck, the focused
+3-file / 103-test default-parallel Vitest suite, the 606-module production build,
+and Git/static checks. The post-merge pytest warning and build advisory were the
+same existing Starlette/httpx deprecation and greater-than-500-kB chunk advisory.
+
+The feature branch remains local-only and unpushed. No pull request, tag, or
+GitHub Release was created or changed. Fixed `v0.8-evidence-to-decision` tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52` still peels to
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. This compact correction changes only
+this file and milestone history; its own pushed SHA is intentionally not self-
+recorded.
+
 ### Phase 6F-F1 — Search-First React Shell and Progressive Manual Intake Entry MVP
 
 Phase 6F-F1 is the completed frontend-only presentation slice that makes the
