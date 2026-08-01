@@ -273,6 +273,37 @@ frontend retry changed only the outer command wait limit after the first attempt
 was terminated by a 120-second orchestration timeout; no Vitest timeout, retry,
 worker, pool, parallelism, isolation, test, dependency, or configuration changed.
 
+Material commit `807cac31a23d19aae5405d59512549b58255a06c` (`feat: add
+automatic research report foundation`) has sole parent
+`bd3ae9a61204b285863a404a0c486ef709de19f4`, tree
+`dacc5cd76662d8456e4d69a42fe89b02c8881b52`, and exact 41-file / 5,531-
+insertion / 156-deletion scope. The preserved original G1 source had HEAD
+`5cb60c323aa4d0216d5813b11b7c84abe6b575d1`, 12 tracked changes, 27
+untracked files, and tracked diff SHA-256
+`64328c39ebb8c30daf8f9a80a1f39c4b699170b3c9f143ab4cac805eef3a3aa1`.
+Its full-index patch SHA-256 was
+`6f44bd8d9e0f943c3cfc21982b18ceb8c29073b25b8dfb7e3075114cbab81fe4`;
+`AGENTS.md` was the sole changed-path overlap, ordinary patch check and three-way
+application both passed without conflict, and all 27 source files were migrated
+individually with matching hashes. The source worktree remained unmodified; its
+external before/after preservation manifests were byte-identical at SHA-256
+`5fdcd840bb9f2a69eacd2b61c6ecd39c78e72d1d82c7769cea7df6da815c4c39`.
+
+The continuation environment initially had no `.venv`; after explicit user
+authorization, an independent editable environment and existing declared
+dependencies were installed without changing dependency declarations. Interpreter,
+editable metadata, imports, and site-packages resolved to the continuation only.
+This was manual authorized preparation, not an automatic Setup claim.
+
+Clean primary `main` fast-forwarded `bd3ae9a..807cac3` without a merge commit and
+first-pushed only `main`. Native Git, fetched `origin/main`, direct remote, GitHub
+commit read-back, and the connector's exact one-commit 41-file comparison aligned.
+This compact status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own pushed SHA is intentionally resolved
+after the second push rather than self-recorded. The continuation feature branch
+remains local-only, the remote feature branch remains absent, and no PR, tag, or
+GitHub Release was created.
+
 ### Maintenance — Automatic Delivery Authorization for Approved Non-Runtime Slices
 
 This completed governance-only, docs-only maintenance slice extends the stable
