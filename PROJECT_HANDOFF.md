@@ -149,6 +149,70 @@ tag, or GitHub Release was created or changed. Fixed
 this file and milestone history; its own pushed SHA is intentionally not self-
 recorded.
 
+### Phase 6F-F3 — Identity-Scoped Manual Intake Workspace Guard and Explicit Rebind/Reset Checkpoint MVP
+
+Phase 6F-F3 adds a frontend-only workspace-scope guard to the retained Manual
+Intake candidate workflow. `ManualIntakeWorkspace` remains the sole owner of
+competitor/feedback candidates, confirmed identity parent state, research
+objective, and the new volatile workspace association. A workspace-local
+monotonic confirmation epoch identifies each explicit non-null confirmation;
+title equality and the identity panel revision cannot restore an association.
+
+The first candidate commit into an empty workspace associates with the exact
+identity current at commit time. A first commit without identity is Unbound, and
+adding to any nonempty Unbound or stale workspace preserves that state. Removing
+only some candidates preserves association; removing the final candidate clears
+it. Identity invalidation, Change game, and applied handoff preserve candidate
+work and prior association context. A later confirmation—including the same
+title—therefore requires an explicit analyst association. Successful draft
+Restore replaces candidates as Unbound; Save, Replace, Clear, objective edits,
+and association actions do not mutate the association unexpectedly or add it to
+draft dirty calculation.
+
+The always-visible Send to analysis area now states Empty, Unbound, Current,
+previous, or association-review-required scope and explains that association is
+an analyst-controlled page-session decision, not game/source/mapping verification
+or evidence. The explicit alertdialog revalidates candidate existence and the
+exact current confirmation before changing only the volatile association; Cancel
+returns focus without change and Confirm focuses the scope summary. Ordinary
+title/objective-bearing handoff is blocked unless the association is Current.
+`Continue file-only` remains explicit, builds the same approved-only Files, sends
+empty title and business question through the unchanged App overwrite path, and
+preserves current identity and association. Reset still clears all current Manual
+Intake memory but does not change a saved browser draft.
+
+F3 changes no FastAPI route, API model, handoff payload key, draft key/version/
+schema, candidate persisted model, provider, analyzer, accepted-evidence path,
+report/export, dependency, Streamlit, or CLI contract. Exactly thirteen backend
+operations, public schema `3c.3`, normalized current-run `cmp-*` / `fb-*`
+evidence, draft-v1 association exclusion, deterministic mock default, and fixed
+v0.8 authority remain unchanged.
+
+Feature-tree verification passed the current-worktree interpreter/editable-
+install preflight, Ruff format over 141 files, Ruff lint, mypy over 49 source
+files, the 3-test exact-route check, 736/736 offline pytest, frontend typecheck,
+the focused 3-file / 103-test and canonical default-parallel 34-file / 646-test
+Vitest suites, the 606-module production build, exact thirteen-operation recount,
+and Git/static checks. Pytest emitted only the existing Starlette/httpx
+deprecation warning; the build retained the existing greater-than-500-kB chunk
+advisory. Test counts, default workers, timeouts, retries, assertions, and
+configuration were not weakened.
+
+Fake-backed local browser acceptance covered manual and provider confirmation,
+same-title and changed-title reassociation, Cancel/Escape/Confirm focus behavior,
+unbound and stale file-only handoff through overwrite confirmation, draft Save/
+Restore isolation, Reset, batch entry, local file import, Steam News-derived
+candidate creation, async import commit-time identity, Preview, deterministic mock
+Run, and only `cmp-*` / `fb-*` accepted evidence. It also proved association
+changes preserve candidate and presentation state, make zero network/storage
+writes, and remain outside draft bytes. The console was clean, requests were
+local-only, sessionStorage and IndexedDB remained empty, URL/history were stable,
+and 320/390/640 CSS-pixel layouts had no page-level horizontal overflow. The user
+set and confirmed real Chrome `200%`; the agent-observed association, handoff,
+Preview/Run, Reset, keyboard/focus, containment, console, local-network, and
+storage checks also passed at that exact zoom. No live provider or credential
+action occurred.
+
 ### Phase 6F-F1 — Search-First React Shell and Progressive Manual Intake Entry MVP
 
 Phase 6F-F1 is the completed frontend-only presentation slice that makes the

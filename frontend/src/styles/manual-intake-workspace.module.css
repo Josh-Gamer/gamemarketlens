@@ -692,6 +692,32 @@
   gap: 8px;
 }
 
+.scopeSummary {
+  background: var(--gmi-color-surface);
+  border: 1px solid var(--gmi-color-border-strong);
+  border-radius: var(--gmi-radius-md);
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 12px;
+}
+
+.scopeSummary:focus-visible {
+  outline: 3px solid var(--gmi-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.scopeSummary p {
+  margin: 0;
+}
+
+.scopeSummary > button {
+  justify-self: start;
+  max-width: 100%;
+  white-space: normal;
+}
+
 .setupHandoffSummary {
   background: var(--gmi-color-surface-muted);
   border: 1px solid var(--gmi-color-border);

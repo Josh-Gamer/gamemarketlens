@@ -108,6 +108,13 @@ import {
   sortFeedbackCandidateRows,
   type ManualIntakeSortMode
 } from "./manualIntakeSorting";
+import {
+  deriveManualIntakeWorkspaceScopeState,
+  manualIntakeAssociationAfterCandidateCommit,
+  manualIntakeAssociationForIdentity,
+  type ManualIntakeConfirmedIdentityInstance,
+  type ManualIntakeWorkspaceAssociation
+} from "./manualIntakeWorkspaceScope";
 
 function candidateFilterLabel(filter: ManualIntakeCandidateFilter): string {
   return MANUAL_INTAKE_FILTER_OPTIONS.find((option) => option.key === filter)?.label ?? filter;
@@ -241,8 +248,9 @@ export function ManualIntakeWorkspace({
   onExploreExamples,
   onRequestHandoff
 }: ManualIntakeWorkspaceProps) {
-  const [candidateCollections, setCandidateCollections] =
+  const [candidateCollections, setCandidateCollectionsState] =
     useState<ManualIntakeCandidateCollections>({ competitors: [], feedback: [] });
+  const candidateCollectionsRef = useRef(candidateCollections);
   const { competitors, feedback } = candidateCollections;
   const [draftSnapshot, setDraftSnapshot] =
     useState<ManualIntakeDraftStorageReadResult | null>(null);
@@ -271,9 +279,16 @@ export function ManualIntakeWorkspace({
   const [reviewMappingsOpen, setReviewMappingsOpen] = useState(false);
   const [draftRecoveryOpen, setDraftRecoveryOpen] = useState(false);
   const [identityResetRevision, setIdentityResetRevision] = useState(0);
-  const [confirmedGameIdentity, setConfirmedGameIdentity] = useState<
-    ConfirmedGameIdentity | null
-  >(null);
+  const confirmationEpochRef = useRef(0);
+  const [confirmedIdentityInstance, setConfirmedIdentityInstance] =
+    useState<ManualIntakeConfirmedIdentityInstance | null>(null);
+  const confirmedIdentityInstanceRef = useRef<ManualIntakeConfirmedIdentityInstance | null>(null);
+  const confirmedGameIdentity = confirmedIdentityInstance?.identity ?? null;
+  const [workspaceAssociation, setWorkspaceAssociation] =
+    useState<ManualIntakeWorkspaceAssociation | null>(null);
+  const workspaceAssociationRef = useRef<ManualIntakeWorkspaceAssociation | null>(null);
+  const [associationDialogTarget, setAssociationDialogTarget] =
+    useState<ManualIntakeWorkspaceAssociation | null>(null);
   const [researchObjective, setResearchObjective] = useState("");
   const [steamNewsAppIdInput, setSteamNewsAppIdInput] = useState("");
   const [steamNewsInputError, setSteamNewsInputError] = useState("");
@@ -314,12 +329,53 @@ export function ManualIntakeWorkspace({
     if (loadedDraftAuthorityRef.current) setDraftDirty(true);
   }
 
+  function replaceWorkspaceAssociation(
+    association: ManualIntakeWorkspaceAssociation | null
+  ): void {
+    if (workspaceAssociationRef.current === association) return;
+    workspaceAssociationRef.current = association;
+    setWorkspaceAssociation(association);
+  }
+
+  function handleConfirmedIdentityChange(identity: ConfirmedGameIdentity | null): void {
+    if (!identity) {
+      confirmedIdentityInstanceRef.current = null;
+      setConfirmedIdentityInstance(null);
+      return;
+    }
+    const confirmationEpoch = confirmationEpochRef.current + 1;
+    confirmationEpochRef.current = confirmationEpoch;
+    const instance = { confirmationEpoch, identity };
+    confirmedIdentityInstanceRef.current = instance;
+    setConfirmedIdentityInstance(instance);
+  }
+
+  function commitCandidateCollections(
+    update: ManualIntakeCandidateCollections |
+      ((current: ManualIntakeCandidateCollections) => ManualIntakeCandidateCollections),
+    options: { markDraftDirty?: boolean; restoreAsUnbound?: boolean } = {}
+  ): void {
+    const current = candidateCollectionsRef.current;
+    const next = typeof update === "function" ? update(current) : update;
+    if (options.markDraftDirty !== false) markPersistedWorkspaceDirty();
+    const association = options.restoreAsUnbound
+      ? null
+      : manualIntakeAssociationAfterCandidateCommit(
+        { competitors: current.competitors.length, feedback: current.feedback.length },
+        { competitors: next.competitors.length, feedback: next.feedback.length },
+        workspaceAssociationRef.current,
+        confirmedIdentityInstanceRef.current
+      );
+    candidateCollectionsRef.current = next;
+    setCandidateCollectionsState(next);
+    replaceWorkspaceAssociation(association);
+  }
+
   function setCompetitors(
     update: CompetitorMappingCandidate[] |
       ((current: CompetitorMappingCandidate[]) => CompetitorMappingCandidate[])
   ): void {
-    markPersistedWorkspaceDirty();
-    setCandidateCollections((current) => ({
+    commitCandidateCollections((current) => ({
       ...current,
       competitors: typeof update === "function" ? update(current.competitors) : update
     }));
@@ -328,8 +384,7 @@ export function ManualIntakeWorkspace({
     update: FeedbackMappingCandidate[] |
       ((current: FeedbackMappingCandidate[]) => FeedbackMappingCandidate[])
   ): void {
-    markPersistedWorkspaceDirty();
-    setCandidateCollections((current) => ({
+    commitCandidateCollections((current) => ({
       ...current,
       feedback: typeof update === "function" ? update(current.feedback) : update
     }));
@@ -392,10 +447,23 @@ export function ManualIntakeWorkspace({
   const findInputRef = useRef<HTMLInputElement>(null);
   const filterSummaryRef = useRef<HTMLParagraphElement>(null);
   const handoffHeadingRef = useRef<HTMLHeadingElement>(null);
+  const scopeSummaryRef = useRef<HTMLDivElement>(null);
+  const associationDialogTriggerRef = useRef<HTMLButtonElement>(null);
   const selectedReviewApplyRef = useRef<HTMLButtonElement>(null);
   const selectedReviewBlockerRef = useRef<HTMLDivElement>(null);
   const selectedReviewStatusRef = useRef<HTMLParagraphElement>(null);
   const readiness = useMemo(() => manualIntakeReadiness(competitors, feedback), [competitors, feedback]);
+  const workspaceScopeState = useMemo(
+    () => deriveManualIntakeWorkspaceScopeState(
+      { competitors: competitors.length, feedback: feedback.length },
+      workspaceAssociation,
+      confirmedIdentityInstance
+    ),
+    [competitors.length, confirmedIdentityInstance, feedback.length, workspaceAssociation]
+  );
+  const currentAssociation = workspaceScopeState.kind === "current";
+  const associationReviewRequired =
+    workspaceScopeState.kind === "association_review_required";
   const normalizedFindQuery = useMemo(() => normalizeManualIntakeFindQuery(findQuery), [findQuery]);
   const selectedCounts = useMemo(() => {
     const selectedCompetitorCount = competitors.reduce(
@@ -460,7 +528,8 @@ export function ManualIntakeWorkspace({
     if (handoffAppliedRevision === previousHandoffAppliedRevisionRef.current) return;
     previousHandoffAppliedRevisionRef.current = handoffAppliedRevision;
     setIdentityResetRevision((current) => current + 1);
-    setConfirmedGameIdentity(null);
+    confirmedIdentityInstanceRef.current = null;
+    setConfirmedIdentityInstance(null);
     setResearchObjective("");
   }, [handoffAppliedRevision]);
 
@@ -1285,8 +1354,7 @@ export function ManualIntakeWorkspace({
   function confirmSelectedReviewAction(): void {
     if (!selectedReviewConfirmation) return;
     const plan = selectedReviewConfirmation;
-    markPersistedWorkspaceDirty();
-    setCandidateCollections({ competitors: plan.competitors, feedback: plan.feedback });
+    commitCandidateCollections({ competitors: plan.competitors, feedback: plan.feedback });
     setSelectedCandidateIds(new Set<string>());
     setSelectedReviewTarget("");
     setSelectedReviewConfirmation(null);
@@ -1789,12 +1857,13 @@ export function ManualIntakeWorkspace({
       "Successful browser draft restore cleared current-response Steam News source candidates."
     );
     setIdentityResetRevision((current) => current + 1);
-    setConfirmedGameIdentity(null);
+    confirmedIdentityInstanceRef.current = null;
+    setConfirmedIdentityInstance(null);
     setResearchObjective("");
-    setCandidateCollections({
+    commitCandidateCollections({
       competitors: latest.draft.competitors,
       feedback: latest.draft.feedback
-    });
+    }, { markDraftDirty: false, restoreAsUnbound: true });
     setReviewMappingsOpen(true);
     nextCompetitorId.current = competitorLast;
     nextFeedbackId.current = feedbackLast;
@@ -2015,16 +2084,53 @@ export function ManualIntakeWorkspace({
     performFirstDraftSave();
   }
 
-  function requestHandoff(): void {
+  function openWorkspaceAssociationDialog(): void {
+    const identity = confirmedIdentityInstanceRef.current;
+    if (!identity || !workspaceHasCandidates) return;
+    setAssociationDialogTarget(manualIntakeAssociationForIdentity(identity));
+  }
+
+  function cancelWorkspaceAssociation(): void {
+    setAssociationDialogTarget(null);
+    queueMicrotask(() => associationDialogTriggerRef.current?.focus());
+  }
+
+  function confirmWorkspaceAssociation(): void {
+    if (!associationDialogTarget) return;
+    const identity = confirmedIdentityInstanceRef.current;
+    const collections = candidateCollectionsRef.current;
+    const candidatesStillExist = collections.competitors.length + collections.feedback.length > 0;
+    const targetStillCurrent = identity !== null &&
+      identity.confirmationEpoch === associationDialogTarget.confirmationEpoch &&
+      identity.identity.title === associationDialogTarget.title &&
+      identity.identity.revision === associationDialogTarget.panelRevision;
+    setAssociationDialogTarget(null);
+    if (!candidatesStillExist || !targetStillCurrent || !identity) {
+      setStatusMessage(
+        "Mapping association stopped because the candidate workspace or confirmed game changed. Review the current scope before continuing."
+      );
+      queueMicrotask(() => scopeSummaryRef.current?.focus());
+      return;
+    }
+    replaceWorkspaceAssociation(manualIntakeAssociationForIdentity(identity));
+    setStatusMessage(
+      `Current mappings are associated with ${identity.identity.title} for this page session. Candidate content and review state were unchanged.`
+    );
+    queueMicrotask(() => scopeSummaryRef.current?.focus());
+  }
+
+  function requestHandoff(fileOnly = false): void {
     if (!readiness.ready || handoffDisabled) return;
+    if (confirmedGameIdentity && !currentAssociation && !fileOnly) return;
+    const includeConfirmedScope = Boolean(confirmedGameIdentity && currentAssociation && !fileOnly);
     const files = buildManualIntakeFiles(competitors, feedback);
     const handoff: ManualIntakeHandoffRequest = {
       competitorFile: files.competitorFile,
       feedbackFile: files.feedbackFile,
       competitorCount: files.competitorCount,
       feedbackCount: files.feedbackCount,
-      title: confirmedGameIdentity?.title ?? "",
-      businessQuestion: confirmedGameIdentity ? researchObjective.trim() : ""
+      title: includeConfirmedScope ? confirmedGameIdentity?.title ?? "" : "",
+      businessQuestion: includeConfirmedScope ? researchObjective.trim() : ""
     };
     const authority = loadedDraftAuthorityRef.current;
     const persistenceWarning = authority && draftDirty
@@ -2032,23 +2138,26 @@ export function ManualIntakeWorkspace({
       : !authority
         ? " Current Manual Intake edits remain unsaved. Handoff creates temporary in-memory Files only."
         : "";
+    const scopeMessage = fileOnly
+      ? " Continued explicitly with Files only; confirmed title and research objective were excluded."
+      : "";
     setStatusMessage(
       `Prepared ${files.competitorCount} competitor and ${files.feedbackCount} feedback mapping for Custom Analysis.` +
-      persistenceWarning
+      scopeMessage + persistenceWarning
     );
     onRequestHandoff(handoff);
   }
   function resetWorkspace(): void {
     invalidateFileImports();
     setIdentityResetRevision((current) => current + 1);
-    setConfirmedGameIdentity(null);
+    confirmedIdentityInstanceRef.current = null;
+    setConfirmedIdentityInstance(null);
     setResearchObjective("");
     clearSteamNewsSourceCandidates(
       false,
       "Manual Intake Reset cleared current-response Steam News source candidates."
     );
-    markPersistedWorkspaceDirty();
-    setCandidateCollections({ competitors: [], feedback: [] });
+    commitCandidateCollections({ competitors: [], feedback: [] });
     setReviewMappingsOpen(false);
     setCollapsedCandidateIds(new Set<string>());
     setSelectedCandidateIds(new Set<string>());
@@ -2078,13 +2187,27 @@ export function ManualIntakeWorkspace({
     );
   }
 
+  const ordinaryHandoffReady = readiness.ready && !handoffDisabled &&
+    (!confirmedGameIdentity || currentAssociation);
+  const fileOnlyHandoffReady = readiness.ready && !handoffDisabled && associationReviewRequired;
   const handoffReason = handoffDisabled
     ? handoffDisabledReason ?? "Custom Analysis is temporarily unavailable for handoff."
     : readiness.approvedCompetitorCount === 0 || readiness.approvedFeedbackCount === 0
       ? "Approve at least one competitor candidate and one feedback candidate for mapping."
       : !readiness.allApprovedRowsComplete
         ? "Complete the required fields listed below on approved candidates."
-        : "Approved mappings are ready for a new Custom Analysis draft.";
+        : associationReviewRequired
+          ? `Association review is required before mappings can use ${confirmedGameIdentity?.title ?? "the current game"}. Associate them explicitly or continue file-only.`
+          : "Approved mappings are ready for a new Custom Analysis draft.";
+  const workspaceScopeLabel = workspaceScopeState.kind === "empty"
+    ? "No mapping candidates yet."
+    : workspaceScopeState.kind === "unbound"
+      ? "Mappings are not associated with a confirmed game."
+      : workspaceScopeState.kind === "current"
+        ? `Mappings are associated with ${workspaceScopeState.association.title} for this page session.`
+        : workspaceScopeState.kind === "previous"
+          ? `Mappings were associated with a previous confirmed game: ${workspaceScopeState.association.title}.`
+          : `Association review required for ${workspaceScopeState.identity.identity.title}.`;
   const activeVisibilityLabel = normalizedFindQuery === ""
     ? "current filter"
     : "current filter and find";
@@ -2167,13 +2290,64 @@ export function ManualIntakeWorkspace({
     <ProgressiveGameIdentityPanel
       active={active}
       confirmedIdentity={confirmedGameIdentity}
-      onConfirmedIdentityChange={setConfirmedGameIdentity}
+      onConfirmedIdentityChange={handleConfirmedIdentityChange}
       onExploreExamples={onExploreExamples}
       onOpenManualTools={() => setManualToolsOpen(true)}
       onResearchObjectiveChange={setResearchObjective}
       researchObjective={researchObjective}
       resetRevision={identityResetRevision}
     />
+    {associationDialogTarget ? <Dialog
+      aria-describedby="manual-intake-association-description"
+      aria-labelledby="manual-intake-association-heading"
+      disableRestoreFocus
+      onClose={(_, reason) => {
+        if (reason === "escapeKeyDown") cancelWorkspaceAssociation();
+      }}
+      open
+      role="alertdialog"
+      slotProps={{ paper: { className: dialogStyles.paper, elevation: 0 } }}
+    >
+      <DialogTitle
+        className={dialogStyles.title}
+        component="h2"
+        id="manual-intake-association-heading"
+      >
+        Associate current mappings with {associationDialogTarget.title}?
+      </DialogTitle>
+      <DialogContent className={dialogStyles.content}>
+        <DialogContentText
+          className={dialogStyles.description}
+          id="manual-intake-association-description"
+        >
+          This page-session association includes all current competitor and feedback candidates.
+        </DialogContentText>
+        <ul className={dialogStyles.boundaries}>
+          <li>Candidate values, review states, notes, IDs, and order will not change.</li>
+          <li>This does not verify the game, sources, or mappings and creates no accepted evidence.</li>
+          <li>No network request or browser/backend storage write is made.</li>
+          <li>Reset Manual Intake remains available if this work should not be reused.</li>
+        </ul>
+      </DialogContent>
+      <DialogActions className={dialogStyles.actions}>
+        <Button
+          autoFocus
+          className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+          onClick={confirmWorkspaceAssociation}
+          type="button"
+          variant="contained"
+        >
+          Associate mappings
+        </Button>
+        <Button
+          className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+          onClick={cancelWorkspaceAssociation}
+          type="button"
+        >
+          Cancel
+        </Button>
+      </DialogActions>
+    </Dialog> : null}
     <section aria-labelledby="manual-intake-heading" className={workspaceStyles.boundarySection}>
       <div className={workspaceStyles.sectionHeading}>
         <div className={workspaceStyles.headingLead}>
@@ -3251,8 +3425,10 @@ export function ManualIntakeWorkspace({
                 Send to analysis
               </Typography>
               <StatusChip
-                label={readiness.ready && !handoffDisabled ? "Ready for handoff" : "Not ready for handoff"}
-                tone={readiness.ready && !handoffDisabled ? "success" : "warning"}
+                label={ordinaryHandoffReady
+                  ? "Ready for handoff"
+                  : fileOnlyHandoffReady ? "Scope decision required" : "Not ready for handoff"}
+                tone={ordinaryHandoffReady ? "success" : "warning"}
               />
             </div>
             <div className={workspaceStyles.countChips} aria-label="Approved mapping counts">
@@ -3264,10 +3440,33 @@ export function ManualIntakeWorkspace({
               />
             </div>
             <div
+              aria-label="Manual Intake workspace scope"
+              aria-live="polite"
+              className={workspaceStyles.scopeSummary}
+              ref={scopeSummaryRef}
+              role="status"
+              tabIndex={-1}
+            >
+              <p><strong>{workspaceScopeLabel}</strong></p>
+              <p>
+                Associating mappings with a game is an analyst-controlled page-session scope decision.
+                It does not verify sources or create evidence.
+              </p>
+              {associationReviewRequired && confirmedGameIdentity ? <Button
+                aria-label={`Associate current mappings with ${confirmedGameIdentity.title}`}
+                className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+                onClick={openWorkspaceAssociationDialog}
+                ref={associationDialogTriggerRef}
+                type="button"
+              >
+                Associate current mappings with {confirmedGameIdentity.title}
+              </Button> : null}
+            </div>
+            <div
               aria-label="Confirmed game setup handoff summary"
               className={workspaceStyles.setupHandoffSummary}
             >
-              {confirmedGameIdentity ? <>
+              {confirmedGameIdentity && currentAssociation ? <>
                 <p><strong>Confirmed game setup will be copied:</strong></p>
                 <dl>
                   <div><dt>Game title</dt><dd>{confirmedGameIdentity.title}</dd></div>
@@ -3276,6 +3475,9 @@ export function ManualIntakeWorkspace({
                   </div> : null}
                 </dl>
                 <p>Copied values are user-supplied scope, not evidence or external verification.</p>
+              </> : confirmedGameIdentity ? <>
+                <p><strong>Confirmed game setup will not be copied without an explicit association.</strong></p>
+                <p>Associate the mappings with this confirmed game, or continue explicitly with Files only.</p>
               </> : <>
                 <p><strong>No confirmed game setup will be copied.</strong></p>
                 <p>Custom Analysis will require the title to be entered manually.</p>
@@ -3306,14 +3508,23 @@ export function ManualIntakeWorkspace({
             <Button
               aria-describedby="manual-intake-handoff-reason"
               className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-              disabled={!readiness.ready || handoffDisabled}
+              disabled={!ordinaryHandoffReady}
               id="manual-intake-handoff-trigger"
-              onClick={requestHandoff}
+              onClick={() => requestHandoff(false)}
               type="button"
               variant="contained"
             >
               Use approved mappings in Custom Analysis
             </Button>
+            {associationReviewRequired ? <Button
+              aria-describedby="manual-intake-handoff-reason"
+              className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+              disabled={!fileOnlyHandoffReady}
+              onClick={() => requestHandoff(true)}
+              type="button"
+            >
+              Continue file-only
+            </Button> : null}
             <Button
               className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
               onClick={resetWorkspace}

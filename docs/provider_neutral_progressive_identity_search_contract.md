@@ -115,7 +115,8 @@ publishes `analyst_supplied` with the visible wording
 ## Confirmation and objective ownership
 
 Every provider candidate requires explicit local confirmation. Manual Intake owns
-two separate volatile values:
+the separate volatile identity and objective values plus a private confirmation
+instance and whole-candidate-workspace association:
 
 ```ts
 interface ConfirmedGameIdentity {
@@ -128,29 +129,42 @@ interface ConfirmedGameIdentity {
 }
 
 researchObjective: string
+confirmationEpoch: number // workspace-local and monotonic
+workspaceAssociation: { confirmationEpoch: number; title: string } | null
 ```
 
 Provider confirmation publishes only title, confirmation kind, and revision. No
-QID, IGDB ID, provenance, candidate metadata, or raw envelope enters the parent
-identity value. Confirmation cancels pending sources, preserves completed groups,
-focuses the confirmed heading, and reveals the objective.
+QID, IGDB ID, provenance, candidate metadata, raw envelope, epoch, or association
+enters the parent identity value. `ManualIntakeWorkspace` increments its epoch only
+for a new explicit non-null confirmation. Title and panel revision are not
+association authority, so a new confirmation—including the same title—cannot
+inherit prior candidate scope.
 
 The objective is optional user-supplied research scope, not identity evidence,
 accepted evidence, or provider input. It is capped at 500 JavaScript UTF-16 code
 units, stays controlled and volatile, and is trimmed only at handoff. Objective
-editing makes zero requests and does not revise or clear confirmed identity or
-provider results.
+editing makes zero requests and does not revise or clear confirmed identity,
+provider results, the epoch, or a current workspace association.
 
-`Change game` clears only confirmed identity while preserving query, objective,
-and completed groups. `Clear game setup` cancels pending work and clears identity,
-query, advanced inputs, source states, groups, and objective.
+The first atomic candidate commit into an empty workspace associates with the
+identity instance current at commit time. A first commit without identity is
+Unbound. Adding to a nonempty Unbound or stale workspace preserves that state,
+including for async import and Steam News-created drafts. Candidate work and any
+prior association record survive `Change game` and other identity invalidation;
+removing the final candidate clears the association. `Clear game setup` still
+cancels pending provider work and clears identity inputs/results/objective, while
+Reset also clears all candidate work and returns workspace scope to Empty.
 
 ## Manual Intake handoff and privacy
 
-Confirmed identity and objective remain outside the Manual Intake browser draft,
-dirty calculation, localStorage, sessionStorage, IndexedDB, Project Records, and
-backend persistence. Restore, Reset, successful handoff, the existing applied-
-handoff lifecycle, and unmount clear both parent values.
+Confirmed identity, objective, confirmation epoch, and workspace association
+remain outside Manual Intake browser draft v1, its dirty calculation, localStorage,
+sessionStorage, IndexedDB, Project Records, and backend persistence. Successful
+Restore clears identity/objective, replaces candidates as Unbound, and never infers
+scope from saved values. Save, Replace, Clear, and association actions do not
+serialize or unexpectedly mutate association. The applied-handoff lifecycle clears
+identity/objective but retains prior association context; a later confirmation
+therefore requires a fresh explicit association.
 
 The existing handoff allowlist remains unchanged:
 
@@ -164,12 +178,18 @@ title
 businessQuestion
 ```
 
-With a confirmed identity, `title` is its title and `businessQuestion` is the
-trimmed current objective. Without a confirmed identity, both fields are empty
-even when a preserved objective draft exists. Approved-only fresh Files and
-counts are unchanged. No provider metadata enters generated files, Custom
-requests, Project Records, D1, reports, exports, decision briefs, or accepted
-evidence. Custom still requires a fresh Review Inputs action before Run.
+When candidate mappings are associated with the exact current confirmation epoch,
+`title` is its title and `businessQuestion` is the trimmed objective. Without a
+confirmed identity, ordinary handoff remains available and both fields are empty.
+With a current identity but Unbound/stale mappings, ordinary title-bearing handoff
+is blocked: an accessible alertdialog can revalidate and update only the volatile
+association, or `Continue file-only` explicitly sends both fields empty through
+the same App overwrite path. The association is an analyst-controlled page-session
+scope decision, not verification or evidence, and the action makes no network or
+storage write. Approved-only fresh Files and counts are unchanged. No association
+or provider metadata enters generated files, Custom requests, Project Records, D1,
+reports, exports, decision briefs, or accepted evidence. Custom still requires a
+fresh Review Inputs action before Run.
 
 ## Lightweight Wikidata route migration
 

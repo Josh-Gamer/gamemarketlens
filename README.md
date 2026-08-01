@@ -132,15 +132,21 @@ official-site validation, or Steam AppID validation. The independent guard,
 no-store response, strict bounds, and safe error/warning mappings remain.
 
 React confirms only title, confirmation kind, and revision. Manual Intake owns
-that identity separately from the optional research objective, so objective edits
-make zero provider requests and never invalidate identity. Both values remain
-volatile and outside the browser draft and dirty calculation. Approved-only
-handoff combines only a confirmed title and the current trimmed objective with
-fresh Files; without confirmed identity, both title and business question remain
-empty even when an objective draft exists. Custom still requires a fresh Review
-Inputs action before Run. No QID, IGDB ID, confirmation classification, or other
-provider metadata enters handoff, Custom requests, Project Records, D1, accepted
-evidence, analysis, reports, exports, or the decision brief.
+that identity separately from the optional research objective and adds a private
+monotonic confirmation epoch plus one volatile whole-workspace association.
+Objective edits make zero provider requests and never invalidate identity or a
+current association. Candidate work and prior association context survive identity
+changes. The first commit into an empty workspace associates with the identity
+current at commit time; a nonempty Unbound or stale workspace never binds silently,
+and even a same-title new confirmation requires explicit reassociation. Ordinary
+title/objective-bearing handoff is available only for the exact current association;
+`Continue file-only` explicitly sends the same approved Files with both fields
+empty. Identity, objective, epoch, and association remain outside browser draft v1
+and its dirty calculation. Association is an analyst-controlled page-session scope
+decision, not verification or evidence. Custom still requires a fresh Review Inputs
+action before Run. No QID, IGDB ID, confirmation classification, association, or
+other provider metadata enters handoff, Custom requests, Project Records, D1,
+accepted evidence, analysis, reports, exports, or the decision brief.
 
 E3 historically shipped the rich fake-only Wikidata contract. The later E3.1
 real-response diagnostic selected **Result C — No minimal hardening eligible**,
@@ -442,13 +448,16 @@ separate from Project Records.
 React Custom uses fresh multipart uploads. A successful preview is valid only
 for the current title, context, and exact File references; editing any of those
 inputs makes the prior preview stale and requires preview again before run.
-Manual Intake handoff always transfers fresh approved-only Files and may copy
-only a confirmed title and the current research objective into Custom title and
-business question. Without confirmed identity it remains file-only and leaves
-both fields empty, even if an objective draft is present. Either path clears
-prior Custom preview/result/download/save state and requires a new explicit Review
-Inputs action; copied values remain user-supplied
-scope rather than evidence or external verification. The separate saved-context
+Manual Intake handoff always transfers fresh approved-only Files. It may copy only
+a confirmed title and the current research objective into Custom title and business
+question when the whole candidate workspace is associated with that exact current
+confirmation epoch. Without confirmed identity it remains file-only with no new
+ceremony. With current identity but Unbound/stale mappings, ordinary title-bearing
+handoff is blocked until explicit association; the separate explicit file-only
+action leaves both fields empty and uses the same overwrite path. Either path
+clears prior Custom preview/result/download/save state and requires a new explicit
+Review Inputs action; copied values remain user-supplied scope rather than evidence
+or external verification. The separate saved-context
 handoff copies only title, target market, platforms, genre, audience, and business
 question. It clears both File controls and all prior preview/result/download
 state, then requires fresh files and a new successful current preview. Historical

@@ -147,6 +147,8 @@ describe("Manual Intake Steam News lifecycle", { timeout: 20_000 }, () => {
     fireEvent.click(screen.getByRole("button", { name: "Defer" }));
     fireEvent.click(screen.getByRole("button", { name: "Create competitor candidate draft" }));
     await waitFor(() => expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveFocus());
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .toHaveTextContent("Mappings are not associated with a confirmed game.");
 
     for (const label of [
       "Competitor candidate 1 name",
@@ -172,6 +174,8 @@ describe("Manual Intake Steam News lifecycle", { timeout: 20_000 }, () => {
 
     expect(screen.getByRole("button", { name: "Created competitor candidate 1" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Remove competitor candidate 1" }));
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .toHaveTextContent("No mapping candidates yet.");
     expect(screen.getByRole("button", { name: "Create competitor candidate draft" })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: "Create competitor candidate draft" }));
     expect(await screen.findByLabelText("Competitor candidate 1 name")).toHaveAttribute(

@@ -245,10 +245,14 @@
 - React Manual Intake provides E5 progressive identity search over fixed C1 IGDB
   and one-call Wikidata routes, a zero-call manual path, separately controlled
   research objective, bounded ephemeral review/mapping, atomic batch entry,
-  process-memory find, exactly one browser-local draft that excludes identity and
-  objective, A7 import, and the A1 Steam News panel. Approved-only handoff combines
-  confirmed title/current objective with fresh Files or remains file-only; Custom
-  still requires a fresh successful Preview.
+  process-memory find, A7 import, and the A1 Steam News panel. F3 adds one volatile,
+  whole-workspace association keyed by a monotonic local confirmation epoch:
+  candidate work survives identity changes, same-title reconfirmation still needs
+  explicit association, and Unbound/stale work cannot silently inherit the current
+  title/objective. The analyst can explicitly reassociate, continue with approved
+  Files and empty title/question, or Reset. The association is not verification or
+  evidence and, with identity/objective/epoch, remains excluded from the unchanged
+  single browser-local draft v1. Custom still requires a fresh successful Preview.
 - The local FastAPI wrapper still has exactly thirteen operations: D1's read is
   tenth, A1 Steam News fetch eleventh, IGDB identity resolution twelfth, and the
   Wikidata identity route thirteenth. E5 adds no operation.

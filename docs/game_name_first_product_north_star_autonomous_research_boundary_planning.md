@@ -21,17 +21,23 @@ unapproved future implementation, and time-scoped historical milestones.
 B0 does not approve a runtime, endpoint, identity source, connector, provider
 change, evidence change, schema change, persistence change, or deployment.
 
-### Current E5 implementation relationship
+### Current E5/F3 implementation relationship
 
-Phase 6E-E5 is a later, separately approved implementation slice; it does not
-retroactively change B0's historical authority. The current Manual Intake path
-uses one game name and one explicit Search to start the existing Wikidata and
-configured IGDB routes independently. React appends nonempty source groups in
-completion order without backend aggregation, provider fallback, reconciliation,
-cross-provider ranking, or automatic confirmation. Wikidata initial discovery is
-one fixed lightweight `wbsearchentities` call. Confirmed identity and research
-objective are separate volatile state. The exact current authority is the
-[E5 runtime contract](provider_neutral_progressive_identity_search_contract.md).
+Phase 6E-E5 and Phase 6F-F3 are later, separately approved implementation slices;
+they do not retroactively change B0's historical authority. The current Manual
+Intake path uses one game name and one explicit Search to start the existing
+Wikidata and configured IGDB routes independently. React appends nonempty source
+groups in completion order without backend aggregation, provider fallback,
+reconciliation, cross-provider ranking, or automatic confirmation. Wikidata
+initial discovery is one fixed lightweight `wbsearchentities` call. Confirmed
+identity and research objective are separate volatile state. F3 preserves candidate
+work across identity changes but guards title/objective reuse with a whole-workspace,
+analyst-controlled page-session association keyed by a monotonic local confirmation
+epoch. A new confirmation, including the same title, requires fresh association;
+Unbound/stale work may instead continue explicitly file-only or be Reset. The
+association is absent from draft v1 and is neither verification nor evidence. The
+exact current authority is the
+[E5/F3 runtime contract](provider_neutral_progressive_identity_search_contract.md).
 
 ## 2. Repository authority and baseline
 

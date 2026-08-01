@@ -87,6 +87,14 @@ the retained workbench only when requested, while Send to analysis stays visible
 These disclosures change presentation only: they do not change candidate state,
 search semantics, draft behavior, handoff authority, or evidence creation.
 
+Phase 6F-F3 adds the visible whole-workspace scope checkpoint beside that handoff.
+The first candidate commit in an empty workspace associates with the exact current
+confirmation; candidate work is preserved when identity changes, but a new
+confirmation—including the same title—requires explicit reassociation before the
+title/objective may be copied. The analyst may instead choose `Continue file-only`
+or Reset. The volatile association is excluded from browser draft v1, is not
+verification or evidence, and changes no backend operation or schema.
+
 ## 5-8 minute core path
 
 Use this seven-beat path. The target timings total 7 minutes 15 seconds and leave
@@ -111,13 +119,19 @@ IGDB/Twitch calls merely for a demo.
    Optionally show the retained Steam News provenance helper with one known AppID,
    but do not depend on it. Supply one complete competitor and one synthetic
    feedback Candidate, open **Review mappings**, approve both for mapping, and show
-   that approval permits File inclusion only. Confirm that the always-visible
-   **Send to analysis** summary will copy title/objective with fresh approved-only
-   Files.
+   that approval permits File inclusion only. Read the scope summary: first work in
+   an empty workspace associated automatically with the then-current game, but this
+   is analyst-controlled page-session scope rather than verification or evidence.
+   Change game, confirm a second title, and show that candidate work remains while
+   title-bearing handoff is blocked. Open the association alertdialog, Cancel once
+   to prove focus/state preservation, then confirm and show candidate/review/
+   presentation state unchanged. A same-title new confirmation still requires this
+   explicit checkpoint.
 3. **Fresh Custom handoff and backend authority — 1:00.** Hand off to Custom,
    verify title and business question were copied while the other context fields
-   remain blank, and note that the same action remains usable as a file-only
-   fallback. Complete the required fresh Review Inputs action, then run the
+   remain blank. For an Unbound/stale workspace, contrast the explicit `Continue
+   file-only` action, which sends both fields empty through the same overwrite path.
+   Complete the required fresh Review Inputs action, then run the
    deterministic mock. Only backend ingestion and normalization create current
    `cmp-*` / `fb-*` evidence.
 4. **Structured Review — 1:00.** Keep **Review** active, identify the result tabs
@@ -270,9 +284,11 @@ analyst notes may remain in the current origin/profile; the app does not encrypt
 sync, or automatically expire the value. Cancel once to prove zero writes and
 focus return, then confirm. Inspect only the synthetic value at
 `gmi.manual-intake-draft`: contract/version, canonical UUID/timestamps, revision
-1, next sequences, exact allowlisted fields, and no transient filter/density/
-selection/dialog/handoff state. Reload, show the safe discovery summary without
-raw content or automatic focus/Restore, then Restore explicitly. Edit one field
+1, next sequences, exact allowlisted fields, no identity/objective/confirmation
+epoch/workspace association, and no transient filter/density/selection/dialog/
+handoff state. Reload, show the safe discovery summary without raw content or
+automatic focus/Restore, then Restore explicitly and show that restored candidates
+are Unbound. Edit one field
 and Save revision 2; the UUID and creation timestamp stay stable. Reset and
 approved-only handoff must not change or remove the saved revision. Browser
 storage may be unavailable or cleared, and all draft actions are network-free.

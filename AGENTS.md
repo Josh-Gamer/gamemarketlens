@@ -416,14 +416,23 @@ The durable runtime baseline is:
   and every candidate requires explicit confirmation. A manual entered-title
   action is the zero-request terminal fallback, while exact IGDB ID and provider-
   specific hints remain inside collapsed Advanced options. Manual Intake owns the
-  confirmed identity and optional research objective as separate volatile values:
-  objective editing never invalidates identity, and an approved-only handoff
-  combines only the confirmed title and current trimmed objective with fresh Files.
-  File-only handoff remains valid. Both values stay outside the browser draft and
-  dirty calculation, and confirmation classification plus all provider identity
-  metadata remain excluded from every handoff, Custom request, Project Record, D1
-  path, report, export, and decision brief. Title and objective are user-supplied
-  scope, not accepted evidence or external verification. `CompletedResultPanel`
+  confirmed identity and optional research objective as separate volatile values,
+  plus the sole workspace-level, process-memory-only candidate-to-game association.
+  A workspace-owned monotonic confirmation epoch—not title or panel revision—owns
+  association identity. The first candidate commit in an empty workspace associates
+  with the then-current confirmation; candidate work and any prior association are
+  preserved across identity changes, while a nonempty unbound/stale workspace never
+  binds automatically. A new confirmation, including the same title, requires a
+  fresh explicit association before title/objective-bearing handoff. The analyst may
+  instead continue explicitly with the same fresh approved Files and empty title and
+  business question, or Reset Manual Intake. Objective editing never invalidates a
+  current association. Association is an analyst-controlled page-session scope
+  decision, not game/source/mapping verification or evidence. Identity, objective,
+  confirmation epoch, and association stay outside browser draft v1 and its dirty
+  calculation, while confirmation classification plus all provider identity metadata
+  remain excluded from every handoff, Custom request, Project Record, D1 path,
+  report, export, and decision brief. Title and objective are user-supplied scope,
+  not accepted evidence or external verification. `CompletedResultPanel`
   owns the authoritative current-response Structured Review shortlist and
   volatile decision triage over opportunities, risks, and recommendation
   candidates, plus the explicit disclosure-gated `decision_brief_v1` Markdown

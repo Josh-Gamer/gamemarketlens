@@ -250,13 +250,16 @@ invalidates results and confirmation; confirmation cancels pending requests and
 late responses are ignored.
 
 React stores confirmed identity as title, confirmation kind, and revision only.
-The optional 500-code-unit research objective is separately controlled, so
-objective-only edits issue zero requests and do not invalidate identity. Approved-
-only handoff combines a confirmed title with the current trimmed objective; without
-confirmed identity both Custom fields remain empty. Identity and objective stay
-outside the browser draft and dirty calculation, and all provider metadata stays
-outside handoff, Custom requests, Project Records, D1, accepted evidence, analysis,
-reports, exports, and decision brief.
+`ManualIntakeWorkspace` additionally owns one monotonically increasing, process-
+memory confirmation epoch and one volatile association for the complete current
+candidate workspace. The epoch increments only for a new explicit non-null
+confirmation, so title or panel-revision reuse cannot restore an association. The
+optional 500-code-unit research objective is separately controlled: objective-only
+edits issue zero requests and invalidate neither identity nor a current association.
+Candidate work and prior association context survive identity invalidation. An
+empty workspace associates on its first atomic candidate commit using commit-time
+identity; adding to a nonempty Unbound/stale workspace never binds automatically,
+and successful draft Restore deliberately produces Unbound mappings.
 
 Manual research inputs, mapping review, and browser-draft recovery remain mounted
 under explicit presentation disclosures without gaining state ownership. Candidate
@@ -264,8 +267,18 @@ creation opens the real review surface; disclosure toggles do not mutate candida
 arrays, IDs, fields, review states, find/filter/sort/density/selection state, draft
 dirty state, generated File order, handoff readiness, storage, network, URL, or
 history. A valid discovered draft may expose only the compact safe notice. `Send
-to analysis` remains visible and retains blocker navigation, approved-only and
-file-only handoff, overwrite confirmation, Reset, and fresh Preview-before-Run.
+to analysis` remains visible and adds an accessible whole-workspace scope summary.
+If a current identity and association epoch match, approved-only handoff combines
+its title with the trimmed objective. With no current identity, handoff remains
+file-only without a new checkpoint. With Unbound/stale mappings and a current
+identity, ordinary title-bearing handoff is blocked until a revalidated alertdialog
+updates only the volatile association; `Continue file-only` explicitly sends both
+fields empty through the existing overwrite path. Association is analyst-controlled
+page-session scope, not verification or evidence. Identity, objective, epoch, and
+association stay outside draft v1 and its dirty calculation, and all provider
+metadata stays outside handoff, Custom requests, Project Records, D1, accepted
+evidence, analysis, reports, exports, and decision brief. Reset, blocker navigation,
+overwrite confirmation, and fresh Preview-before-Run remain unchanged.
 
 Manual Intake also owns the volatile A1 Steam News panel. An explicit fetch
 replaces only source results after a successful/partial/empty response; invalid,
@@ -488,13 +501,16 @@ views. Confirmed project deletion atomically hides the whole directory under a
 private tombstone before recursive cleanup.
 
 App owns only cross-mode navigation, typed one-time handoff identity, and
-accessible overwrite confirmation. The Manual Intake handoff allowlists fresh
-Files, counts, title, and business question; setup classification and provider
-metadata cannot cross it. Custom owns transferred Files, title/context,
-preview/run state, results, downloads, and save state. Confirming either handoff
-aborts and invalidates old requests, clears replaced state, leaves Preview idle
-and Run disabled, and requires a new explicit Review Inputs operation. A copied
-Manual Intake title/objective is user-supplied non-evidence scope. React still
+accessible overwrite confirmation. The Manual Intake handoff retains the exact
+allowlist of fresh Files, counts, title, and business question; confirmation epoch,
+workspace association, setup classification, and provider metadata cannot cross
+it. The workspace guard decides whether title/objective may be populated or the
+explicit file-only action must send them empty, while App uses the same overwrite
+path for both. Custom owns transferred Files, title/context, preview/run state,
+results, downloads, and save state. Confirming either handoff aborts and invalidates
+old requests, clears replaced state, leaves Preview idle and Run disabled, and
+requires a new explicit Review Inputs operation. A copied Manual Intake title/
+objective is user-supplied non-evidence scope. React still
 cannot edit arbitrary projects, recover saved files or outputs, run automatically
 from saved metadata, expose the storage root, retain Custom/Project Records
 browser state, raw uploads, or generated snapshots. The one Manual Intake draft

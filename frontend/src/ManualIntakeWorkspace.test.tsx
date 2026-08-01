@@ -530,6 +530,8 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
     await searchAndConfirmIdentity();
     fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .toHaveTextContent("Mappings are associated with Volatile Identity Only for this page session.");
     fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
       target: { value: "Draft Mapping Rival" }
     });
@@ -539,6 +541,8 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     expect(savedJson).not.toContain("Compare synthetic retention signals.");
     expect(savedJson).not.toContain(identityCandidateId);
     expect(savedJson).not.toContain("source_game_id");
+    expect(savedJson).not.toContain("confirmationEpoch");
+    expect(savedJson).not.toContain("workspaceAssociation");
     expect(screen.getByRole("heading", {
       name: "Confirmed game: Volatile Identity Only"
     })).toBeInTheDocument();
@@ -556,6 +560,8 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
       name: "Confirmed game: Volatile Identity Only"
     })).not.toBeInTheDocument());
     expect(screen.getByText("No confirmed game setup will be copied.")).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .toHaveTextContent("Mappings are not associated with a confirmed game.");
     expect(screen.queryByLabelText("Progressive identity results")).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -572,6 +578,8 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
       name: "Confirmed game: Volatile Identity Only"
     })).not.toBeInTheDocument());
     expect(screen.getByText("No confirmed game setup will be copied.")).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .toHaveTextContent("No mapping candidates yet.");
     expect(screen.queryByLabelText("Progressive identity results")).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -583,6 +591,8 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     const view = render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
     await searchAndConfirmIdentity();
     fillApprovedPair();
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .toHaveTextContent("Mappings are associated with Volatile Identity Only for this page session.");
 
     const handoffSummary = screen.getByLabelText("Confirmed game setup handoff summary");
     expect(handoffSummary).toHaveTextContent("Confirmed game setup will be copied:");
@@ -620,7 +630,31 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
       name: "Confirmed game: Volatile Identity Only"
     })).not.toBeInTheDocument());
     expect(screen.getByText("No confirmed game setup will be copied.")).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .toHaveTextContent("Mappings were associated with a previous confirmed game: Volatile Identity Only.");
+
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("requires a fresh association after applied handoff and same-title reconfirmation", () => {
+    identityPanelTestState.enabled = true;
+    const onRequestHandoff = vi.fn();
+    const view = render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
+    confirmAnalystSetup("Applied Handoff Game", "Original objective.");
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    view.rerender(<ManualIntakeWorkspace
+      handoffAppliedRevision={1}
+      onRequestHandoff={onRequestHandoff}
+    />);
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .toHaveTextContent("Mappings were associated with a previous confirmed game: Applied Handoff Game.");
+
+    confirmAnalystSetup("Applied Handoff Game", "Fresh objective after applied handoff.");
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .toHaveTextContent("Association review required for Applied Handoff Game.");
+    expect(screen.getByRole("button", {
+      name: "Associate current mappings with Applied Handoff Game"
+    })).toBeEnabled();
   });
 
   it("does not hand off a preserved objective without a confirmed identity", () => {
@@ -649,6 +683,245 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("requires explicit same-title reassociation and returns focus on Cancel", async () => {
+    identityPanelTestState.enabled = true;
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    confirmAnalystSetup("Scope Game", "Original objective.");
+    fillApprovedPair();
+    fireEvent.click(screen.getByRole("button", { name: "Change game" }));
+    confirmAnalystSetup("Scope Game", "New confirmation objective.");
+
+    const scopeSummary = screen.getByRole("status", { name: "Manual Intake workspace scope" });
+    expect(scopeSummary).toHaveTextContent("Association review required for Scope Game.");
+    expect(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" }))
+      .toBeDisabled();
+    expect(screen.getByRole("button", { name: "Continue file-only" })).toBeEnabled();
+    const trigger = screen.getByRole("button", {
+      name: "Associate current mappings with Scope Game"
+    });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const dialog = screen.getByRole("alertdialog", {
+      name: "Associate current mappings with Scope Game?"
+    });
+    expect(dialog).toHaveTextContent("all current competitor and feedback candidates");
+    expect(dialog).toHaveTextContent("does not verify the game, sources, or mappings");
+    expect(dialog).toHaveTextContent("No network request or browser/backend storage write");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(trigger).toHaveFocus());
+    expect(scopeSummary).toHaveTextContent("Association review required for Scope Game.");
+    expect(storageSet).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("associates without changing candidate fields, review, notes, IDs, or order", async () => {
+    identityPanelTestState.enabled = true;
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    confirmAnalystSetup("Scope Game A", "Original objective.");
+    fillApprovedPair();
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review note"), {
+      target: { value: "Preserve this scope-review note." }
+    });
+    const competitorName = screen.getByLabelText("Competitor candidate 1 name");
+    const feedbackText = screen.getByLabelText("Feedback candidate 1 feedback");
+    fireEvent.click(screen.getByRole("button", { name: "Change game" }));
+    confirmAnalystSetup("Scope Game B", "New objective without candidate changes.");
+
+    const scopeSummary = screen.getByRole("status", { name: "Manual Intake workspace scope" });
+    fireEvent.click(screen.getByRole("button", {
+      name: "Associate current mappings with Scope Game B"
+    }));
+    fireEvent.click(within(screen.getByRole("alertdialog", {
+      name: "Associate current mappings with Scope Game B?"
+    })).getByRole("button", { name: "Associate mappings" }));
+    await waitFor(() => expect(scopeSummary).toHaveFocus());
+    expect(screen.getByLabelText("Competitor candidate 1 name")).toBe(competitorName);
+    expect(competitorName).toHaveValue("Synthetic Rival");
+    expect(competitorName).toHaveAttribute("id", "competitor-1-name");
+    expect(screen.getByLabelText("Feedback candidate 1 feedback")).toBe(feedbackText);
+    expect(feedbackText).toHaveValue("Combat feels responsive and varied.");
+    expect(feedbackText).toHaveAttribute("id", "feedback-1-feedback");
+    expect(screen.getByLabelText("Competitor candidate 1 review note"))
+      .toHaveValue("Preserve this scope-review note.");
+    expect(screen.getByLabelText("Competitor candidate 1 review state"))
+      .toHaveTextContent("Approved for mapping");
+    expect(screen.getByLabelText("Feedback candidate 1 review state"))
+      .toHaveTextContent("Approved for mapping");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("associates without changing filter, find, sort, collapse, or selection", async () => {
+    identityPanelTestState.enabled = true;
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    confirmAnalystSetup("Presentation Scope Game A", "Original objective.");
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Synthetic Presentation Rival" }
+    });
+    fireEvent.click(candidateFilterButton("Candidate"));
+    fireEvent.change(screen.getByLabelText("Sort competitor candidates"), {
+      target: { value: "primary_label" }
+    });
+    fireEvent.change(screen.getByLabelText("Find candidates"), {
+      target: { value: "Synthetic" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Collapse competitor candidate 1" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Competitor candidate 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Change game" }));
+    confirmAnalystSetup("Presentation Scope Game B", "New objective.");
+
+    const scopeSummary = screen.getByRole("status", { name: "Manual Intake workspace scope" });
+    fireEvent.click(screen.getByRole("button", {
+      name: "Associate current mappings with Presentation Scope Game B"
+    }));
+    fireEvent.click(within(screen.getByRole("alertdialog", {
+      name: "Associate current mappings with Presentation Scope Game B?"
+    })).getByRole("button", { name: "Associate mappings" }));
+    await waitFor(() => expect(scopeSummary).toHaveFocus());
+    expect(screen.getByLabelText("Sort competitor candidates")).toHaveValue("primary_label");
+    expect(screen.getByLabelText("Find candidates")).toHaveValue("Synthetic");
+    expect(candidateFilterButton("Candidate")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Expand competitor candidate 1" }))
+      .toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("checkbox", { name: "Select Competitor candidate 1" }))
+      .toBeChecked();
+    fireEvent.change(screen.getByLabelText("Research objective"), {
+      target: { value: "Objective edits preserve the current association." }
+    });
+    expect(scopeSummary).toHaveTextContent(
+      "Mappings are associated with Presentation Scope Game B for this page session."
+    );
+    expect(storageSet).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("does not dirty or rewrite a saved draft when mappings are associated", async () => {
+    identityPanelTestState.enabled = true;
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    confirmAnalystSetup("Saved Scope Game A", "Original objective.");
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    await confirmInitialBrowserDraftSave();
+    const savedRaw = localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY);
+    fireEvent.click(screen.getByRole("button", { name: "Change game" }));
+    confirmAnalystSetup("Saved Scope Game B", "New objective.");
+    fireEvent.click(screen.getByRole("button", {
+      name: "Associate current mappings with Saved Scope Game B"
+    }));
+    fireEvent.click(within(screen.getByRole("alertdialog", {
+      name: "Associate current mappings with Saved Scope Game B?"
+    })).getByRole("button", { name: "Associate mappings" }));
+
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .toHaveTextContent("Mappings are associated with Saved Scope Game B for this page session.");
+    expect(localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY)).toBe(savedRaw);
+    expect(screen.getByRole("button", { name: "Save browser draft" })).toBeDisabled();
+    expect(storageSet).toHaveBeenCalledOnce();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("preserves the current association across Save, Replace, and Clear draft storage", async () => {
+    identityPanelTestState.enabled = true;
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    confirmAnalystSetup("Storage Scope Game", "Storage lifecycle objective.");
+    fillApprovedPair();
+    const scopeSummary = screen.getByRole("status", { name: "Manual Intake workspace scope" });
+    const currentScope = "Mappings are associated with Storage Scope Game for this page session.";
+    expect(scopeSummary).toHaveTextContent(currentScope);
+
+    await confirmInitialBrowserDraftSave();
+    expect(scopeSummary).toHaveTextContent(currentScope);
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review note"), {
+      target: { value: "Ordinary revision save." }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save browser draft" }));
+    await screen.findByText("Saved revision 2.");
+    expect(scopeSummary).toHaveTextContent(currentScope);
+
+    const revisionTwoRaw = localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY);
+    if (revisionTwoRaw === null) throw new Error("Expected revision two draft");
+    const revisionTwo = parseManualIntakeDraft(revisionTwoRaw);
+    expect(revisionTwo.ok).toBe(true);
+    if (!revisionTwo.ok) return;
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review note"), {
+      target: { value: "Current tab replacement." }
+    });
+    const external = createUpdatedManualIntakeDraft(revisionTwo.draft, {
+      next_competitor_sequence: revisionTwo.draft.next_competitor_sequence,
+      next_feedback_sequence: revisionTwo.draft.next_feedback_sequence,
+      competitors: [{ ...revisionTwo.draft.competitors[0], review_note: "Other tab change." }],
+      feedback: revisionTwo.draft.feedback
+    });
+    expect(external.ok).toBe(true);
+    if (!external.ok) return;
+    localStorage.setItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY, external.serialized);
+    fireEvent(window, new StorageEvent("storage", {
+      key: MANUAL_INTAKE_DRAFT_STORAGE_KEY,
+      newValue: external.serialized,
+      storageArea: localStorage
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "Replace saved draft" }));
+    fireEvent.click(within(screen.getByRole("alertdialog", {
+      name: "Replace the saved browser draft?"
+    })).getByRole("button", { name: "Replace saved draft" }));
+    await screen.findByText("Saved revision 4.");
+    expect(scopeSummary).toHaveTextContent(currentScope);
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear saved draft" }));
+    fireEvent.click(within(screen.getByRole("alertdialog", {
+      name: "Clear the saved browser draft?"
+    })).getByRole("button", { name: "Clear saved draft" }));
+    await screen.findByText("No saved draft");
+    expect(scopeSummary).toHaveTextContent(currentScope);
+  });
+
+  it("blocks an unbound title handoff and continues explicitly with the exact file-only allowlist", () => {
+    identityPanelTestState.enabled = true;
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    const onRequestHandoff = vi.fn();
+    render(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
+    fillApprovedPair();
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .toHaveTextContent("Mappings are not associated with a confirmed game.");
+
+    confirmAnalystSetup("Unbound Scope Game", "This objective must stay behind the guard.");
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .toHaveTextContent("Association review required for Unbound Scope Game.");
+    expect(screen.getByRole("button", { name: "Use approved mappings in Custom Analysis" }))
+      .toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Continue file-only" }));
+
+    expect(onRequestHandoff).toHaveBeenCalledOnce();
+    const payload = onRequestHandoff.mock.calls[0]![0] as Record<string, unknown>;
+    expect(Object.keys(payload).sort()).toEqual([
+      "businessQuestion",
+      "competitorCount",
+      "competitorFile",
+      "feedbackCount",
+      "feedbackFile",
+      "title"
+    ]);
+    expect(payload.title).toBe("");
+    expect(payload.businessQuestion).toBe("");
+    expect(screen.getByRole("heading", { name: "Confirmed game: Unbound Scope Game" }))
+      .toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .toHaveTextContent("Association review required for Unbound Scope Game.");
+    expect(storageSet).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
   it("preserves confirmed setup across ordinary candidate review controls", () => {
     identityPanelTestState.enabled = true;
     const fetchMock = vi.fn();
@@ -1895,6 +2168,48 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     expect(screen.getByText("No confirmed game setup will be copied.")).toBeInTheDocument();
   });
 
+  it("routes explicit file-only continuation through overwrite and resets Custom to fresh review", async () => {
+    identityPanelTestState.enabled = true;
+    const fetchMock = installFetch();
+    render(<App />);
+
+    await openMode("Custom Analysis");
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Existing custom scope" } });
+    fireEvent.change(screen.getByLabelText("Business question"), {
+      target: { value: "Existing custom question" }
+    });
+
+    await openMode("Manual Intake");
+    fillApprovedPair();
+    confirmAnalystSetup("File-only Guard Game", "Do not copy this objective.");
+    const fileOnly = screen.getByRole("button", { name: "Continue file-only" });
+    fileOnly.focus();
+    fireEvent.click(fileOnly);
+    const dialog = screen.getByRole("alertdialog", {
+      name: "Replace the current Custom Analysis draft?"
+    });
+    expect(dialog).toHaveTextContent("No confirmed game setup will be copied");
+    expect(dialog).toHaveTextContent("Review Inputs must be run explicitly");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(fileOnly).toHaveFocus());
+    expect(screen.getByRole("heading", { name: "Confirmed game: File-only Guard Game" }))
+      .toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .toHaveTextContent("Association review required for File-only Guard Game.");
+
+    fireEvent.click(fileOnly);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm replacement" }));
+    await screen.findByRole("heading", { name: /Manual Intake files/ });
+    expect(screen.getByLabelText("Title")).toHaveValue("");
+    expect(screen.getByLabelText("Business question")).toHaveValue("");
+    expect(screen.getByText("Preview: idle. Run: idle.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Run analysis" })).toBeDisabled();
+    expect(screen.getByText("Review inputs to unlock Run")).toBeInTheDocument();
+    expect(screen.getAllByText(/competitors.csv/)).toHaveLength(2);
+    expect(screen.getAllByText(/player_feedback.csv/)).toHaveLength(2);
+    expect(fetchMock.mock.calls.filter(([path]) => String(path).startsWith("/api/custom/")))
+      .toHaveLength(0);
+  });
   it("requires a fresh preview before enabling Run for generated Manual Intake files", async () => {
     const fetchMock = installFetch();
     render(<App />);
@@ -2738,6 +3053,41 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     expect(feedbackFile.arrayBuffer).toHaveBeenCalledOnce();
   });
 
+  it("uses commit-time identity for an async import and clears scope with the final row", async () => {
+    identityPanelTestState.enabled = true;
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const storageSet = vi.spyOn(Storage.prototype, "setItem");
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    confirmAnalystSetup("Import Start Game", "Import race objective.");
+
+    const pending = deferredImportFile("scope-race.csv");
+    selectCandidateImportFile("Competitor CSV file", pending.file);
+    fireEvent.click(screen.getByRole("button", { name: "Import competitor candidates" }));
+    await waitFor(() => expect(pending.file.arrayBuffer).toHaveBeenCalledOnce());
+    fireEvent.click(screen.getByRole("button", { name: "Change game" }));
+    pending.resolve(
+      `${competitorImportHeader}\r\n${competitorImportRow("Commit-time Rival")}\r\n`
+    );
+
+    await screen.findByDisplayValue("Commit-time Rival");
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .toHaveTextContent("Mappings are not associated with a confirmed game.");
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .not.toHaveTextContent("Import Start Game");
+
+    fireEvent.change(screen.getByLabelText("Game name"), {
+      target: { value: "Import Commit Game" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Use “Import Commit Game” manually" }));
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .toHaveTextContent("Association review required for Import Commit Game.");
+    fireEvent.click(screen.getByRole("button", { name: "Remove competitor candidate 1" }));
+    expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
+      .toHaveTextContent("No mapping candidates yet.");
+    expect(storageSet).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
   it("invalidates in-flight imports on Restore and Reset and keeps both importers mutually exclusive", async () => {
     const fixture = savedDraftFixture();
     localStorage.setItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY, fixture.serialized);

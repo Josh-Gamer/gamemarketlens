@@ -24,9 +24,13 @@ Advanced options contain language, IGDB hints, and exact-ID-only lookup. The
 analyst confirms one title; the optional research objective remains separate and
 causes no provider request or identity invalidation. Manual inputs, mapping review,
 and draft recovery use secondary disclosures while the analysis handoff stays
-visible. Approved-only handoff combines only confirmed title and current objective
-with fresh Files; file-only handoff and Preview-before-Run remain mandatory
-safeguards. The same workspace may
+visible. Candidate work survives identity changes, but a workspace-local monotonic
+confirmation epoch prevents silent reuse: a new confirmation, even with the same
+title, requires explicit analyst association before title/objective-bearing handoff.
+The association is a volatile page-session scope decision, not verification or
+evidence, and browser draft v1 excludes it. `Continue file-only` explicitly sends
+the same approved Files with empty title/question; Preview-before-Run remains a
+mandatory safeguard. The same workspace may
 explicitly fetch bounded Steam News Source Candidates for known AppIDs. Setup,
 identity, source, and mapping states are non-evidence; only backend normalization
 creates stable `cmp-*` / `fb-*` evidence. The Structured Review keeps findings and
@@ -282,12 +286,14 @@ modes. The project root exists only in backend startup configuration, and explic
 display models keep list/show private-content-free.
 
 React proves that a typed local UI can keep Research Workspace, Custom Analysis,
-Project Records, and Examples state separate. Manual Intake owns progressive volatile
-identity search, per-provider states, explicit confirmation, a separately controlled
-research objective, the Steam News Source Candidate panel, mapping forms, analyst
-notes, and one explicit same-origin saved draft; identity and objective remain
-excluded from that draft. App allowlists only fresh Files/counts plus confirmed
-title and current objective across the Manual Intake handoff.
+Project Records, and Examples state separate. Manual Intake owns progressive
+volatile identity search, per-provider states, explicit confirmation, a separately
+controlled research objective, the Steam News Source Candidate panel, mapping
+forms, analyst notes, and one explicit same-origin saved draft. It also owns the
+whole-workspace association and monotonic confirmation epoch that guard title-
+bearing reuse without deleting candidate work. Identity, objective, epoch, and
+association remain excluded from draft v1. App receives only the unchanged fresh
+Files/counts/title/question allowlist; it never receives association state.
 `CompletedResultPanel` owns live triage, its disclosure-gated current-
 response brief, and only a narrow explicit save capture. App coordinates typed
 handoffs, navigation, and overwrite confirmation. Custom owns Files and the
