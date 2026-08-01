@@ -6,10 +6,13 @@ import copy
 import importlib
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
+from fastapi import FastAPI
+from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
+from httpx import Response
 from pytest import LogCaptureFixture
 
 from game_market_intel.api.app import create_app
@@ -34,10 +37,11 @@ def _client(root: Path) -> TestClient:
     )
 
 
-def _envelope(response: Any) -> dict[str, Any]:
+def _envelope(response: Response) -> dict[str, Any]:
     payload = response.json()
+    assert isinstance(payload, dict)
     assert set(payload) == {"data", "warnings", "errors"}
-    return payload
+    return cast(dict[str, Any], payload)
 
 
 def _request(*, capture_id: str = CAPTURE_ID) -> dict[str, Any]:
@@ -657,12 +661,13 @@ def test_success_response_failure_never_rolls_back_an_exact_replay(
 
 
 def test_route_set_is_exactly_thirteen_operations(tmp_path: Path) -> None:
-    operations = {
-        (method, route.path)
-        for route in _client(tmp_path / "records").app.routes
-        if route.path.startswith("/api/")
-        for method in (route.methods or ())
-    }
+    app = _client(tmp_path / "records").app
+    assert isinstance(app, FastAPI)
+    operations: set[tuple[str, str]] = set()
+    for route in app.routes:
+        if isinstance(route, APIRoute) and route.path.startswith("/api/"):
+            assert route.methods is not None
+            operations.update((method, route.path) for method in route.methods)
     assert operations == {
         ("GET", "/api/health"),
         ("GET", "/api/examples"),

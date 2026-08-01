@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from game_market_intel.identity.wikidata import (
     WikidataIdentityService,
     WikidataIdentityServiceError,
+    WikidataIdentityServiceResult,
 )
 from game_market_intel.identity.wikidata_models import WikidataIdentityResolveRequest
 from game_market_intel.identity.wikidata_transport import (
@@ -53,7 +54,7 @@ def _resolve(
     *,
     game_name: str = "Synthetic Quest",
     language: str = "en",
-):
+) -> WikidataIdentityServiceResult:
     request = WikidataIdentityResolveRequest(
         game_name=game_name,
         language=language,
@@ -70,7 +71,9 @@ def test_request_is_strict_normalized_and_language_is_canonical() -> None:
     assert request.game_name == "Caf\N{LATIN SMALL LETTER E WITH ACUTE} Quest"
     assert request.language == "zh-Hans-CN"
     with pytest.raises(ValidationError):
-        WikidataIdentityResolveRequest(game_name="Quest", language="en", extra=True)
+        WikidataIdentityResolveRequest.model_validate(
+            {"game_name": "Quest", "language": "en", "extra": True}
+        )
     with pytest.raises(ValidationError):
         WikidataIdentityResolveRequest(game_name="Quest\n", language="en")
 

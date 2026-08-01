@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pytest import MonkeyPatch
 from starlette.datastructures import UploadFile as StarletteUploadFile
@@ -15,7 +16,11 @@ from game_market_intel.examples import (
     get_example_pack_by_cli_id,
     run_example_pack_analysis,
 )
-from game_market_intel.ingestion import CustomContextPreviewField, CustomInputPreview
+from game_market_intel.ingestion import (
+    MAX_UPLOAD_BYTES,
+    CustomContextPreviewField,
+    CustomInputPreview,
+)
 
 api_app = importlib.import_module("game_market_intel.api.app")
 
@@ -340,11 +345,9 @@ def test_backend_app_imports_and_reports_local_health(
 def test_backend_exposes_only_approved_local_mvp_paths(
     monkeypatch: MonkeyPatch,
 ) -> None:
-    route_paths = {
-        route.path
-        for route in _client(monkeypatch).app.routes
-        if hasattr(route, "path")
-    }
+    app = _client(monkeypatch).app
+    assert isinstance(app, FastAPI)
+    route_paths = {route.path for route in app.routes if hasattr(route, "path")}
 
     assert route_paths == {
         "/api/health",
@@ -1021,7 +1024,7 @@ def _raw_multipart_body(
 
 
 def _exact_competitor_csv() -> bytes:
-    target = api_app.MAX_UPLOAD_BYTES
+    target = MAX_UPLOAD_BYTES
     header = (
         b"name,genre,platforms,positioning,differentiators,source_label,source_url\n"
     )
@@ -1040,8 +1043,8 @@ def _exact_competitor_csv() -> bytes:
 
 def _exact_feedback_txt() -> bytes:
     prefix = b"Audit row\tCombat feels responsive. "
-    payload = prefix + (b"A" * (api_app.MAX_UPLOAD_BYTES - len(prefix)))
-    assert len(payload) == api_app.MAX_UPLOAD_BYTES
+    payload = prefix + (b"A" * (MAX_UPLOAD_BYTES - len(prefix)))
+    assert len(payload) == MAX_UPLOAD_BYTES
     return payload
 
 
@@ -1150,7 +1153,7 @@ def test_custom_file_part_without_filename_does_not_echo_contents(
     monkeypatch: MonkeyPatch,
     field: str,
 ) -> None:
-    parts = [("title", b"Custom Hades", None)]
+    parts: list[tuple[str, bytes, str | None]] = [("title", b"Custom Hades", None)]
     if field == "competitors":
         parts.extend(
             (

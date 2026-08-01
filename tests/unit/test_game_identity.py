@@ -36,7 +36,9 @@ from game_market_intel.identity.transport import (
     IdentityTransportTimeoutError,
 )
 
-_REQUEST_ADAPTER = TypeAdapter(IdentityResolveRequest)
+_REQUEST_ADAPTER: TypeAdapter[IdentityResolveRequest] = TypeAdapter(
+    IdentityResolveRequest
+)
 _CREDENTIALS = IdentityCredentials(
     client_id="synthetic-client", client_secret="synthetic-secret"
 )

@@ -70,7 +70,7 @@ def _install_fake(
     def factory(**kwargs: Any) -> _FakeAsyncClient:
         return _FakeAsyncClient(streams, record, **kwargs)
 
-    monkeypatch.setattr(transport.httpx, "AsyncClient", factory)
+    monkeypatch.setattr(httpx, "AsyncClient", factory)
     return record
 
 

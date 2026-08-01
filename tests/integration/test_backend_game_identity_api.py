@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from fastapi.testclient import TestClient
+from httpx import Response
+from pydantic import SecretStr
 
 from game_market_intel.api.app import create_app
 from game_market_intel.config import AppSettings
@@ -186,9 +188,9 @@ class CountingTransport:
 
 def _configured_client(transport: CountingTransport) -> TestClient:
     settings = AppSettings(
-        GMI_PROVIDER="mock",
-        GMI_IGDB_CLIENT_ID=_CLIENT_ID,
-        GMI_IGDB_CLIENT_SECRET=_SECRET,
+        provider="mock",
+        igdb_client_id=_CLIENT_ID,
+        igdb_client_secret=SecretStr(_SECRET),
     )
     identity_service = IdentityResolverService(
         transport,
@@ -198,14 +200,15 @@ def _configured_client(transport: CountingTransport) -> TestClient:
     return TestClient(create_app(settings=settings, identity_service=identity_service))
 
 
-def _assert_safe_envelope(response: Any) -> dict[str, Any]:
+def _assert_safe_envelope(response: Response) -> dict[str, Any]:
     payload = response.json()
+    assert isinstance(payload, dict)
     assert set(payload) == {"data", "warnings", "errors"}
     serialized = response.text
     assert _CLIENT_ID not in serialized
     assert _SECRET not in serialized
     assert _TOKEN not in serialized
-    return payload
+    return cast(dict[str, Any], payload)
 
 
 @pytest.mark.parametrize(
@@ -603,9 +606,9 @@ def test_missing_credentials_affect_only_the_new_operation() -> None:
     with TestClient(
         create_app(
             settings=AppSettings(
-                GMI_PROVIDER="mock",
-                GMI_IGDB_CLIENT_ID=None,
-                GMI_IGDB_CLIENT_SECRET=None,
+                provider="mock",
+                igdb_client_id=None,
+                igdb_client_secret=None,
             ),
             identity_transport=transport,
         )

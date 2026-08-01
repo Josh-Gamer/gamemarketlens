@@ -14,6 +14,7 @@ from game_market_intel.examples import (
 )
 from game_market_intel.models import AnalysisExport
 from game_market_intel.services.decision_continuity import (
+    DecisionContinuityBundle,
     DecisionContinuityCaptureRequest,
     DecisionTriageItemRequest,
     build_decision_continuity_bundle,
@@ -66,7 +67,7 @@ def _build(
     title: str | None = None,
     review: CustomInputReviewMetadata | None = None,
     trace: SafeAnalysisTrace | None = None,
-):
+) -> DecisionContinuityBundle:
     game = export.normalized_inputs.game
     return build_decision_continuity_bundle(
         project_id="project-alpha",
@@ -126,10 +127,10 @@ def test_projection_is_bounded_ordered_and_deduplicates_referenced_evidence() ->
     )
 
     expected_ids: list[str] = []
-    for item in (*snapshot.opportunities, *snapshot.risks):
-        expected_ids.extend(item.evidence_ids)
-    for item in snapshot.recommendations:
-        expected_ids.extend(item.supporting_evidence_ids)
+    for finding in (*snapshot.opportunities, *snapshot.risks):
+        expected_ids.extend(finding.evidence_ids)
+    for recommendation in snapshot.recommendations:
+        expected_ids.extend(recommendation.supporting_evidence_ids)
     projected_ids = [item.evidence_id for item in snapshot.competitor_evidence]
     projected_ids.extend(item.evidence_id for item in snapshot.feedback_evidence)
     assert set(projected_ids) == set(expected_ids)
@@ -172,15 +173,15 @@ def test_projection_is_bounded_ordered_and_deduplicates_referenced_evidence() ->
 @pytest.mark.parametrize("mismatch", ["title", "count", "trace"])
 def test_projection_rejects_metadata_export_mismatch(mismatch: str) -> None:
     export = _export()
-    kwargs: dict[str, object] = {}
+    title: str | None = None
+    review: CustomInputReviewMetadata | None = None
+    trace: SafeAnalysisTrace | None = None
     if mismatch == "title":
-        kwargs["title"] = "Different title"
+        title = "Different title"
     elif mismatch == "count":
-        kwargs["review"] = _review(export).model_copy(
-            update={"competitor_record_count": 99}
-        )
+        review = _review(export).model_copy(update={"competitor_record_count": 99})
     else:
-        kwargs["trace"] = SafeAnalysisTrace.model_validate(
+        trace = SafeAnalysisTrace.model_validate(
             export.analysis_trace.model_dump() | {"model": "different-model"}
         )
 
@@ -192,7 +193,9 @@ def test_projection_rejects_metadata_export_mismatch(mismatch: str) -> None:
                 disposition="not_assessed",
                 note="",
             ),
-            **kwargs,
+            title=title,
+            review=review,
+            trace=trace,
         )
 
 

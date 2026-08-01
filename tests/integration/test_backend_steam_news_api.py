@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, cast
 
 import pytest
+from fastapi import FastAPI
 from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
+from httpx import Response
 
 from game_market_intel.api.app import create_app
 from game_market_intel.config import load_settings
@@ -14,6 +16,8 @@ from game_market_intel.sources import steam_news
 
 _PATH = "/api/source-candidates/steam-news/fetch"
 _FETCHED_AT = "2026-07-26T18:00:00Z"
+
+type _SteamNewsAction = steam_news.SteamNewsHttpResponse | Exception
 
 
 def _CLOCK() -> datetime:
@@ -63,7 +67,7 @@ def _response(
 
 
 class _FakeClient:
-    def __init__(self, actions: dict[int, Any]) -> None:
+    def __init__(self, actions: dict[int, _SteamNewsAction]) -> None:
         self.actions = actions
         self.calls: list[int] = []
 
@@ -84,13 +88,14 @@ def _client(fake: _FakeClient, *, raise_server_exceptions: bool = True) -> TestC
     return TestClient(app, raise_server_exceptions=raise_server_exceptions)
 
 
-def _assert_envelope(response: Any) -> dict[str, Any]:
+def _assert_envelope(response: Response) -> dict[str, Any]:
     assert response.headers["cache-control"] == "no-store"
     payload = response.json()
+    assert isinstance(payload, dict)
     assert set(payload) == {"data", "warnings", "errors"}
     assert isinstance(payload["warnings"], list)
     assert isinstance(payload["errors"], list)
-    return payload
+    return cast(dict[str, Any], payload)
 
 
 def test_success_contract_discards_unapproved_fields_and_is_not_cached() -> None:
@@ -265,7 +270,7 @@ def test_valid_empty_group_is_a_success_warning() -> None:
     ],
 )
 def test_all_failed_responses_map_status_and_never_leak_upstream_details(
-    actions: dict[int, Any],
+    actions: dict[int, _SteamNewsAction],
     expected_status: int,
     expected_categories: list[str],
 ) -> None:
@@ -365,12 +370,13 @@ def test_no_store_applies_to_framework_method_errors_on_the_source_path() -> Non
 
 def test_backend_has_exactly_thirteen_approved_method_path_operations() -> None:
     fake = _FakeClient({})
-    operations = {
-        (method, route.path)
-        for route in _client(fake).app.routes
-        if isinstance(route, APIRoute)
-        for method in route.methods
-    }
+    app = _client(fake).app
+    assert isinstance(app, FastAPI)
+    operations: set[tuple[str, str]] = set()
+    for route in app.routes:
+        if isinstance(route, APIRoute):
+            assert route.methods is not None
+            operations.update((method, route.path) for method in route.methods)
 
     assert operations == {
         ("GET", "/api/health"),

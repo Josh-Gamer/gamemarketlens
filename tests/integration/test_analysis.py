@@ -11,6 +11,7 @@ from game_market_intel.llm import (
     ProviderExecutionError,
 )
 from game_market_intel.models import (
+    AnalysisResult,
     CompetitorSummary,
     ExecutiveSnapshot,
     ExecutiveSnapshotItem,
@@ -51,7 +52,7 @@ class _OpenAIStubProvider:
         )
 
 
-def _assert_competitor_matrix_resolves(result: object) -> None:
+def _assert_competitor_matrix_resolves(result: AnalysisResult) -> None:
     project = result.project
     markdown = result.markdown
     matrix_start = markdown.index("## Competitor comparison matrix")
@@ -75,7 +76,7 @@ def _assert_competitor_matrix_resolves(result: object) -> None:
         assert f"#### [{competitor.evidence_id}]" in markdown
 
 
-def _assert_evidence_audit_resolves(result: object) -> None:
+def _assert_evidence_audit_resolves(result: AnalysisResult) -> None:
     project = result.project
     markdown = result.markdown
     audit_start = markdown.index("## Evidence audit / citation coverage map")
@@ -101,7 +102,7 @@ def _assert_evidence_audit_resolves(result: object) -> None:
 
 
 def _assert_exported_evidence_audit_resolves(
-    result: Any, exported: dict[str, Any]
+    result: AnalysisResult, exported: dict[str, Any]
 ) -> None:
     available_ids = {item.evidence_id for item in result.project.competitors} | {
         item.evidence_id for item in result.project.player_feedback
@@ -140,7 +141,9 @@ def _assert_exported_evidence_audit_resolves(
         )
 
 
-def _assert_source_register_resolves(result: Any, exported: dict[str, Any]) -> None:
+def _assert_source_register_resolves(
+    result: AnalysisResult, exported: dict[str, Any]
+) -> None:
     available_ids = {item.evidence_id for item in result.project.competitors} | {
         item.evidence_id for item in result.project.player_feedback
     }
@@ -172,7 +175,9 @@ def _assert_source_register_resolves(result: Any, exported: dict[str, Any]) -> N
             assert f"[{evidence_id}]" in source_section
 
 
-def _assert_exported_analysis_trace(result: Any, exported: dict[str, Any]) -> None:
+def _assert_exported_analysis_trace(
+    result: AnalysisResult, exported: dict[str, Any]
+) -> None:
     trace = exported["analysis_trace"]
     assert trace == {
         "generated_at": exported["generated_at"],
@@ -190,7 +195,7 @@ def _assert_exported_analysis_trace(result: Any, exported: dict[str, Any]) -> No
     }
 
 
-def _assert_recommendation_candidates_resolve(result: object) -> None:
+def _assert_recommendation_candidates_resolve(result: AnalysisResult) -> None:
     project = result.project
     markdown = result.markdown
     candidate_start = markdown.index(
@@ -218,7 +223,7 @@ def _assert_recommendation_candidates_resolve(result: object) -> None:
             assert f"[{evidence_id}]" in candidate_section
 
 
-def _assert_executive_snapshot_resolves(result: object) -> None:
+def _assert_executive_snapshot_resolves(result: AnalysisResult) -> None:
     project = result.project
     markdown = result.markdown
     scope_start = markdown.index("## Scope and limitations")

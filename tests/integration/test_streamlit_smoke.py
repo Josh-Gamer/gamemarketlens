@@ -2,6 +2,7 @@ from pathlib import Path
 
 from pytest import MonkeyPatch
 from streamlit.testing.v1 import AppTest
+from streamlit.testing.v1.element_tree import DownloadButton
 
 from game_market_intel.ingestion import preview_custom_inputs
 from game_market_intel.models import (
@@ -36,7 +37,11 @@ def _launch_mock_app(monkeypatch: MonkeyPatch) -> AppTest:
 
 
 def _download_button_labels(app: AppTest) -> list[str]:
-    return [button.label for button in app.get("download_button")]
+    labels: list[str] = []
+    for button in app.get("download_button"):
+        assert isinstance(button, DownloadButton)
+        labels.append(button.label)
+    return labels
 
 
 def _text_input_labels(app: AppTest) -> list[str]:

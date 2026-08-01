@@ -1,15 +1,16 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import AsyncIterator
 from typing import Any
 
 import httpx
 import pytest
 
-from game_market_intel.identity import wikidata_transport
 from game_market_intel.identity.wikidata import (
     WikidataIdentityService,
     WikidataIdentityServiceError,
+    WikidataIdentityServiceResult,
 )
 from game_market_intel.identity.wikidata_models import (
     MAX_PROJECTED_RESPONSE_BYTES,
@@ -54,7 +55,9 @@ class _SingleResponseClient:
         return self.response
 
 
-def _resolve(response: WikidataHttpResponse):
+def _resolve(
+    response: WikidataHttpResponse,
+) -> tuple[WikidataIdentityServiceResult, _SingleResponseClient]:
     client = _SingleResponseClient(response)
     request = WikidataIdentityResolveRequest(game_name="Synthetic Quest")
     return asyncio.run(WikidataIdentityService(client).resolve(request)), client
@@ -172,7 +175,7 @@ def test_transport_uses_only_the_frozen_get_headers_and_client_isolation(
             "Content-Length": "13",
         }
 
-        async def aiter_bytes(self):
+        async def aiter_bytes(self) -> AsyncIterator[bytes]:
             yield b'{"search":[]}'
 
     class FakeStreamContext:
@@ -196,7 +199,7 @@ def test_transport_uses_only_the_frozen_get_headers_and_client_isolation(
             captured["stream"] = (method, url, kwargs)
             return FakeStreamContext()
 
-    monkeypatch.setattr(wikidata_transport.httpx, "AsyncClient", FakeAsyncClient)
+    monkeypatch.setattr(httpx, "AsyncClient", FakeAsyncClient)
 
     response = asyncio.run(
         HttpxWikidataIdentityClient().search_entities(
@@ -236,7 +239,7 @@ def test_transport_streaming_cap_stops_without_retry(
         status_code = 200
         headers = {"Content-Type": "application/json"}
 
-        async def aiter_bytes(self):
+        async def aiter_bytes(self) -> AsyncIterator[bytes]:
             yield b"x" * SEARCH_RESPONSE_BYTES
             yield b"x"
 
@@ -261,7 +264,7 @@ def test_transport_streaming_cap_stops_without_retry(
             captured["streams"] += 1
             return FakeStreamContext()
 
-    monkeypatch.setattr(wikidata_transport.httpx, "AsyncClient", FakeAsyncClient)
+    monkeypatch.setattr(httpx, "AsyncClient", FakeAsyncClient)
 
     with pytest.raises(WikidataTransportResponseInvalidError):
         asyncio.run(

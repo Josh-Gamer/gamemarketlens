@@ -8,10 +8,13 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Condition, Event
-from typing import Any
+from typing import Any, cast
 
 import pytest
+from fastapi import FastAPI
+from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
+from httpx import Response
 from pytest import MonkeyPatch
 
 from game_market_intel.api.app import create_app
@@ -135,10 +138,11 @@ def _seed_project(
     return service
 
 
-def _payload(response: Any) -> dict[str, Any]:
+def _payload(response: Response) -> dict[str, Any]:
     payload = response.json()
+    assert isinstance(payload, dict)
     assert set(payload) == {"data", "warnings", "errors"}
-    return payload
+    return cast(dict[str, Any], payload)
 
 
 def _create_request(
@@ -1142,12 +1146,13 @@ def test_create_write_failures_leave_no_project_run_or_transaction_orphan(
 def test_route_set_is_exactly_thirteen_approved_method_path_operations(
     tmp_path: Path,
 ) -> None:
-    operations = {
-        (method, route.path)
-        for route in _client(tmp_path / "records").app.routes
-        if route.path.startswith("/api/")
-        for method in (route.methods or ())
-    }
+    app = _client(tmp_path / "records").app
+    assert isinstance(app, FastAPI)
+    operations: set[tuple[str, str]] = set()
+    for route in app.routes:
+        if isinstance(route, APIRoute) and route.path.startswith("/api/"):
+            assert route.methods is not None
+            operations.update((method, route.path) for method in route.methods)
 
     assert operations == {
         ("GET", "/api/health"),

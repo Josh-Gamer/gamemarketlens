@@ -51,7 +51,7 @@ class FakeWikidataClient:
 def _client(fake: FakeWikidataClient) -> TestClient:
     return TestClient(
         create_app(
-            settings=AppSettings(GMI_PROVIDER="mock"),
+            settings=AppSettings(provider="mock"),
             wikidata_identity_client=fake,
         )
     )

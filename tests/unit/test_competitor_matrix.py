@@ -1,6 +1,8 @@
 from datetime import UTC, datetime
 from pathlib import Path
 
+from pydantic import AnyHttpUrl
+
 from game_market_intel.analysis import (
     build_competitor_comparison_matrix,
     build_source_register,
@@ -63,7 +65,7 @@ def test_markdown_matrix_escapes_table_pipes_and_newlines() -> None:
                 positioning="Positioned | around\nfast runs",
                 differentiators=("Build | variety", "story\nhooks"),
                 source_label="Unit competitor",
-                source_url="https://example.com/rival-alpha",
+                source_url=AnyHttpUrl("https://example.com/rival-alpha"),
                 evidence_id="cmp-111111111111",
             ),
         ),

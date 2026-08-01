@@ -6,6 +6,11 @@ from game_market_intel.analysis import (
     analyze_recommendation_candidates,
 )
 from game_market_intel.ingestion import load_sample_inputs, normalize_inputs
+from game_market_intel.models import (
+    NormalizedProject,
+    OpportunityRiskItem,
+    RecommendationCandidate,
+)
 
 SAMPLE_DIR = Path(__file__).resolve().parents[2] / "data" / "sample"
 VALID_TYPES = {
@@ -37,7 +42,11 @@ FORBIDDEN_CANDIDATE_WORDING = (
 )
 
 
-def _sample_candidates():
+def _sample_candidates() -> tuple[
+    NormalizedProject,
+    tuple[OpportunityRiskItem, ...],
+    tuple[RecommendationCandidate, ...],
+]:
     project = normalize_inputs(*load_sample_inputs(SAMPLE_DIR))
     themes = analyze_player_feedback(project.player_feedback)
     opportunities_and_risks = analyze_opportunities_and_risks(project, themes)

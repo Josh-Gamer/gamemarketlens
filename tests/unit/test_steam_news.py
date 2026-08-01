@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlsplit
@@ -14,6 +14,12 @@ from pytest import MonkeyPatch
 from game_market_intel.sources import steam_news
 
 _FETCHED_AT = "2026-07-26T18:00:00Z"
+
+type _SteamNewsAction = (
+    steam_news.SteamNewsHttpResponse
+    | Exception
+    | Callable[[], Awaitable[steam_news.SteamNewsHttpResponse]]
+)
 
 
 def _CLOCK() -> datetime:
@@ -164,7 +170,7 @@ def test_http_client_uses_the_one_allowlisted_transport_contract(
     def factory(**kwargs: Any) -> _FakeAsyncClient:
         return _FakeAsyncClient(stream, record, **kwargs)
 
-    monkeypatch.setattr(steam_news.httpx, "AsyncClient", factory)
+    monkeypatch.setattr(httpx, "AsyncClient", factory)
     response = asyncio.run(steam_news.HttpxSteamNewsClient().fetch_news(440))
 
     parsed = urlsplit(steam_news.STEAM_NEWS_URL)
@@ -221,7 +227,7 @@ def test_http_client_rejects_declared_or_streamed_oversize_without_retry(
         def factory(**kwargs: Any) -> _FakeAsyncClient:
             return _FakeAsyncClient(stream, record, **kwargs)
 
-        monkeypatch.setattr(steam_news.httpx, "AsyncClient", factory)
+        monkeypatch.setattr(httpx, "AsyncClient", factory)
         with pytest.raises(steam_news.SteamNewsResponseInvalidError):
             asyncio.run(steam_news.HttpxSteamNewsClient().fetch_news(440))
         assert len(record["stream_calls"]) == 1
@@ -249,7 +255,7 @@ def test_http_client_maps_transport_failures_without_leaking_details(
         def factory(**kwargs: Any) -> _FakeAsyncClient:
             return _FakeAsyncClient(stream, record, **kwargs)
 
-        monkeypatch.setattr(steam_news.httpx, "AsyncClient", factory)
+        monkeypatch.setattr(httpx, "AsyncClient", factory)
         with pytest.raises(expected) as captured:
             asyncio.run(steam_news.HttpxSteamNewsClient().fetch_news(440))
         assert str(captured.value) == ""
@@ -527,7 +533,7 @@ def test_source_url_policy_accepts_http_https_and_allowed_ports() -> None:
 
 
 class _StaticClient:
-    def __init__(self, actions: dict[int, Any]) -> None:
+    def __init__(self, actions: dict[int, _SteamNewsAction]) -> None:
         self.actions = actions
         self.calls: list[int] = []
 
@@ -537,7 +543,7 @@ class _StaticClient:
         if isinstance(action, Exception):
             raise action
         if callable(action):
-            action = await action()
+            return await action()
         return action
 
 
@@ -710,7 +716,7 @@ def test_valid_empty_group_is_success_with_source_empty_warning() -> None:
     ],
 )
 def test_all_failed_status_and_safe_error_mapping(
-    actions: dict[int, Any],
+    actions: dict[int, _SteamNewsAction],
     expected_status: int,
     expected_categories: list[str],
 ) -> None:

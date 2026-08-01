@@ -597,6 +597,12 @@ Current phase and approval details belong in `PROJECT_HANDOFF.md`, not here.
   tests, dependencies, config, data, assets, command contract, report/export
   behavior, or runtime behavior changed. Report omitted gates as omitted, not
   passed.
+- Repository-wide strict mypy always includes both production code and tests.
+  Every runtime or test slice must run the full `src tests` scope unless the
+  approved prompt is explicitly docs-only.
+- A no-new-errors or baseline-delta result cannot replace a full zero-error pass.
+  Baseline type debt is not an exemption, and focused mypy cannot substitute for
+  the repository-wide gate.
 
 Canonical commands, subject to the Windows policy and interpreter preflight
 below. Run them from the current worktree repository root:
@@ -611,7 +617,7 @@ if (-not (Test-Path -LiteralPath $Python -PathType Leaf)) {
 
 & $Python -m ruff format --check .
 & $Python -m ruff check .
-& $Python -m mypy src
+& $Python -m mypy src tests --cache-dir C:\tmp\gmi-mypy-<slice-id>
 & $Python -m pytest
 git diff --check
 ```
@@ -953,7 +959,7 @@ Focused pytest must use a separate unique basetemp:
 Mypy:
 
 ```powershell
-& $Python -m mypy src --cache-dir C:\tmp\gmi-mypy-<slice-id>
+& $Python -m mypy src tests --cache-dir C:\tmp\gmi-mypy-<slice-id>
 ```
 
 Do not reuse another slice's pytest basetemp or mypy cache directory.

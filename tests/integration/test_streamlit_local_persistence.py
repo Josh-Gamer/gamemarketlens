@@ -4,13 +4,16 @@ from pathlib import Path
 import pytest
 from pytest import MonkeyPatch
 from streamlit.testing.v1 import AppTest
+from streamlit.testing.v1.element_tree import Button
 
 from game_market_intel.ingestion import preview_custom_inputs
+from game_market_intel.models import AnalysisResult
 from game_market_intel.services.analysis import run_custom_analysis
 from game_market_intel.services.input_review import (
     custom_input_review_metadata_from_preview,
 )
 from game_market_intel.services.projects import ProjectPersistenceService
+from game_market_intel.storage import CustomInputReviewMetadata
 from game_market_intel.ui import streamlit_app as ui
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,7 +21,7 @@ SAMPLE_DIR = ROOT / "data" / "sample"
 APP_PATH = ROOT / "src" / "game_market_intel" / "ui" / "streamlit_app.py"
 
 
-def _custom_result(monkeypatch: MonkeyPatch):
+def _custom_result(monkeypatch: MonkeyPatch) -> AnalysisResult:
     monkeypatch.setenv("GMI_PROVIDER", "mock")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
@@ -58,7 +61,7 @@ def _text_input_value(app: AppTest, label: str) -> str:
     raise AssertionError(f"Text input not found: {label}")
 
 
-def _button(app: AppTest, label: str):
+def _button(app: AppTest, label: str) -> Button:
     for button in app.button:
         if button.label == label:
             return button
@@ -76,7 +79,7 @@ def _table_text(app: AppTest) -> str:
     return "\n".join(rendered)
 
 
-def _input_review_metadata():
+def _input_review_metadata() -> CustomInputReviewMetadata:
     preview = preview_custom_inputs(
         project_title="Custom Hades",
         competitor_csv=(SAMPLE_DIR / "competitors.csv").read_bytes(),

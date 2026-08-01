@@ -1,3 +1,5 @@
+from pydantic import AnyHttpUrl
+
 from game_market_intel.analysis import build_source_register
 from game_market_intel.ingestion import normalize_inputs
 from game_market_intel.models import CompetitorInput, GameInput, PlayerFeedbackInput
@@ -26,7 +28,7 @@ def _project_inputs() -> tuple[
                 positioning="Source-backed positioning.",
                 differentiators=("Weapon variety",),
                 source_label="Shared source",
-                source_url="https://example.com/shared",
+                source_url=AnyHttpUrl("https://example.com/shared"),
             ),
             CompetitorInput(
                 name="Second Rival",
@@ -35,7 +37,7 @@ def _project_inputs() -> tuple[
                 positioning="Second source-backed positioning.",
                 differentiators=("Run variety",),
                 source_label="Second competitor source",
-                source_url="https://example.com/second-rival",
+                source_url=AnyHttpUrl("https://example.com/second-rival"),
                 source_type="store page",
             ),
         ),
@@ -46,12 +48,12 @@ def _project_inputs() -> tuple[
             ),
             PlayerFeedbackInput(
                 source_label="Shared source",
-                source_url="https://example.com/shared",
+                source_url=AnyHttpUrl("https://example.com/shared"),
                 text="Dialogue makes repeated runs feel like story progress.",
             ),
             PlayerFeedbackInput(
                 source_label="CSV feedback source",
-                source_url="https://example.com/reviews/1",
+                source_url=AnyHttpUrl("https://example.com/reviews/1"),
                 source_type="store review",
                 text="Some upgrade choices were hard to understand.",
             ),

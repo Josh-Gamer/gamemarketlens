@@ -25,6 +25,7 @@ from game_market_intel.storage import (
     SafeAnalysisTrace,
     SnapshotFeedbackEvidence,
     SnapshotFinding,
+    SourceLabelCoverage,
     StorageNotFoundError,
     StorageValidationError,
     StorageVersionError,
@@ -58,9 +59,13 @@ def _review() -> CustomInputReviewMetadata:
         competitor_record_count=1,
         feedback_record_count=1,
         competitor_source_type_status="not_supplied",
-        competitor_source_label_coverage={"present_count": 1, "total_count": 1},
+        competitor_source_label_coverage=SourceLabelCoverage(
+            present_count=1, total_count=1
+        ),
         feedback_source_metadata_status="not_applicable_for_txt",
-        feedback_source_label_coverage={"present_count": 1, "total_count": 1},
+        feedback_source_label_coverage=SourceLabelCoverage(
+            present_count=1, total_count=1
+        ),
     )
 
 
