@@ -30,42 +30,48 @@ import type {
   SavedProjectContextHandoff
 } from "./types";
 
-type ViewStatus = "idle" | "loading_catalogue" | "ready" | "running" | "completed" | "failed";
+type BackendHealthStatus = "checking" | "available" | "unavailable";
+type ExamplesCatalogueStatus = "idle" | "loading" | "ready" | "failed";
+type ExampleRunStatus = "idle" | "running" | "completed" | "failed";
 type AppMode = "examples" | "custom" | "manual" | "projects";
 type HandoffConfirmation =
   | { kind: "saved_context"; handoff: SavedProjectContextHandoff }
   | { kind: "manual_intake"; handoff: ManualIntakeFileHandoff };
-function statusLabel(status: ViewStatus): string {
-  if (status === "loading_catalogue") return "Loading catalogue";
-  if (status === "ready") return "Ready";
+
+function exampleRunStatusLabel(status: ExampleRunStatus): string {
   if (status === "running") return "Running";
   if (status === "completed") return "Completed";
   if (status === "failed") return "Failed";
-  return "Idle";
+  return "Ready to run";
 }
-function HealthPanel({ healthEnvelope }: { healthEnvelope: ApiEnvelope<HealthData> | null }) {
+
+function BackendHealthSummary({
+  healthEnvelope,
+  status
+}: {
+  healthEnvelope: ApiEnvelope<HealthData> | null;
+  status: BackendHealthStatus;
+}) {
   const health = healthEnvelope?.data;
-  return <Card
-    aria-labelledby="health-heading"
-    className={[cardStyles.panel, shellStyles.health].join(" ")}
-    component="section"
-  >
-    <div className={shellStyles.sectionHeading}>
-      <Typography component="h2" id="health-heading" variant="h2">Backend</Typography>
-      <StatusChip
-        label={health?.status ? `Backend ${health.status}` : "Backend unavailable"}
-        tone={health?.status === "ok" ? "success" : "neutral"}
-      />
-    </div>
-    {health ? <dl className={shellStyles.metaList}>
-      <div className={shellStyles.metaItem}><dt>Runtime</dt><dd>{health.runtime}</dd></div>
-      <div className={shellStyles.metaItem}><dt>Capabilities</dt><dd>{health.capabilities.join(", ")}</dd></div>
-    </dl> : null}
+  const label = status === "checking"
+    ? "Checking backend"
+    : status === "available"
+      ? "Backend available"
+      : "Backend unavailable";
+  return <div className={shellStyles.healthSummary}>
+    <StatusChip label={label} tone={status === "available" ? "success" : status === "unavailable" ? "error" : "neutral"} />
+    {health ? <details className={shellStyles.healthDetails}>
+      <summary>Backend details</summary>
+      <dl className={shellStyles.metaList}>
+        <div className={shellStyles.metaItem}><dt>Runtime</dt><dd>{health.runtime}</dd></div>
+        <div className={shellStyles.metaItem}><dt>Capabilities</dt><dd>{health.capabilities.join(", ")}</dd></div>
+      </dl>
+    </details> : null}
     <EnvelopeMessages errors={healthEnvelope?.errors ?? []} label="Backend health messages" warnings={healthEnvelope?.warnings ?? []} />
-  </Card>;
+  </div>;
 }
 function ExampleList({ examples, selectedExampleId, status, onRun }: {
-  examples: ExampleSummary[]; selectedExampleId: string | null; status: ViewStatus; onRun: (example: ExampleSummary) => void;
+  examples: ExampleSummary[]; selectedExampleId: string | null; status: ExampleRunStatus; onRun: (example: ExampleSummary) => void;
 }) {
   return <Card aria-labelledby="examples-heading" className={cardStyles.panel} component="section">
     <div className={shellStyles.sectionHeading}>
@@ -99,12 +105,16 @@ function ExampleList({ examples, selectedExampleId, status, onRun }: {
     </Card>)}</div>
   </Card>;
 }
-function ExampleResult({ status, envelope, tab, setTab }: {
-  status: ViewStatus; envelope: ApiEnvelope<ExampleRunData> | null; tab: ResultTab; setTab: (tab: ResultTab) => void;
+function ExampleResult({ catalogueStatus, runStatus, envelope, tab, setTab }: {
+  catalogueStatus: ExamplesCatalogueStatus;
+  runStatus: ExampleRunStatus;
+  envelope: ApiEnvelope<ExampleRunData> | null;
+  tab: ResultTab;
+  setTab: (tab: ResultTab) => void;
 }) {
-  if (status === "loading_catalogue" || status === "running") {
+  if (catalogueStatus === "loading" || runStatus === "running") {
     return <Card className={[cardStyles.panel, shellStyles.resultLoading].join(" ")} component="section">
-      <Typography>{status === "running" ? "Running example" : "Loading catalogue"}</Typography>
+      <Typography>{runStatus === "running" ? "Running example" : "Loading catalogue"}</Typography>
     </Card>;
   }
   if (envelope?.data) {
@@ -116,15 +126,20 @@ function ExampleResult({ status, envelope, tab, setTab }: {
   }
   return <Card className={cardStyles.panel} component="section">
     <div className={shellStyles.emptyState}>
-      <StatusChip label={statusLabel(status)} tone={status === "failed" ? "error" : "neutral"} />
+      <StatusChip
+        label={catalogueStatus === "failed" ? "Catalogue unavailable" : exampleRunStatusLabel(runStatus)}
+        tone={catalogueStatus === "failed" || runStatus === "failed" ? "error" : "neutral"}
+      />
     </div>
     <EnvelopeMessages errors={envelope?.errors ?? []} label="Example run messages" warnings={envelope?.warnings ?? []} />
   </Card>;
 }
 
 export default function App() {
-  const [mode, setMode] = useState<AppMode>("examples");
-  const [status, setStatus] = useState<ViewStatus>("idle");
+  const [mode, setMode] = useState<AppMode>("manual");
+  const [backendHealthStatus, setBackendHealthStatus] = useState<BackendHealthStatus>("checking");
+  const [examplesCatalogueStatus, setExamplesCatalogueStatus] = useState<ExamplesCatalogueStatus>("idle");
+  const [exampleRunStatus, setExampleRunStatus] = useState<ExampleRunStatus>("idle");
   const [healthEnvelope, setHealthEnvelope] = useState<ApiEnvelope<HealthData> | null>(null);
   const [examplesEnvelope, setExamplesEnvelope] = useState<ApiEnvelope<ExamplesData> | null>(null);
   const [runEnvelope, setRunEnvelope] = useState<ApiEnvelope<ExampleRunData> | null>(null);
@@ -138,16 +153,31 @@ export default function App() {
   const nextHandoffId = useRef(0);
   const handoffRequestFocus = useRef<HTMLElement | null>(null);
   const confirmReplacementButton = useRef<HTMLButtonElement>(null);
+  const examplesLoadStarted = useRef(false);
+
   useEffect(() => {
     let current = true;
-    async function load() {
-      setStatus("loading_catalogue");
-      const [health, catalogue] = await Promise.all([getHealth(), listExamples()]);
+    async function loadHealth() {
+      const health = await getHealth();
       if (!current) return;
-      setHealthEnvelope(health); setExamplesEnvelope(catalogue); setStatus(catalogue.data ? "ready" : "failed");
+      setHealthEnvelope(health);
+      setBackendHealthStatus(health.data?.status === "ok" ? "available" : "unavailable");
     }
-    void load(); return () => { current = false; };
+    void loadHealth();
+    return () => { current = false; };
   }, []);
+
+  useEffect(() => {
+    if (mode !== "examples" || examplesLoadStarted.current) return;
+    examplesLoadStarted.current = true;
+    setExamplesCatalogueStatus("loading");
+    async function loadCatalogue() {
+      const catalogue = await listExamples();
+      setExamplesEnvelope(catalogue);
+      setExamplesCatalogueStatus(catalogue.data ? "ready" : "failed");
+    }
+    void loadCatalogue();
+  }, [mode]);
 
   const handleCustomStateDescriptor = useCallback((descriptor: CustomWorkspaceStateDescriptor) => {
     setCustomState((current) => current.hasContent === descriptor.hasContent && current.busy === descriptor.busy &&
@@ -204,14 +234,14 @@ export default function App() {
   }
 
   async function handleRun(example: ExampleSummary) {
-    setSelectedExampleId(example.id); setRunEnvelope(null); setExampleTab("review"); setStatus("running");
+    setSelectedExampleId(example.id); setRunEnvelope(null); setExampleTab("review"); setExampleRunStatus("running");
     const envelope = await runExample(example.id);
-    setRunEnvelope(envelope); setStatus(envelope.data ? "completed" : "failed");
+    setRunEnvelope(envelope); setExampleRunStatus(envelope.data ? "completed" : "failed");
   }
   function modeKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") return;
     event.preventDefault();
-    const modes: AppMode[] = ["examples", "custom", "manual", "projects"];
+    const modes: AppMode[] = ["manual", "custom", "projects", "examples"];
     const currentIndex = modes.indexOf(mode);
     let next: AppMode;
     if (event.key === "Home") next = modes[0];
@@ -226,14 +256,15 @@ export default function App() {
   return <Container className={shellStyles.appShell} component="main" maxWidth={false}>
     <header className={shellStyles.header}>
       <div className={shellStyles.headerLead}>
-        <Typography className={shellStyles.eyebrow} component="p">Local analysis workspace</Typography>
         <Typography className={shellStyles.title} component="h1" variant="h1">Game Market Intelligence</Typography>
+        <Typography className={shellStyles.slogan} component="p">Start with a game. Build an evidence-backed brief.</Typography>
+        <Typography className={shellStyles.trustLine} component="p">Confirm the title first. Nothing becomes evidence without review.</Typography>
       </div>
-      <StatusChip label={statusLabel(status)} tone={status === "failed" ? "error" : "success"} />
+      <BackendHealthSummary healthEnvelope={healthEnvelope} status={backendHealthStatus} />
     </header>
     <Box aria-label="Workspace navigation" className={navigationStyles.navigation} component="nav">
       <div aria-label="Analysis modes" className={navigationStyles.tabList} role="tablist">
-        {(["examples", "custom", "manual", "projects"] as AppMode[]).map((item) => <Button
+        {(["manual", "custom", "projects", "examples"] as AppMode[]).map((item) => <Button
           aria-controls={`mode-panel-${item}`}
           aria-selected={mode === item}
           className={[
@@ -248,7 +279,7 @@ export default function App() {
           tabIndex={mode === item ? 0 : -1}
           type="button"
         >
-          {item === "examples" ? "Examples" : item === "custom" ? "Custom Analysis" : item === "manual" ? "Manual Intake" : "Project Records"}
+          {item === "manual" ? "Research Workspace" : item === "custom" ? "Custom Analysis" : item === "projects" ? "Project Records" : "Examples"}
         </Button>)}
       </div>
     </Box>
@@ -305,29 +336,30 @@ export default function App() {
         </Button>
       </DialogActions>
     </Dialog> : null}
-    <HealthPanel healthEnvelope={healthEnvelope} />
-    <section aria-labelledby="mode-examples" hidden={mode !== "examples"} id="mode-panel-examples" role="tabpanel">
-      <div className={shellStyles.layout}><aside className={shellStyles.sidebar}>
-        <ExampleList examples={examples} onRun={(example) => void handleRun(example)} selectedExampleId={selectedExampleId} status={status} />
-        <EnvelopeMessages errors={examplesEnvelope?.errors ?? []} label="Examples catalogue messages" warnings={examplesEnvelope?.warnings ?? []} />
-      </aside><ExampleResult envelope={runEnvelope} setTab={setExampleTab} status={status} tab={exampleTab} /></div>
+    <section aria-labelledby="mode-manual" hidden={mode !== "manual"} id="mode-panel-manual" role="tabpanel">
+      <ManualIntakeWorkspace active={mode === "manual"}
+        handoffAppliedRevision={manualIntakeHandoffAppliedRevision}
+        handoffDisabled={customState.saveBlocking}
+        handoffDisabledReason="A metadata save is in progress; Manual Intake handoff is temporarily unavailable."
+        onExploreExamples={() => setMode("examples")}
+        onRequestHandoff={requestManualIntakeHandoff} />
     </section>
     <section aria-labelledby="mode-custom" hidden={mode !== "custom"} id="mode-panel-custom" role="tabpanel">
       <CustomAnalysisWorkspace manualIntakeHandoff={pendingManualIntakeHandoff} onHandoffApplied={acknowledgeHandoff}
         onManualIntakeHandoffApplied={acknowledgeManualIntakeHandoff} onStateDescriptorChange={handleCustomStateDescriptor}
         savedContextHandoff={pendingHandoff} />
     </section>
-    <section aria-labelledby="mode-manual" hidden={mode !== "manual"} id="mode-panel-manual" role="tabpanel">
-      <ManualIntakeWorkspace active={mode === "manual"}
-        handoffAppliedRevision={manualIntakeHandoffAppliedRevision}
-        handoffDisabled={customState.saveBlocking}
-        handoffDisabledReason="A metadata save is in progress; Manual Intake handoff is temporarily unavailable."
-        onRequestHandoff={requestManualIntakeHandoff} />
-    </section>
     <section aria-labelledby="mode-projects" hidden={mode !== "projects"} id="mode-panel-projects" role="tabpanel">
       {mode === "projects" ? <ProjectRecordsWorkspace handoffDisabled={customState.saveBlocking}
         handoffDisabledReason="Finish the in-progress metadata save before replacing Custom Analysis context."
         onRequestContextHandoff={requestContextHandoff} /> : null}
+    </section>
+    <section aria-labelledby="mode-examples" hidden={mode !== "examples"} id="mode-panel-examples" role="tabpanel">
+      <div className={shellStyles.layout}><aside className={shellStyles.sidebar}>
+        <ExampleList examples={examples} onRun={(example) => void handleRun(example)} selectedExampleId={selectedExampleId} status={exampleRunStatus} />
+        <EnvelopeMessages errors={examplesEnvelope?.errors ?? []} label="Examples catalogue messages" warnings={examplesEnvelope?.warnings ?? []} />
+      </aside><ExampleResult catalogueStatus={examplesCatalogueStatus} envelope={runEnvelope} runStatus={exampleRunStatus}
+        setTab={setExampleTab} tab={exampleTab} /></div>
     </section>
   </Container>;
 }

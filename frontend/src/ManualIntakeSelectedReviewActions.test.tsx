@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render as testingLibraryRender, screen, waitFor, within } from "@testing-library/react";
 import type { ComponentPropsWithoutRef, ElementType } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -134,9 +134,18 @@ import type {
 } from "./manualIntake";
 import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
 
-vi.mock("./ProgressiveGameIdentityPanel", () => ({
-  ProgressiveGameIdentityPanel: () => null
-}));
+vi.mock("./ProgressiveGameIdentityPanel", () => {
+  return { ProgressiveGameIdentityPanel: () => null };
+});
+
+function render(...args: Parameters<typeof testingLibraryRender>): ReturnType<typeof testingLibraryRender> {
+  const result = testingLibraryRender(...args);
+  const manualTrigger = screen.queryByRole("button", { name: "Open manual research tools" });
+  if (manualTrigger !== null) fireEvent.click(manualTrigger);
+  const draftTrigger = screen.queryByRole("button", { name: "Save or recover workspace" });
+  if (draftTrigger !== null) fireEvent.click(draftTrigger);
+  return result;
+}
 
 vi.mock("./ManualIntakeCandidateCards", () => {
   function MockCandidateCard<T extends {
@@ -326,17 +335,18 @@ function selectedReviewRegion(): HTMLElement {
 }
 
 describe("Manual Intake selected review actions", () => {
-  it("starts empty with no implicit Approved target and perceptible disabled reasons", () => {
+  it("keeps review actions absent until mapping candidates exist", () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
 
-    const region = selectedReviewRegion();
-    expect(within(region).getByText("0 selected competitors")).toBeInTheDocument();
-    expect(within(region).getByText("0 selected feedback")).toBeInTheDocument();
-    expect(screen.getByLabelText("Target review state")).toHaveValue("");
-    expect(textButton("Apply selected review state")).toBeDisabled();
-    expect(screen.getByText(
-      "Select at least one candidate visible under the current filter."
-    )).toBeInTheDocument();
+    const reviewTrigger = screen.getByRole("button", { name: "Open review mappings" });
+    expect(reviewTrigger).toBeDisabled();
+    expect(reviewTrigger).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("region", { name: "Selected review actions" }))
+      .not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Target review state" }))
+      .not.toBeInTheDocument();
+    expect(screen.getByText("No mapping candidates yet. Add research inputs when you are ready."))
+      .toBeInTheDocument();
   });
 
   it("counts competitor-only, feedback-only, and mixed explicit selection", () => {
@@ -415,11 +425,13 @@ describe("Manual Intake selected review actions", () => {
 
     chooseSelectedReviewTarget("excluded");
     fireEvent.click(screen.getByRole("button", { name: "Reset Manual Intake" }));
-    expect(screen.getByText("0 selected competitors")).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Target review state" })).toHaveValue("");
-    expect(screen.getByLabelText("Selected review action status")).toHaveTextContent(
-      "Manual Intake selection and selected review action state were reset."
-    );
+    expect(screen.queryByRole("region", { name: "Selected review actions" }))
+      .not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Target review state" }))
+      .not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open review mappings" })).toBeDisabled();
+    expect(screen.getByRole("status", { name: "Manual Intake workflow status" }))
+      .toHaveTextContent("Manual Intake workspace reset.");
   });
 
   it("cancels with Escape and Cancel without mutation and returns focus to Apply", async () => {

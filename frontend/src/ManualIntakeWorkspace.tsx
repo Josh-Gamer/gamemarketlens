@@ -185,6 +185,7 @@ interface ManualIntakeWorkspaceProps {
   handoffAppliedRevision?: number;
   handoffDisabled?: boolean;
   handoffDisabledReason?: string;
+  onExploreExamples?: () => void;
   onRequestHandoff: (handoff: ManualIntakeHandoffRequest) => void;
 }
 
@@ -237,6 +238,7 @@ export function ManualIntakeWorkspace({
   handoffAppliedRevision = 0,
   handoffDisabled = false,
   handoffDisabledReason,
+  onExploreExamples,
   onRequestHandoff
 }: ManualIntakeWorkspaceProps) {
   const [candidateCollections, setCandidateCollections] =
@@ -265,6 +267,9 @@ export function ManualIntakeWorkspace({
     draftConflict
   );
   const workspaceHasCandidates = competitors.length > 0 || feedback.length > 0;
+  const [manualToolsOpen, setManualToolsOpen] = useState(false);
+  const [reviewMappingsOpen, setReviewMappingsOpen] = useState(false);
+  const [draftRecoveryOpen, setDraftRecoveryOpen] = useState(false);
   const [identityResetRevision, setIdentityResetRevision] = useState(0);
   const [confirmedGameIdentity, setConfirmedGameIdentity] = useState<
     ConfirmedGameIdentity | null
@@ -835,6 +840,7 @@ export function ManualIntakeWorkspace({
     );
     nextCompetitorId.current = allocation.last;
     setCandidatesCollapsed([competitor.id], false);
+    setReviewMappingsOpen(true);
     setCompetitors((current) => [...current, competitor]);
     setSteamNewsCreatedCompetitorIds((current) => ({
       ...current,
@@ -976,6 +982,7 @@ export function ManualIntakeWorkspace({
     }));
     nextCompetitorId.current = allocation.last;
     setCandidatesCollapsed(candidates.map((candidate) => candidate.id), false);
+    setReviewMappingsOpen(true);
     setCompetitors((current) => [...current, ...candidates]);
     const currentView = fileImportViewRef.current;
     const visibility = createdCandidateVisibility(
@@ -1032,6 +1039,7 @@ export function ManualIntakeWorkspace({
     }));
     nextFeedbackId.current = allocation.last;
     setCandidatesCollapsed(candidates.map((candidate) => candidate.id), false);
+    setReviewMappingsOpen(true);
     setFeedback((current) => [...current, ...candidates]);
     const currentView = fileImportViewRef.current;
     const visibility = createdCandidateVisibility(
@@ -1168,8 +1176,10 @@ export function ManualIntakeWorkspace({
     const previousSelectedReviewBlockers = selectedReviewBlockers;
     const previousSelectedReviewStatus = selectedReviewStatus;
     const previousCollapsedCandidateIds = collapsedCandidateIds;
+    const previousReviewMappingsOpen = reviewMappingsOpen;
 
     flushSync(() => {
+      setReviewMappingsOpen(true);
       if (filterChanged) setActiveFilter("approved_with_blockers");
       if (findCleared) setFindQuery("");
       if (viewChanged) {
@@ -1201,6 +1211,7 @@ export function ManualIntakeWorkspace({
           if (hadSelection) setSelectedReviewStatus(previousSelectedReviewStatus);
         }
         if (targetWasCollapsed) setCollapsedCandidateIds(previousCollapsedCandidateIds);
+        setReviewMappingsOpen(previousReviewMappingsOpen);
       });
     };
 
@@ -1315,6 +1326,7 @@ export function ManualIntakeWorkspace({
     const candidate = createCompetitorCandidate(`competitor-${allocation.first}`);
     nextCompetitorId.current = allocation.last;
     setCandidatesCollapsed([candidate.id], false);
+    setReviewMappingsOpen(true);
     setCompetitors((current) => [...current, candidate]);
     setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
     const visibility = createdCandidateVisibility(
@@ -1336,6 +1348,7 @@ export function ManualIntakeWorkspace({
     const candidate = createFeedbackCandidate(`feedback-${allocation.first}`);
     nextFeedbackId.current = allocation.last;
     setCandidatesCollapsed([candidate.id], false);
+    setReviewMappingsOpen(true);
     setFeedback((current) => [...current, candidate]);
     setStatusMessage("Workbench changed. Prepare a new handoff when the approved rows are ready.");
     const visibility = createdCandidateVisibility(
@@ -1376,6 +1389,7 @@ export function ManualIntakeWorkspace({
     );
     nextCompetitorId.current = allocation.last;
     setCandidatesCollapsed(candidates.map((candidate) => candidate.id), false);
+    setReviewMappingsOpen(true);
     setCompetitors((current) => [...current, ...candidates]);
     setCompetitorBatchText("");
     setCompetitorBatchErrors([]);
@@ -1427,6 +1441,7 @@ export function ManualIntakeWorkspace({
     }));
     nextFeedbackId.current = allocation.last;
     setCandidatesCollapsed(candidates.map((candidate) => candidate.id), false);
+    setReviewMappingsOpen(true);
     setFeedback((current) => [...current, ...candidates]);
     setBatchText("");
     setBatchErrors([]);
@@ -1780,6 +1795,7 @@ export function ManualIntakeWorkspace({
       competitors: latest.draft.competitors,
       feedback: latest.draft.feedback
     });
+    setReviewMappingsOpen(true);
     nextCompetitorId.current = competitorLast;
     nextFeedbackId.current = feedbackLast;
     resetTransientStateForRestore();
@@ -2033,6 +2049,7 @@ export function ManualIntakeWorkspace({
     );
     markPersistedWorkspaceDirty();
     setCandidateCollections({ competitors: [], feedback: [] });
+    setReviewMappingsOpen(false);
     setCollapsedCandidateIds(new Set<string>());
     setSelectedCandidateIds(new Set<string>());
     setSelectedReviewTarget("");
@@ -2147,74 +2164,111 @@ export function ManualIntakeWorkspace({
     draftConflict === "cleared" && draftSnapshot?.kind === "absent" && workspaceHasCandidates;
 
   return <div className={workspaceStyles.workspace}>
-    <Card
-      aria-labelledby="manual-intake-heading"
-      className={[cardStyles.panel, workspaceStyles.panel, workspaceStyles.intro].join(" ")}
-      component="section"
-    >
-      <CardContent className={workspaceStyles.cardContent}>
-        <div className={workspaceStyles.sectionHeading}>
-          <div className={workspaceStyles.headingLead}>
-            <Typography className={workspaceStyles.eyebrow} component="p">
-              Explicit local recovery
-            </Typography>
-            <Typography component="h2" id="manual-intake-heading" variant="h2">
-              Manual Intake
-            </Typography>
-          </div>
-          <StatusChip label="Memory + optional browser draft" tone="info" />
-        </div>
-        <Typography className={workspaceStyles.introCopy} component="p">
-          Organize manually entered mapping candidates, explicitly approve mapping rows, and choose
-          whether to Save or Restore one same-origin browser draft. Nothing is saved or restored automatically.
-        </Typography>
-        <Typography className={workspaceStyles.boundaryNote} component="p">
-          <strong>Candidates and saved drafts are not accepted evidence.</strong> Approval only permits
-          mapping. The existing backend ingestion and normalization path remains the only authority
-          that can create <code>cmp-*</code> or <code>fb-*</code> evidence.
-        </Typography>
-        <ul className={workspaceStyles.boundaryList}>
-          <li>
-            Mapping candidates stay in page-session memory unless you explicitly save one browser draft.
-            Game identity candidates and confirmed game setup always remain volatile and are excluded from that draft.
-          </li>
-          <li>Draft actions make zero backend requests and do not retain filesystem paths or generated reports.</li>
-          <li>
-            Only an explicit bounded Manual Intake Import action reads a selected local candidate file.
-            Custom Analysis still does not read selected files or fetch URLs. The Steam News panel calls
-            one fixed public API method but never follows candidate URLs, scores, ranks, or approves candidates.
-          </li>
-          <li>Reset and handoff never save; refresh or browser close discards unsaved current-memory changes.</li>
-        </ul>
-      </CardContent>
-    </Card>
     <ProgressiveGameIdentityPanel
       active={active}
       confirmedIdentity={confirmedGameIdentity}
       onConfirmedIdentityChange={setConfirmedGameIdentity}
+      onExploreExamples={onExploreExamples}
+      onOpenManualTools={() => setManualToolsOpen(true)}
       onResearchObjectiveChange={setResearchObjective}
       researchObjective={researchObjective}
       resetRevision={identityResetRevision}
     />
-    <SteamNewsSourceCandidatePanel
-      appIdInput={steamNewsAppIdInput}
-      data={steamNewsData}
-      errors={steamNewsErrors}
-      inputError={steamNewsInputError}
-      inputRef={steamNewsInputRef}
-      linkedCompetitors={steamNewsLinkedCompetitors}
-      loading={steamNewsLoading}
-      onCancel={cancelSteamNewsFetch}
-      onClear={() => clearSteamNewsSourceCandidates(true)}
-      onCopySourceUrl={copySteamNewsSourceUrl}
-      onCreateCompetitor={createSteamNewsCompetitorDraft}
-      onFetch={requestSteamNewsCandidates}
-      onInputChange={changeSteamNewsAppIdInput}
-      onReviewState={changeSteamNewsReviewState}
-      reviewStates={steamNewsReviewStates}
-      statusMessage={steamNewsStatus}
-      warnings={steamNewsWarnings}
-    />
+    <section aria-labelledby="manual-intake-heading" className={workspaceStyles.boundarySection}>
+      <div className={workspaceStyles.sectionHeading}>
+        <div className={workspaceStyles.headingLead}>
+          <Typography className={workspaceStyles.eyebrow} component="p">Research boundary</Typography>
+          <Typography component="h2" id="manual-intake-heading" variant="h2">Research Workspace</Typography>
+        </div>
+        <StatusChip label="Review required" tone="info" />
+      </div>
+      <Typography className={workspaceStyles.boundaryNote} component="p">
+        <strong>Candidates and saved drafts are not accepted evidence.</strong> Approval only permits
+        mapping. The backend ingestion and normalization path remains the only authority that can create
+        <code> cmp-*</code> or <code>fb-*</code> evidence.
+      </Typography>
+      <details className={workspaceStyles.boundaryDetails}>
+        <summary>Workspace and retention boundaries</summary>
+        <ul className={workspaceStyles.boundaryList}>
+          <li>Mapping candidates stay in page-session memory unless you explicitly save one browser draft.</li>
+          <li>Confirmed game setup stays volatile and remains excluded from the browser draft.</li>
+          <li>Only explicit Import actions read selected local files; Custom Analysis still does not read them.</li>
+          <li>Reset and handoff never save, and source candidates never become accepted evidence automatically.</li>
+        </ul>
+      </details>
+    </section>
+    {currentDraftUiState === "valid_unloaded" ? <div
+      aria-label="Saved Manual Intake draft notice"
+      className={workspaceStyles.draftNotice}
+      role="status"
+    >
+      <strong>Saved draft available — not restored</strong>
+      <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+        onClick={() => setDraftRecoveryOpen(true)} type="button">
+        Open save or recovery tools
+      </Button>
+    </div> : null}
+    <section aria-labelledby="manual-tools-heading" className={[workspaceStyles.disclosureSection, workspaceStyles.manualDisclosure].join(" ")}>
+      <div className={workspaceStyles.disclosureHeader}>
+        <div>
+          <Typography className={workspaceStyles.eyebrow} component="p">Add research inputs</Typography>
+          <Typography component="h2" id="manual-tools-heading" variant="h2">Manual research tools</Typography>
+          <Typography component="p">Add source candidates or mapping candidates only when you need them.</Typography>
+        </div>
+        <Button
+          aria-controls="manual-tools-content manual-tools-continuation"
+          aria-expanded={manualToolsOpen}
+          className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+          onClick={() => setManualToolsOpen((current) => !current)}
+          type="button"
+        >
+          {manualToolsOpen ? "Hide manual research tools" : "Open manual research tools"}
+        </Button>
+      </div>
+      <div
+        className={workspaceStyles.disclosureContent}
+        hidden={!manualToolsOpen}
+        id="manual-tools-content"
+      >
+        <SteamNewsSourceCandidatePanel
+          appIdInput={steamNewsAppIdInput}
+          data={steamNewsData}
+          errors={steamNewsErrors}
+          inputError={steamNewsInputError}
+          inputRef={steamNewsInputRef}
+          linkedCompetitors={steamNewsLinkedCompetitors}
+          loading={steamNewsLoading}
+          onCancel={cancelSteamNewsFetch}
+          onClear={() => clearSteamNewsSourceCandidates(true)}
+          onCopySourceUrl={copySteamNewsSourceUrl}
+          onCreateCompetitor={createSteamNewsCompetitorDraft}
+          onFetch={requestSteamNewsCandidates}
+          onInputChange={changeSteamNewsAppIdInput}
+          onReviewState={changeSteamNewsReviewState}
+          reviewStates={steamNewsReviewStates}
+          statusMessage={steamNewsStatus}
+          warnings={steamNewsWarnings}
+        />
+      </div>
+    </section>
+    <section aria-labelledby="draft-recovery-heading" className={[workspaceStyles.disclosureSection, workspaceStyles.draftDisclosure].join(" ")}>
+      <div className={workspaceStyles.disclosureHeader}>
+        <div>
+          <Typography className={workspaceStyles.eyebrow} component="p">Save or recover workspace</Typography>
+          <Typography component="h2" id="draft-recovery-heading" variant="h2">Browser draft controls</Typography>
+          <Typography component="p">Nothing is saved or restored automatically.</Typography>
+        </div>
+        <Button
+          aria-controls="draft-recovery-content"
+          aria-expanded={draftRecoveryOpen}
+          className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+          onClick={() => setDraftRecoveryOpen((current) => !current)}
+          type="button"
+        >
+          {draftRecoveryOpen ? "Hide save or recovery tools" : "Save or recover workspace"}
+        </Button>
+      </div>
+      <div className={workspaceStyles.disclosureContent} hidden={!draftRecoveryOpen} id="draft-recovery-content">
     <Card
       aria-labelledby="manual-intake-draft-heading"
       className={[cardStyles.panel, workspaceStyles.panel, workspaceStyles.draftPanel].join(" ")}
@@ -2351,6 +2405,8 @@ export function ManualIntakeWorkspace({
         </Typography>}
       </CardContent>
     </Card>
+      </div>
+    </section>
     {draftDialog ? <Dialog
       aria-describedby="manual-intake-draft-dialog-description"
       aria-labelledby="manual-intake-draft-dialog-heading"
@@ -2452,6 +2508,11 @@ export function ManualIntakeWorkspace({
         </Button>
       </DialogActions>
     </Dialog> : null}
+    <div
+      className={workspaceStyles.disclosureContinuation}
+      hidden={!manualToolsOpen}
+      id="manual-tools-continuation"
+    >
     <Card
       aria-labelledby="manual-intake-file-import-heading"
       className={[cardStyles.panel, workspaceStyles.panel, workspaceStyles.importPanel].join(" ")}
@@ -2680,6 +2741,72 @@ export function ManualIntakeWorkspace({
         </Typography>
       </CardContent>
     </Card>
+    <div className={workspaceStyles.inputColumns}>
+      <section aria-labelledby="competitor-entry-heading" className={workspaceStyles.inputPanel}>
+        <Typography component="h3" id="competitor-entry-heading" variant="h3">Competitor candidate entry</Typography>
+        <Typography className={workspaceStyles.mappingRequirements} component="p">
+          Paste a bounded batch or add one blank candidate to complete manually.
+        </Typography>
+        <CompetitorBatchEntryPanel
+          errorSummaryRef={competitorBatchErrorSummary}
+          errors={competitorBatchErrors}
+          onSubmit={createCompetitorBatchCandidates}
+          onTextChange={(value) => {
+            setCompetitorBatchText(value);
+            if (competitorBatchStatusMessage) setCompetitorBatchStatusMessage("");
+          }}
+          statusMessage={competitorBatchStatusMessage}
+          text={competitorBatchText}
+        />
+        <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+          onClick={addCompetitorCandidate} type="button" variant="contained">
+          Add competitor candidate
+        </Button>
+      </section>
+      <section aria-labelledby="feedback-entry-heading" className={workspaceStyles.inputPanel}>
+        <Typography component="h3" id="feedback-entry-heading" variant="h3">Feedback candidate entry</Typography>
+        <Typography className={workspaceStyles.mappingRequirements} component="p">
+          Paste a bounded batch or add one blank candidate to complete manually.
+        </Typography>
+        <FeedbackBatchEntryPanel
+          errorSummaryRef={batchErrorSummary}
+          errors={batchErrors}
+          onSubmit={createFeedbackBatchCandidates}
+          onTextChange={setBatchText}
+          statusMessage={batchStatusMessage}
+          text={batchText}
+        />
+        <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+          onClick={addFeedbackCandidate} type="button" variant="contained">
+          Add feedback candidate
+        </Button>
+      </section>
+    </div>
+    </div>
+    <section aria-labelledby="review-mappings-heading" className={[workspaceStyles.disclosureSection, workspaceStyles.reviewDisclosure].join(" ")}>
+      <div className={workspaceStyles.disclosureHeader}>
+        <div>
+          <Typography className={workspaceStyles.eyebrow} component="p">Review mappings</Typography>
+          <Typography component="h2" id="review-mappings-heading" variant="h2">Review mapping candidates</Typography>
+          <Typography component="p">
+            {workspaceHasCandidates
+              ? `${competitors.length} competitor and ${feedback.length} feedback candidate${competitors.length + feedback.length === 1 ? "" : "s"}.`
+              : "No mapping candidates yet. Add research inputs when you are ready."}
+          </Typography>
+        </div>
+        <Button
+          aria-controls="review-mappings-content"
+          aria-expanded={reviewMappingsOpen && workspaceHasCandidates}
+          className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+          disabled={!workspaceHasCandidates}
+          onClick={() => setReviewMappingsOpen((current) => !current)}
+          type="button"
+        >
+          {reviewMappingsOpen && workspaceHasCandidates ? "Hide review mappings" : "Open review mappings"}
+        </Button>
+      </div>
+      <div className={workspaceStyles.disclosureContent}
+        hidden={!reviewMappingsOpen || !workspaceHasCandidates} id="review-mappings-content">
     <Card
       aria-labelledby="manual-intake-filter-heading"
       className={[cardStyles.panel, workspaceStyles.panel, workspaceStyles.filterPanel].join(" ")}
@@ -2975,25 +3102,6 @@ export function ManualIntakeWorkspace({
             <strong>Required mapping fields:</strong> Name, Genre, Platforms, Positioning,
             Differentiators, Source label, and Source URL. <strong>Optional:</strong> Source type.
           </Typography>
-          <CompetitorBatchEntryPanel
-            errorSummaryRef={competitorBatchErrorSummary}
-            errors={competitorBatchErrors}
-            onSubmit={createCompetitorBatchCandidates}
-            onTextChange={(value) => {
-              setCompetitorBatchText(value);
-              if (competitorBatchStatusMessage) setCompetitorBatchStatusMessage("");
-            }}
-            statusMessage={competitorBatchStatusMessage}
-            text={competitorBatchText}
-          />
-          <Button
-            className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-            onClick={addCompetitorCandidate}
-            type="button"
-            variant="contained"
-          >
-            Add competitor candidate
-          </Button>
           <div
             aria-label="Competitor card density controls"
             className={workspaceStyles.densityActions}
@@ -3075,22 +3183,6 @@ export function ManualIntakeWorkspace({
             <strong>Required mapping fields:</strong> Source label and Feedback.
             <strong> Optional:</strong> Source URL and Source type.
           </Typography>
-          <FeedbackBatchEntryPanel
-            errorSummaryRef={batchErrorSummary}
-            errors={batchErrors}
-            onSubmit={createFeedbackBatchCandidates}
-            onTextChange={setBatchText}
-            statusMessage={batchStatusMessage}
-            text={batchText}
-          />
-          <Button
-            className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-            onClick={addFeedbackCandidate}
-            type="button"
-            variant="contained"
-          >
-            Add feedback candidate
-          </Button>
           <div
             aria-label="Feedback card density controls"
             className={workspaceStyles.densityActions}
@@ -3138,6 +3230,8 @@ export function ManualIntakeWorkspace({
         </CardContent>
       </Card>
     </div>
+      </div>
+    </section>
     <Card
       aria-labelledby="manual-handoff-heading"
       className={[cardStyles.panel, workspaceStyles.panel, workspaceStyles.handoffPanel].join(" ")}
@@ -3154,7 +3248,7 @@ export function ManualIntakeWorkspace({
                 tabIndex={-1}
                 variant="h2"
               >
-                Approved mapping handoff
+                Send to analysis
               </Typography>
               <StatusChip
                 label={readiness.ready && !handoffDisabled ? "Ready for handoff" : "Not ready for handoff"}

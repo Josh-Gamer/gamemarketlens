@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render as testingLibraryRender, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import App from "./App";
@@ -16,9 +16,18 @@ import {
   type ManualIntakeReviewState
 } from "./manualIntake";
 
-vi.mock("./ProgressiveGameIdentityPanel", () => ({
-  ProgressiveGameIdentityPanel: () => null
-}));
+vi.mock("./ProgressiveGameIdentityPanel", () => {
+  return { ProgressiveGameIdentityPanel: () => null };
+});
+
+function render(...args: Parameters<typeof testingLibraryRender>): ReturnType<typeof testingLibraryRender> {
+  const result = testingLibraryRender(...args);
+  const manualTrigger = screen.queryByRole("button", { name: "Open manual research tools" });
+  if (manualTrigger !== null) fireEvent.click(manualTrigger);
+  const draftTrigger = screen.queryByRole("button", { name: "Save or recover workspace" });
+  if (draftTrigger !== null) fireEvent.click(draftTrigger);
+  return result;
+}
 
 const REVIEW_LABELS: Record<ManualIntakeReviewState, string> = {
   candidate: "Candidate",
@@ -128,8 +137,9 @@ function installAppFetch() {
 }
 
 async function openMode(name: "Custom Analysis" | "Manual Intake"): Promise<void> {
-  await screen.findByText("Backend ok");
-  fireEvent.click(screen.getByText(name, { selector: 'button[role="tab"]' }));
+  await screen.findByText("Backend available");
+  const publicName = name === "Manual Intake" ? "Research Workspace" : name;
+  fireEvent.click(screen.getByText(publicName, { selector: 'button[role="tab"]' }));
 }
 
 describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
@@ -137,9 +147,12 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
     localStorage.clear();
   });
 
-  it("renders a controlled accessible find and keeps empty normalization behavior unchanged", async () => {
+  it("renders a controlled accessible find after review becomes available", async () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
 
+    expect(screen.queryByRole("searchbox", { name: "Find candidates" }))
+      .not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
     const input = findInput();
     const clear = screen.getByRole("button", { name: "Clear find" });
     expect(input).toHaveAttribute("id", "manual-intake-find");
@@ -148,12 +161,12 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
       "Find only changes the visible review cards"
     );
     expect(clear).toBeDisabled();
-    expect(filterSummary()).toHaveTextContent("Showing 0 of 0 candidates: All.");
+    expect(filterSummary()).toHaveTextContent("Showing 1 of 1 candidates: All.");
 
     input.focus();
     fireEvent.change(input, { target: { value: "   " } });
     expect(input).toHaveValue("   ");
-    expect(filterSummary()).toHaveTextContent("Showing 0 of 0 candidates: All.");
+    expect(filterSummary()).toHaveTextContent("Showing 1 of 1 candidates: All.");
     expect(input).toHaveFocus();
     expect(clear).toBeEnabled();
 
@@ -457,6 +470,10 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
 
   it("focuses matching batch rows and announces filter-only, find-only, and combined hiding", async () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 source label"), {
+      target: { value: "Seed feedback" }
+    });
     fireEvent.change(findInput(), { target: { value: "needle" } });
 
     fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
@@ -483,7 +500,7 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
       ["Other feedback source", "Other feedback"],
       ["Needle feedback source", "Needle feedback"]
     ]);
-    await waitFor(() => expect(screen.getByLabelText("Feedback candidate 3 source label")).toHaveFocus());
+    await waitFor(() => expect(screen.getByLabelText("Feedback candidate 4 source label")).toHaveFocus());
     expect(filterSummary()).toHaveTextContent(
       "Created 2 feedback candidates. New Candidate rows: 1 visible; 1 hidden by the active find."
     );
@@ -523,9 +540,13 @@ describe("Manual Intake bounded candidate find", { timeout: 30_000 }, () => {
     expect(findInput()).toHaveValue("another-query-only-token");
 
     fireEvent.click(screen.getByRole("button", { name: "Reset Manual Intake" }));
-    expect(findInput()).toHaveValue("");
+    expect(screen.queryByRole("searchbox", { name: "Find candidates" }))
+      .not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
     fireEvent.change(findInput(), { target: { value: "restore-query" } });
     fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
+    const restoreDialog = screen.getByRole("alertdialog", { name: "Restore the saved browser draft?" });
+    fireEvent.click(within(restoreDialog).getByRole("button", { name: "Restore saved draft" }));
     expect(findInput()).toHaveValue("");
     expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Saved Rival");
 

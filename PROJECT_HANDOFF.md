@@ -89,9 +89,47 @@ tag, or GitHub Release was created or changed. Fixed
 this file and milestone history; its own pushed SHA is intentionally not self-
 recorded.
 
+### Phase 6F-F1 — Search-First React Shell and Progressive Manual Intake Entry MVP
+
+Phase 6F-F1 is the completed frontend-only presentation slice that makes the
+search-first `Research Workspace` the default React destination. The shell now
+presents `Game Market Intelligence`, the bounded evidence-first slogan and trust
+line, compact independent backend health, and the exact destination order
+Research Workspace, Custom Analysis, Project Records, and Examples. Initial mount
+requests only backend health. The Examples catalogue loads once on first explicit
+entry—including `Explore example analyses`—and ordinary mode round trips preserve
+the existing catalogue, result, result tabs, and current-response triage without
+refetching or publishing Example run status as global product state.
+
+`Find and confirm game` remains the sole E5 identity workflow and the first,
+always-visible Manual Intake layer. Search-before-result presentation is compact;
+one explicit `Search games` action retains independent Wikidata/configured-IGDB
+requests, separate statuses, completion-ordered nonempty groups, provider-local
+ordering, duplicate separation, explicit confirmation, manual-title fallback,
+exact-ID-only IGDB lookup, and objective-only zero-request editing. Search does
+not claim acquisition, evidence creation, analysis, or report generation.
+
+The retained research workbench is progressively disclosed without moving its
+authoritative candidate or mutation state. `Open manual research tools` reveals
+Steam News, bounded imports, batch entry, and single-candidate entry. `Review
+mappings` stays concise at zero candidates and reveals the existing find, filters,
+sorts, density, selection, actions, and cards when work exists. `Save or recover
+workspace` contains the unchanged explicit browser-draft lifecycle; a valid saved
+draft may surface only the compact `Saved draft available — not restored` notice.
+`Send to analysis` remains visible with exact readiness, blockers, blocker focus,
+approved-only or file-only handoff, overwrite confirmation, Reset, and the fresh
+Preview-before-Run boundary.
+
+F1 changes no FastAPI route, API model, schema, provider, analyzer, accepted-
+evidence, source acquisition, report/export, persistence, retention, dependency,
+environment, Streamlit, or CLI contract. Exactly thirteen backend operations,
+public schema `3c.3`, normalized current-run `cmp-*` / `fb-*` evidence, A1 as the
+sole source-acquisition operation, identity-only IGDB/Wikidata, deterministic mock
+default, and optional OpenAI competitor-summary-only scope remain unchanged.
+
 ### Phase 6E-E5 — Provider-Neutral Progressive Multi-Source Identity Search MVP
 
-Phase 6E-E5 is the completed bounded runtime slice selected after two external
+Phase 6E-E5 remains the completed bounded runtime slice selected after two external
 read-only inputs. Phase 6E-E3.1's real-response diagnostic selected **Result C —
 No minimal hardening eligible**. Phase 6E-E4 was a web-only, read-only product
 decision input and did not create a repository milestone, commit, or runtime

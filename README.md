@@ -7,13 +7,21 @@ player-feedback inputs into a decision-ready, evidence-backed brief. It is a
 portfolio-grade and productizable workflow for game publishing and market
 analysis, not a generic chatbot or live research agent.
 
-The current analyst workflow moves from bounded intake to evidence-backed
-output. Reviewers can start with checked-in Examples, prepare competitor and
-feedback candidates in Manual Intake, optionally save one explicit same-origin
-browser draft, hand off only complete Approved for mapping rows, and run the
-resulting fresh in-memory Files through the ordinary Custom Analysis preview and
-analysis path. Mapping approval controls CSV inclusion only; backend normalization
-still owns evidence creation.
+The current React workflow opens on a search-first **Research Workspace**. One
+explicit **Search games** action discovers volatile identity candidates through
+independent Wikidata and configured IGDB helpers; the analyst must confirm a title
+before proceeding, and identity discovery does not start research, create evidence,
+analyze inputs, or generate a report. Manual research tools, mapping review, and
+browser-draft recovery are secondary disclosures, while **Send to analysis** stays
+visible. Reviewers can also enter Examples explicitly; its checked-in catalogue is
+loaded only on first entry and is then preserved across ordinary mode round trips.
+
+Analysts may prepare competitor and feedback candidates, optionally save one
+explicit same-origin browser draft, hand off only complete Approved for mapping
+rows, and run the resulting fresh in-memory Files through the ordinary Custom
+Analysis preview and analysis path. Mapping approval controls CSV inclusion only;
+backend normalization still owns evidence creation. File-only handoff remains
+valid.
 
 After a successful Custom run, the same local workspace can save one new
 metadata-only Project Record or explicitly include the current shortlist,
@@ -38,9 +46,10 @@ The runtime is offline-default. It normalizes supplied records into stable
 evidence IDs, derives deterministic analysis signals, validates citations, and
 returns inspectable Markdown and JSON through thin delivery layers over shared
 Python services. Streamlit is the stable credential-free demo and reference
-analysis surface; the four-mode React workspace is the broader current analyst
-workspace and the primary product-evolution surface. CLI remains the
-headless shared-service proof. FastAPI remains a local thirteen-operation delivery
+analysis surface; the four-mode React workspace—Research Workspace, Custom
+Analysis, Project Records, and Examples—is the broader current analyst workspace
+and the primary product-evolution surface. CLI remains the headless shared-service
+proof. FastAPI remains a local thirteen-operation delivery
 wrapper. The implementation stays a modular monolith rather than introducing
 separate analysis logic or evidence semantics.
 
@@ -284,33 +293,34 @@ manifest/run/snapshot/decision bundle. There is no history list, edit, resave,
 replay, comparison, raw-input retention, full report snapshot, auth, deployment
 behavior, or production API guarantee.
 
-**React** is the current four-mode Examples, Custom Analysis, Manual Intake,
-and Project Records workspace, and the primary product-evolution surface for
-future separately approved work. React-first capabilities do not require
-Streamlit parity unless a shared analysis contract or accuracy issue requires
-it, Streamlit is the target surface, or the user approves a parity slice. The
-current React workspace supports:
+**React** is the current four-mode Research Workspace, Custom Analysis, Project
+Records, and Examples workspace, and the primary product-evolution surface for
+future separately approved work. Research Workspace is the default. React-first
+capabilities do not require Streamlit parity unless a shared analysis contract or
+accuracy issue requires it, Streamlit is the target surface, or the user approves
+a parity slice. The current React workspace supports:
 
 - a shared MUI v9 theme, semantic tokens, and external CSS Modules for the app
   shell, four-mode navigation, status chips, cards, buttons, safe envelope
   messages, overwrite dialog, and the representative required Title field;
-- local backend health;
-- the checked-in examples catalogue and Hades/Trails runs;
+- compact local backend health that remains independent from Example run state;
+- a checked-in Examples catalogue loaded once on first explicit entry, with
+  preserved Hades/Trails runs and ordinary mode-round-trip continuity;
 - fresh-file Custom preview/run with current successful preview gating;
-- Manual Intake candidate forms with explicit human mapping approval, bounded
-  explicit competitor CSV and feedback TXT/CSV candidate import, accessible
-  unchanged required/optional field labels, exact per-card mapping readiness
-  guidance, accessible card-density controls, ID-keyed selected review actions,
-  and one optional same-origin browser draft with explicit Save, Restore, Replace,
-  and Clear;
-- a top-level Manual Intake provider-neutral identity workflow where one game
-  name and one explicit Search start independent Wikidata and configured IGDB
-  requests, nonempty provider groups append in completion order, and each source
-  reports its own state without cross-provider merge, deduplication, ranking, or
-  fallback; Advanced options hold preferred language, IGDB hints, and exact-ID-
-  only lookup, while a zero-request manual fallback always remains available;
-  confirmed identity and optional research objective are independent volatile
-  state, and every identity path still requires explicit local confirmation;
+- a progressively disclosed Manual Intake workbench: manual research tools expose
+  the retained candidate forms and bounded competitor CSV / feedback TXT-or-CSV
+  imports; mapping review exposes unchanged labels, readiness guidance, find,
+  filters, independent sorts, density, selection, and ID-keyed review actions; and
+  draft recovery exposes the same-origin Save, Restore, Replace, and Clear lifecycle;
+- the always-visible, top-level Manual Intake provider-neutral identity workflow,
+  where one game name and one explicit **Search games** action start independent
+  Wikidata and configured IGDB requests, nonempty provider groups append in
+  completion order, and each source reports its own state without cross-provider
+  merge, deduplication, ranking, or fallback; Advanced options hold preferred
+  language, IGDB hints, and exact-ID-only lookup, while a zero-request manual
+  fallback always remains available; confirmed identity and optional research
+  objective are independent volatile state, and every identity path still requires
+  explicit local confirmation;
 - an explicit Steam News Source Candidate panel for 1–5 known AppIDs, with
   plain-text review, Candidate/Deferred/Excluded states, explicit source-link
   opening/copying, and metadata-only competitor Candidate draft creation;

@@ -12,6 +12,7 @@
   border-color: var(--gmi-color-border);
   color: var(--gmi-color-primary-dark);
   min-width: 140px;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .tabButton.tabButton:hover {
@@ -26,6 +27,12 @@
 }
 
 .active.active:hover {
-  border-color: var(--gmi-color-primary-dark);
   background: var(--gmi-color-primary-dark);
+  border-color: var(--gmi-color-primary-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabButton.tabButton {
+    transition: none;
+  }
 }

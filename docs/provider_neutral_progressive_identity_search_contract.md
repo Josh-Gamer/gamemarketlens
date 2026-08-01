@@ -40,8 +40,17 @@ enter one game name
 ```
 
 The primary surface has no IGDB-name, Wikidata-name, or analyst-confirmed radio
-modes. It performs no search on mount, type, blur, provider failure, or objective
-edit. Native form submission and the Search button invoke the same action.
+modes. It performs no search on mount, type, focus, blur, provider failure, or
+objective edit. Native form submission and the `Search games` button invoke the
+same action.
+
+Phase 6F-F1 changes presentation only: this existing workflow is the always-visible
+`Find and confirm game` entry to the default Research Workspace. Before the first
+Search, the provider-status and no-search explanation are not promoted as a large
+empty panel. `Explore example analyses` changes only the top-level destination,
+and `Open manual research tools` reveals the existing intake workbench. No second
+game-name input, search state, identity workflow, request trigger, provider
+orchestration, confirmation path, or handoff path exists.
 
 The static source roster is compile-time bounded to:
 

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render as testingLibraryRender, screen, waitFor, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -41,6 +41,19 @@ vi.mock("./ProgressiveGameIdentityPanel", async () => {
       : null
   };
 });
+
+function render(...args: Parameters<typeof testingLibraryRender>): ReturnType<typeof testingLibraryRender> {
+  const result = testingLibraryRender(...args);
+  const manualTrigger = screen.queryAllByRole("button", {
+    name: "Open manual research tools"
+  }).find((button) => button.getAttribute("aria-controls") === "manual-tools-content manual-tools-continuation");
+  if (manualTrigger !== undefined) fireEvent.click(manualTrigger);
+  const draftTrigger = screen.queryAllByRole("button", {
+    name: "Save or recover workspace"
+  }).find((button) => button.getAttribute("aria-controls") === "draft-recovery-content");
+  if (draftTrigger !== undefined) fireEvent.click(draftTrigger);
+  return result;
+}
 
 const health: ApiEnvelope<HealthData> = {
   data: {
@@ -234,7 +247,7 @@ async function searchAndConfirmIdentity(): Promise<void> {
   fireEvent.change(screen.getByLabelText(/Game name/), {
     target: { value: "Volatile Identity Only" }
   });
-  fireEvent.click(screen.getByRole("button", { name: "Search" }));
+  fireEvent.click(screen.getByRole("button", { name: "Search games" }));
   fireEvent.click(await screen.findByRole("button", {
     name: "Confirm Volatile Identity Only from IGDB"
   }));
@@ -278,9 +291,36 @@ function installFetch() {
   return mock;
 }
 
+function openManualResearchTools(): void {
+  const trigger = screen.queryAllByRole("button", {
+    name: "Open manual research tools"
+  }).find((button) => button.getAttribute("aria-controls") ===
+    "manual-tools-content manual-tools-continuation");
+  if (trigger === undefined) {
+    const expandedTrigger = screen.queryAllByRole("button", {
+      name: "Hide manual research tools"
+    }).find((button) => button.getAttribute("aria-controls") ===
+      "manual-tools-content manual-tools-continuation");
+    if (expandedTrigger !== undefined) return;
+    throw new Error("Manual research tools disclosure is unavailable.");
+  }
+  fireEvent.click(trigger);
+}
+
+function openReviewMappings(): void {
+  const trigger = screen.queryByRole("button", { name: "Open review mappings" });
+  if (trigger !== null && !trigger.hasAttribute("disabled")) fireEvent.click(trigger);
+}
+
+function openDraftRecoveryTools(): void {
+  const trigger = screen.queryByRole("button", { name: "Save or recover workspace" });
+  if (trigger !== null) fireEvent.click(trigger);
+}
+
 async function openMode(name: "Custom Analysis" | "Manual Intake"): Promise<void> {
-  await screen.findByText("Backend ok");
-  fireEvent.click(screen.getByText(name, { selector: 'button[role="tab"]' }));
+  await screen.findByText("Backend available");
+  const publicName = name === "Manual Intake" ? "Research Workspace" : name;
+  fireEvent.click(screen.getByText(publicName, { selector: 'button[role="tab"]' }));
 }
 
 const REVIEW_LABELS: Record<ManualIntakeReviewState, string> = {
@@ -291,12 +331,14 @@ const REVIEW_LABELS: Record<ManualIntakeReviewState, string> = {
 };
 
 function chooseReviewState(accessibleName: string, state: ManualIntakeReviewState): void {
+  openReviewMappings();
   const trigger = screen.getByLabelText(accessibleName);
   fireEvent.mouseDown(trigger);
   fireEvent.click(screen.getByRole("option", { name: REVIEW_LABELS[state] }));
 }
 
 function expectReviewState(accessibleName: string, state: ManualIntakeReviewState): void {
+  openReviewMappings();
   expect(screen.getByLabelText(accessibleName)).toHaveTextContent(REVIEW_LABELS[state]);
 }
 
@@ -315,10 +357,12 @@ function addApprovedCompetitor(): void {
 }
 
 function addApprovedFeedback(): void {
+  openManualResearchTools();
   fireEvent.change(screen.getByLabelText("Feedback batch"), {
     target: { value: "Synthetic feedback source\tCombat feels responsive and varied." }
   });
   fireEvent.click(textButton("Create feedback candidates"));
+  openReviewMappings();
   chooseReviewState("Feedback candidate 1 review state", "approved_for_mapping");
 }
 
@@ -332,6 +376,7 @@ function textButton(label: string): HTMLElement {
 }
 
 function candidateFilterButton(label: string): HTMLElement {
+  openReviewMappings();
   return screen.getByLabelText(label, { selector: "button" });
 }
 
@@ -350,8 +395,10 @@ function competitorBatchRow(name: string, sourceType?: string): string {
 }
 
 function submitCompetitorBatch(text: string): void {
+  openManualResearchTools();
   fireEvent.change(screen.getByLabelText("Competitor batch"), { target: { value: text } });
   fireEvent.click(textButton("Create competitor candidates"));
+  openReviewMappings();
 }
 
 function savedDraftFixture(
@@ -383,6 +430,7 @@ function savedDraftFixture(
 }
 
 async function confirmInitialBrowserDraftSave(): Promise<ManualIntakeDraft> {
+  openDraftRecoveryTools();
   fireEvent.click(screen.getByRole("button", { name: "Save browser draft" }));
   const dialog = screen.getByRole("alertdialog", { name: "Save a Manual Intake browser draft?" });
   fireEvent.click(within(dialog).getByRole("button", { name: "Save browser draft" }));
@@ -447,6 +495,7 @@ function deferredImportFile(name: string): {
 }
 
 function selectCandidateImportFile(label: string, file: File): HTMLInputElement {
+  openManualResearchTools();
   const input = screen.getByLabelText(label) as HTMLInputElement;
   fireEvent.change(input, { target: { files: [file] } });
   return input;
@@ -604,7 +653,8 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     identityPanelTestState.enabled = true;
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    testingLibraryRender(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    openManualResearchTools();
     confirmAnalystSetup();
     fillApprovedPair();
 
@@ -623,99 +673,88 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("renders empty workspace chrome with stable semantic relationships and perceptible reasons", () => {
+  it("keeps the secondary tool stacks collapsed until visible disclosure actions", () => {
+    const fetchMock = vi.fn();
+    const onRequestHandoff = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    testingLibraryRender(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
 
-    const { container } = render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
-
-    const manualHeading = screen.getByRole("heading", { name: "Manual Intake", level: 2 });
-    expect(manualHeading).toHaveAttribute("id", "manual-intake-heading");
-    expect(manualHeading.closest("section")).toHaveAttribute(
-      "aria-labelledby",
-      "manual-intake-heading"
-    );
-    expect(screen.getByText("Memory + optional browser draft")).toBeInTheDocument();
-    expect(screen.getByText("Candidates and saved drafts are not accepted evidence.").parentElement)
-      .toHaveTextContent("cmp-*");
-    expect(screen.getByText("Candidates and saved drafts are not accepted evidence.").parentElement)
-      .toHaveTextContent("fb-*");
-    expect(screen.getByRole("button", { name: "Save browser draft" })).toBeDisabled();
-    expect(document.getElementById("manual-intake-draft-action-reason")).toHaveTextContent(
-      "Add at least one candidate before the first Save."
-    );
-
-    for (const [heading, id] of [
-      ["Saved browser draft", "manual-intake-draft-heading"],
-      ["Candidate review view", "manual-intake-filter-heading"],
-      ["Competitor mapping candidates", "competitor-candidates-heading"],
-      ["Player-feedback mapping candidates", "feedback-candidates-heading"],
-      ["Approved mapping handoff", "manual-handoff-heading"]
-    ] as const) {
-      const element = screen.getByRole("heading", { name: heading, level: 2 });
-      expect(element).toHaveAttribute("id", id);
-      expect(element.closest("section")).toHaveAttribute("aria-labelledby", id);
-    }
-
-    const filterSummary = screen.getByRole("status", {
-      name: "Manual Intake filter summary"
-    });
-    expect(filterSummary).toHaveAttribute("aria-live", "polite");
-    expect(filterSummary).toHaveAttribute("tabindex", "-1");
-    expect(filterSummary).toHaveTextContent("Showing 0 of 0 candidates: All.");
-    const workflowStatus = screen.getByRole("status", {
-      name: "Manual Intake workflow status"
-    });
-    expect(workflowStatus).toHaveAttribute("aria-live", "polite");
-    expect(workflowStatus).toHaveTextContent("No approved mappings have been prepared.");
-
-    const handoff = screen.getByRole("button", {
+    expect(screen.getByRole("heading", { name: "Research Workspace", level: 2 }))
+      .toHaveAttribute("id", "manual-intake-heading");
+    const manualTrigger = screen.getByRole("button", { name: "Open manual research tools" });
+    expect(manualTrigger).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("textbox", { name: "Competitor batch" }))
+      .not.toBeInTheDocument();
+    const reviewTrigger = screen.getByRole("button", { name: "Open review mappings" });
+    expect(reviewTrigger).toBeDisabled();
+    expect(reviewTrigger).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText("No mapping candidates yet. Add research inputs when you are ready."))
+      .toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Candidate review view" }))
+      .not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save or recover workspace" }))
+      .toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("button", { name: "Save browser draft" }))
+      .not.toBeInTheDocument();
+    expect(screen.getByRole("button", {
       name: "Use approved mappings in Custom Analysis"
+    })).toBeDisabled();
+
+    fireEvent.click(manualTrigger);
+    expect(screen.getByRole("textbox", { name: "Competitor batch" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Hide manual research tools" }));
+    expect(screen.queryByRole("textbox", { name: "Competitor batch" }))
+      .not.toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(localStorage).toHaveLength(0);
+    expect(onRequestHandoff).not.toHaveBeenCalled();
+  });
+
+  it("opens real candidate review controls and preserves their presentation state", () => {
+    render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    openManualResearchTools();
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+
+    const expandedReviewTrigger = screen.getByRole("button", {
+      name: "Hide review mappings"
     });
-    expect(handoff).toHaveAttribute("id", "manual-intake-handoff-trigger");
-    expect(handoff).toHaveAttribute("aria-describedby", "manual-intake-handoff-reason");
-    expect(document.getElementById("manual-intake-handoff-reason")).toHaveTextContent(
-      "Approve at least one competitor candidate and one feedback candidate for mapping."
-    );
-    expect(screen.getByLabelText("Approved mapping counts")).toHaveTextContent(
-      "0 approved competitors"
-    );
-    expect(screen.getByLabelText("Approved mapping counts")).toHaveTextContent(
-      "0 approved feedback"
-    );
+    expect(expandedReviewTrigger).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(expandedReviewTrigger);
 
-    for (const [name, reasonId, reason] of [
-      [
-        "Collapse visible competitor cards",
-        "competitor-density-reason",
-        "Add a competitor candidate to enable visible-card controls."
-      ],
-      [
-        "Expand visible competitor cards",
-        "competitor-density-reason",
-        "Add a competitor candidate to enable visible-card controls."
-      ],
-      [
-        "Collapse visible feedback cards",
-        "feedback-density-reason",
-        "Add a feedback candidate to enable visible-card controls."
-      ],
-      [
-        "Expand visible feedback cards",
-        "feedback-density-reason",
-        "Add a feedback candidate to enable visible-card controls."
-      ]
-    ] as const) {
-      const control = screen.getByRole("button", { name });
-      expect(control).toBeDisabled();
-      expect(control).toHaveAttribute("aria-describedby", reasonId);
-      expect(document.getElementById(reasonId)).toHaveTextContent(reason);
-    }
+    const reviewTrigger = screen.getByRole("button", {
+      name: "Open review mappings"
+    });
+    expect(reviewTrigger).toBeEnabled();
+    expect(reviewTrigger).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("textbox", { name: "Competitor candidate 1 name" }))
+      .not.toBeInTheDocument();
+    fireEvent.click(reviewTrigger);
+    fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
+      target: { value: "Disclosure rival" }
+    });
+    fireEvent.change(screen.getByLabelText("Find candidates"), {
+      target: { value: "Disclosure" }
+    });
+    fireEvent.change(screen.getByLabelText("Sort competitor candidates"), {
+      target: { value: "primary_label" }
+    });
+    fireEvent.click(screen.getByLabelText("Select Competitor candidate 1"));
+    fireEvent.click(screen.getByRole("button", { name: "Collapse competitor candidate 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hide review mappings" }));
+    expect(screen.queryByRole("textbox", { name: "Competitor candidate 1 name" }))
+      .not.toBeInTheDocument();
 
-    const ids = [...container.querySelectorAll("[id]")].map((element) => element.id);
-    expect(new Set(ids).size).toBe(ids.length);
+    fireEvent.click(screen.getByRole("button", { name: "Open review mappings" }));
+    expect(screen.getByLabelText("Find candidates")).toHaveValue("Disclosure");
+    expect(screen.getByLabelText("Sort competitor candidates")).toHaveValue("primary_label");
+    expect(screen.getByLabelText("Select Competitor candidate 1")).toBeChecked();
+    expect(screen.getByRole("button", { name: "Expand competitor candidate 1" }))
+      .toHaveAttribute("aria-expanded", "false");
   });
 
   it("renders symmetric accessible batch panels with stable relationships and bounded guidance", () => {
     const { container } = render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    openManualResearchTools();
     const competitorBatch = screen.getByRole("textbox", { name: "Competitor batch" });
     const feedbackBatch = screen.getByRole("textbox", { name: "Feedback batch" });
 
@@ -1189,8 +1228,13 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     expect(textButton("Use approved mappings in Custom Analysis")).toBeEnabled();
   });
 
-  it("renders one accessible shared filter with stable empty-state semantics", () => {
+  it("keeps shared filters absent until review is available, then renders one accessible group", () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+
+    expect(screen.queryByRole("group", { name: "Manual Intake candidate filters" }))
+      .not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open review mappings" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
 
     const group = screen.getByRole("group", { name: "Manual Intake candidate filters" });
     const buttons = within(group).getAllByRole("button");
@@ -1201,7 +1245,7 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
     expect(screen.getByText(
       "Approved with blockers is a focused view of incomplete Approved for mapping rows. It is not a review state."
     )).toBeInTheDocument();
-    expect(screen.getByText("Showing 0 of 0 candidates: All.")).toHaveAttribute("tabindex", "-1");
+    expect(screen.getByText("Showing 1 of 1 candidates: All.")).toHaveAttribute("tabindex", "-1");
     expect(screen.queryByText("No competitor candidates match the current filter.")).not.toBeInTheDocument();
     expect(screen.queryByText("No player-feedback candidates match the current filter.")).not.toBeInTheDocument();
   });
@@ -2498,6 +2542,8 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
 
   it("preserves active filter and find state and focuses the summary when imported rows stay hidden", async () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
+    chooseReviewState("Competitor candidate 1 review state", "deferred");
     fireEvent.click(candidateFilterButton("Deferred"));
     fireEvent.change(screen.getByLabelText("Find candidates"), { target: { value: "Needle" } });
     const file = importCompetitorCsv([
@@ -2516,8 +2562,8 @@ describe("Manual Intake workspace", { timeout: 30_000 }, () => {
       );
     expect(candidateFilterButton("Deferred")).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByLabelText("Find candidates")).toHaveValue("Needle");
-    expect(screen.queryByLabelText("Competitor candidate 1 name")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Competitor candidate 2 name")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Competitor candidate 3 name")).not.toBeInTheDocument();
   });
 
   it("preserves existing selection and collapse state while imported Candidates start unselected and expanded", async () => {

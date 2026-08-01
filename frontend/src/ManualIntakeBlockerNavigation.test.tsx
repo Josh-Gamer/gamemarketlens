@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render as testingLibraryRender, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -20,9 +20,18 @@ import {
 } from "./manualIntakeDraft";
 import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
 
-vi.mock("./ProgressiveGameIdentityPanel", () => ({
-  ProgressiveGameIdentityPanel: () => null
-}));
+vi.mock("./ProgressiveGameIdentityPanel", () => {
+  return { ProgressiveGameIdentityPanel: () => null };
+});
+
+function render(...args: Parameters<typeof testingLibraryRender>): ReturnType<typeof testingLibraryRender> {
+  const result = testingLibraryRender(...args);
+  const manualTrigger = screen.queryByRole("button", { name: "Open manual research tools" });
+  if (manualTrigger !== null) fireEvent.click(manualTrigger);
+  const draftTrigger = screen.queryByRole("button", { name: "Save or recover workspace" });
+  if (draftTrigger !== null) fireEvent.click(draftTrigger);
+  return result;
+}
 
 const originalScrollIntoView = Object.getOwnPropertyDescriptor(
   HTMLElement.prototype,
@@ -538,7 +547,7 @@ describe("Manual Intake handoff blocker navigation", { timeout: 30_000 }, () => 
     expect(screen.getByText("1 selected", { exact: true })).toBeInTheDocument();
     expect(competitorSort).toHaveValue("mapping_readiness");
     expect(feedbackSort).toHaveValue("review_state");
-    expect(screen.getByRole("heading", { name: "Approved mapping handoff" })).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "Send to analysis" })).toHaveFocus();
     expect(workflowStatus()).toHaveTextContent(
       "Mapping blocker navigation stopped because the candidate or target field is no longer available. " +
       "No filter, find, sort, collapse, selection, candidate field, or review state was changed."

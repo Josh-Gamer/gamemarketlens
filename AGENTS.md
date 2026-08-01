@@ -337,15 +337,21 @@ The durable runtime baseline is:
   confirmation; it has no full-claims or related-label stage, retains no raw
   response, candidate, or confirmation, and creates no source candidate, evidence,
   analysis input, report field, or persistence;
-- a local React + TypeScript Examples, Custom Analysis, Manual Intake, and
-  Project Records workspace with a shared MUI theme/primitives foundation,
-  including an ephemeral manual mapping workbench with bounded atomic competitor
-  and feedback batch entry, bounded explicit competitor CSV and feedback TXT/CSV
-  candidate file import, review-state filtering, card-density controls, selected
-  review actions, bounded process-memory candidate find, independent bounded
-  process-memory competitor/feedback candidate sorting. Manual Intake also owns
-  one top-level volatile provider-neutral identity workflow with one game-name
-  field and one explicit Search that starts Wikidata and configured IGDB
+- a local React + TypeScript workspace whose default `Research Workspace` is
+  followed by Custom Analysis, Project Records, and lazily loaded Examples. The
+  compact shell health state is independent from the Examples catalogue and run
+  states; initial mount requests health only, and first explicit Examples entry
+  loads its catalogue once. The shared MUI theme/primitives foundation supports a
+  search-first Manual Intake workbench: `Find and confirm game` is the first and
+  always-visible layer, while manual research tools, mapping review, and draft
+  recovery are explicit secondary disclosures and `Send to analysis` remains
+  discoverable. The workbench retains bounded atomic competitor and feedback
+  batch entry, bounded explicit competitor CSV and feedback TXT/CSV candidate file
+  import, review-state filtering, card-density controls, selected review actions,
+  bounded process-memory candidate find, and independent bounded process-memory
+  competitor/feedback candidate sorting. Manual Intake owns the sole top-level
+  volatile provider-neutral identity workflow with one game-name field and one
+  explicit `Search games` action that starts Wikidata and configured IGDB
   independently. Nonempty source groups append in completion order, which is not
   a quality ranking; provider failures are isolated, duplicates remain separate,
   and every candidate requires explicit confirmation. A manual entered-title

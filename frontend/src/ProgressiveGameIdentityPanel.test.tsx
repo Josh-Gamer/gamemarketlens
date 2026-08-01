@@ -115,7 +115,7 @@ function enterHadesAndSearch() {
   fireEvent.change(screen.getByLabelText("Game name"), {
     target: { value: "Hades" }
   });
-  fireEvent.click(screen.getByRole("button", { name: "Search" }));
+  fireEvent.click(screen.getByRole("button", { name: "Search games" }));
 }
 
 beforeEach(() => {
@@ -128,8 +128,10 @@ describe("ProgressiveGameIdentityPanel", () => {
     render(<ControlledPanel />);
 
     expect(screen.getAllByLabelText("Game name")).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: "Search" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Search games" })).toHaveLength(1);
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(screen.queryByText("No game identity search has been run.")).not
+      .toBeInTheDocument();
     expect(screen.getByText(/Searches Wikidata and configured IGDB/)).toBeInTheDocument();
     expect(screen.getByText("Advanced search options").closest("details")).not
       .toHaveAttribute("open");
@@ -395,7 +397,7 @@ describe("ProgressiveGameIdentityPanel", () => {
     const igdbSignal = resolveGameIdentityMock.mock.calls[0]![1] as AbortSignal;
     fireEvent.click(screen.getByRole("button", { name: "Cancel search" }));
 
-    await waitFor(() => expect(screen.getByRole("button", { name: "Search" }))
+    await waitFor(() => expect(screen.getByRole("button", { name: "Search games" }))
       .toHaveFocus());
     expect(igdbSignal.aborted).toBe(true);
     expect(screen.getByRole("button", { name: "Confirm Hades from Wikidata" }))
@@ -427,7 +429,7 @@ describe("ProgressiveGameIdentityPanel", () => {
     });
     expect(firstWikidataSignal.aborted).toBe(true);
     expect(firstIgdbSignal.aborted).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
 
     await waitFor(() => expect(resolveWikidataIdentityMock).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(resolveGameIdentityMock).toHaveBeenCalledTimes(2));
@@ -472,7 +474,8 @@ describe("ProgressiveGameIdentityPanel", () => {
     expect(screen.queryByLabelText("Progressive identity results"))
       .not.toBeInTheDocument();
     expect(screen.queryByLabelText("Research objective")).not.toBeInTheDocument();
-    expect(screen.getAllByText("Not searched", { selector: "span" })).toHaveLength(2);
+    expect(screen.queryByText("Not searched", { selector: "span" }))
+      .not.toBeInTheDocument();
   });
 
   it("publishes only the provider-specific title, kind, and revision", async () => {

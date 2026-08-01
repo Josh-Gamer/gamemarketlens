@@ -14,7 +14,15 @@ import type {
 } from "./types";
 
 vi.mock("./ProgressiveGameIdentityPanel", () => ({
-  ProgressiveGameIdentityPanel: () => null
+  ProgressiveGameIdentityPanel: ({
+    onExploreExamples
+  }: {
+    onExploreExamples?: () => void;
+  }) => (
+    <button onClick={onExploreExamples} type="button">
+      Explore example analyses
+    </button>
+  )
 }));
 
 const healthEnvelope: ApiEnvelope<HealthData> = {
@@ -400,11 +408,17 @@ function installProjectLifecycleFetchMock() {
   return fetchMock;
 }
 
+async function openExamples(): Promise<void> {
+  fireEvent.click(screen.getByRole("tab", { name: "Examples" }));
+  expect(await screen.findByText("Hades bundled sample")).toBeInTheDocument();
+}
+
 async function renderCompletedHadesExample(): Promise<void> {
   installFetchMock();
   render(<App />);
+  await openExamples();
   fireEvent.click(
-    await screen.findByRole("button", { name: /run hades bundled sample/i })
+    screen.getByRole("button", { name: /run hades bundled sample/i })
   );
   expect(await screen.findAllByText("Completed")).not.toHaveLength(0);
 }
@@ -413,19 +427,43 @@ async function renderCompletedHadesExample(): Promise<void> {
 // Windows full-parallel worker and heavy-DOM scheduling delay without changing
 // assertions, production behavior, or parallel configuration.
 describe("App", { timeout: 15_000 }, () => {
-  it("renders backend health success and the examples catalogue", async () => {
+  it("starts in the search-first workspace and lazy-loads examples once", async () => {
     installFetchMock();
 
     render(<App />);
 
-    expect(await screen.findByText("Backend ok")).toBeInTheDocument();
-    expect(screen.getByText("Hades bundled sample")).toBeInTheDocument();
+    expect(await screen.findByText("Backend available")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Game Market Intelligence" }))
+      .toBeInTheDocument();
+    expect(screen.getByText(
+      "Start with a game. Build an evidence-backed brief."
+    )).toBeInTheDocument();
+    expect(screen.getByText(
+      "Confirm the title first. Nothing becomes evidence without review."
+    )).toBeInTheDocument();
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      "Research Workspace", "Custom Analysis", "Project Records", "Examples"
+    ]);
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByText("Hades bundled sample")).not.toBeInTheDocument();
+    expect(vi.mocked(fetch).mock.calls.map(([path]) => String(path)))
+      .toEqual(["/api/health"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Explore example analyses" }));
+    expect(await screen.findByText("Hades bundled sample")).toBeInTheDocument();
     expect(screen.getByText(
       "examples_catalogue, example_run, custom_preview, custom_run"
     )).toBeInTheDocument();
     expect(
       screen.getByText("Trails in the Sky 1st Chapter offline example pack")
     ).toBeInTheDocument();
+    expect(vi.mocked(fetch).mock.calls.filter(([path]) => String(path) === "/api/examples"))
+      .toHaveLength(1);
+    fireEvent.click(screen.getByRole("tab", { name: "Custom Analysis" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Examples" }));
+    expect(vi.mocked(fetch).mock.calls.filter(([path]) => String(path) === "/api/examples"))
+      .toHaveLength(1);
   });
 
   it("renders a safe backend health failure state", async () => {
@@ -544,9 +582,10 @@ describe("App", { timeout: 15_000 }, () => {
       errors: []
     });
     render(<App />);
+    await openExamples();
 
     fireEvent.click(
-      await screen.findByRole("button", { name: /run hades bundled sample/i })
+      screen.getByRole("button", { name: /run hades bundled sample/i })
     );
 
     expect(await screen.findByText("review_note")).toBeInTheDocument();
@@ -556,7 +595,8 @@ describe("App", { timeout: 15_000 }, () => {
   it("runs the Trails example through the existing flow and defaults to Review", async () => {
     installFetchMock();
     render(<App />);
-    fireEvent.click(await screen.findByRole("button", {
+    await openExamples();
+    fireEvent.click(screen.getByRole("button", {
       name: /run trails in the sky 1st chapter offline example pack/i
     }));
     const title = "Trails in the Sky 1st Chapter offline example pack";
@@ -595,7 +635,8 @@ describe("App", { timeout: 15_000 }, () => {
       return Promise.resolve(jsonResponse({ data: null, warnings: [], errors: [] }, 404));
     }));
     render(<App />);
-    const runButton = await screen.findByRole("button", { name: /run hades bundled sample/i });
+    await openExamples();
+    const runButton = screen.getByRole("button", { name: /run hades bundled sample/i });
     fireEvent.click(runButton);
     const result = await screen.findByRole("region", { name: "Hades bundled sample result" });
     let resultView = within(result);
@@ -631,9 +672,10 @@ describe("App", { timeout: 15_000 }, () => {
       ]
     });
     render(<App />);
+    await openExamples();
 
     fireEvent.click(
-      await screen.findByRole("button", { name: /run hades bundled sample/i })
+      screen.getByRole("button", { name: /run hades bundled sample/i })
     );
 
     expect(await screen.findAllByText("Failed")).not.toHaveLength(0);
@@ -647,7 +689,7 @@ describe("App", { timeout: 15_000 }, () => {
   it("clears historical find state after leaving and remounting Project Records", async () => {
     const fetchMock = installProjectLifecycleFetchMock();
     render(<App />);
-    await screen.findByText("Backend ok");
+    await screen.findByText("Backend available");
     fireEvent.click(screen.getByRole("tab", { name: "Project Records" }));
     fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
     fireEvent.click(await screen.findByRole("button", {
@@ -679,21 +721,24 @@ describe("App", { timeout: 15_000 }, () => {
 
     render(<App />);
 
-    await screen.findByText("Hades bundled sample");
-    const examplesTab = screen.getByRole("tab", { name: "Examples" });
+    await screen.findByText("Backend available");
+    const researchTab = screen.getByRole("tab", { name: "Research Workspace" });
     const customTab = screen.getByRole("tab", { name: "Custom Analysis" });
-    const manualTab = screen.getByRole("tab", { name: "Manual Intake" });
     const projectsTab = screen.getByRole("tab", { name: "Project Records" });
+    const examplesTab = screen.getByRole("tab", { name: "Examples" });
+    expect(researchTab).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(researchTab, { key: "End" });
     expect(examplesTab).toHaveAttribute("aria-selected", "true");
-    fireEvent.keyDown(examplesTab, { key: "End" });
+    expect(examplesTab).toHaveFocus();
+    fireEvent.keyDown(examplesTab, { key: "ArrowLeft" });
     expect(projectsTab).toHaveAttribute("aria-selected", "true");
     expect(projectsTab).toHaveFocus();
     fireEvent.keyDown(projectsTab, { key: "ArrowLeft" });
-    expect(manualTab).toHaveAttribute("aria-selected", "true");
-    expect(manualTab).toHaveFocus();
-    fireEvent.keyDown(manualTab, { key: "ArrowLeft" });
     expect(customTab).toHaveAttribute("aria-selected", "true");
     expect(customTab).toHaveFocus();
+    fireEvent.keyDown(customTab, { key: "Home" });
+    expect(researchTab).toHaveAttribute("aria-selected", "true");
+    expect(researchTab).toHaveFocus();
     expect(screen.queryByText(/run history/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/snapshot retention/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/save current run/i)).not.toBeInTheDocument();

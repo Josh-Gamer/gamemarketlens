@@ -29,7 +29,15 @@
   min-inline-size: 0;
 }
 
-.sourceIntro,
+.sourceIntro {
+  color: var(--gmi-color-ink-muted);
+  margin-block-start: 0.65rem;
+}
+
+.sourceIntro p {
+  margin: 0;
+}
+
 .statusPanel,
 .resultGroup,
 .confirmedSummary {
@@ -40,7 +48,10 @@
   padding: 0.75rem;
 }
 
-.sourceIntro ul,
+.statusPanel {
+  background: var(--gmi-color-surface-muted);
+}
+
 .statusPanel ul,
 .resultGroup ul {
   margin-block: 0.5rem 0;
@@ -104,6 +115,15 @@
   display: grid;
   gap: 1rem;
   margin-block-start: 1.25rem;
+}
+
+.resultGroup {
+  animation: group-appear 150ms ease-out;
+}
+
+@keyframes group-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .groupHeading h3 {
@@ -187,5 +207,11 @@
 
   .details > div {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resultGroup {
+    animation: none;
   }
 }

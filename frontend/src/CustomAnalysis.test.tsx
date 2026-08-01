@@ -246,7 +246,16 @@ function textButton(label: string | RegExp): HTMLElement {
   return screen.getByText(label, { selector: "button" });
 }
 function tabButton(label: string): HTMLElement {
-  return screen.getByText(label, { selector: 'button[role="tab"]' });
+  const publicLabel = label === "Manual Intake" ? "Research Workspace" : label;
+  return screen.getByText(publicLabel, { selector: 'button[role="tab"]' });
+}
+function openManualResearchTools(): void {
+  const trigger = screen.getAllByRole("button", {
+    name: "Open manual research tools"
+  }).find((button) => button.getAttribute("aria-controls") ===
+    "manual-tools-content manual-tools-continuation");
+  if (trigger === undefined) throw new Error("Manual research tools disclosure is unavailable.");
+  fireEvent.click(trigger);
 }
 function chooseManualReviewState(label: string): void {
   fireEvent.mouseDown(screen.getByLabelText(label));
@@ -266,11 +275,11 @@ function fillApprovedManualPair(): void {
   chooseManualReviewState("Feedback candidate 1 review state");
 }
 async function openCustom() {
-  await screen.findByText("Backend ok");
+  await screen.findByText("Backend available");
   fireEvent.click(tabButton("Custom Analysis"));
 }
 async function openProject(projectName = "Saved Alpha") {
-  await screen.findByText("Backend ok");
+  await screen.findByText("Backend available");
   fireEvent.click(tabButton("Project Records"));
   fireEvent.click(await screen.findByRole("button", { name: new RegExp(projectName) }));
   await screen.findByRole("heading", { name: projectName });
@@ -1332,6 +1341,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     const requestCountBeforeManualImport = fetchMock.mock.calls.length;
 
     fireEvent.click(tabButton("Manual Intake"));
+    openManualResearchTools();
     const payload = new TextEncoder().encode(
       "name,genre,platforms,positioning,differentiators,source_label,source_url,source_type\r\n" +
       "Manual Rival,Action roguelike,PC,Fast runs,Responsive combat,Manual source,https://example.com/manual,official\r\n"
@@ -1488,6 +1498,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByText("1 selected, 1 assessed, 0 not assessed")).toBeInTheDocument();
 
     fireEvent.click(tabButton("Manual Intake"));
+    openManualResearchTools();
     fillApprovedManualPair();
     const requestCountBeforeHandoff = fetchMock.mock.calls.length;
     fireEvent.click(textButton("Use approved mappings in Custom Analysis"));
@@ -1544,7 +1555,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
   it("aborts an unmounted Project detail request when switching to Custom", async () => {
     const pending = deferred<Response>(); let signal: AbortSignal | undefined;
     installFetch(undefined, undefined, { projectAlpha: async (init) => { signal = init.signal as AbortSignal; return pending.promise; } });
-    render(<App />); await screen.findByText("Backend ok");
+    render(<App />); await screen.findByText("Backend available");
     fireEvent.click(screen.getByRole("tab", { name: "Project Records" }));
     fireEvent.click(await screen.findByRole("button", { name: /Saved Alpha/ }));
     await waitFor(() => expect(signal).toBeDefined());

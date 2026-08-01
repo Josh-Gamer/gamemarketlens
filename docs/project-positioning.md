@@ -12,17 +12,21 @@ retaining generated outputs.
 ## 60-second pitch
 
 Game Market Intelligence Agent turns a small, supplied set of competitor and
-player-feedback inputs into a decision-ready, inspectable brief. In React—the
-primary product surface—one game name and one explicit Search start credential-
-free Wikidata and configured IGDB independently. Each source reports its own state,
-and nonempty groups append in completion order without cross-provider merge,
-deduplication, ranking, fallback, or automatic confirmation. A manual zero-request
-fallback remains available. Advanced options contain language, IGDB hints, and
-exact-ID-only lookup. The analyst confirms one title; the optional research
-objective remains separate and causes no provider request or identity invalidation.
-Approved-only handoff combines only confirmed title and current objective with
-fresh Files; file-only handoff and Preview-before-Run remain mandatory safeguards.
-The same workspace may
+player-feedback inputs into a decision-ready, inspectable brief. React—the primary
+product surface—opens on a search-first Research Workspace with compact backend
+health; Custom Analysis, Project Records, and Examples follow, and the checked-in
+Examples catalogue loads only on first explicit entry. One game name and one
+explicit `Search games` action start credential-free Wikidata and configured IGDB
+independently. Each source reports its own state, and nonempty groups append in
+completion order without cross-provider merge, deduplication, ranking, fallback,
+or automatic confirmation. A manual zero-request fallback remains available.
+Advanced options contain language, IGDB hints, and exact-ID-only lookup. The
+analyst confirms one title; the optional research objective remains separate and
+causes no provider request or identity invalidation. Manual inputs, mapping review,
+and draft recovery use secondary disclosures while the analysis handoff stays
+visible. Approved-only handoff combines only confirmed title and current objective
+with fresh Files; file-only handoff and Preview-before-Run remain mandatory
+safeguards. The same workspace may
 explicitly fetch bounded Steam News Source Candidates for known AppIDs. Setup,
 identity, source, and mapping states are non-evidence; only backend normalization
 creates stable `cmp-*` / `fb-*` evidence. The Structured Review keeps findings and

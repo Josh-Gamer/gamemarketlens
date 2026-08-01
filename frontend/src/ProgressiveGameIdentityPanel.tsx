@@ -44,6 +44,8 @@ interface ProgressiveGameIdentityPanelProps {
   confirmedIdentity: ConfirmedGameIdentity | null;
   researchObjective: string;
   onConfirmedIdentityChange: (identity: ConfirmedGameIdentity | null) => void;
+  onExploreExamples?: () => void;
+  onOpenManualTools?: () => void;
   onResearchObjectiveChange: (value: string) => void;
 }
 
@@ -107,12 +109,15 @@ export function ProgressiveGameIdentityPanel({
   confirmedIdentity,
   researchObjective,
   onConfirmedIdentityChange,
+  onExploreExamples,
+  onOpenManualTools,
   onResearchObjectiveChange
 }: ProgressiveGameIdentityPanelProps) {
   const [inputs, setInputs] = useState<IdentityInputs>(EMPTY_INPUTS);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [providers, setProviders] = useState(initialProviderSearchStates);
   const [groups, setGroups] = useState<ProgressiveIdentityResultGroup[]>([]);
+  const [searchHasRun, setSearchHasRun] = useState(false);
   const [statusMessage, setStatusMessage] = useState(
     "No game identity search has been run."
   );
@@ -175,6 +180,7 @@ export function ProgressiveGameIdentityPanel({
     clearSearchContext();
     identityChangeRef.current(null);
     setFieldErrors({});
+    setSearchHasRun(false);
     setStatusMessage(message);
   };
 
@@ -196,6 +202,7 @@ export function ProgressiveGameIdentityPanel({
     clearSearchContext();
     identityChangeRef.current(null);
     objectiveChangeRef.current("");
+    setSearchHasRun(false);
     setStatusMessage("Game identity and research objective were cleared.");
   }, [resetRevision]);
 
@@ -357,6 +364,7 @@ export function ProgressiveGameIdentityPanel({
     abortActive(false);
     clearSearchContext();
     identityChangeRef.current(null);
+    setSearchHasRun(true);
     const generation = generationRef.current;
     const wikidataController = new AbortController();
     const igdbController = new AbortController();
@@ -397,6 +405,7 @@ export function ProgressiveGameIdentityPanel({
     abortActive(false);
     clearSearchContext();
     identityChangeRef.current(null);
+    setSearchHasRun(true);
     const generation = generationRef.current;
     const controller = new AbortController();
     igdbControllerRef.current = controller;
@@ -464,6 +473,7 @@ export function ProgressiveGameIdentityPanel({
     clearSearchContext();
     identityChangeRef.current(null);
     objectiveChangeRef.current("");
+    setSearchHasRun(false);
     setStatusMessage("Game setup and research objective were cleared.");
     queueMicrotask(() => nameInputRef.current?.focus());
   };
@@ -475,7 +485,7 @@ export function ProgressiveGameIdentityPanel({
       <CardContent>
         <div className={styles.headingRow}>
           <div>
-            <Typography component="h2" variant="h5">Find a game</Typography>
+            <Typography component="h2" variant="h5">Find and confirm game</Typography>
             <Typography component="p" color="text.secondary">
               Confirmed titles scope analysis but are not accepted evidence or external verification.
             </Typography>
@@ -485,11 +495,7 @@ export function ProgressiveGameIdentityPanel({
         </div>
 
         <div className={styles.sourceIntro}>
-          <p>Searches Wikidata and configured IGDB. Results appear as each source completes.</p>
-          <ul>
-            <li>Wikidata — credential-free community-maintained discovery</li>
-            <li>IGDB — optional configured identity helper</li>
-          </ul>
+          <p>Searches Wikidata and configured IGDB independently. Results appear as each source completes.</p>
         </div>
 
         <form className={styles.searchForm} onSubmit={startNameSearch}>
@@ -504,13 +510,19 @@ export function ProgressiveGameIdentityPanel({
           />
           <div className={styles.actions}>
             <Button className={buttonStyles.primary}
-              ref={searchButtonRef} type="submit" variant="contained">Search</Button>
+              ref={searchButtonRef} type="submit" variant="contained">Search games</Button>
             <Button disabled={!normalizedManualTitle} onClick={confirmManualTitle}
               type="button" variant="outlined">
               {normalizedManualTitle
                 ? `Use “${normalizedManualTitle}” manually`
                 : "Use entered title manually"}
             </Button>
+            {onExploreExamples ? <Button onClick={onExploreExamples} type="button" variant="outlined">
+              Explore example analyses
+            </Button> : null}
+            {onOpenManualTools ? <Button onClick={onOpenManualTools} type="button" variant="outlined">
+              Open manual research tools
+            </Button> : null}
             {searching ? <Button onClick={cancelSearch} type="button">Cancel search</Button> : null}
           </div>
 
@@ -542,7 +554,7 @@ export function ProgressiveGameIdentityPanel({
           </details>
         </form>
 
-        <div aria-live="polite" className={styles.statusPanel}>
+        {searchHasRun ? <div aria-live="polite" className={styles.statusPanel}>
           {IDENTITY_SEARCH_PROVIDERS.map((provider) => {
             const source = providers[provider];
             return <div className={styles.sourceStatusRow} key={provider}>
@@ -552,7 +564,7 @@ export function ProgressiveGameIdentityPanel({
             </div>;
           })}
           <p className={styles.statusMessage}>{statusMessage}</p>
-        </div>
+        </div> : null}
 
         {confirmedIdentity ? <div className={styles.confirmedSummary}>
           <Typography component="h3" ref={confirmedHeadingRef} tabIndex={-1} variant="h6">

@@ -9,8 +9,8 @@ report, and export boundaries:
 - Streamlit Examples and Custom workflows;
 - CLI `examples`, `sample`, `custom`, and `custom-preview`;
 - a local-only FastAPI delivery wrapper;
-- the React Examples, Custom Analysis, Manual Intake, and Project Records
-  workspace.
+- the React Research Workspace, Custom Analysis, Project Records, and Examples
+  workspace, with Research Workspace as the default destination.
 
 The runtime accepts the checked-in Hades and Trails example packs or bounded,
 manually supplied title/context, competitor CSV, and player-feedback TXT/CSV.
@@ -226,22 +226,28 @@ the explicit read returns one complete validated historical context with
 
 ### React workspace
 
-The four-mode React Examples, Custom Analysis, Manual Intake, and Project
-Records workspace consumes the same thirteen operations. React generally does not
-read externally selected File contents. The sole exception is an explicit,
-bounded, Manual Intake-only local candidate import action used to create
-non-evidence Candidate rows. Custom Analysis continues not to read File contents;
-it retains fresh multipart uploads and current successful preview gating, while
-the backend remains ingestion and analysis authority.
+The four-mode React shell exposes Research Workspace, Custom Analysis, Project
+Records, and Examples in that keyboard and visual order, with Research Workspace
+active by default. Initial mount requests only backend health. Catalogue and
+Example-run state are independent from health; the checked-in catalogue loads
+once on first explicit Examples entry and is retained across ordinary mode round
+trips. React generally does not read externally selected File contents. The sole
+exception is an explicit, bounded, Manual Intake-only local candidate import
+action used to create non-evidence Candidate rows. Custom Analysis continues not
+to read File contents; it retains fresh multipart uploads and current successful
+preview gating, while the backend remains ingestion and analysis authority.
 
-Manual Intake owns one provider-neutral volatile identity workflow. A bounded
-game name and one explicit Search start Wikidata and configured IGDB requests
-independently. Each provider has a separate status; nonempty groups append in
-completion order without merge, deduplication, cross-provider ranking, fallback,
-or automatic confirmation. Advanced holds preferred language, optional IGDB hints,
-and exact IGDB ID; exact-ID lookup calls only IGDB. A zero-request manual action
-is always available. Editing search inputs invalidates results and confirmation;
-confirmation cancels pending requests and late responses are ignored.
+Manual Intake owns one provider-neutral volatile identity workflow. `Find and
+confirm game` is the first and always-visible workspace layer. A bounded game name
+and one explicit `Search games` action start Wikidata and configured IGDB requests
+independently. Before Search, provider status and empty-result explanation remain
+compact and no identity request occurs. After Search, each provider has a separate
+status; nonempty groups append in completion order without merge, deduplication,
+cross-provider ranking, fallback, or automatic confirmation. Advanced holds
+preferred language, optional IGDB hints, and exact IGDB ID; exact-ID lookup calls
+only IGDB. A zero-request manual action is always available. Editing search inputs
+invalidates results and confirmation; confirmation cancels pending requests and
+late responses are ignored.
 
 React stores confirmed identity as title, confirmation kind, and revision only.
 The optional 500-code-unit research objective is separately controlled, so
@@ -251,6 +257,15 @@ confirmed identity both Custom fields remain empty. Identity and objective stay
 outside the browser draft and dirty calculation, and all provider metadata stays
 outside handoff, Custom requests, Project Records, D1, accepted evidence, analysis,
 reports, exports, and decision brief.
+
+Manual research inputs, mapping review, and browser-draft recovery remain mounted
+under explicit presentation disclosures without gaining state ownership. Candidate
+creation opens the real review surface; disclosure toggles do not mutate candidate
+arrays, IDs, fields, review states, find/filter/sort/density/selection state, draft
+dirty state, generated File order, handoff readiness, storage, network, URL, or
+history. A valid discovered draft may expose only the compact safe notice. `Send
+to analysis` remains visible and retains blocker navigation, approved-only and
+file-only handoff, overwrite confirmation, Reset, and fresh Preview-before-Run.
 
 Manual Intake also owns the volatile A1 Steam News panel. An explicit fetch
 replaces only source results after a successful/partial/empty response; invalid,

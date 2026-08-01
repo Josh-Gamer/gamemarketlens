@@ -81,7 +81,10 @@ function jsonResponse(payload: unknown, status = 200): Response {
 }
 
 function renderWorkspace() {
-  return render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+  const result = render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+  fireEvent.click(screen.getByRole("button", { name: "Open manual research tools" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save or recover workspace" }));
+  return result;
 }
 
 async function fetchSource(appId = "440"): Promise<void> {

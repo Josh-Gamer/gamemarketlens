@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render as testingLibraryRender, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import App from "./App";
@@ -14,9 +14,18 @@ import {
 import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
 import type { ManualIntakeFiles } from "./manualIntake";
 
-vi.mock("./ProgressiveGameIdentityPanel", () => ({
-  ProgressiveGameIdentityPanel: () => null
-}));
+vi.mock("./ProgressiveGameIdentityPanel", () => {
+  return { ProgressiveGameIdentityPanel: () => null };
+});
+
+function render(...args: Parameters<typeof testingLibraryRender>): ReturnType<typeof testingLibraryRender> {
+  const result = testingLibraryRender(...args);
+  const manualTrigger = screen.queryByRole("button", { name: "Open manual research tools" });
+  if (manualTrigger !== null) fireEvent.click(manualTrigger);
+  const draftTrigger = screen.queryByRole("button", { name: "Save or recover workspace" });
+  if (draftTrigger !== null) fireEvent.click(draftTrigger);
+  return result;
+}
 
 const REVIEW_LABELS: Record<ManualIntakeReviewState, string> = {
   candidate: "Candidate",
@@ -201,6 +210,7 @@ describe("Manual Intake candidate sorting integration", { timeout: 30_000 }, () 
     const storageRemove = vi.spyOn(Storage.prototype, "removeItem");
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
     const competitor = screen.getByRole("combobox", {
       name: "Sort competitor candidates"
     }) as HTMLSelectElement;
@@ -396,9 +406,9 @@ describe("Manual Intake candidate sorting integration", { timeout: 30_000 }, () 
 
   it("preserves active competitor sort across add, batch, successful import, and atomic import failure", async () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
     chooseSort("Sort competitor candidates", "primary_label");
 
-    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
     expect(screen.getByLabelText("Competitor candidate 1 name")).toBeInTheDocument();
     submitCompetitorBatch(["Alpha batch"]);
     await waitFor(() => expect(screen.getByLabelText("Competitor candidate 2 name")).toHaveFocus());
@@ -421,6 +431,10 @@ describe("Manual Intake candidate sorting integration", { timeout: 30_000 }, () 
 
   it("preserves active feedback sort across TXT and CSV imports", async () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add feedback candidate" }));
+    fireEvent.change(screen.getByLabelText("Feedback candidate 1 source label"), {
+      target: { value: "Seed feedback" }
+    });
     chooseSort("Sort feedback candidates", "primary_label");
 
     const feedbackTxt = readableFile(
@@ -430,8 +444,8 @@ describe("Manual Intake candidate sorting integration", { timeout: 30_000 }, () 
     );
     selectImportFile("Feedback TXT or CSV file", feedbackTxt);
     fireEvent.click(screen.getByRole("button", { name: "Import feedback candidates" }));
-    await waitFor(() => expect(screen.getByLabelText("Feedback candidate 1 source label")).toHaveFocus());
-    expect(cardNumbers("Feedback")).toEqual([2, 1]);
+    await waitFor(() => expect(screen.getByLabelText("Feedback candidate 2 source label")).toHaveFocus());
+    expect(cardNumbers("Feedback")).toEqual([3, 1, 2]);
 
     const feedbackCsv = readableFile(
       "source_label,feedback\r\nBeta CSV,Beta CSV feedback.\r\n",
@@ -440,8 +454,8 @@ describe("Manual Intake candidate sorting integration", { timeout: 30_000 }, () 
     );
     selectImportFile("Feedback TXT or CSV file", feedbackCsv);
     fireEvent.click(screen.getByRole("button", { name: "Import feedback candidates" }));
-    await waitFor(() => expect(screen.getByLabelText("Feedback candidate 3 source label")).toHaveFocus());
-    expect(cardNumbers("Feedback")).toEqual([2, 3, 1]);
+    await waitFor(() => expect(screen.getByLabelText("Feedback candidate 4 source label")).toHaveFocus());
+    expect(cardNumbers("Feedback")).toEqual([3, 4, 1, 2]);
     expect(screen.getByRole("combobox", { name: "Sort feedback candidates" }))
       .toHaveValue("primary_label");
   });
@@ -479,6 +493,9 @@ describe("Manual Intake candidate sorting integration", { timeout: 30_000 }, () 
     expect(localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY)).not.toContain("sort");
 
     fireEvent.click(screen.getByRole("button", { name: "Reset Manual Intake" }));
+    expect(screen.queryByRole("combobox", { name: "Sort competitor candidates" }))
+      .not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
     expect(screen.getByRole("combobox", { name: "Sort competitor candidates" }))
       .toHaveValue("original");
     expect(screen.getByRole("combobox", { name: "Sort feedback candidates" }))
@@ -575,13 +592,15 @@ describe("Manual Intake candidate sorting integration", { timeout: 30_000 }, () 
   it("preserves both sort modes across React mode switches without extra requests", async () => {
     const fetchMock = installAppFetch();
     render(<App />);
-    await screen.findByText("Backend ok");
+    await screen.findByText("Backend available");
     const initialRequestCount = fetchMock.mock.calls.length;
-    fireEvent.click(screen.getByRole("tab", { name: "Manual Intake" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Research Workspace" }));
+    submitCompetitorBatch(["Mode rival"]);
+    submitFeedbackBatch(["Mode feedback"]);
     chooseSort("Sort competitor candidates", "review_state");
     chooseSort("Sort feedback candidates", "mapping_readiness");
     fireEvent.click(screen.getByRole("tab", { name: "Custom Analysis" }));
-    fireEvent.click(screen.getByRole("tab", { name: "Manual Intake" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Research Workspace" }));
 
     expect(screen.getByRole("combobox", { name: "Sort competitor candidates" }))
       .toHaveValue("review_state");

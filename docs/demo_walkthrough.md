@@ -7,12 +7,14 @@ understand the current product. The goal is to demonstrate a bounded,
 evidence-backed game-market workflow, not to recount implementation phases.
 
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
-exactly thirteen backend operations, and the four-mode React Examples, Custom
-Analysis, Manual Intake, and Project Records workspace. Project Records requires
-a backend-configured explicit root; list/show remain display-safe and sensitive
-D1 context is fetched only after an explicit run-scoped Open action. The browser
-never selects or sees the root. Mock remains the offline default, optional OpenAI
-is competitor-summary only, and public schema remains `3c.3`.
+exactly thirteen backend operations, and the four-mode React Research Workspace,
+Custom Analysis, Project Records, and Examples workspace. Research Workspace is
+the default; initial mount requests backend health only, and the checked-in
+Examples catalogue loads once on first explicit entry. Project Records requires a
+backend-configured explicit root; list/show remain display-safe and sensitive D1
+context is fetched only after an explicit run-scoped Open action. The browser never
+selects or sees the root. Mock remains the offline default, optional OpenAI is
+competitor-summary only, and public schema remains `3c.3`.
 
 The current Release is
 [`v0.8 — Evidence-to-Decision Workflow`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.8-evidence-to-decision),
@@ -77,6 +79,14 @@ no provider request, and does not invalidate identity. Approved-only handoff
 combines confirmed title and current objective with fresh Files; without confirmed
 identity both Custom fields stay empty. All identity data remains non-evidence.
 
+Phase 6F-F1 makes that identity workflow the always-visible `Find and confirm
+game` entry to the default Research Workspace. Compact health replaces the large
+landing status; `Explore example analyses` enters the same lazy Examples path.
+Open manual research tools, Review mappings, and Save or recover workspace reveal
+the retained workbench only when requested, while Send to analysis stays visible.
+These disclosures change presentation only: they do not change candidate state,
+search semantics, draft behavior, handoff authority, or evidence creation.
+
 ## 5-8 minute core path
 
 Use this seven-beat path. The target timings total 7 minutes 15 seconds and leave
@@ -91,16 +101,19 @@ groups. Then edit only the research objective and show that identity remains
 confirmed with zero provider requests. Never expose credentials or make live
 IGDB/Twitch calls merely for a demo.
 
-1. **Progressive identity and objective — 0:45.** In Manual Intake, search a
-   synthetic game name, observe the independent Wikidata and IGDB source states,
-   confirm one candidate or use the zero-request manual fallback, then enter an
-   optional research objective. State that identity and objective are volatile
-   user-supplied scope, not evidence, and that objective edits make no request.
-2. **Bounded intake and mapping — 1:15.** Optionally show the retained Steam News
-   provenance helper with one known AppID, but do not depend on it. Supply one
-   complete competitor and one synthetic feedback Candidate, approve both for
-   mapping, and show that approval permits File inclusion only. Confirm that the
-   handoff summary will copy title/objective with fresh approved-only Files.
+1. **Progressive identity and objective — 0:45.** Start on the default Research
+   Workspace and search a synthetic game name. Observe the independent Wikidata
+   and IGDB source states, confirm one candidate or use the zero-request manual
+   fallback, then enter an optional research objective. State that identity and
+   objective are volatile user-supplied scope, not evidence, and that objective
+   edits make no request.
+2. **Bounded intake and mapping — 1:15.** Activate **Open manual research tools**.
+   Optionally show the retained Steam News provenance helper with one known AppID,
+   but do not depend on it. Supply one complete competitor and one synthetic
+   feedback Candidate, open **Review mappings**, approve both for mapping, and show
+   that approval permits File inclusion only. Confirm that the always-visible
+   **Send to analysis** summary will copy title/objective with fresh approved-only
+   Files.
 3. **Fresh Custom handoff and backend authority — 1:00.** Hand off to Custom,
    verify title and business question were copied while the other context fields
    remain blank, and note that the same action remains usable as a file-only
@@ -237,8 +250,9 @@ npm install
 npm run dev
 ```
 
-Open Manual Intake and use **Competitor CSV file** plus **Feedback TXT or CSV
-file** with small canonical fixtures. Before importing, explain that selection
+In Research Workspace, activate **Open manual research tools**, then use
+**Competitor CSV file** plus **Feedback TXT or CSV file** with small canonical
+fixtures. Before importing, explain that selection
 alone does not read, dirty, persist, or request. Invoke **Import competitor
 candidates** and **Import feedback candidates**, show the atomic 1 MiB and 25/50-
 record contracts, source-order/duplicate preservation, fresh Candidate defaults,
@@ -249,7 +263,8 @@ complete and another incomplete so the exact missing-field blockers and readines
 transition are visible. The existing batch panels remain available as an alternate
 manual entry path.
 
-In **Saved browser draft**, choose **Save browser draft**. Read the disclosure:
+Open **Save or recover workspace**, then choose **Save browser draft**. Read the
+disclosure:
 all candidate fields, raw feedback, source labels/URLs/types, review states, and
 analyst notes may remain in the current origin/profile; the app does not encrypt,
 sync, or automatically expire the value. Cancel once to prove zero writes and
