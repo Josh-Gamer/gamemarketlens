@@ -1,0 +1,246 @@
+# Phase 6G-G4 — Selected IGDB Game-Profile Source-to-Automatic-Report MVP
+
+## Shipped user story
+
+G4 is the first selected-game, live-source, current-response automatic game-profile
+report over one exact-ID IGDB source. The analyst explicitly confirms an IGDB
+candidate, opens Automatic Report, and explicitly generates the report. The
+backend reacquires one bounded IGDB game profile for that exact ID, validates and
+projects it, cleans up its request token, and then uses the existing automatic-
+report fact, claim, citation, Markdown, and JSON pipeline.
+
+This is a one-source game-profile report. It is not representative market evidence,
+player-review research, competitor research, market-performance analysis, recent-
+announcement research, game-name search-quality acceptance, IGDB provider-quality
+acceptance, or an end-to-end multi-source automatic market report. D1 remains
+**Valid Fail — quality thresholds failed**, and C1 remains experimental/optional.
+
+## Volatile selected research object
+
+React owns one automatic-report-only value with exactly these meanings:
+
+```ts
+{
+  provider: "igdb";
+  sourceGameId: number;
+  title: string;
+  selectionRevision: number;
+}
+```
+
+Only explicit confirmation of an IGDB candidate creates it; both name-search and
+exact-ID candidates are eligible. A manual-title or Wikidata confirmation clears
+or does not create it. A new confirmation creates a new revision even when the
+title is unchanged. Identity input edits, a new search, Change game, Clear game
+setup, Reset Manual Intake, a successful Restore, an applied Manual Intake handoff,
+and the relevant reset/unmount lifecycle clear it. Objective-only edits and
+ordinary top-level mode switches preserve it.
+
+The value does not enter `ConfirmedGameIdentity`, Custom requests, handoff bytes,
+browser draft v1, dirty calculation, URL/history, browser storage, candidate
+files, Project Records, D1, `cmp-*` / `fb-*`, report history, or any persistence.
+It is never reconstructed from title equality, provider completion order, or a
+stale candidate response. `Open Automatic Report` only changes the current React
+destination; it issues no report request.
+
+## FastAPI contract
+
+G4 adds the sole sixteenth method/path operation:
+
+```text
+POST /api/research-reports/igdb-game-profile
+```
+
+It accepts no query parameters. Its strict JSON body has exactly these keys:
+
+```json
+{
+  "igdb_id": 123,
+  "selected_title": "Validated candidate title",
+  "research_object_revision": 4
+}
+```
+
+The ID and revision are positive integers. The selected title is a safe, nonempty
+value bounded to 180 Unicode scalars and 720 UTF-8 bytes. Extra fields, multipart,
+browser-supplied URLs, provider configuration, source text, packet paths, and
+candidate metadata are rejected.
+
+A successful safe envelope has an exact `data` object with these keys:
+
+```text
+operation
+research_source
+rendered_markdown
+json_export
+run_metadata
+```
+
+`operation` is `research_report_igdb_game_profile_run`. `research_source` contains
+exactly `provider: "igdb"`, the positive `source_game_id`, and the upstream-
+validated canonical `title`. The route cross-checks that source against the
+request, report research object, sole Source Record, provider/report metadata,
+and exact Markdown before publication. Responses are `Cache-Control: no-store`
+and the complete successful envelope remains under the existing 1 MiB automatic-
+report cap. Health includes `research_report_igdb_game_profile_run`; existing
+capability names are unchanged. The complete local FastAPI inventory is exactly
+sixteen method/path operations.
+
+## Exact IGDB source request
+
+G4 owns an adapter and service independent from the C1 identity adapter, query,
+public response, guard, and uncertainty latch. It makes exactly one IGDB Games
+request after token acquisition and validation:
+
+```text
+where id = <positive IGDB ID>;
+fields id,name,url,summary,storyline,genres.name,game_modes.name,themes.name,player_perspectives.name,game_type.type,game_status.status,version_parent.id,version_parent.name,version_title,parent_game.id,parent_game.name,involved_companies.developer,involved_companies.publisher,involved_companies.company.name,platforms.name,first_release_date,release_dates.date,release_dates.human,release_dates.platform.name,release_dates.release_region.region,release_dates.status.name;
+limit 1;
+```
+
+There is no search, name fallback, second query, pagination, retry, redirect,
+Wikidata fallback, `fields *`, similar-games, ratings, popularity, media, websites,
+arbitrary expansion, or candidate-URL fetch. The response must be a JSON array
+with at most one item. Zero items fail closed with no source/report publication;
+multiple items, a wrong ID, unknown fields, malformed present fields, or malformed
+nested rows also fail closed. Every present nested row is validated before any
+projection is published, and no raw provider body is retained.
+
+## Source bounds and canonical URL
+
+The source-specific bounds are:
+
+- 262,144 bytes for the decompressed Games response;
+- one game item;
+- 32 received rows per nested list and 12 projected rows/values;
+- 6,000 Unicode scalars and 24,000 UTF-8 bytes received for each summary/storyline,
+  followed by deterministic exact-prefix projection to 2,000 validated scalars;
+- 8,000 characters and 32,000 UTF-8 bytes for canonical projected `content_text`;
+- 500 characters for the upstream canonical URL and the existing 500-character
+  public safe excerpt;
+- 4/3/8/4-second token/validate/Games/revoke stage caps and one 20-second overall
+  source deadline.
+
+Canonical `content_text` is compact, key-sorted UTF-8 JSON containing only the
+approved projection and explicit projection limitations. List truncation and long-
+text projection are recorded in those limitations.
+
+The canonical URL comes only from the upstream `url` field. It must use exactly
+`https`, host `www.igdb.com`, no userinfo, explicit port, query, fragment, percent-
+encoded path, or repeated slash, and a bounded `/games/<safe-item-path>` path.
+Missing or invalid URLs fail closed. The backend never guesses a slug/URL from the
+ID and never substitutes the IGDB home page.
+
+## Credential lifecycle and LLM boundary
+
+The live path requires the existing settings `GMI_IGDB_CLIENT_ID`,
+`GMI_IGDB_CLIENT_SECRET`, `GMI_RESEARCH_REPORT_PROVIDER=openai`,
+`GMI_RESEARCH_REPORT_OPENAI_MODEL`, and `OPENAI_API_KEY`. It adds no setting.
+Research-report OpenAI configuration is preflighted before any Twitch/IGDB call;
+missing or mock configuration therefore produces zero Twitch, IGDB, and OpenAI
+calls.
+
+The successful order is request validation → OpenAI configuration preflight →
+one token acquisition → one token validation → one exact-ID Games request →
+strict in-memory projection → successful token revocation/discard → one extractor
+call → fact validation → one synthesizer call → claim/section/citation validation
+→ one current response. The call ledger is exactly 1/1/1/1 for token, validation,
+Games, and revocation, followed by exactly two OpenAI calls. Cleanup completes
+before the extractor. There are no retries, tools, web search, provider storage,
+model-memory completion, or fallback. Both OpenAI stages use the same explicit
+model, `store=False`, and `max_retries=0`.
+
+G4 owns one active-run guard. The source lifecycle has an independent cleanup-
+uncertainty latch: uncertain cleanup blocks only G4 until backend restart and
+overrides a pending source/projection error. Cancellation retains cleanup-before-
+publication behavior. It does not change the independent C1 identity guard/latch.
+
+## Source, evidence, and report semantics
+
+The strict projection directly creates one `ResearchObject`, one `SourceRecord`,
+and one non-persistent `ValidatedSourceMaterial`; it does not pretend to be a
+`checked_in_fixture` packet. The research object uses upstream title, source
+`IGDB`, the decimal exact ID, strict upstream canonical URL, request revision,
+and Python-owned deterministic ID.
+
+The sole Source Record uses family `identity_official_metadata` and type
+`igdb_game_profile`, but its visible attribution and reuse note explicitly say
+that IGDB is a third-party game-database source, not an official developer or
+publisher statement, and that the report has one-source profile scope. Its
+provider source ID is the decimal IGDB ID; retrieval time is aware UTC; published,
+language, platform, and region are null; digest/ID ownership remains deterministic
+Python; and validation outcome is `validated`.
+
+`run_research_report_from_validated_materials()` is the one shared G1 core. It
+owns extractor invocation, trusted `fact-*` IDs, fact validation, synthesis,
+trusted `claim-*` IDs, the fixed twelve sections and statuses, top findings,
+claim evidence audit, citation validation, report ID/time, Markdown, and
+`automatic_research_report_v1` JSON. A one-source report may mark unsupported
+sections unavailable rather than inventing content. G4 adds no second pipeline,
+prompt, provider role, schema, fact type, section, ID format, or renderer.
+
+The original checked-in path remains `run_research_report_example()`: it loads its
+unchanged packet and fixture/OpenAI example providers, then delegates to the same
+generic core. Its checked-in IDs, fixtures, prompts, provider metadata, CLI,
+Markdown/JSON bytes, G2 response, and browser downloads remain compatible.
+Current-analysis schema `3c.3` and its separate mock/default/provider behavior are
+unchanged.
+
+## React result and recovery contract
+
+Automatic Report places the selected-game panel before the unchanged lazy
+checked-in catalogue. Entry and confirmation never auto-run. The panel displays
+title, IGDB ID, volatile/non-persistent and current-response-only status,
+configured IGDB/OpenAI requirement, one-source limitation, and the explicit
+absence of player reviews, competitor research, market data, and recent
+announcements. Duplicate in-flight submission is disabled.
+
+Selected and checked-in results form a strict discriminated union and share the
+single `AutomaticResearchReportResult` presenter, twelve-section navigation, top-
+finding round trips, focus-managed claim → fact → source inspector, tabs, and
+exact browser-local Markdown/JSON downloads. A selected-result filename is safely
+derived from validated title and IGDB ID.
+
+Any successful run replaces the current result, selects Report, and closes/clears
+the inspector. A failed retry for the same selection preserves the prior valid
+result, tab, and inspector while displaying the safe error. Selection revision
+change aborts/invalidates an old selected run, ignores a late response, and clears
+only a selected result bound to the old revision; an unrelated checked-in result
+survives. Ordinary mode round trips preserve valid state. These interactions issue
+no extra request and mutate no URL, history, local/session storage, or IndexedDB.
+
+## Errors, privacy, and retention
+
+Safe envelope categories distinguish invalid input/title binding, missing IGDB or
+OpenAI configuration, busy, authentication, timeout, rate limiting, upstream/
+response validation, cleanup uncertainty, provider execution, citation validation,
+invalid export, and generic unexpected failure. Failures publish no partial data,
+source, or report and trigger no silent fallback.
+
+The service retains no raw Twitch/IGDB/OpenAI response, token, credentials, source
+snapshot, report history, Project Record, or browser storage. Public output contains
+only the bounded Source Record, validated facts/claims/citations, report, and run
+metadata. No stack, secret, raw request, local path, or hidden reasoning crosses
+the response/log/export boundary.
+
+## Verification authority
+
+Automated verification is offline and uses injected fake transports/providers only.
+It covers the fixed query/allowlist, strict projection and URL matrix, text/list/
+body bounds, deterministic content, exact credential order and cleanup, guard/latch,
+selected-title/revision binding, shared-core compatibility, strict API projection,
+exact sixteen-route inventory, React selection lifecycle, strict TypeScript guards,
+unified result/focus/download behavior, and failure/recovery. Browser acceptance
+uses fake local FastAPI/Vite only and includes 320/390/640 CSS-pixel widths plus the
+separate required real-Chrome 200% check. No `.env` or real credential is read and
+no live Twitch, IGDB, or OpenAI request is part of verification.
+
+## Explicit non-goals
+
+G4 adds no second live source family, Wikidata detail, Steam Store/Reviews/News
+promotion, developer/publisher website fetch, arbitrary URL/web search, crawler,
+ratings/popularity, similar games, automatic competitor selection, cross-provider
+aggregation, identity persistence, automatic confirmation, queue/background job,
+Refine flow, report persistence/history/latest-five retention, Project Record
+storage, Manual Intake redesign, schema migration, deployment, or D1 rerun/
+reinterpretation.

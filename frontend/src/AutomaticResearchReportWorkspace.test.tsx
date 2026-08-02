@@ -4,15 +4,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ApiEnvelope } from "./types";
 import type {
   AutomaticResearchReportRunData,
-  ResearchReportExamplesData
+  ResearchReportExamplesData,
+  SelectedIgdbAutomaticResearchReportRunData
 } from "./automaticResearchReport";
 import {
   createAutomaticResearchReportRunData,
-  researchReportCatalogueData
+  createSelectedIgdbResearchReportRunData,
+  researchReportCatalogueData,
+  selectedIgdbResearchObject
 } from "./test/automaticResearchReportFixture";
 
-const { listResearchReportExamplesMock, runResearchReportExampleMock } = vi.hoisted(() => ({
+const {
+  listResearchReportExamplesMock,
+  runIgdbGameProfileResearchReportMock,
+  runResearchReportExampleMock
+} = vi.hoisted(() => ({
   listResearchReportExamplesMock: vi.fn(),
+  runIgdbGameProfileResearchReportMock: vi.fn(),
   runResearchReportExampleMock: vi.fn()
 }));
 const scrollIntoViewMock = vi.fn();
@@ -20,6 +28,7 @@ const scrollIntoViewMock = vi.fn();
 vi.mock("./api", () => ({
   isAbortError: (error: unknown) => error instanceof DOMException && error.name === "AbortError",
   listResearchReportExamples: listResearchReportExamplesMock,
+  runIgdbGameProfileResearchReport: runIgdbGameProfileResearchReportMock,
   runResearchReportExample: runResearchReportExampleMock
 }));
 
@@ -126,6 +135,7 @@ function readBlob(blob: Blob): Promise<string> {
 
 beforeEach(() => {
   listResearchReportExamplesMock.mockReset();
+  runIgdbGameProfileResearchReportMock.mockReset();
   runResearchReportExampleMock.mockReset();
   scrollIntoViewMock.mockReset();
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
@@ -133,6 +143,9 @@ beforeEach(() => {
     value: scrollIntoViewMock
   });
   listResearchReportExamplesMock.mockResolvedValue(envelope<ResearchReportExamplesData>(researchReportCatalogueData));
+  runIgdbGameProfileResearchReportMock.mockResolvedValue(
+    envelope(createSelectedIgdbResearchReportRunData())
+  );
   runResearchReportExampleMock.mockResolvedValue(envelope(createRichRun()));
 });
 
@@ -439,20 +452,24 @@ describe("AutomaticResearchReportWorkspace", () => {
     expect(runResearchReportExampleMock).toHaveBeenCalledTimes(1);
   });
 
-  it("preserves prior report navigation after failed reruns, then clears local inspector state on success", async () => {
+  it("preserves prior JSON navigation after a failed rerun", async () => {
     runResearchReportExampleMock
       .mockResolvedValueOnce(envelope(createRichRun()))
-      .mockResolvedValueOnce(failure<AutomaticResearchReportRunData>("The bounded fixture run failed safely."))
-      .mockResolvedValueOnce(failure<AutomaticResearchReportRunData>("The second bounded fixture run failed safely."))
-      .mockResolvedValueOnce(envelope(withTitle("Replacement synthetic title")));
+      .mockResolvedValueOnce(failure<AutomaticResearchReportRunData>("The bounded fixture run failed safely."));
     const result = await loadAndRun();
     fireEvent.click(within(result).getByRole("tab", { name: "JSON" }));
     fireEvent.click(screen.getByRole("button", { name: "Run automatic report" }));
     expect(await screen.findByText("The bounded fixture run failed safely.")).toBeInTheDocument();
     expect(within(result).getByRole("tab", { name: "JSON" })).toHaveAttribute("aria-selected", "true");
     expect(within(result).queryByRole("region", { name: /Evidence for/ })).not.toBeInTheDocument();
+  });
 
-    fireEvent.click(within(result).getByRole("tab", { name: "Report" }));
+  it("preserves the inspector after a failed rerun, then clears it on success", async () => {
+    runResearchReportExampleMock
+      .mockResolvedValueOnce(envelope(createRichRun()))
+      .mockResolvedValueOnce(failure<AutomaticResearchReportRunData>("The second bounded fixture run failed safely."))
+      .mockResolvedValueOnce(envelope(withTitle("Replacement synthetic title")));
+    const result = await loadAndRun();
     const opener = within(result).getAllByRole("button", {
       name: "Inspect evidence for Cooperative discovery may be a positioning opportunity"
     })[0];
@@ -492,6 +509,64 @@ describe("AutomaticResearchReportWorkspace", () => {
     await act(async () => first.resolve(envelope(withTitle("Stale request title"))));
     expect(screen.queryByText("Stale request title")).not.toBeInTheDocument();
     expect(screen.getByText("Current request title")).toBeInTheDocument();
+  });
+
+  it("generates only on the selected-game action and reuses the full result presenter", async () => {
+    render(<AutomaticResearchReportWorkspace
+      active
+      selectedResearchObject={selectedIgdbResearchObject}
+    />);
+    expect(await screen.findByText("IGDB ID 1942 · selection revision 7")).toBeInTheDocument();
+    expect(runIgdbGameProfileResearchReportMock).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Generate selected game report" }));
+
+    const result = await screen.findByRole("region", {
+      name: "Synthetic Quest automatic research report result"
+    });
+    expect(runIgdbGameProfileResearchReportMock).toHaveBeenCalledTimes(1);
+    expect(runIgdbGameProfileResearchReportMock.mock.calls[0][0]).toEqual(
+      selectedIgdbResearchObject
+    );
+    expect(within(result).getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Report", "Evidence", "Markdown", "JSON"
+    ]);
+    expect(within(result).getByText("openai / online")).toBeInTheDocument();
+    expect(within(result).getByText(/third-party database/)).toBeInTheDocument();
+  });
+
+  it("aborts and clears only a stale selected-game result when selection revision changes", async () => {
+    const pending = deferred<ApiEnvelope<SelectedIgdbAutomaticResearchReportRunData>>();
+    runIgdbGameProfileResearchReportMock.mockReturnValueOnce(pending.promise);
+    const view = render(<AutomaticResearchReportWorkspace
+      active
+      selectedResearchObject={selectedIgdbResearchObject}
+    />);
+    fireEvent.click(await screen.findByRole("button", {
+      name: "Generate selected game report"
+    }));
+    const signal = runIgdbGameProfileResearchReportMock.mock.calls[0][1] as AbortSignal;
+    expect(signal.aborted).toBe(false);
+    view.rerender(<AutomaticResearchReportWorkspace
+      active
+      selectedResearchObject={{ ...selectedIgdbResearchObject, selectionRevision: 8 }}
+    />);
+    expect(signal.aborted).toBe(true);
+    await act(async () => pending.resolve(envelope(createSelectedIgdbResearchReportRunData())));
+    expect(screen.queryByRole("region", {
+      name: "Synthetic Quest automatic research report result"
+    })).not.toBeInTheDocument();
+
+    runResearchReportExampleMock.mockResolvedValueOnce(envelope(createRichRun()));
+    fireEvent.click(screen.getByRole("button", { name: "Run automatic report" }));
+    const exampleResult = await screen.findByRole("region", {
+      name: "Synthetic automatic-report foundation result"
+    });
+    view.rerender(<AutomaticResearchReportWorkspace
+      active
+      selectedResearchObject={null}
+    />);
+    expect(exampleResult).toBeInTheDocument();
   });
 
   it("aborts an in-flight run on unmount and ignores its late completion", async () => {

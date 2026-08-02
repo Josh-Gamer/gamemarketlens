@@ -12,6 +12,7 @@ import Typography from "@mui/material/Typography";
 
 import { getHealth, listExamples, runExample } from "./api";
 import { AutomaticResearchReportWorkspace } from "./AutomaticResearchReportWorkspace";
+import type { SelectedAutomaticReportResearchObject } from "./automaticResearchReport";
 import { CompletedResultPanel, type ResultTab } from "./CompletedResultPanel";
 import { CustomAnalysisWorkspace } from "./CustomAnalysisWorkspace";
 import { EnvelopeMessages } from "./EnvelopeMessages";
@@ -145,6 +146,8 @@ export default function App() {
   const [examplesEnvelope, setExamplesEnvelope] = useState<ApiEnvelope<ExamplesData> | null>(null);
   const [runEnvelope, setRunEnvelope] = useState<ApiEnvelope<ExampleRunData> | null>(null);
   const [selectedExampleId, setSelectedExampleId] = useState<string | null>(null);
+  const [selectedAutomaticReportResearchObject, setSelectedAutomaticReportResearchObject] =
+    useState<SelectedAutomaticReportResearchObject | null>(null);
   const [exampleTab, setExampleTab] = useState<ResultTab>("review");
   const [pendingHandoff, setPendingHandoff] = useState<SavedProjectContextHandoff | null>(null);
   const [pendingManualIntakeHandoff, setPendingManualIntakeHandoff] = useState<ManualIntakeFileHandoff | null>(null);
@@ -189,6 +192,7 @@ export default function App() {
   }, []);
   const acknowledgeManualIntakeHandoff = useCallback((handoffId: number) => {
     setPendingManualIntakeHandoff((current) => current?.handoffId === handoffId ? null : current);
+    setSelectedAutomaticReportResearchObject(null);
     setManualIntakeHandoffAppliedRevision((current) => current + 1);
   }, []);
 
@@ -343,10 +347,18 @@ export default function App() {
         handoffDisabled={customState.saveBlocking}
         handoffDisabledReason="A metadata save is in progress; Manual Intake handoff is temporarily unavailable."
         onExploreExamples={() => setMode("examples")}
-        onRequestHandoff={requestManualIntakeHandoff} />
+        onOpenAutomaticReport={() => setMode("report")}
+        onRequestHandoff={requestManualIntakeHandoff}
+        onSelectedAutomaticReportResearchObjectChange={
+          setSelectedAutomaticReportResearchObject
+        }
+        selectedAutomaticReportResearchObject={selectedAutomaticReportResearchObject} />
     </section>
     <section aria-labelledby="mode-report" hidden={mode !== "report"} id="mode-panel-report" role="tabpanel">
-      <AutomaticResearchReportWorkspace active={mode === "report"} />
+      <AutomaticResearchReportWorkspace
+        active={mode === "report"}
+        selectedResearchObject={selectedAutomaticReportResearchObject}
+      />
     </section>
     <section aria-labelledby="mode-custom" hidden={mode !== "custom"} id="mode-panel-custom" role="tabpanel">
       <CustomAnalysisWorkspace manualIntakeHandoff={pendingManualIntakeHandoff} onHandoffApplied={acknowledgeHandoff}

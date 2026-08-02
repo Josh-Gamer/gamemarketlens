@@ -14,6 +14,7 @@ import Typography from "@mui/material/Typography";
 import { fetchSteamNewsCandidates, isAbortError } from "./api";
 import { StatusChip } from "./components/StatusChip";
 import { ProgressiveGameIdentityPanel } from "./ProgressiveGameIdentityPanel";
+import type { SelectedAutomaticReportResearchObject } from "./automaticResearchReport";
 import type { ConfirmedGameIdentity } from "./gameIdentity";
 import { SteamNewsSourceCandidatePanel } from "./SteamNewsSourceCandidatePanel";
 import {
@@ -193,7 +194,12 @@ interface ManualIntakeWorkspaceProps {
   handoffDisabled?: boolean;
   handoffDisabledReason?: string;
   onExploreExamples?: () => void;
+  onOpenAutomaticReport?: () => void;
   onRequestHandoff: (handoff: ManualIntakeHandoffRequest) => void;
+  onSelectedAutomaticReportResearchObjectChange?: (
+    selected: SelectedAutomaticReportResearchObject | null
+  ) => void;
+  selectedAutomaticReportResearchObject?: SelectedAutomaticReportResearchObject | null;
 }
 
 type ManualIntakeDraftConflictReason = "changed" | "cleared" | "invalid" | "moved";
@@ -246,7 +252,10 @@ export function ManualIntakeWorkspace({
   handoffDisabled = false,
   handoffDisabledReason,
   onExploreExamples,
-  onRequestHandoff
+  onOpenAutomaticReport,
+  onRequestHandoff,
+  onSelectedAutomaticReportResearchObjectChange = () => undefined,
+  selectedAutomaticReportResearchObject = null
 }: ManualIntakeWorkspaceProps) {
   const [candidateCollections, setCandidateCollectionsState] =
     useState<ManualIntakeCandidateCollections>({ competitors: [], feedback: [] });
@@ -2292,10 +2301,15 @@ export function ManualIntakeWorkspace({
       confirmedIdentity={confirmedGameIdentity}
       onConfirmedIdentityChange={handleConfirmedIdentityChange}
       onExploreExamples={onExploreExamples}
+      onOpenAutomaticReport={onOpenAutomaticReport}
       onOpenManualTools={() => setManualToolsOpen(true)}
       onResearchObjectiveChange={setResearchObjective}
+      onSelectedAutomaticReportResearchObjectChange={
+        onSelectedAutomaticReportResearchObjectChange
+      }
       researchObjective={researchObjective}
       resetRevision={identityResetRevision}
+      selectedAutomaticReportResearchObject={selectedAutomaticReportResearchObject}
     />
     {associationDialogTarget ? <Dialog
       aria-describedby="manual-intake-association-description"

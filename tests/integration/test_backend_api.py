@@ -340,6 +340,7 @@ def test_backend_app_imports_and_reports_local_health(
             "project_delete",
             "research_report_example_catalogue",
             "research_report_example_run",
+            "research_report_igdb_game_profile_run",
         ],
     }
 
@@ -365,6 +366,7 @@ def test_backend_exposes_only_approved_local_mvp_paths(
         "/api/projects/{project_id}/runs/{run_id}/decision-context",
         "/api/research-report-examples",
         "/api/research-report-examples/{example_id}/run",
+        "/api/research-reports/igdb-game-profile",
     }
 
 

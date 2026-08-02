@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { SelectedAutomaticReportResearchObject } from "./automaticResearchReport";
 import type { ConfirmedGameIdentity, GameIdentityCandidate } from "./gameIdentity";
 import { ProgressiveGameIdentityPanel } from "./ProgressiveGameIdentityPanel";
 import type { WikidataIdentityCandidate } from "./wikidataIdentity";
@@ -108,6 +109,32 @@ function ControlledPanel({ resetRevision = 0 }: { resetRevision?: number }) {
     onResearchObjectiveChange={setObjective}
     researchObjective={objective}
     resetRevision={resetRevision}
+  />;
+}
+
+function SelectedObjectPanel({
+  onOpen,
+  onSelected
+}: {
+  onOpen: () => void;
+  onSelected: (value: SelectedAutomaticReportResearchObject | null) => void;
+}) {
+  const [identity, setIdentity] = useState<ConfirmedGameIdentity | null>(null);
+  const [objective, setObjective] = useState("");
+  const [selected, setSelected] =
+    useState<SelectedAutomaticReportResearchObject | null>(null);
+  return <ProgressiveGameIdentityPanel
+    confirmedIdentity={identity}
+    onConfirmedIdentityChange={setIdentity}
+    onOpenAutomaticReport={onOpen}
+    onResearchObjectiveChange={setObjective}
+    onSelectedAutomaticReportResearchObjectChange={(value) => {
+      setSelected(value);
+      onSelected(value);
+    }}
+    researchObjective={objective}
+    resetRevision={0}
+    selectedAutomaticReportResearchObject={selected}
   />;
 }
 
@@ -692,6 +719,44 @@ describe("ProgressiveGameIdentityPanel", () => {
     });
     expect(JSON.stringify(onConfirmedIdentityChange.mock.calls.at(-1)?.[0]))
       .not.toMatch(/source_game_id|first_release|version|alternative|localized|match_reasons|ambiguity_notes/);
+  });
+
+  it("publishes an IGDB-only volatile report object and clears it without objective coupling", async () => {
+    const onOpen = vi.fn();
+    const onSelected = vi.fn();
+    resolveWikidataIdentityMock.mockResolvedValueOnce({
+      ...wikidataEnvelope,
+      data: { ...wikidataEnvelope.data, candidates: [] }
+    });
+    resolveGameIdentityMock.mockResolvedValueOnce(igdbEnvelope);
+    const view = render(<SelectedObjectPanel onOpen={onOpen} onSelected={onSelected} />);
+
+    enterHadesAndSearch();
+    fireEvent.click(await screen.findByRole("button", {
+      name: "Confirm Hades from IGDB"
+    }));
+    expect(onSelected).toHaveBeenLastCalledWith({
+      provider: "igdb",
+      sourceGameId: igdbCandidate.source_game_id,
+      title: "Hades",
+      selectionRevision: 1
+    });
+    const open = screen.getByRole("button", { name: "Open Automatic Report" });
+    fireEvent.change(screen.getByLabelText("Research objective"), {
+      target: { value: "Preserve this objective-only edit." }
+    });
+    expect(onSelected).toHaveBeenLastCalledWith(expect.objectContaining({
+      selectionRevision: 1
+    }));
+    fireEvent.click(open);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Change game" }));
+    expect(onSelected).toHaveBeenLastCalledWith(null);
+    expect(screen.queryByRole("button", { name: "Open Automatic Report" }))
+      .not.toBeInTheDocument();
+    view.unmount();
+    expect(onSelected).toHaveBeenLastCalledWith(null);
   });
 
   it("enforces the 500-code-unit objective boundary without any request", () => {

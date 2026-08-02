@@ -7,12 +7,14 @@ import Typography from "@mui/material/Typography";
 import {
   isAbortError,
   listResearchReportExamples,
+  runIgdbGameProfileResearchReport,
   runResearchReportExample
 } from "./api";
 import {
-  type AutomaticResearchReportRunData,
+  type AutomaticReportResultData,
   type ResearchReportExampleSummary,
-  type ResearchReportExamplesData
+  type ResearchReportExamplesData,
+  type SelectedAutomaticReportResearchObject
 } from "./automaticResearchReport";
 import {
   AutomaticResearchReportResult,
@@ -33,12 +35,18 @@ function canReceiveNavigationFocus(target: HTMLElement | null): target is HTMLEl
   return !(target instanceof HTMLButtonElement) || !target.disabled;
 }
 
-export function AutomaticResearchReportWorkspace({ active }: { active: boolean }) {
+export function AutomaticResearchReportWorkspace({
+  active,
+  selectedResearchObject = null
+}: {
+  active: boolean;
+  selectedResearchObject?: SelectedAutomaticReportResearchObject | null;
+}) {
   const [catalogueStatus, setCatalogueStatus] = useState<CatalogueStatus>("idle");
   const [catalogueEnvelope, setCatalogueEnvelope] = useState<ApiEnvelope<ResearchReportExamplesData> | null>(null);
   const [runStatus, setRunStatus] = useState<RunStatus>("idle");
-  const [runEnvelope, setRunEnvelope] = useState<ApiEnvelope<AutomaticResearchReportRunData> | null>(null);
-  const [completedResult, setCompletedResult] = useState<AutomaticResearchReportRunData | null>(null);
+  const [runEnvelope, setRunEnvelope] = useState<ApiEnvelope<AutomaticReportResultData> | null>(null);
+  const [completedResult, setCompletedResult] = useState<AutomaticReportResultData | null>(null);
   const [selectedExampleId, setSelectedExampleId] = useState<string | null>(null);
   const [activeResultTab, setActiveResultTab] = useState<AutomaticReportResultTab>("report");
   const [inspectedClaimId, setInspectedClaimId] = useState<string | null>(null);
@@ -46,6 +54,7 @@ export function AutomaticResearchReportWorkspace({ active }: { active: boolean }
   const runSequence = useRef(0);
   const catalogueController = useRef<AbortController | null>(null);
   const runController = useRef<AbortController | null>(null);
+  const runContext = useRef<{ kind: "example" | "selected"; key: string } | null>(null);
   const inspectorOpener = useRef<HTMLButtonElement | null>(null);
   const mounted = useRef(true);
 
@@ -90,6 +99,7 @@ export function AutomaticResearchReportWorkspace({ active }: { active: boolean }
     runController.current = controller;
     const sequence = ++runSequence.current;
     setSelectedExampleId(example.id);
+    runContext.current = { kind: "example", key: example.id };
     setRunStatus("running");
     setRunEnvelope(null);
     try {
@@ -111,6 +121,63 @@ export function AutomaticResearchReportWorkspace({ active }: { active: boolean }
       }
     }
   }, [runStatus]);
+
+  const runSelectedGame = useCallback(async () => {
+    if (!selectedResearchObject || runStatus === "running") return;
+    runController.current?.abort();
+    const controller = new AbortController();
+    runController.current = controller;
+    const sequence = ++runSequence.current;
+    const key = `${selectedResearchObject.sourceGameId}:${selectedResearchObject.selectionRevision}:${selectedResearchObject.title}`;
+    runContext.current = { kind: "selected", key };
+    setRunStatus("running");
+    setRunEnvelope(null);
+    try {
+      const envelope = await runIgdbGameProfileResearchReport(
+        selectedResearchObject,
+        controller.signal
+      );
+      if (!mounted.current || sequence !== runSequence.current) return;
+      setRunEnvelope(envelope);
+      if (envelope.data) {
+        inspectorOpener.current = null;
+        setCompletedResult(envelope.data);
+        setActiveResultTab("report");
+        setInspectedClaimId(null);
+        setRunStatus("completed");
+      } else {
+        setRunStatus("failed");
+      }
+    } catch (error) {
+      if (!isAbortError(error) && mounted.current && sequence === runSequence.current) {
+        setRunStatus("failed");
+      }
+    }
+  }, [runStatus, selectedResearchObject]);
+
+  const selectedKey = selectedResearchObject
+    ? `${selectedResearchObject.sourceGameId}:${selectedResearchObject.selectionRevision}:${selectedResearchObject.title}`
+    : null;
+  useEffect(() => {
+    if (runContext.current?.kind === "selected" && runContext.current.key !== selectedKey) {
+      runSequence.current += 1;
+      runController.current?.abort();
+      runController.current = null;
+      runContext.current = null;
+      setRunEnvelope(null);
+      setRunStatus((current) => current === "running" ? "idle" : current);
+    }
+  }, [selectedKey]);
+
+  useEffect(() => {
+    if (!completedResult || completedResult.operation !== "research_report_igdb_game_profile_run") return;
+    const currentKey = `${completedResult.research_source.source_game_id}:${completedResult.json_export.research_object.revision}:${completedResult.research_source.title}`;
+    if (currentKey === selectedKey) return;
+    inspectorOpener.current = null;
+    setInspectedClaimId(null);
+    setActiveResultTab("report");
+    setCompletedResult(null);
+  }, [completedResult, selectedKey]);
 
   const inspectEvidence = useCallback((claimId: string, opener: HTMLButtonElement) => {
     inspectorOpener.current = opener;
@@ -141,16 +208,49 @@ export function AutomaticResearchReportWorkspace({ active }: { active: boolean }
   return <div className={styles.workspace}>
     <Card className={[cardStyles.panel, styles.introduction].join(" ")} component="section">
       <Typography className={styles.eyebrow} component="p">Automatic Report</Typography>
-      <Typography component="h2" variant="h2">Run the checked-in automatic-report foundation</Typography>
+      <Typography component="h2" variant="h2">Generate or inspect an automatic research report</Typography>
       <Typography component="p">
-        This checked-in foundation demonstrates the automatic report and evidence contracts. It does not perform live research.
+        Generate from an explicitly confirmed IGDB game profile when one is selected, or run the unchanged checked-in synthetic foundation.
       </Typography>
       <ul className={styles.boundaryList}>
-        <li>Synthetic checked-in foundation</li>
-        <li>Not live research or representative market evidence</li>
-        <li>No live source acquisition occurred</li>
-        <li>No game-name-to-report integration or report history exists yet</li>
+        <li>Selected-game generation uses one exact-ID IGDB profile and configured OpenAI</li>
+        <li>Checked-in examples remain synthetic and offline by default</li>
+        <li>Every result is current-response-only with no report history or persistence</li>
+        <li>No automatic identity confirmation, fallback, or second research source</li>
       </ul>
+    </Card>
+
+    <Card className={[cardStyles.panel, styles.selectedGamePanel].join(" ")} component="section">
+      <div className={styles.sectionHeading}>
+        <div>
+          <Typography component="h2" variant="h2">Selected game report</Typography>
+          {selectedResearchObject ? <>
+            <Typography component="p"><strong>{selectedResearchObject.title}</strong></Typography>
+            <Typography component="p">
+              IGDB ID {selectedResearchObject.sourceGameId} · selection revision {selectedResearchObject.selectionRevision}
+            </Typography>
+            <Typography component="p">
+              This selection is volatile and non-persistent. Generation fetches one bounded IGDB game-profile source, cleans up the request token, then uses exactly two configured OpenAI calls for a current response only.
+            </Typography>
+            <Typography component="p">
+              One-source scope: no player reviews, competitor research, market data, or recent announcements are collected.
+            </Typography>
+          </> : <Typography component="p">
+            No IGDB game is selected. Return to Research Workspace, search, and explicitly confirm an IGDB candidate.
+          </Typography>}
+        </div>
+        <StatusChip
+          label={selectedResearchObject ? "IGDB game selected" : "No selection"}
+          tone={selectedResearchObject ? "success" : "neutral"}
+        />
+      </div>
+      {selectedResearchObject ? <Button
+        className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+        disabled={runStatus === "running"}
+        onClick={() => void runSelectedGame()}
+        type="button"
+        variant="contained"
+      >Generate selected game report</Button> : null}
     </Card>
 
     <section aria-labelledby="automatic-report-catalogue-heading">
@@ -190,7 +290,11 @@ export function AutomaticResearchReportWorkspace({ active }: { active: boolean }
     </section>
 
     {runStatus === "running" ? <Card className={[cardStyles.panel, styles.running].join(" ")} component="section">
-      <p aria-live="polite" role="status">Running checked-in automatic report for {selectedExampleId}.</p>
+      <p aria-live="polite" role="status">
+        {runContext.current?.kind === "selected"
+          ? `Generating selected-game automatic report for ${selectedResearchObject?.title ?? "the current selection"}.`
+          : `Running checked-in automatic report for ${selectedExampleId}.`}
+      </p>
     </Card> : null}
     {runEnvelope && (runEnvelope.errors.length > 0 || runEnvelope.warnings.length > 0) ? <Card className={cardStyles.panel} component="section">
       <EnvelopeMessages errors={runEnvelope.errors} label="Automatic report run messages" warnings={runEnvelope.warnings} />
@@ -204,7 +308,7 @@ export function AutomaticResearchReportWorkspace({ active }: { active: boolean }
       onTabChange={changeResultTab}
     /> : <Card className={[cardStyles.panel, styles.emptyResult].join(" ")} component="section">
       <StatusChip label={runStatus === "failed" ? "Run failed" : "No automatic report run yet"} tone={runStatus === "failed" ? "error" : "neutral"} />
-      <Typography component="p">Run a checked-in example to review its report, evidence, Markdown, and JSON.</Typography>
+      <Typography component="p">Generate the selected IGDB game report or run a checked-in example to review Report, Evidence, Markdown, and JSON.</Typography>
     </Card>}
   </div>;
 }

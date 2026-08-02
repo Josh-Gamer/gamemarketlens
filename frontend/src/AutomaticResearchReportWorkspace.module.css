@@ -34,6 +34,7 @@
 }
 
 .introduction,
+.selectedGamePanel,
 .resultSurface,
 .reportSection,
 .claimCard,
@@ -73,6 +74,12 @@
 .resultHeader > div,
 .claimHeading > div {
   min-width: 0;
+}
+
+.selectedGamePanel {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
 }
 
 .catalogue {

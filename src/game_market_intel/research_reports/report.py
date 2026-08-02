@@ -75,6 +75,16 @@ def render_automatic_research_report(
                 "final GTM strategy.",
             )
         )
+    elif any(source.source_type == "igdb_game_profile" for source in source_records):
+        lines.extend(
+            (
+                "> This report used one live, exact-ID IGDB game-profile source and "
+                "two bounded OpenAI calls. No second source or fallback was used.",
+                "> IGDB is a third-party game database, not an official developer or "
+                "publisher statement. The output passed deterministic source/fact/"
+                "claim validation and is not final GTM strategy.",
+            )
+        )
     else:
         lines.extend(
             (

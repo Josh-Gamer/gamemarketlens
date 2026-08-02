@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import App from "./App";
+import type { SelectedAutomaticReportResearchObject } from "./automaticResearchReport";
 import { researchReportCatalogueData } from "./test/automaticResearchReportFixture";
 import type {
   ApiEnvelope,
@@ -16,14 +17,32 @@ import type {
 
 vi.mock("./ProgressiveGameIdentityPanel", () => ({
   ProgressiveGameIdentityPanel: ({
-    onExploreExamples
+    onExploreExamples,
+    onOpenAutomaticReport,
+    onSelectedAutomaticReportResearchObjectChange,
+    selectedAutomaticReportResearchObject
   }: {
     onExploreExamples?: () => void;
-  }) => (
-    <button onClick={onExploreExamples} type="button">
-      Explore example analyses
-    </button>
-  )
+    onOpenAutomaticReport?: () => void;
+    onSelectedAutomaticReportResearchObjectChange?: (
+      selected: SelectedAutomaticReportResearchObject | null
+    ) => void;
+    selectedAutomaticReportResearchObject?: SelectedAutomaticReportResearchObject | null;
+  }) => <>
+    <button onClick={onExploreExamples} type="button">Explore example analyses</button>
+    <button onClick={() => onSelectedAutomaticReportResearchObjectChange?.({
+      provider: "igdb",
+      sourceGameId: 1942,
+      title: "Synthetic Quest",
+      selectionRevision: 7
+    })} type="button">Confirm mock IGDB report object</button>
+    {selectedAutomaticReportResearchObject ? <button
+      onClick={onOpenAutomaticReport}
+      type="button"
+    >Open Automatic Report</button> : null}
+    <button onClick={() => onSelectedAutomaticReportResearchObjectChange?.(null)}
+      type="button">Clear mock report object</button>
+  </>
 }));
 
 const healthEnvelope: ApiEnvelope<HealthData> = {
@@ -32,7 +51,8 @@ const healthEnvelope: ApiEnvelope<HealthData> = {
     runtime: "local-only",
     capabilities: [
       "examples_catalogue", "example_run", "custom_preview", "custom_run",
-      "research_report_examples_catalogue", "research_report_example_run"
+      "research_report_examples_catalogue", "research_report_example_run",
+      "research_report_igdb_game_profile_run"
     ]
   },
   warnings: [],
@@ -477,7 +497,7 @@ describe("App", { timeout: 15_000 }, () => {
     fireEvent.click(screen.getByRole("button", { name: "Explore example analyses" }));
     expect(await screen.findByText("Hades bundled sample")).toBeInTheDocument();
     expect(screen.getByText(
-      "examples_catalogue, example_run, custom_preview, custom_run, research_report_examples_catalogue, research_report_example_run"
+      "examples_catalogue, example_run, custom_preview, custom_run, research_report_examples_catalogue, research_report_example_run, research_report_igdb_game_profile_run"
     )).toBeInTheDocument();
     expect(
       screen.getByText("Trails in the Sky 1st Chapter offline example pack")
@@ -488,6 +508,33 @@ describe("App", { timeout: 15_000 }, () => {
     fireEvent.click(screen.getByRole("tab", { name: "Examples" }));
     expect(vi.mocked(fetch).mock.calls.filter(([path]) => String(path) === "/api/examples"))
       .toHaveLength(1);
+  });
+
+  it("owns the volatile selected IGDB report object across mode round trips", async () => {
+    installFetchMock();
+    render(<App />);
+    await screen.findByText("Backend available");
+
+    fireEvent.click(screen.getByRole("button", {
+      name: "Confirm mock IGDB report object"
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Automatic Report" }));
+    expect(screen.getByRole("tab", { name: "Automatic Report" }))
+      .toHaveAttribute("aria-selected", "true");
+    expect(await screen.findByText("IGDB ID 1942 · selection revision 7"))
+      .toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Custom Analysis" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Automatic Report" }));
+    expect(screen.getByText("IGDB ID 1942 · selection revision 7"))
+      .toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Research Workspace" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear mock report object" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Automatic Report" }));
+    expect(screen.getByText(/No IGDB game is selected/)).toBeInTheDocument();
+    expect(screen.queryByText("IGDB ID 1942 · selection revision 7"))
+      .not.toBeInTheDocument();
   });
 
   it("renders a safe backend health failure state", async () => {

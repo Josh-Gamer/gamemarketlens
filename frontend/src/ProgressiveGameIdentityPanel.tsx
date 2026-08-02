@@ -6,6 +6,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
 import { isAbortError, resolveGameIdentity, resolveWikidataIdentity } from "./api";
+import type { SelectedAutomaticReportResearchObject } from "./automaticResearchReport";
 import {
   IDENTITY_INFORMATION_URL,
   RESEARCH_OBJECTIVE_MAX_CODE_UNITS,
@@ -46,8 +47,13 @@ interface ProgressiveGameIdentityPanelProps {
   researchObjective: string;
   onConfirmedIdentityChange: (identity: ConfirmedGameIdentity | null) => void;
   onExploreExamples?: () => void;
+  onOpenAutomaticReport?: () => void;
   onOpenManualTools?: () => void;
   onResearchObjectiveChange: (value: string) => void;
+  onSelectedAutomaticReportResearchObjectChange?: (
+    selected: SelectedAutomaticReportResearchObject | null
+  ) => void;
+  selectedAutomaticReportResearchObject?: SelectedAutomaticReportResearchObject | null;
 }
 
 interface IdentityInputs {
@@ -111,8 +117,11 @@ export function ProgressiveGameIdentityPanel({
   researchObjective,
   onConfirmedIdentityChange,
   onExploreExamples,
+  onOpenAutomaticReport,
   onOpenManualTools,
-  onResearchObjectiveChange
+  onResearchObjectiveChange,
+  onSelectedAutomaticReportResearchObjectChange = () => undefined,
+  selectedAutomaticReportResearchObject = null
 }: ProgressiveGameIdentityPanelProps) {
   const [inputs, setInputs] = useState<IdentityInputs>(EMPTY_INPUTS);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -133,8 +142,13 @@ export function ProgressiveGameIdentityPanel({
   const confirmedHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const identityChangeRef = useRef(onConfirmedIdentityChange);
   const objectiveChangeRef = useRef(onResearchObjectiveChange);
+  const selectedResearchObjectChangeRef = useRef(
+    onSelectedAutomaticReportResearchObjectChange
+  );
   identityChangeRef.current = onConfirmedIdentityChange;
   objectiveChangeRef.current = onResearchObjectiveChange;
+  selectedResearchObjectChangeRef.current =
+    onSelectedAutomaticReportResearchObjectChange;
 
   const normalizedManualTitle = useMemo(
     () => manualTitle(inputs.gameName),
@@ -180,6 +194,7 @@ export function ProgressiveGameIdentityPanel({
     abortActive(false);
     clearSearchContext();
     identityChangeRef.current(null);
+    selectedResearchObjectChangeRef.current(null);
     setFieldErrors({});
     setSearchHasRun(false);
     setStatusMessage(message);
@@ -202,6 +217,7 @@ export function ProgressiveGameIdentityPanel({
     setFieldErrors({});
     clearSearchContext();
     identityChangeRef.current(null);
+    selectedResearchObjectChangeRef.current(null);
     objectiveChangeRef.current("");
     setSearchHasRun(false);
     setStatusMessage("Game identity and research objective were cleared.");
@@ -220,6 +236,7 @@ export function ProgressiveGameIdentityPanel({
     igdbControllerRef.current?.abort();
     wikidataControllerRef.current?.abort();
     identityChangeRef.current(null);
+    selectedResearchObjectChangeRef.current(null);
     objectiveChangeRef.current("");
   }, []);
 
@@ -365,6 +382,7 @@ export function ProgressiveGameIdentityPanel({
     abortActive(false);
     clearSearchContext();
     identityChangeRef.current(null);
+    selectedResearchObjectChangeRef.current(null);
     setSearchHasRun(true);
     const generation = generationRef.current;
     const wikidataController = new AbortController();
@@ -406,6 +424,7 @@ export function ProgressiveGameIdentityPanel({
     abortActive(false);
     clearSearchContext();
     identityChangeRef.current(null);
+    selectedResearchObjectChangeRef.current(null);
     setSearchHasRun(true);
     const generation = generationRef.current;
     const controller = new AbortController();
@@ -434,12 +453,19 @@ export function ProgressiveGameIdentityPanel({
 
   const confirmIdentity = (
     title: string,
-    confirmationKind: ConfirmedGameIdentity["confirmationKind"]
+    confirmationKind: ConfirmedGameIdentity["confirmationKind"],
+    igdbSourceGameId?: number
   ) => {
     abortActive(true);
     const revision = identityRevisionRef.current + 1;
     identityRevisionRef.current = revision;
     identityChangeRef.current({ title, confirmationKind, revision });
+    selectedResearchObjectChangeRef.current(igdbSourceGameId === undefined ? null : {
+      provider: "igdb",
+      sourceGameId: igdbSourceGameId,
+      title,
+      selectionRevision: revision
+    });
     setStatusMessage(
       `${title} is confirmed for this volatile setup. Pending source searches were canceled.`
     );
@@ -460,6 +486,7 @@ export function ProgressiveGameIdentityPanel({
 
   const changeGame = () => {
     identityChangeRef.current(null);
+    selectedResearchObjectChangeRef.current(null);
     setStatusMessage(
       "Confirmed identity was reopened. Existing query, results, and objective were preserved."
     );
@@ -473,6 +500,7 @@ export function ProgressiveGameIdentityPanel({
     setFieldErrors({});
     clearSearchContext();
     identityChangeRef.current(null);
+    selectedResearchObjectChangeRef.current(null);
     objectiveChangeRef.current("");
     setSearchHasRun(false);
     setStatusMessage("Game setup and research objective were cleared.");
@@ -574,7 +602,14 @@ export function ProgressiveGameIdentityPanel({
           <p>{confirmedIdentity.confirmationKind === "analyst_supplied"
             ? "Analyst-confirmed — not externally verified"
             : "Analyst-confirmed from a volatile provider candidate — not accepted evidence"}</p>
-          <Button onClick={changeGame} type="button">Change game</Button>
+          <div className={styles.actions}>
+            {selectedAutomaticReportResearchObject && onOpenAutomaticReport ? <Button
+              onClick={onOpenAutomaticReport}
+              type="button"
+              variant="contained"
+            >Open Automatic Report</Button> : null}
+            <Button onClick={changeGame} type="button">Change game</Button>
+          </div>
           <div className={styles.objectiveField}>
             <TextField
               error={Boolean(objectiveValidation.error)}
@@ -612,7 +647,11 @@ export function ProgressiveGameIdentityPanel({
                     onConfirm={() => confirmIdentity(item.candidate.display_title, "wikidata_candidate")} />
                 : <IgdbCandidateCard candidate={item.candidate}
                     disabled={Boolean(confirmedIdentity)} key={item.candidate.candidate_id}
-                    onConfirm={() => confirmIdentity(item.candidate.canonical_title, "igdb_candidate")} />)}
+                    onConfirm={() => confirmIdentity(
+                      item.candidate.canonical_title,
+                      "igdb_candidate",
+                      item.candidate.source_game_id
+                    )} />)}
             </div>
           </section>)}
         </div> : null}

@@ -1,9 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { listResearchReportExamples, runResearchReportExample } from "./api";
+import {
+  listResearchReportExamples,
+  runIgdbGameProfileResearchReport,
+  runResearchReportExample
+} from "./api";
 import {
   createAutomaticResearchReportRunData,
-  researchReportCatalogueData
+  createSelectedIgdbResearchReportRunData,
+  researchReportCatalogueData,
+  selectedIgdbResearchObject
 } from "./test/automaticResearchReportFixture";
 
 function response(data: unknown, status = 200): Response {
@@ -48,6 +54,34 @@ describe("automatic research-report API boundary", () => {
     expect(path).toBe("/api/research-report-examples/synthetic-foundation/run");
     expect(init).toMatchObject({ method: "POST", signal: controller.signal });
     expect(init).not.toHaveProperty("body");
+  });
+
+  it("posts only the selected IGDB ID, title, and revision and applies the live guard", async () => {
+    const controller = new AbortController();
+    const run = createSelectedIgdbResearchReportRunData();
+    const fetchMock = vi.fn((_input: RequestInfo | URL, _init?: RequestInit) =>
+      Promise.resolve(response({ data: run, warnings: [], errors: [] }))
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const envelope = await runIgdbGameProfileResearchReport(
+      selectedIgdbResearchObject,
+      controller.signal
+    );
+
+    expect(envelope.data).toEqual(run);
+    const [path, init] = fetchMock.mock.calls[0];
+    expect(path).toBe("/api/research-reports/igdb-game-profile");
+    expect(init).toMatchObject({
+      method: "POST",
+      signal: controller.signal,
+      headers: expect.any(Headers)
+    });
+    expect(JSON.parse(String(init?.body))).toEqual({
+      igdb_id: 1942,
+      selected_title: "Synthetic Quest",
+      research_object_revision: 7
+    });
   });
 
   it("fails closed on malformed catalogue and run data", async () => {

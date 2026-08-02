@@ -8,9 +8,12 @@ import type {
 import {
   isAutomaticResearchReportRunData,
   isResearchReportExamplesData,
+  isSelectedIgdbAutomaticResearchReportRunData,
   type AutomaticResearchReportRunData,
   type ResearchReportExampleSummary,
-  type ResearchReportExamplesData
+  type ResearchReportExamplesData,
+  type SelectedAutomaticReportResearchObject,
+  type SelectedIgdbAutomaticResearchReportRunData
 } from "./automaticResearchReport";
 import {
   isGameIdentityResolveData,
@@ -287,6 +290,28 @@ export function runResearchReportExample(
     true
   );
 }
+export function runIgdbGameProfileResearchReport(
+  selected: SelectedAutomaticReportResearchObject,
+  signal?: AbortSignal
+) {
+  return apiRequest<SelectedIgdbAutomaticResearchReportRunData>(
+    "/api/research-reports/igdb-game-profile",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        igdb_id: selected.sourceGameId,
+        selected_title: selected.title,
+        research_object_revision: selected.selectionRevision
+      }),
+      signal
+    },
+    (data): data is SelectedIgdbAutomaticResearchReportRunData =>
+      isSelectedIgdbAutomaticResearchReportRunData(data, selected),
+    true
+  );
+}
+
 export function buildCustomFormData(snapshot: CustomRequestSnapshot): FormData {
   const form = new FormData();
   form.append("title", snapshot.values.title);

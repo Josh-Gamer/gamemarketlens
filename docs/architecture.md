@@ -15,9 +15,10 @@ report, and export boundaries:
 
 The runtime accepts the checked-in Hades and Trails example packs or bounded,
 manually supplied title/context, competitor CSV, and player-feedback TXT/CSV.
-It remains offline-default for analysis and performs no live research, scraping,
-crawling, freshness checks, or source scoring. A1 adds one explicit fixed public
-Steam News source-acquisition request. C1 and E5 retain two separate identity-
+It remains offline-default for current analysis and performs no scraping, crawling,
+freshness checks, or source scoring. A1 adds one explicit fixed public Steam News
+source-acquisition request. G4 adds one selected-game, exact-ID IGDB game-profile
+source for the separate automatic report. C1 and E5 retain two separate identity-
 only routes: configured IGDB and credential-free Wikidata. One explicit React
 name Search starts both independently; their nonempty groups append in completion
 order without provider fallback, reconciliation, cross-provider ranking, or
@@ -34,10 +35,13 @@ normalizes safe `src-*` records, obtains structured fact and fixed-report drafts
 from deterministic fixtures by default or two bounded OpenAI stages when
 explicitly configured, creates trusted `fact-*` and `claim-*` IDs in Python,
 validates every claim → fact → source relationship, and returns current-run
-Markdown plus `automatic_research_report_v1` JSON. G2 exposes that unchanged
-service through two registry-only FastAPI operations and one React destination
-for current-response report, evidence, Markdown, JSON, and downloads. Neither
-phase performs live acquisition or creates report history or a project record.
+Markdown plus `automatic_research_report_v1` JSON. G2 exposes the checked-in path
+through two registry-only FastAPI operations and one React destination. G4
+refactors only the validated-material portion into a generic shared core, then
+feeds it one independently reacquired, strictly projected exact-ID IGDB profile
+and the configured two-call OpenAI path. Both result kinds reuse the same current-
+response report, evidence, Markdown, JSON, download, navigation, and inspector
+presenter. Neither creates report history or a Project Record.
 
 ## Delivery layers
 
@@ -62,7 +66,7 @@ Saved metadata is not accepted evidence or analysis input.
 
 ### Local FastAPI delivery wrapper
 
-The wrapper exposes exactly fifteen current backend operations:
+The wrapper exposes exactly sixteen current backend operations:
 
 ```text
 GET /api/health
@@ -80,16 +84,19 @@ GET /api/projects/{project_id}/runs/{run_id}/decision-context
 DELETE /api/projects/{project_id}
 GET /api/research-report-examples
 POST /api/research-report-examples/{example_id}/run
+POST /api/research-reports/igdb-game-profile
 ```
 
 It reuses the example registry, custom preview/ingestion helpers, shared
-analysis service, `IdentityResolverService`, `ProjectPersistenceService`, and
-G1's `run_research_report_example()` service. The fixed safe envelope separates
-`data`, `warnings`, and `errors`. G2's catalogue reads only registry display
-metadata; its bodyless explicit run validates JSON/report/Markdown equality and a
-1 MiB projected success envelope before publication. Both operations are no-store
-and create no packet, provider, analysis, or storage implementation. The source
-operation accepts only 1–5 unique AppIDs and owns one fixed keyless
+analysis service, `IdentityResolverService`, `ProjectPersistenceService`, and the
+shared G1 automatic-report core. The fixed safe envelope separates `data`,
+`warnings`, and `errors`. G2's catalogue reads only registry display metadata; its
+bodyless explicit run validates JSON/report/Markdown equality and a 1 MiB
+projected success envelope before publication. G4's strict three-field body binds
+one volatile selected ID/title/revision, reacquires and projects one exact-ID IGDB
+profile, cleans up the token, and only then invokes its OpenAI extractor and
+synthesizer. All three report operations are no-store and have no project/history
+storage edge. The Steam News source operation accepts only 1–5 unique AppIDs and owns one fixed keyless
 `ISteamNews/GetNewsForApp/v2/` request per AppID with `count=5` and
 `maxlength=1200`, redirects/retries/auth/pagination disabled, bounded
 concurrency/time/response bytes, and unchanged MIME, UTF-8, JSON, URL, and field
@@ -261,8 +268,11 @@ Custom Analysis, Project Records, and Examples in that keyboard and visual order
 with Research Workspace active by default. Initial mount requests only backend
 health. Each catalogue and run lifecycle is independent from health. Automatic
 Report loads its checked-in catalogue once on first explicit entry without
-running a report; its successful current response and view state survive ordinary
-mode round trips. Examples retains its existing lazy catalogue and result behavior.
+running a report. Its preceding selected-game panel is populated only by explicit
+IGDB confirmation and never auto-runs. One strict result owner preserves either a
+checked-in or selected-game current response and its valid view state across
+ordinary mode round trips. Examples retains its existing lazy catalogue and result
+behavior.
 G2.1 derives the non-scoring five-state section summary from that current
 response and exposes the exact twelve exported sections in report order. Section
 index actions and Back controls provide deterministic focus round trips; ordered
@@ -294,6 +304,13 @@ request-free per-candidate disclosure. Its trust copy labels that material as
 IGDB/repository-projected context rather than verification, evidence, or scoring.
 
 React stores confirmed identity as title, confirmation kind, and revision only.
+App separately owns the G4 automatic-report-only IGDB ID/title/selection revision.
+Only IGDB confirmation creates it; manual/Wikidata confirmation and every identity-
+invalidating edit/search/change/clear/reset/restore/applied-handoff lifecycle clear
+it, while objective edits and ordinary mode switching preserve it. `Open Automatic
+Report` is zero-request and does not generate. This selected object has no edge to
+the identity public shape, handoff, draft, dirty calculation, URL/history, browser
+storage, Custom, Project Records, D1, evidence, or persistence.
 `ManualIntakeWorkspace` additionally owns one monotonically increasing, process-
 memory confirmation epoch and one volatile association for the complete current
 candidate workspace. The epoch increments only for a new explicit non-null
@@ -399,7 +416,7 @@ no request, application persistence, report/schema field, or historical/D1
 export. Raw Markdown/JSON tabs and downloads remain unchanged. The structured
 Review does not reproduce the report's competitor matrix; the complete matrix
 and report limitation wording remain in raw Markdown. Streamlit and CLI result
-presentation are unchanged. The local FastAPI wrapper now exposes exactly fifteen
+presentation are unchanged. The local FastAPI wrapper now exposes exactly sixteen
 operations; the D1 read is Project Records-only and current-response downloads
 still do not add full Markdown/JSON snapshot retention.
 
@@ -575,15 +592,16 @@ input ingestion, normalization, provider selection, deterministic analysis,
 citation validation, Markdown rendering, and JSON export remain independently
 testable without duplicating domain logic in a delivery layer.
 
-`run_research_report_example()` is a second, intentionally isolated shared
-service for the different G1 contract. It loads and normalizes a checked-in
-packet, runs the two provider-neutral stages, owns trusted IDs, derives ordered
-top findings, builds the exact citation audit, renders Markdown, and serializes
-the strict automatic-report export atomically in memory. It does not import or
-mutate `AnalysisExport`, accepted `cmp-*` / `fb-*` evidence, current analyzers, or
-schema `3c.3`. G2's API projection calls this service once for an explicit valid
-registry ID and publishes only after validating the complete existing export; it
-contains no second report or analysis implementation.
+`run_research_report_from_validated_materials()` is the shared core for the
+separate automatic-report contract. It runs the two provider-neutral stages, owns
+trusted fact/claim/report IDs, derives ordered top findings and the exact citation
+audit, renders Markdown, and serializes the strict export atomically in memory.
+`run_research_report_example()` remains the checked-in packet/fixture wrapper;
+G2 calls it once for an explicit valid registry ID. G4 directly constructs one
+validated material from its bounded adapter and calls the same core with the
+OpenAI-only factory after source cleanup. Neither path imports or mutates
+`AnalysisExport`, accepted `cmp-*` / `fb-*` evidence, current analyzers, or schema
+`3c.3`, and neither contains a second report implementation.
 
 The plain-Python orchestration is intentional: the bounded workflow does not
 need LangChain, LangGraph, LlamaIndex, a vector database, live scraping, Docker,
@@ -612,7 +630,7 @@ approval. Historical chronology is maintained in
 [the milestone history](history/milestone_history.md). Backend/API and React
 planning remain useful for deferred operation families, project records,
 retention, deployment, and production questions, but the current architecture
-ends at the fifteen local backend operations and the shipped delivery surfaces.
+ends at the sixteen local backend operations and the shipped delivery surfaces.
 
 ## Current runtime flow
 
@@ -647,7 +665,7 @@ flowchart TD
         CLCUSTOM -->|"--save-project + explicit root"| CLREC
     end
 
-    subgraph HTTP["Local-only FastAPI delivery wrapper: fifteen current backend operations"]
+    subgraph HTTP["Local-only FastAPI delivery wrapper: sixteen current backend operations"]
         HEALTH["GET /api/health"]
         CATALOG["GET /api/examples"]
         EXRUN["POST /api/examples/{example_id}/run"]
@@ -663,6 +681,7 @@ flowchart TD
         PDELETE["DELETE /api/projects/{project_id}"]
         RRCATALOG["GET /api/research-report-examples"]
         RRUN["POST /api/research-report-examples/{example_id}/run"]
+        G4RUN["POST /api/research-reports/igdb-game-profile"]
         EXRUN --> EXROUTE
         CUPRE --> PREVIEW
         CURHTTP --> CURUN
@@ -676,6 +695,7 @@ flowchart TD
         RXMANUAL["Ephemeral Manual Intake batch/import/candidates/review states"]
         RXSETUP["Volatile analyst-confirmed title and research objective"]
         RXIDENTITY["Optional volatile IGDB candidates and explicit confirmation"]
+        RXSELECTED["Automatic-report-only volatile selected IGDB object"]
         RXWIKIDATA["Separately explicit volatile Wikidata candidates + CC0"]
         RXNEWS["Volatile Steam News Source Candidates"]
         RXMAP["Approved-only deterministic CSV Files"]
@@ -692,6 +712,7 @@ flowchart TD
         REACT --> RXREPORT
         RXREPORT -->|"lazy catalogue; no automatic run"| RRCATALOG
         RXREPORT -->|"explicit checked-in run"| RRUN
+        RXREPORT -->|"explicit selected-game generation"| G4RUN
         REACT --> CATALOG
         REACT --> RXEX
         RXEX --> EXRUN
@@ -703,6 +724,8 @@ flowchart TD
         RXWIKIDATA -->|"separate explicit lookup; no fallback"| WDRESOLVE
         RXWIKIDATA -->|"analyst confirms title only"| RXSETUP
         RXIDENTITY -->|"analyst confirms canonical title"| RXSETUP
+        RXIDENTITY -->|"IGDB confirmation only"| RXSELECTED
+        RXSELECTED -->|"zero-request open; no automatic run"| RXREPORT
         RXMANUAL --> RXNEWS
         RXNEWS -->|"explicit bounded fetch"| SCFETCH
         SCFETCH -->|"validated non-evidence candidates"| RXNEWS
@@ -743,14 +766,17 @@ flowchart TD
 
     subgraph APP["Shared application and analysis services"]
         IDENTITY["IdentityResolverService: Model D and process guard/latch"]
-        IGDBADAPTER["Sole IgdbIdentityAdapter: fixed field allowlist and projection"]
-        IGDBTRANSPORT["Fixed bounded Twitch/IGDB transport"]
+        IGDBADAPTER["Identity-only IgdbIdentityAdapter: fixed candidate projection"]
+        IGDBTRANSPORT["Fixed bounded Twitch/IGDB transport primitives"]
+        G4SERVICE["SelectedIgdbResearchReportService: preflight and active-run guard"]
+        G4SOURCE["Independent exact-ID IGDB profile adapter/service + cleanup latch"]
         WDSERVICE["Bounded Wikidata identity service + independent guard"]
         WDTRANSPORT["Fixed credential-free Wikidata Action API transport"]
         EXROUTE["Shared example analysis route"]
         PREVIEW["Shared custom preview / ingestion route"]
         CURUN["Shared custom analysis route"]
-        RRSERVICE["G1 run_research_report_example shared service"]
+        RRSERVICE["G1 run_research_report_example checked-in wrapper"]
+        RRCORE["Generic validated-material automatic-report core"]
         RREXPORT["automatic_research_report_v1 current response"]
         NORM["Normalize accepted cmp-* / fb-* evidence"]
         MATRIX["Deterministic competitor matrix"]
@@ -773,7 +799,12 @@ flowchart TD
         EXROUTE --> NORM
         CURUN --> NORM
         PREVIEW --> SLPRE
-        RRSERVICE --> RREXPORT
+        RRSERVICE --> RRCORE
+        G4RUN --> G4SERVICE
+        G4SERVICE -->|"OpenAI config preflight"| G4SOURCE
+        G4SOURCE -->|"token → validate → one Games → revoke"| IGDBTRANSPORT
+        G4SOURCE -->|"one validated source after cleanup"| RRCORE
+        RRCORE --> RREXPORT
         NORM --> MATRIX
         NORM --> PROVIDER
         PROVIDER --> MOCK
@@ -806,16 +837,18 @@ flowchart TD
 The diagram exposes compatible metadata-only creation plus one explicit private
 decision-context capture/read path without exposing the root or adding saved-file
 restore/rerun, general history, full report snapshots, source acquisition beyond
-the fixed A1 operation, identity-provider paths beyond fixed C1 and E3, deployment, or
-production API nodes. React's only external-File content read is
+the fixed A1 operation and G4's one exact-ID IGDB profile, identity-provider paths
+beyond fixed C1 and E3, deployment, or production API nodes. React's only
+external-File content read is
 the explicit bounded Manual Intake candidate import; Custom continues not to
 read File contents. Manual Intake also constructs fresh approved-only Files from
 structured current-memory candidates. Its optional saved browser draft and import
 reads never cross the local HTTP boundary; generated Files cross that boundary
 only for explicit preview/run requests and are never reused by D1 continuity.
-The Automatic Report branch has no edge to project storage: its catalogue is
-registry metadata, its run reuses G1, and its report/evidence/download state is
-current-response-only React memory.
+The Automatic Report branch has no edge to project storage: its catalogue remains
+registry metadata, while a G4 run directly creates one non-persistent validated
+material from its bounded exact-ID source. Both call the same core, and report/
+evidence/download state remains current-response-only React memory.
 
 ## Current execution sequence
 
@@ -866,6 +899,17 @@ G2.1 adds only React-derived status counts and local focus transitions over that
 same envelope. Its section and Top-finding navigation and inspector lifecycle issue
 zero requests and mutate no URL, history, local storage, or session storage.
 
+The separate G4 sequence begins only after explicit IGDB confirmation and explicit
+Generate. React posts only ID, selected title, and revision. FastAPI preflights
+research-report OpenAI configuration, then the independent source service acquires
+and validates one token, performs one fixed exact-ID Games query, strictly projects
+the upstream item/URL, revokes the token, and only after cleanup passes one validated
+material to the shared core for exactly one extraction and one synthesis call.
+Strict API/TypeScript cross-checks publish the same current-response presenter and
+downloads. A same-selection failure preserves the prior valid result; a new
+selection aborts/invalidates only stale selected runs/results. No step writes a
+Project Record, history, URL, or browser storage.
+
 ## Module responsibilities
 
 | Area | Current responsibility |
@@ -888,11 +932,13 @@ zero requests and mutate no URL, history, local storage, or session storage.
 | `research_reports/`, `services/research_reports.py` | Own the unchanged G1 checked-in packet, source/fact/claim, provider, validation, report, and export path |
 | `storage/`, `services/projects.py` | Explicit-root manifest/run records, optional immutable snapshot/decision sidecars, atomic publication, reads, and deletion |
 | `examples.py` | Checked-in current-analysis example catalogue and shared-service routing |
-| `api/research_report_examples.py` | Project G2 display-safe registry metadata, validate completed G1 export equality, and enforce the API response cap |
+| `api/research_report_examples.py` | Project G2 display-safe registry metadata, validate completed G1 export equality, and enforce the shared report response cap |
+| `api/igdb_game_profile_report.py`, `services/selected_igdb_research_report.py` | Bind the strict selected request/source/result, preflight the OpenAI-only live path, and call the generic core |
+| `sources/igdb_game_profile.py` | Own the independent exact-ID IGDB query, strict projection, source bounds, token cleanup, guard, and latch |
 | `sources/steam_news.py` | Fixed public Steam News transport, bounds, validation, and safe candidate projection |
 | `identity/` | Strict IGDB and Wikidata identity models; provider-neutral IGDB Model D service/adapter/transport; separate bounded Wikidata service/transport and guard |
-| `api/` | Fifteen-operation local-only FastAPI wrapper with strict source, identity, project, and G2 automatic-report mappings |
-| `frontend/` | Five-destination React workspace, checked-in Automatic Report current-response review, volatile identity confirmation, authoritative live triage bridge, read-only historical view, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
+| `api/` | Sixteen-operation local-only FastAPI wrapper with strict source, identity, project, G2 example-report, and G4 selected-report mappings |
+| `frontend/` | Five-destination React workspace, one automatic-report-only selected IGDB object, unified checked-in/selected current-response review, volatile identity confirmation, live triage, read-only history, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
 | `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
 
@@ -955,7 +1001,11 @@ borrow the analysis model or fall back. Each stage uses `responses.parse`,
 `store=False`, a strict Pydantic output type, 30-second client timeout, and zero
 retries. Extraction and synthesis make at most one call each, use no tools or web,
 and treat all supplied content as untrusted. Synthesis receives validated facts
-and safe Source Records, never complete source bodies.
+and safe Source Records, never complete source bodies. G4 requires this OpenAI
+configuration before its first Twitch/IGDB source request, uses the same explicit
+model for both stages, and permits no fixture/current-analysis fallback. Cleanup
+precedes both calls; missing configuration therefore produces zero source/provider
+calls.
 
 ## Evidence and output boundaries
 
@@ -989,7 +1039,12 @@ findings, `claim_evidence_audit`, strict research-object/revision ownership, and
 Python-derived `src-*` / `fact-*` / `claim-*` IDs. Its Source Register contains
 safe metadata, digest, and at-most-500-character excerpt only. Complete packet
 content, raw model request/response, credentials, paths, and hidden reasoning are
-excluded. A missing relationship blocks both Markdown and JSON publication.
+excluded. A missing relationship blocks both Markdown and JSON publication. G4's
+sole Source Record uses the existing `identity_official_metadata` family and
+`igdb_game_profile` type, but visible attribution/reuse wording labels IGDB as a
+third-party database—not an official developer/publisher statement—and discloses
+one-source scope. Unsupported report sections remain explicitly unavailable; the
+automatic schema and current-analysis schema `3c.3` are unchanged.
 
 ## Persistence and privacy boundary
 
@@ -1052,16 +1107,20 @@ All automated verification remains offline. Coverage is organized by contract:
 - Streamlit Examples, Custom preview/run, results, downloads, and metadata-only
   records;
 - CLI Examples, Custom, preview, output, and explicit-root record commands;
-- FastAPI app creation, exactly fifteen current operations, safe envelopes, shared-
+- FastAPI app creation, exactly sixteen current operations, safe envelopes, shared-
   service reuse, multipart limits, metadata/continuity create idempotency and
   conflict, explicit no-store reads, no-orphan behavior, privacy leakage controls,
-  G2 registry/run/export/size validation, plus fixed Steam News and identity
-  request construction, strict projection, Model D order and cleanup,
-  cancellation, process guard/latch,
+  G2 registry/run/export/size validation; G4 strict body/source/result projection,
+  exact-ID query and URL allowlist, source caps, one-source/report binding, OpenAI
+  preflight, exact lifecycle/call order, cleanup, active guard and latch; plus fixed
+  Steam News and identity request construction, strict projection, Model D order
+  and cleanup, cancellation, process guard/latch,
   bounds, no-store behavior, and zero-live-call fake-transport coverage;
-- React API/UI states with mocked fetch, including Automatic Report lazy catalogue,
-  explicit run, complete strict guards, five-state section counts, exact twelve-
-  section and Top-finding focus round trips, inspector announcement/focus/opener-
+- React API/UI states with mocked fetch, including the automatic-report-only
+  selected object lifecycle, no-auto-run and exact selected request, abort/stale/
+  retry preservation, shared presenter/downloads, lazy checked-in catalogue,
+  explicit example run, complete strict guards, five-state section counts, exact
+  twelve-section and Top-finding focus round trips, inspector announcement/focus/opener-
   fallback/tab closure, report/evidence views and downloads; Examples; Custom;
   metadata and frozen continuity save/retry/cancel/locking;
   explicit-only historical reads,
@@ -1079,7 +1138,7 @@ All automated verification remains offline. Coverage is organized by contract:
 Live provider calls, live source calls, and production services are excluded
 from tests.
 
-## Phase 6G architecture direction — G1 foundation and G2 delivery shipped
+## Phase 6G architecture direction — G1–G4 bounded deliveries shipped
 
 [Phase 6G-G0](game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
 is the canonical authority for the future product architecture. Its target
@@ -1091,12 +1150,13 @@ validated primary foundation.
 G1 ships the checked-in-packet Source Record, structured-fact, generalized
 relationship-validation, fixed-section synthesis, deterministic Markdown/JSON,
 and CLI nodes shown below. G2 reuses those nodes through exactly two example-only
-FastAPI operations and one current-response React destination, bringing the API
-to fifteen operations without adding a second analysis path. G3 separately ships
-only the existing-response IGDB card portion of Route 2B; non-game filtering,
-candidate-specific source-detail links, Wikidata detail work, game-name report
-orchestration, live source orchestration/adapters, persistence, and latest-five
-history remain illustrative planning and require separately approved slices.
+FastAPI operations and one current-response React destination. G3 separately ships
+only the existing-response IGDB card portion of Route 2B. G4 then adds the sole
+sixteenth operation and one partial Route 3: a selected, exact-ID IGDB profile is
+strictly reacquired and passed to the same automatic-report core. This is not the
+end-to-end multi-source Route 4 journey. Non-game filtering, candidate source-
+detail links, Wikidata detail, additional live sources, persistence, and latest-
+five history remain separately gated.
 
 [Phase 6D-D0](igdb_real_data_product_checkpoint_protocol_planning.md) remains the
 historical protocol authority that froze evaluation cases, call budgets,
@@ -1157,6 +1217,10 @@ Current and planned ownership remain thin at delivery edges:
 - G2 keeps React and FastAPI thin over G1 for a checked-in, example-only current
   response. It adds no acquisition, orchestration, evidence, analysis, or history
   implementation.
+- G4 keeps the same thin presenter and generic validated-material core while adding
+  exactly one independent exact-ID IGDB source adapter/service. Its output is one-
+  source, current-response-only and OpenAI-only after source cleanup; it adds no
+  history, persistence, second source family, or new report schema.
 - The future G0 UI collects game selection, starts or cancels generation, and
   presents progress, reports, evidence, history, and optional refinement; it does
   not create a second source, evidence, or analysis path.
@@ -1187,7 +1251,8 @@ separately explicit Wikidata route the thirteenth. E5 adds no route: it migrates
 that Wikidata route to lightweight one-call discovery and makes React the sole
 owner of the explicit progressive fan-out over both existing routes. G2 later
 adds only the separate fourteenth and fifteenth checked-in automatic-report
-example operations; it does not alter either identity route.
+example operations. G4's selected IGDB game-profile run is the sole sixteenth; it
+is independent from and does not alter either identity route.
 
 C1 follows B4 Route B. Manual Intake issues one explicit action through the
 strict envelope to shared Python `IdentityResolverService`, one explicit
@@ -1223,21 +1288,21 @@ requires separate approval.
 
 ## Future boundaries and history
 
-After G2, the following remain outside the current architecture: live scraping,
+After G4, the following remain outside the current architecture: live scraping,
 source acquisition or arbitrary URL fetching beyond A1's single fixed public
-Steam News method, identity-provider calls beyond C1's fixed Twitch authentication
-and IGDB `games` path plus E5's one fixed Wikidata `wbsearchentities` request,
-crawlers, candidate-URL
-following/validation, freshness, source scoring, candidate registries, runtime
-review queues, packet import, arbitrary React project editing, saved-file
+Steam News method and G4's one exact-ID IGDB game-profile source, identity-
+provider calls beyond C1's fixed Twitch authentication and IGDB `games` path plus E5's one fixed Wikidata `wbsearchentities` request,
+crawlers, candidate-URL following, freshness, source scoring, candidate
+registries, runtime review queues, packet import, arbitrary React project editing, saved-file
 recovery, automatic saved-record rerun, CLI load/rerun, durable general run
 history, full generated report snapshots, copied raw inputs, decision edit/resave/
 history, cross-run matching or inheritance, comparison, replay, historical or
 multi-record analyst decision export, backend/API operations beyond the current
-fifteen, generated clients, auth, Docker, deployment, background jobs, multi-user
-features, provider expansion beyond current-analysis competitor summary and G1
-extraction/synthesis, analyzer or accepted-evidence expansion, and report/schema
-changes beyond the two isolated contracts.
+sixteen, generated clients, auth, Docker, deployment, background jobs, multi-user
+features, a second live automatic-report source, player-review/competitor/market/
+recent-announcement collection, analyzer or accepted-evidence expansion, report
+history/latest-five persistence, and report/schema changes beyond the current
+isolated contracts.
 
 Future work must arrive through separately approved bounded slices and keep
 delivery layers thin over shared services. Planning references include the

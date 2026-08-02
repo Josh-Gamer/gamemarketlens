@@ -30,6 +30,14 @@
   candidate, current-analysis evidence, or history. Fixture providers are the
   offline default; optional OpenAI is limited to one extraction and one synthesis
   call over the same checked-in packet.
+- [Phase 6G-G4 — Selected IGDB Game-Profile Source-to-Automatic-Report
+  MVP](selected_igdb_game_profile_automatic_report_contract.md) is the first bounded
+  live automatic-report source: after explicit IGDB confirmation and a separate
+  Generate action, one exact-ID profile is strictly projected into one third-party
+  Source Record and passed to the same G1 fact/claim/citation core through the
+  configured two-call OpenAI path. It is current-response-only and adds no second
+  source, player reviews, competitor/market/recent-announcement research, history,
+  persistence, schema migration, or D1 reinterpretation.
 - [Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research
   Boundary Planning](game_name_first_product_north_star_autonomous_research_boundary_planning.md)
   is retained as historical authority for the guided-autonomy decomposition,

@@ -183,6 +183,31 @@ export interface AutomaticResearchReportRunData {
   run_metadata: AutomaticResearchReportRunMetadata;
 }
 
+export interface SelectedAutomaticReportResearchObject {
+  provider: "igdb";
+  sourceGameId: number;
+  title: string;
+  selectionRevision: number;
+}
+
+export interface SelectedIgdbResearchSource {
+  provider: "igdb";
+  source_game_id: number;
+  title: string;
+}
+
+export interface SelectedIgdbAutomaticResearchReportRunData {
+  operation: "research_report_igdb_game_profile_run";
+  research_source: SelectedIgdbResearchSource;
+  rendered_markdown: string;
+  json_export: AutomaticResearchReportExport;
+  run_metadata: AutomaticResearchReportRunMetadata;
+}
+
+export type AutomaticReportResultData =
+  | AutomaticResearchReportRunData
+  | SelectedIgdbAutomaticResearchReportRunData;
+
 const SOURCE_FAMILIES = new Set<AutomaticReportSourceFamily>([
   "identity_official_metadata", "official_product_page", "official_announcement",
   "player_feedback", "competitor_context", "analyst_supplied"
@@ -449,16 +474,69 @@ export function isAutomaticResearchReportRunData(
     value.example.disclosure !== expectedExample.disclosure
   )) return false;
   const report = value.json_export;
-  const metadata = value.run_metadata;
-  return value.rendered_markdown === report.markdown && metadata.schema_version === report.schema_version &&
-    metadata.report_contract_version === report.report_contract_version && metadata.report_id === report.report_id &&
-    metadata.generated_at === report.generated_at && metadata.provider === report.provider_metadata.provider &&
+  return value.rendered_markdown === report.markdown &&
+    runMetadataMatchesReport(value.run_metadata, report);
+}
+
+function runMetadataMatchesReport(
+  metadata: AutomaticResearchReportRunMetadata,
+  report: AutomaticResearchReportExport
+): boolean {
+  return metadata.schema_version === report.schema_version &&
+    metadata.report_contract_version === report.report_contract_version &&
+    metadata.report_id === report.report_id && metadata.generated_at === report.generated_at &&
+    metadata.provider === report.provider_metadata.provider &&
     metadata.provider_mode === report.provider_metadata.mode &&
     metadata.extractor_model === report.provider_metadata.extractor_model &&
     metadata.extractor_prompt_version === report.provider_metadata.extractor_prompt_version &&
     metadata.synthesizer_model === report.provider_metadata.synthesizer_model &&
     metadata.synthesizer_prompt_version === report.provider_metadata.synthesizer_prompt_version &&
     metadata.provider_call_count === report.provider_metadata.provider_call_count;
+}
+
+function isExactIgdbGameUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === "www.igdb.com" &&
+      url.port === "" && url.username === "" && url.password === "" &&
+      url.search === "" && url.hash === "" &&
+      /^\/games\/[a-z0-9](?:[a-z0-9-]{0,198}[a-z0-9])?\/?$/.test(url.pathname) &&
+      !url.pathname.includes("%") && !url.pathname.includes("//");
+  } catch {
+    return false;
+  }
+}
+
+export function isSelectedIgdbAutomaticResearchReportRunData(
+  value: unknown,
+  expected: SelectedAutomaticReportResearchObject
+): value is SelectedIgdbAutomaticResearchReportRunData {
+  if (!hasExactKeys(value, [
+    "operation", "research_source", "rendered_markdown", "json_export", "run_metadata"
+  ]) || value.operation !== "research_report_igdb_game_profile_run" ||
+      !hasExactKeys(value.research_source, ["provider", "source_game_id", "title"]) ||
+      value.research_source.provider !== "igdb" ||
+      !isPositiveInteger(value.research_source.source_game_id) ||
+      !isNonEmptyString(value.research_source.title) ||
+      !isNonEmptyString(value.rendered_markdown) || !isExportShape(value.json_export) ||
+      !isRunMetadata(value.run_metadata) || !relationshipsAreValid(value.json_export)) return false;
+  const source = value.research_source;
+  const report = value.json_export;
+  const object = report.research_object;
+  if (source.source_game_id !== expected.sourceGameId || source.title !== expected.title ||
+      object.canonical_source !== "IGDB" || object.canonical_source_id !== String(expected.sourceGameId) ||
+      object.title !== expected.title || object.revision !== expected.selectionRevision ||
+      !isExactIgdbGameUrl(object.canonical_url) || report.source_records.length !== 1) return false;
+  const record = report.source_records[0];
+  return record.source_family === "identity_official_metadata" &&
+    record.source_type === "igdb_game_profile" &&
+    record.provider_source_id === String(expected.sourceGameId) &&
+    record.canonical_url === object.canonical_url && isExactIgdbGameUrl(record.canonical_url) &&
+    report.provider_metadata.provider === "openai" &&
+    report.provider_metadata.mode === "online" &&
+    report.provider_metadata.provider_call_count === 2 &&
+    value.rendered_markdown === report.markdown &&
+    runMetadataMatchesReport(value.run_metadata, report);
 }
 
 export function resolveAutomaticReportEvidence(

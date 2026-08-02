@@ -9,13 +9,14 @@ evidence-backed game-market workflow, not to recount implementation phases.
 This walkthrough demonstrates shipped behavior: the primary React path remains
 Search games → confirm a title → prepare manual competitor/player-feedback
 material → Custom Preview/Run → inspect a cited result. G1 ships an offline CLI
-proof over one synthetic checked-in packet, and G2 exposes that same bounded
-foundation as an optional React preview. A reviewer should not expect entering a
-game name to collect sources or generate a report automatically; that G0 journey
-remains future work.
+proof over one synthetic checked-in packet, and G2 exposes that foundation as a
+React preview. G4 also ships one separate selected-game branch: after explicit
+IGDB confirmation and an explicit Generate action, it reacquires one exact-ID IGDB
+profile and returns a current-response game-profile report. Confirmation/search
+never auto-generates, and the broader multi-source G0 journey remains future work.
 
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
-exactly fifteen backend operations, and the five-destination React Research
+exactly sixteen backend operations, and the five-destination React Research
 Workspace, Automatic Report, Custom Analysis, Project Records, and Examples
 workspace. Research Workspace is the default; initial mount requests backend
 health only, and each checked-in catalogue loads once on first explicit entry.
@@ -25,9 +26,10 @@ Open action. The browser never selects or sees the root. Current-analysis mock
 remains the offline default, optional current-analysis OpenAI is limited to
 competitor-summary generation, and its public schema remains `3c.3`. The
 independent G1 report defaults to checked-in fixtures and uses its own optional
-extraction/synthesis configuration and isolated schema; G2 adds only
-current-response preview, evidence review, and download over the sole checked-in
-synthetic example.
+extraction/synthesis configuration and isolated schema. G2 adds current-response
+preview/evidence/download over the sole checked-in example; G4 requires that same
+research-report OpenAI extractor/synthesizer pair after one bounded exact-ID IGDB
+source has been strictly projected and its token cleaned up.
 
 The current Release is
 [`v0.8 — Evidence-to-Decision Workflow`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.8-evidence-to-decision),
@@ -159,6 +161,32 @@ service through two example-only FastAPI operations. It performs no live researc
 game-name orchestration, source URL request, automatic saving, Project Records
 write, or report history. The sample is synthetic proof, not representative market
 evidence.
+
+## Optional selected IGDB game-profile report demo
+
+Use only injected fake Twitch/IGDB/OpenAI dependencies; do not read `.env` or make
+a live request for this walkthrough. In Research Workspace, run the fake identity
+search and explicitly confirm an IGDB candidate. Point out that confirmation makes
+a volatile automatic-report-only ID/title/revision available, but sends no report
+request. `Open Automatic Report` changes destination only.
+
+Before generation, show the selected title/ID and disclosures: one third-party IGDB
+game-profile source, current-response-only, configured IGDB plus research-report
+OpenAI, and no player reviews, competitors, market data, or recent announcements.
+Choose **Generate automatic report** exactly once and show the exact new POST. The
+fake backend demonstrates token → validate → one Games request → revoke before one
+extractor and one synthesizer invocation; it is contract behavior, not a live-
+provider quality claim.
+
+Use the same section summary, twelve-section index, Top findings, evidence
+inspector, tabs, and exact downloads. In the Source Record, show third-party IGDB
+attribution, canonical upstream game URL, source ID, safe excerpt, validation
+outcome, and one-source limitation. Explain unavailable sections as an explicit
+insufficient-source outcome, not a confidence score. Demonstrate that a failed
+same-selection retry leaves the prior result/tab/inspector valid and that a new
+selection invalidates the old selected result without clearing an unrelated
+checked-in result. Close with no Project Record/history/browser-storage write and
+unchanged URL.
 
 ## 5-8 minute core path
 
@@ -298,7 +326,7 @@ Start the local-only FastAPI delivery wrapper:
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-The fifteen current backend operations are:
+The sixteen current backend operations are:
 
 ```text
 GET /api/health
@@ -306,6 +334,7 @@ GET /api/examples
 POST /api/examples/{example_id}/run
 GET /api/research-report-examples
 POST /api/research-report-examples/{example_id}/run
+POST /api/research-reports/igdb-game-profile
 POST /api/custom/preview
 POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
@@ -321,9 +350,12 @@ DELETE /api/projects/{project_id}
 Set `GMI_PROJECT_STORAGE_ROOT` to an explicit local directory in the backend
 process before startup when demonstrating Project Records. Do not enter or show
 the root in the browser. IGDB is independently optional and requires backend-only
-`GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET`; blank values make only that
-source unavailable. Never reveal either value in React, recordings, logs,
-screenshots, reports, or exports. Wikidata requires no credential and makes one
+`GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET`; blank values make IGDB identity
+and the separately guarded G4 source unavailable. The selected-game report also
+requires `GMI_RESEARCH_REPORT_PROVIDER=openai`, its explicit report model, and
+`OPENAI_API_KEY`; missing report configuration fails before any Twitch/IGDB call.
+Never reveal any value in React, recordings, logs, screenshots, reports, or
+exports. Wikidata requires no credential and makes one
 fixed search call per explicit resolve. Use injected fake responses for ordinary
 demos; any separately authorized limited live acceptance is not a reusable demo
 permission. All candidates remain volatile non-evidence and require confirmation;
@@ -619,8 +651,9 @@ recommendations.
 Do not present the project as a general live research agent, crawler, broad Steam
 integration, connector platform, production backend/API, deployed multi-user
 product, source-scoring system, market-sizing model, GTM generator, localization
-advisor, or representative research study. A1 remains the sole external source-
-acquisition operation. C1 IGDB and E5 one-call Wikidata are identity-only.
+advisor, or representative research study. A1 remains the sole current-analysis
+Source Candidate acquisition method; G4 is the sole automatic-report live source,
+one exact-ID IGDB profile. C1 IGDB and E5 one-call Wikidata remain identity-only.
 
 The demo may show one name Search starting both existing routes independently,
 source states and completion-ordered groups, lightweight CC0 Wikidata cards, rich
@@ -641,8 +674,10 @@ Schema `3c.3`, current-analysis mock default and OpenAI competitor-summary-only
 scope, deterministic analyzers, and normalized current-run `cmp-*` / `fb-*`
 evidence remain unchanged. G1 adds the separate checked-in-packet foundation and
 `automatic_research_report_v1`; G2 adds one checked-in example catalogue/run pair
-and a current-response React preview. Live report orchestration, index, cache,
-background job, history, and generic connectors remain absent.
+and a current-response React preview. G4 adds one selected exact-ID IGDB game-
+profile source through the same report core/presenter. A second source, player
+reviews, competitor/market/recent-announcement research, end-to-end multi-source
+orchestration, cache, background job, history, and generic connectors remain absent.
 
 Do not imply a durable candidate registry, multiple or named drafts, autosave,
 arbitrary React project editing, saved-file recovery, automatic rerun, general
@@ -650,7 +685,7 @@ run history, decision edit/resave/history, cross-run identity/inheritance,
 comparison, replay, historical or multi-record analyst decision export, draft
 history/migration/export, full generated report retention, copied raw upload
 files, application-layer encryption, secure erase, or backend/API behavior beyond
-the fifteen current operations. The context handoff remains display-safe; Custom
+the sixteen current operations. The context handoff remains display-safe; Custom
 retains fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
 
 Do not imply automatic analysis from saved metadata. Streamlit and React

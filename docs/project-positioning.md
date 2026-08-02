@@ -9,12 +9,12 @@ with bounded identity and provenance helpers plus deliberate continuity.
 **Approved evolution direction:** enter a game name and receive a trustworthy,
 traceable, downloadable game research report that can be refined when needed.
 G1 ships the offline checked-in-packet service and CLI foundation for that
-direction. G2 adds a user-facing checked-in synthetic report proof through two
-example-only API operations and one React destination; it is not live research or
-representative market evidence. Game-name report generation and history remain
-planning, not a shipped end-to-end automatic-report claim.
-G2.1 hardens only that current-response comprehension and local focus continuity;
-it does not widen the service or evidence contract.
+direction. G2 adds its user-facing checked-in synthetic proof, and G2.1 hardens
+current-response comprehension/focus continuity. G3 improves existing-response
+IGDB candidate presentation. G4 now ships the first selected-game, live-source,
+current-response automatic game-profile report over one exact-ID IGDB source. It
+is a partial Route 3 implementation, not representative market evidence, the end-
+to-end multi-source Route 4 journey, or report history.
 
 ## 60-second pitch
 
@@ -22,12 +22,14 @@ Game Market Intelligence Agent turns a small, supplied set of competitor and
 player-feedback inputs into a decision-ready, inspectable brief. React—the primary
 product surface—opens on a search-first Research Workspace with compact backend
 health; Automatic Report, Custom Analysis, Project Records, and Examples follow.
-Both catalogues load only on first explicit entry. Automatic Report lists one
-synthetic checked-in foundation, performs no automatic run, and after an explicit
-action shows a non-scoring five-state section summary, an exact twelve-section
-index with focus return, Top-finding-to-authoritative-claim round trips, and an
-immediate focus-managed claim → fact → source inspector. It then offers exact
-current-response-only Markdown/JSON downloads. One game name and one
+Both catalogues load only on first explicit entry. Automatic Report first shows an
+automatic-report-only selection created solely by explicit IGDB confirmation, then
+the unchanged synthetic catalogue. Neither auto-runs. An explicit selected-game
+Generate action reacquires one bounded exact-ID IGDB profile, cleans up its token,
+and uses the configured two-call research-report OpenAI path. Both result kinds
+share the non-scoring five-state summary, exact twelve-section navigation, Top-
+finding focus round trips, claim → fact → source inspector, and exact browser-local
+Markdown/JSON downloads. One game name and one
 explicit `Search games` action start credential-free Wikidata and configured IGDB
 independently. Each source reports its own state, and nonempty groups append in
 completion order without cross-provider merge, deduplication, ranking, fallback,
@@ -63,9 +65,11 @@ The deterministic mock is the credential-free default for current analysis;
 optional current-analysis OpenAI remains limited to competitor-summary
 generation. The independent G1 service/CLI proof uses checked-in packets and
 fixture extraction/synthesis by default, with optional OpenAI limited to one
-bounded call per stage. G2 reuses that service without changing its provider
-contract. Python still owns IDs, section and citation validation, prioritization,
-and publication. React drives product evolution, Streamlit remains the stable
+bounded call per stage. G2 reuses the checked-in wrapper. G4 feeds one adapter-
+created validated IGDB material to the same generic core and requires the existing
+OpenAI roles after source cleanup. Python still owns IDs, section and citation
+validation, prioritization, and publication. React drives product evolution,
+Streamlit remains the stable
 reference surface, and thin delivery layers reuse typed shared services. This is
 not general live research, crawling, or representative market measurement.
 
@@ -73,10 +77,11 @@ The approved G0 evolution direction changes the future default journey to Select
 game → Generate report → Inspect evidence → Download or reopen → Refine only
 when needed. G1 proves the checked-in-packet `src-*` → `fact-*` → `claim-*`,
 bounded extraction/synthesis, fixed report, citation audit, and current-run
-Markdown/JSON foundation. G2 makes only that checked-in proof visible and
-downloadable in React. G0's game-name orchestration, controlled live adapters,
-live generation journey, optional refinement, and latest-five history remain
-unimplemented and separately gated.
+Markdown/JSON foundation. G2 makes that checked-in proof visible and downloadable;
+G4 implements only one selected-game exact-ID IGDB profile branch of Route 3. G0's
+additional controlled sources, end-to-end multi-source Route 4 orchestration,
+optional refinement, and latest-five history remain unimplemented and separately
+gated.
 
 ## What the project demonstrates
 
@@ -102,6 +107,8 @@ unimplemented and separately gated.
   non-persistent;
 - G2.1 derives section status and focus movement locally with no extra request,
   URL/history mutation, or browser-storage mutation;
+- G4 creates exactly one bounded third-party IGDB Source Record, then reuses the
+  same fact/claim/citation pipeline and current-response presenter without history;
 - the separate `decision_brief_v1` download is disclosure-gated, deterministic,
   current-response-only, and referenced-evidence-only;
 - mock-default execution makes the demo and tests reproducible.
@@ -121,11 +128,12 @@ unimplemented and separately gated.
 - the ninth operation retains strict project capture, the sole tenth adds explicit
   run-scoped historical decision reads, the sole eleventh adds bounded Steam News
   candidate fetch, the sole twelfth adds bounded IGDB identity resolution, the
-  sole thirteenth adds bounded explicit Wikidata identity resolution, and G2's
-  checked-in catalogue/run are the sole fourteenth and fifteenth operations;
-  optional continuity capture publishes one atomic four-object bundle with no
+  sole thirteenth adds bounded explicit Wikidata identity resolution, G2's
+  checked-in catalogue/run are the sole fourteenth and fifteenth operations, and
+  G4's selected IGDB game-profile run is the sole sixteenth; optional continuity
+  capture publishes one atomic four-object bundle with no
   visible partial record;
-- current-analysis OpenAI remains competitor-summary-only; independent G1 OpenAI is limited to one structured fact-extraction and one structured synthesis call;
+- current-analysis OpenAI remains competitor-summary-only; independent automatic-`n  report OpenAI is limited to one structured fact-extraction and one structured`n  synthesis call, and G4 requires that two-call path after source cleanup;
 - deterministic analyzers remain provider-independent;
 - local records are explicit-root; metadata-only remains compatible, and D1
   private sidecars are shortlisted, snapshot-scoped, plaintext JSON;
@@ -178,7 +186,10 @@ exports, or the brief. Synthetic fixtures prove deterministic contract behavior;
 no live token or provider call is part of automated verification. Phase 6G-G3
 adds only a frontend reading of already projected IGDB first-release, relation,
 title, match-reason, and ambiguity fields; it makes no additional provider request
-or state write and preserves explicit confirmation.
+or state write and preserves explicit confirmation. G4 separately retains one
+volatile automatic-report-only ID/title/revision after IGDB confirmation. Only an
+explicit Generate action reacquires a different, exact-ID, strictly allowlisted
+profile; it does not change C1's query, response, ordering, or quality conclusion.
 The [later completed Phase 6D-D1 real-data
 checkpoint](igdb_real_data_product_checkpoint_result.md) recorded **Valid Fail —
 quality thresholds failed**. Cleanup and latency were healthy, but atomic-
@@ -188,8 +199,10 @@ validated real-search quality or the primary game-name-first happy path. This is
 single-operator product-proxy evidence, not human-user validation or a general
 IGDB rejection.
 
-A1 remains the sole implemented external source-acquisition request. C1's fixed
-IGDB path and E5's one-call Wikidata path remain identity-only. E5 changes initial
+A1 remains the sole current-analysis Source Candidate acquisition method. G4 is
+the sole automatic-report live source: one exact-ID IGDB game-profile request.
+C1's fixed IGDB path and E5's one-call Wikidata path remain identity-only. E5
+changes initial
 Wikidata discovery to direct lightweight search results and lets React invoke both
 existing routes independently after one explicit Search. G3 makes the current IGDB
 response easier to disambiguate without changing its query, candidate order, or
@@ -254,9 +267,10 @@ and multi-user infrastructure remain outside current runtime scope.
 - **Why is it not a chatbot wrapper?** Structured inputs, typed contracts,
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.
-- **What does React support now?** A checked-in Automatic Report current-response
-  proof with a five-state summary, exact twelve-section and Top-finding focus
-  navigation, focus-managed evidence inspection, and downloads; Examples; fresh-
+- **What does React support now?** One explicitly selected exact-ID IGDB game-
+  profile report and the checked-in Automatic Report proof share a five-state
+  summary, exact twelve-section/Top-finding navigation, focus-managed evidence
+  inspection, and downloads; Examples; fresh-
   file Custom preview/run; one
   bounded official Steam News Source Candidate fetch/review with metadata-only
   competitor draft mapping, Manual Intake bounded batch/file candidate creation,
@@ -282,13 +296,15 @@ and multi-user infrastructure remain outside current runtime scope.
 - **What does OpenAI do?** In current analysis, optional competitor-summary
   generation only. In the independent G1 automatic-report path, optional
   structured fact extraction and fixed-report synthesis only, at one call per
-  stage. G2 does not add a provider role or call.
+  stage. G2 adds no provider call; G4 requires those same two OpenAI calls only
+  after exact-ID IGDB source cleanup, with no tool, web, retry, or fallback.
 - **What is accepted evidence?** Normalized current-run `cmp-*` and `fb-*`
   records, not preview facts, saved metadata, source candidates, analyst notes,
   or `approved for mapping` review state.
-- **Why only one bounded source method?** A1's fixed public Steam News method is
-  experimental; broader connectors require separate compliance, evidence,
-  retention, schema, testing, and product-value decisions.
+- **Why only these bounded source methods?** A1's fixed Steam News Source Candidate
+  method and G4's exact-ID IGDB automatic-report profile are separate, narrow
+  contracts. Any broader connector or second report source still requires its own
+  compliance, evidence, retention, schema, testing, and product-value decision.
 - **How was AI used?** Codex accelerated implementation under
   developer-controlled scope, architecture, acceptance, review, testing, and
   delivery decisions.
@@ -328,22 +344,23 @@ credibility scoring, or automatic connector evidence.
 
 The local FastAPI wrapper proves that a thin HTTP delivery layer can expose five
 analysis operations, one bounded source-candidate operation, two separately
-explicit bounded identity operations, five bounded project operations, and two
-checked-in automatic-report example operations without a second analysis or
-persistence implementation. D1's read is the sole tenth, A1's fixed Steam News
-fetch is the sole eleventh, C1 IGDB identity resolution is the sole twelfth, E3
-Wikidata identity resolution is the sole thirteenth, and G2's catalogue/run are
-the sole fourteenth and fifteenth. Project create retains compatible metadata-
-only and opt-in atomic continuity modes. The project root exists only in backend
+explicit bounded identity operations, five bounded project operations, two
+checked-in automatic-report example operations, and one selected IGDB game-profile
+report operation without a second report core or persistence implementation. D1's
+read is the sole tenth, A1 the sole eleventh, C1 the sole twelfth, E3 the sole
+thirteenth, G2 the sole fourteenth/fifteenth pair, and G4 the sole sixteenth.
+Project create retains compatible metadata-only and opt-in atomic continuity modes. The project root exists only in backend
 startup configuration, and explicit display models keep list/show private-
 content-free.
 
 React proves that a typed local UI can keep Research Workspace, Automatic Report,
 Custom Analysis, Project Records, and Examples state separate. Automatic Report
-owns only a lazy checked-in catalogue, explicit run, strict current response,
-derived status/index presentation, deterministic local focus navigation, a focus-
-managed evidence-inspector lifecycle, and browser-local downloads. Those
-interactions have no request, URL, history, or browser-storage edge.
+owns one volatile selected IGDB object plus the lazy checked-in catalogue. Explicit
+selected/example runs share one strict current-result owner, derived status/index,
+deterministic local focus navigation, a focus-managed evidence inspector, and
+browser-local downloads. Selection/open/navigation/download interactions have no
+request, URL, history, or browser-storage edge; only Generate performs the new
+bounded POST.
 Manual Intake owns progressive
 volatile identity search, per-provider states, explicit confirmation, a separately
 controlled research objective, the Steam News Source Candidate panel, mapping

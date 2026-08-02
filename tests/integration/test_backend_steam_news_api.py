@@ -368,7 +368,7 @@ def test_no_store_applies_to_framework_method_errors_on_the_source_path() -> Non
     assert fake.calls == []
 
 
-def test_backend_has_exactly_fifteen_approved_method_path_operations() -> None:
+def test_backend_has_exactly_sixteen_approved_method_path_operations() -> None:
     fake = _FakeClient({})
     app = _client(fake).app
     assert isinstance(app, FastAPI)
@@ -384,6 +384,7 @@ def test_backend_has_exactly_fifteen_approved_method_path_operations() -> None:
         ("POST", "/api/examples/{example_id}/run"),
         ("GET", "/api/research-report-examples"),
         ("POST", "/api/research-report-examples/{example_id}/run"),
+        ("POST", "/api/research-reports/igdb-game-profile"),
         ("POST", "/api/custom/preview"),
         ("POST", "/api/custom/run"),
         ("POST", _PATH),

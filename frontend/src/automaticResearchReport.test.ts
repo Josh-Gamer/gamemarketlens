@@ -3,12 +3,16 @@ import { describe, expect, it } from "vitest";
 import {
   isAutomaticResearchReportRunData,
   isResearchReportExamplesData,
+  isSelectedIgdbAutomaticResearchReportRunData,
   resolveAutomaticReportEvidence,
-  type AutomaticResearchReportRunData
+  type AutomaticResearchReportRunData,
+  type SelectedIgdbAutomaticResearchReportRunData
 } from "./automaticResearchReport";
 import {
   createAutomaticResearchReportRunData,
-  researchReportCatalogueData
+  createSelectedIgdbResearchReportRunData,
+  researchReportCatalogueData,
+  selectedIgdbResearchObject
 } from "./test/automaticResearchReportFixture";
 
 function cloneRun(): AutomaticResearchReportRunData {
@@ -114,6 +118,33 @@ describe("automatic research-report contract", () => {
     const run = cloneRun();
     run.example.label = "Changed label";
     expect(isAutomaticResearchReportRunData(run, researchReportCatalogueData.examples[0])).toBe(false);
+  });
+
+  it("accepts only the exact selected IGDB source, object, OpenAI, and one-source binding", () => {
+    const run = createSelectedIgdbResearchReportRunData();
+    expect(isSelectedIgdbAutomaticResearchReportRunData(
+      run,
+      selectedIgdbResearchObject
+    )).toBe(true);
+
+    const mutations: Array<(value: SelectedIgdbAutomaticResearchReportRunData) => void> = [
+      (value) => { value.research_source.source_game_id = 1943; },
+      (value) => { value.json_export.research_object.revision = 8; },
+      (value) => { value.json_export.research_object.canonical_source = "Other"; },
+      (value) => { value.json_export.research_object.canonical_url = "https://example.com/game"; },
+      (value) => { value.json_export.source_records[0].source_type = "other"; },
+      (value) => { value.json_export.source_records[0].canonical_url += "?query=1"; },
+      (value) => { value.json_export.provider_metadata.provider_call_count = 1; },
+      (value) => { value.run_metadata.provider_mode = "offline"; }
+    ];
+    for (const mutate of mutations) {
+      const invalid = structuredClone(run);
+      mutate(invalid);
+      expect(isSelectedIgdbAutomaticResearchReportRunData(
+        invalid,
+        selectedIgdbResearchObject
+      )).toBe(false);
+    }
   });
 
   it("resolves claim to facts and deduplicated sources in first-reference order", () => {

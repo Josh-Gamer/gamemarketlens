@@ -66,13 +66,28 @@ It derives a fail-closed UTC year from the already projected first-release value
 shows existing version/parent context, and exposes existing ordered alternative/
 localized titles, match reasons, and ambiguity notes in a request-free disclosure.
 It preserves provider and candidate order, explicit confirmation, the public
-response, and the fifteen-operation API surface.
+response, and the then-fifteen-operation API surface.
 
 G3 does not implement deterministic non-game filtering, candidate-specific source-
 detail links, Wikidata detail hardening, cross-provider reconciliation or ranking,
 scoring, automatic selection, identity persistence, or game-name-to-report
-orchestration. Route 2 therefore remains only partially implemented; Routes 3–5
-remain unimplemented and separately gated.
+orchestration. Route 2 therefore remains only partially implemented.
+
+### 1.4 Later G4 partial Route 3 implementation relationship
+
+`Phase 6G-G4 — Selected IGDB Game-Profile Source-to-Automatic-Report MVP` later
+implements the first bounded portion of Route 3. After explicit IGDB confirmation
+and a separate explicit Generate action, it reacquires one exact-ID, strictly
+allowlisted IGDB profile, directly builds one validated material/Source Record,
+and invokes the same automatic-report fact/claim/citation core through the
+configured two-call OpenAI path. Its [shipped contract](selected_igdb_game_profile_automatic_report_contract.md)
+is current-response-only and adds the sole sixteenth operation.
+
+G4 is one third-party game-profile source, not representative market evidence or
+the end-to-end multi-source Route 4 journey. It adds no player reviews, competitor
+or market research, recent announcements, second source, persistence, refinement,
+or latest-five history. Route 3 is therefore only partially implemented; Routes 4
+and 5 remain unimplemented and separately gated.
 
 ## 2. Repository authority and baseline
 
@@ -618,10 +633,11 @@ TypeScript. LLM orchestration belongs behind typed shared Python services.
 
 ## 19. Conceptual API direction
 
-At G0's decision time, the runtime had exactly thirteen operations. The current
-runtime has fifteen only because G2 later added its checked-in example catalogue
-and explicit run pair; neither operation is a live or persistent report operation.
-G0 compares future operation families only:
+At G0's decision time, the runtime had exactly thirteen operations. G2 later added
+its checked-in example catalogue/run pair as operations fourteen and fifteen; G4
+now adds only the selected exact-ID IGDB game-profile current-response run as the
+sole sixteenth operation. No current operation stores report history. G0 compares
+future operation families only:
 
 | Family | Illustrative operation | Purpose |
 | --- | --- | --- |
@@ -630,9 +646,11 @@ G0 compares future operation families only:
 | Report detail | `GET /api/research-reports/{report_id}` | Return one validated saved report bundle without exposing storage paths. |
 | Report deletion | `DELETE /api/research-reports/{report_id}` | Delete one report and its bounded manifest. |
 
-These names are illustrative planning. No fourteenth operation or report-history
-operation is approved or implemented by G0. A later slice may choose a different
-shape after exact lifecycle, cancellation, progress, persistence, and error
+These names are illustrative planning. G0 itself approved no operation. G2's later
+fourteenth/fifteenth pair and G4's later sixteenth route use narrower shipped
+contracts; none implements the illustrative history operations above. A later
+slice may choose a different shape after exact lifecycle, cancellation, progress,
+persistence, and error
 contracts are frozen.
 
 The first offline foundation may remain synchronous. Live multi-source research
@@ -742,6 +760,12 @@ an LLM as sole identity authority.
 Connect one separately approved public source family to Source Records under a
 fixed request and compliance contract. It must prove report value rather than only
 HTTP success. Existing A1 is not automatically promoted.
+
+G4 later implements only the first bounded portion: one selected, exact-ID IGDB
+game-profile source with strict URL/projection bounds and cleanup-before-OpenAI,
+then the shared current-response report core/presenter. It does not prove broad
+provider/search quality or implement a second source, player/competitor/market/
+announcement collection, persistence, or history. Route 3 remains partial.
 
 ### Route 4 — End-to-end game-name-to-report orchestration
 

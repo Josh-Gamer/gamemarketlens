@@ -27,6 +27,14 @@ Later `Phase 6G-G3 — IGDB Existing-Response Candidate Disambiguation Presentat
 Hardening` changes only how React presents already validated IGDB candidate fields.
 It does not revise the E5 orchestration contract or either provider operation.
 
+`Phase 6G-G4 — Selected IGDB Game-Profile Source-to-Automatic-Report MVP` also
+leaves both identity operations unchanged. Explicit IGDB confirmation separately
+creates one automatic-report-only volatile ID/title/selection revision in App;
+manual or Wikidata confirmation does not. This value is not a change to the public
+confirmed-identity shape, provider order, confirmation epoch/association, handoff,
+draft, or persistence. Only a later explicit Generate action uses it to call the
+independent exact-ID G4 source/report operation.
+
 ## Current user workflow
 
 Manual Intake exposes one primary identity workflow:
@@ -215,8 +223,10 @@ the same App overwrite path. The association is an analyst-controlled page-sessi
 scope decision, not verification or evidence, and the action makes no network or
 storage write. Approved-only fresh Files and counts are unchanged. No association
 or provider metadata enters generated files, Custom requests, Project Records, D1,
-reports, exports, decision briefs, or accepted evidence. Custom still requires a
-fresh Review Inputs action before Run.
+current-analysis reports/exports, decision briefs, or accepted `cmp-*` / `fb-*`
+evidence. G4's separate automatic-report-only object contains only confirmed IGDB
+ID/title/revision and never uses this association or handoff. Custom still requires
+a fresh Review Inputs action before Run.
 
 ## Lightweight Wikidata route migration
 
@@ -288,19 +298,22 @@ warning. It never produces IGDB credential categories.
 ## Stable boundaries
 
 At its delivery, E5 left the local FastAPI surface at exactly thirteen method/path
-operations. G2 later added only its checked-in catalogue/run pair, bringing the
-current surface to exactly fifteen. G3 adds no operation and no backend aggregator,
-provider-list route, streaming, background job, provider, source acquisition,
-source candidate, accepted-evidence kind, analyzer, report/export field, public
-schema change, persistence, cache, history, auth, deployment, dependency, or
+operations. G2 later added only its checked-in catalogue/run pair as operations
+fourteen/fifteen; G3 added none. G4 now adds only the selected exact-ID IGDB game-
+profile report as the sole sixteenth operation. It adds no identity aggregator,
+provider-list route, streaming, background job, identity provider, source
+candidate, accepted `cmp-*` / `fb-*` evidence, current-analysis report/export field,
+schema `3c.3` change, persistence, cache, history, auth, deployment, dependency, or
 Streamlit/CLI parity work.
 
 The existing IGDB request count, fields/query, route, models, Model D token
 lifecycle, guard/latch, response shape, ordering, status/taxonomy projection, no-
 store behavior, and optional or experimental positioning are unchanged. A1
-remains the sole source-acquisition operation. Accepted evidence remains
-normalized current-run `cmp-*` / `fb-*` created only by backend ingestion and
-normalization. Schema `3c.3`, deterministic mock default, optional OpenAI
+remains the sole current-analysis Source Candidate acquisition method; G4's
+independent exact-ID IGDB profile is the sole automatic-report live source.
+Accepted current-analysis evidence remains normalized current-run `cmp-*` / `fb-*`
+created only by backend ingestion and normalization. Schema `3c.3`, deterministic
+mock default, optional OpenAI
 competitor-summary-only scope, D1, and D1.9 remain unchanged.
 
 ## Acceptance and remaining uncertainty

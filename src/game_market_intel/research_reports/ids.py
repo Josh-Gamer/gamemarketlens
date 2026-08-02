@@ -54,14 +54,33 @@ def create_source_id(
     source: SourceMaterialInput,
     content_digest: str,
 ) -> str:
+    return create_source_id_from_components(
+        research_object,
+        source_key=source.source_key,
+        canonical_url=str(source.canonical_url),
+        provider_source_id=source.provider_source_id,
+        content_digest=content_digest,
+    )
+
+
+def create_source_id_from_components(
+    research_object: ResearchObject,
+    *,
+    source_key: str,
+    canonical_url: str,
+    provider_source_id: str,
+    content_digest: str,
+) -> str:
+    """Create one trusted source ID without requiring a packet-only input model."""
+
     return _digest(
         "src",
         {
             "research_object_id": research_object.research_object_id,
             "research_object_revision": research_object.revision,
-            "source_key": source.source_key,
-            "canonical_url": str(source.canonical_url),
-            "provider_source_id": source.provider_source_id,
+            "source_key": source_key,
+            "canonical_url": canonical_url,
+            "provider_source_id": provider_source_id,
             "content_sha256": content_digest,
         },
     )

@@ -28,6 +28,31 @@ source URL fetching, persistence, Project Records integration, automatic saving,
 or report history. Its sole checked-in synthetic example is a bounded foundation
 proof, not representative market evidence.
 
+### Later G4 reuse relationship
+
+`Phase 6G-G4 — Selected IGDB Game-Profile Source-to-Automatic-Report MVP` leaves
+the packet, fixture outputs, prompts, provider metadata, IDs, sections, schema,
+renderer, CLI, G2 response, and synthetic download bytes unchanged. G4 extracts
+the existing validated-material pipeline into
+`run_research_report_from_validated_materials()`. The checked-in
+`run_research_report_example()` wrapper still loads/normalizes its registry packet
+and delegates to that core.
+
+G4's separate application service preflights the OpenAI-only report provider,
+reacquires and strictly projects one exact-ID IGDB game-profile source, completes
+token cleanup, directly constructs one `ResearchObject`, `SourceRecord`, and
+`ValidatedSourceMaterial`, then delegates to the same core. It never assigns the
+packet-only `checked_in_fixture` collection marker to live material. The same core
+remains the sole owner of extraction, fact/claim IDs and validation, section
+statuses, top findings, citation audit, rendering, export, and atomic in-memory
+publication.
+
+The selected path is one third-party game-profile source and one current response.
+It adds no second source, player reviews, competitor/market/recent-announcement
+collection, report/project persistence, history, refinement, prompt/provider role,
+or automatic-report schema migration. Its full source/route/React contract is
+[documented separately](selected_igdb_game_profile_automatic_report_contract.md).
+
 ## Checked-in source packet
 
 `research_source_packet_v1` is strict, immutable, and rejects extra fields. It
@@ -56,7 +81,10 @@ The six packet classifications are:
 - `competitor_context`
 - `analyst_supplied`
 
-They classify checked-in material only; they are not live adapters.
+They remain the packet classifications. G4 may reuse the existing
+`identity_official_metadata` Source Record family, but its independent adapter
+directly constructs validated material and visibly identifies IGDB as a third-
+party database—not an official developer/publisher statement.
 
 Python creates each public Source Record and its deterministic
 `src-<12 lowercase hex>` from research-object identity/revision, source key,
@@ -224,9 +252,10 @@ model-response archive, browser storage, latest-five list, or eviction behavior.
 Existing `run_sample_analysis`, `run_custom_analysis`, CLI commands,
 `AnalysisResult`, `AnalysisExport`, schema `3c.3`, Markdown, `evidence_audit`,
 `source_register`, evidence IDs, and competitor-summary providers remain
-separate and compatible. The current FastAPI wrapper has exactly fifteen
-method/path operations: the original thirteen remain unchanged and G2 owns only
-the checked-in example catalogue and explicit run pair.
+separate and compatible. The current FastAPI wrapper has exactly sixteen
+method/path operations: the original thirteen remain unchanged, G2 owns only the
+checked-in example catalogue/run pair, and G4 owns only the selected exact-ID IGDB
+game-profile run.
 
 G1 tests cover strict packet bounds, deterministic IDs, malformed provider output,
 source/fact/claim reference failures, exact section and status rules,
@@ -234,7 +263,9 @@ classification safety, top-finding order, citation-audit completeness, raw-body
 omission, both providers through injected fakes, two-call policy, sanitized
 errors, atomic CLI output, and current-analysis compatibility. G2 adds focused API,
 strict frontend-contract, lifecycle, evidence-review, download, regression, and
-mandatory browser acceptance without changing those G1 contracts. Required
-static, Python, current-report, CLI, frontend, and browser gates remain delivery
-stop conditions. Live-provider and real-network gates remain omitted—not passed—
-because neither G1 nor G2 adds live source acquisition.
+browser coverage. G4 adds offline fake-only query/projection/URL/bounds/lifecycle,
+generic-core compatibility, selected binding, API/TypeScript guard, unified
+presenter, failure recovery, and mandatory browser coverage. Required static,
+Python, current-report, CLI, frontend, and browser gates remain delivery stop
+conditions. Automated verification performs no live Twitch, IGDB, or OpenAI call;
+G4 ships a configured live capability, not a live-provider quality checkpoint.

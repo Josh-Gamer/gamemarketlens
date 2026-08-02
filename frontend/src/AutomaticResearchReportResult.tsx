@@ -8,7 +8,7 @@ import {
   resolveAutomaticReportEvidence,
   type AutomaticReportClaim,
   type AutomaticReportSectionStatus,
-  type AutomaticResearchReportRunData
+  type AutomaticReportResultData
 } from "./automaticResearchReport";
 import { downloadText } from "./CompletedResultPanel";
 import { StatusChip } from "./components/StatusChip";
@@ -23,6 +23,19 @@ const RESULT_TABS: Array<{ id: AutomaticReportResultTab; label: string }> = [
   { id: "markdown", label: "Markdown" },
   { id: "json", label: "JSON" }
 ];
+
+function resultLabel(data: AutomaticReportResultData): string {
+  return data.operation === "research_report_example_run"
+    ? data.example.label
+    : `${data.research_source.title} automatic research report`;
+}
+
+function downloadStem(data: AutomaticReportResultData): string {
+  if (data.operation === "research_report_example_run") return data.example.id;
+  const title = data.research_source.title.normalize("NFKD").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+  return `${title || "igdb-game"}-igdb-${data.research_source.source_game_id}`;
+}
 
 const classificationLabels = {
   observation: "Observation",
@@ -134,7 +147,7 @@ function EvidenceInspector({
   headingRef,
   onClose
 }: {
-  data: AutomaticResearchReportRunData;
+  data: AutomaticReportResultData;
   claimId: string;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onClose: () => void;
@@ -218,7 +231,7 @@ function ReportView({
   data,
   onInspect
 }: {
-  data: AutomaticResearchReportRunData;
+  data: AutomaticReportResultData;
   onInspect: (claimId: string, opener: HTMLButtonElement) => void;
 }) {
   const report = data.json_export;
@@ -245,9 +258,22 @@ function ReportView({
 
   return <div className={styles.resultStack}>
     <Card className={[cardStyles.panel, styles.disclosure].join(" ")} component="section">
-      <Typography component="h3" variant="h2">Synthetic checked-in foundation</Typography>
-      <Typography component="p">{data.example.disclosure}</Typography>
-      <Typography component="p">No live source acquisition occurred. No game-name-to-report integration exists yet.</Typography>
+      {data.operation === "research_report_example_run" ? <>
+        <Typography component="h3" variant="h2">Synthetic checked-in foundation</Typography>
+        <Typography component="p">{data.example.disclosure}</Typography>
+        <Typography component="p">No live source acquisition occurred. This result remains current-response-only.</Typography>
+      </> : <>
+        <Typography component="h3" variant="h2">Selected IGDB game-profile report</Typography>
+        <Typography component="p">
+          One live exact-ID IGDB source was used. IGDB is a third-party database, not an official developer or publisher statement.
+        </Typography>
+        <Typography component="p">
+          This report used configured OpenAI only after bounded source validation and token cleanup. No second source, fallback, persistence, or report history was used.
+        </Typography>
+        <Typography component="p">
+          This one-source profile does not collect player reviews, competitor research, market data, or recent announcements.
+        </Typography>
+      </>}
     </Card>
     <dl aria-label="Automatic report metadata" className={styles.metadataGrid}>
       <div><dt>Research object</dt><dd>{report.research_object.title}</dd></div>
@@ -349,7 +375,7 @@ function ReportView({
   </div>;
 }
 
-function EvidenceView({ data }: { data: AutomaticResearchReportRunData }) {
+function EvidenceView({ data }: { data: AutomaticReportResultData }) {
   const report = data.json_export;
   return <div className={styles.resultStack}>
     <Card className={[cardStyles.panel, styles.evidencePrimer].join(" ")} component="section">
@@ -397,7 +423,7 @@ export function AutomaticResearchReportResult({
   onInspect,
   onCloseInspector
 }: {
-  data: AutomaticResearchReportRunData;
+  data: AutomaticReportResultData;
   activeTab: AutomaticReportResultTab;
   inspectedClaimId: string | null;
   onTabChange: (tab: AutomaticReportResultTab) => void;
@@ -427,7 +453,7 @@ export function AutomaticResearchReportResult({
     onTabChange(RESULT_TABS[next].id);
     document.getElementById(`automatic-report-tab-${RESULT_TABS[next].id}`)?.focus();
   }
-  return <section aria-label={`${data.example.label} result`} className={styles.resultSurface}>
+  return <section aria-label={`${resultLabel(data)} result`} className={styles.resultSurface}>
     <div className={styles.resultHeader}>
       <div>
         <Typography className={styles.eyebrow} component="p">Current response only</Typography>
@@ -437,13 +463,13 @@ export function AutomaticResearchReportResult({
           id="automatic-report-result-heading"
           tabIndex={-1}
           variant="h2"
-        >{data.example.label}</Typography>
+        >{resultLabel(data)}</Typography>
       </div>
       <div className={styles.downloadActions}>
         <Button
           className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
           onClick={() => downloadText(
-            `${data.example.id}-automatic-report.md`,
+            `${downloadStem(data)}-automatic-report.md`,
             data.rendered_markdown,
             "text/markdown;charset=utf-8"
           )}
@@ -453,7 +479,7 @@ export function AutomaticResearchReportResult({
         <Button
           className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
           onClick={() => downloadText(
-            `${data.example.id}-automatic-report.json`,
+            `${downloadStem(data)}-automatic-report.json`,
             `${jsonText}\n`,
             "application/json;charset=utf-8"
           )}

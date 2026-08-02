@@ -67,7 +67,9 @@ def _invalid_export(message: str) -> ResearchReportPipelineError:
     return ResearchReportPipelineError(message, kind="invalid_export")
 
 
-def _validated_export(result: ResearchReportResult) -> AutomaticResearchReportExport:
+def validated_research_report_export(
+    result: ResearchReportResult,
+) -> AutomaticResearchReportExport:
     try:
         payload: Any = json.loads(result.json_export)
     except (json.JSONDecodeError, TypeError, UnicodeError):
@@ -96,33 +98,42 @@ def _validated_export(result: ResearchReportResult) -> AutomaticResearchReportEx
     return export
 
 
+def research_report_run_metadata(
+    export: AutomaticResearchReportExport,
+) -> dict[str, Any]:
+    """Project run metadata identically for checked-in and selected-game results."""
+
+    export_payload = export.model_dump(mode="json")
+    metadata = export.provider_metadata
+    return {
+        "schema_version": export.schema_version,
+        "report_contract_version": export.report_contract_version,
+        "report_id": export.report_id,
+        "generated_at": export_payload["generated_at"],
+        "provider": metadata.provider,
+        "provider_mode": metadata.mode,
+        "extractor_model": metadata.extractor_model,
+        "extractor_prompt_version": metadata.extractor_prompt_version,
+        "synthesizer_model": metadata.synthesizer_model,
+        "synthesizer_prompt_version": metadata.synthesizer_prompt_version,
+        "provider_call_count": metadata.provider_call_count,
+    }
+
+
 def research_report_example_run_data(
     example: ResearchReportExamplePack,
     result: ResearchReportResult,
 ) -> dict[str, Any]:
     """Validate and assemble one current-response-only public API result."""
 
-    export = _validated_export(result)
+    export = validated_research_report_export(result)
     export_payload = export.model_dump(mode="json")
-    metadata = export.provider_metadata
     return {
         "operation": "research_report_example_run",
         "example": research_report_example_summary(example),
         "rendered_markdown": result.markdown,
         "json_export": export_payload,
-        "run_metadata": {
-            "schema_version": export.schema_version,
-            "report_contract_version": export.report_contract_version,
-            "report_id": export.report_id,
-            "generated_at": export_payload["generated_at"],
-            "provider": metadata.provider,
-            "provider_mode": metadata.mode,
-            "extractor_model": metadata.extractor_model,
-            "extractor_prompt_version": metadata.extractor_prompt_version,
-            "synthesizer_model": metadata.synthesizer_model,
-            "synthesizer_prompt_version": metadata.synthesizer_prompt_version,
-            "provider_call_count": metadata.provider_call_count,
-        },
+        "run_metadata": research_report_run_metadata(export),
     }
 
 

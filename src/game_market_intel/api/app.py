@@ -20,6 +20,10 @@ from pydantic import BaseModel, Field, ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import Response
 
+from game_market_intel.api.igdb_game_profile_report import (
+    IGDB_GAME_PROFILE_REPORT_PATH,
+    selected_igdb_research_report_run_data,
+)
 from game_market_intel.api.project_records import (
     ProjectCreateRequest,
     create_project_data,
@@ -84,11 +88,20 @@ from game_market_intel.services.research_reports import (
     ResearchReportPipelineError,
     run_research_report_example,
 )
+from game_market_intel.services.selected_igdb_research_report import (
+    SelectedIgdbResearchReportError,
+    SelectedIgdbResearchReportRequest,
+    SelectedIgdbResearchReportService,
+)
 from game_market_intel.sources import (
     HttpxSteamNewsClient,
     SteamNewsClient,
     SteamNewsFetchRequest,
     fetch_steam_news_candidates,
+)
+from game_market_intel.sources.igdb_game_profile import (
+    IgdbGameProfileSourceError,
+    IgdbGameProfileSourceService,
 )
 from game_market_intel.storage import (
     DecisionContinuityNotFoundError,
@@ -222,16 +235,14 @@ _RESEARCH_REPORT_ERROR_MAPPING: dict[str, tuple[ErrorCategory, int]] = {
 
 def _research_report_error_response(
     error: ResearchReportPipelineError,
+    *,
+    unexpected_message: str = "The checked-in automatic report failed safely.",
 ) -> JSONResponse:
     category, status_code = _RESEARCH_REPORT_ERROR_MAPPING.get(
         error.kind,
         ("unexpected_internal", 500),
     )
-    message = (
-        "The checked-in automatic report failed safely."
-        if category == "unexpected_internal"
-        else str(error)
-    )
+    message = unexpected_message if category == "unexpected_internal" else str(error)
     return _json_response(_error(category, message), status_code=status_code)
 
 
@@ -701,6 +712,7 @@ def create_app(
     wikidata_identity_client: WikidataIdentityClient | None = None,
     wikidata_identity_service: WikidataIdentityService | None = None,
     research_report_runner: Callable[[str], ResearchReportResult] | None = None,
+    selected_igdb_report_service: SelectedIgdbResearchReportService | None = None,
 ) -> FastAPI:
     """Create the local backend wrapper without requiring credentials."""
 
@@ -719,6 +731,16 @@ def create_app(
         wikidata_identity_service
         or WikidataIdentityService(
             wikidata_identity_client or HttpxWikidataIdentityClient()
+        )
+    )
+    resolved_selected_igdb_report_service = (
+        selected_igdb_report_service
+        or SelectedIgdbResearchReportService(
+            IgdbGameProfileSourceService(
+                identity_transport or HttpxIgdbIdentityTransport(),
+                _configured_identity_credentials(runtime_settings),
+            ),
+            runtime_settings,
         )
     )
     backend = FastAPI(
@@ -740,6 +762,7 @@ def create_app(
             _IDENTITY_LOCAL_PATH,
             _WIKIDATA_IDENTITY_LOCAL_PATH,
             RESEARCH_REPORT_EXAMPLES_PATH,
+            IGDB_GAME_PROFILE_REPORT_PATH,
         } or (
             request.url.path.startswith(f"{RESEARCH_REPORT_EXAMPLES_PATH}/")
             and request.url.path.endswith("/run")
@@ -752,6 +775,18 @@ def create_app(
         request: Request,
         exc: RequestValidationError,
     ) -> Response:
+        if (
+            request.method == "POST"
+            and request.url.path == IGDB_GAME_PROFILE_REPORT_PATH
+        ):
+            return _json_response(
+                _error(
+                    "research_report_input",
+                    "The selected-game automatic-report request failed its strict "
+                    "input contract.",
+                ),
+                status_code=400,
+            )
         if request.method == "POST" and request.url.path in {
             _IDENTITY_LOCAL_PATH,
             _WIKIDATA_IDENTITY_LOCAL_PATH,
@@ -855,6 +890,7 @@ def create_app(
                     "project_delete",
                     "research_report_example_catalogue",
                     "research_report_example_run",
+                    "research_report_igdb_game_profile_run",
                 ],
             }
         )
@@ -925,6 +961,54 @@ def create_app(
                 _error(
                     "invalid_export",
                     "The automatic-report response exceeded its bounded size.",
+                ),
+                status_code=500,
+            )
+        return _success(data)
+
+    @backend.post(IGDB_GAME_PROFILE_REPORT_PATH, response_model=ApiEnvelope)
+    async def run_selected_igdb_game_profile_report(
+        report_request: SelectedIgdbResearchReportRequest,
+        http_request: Request,
+    ) -> JSONResponse | ApiEnvelope:
+        if http_request.query_params:
+            return _json_response(
+                _error(
+                    "research_report_input",
+                    "Unexpected query parameters are not allowed for the selected-game "
+                    "automatic report.",
+                ),
+                status_code=400,
+            )
+        try:
+            result = await resolved_selected_igdb_report_service.run(report_request)
+            data = selected_igdb_research_report_run_data(report_request, result)
+        except SelectedIgdbResearchReportError as exc:
+            return _json_response(
+                _error(exc.category, exc.message),
+                status_code=exc.status_code,
+            )
+        except IgdbGameProfileSourceError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        except ResearchReportPipelineError as exc:
+            return _research_report_error_response(
+                exc,
+                unexpected_message=(
+                    "The selected-game automatic report failed safely."
+                ),
+            )
+        if (
+            projected_success_envelope_size(data)
+            > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES
+        ):
+            return _json_response(
+                _error(
+                    "invalid_export",
+                    "The selected-game automatic-report response exceeded its bounded "
+                    "size.",
                 ),
                 status_code=500,
             )

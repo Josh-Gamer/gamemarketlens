@@ -23,8 +23,10 @@ from game_market_intel.research_reports.export import (
 )
 from game_market_intel.research_reports.models import (
     AutomaticResearchReportExport,
+    ResearchObject,
     ResearchReportProviderMetadata,
     ResearchReportResult,
+    ValidatedSourceMaterial,
 )
 from game_market_intel.research_reports.packets import (
     PacketValidationError,
@@ -99,39 +101,18 @@ def _provider_metadata(
     )
 
 
-def run_research_report_example(
-    example_id: str,
+def run_research_report_from_validated_materials(
+    research_object: ResearchObject,
+    materials: tuple[ValidatedSourceMaterial, ...],
+    extractor: StructuredFactExtractor,
+    synthesizer: ResearchReportSynthesizer,
     *,
-    extractor: StructuredFactExtractor | None = None,
-    synthesizer: ResearchReportSynthesizer | None = None,
-    settings: AppSettings | None = None,
-    openai_client: OpenAIClient | None = None,
     clock: Callable[[], datetime] = _default_clock,
     report_id_factory: Callable[[], str] = _default_report_id_factory,
 ) -> ResearchReportResult:
-    """Run one complete in-memory report; publish nothing on any failure."""
+    """Run the sole fact/claim/render/export pipeline over trusted materials."""
 
     try:
-        example = get_research_report_example(example_id)
-        packet = load_research_source_packet(example.source_packet_path)
-        research_object, materials = normalize_research_packet(packet)
-    except (PacketValidationError, ValidationError, ValueError):
-        raise ResearchReportPipelineError(
-            "The selected checked-in research packet is invalid.",
-            kind="input_validation",
-        ) from None
-
-    try:
-        if (extractor is None) != (synthesizer is None):
-            raise ProviderConfigurationError(
-                "Injected research-report providers must include both stages."
-            )
-        if extractor is None or synthesizer is None:
-            extractor, synthesizer = create_research_report_providers(
-                settings or load_settings(env_file=None),
-                example,
-                openai_client=openai_client,
-            )
         metadata = _provider_metadata(extractor, synthesizer)
     except ProviderConfigurationError as exc:
         raise ResearchReportPipelineError(
@@ -269,3 +250,62 @@ def run_research_report_example(
             "The automatic report could not be published safely.",
             kind="unknown_internal",
         ) from None
+
+
+def run_research_report_example(
+    example_id: str,
+    *,
+    extractor: StructuredFactExtractor | None = None,
+    synthesizer: ResearchReportSynthesizer | None = None,
+    settings: AppSettings | None = None,
+    openai_client: OpenAIClient | None = None,
+    clock: Callable[[], datetime] = _default_clock,
+    report_id_factory: Callable[[], str] = _default_report_id_factory,
+) -> ResearchReportResult:
+    """Load one checked-in example, then call the shared trusted-material core."""
+
+    try:
+        example = get_research_report_example(example_id)
+        packet = load_research_source_packet(example.source_packet_path)
+        research_object, materials = normalize_research_packet(packet)
+    except (PacketValidationError, ValidationError, ValueError):
+        raise ResearchReportPipelineError(
+            "The selected checked-in research packet is invalid.",
+            kind="input_validation",
+        ) from None
+
+    try:
+        if (extractor is None) != (synthesizer is None):
+            raise ProviderConfigurationError(
+                "Injected research-report providers must include both stages."
+            )
+        if extractor is None or synthesizer is None:
+            extractor, synthesizer = create_research_report_providers(
+                settings or load_settings(env_file=None),
+                example,
+                openai_client=openai_client,
+            )
+    except ProviderConfigurationError as exc:
+        raise ResearchReportPipelineError(
+            str(exc),
+            kind="provider_configuration",
+        ) from None
+    except (ValidationError, ValueError):
+        raise ResearchReportPipelineError(
+            "The research-report provider configuration is invalid.",
+            kind="provider_configuration",
+        ) from None
+    except Exception:
+        raise ResearchReportPipelineError(
+            "The research-report provider configuration failed safely.",
+            kind="unknown_internal",
+        ) from None
+
+    return run_research_report_from_validated_materials(
+        research_object,
+        materials,
+        extractor,
+        synthesizer,
+        clock=clock,
+        report_id_factory=report_id_factory,
+    )

@@ -22,18 +22,18 @@ from game_market_intel.research_reports.providers.openai_provider import (
 )
 
 
-def create_research_report_providers(
+def create_openai_research_report_providers(
     settings: AppSettings,
-    example: ResearchReportExamplePack,
     *,
     openai_client: OpenAIClient | None = None,
 ) -> tuple[StructuredFactExtractor, ResearchReportSynthesizer]:
-    if settings.research_report_provider == "mock":
-        return (
-            FixtureStructuredFactExtractor(example.fact_extraction_fixture_path),
-            FixtureResearchReportSynthesizer(example.report_synthesis_fixture_path),
-        )
+    """Create only the configured OpenAI extractor/synthesizer pair."""
 
+    if settings.research_report_provider != "openai":
+        raise ProviderConfigurationError(
+            "Selected-game automatic reports require "
+            "GMI_RESEARCH_REPORT_PROVIDER=openai."
+        )
     key = (
         settings.openai_api_key.get_secret_value().strip()
         if settings.openai_api_key is not None
@@ -71,4 +71,21 @@ def create_research_report_providers(
     return (
         OpenAIStructuredFactExtractor(client, model),
         OpenAIResearchReportSynthesizer(client, model),
+    )
+
+
+def create_research_report_providers(
+    settings: AppSettings,
+    example: ResearchReportExamplePack,
+    *,
+    openai_client: OpenAIClient | None = None,
+) -> tuple[StructuredFactExtractor, ResearchReportSynthesizer]:
+    if settings.research_report_provider == "mock":
+        return (
+            FixtureStructuredFactExtractor(example.fact_extraction_fixture_path),
+            FixtureResearchReportSynthesizer(example.report_synthesis_fixture_path),
+        )
+    return create_openai_research_report_providers(
+        settings,
+        openai_client=openai_client,
     )

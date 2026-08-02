@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-02
+Last updated: 2026-08-03
 
 ## Authority and repository baseline
 
@@ -67,11 +67,11 @@ G0 remains the planning authority for the future product journey beyond the
 bounded offline foundation. G1 implements the first separately approved runtime
 slice over checked-in synthetic packets without adding an API operation or UI.
 G2 later exposes only that checked-in foundation through two example-only
-operations and one current-response React destination. The current API therefore
-has fifteen operations, while live game-name integration, live source acquisition,
-automatic-report history, public schema `3c.3`, the current analysis path,
-`cmp-*` / `fb-*` evidence, Streamlit, Project Records, D1, privacy, and retention
-contracts remain unchanged.
+operations and one current-response React destination. G4 now adds the separately
+approved exact-ID IGDB game-profile report run as the sole sixteenth operation.
+Additional source families, automatic-report history, public schema `3c.3`, the
+current analysis path, `cmp-*` / `fb-*` evidence, Streamlit, Project Records, D1,
+privacy, and retention contracts remain unchanged.
 
 ### Phase 6G-G0.1 — Automatic Research Report North-Star Public Authority Alignment
 
@@ -499,6 +499,85 @@ and unpushed. This compact correction changes exactly `PROJECT_HANDOFF.md` and
 `docs/history/milestone_history.md`; its own pushed SHA is intentionally resolved
 after the second push rather than self-recorded. No PR, tag, or GitHub Release was
 created.
+
+### Phase 6G-G4 — Selected IGDB Game-Profile Source-to-Automatic-Report MVP
+
+G4 is the first separately approved selected-game live-source automatic-report
+slice and the sole sixteenth local API operation:
+`POST /api/research-reports/igdb-game-profile`. Explicit IGDB confirmation creates
+one volatile automatic-report-only `{ igdb_id, selected_title, revision }` object;
+opening Automatic Report makes no report request, and only a separate Generate
+action can start the selected report.
+
+The backend preflights configured automatic-report OpenAI before source work, then
+owns one token/validate/exact-ID Games/revoke lifecycle, strict allowlisted
+game-profile projection, an upstream `/games/...` canonical URL, cleanup-before-
+OpenAI, one direct provider-neutral Source Record, and the unchanged G1 extraction
+and synthesis core. The source guard/latch and full-run guard are independent.
+Exactly one extraction and one synthesis call are permitted; the successful
+response remains current-response-only.
+
+React preserves the volatile selected object across objective edits and ordinary
+mode switching, while manual/Wikidata confirmation and identity-invalidating edit,
+search, change, clear, reset, restore, or applied-handoff lifecycle clear it.
+Selected-run failures preserve the prior valid result and open inspector. A later
+success replaces the result and closes the inspector, while a response made stale
+by selection invalidation is rejected without replacing the visible result.
+
+The first full Python gate stopped at 835 passed / 2 failed because two
+pre-G4 exact integration assertions still listed the G3 health capabilities
+and route set. No commit, merge, or push occurred at that point.
+
+The two stale authority assertions were updated to the production-owned exact
+contract. Their 2-test gate passed, `tests/integration/test_backend_api.py` passed
+98 tests, the focused G4 Python gate passed 31 tests, Ruff format/check covered
+173 files, Ruff lint passed, strict mypy passed across 118 source files, the full
+pytest gate passed 837 tests with only the existing Starlette/httpx2 warning, and
+`git diff --check` passed. Read-back confirmed exactly fifteen health capabilities
+and sixteen method/path operations; the only additions are capability
+`research_report_igdb_game_profile_run` and the exact G4 POST route.
+
+The first canonical default-parallel frontend run stopped at 37/38 files and
+712/713 tests when one existing combined Automatic Report continuity test exceeded
+the unchanged 5,000 ms test budget at 5.387 seconds. The explicitly approved
+mandatory-gate follow-through split only that owning test into prior-JSON failure
+continuity and inspector failure/recovery cases, preserving every assertion and
+making no production, timeout, retry, worker, pool, or configuration change. The
+owning file then passed 18/18, the five-file focused gate passed 83 tests, and the
+final canonical default-parallel gate passed 38 files / 714 tests in 594.49
+seconds. Frontend typecheck and the 611-module production build also passed, with
+only the existing chunk-size advisory.
+
+Fake-only local FastAPI/Vite Chrome acceptance used no `.env`, credentials, or live
+Twitch/IGDB/OpenAI/Wikidata request. Initial reload requested health only; first
+Automatic Report entry made one lazy catalogue GET and no report run. Exact-ID
+IGDB confirmation and the separate Generate action produced exactly one selected
+G4 POST per intentional scenario. Report, Evidence, Markdown, and JSON views
+passed; the inspector proved claim → fact → source, IGDB ID 1942, source kind
+`identity_official_metadata`, provider `igdb_game_profile`, canonical IGDB URL,
+third-party attribution, safe excerpt, and `validated` status without a new
+request. The exact Markdown download was 4,359/4,359 bytes and the exact JSON
+download was 11,166/11,166 bytes.
+
+Failure/recovery preserved the prior result and inspector, then cleared the
+inspector on success. A separate 15-second delayed run completed with HTTP 200
+after Change game invalidated the selection, but its stale result was not
+published. Checked-in synthetic compatibility remained `mock / offline` with zero
+calls. At 320/390/640 CSS-pixel widths and independently measured real Chrome 200%
+(1280×1800 physical override → 640×900 CSS, DPR about 2), actions and evidence
+remained contained with zero horizontal overflow, zero inspector requests, and a
+clean warning/error console. URL and browser storage remained unchanged. Chrome
+was finalized, helper processes were stopped, and all exact temporary helper, log,
+and ledger files were removed.
+
+G4 adds no second source, representative market/player/competitor evidence,
+cross-provider orchestration, automatic fallback, source snapshot, Project Record,
+report history/latest-five, browser storage, public schema `3c.3` migration, D1
+reinterpretation, deployment, remote feature branch, PR, tag, or GitHub Release.
+No live credentialed provider gate was performed. The material commit identity and
+first-push read-back remain pending until direct fast-forward delivery; the compact
+post-push correction is limited to `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`.
 
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
@@ -5338,7 +5417,7 @@ The CLI does not provide project load/rerun or full project management.
 
 ### Local FastAPI wrapper
 
-The local-only FastAPI wrapper exposes exactly fifteen current method/path
+The local-only FastAPI wrapper exposes exactly sixteen current method/path
 operations:
 
 - `GET /api/health`;
@@ -5346,6 +5425,7 @@ operations:
 - `POST /api/examples/{example_id}/run`;
 - `GET /api/research-report-examples`;
 - `POST /api/research-report-examples/{example_id}/run`;
+- `POST /api/research-reports/igdb-game-profile`;
 - `POST /api/custom/preview`;
 - `POST /api/custom/run`;
 - `POST /api/source-candidates/steam-news/fetch`;
@@ -5361,6 +5441,12 @@ The original health, Examples, and Custom operations retain their existing
 analysis contracts. G2 owns only the no-store checked-in research-report example
 catalogue and explicit run operations; the run calls the existing G1 service and
 returns one validated current response under the 1 MiB successful-envelope cap.
+G4 owns only the no-store selected exact-ID IGDB game-profile report operation. It
+preflights configured automatic-report OpenAI, reacquires and strictly projects one
+bounded IGDB source through a token/validate/Games/revoke lifecycle, completes
+cleanup before the unchanged G1 extraction/synthesis core, and returns one
+validated current response without source-snapshot, report-history, or Project
+Record persistence.
 The sole source-acquisition operation is the fixed, public, bounded, no-store A1
 Steam News candidate fetch. The separate no-store C1 identity operation uses
 strict request/response models, one explicit IGDB adapter, Model D cleanup-before-
@@ -5507,8 +5593,9 @@ CLI / G2 FastAPI example run
 
 React
         -> current-memory Manual Intake + one explicit browser-local saved draft
-        -> fifteen current local FastAPI operations only
+        -> sixteen current local FastAPI operations only
         -> G2 current-response report/evidence/download view with no storage edge
+        -> G4 selected exact-ID IGDB one-source report with no storage edge
         -> analysis paths or metadata-default project create + optional continuity
         -> display-safe list/show/delete + one explicit sensitive decision read
         -> no duplicated analysis, evidence interpretation, or backend storage path
@@ -5795,18 +5882,20 @@ acquisition, game-name integration, refinement, and latest-five report history:
 - **Current stable boundary:** implemented contracts that need an explicit
   contract slice to change, including schema `3c.3`, mock-default behavior,
   optional OpenAI competitor-summary-only scope, deterministic analyzers,
-  exactly fifteen local method/path operations, bounded Manual Intake identity,
+  exactly sixteen local method/path operations, bounded Manual Intake identity,
   candidate find/import/sorting, the fixed A1 Steam News panel, normalized
   current-run `cmp-*` / `fb-*` evidence, no raw-input retention, G1's checked-in-
   packet automatic-report foundation with its separate schema and CLI, and G2's
-  example-only current-response API/React delivery. D1's read is the sole tenth,
+  example-only current-response API/React delivery plus G4's selected one-source
+  report delivery. D1's read is the sole tenth,
   A1 Steam News fetch is the sole eleventh, C1 IGDB identity resolution is the sole
   twelfth, E3 Wikidata identity resolution is the sole thirteenth, and G2's
-  catalogue/run pair is the sole fourteenth/fifteenth. `CompletedResultPanel`
+  catalogue/run pair is the sole fourteenth/fifteenth; G4 is the sole sixteenth.
+  `CompletedResultPanel`
   remains the live current-analysis shortlist/triage owner; both identity helpers
   remain volatile and outside every evidence, analysis, persistence, and export
   path; D1 remains one optional immutable snapshot-scoped private capture plus
-  read-only historical inspection. G2 adds no storage or history edge.
+  read-only historical inspection. G2 and G4 add no storage or history edge.
 - **Deferred but eligible:** unimplemented capabilities that may become bounded
   future work after a concrete user problem, required planning, and explicit
   approval, including broader, persistent, or cross-workspace sorting/search,
@@ -5844,7 +5933,7 @@ The repository does not currently implement or approve runtime for:
 - copied raw input or raw source snapshot retention, full local path retention/
   display, Custom input/result, general generated snapshot or full report archive/
   export snapshot retention, or server persistence beyond the narrow D1 sidecars;
-- backend/API behavior beyond the fifteen current local operations;
+- backend/API behavior beyond the sixteen current local operations;
 - auth, Docker, deployment, queues, schedules, notifications, multi-user behavior,
   or stronger collaborative/distributed concurrency;
 - provider, analyzer, accepted-evidence, or schema changes outside G1's isolated
@@ -5968,10 +6057,13 @@ separately approved bounded Wikidata follow-through. Both identity helpers retur
 volatile non-evidence and require mandatory local confirmation. Neither adds
 accepted evidence, analysis, schema, persistence, analyzer, Project Records, D1,
 report/export, tag, or Release behavior. G2 separately owns only the checked-in
-example operations fourteen and fifteen. A2, Reviews ingestion, crawlers,
-SteamKit, identity persistence, broader provider/API behavior, and every operation
-beyond the current fifteen remain unapproved. No live Wikidata/IGDB/Twitch provider
-verification is accepted from E3 or C1 delivery.
+example operations fourteen and fifteen. G4 separately owns only the selected
+exact-ID IGDB game-profile report operation sixteen and its volatile current
+response. A2, Reviews ingestion, crawlers, SteamKit, identity persistence,
+additional source families, broader provider/API behavior, and every operation
+beyond the current sixteen remain unapproved. No live Wikidata/IGDB/Twitch
+provider verification is accepted from E3 or C1 delivery, and no live credentialed
+G4 provider verification was performed.
 
 D1.5.1 remains closed only as the synthetic/fake-only bounded taxonomy technical
 contract Pass. D1.6 remains the canonical decision authority for explicit current
@@ -6787,7 +6879,7 @@ Broader browser persistence, multiple or named drafts, autosave, draft history,
 IndexedDB, backend-owned draft persistence, Project Records draft reuse,
 cross-device sync, broader/persistent/cross-workspace sorting/search,
 source-acquisition connectors/crawlers beyond A1, identity providers beyond C1
-and E3, API expansion beyond the current fifteen operations, schema, provider,
+and E3, API expansion beyond the current sixteen operations, schema, provider,
 analyzer, accepted-evidence expansion, general history, full report snapshots,
 decision edit/resave/inheritance/comparison/replay, and broader retention remain
 unapproved. D1 adds only explicit snapshot-scoped capture and read-only historical
@@ -6821,12 +6913,12 @@ React-first if separately approved.
 
 CLI remains the headless, shared-service, automation-friendly analysis proof; it
 does not need every browser-workspace feature. FastAPI remains a local delivery
-wrapper with exactly fifteen operations, not a production API platform. D1's
+wrapper with exactly sixteen operations, not a production API platform. D1's
 explicit read is the sole tenth operation, A1's fixed Steam News fetch is the sole
 eleventh, C1's fixed IGDB identity resolver is the sole twelfth, E3's fixed
 Wikidata identity resolver is the sole thirteenth, and G2's checked-in report
-catalogue/run pair is the sole fourteenth/fifteenth; no further API expansion is
-implied.
+catalogue/run pair is the sole fourteenth/fifteenth; G4's selected exact-ID IGDB
+game-profile report is the sole sixteenth. No further API expansion is implied.
 
 The retention decision is: preserve Streamlit through any separately approved
 Phase 5A and Phase 5B work, freeze feature expansion by default, and re-evaluate
