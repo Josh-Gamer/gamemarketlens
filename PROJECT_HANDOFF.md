@@ -574,10 +574,19 @@ G4 adds no second source, representative market/player/competitor evidence,
 cross-provider orchestration, automatic fallback, source snapshot, Project Record,
 report history/latest-five, browser storage, public schema `3c.3` migration, D1
 reinterpretation, deployment, remote feature branch, PR, tag, or GitHub Release.
-No live credentialed provider gate was performed. The material commit identity and
-first-push read-back remain pending until direct fast-forward delivery; the compact
-post-push correction is limited to `PROJECT_HANDOFF.md` and
-`docs/history/milestone_history.md`.
+No live credentialed provider gate was performed. Material commit
+`1d6fddbc04497406f7ff0688e95d2ab01853bfcb` (`feat: add IGDB game-profile
+automatic report`) has sole parent
+`66c9f08e5c42bd7c685166de1f4ac4297efb4fd2`, tree
+`c0cb1bd85b7344fa5ffe5fcb283adc4717817abe`, and exact 43-file /
+3,674-insertion / 361-deletion scope. Native Git atomically fast-forwarded local
+`main` `66c9f08..1d6fddb` with expected-old-ref protection and first-pushed only
+`main`. Local `main`, fetched `origin/main`, direct remote, GitHub latest-commit,
+and one-commit / 43-file compare read-back aligned at the material commit. The
+feature branch remains local-only and unpushed. This compact correction changes
+exactly `PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its own
+pushed SHA is intentionally resolved after the second push rather than self-
+recorded. No PR, tag, or GitHub Release was created.
 
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
