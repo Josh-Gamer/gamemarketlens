@@ -1,0 +1,71 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { listResearchReportExamples, runResearchReportExample } from "./api";
+import {
+  createAutomaticResearchReportRunData,
+  researchReportCatalogueData
+} from "./test/automaticResearchReportFixture";
+
+function response(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json" }
+  });
+}
+
+describe("automatic research-report API boundary", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("loads the strict checked-in catalogue", async () => {
+    const fetchMock = vi.fn((_input: RequestInfo | URL, _init?: RequestInit) => Promise.resolve(response({
+      data: researchReportCatalogueData,
+      warnings: [],
+      errors: []
+    })));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const envelope = await listResearchReportExamples();
+
+    expect(envelope.data).toEqual(researchReportCatalogueData);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/research-report-examples");
+  });
+
+  it("posts one example ID without a body and applies the complete guard", async () => {
+    const controller = new AbortController();
+    const run = createAutomaticResearchReportRunData();
+    const fetchMock = vi.fn((_input: RequestInfo | URL, _init?: RequestInit) => Promise.resolve(response({ data: run, warnings: [], errors: [] })));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const envelope = await runResearchReportExample(
+      "synthetic-foundation",
+      controller.signal,
+      researchReportCatalogueData.examples[0]
+    );
+
+    expect(envelope.data).toEqual(run);
+    const [path, init] = fetchMock.mock.calls[0];
+    expect(path).toBe("/api/research-report-examples/synthetic-foundation/run");
+    expect(init).toMatchObject({ method: "POST", signal: controller.signal });
+    expect(init).not.toHaveProperty("body");
+  });
+
+  it("fails closed on malformed catalogue and run data", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(response({
+        data: { ...researchReportCatalogueData, extra: true }, warnings: [], errors: []
+      }))
+      .mockResolvedValueOnce(response({
+        data: { ...createAutomaticResearchReportRunData(), extra: true }, warnings: [], errors: []
+      }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const catalogue = await listResearchReportExamples();
+    const run = await runResearchReportExample("synthetic-foundation");
+
+    expect(catalogue.data).toBeNull();
+    expect(catalogue.errors[0].category).toBe("invalid_backend_response");
+    expect(run.data).toBeNull();
+    expect(run.errors[0].category).toBe("invalid_backend_response");
+  });
+});

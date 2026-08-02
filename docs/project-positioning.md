@@ -8,17 +8,22 @@ with bounded identity and provenance helpers plus deliberate continuity.
 
 **Approved evolution direction:** enter a game name and receive a trustworthy,
 traceable, downloadable game research report that can be refined when needed.
-G1 now ships only an offline checked-in-packet CLI foundation for that direction;
-game-name input, live research, UI delivery, and history remain planning, not a
-shipped end-to-end automatic-report claim.
+G1 ships the offline checked-in-packet service and CLI foundation for that
+direction. G2 adds a user-facing checked-in synthetic report proof through two
+example-only API operations and one React destination; it is not live research or
+representative market evidence. Game-name report generation and history remain
+planning, not a shipped end-to-end automatic-report claim.
 
 ## 60-second pitch
 
 Game Market Intelligence Agent turns a small, supplied set of competitor and
 player-feedback inputs into a decision-ready, inspectable brief. React—the primary
 product surface—opens on a search-first Research Workspace with compact backend
-health; Custom Analysis, Project Records, and Examples follow, and the checked-in
-Examples catalogue loads only on first explicit entry. One game name and one
+health; Automatic Report, Custom Analysis, Project Records, and Examples follow.
+Both catalogues load only on first explicit entry. Automatic Report lists one
+synthetic checked-in foundation, performs no automatic run, and after an explicit
+action shows twelve report sections, strict claim → fact → source evidence, and
+current-response-only Markdown/JSON downloads. One game name and one
 explicit `Search games` action start credential-free Wikidata and configured IGDB
 independently. Each source reports its own state, and nonempty groups append in
 completion order without cross-provider merge, deduplication, ranking, fallback,
@@ -50,20 +55,22 @@ uploads nor full reports and never reruns analysis.
 
 The deterministic mock is the credential-free default for current analysis;
 optional current-analysis OpenAI remains limited to competitor-summary
-generation. The independent G1 CLI proof uses checked-in packets and fixture
-extraction/synthesis by default, with optional OpenAI limited to one bounded call
-per stage. Python still owns IDs, section and citation validation, prioritization,
+generation. The independent G1 service/CLI proof uses checked-in packets and
+fixture extraction/synthesis by default, with optional OpenAI limited to one
+bounded call per stage. G2 reuses that service without changing its provider
+contract. Python still owns IDs, section and citation validation, prioritization,
 and publication. React drives product evolution, Streamlit remains the stable
 reference surface, and thin delivery layers reuse typed shared services. This is
 not general live research, crawling, or representative market measurement.
 
 The approved G0 evolution direction changes the future default journey to Select
 game → Generate report → Inspect evidence → Download or reopen → Refine only
-when needed. G1 now proves the checked-in-packet `src-*` → `fact-*` → `claim-*`,
+when needed. G1 proves the checked-in-packet `src-*` → `fact-*` → `claim-*`,
 bounded extraction/synthesis, fixed report, citation audit, and current-run
-Markdown/JSON foundation. G0's game-name orchestration, controlled live adapters,
-UI journey, optional refinement, and latest-five history remain unimplemented and
-separately gated.
+Markdown/JSON foundation. G2 makes only that checked-in proof visible and
+downloadable in React. G0's game-name orchestration, controlled live adapters,
+live generation journey, optional refinement, and latest-five history remain
+unimplemented and separately gated.
 
 ## What the project demonstrates
 
@@ -83,6 +90,10 @@ separately gated.
 - `evidence_audit` reports citation coverage;
 - `source_register` groups supplied source metadata without scoring;
 - public Markdown/JSON schema `3c.3` remains explicit and inspectable;
+- the separate automatic-report contract exposes ordered `src-*` / `fact-*` /
+  `claim-*` relationships, all twelve section statuses, and a citation audit;
+- G2's synthetic report downloads are exact, current-response-only, and
+  non-persistent;
 - the separate `decision_brief_v1` download is disclosure-gated, deterministic,
   current-response-only, and referenced-evidence-only;
 - mock-default execution makes the demo and tests reproducible.
@@ -101,8 +112,9 @@ separately gated.
   read File contents;
 - the ninth operation retains strict project capture, the sole tenth adds explicit
   run-scoped historical decision reads, the sole eleventh adds bounded Steam News
-  candidate fetch, the sole twelfth adds bounded IGDB identity resolution, and
-  the sole thirteenth adds bounded explicit Wikidata identity resolution;
+  candidate fetch, the sole twelfth adds bounded IGDB identity resolution, the
+  sole thirteenth adds bounded explicit Wikidata identity resolution, and G2's
+  checked-in catalogue/run are the sole fourteenth and fifteenth operations;
   optional continuity capture publishes one atomic four-object bundle with no
   visible partial record;
 - current-analysis OpenAI remains competitor-summary-only; independent G1 OpenAI is limited to one structured fact-extraction and one structured synthesis call;
@@ -212,12 +224,13 @@ autosave, automatic restore, app encryption, sync, or expiry. Restore and Clear
 are explicit, storage failures preserve current memory, and every draft action is
 network-free.
 
-**Local wrapper over production platform.** Thirteen current backend operations
+**Local wrapper over production platform.** Fifteen current backend operations
 prove thin HTTP/React delivery for analysis, one bounded Steam News source-
-candidate method, two bounded identity-only resolvers, metadata continuity, and
-one explicit run-scoped private decision-context read. Auth, deployment, broader
-APIs, generated clients, general run history, and multi-user infrastructure
-remain outside current runtime scope.
+candidate method, two bounded identity-only resolvers, metadata continuity, one
+explicit run-scoped private decision-context read, and two checked-in automatic-
+report example operations. Auth, deployment, live report acquisition,
+representative evidence, broader APIs, generated clients, general run history,
+and multi-user infrastructure remain outside current runtime scope.
 
 ## Interview answer map
 
@@ -227,7 +240,8 @@ remain outside current runtime scope.
 - **Why is it not a chatbot wrapper?** Structured inputs, typed contracts,
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.
-- **What does React support now?** Examples, fresh-file Custom preview/run, one
+- **What does React support now?** A checked-in Automatic Report current-response
+  preview/evidence/download proof; Examples; fresh-file Custom preview/run; one
   bounded official Steam News Source Candidate fetch/review with metadata-only
   competitor draft mapping, Manual Intake bounded batch/file candidate creation,
   field-readiness guidance, visible-only confirmed selected review actions, one
@@ -250,8 +264,9 @@ remain outside current runtime scope.
   The separately consented Manual Intake browser draft remains independent; raw
   uploads and full generated report snapshots are never retained.
 - **What does OpenAI do?** In current analysis, optional competitor-summary
-  generation only. In the independent G1 CLI path, optional structured fact
-  extraction and fixed-report synthesis only, at one call per stage.
+  generation only. In the independent G1 automatic-report path, optional
+  structured fact extraction and fixed-report synthesis only, at one call per
+  stage. G2 does not add a provider role or call.
 - **What is accepted evidence?** Normalized current-run `cmp-*` and `fb-*`
   records, not preview facts, saved metadata, source candidates, analyst notes,
   or `approved for mapping` review state.
@@ -297,16 +312,21 @@ credibility scoring, or automatic connector evidence.
 
 The local FastAPI wrapper proves that a thin HTTP delivery layer can expose five
 analysis operations, one bounded source-candidate operation, two separately
-explicit bounded identity operations, and five bounded project operations without
-a second analysis or persistence implementation. D1's read is the sole tenth,
-A1's fixed Steam News fetch is the sole eleventh, C1 IGDB identity resolution is
-the sole twelfth, and E3 Wikidata identity resolution is the sole thirteenth.
-Project create retains compatible metadata-only and opt-in atomic continuity
-modes. The project root exists only in backend startup configuration, and explicit
-display models keep list/show private-content-free.
+explicit bounded identity operations, five bounded project operations, and two
+checked-in automatic-report example operations without a second analysis or
+persistence implementation. D1's read is the sole tenth, A1's fixed Steam News
+fetch is the sole eleventh, C1 IGDB identity resolution is the sole twelfth, E3
+Wikidata identity resolution is the sole thirteenth, and G2's catalogue/run are
+the sole fourteenth and fifteenth. Project create retains compatible metadata-
+only and opt-in atomic continuity modes. The project root exists only in backend
+startup configuration, and explicit display models keep list/show private-
+content-free.
 
-React proves that a typed local UI can keep Research Workspace, Custom Analysis,
-Project Records, and Examples state separate. Manual Intake owns progressive
+React proves that a typed local UI can keep Research Workspace, Automatic Report,
+Custom Analysis, Project Records, and Examples state separate. Automatic Report
+owns only a lazy checked-in catalogue, explicit run, strict current response,
+evidence inspector, and browser-local downloads; it has no storage/history edge.
+Manual Intake owns progressive
 volatile identity search, per-provider states, explicit confirmation, a separately
 controlled research objective, the Steam News Source Candidate panel, mapping
 forms, analyst notes, and one explicit same-origin saved draft. It also owns the

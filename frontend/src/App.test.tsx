@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import App from "./App";
+import { researchReportCatalogueData } from "./test/automaticResearchReportFixture";
 import type {
   ApiEnvelope,
   ExampleRunData,
@@ -29,7 +30,10 @@ const healthEnvelope: ApiEnvelope<HealthData> = {
   data: {
     status: "ok",
     runtime: "local-only",
-    capabilities: ["examples_catalogue", "example_run", "custom_preview", "custom_run"]
+    capabilities: [
+      "examples_catalogue", "example_run", "custom_preview", "custom_run",
+      "research_report_examples_catalogue", "research_report_example_run"
+    ]
   },
   warnings: [],
   errors: []
@@ -219,6 +223,14 @@ function installFetchMock(
 
       if (path === "/api/health") {
         return Promise.resolve(jsonResponse(health));
+      }
+
+      if (path === "/api/research-report-examples") {
+        return Promise.resolve(jsonResponse({
+          data: researchReportCatalogueData,
+          warnings: [],
+          errors: []
+        }));
       }
 
       if (path === "/api/examples") {
@@ -443,17 +455,29 @@ describe("App", { timeout: 15_000 }, () => {
     )).toBeInTheDocument();
     const tabs = screen.getAllByRole("tab");
     expect(tabs.map((tab) => tab.textContent)).toEqual([
-      "Research Workspace", "Custom Analysis", "Project Records", "Examples"
+      "Research Workspace", "Automatic Report", "Custom Analysis", "Project Records", "Examples"
     ]);
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
     expect(screen.queryByText("Hades bundled sample")).not.toBeInTheDocument();
     expect(vi.mocked(fetch).mock.calls.map(([path]) => String(path)))
       .toEqual(["/api/health"]);
 
+    fireEvent.click(screen.getByRole("tab", { name: "Automatic Report" }));
+    expect(await screen.findByRole("heading", { name: "Synthetic automatic-report foundation" })).toBeInTheDocument();
+    expect(vi.mocked(fetch).mock.calls.filter(([path]) => String(path) === "/api/research-report-examples"))
+      .toHaveLength(1);
+    expect(vi.mocked(fetch).mock.calls.some(([path]) => String(path).endsWith("/synthetic-foundation/run")))
+      .toBe(false);
+    fireEvent.click(screen.getByRole("tab", { name: "Custom Analysis" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Automatic Report" }));
+    expect(vi.mocked(fetch).mock.calls.filter(([path]) => String(path) === "/api/research-report-examples"))
+      .toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("tab", { name: "Research Workspace" }));
     fireEvent.click(screen.getByRole("button", { name: "Explore example analyses" }));
     expect(await screen.findByText("Hades bundled sample")).toBeInTheDocument();
     expect(screen.getByText(
-      "examples_catalogue, example_run, custom_preview, custom_run"
+      "examples_catalogue, example_run, custom_preview, custom_run, research_report_examples_catalogue, research_report_example_run"
     )).toBeInTheDocument();
     expect(
       screen.getByText("Trails in the Sky 1st Chapter offline example pack")
@@ -716,13 +740,14 @@ describe("App", { timeout: 15_000 }, () => {
       .toHaveLength(2);
   });
 
-  it("provides accessible four-mode keyboard navigation without unapproved controls", async () => {
+  it("provides accessible five-mode keyboard navigation without unapproved controls", async () => {
     installFetchMock();
 
     render(<App />);
 
     await screen.findByText("Backend available");
     const researchTab = screen.getByRole("tab", { name: "Research Workspace" });
+    const reportTab = screen.getByRole("tab", { name: "Automatic Report" });
     const customTab = screen.getByRole("tab", { name: "Custom Analysis" });
     const projectsTab = screen.getByRole("tab", { name: "Project Records" });
     const examplesTab = screen.getByRole("tab", { name: "Examples" });
@@ -736,7 +761,10 @@ describe("App", { timeout: 15_000 }, () => {
     fireEvent.keyDown(projectsTab, { key: "ArrowLeft" });
     expect(customTab).toHaveAttribute("aria-selected", "true");
     expect(customTab).toHaveFocus();
-    fireEvent.keyDown(customTab, { key: "Home" });
+    fireEvent.keyDown(customTab, { key: "ArrowLeft" });
+    expect(reportTab).toHaveAttribute("aria-selected", "true");
+    expect(reportTab).toHaveFocus();
+    fireEvent.keyDown(reportTab, { key: "Home" });
     expect(researchTab).toHaveAttribute("aria-selected", "true");
     expect(researchTab).toHaveFocus();
     expect(screen.queryByText(/run history/i)).not.toBeInTheDocument();

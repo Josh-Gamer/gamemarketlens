@@ -338,6 +338,8 @@ def test_backend_app_imports_and_reports_local_health(
             "project_show",
             "project_decision_context_read",
             "project_delete",
+            "research_report_example_catalogue",
+            "research_report_example_run",
         ],
     }
 
@@ -361,6 +363,8 @@ def test_backend_exposes_only_approved_local_mvp_paths(
         "/api/projects",
         "/api/projects/{project_id}",
         "/api/projects/{project_id}/runs/{run_id}/decision-context",
+        "/api/research-report-examples",
+        "/api/research-report-examples/{example_id}/run",
     }
 
 

@@ -15,11 +15,12 @@ report path, LLM-assisted bounded fact extraction and synthesis, generalized
 evidence, and recent-report history. The earlier
 [Phase 6B-B0](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md)
 document is retained as historical authority for guided-autonomy decomposition,
-review checkpoints, rationale, and time-scoped boundaries. Phase 6G-G1 now ships
-only the separately approved checked-in-packet, provider-neutral source/fact/claim,
-fixed-report, fixture-default, optional bounded OpenAI, and CLI foundation. It is
-current runtime authority only for that offline foundation; live acquisition,
-game-name orchestration, UI delivery, and report history remain separately gated.
+review checkpoints, rationale, and time-scoped boundaries. Phase 6G-G1 ships the
+separately approved checked-in-packet, provider-neutral source/fact/claim,
+fixed-report, fixture-default, optional bounded OpenAI, and CLI foundation. Phase
+6G-G2 adds only checked-in-example FastAPI and React preview, evidence review, and
+current-response downloads over that unchanged G1 service and contract. Live
+acquisition, game-name orchestration, and report history remain separately gated.
 
 ## Authority hierarchy
 
@@ -280,28 +281,33 @@ G0 is the current planning authority for the future product north star: select a
 game, generate an evidence-backed report, inspect evidence, download or reopen
 the report, and refine only when needed. B0 remains retained historical planning
 authority. `Phase 6G-G1 — Generalized Evidence and LLM-Synthesized Automatic
-Report Foundation MVP` now implements the isolated checked-in-packet
-`src-*` → `fact-*` → `claim-*` foundation, fixed report contract, deterministic
-fixture default, optional two-call OpenAI extraction/synthesis path, and explicit
-CLI current-run files. G1 does not implement live source acquisition, game-name-
-to-report orchestration, UI delivery, project/report persistence, or G0's planned
-latest-five history; those remain future direction requiring separate approval.
+Report Foundation MVP` implements the isolated checked-in-packet `src-*` →
+`fact-*` → `claim-*` foundation, fixed report contract, deterministic fixture
+default, optional two-call OpenAI extraction/synthesis path, and explicit CLI
+current-run files. `Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence
+Review, and Download MVP` wraps that unchanged service with two example-only
+FastAPI operations and one React destination. G2 remains current-response-only;
+live source acquisition, game-name-to-report orchestration, project/report
+persistence, and G0's planned latest-five history remain separately gated.
 
 - **Current stable boundary** means an implemented default or contract that
   requires an explicit contract slice to change. Current examples include
   public schema `3c.3`, deterministic current-analysis mock default, optional
   current-analysis OpenAI limited to competitor-summary generation, deterministic
-  analyzers, exactly thirteen local
-  method/path API operations, bounded local Manual Intake candidate find,
-  bounded candidate file import, bounded process-memory candidate sorting,
-  accepted evidence limited to normalized current-run `cmp-*` / `fb-*`, and no
-  raw-input retention. D1's explicit run-scoped decision-context read remains the
-  sole tenth operation; A1's explicit bounded Steam News candidate fetch is the
-  sole eleventh operation; C1's bounded IGDB identity-only resolver is the sole
-  twelfth operation; and E3's credential-free Wikidata identity route remains the
-  sole thirteenth operation. E5 keeps that route count and migrates only Wikidata
-  initial discovery to one fixed `wbsearchentities` request with at most five
-  lightweight candidates. React starts Wikidata and configured IGDB independently
+  analyzers, exactly fifteen local method/path API operations, bounded local
+  Manual Intake candidate find, bounded candidate file import, bounded process-
+  memory candidate sorting, accepted evidence limited to normalized current-run
+  `cmp-*` / `fb-*`, and no raw-input retention. D1's explicit run-scoped decision-
+  context read remains the sole tenth operation; A1's explicit bounded Steam News
+  candidate fetch is the sole eleventh operation; C1's bounded IGDB identity-only
+  resolver is the sole twelfth operation; and E3's credential-free Wikidata
+  identity route remains the sole thirteenth operation. At its delivery, E5 kept
+  that then-current thirteen-operation count and migrated only Wikidata initial
+  discovery to one fixed `wbsearchentities` request with at most five lightweight
+  candidates. G2's checked-in catalogue and explicit report run are the sole
+  fourteenth and fifteenth operations; they add no live acquisition, accepted
+  evidence, persistence, or report history. React starts Wikidata and configured
+  IGDB independently
   from one explicit game-name Search, appends nonempty groups in completion order,
   and performs no cross-provider merge, ranking, automatic confirmation, or
   automatic fallback. Both provider candidates are volatile, require explicit
@@ -390,11 +396,13 @@ The durable runtime baseline is:
 - bounded, manually supplied competitor CSV and player-feedback TXT/CSV;
 - checked-in Hades and Trails example packs;
 - thin Streamlit and CLI delivery layers over shared services;
-- a local-only FastAPI wrapper with exactly thirteen current method/path operations;
+- a local-only FastAPI wrapper with exactly fifteen current method/path operations;
   D1's explicit run-scoped decision-context read is the sole tenth operation,
   A1's bounded Steam News candidate fetch is the sole eleventh operation, C1's
-  bounded IGDB identity-only resolver is the sole twelfth operation, and E3's
-  bounded Wikidata identity helper is the sole thirteenth operation;
+  bounded IGDB identity-only resolver is the sole twelfth operation, E3's bounded
+  Wikidata identity helper is the sole thirteenth operation, and G2's registry-only
+  automatic-report catalogue and explicit run are the sole fourteenth and
+  fifteenth operations;
 - one explicit, fixed, public `ISteamNews/GetNewsForApp/v2/` source request for
   1–5 user-supplied AppIDs, with fixed count/maxlength, fail-closed validation,
   bounded concurrency/time/bytes, no redirects/retries/auth/pagination, and
@@ -418,10 +426,12 @@ The durable runtime baseline is:
   response, candidate, or confirmation, and creates no source candidate, evidence,
   analysis input, report field, or persistence;
 - a local React + TypeScript workspace whose default `Research Workspace` is
-  followed by Custom Analysis, Project Records, and lazily loaded Examples. The
-  compact shell health state is independent from the Examples catalogue and run
-  states; initial mount requests health only, and first explicit Examples entry
-  loads its catalogue once. The shared MUI theme/primitives foundation supports a
+  followed by Automatic Report, Custom Analysis, Project Records, and lazily
+  loaded Examples. The compact shell health state is independent from both
+  catalogues and their run states; initial mount requests health only. First
+  explicit Automatic Report entry loads its checked-in catalogue once without
+  running a report, and first explicit Examples entry loads its catalogue once.
+  The shared MUI theme/primitives foundation supports a
   search-first Manual Intake workbench: `Find and confirm game` is the first and
   always-visible layer, while manual research tools, mapping review, and draft
   recovery are explicit secondary disclosures and `Send to analysis` remains
@@ -480,9 +490,13 @@ The durable runtime baseline is:
 - an independent G1 automatic-report path over registry-owned checked-in packets,
   with deterministic fixture providers by default and optional OpenAI limited to
   one fact-extraction plus one report-synthesis call, no retries or fallback;
+- G2 example-only FastAPI and React delivery over that unchanged G1 service: a
+  lazy checked-in catalogue, one explicit current-response run, strict Report /
+  Evidence / Markdown / JSON review, claim → fact → source inspection, and exact
+  browser-local Markdown/JSON downloads with no storage or history;
 - isolated `automatic_research_report_v1` / `general_game_report_v1` Markdown and
-  JSON current-run files with fixed sections and Python-owned `src-*` / `fact-*` /
-  `claim-*` IDs, without report history or project persistence;
+  JSON current-run outputs with fixed sections and Python-owned `src-*` / `fact-*`
+  / `claim-*` IDs, without report history or project persistence;
 - public Markdown/JSON export schema `3c.3` for the unchanged current analysis;
 - normalized `cmp-*` / `fb-*` accepted evidence for current analysis;
 - `source_register` as supplied source-metadata grouping;
@@ -512,7 +526,7 @@ the current product boundary:
 - copied raw input or raw source snapshot retention, Custom input/result,
   general generated snapshot or full report archive/export snapshot retention,
   or full local path retention/display;
-- backend/API expansion beyond the current thirteen operations, generated clients,
+- backend/API expansion beyond the current fifteen operations, generated clients,
   auth, Docker, deployment, background jobs, multi-user features, or stronger
   collaborative/distributed concurrency;
 - provider expansion beyond the current competitor-summary and G1 extraction/

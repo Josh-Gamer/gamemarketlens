@@ -10,8 +10,8 @@ report, and export boundaries:
 - CLI `examples`, `sample`, `custom`, `custom-preview`, and the isolated G1
   `research-report` proof;
 - a local-only FastAPI delivery wrapper;
-- the React Research Workspace, Custom Analysis, Project Records, and Examples
-  workspace, with Research Workspace as the default destination.
+- the React Research Workspace, Automatic Report, Custom Analysis, Project
+  Records, and Examples workspace, with Research Workspace as the default.
 
 The runtime accepts the checked-in Hades and Trails example packs or bounded,
 manually supplied title/context, competitor CSV, and player-feedback TXT/CSV.
@@ -29,13 +29,15 @@ All completed current-analysis paths normalize accepted records into stable
 competitor-summary provider, run deterministic analyzers, validate citations,
 and produce Markdown plus public JSON schema `3c.3`.
 
-The separate G1 CLI path takes only one registry-owned checked-in packet. It
+The separate G1 path takes only one registry-owned checked-in packet. It
 normalizes safe `src-*` records, obtains structured fact and fixed-report drafts
 from deterministic fixtures by default or two bounded OpenAI stages when
 explicitly configured, creates trusted `fact-*` and `claim-*` IDs in Python,
 validates every claim → fact → source relationship, and returns current-run
-Markdown plus `automatic_research_report_v1` JSON. It performs no live source
-acquisition and creates no report history or project record.
+Markdown plus `automatic_research_report_v1` JSON. G2 exposes that unchanged
+service through two registry-only FastAPI operations and one React destination
+for current-response report, evidence, Markdown, JSON, and downloads. Neither
+phase performs live acquisition or creates report history or a project record.
 
 ## Delivery layers
 
@@ -60,7 +62,7 @@ Saved metadata is not accepted evidence or analysis input.
 
 ### Local FastAPI delivery wrapper
 
-The wrapper exposes exactly thirteen current backend operations:
+The wrapper exposes exactly fifteen current backend operations:
 
 ```text
 GET /api/health
@@ -76,11 +78,17 @@ GET /api/projects
 GET /api/projects/{project_id}
 GET /api/projects/{project_id}/runs/{run_id}/decision-context
 DELETE /api/projects/{project_id}
+GET /api/research-report-examples
+POST /api/research-report-examples/{example_id}/run
 ```
 
 It reuses the example registry, custom preview/ingestion helpers, shared
-analysis service, `IdentityResolverService`, and `ProjectPersistenceService`.
-The fixed safe envelope separates `data`, `warnings`, and `errors`. The source
+analysis service, `IdentityResolverService`, `ProjectPersistenceService`, and
+G1's `run_research_report_example()` service. The fixed safe envelope separates
+`data`, `warnings`, and `errors`. G2's catalogue reads only registry display
+metadata; its bodyless explicit run validates JSON/report/Markdown equality and a
+1 MiB projected success envelope before publication. Both operations are no-store
+and create no packet, provider, analysis, or storage implementation. The source
 operation accepts only 1–5 unique AppIDs and owns one fixed keyless
 `ISteamNews/GetNewsForApp/v2/` request per AppID with `count=5` and
 `maxlength=1200`, redirects/retries/auth/pagination disabled, bounded
@@ -238,12 +246,14 @@ the explicit read returns one complete validated historical context with
 
 ### React workspace
 
-The four-mode React shell exposes Research Workspace, Custom Analysis, Project
-Records, and Examples in that keyboard and visual order, with Research Workspace
-active by default. Initial mount requests only backend health. Catalogue and
-Example-run state are independent from health; the checked-in catalogue loads
-once on first explicit Examples entry and is retained across ordinary mode round
-trips. React generally does not read externally selected File contents. The sole
+The five-destination React shell exposes Research Workspace, Automatic Report,
+Custom Analysis, Project Records, and Examples in that keyboard and visual order,
+with Research Workspace active by default. Initial mount requests only backend
+health. Each catalogue and run lifecycle is independent from health. Automatic
+Report loads its checked-in catalogue once on first explicit entry without
+running a report; its successful current response and view state survive ordinary
+mode round trips. Examples retains its existing lazy catalogue and result behavior.
+React generally does not read externally selected File contents. The sole
 exception is an explicit, bounded, Manual Intake-only local candidate import
 action used to create non-evidence Candidate rows. Custom Analysis continues not
 to read File contents; it retains fresh multipart uploads and current successful
@@ -367,9 +377,16 @@ no request, application persistence, report/schema field, or historical/D1
 export. Raw Markdown/JSON tabs and downloads remain unchanged. The structured
 Review does not reproduce the report's competitor matrix; the complete matrix
 and report limitation wording remain in raw Markdown. Streamlit and CLI result
-presentation are unchanged. The local FastAPI wrapper exposes exactly thirteen
+presentation are unchanged. The local FastAPI wrapper now exposes exactly fifteen
 operations; the D1 read is Project Records-only and current-response downloads
 still do not add full Markdown/JSON snapshot retention.
+
+`AutomaticResearchReportWorkspace` separately owns only its catalogue, explicit
+run lifecycle, completed response, active Report/Evidence/Markdown/JSON tab, and
+claim inspector. Strict TypeScript guards consume `automatic_research_report_v1`
+without reusing schema `3c.3`; failed reruns preserve the prior successful view,
+while a new success replaces it and resets local view state. Evidence inspection
+and both browser-local downloads perform zero additional requests and writes.
 
 All project-authored visual overrides remain in external global CSS or CSS
 Modules: there is no `sx`, `styled()`, inline style prop, generated-class
@@ -542,7 +559,9 @@ packet, runs the two provider-neutral stages, owns trusted IDs, derives ordered
 top findings, builds the exact citation audit, renders Markdown, and serializes
 the strict automatic-report export atomically in memory. It does not import or
 mutate `AnalysisExport`, accepted `cmp-*` / `fb-*` evidence, current analyzers, or
-schema `3c.3`.
+schema `3c.3`. G2's API projection calls this service once for an explicit valid
+registry ID and publishes only after validating the complete existing export; it
+contains no second report or analysis implementation.
 
 The plain-Python orchestration is intentional: the bounded workflow does not
 need LangChain, LangGraph, LlamaIndex, a vector database, live scraping, Docker,
@@ -571,7 +590,7 @@ approval. Historical chronology is maintained in
 [the milestone history](history/milestone_history.md). Backend/API and React
 planning remain useful for deferred operation families, project records,
 retention, deployment, and production questions, but the current architecture
-ends at the thirteen local backend operations and the shipped delivery surfaces.
+ends at the fifteen local backend operations and the shipped delivery surfaces.
 
 ## Current runtime flow
 
@@ -596,15 +615,17 @@ flowchart TD
         CLSAMPLE["sample"]
         CLCUSTOM["custom"]
         CLPRE["custom-preview"]
+        CLREPORT["research-report list / run checked-in example"]
         CLREC["optional metadata-only local project records"]
         CLEX --> EXROUTE
         CLSAMPLE --> EXROUTE
         CLCUSTOM --> CURUN
         CLPRE --> PREVIEW
+        CLREPORT --> RRSERVICE
         CLCUSTOM -->|"--save-project + explicit root"| CLREC
     end
 
-    subgraph HTTP["Local-only FastAPI delivery wrapper: thirteen current backend operations"]
+    subgraph HTTP["Local-only FastAPI delivery wrapper: fifteen current backend operations"]
         HEALTH["GET /api/health"]
         CATALOG["GET /api/examples"]
         EXRUN["POST /api/examples/{example_id}/run"]
@@ -618,13 +639,17 @@ flowchart TD
         PSHOW["GET /api/projects/{project_id}"]
         DREAD["GET /api/projects/{project_id}/runs/{run_id}/decision-context"]
         PDELETE["DELETE /api/projects/{project_id}"]
+        RRCATALOG["GET /api/research-report-examples"]
+        RRUN["POST /api/research-report-examples/{example_id}/run"]
         EXRUN --> EXROUTE
         CUPRE --> PREVIEW
         CURHTTP --> CURUN
+        RRUN --> RRSERVICE
     end
 
-    subgraph RX["React four-mode local workspace"]
+    subgraph RX["React five-destination local workspace"]
         REACT["React workspace"]
+        RXREPORT["Automatic Report current-response workspace"]
         RXEX["Examples catalogue and selection"]
         RXMANUAL["Ephemeral Manual Intake batch/import/candidates/review states"]
         RXSETUP["Volatile analyst-confirmed title and research objective"]
@@ -642,6 +667,9 @@ flowchart TD
         RXHIST["Separate read-only historical decision view"]
         RXHANDOFF["Typed display-safe saved-context handoff"]
         REACT --> HEALTH
+        REACT --> RXREPORT
+        RXREPORT -->|"lazy catalogue; no automatic run"| RRCATALOG
+        RXREPORT -->|"explicit checked-in run"| RRUN
         REACT --> CATALOG
         REACT --> RXEX
         RXEX --> EXRUN
@@ -700,6 +728,8 @@ flowchart TD
         EXROUTE["Shared example analysis route"]
         PREVIEW["Shared custom preview / ingestion route"]
         CURUN["Shared custom analysis route"]
+        RRSERVICE["G1 run_research_report_example shared service"]
+        RREXPORT["automatic_research_report_v1 current response"]
         NORM["Normalize accepted cmp-* / fb-* evidence"]
         MATRIX["Deterministic competitor matrix"]
         PROVIDER["Competitor-summary provider boundary"]
@@ -721,6 +751,7 @@ flowchart TD
         EXROUTE --> NORM
         CURUN --> NORM
         PREVIEW --> SLPRE
+        RRSERVICE --> RREXPORT
         NORM --> MATRIX
         NORM --> PROVIDER
         PROVIDER --> MOCK
@@ -747,6 +778,7 @@ flowchart TD
     MARKDOWN --> ENVELOPE["Safe FastAPI envelope"]
     JSON --> ENVELOPE
     ENVELOPE --> RXRESULT
+    RREXPORT -->|"strict report/evidence views and exact downloads"| RXREPORT
 ```
 
 The diagram exposes compatible metadata-only creation plus one explicit private
@@ -759,6 +791,9 @@ read File contents. Manual Intake also constructs fresh approved-only Files from
 structured current-memory candidates. Its optional saved browser draft and import
 reads never cross the local HTTP boundary; generated Files cross that boundary
 only for explicit preview/run requests and are never reused by D1 continuity.
+The Automatic Report branch has no edge to project storage: its catalogue is
+registry metadata, its run reuses G1, and its report/evidence/download state is
+current-response-only React memory.
 
 ## Current execution sequence
 
@@ -798,6 +833,14 @@ only for explicit preview/run requests and are never reused by D1 continuity.
    explicit historical read. Optional Streamlit/CLI local records remain
    metadata-only, and any new analysis still requires fresh uploads.
 
+The separate G2 sequence begins only when the analyst enters Automatic Report.
+React lazily requests the registry catalogue, performs no automatic run, then
+posts one bodyless registry ID after the explicit action. FastAPI calls the G1
+service once, validates the complete export and projected response size, and
+returns a no-store envelope. React preserves returned order, resolves evidence
+only through the strict export, and produces exact current-response downloads
+without another request or any storage/history write.
+
 ## Module responsibilities
 
 | Area | Current responsibility |
@@ -817,12 +860,14 @@ only for explicit preview/run requests and are never reused by D1 continuity.
 | `services/analysis.py` | Sample/Custom entry points over one citation-validating core |
 | `services/input_review.py` | Convert preview facts to compact display-safe record metadata |
 | `services/decision_continuity.py` | Validate export/metadata equality and project shortlisted decision context |
+| `research_reports/`, `services/research_reports.py` | Own the unchanged G1 checked-in packet, source/fact/claim, provider, validation, report, and export path |
 | `storage/`, `services/projects.py` | Explicit-root manifest/run records, optional immutable snapshot/decision sidecars, atomic publication, reads, and deletion |
-| `examples.py` | Checked-in example catalogue and shared-service routing |
+| `examples.py` | Checked-in current-analysis example catalogue and shared-service routing |
+| `api/research_report_examples.py` | Project G2 display-safe registry metadata, validate completed G1 export equality, and enforce the API response cap |
 | `sources/steam_news.py` | Fixed public Steam News transport, bounds, validation, and safe candidate projection |
 | `identity/` | Strict IGDB and Wikidata identity models; provider-neutral IGDB Model D service/adapter/transport; separate bounded Wikidata service/transport and guard |
-| `api/` | Thirteen-operation local-only FastAPI wrapper with strict source, identity, and project mappings |
-| `frontend/` | Four-mode React workspace, volatile identity confirmation, authoritative live triage bridge, read-only historical view, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
+| `api/` | Fifteen-operation local-only FastAPI wrapper with strict source, identity, project, and G2 automatic-report mappings |
+| `frontend/` | Five-destination React workspace, checked-in Automatic Report current-response review, volatile identity confirmation, authoritative live triage bridge, read-only historical view, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
 | `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
 
@@ -847,12 +892,12 @@ assembled only after the existing complete `AnalysisExport` and Markdown
 equality checks pass. Undeclared multipart fields are not recognized as project
 context or analysis inputs.
 
-React keeps Examples, Custom input/preview/run/result, Manual Intake, and
-Project Records state separate. Manual Intake review facts and analyst notes stay
-non-evidence planning data; only explicit Save/Replace may retain them in its one
-browser-local draft. Preview and saved Project Record review facts stay display-
-only. Historical decisions remain React process-memory display data after the
-explicit read and never become evidence, analysis input, live triage, or browser
+React keeps Automatic Report, Examples, Custom input/preview/run/result, Manual
+Intake, and Project Records state separate. Manual Intake review facts and analyst
+notes stay non-evidence planning data; only explicit Save/Replace may retain them
+in its one browser-local draft. Preview and saved Project Record review facts stay
+display-only. Historical decisions remain React process-memory display data after
+the explicit read and never become evidence, analysis input, live triage, or browser
 storage. A stale preview cannot gate a changed run. Current downloads are derived
 only from active analysis responses; Project Records has no saved-output download
 surface.
@@ -982,14 +1027,17 @@ All automated verification remains offline. Coverage is organized by contract:
 - Streamlit Examples, Custom preview/run, results, downloads, and metadata-only
   records;
 - CLI Examples, Custom, preview, output, and explicit-root record commands;
-- FastAPI app creation, exactly thirteen current operations, safe envelopes, shared-
+- FastAPI app creation, exactly fifteen current operations, safe envelopes, shared-
   service reuse, multipart limits, metadata/continuity create idempotency and
-  conflict, explicit no-store read, no-orphan behavior, privacy leakage controls,
-  and export validation, plus fixed Steam News and identity request construction,
-  strict projection, Model D order and cleanup, cancellation, process guard/latch,
+  conflict, explicit no-store reads, no-orphan behavior, privacy leakage controls,
+  G2 registry/run/export/size validation, plus fixed Steam News and identity
+  request construction, strict projection, Model D order and cleanup,
+  cancellation, process guard/latch,
   bounds, no-store behavior, and zero-live-call fake-transport coverage;
-- React API/UI states with mocked fetch, including Examples, Custom, metadata and
-  frozen continuity save/retry/cancel/locking, explicit-only historical reads,
+- React API/UI states with mocked fetch, including Automatic Report lazy catalogue,
+  explicit run, complete strict guards, report/evidence views and downloads;
+  Examples; Custom; metadata and frozen continuity save/retry/cancel/locking;
+  explicit-only historical reads,
   read-only rendering, race invalidation, Project Records handoff/deletion,
   Manual Intake strict draft parsing/serialization, progressive independent
   provider completion orders and states, lightweight Wikidata projection, manual
@@ -1004,7 +1052,7 @@ All automated verification remains offline. Coverage is organized by contract:
 Live provider calls, live source calls, and production services are excluded
 from tests.
 
-## Phase 6G architecture direction — G1 foundation shipped
+## Phase 6G architecture direction — G1 foundation and G2 delivery shipped
 
 [Phase 6G-G0](game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
 is the canonical authority for the future product architecture. Its target
@@ -1013,12 +1061,13 @@ reopen → Refine only when needed**. The current E5 identity workflow can infor
 the first selection step, but G0 does not promote either identity helper into a
 validated primary foundation.
 
-G1 now ships the checked-in-packet Source Record, structured-fact, generalized
+G1 ships the checked-in-packet Source Record, structured-fact, generalized
 relationship-validation, fixed-section synthesis, deterministic Markdown/JSON,
-and CLI nodes shown below. It adds no FastAPI endpoint, so that surface remains
-exactly thirteen operations. Game-name selection, research orchestration, live
-source adapters, UI generation, and latest-five history remain illustrative
-planning and require separately approved slices.
+and CLI nodes shown below. G2 reuses those nodes through exactly two example-only
+FastAPI operations and one current-response React destination, bringing the API
+to fifteen operations without adding a second analysis path. Game-name selection,
+live source orchestration/adapters, persistence, and latest-five history remain
+illustrative planning and require separately approved slices.
 
 [Phase 6D-D0](igdb_real_data_product_checkpoint_protocol_planning.md) remains the
 historical protocol authority that froze evaluation cases, call budgets,
@@ -1076,10 +1125,12 @@ flowchart TD
 
 Current and planned ownership remain thin at delivery edges:
 
-- React and FastAPI remain thin delivery layers. The future UI collects game
-  selection, starts or cancels generation, and presents progress, reports,
-  evidence, history, and optional refinement; it does not create a second source,
-  evidence, or analysis path.
+- G2 keeps React and FastAPI thin over G1 for a checked-in, example-only current
+  response. It adds no acquisition, orchestration, evidence, analysis, or history
+  implementation.
+- The future G0 UI collects game selection, starts or cancels generation, and
+  presents progress, reports, evidence, history, and optional refinement; it does
+  not create a second source, evidence, or analysis path.
 - A planned research orchestration service owns research-object revision,
   bounded presets and budgets, cancellation, stage outcomes, and publication.
 - Planned source adapters own source/domain allowlists, transport bounds,
@@ -1105,7 +1156,9 @@ Implementation Slice** at moderate-high confidence. Phase 6C-C1 then made
 `POST /api/game-identities/resolve` the twelfth operation, and E3 made the
 separately explicit Wikidata route the thirteenth. E5 adds no route: it migrates
 that Wikidata route to lightweight one-call discovery and makes React the sole
-owner of the explicit progressive fan-out over both existing routes.
+owner of the explicit progressive fan-out over both existing routes. G2 later
+adds only the separate fourteenth and fifteenth checked-in automatic-report
+example operations; it does not alter either identity route.
 
 C1 follows B4 Route B. Manual Intake issues one explicit action through the
 strict envelope to shared Python `IdentityResolverService`, one explicit
@@ -1141,7 +1194,7 @@ requires separate approval.
 
 ## Future boundaries and history
 
-After E5, the following remain outside the current architecture: live scraping,
+After G2, the following remain outside the current architecture: live scraping,
 source acquisition or arbitrary URL fetching beyond A1's single fixed public
 Steam News method, identity-provider calls beyond C1's fixed Twitch authentication
 and IGDB `games` path plus E5's one fixed Wikidata `wbsearchentities` request,
@@ -1152,7 +1205,7 @@ recovery, automatic saved-record rerun, CLI load/rerun, durable general run
 history, full generated report snapshots, copied raw inputs, decision edit/resave/
 history, cross-run matching or inheritance, comparison, replay, historical or
 multi-record analyst decision export, backend/API operations beyond the current
-thirteen, generated clients, auth, Docker, deployment, background jobs, multi-user
+fifteen, generated clients, auth, Docker, deployment, background jobs, multi-user
 features, provider expansion beyond current-analysis competitor summary and G1
 extraction/synthesis, analyzer or accepted-evidence expansion, and report/schema
 changes beyond the two isolated contracts.

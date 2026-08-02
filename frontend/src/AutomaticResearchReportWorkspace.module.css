@@ -1,0 +1,254 @@
+.workspace {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 18px;
+  --space-5: 24px;
+  --space-8: 36px;
+  --color-accent: var(--gmi-color-primary);
+  --color-border: var(--gmi-color-border);
+  --color-border-strong: var(--gmi-color-border-strong);
+  --color-focus: var(--gmi-focus-ring-color);
+  --color-on-accent: #ffffff;
+  --color-surface-inverse: var(--gmi-color-primary-dark);
+  --color-surface-muted: var(--gmi-color-surface-muted);
+  --color-text: var(--gmi-color-ink);
+  --color-text-inverse: #ffffff;
+  --color-text-muted: var(--gmi-color-ink-muted);
+  --radius-md: var(--gmi-radius-md);
+  --radius-pill: 999px;
+}
+
+.workspace,
+.resultStack,
+.sectionList,
+.claimList,
+.registerList {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.workspace {
+  padding-block: var(--space-4) var(--space-8);
+}
+
+.introduction,
+.resultSurface,
+.reportSection,
+.claimCard,
+.inspector,
+.registerItem {
+  min-width: 0;
+}
+
+.eyebrow {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin: 0 0 var(--space-2);
+  text-transform: uppercase;
+}
+
+.boundaryList,
+.referenceList,
+.evidencePrimer ul {
+  margin-block: var(--space-3) 0;
+  padding-inline-start: 1.25rem;
+}
+
+.sectionHeading,
+.resultHeader,
+.claimHeading {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.sectionHeading > div,
+.resultHeader > div,
+.claimHeading > div {
+  min-width: 0;
+}
+
+.catalogue {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  min-width: 0;
+}
+
+.exampleCard {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.selectedExample {
+  border-color: var(--color-accent);
+}
+
+.disclosure,
+.disclosureText,
+.limitation,
+.evidencePrimer {
+  background: var(--color-surface-muted);
+}
+
+.disclosureText,
+.limitation {
+  border-inline-start: 0.25rem solid var(--color-border-strong);
+  margin: 0;
+  padding: var(--space-3);
+}
+
+.running,
+.emptyResult {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.resultSurface {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.downloadActions,
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.metadataGrid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  margin: 0;
+}
+
+.metadataGrid > div,
+.detailList > div {
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-width: 0;
+  padding: var(--space-3);
+}
+
+.metadataGrid dt,
+.detailList dt {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.metadataGrid dd,
+.detailList dd {
+  margin: var(--space-1) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.claimCard {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.tabList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.tab,
+.activeTab {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.65rem 1rem;
+}
+
+.activeTab {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.tab:focus-visible,
+.activeTab:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.tabPanel {
+  min-width: 0;
+}
+
+.textBlock {
+  background: var(--color-surface-inverse);
+  border-radius: var(--radius-md);
+  color: var(--color-text-inverse);
+  margin: 0;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: var(--space-4);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.inspector {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.inspector section {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.detailList {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  margin: 0;
+  min-width: 0;
+}
+
+.registerItem {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+  padding: var(--space-3);
+}
+
+.registerItem p,
+.referenceList li,
+.evidencePrimer li {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  .downloadActions,
+  .downloadActions > button,
+  .sectionHeading > button {
+    width: 100%;
+  }
+
+  .tab,
+  .activeTab {
+    flex: 1 1 calc(50% - var(--space-2));
+    min-width: 0;
+  }
+}

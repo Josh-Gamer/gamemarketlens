@@ -25,12 +25,14 @@ network and credential bounds, identity revisions, IDs, schema and citation
 validation, conflicts, publication, retention, eviction, and deletion.
 
 `Phase 6G-G1 — Generalized Evidence and LLM-Synthesized Automatic Report
-Foundation MVP` now ships only the checked-in-packet, fixed-report foundation:
-strict generalized evidence contracts, deterministic fixture providers, an
-optional bounded two-call OpenAI extraction/synthesis path, and explicit CLI
-current-run Markdown/JSON files. It does not acquire live sources, start from a
-game name, add UI/API delivery, or implement report history. Those parts of G0
-remain future direction, not shipped capability.
+Foundation MVP` ships the checked-in-packet, fixed-report foundation: strict
+generalized evidence contracts, deterministic fixture providers, an optional
+bounded two-call OpenAI extraction/synthesis path, and explicit CLI current-run
+Markdown/JSON files. `Phase 6G-G2 — Checked-In Automatic Report Preview,
+Evidence Review, and Download MVP` reuses that unchanged service through two
+registry-only FastAPI operations and one React destination. G2 does not acquire
+live sources, start from a game name, persist reports, or implement report
+history. Those parts of G0 remain future direction, not shipped capability.
 
 ### Current shipped product
 
@@ -45,8 +47,12 @@ independent Wikidata and configured IGDB helpers; the analyst must confirm a tit
 before proceeding, and identity discovery does not start research, create evidence,
 analyze inputs, or generate a report. Manual research tools, mapping review, and
 browser-draft recovery are secondary disclosures, while **Send to analysis** stays
-visible. Reviewers can also enter Examples explicitly; its checked-in catalogue is
-loaded only on first entry and is then preserved across ordinary mode round trips.
+visible. The separate **Automatic Report** destination lazily lists the checked-in
+synthetic foundation, runs it only after an explicit action, presents all twelve
+sections plus claim → fact → source evidence, and offers current-response-only
+Markdown/JSON downloads. Reviewers can also enter Examples explicitly; each
+catalogue is loaded only on first entry and preserved across ordinary mode round
+trips. Automatic Report performs no live research and creates no report history.
 
 Analysts may prepare competitor and feedback candidates, optionally save one
 explicit same-origin browser draft, hand off only complete Approved for mapping
@@ -78,12 +84,12 @@ The runtime is offline-default. It normalizes supplied records into stable
 evidence IDs, derives deterministic analysis signals, validates citations, and
 returns inspectable Markdown and JSON through thin delivery layers over shared
 Python services. Streamlit is the stable credential-free demo and reference
-analysis surface; the four-mode React workspace—Research Workspace, Custom
-Analysis, Project Records, and Examples—is the broader current analyst workspace
-and the primary product-evolution surface. CLI remains the headless shared-service
-proof. FastAPI remains a local thirteen-operation delivery
-wrapper. The implementation stays a modular monolith rather than introducing
-separate analysis logic or evidence semantics.
+analysis surface; the five-destination React workspace—Research Workspace,
+Automatic Report, Custom Analysis, Project Records, and Examples—is the broader
+current analyst workspace and the primary product-evolution surface. CLI remains
+the headless shared-service proof. FastAPI remains a local fifteen-operation
+delivery wrapper. The implementation stays a modular monolith rather than
+introducing separate analysis logic or evidence semantics.
 
 Phase 4 is complete at the v0.7 Analyst Intake and Continuity checkpoint.
 Phase 5 now includes `Phase 5A-A1 — React Design System Foundation`, `Phase
@@ -297,12 +303,14 @@ CLI project load/rerun is not implemented. Saved metadata never becomes
 accepted evidence or automatic analysis input.
 
 **Local FastAPI** is a delivery wrapper, not a separate backend analysis
-platform. It exposes exactly thirteen current backend operations:
+platform. It exposes exactly fifteen current backend operations:
 
 ```text
 GET /api/health
 GET /api/examples
 POST /api/examples/{example_id}/run
+GET /api/research-report-examples
+POST /api/research-report-examples/{example_id}/run
 POST /api/custom/preview
 POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
@@ -316,14 +324,17 @@ DELETE /api/projects/{project_id}
 ```
 
 The wrapper reuses the example registry, custom preview/ingestion helpers,
-shared analysis service, and `ProjectPersistenceService`. Responses use the
-existing safe `data` / `warnings` / `errors` envelope. The Steam News operation
-accepts 1–5 known AppIDs, calls only the fixed public
-`ISteamNews/GetNewsForApp/v2/` method with bounded time/concurrency/bytes and
-fixed query limits, validates each AppID response fail-closed, and returns only
-volatile non-evidence Source Candidates with `Cache-Control: no-store`. The IGDB
-identity operation is also no-store and uses strict bounded request/response
-contracts, Model D cleanup-before-publish, one active lookup per process, and no
+shared analysis service, `ProjectPersistenceService`, and the unchanged G1
+research-report service. Responses use the existing safe `data` / `warnings` /
+`errors` envelope. The two G2 operations expose only registry-owned example
+metadata and an explicitly requested, size-bounded current response with
+`Cache-Control: no-store`; they accept no packet path, URL, upload, or request
+provider configuration. The Steam News operation accepts 1–5 known AppIDs and
+calls only the fixed public `ISteamNews/GetNewsForApp/v2/` method with bounded
+transport and fixed query limits. It validates each AppID response fail-closed and
+returns only volatile non-evidence Source Candidates with `Cache-Control:
+no-store`. The IGDB identity operation is also no-store and uses strict bounded
+request/response contracts, Model D cleanup-before-publish, one active lookup per process, and no
 retry or persistence. The credential-free Wikidata identity operation is no-store
 and bounded to one fixed `wbsearchentities` call per explicit local resolve. React
 invokes both routes only after one explicit name Search; neither route invokes or
@@ -340,17 +351,23 @@ manifest/run/snapshot/decision bundle. There is no history list, edit, resave,
 replay, comparison, raw-input retention, full report snapshot, auth, deployment
 behavior, or production API guarantee.
 
-**React** is the current four-mode Research Workspace, Custom Analysis, Project
-Records, and Examples workspace, and the primary product-evolution surface for
-future separately approved work. Research Workspace is the default. React-first
+**React** is the current five-destination Research Workspace, Automatic Report,
+Custom Analysis, Project Records, and Examples workspace, and the primary product-
+evolution surface for future separately approved work. Research Workspace is the
+default. React-first
 capabilities do not require Streamlit parity unless a shared analysis contract or
 accuracy issue requires it, Streamlit is the target surface, or the user approves
 a parity slice. The current React workspace supports:
 
 - a shared MUI v9 theme, semantic tokens, and external CSS Modules for the app
-  shell, four-mode navigation, status chips, cards, buttons, safe envelope
+  shell, five-destination navigation, status chips, cards, buttons, safe envelope
   messages, overwrite dialog, and the representative required Title field;
-- compact local backend health that remains independent from Example run state;
+- compact local backend health that remains independent from both catalogue and
+  run lifecycles;
+- a checked-in Automatic Report catalogue loaded once on first explicit entry,
+  with no automatic run; explicit current-response report/evidence/Markdown/JSON
+  review; claim → fact → source inspection; and exact browser-local Markdown/JSON
+  downloads without persistence or history;
 - a checked-in Examples catalogue loaded once on first explicit entry, with
   preserved Hades/Trails runs and ordinary mode-round-trip continuity;
 - fresh-file Custom preview/run with current successful preview gating;
@@ -627,17 +644,18 @@ Streamlit default mock mode and inspect one cited result through its `cmp-*` or
 ![Streamlit credential-free reference demo](docs/assets/streamlit-demo.png)
 
 For a five-to-eight-minute review of the current React analyst workflow, follow
-the [portfolio demo walkthrough](docs/demo_walkthrough.md). It moves through
-bounded intake, explicit mapping, fresh backend normalization, evidence-backed
-Review, live analyst triage, opt-in immutable continuity, and explicit read-only
-historical inspection.
+the [portfolio demo walkthrough](docs/demo_walkthrough.md). It preserves the
+existing bounded intake, explicit mapping, fresh backend normalization, evidence-
+backed Review, live analyst triage, opt-in immutable continuity, and explicit
+read-only historical inspection story, and adds a short checked-in Automatic
+Report proof with explicit no-live/no-history disclosure.
 
 ![Current Structured Review and analyst decision workflow evidence](docs/assets/current/react-structured-review-decision-workflow.png)
 
 This current-main image is focused evidence for the Structured Review and
-analyst decision workflow. It is not a complete view of the four-mode workspace;
-the shell and active Custom Analysis workflow are verified separately in the
-live walkthrough.
+analyst decision workflow. It is not a complete view of the five-destination
+workspace; the shell, Automatic Report, and active Custom Analysis workflows are
+verified separately in the live walkthrough.
 
 The fixed v0.7 image remains historical Release evidence for the Manual Intake
 workspace captured at that tag.
@@ -679,8 +697,8 @@ directory in the backend process before startup. Blank or unset keeps only the
 three project operations disabled; the root is never supplied by or returned
 to the browser.
 
-In a second terminal, start the React Research Workspace, Custom Analysis,
-Project Records, and Examples workspace.
+In a second terminal, start the React Research Workspace, Automatic Report,
+Custom Analysis, Project Records, and Examples workspace.
 Vite serves `http://127.0.0.1:5173` and proxies `/api` to
 `http://127.0.0.1:8000` by default. `VITE_GMI_BACKEND_ORIGIN` can select a
 different development origin; `VITE_GMI_API_BASE` can configure an explicit
@@ -937,8 +955,11 @@ The separate G1 output uses `automatic_research_report_v1` and
 `general_game_report_v1`, fixed sections, Python-owned `src-*` / `fact-*` /
 `claim-*` IDs, `top_finding_claim_ids`, and `claim_evidence_audit`. It is built
 from the registry-owned checked-in packet and never changes or embeds schema
-`3c.3`. Complete source bodies remain process-local; the public Source Register
-contains safe metadata, digest, and bounded excerpt only. See the
+`3c.3`. G2 now exposes the same validated contract through an example-only
+current-response API/React path; its downloads are browser-local and create no
+Project Record or history. Complete source bodies remain process-local; the
+public Source Register contains safe metadata, digest, and bounded excerpt only.
+See the
 [G1 runtime contract](docs/generalized_evidence_llm_automatic_report_foundation_contract.md)
 and [synthetic sample](docs/sample_automatic_research_report.md).
 
@@ -967,10 +988,12 @@ The current product does not include:
 - multiple or named Manual Intake drafts, autosave, automatic restore, draft history/migration/export, durable candidate registry, automatic mapping approval, arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, or full generated report snapshot retention;
 - decision edit/resave/history, cross-run matching or inheritance, comparison, replay, historical or multi-record analyst decision export, or a general run-history interface;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
-- backend/API behavior beyond the thirteen current backend operations;
+- backend/API behavior beyond the fifteen current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;
 - provider expansion beyond the current competitor-summary and G1 extraction/synthesis stages, analyzer or accepted-evidence expansion, or report/schema changes beyond the two isolated contracts;
-- automatic report history, latest-five retention/eviction, report APIs, or UI delivery.
+- live game-name-to-report orchestration, automatic report history, latest-five
+  retention/eviction, report persistence/reopen, or report APIs beyond G2's two
+  checked-in-example operations.
 
 ## Reviewer links and roadmap
 

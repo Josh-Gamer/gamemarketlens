@@ -29,6 +29,15 @@ from game_market_intel.api.project_records import (
     list_projects_data,
     show_project_data,
 )
+from game_market_intel.api.research_report_examples import (
+    MAX_RESEARCH_REPORT_API_RESPONSE_BYTES,
+    RESEARCH_REPORT_EXAMPLE_RUN_PATH,
+    RESEARCH_REPORT_EXAMPLES_PATH,
+    find_research_report_example,
+    projected_success_envelope_size,
+    research_report_example_catalogue_data,
+    research_report_example_run_data,
+)
 from game_market_intel.config import AppSettings, load_settings
 from game_market_intel.examples import (
     EXAMPLE_PACKS,
@@ -62,6 +71,7 @@ from game_market_intel.ingestion import (
     preview_custom_inputs,
 )
 from game_market_intel.models import AnalysisExport, AnalysisResult
+from game_market_intel.research_reports.models import ResearchReportResult
 from game_market_intel.services.analysis import (
     AnalysisPipelineError,
     run_custom_analysis,
@@ -69,6 +79,10 @@ from game_market_intel.services.analysis import (
 from game_market_intel.services.projects import (
     ProjectCaptureConflictError,
     ProjectPersistenceService,
+)
+from game_market_intel.services.research_reports import (
+    ResearchReportPipelineError,
+    run_research_report_example,
 )
 from game_market_intel.sources import (
     HttpxSteamNewsClient,
@@ -131,6 +145,8 @@ type ErrorCategory = Literal[
     "identity_upstream",
     "identity_response_invalid",
     "identity_cleanup_uncertain",
+    "research_report_input",
+    "unknown_research_report_example_id",
     "unexpected_internal",
 ]
 
@@ -192,6 +208,31 @@ def _json_response(envelope: ApiEnvelope, status_code: int) -> JSONResponse:
         status_code=status_code,
         content=envelope.model_dump(mode="json"),
     )
+
+
+_RESEARCH_REPORT_ERROR_MAPPING: dict[str, tuple[ErrorCategory, int]] = {
+    "input_validation": ("research_report_input", 500),
+    "provider_configuration": ("provider_configuration", 503),
+    "provider_execution": ("provider_execution", 502),
+    "citation_validation": ("citation_validation", 500),
+    "invalid_export": ("invalid_export", 500),
+    "unknown_internal": ("unexpected_internal", 500),
+}
+
+
+def _research_report_error_response(
+    error: ResearchReportPipelineError,
+) -> JSONResponse:
+    category, status_code = _RESEARCH_REPORT_ERROR_MAPPING.get(
+        error.kind,
+        ("unexpected_internal", 500),
+    )
+    message = (
+        "The checked-in automatic report failed safely."
+        if category == "unexpected_internal"
+        else str(error)
+    )
+    return _json_response(_error(category, message), status_code=status_code)
 
 
 def _example_summary(example_pack: ExamplePack) -> dict[str, str]:
@@ -659,10 +700,17 @@ def create_app(
     identity_service: IdentityResolverService | None = None,
     wikidata_identity_client: WikidataIdentityClient | None = None,
     wikidata_identity_service: WikidataIdentityService | None = None,
+    research_report_runner: Callable[[str], ResearchReportResult] | None = None,
 ) -> FastAPI:
     """Create the local backend wrapper without requiring credentials."""
 
     runtime_settings = settings or load_settings(env_file=None)
+    resolved_research_report_runner = research_report_runner or (
+        lambda example_id: run_research_report_example(
+            example_id,
+            settings=runtime_settings,
+        )
+    )
     resolved_identity_service = identity_service or IdentityResolverService(
         identity_transport or HttpxIgdbIdentityTransport(),
         _configured_identity_credentials(runtime_settings),
@@ -691,7 +739,11 @@ def create_app(
             _STEAM_NEWS_LOCAL_PATH,
             _IDENTITY_LOCAL_PATH,
             _WIKIDATA_IDENTITY_LOCAL_PATH,
-        }:
+            RESEARCH_REPORT_EXAMPLES_PATH,
+        } or (
+            request.url.path.startswith(f"{RESEARCH_REPORT_EXAMPLES_PATH}/")
+            and request.url.path.endswith("/run")
+        ):
             response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -801,6 +853,8 @@ def create_app(
                     "project_show",
                     "project_decision_context_read",
                     "project_delete",
+                    "research_report_example_catalogue",
+                    "research_report_example_run",
                 ],
             }
         )
@@ -814,6 +868,67 @@ def create_app(
                 ]
             }
         )
+
+    @backend.get(RESEARCH_REPORT_EXAMPLES_PATH, response_model=ApiEnvelope)
+    def list_research_report_examples(
+        http_request: Request,
+    ) -> JSONResponse | ApiEnvelope:
+        if http_request.query_params:
+            return _json_response(
+                _error(
+                    "research_report_input",
+                    (
+                        "Unexpected query parameters are not allowed for the "
+                        "checked-in automatic-report catalogue."
+                    ),
+                ),
+                status_code=400,
+            )
+        return _success(research_report_example_catalogue_data())
+
+    @backend.post(RESEARCH_REPORT_EXAMPLE_RUN_PATH, response_model=ApiEnvelope)
+    async def run_checked_in_research_report_example(
+        example_id: str,
+        http_request: Request,
+    ) -> JSONResponse | ApiEnvelope:
+        if http_request.query_params or await http_request.body():
+            return _json_response(
+                _error(
+                    "research_report_input",
+                    (
+                        "The checked-in automatic-report run accepts no query "
+                        "parameters or request body."
+                    ),
+                ),
+                status_code=400,
+            )
+        example = find_research_report_example(example_id)
+        if example is None:
+            return _json_response(
+                _error(
+                    "unknown_research_report_example_id",
+                    "Unknown checked-in automatic-report example ID.",
+                    field="example_id",
+                ),
+                status_code=404,
+            )
+        try:
+            result = resolved_research_report_runner(example_id)
+            data = research_report_example_run_data(example, result)
+        except ResearchReportPipelineError as exc:
+            return _research_report_error_response(exc)
+        if (
+            projected_success_envelope_size(data)
+            > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES
+        ):
+            return _json_response(
+                _error(
+                    "invalid_export",
+                    "The automatic-report response exceeded its bounded size.",
+                ),
+                status_code=500,
+            )
+        return _success(data)
 
     @backend.post(_IDENTITY_LOCAL_PATH, response_model=ApiEnvelope)
     async def resolve_game_identity(

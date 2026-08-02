@@ -11,6 +11,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import Typography from "@mui/material/Typography";
 
 import { getHealth, listExamples, runExample } from "./api";
+import { AutomaticResearchReportWorkspace } from "./AutomaticResearchReportWorkspace";
 import { CompletedResultPanel, type ResultTab } from "./CompletedResultPanel";
 import { CustomAnalysisWorkspace } from "./CustomAnalysisWorkspace";
 import { EnvelopeMessages } from "./EnvelopeMessages";
@@ -33,7 +34,7 @@ import type {
 type BackendHealthStatus = "checking" | "available" | "unavailable";
 type ExamplesCatalogueStatus = "idle" | "loading" | "ready" | "failed";
 type ExampleRunStatus = "idle" | "running" | "completed" | "failed";
-type AppMode = "examples" | "custom" | "manual" | "projects";
+type AppMode = "examples" | "custom" | "manual" | "projects" | "report";
 type HandoffConfirmation =
   | { kind: "saved_context"; handoff: SavedProjectContextHandoff }
   | { kind: "manual_intake"; handoff: ManualIntakeFileHandoff };
@@ -241,7 +242,7 @@ export default function App() {
   function modeKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") return;
     event.preventDefault();
-    const modes: AppMode[] = ["manual", "custom", "projects", "examples"];
+    const modes: AppMode[] = ["manual", "report", "custom", "projects", "examples"];
     const currentIndex = modes.indexOf(mode);
     let next: AppMode;
     if (event.key === "Home") next = modes[0];
@@ -264,7 +265,7 @@ export default function App() {
     </header>
     <Box aria-label="Workspace navigation" className={navigationStyles.navigation} component="nav">
       <div aria-label="Analysis modes" className={navigationStyles.tabList} role="tablist">
-        {(["manual", "custom", "projects", "examples"] as AppMode[]).map((item) => <Button
+        {(["manual", "report", "custom", "projects", "examples"] as AppMode[]).map((item) => <Button
           aria-controls={`mode-panel-${item}`}
           aria-selected={mode === item}
           className={[
@@ -279,7 +280,7 @@ export default function App() {
           tabIndex={mode === item ? 0 : -1}
           type="button"
         >
-          {item === "manual" ? "Research Workspace" : item === "custom" ? "Custom Analysis" : item === "projects" ? "Project Records" : "Examples"}
+          {item === "manual" ? "Research Workspace" : item === "report" ? "Automatic Report" : item === "custom" ? "Custom Analysis" : item === "projects" ? "Project Records" : "Examples"}
         </Button>)}
       </div>
     </Box>
@@ -343,6 +344,9 @@ export default function App() {
         handoffDisabledReason="A metadata save is in progress; Manual Intake handoff is temporarily unavailable."
         onExploreExamples={() => setMode("examples")}
         onRequestHandoff={requestManualIntakeHandoff} />
+    </section>
+    <section aria-labelledby="mode-report" hidden={mode !== "report"} id="mode-panel-report" role="tabpanel">
+      <AutomaticResearchReportWorkspace active={mode === "report"} />
     </section>
     <section aria-labelledby="mode-custom" hidden={mode !== "custom"} id="mode-panel-custom" role="tabpanel">
       <CustomAnalysisWorkspace manualIntakeHandoff={pendingManualIntakeHandoff} onHandoffApplied={acknowledgeHandoff}

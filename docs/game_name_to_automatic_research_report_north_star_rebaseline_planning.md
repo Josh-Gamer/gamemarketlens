@@ -44,7 +44,20 @@ surface, or report history.
 Statements below about what G0 itself did not approve remain accurate historical
 scope statements. Any wording that described G1 as unapproved or unimplemented
 records the G0 decision-time state and is superseded for current runtime status by
-the separately approved G1 contract. Routes 2–5 remain planning.
+the separately approved G1 contract.
+
+### 1.2 Later G2 implementation relationship
+
+`Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence Review, and Download
+MVP` is a later user-facing delivery over the same checked-in G1 foundation. It
+adds only two example-specific FastAPI operations and one React destination for an
+explicit current-response run, evidence review, and Markdown/JSON download. It
+adds no game-name orchestration, live acquisition, source adapter, provider,
+persistence, Project Records integration, or report history.
+
+G2 is not live Route 3 and is not the end-to-end Route 4 product journey. Routes
+2–5 remain unimplemented and separately gated; G2 does not satisfy or silently
+advance any of them.
 
 ## 2. Repository authority and baseline
 
@@ -584,8 +597,10 @@ TypeScript. LLM orchestration belongs behind typed shared Python services.
 
 ## 19. Conceptual API direction
 
-Current runtime remains exactly thirteen operations. G0 compares future
-operation families only:
+At G0's decision time, the runtime had exactly thirteen operations. The current
+runtime has fifteen only because G2 later added its checked-in example catalogue
+and explicit run pair; neither operation is a live or persistent report operation.
+G0 compares future operation families only:
 
 | Family | Illustrative operation | Purpose |
 | --- | --- | --- |

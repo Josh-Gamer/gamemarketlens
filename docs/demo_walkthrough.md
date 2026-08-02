@@ -8,22 +8,26 @@ evidence-backed game-market workflow, not to recount implementation phases.
 
 This walkthrough demonstrates shipped behavior: the primary React path remains
 Search games → confirm a title → prepare manual competitor/player-feedback
-material → Custom Preview/Run → inspect a cited result. G1 also ships an optional
-offline CLI proof over one synthetic checked-in packet. A reviewer should not
-expect entering a game name to collect sources or generate a report automatically;
-that G0 journey remains future work.
+material → Custom Preview/Run → inspect a cited result. G1 ships an offline CLI
+proof over one synthetic checked-in packet, and G2 exposes that same bounded
+foundation as an optional React preview. A reviewer should not expect entering a
+game name to collect sources or generate a report automatically; that G0 journey
+remains future work.
 
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
-exactly thirteen backend operations, and the four-mode React Research Workspace,
-Custom Analysis, Project Records, and Examples workspace. Research Workspace is
-the default; initial mount requests backend health only, and the checked-in
-Examples catalogue loads once on first explicit entry. Project Records requires a
-backend-configured explicit root; list/show remain display-safe and sensitive D1
-context is fetched only after an explicit run-scoped Open action. The browser never
-selects or sees the root. Current-analysis mock remains the offline default,
-optional current-analysis OpenAI is competitor-summary-only, and its public schema
-remains `3c.3`. The independent G1 CLI report defaults to checked-in fixtures and
-uses its own optional extraction/synthesis configuration and isolated schema.
+exactly fifteen backend operations, and the five-destination React Research
+Workspace, Automatic Report, Custom Analysis, Project Records, and Examples
+workspace. Research Workspace is the default; initial mount requests backend
+health only, and each checked-in catalogue loads once on first explicit entry.
+Project Records requires a backend-configured explicit root; list/show remain
+display-safe and sensitive D1 context is fetched only after an explicit run-scoped
+Open action. The browser never selects or sees the root. Current-analysis mock
+remains the offline default, optional current-analysis OpenAI is limited to
+competitor-summary generation, and its public schema remains `3c.3`. The
+independent G1 report defaults to checked-in fixtures and uses its own optional
+extraction/synthesis configuration and isolated schema; G2 adds only
+current-response preview, evidence review, and download over the sole checked-in
+synthetic example.
 
 The current Release is
 [`v0.8 — Evidence-to-Decision Workflow`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.8-evidence-to-decision),
@@ -120,9 +124,29 @@ Point out the synthetic disclosure, deterministic report trace, ordered Top
 findings, twelve fixed sections, claim → fact → source audit, fact register, and
 safe Source Register. State explicitly that this is synthetic checked-in G1
 foundation output, not live research or representative market evidence. The files
-are current-run output only: there is no report API, React surface, automatic save,
-Project Record, latest-five history, or live acquisition. The canonical fixed-ID,
-fixed-clock example is [the synthetic G1 sample](sample_automatic_research_report.md).
+are current-run output only: there is no automatic save, Project Record,
+latest-five history, or live acquisition. The canonical fixed-ID, fixed-clock
+example is [the synthetic G1 sample](sample_automatic_research_report.md).
+
+## Optional bounded Automatic Report foundation demo
+
+Open **Automatic Report** and read the synthetic checked-in disclosure before
+running anything. Select the sole `synthetic-foundation` example and explicitly
+choose **Run automatic report**. When the current response appears, point out the
+ordered Top findings and all twelve sections, including visible unavailable
+statuses rather than hidden gaps.
+
+Choose one claim from Report or Evidence, activate **Inspect evidence**, and trace
+its exact claim → fact → source expansion. Show the classification and importance,
+safe source excerpt, and locator; then close the inspector and confirm focus returns
+to the trigger. Open the plain-text **Markdown** and **JSON** tabs and download both
+current-response files.
+
+Close by stating the boundary: G2 reuses the G1 checked-in packet and report
+service through two example-only FastAPI operations. It performs no live research,
+game-name orchestration, source URL request, automatic saving, Project Records
+write, or report history. The sample is synthetic proof, not representative market
+evidence.
 
 ## 5-8 minute core path
 
@@ -222,8 +246,8 @@ scoring, source scoring, dataset readiness scoring, persistence, or retention.
 ![Current Structured Review and analyst decision workflow evidence](assets/current/react-structured-review-decision-workflow.png)
 
 This direct current-main viewport capture is evidence for the current Structured
-Review and analyst decision workflow only. It is not a complete four-mode
-workspace overview; the shell and active Custom Analysis workflow are verified
+Review and analyst decision workflow only. It is not a complete workspace
+overview; the shell and active Custom Analysis workflow are verified
 separately in the live seven-beat walkthrough.
 
 The fixed v0.7 image remains historical Release evidence for the Manual Intake
@@ -256,12 +280,14 @@ Start the local-only FastAPI delivery wrapper:
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-The thirteen current backend operations are:
+The fifteen current backend operations are:
 
 ```text
 GET /api/health
 GET /api/examples
 POST /api/examples/{example_id}/run
+GET /api/research-report-examples
+POST /api/research-report-examples/{example_id}/run
 POST /api/custom/preview
 POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
@@ -285,7 +311,7 @@ demos; any separately authorized limited live acceptance is not a reusable demo
 permission. All candidates remain volatile non-evidence and require confirmation;
 only confirmed title plus current objective may enter the bounded handoff.
 
-In a second terminal, start the React four-mode workspace:
+In a second terminal, start the React five-destination workspace:
 
 ```powershell
 cd frontend
@@ -592,10 +618,10 @@ identity. Do not claim identity export, provider registry, backend aggregation,
 automatic fallback, post-selection enrichment, or additional provider support.
 Schema `3c.3`, current-analysis mock default and OpenAI competitor-summary-only
 scope, deterministic analyzers, and normalized current-run `cmp-*` / `fb-*`
-evidence remain unchanged. G1 adds only the separate checked-in-packet CLI
-foundation and `automatic_research_report_v1`; catalogue, live report
-orchestration, index, cache, background job, history, and generic connectors remain
-absent.
+evidence remain unchanged. G1 adds the separate checked-in-packet foundation and
+`automatic_research_report_v1`; G2 adds one checked-in example catalogue/run pair
+and a current-response React preview. Live report orchestration, index, cache,
+background job, history, and generic connectors remain absent.
 
 Do not imply a durable candidate registry, multiple or named drafts, autosave,
 arbitrary React project editing, saved-file recovery, automatic rerun, general
@@ -603,7 +629,7 @@ run history, decision edit/resave/history, cross-run identity/inheritance,
 comparison, replay, historical or multi-record analyst decision export, draft
 history/migration/export, full generated report retention, copied raw upload
 files, application-layer encryption, secure erase, or backend/API behavior beyond
-the thirteen current operations. The context handoff remains display-safe; Custom
+the fifteen current operations. The context handoff remains display-safe; Custom
 retains fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
 
 Do not imply automatic analysis from saved metadata. Streamlit and React

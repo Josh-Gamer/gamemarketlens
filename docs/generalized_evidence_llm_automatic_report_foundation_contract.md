@@ -14,6 +14,20 @@ fetching, crawler, browser research, FastAPI operation, React or Streamlit
 surface, project persistence, or report history. It does not expand accepted
 `cmp-*` / `fb-*` evidence or change the current `3c.3` analysis path.
 
+### Later G2 delivery relationship
+
+`Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence Review, and Download
+MVP` leaves every G1 pipeline, model, prompt, provider, packet, fixture, schema,
+rendering, and CLI contract unchanged. G2 reuses the existing report service behind
+exactly two example-only FastAPI operations and adds one `Automatic Report` React
+destination for explicit preview, claim → fact → source review, and Markdown/JSON
+download from the current response.
+
+G2 does not add game-name orchestration, live source acquisition, provider calls,
+source URL fetching, persistence, Project Records integration, automatic saving,
+or report history. Its sole checked-in synthetic example is a bounded foundation
+proof, not representative market evidence.
+
 ## Checked-in source packet
 
 `research_source_packet_v1` is strict, immutable, and rejects extra fields. It
@@ -210,14 +224,17 @@ model-response archive, browser storage, latest-five list, or eviction behavior.
 Existing `run_sample_analysis`, `run_custom_analysis`, CLI commands,
 `AnalysisResult`, `AnalysisExport`, schema `3c.3`, Markdown, `evidence_audit`,
 `source_register`, evidence IDs, and competitor-summary providers remain
-separate and compatible. FastAPI remains exactly thirteen method/path operations.
+separate and compatible. The current FastAPI wrapper has exactly fifteen
+method/path operations: the original thirteen remain unchanged and G2 owns only
+the checked-in example catalogue and explicit run pair.
 
-Tests cover strict packet bounds, deterministic IDs, malformed provider output,
+G1 tests cover strict packet bounds, deterministic IDs, malformed provider output,
 source/fact/claim reference failures, exact section and status rules,
 classification safety, top-finding order, citation-audit completeness, raw-body
 omission, both providers through injected fakes, two-call policy, sanitized
-errors, atomic CLI output, current-analysis compatibility, and the unchanged API
-surface. Required static, Python, current-report, CLI, and frontend regression
-gates remain delivery stop conditions. Browser, live-provider, and real-network
-gates are omitted—not passed—because this slice adds no browser surface or live
-source acquisition.
+errors, atomic CLI output, and current-analysis compatibility. G2 adds focused API,
+strict frontend-contract, lifecycle, evidence-review, download, regression, and
+mandatory browser acceptance without changing those G1 contracts. Required
+static, Python, current-report, CLI, frontend, and browser gates remain delivery
+stop conditions. Live-provider and real-network gates remain omitted—not passed—
+because neither G1 nor G2 adds live source acquisition.

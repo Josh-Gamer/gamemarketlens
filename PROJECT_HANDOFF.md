@@ -65,11 +65,13 @@ and time-scoped boundaries.
 
 G0 remains the planning authority for the future product journey beyond the
 bounded offline foundation. G1 implements the first separately approved runtime
-slice over checked-in synthetic packets, but it does not add live game-name
-integration, live source acquisition, automatic-report history, an API operation,
-or a UI. The existing thirteen-operation API, public schema `3c.3`, current
-analysis path, `cmp-*` / `fb-*` evidence, React/Streamlit, Project Records, D1,
-privacy, and retention contracts remain unchanged.
+slice over checked-in synthetic packets without adding an API operation or UI.
+G2 later exposes only that checked-in foundation through two example-only
+operations and one current-response React destination. The current API therefore
+has fifteen operations, while live game-name integration, live source acquisition,
+automatic-report history, public schema `3c.3`, the current analysis path,
+`cmp-*` / `fb-*` evidence, Streamlit, Project Records, D1, privacy, and retention
+contracts remain unchanged.
 
 ### Phase 6G-G0.1 — Automatic Research Report North-Star Public Authority Alignment
 
@@ -303,6 +305,55 @@ This compact status correction changes only `PROJECT_HANDOFF.md` and
 after the second push rather than self-recorded. The continuation feature branch
 remains local-only, the remote feature branch remains absent, and no PR, tag, or
 GitHub Release was created.
+
+### Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence Review, and Download MVP
+
+G2 adds exactly two registry-only local FastAPI operations:
+`GET /api/research-report-examples` and
+`POST /api/research-report-examples/{example_id}/run`. The catalogue returns only
+display-safe checked-in example metadata; an explicit run invokes the unchanged G1
+service exactly once and returns one validated current-response report envelope. The
+local wrapper now exposes exactly fifteen method/path operations. Query parameters,
+request bodies, unknown IDs, provider failures, invalid exports, citation failures,
+unexpected internal failures, and the one-MiB response ceiling all fail closed through
+the existing envelope shape and `Cache-Control: no-store`.
+
+React adds `Automatic Report` as the second of five top-level destinations while
+leaving Research Workspace as the default. First entry lazily loads the checked-in
+catalogue without running a report. One explicit run owns a process-memory-only current
+response with strict independent TypeScript guards, Report / Evidence / Markdown /
+JSON views, all twelve fixed sections, ordered top findings, classifications and
+importance, claim → fact → source inspection, deterministic focus return, and exact
+browser-local Markdown/JSON downloads. The workspace writes no storage, history,
+Project Record, report archive, or accepted current-analysis evidence.
+
+Verification passed repository-wide Ruff format and lint, strict mypy across 113
+sources, 821/821 full pytest tests, 164 focused G1/current-analysis compatibility
+tests, 18 focused route-inventory tests, frontend typecheck, one canonical
+default-parallel 37-file / 687-test Vitest run in 580.85 seconds, and the 610-module
+production build with only the existing chunk-size advisory. The focused G2 frontend
+gate passed 51/51 tests. The offline CLI smoke used the fixture default with zero
+provider calls and produced 24,147-byte Markdown plus 60,386-byte JSON with a final LF.
+
+Real Chrome acceptance passed the health-only initial mount, exactly one lazy catalogue
+GET, exactly one explicit run POST, running-state duplicate prevention, safe catalogue
+retry, safe provider failure with prior-result preservation, successful recovery,
+four-view keyboard behavior, twelve-section rendering, ordered findings, observation
+and inference evidence inspection, focus return, top-mode roundtrip preservation, zero
+interaction requests, clean console, unchanged URL, and 320/390/640 CSS-pixel reflow
+without horizontal overflow. Chrome protocol events confirmed completed current-response
+downloads named `synthetic-foundation-automatic-report.md` and
+`synthetic-foundation-automatic-report.json` at the exact expected byte counts. After
+the user explicitly confirmed browser chrome at 200%, the app again showed all five
+top-level tabs, all four report views, all twelve sections, no horizontal overflow,
+a contained evidence inspector, correct focus return, clean console, and unchanged URL.
+
+G2 does not change the G1 automatic-report contracts, source packet, prompts, providers,
+IDs, fixed report sections, CLI, schema `3c.3`, current-analysis path, accepted
+evidence, analyzers, persistence, privacy, or retention boundaries. It adds no live
+source acquisition, identity reuse, game-name orchestration, report history, latest-five
+retention, regeneration, arbitrary upload, PDF, background job, auth, deployment, PR,
+tag, or GitHub Release.
 
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
@@ -5142,12 +5193,14 @@ The CLI does not provide project load/rerun or full project management.
 
 ### Local FastAPI wrapper
 
-The local-only FastAPI wrapper exposes exactly thirteen current method/path
+The local-only FastAPI wrapper exposes exactly fifteen current method/path
 operations:
 
 - `GET /api/health`;
 - `GET /api/examples`;
 - `POST /api/examples/{example_id}/run`;
+- `GET /api/research-report-examples`;
+- `POST /api/research-report-examples/{example_id}/run`;
 - `POST /api/custom/preview`;
 - `POST /api/custom/run`;
 - `POST /api/source-candidates/steam-news/fetch`;
@@ -5159,13 +5212,16 @@ operations:
 - `GET /api/projects/{project_id}/runs/{run_id}/decision-context`;
 - `DELETE /api/projects/{project_id}`.
 
-The first five retain their existing analysis contracts. The sole source-
-acquisition operation is the fixed, public, bounded, no-store A1 Steam News
-candidate fetch. The separate no-store C1 identity operation uses strict request/
-response models, one explicit IGDB adapter, Model D cleanup-before-publish, and a
-process guard/latch. E3 adds a separately explicit no-store credential-free
-Wikidata identity operation with its own strict contract and process guard;
-neither identity helper creates evidence or persists content. The
+The original health, Examples, and Custom operations retain their existing
+analysis contracts. G2 owns only the no-store checked-in research-report example
+catalogue and explicit run operations; the run calls the existing G1 service and
+returns one validated current response under the 1 MiB successful-envelope cap.
+The sole source-acquisition operation is the fixed, public, bounded, no-store A1
+Steam News candidate fetch. The separate no-store C1 identity operation uses
+strict request/response models, one explicit IGDB adapter, Model D cleanup-before-
+publish, and a process guard/latch. E3 adds a separately explicit no-store
+credential-free Wikidata identity operation with its own strict contract and
+process guard; neither identity helper creates evidence or persists content. The
 five project-related operations require an explicit backend startup
 `GMI_PROJECT_STORAGE_ROOT` and
 reuse `ProjectPersistenceService`. Create remains metadata-only when
@@ -5189,9 +5245,15 @@ returns `persistence_root`; controlled record failures return `project_record`.
 
 ### React workspace
 
-The Vite React + TypeScript workspace under `frontend/` contains four separate
-top-level modes:
+The Vite React + TypeScript workspace under `frontend/` contains five ordered
+top-level destinations: Research Workspace, Automatic Report, Custom Analysis,
+Project Records, and Examples. Research Workspace remains the default and initial
+mount requests health only:
 
+- Automatic Report lazily loads the checked-in synthetic catalogue on first entry,
+  runs only on an explicit action, preserves the prior valid result after a failed
+  rerun, and exposes Report/Evidence/Markdown/JSON plus current-response-only
+  downloads with no storage or history write;
 - Examples health/catalogue/Hades/Trails runs and shared result views;
 - Custom Analysis fresh-file preview/run, staleness, downloads, reset, and
   completed-run save that defaults to metadata-only with an explicit D1 continuity
@@ -5293,9 +5355,15 @@ Streamlit / CLI / FastAPI
         -> citation validation
         -> Markdown renderer + JSON 3c.3 export
 
+CLI / G2 FastAPI example run
+        -> checked-in research-report registry
+        -> shared G1 automatic-report service
+        -> automatic_research_report_v1 Markdown/JSON current response
+
 React
         -> current-memory Manual Intake + one explicit browser-local saved draft
-        -> thirteen current local FastAPI operations only
+        -> fifteen current local FastAPI operations only
+        -> G2 current-response report/evidence/download view with no storage edge
         -> analysis paths or metadata-default project create + optional continuity
         -> display-safe list/show/delete + one explicit sensitive decision read
         -> no duplicated analysis, evidence interpretation, or backend storage path
@@ -5582,16 +5650,18 @@ acquisition, game-name integration, refinement, and latest-five report history:
 - **Current stable boundary:** implemented contracts that need an explicit
   contract slice to change, including schema `3c.3`, mock-default behavior,
   optional OpenAI competitor-summary-only scope, deterministic analyzers,
-  exactly thirteen local method/path operations, bounded Manual Intake identity,
+  exactly fifteen local method/path operations, bounded Manual Intake identity,
   candidate find/import/sorting, the fixed A1 Steam News panel, normalized
-  current-run `cmp-*` / `fb-*` evidence, no raw-input retention, and G1's
-  checked-in-packet automatic-report foundation with its separate schema and CLI.
-  D1's read is the sole tenth, A1 Steam News fetch is the sole eleventh, C1 IGDB identity
-  resolution is the sole twelfth, and E3 Wikidata identity resolution is the sole
-  thirteenth. `CompletedResultPanel` remains the live shortlist/triage owner;
-  both identity helpers remain volatile and outside every evidence, analysis,
-  persistence, and export path; D1 remains one optional immutable snapshot-scoped
-  private capture plus read-only historical inspection.
+  current-run `cmp-*` / `fb-*` evidence, no raw-input retention, G1's checked-in-
+  packet automatic-report foundation with its separate schema and CLI, and G2's
+  example-only current-response API/React delivery. D1's read is the sole tenth,
+  A1 Steam News fetch is the sole eleventh, C1 IGDB identity resolution is the sole
+  twelfth, E3 Wikidata identity resolution is the sole thirteenth, and G2's
+  catalogue/run pair is the sole fourteenth/fifteenth. `CompletedResultPanel`
+  remains the live current-analysis shortlist/triage owner; both identity helpers
+  remain volatile and outside every evidence, analysis, persistence, and export
+  path; D1 remains one optional immutable snapshot-scoped private capture plus
+  read-only historical inspection. G2 adds no storage or history edge.
 - **Deferred but eligible:** unimplemented capabilities that may become bounded
   future work after a concrete user problem, required planning, and explicit
   approval, including broader, persistent, or cross-workspace sorting/search,
@@ -5629,7 +5699,7 @@ The repository does not currently implement or approve runtime for:
 - copied raw input or raw source snapshot retention, full local path retention/
   display, Custom input/result, general generated snapshot or full report archive/
   export snapshot retention, or server persistence beyond the narrow D1 sidecars;
-- backend/API behavior beyond the thirteen current local operations;
+- backend/API behavior beyond the fifteen current local operations;
 - auth, Docker, deployment, queues, schedules, notifications, multi-user behavior,
   or stronger collaborative/distributed concurrency;
 - provider, analyzer, accepted-evidence, or schema changes outside G1's isolated
@@ -5721,11 +5791,13 @@ Phase 5D owns decision continuity. Returning to an earlier letter after a comple
 slice is not phase regression.
 
 Phase 6G-G0 remains the approved future-product planning authority. Phase 6G-G1
-is the delivered checked-in-packet offline foundation with deterministic generalized
-evidence, fixed-section Markdown/JSON, fixture mock providers, optional bounded
-OpenAI extraction/synthesis, and CLI list/run. G1 does not implement G0's live
-game-name journey, source acquisition, report API/UI, or recent-report history;
-those and every adjacent runtime slice remain separately approval-gated.
+is the delivered checked-in-packet offline foundation with deterministic
+generalized evidence, fixed-section Markdown/JSON, fixture mock providers,
+optional bounded OpenAI extraction/synthesis, and CLI list/run. G2 adds only the
+checked-in example API/React current-response preview, evidence review, and
+download. Neither G1 nor G2 implements G0's live game-name journey, source
+acquisition, recent-report history, or Routes 2–5; those and every adjacent
+runtime slice remain separately approval-gated.
 
 Phase 5D-D1, Phase 5D-D1.3, Phase 5D-D2, Phase 6A-A1, Phase 6C-C1 and its
 bounded hardenings, Phase 6E-E1, and Phase 6E-E3 are implemented, verified,
@@ -5750,9 +5822,10 @@ bounded IGDB path. E2 was a web-only external Conditional Go input, and E3 is it
 separately approved bounded Wikidata follow-through. Both identity helpers return
 volatile non-evidence and require mandatory local confirmation. Neither adds
 accepted evidence, analysis, schema, persistence, analyzer, Project Records, D1,
-report/export, tag, or Release behavior. A2, Reviews ingestion, crawlers, SteamKit,
-identity persistence, broader provider/API behavior, and every operation beyond
-the current thirteen remain unapproved. No live Wikidata/IGDB/Twitch provider
+report/export, tag, or Release behavior. G2 separately owns only the checked-in
+example operations fourteen and fifteen. A2, Reviews ingestion, crawlers,
+SteamKit, identity persistence, broader provider/API behavior, and every operation
+beyond the current fifteen remain unapproved. No live Wikidata/IGDB/Twitch provider
 verification is accepted from E3 or C1 delivery.
 
 D1.5.1 remains closed only as the synthetic/fake-only bounded taxonomy technical
@@ -6569,7 +6642,7 @@ Broader browser persistence, multiple or named drafts, autosave, draft history,
 IndexedDB, backend-owned draft persistence, Project Records draft reuse,
 cross-device sync, broader/persistent/cross-workspace sorting/search,
 source-acquisition connectors/crawlers beyond A1, identity providers beyond C1
-and E3, API expansion beyond the current thirteen operations, schema, provider,
+and E3, API expansion beyond the current fifteen operations, schema, provider,
 analyzer, accepted-evidence expansion, general history, full report snapshots,
 decision edit/resave/inheritance/comparison/replay, and broader retention remain
 unapproved. D1 adds only explicit snapshot-scoped capture and read-only historical
@@ -6603,10 +6676,11 @@ React-first if separately approved.
 
 CLI remains the headless, shared-service, automation-friendly analysis proof; it
 does not need every browser-workspace feature. FastAPI remains a local delivery
-wrapper with exactly thirteen operations, not a production API platform. D1's
+wrapper with exactly fifteen operations, not a production API platform. D1's
 explicit read is the sole tenth operation, A1's fixed Steam News fetch is the sole
-eleventh, C1's fixed IGDB identity resolver is the sole twelfth, and E3's fixed
-Wikidata identity resolver is the sole thirteenth; no further API expansion is
+eleventh, C1's fixed IGDB identity resolver is the sole twelfth, E3's fixed
+Wikidata identity resolver is the sole thirteenth, and G2's checked-in report
+catalogue/run pair is the sole fourteenth/fifteenth; no further API expansion is
 implied.
 
 The retention decision is: preserve Streamlit through any separately approved

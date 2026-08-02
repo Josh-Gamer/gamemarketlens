@@ -6,6 +6,13 @@ import type {
   SteamNewsCandidateFetchData
 } from "./types";
 import {
+  isAutomaticResearchReportRunData,
+  isResearchReportExamplesData,
+  type AutomaticResearchReportRunData,
+  type ResearchReportExampleSummary,
+  type ResearchReportExamplesData
+} from "./automaticResearchReport";
+import {
   isGameIdentityResolveData,
   type GameIdentityResolveData,
   type GameIdentityResolveRequest
@@ -260,6 +267,26 @@ export const listExamples = () => apiRequest<ExamplesData>("/api/examples");
 export const runExample = (exampleId: string) =>
   apiRequest<ExampleRunData>(`/api/examples/${encodeURIComponent(exampleId)}/run`,
     { method: "POST" }, isExampleRunData);
+export const listResearchReportExamples = (signal?: AbortSignal) =>
+  apiRequest<ResearchReportExamplesData>(
+    "/api/research-report-examples",
+    { signal },
+    isResearchReportExamplesData,
+    true
+  );
+export function runResearchReportExample(
+  exampleId: string,
+  signal?: AbortSignal,
+  expectedExample?: ResearchReportExampleSummary
+) {
+  return apiRequest<AutomaticResearchReportRunData>(
+    `/api/research-report-examples/${encodeURIComponent(exampleId)}/run`,
+    { method: "POST", signal },
+    (data): data is AutomaticResearchReportRunData =>
+      isAutomaticResearchReportRunData(data, expectedExample ?? exampleId),
+    true
+  );
+}
 export function buildCustomFormData(snapshot: CustomRequestSnapshot): FormData {
   const form = new FormData();
   form.append("title", snapshot.values.title);

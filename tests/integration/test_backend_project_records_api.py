@@ -1143,7 +1143,7 @@ def test_create_write_failures_leave_no_project_run_or_transaction_orphan(
     assert list(root.rglob("*.json")) == []
 
 
-def test_route_set_is_exactly_thirteen_approved_method_path_operations(
+def test_route_set_is_exactly_fifteen_approved_method_path_operations(
     tmp_path: Path,
 ) -> None:
     app = _client(tmp_path / "records").app
@@ -1158,6 +1158,8 @@ def test_route_set_is_exactly_thirteen_approved_method_path_operations(
         ("GET", "/api/health"),
         ("GET", "/api/examples"),
         ("POST", "/api/examples/{example_id}/run"),
+        ("GET", "/api/research-report-examples"),
+        ("POST", "/api/research-report-examples/{example_id}/run"),
         ("POST", "/api/custom/preview"),
         ("POST", "/api/custom/run"),
         ("POST", "/api/source-candidates/steam-news/fetch"),

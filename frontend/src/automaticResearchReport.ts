@@ -1,0 +1,492 @@
+export const AUTOMATIC_REPORT_SECTION_IDS = [
+  "executive_summary",
+  "game_profile",
+  "product_positioning",
+  "core_experience_and_differentiation",
+  "strengths",
+  "weaknesses_and_player_pain_points",
+  "player_feedback_themes",
+  "competitor_comparison",
+  "recent_developments",
+  "opportunities_and_risks",
+  "agent_summary_and_next_checks",
+  "evidence_and_limitations"
+] as const;
+
+export type AutomaticReportSectionId = typeof AUTOMATIC_REPORT_SECTION_IDS[number];
+export type AutomaticReportSectionStatus =
+  | "available"
+  | "insufficient_evidence"
+  | "not_collected"
+  | "source_unavailable"
+  | "conflicting_sources";
+export type AutomaticReportClassification =
+  | "observation"
+  | "quotation_summary"
+  | "analysis_inference";
+export type AutomaticReportImportance = "primary" | "supporting";
+export type AutomaticReportSourceFamily =
+  | "identity_official_metadata"
+  | "official_product_page"
+  | "official_announcement"
+  | "player_feedback"
+  | "competitor_context"
+  | "analyst_supplied";
+export type AutomaticReportFactType =
+  | "game_profile"
+  | "product_positioning"
+  | "core_experience"
+  | "strength_signal"
+  | "weakness_signal"
+  | "player_feedback_signal"
+  | "competitor_signal"
+  | "recent_development"
+  | "opportunity_signal"
+  | "risk_signal"
+  | "next_check"
+  | "limitation";
+
+export interface ResearchReportExampleSummary {
+  id: string;
+  label: string;
+  description: string;
+  disclosure: string;
+}
+
+export interface ResearchReportExamplesData {
+  operation: "research_report_example_list";
+  examples: ResearchReportExampleSummary[];
+}
+
+export interface AutomaticReportResearchObject {
+  title: string;
+  canonical_source: string;
+  canonical_source_id: string;
+  canonical_url: string;
+  revision: number;
+  research_object_id: string;
+}
+
+export interface AutomaticReportSourceRecord {
+  source_id: string;
+  research_object_id: string;
+  research_object_revision: number;
+  source_family: AutomaticReportSourceFamily;
+  source_type: string;
+  source_label: string;
+  canonical_url: string;
+  provider_source_id: string;
+  retrieved_at: string;
+  published_at: string | null;
+  language: string | null;
+  platform: string | null;
+  region: string | null;
+  time_scope: string | null;
+  attribution: string;
+  reuse_note: string;
+  content_sha256: string;
+  safe_excerpt: string;
+  validation_outcome: "validated";
+}
+
+export interface AutomaticReportSourceReference {
+  source_id: string;
+  locator: string;
+}
+
+export interface AutomaticReportStructuredFact {
+  fact_type: AutomaticReportFactType;
+  subject: string;
+  statement: string;
+  classification: AutomaticReportClassification;
+  source_references: AutomaticReportSourceReference[];
+  conflict_group: string | null;
+  limitation: string | null;
+  fact_id: string;
+  research_object_id: string;
+  research_object_revision: number;
+}
+
+export interface AutomaticReportClaim {
+  title: string;
+  statement: string;
+  classification: AutomaticReportClassification;
+  fact_ids: string[];
+  importance: AutomaticReportImportance;
+  claim_id: string;
+  research_object_id: string;
+  research_object_revision: number;
+  section_id: AutomaticReportSectionId;
+}
+
+export interface AutomaticReportSection {
+  section_id: AutomaticReportSectionId;
+  title: string;
+  status: AutomaticReportSectionStatus;
+  summary: string | null;
+  limitation: string | null;
+  claim_ids: string[];
+}
+
+export interface AutomaticReportAuditRow {
+  claim_id: string;
+  section_id: AutomaticReportSectionId;
+  resolved_fact_ids: string[];
+  resolved_source_ids: string[];
+}
+
+export interface AutomaticReportProviderMetadata {
+  provider: "mock" | "openai";
+  mode: "offline" | "online";
+  extractor_model: string;
+  extractor_prompt_version: string;
+  synthesizer_model: string;
+  synthesizer_prompt_version: string;
+  provider_call_count: number;
+}
+
+export interface AutomaticResearchReportExport {
+  schema_version: "automatic_research_report_v1";
+  report_contract_version: "general_game_report_v1";
+  report_id: string;
+  research_object: AutomaticReportResearchObject;
+  source_records: AutomaticReportSourceRecord[];
+  structured_facts: AutomaticReportStructuredFact[];
+  report_claims: AutomaticReportClaim[];
+  sections: AutomaticReportSection[];
+  top_finding_claim_ids: string[];
+  claim_evidence_audit: AutomaticReportAuditRow[];
+  provider_metadata: AutomaticReportProviderMetadata;
+  generated_at: string;
+  markdown: string;
+}
+
+export interface AutomaticResearchReportRunMetadata {
+  schema_version: "automatic_research_report_v1";
+  report_contract_version: "general_game_report_v1";
+  report_id: string;
+  generated_at: string;
+  provider: "mock" | "openai";
+  provider_mode: "offline" | "online";
+  extractor_model: string;
+  extractor_prompt_version: string;
+  synthesizer_model: string;
+  synthesizer_prompt_version: string;
+  provider_call_count: number;
+}
+
+export interface AutomaticResearchReportRunData {
+  operation: "research_report_example_run";
+  example: ResearchReportExampleSummary;
+  rendered_markdown: string;
+  json_export: AutomaticResearchReportExport;
+  run_metadata: AutomaticResearchReportRunMetadata;
+}
+
+const SOURCE_FAMILIES = new Set<AutomaticReportSourceFamily>([
+  "identity_official_metadata", "official_product_page", "official_announcement",
+  "player_feedback", "competitor_context", "analyst_supplied"
+]);
+const FACT_TYPES = new Set<AutomaticReportFactType>([
+  "game_profile", "product_positioning", "core_experience", "strength_signal",
+  "weakness_signal", "player_feedback_signal", "competitor_signal",
+  "recent_development", "opportunity_signal", "risk_signal", "next_check", "limitation"
+]);
+const CLASSIFICATIONS = new Set<AutomaticReportClassification>([
+  "observation", "quotation_summary", "analysis_inference"
+]);
+const SECTION_STATUSES = new Set<AutomaticReportSectionStatus>([
+  "available", "insufficient_evidence", "not_collected", "source_unavailable", "conflicting_sources"
+]);
+const IMPORTANCE = new Set<AutomaticReportImportance>(["primary", "supporting"]);
+const PROVIDERS = new Set(["mock", "openai"]);
+const PROVIDER_MODES = new Set(["offline", "online"]);
+const REPORT_ID = /^report-[0-9a-f]{12}$/;
+const GAME_ID = /^game-[0-9a-f]{12}$/;
+const SOURCE_ID = /^src-[0-9a-f]{12}$/;
+const FACT_ID = /^fact-[0-9a-f]{12}$/;
+const CLAIM_ID = /^claim-[0-9a-f]{12}$/;
+const SHA256 = /^[0-9a-f]{64}$/;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const hasExactKeys = (value: unknown, keys: readonly string[]): value is Record<string, unknown> =>
+  isRecord(value) && Object.keys(value).length === keys.length &&
+  keys.every((key) => Object.prototype.hasOwnProperty.call(value, key));
+const isNonEmptyString = (value: unknown): value is string =>
+  typeof value === "string" && value.length > 0;
+const isNullableString = (value: unknown): value is string | null =>
+  value === null || isNonEmptyString(value);
+const isPositiveInteger = (value: unknown): value is number =>
+  Number.isInteger(value) && Number(value) > 0;
+const isStringArray = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === "string");
+const hasUniqueValues = (values: readonly string[]): boolean =>
+  new Set(values).size === values.length;
+const arraysEqual = (left: readonly string[], right: readonly string[]): boolean =>
+  left.length === right.length && left.every((value, index) => value === right[index]);
+const isTimestamp = (value: unknown): value is string =>
+  typeof value === "string" && /(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
+const isUtcTimestamp = (value: unknown): value is string =>
+  isTimestamp(value) && value.endsWith("Z");
+function isHttpUrl(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+function isBoundedArray(value: unknown, minimum: number, maximum: number): value is unknown[] {
+  return Array.isArray(value) && value.length >= minimum && value.length <= maximum;
+}
+
+function isExampleSummary(value: unknown): value is ResearchReportExampleSummary {
+  return hasExactKeys(value, ["id", "label", "description", "disclosure"]) &&
+    isNonEmptyString(value.id) && isNonEmptyString(value.label) &&
+    isNonEmptyString(value.description) && isNonEmptyString(value.disclosure);
+}
+
+export function isResearchReportExamplesData(value: unknown): value is ResearchReportExamplesData {
+  return hasExactKeys(value, ["operation", "examples"]) &&
+    value.operation === "research_report_example_list" &&
+    Array.isArray(value.examples) && value.examples.length > 0 &&
+    value.examples.every(isExampleSummary) &&
+    hasUniqueValues(value.examples.map((example) => example.id));
+}
+
+function isResearchObject(value: unknown): value is AutomaticReportResearchObject {
+  return hasExactKeys(value, [
+    "title", "canonical_source", "canonical_source_id", "canonical_url", "revision", "research_object_id"
+  ]) && isNonEmptyString(value.title) && isNonEmptyString(value.canonical_source) &&
+    isNonEmptyString(value.canonical_source_id) && isHttpUrl(value.canonical_url) &&
+    isPositiveInteger(value.revision) && typeof value.research_object_id === "string" &&
+    GAME_ID.test(value.research_object_id);
+}
+
+function isSourceRecord(value: unknown): value is AutomaticReportSourceRecord {
+  return hasExactKeys(value, [
+    "source_id", "research_object_id", "research_object_revision", "source_family", "source_type",
+    "source_label", "canonical_url", "provider_source_id", "retrieved_at", "published_at", "language",
+    "platform", "region", "time_scope", "attribution", "reuse_note", "content_sha256", "safe_excerpt",
+    "validation_outcome"
+  ]) && typeof value.source_id === "string" && SOURCE_ID.test(value.source_id) &&
+    typeof value.research_object_id === "string" && GAME_ID.test(value.research_object_id) &&
+    isPositiveInteger(value.research_object_revision) && SOURCE_FAMILIES.has(value.source_family as AutomaticReportSourceFamily) &&
+    isNonEmptyString(value.source_type) && isNonEmptyString(value.source_label) && isHttpUrl(value.canonical_url) &&
+    isNonEmptyString(value.provider_source_id) && isTimestamp(value.retrieved_at) &&
+    (value.published_at === null || isTimestamp(value.published_at)) && isNullableString(value.language) &&
+    isNullableString(value.platform) && isNullableString(value.region) && isNullableString(value.time_scope) &&
+    isNonEmptyString(value.attribution) && isNonEmptyString(value.reuse_note) &&
+    typeof value.content_sha256 === "string" && SHA256.test(value.content_sha256) &&
+    isNonEmptyString(value.safe_excerpt) && value.safe_excerpt.length <= 500 &&
+    value.validation_outcome === "validated";
+}
+
+function isSourceReference(value: unknown): value is AutomaticReportSourceReference {
+  return hasExactKeys(value, ["source_id", "locator"]) && typeof value.source_id === "string" &&
+    SOURCE_ID.test(value.source_id) && isNonEmptyString(value.locator);
+}
+
+function isStructuredFact(value: unknown): value is AutomaticReportStructuredFact {
+  return hasExactKeys(value, [
+    "fact_type", "subject", "statement", "classification", "source_references", "conflict_group",
+    "limitation", "fact_id", "research_object_id", "research_object_revision"
+  ]) && FACT_TYPES.has(value.fact_type as AutomaticReportFactType) && isNonEmptyString(value.subject) &&
+    isNonEmptyString(value.statement) && CLASSIFICATIONS.has(value.classification as AutomaticReportClassification) &&
+    isBoundedArray(value.source_references, 1, 8) && value.source_references.every(isSourceReference) &&
+    hasUniqueValues(value.source_references.map((reference) => `${reference.source_id}\u0000${reference.locator}`)) &&
+    isNullableString(value.conflict_group) && isNullableString(value.limitation) &&
+    typeof value.fact_id === "string" && FACT_ID.test(value.fact_id) &&
+    typeof value.research_object_id === "string" && GAME_ID.test(value.research_object_id) &&
+    isPositiveInteger(value.research_object_revision);
+}
+
+function isClaim(value: unknown): value is AutomaticReportClaim {
+  return hasExactKeys(value, [
+    "title", "statement", "classification", "fact_ids", "importance", "claim_id",
+    "research_object_id", "research_object_revision", "section_id"
+  ]) && isNonEmptyString(value.title) && isNonEmptyString(value.statement) &&
+    CLASSIFICATIONS.has(value.classification as AutomaticReportClassification) &&
+    isBoundedArray(value.fact_ids, 1, 12) && isStringArray(value.fact_ids) &&
+    value.fact_ids.every((id) => FACT_ID.test(id)) && hasUniqueValues(value.fact_ids) &&
+    IMPORTANCE.has(value.importance as AutomaticReportImportance) &&
+    typeof value.claim_id === "string" && CLAIM_ID.test(value.claim_id) &&
+    typeof value.research_object_id === "string" && GAME_ID.test(value.research_object_id) &&
+    isPositiveInteger(value.research_object_revision) &&
+    AUTOMATIC_REPORT_SECTION_IDS.includes(value.section_id as AutomaticReportSectionId);
+}
+
+function isSection(value: unknown): value is AutomaticReportSection {
+  if (!hasExactKeys(value, ["section_id", "title", "status", "summary", "limitation", "claim_ids"]) ||
+      !AUTOMATIC_REPORT_SECTION_IDS.includes(value.section_id as AutomaticReportSectionId) ||
+      !isNonEmptyString(value.title) || !SECTION_STATUSES.has(value.status as AutomaticReportSectionStatus) ||
+      !isNullableString(value.summary) || !isNullableString(value.limitation) || !isStringArray(value.claim_ids) ||
+      !value.claim_ids.every((id) => CLAIM_ID.test(id)) || !hasUniqueValues(value.claim_ids)) return false;
+  return value.status === "available"
+    ? value.summary !== null && value.claim_ids.length > 0
+    : value.limitation !== null && value.claim_ids.length === 0;
+}
+
+function isAuditRow(value: unknown): value is AutomaticReportAuditRow {
+  return hasExactKeys(value, ["claim_id", "section_id", "resolved_fact_ids", "resolved_source_ids"]) &&
+    typeof value.claim_id === "string" && CLAIM_ID.test(value.claim_id) &&
+    AUTOMATIC_REPORT_SECTION_IDS.includes(value.section_id as AutomaticReportSectionId) &&
+    isBoundedArray(value.resolved_fact_ids, 1, 12) && isStringArray(value.resolved_fact_ids) &&
+    value.resolved_fact_ids.every((id) => FACT_ID.test(id)) && hasUniqueValues(value.resolved_fact_ids) &&
+    isBoundedArray(value.resolved_source_ids, 1, 96) && isStringArray(value.resolved_source_ids) &&
+    value.resolved_source_ids.every((id) => SOURCE_ID.test(id)) && hasUniqueValues(value.resolved_source_ids);
+}
+
+function isProviderMetadata(value: unknown): value is AutomaticReportProviderMetadata {
+  return hasExactKeys(value, [
+    "provider", "mode", "extractor_model", "extractor_prompt_version", "synthesizer_model",
+    "synthesizer_prompt_version", "provider_call_count"
+  ]) && PROVIDERS.has(String(value.provider)) && PROVIDER_MODES.has(String(value.mode)) &&
+    isNonEmptyString(value.extractor_model) && isNonEmptyString(value.extractor_prompt_version) &&
+    isNonEmptyString(value.synthesizer_model) && isNonEmptyString(value.synthesizer_prompt_version) &&
+    Number.isInteger(value.provider_call_count) && Number(value.provider_call_count) >= 0 &&
+    Number(value.provider_call_count) <= 2 &&
+    ((value.provider === "mock" && value.mode === "offline" && value.provider_call_count === 0) ||
+      (value.provider === "openai" && value.mode === "online" && value.provider_call_count === 2));
+}
+
+function isRunMetadata(value: unknown): value is AutomaticResearchReportRunMetadata {
+  return hasExactKeys(value, [
+    "schema_version", "report_contract_version", "report_id", "generated_at", "provider", "provider_mode",
+    "extractor_model", "extractor_prompt_version", "synthesizer_model", "synthesizer_prompt_version",
+    "provider_call_count"
+  ]) && value.schema_version === "automatic_research_report_v1" &&
+    value.report_contract_version === "general_game_report_v1" && typeof value.report_id === "string" &&
+    REPORT_ID.test(value.report_id) && isUtcTimestamp(value.generated_at) && PROVIDERS.has(String(value.provider)) &&
+    PROVIDER_MODES.has(String(value.provider_mode)) && isNonEmptyString(value.extractor_model) &&
+    isNonEmptyString(value.extractor_prompt_version) && isNonEmptyString(value.synthesizer_model) &&
+    isNonEmptyString(value.synthesizer_prompt_version) && Number.isInteger(value.provider_call_count) &&
+    Number(value.provider_call_count) >= 0 && Number(value.provider_call_count) <= 2;
+}
+
+function isExportShape(value: unknown): value is AutomaticResearchReportExport {
+  return hasExactKeys(value, [
+    "schema_version", "report_contract_version", "report_id", "research_object", "source_records",
+    "structured_facts", "report_claims", "sections", "top_finding_claim_ids", "claim_evidence_audit",
+    "provider_metadata", "generated_at", "markdown"
+  ]) && value.schema_version === "automatic_research_report_v1" &&
+    value.report_contract_version === "general_game_report_v1" && typeof value.report_id === "string" &&
+    REPORT_ID.test(value.report_id) && isResearchObject(value.research_object) &&
+    isBoundedArray(value.source_records, 1, 12) && value.source_records.every(isSourceRecord) &&
+    isBoundedArray(value.structured_facts, 1, 64) && value.structured_facts.every(isStructuredFact) &&
+    isBoundedArray(value.report_claims, 1, 48) && value.report_claims.every(isClaim) &&
+    Array.isArray(value.sections) && value.sections.length === 12 && value.sections.every(isSection) &&
+    isBoundedArray(value.top_finding_claim_ids, 1, 5) && isStringArray(value.top_finding_claim_ids) &&
+    value.top_finding_claim_ids.every((id) => CLAIM_ID.test(id)) && hasUniqueValues(value.top_finding_claim_ids) &&
+    isBoundedArray(value.claim_evidence_audit, 1, 48) && value.claim_evidence_audit.every(isAuditRow) &&
+    isProviderMetadata(value.provider_metadata) && isUtcTimestamp(value.generated_at) && isNonEmptyString(value.markdown);
+}
+
+function relationshipsAreValid(report: AutomaticResearchReportExport): boolean {
+  const objectId = report.research_object.research_object_id;
+  const revision = report.research_object.revision;
+  const sourceIds = report.source_records.map((source) => source.source_id);
+  const factIds = report.structured_facts.map((fact) => fact.fact_id);
+  const claimIds = report.report_claims.map((claim) => claim.claim_id);
+  if (!hasUniqueValues(sourceIds) || !hasUniqueValues(factIds) || !hasUniqueValues(claimIds)) return false;
+  if (report.source_records.some((source) => source.research_object_id !== objectId ||
+      source.research_object_revision !== revision)) return false;
+  const sources = new Map(report.source_records.map((source) => [source.source_id, source]));
+  if (report.structured_facts.some((fact) => fact.research_object_id !== objectId ||
+      fact.research_object_revision !== revision || fact.source_references.some((reference) => !sources.has(reference.source_id)))) return false;
+  const facts = new Map(report.structured_facts.map((fact) => [fact.fact_id, fact]));
+  if (report.report_claims.some((claim) => {
+    if (claim.research_object_id !== objectId || claim.research_object_revision !== revision ||
+        claim.fact_ids.some((factId) => !facts.has(factId))) return true;
+    const classifications = new Set(claim.fact_ids.map((factId) => facts.get(factId)?.classification));
+    if (classifications.has("analysis_inference") && claim.classification !== "analysis_inference") return true;
+    if (claim.classification === "observation" &&
+        (classifications.size !== 1 || !classifications.has("observation"))) return true;
+    return claim.classification === "quotation_summary" && classifications.has("analysis_inference");
+  })) return false;
+  const claims = new Map(report.report_claims.map((claim) => [claim.claim_id, claim]));
+  if (!arraysEqual(report.sections.map((section) => section.section_id), AUTOMATIC_REPORT_SECTION_IDS)) return false;
+  const sectionClaimIds = report.sections.flatMap((section) => section.claim_ids);
+  if (!arraysEqual(sectionClaimIds, claimIds)) return false;
+  for (const section of report.sections) {
+    if (section.claim_ids.some((claimId) => claims.get(claimId)?.section_id !== section.section_id)) return false;
+  }
+  const primaryClaimIds = report.report_claims
+    .filter((claim) => claim.importance === "primary")
+    .map((claim) => claim.claim_id);
+  if (!arraysEqual(report.top_finding_claim_ids, primaryClaimIds)) return false;
+  if (report.claim_evidence_audit.length !== claimIds.length ||
+      !hasUniqueValues(report.claim_evidence_audit.map((row) => row.claim_id))) return false;
+  const audits = new Map(report.claim_evidence_audit.map((row) => [row.claim_id, row]));
+  for (const claim of report.report_claims) {
+    const audit = audits.get(claim.claim_id);
+    if (!audit || audit.section_id !== claim.section_id || !arraysEqual(audit.resolved_fact_ids, claim.fact_ids)) return false;
+    const resolvedSources: string[] = [];
+    for (const factId of claim.fact_ids) {
+      for (const reference of facts.get(factId)?.source_references ?? []) {
+        if (!resolvedSources.includes(reference.source_id)) resolvedSources.push(reference.source_id);
+      }
+    }
+    if (!arraysEqual(audit.resolved_source_ids, resolvedSources)) return false;
+  }
+  return true;
+}
+
+export function isAutomaticResearchReportRunData(
+  value: unknown,
+  expectedExample?: ResearchReportExampleSummary | string
+): value is AutomaticResearchReportRunData {
+  if (!hasExactKeys(value, ["operation", "example", "rendered_markdown", "json_export", "run_metadata"]) ||
+      value.operation !== "research_report_example_run" || !isExampleSummary(value.example) ||
+      !isNonEmptyString(value.rendered_markdown) || !isExportShape(value.json_export) ||
+      !isRunMetadata(value.run_metadata) || !relationshipsAreValid(value.json_export)) return false;
+  const expectedId = typeof expectedExample === "string" ? expectedExample : expectedExample?.id;
+  if (expectedId !== undefined && value.example.id !== expectedId) return false;
+  if (typeof expectedExample === "object" && (
+    value.example.label !== expectedExample.label || value.example.description !== expectedExample.description ||
+    value.example.disclosure !== expectedExample.disclosure
+  )) return false;
+  const report = value.json_export;
+  const metadata = value.run_metadata;
+  return value.rendered_markdown === report.markdown && metadata.schema_version === report.schema_version &&
+    metadata.report_contract_version === report.report_contract_version && metadata.report_id === report.report_id &&
+    metadata.generated_at === report.generated_at && metadata.provider === report.provider_metadata.provider &&
+    metadata.provider_mode === report.provider_metadata.mode &&
+    metadata.extractor_model === report.provider_metadata.extractor_model &&
+    metadata.extractor_prompt_version === report.provider_metadata.extractor_prompt_version &&
+    metadata.synthesizer_model === report.provider_metadata.synthesizer_model &&
+    metadata.synthesizer_prompt_version === report.provider_metadata.synthesizer_prompt_version &&
+    metadata.provider_call_count === report.provider_metadata.provider_call_count;
+}
+
+export function resolveAutomaticReportEvidence(
+  report: AutomaticResearchReportExport,
+  claimId: string
+): {
+  claim: AutomaticReportClaim;
+  audit: AutomaticReportAuditRow;
+  facts: AutomaticReportStructuredFact[];
+  sources: AutomaticReportSourceRecord[];
+} | null {
+  const claim = report.report_claims.find((item) => item.claim_id === claimId);
+  const audit = report.claim_evidence_audit.find((item) => item.claim_id === claimId);
+  if (!claim || !audit) return null;
+  const facts = audit.resolved_fact_ids.map((factId) => report.structured_facts.find((fact) => fact.fact_id === factId));
+  if (facts.some((fact) => fact === undefined)) return null;
+  const sourceIds: string[] = [];
+  for (const fact of facts) {
+    for (const reference of fact?.source_references ?? []) {
+      if (!sourceIds.includes(reference.source_id)) sourceIds.push(reference.source_id);
+    }
+  }
+  const sources = sourceIds.map((sourceId) => report.source_records.find((source) => source.source_id === sourceId));
+  if (sources.some((source) => source === undefined)) return null;
+  return {
+    claim,
+    audit,
+    facts: facts as AutomaticReportStructuredFact[],
+    sources: sources as AutomaticReportSourceRecord[]
+  };
+}

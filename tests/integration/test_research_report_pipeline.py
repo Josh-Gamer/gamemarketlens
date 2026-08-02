@@ -432,7 +432,7 @@ def test_unknown_example_is_safe_input_validation_failure() -> None:
     assert "checked-in research packet" in str(error.value)
 
 
-def test_backend_still_has_exactly_thirteen_method_path_operations() -> None:
+def test_backend_has_exactly_fifteen_method_path_operations() -> None:
     backend = create_app(settings=load_settings(env_file=None))
     operations = {
         (method, route.path)
@@ -441,5 +441,20 @@ def test_backend_still_has_exactly_thirteen_method_path_operations() -> None:
         for method in (route.methods or ())
     }
 
-    assert len(operations) == 13
-    assert all(not path.startswith("/api/research-report") for _, path in operations)
+    assert operations == {
+        ("GET", "/api/health"),
+        ("GET", "/api/examples"),
+        ("POST", "/api/examples/{example_id}/run"),
+        ("POST", "/api/custom/preview"),
+        ("POST", "/api/custom/run"),
+        ("POST", "/api/source-candidates/steam-news/fetch"),
+        ("POST", "/api/game-identities/resolve"),
+        ("POST", "/api/game-identities/wikidata/resolve"),
+        ("POST", "/api/projects"),
+        ("GET", "/api/projects"),
+        ("GET", "/api/projects/{project_id}"),
+        ("GET", "/api/projects/{project_id}/runs/{run_id}/decision-context"),
+        ("DELETE", "/api/projects/{project_id}"),
+        ("GET", "/api/research-report-examples"),
+        ("POST", "/api/research-report-examples/{example_id}/run"),
+    }
