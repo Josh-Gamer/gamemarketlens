@@ -438,6 +438,68 @@ This compact correction changes exactly `PROJECT_HANDOFF.md` and
 `docs/history/milestone_history.md`; its own pushed SHA is intentionally resolved
 after the second push rather than self-recorded.
 
+### Phase 6G-G3 — IGDB Existing-Response Candidate Disambiguation Presentation Hardening
+
+G3 is a frontend-only, partial Route 2B presentation slice over the unchanged
+current IGDB response. Each IGDB card now keeps source ID, type, status, a fail-
+closed UTC first-release year, and current version/parent context visible. One
+uniquely named native per-candidate disclosure presents the already returned
+alternative titles, localized titles, match reasons, and ambiguity notes in
+provider order, with explicit trust wording that this is IGDB/repository-projected
+identity context rather than independent verification, accepted evidence, or
+quality scoring.
+
+The new pure presentation helper accepts only the already validated
+`GameIdentityCandidate`, rejects unsafe or unavailable release timestamps to
+`Unknown`, and clones the four ordered response arrays without mutation. Cards
+retain provider-local order, existing generic `About IGDB` links, and unchanged
+explicit confirmation behavior. Missing relation/list context is stated without
+inference. No candidate-specific IGDB detail-link contract, deterministic non-game
+filter, cross-provider reconciliation, scoring, or automatic selection was added.
+
+Verification passed Ruff format/check across 167 files, Ruff lint, strict mypy
+across 113 source files, the 4-test exact-fifteen-operation route gate, and all
+821/821 pytest tests. Frontend typecheck, the 5-file / 49-test focused G3/identity
+gate, the 1-file / 87-test Manual Intake integration gate, one canonical default-
+parallel 38-file / 707-test Vitest run, the 611-module production build with only
+the existing chunk-size advisory, staged/cached diff review, encoding/EOL, and
+`git diff --check` passed. One earlier parallel orchestration wait ended without a
+Vitest final result; its exact three Node processes were cleaned, and the same
+unchanged gates then completed separately with exit code 0.
+
+Fake/offline acceptance used one synthetic FastAPI helper under `C:\tmp` and the
+current Vite workspace, with no `.env`, credential, IGDB/Twitch/Wikidata network,
+or repository temporary file. At 320/390/640 CSS pixels, the two same-title IGDB
+cards preserved visible 2018/2024 and relation context, disclosure and confirm
+controls stayed contained, and `scrollWidth == clientWidth`. CDP observed zero new
+requests for disclosure open/close. After the user set real Chrome exactly 200%,
+a 1280x1000 browser override measured a 640x500 CSS viewport, independently
+proving 2x page scaling. At that state, disclosure open/close and ID 222 confirmation
+again produced zero requests, no horizontal overflow, preserved all ordered title/
+reason/ambiguity content and the exact released-status note, and published only the
+existing volatile confirmed-title UI. The helper, logs, and four verified local
+processes were removed after acceptance.
+
+G3 changes no backend, IGDB request count, `IGDB_FIELDS`, query, transport,
+credentials, lifecycle, public response, `gameIdentity.ts`, `api.ts`, provider or
+candidate ordering, confirmation payload, cross-provider behavior, handoff,
+evidence, schema `3c.3`, analyzers, reports/exports, persistence, privacy, retention,
+D1 result, or exactly-fifteen-operation API surface. C1 remains experimental or
+optional; D1 remains **Valid Fail — quality thresholds failed**.
+
+Material commit `cb5ce9b96fe50748a82d56ca3e20348ff3f77dcc`
+(`feat: improve IGDB candidate disambiguation`) has sole parent
+`efb28a7a27d530e4c5acd0b10375281f3348d5d0`, tree
+`6d7b03cd6f61a7b037edcc4afe3e16f955a31254`, and exact 12-file /
+614-insertion / 51-deletion scope. Native Git atomically fast-forwarded local
+`main` `efb28a7..cb5ce9b` with expected-old-ref protection and first-pushed only
+`main`. Local `main`, fetched `origin/main`, direct remote, and GitHub connector
+read-back aligned at the material commit. The feature branch remains local-only
+and unpushed. This compact correction changes exactly `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own pushed SHA is intentionally resolved
+after the second push rather than self-recorded. No PR, tag, or GitHub Release was
+created.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
