@@ -32,7 +32,10 @@ Markdown/JSON files. `Phase 6G-G2 — Checked-In Automatic Report Preview,
 Evidence Review, and Download MVP` reuses that unchanged service through two
 registry-only FastAPI operations and one React destination. G2 does not acquire
 live sources, start from a game name, persist reports, or implement report
-history. Those parts of G0 remain future direction, not shipped capability.
+history. `Phase 6G-G2.1 — Automatic Report Navigation, Evidence-Inspector Focus,
+and Comprehension Hardening` adds only frontend-local status comprehension,
+bidirectional focus navigation, and safer inspector focus/closure over that same
+current response. Those parts of G0 remain future direction, not shipped capability.
 
 ### Current shipped product
 
@@ -49,10 +52,12 @@ analyze inputs, or generate a report. Manual research tools, mapping review, and
 browser-draft recovery are secondary disclosures, while **Send to analysis** stays
 visible. The separate **Automatic Report** destination lazily lists the checked-in
 synthetic foundation, runs it only after an explicit action, presents all twelve
-sections plus claim → fact → source evidence, and offers current-response-only
-Markdown/JSON downloads. Reviewers can also enter Examples explicitly; each
-catalogue is loaded only on first entry and preserved across ordinary mode round
-trips. Automatic Report performs no live research and creates no report history.
+sections plus a non-scoring five-state status summary, supports exact section and
+top-finding focus round trips, presents an immediate focus-managed claim → fact →
+source inspector, and offers current-response-only Markdown/JSON downloads.
+Reviewers can also enter Examples explicitly; each catalogue is loaded only on
+first entry and preserved across ordinary mode round trips. Automatic Report
+performs no live research and creates no report history.
 
 Analysts may prepare competitor and feedback candidates, optionally save one
 explicit same-origin browser draft, hand off only complete Approved for mapping
@@ -366,8 +371,10 @@ a parity slice. The current React workspace supports:
   run lifecycles;
 - a checked-in Automatic Report catalogue loaded once on first explicit entry,
   with no automatic run; explicit current-response report/evidence/Markdown/JSON
-  review; claim → fact → source inspection; and exact browser-local Markdown/JSON
-  downloads without persistence or history;
+  review; a five-state section-status summary; exact twelve-section and top-
+  finding focus navigation; immediate focus-managed claim → fact → source
+  inspection; and exact browser-local Markdown/JSON downloads without persistence
+  or history;
 - a checked-in Examples catalogue loaded once on first explicit entry, with
   preserved Hades/Trails runs and ordinary mode-round-trip continuity;
 - fresh-file Custom preview/run with current successful preview gating;

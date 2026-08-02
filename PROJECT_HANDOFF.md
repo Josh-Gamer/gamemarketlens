@@ -367,6 +367,64 @@ changes exactly `PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`;
 its own pushed SHA is intentionally resolved after the second push rather than
 self-recorded.
 
+### Phase 6G-G2.1 — Automatic Report Navigation, Evidence-Inspector Focus, and Comprehension Hardening
+
+G2.1 is a frontend-only comprehension and navigation hardening slice over the
+unchanged G2 current response. The Report view now derives all five section-status
+counts, keeps zero-count states visible, and explicitly disclaims confidence,
+credibility, quality, or source-coverage scoring. One ordered index owns exactly
+the twelve exported sections and their visible statuses. Each index action scrolls
+and focuses its exact section heading, and each section returns focus to its exact
+index control without URL or history mutation.
+
+Every ordered Top finding can move to its authoritative section claim and return
+to the exact Top-finding action. The evidence inspector now renders immediately
+after the result tabs and before the visible panel, scrolls and focuses its heading,
+announces the opened claim, and returns to the exact connected opener on close.
+If that opener is unavailable, the result heading, section-index heading, and first
+enabled index control are deterministic connected fallbacks. Changing Report /
+Evidence / Markdown / JSON closes the inspector before changing the current panel;
+failed reruns preserve the prior current-response view and any still-valid local
+inspector state, while a new successful response resets to Report with no inspector.
+
+The isolated prerequisite commit
+`00888ba67ab95852a1d65a1ac41bb6455498ad9b` (`test: restore Streamlit smoke
+compatibility`) changes only the Streamlit smoke helper to read the current testing
+element's public string label without importing the removed concrete element type.
+It has sole parent and pushed G2 status baseline
+`8730bedaae1393c26ef7201dd47471a2475c6149` and changes one test file by three
+insertions and three deletions. It changes no runtime behavior.
+
+Verification passed Ruff format/check, strict mypy across 113 files, all 8
+Streamlit smoke tests, 821/821 full pytest tests, the 4-test FastAPI route gate with
+exactly fifteen operations, frontend typecheck, 15/15 focused Automatic Report
+tests, one canonical default-parallel 37-file / 693-test Vitest run, the production
+build, and `git diff --check`.
+
+Connected Chrome acceptance used mock/offline FastAPI on `127.0.0.1:8011` and
+strict-port Vite on `127.0.0.1:5173`. It proved the exact five status counts; all
+12/12 index → section → exact-index focus round trips; Top finding → authoritative
+claim → exact-Top-finding return; inspector scroll, heading focus, announcement,
+claim → fact → source rendering, close return, and safe result-tab closure; and
+320/390/640 CSS-pixel containment without horizontal overflow. CDP observed only
+the expected local catalogue GET and explicit run POST, both 200, with zero later
+interaction requests and unchanged URL, history, local-storage fingerprint, and
+session-storage fingerprint. The user then set and confirmed real Chrome at exactly
+200%; the observed outer width 1536 / CSS viewport 768 / device-pixel-ratio 2.5
+state passed the same five-state summary, all 12/12 section round trips, Top-finding
+round trip, contained inspector focus/announcement/return, tab-transition closure,
+clean warning/error console, zero new requests, no horizontal overflow, and
+unchanged URL/history/storage fingerprints. The prior managed-policy blocker was
+resolved through supported handoff of the same user-opened Chrome tab; no other
+browser, tunnel, local-file substitute, or security bypass was used.
+
+G2.1 changes no backend, operation count, G1/G2 service or response contract,
+source packet, report IDs or fixed sections, provider, prompt, analyzer, accepted
+evidence, current-analysis schema `3c.3`, automatic-report schema, download bytes,
+persistence, privacy, or retention behavior. It adds no live acquisition, game-
+name orchestration, report history, latest-five retention, arbitrary upload, PDF,
+background job, auth, deployment, PR, tag, or GitHub Release.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`

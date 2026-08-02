@@ -133,14 +133,18 @@ example is [the synthetic G1 sample](sample_automatic_research_report.md).
 Open **Automatic Report** and read the synthetic checked-in disclosure before
 running anything. Select the sole `synthetic-foundation` example and explicitly
 choose **Run automatic report**. When the current response appears, point out the
-ordered Top findings and all twelve sections, including visible unavailable
-statuses rather than hidden gaps.
+five-state **Section status summary** first and state that its counts are not a
+confidence or quality score. Use **Report sections** to move to one exact section,
+then **Back to report sections** to demonstrate exact focus return. Point out
+ordered Top findings and visible unavailable statuses rather than hidden gaps.
 
-Choose one claim from Report or Evidence, activate **Inspect evidence**, and trace
-its exact claim → fact → source expansion. Show the classification and importance,
-safe source excerpt, and locator; then close the inspector and confirm focus returns
-to the trigger. Open the plain-text **Markdown** and **JSON** tabs and download both
-current-response files.
+Use **Review in report section** on one Top finding, show focus reaches its
+authoritative section claim, then **Back to top finding**. Activate **Inspect
+evidence** and confirm the immediate inspector is announced and focused before
+tracing its exact claim → fact → source expansion. Show classification, importance,
+safe source excerpt, and locator; close it and confirm exact trigger focus. Reopen
+the inspector and change result tabs to show safe closure. Then open the plain-text
+**Markdown** and **JSON** tabs and download both current-response files.
 
 Close by stating the boundary: G2 reuses the G1 checked-in packet and report
 service through two example-only FastAPI operations. It performs no live research,

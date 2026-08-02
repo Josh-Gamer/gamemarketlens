@@ -13,6 +13,8 @@ direction. G2 adds a user-facing checked-in synthetic report proof through two
 example-only API operations and one React destination; it is not live research or
 representative market evidence. Game-name report generation and history remain
 planning, not a shipped end-to-end automatic-report claim.
+G2.1 hardens only that current-response comprehension and local focus continuity;
+it does not widen the service or evidence contract.
 
 ## 60-second pitch
 
@@ -22,7 +24,9 @@ product surface—opens on a search-first Research Workspace with compact backen
 health; Automatic Report, Custom Analysis, Project Records, and Examples follow.
 Both catalogues load only on first explicit entry. Automatic Report lists one
 synthetic checked-in foundation, performs no automatic run, and after an explicit
-action shows twelve report sections, strict claim → fact → source evidence, and
+action shows a non-scoring five-state section summary, an exact twelve-section
+index with focus return, Top-finding-to-authoritative-claim round trips, and an
+immediate focus-managed claim → fact → source inspector. It then offers exact
 current-response-only Markdown/JSON downloads. One game name and one
 explicit `Search games` action start credential-free Wikidata and configured IGDB
 independently. Each source reports its own state, and nonempty groups append in
@@ -94,6 +98,8 @@ unimplemented and separately gated.
   `claim-*` relationships, all twelve section statuses, and a citation audit;
 - G2's synthetic report downloads are exact, current-response-only, and
   non-persistent;
+- G2.1 derives section status and focus movement locally with no extra request,
+  URL/history mutation, or browser-storage mutation;
 - the separate `decision_brief_v1` download is disclosure-gated, deterministic,
   current-response-only, and referenced-evidence-only;
 - mock-default execution makes the demo and tests reproducible.
@@ -241,7 +247,9 @@ and multi-user infrastructure remain outside current runtime scope.
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.
 - **What does React support now?** A checked-in Automatic Report current-response
-  preview/evidence/download proof; Examples; fresh-file Custom preview/run; one
+  proof with a five-state summary, exact twelve-section and Top-finding focus
+  navigation, focus-managed evidence inspection, and downloads; Examples; fresh-
+  file Custom preview/run; one
   bounded official Steam News Source Candidate fetch/review with metadata-only
   competitor draft mapping, Manual Intake bounded batch/file candidate creation,
   field-readiness guidance, visible-only confirmed selected review actions, one
@@ -325,7 +333,9 @@ content-free.
 React proves that a typed local UI can keep Research Workspace, Automatic Report,
 Custom Analysis, Project Records, and Examples state separate. Automatic Report
 owns only a lazy checked-in catalogue, explicit run, strict current response,
-evidence inspector, and browser-local downloads; it has no storage/history edge.
+derived status/index presentation, deterministic local focus navigation, a focus-
+managed evidence-inspector lifecycle, and browser-local downloads. Those
+interactions have no request, URL, history, or browser-storage edge.
 Manual Intake owns progressive
 volatile identity search, per-provider states, explicit confirmation, a separately
 controlled research objective, the Steam News Source Candidate panel, mapping

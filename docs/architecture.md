@@ -253,6 +253,14 @@ health. Each catalogue and run lifecycle is independent from health. Automatic
 Report loads its checked-in catalogue once on first explicit entry without
 running a report; its successful current response and view state survive ordinary
 mode round trips. Examples retains its existing lazy catalogue and result behavior.
+G2.1 derives the non-scoring five-state section summary from that current
+response and exposes the exact twelve exported sections in report order. Section
+index actions and Back controls provide deterministic focus round trips; ordered
+Top findings move to their authoritative section claims and return likewise. The
+immediate inspector sits before the visible result panel, scrolls and focuses its
+heading, announces the opened claim, restores the exact opener or a connected
+deterministic fallback on close, and closes before any result-tab change. These
+interactions issue no request and mutate no URL, history, or browser storage.
 React generally does not read externally selected File contents. The sole
 exception is an explicit, bounded, Manual Intake-only local candidate import
 action used to create non-evidence Candidate rows. Custom Analysis continues not
@@ -840,6 +848,9 @@ service once, validates the complete export and projected response size, and
 returns a no-store envelope. React preserves returned order, resolves evidence
 only through the strict export, and produces exact current-response downloads
 without another request or any storage/history write.
+G2.1 adds only React-derived status counts and local focus transitions over that
+same envelope. Its section and Top-finding navigation and inspector lifecycle issue
+zero requests and mutate no URL, history, local storage, or session storage.
 
 ## Module responsibilities
 
@@ -1035,8 +1046,10 @@ All automated verification remains offline. Coverage is organized by contract:
   cancellation, process guard/latch,
   bounds, no-store behavior, and zero-live-call fake-transport coverage;
 - React API/UI states with mocked fetch, including Automatic Report lazy catalogue,
-  explicit run, complete strict guards, report/evidence views and downloads;
-  Examples; Custom; metadata and frozen continuity save/retry/cancel/locking;
+  explicit run, complete strict guards, five-state section counts, exact twelve-
+  section and Top-finding focus round trips, inspector announcement/focus/opener-
+  fallback/tab closure, report/evidence views and downloads; Examples; Custom;
+  metadata and frozen continuity save/retry/cancel/locking;
   explicit-only historical reads,
   read-only rendering, race invalidation, Project Records handoff/deletion,
   Manual Intake strict draft parsing/serialization, progressive independent

@@ -21,6 +21,9 @@ fixed-report, fixture-default, optional bounded OpenAI, and CLI foundation. Phas
 6G-G2 adds only checked-in-example FastAPI and React preview, evidence review, and
 current-response downloads over that unchanged G1 service and contract. Live
 acquisition, game-name orchestration, and report history remain separately gated.
+Phase 6G-G2.1 hardens only that React current-response presentation with section-
+status comprehension, exact local navigation/focus continuity, and an immediate
+focus-managed evidence inspector; it adds no operation or contract expansion.
 
 ## Authority hierarchy
 
@@ -289,6 +292,10 @@ Review, and Download MVP` wraps that unchanged service with two example-only
 FastAPI operations and one React destination. G2 remains current-response-only;
 live source acquisition, game-name-to-report orchestration, project/report
 persistence, and G0's planned latest-five history remain separately gated.
+`Phase 6G-G2.1 — Automatic Report Navigation, Evidence-Inspector Focus, and
+Comprehension Hardening` adds only a five-state section-status summary, the exact
+twelve-section index and focus return, top-finding-to-authoritative-claim round
+trips, and focus/announcement/close continuity for the current inspector.
 
 - **Current stable boundary** means an implemented default or contract that
   requires an explicit contract slice to change. Current examples include
@@ -492,8 +499,11 @@ The durable runtime baseline is:
   one fact-extraction plus one report-synthesis call, no retries or fallback;
 - G2 example-only FastAPI and React delivery over that unchanged G1 service: a
   lazy checked-in catalogue, one explicit current-response run, strict Report /
-  Evidence / Markdown / JSON review, claim → fact → source inspection, and exact
-  browser-local Markdown/JSON downloads with no storage or history;
+  Evidence / Markdown / JSON review, a non-scoring five-state section summary,
+  exact twelve-section and top-finding focus navigation, immediate claim → fact →
+  source inspection with deterministic opener/fallback focus, and exact browser-
+  local Markdown/JSON downloads with no storage or history. Result-tab changes
+  close the inspector before changing the visible current-response panel;
 - isolated `automatic_research_report_v1` / `general_game_report_v1` Markdown and
   JSON current-run outputs with fixed sections and Python-owned `src-*` / `fact-*`
   / `claim-*` IDs, without report history or project persistence;

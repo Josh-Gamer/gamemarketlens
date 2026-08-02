@@ -1,4 +1,4 @@
-import { useMemo, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, type KeyboardEvent, type RefObject } from "react";
 
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
@@ -36,44 +36,107 @@ const statusLabels: Record<AutomaticReportSectionStatus, string> = {
   source_unavailable: "Source unavailable",
   conflicting_sources: "Conflicting sources"
 };
+const sectionStatusSummary = [
+  { status: "available", label: "Available" },
+  { status: "insufficient_evidence", label: "Insufficient evidence" },
+  { status: "not_collected", label: "Not collected" },
+  { status: "source_unavailable", label: "Source unavailable" },
+  { status: "conflicting_sources", label: "Conflicting sources" }
+] as const satisfies ReadonlyArray<{ status: AutomaticReportSectionStatus; label: string }>;
+
+function sectionTargetId(sectionId: string): string {
+  return `automatic-report-section-${sectionId}`;
+}
+
+function sectionIndexTargetId(sectionId: string): string {
+  return `automatic-report-section-index-${sectionId}`;
+}
+
+function sectionClaimTargetId(claimId: string): string {
+  return `automatic-report-section-claim-${claimId}`;
+}
+
+function topFindingTargetId(claimId: string): string {
+  return `automatic-report-top-finding-${claimId}`;
+}
+
+function focusAndScrollToTarget(target: HTMLElement | null): void {
+  if (!target?.isConnected || target.closest("[hidden]")) return;
+  target.scrollIntoView({ behavior: "auto", block: "start" });
+  target.focus({ preventScroll: true });
+}
 
 function OptionalField({ label, value }: { label: string; value: string | null }) {
   return value ? <div><dt>{label}</dt><dd>{value}</dd></div> : null;
 }
 
+type ClaimPresentation = "top_finding" | "section";
+
 function ClaimCard({
   claim,
-  onInspect
+  presentation,
+  isTopFinding,
+  onInspect,
+  onReviewInSection,
+  onBackToTopFinding
 }: {
   claim: AutomaticReportClaim;
+  presentation: ClaimPresentation;
+  isTopFinding: boolean;
   onInspect: (claimId: string, opener: HTMLButtonElement) => void;
+  onReviewInSection?: (claim: AutomaticReportClaim) => void;
+  onBackToTopFinding?: (claimId: string) => void;
 }) {
+  const sectionPresentation = presentation === "section";
   return <Card className={[cardStyles.panel, cardStyles.compact, styles.claimCard].join(" ")} component="article">
     <div className={styles.claimHeading}>
-      <Typography component="h4" variant="h3">{claim.title}</Typography>
+      <Typography
+        className={sectionPresentation ? styles.navigationTarget : undefined}
+        component="h4"
+        id={sectionPresentation ? sectionClaimTargetId(claim.claim_id) : undefined}
+        tabIndex={sectionPresentation ? -1 : undefined}
+        variant="h3"
+      >{claim.title}</Typography>
       <div className={styles.chipRow}>
         <StatusChip label={classificationLabels[claim.classification]} tone="neutral" />
         <StatusChip label={claim.importance === "primary" ? "Primary" : "Supporting"} tone="neutral" />
       </div>
     </div>
     <Typography component="p">{claim.statement}</Typography>
-    <Button
-      aria-label={`Inspect evidence for ${claim.title}`}
-      className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
-      onClick={(event) => onInspect(claim.claim_id, event.currentTarget)}
-      type="button"
-      variant="outlined"
-    >Inspect evidence</Button>
+    <div className={styles.claimActions}>
+      <Button
+        aria-label={`Inspect evidence for ${claim.title}`}
+        className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+        onClick={(event) => onInspect(claim.claim_id, event.currentTarget)}
+        type="button"
+        variant="outlined"
+      >Inspect evidence</Button>
+      {!sectionPresentation && onReviewInSection ? <Button
+        className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+        id={topFindingTargetId(claim.claim_id)}
+        onClick={() => onReviewInSection(claim)}
+        type="button"
+        variant="outlined"
+      >Review in report section</Button> : null}
+      {sectionPresentation && isTopFinding && onBackToTopFinding ? <Button
+        className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+        onClick={() => onBackToTopFinding(claim.claim_id)}
+        type="button"
+        variant="outlined"
+      >Back to top finding</Button> : null}
+    </div>
   </Card>;
 }
 
 function EvidenceInspector({
   data,
   claimId,
+  headingRef,
   onClose
 }: {
   data: AutomaticResearchReportRunData;
   claimId: string;
+  headingRef: RefObject<HTMLHeadingElement | null>;
   onClose: () => void;
 }) {
   const evidence = resolveAutomaticReportEvidence(data.json_export, claimId);
@@ -82,12 +145,22 @@ function EvidenceInspector({
     <div className={styles.sectionHeading}>
       <div>
         <Typography className={styles.eyebrow} component="p">Claim evidence inspector</Typography>
-        <Typography component="h3" variant="h2">{evidence.claim.title}</Typography>
+        <Typography
+          className={styles.navigationTarget}
+          component="h3"
+          id="automatic-report-inspector-heading"
+          ref={headingRef}
+          tabIndex={-1}
+          variant="h2"
+        >{evidence.claim.title}</Typography>
       </div>
       <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={onClose} type="button" variant="outlined">
         Close evidence
       </Button>
     </div>
+    <p aria-live="polite" className={styles.inspectorAnnouncement} role="status">
+      Evidence opened for {evidence.claim.title}.
+    </p>
     <section aria-labelledby="automatic-report-inspector-claim">
       <Typography component="h4" id="automatic-report-inspector-claim" variant="h3">Claim</Typography>
       <dl className={styles.detailList}>
@@ -150,6 +223,26 @@ function ReportView({
 }) {
   const report = data.json_export;
   const claims = new Map(report.report_claims.map((claim) => [claim.claim_id, claim]));
+  const topFindingIds = new Set(report.top_finding_claim_ids);
+  const statusCounts: Record<AutomaticReportSectionStatus, number> = {
+    available: 0,
+    insufficient_evidence: 0,
+    not_collected: 0,
+    source_unavailable: 0,
+    conflicting_sources: 0
+  };
+  for (const section of report.sections) statusCounts[section.status] += 1;
+
+  function reviewInReportSection(claim: AutomaticReportClaim): void {
+    const section = report.sections.find((item) => item.section_id === claim.section_id);
+    if (!section?.claim_ids.includes(claim.claim_id)) return;
+    focusAndScrollToTarget(document.getElementById(sectionClaimTargetId(claim.claim_id)));
+  }
+
+  function returnToTopFinding(claimId: string): void {
+    focusAndScrollToTarget(document.getElementById(topFindingTargetId(claimId)));
+  }
+
   return <div className={styles.resultStack}>
     <Card className={[cardStyles.panel, styles.disclosure].join(" ")} component="section">
       <Typography component="h3" variant="h2">Synthetic checked-in foundation</Typography>
@@ -164,16 +257,56 @@ function ReportView({
       <div><dt>Provider mode</dt><dd>{report.provider_metadata.provider} / {report.provider_metadata.mode}</dd></div>
       <div><dt>Provider calls</dt><dd>{report.provider_metadata.provider_call_count}</dd></div>
     </dl>
+    <section aria-labelledby="automatic-report-status-summary" className={styles.statusSummary}>
+      <Typography component="h3" id="automatic-report-status-summary" variant="h2">Section status summary</Typography>
+      <ul className={styles.statusSummaryList}>{sectionStatusSummary.map(({ status, label }) => <li key={status}>
+        <strong>{statusCounts[status]}</strong> {label}
+      </li>)}</ul>
+      <Typography component="p">
+        These counts describe section availability in this report. They are not a confidence, credibility, quality, or source-coverage score.
+      </Typography>
+    </section>
     <section aria-labelledby="automatic-report-top-findings">
       <Typography component="h3" id="automatic-report-top-findings" variant="h2">Automatic top findings</Typography>
       <div className={styles.claimList}>{report.top_finding_claim_ids.map((claimId) => {
         const claim = claims.get(claimId);
-        return claim ? <ClaimCard claim={claim} key={claim.claim_id} onInspect={onInspect} /> : null;
+        return claim ? <ClaimCard
+          claim={claim}
+          isTopFinding
+          key={claim.claim_id}
+          onInspect={onInspect}
+          onReviewInSection={reviewInReportSection}
+          presentation="top_finding"
+        /> : null;
       })}</div>
     </section>
+    <nav aria-labelledby="automatic-report-section-index-heading" className={styles.sectionIndex}>
+      <Typography
+        className={styles.navigationTarget}
+        component="h3"
+        id="automatic-report-section-index-heading"
+        tabIndex={-1}
+        variant="h2"
+      >Report sections</Typography>
+      <ol className={styles.sectionIndexList}>{report.sections.map((section, index) => <li key={section.section_id}>
+        <button
+          aria-controls={sectionTargetId(section.section_id)}
+          aria-label={`Go to section ${index + 1}: ${section.title} — ${statusLabels[section.status]}`}
+          className={styles.sectionIndexButton}
+          id={sectionIndexTargetId(section.section_id)}
+          onClick={() => focusAndScrollToTarget(document.getElementById(sectionTargetId(section.section_id)))}
+          type="button"
+        >
+          <span className={styles.sectionIndexNumber}>Section {index + 1}</span>
+          <strong>{section.title}</strong>
+          <span>{statusLabels[section.status]}</span>
+        </button>
+      </li>)}</ol>
+    </nav>
     <section aria-labelledby="automatic-report-sections">
       <Typography component="h3" id="automatic-report-sections" variant="h2">All twelve report sections</Typography>
       <div className={styles.sectionList}>{report.sections.map((section, index) => <Card
+        aria-labelledby={sectionTargetId(section.section_id)}
         className={[cardStyles.panel, styles.reportSection].join(" ")}
         component="article"
         key={section.section_id}
@@ -181,7 +314,13 @@ function ReportView({
         <div className={styles.sectionHeading}>
           <div>
             <Typography className={styles.eyebrow} component="p">Section {index + 1} of 12</Typography>
-            <Typography component="h4" variant="h3">{section.title}</Typography>
+            <Typography
+              className={styles.navigationTarget}
+              component="h4"
+              id={sectionTargetId(section.section_id)}
+              tabIndex={-1}
+              variant="h3"
+            >{section.title}</Typography>
           </div>
           <StatusChip label={statusLabels[section.status]} tone={section.status === "available" ? "success" : "neutral"} />
         </div>
@@ -189,9 +328,22 @@ function ReportView({
           <Typography component="p">{section.summary}</Typography>
           <div className={styles.claimList}>{section.claim_ids.map((claimId) => {
             const claim = claims.get(claimId);
-            return claim ? <ClaimCard claim={claim} key={claim.claim_id} onInspect={onInspect} /> : null;
+            return claim ? <ClaimCard
+              claim={claim}
+              isTopFinding={topFindingIds.has(claim.claim_id)}
+              key={claim.claim_id}
+              onBackToTopFinding={returnToTopFinding}
+              onInspect={onInspect}
+              presentation="section"
+            /> : null;
           })}</div>
         </> : <Typography className={styles.limitation} component="p">{section.limitation}</Typography>}
+        <Button
+          className={[buttonStyles.button, buttonStyles.secondary, styles.sectionBack].join(" ")}
+          onClick={() => focusAndScrollToTarget(document.getElementById(sectionIndexTargetId(section.section_id)))}
+          type="button"
+          variant="outlined"
+        >Back to report sections</Button>
       </Card>)}</div>
     </section>
   </div>;
@@ -253,6 +405,16 @@ export function AutomaticResearchReportResult({
   onCloseInspector: () => void;
 }) {
   const jsonText = useMemo(() => JSON.stringify(data.json_export, null, 2), [data]);
+  const inspectorHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (!inspectedClaimId) return;
+    const heading = inspectorHeadingRef.current;
+    if (!heading?.isConnected || heading.closest("[hidden]")) return;
+    heading.scrollIntoView({ behavior: "auto", block: "start" });
+    heading.focus({ preventScroll: true });
+  }, [inspectedClaimId]);
+
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const current = RESULT_TABS.findIndex((tab) => tab.id === activeTab);
     let next = current;
@@ -269,7 +431,13 @@ export function AutomaticResearchReportResult({
     <div className={styles.resultHeader}>
       <div>
         <Typography className={styles.eyebrow} component="p">Current response only</Typography>
-        <Typography component="h2" variant="h2">{data.example.label}</Typography>
+        <Typography
+          className={styles.navigationTarget}
+          component="h2"
+          id="automatic-report-result-heading"
+          tabIndex={-1}
+          variant="h2"
+        >{data.example.label}</Typography>
       </div>
       <div className={styles.downloadActions}>
         <Button
@@ -308,6 +476,12 @@ export function AutomaticResearchReportResult({
         type="button"
       >{tab.label}</button>)}
     </div>
+    {inspectedClaimId ? <EvidenceInspector
+      claimId={inspectedClaimId}
+      data={data}
+      headingRef={inspectorHeadingRef}
+      onClose={onCloseInspector}
+    /> : null}
     {RESULT_TABS.map((tab) => <div
       aria-labelledby={`automatic-report-tab-${tab.id}`}
       className={styles.tabPanel}
@@ -322,6 +496,5 @@ export function AutomaticResearchReportResult({
       {tab.id === "markdown" ? <pre className={styles.textBlock}>{data.rendered_markdown}</pre> : null}
       {tab.id === "json" ? <pre className={styles.textBlock}>{jsonText}</pre> : null}
     </div>)}
-    {inspectedClaimId ? <EvidenceInspector claimId={inspectedClaimId} data={data} onClose={onCloseInspector} /> : null}
   </section>;
 }

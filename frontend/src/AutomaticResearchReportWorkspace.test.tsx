@@ -15,6 +15,7 @@ const { listResearchReportExamplesMock, runResearchReportExampleMock } = vi.hois
   listResearchReportExamplesMock: vi.fn(),
   runResearchReportExampleMock: vi.fn()
 }));
+const scrollIntoViewMock = vi.fn();
 
 vi.mock("./api", () => ({
   isAbortError: (error: unknown) => error instanceof DOMException && error.name === "AbortError",
@@ -126,6 +127,11 @@ function readBlob(blob: Blob): Promise<string> {
 beforeEach(() => {
   listResearchReportExamplesMock.mockReset();
   runResearchReportExampleMock.mockReset();
+  scrollIntoViewMock.mockReset();
+  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+    configurable: true,
+    value: scrollIntoViewMock
+  });
   listResearchReportExamplesMock.mockResolvedValue(envelope<ResearchReportExamplesData>(researchReportCatalogueData));
   runResearchReportExampleMock.mockResolvedValue(envelope(createRichRun()));
 });
@@ -198,15 +204,135 @@ describe("AutomaticResearchReportWorkspace", () => {
     ]);
   });
 
-  it("inspects returned claim-to-fact-to-source evidence without another request and returns focus", async () => {
+  it("derives all five section status counts and keeps zero-count statuses visible without scoring", async () => {
+    const run = createRichRun();
+    run.json_export.sections.forEach((section, index) => {
+      section.status = index === 11 ? "conflicting_sources" : "available";
+      if (index > 0) {
+        section.summary = index === 11 ? null : `Synthetic available summary ${index}.`;
+        section.limitation = index === 11 ? "Synthetic conflict limitation." : null;
+      }
+    });
+    runResearchReportExampleMock.mockResolvedValue(envelope(run));
+    const result = await loadAndRun();
+    const summary = within(result).getByRole("region", { name: "Section status summary" });
+    for (const count of [
+      "11 Available",
+      "0 Insufficient evidence",
+      "0 Not collected",
+      "0 Source unavailable",
+      "1 Conflicting sources"
+    ]) expect(within(summary).getByText((_, element) => element?.tagName === "LI" && element.textContent === count)).toBeInTheDocument();
+    expect(within(summary).getByText(
+      "These counts describe section availability in this report. They are not a confidence, credibility, quality, or source-coverage score."
+    )).toBeInTheDocument();
+    expect(within(summary).queryByText(/\d+%/)).not.toBeInTheDocument();
+    expect(within(summary).queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(within(summary).queryByText(/confidence score/i)).not.toBeInTheDocument();
+  });
+
+  it("indexes exactly twelve sections in export order and focuses the selected section without URL mutation", async () => {
+    const run = createRichRun();
+    runResearchReportExampleMock.mockResolvedValue(envelope(run));
+    const startingUrl = window.location.href;
+    const startingHistoryLength = window.history.length;
+    const result = await loadAndRun();
+    const index = within(result).getByRole("navigation", { name: "Report sections" });
+    const items = within(index).getAllByRole("button");
+    expect(items).toHaveLength(12);
+    expect(items.map((item) => item.textContent)).toEqual(run.json_export.sections.map((section, sectionIndex) =>
+      `Section ${sectionIndex + 1}${section.title}${section.status === "available" ? "Available" : section.status === "insufficient_evidence" ? "Insufficient evidence" : section.status === "not_collected" ? "Not collected" : section.status === "source_unavailable" ? "Source unavailable" : "Conflicting sources"}`
+    ));
+    run.json_export.sections.forEach((section, sectionIndex) => {
+      const label = section.status === "available" ? "Available" : section.status === "insufficient_evidence" ? "Insufficient evidence" : section.status === "not_collected" ? "Not collected" : section.status === "source_unavailable" ? "Source unavailable" : "Conflicting sources";
+      expect(items[sectionIndex]).toHaveAccessibleName(`Go to section ${sectionIndex + 1}: ${section.title} — ${label}`);
+    });
+
+    const targetSection = run.json_export.sections[4];
+    const targetHeading = document.getElementById(`automatic-report-section-${targetSection.section_id}`);
+    fireEvent.click(items[4]);
+    expect(scrollIntoViewMock).toHaveBeenLastCalledWith({ behavior: "auto", block: "start" });
+    expect(targetHeading).toHaveFocus();
+    expect(window.location.href).toBe(startingUrl);
+    expect(window.history.length).toBe(startingHistoryLength);
+  });
+
+  it("returns every section to its exact index control with deterministic scroll and focus", async () => {
+    const run = createRichRun();
+    const result = await loadAndRun();
+    const index = within(result).getByRole("navigation", { name: "Report sections" });
+    const indexItems = within(index).getAllByRole("button");
+    const backActions = within(result).getAllByRole("button", { name: "Back to report sections" });
+    expect(backActions).toHaveLength(12);
+
+    for (const sectionIndex of [0, 11]) {
+      scrollIntoViewMock.mockClear();
+      fireEvent.click(backActions[sectionIndex]);
+      expect(indexItems[sectionIndex]).toHaveFocus();
+      expect(scrollIntoViewMock).toHaveBeenCalledTimes(1);
+      expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
+      expect(indexItems[sectionIndex]).toHaveAttribute(
+        "id",
+        `automatic-report-section-index-${run.json_export.sections[sectionIndex].section_id}`
+      );
+    }
+  });
+
+  it("round-trips top findings to the exact section claim while preserving claim identity and order", async () => {
+    const run = createRichRun();
+    runResearchReportExampleMock.mockResolvedValue(envelope(run));
+    const result = await loadAndRun();
+    const topFindings = within(result).getByRole("region", { name: "Automatic top findings" });
+    const reviewActions = within(topFindings).getAllByRole("button", { name: "Review in report section" });
+    expect(reviewActions).toHaveLength(run.json_export.top_finding_claim_ids.length);
+    const topTitles = within(topFindings).getAllByRole("heading", { level: 4 }).map((heading) => heading.textContent);
+    expect(topTitles).toEqual(run.json_export.top_finding_claim_ids.map((claimId) =>
+      run.json_export.report_claims.find((claim) => claim.claim_id === claimId)?.title
+    ));
+
+    const claimId = run.json_export.top_finding_claim_ids[0];
+    const sectionClaim = document.getElementById(`automatic-report-section-claim-${claimId}`);
+    fireEvent.click(reviewActions[0]);
+    expect(sectionClaim).toHaveFocus();
+    expect(scrollIntoViewMock).toHaveBeenLastCalledWith({ behavior: "auto", block: "start" });
+
+    const sectionArticle = sectionClaim?.closest("article");
+    if (!sectionArticle) throw new Error("Expected the authoritative section claim card.");
+    fireEvent.click(within(sectionArticle).getByRole("button", { name: "Back to top finding" }));
+    expect(reviewActions[0]).toHaveFocus();
+    expect(reviewActions[0]).toHaveAttribute("id", `automatic-report-top-finding-${claimId}`);
+
+    const nonTopFinding = within(result).getByRole("heading", {
+      name: "The fictional source describes cooperative discovery",
+      level: 4
+    });
+    const nonTopFindingArticle = nonTopFinding.closest("article");
+    if (!nonTopFindingArticle) throw new Error("Expected the non-top-finding section claim card.");
+    expect(within(nonTopFindingArticle).queryByRole("button", { name: "Back to top finding" })).not.toBeInTheDocument();
+  });
+
+  it("opens one immediate evidence inspector, announces and focuses it, then returns to the exact top-finding opener", async () => {
     const result = await loadAndRun();
     const opener = within(result).getAllByRole("button", {
       name: "Inspect evidence for Cooperative discovery may be a positioning opportunity"
     })[0];
+    const tabList = within(result).getByRole("tablist", { name: "Automatic report views" });
     fireEvent.click(opener);
     const inspector = within(result).getByRole("region", {
       name: "Evidence for Cooperative discovery may be a positioning opportunity"
     });
+    const inspectorHeading = within(inspector).getByRole("heading", {
+      name: "Cooperative discovery may be a positioning opportunity",
+      level: 3
+    });
+    await waitFor(() => expect(inspectorHeading).toHaveFocus());
+    expect(scrollIntoViewMock).toHaveBeenLastCalledWith({ behavior: "auto", block: "start" });
+    expect(within(inspector).getByRole("status")).toHaveTextContent(
+      "Evidence opened for Cooperative discovery may be a positioning opportunity."
+    );
+    expect(within(result).getAllByRole("region", { name: /Evidence for/ })).toHaveLength(1);
+    expect(tabList.compareDocumentPosition(inspector) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(inspector.compareDocumentPosition(within(result).getByRole("tabpanel")) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
     expect(within(inspector).getByText("claim-999999999999")).toBeInTheDocument();
     expect(within(inspector).getByText("fact-888888888888")).toBeInTheDocument();
     expect(within(inspector).getAllByText("src-333333333333")).toHaveLength(2);
@@ -218,12 +344,62 @@ describe("AutomaticResearchReportWorkspace", () => {
 
     fireEvent.click(within(inspector).getByRole("button", { name: "Close evidence" }));
     await waitFor(() => expect(opener).toHaveFocus());
+    expect(within(result).queryByRole("region", { name: /Evidence for/ })).not.toBeInTheDocument();
     fireEvent.click(within(result).getByRole("tab", { name: "Evidence" }));
     expect(within(result).getByRole("heading", { name: "Claim evidence audit" })).toBeInTheDocument();
     expect(within(result).getByRole("heading", { name: "Structured fact register" })).toBeInTheDocument();
     expect(within(result).getByRole("heading", { name: "Safe Source Record register" })).toBeInTheDocument();
     expect(within(result).getByText(/not automatically a verified fact/i)).toBeInTheDocument();
     expect(runResearchReportExampleMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns evidence focus to a section opener and falls back safely when the opener disconnects", async () => {
+    const result = await loadAndRun();
+    const sectionClaim = document.getElementById("automatic-report-section-claim-claim-999999999999");
+    const sectionArticle = sectionClaim?.closest("article");
+    if (!sectionArticle) throw new Error("Expected the section claim card.");
+    const sectionOpener = within(sectionArticle).getByRole("button", {
+      name: "Inspect evidence for Cooperative discovery may be a positioning opportunity"
+    });
+    fireEvent.click(sectionOpener);
+    let inspector = within(result).getByRole("region", {
+      name: "Evidence for Cooperative discovery may be a positioning opportunity"
+    });
+    fireEvent.click(within(inspector).getByRole("button", { name: "Close evidence" }));
+    await waitFor(() => expect(sectionOpener).toHaveFocus());
+
+    const topOpener = within(result).getAllByRole("button", {
+      name: "Inspect evidence for Cooperative discovery may be a positioning opportunity"
+    })[0];
+    fireEvent.click(topOpener);
+    inspector = within(result).getByRole("region", {
+      name: "Evidence for Cooperative discovery may be a positioning opportunity"
+    });
+    topOpener.remove();
+    fireEvent.click(within(inspector).getByRole("button", { name: "Close evidence" }));
+    const resultHeading = within(result).getByRole("heading", {
+      name: "Synthetic automatic-report foundation",
+      level: 2
+    });
+    await waitFor(() => expect(resultHeading).toHaveFocus());
+    expect(document.body).not.toHaveFocus();
+  });
+
+  it("closes the inspector before result-tab transitions and preserves keyboard focus", async () => {
+    const result = await loadAndRun();
+    const opener = within(result).getAllByRole("button", {
+      name: "Inspect evidence for Cooperative discovery may be a positioning opportunity"
+    })[0];
+    fireEvent.click(opener);
+    expect(within(result).getByRole("region", { name: /Evidence for/ })).toBeInTheDocument();
+    const reportTab = within(result).getByRole("tab", { name: "Report" });
+    reportTab.focus();
+    fireEvent.keyDown(reportTab, { key: "End" });
+    const jsonTab = within(result).getByRole("tab", { name: "JSON" });
+    expect(jsonTab).toHaveAttribute("aria-selected", "true");
+    expect(jsonTab).toHaveFocus();
+    expect(within(result).queryByRole("region", { name: /Evidence for/ })).not.toBeInTheDocument();
+    expect(within(result).getByRole("tabpanel")).toHaveAccessibleName("JSON");
   });
 
   it("supports the four-tab keyboard model and exact current-response downloads", async () => {
@@ -263,20 +439,27 @@ describe("AutomaticResearchReportWorkspace", () => {
     expect(runResearchReportExampleMock).toHaveBeenCalledTimes(1);
   });
 
-  it("preserves a prior report and local view after failure, then resets on a new success", async () => {
+  it("preserves prior report navigation after failed reruns, then clears local inspector state on success", async () => {
     runResearchReportExampleMock
       .mockResolvedValueOnce(envelope(createRichRun()))
       .mockResolvedValueOnce(failure<AutomaticResearchReportRunData>("The bounded fixture run failed safely."))
+      .mockResolvedValueOnce(failure<AutomaticResearchReportRunData>("The second bounded fixture run failed safely."))
       .mockResolvedValueOnce(envelope(withTitle("Replacement synthetic title")));
     const result = await loadAndRun();
-    const opener = within(result).getAllByRole("button", {
-      name: "Inspect evidence for Cooperative discovery may be a positioning opportunity"
-    })[0];
-    fireEvent.click(opener);
     fireEvent.click(within(result).getByRole("tab", { name: "JSON" }));
     fireEvent.click(screen.getByRole("button", { name: "Run automatic report" }));
     expect(await screen.findByText("The bounded fixture run failed safely.")).toBeInTheDocument();
     expect(within(result).getByRole("tab", { name: "JSON" })).toHaveAttribute("aria-selected", "true");
+    expect(within(result).queryByRole("region", { name: /Evidence for/ })).not.toBeInTheDocument();
+
+    fireEvent.click(within(result).getByRole("tab", { name: "Report" }));
+    const opener = within(result).getAllByRole("button", {
+      name: "Inspect evidence for Cooperative discovery may be a positioning opportunity"
+    })[0];
+    fireEvent.click(opener);
+    fireEvent.click(screen.getByRole("button", { name: "Run automatic report" }));
+    expect(await screen.findByText("The second bounded fixture run failed safely.")).toBeInTheDocument();
+    expect(within(result).getByRole("tab", { name: "Report" })).toHaveAttribute("aria-selected", "true");
     expect(within(result).getByRole("region", {
       name: "Evidence for Cooperative discovery may be a positioning opportunity"
     })).toBeInTheDocument();

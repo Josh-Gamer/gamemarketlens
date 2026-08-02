@@ -28,6 +28,11 @@ import type { ApiEnvelope } from "./types";
 type CatalogueStatus = "idle" | "loading" | "ready" | "failed";
 type RunStatus = "idle" | "running" | "completed" | "failed";
 
+function canReceiveNavigationFocus(target: HTMLElement | null): target is HTMLElement {
+  if (!target?.isConnected || target.closest("[hidden]")) return false;
+  return !(target instanceof HTMLButtonElement) || !target.disabled;
+}
+
 export function AutomaticResearchReportWorkspace({ active }: { active: boolean }) {
   const [catalogueStatus, setCatalogueStatus] = useState<CatalogueStatus>("idle");
   const [catalogueEnvelope, setCatalogueEnvelope] = useState<ApiEnvelope<ResearchReportExamplesData> | null>(null);
@@ -116,8 +121,20 @@ export function AutomaticResearchReportWorkspace({ active }: { active: boolean }
     inspectorOpener.current = null;
     setInspectedClaimId(null);
     queueMicrotask(() => {
-      if (opener?.isConnected && !opener.disabled) opener.focus();
+      const fallbackTargets = [
+        opener,
+        document.getElementById("automatic-report-result-heading"),
+        document.getElementById("automatic-report-section-index-heading"),
+        document.querySelector<HTMLElement>('button[id^="automatic-report-section-index-"]')
+      ];
+      const target = fallbackTargets.find(canReceiveNavigationFocus);
+      target?.focus({ preventScroll: true });
     });
+  }, []);
+  const changeResultTab = useCallback((tab: AutomaticReportResultTab) => {
+    inspectorOpener.current = null;
+    setInspectedClaimId(null);
+    setActiveResultTab(tab);
   }, []);
 
   const examples = catalogueEnvelope?.data?.examples ?? [];
@@ -184,7 +201,7 @@ export function AutomaticResearchReportWorkspace({ active }: { active: boolean }
       inspectedClaimId={inspectedClaimId}
       onCloseInspector={closeInspector}
       onInspect={inspectEvidence}
-      onTabChange={setActiveResultTab}
+      onTabChange={changeResultTab}
     /> : <Card className={[cardStyles.panel, styles.emptyResult].join(" ")} component="section">
       <StatusChip label={runStatus === "failed" ? "Run failed" : "No automatic report run yet"} tone={runStatus === "failed" ? "error" : "neutral"} />
       <Typography component="p">Run a checked-in example to review its report, evidence, Markdown, and JSON.</Typography>
