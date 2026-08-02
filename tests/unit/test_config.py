@@ -4,10 +4,12 @@ from game_market_intel.config import load_settings
 
 PROVIDER_ENV_NAMES = (
     "GMI_PROVIDER",
+    "OPENAI_MODEL",
     "GMI_RESEARCH_REPORT_PROVIDER",
     "GMI_RESEARCH_REPORT_OPENAI_MODEL",
     "OPENAI_API_KEY",
-    "OPENAI_MODEL",
+    "GMI_IGDB_CLIENT_ID",
+    "GMI_IGDB_CLIENT_SECRET",
 )
 
 

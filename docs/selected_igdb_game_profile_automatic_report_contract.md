@@ -235,6 +235,25 @@ uses fake local FastAPI/Vite only and includes 320/390/640 CSS-pixel widths plus
 separate required real-Chrome 200% check. No `.env` or real credential is read and
 no live Twitch, IGDB, or OpenAI request is part of verification.
 
+## Phase 6G-G4.1.1 verification relationship
+
+G4.1.1 changes only the repository's offline test and verification contract. Root
+pytest setup removes the seven provider-selector/model/credential variables before
+test-module collection, blocks outbound DNS/socket paths and real OpenAI client
+construction, and preserves only the private authenticated loopback socket pair
+required by Windows event loops for in-process ASGI tests. Fixture, fake-OpenAI,
+current-analysis mock, API, and selected-IGDB tests explicitly own mock settings or
+injected fakes. A dynamically resolved, repository-external, GUID-scoped temp root
+must pass write/read/delete and child-cleanup probes before pytest or mypy use, and
+only that slice-owned root may be cleaned up afterward.
+
+This hardening does not change G4 production code, settings semantics, the live
+OpenAI factory, the IGDB query or fields, the exact sixteen-operation API, schemas,
+prompts, report sections/statuses, source/evidence semantics, or current-response
+retention. It performs no real provider call and supplies no provider- or product-
+quality evidence. G4.2 remains separately approval-gated and was not created or
+executed by G4.1.1.
+
 ## Explicit non-goals
 
 G4 adds no second live source family, Wikidata detail, Steam Store/Reviews/News

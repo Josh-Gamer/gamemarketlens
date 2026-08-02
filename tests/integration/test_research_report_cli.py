@@ -12,14 +12,28 @@ import pytest
 from pytest import MonkeyPatch
 
 from game_market_intel.cli import _write_research_report_result
+from game_market_intel.config import AppSettings
 from game_market_intel.services.research_reports import run_research_report_example
 
 ROOT = Path(__file__).resolve().parents[2]
 RESEARCH_ENV_NAMES = (
+    "GMI_PROVIDER",
+    "OPENAI_MODEL",
     "GMI_RESEARCH_REPORT_PROVIDER",
     "GMI_RESEARCH_REPORT_OPENAI_MODEL",
     "OPENAI_API_KEY",
+    "GMI_IGDB_CLIENT_ID",
+    "GMI_IGDB_CLIENT_SECRET",
 )
+
+
+def _offline_settings() -> AppSettings:
+    return AppSettings.model_validate(
+        {
+            "GMI_PROVIDER": "mock",
+            "GMI_RESEARCH_REPORT_PROVIDER": "mock",
+        }
+    )
 
 
 def _run_cli(
@@ -158,6 +172,7 @@ def test_pair_writer_rolls_back_both_existing_outputs(
     json_out.write_text("original json\n", encoding="utf-8")
     result = run_research_report_example(
         "synthetic-foundation",
+        settings=_offline_settings(),
         clock=lambda: datetime(2026, 8, 1, tzinfo=UTC),
         report_id_factory=lambda: "report-0123456789ab",
     )

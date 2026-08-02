@@ -11,7 +11,7 @@ from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
 from game_market_intel.api.app import create_app
-from game_market_intel.config import AppSettings, load_settings
+from game_market_intel.config import AppSettings
 from game_market_intel.llm.base import ProviderExecutionError
 from game_market_intel.research_report_examples import get_research_report_example
 from game_market_intel.research_reports.export import (
@@ -149,9 +149,19 @@ class SequentialOpenAIClient:
         return self._responses
 
 
+def _offline_settings() -> AppSettings:
+    return AppSettings.model_validate(
+        {
+            "GMI_PROVIDER": "mock",
+            "GMI_RESEARCH_REPORT_PROVIDER": "mock",
+        }
+    )
+
+
 def _run_fixed() -> tuple[dict[str, Any], str]:
     result = run_research_report_example(
         "synthetic-foundation",
+        settings=_offline_settings(),
         clock=lambda: datetime(2026, 8, 1, 0, 0, tzinfo=UTC),
         report_id_factory=lambda: "report-0123456789ab",
     )
@@ -201,7 +211,20 @@ def test_fixed_sample_document_is_exactly_synchronized() -> None:
     assert "not representative market evidence" in sample
 
 
-def test_openai_pipeline_uses_exactly_two_calls_without_raw_synthesis_input() -> None:
+def test_openai_pipeline_uses_exactly_two_calls_without_raw_synthesis_input(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    constructor_calls = 0
+
+    def fail_openai(**_kwargs: object) -> None:
+        nonlocal constructor_calls
+        constructor_calls += 1
+        raise AssertionError("Injected fake client ownership was bypassed.")
+
+    monkeypatch.setattr(
+        "game_market_intel.research_reports.providers.factory.OpenAI",
+        fail_openai,
+    )
     example = get_research_report_example("synthetic-foundation")
     extraction = FactExtractionContent.model_validate_json(
         example.fact_extraction_fixture_path.read_text(encoding="utf-8")
@@ -227,8 +250,22 @@ def test_openai_pipeline_uses_exactly_two_calls_without_raw_synthesis_input() ->
     )
 
     assert len(client.responses.calls) == 2
+    assert constructor_calls == 0
+    extraction_call, synthesis_call = client.responses.calls
+    assert extraction_call["model"] == synthesis_call["model"] == "bounded-model"
+    assert extraction_call["store"] is synthesis_call["store"] is False
+    assert extraction_call["text_format"] is FactExtractionContent
+    assert synthesis_call["text_format"] is ReportSynthesisContent
     assert result.report.provider_metadata.provider == "openai"
     assert result.report.provider_metadata.provider_call_count == 2
+    assert (
+        result.report.provider_metadata.extractor_prompt_version
+        == "openai-research-fact-extractor-v1"
+    )
+    assert (
+        result.report.provider_metadata.synthesizer_prompt_version
+        == "openai-research-report-synthesizer-v1"
+    )
     assert "The LLM processed only one checked-in bounded source packet" in (
         result.markdown
     )
@@ -332,6 +369,7 @@ def test_export_ids_and_relationships_are_complete_and_prefix_typed() -> None:
 def test_publication_boundary_rejects_tampered_relationships(mutation: str) -> None:
     result = run_research_report_example(
         "synthetic-foundation",
+        settings=_offline_settings(),
         clock=lambda: datetime(2026, 8, 1, tzinfo=UTC),
         report_id_factory=lambda: "report-0123456789ab",
     )
@@ -411,6 +449,7 @@ def test_invalid_report_identity_and_timestamp_fail_before_publication() -> None
     with pytest.raises(ResearchReportPipelineError) as id_error:
         run_research_report_example(
             "synthetic-foundation",
+            settings=_offline_settings(),
             report_id_factory=lambda: "report-invalid",
         )
     assert id_error.value.kind == "invalid_export"
@@ -418,6 +457,7 @@ def test_invalid_report_identity_and_timestamp_fail_before_publication() -> None
     with pytest.raises(ResearchReportPipelineError) as time_error:
         run_research_report_example(
             "synthetic-foundation",
+            settings=_offline_settings(),
             clock=lambda: datetime(2026, 8, 1),
         )
     assert time_error.value.kind == "invalid_export"
@@ -425,7 +465,10 @@ def test_invalid_report_identity_and_timestamp_fail_before_publication() -> None
 
 def test_unknown_example_is_safe_input_validation_failure() -> None:
     with pytest.raises(ResearchReportPipelineError) as error:
-        run_research_report_example("missing-example")
+        run_research_report_example(
+            "missing-example",
+            settings=_offline_settings(),
+        )
 
     assert error.value.kind == "input_validation"
     assert "missing-example" not in str(error.value)
@@ -433,7 +476,7 @@ def test_unknown_example_is_safe_input_validation_failure() -> None:
 
 
 def test_backend_has_exactly_sixteen_method_path_operations() -> None:
-    backend = create_app(settings=load_settings(env_file=None))
+    backend = create_app(settings=_offline_settings())
     operations = {
         (method, route.path)
         for route in backend.routes

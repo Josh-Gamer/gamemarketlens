@@ -674,6 +674,23 @@ Current phase and approval details belong in `PROJECT_HANDOFF.md`, not here.
 ## Tests and quality gates
 
 - Tests must remain offline and must not call live model or data-provider APIs.
+- Root `conftest.py` owns collection-early provider isolation. Before test-module
+  collection it removes exactly `GMI_PROVIDER`, `OPENAI_MODEL`,
+  `GMI_RESEARCH_REPORT_PROVIDER`, `GMI_RESEARCH_REPORT_OPENAI_MODEL`,
+  `OPENAI_API_KEY`, `GMI_IGDB_CLIENT_ID`, and `GMI_IGDB_CLIENT_SECRET` from the
+  pytest process through test-owned monkeypatch state and restores process state
+  at unconfigure. It never reads or records their prior values.
+- The same pytest boundary blocks DNS, outbound socket activity, and construction
+  of real synchronous or asynchronous OpenAI SDK clients. Direct
+  `socket.create_connection`, `socket.socket.connect`, and
+  `socket.socket.connect_ex` remain blocked. The only socket helper retained is
+  an authenticated private loopback `socketpair` used by Windows event loops so
+  in-process FastAPI `TestClient` continues to work; it is not a general
+  localhost or external-host allowlist.
+- Tests that exercise provider selection must explicitly own synthetic settings,
+  injected fake clients, or fake transports in test scope. Ambient machine
+  configuration is never test input, and a synthetic API key never authorizes a
+  real SDK client or provider request.
 - Each reproducible bug fix requires a regression test when reasonable.
 - Verify in proportion to the approved change. Runtime slices normally require
   formatting, linting, type checks, focused tests, full offline tests, and
@@ -702,8 +719,8 @@ if (-not (Test-Path -LiteralPath $Python -PathType Leaf)) {
 
 & $Python -m ruff format --check .
 & $Python -m ruff check .
-& $Python -m mypy src tests --cache-dir C:\tmp\gmi-mypy-<slice-id>
-& $Python -m pytest
+& $Python -m mypy src tests --cache-dir $MypyCache
+& $Python -m pytest --basetemp $FullBaseTemp
 git diff --check
 ```
 
@@ -1073,25 +1090,39 @@ browser-chrome evidence. Real-zoom status never overrides a failed mandatory
 reflow, keyboard, focus, dialog, or functional gate; any such mandatory failure
 remains a blocker.
 
-After the worktree-local interpreter preflight above, run full pytest with:
+After the worktree-local interpreter preflight above, establish the external
+pytest and mypy temp boundary before running either tool:
+
+1. Resolve the candidate parent dynamically from `[IO.Path]::GetTempPath()`.
+2. Resolve it to an absolute local path and prove that it is outside this
+   repository and every Git worktree path reported by native Git.
+3. Create a fresh GUID-scoped slice root. Never reuse a prior slice, attempt, or
+   failed basetemp.
+4. Under that root, perform a UTF-8-without-BOM probe write, exact read-back,
+   probe-file deletion, and child-directory create/delete cleanup probe.
+5. Do not change ACLs or ownership and do not inspect, take ownership of, or
+   delete an inaccessible fixed temp path.
+6. Give focused pytest, clean full pytest, hostile-environment full pytest, and
+   mypy distinct fresh children of the verified root.
+7. After all gates, recursively delete only that exact slice-owned root after
+   rechecking its resolved location. Cleanup failure is a verification failure
+   and must be reported.
+
+Do not record the dynamically resolved machine path in public documentation.
+Assign the verified unique children to `$FocusedBaseTemp`, `$FullBaseTemp`,
+`$HostileBaseTemp`, and `$MypyCache`, then run:
 
 ```powershell
-& $Python -m pytest --basetemp C:\tmp\gmi-pytest-<slice-id>
+& $Python -m pytest <focused-paths> --basetemp $FocusedBaseTemp
+& $Python -m mypy src tests --cache-dir $MypyCache
+& $Python -m pytest --basetemp $FullBaseTemp
+& $Python -m pytest --basetemp $HostileBaseTemp
 ```
 
-Focused pytest must use a separate unique basetemp:
-
-```powershell
-& $Python -m pytest <focused-paths> --basetemp C:\tmp\gmi-pytest-<slice-id>-focused
-```
-
-Mypy:
-
-```powershell
-& $Python -m mypy src tests --cache-dir C:\tmp\gmi-mypy-<slice-id>
-```
-
-Do not reuse another slice's pytest basetemp or mypy cache directory.
+The hostile command owns only checked-in synthetic non-secret values for the
+seven provider variables above, removes them in a `finally` block, and must pass
+without a network/OpenAI guard trigger. Do not reuse another slice's pytest
+basetemp or mypy cache directory.
 
 If widened execution is unavailable, stop, report an environment blocker, and
 do not claim verification passed or invent a sandbox failure that was not run.

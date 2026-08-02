@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from game_market_intel.api.app import create_app
-from game_market_intel.config import load_settings
+from game_market_intel.config import AppSettings
 from game_market_intel.research_reports.models import ResearchReportResult
 from game_market_intel.services.research_reports import (
     ResearchReportPipelineError,
@@ -26,11 +26,20 @@ SOURCE_PACKET = (
 )
 
 
+def _offline_settings() -> AppSettings:
+    return AppSettings.model_validate(
+        {
+            "GMI_PROVIDER": "mock",
+            "GMI_RESEARCH_REPORT_PROVIDER": "mock",
+        }
+    )
+
+
 @pytest.fixture(scope="module")
 def completed_report() -> ResearchReportResult:
     return run_research_report_example(
         "synthetic-foundation",
-        settings=load_settings(env_file=None),
+        settings=_offline_settings(),
     )
 
 
@@ -39,7 +48,7 @@ def _client(
 ) -> TestClient:
     return TestClient(
         create_app(
-            settings=load_settings(env_file=None),
+            settings=_offline_settings(),
             research_report_runner=runner,
         )
     )

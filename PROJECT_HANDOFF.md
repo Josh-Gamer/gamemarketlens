@@ -588,6 +588,62 @@ exactly `PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its own
 pushed SHA is intentionally resolved after the second push rather than self-
 recorded. No PR, tag, or GitHub Release was created.
 
+### Phase 6G-G4.1.1 — Automatic-Report Offline Test Isolation and Checkpoint Temp-Root Readiness Hardening
+
+This completed test-only and verification-contract slice makes the whole Python
+suite deterministically offline before collection. Root `conftest.py` removes
+exactly the seven current-analysis, automatic-report, OpenAI, and IGDB environment
+variables from the pytest process without reading or recording their values, then
+restores process state at unconfigure. It blocks DNS resolution, direct outbound
+socket connections/datagrams, and real synchronous/asynchronous OpenAI client
+construction. Windows event loops retain only an authenticated private loopback
+socket pair so in-process FastAPI `TestClient` works; direct `connect`,
+`connect_ex`, and external-host paths remain blocked with no provider exception.
+
+Fixture report, checked-in report API, CLI rollback, current-analysis mock, and
+fake-OpenAI tests now explicitly own mock settings or injected fake clients.
+Collection-time and hostile-environment regressions prove the seven values are
+absent before production test-module imports, test-local synthetic values restore
+cleanly, the fixture output remains byte-equal to the checked-in sample, the fake
+OpenAI path makes exactly two injected calls with the exact model, prompt versions,
+`store=False`, and structured types, and real OpenAI/IGDB constructors remain at
+zero calls. The exact sixteen-operation route set and schema `3c.3` remain intact.
+
+The Windows verification contract now derives the candidate parent from
+`[IO.Path]::GetTempPath()`, proves it is absolute, local, and outside every Git
+worktree, creates a new GUID-scoped slice root, and requires UTF-8-without-BOM
+write/read/delete plus child create/delete cleanup probes. Focused, clean-full,
+hostile-full, and mypy use distinct fresh children. Fixed `C:\tmp` paths are no
+longer a normative assumption; ACLs and ownership are never changed, and only the
+exact slice-owned root may be removed after verification.
+
+The prior G4.1 pre-live attempt stopped before protocol freeze with 79 passed / 12 failed / 1 error. Ambient real-provider configuration entered fixture-oriented tests, potential OpenAI attempts were not auditable, and the requested basetemp failed with WinError 5. That attempt produced no accepted checkpoint evidence or product-quality conclusion.
+
+G4.1.1 verification passed the corrected 189-test focused gate; Ruff format and
+lint over 175 files; strict mypy over 119 source files; clean and hostile-synthetic
+full pytest at 849 tests each with only the existing Starlette/httpx2 warning; the
+hostile invocation's seven variables were cleared in `finally`; the exact
+slice-owned external temp root was successfully removed; frontend typecheck; the
+unchanged default-parallel 38-file / 714-test Vitest suite; and the
+611-module production build with only the existing chunk-size advisory. The first
+focused implementation run was intentionally rejected because the initial socket
+guard also intercepted Windows asyncio's internal socket pair; the corrected
+private helper retained no general loopback or external-host allowlist. Browser/GUI
+acceptance was omitted—not passed—because no frontend file changed and automated
+gates exposed no UI regression. Exact ten-path scope, production/frontend/
+dependency/Environment zero-diff, G4 source/query/prompt/schema blob parity, strict
+UTF-8 without BOM, LF/final-LF/trailing-whitespace, Markdown table/fence integrity,
+and `git diff --check` gates passed.
+
+No production `src/**`, frontend, dependency, lockfile, package configuration,
+`.codex`, API, schema, prompt, provider, IGDB query/fields, analyzer, evidence,
+report section/status, persistence, privacy, retention, D1, or C1 behavior changed.
+No `.env`, credential value, or real Twitch/IGDB/OpenAI/provider request was read or
+performed. G4.2 was not approved, created, or executed. Material commit identity,
+tree, exact statistics, first push, and authority read-back are pending the final
+verified commit and direct-fast-forward delivery. No remote feature branch, PR,
+tag, or GitHub Release is part of this slice.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
