@@ -639,10 +639,19 @@ No production `src/**`, frontend, dependency, lockfile, package configuration,
 `.codex`, API, schema, prompt, provider, IGDB query/fields, analyzer, evidence,
 report section/status, persistence, privacy, retention, D1, or C1 behavior changed.
 No `.env`, credential value, or real Twitch/IGDB/OpenAI/provider request was read or
-performed. G4.2 was not approved, created, or executed. Material commit identity,
-tree, exact statistics, first push, and authority read-back are pending the final
-verified commit and direct-fast-forward delivery. No remote feature branch, PR,
-tag, or GitHub Release is part of this slice.
+performed. G4.2 was not approved, created, or executed. Material commit
+`9635258493fa1324e7d11d95e3a7456203f1bd22` (`test: isolate offline provider
+verification`) has sole parent
+`849c396890724be09e3ceebbfb5fdd3ab6fbf878`, tree
+`7d2b35d9c85bbeb8fa4d5824e556973ea4a216fe`, and exact 10-file /
+584-insertion / 25-deletion scope. Clean primary `main` fast-forwarded without a
+merge commit and first-pushed only `main` as `849c396..9635258`. Local `main`,
+fetched `origin/main`, direct remote `main`, GitHub latest-commit, and one-commit /
+10-file compare read-back aligned at the material commit. The feature branch
+remains local-only and unpushed. This compact correction changes exactly
+`PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its own pushed-status
+SHA is intentionally resolved after the second push rather than self-recorded. No
+PR, tag, or GitHub Release was created.
 
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
