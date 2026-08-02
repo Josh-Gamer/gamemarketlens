@@ -355,6 +355,18 @@ source acquisition, identity reuse, game-name orchestration, report history, lat
 retention, regeneration, arbitrary upload, PDF, background job, auth, deployment, PR,
 tag, or GitHub Release.
 
+Material commit `a56673d5b174e0f9f0a249f839d864f407a5fc17`
+(`feat: add automatic report preview workspace`) has sole parent
+`9b3ad389a7d97799e02a7e47b6cda940e0d24f04`, tree
+`ac77df91fa290981985636f29f3790878feae1ec`, and exact 27-file /
+3,107-insertion / 242-deletion scope. Clean primary `main` fast-forwarded
+`9b3ad38..a56673d` without a merge commit and first-pushed only `main`. Native
+Git, direct remote, and GitHub commit read-back aligned at the material commit.
+The feature branch remains local-only and unpushed. This compact correction
+changes exactly `PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`;
+its own pushed SHA is intentionally resolved after the second push rather than
+self-recorded.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
