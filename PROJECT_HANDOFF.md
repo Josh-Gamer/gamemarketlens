@@ -304,6 +304,54 @@ after the second push rather than self-recorded. The continuation feature branch
 remains local-only, the remote feature branch remains absent, and no PR, tag, or
 GitHub Release was created.
 
+### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
+
+This completed `governance / docs-only / historical-ledger structure repair`
+slice establishes one complete successful default-parallel Vitest full-suite run
+with exit code 0 as sufficient for ordinary frontend runtime and test slices.
+Repetition is required only for an explicitly approved infrastructure/timing
+evaluation, diagnosis of a reproducible flaky, Worker/RPC, timeout, lifecycle, or
+scheduling defect, or an explicit user/prompt requirement. Historical repeated-
+run evidence remains unchanged and creates no standing future repetition rule.
+
+A real Vitest assertion, Vitest-reported timeout, Worker/RPC, unhandled-error, or
+completed non-zero-exit failure remains a stop condition and is not erased by an
+incidental later pass. A repository-external Codex/shell/tool wait interruption
+with no Vitest failure and no final exit result is instead an incomplete
+environment execution: neither pass nor test failure. Recovery may clean up the
+interrupted process, enlarge only the external wait allowance, and rerun the exact
+canonical command without changing repository timeout, retry, worker, pool,
+isolation, file-parallelism, or reporter settings. All other applicable quality
+and browser gates remain independently required.
+
+The milestone ledger now separates Phase 5A primary and prerequisite/test-
+infrastructure rows, gives Phase 5B through Phase 6G independent ten-column
+tables, and places generic maintenance rows in one cross-phase governance table.
+All 177 pre-existing full rows remain byte-identical as a multiset, with zero
+loss, duplication, or historical-cell change.
+
+Material commit `578d3c4fd9c806853789470a20a05e51117917eb`
+(`docs: clarify Vitest gate and repair milestone ledger`) has sole parent
+`94d4f613f6d41ffc72877082700ce84c8079c450`, tree
+`40a1fccbd0f3fb890e97563bdae262c253bfa2ad`, and exact two-file / 127-insertion /
+11-deletion scope. Heading/table integrity, historical row and metadata
+preservation, relative links, balanced fences, strict UTF-8 without BOM,
+LF/final-LF/trailing-whitespace, unchanged modes, complete diff, staged-tree,
+cached-diff, and `git diff --check` gates passed. Ruff, mypy, pytest, frontend
+typecheck, Vitest, build, FastAPI, Streamlit, React, browser, real Chrome `200%`,
+and provider gates were omitted—not passed because this was a pure Markdown
+governance slice.
+
+Clean primary `main` fast-forwarded `94d4f61..578d3c4` without a merge commit and
+first-pushed only `main`. Native Git, direct remote, GitHub commit/file read-back,
+and the connector's exact one-commit two-file comparison aligned. The feature
+branch remains local-only and unpushed. This compact correction changes exactly
+`PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its own pushed SHA
+is intentionally resolved after the second push rather than self-recorded. No
+runtime, test, Environment, package, Vite/Vitest configuration, API, schema,
+provider, analyzer, evidence, storage, privacy, retention, PR, tag, or GitHub
+Release change occurred.
+
 ### Maintenance — Automatic Delivery Authorization for Approved Non-Runtime Slices
 
 This completed governance-only, docs-only maintenance slice extends the stable
