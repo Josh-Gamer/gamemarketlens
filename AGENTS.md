@@ -24,6 +24,10 @@ acquisition, game-name orchestration, and report history remain separately gated
 Phase 6G-G2.1 hardens only that React current-response presentation with section-
 status comprehension, exact local navigation/focus continuity, and an immediate
 focus-managed evidence inspector; it adds no operation or contract expansion.
+Phase 6G-G3 hardens only IGDB existing-response candidate presentation with UTC
+first-release year, version/parent context, ordered alternative/localized titles,
+match reasons, and ambiguity notes; it adds no provider request, query, response,
+confirmation, cross-provider, evidence, persistence, or D1 contract expansion.
 
 ## Authority hierarchy
 
@@ -296,6 +300,10 @@ persistence, and G0's planned latest-five history remain separately gated.
 Comprehension Hardening` adds only a five-state section-status summary, the exact
 twelve-section index and focus return, top-finding-to-authoritative-claim round
 trips, and focus/announcement/close continuity for the current inspector.
+`Phase 6G-G3 — IGDB Existing-Response Candidate Disambiguation Presentation
+Hardening` is a partial Route 2B implementation that derives only card-visible
+UTC first-release year and displays existing version/parent, title, match-reason,
+and ambiguity-note fields inside an accessible request-free disclosure.
 
 - **Current stable boundary** means an implemented default or contract that
   requires an explicit contract slice to change. Current examples include
@@ -317,10 +325,14 @@ trips, and focus/announcement/close continuity for the current inspector.
   IGDB independently
   from one explicit game-name Search, appends nonempty groups in completion order,
   and performs no cross-provider merge, ranking, automatic confirmation, or
-  automatic fallback. Both provider candidates are volatile, require explicit
-  local confirmation, and create no source candidate, accepted evidence, analysis
-  input, or identity persistence; manual entered-title confirmation remains the
-  credential-free terminal fallback. E3 had no live Wikidata identity-quality
+  automatic fallback. G3 keeps IGDB provider-local order and uses only the current
+  public candidate response to show UTC first-release year, version/parent context,
+  ordered alternative/localized titles, match reasons, and ambiguity notes; its
+  native per-candidate disclosure makes no request or state write. Both provider
+  candidates are volatile, require explicit local confirmation, and create no
+  source candidate, accepted evidence, analysis input, or identity persistence;
+  manual entered-title confirmation remains the credential-free terminal fallback.
+  E3 had no live Wikidata identity-quality
   acceptance, and E5's bounded Hades compatibility gate cannot establish broad
   provider or search quality.
   The completed Phase 6D-D1 real-data checkpoint ended in **Valid Fail — quality

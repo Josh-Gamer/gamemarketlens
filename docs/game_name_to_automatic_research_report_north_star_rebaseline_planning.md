@@ -55,9 +55,24 @@ explicit current-response run, evidence review, and Markdown/JSON download. It
 adds no game-name orchestration, live acquisition, source adapter, provider,
 persistence, Project Records integration, or report history.
 
-G2 is not live Route 3 and is not the end-to-end Route 4 product journey. Routes
-2–5 remain unimplemented and separately gated; G2 does not satisfy or silently
-advance any of them.
+G2 is not live Route 3 and is not the end-to-end Route 4 product journey. G2 does
+not satisfy or silently advance Routes 2–5.
+
+### 1.3 Later G3 partial Route 2B implementation relationship
+
+`Phase 6G-G3 — IGDB Existing-Response Candidate Disambiguation Presentation
+Hardening` later implements only the IGDB-card presentation portion of Route 2B.
+It derives a fail-closed UTC year from the already projected first-release value,
+shows existing version/parent context, and exposes existing ordered alternative/
+localized titles, match reasons, and ambiguity notes in a request-free disclosure.
+It preserves provider and candidate order, explicit confirmation, the public
+response, and the fifteen-operation API surface.
+
+G3 does not implement deterministic non-game filtering, candidate-specific source-
+detail links, Wikidata detail hardening, cross-provider reconciliation or ranking,
+scoring, automatic selection, identity persistence, or game-name-to-report
+orchestration. Route 2 therefore remains only partially implemented; Routes 3–5
+remain unimplemented and separately gated.
 
 ## 2. Repository authority and baseline
 
@@ -204,6 +219,12 @@ same-name objects apart:
 - version, edition, remake, remaster, DLC, demo, or bundle context;
 - source-specific identifiers; and
 - candidate-specific source detail links.
+
+G3 later implements only the existing-response IGDB presentation subset: release
+year, relation context, ordered alternative/localized titles, match reasons, and
+ambiguity notes. It does not supply the non-game filtering or validated candidate-
+specific detail link described here, and it does not make the presentation an
+identity-quality score or automatic decision.
 
 Obvious non-game objects should be excluded through structured provider facts
 when available. A language model may assist relevance classification or ordering
@@ -711,7 +732,10 @@ implements only this Route 1 foundation under the contract linked in section 1.1
 
 Add deterministic non-game filtering where provider facts support it, clearer
 disambiguation fields, and validated candidate-specific source-detail links.
-Do not silently confirm or use an LLM as sole identity authority.
+G3 later delivers only the request-free existing-response IGDB card portion of
+that disambiguation work; filtering, source-detail links, Wikidata detail work,
+and the rest of Route 2 remain separately gated. Do not silently confirm or use
+an LLM as sole identity authority.
 
 ### Route 3 — One bounded automatic source family
 

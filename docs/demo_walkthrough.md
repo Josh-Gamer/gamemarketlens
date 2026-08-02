@@ -92,6 +92,14 @@ no provider request, and does not invalidate identity. Approved-only handoff
 combines confirmed title and current objective with fresh Files; without confirmed
 identity both Custom fields stay empty. All identity data remains non-evidence.
 
+Phase 6G-G3 hardens only existing IGDB candidate presentation. Each IGDB card keeps
+its current position and confirmation action while showing a fail-closed UTC first-
+release year and version/parent context. A uniquely named native disclosure reveals
+already returned alternative/localized titles, match reasons, and ambiguity notes
+in provider order. Opening it makes zero requests and writes no state; its trust
+copy labels the content as IGDB/repository-projected context, not verification,
+evidence, or scoring.
+
 Phase 6F-F1 makes that identity workflow the always-visible `Find and confirm
 game` entry to the default Research Workspace. Compact health replaces the large
 landing status; `Explore example analyses` enters the same lazy Examples path.
@@ -159,19 +167,25 @@ room for one short transition without turning the review into a control audit.
 
 Use injected fake provider responses for the ordinary demo. Search one synthetic
 or approved game name and narrate independent provider progress as source groups
-arrive in completion order. Show that the same candidate title can appear in both
-groups without merging, that an unavailable IGDB does not suppress Wikidata, and
-that confirming one candidate cancels pending work while retaining the visible
-groups. Then edit only the research objective and show that identity remains
-confirmed with zero provider requests. Never expose credentials or make live
-IGDB/Twitch calls merely for a demo.
+arrive in completion order. Use two same-title fake IGDB candidates with distinct
+release years or version/parent context. Open each uniquely named `Review more IGDB
+context` disclosure and show ordered alternative/localized titles, match reasons,
+and ambiguity notes without another request or state write. Show that the same
+candidate title can appear in both provider groups without merging, that an
+unavailable IGDB does not suppress Wikidata, and that confirming one candidate
+cancels pending work while retaining the visible groups. Then edit only the
+research objective and show that identity remains confirmed with zero provider
+requests. Never expose credentials or make live IGDB/Twitch calls merely for a
+demo.
 
 1. **Progressive identity and objective — 0:45.** Start on the default Research
    Workspace and search a synthetic game name. Observe the independent Wikidata
-   and IGDB source states, confirm one candidate or use the zero-request manual
-   fallback, then enter an optional research objective. State that identity and
-   objective are volatile user-supplied scope, not evidence, and that objective
-   edits make no request.
+   and IGDB source states. On same-title IGDB cards, compare visible release and
+   relation context, then open one request-free disclosure to inspect ordered title,
+   match-reason, and ambiguity context. Confirm one candidate or use the zero-
+   request manual fallback, then enter an optional research objective. State that
+   identity and objective are volatile user-supplied scope, not evidence, and that
+   objective edits make no request.
 2. **Bounded intake and mapping — 1:15.** Activate **Open manual research tools**.
    Optionally show the retained Steam News provenance helper with one known AppID,
    but do not depend on it. Supply one complete competitor and one synthetic
@@ -610,10 +624,13 @@ acquisition operation. C1 IGDB and E5 one-call Wikidata are identity-only.
 
 The demo may show one name Search starting both existing routes independently,
 source states and completion-ordered groups, lightweight CC0 Wikidata cards, rich
-IGDB cards when configured, Advanced exact-ID-only lookup, manual zero-call
+IGDB cards when configured, their current-response release/relation context and
+request-free detail disclosures, Advanced exact-ID-only lookup, manual zero-call
 fallback, explicit confirmation, and identity/objective separation. Do not imply
 completion order is quality, that either backend calls the other, or that the UI
-merges, deduplicates, reconciles, or ranks candidates across providers.
+merges, deduplicates, reconciles, or ranks candidates across providers. G3 does not
+add candidate-specific IGDB links, deterministic non-game filtering, response
+reconciliation, scoring, automatic selection, enrichment, or provider validation.
 
 Do not claim credentials or tokens exist in the repository, that automated tests
 made live provider calls, that bounded Hades acceptance validates broad candidate

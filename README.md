@@ -35,7 +35,11 @@ live sources, start from a game name, persist reports, or implement report
 history. `Phase 6G-G2.1 — Automatic Report Navigation, Evidence-Inspector Focus,
 and Comprehension Hardening` adds only frontend-local status comprehension,
 bidirectional focus navigation, and safer inspector focus/closure over that same
-current response. Those parts of G0 remain future direction, not shipped capability.
+current response. `Phase 6G-G3 — IGDB Existing-Response Candidate Disambiguation
+Presentation Hardening` is a partial Route 2B implementation: it improves only
+existing-response IGDB candidate cards and adds no request, query, response,
+confirmation, evidence, or persistence contract. The remaining parts of G0 stay
+future direction rather than shipped capability.
 
 ### Current shipped product
 
@@ -47,8 +51,11 @@ live research agent.
 The current React workflow opens on a search-first **Research Workspace**. One
 explicit **Search games** action discovers volatile identity candidates through
 independent Wikidata and configured IGDB helpers; the analyst must confirm a title
-before proceeding, and identity discovery does not start research, create evidence,
-analyze inputs, or generate a report. Manual research tools, mapping review, and
+before proceeding. IGDB cards derive a UTC first-release year from the existing
+response and expose current version/parent context, ordered alternative/localized
+titles, match reasons, and ambiguity notes without another request. Identity
+discovery does not start research, create evidence, analyze inputs, or generate a
+report. Manual research tools, mapping review, and
 browser-draft recovery are secondary disclosures, while **Send to analysis** stays
 visible. The separate **Automatic Report** destination lazily lists the checked-in
 synthetic foundation, runs it only after an explicit action, presents all twelve
@@ -168,7 +175,11 @@ its strict models, at-most-five rich candidate response, Model D token lifecycle
 one-active guard, uncertainty latch, cleanup-before-publish, and safe failures.
 C1 remains experimental or optional rather than the primary happy-path authority;
 missing `GMI_IGDB_CLIENT_ID` or `GMI_IGDB_CLIENT_SECRET` disables only that
-optional operation.
+optional operation. G3 changes only the resulting IGDB card presentation: first
+release year comes from current `first_release_date`, the remaining disambiguation
+fields come from the current public candidate response, and the native detail
+disclosure makes zero requests or state writes. It adds no candidate-specific IGDB
+link, filtering, cross-provider reconciliation, quality score, or automatic choice.
 
 `POST /api/game-identities/wikidata/resolve` remains the sole thirteenth operation.
 E5 replaces E3's rich full-claims initial discovery with exactly one fixed

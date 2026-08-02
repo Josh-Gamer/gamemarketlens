@@ -194,6 +194,146 @@ describe("ProgressiveGameIdentityPanel", () => {
     expect(screen.getByText(/arrived first/)).toBeInTheDocument();
   });
 
+  it("disambiguates same-title IGDB candidates from existing response context only", async () => {
+    const releasedStatusNote =
+      "IGDB did not supply a recognized game-level status; a dated Full Release record at or before the resolve operation's frozen UTC evaluation instant supports released status.";
+    const explicitConfirmationNote =
+      "Explicit confirmation is required before using this identity.";
+    const olderCandidate: GameIdentityCandidate = {
+      ...igdbCandidate,
+      candidate_id: "idc-111111111111",
+      source_game_id: 111,
+      canonical_title: "Synthetic Echo",
+      developer_names: ["A long synthetic developer label that must wrap safely"],
+      publisher_names: ["Synthetic Publisher"],
+      platforms: ["PC", "Nintendo Switch"],
+      release_context: { first_release_date: 1_514_764_800, releases: [] },
+      match_reasons: ["Exact canonical-title match."],
+      ambiguity_notes: [explicitConfirmationNote]
+    };
+    const newerCandidate: GameIdentityCandidate = {
+      ...igdbCandidate,
+      candidate_id: "idc-222222222222",
+      source_game_id: 222,
+      canonical_title: "Synthetic Echo",
+      alternative_titles: ["Synthetic Echo Remastered", "Synthetic Echo Redux"],
+      localized_titles: ["Écho synthétique", "合成回声"],
+      entity_class: "remaster",
+      version_or_parent_context: {
+        version_title: "Remastered Edition",
+        version_parent: { source_game_id: 111, name: "Synthetic Echo (2018)" },
+        parent_game: { source_game_id: 110, name: "Synthetic Echo Original" }
+      },
+      release_context: { first_release_date: 1_704_067_200, releases: [] },
+      match_reasons: [
+        "Exact canonical-title match.",
+        "Release or edition hint matches provider identity metadata."
+      ],
+      ambiguity_notes: [releasedStatusNote, explicitConfirmationNote]
+    };
+    resolveWikidataIdentityMock.mockResolvedValueOnce({
+      ...wikidataEnvelope,
+      data: { ...wikidataEnvelope.data, candidates: [] }
+    });
+    resolveGameIdentityMock.mockResolvedValueOnce({
+      ...igdbEnvelope,
+      data: { ...igdbEnvelope.data, candidates: [olderCandidate, newerCandidate] }
+    });
+    const localStorageSet = vi.fn();
+    const sessionStorageSet = vi.fn();
+    const indexedDbOpen = vi.fn();
+    vi.stubGlobal("localStorage", { setItem: localStorageSet });
+    vi.stubGlobal("sessionStorage", { setItem: sessionStorageSet });
+    vi.stubGlobal("indexedDB", { open: indexedDbOpen });
+    const pushState = vi.spyOn(history, "pushState");
+    const replaceState = vi.spyOn(history, "replaceState");
+    const startingUrl = location.href;
+    const startingHistoryLength = history.length;
+    render(<ControlledPanel />);
+
+    fireEvent.change(screen.getByLabelText("Game name"), {
+      target: { value: "Synthetic Echo" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
+
+    const results = await screen.findByLabelText("Progressive identity results");
+    const cards = within(results).getAllByRole("article");
+    expect(cards).toHaveLength(2);
+    const [olderCard, newerCard] = cards as [HTMLElement, HTMLElement];
+    expect(within(olderCard).getByText("2018")).toBeInTheDocument();
+    expect(within(olderCard).getByText("Version / parent context").parentElement)
+      .toHaveTextContent("Version / parent contextNot supplied by IGDB.");
+    expect(within(newerCard).getByText("2024")).toBeInTheDocument();
+    expect(within(newerCard).getByText("Remastered Edition")).toBeInTheDocument();
+    expect(within(newerCard).getByText("Synthetic Echo (2018)"))
+      .toBeInTheDocument();
+    expect(within(newerCard).getByText("Synthetic Echo Original"))
+      .toBeInTheDocument();
+    expect(within(results).getAllByRole("heading", { level: 4 })
+      .map((heading) => heading.textContent)).toEqual([
+        "Synthetic Echo", "Synthetic Echo"
+      ]);
+
+    const olderSummary = within(olderCard).getByText(
+      "Review more IGDB context for Synthetic Echo, IGDB ID 111"
+    );
+    const newerSummary = within(newerCard).getByText(
+      "Review more IGDB context for Synthetic Echo, IGDB ID 222"
+    );
+    expect(olderSummary.closest("details")).not.toHaveAttribute("open");
+    expect(newerSummary.closest("details")).not.toHaveAttribute("open");
+    fireEvent.click(newerSummary);
+    expect(newerSummary.closest("details")).toHaveAttribute("open");
+    const alternativeSection = within(newerCard).getByRole("heading", {
+      level: 5,
+      name: "Alternative titles"
+    }).closest("section")!;
+    const localizedSection = within(newerCard).getByRole("heading", {
+      level: 5,
+      name: "Localized titles"
+    }).closest("section")!;
+    const reasonsSection = within(newerCard).getByRole("heading", {
+      level: 5,
+      name: "Why this IGDB result appeared"
+    }).closest("section")!;
+    const limitationsSection = within(newerCard).getByRole("heading", {
+      level: 5,
+      name: "Ambiguity and limitations"
+    }).closest("section")!;
+    expect(within(alternativeSection).getAllByRole("listitem")
+      .map((item) => item.textContent)).toEqual([
+        "Synthetic Echo Remastered", "Synthetic Echo Redux"
+      ]);
+    expect(within(localizedSection).getAllByRole("listitem")
+      .map((item) => item.textContent)).toEqual(["Écho synthétique", "合成回声"]);
+    expect(within(reasonsSection).getAllByRole("listitem")
+      .map((item) => item.textContent)).toEqual(newerCandidate.match_reasons);
+    expect(within(limitationsSection).getAllByRole("listitem")
+      .map((item) => item.textContent)).toEqual([
+        releasedStatusNote, explicitConfirmationNote
+      ]);
+    expect(within(newerCard).getByText(/not independent verification/))
+      .toHaveTextContent(/not independent verification, accepted evidence, or quality scoring/);
+
+    fireEvent.click(newerSummary);
+    expect(newerSummary.closest("details")).not.toHaveAttribute("open");
+    expect(resolveGameIdentityMock).toHaveBeenCalledTimes(1);
+    expect(resolveWikidataIdentityMock).toHaveBeenCalledTimes(1);
+    expect(localStorageSet).not.toHaveBeenCalled();
+    expect(sessionStorageSet).not.toHaveBeenCalled();
+    expect(indexedDbOpen).not.toHaveBeenCalled();
+    expect(pushState).not.toHaveBeenCalled();
+    expect(replaceState).not.toHaveBeenCalled();
+    expect(location.href).toBe(startingUrl);
+    expect(history.length).toBe(startingHistoryLength);
+    expect(within(olderCard).getByRole("button", {
+      name: "Confirm Synthetic Echo from IGDB"
+    })).toBeEnabled();
+    expect(within(newerCard).getByRole("button", {
+      name: "Confirm Synthetic Echo from IGDB"
+    })).toBeEnabled();
+  });
+
   it("maps IGDB configuration failure to unavailable while preserving Wikidata", async () => {
     resolveWikidataIdentityMock.mockResolvedValueOnce(wikidataEnvelope);
     resolveGameIdentityMock.mockResolvedValueOnce({
@@ -505,6 +645,53 @@ describe("ProgressiveGameIdentityPanel", () => {
     });
     expect(JSON.stringify(onConfirmedIdentityChange.mock.calls.at(-1)?.[0]))
       .not.toMatch(/Q59756366|wikidata_id|identity_provenance/);
+  });
+
+  it("publishes only title, kind, and revision from an enhanced IGDB card", async () => {
+    const onConfirmedIdentityChange = vi.fn();
+    resolveWikidataIdentityMock.mockResolvedValueOnce({
+      ...wikidataEnvelope,
+      data: { ...wikidataEnvelope.data, candidates: [] }
+    });
+    resolveGameIdentityMock.mockResolvedValueOnce({
+      ...igdbEnvelope,
+      data: {
+        ...igdbEnvelope.data,
+        candidates: [{
+          ...igdbCandidate,
+          alternative_titles: ["Synthetic alternate title"],
+          localized_titles: ["Titre synthétique"],
+          version_or_parent_context: {
+            version_title: "Collector Edition",
+            version_parent: { source_game_id: 2, name: "Parent version" },
+            parent_game: { source_game_id: 1, name: "Parent game" }
+          },
+          release_context: { first_release_date: 1_577_836_800, releases: [] },
+          match_reasons: ["Exact canonical-title match."],
+          ambiguity_notes: ["Exact backend ambiguity note."]
+        }]
+      }
+    });
+    render(<ProgressiveGameIdentityPanel
+      confirmedIdentity={null}
+      onConfirmedIdentityChange={onConfirmedIdentityChange}
+      onResearchObjectiveChange={vi.fn()}
+      researchObjective=""
+      resetRevision={0}
+    />);
+
+    enterHadesAndSearch();
+    fireEvent.click(await screen.findByRole("button", {
+      name: "Confirm Hades from IGDB"
+    }));
+
+    expect(onConfirmedIdentityChange).toHaveBeenLastCalledWith({
+      title: "Hades",
+      confirmationKind: "igdb_candidate",
+      revision: 1
+    });
+    expect(JSON.stringify(onConfirmedIdentityChange.mock.calls.at(-1)?.[0]))
+      .not.toMatch(/source_game_id|first_release|version|alternative|localized|match_reasons|ambiguity_notes/);
   });
 
   it("enforces the 500-code-unit objective boundary without any request", () => {

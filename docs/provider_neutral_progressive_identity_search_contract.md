@@ -23,6 +23,10 @@ initial Wikidata discovery contract. E3 remains historical evidence that the
 rich full-claims approach shipped and then failed the bounded real-Hades
 compatibility question. E5 does not reopen E3.1 as a claims-parser diagnostic.
 
+Later `Phase 6G-G3 — IGDB Existing-Response Candidate Disambiguation Presentation
+Hardening` changes only how React presents already validated IGDB candidate fields.
+It does not revise the E5 orchestration contract or either provider operation.
+
 ## Current user workflow
 
 Manual Intake exposes one primary identity workflow:
@@ -92,6 +96,29 @@ E5 performs no cross-provider deduplication, title merge, ID reconciliation,
 provider precedence, unified ranking, scoring, automatic selection, or metadata
 combination. Identical titles from Wikidata and IGDB remain separate candidates
 in separate source groups.
+
+### G3 existing-response IGDB presentation
+
+For each already validated IGDB candidate, React keeps these existing values
+visible on the card: source ID, game type, status, a fail-closed UTC first-release
+year, and any version title, version-parent name, or parent-game name. Missing
+release or relation values are stated without inference. Developers, publishers,
+platforms, status notes, and the explicit confirmation action keep their existing
+semantics.
+
+A uniquely named native disclosure for each IGDB candidate presents the already
+returned `alternative_titles`, `localized_titles`, `match_reasons`, and
+`ambiguity_notes` in provider order. Opening or closing it performs no provider
+request and writes no URL/history, browser storage, persistence, handoff, evidence,
+or analysis state. The accompanying trust text describes IGDB/repository-projected
+identity context, not independent verification, accepted evidence, or quality
+scoring. The generic `About IGDB` link remains provider-wide and is not a
+candidate-specific source-detail link.
+
+G3 does not reorder either source groups or candidates, combine metadata across
+providers, change confirmation, add scoring or automatic selection, or modify
+`gameIdentity.ts`, `api.ts`, the public response, backend models, `IGDB_FIELDS`,
+the IGDB query, transport, lifecycle, or routes.
 
 ## Advanced and manual paths
 
@@ -260,19 +287,21 @@ warning. It never produces IGDB credential categories.
 
 ## Stable boundaries
 
-E5 leaves the local FastAPI surface at exactly thirteen method/path operations.
-It adds no backend aggregator, provider-list route, streaming, background job,
-provider, source acquisition, source candidate, accepted-evidence kind, analyzer,
-report/export field, public schema change, persistence, cache, history, auth,
-deployment, dependency, or Streamlit/CLI parity work.
+At its delivery, E5 left the local FastAPI surface at exactly thirteen method/path
+operations. G2 later added only its checked-in catalogue/run pair, bringing the
+current surface to exactly fifteen. G3 adds no operation and no backend aggregator,
+provider-list route, streaming, background job, provider, source acquisition,
+source candidate, accepted-evidence kind, analyzer, report/export field, public
+schema change, persistence, cache, history, auth, deployment, dependency, or
+Streamlit/CLI parity work.
 
-The existing IGDB route, models, Model D token lifecycle, guard/latch, response
-shape, ordering, status/taxonomy projection, no-store behavior, and optional or
-experimental positioning are unchanged. A1 remains the sole source-acquisition
-operation. Accepted evidence remains normalized current-run `cmp-*` / `fb-*`
-created only by backend ingestion and normalization. Schema `3c.3`, deterministic
-mock default, optional OpenAI competitor-summary-only scope, D1, and D1.9 remain
-unchanged.
+The existing IGDB request count, fields/query, route, models, Model D token
+lifecycle, guard/latch, response shape, ordering, status/taxonomy projection, no-
+store behavior, and optional or experimental positioning are unchanged. A1
+remains the sole source-acquisition operation. Accepted evidence remains
+normalized current-run `cmp-*` / `fb-*` created only by backend ingestion and
+normalization. Schema `3c.3`, deterministic mock default, optional OpenAI
+competitor-summary-only scope, D1, and D1.9 remain unchanged.
 
 ## Acceptance and remaining uncertainty
 

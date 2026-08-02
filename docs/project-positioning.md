@@ -31,9 +31,11 @@ current-response-only Markdown/JSON downloads. One game name and one
 explicit `Search games` action start credential-free Wikidata and configured IGDB
 independently. Each source reports its own state, and nonempty groups append in
 completion order without cross-provider merge, deduplication, ranking, fallback,
-or automatic confirmation. A manual zero-request fallback remains available.
-Advanced options contain language, IGDB hints, and exact-ID-only lookup. The
-analyst confirms one title; the optional research objective remains separate and
+or automatic confirmation. Current IGDB cards show the first-release year and
+version/parent context, with ordered alternative/localized titles, match reasons,
+and ambiguity notes in a request-free disclosure. A manual zero-request fallback
+remains available. Advanced options contain language, IGDB hints, and exact-ID-only
+lookup. The analyst confirms one title; the optional research objective remains separate and
 causes no provider request or identity invalidation. Manual inputs, mapping review,
 and draft recovery use secondary disclosures while the analysis handoff stays
 visible. Candidate work survives identity changes, but a workspace-local monotonic
@@ -173,7 +175,10 @@ Explicit confirmation may freeze only the canonical title plus current objective
 as local setup. Candidate IDs and all provider metadata remain volatile and never
 reach draft persistence, Custom, Project Records, D1, evidence, analysis, reports,
 exports, or the brief. Synthetic fixtures prove deterministic contract behavior;
-no live token or provider call is part of automated verification.
+no live token or provider call is part of automated verification. Phase 6G-G3
+adds only a frontend reading of already projected IGDB first-release, relation,
+title, match-reason, and ambiguity fields; it makes no additional provider request
+or state write and preserves explicit confirmation.
 The [later completed Phase 6D-D1 real-data
 checkpoint](igdb_real_data_product_checkpoint_result.md) recorded **Valid Fail —
 quality thresholds failed**. Cleanup and latency were healthy, but atomic-
@@ -186,11 +191,14 @@ IGDB rejection.
 A1 remains the sole implemented external source-acquisition request. C1's fixed
 IGDB path and E5's one-call Wikidata path remain identity-only. E5 changes initial
 Wikidata discovery to direct lightweight search results and lets React invoke both
-existing routes independently after one explicit Search. Completion order is not
-quality, and there is no backend aggregation, provider fallback, reconciliation,
-cross-provider ranking, or automatic confirmation. Manual title, exact IGDB ID,
-and known Steam AppID remain analyst-controlled paths. A bounded Hades acceptance
-cannot establish broad identity-search quality.
+existing routes independently after one explicit Search. G3 makes the current IGDB
+response easier to disambiguate without changing its query, candidate order, or
+public response. Completion order is not quality, and there is no backend
+aggregation, provider fallback, reconciliation, cross-provider ranking, scoring,
+or automatic confirmation. No candidate-specific IGDB detail link, deterministic
+non-game filter, or cross-provider metadata combination is added. Manual title,
+exact IGDB ID, and known Steam AppID remain analyst-controlled paths. A bounded
+Hades acceptance cannot establish broad identity-search quality.
 
 Schema `3c.3`, current-analysis mock default and OpenAI competitor-summary-only
 scope, deterministic analyzers, and normalized current-run `cmp-*` / `fb-*`

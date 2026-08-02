@@ -161,6 +161,56 @@
   margin: 0;
 }
 
+.wideDetail,
+.trustBoundary,
+.candidateDisclosure,
+.candidateDisclosure summary,
+.contextSection,
+.contextSection li,
+.contextSection p {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.trustBoundary {
+  color: var(--gmi-color-ink-muted);
+}
+
+.candidateDisclosure {
+  border-block: 1px solid var(--gmi-color-border);
+  margin-block-start: 0.75rem;
+  padding-block: 0.25rem;
+}
+
+.candidateDisclosure summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-block-size: 2.75rem;
+  padding-block: 0.65rem;
+}
+
+.contextSection {
+  margin-block: 0.75rem;
+}
+
+.contextSection h5 {
+  font-size: 1rem;
+  margin-block: 0 0.35rem;
+}
+
+.contextSection p,
+.contextSection ul {
+  margin-block: 0;
+}
+
+.contextSection ul {
+  padding-inline-start: 1.25rem;
+}
+
+.contextSection li + li {
+  margin-block-start: 0.25rem;
+}
+
 .cardActions {
   justify-content: space-between;
   margin-block-start: 0.75rem;

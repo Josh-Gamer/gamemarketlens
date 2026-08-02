@@ -28,6 +28,7 @@ import {
   type ProgressiveIdentityResultGroup,
   type ProviderSearchState
 } from "./progressiveIdentitySearch";
+import { presentIgdbCandidate } from "./igdbCandidatePresentation";
 import {
   WIKIDATA_INFORMATION_URL,
   validateWikidataIdentityInput,
@@ -664,6 +665,12 @@ function IgdbCandidateCard({
   disabled: boolean;
   onConfirm: () => void;
 }) {
+  const presentation = presentIgdbCandidate(candidate);
+  const hasRelationship = presentation.versionTitle !== null ||
+    presentation.versionParent !== null || presentation.parentGame !== null;
+  const disclosureName = `Review more IGDB context for ${candidate.canonical_title}, ` +
+    `IGDB ID ${candidate.source_game_id}`;
+
   return <Card component="article" className={`${styles.candidate} ${cardStyles.card}`} variant="outlined">
     <CardContent>
       <Typography component="h4" variant="h6">{candidate.canonical_title}</Typography>
@@ -671,6 +678,19 @@ function IgdbCandidateCard({
         <div><dt>IGDB ID</dt><dd>{candidate.source_game_id}</dd></div>
         <div><dt>Type</dt><dd>{candidate.entity_class}</dd></div>
         <div><dt>Status</dt><dd>{candidate.entity_status}</dd></div>
+        <div><dt>First release year</dt><dd>{presentation.firstReleaseYear}</dd></div>
+        {presentation.versionTitle !== null
+          ? <div><dt>Version / edition</dt><dd>{presentation.versionTitle}</dd></div>
+          : null}
+        {presentation.versionParent !== null
+          ? <div><dt>Version parent</dt><dd>{presentation.versionParent}</dd></div>
+          : null}
+        {presentation.parentGame !== null
+          ? <div><dt>Parent game</dt><dd>{presentation.parentGame}</dd></div>
+          : null}
+        {!hasRelationship ? <div className={styles.wideDetail}>
+          <dt>Version / parent context</dt><dd>Not supplied by IGDB.</dd>
+        </div> : null}
         {candidate.developer_names.length > 0
           ? <div><dt>Developers</dt><dd>{joined(candidate.developer_names)}</dd></div> : null}
         {candidate.publisher_names.length > 0
@@ -678,7 +698,21 @@ function IgdbCandidateCard({
         {candidate.platforms.length > 0
           ? <div><dt>Platforms</dt><dd>{joined(candidate.platforms)}</dd></div> : null}
       </dl>
-      <p>Optional IGDB identity context; explicit analyst confirmation is required.</p>
+      <p className={styles.trustBoundary}>
+        IGDB and repository-projected identity context — not independent verification,
+        accepted evidence, or quality scoring. Explicit analyst confirmation is required.
+      </p>
+      <details className={styles.candidateDisclosure}>
+        <summary>{disclosureName}</summary>
+        <CandidateContextList heading="Alternative titles"
+          values={presentation.alternativeTitles} />
+        <CandidateContextList heading="Localized titles"
+          values={presentation.localizedTitles} />
+        <CandidateContextList heading="Why this IGDB result appeared"
+          values={presentation.matchReasons} />
+        <CandidateContextList heading="Ambiguity and limitations"
+          values={presentation.ambiguityNotes} />
+      </details>
       <div className={styles.cardActions}>
         <a href={IDENTITY_INFORMATION_URL} target="_blank" rel="noreferrer">About IGDB</a>
         <Button disabled={disabled} onClick={onConfirm} type="button" variant="contained">
@@ -687,4 +721,19 @@ function IgdbCandidateCard({
       </div>
     </CardContent>
   </Card>;
+}
+
+function CandidateContextList({
+  heading,
+  values
+}: {
+  heading: string;
+  values: string[];
+}) {
+  return <section className={styles.contextSection}>
+    <h5>{heading}</h5>
+    {values.length > 0 ? <ul>
+      {values.map((value, index) => <li key={`${index}-${value}`}>{value}</li>)}
+    </ul> : <p>Not supplied by IGDB.</p>}
+  </section>;
 }

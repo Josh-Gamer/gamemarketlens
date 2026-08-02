@@ -144,6 +144,16 @@ upstream search order after first-QID deduplication. No taxonomy, status, relati
 or ambiguity value is inferred across providers, and completion order never
 becomes a quality or selection signal.
 
+G3 adds one frontend presentation helper over the already validated
+`GameIdentityCandidate`. It converts only `release_context.first_release_date`
+from Unix seconds to a fail-closed UTC year, copies the existing ordered title,
+match-reason, and ambiguity-note arrays, and reads existing version/parent names.
+The IGDB card keeps the year and relation summary visible and places the ordered
+lists in a uniquely named native disclosure. This helper has no edge to fetch,
+API parsing, ranking, confirmation, URL/history, storage, handoff, evidence, or
+persistence; `gameIdentity.ts`, `api.ts`, backend models, query, and routes remain
+unchanged.
+
 Phase 6D-D1.7 makes status projection an adapter-owned deterministic contract.
 The exact case-sensitive `game_status.status` allowlist is `Released`, `Alpha`,
 `Beta`, `Early Access`, `Offline`, `Cancelled`, `Rumored`, and `Delisted`;
@@ -277,7 +287,11 @@ cross-provider ranking, fallback, or automatic confirmation. Advanced holds
 preferred language, optional IGDB hints, and exact IGDB ID; exact-ID lookup calls
 only IGDB. A zero-request manual action is always available. Editing search inputs
 invalidates results and confirmation; confirmation cancels pending requests and
-late responses are ignored.
+late responses are ignored. G3 keeps the current IGDB group and candidate order
+while making first-release year and version/parent context visible and putting
+alternative/localized titles, match reasons, and ambiguity notes inside one
+request-free per-candidate disclosure. Its trust copy labels that material as
+IGDB/repository-projected context rather than verification, evidence, or scoring.
 
 React stores confirmed identity as title, confirmation kind, and revision only.
 `ManualIntakeWorkspace` additionally owns one monotonically increasing, process-
@@ -1078,9 +1092,11 @@ G1 ships the checked-in-packet Source Record, structured-fact, generalized
 relationship-validation, fixed-section synthesis, deterministic Markdown/JSON,
 and CLI nodes shown below. G2 reuses those nodes through exactly two example-only
 FastAPI operations and one current-response React destination, bringing the API
-to fifteen operations without adding a second analysis path. Game-name selection,
-live source orchestration/adapters, persistence, and latest-five history remain
-illustrative planning and require separately approved slices.
+to fifteen operations without adding a second analysis path. G3 separately ships
+only the existing-response IGDB card portion of Route 2B; non-game filtering,
+candidate-specific source-detail links, Wikidata detail work, game-name report
+orchestration, live source orchestration/adapters, persistence, and latest-five
+history remain illustrative planning and require separately approved slices.
 
 [Phase 6D-D0](igdb_real_data_product_checkpoint_protocol_planning.md) remains the
 historical protocol authority that froze evaluation cases, call budgets,
