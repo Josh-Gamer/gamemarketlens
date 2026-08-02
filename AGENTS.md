@@ -801,6 +801,50 @@ unconfigured. This Windows full-suite contract is testing infrastructure, not
 product runtime behavior or a guarantee for every machine or future Vitest
 version. Focused test commands remain slice-specific.
 
+For ordinary frontend runtime and test slices, one complete successful
+default-parallel Vitest full-suite run is sufficient.
+
+The run must complete with exit code 0 under the repository's checked-in
+default worker pool, isolation, file parallelism, timeout, retry, and reporter
+contract.
+
+Repeated full-suite runs are not required by default.
+
+Repeated full-suite execution is required only when:
+
+- the approved slice explicitly evaluates test infrastructure or timing stability;
+- a reproducible flaky, Worker/RPC, timeout, lifecycle, or scheduling defect is
+  under diagnosis; or
+- the user or approved prompt explicitly requires repetition.
+
+Historical milestone or verification records that mention two, three, or other
+repeated successful runs remain historical evidence. They do not create a
+standing repetition requirement for ordinary future slices.
+
+A real Vitest failure includes an assertion failure, a test timeout reported by
+Vitest, a Worker/RPC failure, an unhandled error, or a completed Vitest process
+with a non-zero exit. A real Vitest failure remains a stop condition. A later
+incidental successful run does not automatically erase the earlier failure. The
+failure may be superseded only after an explicitly approved diagnostic or
+stabilization decision has classified the cause and completed the required
+correction or evidence-bound resolution.
+
+If a Codex, shell, or tool outer wait limit ends before Vitest completes, while
+Vitest itself reports no assertion failure, test timeout, Worker/RPC failure, or
+unhandled error and produces no final exit result, the attempt is an incomplete
+environment execution. It is not a Vitest pass. It is not a Vitest test failure.
+Confirm or clean up the interrupted process, increase only the repository-
+external outer waiting allowance, and rerun the exact same canonical command.
+Do not change the repository Vitest timeout, retry, workers, pool, isolation,
+file parallelism, or reporter, and do not describe the interrupted attempt as
+passed or failed.
+
+This single-pass rule does not replace or relax independently required frontend
+typecheck, frontend production build, applicable focused tests, Ruff,
+repository-wide strict mypy over `src tests`, pytest, applicable browser/reflow/
+focus acceptance, mandatory real Chrome `200%` acceptance, or
+`git diff --check`.
+
 Required Vite server or manual browser smoke must also run directly in the
 approved widened context.
 
