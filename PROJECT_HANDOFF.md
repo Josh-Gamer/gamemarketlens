@@ -425,6 +425,19 @@ persistence, privacy, or retention behavior. It adds no live acquisition, game-
 name orchestration, report history, latest-five retention, arbitrary upload, PDF,
 background job, auth, deployment, PR, tag, or GitHub Release.
 
+Material commit `10fd1b97f381d51ab231bc898738ad0e3176b4db`
+(`feat: harden automatic report navigation`) has sole parent
+`00888ba67ab95852a1d65a1ac41bb6455498ad9b`, tree
+`bb92482d8501caaa24f488113f45b99dcd5dc8cd`, and exact 10-file /
+625-insertion / 46-deletion scope. Keeping the primary worktree on the feature
+branch, native Git atomically fast-forwarded local `main`
+`8730bed..10fd1b9` with expected-old-ref protection and first-pushed only `main`.
+Local `main`, fetched `origin/main`, direct remote, and GitHub commit read-back
+aligned at the material commit. The feature branch remains local-only and unpushed.
+This compact correction changes exactly `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own pushed SHA is intentionally resolved
+after the second push rather than self-recorded.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
