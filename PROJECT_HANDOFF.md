@@ -308,14 +308,15 @@ GitHub Release was created.
 
 ### Phase 6G-G1.1 — Automatic-Report Primary-Claim Synthesis Contract Alignment Hardening
 
-G1.1 is backend-only runtime hardening of the shared optional OpenAI automatic-
-report synthesizer contract. The defect input was a selected exact-ID report that
-failed the existing publication invariant because the provider returned no compliant
-report-wide primary-claim set. Deterministic offline reproductions separately proved
-that zero and six primary claims reached the authoritative citation validation and
-failed closed. This is a shared G1 synthesis-instruction mismatch, not an IGDB
-identity, taxonomy, source, query, fields, transport, or credential-lifecycle defect,
-and it is not provider acceptance or a G4 checkpoint rerun.
+G1.1 is completed backend-only runtime hardening of the shared optional OpenAI
+automatic-report synthesizer contract. The defect input was a selected exact-ID
+report that failed the existing publication invariant because the provider returned
+no compliant report-wide primary-claim set. Deterministic offline reproductions
+separately proved that zero and six primary claims reached the authoritative
+citation validation and failed closed. This is a shared G1 synthesis-instruction
+mismatch, not an IGDB identity, taxonomy, source, query, fields, transport, or
+credential-lifecycle defect, and it is not provider acceptance or a G4 checkpoint
+rerun.
 
 The bounded correction adds and loads
 `openai-research-report-synthesizer-v2`, retains the byte-identical v1 prompt as a
@@ -330,16 +331,21 @@ fallback, and fail-closed publication.
 Material-tree verification passed 197 focused pytest tests; Ruff format/lint over
 177 files; strict `mypy src tests` over 119 sources; clean and hostile-synthetic
 full pytest at 898/898 each with the one existing Starlette/httpx deprecation
-warning; fixture-default CLI list/run with exactly twelve sections and valid
-claim/fact/source audit; exact sixteen-operation and schema/version assertions;
+warning; scrubbed fixture-default CLI list/run with exactly twelve sections and
+valid claim/fact/source audit; exact sixteen-operation and schema/version assertions;
 frontend typecheck; one canonical default-parallel 38-file / 714-test Vitest run;
 the 611-module frontend build with only the existing chunk-size advisory; and
 encoding, prompt-resource, v1-byte-preservation, fixture/sample, scope, and diff
-checks. Browser gates were omitted—not passed because no frontend/browser contract
+checks. After the exact-tree fast-forward, the merged tree again passed its
+worktree-local interpreter preflight, 197 focused tests, Ruff, strict mypy over 119
+sources, clean 898/898 pytest, hostile-synthetic 898/898 pytest with provider-variable
+cleanup, exact route/prompt/schema gates, diff checks, and clean status. Frontend
+results were reused only after proving frontend, dependency, and configuration tree
+identity. Browser gates were omitted—not passed because no frontend/browser contract
 changed and offline backend/API regressions plus the unchanged frontend suite covered
-the affected boundary. Live-provider gates were omitted—not passed; no Twitch,
-IGDB, OpenAI, Wikidata, credential, `.env`, raw-provider, or repository-external
-checkpoint data was read or called.
+the affected boundary. Live-provider gates were omitted—not passed; no Twitch, IGDB,
+OpenAI, Wikidata, credential, `.env`, raw-provider, or repository-external checkpoint
+data was read or called.
 
 Public `automatic_research_report_v1`, `general_game_report_v1`, and current-
 analysis `3c.3` schemas; exactly twelve ordered sections; IDs, citations, top
@@ -350,11 +356,21 @@ C1 remains experimental/optional, A1 remains non-evidence, G4.2.2 remains Fail,
 G4.2.3.1 remains invalid and outside accepted authority, and G5 remains withdrawn
 and unexecuted.
 
-This material implementation is on local-only
-`codex/phase-6g-g1-1-primary-claim-synthesis-contract`. Commit, fast-forward,
-push, and compact pushed-status correction facts are intentionally pending until
-those actions occur. No remote feature branch, pull request, tag, or GitHub Release
-has been created or changed.
+Material commit `aa834636e2ee6b057a582d9fc851c3bcfe1dec73` (`fix: align
+automatic report primary claims`) has sole parent
+`2fa4587bc8e1633286e7cb34eaa81e9621306d75`, tree
+`29b8f42d8f8f68235b696cf6975dcdc9f100d917`, and exact 13-file /
+492-insertion / 38-deletion scope. Clean primary `main` fast-forwarded
+`2fa4587..aa83463` without a merge commit, and the first push advanced only
+`main`. Local main, fetched `origin/main`, direct remote main, GitHub commit and
+one-commit / 13-file comparison, and key v1/v2 prompt and production blobs aligned.
+The feature branch remains local-only and unpushed, and the remote feature branch
+remains absent.
+
+This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here. No pull
+request, tag, or GitHub Release was created or changed.
 
 ### Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence Review, and Download MVP
 
