@@ -194,7 +194,8 @@ def validate_report_synthesis(
     )
     if not 1 <= primary_count <= 5:
         raise ResearchCitationValidationError(
-            "A report must contain between 1 and 5 primary claims."
+            "A report must contain between 1 and 5 primary claims; "
+            f"received {primary_count}."
         )
 
     canonical_claims: set[str] = set()

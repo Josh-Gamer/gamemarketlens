@@ -47,9 +47,11 @@ class FakeSource:
     def __init__(self, title: str = "Synthetic Quest") -> None:
         self.title = title
         self.calls: list[int] = []
+        self.cleanup_complete = False
 
     async def acquire(self, igdb_id: int) -> ProjectedIgdbGameProfile:
         self.calls.append(igdb_id)
+        self.cleanup_complete = True
         return ProjectedIgdbGameProfile(
             source_game_id=igdb_id,
             title=self.title,
@@ -86,7 +88,8 @@ class BlockingSource(FakeSource):
 
 
 class DynamicExtractor:
-    def __init__(self) -> None:
+    def __init__(self, source: FakeSource | None = None) -> None:
+        self.source = source
         self.calls = 0
 
     @property
@@ -106,6 +109,8 @@ class DynamicExtractor:
         del research_object
         self.calls += 1
         assert len(sources) == 1
+        if self.source is not None:
+            assert self.source.cleanup_complete
         return FactExtractionContent(
             facts=(
                 FactDraft(
@@ -125,7 +130,10 @@ class DynamicExtractor:
 
 
 class DynamicSynthesizer:
-    def __init__(self) -> None:
+    def __init__(self, primary_count: int = 1) -> None:
+        if not 0 <= primary_count <= 6:
+            raise ValueError("primary_count must be between 0 and 6")
+        self.primary_count = primary_count
         self.calls = 0
 
     @property
@@ -133,7 +141,7 @@ class DynamicSynthesizer:
         return ProviderStageMetadata(
             provider="openai",
             model="bounded-model",
-            prompt_version="openai-research-report-synthesizer-v1",
+            prompt_version="openai-research-report-synthesizer-v2",
             mode="online",
         )
 
@@ -150,23 +158,30 @@ class DynamicSynthesizer:
         sections: list[ReportSectionDraft] = []
         for index, definition in enumerate(GENERAL_REPORT_SECTION_CONTRACT):
             if index == 0:
+                claim_count = max(1, self.primary_count + 1)
+                claims = tuple(
+                    ClaimDraft(
+                        title=f"Selected IGDB profile {claim_index + 1}",
+                        statement=(
+                            "The report is bound to the explicitly selected IGDB "
+                            f"game profile finding {claim_index + 1}."
+                        ),
+                        classification="observation",
+                        fact_ids=(facts[0].fact_id,),
+                        importance=(
+                            "primary"
+                            if claim_index < self.primary_count
+                            else "supporting"
+                        ),
+                    )
+                    for claim_index in range(claim_count)
+                )
                 sections.append(
                     ReportSectionDraft(
                         section_id=definition.section_id,
                         status="available",
                         summary="One-source selected-game profile summary.",
-                        claims=(
-                            ClaimDraft(
-                                title="Selected IGDB profile",
-                                statement=(
-                                    "The report is bound to the explicitly selected "
-                                    "IGDB game profile."
-                                ),
-                                classification="observation",
-                                fact_ids=(facts[0].fact_id,),
-                                importance="primary",
-                            ),
-                        ),
+                        claims=claims,
                     )
                 )
             else:
@@ -200,9 +215,11 @@ def _settings(*, configured: bool = True) -> AppSettings:
 
 def _service(
     source: FakeSource,
+    *,
+    primary_count: int = 1,
 ) -> tuple[SelectedIgdbResearchReportService, DynamicExtractor, DynamicSynthesizer]:
-    extractor = DynamicExtractor()
-    synthesizer = DynamicSynthesizer()
+    extractor = DynamicExtractor(source)
+    synthesizer = DynamicSynthesizer(primary_count)
     service = SelectedIgdbResearchReportService(
         source,
         _settings(),
@@ -262,9 +279,15 @@ def test_service_rejects_a_duplicate_for_the_entire_live_operation() -> None:
     asyncio.run(scenario())
 
 
-def test_api_returns_exact_selected_source_report_contract_and_no_store() -> None:
+@pytest.mark.parametrize("primary_count", [1, 5])
+def test_api_returns_exact_selected_source_report_contract_and_no_store(
+    primary_count: int,
+) -> None:
     source = FakeSource()
-    service, extractor, synthesizer = _service(source)
+    service, extractor, synthesizer = _service(
+        source,
+        primary_count=primary_count,
+    )
     client = TestClient(
         create_app(settings=_settings(), selected_igdb_report_service=service)
     )
@@ -304,9 +327,56 @@ def test_api_returns_exact_selected_source_report_contract_and_no_store() -> Non
     assert data["run_metadata"]["provider"] == "openai"
     assert data["run_metadata"]["provider_mode"] == "online"
     assert data["run_metadata"]["provider_call_count"] == 2
+    assert (
+        data["run_metadata"]["synthesizer_prompt_version"]
+        == "openai-research-report-synthesizer-v2"
+    )
+    assert export["schema_version"] == "automatic_research_report_v1"
+    assert export["report_contract_version"] == "general_game_report_v1"
+    assert len(export["top_finding_claim_ids"]) == primary_count
+    assert any(claim["importance"] == "supporting" for claim in export["report_claims"])
     assert data["rendered_markdown"] == export["markdown"]
     assert "one live, exact-ID IGDB game-profile source" in export["markdown"]
+    assert len(response.content) < 1_048_576
     assert source.calls == [1942]
+    assert source.cleanup_complete
+    assert extractor.calls == 1
+    assert synthesizer.calls == 1
+
+
+@pytest.mark.parametrize("primary_count", [0, 6])
+def test_selected_report_primary_count_failures_publish_no_success_data(
+    primary_count: int,
+) -> None:
+    source = FakeSource()
+    service, extractor, synthesizer = _service(
+        source,
+        primary_count=primary_count,
+    )
+    client = TestClient(
+        create_app(settings=_settings(), selected_igdb_report_service=service)
+    )
+
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 500
+    assert response.headers["cache-control"] == "no-store"
+    payload = response.json()
+    assert set(payload) == {"data", "warnings", "errors"}
+    assert payload["data"] is None
+    assert payload["warnings"] == []
+    assert payload["errors"] == [
+        {
+            "category": "citation_validation",
+            "message": (
+                "A report must contain between 1 and 5 primary claims; "
+                f"received {primary_count}."
+            ),
+            "field": None,
+        }
+    ]
+    assert source.calls == [1942]
+    assert source.cleanup_complete
     assert extractor.calls == 1
     assert synthesizer.calls == 1
 

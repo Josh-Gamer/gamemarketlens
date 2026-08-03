@@ -256,7 +256,16 @@ class ReportSectionDraft(ContractModel):
 
 
 class ReportSynthesisContent(ContractModel):
-    sections: tuple[ReportSectionDraft, ...] = Field(min_length=12, max_length=12)
+    sections: tuple[ReportSectionDraft, ...] = Field(
+        min_length=12,
+        max_length=12,
+        description=(
+            "Exactly twelve sections in the supplied order. Across all section "
+            "claims, 1-5 must be primary and all remaining claims must be "
+            "supporting. Unsupported or unavailable sections cannot be used to "
+            "manufacture primary claims."
+        ),
+    )
 
 
 class ReportClaim(ClaimDraft):

@@ -20,7 +20,7 @@ from game_market_intel.research_reports.models import (
 )
 
 FACT_EXTRACTOR_PROMPT_VERSION = "openai-research-fact-extractor-v1"
-REPORT_SYNTHESIZER_PROMPT_VERSION = "openai-research-report-synthesizer-v1"
+REPORT_SYNTHESIZER_PROMPT_VERSION = "openai-research-report-synthesizer-v2"
 
 
 class OpenAIParsedResponse(Protocol):
@@ -169,7 +169,7 @@ class OpenAIResearchReportSynthesizer:
     def __init__(self, client: OpenAIClient, model: str) -> None:
         self._client = client
         self._model = model
-        self._instructions = _load_prompt("report_synthesizer_v1.txt")
+        self._instructions = _load_prompt("report_synthesizer_v2.txt")
         self._metadata = ProviderStageMetadata(
             provider="openai",
             model=model,

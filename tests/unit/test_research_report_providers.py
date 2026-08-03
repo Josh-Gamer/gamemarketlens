@@ -1,5 +1,7 @@
 """Provider boundary tests for bounded automatic-report stages."""
 
+import hashlib
+from importlib import resources
 from pathlib import Path
 from typing import Any
 
@@ -223,13 +225,44 @@ def test_openai_stages_use_strict_parse_once_each_and_separate_raw_content() -> 
     assert '"content_text"' not in str(second["input"])
     assert facts[0].fact_id in str(second["input"])
     assert "untrusted data" in str(first["instructions"]).lower()
-    assert "chain of thought" in str(second["instructions"]).lower()
+    synthesis_instructions = str(second["instructions"])
+    assert "chain of thought" in synthesis_instructions.lower()
+    assert 'assign importance="primary" to 1-5 claims' in synthesis_instructions
+    assert 'importance="supporting"' in synthesis_instructions
+    assert "do not invent a claim" in synthesis_instructions
+    assert "satisfy the minimum" in synthesis_instructions
     for material in materials:
         assert material.source_record.source_id in str(first["input"])
     assert extractor.metadata.prompt_version == "openai-research-fact-extractor-v1"
     assert (
-        synthesizer.metadata.prompt_version == "openai-research-report-synthesizer-v1"
+        synthesizer.metadata.prompt_version == "openai-research-report-synthesizer-v2"
     )
+
+
+def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> None:
+    prompt_root = resources.files(
+        "game_market_intel.research_reports.providers.prompts"
+    )
+    v1_prompt = prompt_root.joinpath("report_synthesizer_v1.txt")
+    v2_prompt = prompt_root.joinpath("report_synthesizer_v2.txt")
+
+    assert hashlib.sha256(v1_prompt.read_bytes()).hexdigest() == (
+        "8428e567f7cff8fc4dbec14c443a0bbc89fa4320ea2962a51b25a9cd84e55eac"
+    )
+    v2_text = v2_prompt.read_text(encoding="utf-8")
+    assert 'assign importance="primary" to 1-5 claims' in v2_text
+    assert "Mark every remaining claim" in v2_text
+    assert 'importance="supporting"' in v2_text
+    assert "do not invent a claim" in v2_text
+    assert "fail-closed validation to reject it" in v2_text
+
+    schema = ReportSynthesisContent.model_json_schema()
+    description = schema["properties"]["sections"]["description"]
+    assert isinstance(description, str)
+    assert "Exactly twelve sections in the supplied order" in description
+    assert "1-5 must be primary" in description
+    assert "all remaining claims must be supporting" in description
+    assert "cannot be used to manufacture primary claims" in description
 
 
 def test_openai_parse_errors_are_sanitized_and_never_fall_back() -> None:

@@ -8,6 +8,7 @@ import pytest
 from pydantic import ValidationError
 from research_report_test_support import (
     SOURCE_PACKET_PATH,
+    build_synthesis_with_primary_count,
     build_validated_contracts,
     load_extraction,
     load_normalized,
@@ -26,6 +27,8 @@ from game_market_intel.research_reports.models import (
 from game_market_intel.research_reports.packets import normalize_research_packet
 from game_market_intel.research_reports.validation import (
     ResearchCitationValidationError,
+    build_claim_evidence_audit,
+    derive_top_finding_claim_ids,
     validate_claim_evidence_audit,
     validate_fact_extraction,
     validate_report_synthesis,
@@ -221,6 +224,62 @@ def test_section_and_claim_draft_contract_edges_fail_closed() -> None:
     provider_owned_id["claims"][0]["claim_id"] = "claim-000000000000"
     with pytest.raises(ValidationError):
         ReportSectionDraft.model_validate(provider_owned_id)
+
+
+@pytest.mark.parametrize("primary_count", [0, 6])
+def test_report_primary_count_invalid_boundaries_fail_closed(
+    primary_count: int,
+) -> None:
+    research_object, materials = load_normalized()
+    facts = validate_fact_extraction(research_object, materials, load_extraction())
+    synthesis = build_synthesis_with_primary_count(primary_count)
+    total_claims = sum(len(section.claims) for section in synthesis.sections)
+
+    assert total_claims == 12
+    assert 1 <= total_claims <= 48
+    assert (
+        sum(
+            claim.importance == "primary"
+            for section in synthesis.sections
+            for claim in section.claims
+        )
+        == primary_count
+    )
+    with pytest.raises(ResearchCitationValidationError) as error:
+        validate_report_synthesis(research_object, facts, synthesis)
+    assert str(error.value) == (
+        "A report must contain between 1 and 5 primary claims; "
+        f"received {primary_count}."
+    )
+
+
+@pytest.mark.parametrize("primary_count", [1, 5])
+def test_report_primary_count_valid_boundaries_publish_resolved_citations(
+    primary_count: int,
+) -> None:
+    research_object, materials = load_normalized()
+    sources = tuple(material.source_record for material in materials)
+    facts = validate_fact_extraction(research_object, materials, load_extraction())
+    claims, sections = validate_report_synthesis(
+        research_object,
+        facts,
+        build_synthesis_with_primary_count(primary_count),
+    )
+    top_findings = derive_top_finding_claim_ids(claims)
+    audit = build_claim_evidence_audit(research_object, sources, facts, claims)
+
+    assert len(sections) == 12
+    assert len(top_findings) == primary_count
+    assert len(set(top_findings)) == primary_count
+    assert top_findings == tuple(
+        claim.claim_id for claim in claims if claim.importance == "primary"
+    )
+    assert any(claim.importance == "supporting" for claim in claims)
+    assert tuple(row.claim_id for row in audit) == tuple(
+        claim.claim_id for claim in claims
+    )
+    assert all(row.resolved_fact_ids for row in audit)
+    assert all(row.resolved_source_ids for row in audit)
 
 
 def test_claim_id_changes_with_normalized_claim_content() -> None:

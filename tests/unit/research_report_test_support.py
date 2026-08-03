@@ -3,10 +3,12 @@
 from pathlib import Path
 
 from game_market_intel.research_reports.models import (
+    ClaimDraft,
     ClaimEvidenceAuditRow,
     FactExtractionContent,
     ReportClaim,
     ReportSection,
+    ReportSectionDraft,
     ReportSynthesisContent,
     ResearchObject,
     ResearchSourcePacket,
@@ -49,6 +51,28 @@ def load_synthesis() -> ReportSynthesisContent:
     return ReportSynthesisContent.model_validate_json(
         SYNTHESIS_FIXTURE_PATH.read_text(encoding="utf-8")
     )
+
+
+def build_synthesis_with_primary_count(
+    primary_count: int,
+) -> ReportSynthesisContent:
+    """Return deterministic exact-section synthesis with the requested primaries."""
+
+    if not 0 <= primary_count <= 12:
+        raise ValueError("primary_count must be between 0 and 12")
+    remaining = primary_count
+    sections: list[ReportSectionDraft] = []
+    for section in load_synthesis().sections:
+        claims: list[ClaimDraft] = []
+        for claim in section.claims:
+            importance = "primary" if remaining else "supporting"
+            if remaining:
+                remaining -= 1
+            claims.append(claim.model_copy(update={"importance": importance}))
+        sections.append(section.model_copy(update={"claims": tuple(claims)}))
+    if remaining:
+        raise ValueError("fixture does not contain enough claims")
+    return ReportSynthesisContent(sections=tuple(sections))
 
 
 def build_validated_contracts() -> tuple[

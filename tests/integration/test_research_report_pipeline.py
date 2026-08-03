@@ -20,8 +20,10 @@ from game_market_intel.research_reports.export import (
 )
 from game_market_intel.research_reports.models import (
     AutomaticResearchReportExport,
+    ClaimDraft,
     FactExtractionContent,
     ProviderStageMetadata,
+    ReportSectionDraft,
     ReportSynthesisContent,
     ResearchObject,
     ValidatedSourceMaterial,
@@ -149,6 +151,78 @@ class SequentialOpenAIClient:
         return self._responses
 
 
+class CountingExtractor:
+    def __init__(self) -> None:
+        self.calls = 0
+
+    @property
+    def metadata(self) -> ProviderStageMetadata:
+        return ProviderStageMetadata(
+            provider="openai",
+            model="bounded-model",
+            prompt_version="openai-research-fact-extractor-v1",
+            mode="online",
+        )
+
+    def extract(
+        self,
+        research_object: ResearchObject,
+        sources: tuple[ValidatedSourceMaterial, ...],
+    ) -> FactExtractionContent:
+        del research_object, sources
+        self.calls += 1
+        example = get_research_report_example("synthetic-foundation")
+        return FactExtractionContent.model_validate_json(
+            example.fact_extraction_fixture_path.read_text(encoding="utf-8")
+        )
+
+
+class CountingSynthesizer:
+    def __init__(self, output: ReportSynthesisContent) -> None:
+        self.output = output
+        self.calls = 0
+
+    @property
+    def metadata(self) -> ProviderStageMetadata:
+        return ProviderStageMetadata(
+            provider="openai",
+            model="bounded-model",
+            prompt_version="openai-research-report-synthesizer-v2",
+            mode="online",
+        )
+
+    def synthesize(
+        self,
+        research_object: ResearchObject,
+        source_records: Any,
+        facts: Any,
+        section_contract: Any,
+    ) -> ReportSynthesisContent:
+        del research_object, source_records, facts, section_contract
+        self.calls += 1
+        return self.output
+
+
+def _synthesis_with_primary_count(primary_count: int) -> ReportSynthesisContent:
+    example = get_research_report_example("synthetic-foundation")
+    base = ReportSynthesisContent.model_validate_json(
+        example.report_synthesis_fixture_path.read_text(encoding="utf-8")
+    )
+    remaining = primary_count
+    sections: list[ReportSectionDraft] = []
+    for section in base.sections:
+        claims: list[ClaimDraft] = []
+        for claim in section.claims:
+            importance = "primary" if remaining else "supporting"
+            if remaining:
+                remaining -= 1
+            claims.append(claim.model_copy(update={"importance": importance}))
+        sections.append(section.model_copy(update={"claims": tuple(claims)}))
+    if remaining:
+        raise ValueError("fixture does not contain enough claims")
+    return ReportSynthesisContent(sections=tuple(sections))
+
+
 def _offline_settings() -> AppSettings:
     return AppSettings.model_validate(
         {
@@ -264,7 +338,7 @@ def test_openai_pipeline_uses_exactly_two_calls_without_raw_synthesis_input(
     )
     assert (
         result.report.provider_metadata.synthesizer_prompt_version
-        == "openai-research-report-synthesizer-v1"
+        == "openai-research-report-synthesizer-v2"
     )
     assert "The LLM processed only one checked-in bounded source packet" in (
         result.markdown
@@ -295,6 +369,70 @@ def test_openai_extraction_failure_never_calls_synthesizer() -> None:
 
     assert error.value.kind == "provider_execution"
     assert len(client.responses.calls) == 1
+
+
+@pytest.mark.parametrize("primary_count", [0, 6])
+def test_shared_pipeline_rejects_invalid_primary_counts_before_publication(
+    primary_count: int,
+) -> None:
+    extractor = CountingExtractor()
+    synthesizer = CountingSynthesizer(_synthesis_with_primary_count(primary_count))
+    report_id_calls = 0
+
+    def report_id_factory() -> str:
+        nonlocal report_id_calls
+        report_id_calls += 1
+        return "report-0123456789ab"
+
+    with pytest.raises(ResearchReportPipelineError) as error:
+        run_research_report_example(
+            "synthetic-foundation",
+            extractor=extractor,
+            synthesizer=synthesizer,
+            report_id_factory=report_id_factory,
+        )
+
+    assert error.value.kind == "citation_validation"
+    assert str(error.value) == (
+        "A report must contain between 1 and 5 primary claims; "
+        f"received {primary_count}."
+    )
+    assert extractor.calls == 1
+    assert synthesizer.calls == 1
+    assert report_id_calls == 0
+
+
+@pytest.mark.parametrize("primary_count", [1, 5])
+def test_shared_pipeline_publishes_valid_primary_count_boundaries(
+    primary_count: int,
+) -> None:
+    extractor = CountingExtractor()
+    synthesizer = CountingSynthesizer(_synthesis_with_primary_count(primary_count))
+
+    result = run_research_report_example(
+        "synthetic-foundation",
+        extractor=extractor,
+        synthesizer=synthesizer,
+        clock=lambda: datetime(2026, 8, 1, tzinfo=UTC),
+        report_id_factory=lambda: "report-0123456789ab",
+    )
+    payload = json.loads(result.json_export)
+
+    assert extractor.calls == 1
+    assert synthesizer.calls == 1
+    assert result.report.provider_metadata.provider_call_count == 2
+    assert (
+        result.report.provider_metadata.synthesizer_prompt_version
+        == "openai-research-report-synthesizer-v2"
+    )
+    assert len(payload["top_finding_claim_ids"]) == primary_count
+    assert len(set(payload["top_finding_claim_ids"])) == primary_count
+    assert any(
+        claim["importance"] == "supporting" for claim in payload["report_claims"]
+    )
+    assert len(payload["claim_evidence_audit"]) == len(payload["report_claims"])
+    assert result.markdown.endswith("\n")
+    assert payload["markdown"] == result.markdown
 
 
 def test_markdown_escaping_is_deterministic() -> None:

@@ -194,8 +194,10 @@ prompt, provider role, schema, fact type, section, ID format, or renderer.
 
 The original checked-in path remains `run_research_report_example()`: it loads its
 unchanged packet and fixture/OpenAI example providers, then delegates to the same
-generic core. Its checked-in IDs, fixtures, prompts, provider metadata, CLI,
-Markdown/JSON bytes, G2 response, and browser downloads remain compatible.
+generic core. Its checked-in IDs, fixtures, fixture provider metadata, CLI,
+Markdown/JSON bytes, G2 response, and browser downloads remain compatible. G1.1
+later advances only the shared OpenAI report-synthesis prompt/version to v2 for
+both paths.
 Current-analysis schema `3c.3` and its separate mock/default/provider behavior are
 unchanged.
 
@@ -247,6 +249,24 @@ unified result/focus/download behavior, and failure/recovery. Browser acceptance
 uses fake local FastAPI/Vite only and includes 320/390/640 CSS-pixel widths plus the
 separate required real-Chrome 200% check. No `.env` or real credential is read and
 no live Twitch, IGDB, or OpenAI request is part of verification.
+
+## Phase 6G-G1.1 shared-synthesizer relationship
+
+`Phase 6G-G1.1 — Automatic-Report Primary-Claim Synthesis Contract Alignment
+Hardening` changes only the shared optional OpenAI report synthesizer used after
+G4 source cleanup. G4 now uses `openai-research-report-synthesizer-v2`, whose
+instruction and internal structured-output description state the existing report-
+wide 1–5 primary-claim invariant; Python still validates it without post-hoc
+promotion, demotion, truncation, reordering, or rewriting.
+
+G4 still performs one exact-ID source lifecycle, cleanup before OpenAI, one
+extraction, and one synthesis with zero retry or fallback. Its IGDB query, fields,
+transport, token lifecycle, source projection, guards/latch, API, schemas, sections,
+IDs, frontend, and current-response-only retention are unchanged. This offline fake-
+only contract correction is not live-provider acceptance: G4 remains experimental,
+G4.2.2 remains **Fail**, and G4.2.3.1 remains invalid and outside accepted
+authority. It makes no D1 or C1 reinterpretation; D1 remains Valid Fail and C1
+remains experimental/optional.
 
 ## Phase 6G-G4.1.1 verification relationship
 

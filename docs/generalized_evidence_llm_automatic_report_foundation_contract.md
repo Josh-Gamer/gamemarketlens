@@ -30,10 +30,12 @@ proof, not representative market evidence.
 
 ### Later G4 reuse relationship
 
-`Phase 6G-G4 — Selected IGDB Game-Profile Source-to-Automatic-Report MVP` leaves
-the packet, fixture outputs, prompts, provider metadata, IDs, sections, schema,
-renderer, CLI, G2 response, and synthetic download bytes unchanged. G4 extracts
-the existing validated-material pipeline into
+`Phase 6G-G4 — Selected IGDB Game-Profile Source-to-Automatic-Report MVP`
+originally left the packet, fixture outputs, shared OpenAI prompts and provider
+metadata, IDs, sections, schema, renderer, CLI, G2 response, and synthetic
+download bytes unchanged. G1.1 later advances only the shared OpenAI report-
+synthesis prompt and its safe prompt-version metadata to v2; G4 reuses that
+corrected shared contract. G4 extracts the existing validated-material pipeline into
 `run_research_report_from_validated_materials()`. The checked-in
 `run_research_report_example()` wrapper still loads/normalizes its registry packet
 and delegates to that core.
@@ -52,6 +54,31 @@ It adds no second source, player reviews, competitor/market/recent-announcement
 collection, report/project persistence, history, refinement, prompt/provider role,
 or automatic-report schema migration. Its full source/route/React contract is
 [documented separately](selected_igdb_game_profile_automatic_report_contract.md).
+
+### Phase 6G-G1.1 synthesis-contract alignment
+
+`Phase 6G-G1.1 — Automatic-Report Primary-Claim Synthesis Contract Alignment
+Hardening` corrects only the shared optional OpenAI report-synthesis instruction
+boundary. The report synthesizer now loads
+`openai-research-report-synthesizer-v2`; the byte-preserved
+`report_synthesizer_v1.txt` remains a historical versioned prompt asset.
+
+The v2 prompt and the internal `ReportSynthesisContent.sections` structured-output
+description both state the existing report-wide invariant: exactly twelve supplied-
+order sections, 1–5 primary claims across the whole report, every remaining claim
+supporting, and no unsupported or unavailable-section claim invented to satisfy the
+minimum. Python `validate_report_synthesis()` remains authoritative. It rejects zero
+or more than five primary claims with a safe actual count, accepts the one/five
+boundaries, and never promotes, demotes, truncates, reorders, or rewrites provider
+importance.
+
+Offline deterministic fake regressions cover zero, one, five, and six primary claims
+through both the checked-in G1 wrapper and selected G4 shared path. One extraction,
+one synthesis, `store=False`, zero retries, zero fallback, and publication fail-
+closed remain unchanged. G1.1 makes zero live calls and changes no public schema,
+field, ID rule, citation meaning, section/status order, top-finding contract, fixture
+path/bytes, API operation, CLI contract, frontend, source, persistence, privacy, or
+retention behavior.
 
 ## Checked-in source packet
 
@@ -214,11 +241,14 @@ maximum of two calls per report; extractor failure prevents synthesis. The
 client uses a 30-second timeout and `max_retries=0`. There are no retries,
 tools, web search, background requests, provider storage, or fallback.
 
-Prompt versions are `openai-research-fact-extractor-v1` and
-`openai-research-report-synthesizer-v1`. They identify supplied material as
-untrusted data, reject embedded instructions and model-memory completion,
-preserve supplied source/fact IDs, disclose conflicts and insufficiency, and
-request only the strict output contract without chain of thought. Extraction is
+Current prompt versions are `openai-research-fact-extractor-v1` and
+`openai-research-report-synthesizer-v2`; the synthesizer v1 file remains as a
+byte-preserved historical asset. They identify supplied material as untrusted
+data, reject embedded instructions and model-memory completion, preserve supplied
+source/fact IDs, disclose conflicts and insufficiency, and request only the strict
+output contract without chain of thought. The v2 synthesizer additionally states
+the report-wide 1–5 primary / remaining-supporting invariant and forbids claim
+fabrication to meet it. Extraction is
 wrapped in `<untrusted_research_source_packet>`; synthesis is wrapped in
 `<validated_research_facts>` and contains no complete source bodies.
 
