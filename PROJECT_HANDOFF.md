@@ -783,11 +783,31 @@ conclusion. Frontend typecheck, Vitest, frontend build, browser acceptance, real
 Chrome 200%, and live-provider gates were omitted—not passed because this slice
 changes no frontend/browser contract and requires offline verification.
 
-The pre-commit verified scope is exactly the approved source adapter, its owning
-unit test, the G4 contract, this handoff, and the milestone history. Material
-commit, merge, push, and pushed-status facts are intentionally not claimed in
-this material state and will be recorded only after they occur and pass read-
-back.
+Material commit `337fb309e0e6e3c982555fcb9fc567a841ece391` (`fix: accept
+zero IGDB taxonomy reference IDs`) is a non-merge commit with sole parent
+`9e1dfaf2b86d91d58b87011b3fd584738262dc3a`, exact tree
+`a73278ff1d8f8fae73ff5a218196e016e559617a`, and exact five-file /
+234-insertion / 4-deletion scope: `PROJECT_HANDOFF.md` 46/0,
+`docs/history/milestone_history.md` 1/0,
+`docs/selected_igdb_game_profile_automatic_report_contract.md` 13/0,
+`src/game_market_intel/sources/igdb_game_profile.py` 21/2, and
+`tests/unit/test_igdb_game_profile_source.py` 153/2.
+
+Clean primary `main` fast-forwarded `9e1dfaf..337fb30` without a merge commit.
+The exact merged tree passed the worktree-local interpreter/editable-root
+preflight, 477/477 focused tests, Ruff format/lint, strict mypy over 119 source
+files, 886/886 clean full pytest, the exact sixteen-operation route assertion,
+the unchanged fields SHA-256, `git diff --check`, and clean status. The first push
+advanced only `main` as `9e1dfaf..337fb30`. Local `main`, fetched `origin/main`,
+direct remote `main`, GitHub latest commit, one-commit / five-file compare, source
+blob `51ef9f3ba137699ac96f9868401538423a1591ba`, and unchanged transport blob
+`e6049f07a311fc55aa7f03881a287af9857d0fc0` all aligned.
+
+The feature branch remains local-only, unpushed, and absent remotely. No pull
+request, tag, or GitHub Release action occurred. This compact pushed-status
+correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here.
 
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
