@@ -809,6 +809,47 @@ correction changes only `PROJECT_HANDOFF.md` and
 `docs/history/milestone_history.md`; its own final pushed SHA is intentionally
 resolved after the second push rather than recorded recursively here.
 
+### Phase 6G-G4.2.5.1 — G4 and Sixteen-Operation Public Authority Alignment
+
+This completed docs-only / public-authority correction / post-runtime closure
+aligns the two approved current-state public descriptions with the shipped G4
+runtime. Material commit ae14ed411a0c55a2d87cd62e71fc59a564c26323
+(docs: align G4 sixteen-operation authority) is a non-merge commit with sole
+parent c1f76e73642e5c39e427663236f271306b43f64e, tree
+b6bb9e888d6b34e9fb8dd9ac7ca626851d45b53e, and exact two-file /
+28-insertion / 13-deletion scope: docs/project-positioning.md 9/5 and
+docs/source_intake_planning_index.md 19/8. The correction records exactly sixteen
+operations, G2 as operations fourteen and fifteen, and the experimental G4
+selected exact-ID IGDB game-profile report as the sole sixteenth operation and
+sole live automatic-report source. Correct historical thirteen/fifteen-operation
+and G1/G2 no-live-source wording remains unchanged; D1 remains Valid Fail and C1
+remains experimental/optional.
+
+Markdown heading hierarchy, duplicate headings, balanced fences, table rows,
+relative links, UTF-8 without BOM, LF/final-LF, trailing whitespace, file mode,
+secret/private-path patterns, current-versus-historical wording, exact route and
+schema semantics, complete diff/scope, staged/cached diff, staged tree
+b6bb9e888d6b34e9fb8dd9ac7ca626851d45b53e, and git diff checks passed. Ruff,
+mypy, pytest, frontend typecheck, Vitest, frontend build, FastAPI runtime,
+Streamlit, React browser, real Chrome 200%, and live Twitch, IGDB, and OpenAI gates
+were omitted—not passed because only two Markdown files changed and no runtime,
+test, dependency, configuration, data, asset, command, API, schema, report, or
+frontend behavior changed.
+
+Clean primary main fast-forwarded c1f76e7..ae14ed4 without a merge commit, and the
+first push advanced only main. Local main, fetched origin/main, direct remote main,
+GitHub latest commit, the exact one-commit/two-file comparison, and resulting
+blobs 66bbf9480ec54f0ef6f1f9d0283050ec99efa41a and
+196042304f0a3e68587aa9a38c46ecfe092c977b all aligned. The feature branch remains
+local-only and unpushed; its remote branch is absent. No pull request, tag, or
+GitHub Release action occurred.
+
+This compact pushed-status correction changes only PROJECT_HANDOFF.md and
+docs/history/milestone_history.md. It does not record its own commit SHA or claim
+the second push before either occurs. Query, fields, API, schemas, provider,
+evidence, persistence, privacy, retention, G4, D1, and C1 runtime behavior remain
+unchanged.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
