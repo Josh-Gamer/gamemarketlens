@@ -251,13 +251,17 @@ autosave, automatic restore, app encryption, sync, or expiry. Restore and Clear
 are explicit, storage failures preserve current memory, and every draft action is
 network-free.
 
-**Local wrapper over production platform.** Fifteen current backend operations
+**Local wrapper over production platform.** Sixteen current backend operations
 prove thin HTTP/React delivery for analysis, one bounded Steam News source-
 candidate method, two bounded identity-only resolvers, metadata continuity, one
-explicit run-scoped private decision-context read, and two checked-in automatic-
-report example operations. Auth, deployment, live report acquisition,
-representative evidence, broader APIs, generated clients, general run history,
-and multi-user infrastructure remain outside current runtime scope.
+explicit run-scoped private decision-context read, two checked-in automatic-
+report example operations, and one selected exact-ID IGDB game-profile report
+operation. G4 owns the sole sixteenth operation. That experimental path provides
+one bounded current-response live source; it is not Route 4, provider-wide
+acceptance, or representative market/player/competitor evidence, and it persists
+no report. Auth, deployment, broader live research or multi-source report
+acquisition, broader APIs, generated clients, general run history, and multi-user
+infrastructure remain outside current runtime scope.
 
 ## Interview answer map
 

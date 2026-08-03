@@ -285,14 +285,25 @@
   Files and empty title/question, or Reset. The association is not verification or
   evidence and, with identity/objective/epoch, remains excluded from the unchanged
   single browser-local draft v1. Custom still requires a fresh successful Preview.
-- The local FastAPI wrapper still has exactly thirteen operations: D1's read is
-  tenth, A1 Steam News fetch eleventh, IGDB identity resolution twelfth, and the
-  Wikidata identity route thirteenth. E5 adds no operation.
-- No general live research, scraping, crawler, source acquisition beyond A1,
-  identity-provider path beyond fixed IGDB and one-call Wikidata, provider
-  reconciliation, candidate-URL following/validation, freshness tracking, scoring,
-  deployment, or current-analysis schema change exists. G1 changes none of those
-  source boundaries.
+- The local FastAPI wrapper has exactly sixteen operations: D1's run-scoped
+  decision-context read is the tenth, A1 Steam News Source Candidate fetch is the
+  eleventh, C1 IGDB identity resolution is the twelfth, Wikidata identity
+  resolution is the thirteenth, G2's checked-in automatic-report catalogue and run
+  are the fourteenth and fifteenth, and G4's selected exact-ID IGDB game-profile
+  report is the sixteenth. E5, G3, and G4.2.5 add no operation.
+- General live research still does not exist. In current analysis, A1 is the
+  bounded Steam News non-evidence Source Candidate fetch. In automatic reports,
+  experimental G4 is the sole live source: one selected exact-ID IGDB game profile
+  through one exact-ID Games request, strict projection, and cleanup-before-
+  OpenAI. The G1 foundation and G2 checked-in examples use no live source. These
+  bounded paths add no crawler or scraper, arbitrary URL fetch, automatic source
+  expansion or fallback, multi-source automatic report, player-review, competitor,
+  market, or recent-announcement research, provider reconciliation, source scoring
+  or freshness, or report history or persistence.
+- Identity-provider paths remain fixed to C1 IGDB and one-call Wikidata. Accepted
+  evidence remains normalized current-analysis `cmp-*` / `fb-*`; G4's Source
+  Record does not change that contract. Deployment, current-analysis schema `3c.3`,
+  and the automatic-report schemas remain unchanged.
 
 ## Source candidate / accepted evidence boundary
 
