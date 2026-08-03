@@ -106,6 +106,19 @@ multiple items, a wrong ID, unknown fields, malformed present fields, or malform
 nested rows also fail closed. Every present nested row is validated before any
 projection is published, and no raw provider body is retained.
 
+Phase 6G-G4.2.5 adds one input-compatibility exception for expanded taxonomy
+references only. Under the IGDB enum-to-table retained-value contract, present
+`game_type.id` and `game_status.id` accept strict non-negative Python integers,
+including zero; their required `type` / `status` text remains strictly validated,
+and the reference ID is not projected. Negative integers, booleans, floats,
+numeric strings, unknown keys, and malformed text or objects fail the whole
+profile closed. Every other present top-level, named-reference, list-resource,
+involved-company, company, release-row, release-platform, release-region, and
+release-status ID remains strict positive-only. This synthetic/offline
+compatibility closure changes no request field or byte, transport, public schema,
+API, sixteen-operation inventory, Source Record, report, provider-quality
+conclusion, or live-provider authority.
+
 ## Source bounds and canonical URL
 
 The source-specific bounds are:

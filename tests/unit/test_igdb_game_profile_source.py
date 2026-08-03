@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 from datetime import UTC, datetime
 from typing import Any
@@ -42,8 +43,8 @@ def _game() -> dict[str, Any]:
         "game_modes": [{"name": "Single player"}],
         "themes": [{"name": "Fantasy"}],
         "player_perspectives": [{"name": "Third person"}],
-        "game_type": {"type": "Main Game"},
-        "game_status": {"status": "Released"},
+        "game_type": {"id": 0, "type": "Main Game"},
+        "game_status": {"id": 0, "status": "Released"},
         "version_parent": None,
         "version_title": None,
         "parent_game": None,
@@ -127,6 +128,9 @@ def test_adapter_uses_the_exact_one_game_query_and_projects_one_bounded_source()
     assert adapter.build_query(1942) == (
         f"where id = 1942;\nfields {IGDB_GAME_PROFILE_FIELDS};\nlimit 1;"
     )
+    assert hashlib.sha256(IGDB_GAME_PROFILE_FIELDS.encode("utf-8")).hexdigest() == (
+        "067045386a9b970d95a4edad6809573470bfebb6d291382e9d5267e5ef756af4"
+    )
 
     profile = adapter.project([_game()], 1942, retrieved_at=_NOW)
 
@@ -138,6 +142,153 @@ def test_adapter_uses_the_exact_one_game_query_and_projects_one_bounded_source()
     assert content["publishers"] == ["Pub"]
     assert content["source_game_id"] == 1942
     assert len(profile.content_text) <= 8_000
+
+
+@pytest.mark.parametrize(
+    ("field", "label_field", "label"),
+    [
+        ("game_type", "type", "Main Game"),
+        ("game_status", "status", "Released"),
+    ],
+)
+def test_taxonomy_reference_id_accepts_zero_positive_absent_and_null_without_projection(
+    field: str,
+    label_field: str,
+    label: str,
+) -> None:
+    projected_contents: list[str] = []
+    for taxonomy in (
+        {label_field: label},
+        {"id": 0, label_field: label},
+        {"id": 27, label_field: label},
+    ):
+        game = _game()
+        game[field] = taxonomy
+        content_text = project_igdb_game_profile(
+            [game], 1942, retrieved_at=_NOW
+        ).content_text
+        content = json.loads(content_text)
+        assert content[field] == label
+        assert content_text == json.dumps(
+            content,
+            ensure_ascii=False,
+            allow_nan=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        )
+        assert len(content_text) <= 8_000
+        assert len(content_text.encode("utf-8")) <= 32_000
+        projected_contents.append(content_text)
+
+    assert len(set(projected_contents)) == 1
+
+    game = _game()
+    game[field] = None
+    content = json.loads(
+        project_igdb_game_profile([game], 1942, retrieved_at=_NOW).content_text
+    )
+    assert content[field] is None
+
+
+@pytest.mark.parametrize(
+    ("field", "label_field", "label"),
+    [
+        ("game_type", "type", "Main Game"),
+        ("game_status", "status", "Released"),
+    ],
+)
+@pytest.mark.parametrize("reference_id", [-1, True, False, 1.0, "0", "1"])
+def test_taxonomy_reference_id_rejects_non_integer_or_negative_values(
+    field: str,
+    label_field: str,
+    label: str,
+    reference_id: Any,
+) -> None:
+    game = _game()
+    game[field] = {"id": reference_id, label_field: label}
+
+    with pytest.raises(IgdbGameProfileProjectionError):
+        project_igdb_game_profile([game], 1942, retrieved_at=_NOW)
+
+
+@pytest.mark.parametrize(
+    ("field", "label_field", "label"),
+    [
+        ("game_type", "type", "Main Game"),
+        ("game_status", "status", "Released"),
+    ],
+)
+@pytest.mark.parametrize(
+    "invalid_kind",
+    [
+        "missing_text",
+        "unknown_key",
+        "non_mapping",
+        "empty_text",
+        "whitespace_text",
+        "unsafe_control",
+        "scalar_bound",
+        "utf8_bound",
+    ],
+)
+def test_taxonomy_reference_rejects_malformed_shape_or_text(
+    field: str,
+    label_field: str,
+    label: str,
+    invalid_kind: str,
+) -> None:
+    invalid_taxonomies: dict[str, Any] = {
+        "missing_text": {"id": 0},
+        "unknown_key": {"id": 0, label_field: label, "unexpected": "value"},
+        "non_mapping": label,
+        "empty_text": {"id": 0, label_field: ""},
+        "whitespace_text": {"id": 0, label_field: "   "},
+        "unsafe_control": {"id": 0, label_field: f"{label}\x00"},
+        "scalar_bound": {"id": 0, label_field: "x" * 201},
+        "utf8_bound": {"id": 0, label_field: "\U0001f600" * 201},
+    }
+    game = _game()
+    game[field] = invalid_taxonomies[invalid_kind]
+
+    with pytest.raises(IgdbGameProfileProjectionError):
+        project_igdb_game_profile([game], 1942, retrieved_at=_NOW)
+
+
+@pytest.mark.parametrize(
+    "ordinary_id_location",
+    [
+        "version_parent",
+        "list_resource",
+        "involved_company_row",
+        "release_row",
+        "release_platform",
+        "release_region",
+        "release_status",
+    ],
+)
+def test_zero_remains_invalid_for_every_ordinary_id_family(
+    ordinary_id_location: str,
+) -> None:
+    game = _game()
+    if ordinary_id_location == "version_parent":
+        game["version_parent"] = {"id": 0, "name": "Synthetic Parent"}
+    elif ordinary_id_location == "list_resource":
+        game["genres"][0]["id"] = 0
+    elif ordinary_id_location == "involved_company_row":
+        game["involved_companies"][0]["id"] = 0
+    elif ordinary_id_location == "release_row":
+        game["release_dates"][0]["id"] = 0
+    elif ordinary_id_location == "release_platform":
+        game["release_dates"][0]["platform"]["id"] = 0
+    elif ordinary_id_location == "release_region":
+        game["release_dates"][0]["release_region"]["id"] = 0
+    elif ordinary_id_location == "release_status":
+        game["release_dates"][0]["status"]["id"] = 0
+    else:
+        raise AssertionError("unknown ordinary ID test location")
+
+    with pytest.raises(IgdbGameProfileProjectionError):
+        project_igdb_game_profile([game], 1942, retrieved_at=_NOW)
 
 
 @pytest.mark.parametrize(

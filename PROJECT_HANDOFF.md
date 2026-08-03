@@ -743,6 +743,52 @@ remains local-only and unpushed. This compact correction changes exactly
 SHA is intentionally resolved after the second push rather than self-recorded. No
 pull request, tag, or GitHub Release was created.
 
+### Phase 6G-G4.2.5 — Bounded IGDB Taxonomy Reference-ID Zero Compatibility Hardening
+
+This approved backend-only runtime compatibility hardening is implemented and
+verified on its local feature-branch material tree. Only the G4 source expanded
+`game_type.id` and `game_status.id` taxonomy references now accept strict non-
+negative Python integers, including zero, under the IGDB enum-to-table retained-
+value contract. Their required `type` / `status` text remains strict, neither
+reference ID is projected, and negative integers, booleans, floats, numeric
+strings, unknown keys, malformed objects, and malformed or out-of-bound text
+still fail the whole profile closed.
+
+Every other present top-level, named-reference, list-resource, involved-company,
+company, release-row, release-platform, release-region, and release-status ID
+remains strict positive-only. The generic `_nested_name()` path and
+`_positive_int()` contract remain unchanged; no generic nested-ID relaxation or
+shared helper was introduced. Focused regression coverage proves zero, positive,
+absent-ID, and null taxonomy acceptance; the complete invalid-ID and malformed-
+object/text matrix; ordinary zero-ID rejection across each approved family;
+deterministic compact key-sorted content; unchanged bounds; and exact query/field
+parity.
+
+The verified material tree passes Ruff format and lint over 177 files, strict
+mypy over 119 source files, the 477-test focused G4/C1/API/offline gate, and both
+the clean and hostile-synthetic 886-test full pytest gates. The existing one
+Starlette/httpx deprecation warning remains unchanged. The IGDB fields string
+SHA-256 remains
+`067045386a9b970d95a4edad6809573470bfebb6d291382e9d5267e5ef756af4`, the
+transport and exact query bytes remain unchanged, and the FastAPI inventory
+remains exactly sixteen method/path operations.
+
+This is synthetic/offline compatibility hardening only. API paths, bodies,
+envelopes and error categories; schema `3c.3`; automatic-report schemas; checked-
+in fixtures; Source Record, fact, claim, report, OpenAI, React, Streamlit, CLI,
+persistence, privacy, retention, D1, and C1 remain unchanged. No credential or
+`.env` value was read and no live Twitch, IGDB, or OpenAI request occurred.
+G4.2.3.1 remains outside accepted authority and supplies no live or provider-wide
+conclusion. Frontend typecheck, Vitest, frontend build, browser acceptance, real
+Chrome 200%, and live-provider gates were omitted—not passed because this slice
+changes no frontend/browser contract and requires offline verification.
+
+The pre-commit verified scope is exactly the approved source adapter, its owning
+unit test, the G4 contract, this handoff, and the milestone history. Material
+commit, merge, push, and pushed-status facts are intentionally not claimed in
+this material state and will be recorded only after they occur and pass read-
+back.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`

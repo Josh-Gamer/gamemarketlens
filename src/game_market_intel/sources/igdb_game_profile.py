@@ -160,6 +160,12 @@ def _positive_int(value: Any) -> int:
     return value
 
 
+def _non_negative_int(value: Any) -> int:
+    if type(value) is not int or value < 0:
+        raise IgdbGameProfileProjectionError
+    return value
+
+
 def _optional_positive_int(value: Any) -> int | None:
     return None if value is None else _positive_int(value)
 
@@ -227,6 +233,19 @@ def _nested_name(value: Any, field: str) -> str | None:
     )
     if "id" in item:
         _positive_int(item["id"])
+    return _text(item[field])
+
+
+def _taxonomy_name(value: Any, field: str) -> str | None:
+    if value is None:
+        return None
+    item = _exact_mapping(
+        value,
+        allowed=frozenset({"id", field}),
+        required=frozenset({field}),
+    )
+    if "id" in item:
+        _non_negative_int(item["id"])
     return _text(item[field])
 
 
@@ -437,8 +456,8 @@ def project_igdb_game_profile(
         "game_modes": _project_name_list(
             item.get("game_modes"), "game_modes", limitations
         ),
-        "game_status": _nested_name(item.get("game_status"), "status"),
-        "game_type": _nested_name(item.get("game_type"), "type"),
+        "game_status": _taxonomy_name(item.get("game_status"), "status"),
+        "game_type": _taxonomy_name(item.get("game_type"), "type"),
         "genres": _project_name_list(item.get("genres"), "genres", limitations),
         "parent_game": _named_reference(item.get("parent_game")),
         "platforms": _project_name_list(
