@@ -730,10 +730,18 @@ remediation, field/query change, replacement attempt, rerun, or provider expansi
 requires separate product-direction approval. Post-documentation runtime and
 frontend gates are omitted—not passed.
 
-Material documentation commit identity, direct-fast-forward delivery, first push,
-and final compact-status SHA are pending verified delivery. The feature branch
-must remain local-only and unpushed; no pull request, tag, or GitHub Release is part
-of this checkpoint.
+Material documentation commit `a857e80bc7cf1a56946627aa2bc30096fc31ae55`
+(`docs: record G4.2.2 real-provider checkpoint`) has sole parent
+`54636488e16fd5b03c41d72ac8566f01fa3ec913`, tree
+`29a2f7f72e6afaef68e79cd1844cffc8bd5f4af0`, and exact 5-file /
+372-insertion / 1-deletion scope. Clean primary `main` fast-forwarded without a
+merge commit and first-pushed only `main` as `5463648..a857e80`. Local `main`,
+fetched `origin/main`, direct remote `main`, GitHub commit, and the one-commit /
+five-file compare read-back aligned at the material commit. The feature branch
+remains local-only and unpushed. This compact correction changes exactly
+`PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its own pushed-status
+SHA is intentionally resolved after the second push rather than self-recorded. No
+pull request, tag, or GitHub Release was created.
 
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
