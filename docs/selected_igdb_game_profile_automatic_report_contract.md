@@ -251,8 +251,29 @@ This hardening does not change G4 production code, settings semantics, the live
 OpenAI factory, the IGDB query or fields, the exact sixteen-operation API, schemas,
 prompts, report sections/statuses, source/evidence semantics, or current-response
 retention. It performs no real provider call and supplies no provider- or product-
-quality evidence. G4.2 remains separately approval-gated and was not created or
+quality evidence. G4.2 remained separately approval-gated and was not created or
 executed by G4.1.1.
+
+## Phase 6G-G4.2.2 real-provider checkpoint relationship
+
+The separately approved [G4.2.2 frozen protocol](selected_igdb_automatic_report_real_provider_checkpoint_g4_2_2_protocol.md)
+and [result authority](selected_igdb_automatic_report_real_provider_checkpoint_g4_2_2_result.md)
+exercise this unchanged contract as one single-operator, single-case, one-source,
+one-run, non-human, and non-representative product proxy. Its fresh Stage A found
+exactly one exact-equal public candidate, completed token cleanup, and received
+explicit operator confirmation without substitution. Stage B completed its one
+token/validate/exact-ID Games/revoke lifecycle with HTTP 2xx results and confirmed
+revocation, but the current exact-ID response failed the shipped strict source
+projection. The checkpoint therefore closed **Fail** with exact trigger
+`stage_b_source_response_invalid`.
+
+The failure was closed before source publication and before OpenAI: fact extraction
+and report synthesis each remained at zero calls, and no Source Record, report,
+fact, claim, citation, section result, or usefulness score was produced. This
+checkpoint establishes neither report quality nor provider-wide completeness and
+does not authorize relaxed projection, query/field changes, remediation, retry,
+replacement, or rerun. It changes no G4 runtime/API/schema/source/provider/prompt/
+retention contract; exactly sixteen operations remain.
 
 ## Explicit non-goals
 

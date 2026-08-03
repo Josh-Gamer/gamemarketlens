@@ -653,6 +653,88 @@ remains local-only and unpushed. This compact correction changes exactly
 SHA is intentionally resolved after the second push rather than self-recorded. No
 PR, tag, or GitHub Release was created.
 
+### Phase 6G-G4.2.2 — B0 Import-Surface Probe Correction and Fresh Zero-Call Replacement Checkpoint
+
+This approved checkpoint-only slice closes **Fail** with exact trigger
+`stage_b_source_response_invalid`. Its canonical authorities are the byte-frozen
+[G4.2.2 protocol](docs/selected_igdb_automatic_report_real_provider_checkpoint_g4_2_2_protocol.md)
+and [safe result](docs/selected_igdb_automatic_report_real_provider_checkpoint_g4_2_2_result.md).
+The evidence label is single-operator real-provider product-proxy evidence,
+strictly limited to one case, one source, one run, non-human operation, and a
+non-representative result.
+
+The two historical zero-call predecessors remain non-milestone pre-run Holds.
+G4.2 lacked the required Windows bootstrap environment in Process B; G4.2.1
+requested nonexistent `OpenAIResearchReportProvider` before entering controlled
+B0. A later local Process A evidence attempt also ended zero-call Hold because its
+controller failed to retain nonzero collected/passed counts. All predecessor roots
+were removed and no script, artifact, hash, result, ID, or observation was reused.
+
+The fresh scrubbed Process A gate passed 57/57 focused and 849/849 full pytest,
+with zero warnings, network-guard triggers, or real-OpenAI-construction triggers;
+all seven provider variables were absent before collection, `.env` was absent, and
+the repository remained clean. Official IGDB/Twitch/OpenAI primary documentation
+was re-reviewed with no material contract change. The new external B0 script
+passed its sole compile-only gate and its inherited-environment execution with
+empty stderr, exactly one safe JSON object, zero network/client operations, all
+five setting-presence booleans true, provider `openai`, model
+`gpt-4.1-2025-04-14`, seven current modules, and these nine exact symbols:
+`AppSettings`, `create_app`, `IdentityResolverService`,
+`HttpxIgdbIdentityTransport`, `IgdbGameProfileSourceService`,
+`SelectedIgdbResearchReportService`,
+`create_openai_research_report_providers`, `OpenAIStructuredFactExtractor`, and
+`OpenAIResearchReportSynthesizer`. The frozen runner separately passed its sole
+compile-only gate.
+
+Run `phase6g-g4-2-2-20260803T050309349Z` pinned pushed `main`
+`54636488e16fd5b03c41d72ac8566f01fa3ec913` and tree
+`d3bc196270d25c00f71af608169e59276e4ba829`. Protocol, seed, runner, and pre-live
+authority SHA-256 values are respectively
+`c6003a52eb7b1d2dbdc346b8165954c2615179d200d0ac543f2e07016a45c303`,
+`fcf50e60b57f874e58c95fdd52598b873fb5600d9b6c38a6e4ddcf8de2080579`,
+`cbc3ce879627dcc555ddc1b576195814f410172d7228ae3417aacfb1c060b3b6`, and
+`67261fda65e8544040131ed2b5c9b0e7945e33f9e307eac5c745738abc27bdbe`.
+
+Stage A completed one token/validate/name-mode Games/revoke lifecycle, received
+HTTP 2xx at all four operations, confirmed revocation, found exactly one NFC-plus-
+casefold-equal public candidate, and received explicit operator confirmation
+without substitution. Stage B completed one token/validate/exact-ID Games/revoke
+lifecycle; its four operations also received HTTP 2xx and confirmed revocation.
+The current exact-ID response then failed the shipped strict G4 projection, so the
+route failed closed before Source Record publication and before OpenAI. Whole-run
+counts are token 2, validate 2, Games 2, revoke 2, extraction 0, and synthesis 0.
+No retry, pagination, redirect, fallback, second case/source, concurrency, or
+restart occurred.
+
+No report, Source Record, fact, claim, citation, section result, Markdown/JSON
+report, or usefulness score exists. Support-audit rows are zero because there was
+no publishable report, not because report quality passed. This checkpoint therefore
+establishes only the bounded single-case projection failure; it establishes no
+report-quality, provider-wide completeness, human-usability, market-research,
+production-reliability, or productivity conclusion.
+
+The ASGI/HTTP/OpenAI clients closed, both token lifecycles recorded successful
+revocation, `review-temp` and controller stdout/stderr were deleted, and the 14
+retained repository-external artifacts passed independent byte/hash read-back.
+No credential value, token, header, raw provider request/response, source content,
+report prose, environment dump, private machine path, Project Record, report
+history, browser state, or `.env` access was retained. Detailed artifacts remain
+repository-external; only the frozen protocol and safe aggregate closure enter Git.
+
+G4.2.2 changes no production runtime, test, API, schema, provider/model, prompt,
+IGDB query/field, analyzer, evidence, report, frontend, dependency, persistence,
+privacy, retention, D1, or C1 behavior. Exactly sixteen operations remain. D1
+remains **Valid Fail — quality thresholds failed** and C1 remains experimental or
+an optional bounded helper. Any diagnostic, compatibility investigation,
+remediation, field/query change, replacement attempt, rerun, or provider expansion
+requires separate product-direction approval. Post-documentation runtime and
+frontend gates are omitted—not passed.
+
+Material documentation commit identity, direct-fast-forward delivery, first push,
+and final compact-status SHA are pending verified delivery. The feature branch
+must remain local-only and unpushed; no pull request, tag, or GitHub Release is part
+of this checkpoint.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
