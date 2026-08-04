@@ -538,9 +538,35 @@ Fail, C1 remains experimental/optional, A1 remains non-evidence, G4.2.2 remains
 Fail, G4.2.3.1 remains invalid and outside accepted authority, and G5 remains
 withdrawn and unexecuted.
 
-At this material-tree checkpoint the approved feature branch remains local-only
-and unpushed. No material commit, merge, push, pull request, tag, or GitHub Release
-is claimed here; delivery facts are recorded only after they occur.
+Material commit `ff0f08911e4e65b85046a94381f04f3147e7306a` (`fix: correct
+OpenAI section union schema`) has sole parent
+`69e1c90fcd621e19ee3c28bd4e06fa8d8d5b7697`, tree
+`1bd9ce6f47f75f4a37761a5ecc69129590e458a6`, and exact eight-file /
+504-insertion / 37-deletion scope. Every path is one of the approved production,
+test, or subject-document paths.
+
+Clean primary `main` fast-forwarded `69e1c90..ff0f089` without a merge commit.
+The exact merged tree again passed its worktree-local interpreter/editable-install
+preflight, 133 focused tests, Ruff over 177 files, strict mypy over 119 sources,
+clean 923/923 pytest, hostile-synthetic 923/923 pytest with seven-variable cleanup,
+exact schema/route/public-hash/prompt/fixture/sample/`store=False` gates, `git diff
+--check`, clean feature/main status, and exact merged-temp cleanup. The material-
+tree frontend typecheck, 38-file / 714-test Vitest, and 611-module build were reused
+only after proving commit/tree, frontend, dependency, configuration, and
+Environment identity.
+
+The first push advanced only `main`. Local `main`, fetched `origin/main`, direct
+remote `main`, and GitHub all resolved to the material commit. GitHub connector
+read-back confirmed the exact title, ahead-one/behind-zero comparison, eight files
+and per-file statistics, provider blob
+`5cec428142af76e7f6ce582436bf9b85ded8ab00`, and unchanged v3 prompt blob
+`cb763bb138b4f2c346638a9b7ae6bf169c644674`. The remote feature branch remains
+absent and the approved feature branch remains local-only and unpushed.
+
+This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here. No pull
+request, tag, or GitHub Release was created or changed.
 
 ### Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence Review, and Download MVP
 
