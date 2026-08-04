@@ -669,7 +669,7 @@ request, tag, or GitHub Release was created or changed.
 
 G1.5 is a bounded backend runtime and current-response presentation hardening of
 the shared G1 fixture/OpenAI automatic-report synthesis path. One private strict
-`ReportSynthesisPlan` now covers the eleven ordinary sections with provider-only
+`ReportSynthesisPlan` covers the eleven ordinary sections with provider-only
 `claim_key` plus exactly one `fact_id` per planned claim and a bounded report-wide
 primary selector. Provider output contains no public claim statement, title,
 classification, importance, section summary, unavailable limitation, executive-
@@ -677,71 +677,95 @@ summary duplication, source ID, or source prose.
 
 Registry-owned `ReportCoveragePlan` values distinguish the checked-in all-in-scope
 packet from the selected IGDB one-source profile. A fixed fact-type-to-section
-matrix, exact section order, uniqueness and relationship validation, and coverage
-validation fail closed before publication. Shared deterministic Python then copies
-the exact validated fact statement and classification into every ordinary claim,
+matrix, exact section order, uniqueness/relationship validation, and coverage
+validation fail closed before publication. Shared deterministic Python copies the
+exact validated fact statement and classification into every ordinary claim,
 assigns fixed ordinal titles, maps primary membership without ranking or rewriting,
 uses the first exact claim statement as an available-section summary, emits fixed
-unavailable limitations, and duplicates only the validated primary claims into the
-executive summary. An `analysis_inference` remains supporting-only and requires at
-least two distinct resolved source IDs. Fixture and OpenAI both use this one
+unavailable limitations, and duplicates only validated ordinary primaries into the
+supporting executive summary. An `analysis_inference` remains supporting-only and
+requires at least two distinct resolved source IDs. Fixture and OpenAI use this one
 projector.
 
 The optional OpenAI synthesizer advances to
 `openai-research-report-synthesizer-v5`. Its synthesis call receives only the
 validated structured-fact planning projection plus fixed coverage and plan
-instructions; source safe excerpts, bodies, URLs, attribution/reuse prose, and
+instructions; safe excerpts, source bodies, URLs, attribution/reuse prose, and
 provider-authored public narrative are excluded. Production remains exactly one
-extraction call plus one synthesis call, `store=False`, and zero retry, repair,
-fallback, truncation, silent promotion/demotion, or raw response retention.
+extraction plus one synthesis call, `store=False`, and zero retry, repair, fallback,
+truncation, silent promotion/demotion, or raw response retention.
 
-The checked-in synthetic fixture migrates from a prose synthesis artifact to
+The checked-in fixture migrates to
 `data/research_reports/examples/synthetic_foundation/fixture_report_plan.json`
 (SHA-256 `5a2cd3c8d0b0bed32b0b97afb51c519425d89e359c127a026ff00b8e43f60c40`).
 Its six `src-*` IDs and sixteen `fact-*` IDs remain exact; sixteen deterministic
-`claim-*` IDs, four Top-finding IDs, sixteen audit IDs, section summaries, and
-Markdown/JSON bytes migrate together. The v5 prompt SHA-256 is
+`claim-*` IDs, four Top-finding IDs, sixteen audit IDs, summaries, and Markdown/
+JSON bytes migrate together. The v5 prompt SHA-256 is
 `300a6ba2b34e4c96a92cdfec6cf04346e495384586b9f7ab7c11f7c8e3410d09`; the
-checked-in sample Markdown SHA-256 is
+sample Markdown SHA-256 is
 `199e592a0651872fad0b801b1cef17fefbcb7447d71023a4f7d2de24ff535f7e`.
 The exact G1.4 planning authority is checked in at
 `docs/phase_6g_g1_4_claim_to_fact_section_summary_semantic_support_contract_planning.md`
 with SHA-256 `7dc4d9262f9eb467df53e321135dd3fe0888ad3a9d9268b96ce9e3b29666ee09`.
+Its nine Markdown hard-break pairs are retained byte-for-byte; all other cached and
+committed diff-check scope is clean.
 
-Material-tree verification has passed 167 focused Python tests, Ruff format/lint
-over 180 files, strict mypy over 121 sources, clean 966/966 pytest, hostile-
-synthetic 966/966 pytest with exact seven-variable cleanup, scrubbed zero-call CLI
-list/run parity, exact schema/route/query/field/prompt/hash/store/call-budget/
-leakage/static gates, frontend typecheck, 18 focused owning tests, one canonical default-
-parallel 38-file / 714-test Vitest run, and the 611-module production build. The
-frontend download contract separately proves exact fixture and selected-IGDB
-filenames, MIME types, immediately revoked Blob URLs, and byte-for-byte current-
-response Markdown/JSON contents.
+Material-tree verification passed 167 focused Python tests, Ruff format/lint over
+122 Python files, strict mypy over 121 sources, clean and hostile-synthetic full
+pytest at 966/966 with exact seven-variable cleanup, scrubbed zero-call CLI list/
+run parity, exact schema/route/query/field/prompt/hash/store/call-budget/leakage/
+static gates, frontend typecheck, 18 focused owning tests, one canonical default-
+parallel 38-file / 714-test Vitest run in 784.91 seconds, and the 611-module build.
+Post-merge exact-tree verification independently passed interpreter/import/editable
+preflight; 146 owning Python tests; Ruff; strict mypy; clean and hostile 966/966
+full pytest; scrubbed 12-section / 16-claim / 16-fact / 6-source / 16-audit /
+4-Top-finding zero-call CLI with exact 25,643-byte Markdown and 64,758-byte JSON;
+frontend typecheck and 18 owning tests; artifact/hash/static checks; and exact temp-
+root cleanup. Material full-frontend, build, responsive, focus/navigation, and
+browser results were reused only after proving exact HEAD/tree identity.
 
-Actual browser download completion was not independently verified because neither available browser surface emitted a completion event or exposed a downloaded file. Under explicit user authorization for this slice, the substitute acceptance consisted of unchanged production download mechanics, successful real-browser activation of both download actions on both report paths, and exact filename, MIME-type, and Blob-byte equality tests.
+The frontend download contract proves exact fixture and selected-IGDB filenames,
+MIME types, immediately revoked Blob URLs, and byte-for-byte current-response
+Markdown/JSON contents. Actual browser download completion was not independently verified because neither available browser surface emitted a completion event or exposed a downloaded file. Under explicit user authorization for this slice, the substitute acceptance consisted of unchanged production download mechanics, successful real-browser activation of both download actions on both report paths, and exact filename, MIME-type, and Blob-byte equality tests.
 
-The real-browser activation gate also observed all four buttons enabled, unchanged
-URL, zero network/navigation/DOM-storage mutation events, unchanged backend request
-logs, and no console warning/error. Exact 320/390/640 responsive and focus/
-navigation/inspector gates remain passed from the same material tree. Real Chrome
-200% and native Save As were not independently verified and are not claimed.
-Complete diff/source audit confirms that `downloadText`, Blob creation/revocation,
-anchor click handling, filename/MIME generation, and download-button lifecycle are
-unchanged production mechanics; the only production frontend change is bounded
-evidence-trust wording.
+The real-browser activation gate observed all four buttons enabled, unchanged URL,
+zero network/navigation/DOM-storage mutation events, unchanged backend request logs,
+and no console warning/error. Complete diff/source audit confirms that
+`downloadText`, Blob creation/revocation, anchor click handling, filename/MIME
+generation, and download-button lifecycle have zero production diff; the only
+production frontend change is bounded evidence-trust wording. Responsive
+320/390/640 and focus/navigation/inspector gates passed. Real Chrome 200% and
+native Save As were not independently verified and are not claimed.
 
-Public schemas `3c.3`, `automatic_research_report_v1`, and
-`general_game_report_v1`; exactly sixteen API operations; G4 IGDB fields/query and
-source lifecycle; current analysis; G2/G4 current-response boundaries; persistence,
-privacy, retention, and all D1/C1/A1/G4/G5 authority outcomes remain unchanged.
-G1.5 proves claim-to-fact semantic identity inside the validated report pipeline;
-it does not prove source truth, credibility, freshness, provider-wide factual
-quality, human validation, a second source, history, or refinement.
+Public schema identities remain exact: automatic schema SHA-256
+`15f673370e29f7248dc5ed8a393ccd7037129b0e9fe791b6aeb4da5055f28671`, public
+synthesis schema `664221bd13a4d54ea8d89aa5c2dce9a07a08b58c097afb8017e90e59b24f3ecc`,
+and current analysis `3c.3`
+`94486b4aecef702b06b064e35e3b44171119c198c872dcb9a28fe587707bf1e5`.
+Exactly sixteen API operations remain. G4 IGDB field and query hashes remain
+`067045386a9b970d95a4edad6809573470bfebb6d291382e9d5267e5ef756af4` and
+`c32302f761cb8596d73973655ad2016ea1fe00a788f03b99e161e88292d9f93b`.
+Current analysis, G2/G4 current-response boundaries, persistence, privacy,
+retention, and D1/C1/A1/G4/G5 authority outcomes remain unchanged.
 
-Material commit, fast-forward merge, pushes, connector read-back, and compact
-pushed-status correction remain pending at this material stage. The approved
-feature branch remains local-only and unpushed. No pull request, tag, or GitHub
-Release action has occurred.
+Material commit `a2e2e6334356188b335dc6da9210aa1b71c0073e` (`fix:
+deterministically ground automatic report narrative`) has sole parent
+`61869abb23f56fdd13be055b1f533ade9f4e50d2`, tree
+`01548456b68ecbc3ec4f2f62de3e9fe1e38b1aff`, and exact 32-file / 2,864-insertion /
+1,056-deletion scope. Clean primary `main` fast-forwarded `61869ab..a2e2e63`
+without a merge commit, and the first push advanced only `main`. Local `main`,
+fetched `origin/main`, direct remote `main`, and GitHub latest-commit read-back
+aligned at the material SHA. GitHub compare confirmed ahead one / behind zero and
+all 32 per-file statistics. The approved feature branch remains local-only and
+unpushed, and the remote feature branch remains absent.
+
+This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here. No pull
+request, tag, or GitHub Release was created or changed. G1.5 strengthens claim-to-
+fact semantic identity; it does not establish source truth, credibility, freshness,
+provider-wide acceptance, human validation, a second source, history, or refinement.
+
 ### Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence Review, and Download MVP
 
 G2 adds exactly two registry-only local FastAPI operations:
