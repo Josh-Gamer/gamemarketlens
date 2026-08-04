@@ -28,7 +28,15 @@ validation, conflicts, publication, retention, eviction, and deletion.
 Foundation MVP` ships the checked-in-packet, fixed-report foundation: strict
 generalized evidence contracts, deterministic fixture providers, an optional
 bounded two-call OpenAI extraction/synthesis path, and explicit CLI current-run
-Markdown/JSON files. `Phase 6G-G2 — Checked-In Automatic Report Preview,
+Markdown/JSON files. `Phase 6G-G1.5 — Deterministic Claim-to-Fact and Grounded
+Section Narrative Runtime Hardening` keeps those two stages but changes synthesis
+to a provider-neutral private plan of fact references and primary membership.
+Shared Python alone publishes exact fact-text claims, classifications, fixed
+section-local titles, summaries, unavailable limitations, and the derived
+executive summary. Eligible inference is multi-source and supporting-only. This
+hardens claim-to-fact semantic identity; it does not independently establish
+source truth, credibility, freshness, or provider-wide accuracy.
+`Phase 6G-G2 — Checked-In Automatic Report Preview,
 Evidence Review, and Download MVP` reuses that unchanged service through two
 registry-only FastAPI operations and one React destination. G2 does not acquire
 live sources, start from a game name, persist reports, or implement report
@@ -64,11 +72,15 @@ visible. The separate **Automatic Report** destination keeps its lazy
 checked-in synthetic foundation and also exposes one explicitly confirmed IGDB
 selection. Only an
 explicit Generate action reacquires one exact-ID IGDB profile; after successful
-token cleanup, configured research-report OpenAI extracts facts and synthesizes
-the current response. The shared presenter shows all twelve sections, a non-
+token cleanup, configured research-report OpenAI extracts facts and selects a
+prose-free report plan, then shared Python constructs the current response. The
+shared presenter shows all twelve sections, a non-
 scoring five-state status summary, exact section/top-finding focus round trips, an
 immediate focus-managed claim → fact → source inspector, and browser-local
-Markdown/JSON downloads. The selected-game result is one-source game-profile
+Markdown/JSON downloads. Its Evidence view states that observation and source-
+summary claim text is projected from the displayed fact, while relationship
+resolution does not independently verify source truth, credibility, freshness, or
+provider-wide factual accuracy. The selected-game result is one-source game-profile
 metadata, not player-review, competitor, market, or recent-announcement research.
 Neither result path creates a Project Record or report history.
 

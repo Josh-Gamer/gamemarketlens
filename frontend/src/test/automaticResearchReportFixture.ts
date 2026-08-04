@@ -36,8 +36,8 @@ export function createAutomaticResearchReportRunData(): AutomaticResearchReportR
     mode: "offline" as const,
     extractor_model: "checked-in-fact-fixture-v1",
     extractor_prompt_version: "fixture-fact-extractor-v1",
-    synthesizer_model: "checked-in-report-fixture-v1",
-    synthesizer_prompt_version: "fixture-report-synthesizer-v1",
+    synthesizer_model: "checked-in-report-plan-fixture-v2",
+    synthesizer_prompt_version: "fixture-report-planner-v2",
     provider_call_count: 0
   };
   return {
@@ -187,7 +187,7 @@ export function createSelectedIgdbResearchReportRunData(): SelectedIgdbAutomatic
     extractor_model: "bounded-model",
     extractor_prompt_version: "openai-research-fact-extractor-v1",
     synthesizer_model: "bounded-model",
-    synthesizer_prompt_version: "openai-research-report-synthesizer-v1",
+    synthesizer_prompt_version: "openai-research-report-synthesizer-v5",
     provider_call_count: 2
   };
   report.provider_metadata = providerMetadata;

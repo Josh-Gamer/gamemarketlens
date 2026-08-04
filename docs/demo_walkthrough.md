@@ -26,9 +26,11 @@ Open action. The browser never selects or sees the root. Current-analysis mock
 remains the offline default, optional current-analysis OpenAI is limited to
 competitor-summary generation, and its public schema remains `3c.3`. The
 independent G1 report defaults to checked-in fixtures and uses its own optional
-extraction/synthesis configuration and isolated schema. G2 adds current-response
+extraction/synthesis configuration and isolated schema. Both fixture and OpenAI
+synthesis now return only the same private eleven-section fact-reference plan;
+shared Python owns all public claim and section prose. G2 adds current-response
 preview/evidence/download over the sole checked-in example; G4 requires that same
-research-report OpenAI extractor/synthesizer pair after one bounded exact-ID IGDB
+research-report OpenAI extractor/planner pair after one bounded exact-ID IGDB
 source has been strictly projected and its token cleaned up.
 
 The current Release is
@@ -151,8 +153,13 @@ ordered Top findings and visible unavailable statuses rather than hidden gaps.
 Use **Review in report section** on one Top finding, show focus reaches its
 authoritative section claim, then **Back to top finding**. Activate **Inspect
 evidence** and confirm the immediate inspector is announced and focused before
-tracing its exact claim → fact → source expansion. Show classification, importance,
-safe source excerpt, and locator; close it and confirm exact trigger focus. Reopen
+tracing its exact claim → fact → source expansion. Show that observation/source-
+summary claim text exactly matches its displayed validated fact, then show
+classification, importance, safe source excerpt, and locator. In the Evidence tab,
+state that this trace resolves relationships but does not independently verify
+source truth, credibility, freshness, or provider-wide factual accuracy; inference
+remains explicitly labeled and supporting-only. Close the inspector and confirm
+exact trigger focus. Reopen
 the inspector and change result tabs to show safe closure. Then open the plain-text
 **Markdown** and **JSON** tabs and download both current-response files.
 

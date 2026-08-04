@@ -362,7 +362,12 @@ describe("AutomaticResearchReportWorkspace", () => {
     expect(within(result).getByRole("heading", { name: "Claim evidence audit" })).toBeInTheDocument();
     expect(within(result).getByRole("heading", { name: "Structured fact register" })).toBeInTheDocument();
     expect(within(result).getByRole("heading", { name: "Safe Source Record register" })).toBeInTheDocument();
-    expect(within(result).getByText(/not automatically a verified fact/i)).toBeInTheDocument();
+    for (const trustStatement of [
+      "Observation and source-summary claim text is projected from the displayed validated fact.",
+      "The trace proves claim → fact → source relationship resolution.",
+      "It does not independently verify source truth, credibility, freshness, or provider-wide factual accuracy.",
+      "Inference, when present, remains explicitly labeled and supporting-only under the report contract."
+    ]) expect(within(result).getByText(trustStatement)).toBeInTheDocument();
     expect(runResearchReportExampleMock).toHaveBeenCalledTimes(1);
   });
 
@@ -511,7 +516,16 @@ describe("AutomaticResearchReportWorkspace", () => {
     expect(screen.getByText("Current request title")).toBeInTheDocument();
   });
 
-  it("generates only on the selected-game action and reuses the full result presenter", async () => {
+  it("generates only on the selected-game action and preserves exact current-response downloads", async () => {
+    const createObjectURL = vi.fn().mockReturnValueOnce("blob:selected-markdown").mockReturnValueOnce("blob:selected-json");
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal("URL", { createObjectURL, revokeObjectURL });
+    const downloads: Array<{ filename: string; href: string }> = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      downloads.push({ filename: this.download, href: this.href });
+    });
+    const run = createSelectedIgdbResearchReportRunData();
+    runIgdbGameProfileResearchReportMock.mockResolvedValue(envelope(run));
     render(<AutomaticResearchReportWorkspace
       active
       selectedResearchObject={selectedIgdbResearchObject}
@@ -533,6 +547,20 @@ describe("AutomaticResearchReportWorkspace", () => {
     ]);
     expect(within(result).getByText("openai / online")).toBeInTheDocument();
     expect(within(result).getByText(/third-party database/)).toBeInTheDocument();
+
+    fireEvent.click(within(result).getByRole("button", { name: "Download automatic report Markdown" }));
+    fireEvent.click(within(result).getByRole("button", { name: "Download automatic report JSON" }));
+    expect(downloads).toEqual([
+      { filename: "synthetic-quest-igdb-1942-automatic-report.md", href: "blob:selected-markdown" },
+      { filename: "synthetic-quest-igdb-1942-automatic-report.json", href: "blob:selected-json" }
+    ]);
+    const markdownBlob = createObjectURL.mock.calls[0][0] as Blob;
+    const jsonBlob = createObjectURL.mock.calls[1][0] as Blob;
+    expect(markdownBlob.type).toBe("text/markdown;charset=utf-8");
+    expect(jsonBlob.type).toBe("application/json;charset=utf-8");
+    await expect(readBlob(markdownBlob)).resolves.toBe(run.rendered_markdown);
+    await expect(readBlob(jsonBlob)).resolves.toBe(`${JSON.stringify(run.json_export, null, 2)}\n`);
+    expect(revokeObjectURL.mock.calls).toEqual([["blob:selected-markdown"], ["blob:selected-json"]]);
   });
 
   it("aborts and clears only a stale selected-game result when selection revision changes", async () => {

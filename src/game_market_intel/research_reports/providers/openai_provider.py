@@ -2,151 +2,35 @@
 
 import json
 from importlib import resources
-from typing import Annotated, Literal, Protocol
+from typing import Protocol
 
 from openai import OpenAIError
-from pydantic import BaseModel, BeforeValidator, Field, ValidationError
+from pydantic import BaseModel, ValidationError
 
 from game_market_intel.llm.base import ProviderExecutionError
-from game_market_intel.models import ContractModel
 from game_market_intel.research_reports.models import (
-    EvidenceClassification,
     FactExtractionContent,
-    FactId,
     ProviderStageMetadata,
     ReportSectionDefinition,
-    ReportSynthesisContent,
     ResearchObject,
-    SectionId,
     SourceRecord,
     StructuredFact,
     ValidatedSourceMaterial,
 )
+from game_market_intel.research_reports.synthesis import (
+    ReportCoveragePlan,
+    ReportSynthesisPlan,
+)
 
 FACT_EXTRACTOR_PROMPT_VERSION = "openai-research-fact-extractor-v1"
-REPORT_SYNTHESIZER_PROMPT_VERSION = "openai-research-report-synthesizer-v4"
+REPORT_SYNTHESIZER_PROMPT_VERSION = "openai-research-report-synthesizer-v5"
 _REPORT_SYNTHESIS_OUTPUT_INVALID_MESSAGE = (
     "The OpenAI report-synthesis output did not satisfy the required "
     "structured contract."
 )
 
 
-def _reject_claim_key_surrounding_whitespace(value: object) -> object:
-    if isinstance(value, str) and value != value.strip():
-        raise ValueError("temporary claim keys cannot contain surrounding whitespace")
-    return value
-
-
-OpenAIClaimKey = Annotated[
-    str,
-    Field(
-        max_length=80,
-        pattern=r"^draft-[a-z0-9]+(?:-[a-z0-9]+)*$",
-    ),
-    BeforeValidator(_reject_claim_key_surrounding_whitespace),
-]
-
-
-class OpenAIClaimDraft(ContractModel):
-    claim_key: OpenAIClaimKey
-    title: str = Field(min_length=1, max_length=200)
-    statement: str = Field(min_length=1, max_length=1200)
-    classification: EvidenceClassification
-    fact_ids: tuple[FactId, ...] = Field(min_length=1, max_length=12)
-
-
-class OpenAIAvailableReportSectionDraft(ContractModel):
-    section_id: SectionId
-    status: Literal["available"]
-    summary: str = Field(min_length=1, max_length=4000)
-    limitation: str | None = Field(min_length=1, max_length=1000)
-    claims: tuple[OpenAIClaimDraft, ...] = Field(min_length=1, max_length=48)
-
-
-class OpenAIUnavailableReportSectionDraft(ContractModel):
-    section_id: SectionId
-    status: Literal[
-        "insufficient_evidence",
-        "not_collected",
-        "source_unavailable",
-        "conflicting_sources",
-    ]
-    summary: str | None = Field(min_length=1, max_length=4000)
-    limitation: str = Field(min_length=1, max_length=1000)
-    claims: tuple[OpenAIClaimDraft, ...] = Field(max_length=0)
-
-
-# A plain nested union emits supported ``anyOf`` instead of ``oneOf``/discriminator.
-OpenAIReportSectionDraft = (
-    OpenAIAvailableReportSectionDraft | OpenAIUnavailableReportSectionDraft
-)
-
-
-class OpenAIReportSynthesisContent(ContractModel):
-    """Strict provider-only report draft with bounded primary selection.
-
-    Exactly twelve sections must remain in supplied order and obey the available
-    or unavailable status contract. Every provider claim has one temporary,
-    report-unique claim key that is not a trusted claim ID. The top-level selector
-    chooses 1-5 keys across the whole report; each selected key must resolve to
-    exactly one claim, claim keys and selector keys must not repeat, and every
-    unselected claim becomes supporting. Selector order is membership-only and
-    does not reorder report content.
-    """
-
-    sections: tuple[OpenAIReportSectionDraft, ...] = Field(
-        min_length=12,
-        max_length=12,
-        description=(
-            "Exactly twelve sections in the supplied order. Available sections "
-            "require a nonempty summary and at least one supported claim. "
-            "Unavailable sections require a nonempty limitation and zero claims. "
-            "Every claim requires a temporary unique claim_key. The separate "
-            "primary_claim_keys selector chooses 1-5 claims across the report; "
-            "unselected claims become supporting without reordering content."
-        ),
-    )
-    primary_claim_keys: tuple[OpenAIClaimKey, ...] = Field(
-        min_length=1,
-        max_length=5,
-    )
-
-
-def _project_openai_report_synthesis(
-    content: OpenAIReportSynthesisContent,
-) -> ReportSynthesisContent:
-    claims_by_key: dict[str, OpenAIClaimDraft] = {}
-    for section in content.sections:
-        for claim in section.claims:
-            if claim.claim_key in claims_by_key:
-                raise ProviderExecutionError(_REPORT_SYNTHESIS_OUTPUT_INVALID_MESSAGE)
-            claims_by_key[claim.claim_key] = claim
-
-    primary_keys = content.primary_claim_keys
-    if len(primary_keys) != len(set(primary_keys)):
-        raise ProviderExecutionError(_REPORT_SYNTHESIS_OUTPUT_INVALID_MESSAGE)
-    if any(key not in claims_by_key for key in primary_keys):
-        raise ProviderExecutionError(_REPORT_SYNTHESIS_OUTPUT_INVALID_MESSAGE)
-    primary_membership = set(primary_keys)
-
-    section_payloads: list[dict[str, object]] = []
-    for section in content.sections:
-        section_payload = section.model_dump(mode="python", exclude={"claims"})
-        section_payload["claims"] = [
-            {
-                **claim.model_dump(mode="python", exclude={"claim_key"}),
-                "importance": (
-                    "primary" if claim.claim_key in primary_membership else "supporting"
-                ),
-            }
-            for claim in section.claims
-        ]
-        section_payloads.append(section_payload)
-
-    try:
-        return ReportSynthesisContent.model_validate({"sections": section_payloads})
-    except (ValidationError, TypeError, ValueError):
-        raise ProviderExecutionError(_REPORT_SYNTHESIS_OUTPUT_INVALID_MESSAGE) from None
+OpenAIReportSynthesisContent = ReportSynthesisPlan
 
 
 class OpenAIParsedResponse(Protocol):
@@ -205,16 +89,33 @@ def _serialize_synthesizer_input(
     source_records: tuple[SourceRecord, ...],
     facts: tuple[StructuredFact, ...],
     section_contract: tuple[ReportSectionDefinition, ...],
+    coverage: ReportCoveragePlan,
 ) -> str:
     payload = {
-        "research_object": research_object.model_dump(mode="json"),
-        "safe_source_records": [
-            source.model_dump(mode="json") for source in source_records
-        ],
+        "research_object": {
+            "research_object_id": research_object.research_object_id,
+            "title": research_object.title,
+            "revision": research_object.revision,
+        },
+        "source_scope": {
+            "source_count": len(source_records),
+            "sources": [
+                {
+                    "source_id": source.source_id,
+                    "source_family": source.source_family,
+                    "source_type": source.source_type,
+                    "collection_outcome": "collected",
+                }
+                for source in source_records
+            ],
+        },
         "structured_facts": [fact.model_dump(mode="json") for fact in facts],
         "section_contract": [
-            section.model_dump(mode="json") for section in section_contract
+            section.model_dump(mode="json")
+            for section in section_contract
+            if section.section_id != "executive_summary"
         ],
+        "section_coverage": coverage.model_dump(mode="json"),
     }
     serialized = json.dumps(payload, ensure_ascii=False, indent=2)
     return f"<validated_research_facts>\n{serialized}\n</validated_research_facts>"
@@ -303,7 +204,7 @@ class OpenAIResearchReportSynthesizer:
     def __init__(self, client: OpenAIClient, model: str) -> None:
         self._client = client
         self._model = model
-        self._instructions = _load_prompt("report_synthesizer_v4.txt")
+        self._instructions = _load_prompt("report_synthesizer_v5.txt")
         self._metadata = ProviderStageMetadata(
             provider="openai",
             model=model,
@@ -321,7 +222,8 @@ class OpenAIResearchReportSynthesizer:
         source_records: tuple[SourceRecord, ...],
         facts: tuple[StructuredFact, ...],
         section_contract: tuple[ReportSectionDefinition, ...],
-    ) -> ReportSynthesisContent:
+        coverage: ReportCoveragePlan,
+    ) -> ReportSynthesisPlan:
         parsed = _parse(
             self._client,
             model=self._model,
@@ -331,10 +233,11 @@ class OpenAIResearchReportSynthesizer:
                 source_records,
                 facts,
                 section_contract,
+                coverage,
             ),
             text_format=OpenAIReportSynthesisContent,
             expected_type=OpenAIReportSynthesisContent,
             stage="report-synthesis",
             validation_error_message=_REPORT_SYNTHESIS_OUTPUT_INVALID_MESSAGE,
         )
-        return _project_openai_report_synthesis(parsed)
+        return parsed

@@ -235,7 +235,7 @@ def test_report_primary_count_invalid_boundaries_fail_closed(
     synthesis = build_synthesis_with_primary_count(primary_count)
     total_claims = sum(len(section.claims) for section in synthesis.sections)
 
-    assert total_claims == 12
+    assert total_claims == 16
     assert 1 <= total_claims <= 48
     assert (
         sum(

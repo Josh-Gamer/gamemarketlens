@@ -6,11 +6,14 @@ from game_market_intel.research_reports.models import (
     FactExtractionContent,
     ProviderStageMetadata,
     ReportSectionDefinition,
-    ReportSynthesisContent,
     ResearchObject,
     SourceRecord,
     StructuredFact,
     ValidatedSourceMaterial,
+)
+from game_market_intel.research_reports.synthesis import (
+    ReportCoveragePlan,
+    ReportSynthesisPlan,
 )
 
 
@@ -35,4 +38,5 @@ class ResearchReportSynthesizer(Protocol):
         source_records: tuple[SourceRecord, ...],
         facts: tuple[StructuredFact, ...],
         section_contract: tuple[ReportSectionDefinition, ...],
-    ) -> ReportSynthesisContent: ...
+        coverage: ReportCoveragePlan,
+    ) -> ReportSynthesisPlan: ...

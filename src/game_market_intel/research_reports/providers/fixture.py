@@ -9,17 +9,20 @@ from game_market_intel.research_reports.models import (
     FactExtractionContent,
     ProviderStageMetadata,
     ReportSectionDefinition,
-    ReportSynthesisContent,
     ResearchObject,
     SourceRecord,
     StructuredFact,
     ValidatedSourceMaterial,
 )
+from game_market_intel.research_reports.synthesis import (
+    ReportCoveragePlan,
+    ReportSynthesisPlan,
+)
 
 
 def _read_fixture(
-    path: Path, model: type[FactExtractionContent] | type[ReportSynthesisContent]
-) -> FactExtractionContent | ReportSynthesisContent:
+    path: Path, model: type[FactExtractionContent] | type[ReportSynthesisPlan]
+) -> FactExtractionContent | ReportSynthesisPlan:
     try:
         return model.model_validate_json(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, ValidationError, ValueError):
@@ -61,8 +64,8 @@ class FixtureResearchReportSynthesizer:
         self._fixture_path = fixture_path
         self._metadata = ProviderStageMetadata(
             provider="mock",
-            model="checked-in-report-fixture-v1",
-            prompt_version="fixture-report-synthesizer-v1",
+            model="checked-in-report-plan-fixture-v2",
+            prompt_version="fixture-report-planner-v2",
             mode="offline",
         )
 
@@ -76,10 +79,11 @@ class FixtureResearchReportSynthesizer:
         source_records: tuple[SourceRecord, ...],
         facts: tuple[StructuredFact, ...],
         section_contract: tuple[ReportSectionDefinition, ...],
-    ) -> ReportSynthesisContent:
-        del research_object, source_records, facts, section_contract
-        content = _read_fixture(self._fixture_path, ReportSynthesisContent)
-        if not isinstance(content, ReportSynthesisContent):
+        coverage: ReportCoveragePlan,
+    ) -> ReportSynthesisPlan:
+        del research_object, source_records, facts, section_contract, coverage
+        content = _read_fixture(self._fixture_path, ReportSynthesisPlan)
+        if not isinstance(content, ReportSynthesisPlan):
             raise ProviderExecutionError(
                 "The checked-in report-synthesis fixture is invalid."
             )

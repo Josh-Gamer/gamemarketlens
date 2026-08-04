@@ -42,6 +42,10 @@ from game_market_intel.research_reports.providers.openai_provider import OpenAIC
 from game_market_intel.research_reports.report import (
     render_automatic_research_report,
 )
+from game_market_intel.research_reports.synthesis import (
+    ReportCoveragePlan,
+    project_report_synthesis_plan,
+)
 from game_market_intel.research_reports.validation import (
     GENERAL_REPORT_SECTION_CONTRACT,
     ResearchCitationValidationError,
@@ -107,6 +111,7 @@ def run_research_report_from_validated_materials(
     extractor: StructuredFactExtractor,
     synthesizer: ResearchReportSynthesizer,
     *,
+    coverage: ReportCoveragePlan,
     clock: Callable[[], datetime] = _default_clock,
     report_id_factory: Callable[[], str] = _default_report_id_factory,
 ) -> ResearchReportResult:
@@ -156,10 +161,19 @@ def run_research_report_from_validated_materials(
 
     source_records = tuple(material.source_record for material in materials)
     try:
-        synthesis = synthesizer.synthesize(
+        plan = synthesizer.synthesize(
             research_object,
             source_records,
             facts,
+            GENERAL_REPORT_SECTION_CONTRACT,
+            coverage,
+        )
+        synthesis = project_report_synthesis_plan(
+            research_object,
+            source_records,
+            facts,
+            coverage,
+            plan,
             GENERAL_REPORT_SECTION_CONTRACT,
         )
         claims, sections = validate_report_synthesis(
@@ -306,6 +320,7 @@ def run_research_report_example(
         materials,
         extractor,
         synthesizer,
+        coverage=example.report_coverage,
         clock=clock,
         report_id_factory=report_id_factory,
     )

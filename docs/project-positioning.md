@@ -64,11 +64,16 @@ uploads nor full reports and never reruns analysis.
 The deterministic mock is the credential-free default for current analysis;
 optional current-analysis OpenAI remains limited to competitor-summary
 generation. The independent G1 service/CLI proof uses checked-in packets and
-fixture extraction/synthesis by default, with optional OpenAI limited to one
+fixture extraction/plan selection by default, with optional OpenAI limited to one
 bounded call per stage. G2 reuses the checked-in wrapper. G4 feeds one adapter-
 created validated IGDB material to the same generic core and requires the existing
-OpenAI roles after source cleanup. Python still owns IDs, section and citation
-validation, prioritization, and publication. React drives product evolution,
+OpenAI roles after source cleanup. Both synthesis providers return only an ordered
+fact-reference/status/primary-membership plan. Python owns exact public fact text,
+classification, controlled titles, summaries, limitations, executive duplication,
+IDs, section/status coverage, citation validation, and publication. That proves the
+claim → fact → source relationship and exact claim-to-fact semantic projection; it
+does not independently verify source truth, credibility, freshness, or provider-
+wide accuracy. React drives product evolution,
 Streamlit remains the stable
 reference surface, and thin delivery layers reuse typed shared services. This is
 not general live research, crawling, or representative market measurement.
@@ -299,9 +304,11 @@ infrastructure remain outside current runtime scope.
   uploads and full generated report snapshots are never retained.
 - **What does OpenAI do?** In current analysis, optional competitor-summary
   generation only. In the independent G1 automatic-report path, optional
-  structured fact extraction and fixed-report synthesis only, at one call per
-  stage. G2 adds no provider call; G4 requires those same two OpenAI calls only
-  after exact-ID IGDB source cleanup, with no tool, web, retry, or fallback.
+  structured fact extraction and fact-reference/primary-membership planning only,
+  at one call per stage. Python—not the model—constructs all public claim,
+  executive-summary, section-summary, and unavailable-limitation prose. G2 adds no
+  provider call; G4 requires those same two OpenAI calls only after exact-ID IGDB
+  source cleanup, with no tool, web, retry, or fallback.
 - **What is accepted evidence?** Normalized current-run `cmp-*` and `fb-*`
   records, not preview facts, saved metadata, source candidates, analyst notes,
   or `approved for mapping` review state.

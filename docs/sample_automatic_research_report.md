@@ -12,200 +12,236 @@
 - Generated: `2026-08-01T00:00:00+00:00`
 - Provider: `mock` (`offline`)
 - Extractor: `checked-in-fact-fixture-v1` / `fixture-fact-extractor-v1`
-- Synthesizer: `checked-in-report-fixture-v1` / `fixture-report-synthesizer-v1`
+- Synthesizer: `checked-in-report-plan-fixture-v2` / `fixture-report-planner-v2`
 - Provider calls: `0`
 
 ## Top findings
 
-- **Cooperation signal with unresolved pacing risk** (`claim-174d38347b88`): The fictional material supports further testing of readable flexible cooperation while conflicting session-length notes keep planning-time variability unresolved. Supporting facts: `fact-ae29aee6499b`, `fact-58320222aaae`
-- **Cooperative expedition positioning** (`claim-a56ad9c496fa`): The fictional product page positions the game around floating-island expeditions, signal beacons, and route choices under weather pressure. Supporting facts: `fact-29b8a20cbec1`
-- **Readable planning and flexible contribution** (`claim-02415691421c`): The invented notes describe route planning as discussable and tool specialization as helping each player contribute. Supporting facts: `fact-2a0c0c05da8d`, `fact-1adf984a8c6d`
-- **Opportunity signal: test readable flexible cooperation** (`claim-c5fdd329d783`): Discussable route planning plus flexible specialization is a supported signal for further cooperative-readability testing. Supporting facts: `fact-ae29aee6499b`
+- **Game profile finding 1** (`claim-01da7f1359ae`): The synthetic metadata identifies Aster Vale: Signalbound as a fictional cooperative exploration game from the fictional Northstar Lantern Studio and Meridian Kite label. Supporting facts: `fact-b876b9f0dca5`
+- **Product positioning finding 1** (`claim-eef1ad4ca8ca`): The fictional product page positions the game around cooperative floating-island expeditions, signal beacons, and route choices under a closing weather front. Supporting facts: `fact-29b8a20cbec1`
+- **Strengths finding 1** (`claim-a846faf7e80e`): The product description allows tool specialization without fixed classes, and the positive synthetic notes say specialization helped each player contribute. Supporting facts: `fact-2a0c0c05da8d`
+- **Recent developments finding 1** (`claim-05ac55bf2d1b`): The fictional July update says beacon calibration changed to a visible three-step sequence and route previews now show storm intensity before commitment. Supporting facts: `fact-9d0d72185503`
 
 ## Executive summary
 
 - Section status: `available`
 
-The bounded synthetic packet supports a cooperative expedition profile, a readable-cooperation opportunity signal, and an unresolved planning-time risk. It does not support commercial conclusions.
+The synthetic metadata identifies Aster Vale: Signalbound as a fictional cooperative exploration game from the fictional Northstar Lantern Studio and Meridian Kite label.
 
-### Cooperation signal with unresolved pacing risk
+### Executive summary finding 1
 
-- Claim ID: `claim-174d38347b88`
-- Classification: `analysis_inference`
-- Importance: `primary`
-- Supporting facts: `fact-ae29aee6499b`, `fact-58320222aaae`
-- Statement: The fictional material supports further testing of readable flexible cooperation while conflicting session-length notes keep planning-time variability unresolved.
+- Claim ID: `claim-50f22466303c`
+- Classification: `observation`
+- Importance: `supporting`
+- Supporting facts: `fact-b876b9f0dca5`
+- Statement: The synthetic metadata identifies Aster Vale: Signalbound as a fictional cooperative exploration game from the fictional Northstar Lantern Studio and Meridian Kite label.
+
+### Executive summary finding 2
+
+- Claim ID: `claim-9a09b3d5335b`
+- Classification: `observation`
+- Importance: `supporting`
+- Supporting facts: `fact-29b8a20cbec1`
+- Statement: The fictional product page positions the game around cooperative floating-island expeditions, signal beacons, and route choices under a closing weather front.
+
+### Executive summary finding 3
+
+- Claim ID: `claim-bd8d74b9ce13`
+- Classification: `quotation_summary`
+- Importance: `supporting`
+- Supporting facts: `fact-2a0c0c05da8d`
+- Statement: The product description allows tool specialization without fixed classes, and the positive synthetic notes say specialization helped each player contribute.
+
+### Executive summary finding 4
+
+- Claim ID: `claim-a23cc86b26f7`
+- Classification: `observation`
+- Importance: `supporting`
+- Supporting facts: `fact-9d0d72185503`
+- Statement: The fictional July update says beacon calibration changed to a visible three-step sequence and route previews now show storm intensity before commitment.
 
 ## Game profile
 
 - Section status: `available`
 
-The synthetic object is a fictional one-to-three-player cooperative exploration game for PC and Aurora Console.
+The synthetic metadata identifies Aster Vale: Signalbound as a fictional cooperative exploration game from the fictional Northstar Lantern Studio and Meridian Kite label.
 
-### Fictional cooperative game profile
+### Game profile finding 1
 
-- Claim ID: `claim-eac83cba2a25`
+- Claim ID: `claim-01da7f1359ae`
+- Classification: `observation`
+- Importance: `primary`
+- Supporting facts: `fact-b876b9f0dca5`
+- Statement: The synthetic metadata identifies Aster Vale: Signalbound as a fictional cooperative exploration game from the fictional Northstar Lantern Studio and Meridian Kite label.
+
+### Game profile finding 2
+
+- Claim ID: `claim-ce4a103beaf1`
 - Classification: `observation`
 - Importance: `supporting`
-- Supporting facts: `fact-b876b9f0dca5`, `fact-fa8af1a430d9`
-- Statement: The supplied synthetic metadata describes a fictional cooperative exploration game from fictional organizations, for one to three players on PC and Aurora Console.
+- Supporting facts: `fact-fa8af1a430d9`
+- Statement: The synthetic metadata lists PC and Aurora Console and describes cooperative sessions for one to three players.
 
 ## Product positioning
 
 - Section status: `available`
 
-The supplied positioning centers on cooperative expeditions and route commitment under a closing weather front.
+The fictional product page positions the game around cooperative floating-island expeditions, signal beacons, and route choices under a closing weather front.
 
-### Cooperative expedition positioning
+### Product positioning finding 1
 
-- Claim ID: `claim-a56ad9c496fa`
+- Claim ID: `claim-eef1ad4ca8ca`
 - Classification: `observation`
 - Importance: `primary`
 - Supporting facts: `fact-29b8a20cbec1`
-- Statement: The fictional product page positions the game around floating-island expeditions, signal beacons, and route choices under weather pressure.
+- Statement: The fictional product page positions the game around cooperative floating-island expeditions, signal beacons, and route choices under a closing weather front.
 
 ## Core experience and differentiation
 
 - Section status: `available`
 
-The described loop joins scouting and artifact recovery with route pressure and flexible preparation.
+The supplied synthetic core loop is scout, calibrate, recover artifacts, and return to a shared airship.
 
-### Scout-calibrate-recover loop
+### Core experience and differentiation finding 1
 
-- Claim ID: `claim-ad143bd95375`
+- Claim ID: `claim-ab884a0c1bf0`
 - Classification: `observation`
 - Importance: `supporting`
-- Supporting facts: `fact-70b49e0c3948`, `fact-cb51f4287e1a`
-- Statement: The synthetic core loop is scout, calibrate, recover artifacts, and return, with route commitment under a closing weather front presented as a differentiator.
+- Supporting facts: `fact-70b49e0c3948`
+- Statement: The supplied synthetic core loop is scout, calibrate, recover artifacts, and return to a shared airship.
+
+### Core experience and differentiation finding 2
+
+- Claim ID: `claim-8cb43bd5aea5`
+- Classification: `observation`
+- Importance: `supporting`
+- Supporting facts: `fact-cb51f4287e1a`
+- Statement: The synthetic comparison describes route commitment under a closing weather front as a differentiator relative to the two fictional adjacent products.
 
 ## Strengths
 
 - Section status: `available`
 
-The bounded player-language examples support readable planning and flexible contribution as positive signals only.
+The product description allows tool specialization without fixed classes, and the positive synthetic notes say specialization helped each player contribute.
 
-### Readable planning and flexible contribution
+### Strengths finding 1
 
-- Claim ID: `claim-02415691421c`
+- Claim ID: `claim-a846faf7e80e`
 - Classification: `quotation_summary`
 - Importance: `primary`
-- Supporting facts: `fact-2a0c0c05da8d`, `fact-1adf984a8c6d`
-- Statement: The invented notes describe route planning as discussable and tool specialization as helping each player contribute.
+- Supporting facts: `fact-2a0c0c05da8d`
+- Statement: The product description allows tool specialization without fixed classes, and the positive synthetic notes say specialization helped each player contribute.
 
 ## Weaknesses and player pain points
 
 - Section status: `available`
 
-The packet includes one synthetic coordination-friction signal around the original hidden beacon timing.
+A synthetic note reports confusion with the original hidden beacon timing, and the fictional update says the mechanic was changed to a visible sequence after similar notes.
 
-### Original beacon timing caused confusion
+### Weaknesses and player pain points finding 1
 
-- Claim ID: `claim-2c929956a7a9`
+- Claim ID: `claim-6417d7b44e9c`
 - Classification: `quotation_summary`
 - Importance: `supporting`
 - Supporting facts: `fact-a80c50f54b4e`
-- Statement: A fictional note reports confusion with hidden beacon timing, and the fictional update describes a later visible-sequence change without outcome evidence.
+- Statement: A synthetic note reports confusion with the original hidden beacon timing, and the fictional update says the mechanic was changed to a visible sequence after similar notes.
 
 ## Player-feedback themes
 
 - Section status: `available`
 
-The two invented feedback sets intentionally conflict about session length and planning pace.
+Three fictional notes describe route planning as easy to discuss.
 
-### Session-length feedback is conflicting
+### Player-feedback themes finding 1
 
-- Claim ID: `claim-29b5d4f4da15`
+- Claim ID: `claim-74ef7ac4ff16`
 - Classification: `quotation_summary`
 - Importance: `supporting`
-- Supporting facts: `fact-ac176c514219`, `fact-8ecd7271731d`
-- Statement: One fictional set describes the forty-minute target as achievable, while another reports discussions extending sessions beyond one hour and mixed pace preferences.
+- Supporting facts: `fact-1adf984a8c6d`
+- Statement: Three fictional notes describe route planning as easy to discuss.
 
 ## Competitor comparison
 
 - Section status: `available`
 
-The fictional comparison places the object between one long freeform expedition and one short fixed-role coordination game.
+The synthetic comparison contrasts a two-hour freeform navigation game and a ten-minute fixed-role coordination game with Aster Vale's intermediate target.
 
-### Intermediate session and flexibility position
+### Competitor comparison finding 1
 
-- Claim ID: `claim-70326d2eedeb`
+- Claim ID: `claim-8f907189d6c8`
 - Classification: `observation`
 - Importance: `supporting`
-- Supporting facts: `fact-d46fd51c74f8`, `fact-cb51f4287e1a`
-- Statement: The synthetic comparison places Aster Vale between two fictional session-length extremes and distinguishes it through weather-driven route commitment and flexible tools.
+- Supporting facts: `fact-d46fd51c74f8`
+- Statement: The synthetic comparison contrasts a two-hour freeform navigation game and a ten-minute fixed-role coordination game with Aster Vale's intermediate target.
 
 ## Recent developments
 
 - Section status: `available`
 
-One checked-in fictional announcement describes beacon and route-preview changes.
+The fictional July update says beacon calibration changed to a visible three-step sequence and route previews now show storm intensity before commitment.
 
-### Fictional July coordination update
+### Recent developments finding 1
 
-- Claim ID: `claim-afc3fda45552`
+- Claim ID: `claim-05ac55bf2d1b`
 - Classification: `observation`
-- Importance: `supporting`
+- Importance: `primary`
 - Supporting facts: `fact-9d0d72185503`
-- Statement: The fictional announcement says beacon calibration became a visible sequence and route previews began exposing storm intensity.
+- Statement: The fictional July update says beacon calibration changed to a visible three-step sequence and route previews now show storm intensity before commitment.
 
 ## Opportunities and risks
 
 - Section status: `available`
 
-The packet supports bounded follow-up signals, not product or go-to-market prescriptions.
+The combination of discussable route planning and flexible tool specialization is a supported follow-up signal for testing cooperative readability.
 
-### Opportunity signal: test readable flexible cooperation
+### Opportunities and risks finding 1
 
-- Claim ID: `claim-c5fdd329d783`
-- Classification: `analysis_inference`
-- Importance: `primary`
-- Supporting facts: `fact-ae29aee6499b`
-- Statement: Discussable route planning plus flexible specialization is a supported signal for further cooperative-readability testing.
-
-### Risk signal: planning-time variability
-
-- Claim ID: `claim-d63736eba7c5`
+- Claim ID: `claim-472ff6e50a3c`
 - Classification: `analysis_inference`
 - Importance: `supporting`
-- Supporting facts: `fact-58320222aaae`
-- Statement: The unresolved conflict about session length supports a bounded planning-time variability risk signal.
+- Supporting facts: `fact-ae29aee6499b`
+- Statement: The combination of discussable route planning and flexible tool specialization is a supported follow-up signal for testing cooperative readability.
 
 ## Agent summary and next checks
 
-- Section status: `available`
+- Section status: `conflicting_sources`
 
-The next useful proof would measure coordination clarity and session duration in a larger approved dataset.
-
-### Measure clarity and duration before deciding
-
-- Claim ID: `claim-68a899fbbb27`
-- Classification: `analysis_inference`
-- Importance: `supporting`
-- Supporting facts: `fact-c491a3ea9da6`
-- Statement: A larger explicitly sampled dataset should compare session duration and coordination clarity before any product decision.
+- Limitation: Validated facts for Agent summary and next checks conflict and do not support one publishable conclusion.
 
 ## Evidence and limitations
 
-- Section status: `conflicting_sources`
+- Section status: `available`
 
-- Limitation: The packet is wholly synthetic, session-length notes conflict, and no pricing, audience, revenue, market-share, retention, or commercial-performance evidence was collected.
+The synthetic comparison explicitly contains no prices, audience sizes, revenue, market share, or verified commercial performance.
+
+### Evidence and limitations finding 1
+
+- Claim ID: `claim-0964ddce78c9`
+- Classification: `observation`
+- Importance: `supporting`
+- Supporting facts: `fact-316c9051c127`
+- Statement: The synthetic comparison explicitly contains no prices, audience sizes, revenue, market share, or verified commercial performance.
 
 ## Claim-to-fact citation audit
 
 | Claim | Section | Resolved facts | Resolved sources |
 | --- | --- | --- | --- |
-| `claim-174d38347b88` | `executive_summary` | `fact-ae29aee6499b`, `fact-58320222aaae` | `src-7c2c542a134e`, `src-ea8238cbcad4`, `src-cddc0445f270` |
-| `claim-eac83cba2a25` | `game_profile` | `fact-b876b9f0dca5`, `fact-fa8af1a430d9` | `src-469ad202e09f` |
-| `claim-a56ad9c496fa` | `product_positioning` | `fact-29b8a20cbec1` | `src-ea8238cbcad4` |
-| `claim-ad143bd95375` | `core_experience_and_differentiation` | `fact-70b49e0c3948`, `fact-cb51f4287e1a` | `src-ea8238cbcad4`, `src-7d5a27db4565` |
-| `claim-02415691421c` | `strengths` | `fact-2a0c0c05da8d`, `fact-1adf984a8c6d` | `src-ea8238cbcad4`, `src-7c2c542a134e` |
-| `claim-2c929956a7a9` | `weaknesses_and_player_pain_points` | `fact-a80c50f54b4e` | `src-7c2c542a134e`, `src-e10bcf2c99a4` |
-| `claim-29b5d4f4da15` | `player_feedback_themes` | `fact-ac176c514219`, `fact-8ecd7271731d` | `src-7c2c542a134e`, `src-cddc0445f270` |
-| `claim-70326d2eedeb` | `competitor_comparison` | `fact-d46fd51c74f8`, `fact-cb51f4287e1a` | `src-7d5a27db4565`, `src-ea8238cbcad4` |
-| `claim-afc3fda45552` | `recent_developments` | `fact-9d0d72185503` | `src-e10bcf2c99a4` |
-| `claim-c5fdd329d783` | `opportunities_and_risks` | `fact-ae29aee6499b` | `src-7c2c542a134e`, `src-ea8238cbcad4` |
-| `claim-d63736eba7c5` | `opportunities_and_risks` | `fact-58320222aaae` | `src-7c2c542a134e`, `src-cddc0445f270` |
-| `claim-68a899fbbb27` | `agent_summary_and_next_checks` | `fact-c491a3ea9da6` | `src-cddc0445f270`, `src-e10bcf2c99a4` |
+| `claim-50f22466303c` | `executive_summary` | `fact-b876b9f0dca5` | `src-469ad202e09f` |
+| `claim-9a09b3d5335b` | `executive_summary` | `fact-29b8a20cbec1` | `src-ea8238cbcad4` |
+| `claim-bd8d74b9ce13` | `executive_summary` | `fact-2a0c0c05da8d` | `src-ea8238cbcad4`, `src-7c2c542a134e` |
+| `claim-a23cc86b26f7` | `executive_summary` | `fact-9d0d72185503` | `src-e10bcf2c99a4` |
+| `claim-01da7f1359ae` | `game_profile` | `fact-b876b9f0dca5` | `src-469ad202e09f` |
+| `claim-ce4a103beaf1` | `game_profile` | `fact-fa8af1a430d9` | `src-469ad202e09f` |
+| `claim-eef1ad4ca8ca` | `product_positioning` | `fact-29b8a20cbec1` | `src-ea8238cbcad4` |
+| `claim-ab884a0c1bf0` | `core_experience_and_differentiation` | `fact-70b49e0c3948` | `src-ea8238cbcad4` |
+| `claim-8cb43bd5aea5` | `core_experience_and_differentiation` | `fact-cb51f4287e1a` | `src-7d5a27db4565`, `src-ea8238cbcad4` |
+| `claim-a846faf7e80e` | `strengths` | `fact-2a0c0c05da8d` | `src-ea8238cbcad4`, `src-7c2c542a134e` |
+| `claim-6417d7b44e9c` | `weaknesses_and_player_pain_points` | `fact-a80c50f54b4e` | `src-7c2c542a134e`, `src-e10bcf2c99a4` |
+| `claim-74ef7ac4ff16` | `player_feedback_themes` | `fact-1adf984a8c6d` | `src-7c2c542a134e` |
+| `claim-8f907189d6c8` | `competitor_comparison` | `fact-d46fd51c74f8` | `src-7d5a27db4565` |
+| `claim-05ac55bf2d1b` | `recent_developments` | `fact-9d0d72185503` | `src-e10bcf2c99a4` |
+| `claim-472ff6e50a3c` | `opportunities_and_risks` | `fact-ae29aee6499b` | `src-7c2c542a134e`, `src-ea8238cbcad4` |
+| `claim-0964ddce78c9` | `evidence_and_limitations` | `fact-316c9051c127` | `src-7d5a27db4565` |
 
 ## Structured fact register
 

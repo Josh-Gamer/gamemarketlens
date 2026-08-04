@@ -12,12 +12,9 @@ from pydantic import BaseModel
 from game_market_intel.api.app import create_app
 from game_market_intel.config import AppSettings
 from game_market_intel.research_reports.models import (
-    ClaimDraft,
     FactDraft,
     FactExtractionContent,
     ProviderStageMetadata,
-    ReportSectionDraft,
-    ReportSynthesisContent,
     ResearchObject,
     SourceRecord,
     SourceReference,
@@ -27,6 +24,16 @@ from game_market_intel.research_reports.models import (
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIReportSynthesisContent,
     OpenAIResearchReportSynthesizer,
+)
+from game_market_intel.research_reports.synthesis import (
+    CONTENT_SECTION_IDS,
+    ReportAvailableSectionPlan,
+    ReportClaimPlan,
+    ReportCoveragePlan,
+    ReportSectionPlan,
+    ReportSynthesisPlan,
+    ReportUnavailableSectionPlan,
+    selected_igdb_profile_coverage,
 )
 from game_market_intel.research_reports.validation import (
     GENERAL_REPORT_SECTION_CONTRACT,
@@ -117,19 +124,23 @@ class DynamicExtractor:
         if self.source is not None:
             assert self.source.cleanup_complete
         return FactExtractionContent(
-            facts=(
+            facts=tuple(
                 FactDraft(
                     fact_type="game_profile",
-                    subject="Synthetic Quest",
-                    statement="IGDB identifies the selected game profile.",
+                    subject=f"Synthetic Quest profile field {index}",
+                    statement=(
+                        "IGDB identifies the selected game profile through bounded "
+                        f"field {index}."
+                    ),
                     classification="observation",
                     source_references=(
                         SourceReference(
                             source_id=sources[0].source_record.source_id,
-                            locator="canonical_title",
+                            locator=f"canonical_title:{index}",
                         ),
                     ),
-                ),
+                )
+                for index in range(1, 7)
             )
         )
 
@@ -146,7 +157,7 @@ class DynamicSynthesizer:
         return ProviderStageMetadata(
             provider="openai",
             model="bounded-model",
-            prompt_version="openai-research-report-synthesizer-v4",
+            prompt_version="openai-research-report-synthesizer-v5",
             mode="online",
         )
 
@@ -156,50 +167,56 @@ class DynamicSynthesizer:
         source_records: tuple[SourceRecord, ...],
         facts: tuple[StructuredFact, ...],
         section_contract: Any,
-    ) -> ReportSynthesisContent:
+        coverage: ReportCoveragePlan,
+    ) -> ReportSynthesisPlan:
         del research_object, source_records
         self.calls += 1
         assert section_contract == GENERAL_REPORT_SECTION_CONTRACT
-        sections: list[ReportSectionDraft] = []
-        for index, definition in enumerate(GENERAL_REPORT_SECTION_CONTRACT):
-            if index == 0:
-                claim_count = max(1, self.primary_count + 1)
-                claims = tuple(
-                    ClaimDraft(
-                        title=f"Selected IGDB profile {claim_index + 1}",
-                        statement=(
-                            "The report is bound to the explicitly selected IGDB "
-                            f"game profile finding {claim_index + 1}."
-                        ),
-                        classification="observation",
-                        fact_ids=(facts[0].fact_id,),
-                        importance=(
-                            "primary"
-                            if claim_index < self.primary_count
-                            else "supporting"
-                        ),
-                    )
-                    for claim_index in range(claim_count)
+        assert coverage == selected_igdb_profile_coverage()
+        claim_count = max(1, self.primary_count)
+        claims = tuple(
+            ReportClaimPlan(
+                claim_key=f"draft-selected-profile-{index + 1}",
+                fact_id=facts[index].fact_id,
+            )
+            for index in range(claim_count)
+        )
+        not_collected = {
+            "player_feedback_themes",
+            "competitor_comparison",
+            "recent_developments",
+        }
+        sections: tuple[ReportSectionPlan, ...] = (
+            ReportAvailableSectionPlan(
+                section_id="game_profile",
+                status="available",
+                claims=claims,
+            ),
+            *(
+                ReportUnavailableSectionPlan(
+                    section_id=section_id,
+                    status=(
+                        "not_collected"
+                        if section_id in not_collected
+                        else "insufficient_evidence"
+                    ),
+                    claims=(),
                 )
-                sections.append(
-                    ReportSectionDraft(
-                        section_id=definition.section_id,
-                        status="available",
-                        summary="One-source selected-game profile summary.",
-                        claims=claims,
-                    )
-                )
-            else:
-                sections.append(
-                    ReportSectionDraft(
-                        section_id=definition.section_id,
-                        status="source_unavailable",
-                        limitation=(
-                            "The single IGDB source does not establish this section."
-                        ),
-                    )
-                )
-        return ReportSynthesisContent(sections=tuple(sections))
+                for section_id in CONTENT_SECTION_IDS[1:]
+            ),
+        )
+        primary_claim_keys = tuple(
+            claim.claim_key for claim in claims[: self.primary_count]
+        )
+        if self.primary_count in {0, 6}:
+            return ReportSynthesisPlan.model_construct(
+                section_plans=sections,
+                primary_claim_keys=primary_claim_keys,
+            )
+        return ReportSynthesisPlan(
+            section_plans=sections,
+            primary_claim_keys=primary_claim_keys,
+        )
 
 
 class ParsedSectionResponse:
@@ -231,47 +248,39 @@ class ValidMixedSectionResponses:
         assert input.startswith(prefix) and input.endswith(suffix)
         safe_input = json.loads(input[len(prefix) : -len(suffix)])
         fact_id = safe_input["structured_facts"][0]["fact_id"]
-        claim = {
-            "claim_key": "draft-selected-profile",
-            "title": "Synthetic selected profile",
-            "statement": "The selected synthetic profile has bounded metadata.",
-            "classification": "observation",
-            "fact_ids": [fact_id],
+        not_collected = {
+            "player_feedback_themes",
+            "competitor_comparison",
+            "recent_developments",
         }
-        unavailable_statuses = (
-            "insufficient_evidence",
-            "not_collected",
-            "source_unavailable",
-            "conflicting_sources",
+        sections = (
+            {
+                "section_id": "game_profile",
+                "status": "available",
+                "claims": (
+                    {
+                        "claim_key": "draft-selected-profile",
+                        "fact_id": fact_id,
+                    },
+                ),
+            },
+            *(
+                {
+                    "section_id": definition.section_id,
+                    "status": (
+                        "not_collected"
+                        if definition.section_id in not_collected
+                        else "insufficient_evidence"
+                    ),
+                    "claims": (),
+                }
+                for definition in GENERAL_REPORT_SECTION_CONTRACT[2:]
+            ),
         )
-        sections = []
-        for index, definition in enumerate(GENERAL_REPORT_SECTION_CONTRACT):
-            if index == 0:
-                sections.append(
-                    {
-                        "section_id": definition.section_id,
-                        "status": "available",
-                        "summary": "One-source selected-game profile summary.",
-                        "limitation": None,
-                        "claims": [claim],
-                    }
-                )
-            else:
-                sections.append(
-                    {
-                        "section_id": definition.section_id,
-                        "status": unavailable_statuses[(index - 1) % 4],
-                        "summary": None,
-                        "limitation": (
-                            "The single synthetic source cannot support this section."
-                        ),
-                        "claims": [],
-                    }
-                )
         parsed = text_format.model_validate(
             {
-                "sections": sections,
-                "primary_claim_keys": ["draft-selected-profile"],
+                "section_plans": sections,
+                "primary_claim_keys": ("draft-selected-profile",),
             }
         )
         return ParsedSectionResponse(parsed)
@@ -370,16 +379,13 @@ class InvalidSelectionResponses:
         suffix = "\n</validated_research_facts>"
         assert input.startswith(prefix) and input.endswith(suffix)
         safe_input = json.loads(input[len(prefix) : -len(suffix)])
-        fact_id = safe_input["structured_facts"][0]["fact_id"]
+        fact_ids = tuple(fact["fact_id"] for fact in safe_input["structured_facts"][:6])
         claims = [
             {
                 "claim_key": f"draft-selection-{index}",
-                "title": f"Synthetic bounded selection {index}",
-                "statement": f"Synthetic selection statement {index}.",
-                "classification": "observation",
-                "fact_ids": [fact_id],
+                "fact_id": fact_id,
             }
-            for index in range(1, 7)
+            for index, fact_id in enumerate(fact_ids, start=1)
         ]
         claim_keys = [claim["claim_key"] for claim in claims]
         primary_claim_keys = [claim_keys[0]]
@@ -394,26 +400,34 @@ class InvalidSelectionResponses:
         else:
             primary_claim_keys = ["draft-missing-selection"]
 
-        sections = [
+        not_collected = {
+            "player_feedback_themes",
+            "competitor_comparison",
+            "recent_developments",
+        }
+        sections = (
             {
-                "section_id": definition.section_id,
-                "status": "available" if index == 0 else "not_collected",
-                "summary": (
-                    "Bounded synthetic selector summary." if index == 0 else None
-                ),
-                "limitation": (
-                    None
-                    if index == 0
-                    else "The bounded source did not collect this section."
-                ),
-                "claims": claims if index == 0 else [],
-            }
-            for index, definition in enumerate(GENERAL_REPORT_SECTION_CONTRACT)
-        ]
+                "section_id": "game_profile",
+                "status": "available",
+                "claims": tuple(claims),
+            },
+            *(
+                {
+                    "section_id": definition.section_id,
+                    "status": (
+                        "not_collected"
+                        if definition.section_id in not_collected
+                        else "insufficient_evidence"
+                    ),
+                    "claims": (),
+                }
+                for definition in GENERAL_REPORT_SECTION_CONTRACT[2:]
+            ),
+        )
         parsed = text_format.model_validate(
             {
-                "sections": sections,
-                "primary_claim_keys": primary_claim_keys,
+                "section_plans": sections,
+                "primary_claim_keys": tuple(primary_claim_keys),
             }
         )
         return ParsedSectionResponse(parsed)
@@ -560,7 +574,7 @@ def test_api_returns_exact_selected_source_report_contract_and_no_store(
     assert data["run_metadata"]["provider_call_count"] == 2
     assert (
         data["run_metadata"]["synthesizer_prompt_version"]
-        == "openai-research-report-synthesizer-v4"
+        == "openai-research-report-synthesizer-v5"
     )
     assert export["schema_version"] == "automatic_research_report_v1"
     assert export["report_contract_version"] == "general_game_report_v1"
@@ -602,19 +616,19 @@ def test_api_accepts_plain_union_mixed_provider_output_without_fallback() -> Non
     assert data["run_metadata"]["provider_call_count"] == 2
     assert (
         data["run_metadata"]["synthesizer_prompt_version"]
-        == "openai-research-report-synthesizer-v4"
+        == "openai-research-report-synthesizer-v5"
     )
     sections = data["json_export"]["sections"]
     assert len(sections) == 12
     assert sections[0]["status"] == "available"
     assert sections[0]["claim_ids"]
-    assert {section["status"] for section in sections[1:]} == {
+    assert sections[1]["status"] == "available"
+    assert sections[1]["claim_ids"]
+    assert {section["status"] for section in sections[2:]} == {
         "insufficient_evidence",
         "not_collected",
-        "source_unavailable",
-        "conflicting_sources",
     }
-    assert all(section["claim_ids"] == [] for section in sections[1:])
+    assert all(section["claim_ids"] == [] for section in sections[2:])
     assert source.calls == [1942]
     assert source.cleanup_complete
     assert extractor.calls == 1
@@ -638,7 +652,7 @@ def test_selected_report_primary_count_failures_publish_no_success_data(
 
     response = client.post(_PATH, json=_REQUEST)
 
-    assert response.status_code == 500
+    assert response.status_code == 502
     assert response.headers["cache-control"] == "no-store"
     payload = response.json()
     assert set(payload) == {"data", "warnings", "errors"}
@@ -646,10 +660,10 @@ def test_selected_report_primary_count_failures_publish_no_success_data(
     assert payload["warnings"] == []
     assert payload["errors"] == [
         {
-            "category": "citation_validation",
+            "category": "provider_execution",
             "message": (
-                "A report must contain between 1 and 5 primary claims; "
-                f"received {primary_count}."
+                "The report-synthesis plan did not satisfy the required "
+                "structured contract."
             ),
             "field": None,
         }
@@ -737,16 +751,22 @@ def test_api_maps_invalid_openai_primary_selection_to_safe_provider_execution(
 
     assert response.status_code == 502
     assert response.headers["cache-control"] == "no-store"
+    expected_message = (
+        "The OpenAI report-synthesis output did not satisfy the required structured "
+        "contract."
+        if mutation in {"selector_zero", "selector_six"}
+        else (
+            "The report-synthesis plan did not satisfy the required structured "
+            "contract."
+        )
+    )
     assert response.json() == {
         "data": None,
         "warnings": [],
         "errors": [
             {
                 "category": "provider_execution",
-                "message": (
-                    "The OpenAI report-synthesis output did not satisfy the required "
-                    "structured contract."
-                ),
+                "message": expected_message,
                 "field": None,
             }
         ],

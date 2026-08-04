@@ -205,7 +205,13 @@ def test_section_status_contract_rejects_claims_in_unavailable_sections() -> Non
 def test_claim_classification_cannot_escalate_inference_to_observation() -> None:
     research_object, _, facts, _, _, _ = build_validated_contracts()
     payload = _synthesis_payload()
-    payload["sections"][0]["claims"][0]["classification"] = "observation"
+    inference_claim = next(
+        claim
+        for section in payload["sections"]
+        for claim in section["claims"]
+        if claim["classification"] == "analysis_inference"
+    )
+    inference_claim["classification"] = "observation"
     synthesis = ReportSynthesisContent.model_validate(payload)
 
     with pytest.raises(ResearchCitationValidationError, match="inference"):

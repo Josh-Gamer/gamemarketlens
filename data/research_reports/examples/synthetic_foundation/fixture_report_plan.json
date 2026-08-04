@@ -1,0 +1,87 @@
+{
+  "section_plans": [
+    {
+      "section_id": "game_profile",
+      "status": "available",
+      "claims": [
+        {"claim_key": "draft-game-profile-1", "fact_id": "fact-b876b9f0dca5"},
+        {"claim_key": "draft-game-profile-2", "fact_id": "fact-fa8af1a430d9"}
+      ]
+    },
+    {
+      "section_id": "product_positioning",
+      "status": "available",
+      "claims": [
+        {"claim_key": "draft-product-positioning-1", "fact_id": "fact-29b8a20cbec1"}
+      ]
+    },
+    {
+      "section_id": "core_experience_and_differentiation",
+      "status": "available",
+      "claims": [
+        {"claim_key": "draft-core-experience-1", "fact_id": "fact-70b49e0c3948"},
+        {"claim_key": "draft-core-experience-2", "fact_id": "fact-cb51f4287e1a"}
+      ]
+    },
+    {
+      "section_id": "strengths",
+      "status": "available",
+      "claims": [
+        {"claim_key": "draft-strengths-1", "fact_id": "fact-2a0c0c05da8d"}
+      ]
+    },
+    {
+      "section_id": "weaknesses_and_player_pain_points",
+      "status": "available",
+      "claims": [
+        {"claim_key": "draft-weaknesses-1", "fact_id": "fact-a80c50f54b4e"}
+      ]
+    },
+    {
+      "section_id": "player_feedback_themes",
+      "status": "available",
+      "claims": [
+        {"claim_key": "draft-player-feedback-1", "fact_id": "fact-1adf984a8c6d"}
+      ]
+    },
+    {
+      "section_id": "competitor_comparison",
+      "status": "available",
+      "claims": [
+        {"claim_key": "draft-competitor-comparison-1", "fact_id": "fact-d46fd51c74f8"}
+      ]
+    },
+    {
+      "section_id": "recent_developments",
+      "status": "available",
+      "claims": [
+        {"claim_key": "draft-recent-development-1", "fact_id": "fact-9d0d72185503"}
+      ]
+    },
+    {
+      "section_id": "opportunities_and_risks",
+      "status": "available",
+      "claims": [
+        {"claim_key": "draft-opportunity-1", "fact_id": "fact-ae29aee6499b"}
+      ]
+    },
+    {
+      "section_id": "agent_summary_and_next_checks",
+      "status": "conflicting_sources",
+      "claims": []
+    },
+    {
+      "section_id": "evidence_and_limitations",
+      "status": "available",
+      "claims": [
+        {"claim_key": "draft-limitation-1", "fact_id": "fact-316c9051c127"}
+      ]
+    }
+  ],
+  "primary_claim_keys": [
+    "draft-game-profile-1",
+    "draft-product-positioning-1",
+    "draft-strengths-1",
+    "draft-recent-development-1"
+  ]
+}

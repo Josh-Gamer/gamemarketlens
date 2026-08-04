@@ -994,18 +994,28 @@ protocol.
   snapshot remain deterministic and provider-independent.
 
 G1 has independent provider-neutral extractor and synthesizer protocols. Fixture
-providers are its offline default and read strict checked-in outputs only. Its
-optional OpenAI adapters require `GMI_RESEARCH_REPORT_PROVIDER=openai`, an
+providers are its offline default and read strict checked-in outputs only. Both
+fixture and OpenAI synthesis now return one private `ReportSynthesisPlan`: exactly
+eleven ordered content-section plans containing status, temporary `draft-*` key,
+one validated fact ID per selected claim, and a 1–5 primary-membership selector.
+The shared projector validates registry/G4 coverage plus the fixed fact-type matrix,
+then owns exact fact-text/classification claims, fixed titles, available summaries,
+fixed unavailable limitations, and supporting executive-summary duplicates.
+Eligible `analysis_inference` publication requires at least two distinct sources,
+no conflict, and supporting importance; a one-source G4 run cannot publish it.
+
+Optional OpenAI adapters require `GMI_RESEARCH_REPORT_PROVIDER=openai`, an
 explicit `GMI_RESEARCH_REPORT_OPENAI_MODEL`, and `OPENAI_API_KEY`; they never
 borrow the analysis model or fall back. Each stage uses `responses.parse`,
 `store=False`, a strict Pydantic output type, 30-second client timeout, and zero
 retries. Extraction and synthesis make at most one call each, use no tools or web,
-and treat all supplied content as untrusted. Synthesis receives validated facts
-and safe Source Records, never complete source bodies. G4 requires this OpenAI
-configuration before its first Twitch/IGDB source request, uses the same explicit
-model for both stages, and permits no fixture/current-analysis fallback. Cleanup
-precedes both calls; missing configuration therefore produces zero source/provider
-calls.
+and treat all supplied content as untrusted. Synthesis receives validated facts,
+minimal source family/type/outcome metadata, and private section coverage—not
+complete source bodies, safe excerpts, URLs, labels, attribution, or reuse prose.
+G4 requires this OpenAI configuration before its first Twitch/IGDB source request,
+uses the same explicit model for both stages, and permits no fixture/current-
+analysis fallback. Cleanup precedes both calls; missing configuration therefore
+produces zero source/provider calls.
 
 ## Evidence and output boundaries
 
@@ -1034,9 +1044,14 @@ rendered Markdown, `analysis_trace`, `executive_snapshot`,
 cookie, `.env`, raw provider response, or secret field.
 
 G1 publishes a separate `automatic_research_report_v1` /
-`general_game_report_v1` contract with twelve fixed sections, ordered primary
-findings, `claim_evidence_audit`, strict research-object/revision ownership, and
-Python-derived `src-*` / `fact-*` / `claim-*` IDs. Its Source Register contains
+`general_game_report_v1` contract with twelve fixed sections, ordered ordinary
+primary findings, Python-derived supporting executive duplicates,
+`claim_evidence_audit`, strict research-object/revision ownership, and Python-
+derived `src-*` / `fact-*` / `claim-*` IDs. Every ordinary public claim has one
+fact, exact fact statement/classification, and a controlled section-local title;
+available summaries repeat the first exact claim. This establishes semantic
+identity at claim → fact projection, not independent source truth, credibility,
+freshness, or provider-wide factual accuracy. Its Source Register contains
 safe metadata, digest, and at-most-500-character excerpt only. Complete packet
 content, raw model request/response, credentials, paths, and hidden reasoning are
 excluded. A missing relationship blocks both Markdown and JSON publication. G4's

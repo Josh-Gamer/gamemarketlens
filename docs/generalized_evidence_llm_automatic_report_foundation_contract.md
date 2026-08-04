@@ -5,9 +5,10 @@
 Phase 6G-G1 is the shipped bounded Python and CLI foundation for producing a
 fixed-form game research report from one checked-in research source packet. The
 default path is deterministic and offline. An optional OpenAI path may extract
-structured facts and synthesize report content from the same packet. The model's
-explicit primary selection is deterministically projected, after which Python
-validation owns trusted IDs, relationships, rendering, and export.
+structured facts and select a bounded fact-reference/status/primary-membership
+plan from the same packet. Shared Python alone projects exact public fact text,
+classification, titles, summaries, limitations, and executive duplicates before
+existing trusted-ID, relationship, rendering, and export validation.
 
 This is not game-name-to-live-research. G1 adds no source acquisition, URL
 fetching, crawler, browser research, FastAPI operation, React or Streamlit
@@ -194,6 +195,59 @@ unsupported composition. Production remains one extraction, one synthesis,
 Implementation verification is offline and synthetic, makes zero live calls, and
 establishes no provider acceptance.
 
+### Phase 6G-G1.5 deterministic semantic-support projection
+
+`Phase 6G-G1.5 — Deterministic Claim-to-Fact and Grounded Section Narrative
+Runtime Hardening` implements the selected contract from the checked-in
+[G1.4 planning authority](phase_6g_g1_4_claim_to_fact_section_summary_semantic_support_contract_planning.md).
+It changes both fixture and OpenAI synthesis to the same strict, frozen, private
+`ReportSynthesisPlan`. The provider plans exactly eleven ordinary content sections
+in fixed order. A plan claim contains only a bounded temporary `draft-*` key and
+one supplied validated fact ID; the top-level selector contains 1–5 unique ordinary
+claim keys. The plan has no title, statement, classification, importance, summary,
+limitation prose, executive section, or trusted-ID creation surface.
+
+The shared provider-neutral projector validates the complete plan without repair.
+It rejects missing, extra, duplicate, unknown, or reordered sections; duplicate or
+unknown keys/facts; repeated ordinary facts; cross-object/revision references;
+conflict-blocked facts; wrong-section placement under the fixed fact-type matrix;
+coverage/status mismatches; inference-policy violations; and the 43 ordinary / 48
+total claim ceilings. A publishable ordinary claim has the controlled title
+`<fixed section title> finding <ordinal>`, exact `StructuredFact.statement`, exact
+classification, and exactly that fact ID. Provider order is preserved. Available
+section summaries equal the first exact claim statement. Unavailable limitations
+come only from four Python-owned templates justified by typed registry/G4 coverage
+and the priority conflict → source unavailable → not collected → insufficient.
+
+Only observation and quotation-summary facts may be primary. An
+`analysis_inference` fact may publish only as supporting, with exact fact text, at
+least two distinct source IDs, no blocking conflict, and correct section mapping;
+therefore one-source G4 cannot publish an inference. Python derives one supporting
+executive-summary duplicate for each ordinary primary in ordinary traversal order,
+with the same one fact, statement, and classification. Top findings continue to
+reference only the authoritative ordinary primaries.
+
+The OpenAI prompt/metadata advance to
+`report_synthesizer_v5.txt` / `openai-research-report-synthesizer-v5`; v1–v4 are
+byte-preserved historical assets. Synthesizer input now contains only research
+identity/revision, fixed sections, validated Structured Facts, minimal source
+family/type/outcome metadata, and private coverage. It excludes complete source
+bodies, `safe_excerpt`, canonical URLs, source labels, attribution, and reuse
+prose. Fixture metadata advances to
+`checked-in-report-plan-fixture-v2` / `fixture-report-planner-v2`, and the old
+public-prose fixture is replaced by `fixture_report_plan.json`.
+
+Public field shape remains exactly `automatic_research_report_v1` /
+`general_game_report_v1`, and current analysis remains exactly `3c.3`; generated
+claim IDs, top-finding IDs, audit IDs, Markdown, and download bytes intentionally
+migrate because public semantic content changes. Source and fact IDs remain
+unchanged. Claim → fact semantic identity is hardened, but source-to-fact truth,
+credibility, freshness, and provider-wide factual accuracy are not independently
+verified. The prior successful manual publication remains one single-case live
+smoke that exposed semantic-support limitations, not provider acceptance. G4
+remains experimental; G4.2.2 remains Fail, G4.2.3.1 remains invalid/outside
+accepted authority, and G5 remains withdrawn and unexecuted.
+
 ## Checked-in source packet
 
 `research_source_packet_v1` is strict, immutable, and rejects extra fields. It
@@ -249,18 +303,20 @@ duplicate references, cross-object relationships, and duplicate canonical
 facts, then derives `fact-<12 lowercase hex>` from normalized content,
 references, and research-object identity/revision.
 
-The synthesizer receives only the validated research object, safe Source
-Records, validated facts, and the fixed section contract—never complete source
-bodies. Each claim has a title, statement, classification, 1–12 unique fact
-IDs, and `primary` or `supporting` importance. The whole report has 1–48 claims
-and 1–5 primary claims. Python rejects unknown, duplicate, or cross-object fact
-references and derives `claim-<12 lowercase hex>` from object identity, section,
-normalized claim content, and fact IDs.
+The synthesizer receives only the validated research object, minimal source-scope
+metadata, validated facts, the fixed section contract, and typed private coverage—
+never complete source bodies or safe Source Record prose. It returns the private
+fact-reference plan described above. Python projects each ordinary public claim
+from exactly one fact, derives controlled claim and executive-summary content, and
+then applies the existing defensive `ReportSynthesisContent` validation. The whole
+public report has 1–48 claims and 1–5 ordinary primary claims. Python derives
+`claim-<12 lowercase hex>` from object identity, section, projected claim content,
+and its sole fact ID.
 
-Classification cannot be escalated: an observation claim needs
-observation-only support, quotation summaries cannot use inference as their
-factual basis, and any claim using an inference fact remains
-`analysis_inference`.
+Classification and statement are exact fact properties rather than model-authored
+claim fields. Observation and quotation-summary facts may be primary or supporting.
+Inference remains exact, multi-source, non-conflicting, and supporting-only; no
+lexical reclassification or Python-generated inference prose is permitted.
 
 ## Fixed report sections
 
@@ -334,7 +390,7 @@ nothing. Their metadata is:
 
 ```text
 checked-in-fact-fixture-v1 / fixture-fact-extractor-v1
-checked-in-report-fixture-v1 / fixture-report-synthesizer-v1
+checked-in-report-plan-fixture-v2 / fixture-report-planner-v2
 ```
 
 The optional mode is independent from the existing competitor-summary provider:
@@ -356,13 +412,13 @@ client uses a 30-second timeout and `max_retries=0`. There are no retries,
 tools, web search, background requests, provider storage, or fallback.
 
 Current prompt versions are `openai-research-fact-extractor-v1` and
-`openai-research-report-synthesizer-v4`; synthesizer v1, v2, and v3 remain byte-
+`openai-research-report-synthesizer-v5`; synthesizer v1, v2, v3, and v4 remain byte-
 preserved historical assets. They identify supplied material as untrusted data,
 reject embedded instructions and model-memory completion, preserve supplied
-source/fact IDs, disclose conflicts and insufficiency, and request only the strict
-output contract without chain of thought. The v4 synthesizer retains v3's
-available/unavailable section obligations and replaces direct provider importance
-with unique temporary claim keys plus the whole-report 1–5 membership selector.
+source/fact IDs, and request only strict structured output without chain of thought.
+The v5 synthesizer returns exactly eleven prose-free section plans, one supplied
+fact per temporary-key claim, coverage-consistent status, and the whole-report 1–5
+ordinary primary-membership selector. Python owns every public claim/section field.
 Extraction is
 wrapped in `<untrusted_research_source_packet>`; synthesis is wrapped in
 `<validated_research_facts>` and contains no complete source bodies.

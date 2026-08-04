@@ -3,6 +3,11 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+from game_market_intel.research_reports.synthesis import (
+    ReportCoveragePlan,
+    collected_report_coverage,
+)
+
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 SYNTHETIC_FOUNDATION_ROOT = (
     REPOSITORY_ROOT / "data" / "research_reports" / "examples" / "synthetic_foundation"
@@ -17,7 +22,8 @@ class ResearchReportExamplePack:
     disclosure: str
     source_packet_path: Path
     fact_extraction_fixture_path: Path
-    report_synthesis_fixture_path: Path
+    report_plan_fixture_path: Path
+    report_coverage: ReportCoveragePlan
 
 
 RESEARCH_REPORT_EXAMPLES: tuple[ResearchReportExamplePack, ...] = (
@@ -36,9 +42,10 @@ RESEARCH_REPORT_EXAMPLES: tuple[ResearchReportExamplePack, ...] = (
         fact_extraction_fixture_path=(
             SYNTHETIC_FOUNDATION_ROOT / "fixture_fact_extraction.json"
         ),
-        report_synthesis_fixture_path=(
-            SYNTHETIC_FOUNDATION_ROOT / "fixture_report_synthesis.json"
+        report_plan_fixture_path=(
+            SYNTHETIC_FOUNDATION_ROOT / "fixture_report_plan.json"
         ),
+        report_coverage=collected_report_coverage(),
     ),
 )
 

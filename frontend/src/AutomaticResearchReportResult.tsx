@@ -381,9 +381,10 @@ function EvidenceView({ data }: { data: AutomaticReportResultData }) {
     <Card className={[cardStyles.panel, styles.evidencePrimer].join(" ")} component="section">
       <Typography component="h3" variant="h2">Evidence contract</Typography>
       <ul>
-        <li>A Source Record is validated provenance material, not automatically a verified fact.</li>
-        <li>A Structured Fact is a typed supported record, not a final business conclusion.</li>
-        <li>A Report Claim is report narrative supported by facts and sources.</li>
+        <li>Observation and source-summary claim text is projected from the displayed validated fact.</li>
+        <li>The trace proves claim → fact → source relationship resolution.</li>
+        <li>It does not independently verify source truth, credibility, freshness, or provider-wide factual accuracy.</li>
+        <li>Inference, when present, remains explicitly labeled and supporting-only under the report contract.</li>
       </ul>
     </Card>
     <section aria-labelledby="automatic-report-audit-register">

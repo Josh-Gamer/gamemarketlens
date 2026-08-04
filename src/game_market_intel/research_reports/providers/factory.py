@@ -83,7 +83,7 @@ def create_research_report_providers(
     if settings.research_report_provider == "mock":
         return (
             FixtureStructuredFactExtractor(example.fact_extraction_fixture_path),
-            FixtureResearchReportSynthesizer(example.report_synthesis_fixture_path),
+            FixtureResearchReportSynthesizer(example.report_plan_fixture_path),
         )
     return create_openai_research_report_providers(
         settings,

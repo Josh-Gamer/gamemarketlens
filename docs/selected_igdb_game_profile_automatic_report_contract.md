@@ -351,6 +351,43 @@ establishes no provider acceptance. G4 remains experimental, G4.2.2 remains
 **Fail**, G4.2.3.1 remains invalid and outside accepted authority, D1 remains Valid
 Fail, and C1 remains experimental/optional.
 
+## Phase 6G-G1.5 shared semantic-support relationship
+
+`Phase 6G-G1.5 — Deterministic Claim-to-Fact and Grounded Section Narrative
+Runtime Hardening` changes only the shared post-extraction synthesis contract and
+public-content projection that G4 reuses. The exact-ID IGDB query, fields,
+transport, bounds, URL projection, guards/latch, Twitch token lifecycle, cleanup-
+before-OpenAI ordering, Source Record, operation, request/envelope, selection
+lifecycle, persistence, privacy, and retention contracts remain unchanged.
+
+After cleanup, G4's second OpenAI call now uses
+`openai-research-report-synthesizer-v5` and returns the same private prose-free
+`ReportSynthesisPlan` as the fixture path: exactly eleven ordered section plans,
+coverage-consistent status, one supplied validated fact ID per temporary-key claim,
+and 1–5 ordinary primary selectors. The shared Python projector receives fixed G4
+coverage. `player_feedback_themes`, `competitor_comparison`, and
+`recent_developments` are `not_collected`; all other sections are collected but may
+be insufficient unless a matrix-compatible publishable fact exists. Atomic source
+failure still fails the operation and is never converted to a partial report.
+
+The one-source G4 path cannot publish `analysis_inference` because inference needs
+at least two distinct source IDs, no blocking conflict, exact fact text, correct
+section mapping, and supporting importance. Observation and quotation-summary
+claims use exact fact statements/classes and one fact ID. Python owns controlled
+titles, first-claim summaries, fixed unavailable limitations, and supporting
+executive-summary duplicates. Top findings remain ordinary primary claims.
+
+Public field shape remains exactly `automatic_research_report_v1` /
+`general_game_report_v1`, and the API remains the sole sixteenth operation. Claim
+IDs, audit IDs, Markdown, JSON, and current-response download bytes may migrate
+because deterministic public content changes; source/fact identity rules do not.
+The trace proves relationship resolution and exact claim-to-fact projection, not
+source truth, credibility, freshness, or provider-wide factual accuracy. The prior
+successful manual publication remains a single-case live smoke with identified
+semantic-support limitations, not provider acceptance or a G4 pass. G4 remains
+experimental; G4.2.2 remains **Fail**, G4.2.3.1 remains invalid and outside
+accepted authority, and G5 remains withdrawn and unexecuted.
+
 ## Phase 6G-G4.1.1 verification relationship
 
 G4.1.1 changes only the repository's offline test and verification contract. Root

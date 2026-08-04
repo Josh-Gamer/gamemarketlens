@@ -298,7 +298,13 @@ authority. `Phase 6G-G1 — Generalized Evidence and LLM-Synthesized Automatic
 Report Foundation MVP` implements the isolated checked-in-packet `src-*` →
 `fact-*` → `claim-*` foundation, fixed report contract, deterministic fixture
 default, optional two-call OpenAI extraction/synthesis path, and explicit CLI
-current-run files. `Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence
+current-run files. `Phase 6G-G1.5 — Deterministic Claim-to-Fact and Grounded
+Section Narrative Runtime Hardening` moves both fixture and OpenAI synthesis to
+one private eleven-section fact-reference plan; shared deterministic Python now
+owns exact fact-text claims, classification, fixed titles, summaries, unavailable
+limitations, executive-summary duplication, and inference restrictions. It proves
+claim-to-fact semantic identity, not source truth, credibility, freshness, or
+provider-wide factual accuracy. `Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence
 Review, and Download MVP` wraps that unchanged service with two example-only
 FastAPI operations and one React destination. G2 remains checked-in and current-
 response-only. G4 separately adds one selected-game exact-ID IGDB source through
@@ -542,7 +548,14 @@ The durable runtime baseline is:
   OpenAI path still limited to competitor-summary generation;
 - an independent G1 automatic-report path over registry-owned checked-in packets,
   with deterministic fixture providers by default and optional OpenAI limited to
-  one fact-extraction plus one report-synthesis call, no retries or fallback;
+  one fact-extraction plus one report-plan call, no retries or fallback. Both
+  providers return the same private eleven-section fact-reference plan; shared
+  Python enforces the fixed fact-type matrix, exact one-fact claim text and class,
+  supporting-only eligible multi-source inference, 1–5 ordinary primary findings,
+  derived supporting executive duplicates, exact-first-claim summaries, and fixed
+  coverage-justified unavailable limitations. The relationship trace does not
+  independently verify source truth, credibility, freshness, or provider-wide
+  accuracy;
 - G2 example-only FastAPI and React delivery over the checked-in G1 wrapper: a
   lazy catalogue, one explicit current-response run, strict Report / Evidence /
   Markdown / JSON review, a non-scoring five-state section summary, exact twelve-

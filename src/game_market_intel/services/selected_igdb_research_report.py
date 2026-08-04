@@ -39,6 +39,9 @@ from game_market_intel.research_reports.providers.factory import (
     create_openai_research_report_providers,
 )
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.research_reports.synthesis import (
+    selected_igdb_profile_coverage,
+)
 from game_market_intel.services.research_reports import (
     ResearchReportPipelineError,
     run_research_report_from_validated_materials,
@@ -248,6 +251,7 @@ class SelectedIgdbResearchReportService:
                 (material,),
                 providers[0],
                 providers[1],
+                coverage=selected_igdb_profile_coverage(),
             )
             return SelectedIgdbResearchReportResult(
                 research_source=SelectedIgdbResearchSource(
