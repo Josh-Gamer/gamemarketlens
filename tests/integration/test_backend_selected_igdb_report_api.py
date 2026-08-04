@@ -16,27 +16,16 @@ from game_market_intel.research_reports.models import (
     FactExtractionContent,
     ProviderStageMetadata,
     ResearchObject,
-    SourceRecord,
     SourceReference,
-    StructuredFact,
     ValidatedSourceMaterial,
 )
 from game_market_intel.research_reports.providers.openai_provider import (
-    OpenAIReportSynthesisContent,
+    OpenAIReportFactSelectionContent,
     OpenAIResearchReportSynthesizer,
 )
 from game_market_intel.research_reports.synthesis import (
-    CONTENT_SECTION_IDS,
-    ReportAvailableSectionPlan,
-    ReportClaimPlan,
-    ReportCoveragePlan,
-    ReportSectionPlan,
-    ReportSynthesisPlan,
-    ReportUnavailableSectionPlan,
-    selected_igdb_profile_coverage,
-)
-from game_market_intel.research_reports.validation import (
-    GENERAL_REPORT_SECTION_CONTRACT,
+    ReportFactSelectionPlan,
+    ReportPrimaryFactCandidate,
 )
 from game_market_intel.services.research_reports import ResearchReportPipelineError
 from game_market_intel.services.selected_igdb_research_report import (
@@ -157,69 +146,26 @@ class DynamicSynthesizer:
         return ProviderStageMetadata(
             provider="openai",
             model="bounded-model",
-            prompt_version="openai-research-report-synthesizer-v5",
+            prompt_version="openai-research-report-synthesizer-v6",
             mode="online",
         )
 
     def synthesize(
         self,
         research_object: ResearchObject,
-        source_records: tuple[SourceRecord, ...],
-        facts: tuple[StructuredFact, ...],
-        section_contract: Any,
-        coverage: ReportCoveragePlan,
-    ) -> ReportSynthesisPlan:
-        del research_object, source_records
+        primary_candidates: tuple[ReportPrimaryFactCandidate, ...],
+    ) -> ReportFactSelectionPlan:
+        del research_object
         self.calls += 1
-        assert section_contract == GENERAL_REPORT_SECTION_CONTRACT
-        assert coverage == selected_igdb_profile_coverage()
-        claim_count = max(1, self.primary_count)
-        claims = tuple(
-            ReportClaimPlan(
-                claim_key=f"draft-selected-profile-{index + 1}",
-                fact_id=facts[index].fact_id,
-            )
-            for index in range(claim_count)
-        )
-        not_collected = {
-            "player_feedback_themes",
-            "competitor_comparison",
-            "recent_developments",
-        }
-        sections: tuple[ReportSectionPlan, ...] = (
-            ReportAvailableSectionPlan(
-                section_id="game_profile",
-                status="available",
-                claims=claims,
-            ),
-            *(
-                ReportUnavailableSectionPlan(
-                    section_id=section_id,
-                    status=(
-                        "not_collected"
-                        if section_id in not_collected
-                        else "insufficient_evidence"
-                    ),
-                    claims=(),
-                )
-                for section_id in CONTENT_SECTION_IDS[1:]
-            ),
-        )
-        primary_claim_keys = tuple(
-            claim.claim_key for claim in claims[: self.primary_count]
+        selected = tuple(
+            candidate.fact_id for candidate in primary_candidates[: self.primary_count]
         )
         if self.primary_count in {0, 6}:
-            return ReportSynthesisPlan.model_construct(
-                section_plans=sections,
-                primary_claim_keys=primary_claim_keys,
-            )
-        return ReportSynthesisPlan(
-            section_plans=sections,
-            primary_claim_keys=primary_claim_keys,
-        )
+            return ReportFactSelectionPlan.model_construct(primary_fact_ids=selected)
+        return ReportFactSelectionPlan(primary_fact_ids=selected)
 
 
-class ParsedSectionResponse:
+class ParsedSelectionResponse:
     def __init__(self, output: object) -> None:
         self._output = output
 
@@ -228,7 +174,7 @@ class ParsedSectionResponse:
         return self._output
 
 
-class ValidMixedSectionResponses:
+class ValidSelectionResponses:
     def __init__(self) -> None:
         self.calls: list[dict[str, object]] = []
 
@@ -240,62 +186,32 @@ class ValidMixedSectionResponses:
         input: str,
         text_format: type[BaseModel],
         store: bool,
-    ) -> ParsedSectionResponse:
+    ) -> ParsedSelectionResponse:
         del model, instructions
         self.calls.append({"text_format": text_format, "store": store})
-        prefix = "<validated_research_facts>\n"
-        suffix = "\n</validated_research_facts>"
+        prefix = "<primary_fact_selection_input>\n"
+        suffix = "\n</primary_fact_selection_input>"
         assert input.startswith(prefix) and input.endswith(suffix)
         safe_input = json.loads(input[len(prefix) : -len(suffix)])
-        fact_id = safe_input["structured_facts"][0]["fact_id"]
-        not_collected = {
-            "player_feedback_themes",
-            "competitor_comparison",
-            "recent_developments",
-        }
-        sections = (
-            {
-                "section_id": "game_profile",
-                "status": "available",
-                "claims": (
-                    {
-                        "claim_key": "draft-selected-profile",
-                        "fact_id": fact_id,
-                    },
-                ),
-            },
-            *(
-                {
-                    "section_id": definition.section_id,
-                    "status": (
-                        "not_collected"
-                        if definition.section_id in not_collected
-                        else "insufficient_evidence"
-                    ),
-                    "claims": (),
-                }
-                for definition in GENERAL_REPORT_SECTION_CONTRACT[2:]
-            ),
-        )
-        parsed = text_format.model_validate(
-            {
-                "section_plans": sections,
-                "primary_claim_keys": ("draft-selected-profile",),
-            }
-        )
-        return ParsedSectionResponse(parsed)
+        assert set(safe_input) == {"research_object", "primary_candidates"}
+        assert "source_records" not in input
+        assert "coverage" not in input
+        assert "section_contract" not in input
+        fact_id = safe_input["primary_candidates"][0]["fact_id"]
+        parsed = text_format.model_validate({"primary_fact_ids": (fact_id,)})
+        return ParsedSelectionResponse(parsed)
 
 
-class ValidMixedSectionOpenAIClient:
+class ValidSelectionOpenAIClient:
     def __init__(self) -> None:
-        self._responses = ValidMixedSectionResponses()
+        self._responses = ValidSelectionResponses()
 
     @property
-    def responses(self) -> ValidMixedSectionResponses:
+    def responses(self) -> ValidSelectionResponses:
         return self._responses
 
 
-class InvalidSectionResponses:
+class InvalidOutputResponses:
     def __init__(self) -> None:
         self.calls: list[dict[str, object]] = []
 
@@ -308,54 +224,24 @@ class InvalidSectionResponses:
         text_format: type[BaseModel],
         store: bool,
     ) -> Any:
-        del model, instructions, input
+        del model, instructions
         self.calls.append({"text_format": text_format, "store": store})
-        claim = {
-            "claim_key": "draft-invalid-section-profile",
-            "title": "Synthetic selected profile",
-            "statement": "The selected synthetic profile has bounded metadata.",
-            "classification": "observation",
-            "fact_ids": ["fact-000000000000"],
-        }
-        sections = []
-        for index, definition in enumerate(GENERAL_REPORT_SECTION_CONTRACT):
-            if index == 0:
-                sections.append(
-                    {
-                        "section_id": definition.section_id,
-                        "status": "available",
-                        "summary": None,
-                        "limitation": None,
-                        "claims": [claim],
-                    }
-                )
-            else:
-                sections.append(
-                    {
-                        "section_id": definition.section_id,
-                        "status": "not_collected",
-                        "summary": None,
-                        "limitation": (
-                            "This source scope did not collect that material."
-                        ),
-                        "claims": [],
-                    }
-                )
+        prefix = "<primary_fact_selection_input>\n"
+        suffix = "\n</primary_fact_selection_input>"
+        safe_input = json.loads(input[len(prefix) : -len(suffix)])
+        first = safe_input["primary_candidates"][0]["fact_id"]
         text_format.model_validate(
-            {
-                "sections": sections,
-                "primary_claim_keys": ["draft-invalid-section-profile"],
-            }
+            {"primary_fact_ids": [first], "sections": ["forbidden"]}
         )
         raise AssertionError("invalid provider output unexpectedly passed")
 
 
-class InvalidSectionOpenAIClient:
+class InvalidOutputOpenAIClient:
     def __init__(self) -> None:
-        self._responses = InvalidSectionResponses()
+        self._responses = InvalidOutputResponses()
 
     @property
-    def responses(self) -> InvalidSectionResponses:
+    def responses(self) -> InvalidOutputResponses:
         return self._responses
 
 
@@ -372,65 +258,26 @@ class InvalidSelectionResponses:
         input: str,
         text_format: type[BaseModel],
         store: bool,
-    ) -> ParsedSectionResponse:
+    ) -> ParsedSelectionResponse:
         del model, instructions
         self.calls.append({"text_format": text_format, "store": store})
-        prefix = "<validated_research_facts>\n"
-        suffix = "\n</validated_research_facts>"
-        assert input.startswith(prefix) and input.endswith(suffix)
+        prefix = "<primary_fact_selection_input>\n"
+        suffix = "\n</primary_fact_selection_input>"
         safe_input = json.loads(input[len(prefix) : -len(suffix)])
-        fact_ids = tuple(fact["fact_id"] for fact in safe_input["structured_facts"][:6])
-        claims = [
-            {
-                "claim_key": f"draft-selection-{index}",
-                "fact_id": fact_id,
-            }
-            for index, fact_id in enumerate(fact_ids, start=1)
-        ]
-        claim_keys = [claim["claim_key"] for claim in claims]
-        primary_claim_keys = [claim_keys[0]]
+        fact_ids = [fact["fact_id"] for fact in safe_input["primary_candidates"][:6]]
+        selected = [fact_ids[0]]
         if self.mutation == "selector_zero":
-            primary_claim_keys = []
+            selected = []
         elif self.mutation == "selector_six":
-            primary_claim_keys = claim_keys
-        elif self.mutation == "duplicate_claim_key":
-            claims[1]["claim_key"] = claim_keys[0]
-        elif self.mutation == "duplicate_primary_key":
-            primary_claim_keys = [claim_keys[0], claim_keys[0]]
+            selected = fact_ids
+        elif self.mutation == "duplicate_primary_id":
+            selected = [fact_ids[0], fact_ids[0]]
+        elif self.mutation == "whitespace_primary_id":
+            selected = [f" {fact_ids[0]}"]
         else:
-            primary_claim_keys = ["draft-missing-selection"]
-
-        not_collected = {
-            "player_feedback_themes",
-            "competitor_comparison",
-            "recent_developments",
-        }
-        sections = (
-            {
-                "section_id": "game_profile",
-                "status": "available",
-                "claims": tuple(claims),
-            },
-            *(
-                {
-                    "section_id": definition.section_id,
-                    "status": (
-                        "not_collected"
-                        if definition.section_id in not_collected
-                        else "insufficient_evidence"
-                    ),
-                    "claims": (),
-                }
-                for definition in GENERAL_REPORT_SECTION_CONTRACT[2:]
-            ),
-        )
-        parsed = text_format.model_validate(
-            {
-                "section_plans": sections,
-                "primary_claim_keys": tuple(primary_claim_keys),
-            }
-        )
-        return ParsedSectionResponse(parsed)
+            selected = ["fact-ffffffffffff"]
+        parsed = text_format.model_validate({"primary_fact_ids": tuple(selected)})
+        return ParsedSelectionResponse(parsed)
 
 
 class InvalidSelectionOpenAIClient:
@@ -574,7 +421,7 @@ def test_api_returns_exact_selected_source_report_contract_and_no_store(
     assert data["run_metadata"]["provider_call_count"] == 2
     assert (
         data["run_metadata"]["synthesizer_prompt_version"]
-        == "openai-research-report-synthesizer-v5"
+        == "openai-research-report-synthesizer-v6"
     )
     assert export["schema_version"] == "automatic_research_report_v1"
     assert export["report_contract_version"] == "general_game_report_v1"
@@ -589,10 +436,10 @@ def test_api_returns_exact_selected_source_report_contract_and_no_store(
     assert synthesizer.calls == 1
 
 
-def test_api_accepts_plain_union_mixed_provider_output_without_fallback() -> None:
+def test_api_accepts_flat_primary_selection_output_without_fallback() -> None:
     source = FakeSource()
     extractor = DynamicExtractor(source)
-    openai_client = ValidMixedSectionOpenAIClient()
+    openai_client = ValidSelectionOpenAIClient()
     synthesizer = OpenAIResearchReportSynthesizer(openai_client, "bounded-model")
     service = SelectedIgdbResearchReportService(
         source,
@@ -616,7 +463,7 @@ def test_api_accepts_plain_union_mixed_provider_output_without_fallback() -> Non
     assert data["run_metadata"]["provider_call_count"] == 2
     assert (
         data["run_metadata"]["synthesizer_prompt_version"]
-        == "openai-research-report-synthesizer-v5"
+        == "openai-research-report-synthesizer-v6"
     )
     sections = data["json_export"]["sections"]
     assert len(sections) == 12
@@ -633,7 +480,7 @@ def test_api_accepts_plain_union_mixed_provider_output_without_fallback() -> Non
     assert source.cleanup_complete
     assert extractor.calls == 1
     assert openai_client.responses.calls == [
-        {"text_format": OpenAIReportSynthesisContent, "store": False}
+        {"text_format": OpenAIReportFactSelectionContent, "store": False}
     ]
 
 
@@ -674,10 +521,10 @@ def test_selected_report_primary_count_failures_publish_no_success_data(
     assert synthesizer.calls == 1
 
 
-def test_api_maps_invalid_openai_section_output_to_safe_provider_execution() -> None:
+def test_api_maps_forbidden_openai_output_field_to_safe_provider_execution() -> None:
     source = FakeSource()
     extractor = DynamicExtractor(source)
-    openai_client = InvalidSectionOpenAIClient()
+    openai_client = InvalidOutputOpenAIClient()
     synthesizer = OpenAIResearchReportSynthesizer(openai_client, "bounded-model")
     service = SelectedIgdbResearchReportService(
         source,
@@ -716,7 +563,7 @@ def test_api_maps_invalid_openai_section_output_to_safe_provider_execution() -> 
     assert extractor.calls == 1
     assert len(openai_client.responses.calls) == 1
     assert openai_client.responses.calls[0] == {
-        "text_format": OpenAIReportSynthesisContent,
+        "text_format": OpenAIReportFactSelectionContent,
         "store": False,
     }
 
@@ -726,9 +573,9 @@ def test_api_maps_invalid_openai_section_output_to_safe_provider_execution() -> 
     [
         "selector_zero",
         "selector_six",
-        "duplicate_claim_key",
-        "duplicate_primary_key",
-        "unknown_primary_key",
+        "duplicate_primary_id",
+        "whitespace_primary_id",
+        "unknown_primary_id",
     ],
 )
 def test_api_maps_invalid_openai_primary_selection_to_safe_provider_execution(
@@ -754,7 +601,7 @@ def test_api_maps_invalid_openai_primary_selection_to_safe_provider_execution(
     expected_message = (
         "The OpenAI report-synthesis output did not satisfy the required structured "
         "contract."
-        if mutation in {"selector_zero", "selector_six"}
+        if mutation in {"selector_zero", "selector_six", "whitespace_primary_id"}
         else (
             "The report-synthesis plan did not satisfy the required structured "
             "contract."
@@ -781,7 +628,7 @@ def test_api_maps_invalid_openai_primary_selection_to_safe_provider_execution(
     assert source.cleanup_complete
     assert extractor.calls == 1
     assert openai_client.responses.calls == [
-        {"text_format": OpenAIReportSynthesisContent, "store": False}
+        {"text_format": OpenAIReportFactSelectionContent, "store": False}
     ]
 
 

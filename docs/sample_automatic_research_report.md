@@ -12,7 +12,7 @@
 - Generated: `2026-08-01T00:00:00+00:00`
 - Provider: `mock` (`offline`)
 - Extractor: `checked-in-fact-fixture-v1` / `fixture-fact-extractor-v1`
-- Synthesizer: `checked-in-report-plan-fixture-v2` / `fixture-report-planner-v2`
+- Synthesizer: `checked-in-primary-fact-selection-fixture-v3` / `fixture-primary-fact-selector-v3`
 - Provider calls: `0`
 
 ## Top findings

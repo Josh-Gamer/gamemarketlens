@@ -35,7 +35,14 @@ Shared Python alone publishes exact fact-text claims, classifications, fixed
 section-local titles, summaries, unavailable limitations, and the derived
 executive summary. Eligible inference is multi-source and supporting-only. This
 hardens claim-to-fact semantic identity; it does not independently establish
-source truth, credibility, freshness, or provider-wide accuracy.
+source truth, credibility, freshness, or provider-wide accuracy. `Phase 6G-G1.5.1
+— Deterministic Section Allocation and Provider Fact-Selection Contract
+Correction` keeps that safety boundary but removes provider-owned section allocation
+and status recomputation. Python now publishes every lawful bounded ordinary fact
+exactly once, maps validated fact types to one section, derives structural status
+from facts plus coverage, and asks the second stage only for 1–5 primary fact IDs.
+Section `available` therefore means at least one lawful publishable claim exists; it
+is not a completeness, quality, credibility, freshness, or usefulness score.
 `Phase 6G-G2 — Checked-In Automatic Report Preview,
 Evidence Review, and Download MVP` reuses that unchanged service through two
 registry-only FastAPI operations and one React destination. G2 does not acquire

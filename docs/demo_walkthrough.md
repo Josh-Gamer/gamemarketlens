@@ -27,11 +27,15 @@ remains the offline default, optional current-analysis OpenAI is limited to
 competitor-summary generation, and its public schema remains `3c.3`. The
 independent G1 report defaults to checked-in fixtures and uses its own optional
 extraction/synthesis configuration and isolated schema. Both fixture and OpenAI
-synthesis now return only the same private eleven-section fact-reference plan;
-shared Python owns all public claim and section prose. G2 adds current-response
-preview/evidence/download over the sole checked-in example; G4 requires that same
-research-report OpenAI extractor/planner pair after one bounded exact-ID IGDB
-source has been strictly projected and its token cleaned up.
+selection now return only 1–5 eligible primary fact IDs. Shared Python publishes
+all bounded publishable ordinary facts exactly once, maps validated fact types to
+one lawful section, derives structural status from facts plus coverage, and owns
+all public claim/section prose. Explain that `available` is structural—not a
+quality, completeness, credibility, freshness, or usefulness score—and that the
+selector never repairs extractor omissions. G2 adds current-response preview/
+evidence/download over the sole checked-in example; G4 requires the same research-
+report extractor/selector pair after one bounded exact-ID IGDB source has been
+strictly projected and its token cleaned up.
 
 The current Release is
 [`v0.8 — Evidence-to-Decision Workflow`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.8-evidence-to-decision),

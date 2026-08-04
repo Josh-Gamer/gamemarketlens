@@ -27,15 +27,26 @@ from game_market_intel.research_reports.models import (
     ResearchObject,
     ValidatedSourceMaterial,
 )
+from game_market_intel.research_reports.packets import (
+    load_research_source_packet,
+    normalize_research_packet,
+)
 from game_market_intel.research_reports.providers.fixture import (
     FixtureResearchReportSynthesizer,
     FixtureStructuredFactExtractor,
 )
 from game_market_intel.research_reports.providers.openai_provider import (
-    OpenAIReportSynthesisContent,
+    OpenAIReportFactSelectionContent,
 )
 from game_market_intel.research_reports.report import _escape_markdown
-from game_market_intel.research_reports.synthesis import ReportSynthesisPlan
+from game_market_intel.research_reports.synthesis import (
+    ReportFactSelectionPlan,
+    build_report_projection_inventory,
+)
+from game_market_intel.research_reports.validation import (
+    GENERAL_REPORT_SECTION_CONTRACT,
+    validate_fact_extraction,
+)
 from game_market_intel.services.research_reports import (
     ResearchReportPipelineError,
     run_research_report_example,
@@ -163,8 +174,9 @@ class SequentialOpenAIClient:
 
 
 class CountingExtractor:
-    def __init__(self) -> None:
+    def __init__(self, output: FactExtractionContent | None = None) -> None:
         self.calls = 0
+        self.output = output
 
     @property
     def metadata(self) -> ProviderStageMetadata:
@@ -182,6 +194,8 @@ class CountingExtractor:
     ) -> FactExtractionContent:
         del research_object, sources
         self.calls += 1
+        if self.output is not None:
+            return self.output
         example = get_research_report_example("synthetic-foundation")
         return FactExtractionContent.model_validate_json(
             example.fact_extraction_fixture_path.read_text(encoding="utf-8")
@@ -189,7 +203,7 @@ class CountingExtractor:
 
 
 class CountingSynthesizer:
-    def __init__(self, output: ReportSynthesisPlan) -> None:
+    def __init__(self, output: ReportFactSelectionPlan) -> None:
         self.output = output
         self.calls = 0
 
@@ -198,43 +212,53 @@ class CountingSynthesizer:
         return ProviderStageMetadata(
             provider="openai",
             model="bounded-model",
-            prompt_version="openai-research-report-synthesizer-v5",
+            prompt_version="openai-research-report-synthesizer-v6",
             mode="online",
         )
 
     def synthesize(
         self,
         research_object: ResearchObject,
-        source_records: Any,
-        facts: Any,
-        section_contract: Any,
-        coverage: Any,
-    ) -> ReportSynthesisPlan:
-        del research_object, source_records, facts, section_contract, coverage
+        primary_candidates: Any,
+    ) -> ReportFactSelectionPlan:
+        del research_object, primary_candidates
         self.calls += 1
         return self.output
 
 
-def _load_plan() -> ReportSynthesisPlan:
+def _load_selection() -> ReportFactSelectionPlan:
     example = get_research_report_example("synthetic-foundation")
-    return ReportSynthesisPlan.model_validate_json(
-        example.report_plan_fixture_path.read_text(encoding="utf-8")
+    return ReportFactSelectionPlan.model_validate_json(
+        example.primary_fact_selection_fixture_path.read_text(encoding="utf-8")
     )
 
 
-def _plan_with_primary_count(primary_count: int) -> ReportSynthesisPlan:
-    base = _load_plan()
-    traversal_keys = tuple(
-        claim.claim_key for section in base.section_plans for claim in section.claims
+def _primary_candidate_ids() -> tuple[str, ...]:
+    example = get_research_report_example("synthetic-foundation")
+    packet = load_research_source_packet(example.source_packet_path)
+    research_object, materials = normalize_research_packet(packet)
+    extraction = FactExtractionContent.model_validate_json(
+        example.fact_extraction_fixture_path.read_text(encoding="utf-8")
     )
-    return ReportSynthesisPlan.model_construct(
-        section_plans=base.section_plans,
-        primary_claim_keys=traversal_keys[:primary_count],
+    facts = validate_fact_extraction(research_object, materials, extraction)
+    inventory = build_report_projection_inventory(
+        research_object,
+        tuple(material.source_record for material in materials),
+        facts,
+        example.report_coverage,
+        GENERAL_REPORT_SECTION_CONTRACT,
+    )
+    return tuple(candidate.fact_id for candidate in inventory.primary_candidates)
+
+
+def _selection_with_primary_count(primary_count: int) -> ReportFactSelectionPlan:
+    return ReportFactSelectionPlan.model_construct(
+        primary_fact_ids=_primary_candidate_ids()[:primary_count]
     )
 
 
 def _provider_synthesis_payload(
-    content: ReportSynthesisPlan,
+    content: ReportFactSelectionPlan,
 ) -> dict[str, Any]:
     return content.model_dump(mode="python")
 
@@ -353,9 +377,9 @@ def test_openai_pipeline_uses_exactly_two_calls_without_raw_synthesis_input(
     extraction = FactExtractionContent.model_validate_json(
         example.fact_extraction_fixture_path.read_text(encoding="utf-8")
     )
-    synthesis = _load_plan()
+    selection = _load_selection()
     client = SequentialOpenAIClient(
-        [extraction, _provider_synthesis_payload(synthesis)]
+        [extraction, _provider_synthesis_payload(selection)]
     )
     settings = AppSettings.model_validate(
         {
@@ -379,7 +403,7 @@ def test_openai_pipeline_uses_exactly_two_calls_without_raw_synthesis_input(
     assert extraction_call["model"] == synthesis_call["model"] == "bounded-model"
     assert extraction_call["store"] is synthesis_call["store"] is False
     assert extraction_call["text_format"] is FactExtractionContent
-    assert synthesis_call["text_format"] is OpenAIReportSynthesisContent
+    assert synthesis_call["text_format"] is OpenAIReportFactSelectionContent
     assert result.report.provider_metadata.provider == "openai"
     assert result.report.provider_metadata.provider_call_count == 2
     assert (
@@ -388,7 +412,7 @@ def test_openai_pipeline_uses_exactly_two_calls_without_raw_synthesis_input(
     )
     assert (
         result.report.provider_metadata.synthesizer_prompt_version
-        == "openai-research-report-synthesizer-v5"
+        == "openai-research-report-synthesizer-v6"
     )
     assert "The LLM processed only one checked-in bounded source packet" in (
         result.markdown
@@ -421,17 +445,15 @@ def test_openai_extraction_failure_never_calls_synthesizer() -> None:
     assert len(client.responses.calls) == 1
 
 
-def test_shared_pipeline_invalid_plan_output_stops_publication() -> None:
+def test_shared_pipeline_invalid_selection_output_stops_publication() -> None:
     example = get_research_report_example("synthetic-foundation")
     extraction = FactExtractionContent.model_validate_json(
         example.fact_extraction_fixture_path.read_text(encoding="utf-8")
     )
-    plan = _load_plan()
-    invalid_output = _provider_synthesis_payload(plan)
-    invalid_output["section_plans"][0]["summary"] = (
-        "Provider-authored public prose must never cross this boundary."
-    )
-    client = SequentialOpenAIClient([extraction, invalid_output, plan])
+    selection = _load_selection()
+    invalid_output = _provider_synthesis_payload(selection)
+    invalid_output["reasoning"] = "Provider prose must never cross this boundary."
+    client = SequentialOpenAIClient([extraction, invalid_output, selection])
     settings = AppSettings.model_validate(
         {
             "GMI_RESEARCH_REPORT_PROVIDER": "openai",
@@ -459,23 +481,23 @@ def test_shared_pipeline_invalid_plan_output_stops_publication() -> None:
         "The OpenAI report-synthesis output did not satisfy the required "
         "structured contract."
     )
-    assert "summary" not in str(error.value)
+    assert "reasoning" not in str(error.value)
     assert "fact-" not in str(error.value)
     assert len(client.responses.calls) == 2
     assert client.responses.calls[0]["text_format"] is FactExtractionContent
-    assert client.responses.calls[1]["text_format"] is OpenAIReportSynthesisContent
+    assert client.responses.calls[1]["text_format"] is OpenAIReportFactSelectionContent
     assert all(call["store"] is False for call in client.responses.calls)
-    assert client.responses.outputs == [plan]
+    assert client.responses.outputs == [selection]
     assert report_id_calls == 0
 
 
-def test_shared_openai_plan_uses_the_same_deterministic_public_projector() -> None:
+def test_shared_openai_selection_uses_the_same_deterministic_public_projector() -> None:
     example = get_research_report_example("synthetic-foundation")
     extraction = FactExtractionContent.model_validate_json(
         example.fact_extraction_fixture_path.read_text(encoding="utf-8")
     )
-    plan = _load_plan()
-    client = SequentialOpenAIClient([extraction, plan])
+    selection = _load_selection()
+    client = SequentialOpenAIClient([extraction, selection])
     settings = AppSettings.model_validate(
         {
             "GMI_RESEARCH_REPORT_PROVIDER": "openai",
@@ -523,7 +545,7 @@ def test_shared_pipeline_rejects_invalid_primary_counts_before_publication(
     primary_count: int,
 ) -> None:
     extractor = CountingExtractor()
-    synthesizer = CountingSynthesizer(_plan_with_primary_count(primary_count))
+    synthesizer = CountingSynthesizer(_selection_with_primary_count(primary_count))
     report_id_calls = 0
 
     def report_id_factory() -> str:
@@ -553,7 +575,7 @@ def test_shared_pipeline_publishes_valid_primary_count_boundaries(
     primary_count: int,
 ) -> None:
     extractor = CountingExtractor()
-    synthesizer = CountingSynthesizer(_plan_with_primary_count(primary_count))
+    synthesizer = CountingSynthesizer(_selection_with_primary_count(primary_count))
 
     result = run_research_report_example(
         "synthetic-foundation",
@@ -569,7 +591,7 @@ def test_shared_pipeline_publishes_valid_primary_count_boundaries(
     assert result.report.provider_metadata.provider_call_count == 2
     assert (
         result.report.provider_metadata.synthesizer_prompt_version
-        == "openai-research-report-synthesizer-v5"
+        == "openai-research-report-synthesizer-v6"
     )
     assert len(payload["top_finding_claim_ids"]) == primary_count
     assert len(set(payload["top_finding_claim_ids"])) == primary_count
@@ -579,6 +601,54 @@ def test_shared_pipeline_publishes_valid_primary_count_boundaries(
     assert len(payload["claim_evidence_audit"]) == len(payload["report_claims"])
     assert result.markdown.endswith("\n")
     assert payload["markdown"] == result.markdown
+
+
+def test_publishable_fact_budget_fails_before_selector_for_zero_and_44() -> None:
+    example = get_research_report_example("synthetic-foundation")
+    base = FactExtractionContent.model_validate_json(
+        example.fact_extraction_fixture_path.read_text(encoding="utf-8")
+    )
+    conflict = next(fact for fact in base.facts if fact.conflict_group is not None)
+    first = base.facts[0]
+    forty_four = tuple(
+        first.model_copy(
+            update={
+                "subject": f"Synthetic budget fact {index}",
+                "statement": f"Synthetic budget statement {index}.",
+            }
+        )
+        for index in range(44)
+    )
+
+    for extraction in (
+        FactExtractionContent(facts=(conflict,)),
+        FactExtractionContent(facts=forty_four),
+    ):
+        extractor = CountingExtractor(extraction)
+        synthesizer = CountingSynthesizer(_load_selection())
+        report_id_calls = 0
+
+        def report_id_factory() -> str:
+            nonlocal report_id_calls
+            report_id_calls += 1
+            return "report-0123456789ab"
+
+        with pytest.raises(ResearchReportPipelineError) as error:
+            run_research_report_example(
+                "synthetic-foundation",
+                extractor=extractor,
+                synthesizer=synthesizer,
+                report_id_factory=report_id_factory,
+            )
+
+        assert error.value.kind == "provider_execution"
+        assert str(error.value) == (
+            "The report-synthesis plan did not satisfy the required structured "
+            "contract."
+        )
+        assert extractor.calls == 1
+        assert synthesizer.calls == 0
+        assert report_id_calls == 0
 
 
 def test_markdown_escaping_is_deterministic() -> None:
@@ -689,8 +759,8 @@ def test_fixture_metadata_discloses_zero_calls_and_no_live_research() -> None:
         "mode": "offline",
         "extractor_model": "checked-in-fact-fixture-v1",
         "extractor_prompt_version": "fixture-fact-extractor-v1",
-        "synthesizer_model": "checked-in-report-plan-fixture-v2",
-        "synthesizer_prompt_version": "fixture-report-planner-v2",
+        "synthesizer_model": "checked-in-primary-fact-selection-fixture-v3",
+        "synthesizer_prompt_version": "fixture-primary-fact-selector-v3",
         "provider_call_count": 0,
     }
     assert "No live source acquisition" in markdown
@@ -701,7 +771,9 @@ def test_fixture_metadata_discloses_zero_calls_and_no_live_research() -> None:
 
 def test_pipeline_errors_are_typed_sanitized_and_publish_nothing() -> None:
     example = get_research_report_example("synthetic-foundation")
-    synthesizer = FixtureResearchReportSynthesizer(example.report_plan_fixture_path)
+    synthesizer = FixtureResearchReportSynthesizer(
+        example.primary_fact_selection_fixture_path
+    )
 
     with pytest.raises(ResearchReportPipelineError) as provider_error:
         run_research_report_example(

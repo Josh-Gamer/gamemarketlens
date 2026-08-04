@@ -22,8 +22,9 @@ from game_market_intel.research_reports.packets import (
     normalize_research_packet,
 )
 from game_market_intel.research_reports.synthesis import (
-    ReportSynthesisPlan,
-    project_report_synthesis_plan,
+    ReportFactSelectionPlan,
+    build_report_projection_inventory,
+    project_report_fact_selection,
 )
 from game_market_intel.research_reports.validation import (
     GENERAL_REPORT_SECTION_CONTRACT,
@@ -36,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EXAMPLE_ROOT = ROOT / "data" / "research_reports" / "examples" / "synthetic_foundation"
 SOURCE_PACKET_PATH = EXAMPLE_ROOT / "source_packet.json"
 FACT_FIXTURE_PATH = EXAMPLE_ROOT / "fixture_fact_extraction.json"
-PLAN_FIXTURE_PATH = EXAMPLE_ROOT / "fixture_report_plan.json"
+SELECTION_FIXTURE_PATH = EXAMPLE_ROOT / "fixture_primary_fact_selection.json"
 
 
 def load_packet() -> ResearchSourcePacket:
@@ -53,9 +54,9 @@ def load_extraction() -> FactExtractionContent:
     )
 
 
-def load_plan() -> ReportSynthesisPlan:
-    return ReportSynthesisPlan.model_validate_json(
-        PLAN_FIXTURE_PATH.read_text(encoding="utf-8")
+def load_selection() -> ReportFactSelectionPlan:
+    return ReportFactSelectionPlan.model_validate_json(
+        SELECTION_FIXTURE_PATH.read_text(encoding="utf-8")
     )
 
 
@@ -63,12 +64,16 @@ def load_synthesis() -> ReportSynthesisContent:
     research_object, materials = load_normalized()
     facts = validate_fact_extraction(research_object, materials, load_extraction())
     source_records = tuple(material.source_record for material in materials)
-    return project_report_synthesis_plan(
+    inventory = build_report_projection_inventory(
         research_object,
         source_records,
         facts,
         get_research_report_example("synthetic-foundation").report_coverage,
-        load_plan(),
+        GENERAL_REPORT_SECTION_CONTRACT,
+    )
+    return project_report_fact_selection(
+        inventory,
+        load_selection(),
         GENERAL_REPORT_SECTION_CONTRACT,
     )
 

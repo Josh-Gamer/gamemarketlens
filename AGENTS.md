@@ -304,7 +304,15 @@ one private eleven-section fact-reference plan; shared deterministic Python now
 owns exact fact-text claims, classification, fixed titles, summaries, unavailable
 limitations, executive-summary duplication, and inference restrictions. It proves
 claim-to-fact semantic identity, not source truth, credibility, freshness, or
-provider-wide factual accuracy. `Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence
+provider-wide factual accuracy. `Phase 6G-G1.5.1 — Deterministic Section
+Allocation and Provider Fact-Selection Contract Correction` retains that
+semantic-support safety while removing redundant provider section/status planning.
+After extraction, deterministic Python publishes every bounded publishable ordinary
+fact exactly once, maps validated `fact_type` to its sole lawful section, and derives
+structural status from facts plus coverage. The provider sees only eligible primary
+candidates and returns 1–5 `primary_fact_ids`; `available` means only that a lawful
+publishable claim exists, not completeness, adequacy, quality, credibility,
+freshness, representativeness, or usefulness. `Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence
 Review, and Download MVP` wraps that unchanged service with two example-only
 FastAPI operations and one React destination. G2 remains checked-in and current-
 response-only. G4 separately adds one selected-game exact-ID IGDB source through

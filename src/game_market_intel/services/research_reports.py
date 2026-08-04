@@ -44,7 +44,8 @@ from game_market_intel.research_reports.report import (
 )
 from game_market_intel.research_reports.synthesis import (
     ReportCoveragePlan,
-    project_report_synthesis_plan,
+    build_report_projection_inventory,
+    project_report_fact_selection,
 )
 from game_market_intel.research_reports.validation import (
     GENERAL_REPORT_SECTION_CONTRACT,
@@ -161,19 +162,20 @@ def run_research_report_from_validated_materials(
 
     source_records = tuple(material.source_record for material in materials)
     try:
-        plan = synthesizer.synthesize(
+        inventory = build_report_projection_inventory(
             research_object,
             source_records,
             facts,
+            coverage,
             GENERAL_REPORT_SECTION_CONTRACT,
-            coverage,
         )
-        synthesis = project_report_synthesis_plan(
+        selection = synthesizer.synthesize(
             research_object,
-            source_records,
-            facts,
-            coverage,
-            plan,
+            inventory.primary_candidates,
+        )
+        synthesis = project_report_fact_selection(
+            inventory,
+            selection,
             GENERAL_REPORT_SECTION_CONTRACT,
         )
         claims, sections = validate_report_synthesis(

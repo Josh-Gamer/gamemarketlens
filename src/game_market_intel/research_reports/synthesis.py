@@ -1,5 +1,6 @@
-"""Provider-neutral planning and deterministic public-report projection."""
+"""Provider-neutral fact selection and deterministic public-report projection."""
 
+from dataclasses import dataclass
 from typing import Annotated, Literal, NoReturn
 
 from pydantic import BeforeValidator, ConfigDict, Field
@@ -94,58 +95,47 @@ class _InternalSynthesisModel(ContractModel):
     )
 
 
-def _reject_claim_key_surrounding_whitespace(value: object) -> object:
+def _reject_fact_id_surrounding_whitespace(value: object) -> object:
     if isinstance(value, str) and value != value.strip():
-        raise ValueError("temporary claim keys cannot contain surrounding whitespace")
+        raise ValueError("selected fact IDs cannot contain surrounding whitespace")
     return value
 
 
-ReportClaimKey = Annotated[
-    str,
-    Field(
-        min_length=1,
-        max_length=80,
-        pattern=r"^draft-[a-z0-9]+(?:-[a-z0-9]+)*$",
-    ),
-    BeforeValidator(_reject_claim_key_surrounding_whitespace),
+ReportSelectionFactId = Annotated[
+    FactId,
+    BeforeValidator(_reject_fact_id_surrounding_whitespace),
 ]
+PrimaryFactClassification = Literal["observation", "quotation_summary"]
 
 
-class ReportClaimPlan(_InternalSynthesisModel):
-    claim_key: ReportClaimKey
+class ReportPrimaryFactCandidate(_InternalSynthesisModel):
     fact_id: FactId
-
-
-class ReportAvailableSectionPlan(_InternalSynthesisModel):
     section_id: ContentSectionId
-    status: Literal["available"]
-    claims: tuple[ReportClaimPlan, ...] = Field(min_length=1, max_length=43)
+    subject: str = Field(min_length=1, max_length=200)
+    statement: str = Field(min_length=1, max_length=800)
+    classification: PrimaryFactClassification
+    distinct_source_count: int = Field(ge=1, le=8)
+    limitation: str | None = Field(default=None, min_length=1, max_length=500)
 
 
-class ReportUnavailableSectionPlan(_InternalSynthesisModel):
-    section_id: ContentSectionId
-    status: Literal[
-        "insufficient_evidence",
-        "not_collected",
-        "source_unavailable",
-        "conflicting_sources",
-    ]
-    claims: tuple[ReportClaimPlan, ...] = Field(max_length=0)
-
-
-# A plain union intentionally emits supported nested ``anyOf``.
-ReportSectionPlan = ReportAvailableSectionPlan | ReportUnavailableSectionPlan
-
-
-class ReportSynthesisPlan(_InternalSynthesisModel):
-    section_plans: tuple[ReportSectionPlan, ...] = Field(
-        min_length=11,
-        max_length=11,
-    )
-    primary_claim_keys: tuple[ReportClaimKey, ...] = Field(
+class ReportFactSelectionPlan(_InternalSynthesisModel):
+    primary_fact_ids: tuple[ReportSelectionFactId, ...] = Field(
         min_length=1,
         max_length=5,
     )
+
+
+@dataclass(frozen=True)
+class ReportSectionProjection:
+    section_id: ContentSectionId
+    status: SectionStatus
+    facts: tuple[StructuredFact, ...]
+
+
+@dataclass(frozen=True)
+class ReportProjectionInventory:
+    sections: tuple[ReportSectionProjection, ...]
+    primary_candidates: tuple[ReportPrimaryFactCandidate, ...]
 
 
 class ReportSectionCoverage(_InternalSynthesisModel):
@@ -197,15 +187,16 @@ def _fail_projection() -> NoReturn:
 
 
 def _validate_fixed_order(
-    plan: ReportSynthesisPlan,
     coverage: ReportCoveragePlan,
+    section_contract: tuple[ReportSectionDefinition, ...],
 ) -> None:
-    if tuple(section.section_id for section in plan.section_plans) != (
+    if tuple(section.section_id for section in coverage.sections) != (
         CONTENT_SECTION_IDS
     ):
         _fail_projection()
-    if tuple(section.section_id for section in coverage.sections) != (
-        CONTENT_SECTION_IDS
+    if tuple(definition.section_id for definition in section_contract) != (
+        "executive_summary",
+        *CONTENT_SECTION_IDS,
     ):
         _fail_projection()
 
@@ -266,84 +257,111 @@ def _expected_section_status(
     return "insufficient_evidence"
 
 
-def project_report_synthesis_plan(
+def build_report_projection_inventory(
     research_object: ResearchObject,
     source_records: tuple[SourceRecord, ...],
     facts: tuple[StructuredFact, ...],
     coverage: ReportCoveragePlan,
-    plan: ReportSynthesisPlan,
+    section_contract: tuple[ReportSectionDefinition, ...],
+) -> ReportProjectionInventory:
+    """Build the sole deterministic ordinary-fact inventory before selection."""
+
+    _validate_fixed_order(coverage, section_contract)
+    _validate_sources_and_facts(
+        research_object,
+        source_records,
+        facts,
+    )
+    coverage_by_section = {item.section_id: item.outcome for item in coverage.sections}
+    sections: list[ReportSectionProjection] = []
+    primary_candidates: list[ReportPrimaryFactCandidate] = []
+    ordinary_fact_count = 0
+    for section_id in CONTENT_SECTION_IDS:
+        relevant = tuple(
+            fact
+            for fact in facts
+            if FACT_TYPE_SECTION_MATRIX[fact.fact_type] == section_id
+        )
+        publishable = tuple(fact for fact in relevant if _fact_is_publishable(fact))
+        ordinary_fact_count += len(publishable)
+        sections.append(
+            ReportSectionProjection(
+                section_id=section_id,
+                status=_expected_section_status(
+                    section_id,
+                    facts,
+                    coverage_by_section[section_id],
+                ),
+                facts=publishable,
+            )
+        )
+        for fact in publishable:
+            if fact.classification == "analysis_inference":
+                continue
+            primary_candidates.append(
+                ReportPrimaryFactCandidate(
+                    fact_id=fact.fact_id,
+                    section_id=section_id,
+                    subject=fact.subject,
+                    statement=fact.statement,
+                    classification=fact.classification,
+                    distinct_source_count=len(
+                        {reference.source_id for reference in fact.source_references}
+                    ),
+                    limitation=fact.limitation,
+                )
+            )
+    if not 1 <= ordinary_fact_count <= 43 or not primary_candidates:
+        _fail_projection()
+    return ReportProjectionInventory(
+        sections=tuple(sections),
+        primary_candidates=tuple(primary_candidates),
+    )
+
+
+def project_report_fact_selection(
+    inventory: ReportProjectionInventory,
+    selection: ReportFactSelectionPlan,
     section_contract: tuple[ReportSectionDefinition, ...],
 ) -> ReportSynthesisContent:
-    """Validate one provider plan and deterministically construct public prose."""
+    """Validate primary membership and construct every public report section."""
 
-    _validate_fixed_order(plan, coverage)
     if tuple(definition.section_id for definition in section_contract) != (
         "executive_summary",
         *CONTENT_SECTION_IDS,
     ):
         _fail_projection()
-    _, facts_by_id = _validate_sources_and_facts(
-        research_object,
-        source_records,
-        facts,
-    )
-
-    claims_by_key: dict[str, ReportClaimPlan] = {}
-    used_fact_ids: set[str] = set()
-    ordinary_claim_count = 0
-    for section in plan.section_plans:
-        for claim in section.claims:
-            ordinary_claim_count += 1
-            if claim.claim_key in claims_by_key or claim.fact_id in used_fact_ids:
-                _fail_projection()
-            fact = facts_by_id.get(claim.fact_id)
-            if fact is None:
-                _fail_projection()
-            if FACT_TYPE_SECTION_MATRIX[fact.fact_type] != section.section_id:
-                _fail_projection()
-            if not _fact_is_publishable(fact):
-                _fail_projection()
-            claims_by_key[claim.claim_key] = claim
-            used_fact_ids.add(claim.fact_id)
-    if not 1 <= ordinary_claim_count <= 43:
+    if tuple(section.section_id for section in inventory.sections) != (
+        CONTENT_SECTION_IDS
+    ):
         _fail_projection()
-
-    primary_keys = plan.primary_claim_keys
-    if len(primary_keys) != len(set(primary_keys)):
+    primary_ids = selection.primary_fact_ids
+    if not 1 <= len(primary_ids) <= 5:
         _fail_projection()
-    if any(key not in claims_by_key for key in primary_keys):
+    if len(primary_ids) != len(set(primary_ids)):
         _fail_projection()
-    primary_membership = set(primary_keys)
+    eligible_ids = {candidate.fact_id for candidate in inventory.primary_candidates}
+    if any(fact_id not in eligible_ids for fact_id in primary_ids):
+        _fail_projection()
+    primary_membership = set(primary_ids)
 
     titles = {
         definition.section_id: definition.title for definition in section_contract
     }
-    coverage_by_section = {item.section_id: item.outcome for item in coverage.sections}
     ordinary_sections: list[ReportSectionDraft] = []
     ordinary_primary_claims: list[ClaimDraft] = []
-    for section in plan.section_plans:
-        expected_status = _expected_section_status(
-            section.section_id,
-            facts,
-            coverage_by_section[section.section_id],
-        )
-        if section.status != expected_status:
-            _fail_projection()
+    ordinary_claim_count = 0
+    for section in inventory.sections:
         projected_claims: list[ClaimDraft] = []
-        for ordinal, claim in enumerate(section.claims, start=1):
-            fact = facts_by_id[claim.fact_id]
-            if (
-                fact.classification == "analysis_inference"
-                and claim.claim_key in primary_membership
-            ):
-                _fail_projection()
+        for ordinal, fact in enumerate(section.facts, start=1):
+            ordinary_claim_count += 1
             projected = ClaimDraft(
                 title=f"{titles[section.section_id]} finding {ordinal}",
                 statement=fact.statement,
                 classification=fact.classification,
                 fact_ids=(fact.fact_id,),
                 importance=(
-                    "primary" if claim.claim_key in primary_membership else "supporting"
+                    "primary" if fact.fact_id in primary_membership else "supporting"
                 ),
             )
             projected_claims.append(projected)
@@ -376,7 +394,9 @@ def project_report_synthesis_plan(
                 )
             )
 
-    if not 1 <= len(ordinary_primary_claims) <= 5:
+    if not 1 <= ordinary_claim_count <= 43:
+        _fail_projection()
+    if len(ordinary_primary_claims) != len(primary_ids):
         _fail_projection()
     executive_claims = tuple(
         ClaimDraft(

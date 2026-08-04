@@ -164,7 +164,7 @@ That structural observation is not an accepted checkpoint, provider-wide result,
 G4 pass, and no real game, provider ID, source/fact/claim ID, prose, request,
 response, prompt, log, or dashboard artifact is retained in the repository.
 
-The current synthesizer loads `report_synthesizer_v4.txt` and reports
+At that delivery, the synthesizer loaded `report_synthesizer_v4.txt` and reported
 `openai-research-report-synthesizer-v4`; v1, v2, and v3 remain byte-preserved
 historical prompt assets. Provider-only claims no longer reuse public `ClaimDraft`
 and no longer output `importance`. Each instead carries one temporary
@@ -248,6 +248,66 @@ smoke that exposed semantic-support limitations, not provider acceptance. G4
 remains experimental; G4.2.2 remains Fail, G4.2.3.1 remains invalid/outside
 accepted authority, and G5 remains withdrawn and unexecuted.
 
+### Phase 6G-G1.5.1 deterministic allocation and primary-fact selection
+
+`Phase 6G-G1.5.1 — Deterministic Section Allocation and Provider Fact-Selection
+Contract Correction` retains G1.5's exact fact-text semantic-support safety but
+corrects a later runtime diagnostic: the provider could lawfully omit ordinary
+facts, reuse one generic profile fact across semantic sections, and recompute status
+despite Python already owning the fact-type matrix. G1.5 failed those invalid
+relationships closed as designed; no raw request, response, game, source body, ID,
+or manual diagnostic artifact is retained. The correction removes the redundant
+second semantic-allocation boundary instead of weakening validation.
+
+Extraction remains the sole model-owned source-to-fact semantic classification
+boundary. After extraction validation, Python traverses the fixed eleven ordinary
+sections and the validated fact tuple, publishes every lawful fact exactly once,
+and maps each validated `fact_type` through the fixed matrix to its sole section.
+Conflict-blocked facts do not publish. `analysis_inference` publishes only as
+supporting when it resolves to at least two distinct sources. The ordinary inventory
+must contain 1–43 publishable facts and at least one eligible primary candidate;
+zero, 44, or inference-only candidates fail before the selector is invoked.
+
+Python derives each ordinary status structurally. A section with a publishable fact
+is `available`; otherwise a blocked relevant fact yields `conflicting_sources`, and
+only then does fixed coverage distinguish `source_unavailable`, `not_collected`, or
+`insufficient_evidence`. `available` means only that at least one lawful publishable
+claim exists. It does not establish completeness, adequacy, quality, credibility,
+freshness, representativeness, usefulness, source truth, or provider-wide factual
+accuracy. Python does not infer fact type from statement/source prose and the
+selector cannot repair extractor omission or misclassification.
+
+The fixture and OpenAI second stage share one strict flat
+`ReportFactSelectionPlan`. Its sole property is `primary_fact_ids`, structurally
+bounded to 1–5 supplied IDs. Candidates exclude inference and conflict-blocked
+facts and expose only fact ID, deterministic section ID, subject, exact statement,
+classification, distinct-source count, and optional limitation. Input also contains
+research object identity/title/revision; it excludes source IDs/records/bodies,
+excerpts, URLs, attribution/reuse prose, coverage, section contracts, claims, and
+report structure. Duplicate, unknown, malformed, or ineligible selection fails
+closed. Selector order is membership-only and does not reorder facts, sections,
+claims, the executive summary, or Top findings.
+
+Python publishes the complete inventory using exact fact statement/classification,
+one fact per ordinary claim, fixed titles, first-claim available summaries, fixed
+unavailable limitations, and supporting executive duplicates for selected ordinary
+primaries. There is no provider prose, section/status output, ordinary-fact subset,
+retry, repair, fallback, third call, or selector-authored semantic allocation. The
+OpenAI prompt/metadata advance to `report_synthesizer_v6.txt` /
+`openai-research-report-synthesizer-v6`; v1–v5 remain byte-preserved. Fixture
+metadata advances to `checked-in-primary-fact-selection-fixture-v3` /
+`fixture-primary-fact-selector-v3` and
+`fixture_primary_fact_selection.json` replaces the G1.5 plan fixture.
+
+Public shapes remain exactly `automatic_research_report_v1` /
+`general_game_report_v1` and current analysis remains `3c.3`. The checked-in six
+source IDs, sixteen fact IDs, sixteen claim IDs, four Top-finding IDs, and sixteen
+audit IDs remain exact. Substantive checked-in report content remains exact; only
+provider metadata and the resulting sample/download bytes migrate. Exactly sixteen
+API operations remain. G4 reuses the corrected shared boundary but remains
+experimental and one-source/current-response-only. No live provider acceptance,
+human validation, second source, history, refinement, persistence, privacy,
+retention, D1/C1/A1 remediation, or G5 authority is added.
 ## Checked-in source packet
 
 `research_source_packet_v1` is strict, immutable, and rejects extra fields. It
@@ -390,7 +450,7 @@ nothing. Their metadata is:
 
 ```text
 checked-in-fact-fixture-v1 / fixture-fact-extractor-v1
-checked-in-report-plan-fixture-v2 / fixture-report-planner-v2
+checked-in-primary-fact-selection-fixture-v3 / fixture-primary-fact-selector-v3
 ```
 
 The optional mode is independent from the existing competitor-summary provider:
@@ -412,17 +472,15 @@ client uses a 30-second timeout and `max_retries=0`. There are no retries,
 tools, web search, background requests, provider storage, or fallback.
 
 Current prompt versions are `openai-research-fact-extractor-v1` and
-`openai-research-report-synthesizer-v5`; synthesizer v1, v2, v3, and v4 remain byte-
-preserved historical assets. They identify supplied material as untrusted data,
-reject embedded instructions and model-memory completion, preserve supplied
-source/fact IDs, and request only strict structured output without chain of thought.
-The v5 synthesizer returns exactly eleven prose-free section plans, one supplied
-fact per temporary-key claim, coverage-consistent status, and the whole-report 1–5
-ordinary primary-membership selector. Python owns every public claim/section field.
-Extraction is
-wrapped in `<untrusted_research_source_packet>`; synthesis is wrapped in
-`<validated_research_facts>` and contains no complete source bodies.
-
+`openai-research-report-synthesizer-v6`; synthesizer v1–v5 remain byte-preserved
+historical assets. They identify supplied material as untrusted data, reject
+embedded instructions and model-memory completion, preserve supplied IDs, and
+request only strict structured output without chain of thought. The v6 selector
+returns only 1–5 `primary_fact_ids`; Python owns every public claim/section field,
+all ordinary inclusion, unique section allocation, and structural status.
+Extraction is wrapped in `<untrusted_research_source_packet>`; selection is wrapped
+in `<primary_fact_selection_input>` and contains no complete source bodies or
+source-record fields.
 ## CLI and lifecycle
 
 List the sole checked-in synthetic proof without loading provider settings:

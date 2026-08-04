@@ -5,15 +5,12 @@ from typing import Protocol
 from game_market_intel.research_reports.models import (
     FactExtractionContent,
     ProviderStageMetadata,
-    ReportSectionDefinition,
     ResearchObject,
-    SourceRecord,
-    StructuredFact,
     ValidatedSourceMaterial,
 )
 from game_market_intel.research_reports.synthesis import (
-    ReportCoveragePlan,
-    ReportSynthesisPlan,
+    ReportFactSelectionPlan,
+    ReportPrimaryFactCandidate,
 )
 
 
@@ -35,8 +32,5 @@ class ResearchReportSynthesizer(Protocol):
     def synthesize(
         self,
         research_object: ResearchObject,
-        source_records: tuple[SourceRecord, ...],
-        facts: tuple[StructuredFact, ...],
-        section_contract: tuple[ReportSectionDefinition, ...],
-        coverage: ReportCoveragePlan,
-    ) -> ReportSynthesisPlan: ...
+        primary_candidates: tuple[ReportPrimaryFactCandidate, ...],
+    ) -> ReportFactSelectionPlan: ...

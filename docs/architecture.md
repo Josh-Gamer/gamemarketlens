@@ -994,24 +994,36 @@ protocol.
   snapshot remain deterministic and provider-independent.
 
 G1 has independent provider-neutral extractor and synthesizer protocols. Fixture
-providers are its offline default and read strict checked-in outputs only. Both
-fixture and OpenAI synthesis now return one private `ReportSynthesisPlan`: exactly
-eleven ordered content-section plans containing status, temporary `draft-*` key,
-one validated fact ID per selected claim, and a 1–5 primary-membership selector.
-The shared projector validates registry/G4 coverage plus the fixed fact-type matrix,
-then owns exact fact-text/classification claims, fixed titles, available summaries,
-fixed unavailable limitations, and supporting executive-summary duplicates.
-Eligible `analysis_inference` publication requires at least two distinct sources,
-no conflict, and supporting importance; a one-source G4 run cannot publish it.
+providers are its offline default and read strict checked-in outputs only. G1.5.1
+makes extraction the sole model-owned source-to-fact semantic classification
+boundary. After validation, shared Python builds one deterministic inventory: every
+publishable ordinary fact appears exactly once in validated fact order, its
+`fact_type` maps through the fixed matrix to one lawful section, and section status
+comes structurally from publishable facts, conflict-blocked facts, and registry/G4
+coverage. The inventory must contain 1–43 ordinary facts and at least one eligible
+primary candidate before the selector runs.
+
+Both fixture and OpenAI synthesis now return the same flat strict
+`ReportFactSelectionPlan` containing only 1–5 `primary_fact_ids`. Eligible candidates
+are observation or quotation-summary facts; inference is never primary, remains
+publishable only with two distinct sources and no conflict, and stays supporting.
+Selector order is membership-only. Python publishes all inventory facts, assigns
+exact fact text/classification, fixed titles, first-claim summaries, fixed
+unavailable limitations, and supporting executive-summary duplicates. It never
+repairs extractor omission or misclassification. Structural `available` means only
+that at least one lawful publishable claim exists, not adequacy, completeness,
+quality, credibility, freshness, representativeness, or usefulness.
 
 Optional OpenAI adapters require `GMI_RESEARCH_REPORT_PROVIDER=openai`, an
 explicit `GMI_RESEARCH_REPORT_OPENAI_MODEL`, and `OPENAI_API_KEY`; they never
 borrow the analysis model or fall back. Each stage uses `responses.parse`,
 `store=False`, a strict Pydantic output type, 30-second client timeout, and zero
-retries. Extraction and synthesis make at most one call each, use no tools or web,
-and treat all supplied content as untrusted. Synthesis receives validated facts,
-minimal source family/type/outcome metadata, and private section coverage—not
-complete source bodies, safe excerpts, URLs, labels, attribution, or reuse prose.
+retries. Extraction and selection make at most one call each, use no tools or web,
+and treat all supplied content as untrusted. Selection input contains only research
+identity/title/revision and primary candidates with fact ID, deterministic section,
+subject, exact statement, classification, distinct-source count, and optional
+limitation. It contains no source ID/record/body/excerpt/URL/attribution, coverage,
+section contract, public claim, or report structure.
 G4 requires this OpenAI configuration before its first Twitch/IGDB source request,
 uses the same explicit model for both stages, and permits no fixture/current-
 analysis fallback. Cleanup precedes both calls; missing configuration therefore

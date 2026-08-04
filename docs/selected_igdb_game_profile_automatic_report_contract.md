@@ -388,6 +388,43 @@ semantic-support limitations, not provider acceptance or a G4 pass. G4 remains
 experimental; G4.2.2 remains **Fail**, G4.2.3.1 remains invalid and outside
 accepted authority, and G5 remains withdrawn and unexecuted.
 
+## Phase 6G-G1.5.1 shared deterministic-allocation relationship
+
+`Phase 6G-G1.5.1 — Deterministic Section Allocation and Provider Fact-Selection
+Contract Correction` changes only the generic post-extraction core that G4 reuses.
+The exact-ID IGDB request/query/fields, strict source projection, URL, guards/latch,
+Twitch token lifecycle, cleanup-before-OpenAI ordering, Source Record, sole
+sixteenth operation, request/envelope, selection lifecycle, current-response
+retention, persistence, privacy, and frontend contracts remain unchanged.
+
+After cleanup and extraction, Python—not the second provider call—publishes every
+bounded lawful fact exactly once, maps each validated fact type to its sole section,
+and derives structural status from facts plus fixed G4 coverage. G4 still marks
+player feedback, competitor comparison, and recent developments `not_collected`;
+other empty sections are `insufficient_evidence` unless conflict blocks their
+relevant facts. `available` means only that a lawful publishable claim exists, not
+that one IGDB profile is complete, adequate, credible, fresh, representative,
+useful, or high quality.
+
+G4's second call now uses `openai-research-report-synthesizer-v6` and receives only
+research identity/title/revision plus eligible primary candidates. Each candidate
+contains fact ID, deterministic section, subject, exact statement, observation or
+quotation-summary classification, distinct-source count, and optional limitation.
+It receives no source IDs/records/body/URL, coverage, section contract, public
+claim, or report structure and returns only 1–5 `primary_fact_ids`. A one-source G4
+run still cannot publish or select inference. The selector cannot repair an
+extractor omission or misclassification and cannot change section allocation or
+status.
+
+Python retains exact fact-text claims, fixed titles and limitations, first-claim
+summaries, supporting executive duplicates, trusted IDs, citation audit, and
+fail-closed publication. There is still exactly one extraction plus one selection
+call, `store=False`, zero retry/repair/fallback, and no third call. Public schemas,
+source/fact/claim/Top/audit identity, substantive checked-in output, and operation
+count remain exact; provider metadata and checked-in sample bytes migrate. This
+correction is offline/synthetic verification, not source-truth, provider-wide,
+human-validation, or G4 acceptance. G4 remains experimental; G4.2.2 remains Fail,
+G4.2.3.1 remains invalid/outside authority, and G5 remains withdrawn.
 ## Phase 6G-G4.1.1 verification relationship
 
 G4.1.1 changes only the repository's offline test and verification contract. Root

@@ -11,26 +11,23 @@ from game_market_intel.llm.base import ProviderExecutionError
 from game_market_intel.research_reports.models import (
     FactExtractionContent,
     ProviderStageMetadata,
-    ReportSectionDefinition,
     ResearchObject,
-    SourceRecord,
-    StructuredFact,
     ValidatedSourceMaterial,
 )
 from game_market_intel.research_reports.synthesis import (
-    ReportCoveragePlan,
-    ReportSynthesisPlan,
+    ReportFactSelectionPlan,
+    ReportPrimaryFactCandidate,
 )
 
 FACT_EXTRACTOR_PROMPT_VERSION = "openai-research-fact-extractor-v1"
-REPORT_SYNTHESIZER_PROMPT_VERSION = "openai-research-report-synthesizer-v5"
+REPORT_SYNTHESIZER_PROMPT_VERSION = "openai-research-report-synthesizer-v6"
 _REPORT_SYNTHESIS_OUTPUT_INVALID_MESSAGE = (
     "The OpenAI report-synthesis output did not satisfy the required "
     "structured contract."
 )
 
 
-OpenAIReportSynthesisContent = ReportSynthesisPlan
+OpenAIReportFactSelectionContent = ReportFactSelectionPlan
 
 
 class OpenAIParsedResponse(Protocol):
@@ -86,10 +83,7 @@ def _serialize_extractor_input(
 
 def _serialize_synthesizer_input(
     research_object: ResearchObject,
-    source_records: tuple[SourceRecord, ...],
-    facts: tuple[StructuredFact, ...],
-    section_contract: tuple[ReportSectionDefinition, ...],
-    coverage: ReportCoveragePlan,
+    primary_candidates: tuple[ReportPrimaryFactCandidate, ...],
 ) -> str:
     payload = {
         "research_object": {
@@ -97,28 +91,15 @@ def _serialize_synthesizer_input(
             "title": research_object.title,
             "revision": research_object.revision,
         },
-        "source_scope": {
-            "source_count": len(source_records),
-            "sources": [
-                {
-                    "source_id": source.source_id,
-                    "source_family": source.source_family,
-                    "source_type": source.source_type,
-                    "collection_outcome": "collected",
-                }
-                for source in source_records
-            ],
-        },
-        "structured_facts": [fact.model_dump(mode="json") for fact in facts],
-        "section_contract": [
-            section.model_dump(mode="json")
-            for section in section_contract
-            if section.section_id != "executive_summary"
+        "primary_candidates": [
+            candidate.model_dump(mode="json", exclude_none=True)
+            for candidate in primary_candidates
         ],
-        "section_coverage": coverage.model_dump(mode="json"),
     }
     serialized = json.dumps(payload, ensure_ascii=False, indent=2)
-    return f"<validated_research_facts>\n{serialized}\n</validated_research_facts>"
+    return (
+        f"<primary_fact_selection_input>\n{serialized}\n</primary_fact_selection_input>"
+    )
 
 
 def _parse[ParsedContent: BaseModel](
@@ -204,7 +185,7 @@ class OpenAIResearchReportSynthesizer:
     def __init__(self, client: OpenAIClient, model: str) -> None:
         self._client = client
         self._model = model
-        self._instructions = _load_prompt("report_synthesizer_v5.txt")
+        self._instructions = _load_prompt("report_synthesizer_v6.txt")
         self._metadata = ProviderStageMetadata(
             provider="openai",
             model=model,
@@ -219,24 +200,18 @@ class OpenAIResearchReportSynthesizer:
     def synthesize(
         self,
         research_object: ResearchObject,
-        source_records: tuple[SourceRecord, ...],
-        facts: tuple[StructuredFact, ...],
-        section_contract: tuple[ReportSectionDefinition, ...],
-        coverage: ReportCoveragePlan,
-    ) -> ReportSynthesisPlan:
+        primary_candidates: tuple[ReportPrimaryFactCandidate, ...],
+    ) -> ReportFactSelectionPlan:
         parsed = _parse(
             self._client,
             model=self._model,
             instructions=self._instructions,
             input_text=_serialize_synthesizer_input(
                 research_object,
-                source_records,
-                facts,
-                section_contract,
-                coverage,
+                primary_candidates,
             ),
-            text_format=OpenAIReportSynthesisContent,
-            expected_type=OpenAIReportSynthesisContent,
+            text_format=OpenAIReportFactSelectionContent,
+            expected_type=OpenAIReportFactSelectionContent,
             stage="report-synthesis",
             validation_error_message=_REPORT_SYNTHESIS_OUTPUT_INVALID_MESSAGE,
         )

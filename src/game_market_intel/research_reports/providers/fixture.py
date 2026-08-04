@@ -8,21 +8,18 @@ from game_market_intel.llm.base import ProviderExecutionError
 from game_market_intel.research_reports.models import (
     FactExtractionContent,
     ProviderStageMetadata,
-    ReportSectionDefinition,
     ResearchObject,
-    SourceRecord,
-    StructuredFact,
     ValidatedSourceMaterial,
 )
 from game_market_intel.research_reports.synthesis import (
-    ReportCoveragePlan,
-    ReportSynthesisPlan,
+    ReportFactSelectionPlan,
+    ReportPrimaryFactCandidate,
 )
 
 
 def _read_fixture(
-    path: Path, model: type[FactExtractionContent] | type[ReportSynthesisPlan]
-) -> FactExtractionContent | ReportSynthesisPlan:
+    path: Path, model: type[FactExtractionContent] | type[ReportFactSelectionPlan]
+) -> FactExtractionContent | ReportFactSelectionPlan:
     try:
         return model.model_validate_json(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, ValidationError, ValueError):
@@ -64,8 +61,8 @@ class FixtureResearchReportSynthesizer:
         self._fixture_path = fixture_path
         self._metadata = ProviderStageMetadata(
             provider="mock",
-            model="checked-in-report-plan-fixture-v2",
-            prompt_version="fixture-report-planner-v2",
+            model="checked-in-primary-fact-selection-fixture-v3",
+            prompt_version="fixture-primary-fact-selector-v3",
             mode="offline",
         )
 
@@ -76,14 +73,11 @@ class FixtureResearchReportSynthesizer:
     def synthesize(
         self,
         research_object: ResearchObject,
-        source_records: tuple[SourceRecord, ...],
-        facts: tuple[StructuredFact, ...],
-        section_contract: tuple[ReportSectionDefinition, ...],
-        coverage: ReportCoveragePlan,
-    ) -> ReportSynthesisPlan:
-        del research_object, source_records, facts, section_contract, coverage
-        content = _read_fixture(self._fixture_path, ReportSynthesisPlan)
-        if not isinstance(content, ReportSynthesisPlan):
+        primary_candidates: tuple[ReportPrimaryFactCandidate, ...],
+    ) -> ReportFactSelectionPlan:
+        del research_object, primary_candidates
+        content = _read_fixture(self._fixture_path, ReportFactSelectionPlan)
+        if not isinstance(content, ReportFactSelectionPlan):
             raise ProviderExecutionError(
                 "The checked-in report-synthesis fixture is invalid."
             )

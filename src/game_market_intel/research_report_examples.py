@@ -22,7 +22,7 @@ class ResearchReportExamplePack:
     disclosure: str
     source_packet_path: Path
     fact_extraction_fixture_path: Path
-    report_plan_fixture_path: Path
+    primary_fact_selection_fixture_path: Path
     report_coverage: ReportCoveragePlan
 
 
@@ -42,8 +42,8 @@ RESEARCH_REPORT_EXAMPLES: tuple[ResearchReportExamplePack, ...] = (
         fact_extraction_fixture_path=(
             SYNTHETIC_FOUNDATION_ROOT / "fixture_fact_extraction.json"
         ),
-        report_plan_fixture_path=(
-            SYNTHETIC_FOUNDATION_ROOT / "fixture_report_plan.json"
+        primary_fact_selection_fixture_path=(
+            SYNTHETIC_FOUNDATION_ROOT / "fixture_primary_fact_selection.json"
         ),
         report_coverage=collected_report_coverage(),
     ),

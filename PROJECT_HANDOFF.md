@@ -766,6 +766,87 @@ request, tag, or GitHub Release was created or changed. G1.5 strengthens claim-t
 fact semantic identity; it does not establish source truth, credibility, freshness,
 provider-wide acceptance, human validation, a second source, history, or refinement.
 
+### Phase 6G-G1.5.1 — Deterministic Section Allocation and Provider Fact-Selection Contract Correction
+
+G1.5.1 is the approved backend-only correction after a synthetic manual diagnostic
+showed that G1.5's second-stage provider could still omit ordinary facts, reuse a
+generic profile fact across semantic sections, and independently recompute section
+status. G1.5's exact fact-text projector and validators failed those invalid
+relationships closed correctly. No raw diagnostic request, response, game, source
+body, identifier, log, or retained live artifact enters the repository.
+
+The extractor remains the sole model-owned source-to-fact semantic classification
+boundary. Shared Python now builds the complete ordinary inventory before the
+second call: every bounded publishable fact appears exactly once in validated tuple
+order, validated `fact_type` maps through the fixed matrix to one lawful section,
+and structural status comes from publishable facts, conflict-blocked relevant
+facts, and registry/G4 coverage. The inventory must contain 1–43 ordinary facts and
+at least one primary candidate before selection. Conflict-blocked facts do not
+publish; two-source inference may publish only as supporting and is never a primary
+candidate. `available` means only that one lawful publishable claim exists—not
+completeness, adequacy, quality, credibility, freshness, representativeness, or
+usefulness. Python does not reclassify statement/source prose, and the selector
+cannot repair extractor omission or misclassification.
+
+Fixture and OpenAI now share one flat strict `ReportFactSelectionPlan` whose sole
+property is 1–5 `primary_fact_ids`. The second stage receives research object
+identity/title/revision plus eligible candidates containing only fact ID,
+deterministic section, subject, exact statement, observation/quotation-summary
+classification, distinct-source count, and optional limitation. Source IDs/records/
+bodies/excerpts/URLs, attribution/reuse prose, coverage, section contracts, public
+claims, and report structure are absent. Duplicate, unknown, malformed, or
+ineligible IDs fail closed; order is membership-only. Python publishes the full
+inventory with exact fact text/classification, fixed ordinal titles, first-claim
+summaries, fixed unavailable limitations, and supporting executive duplicates.
+Production remains one extraction plus one primary-selection call, `store=False`,
+zero retry/repair/fallback, and no third call.
+
+OpenAI advances to `report_synthesizer_v6.txt` /
+`openai-research-report-synthesizer-v6` (prompt SHA-256
+`8a6ddef0de208458016b4afa8c8b3d1c3c9ff97eca1bc21356dc84f2d9d375cf`);
+v1–v5 are byte-identical to pushed G1.5. Fixture metadata advances to
+`checked-in-primary-fact-selection-fixture-v3` /
+`fixture-primary-fact-selector-v3`, and the new fixture SHA-256 is
+`7a31e0881b9c7c8e301a29f82238a306517364af36d31a49b1ddcd0573e221ec`.
+The flat provider schema SHA-256 is
+`b1465a5c9ba02b187aaf68773429d946b98740904d9b8f024fda5646fa94e081`.
+The sample changes only those two metadata strings and has SHA-256
+`1d93c9f915a2cd4770eebc92309470c7a4e10b92d05912342105349254b12c58`;
+substantive content and all six source, sixteen fact, sixteen claim, four Top-
+finding, and sixteen audit IDs remain exact.
+
+Public schema hashes remain exact: automatic export
+`15f673370e29f7248dc5ed8a393ccd7037129b0e9fe791b6aeb4da5055f28671`, public
+synthesis `664221bd13a4d54ea8d89aa5c2dce9a07a08b58c097afb8017e90e59b24f3ecc`, and
+current-analysis `3c.3`
+`94486b4aecef702b06b064e35e3b44171119c198c872dcb9a28fe587707bf1e5`.
+Exactly sixteen API operations remain. G4 field/query hashes remain
+`067045386a9b970d95a4edad6809573470bfebb6d291382e9d5267e5ef756af4` and
+`c32302f761cb8596d73973655ad2016ea1fe00a788f03b99e161e88292d9f93b`.
+The G1.4 planning authority remains byte-identical at
+`7dc4d9262f9eb467df53e321135dd3fe0888ad3a9d9268b96ce9e3b29666ee09`.
+
+Material-tree verification passed 107 owning backend tests; Ruff format/lint over
+180 Python files; strict mypy over 121 sources; clean and exact seven-variable
+hostile full pytest at 966/966 with two/one dependency warnings; scrubbed zero-call
+CLI with 12 sections, 12 ordinary claims, 16 facts, 16 total claims, four Top
+findings, exact Markdown/JSON equality and final LF; schema/route/query/prompt/
+fixture/sample/leakage/static gates; frontend typecheck; canonical default-parallel
+38-file / 714-test Vitest; and the 611-module production build with only the existing
+chunk-size advisory. An earlier pre-final clean full attempt was terminated only by the outer
+120-second orchestration wait and produced no test failure; its fresh-basetemp rerun
+passed without changing test, worker, pool, retry, or project timeout settings.
+Browser functional/reflow/real-200%/actual-download/native-Save-As acceptance is
+omitted—not passed—because frontend production and interaction contracts have zero
+diff and the existing React suite passed. No credential or live provider was used.
+
+This material-stage record intentionally does not claim a material commit, merge,
+or push before those actions occur. The approved feature branch is local-only and
+unpushed; direct fast-forward delivery and the compact pushed-status correction are
+recorded only after successful native/GitHub read-back. No PR, tag, or Release is
+part of the slice. G4 remains experimental; D1/C1/A1/G4/G5 authority, one-source/
+current-response limits, persistence, privacy, retention, history, and refinement
+remain unchanged.
 ### Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence Review, and Download MVP
 
 G2 adds exactly two registry-only local FastAPI operations:

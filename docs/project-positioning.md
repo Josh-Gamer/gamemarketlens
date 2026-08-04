@@ -63,17 +63,21 @@ uploads nor full reports and never reruns analysis.
 
 The deterministic mock is the credential-free default for current analysis;
 optional current-analysis OpenAI remains limited to competitor-summary
-generation. The independent G1 service/CLI proof uses checked-in packets and
-fixture extraction/plan selection by default, with optional OpenAI limited to one
-bounded call per stage. G2 reuses the checked-in wrapper. G4 feeds one adapter-
-created validated IGDB material to the same generic core and requires the existing
-OpenAI roles after source cleanup. Both synthesis providers return only an ordered
-fact-reference/status/primary-membership plan. Python owns exact public fact text,
-classification, controlled titles, summaries, limitations, executive duplication,
-IDs, section/status coverage, citation validation, and publication. That proves the
-claim → fact → source relationship and exact claim-to-fact semantic projection; it
-does not independently verify source truth, credibility, freshness, or provider-
-wide accuracy. React drives product evolution,
+generation. The independent G1 service/CLI proof uses checked-in packets and fixture extraction/
+primary selection by default, with optional OpenAI limited to one bounded call per
+stage. G2 reuses the checked-in wrapper. G4 feeds one adapter-created validated IGDB
+material to the same generic core and requires the existing OpenAI roles after
+source cleanup. G1.5.1 keeps extraction as the sole model-owned fact-semantic
+classification boundary. Python publishes every bounded lawful fact exactly once,
+maps its validated fact type to one section, and derives structural status from
+facts plus coverage; the second stage only chooses 1–5 eligible primary fact IDs.
+`available` means a lawful publishable claim exists, not that evidence is complete,
+adequate, credible, fresh, representative, useful, or high quality. Python still
+owns public text projection, IDs, citation validation, and publication. This proves
+claim-to-fact semantic identity, not source truth or provider-wide accuracy, and it
+does not repair extractor omissions or misclassification. No raw manual diagnostic
+is retained.
+React drives product evolution,
 Streamlit remains the stable
 reference surface, and thin delivery layers reuse typed shared services. This is
 not general live research, crawling, or representative market measurement.
