@@ -434,9 +434,35 @@ remains experimental/optional, A1 remains non-evidence, G4.2.2 remains Fail,
 G4.2.3.1 remains invalid and outside accepted authority, and G5 remains withdrawn
 and unexecuted.
 
-At this material-tree checkpoint the approved feature branch remains local-only
-and unpushed. No material commit, merge, push, pull request, tag, or GitHub Release
-is claimed here; delivery facts are recorded only after they occur.
+Material commit `0d9acde60f3df4a5976456040ff1ba3783cbe346` (`fix: align
+automatic report section status`) has sole parent
+`3183bab92dc7d2751e03c683abc7a15d5a6d2d73`, tree
+`94a4a53a1c05f3018bc6e7e787c08611ecd33134`, and exact nine-file /
+773-insertion / 54-deletion scope. The new v3 prompt is mode `100644`; every
+material path is one of the approved production, test, or subject-document paths.
+
+Clean primary `main` fast-forwarded `3183bab..0d9acde` without a merge commit.
+The exact merged tree again passed its worktree-local interpreter/editable-install
+preflight, 287 focused tests, Ruff over 177 files, strict mypy over 119 sources,
+clean 918/918 pytest, hostile-synthetic 918/918 pytest with seven-variable cleanup,
+exact route/prompt/provider-schema/public-schema/`store=False` gates, seven
+fixture/sample/prompt blob-parity checks, zero-diff boundary checks, `git diff
+--check`, and clean current/primary status. The material-tree frontend typecheck,
+38-file / 714-test Vitest, and 611-module build were reused only after proving
+frontend, dependency, configuration, commit, and tree identity.
+
+The first push advanced only `main`. Local `main`, fetched `origin/main`, direct
+remote `main`, and GitHub all resolved to the material commit. GitHub connector
+read-back confirmed the exact title, one-commit ancestry, ahead-one/behind-zero
+comparison, nine files and per-file statistics, provider blob
+`61a4dc318c267d9dc5d2763cc07c308b962d83e8`, and v3 prompt blob
+`cb763bb138b4f2c346638a9b7ae6bf169c644674`. The remote feature branch remains
+absent and the approved feature branch remains local-only and unpushed.
+
+This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here. No pull
+request, tag, or GitHub Release was created or changed.
 
 ### Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence Review, and Download MVP
 
