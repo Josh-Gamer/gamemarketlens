@@ -632,6 +632,39 @@ experimental, D1 remains Valid Fail, C1 remains experimental/optional, A1 remain
 non-evidence, G4.2.2 remains Fail, G4.2.3.1 remains invalid and outside accepted
 authority, and G5 remains withdrawn and unexecuted.
 
+Material commit `83804bdb803018238b3f760ad64947940aebe859` (`fix: bound
+automatic report primary selection`) has sole parent
+`6e23fc87af8047b2d3833898af04b5663d6946b7`, tree
+`64d89072eace478d38ecd1c381e1aeb107660539`, and exact ten-file /
+772-insertion / 61-deletion scope. Its only frontend path is the explicitly
+approved one-line test-local 25-second budget; frontend production, dependencies,
+configuration, and Environment remain unchanged.
+
+Clean primary `main` fast-forwarded `6e23fc8..83804bd` without a merge commit. The
+exact merged tree passed its own interpreter/editable-install preflight; 136 owning
+and public-contract focused tests; 214 CLI/G2/API/route compatibility tests; Ruff
+format/lint; strict mypy over 119 source files; clean 956/956 pytest with three
+dependency warnings; hostile-synthetic 956/956 pytest with the existing warning and
+seven-variable cleanup; scrubbed CLI; provider/public schema and hash, prompt,
+route, `store=False`, temporary-key leakage, parity, encoding/mode, secret/path,
+diff, clean-status, and exact external-temp cleanup gates. The material-tree
+frontend typecheck, 38-file / 714-test default-parallel Vitest, and 611-module build
+were reused only after proving exact commit/tree and frontend production,
+dependency, configuration, and Environment identity.
+
+The first push advanced only `main`. Local `main`, fetched `origin/main`, direct
+remote `main`, and GitHub resolved to the material commit. GitHub connector
+read-back confirmed the exact title, ahead-one/behind-zero comparison, ten files
+and per-file statistics, provider blob
+`ad2dc2642f5894ef93e709978f35bfe439b570cf`, and v4 prompt blob
+`e222d344c3082fbf16def5f09288269d17b5be4b`. The remote feature branch remains
+absent and the approved feature branch remains local-only and unpushed.
+
+This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here. No pull
+request, tag, or GitHub Release was created or changed.
+
 ### Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence Review, and Download MVP
 
 G2 adds exactly two registry-only local FastAPI operations:
