@@ -36,10 +36,12 @@ from game_market_intel.research_reports.providers.fixture import (
 )
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIAvailableReportSectionDraft,
+    OpenAIClaimDraft,
     OpenAIReportSynthesisContent,
     OpenAIResearchReportSynthesizer,
     OpenAIStructuredFactExtractor,
     OpenAIUnavailableReportSectionDraft,
+    _project_openai_report_synthesis,
 )
 from game_market_intel.research_reports.validation import (
     GENERAL_REPORT_SECTION_CONTRACT,
@@ -221,7 +223,7 @@ def test_openai_stages_use_strict_parse_once_each_and_separate_raw_content() -> 
     source_records = tuple(material.source_record for material in materials)
     extraction = load_extraction()
     synthesis = load_synthesis()
-    client = FakeOpenAIClient([extraction, synthesis])
+    client = FakeOpenAIClient([extraction, _provider_synthesis_payload()])
     extractor = OpenAIStructuredFactExtractor(client, "bounded-model")
     synthesizer = OpenAIResearchReportSynthesizer(client, "bounded-model")
 
@@ -261,15 +263,19 @@ def test_openai_stages_use_strict_parse_once_each_and_separate_raw_content() -> 
     assert "untrusted data" in str(first["instructions"]).lower()
     synthesis_instructions = str(second["instructions"])
     assert "chain of thought" in synthesis_instructions.lower()
-    assert 'assign importance="primary" to 1-5 claims' in synthesis_instructions
+    assert "primary_claim_keys must contain 1-5 unique claim keys" in (
+        synthesis_instructions
+    )
+    assert "Do not output" in synthesis_instructions
+    assert "importance inside claims" in synthesis_instructions
     assert 'importance="supporting"' in synthesis_instructions
-    assert "do not invent a claim" in synthesis_instructions
+    assert "Do not invent a claim" in synthesis_instructions
     assert "satisfy the minimum" in synthesis_instructions
     for material in materials:
         assert material.source_record.source_id in str(first["input"])
     assert extractor.metadata.prompt_version == "openai-research-fact-extractor-v1"
     assert (
-        synthesizer.metadata.prompt_version == "openai-research-report-synthesizer-v3"
+        synthesizer.metadata.prompt_version == "openai-research-report-synthesizer-v4"
     )
 
 
@@ -281,6 +287,7 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
     v1_prompt = prompt_root.joinpath("report_synthesizer_v1.txt")
     v2_prompt = prompt_root.joinpath("report_synthesizer_v2.txt")
     v3_prompt = prompt_root.joinpath("report_synthesizer_v3.txt")
+    v4_prompt = prompt_root.joinpath("report_synthesizer_v4.txt")
 
     assert hashlib.sha256(fact_v1_prompt.read_bytes()).hexdigest() == (
         "931951898d2d299e9c3487c021f4015136702690278038834d46b2508fead169"
@@ -307,6 +314,27 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
     assert "Use insufficient_evidence" in v3_text
     assert "Use source_unavailable only" in v3_text
     assert "Use conflicting_sources only" in v3_text
+
+    v4_text = v4_prompt.read_text(encoding="utf-8")
+    assert "untrusted data" in v4_text
+    assert "Never use model memory" in v4_text
+    assert "Return exactly twelve sections in the supplied order" in v4_text
+    assert 'For status="available"' in v4_text
+    assert "provide zero claims and a nonempty limitation" in v4_text
+    assert "unique temporary claim_key" in v4_text
+    assert "claim_key is not a trusted claim ID" in v4_text
+    assert "Do not output" in v4_text
+    assert "importance inside claims" in v4_text
+    assert "primary_claim_keys must contain 1-5 unique claim keys" in v4_text
+    assert "Every selected" in v4_text
+    assert "key must resolve to exactly one output claim" in v4_text
+    assert "Do not mechanically select one primary" in v4_text
+    assert "select a missing key, or repeat a key" in v4_text
+    assert "will be projected deterministically" in v4_text
+    assert "Selector order is membership-only" in v4_text
+    assert "do not create trusted claim IDs" in v4_text
+    assert 'assign importance="primary"' not in v4_text
+    assert "Mark every remaining claim" not in v4_text
 
     public_schema = ReportSynthesisContent.model_json_schema()
     description = public_schema["properties"]["sections"]["description"]
@@ -423,11 +451,15 @@ def test_provider_only_synthesis_schema_uses_supported_nested_anyof() -> None:
     items = sections["items"]
     available = schema["$defs"][OpenAIAvailableReportSectionDraft.__name__]
     unavailable = schema["$defs"][OpenAIUnavailableReportSectionDraft.__name__]
+    claim = schema["$defs"][OpenAIClaimDraft.__name__]
+    selector = schema["properties"]["primary_claim_keys"]
     counts = _schema_keyword_counts(schema)
 
     assert schema["type"] == "object"
     assert "oneOf" not in schema and "anyOf" not in schema
     assert schema["additionalProperties"] is False
+    assert set(schema["properties"]) == {"sections", "primary_claim_keys"}
+    assert set(schema["required"]) == set(schema["properties"])
     assert sections["minItems"] == sections["maxItems"] == 12
     assert items["anyOf"] == [
         {"$ref": "#/$defs/OpenAIAvailableReportSectionDraft"},
@@ -473,6 +505,33 @@ def test_provider_only_synthesis_schema_uses_supported_nested_anyof() -> None:
     assert unavailable["properties"]["limitation"]["minLength"] == 1
     assert unavailable["properties"]["claims"]["maxItems"] == 0
 
+    assert set(claim["properties"]) == {
+        "claim_key",
+        "title",
+        "statement",
+        "classification",
+        "fact_ids",
+    }
+    assert "importance" not in claim["properties"]
+    assert set(claim["required"]) == set(claim["properties"])
+    assert claim["additionalProperties"] is False
+    claim_key = claim["properties"]["claim_key"]
+    assert claim_key["type"] == "string"
+    assert claim_key["maxLength"] == 80
+    assert claim_key["pattern"] == r"^draft-[a-z0-9]+(?:-[a-z0-9]+)*$"
+    assert claim["properties"]["title"]["minLength"] == 1
+    assert claim["properties"]["title"]["maxLength"] == 200
+    assert claim["properties"]["statement"]["minLength"] == 1
+    assert claim["properties"]["statement"]["maxLength"] == 1200
+    assert claim["properties"]["fact_ids"]["minItems"] == 1
+    assert claim["properties"]["fact_ids"]["maxItems"] == 12
+    assert selector["minItems"] == 1
+    assert selector["maxItems"] == 5
+    assert selector["items"]["type"] == "string"
+    assert selector["items"]["maxLength"] == 80
+    assert selector["items"]["pattern"] == claim_key["pattern"]
+    assert counts.get("uniqueItems", 0) == 0
+
     _assert_strict_object_contracts(schema)
     assert _schema_property_count(schema) <= 5000
     assert _schema_string_budget(schema) <= 120_000
@@ -482,7 +541,228 @@ def test_provider_only_synthesis_schema_uses_supported_nested_anyof() -> None:
 
 
 def _provider_synthesis_payload() -> dict[str, Any]:
-    return load_synthesis().model_dump(mode="python")
+    payload = load_synthesis().model_dump(mode="python")
+    primary_claim_keys: list[str] = []
+    for section in payload["sections"]:
+        section_key = section["section_id"].replace("_", "-")
+        for index, claim in enumerate(section["claims"], start=1):
+            claim_key = f"draft-{section_key}-{index}"
+            importance = claim.pop("importance")
+            claim["claim_key"] = claim_key
+            if importance == "primary":
+                primary_claim_keys.append(claim_key)
+    payload["primary_claim_keys"] = primary_claim_keys
+    return payload
+
+
+def _provider_claim_payloads(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    return [claim for section in payload["sections"] for claim in section["claims"]]
+
+
+def _provider_claim_keys(payload: dict[str, Any]) -> list[str]:
+    return [claim["claim_key"] for claim in _provider_claim_payloads(payload)]
+
+
+@pytest.mark.parametrize(
+    "claim_key",
+    [
+        "draft-executive-summary-1",
+        "draft-game-profile-release",
+        "draft-evidence-limitations",
+    ],
+)
+def test_provider_claim_key_accepts_bounded_temporary_values(claim_key: str) -> None:
+    claim = _provider_synthesis_payload()["sections"][0]["claims"][0]
+    claim["claim_key"] = claim_key
+
+    parsed = OpenAIClaimDraft.model_validate(claim)
+
+    assert parsed.claim_key == claim_key
+
+
+@pytest.mark.parametrize(
+    "claim_key",
+    [
+        "",
+        "claim-123456789abc",
+        "DRAFT-UPPER",
+        "draft contains spaces",
+        "draft_",
+        "draft/",
+        " draft-valid",
+        "draft-valid ",
+        "draft-" + "a" * 75,
+    ],
+)
+def test_provider_claim_key_rejects_untrusted_or_malformed_values(
+    claim_key: str,
+) -> None:
+    claim = _provider_synthesis_payload()["sections"][0]["claims"][0]
+    claim["claim_key"] = claim_key
+
+    with pytest.raises(ValidationError):
+        OpenAIClaimDraft.model_validate(claim)
+
+
+def test_provider_claim_rejects_importance_and_unknown_fields() -> None:
+    claim = _provider_synthesis_payload()["sections"][0]["claims"][0]
+    claim["importance"] = "primary"
+    claim["unexpected"] = "synthetic-extra"
+
+    with pytest.raises(ValidationError):
+        OpenAIClaimDraft.model_validate(claim)
+
+
+@pytest.mark.parametrize(
+    ("count", "accepted"), [(0, False), (1, True), (5, True), (6, False)]
+)
+def test_provider_primary_selector_enforces_structural_size(
+    count: int,
+    accepted: bool,
+) -> None:
+    payload = _provider_synthesis_payload()
+    payload["primary_claim_keys"] = _provider_claim_keys(payload)[:count]
+
+    if accepted:
+        parsed = OpenAIReportSynthesisContent.model_validate(payload)
+        assert len(parsed.primary_claim_keys) == count
+    else:
+        with pytest.raises(ValidationError):
+            OpenAIReportSynthesisContent.model_validate(payload)
+
+
+@pytest.mark.parametrize("primary_count", [1, 5])
+def test_projection_preserves_report_order_and_maps_exact_membership(
+    primary_count: int,
+) -> None:
+    payload = _provider_synthesis_payload()
+    traversal_keys = _provider_claim_keys(payload)
+    selected = list(reversed(traversal_keys[:primary_count]))
+    payload["primary_claim_keys"] = selected
+
+    projected = _project_openai_report_synthesis(
+        OpenAIReportSynthesisContent.model_validate(payload)
+    )
+    projected_claims = [
+        claim for section in projected.sections for claim in section.claims
+    ]
+    projected_primary_titles = [
+        claim.title for claim in projected_claims if claim.importance == "primary"
+    ]
+    expected_primary_titles = [
+        claim["title"]
+        for section in payload["sections"]
+        for claim in section["claims"]
+        if claim["claim_key"] in set(selected)
+    ]
+
+    assert len(projected_claims) == len(traversal_keys)
+    assert projected_primary_titles == expected_primary_titles
+    assert sum(claim.importance == "primary" for claim in projected_claims) == (
+        primary_count
+    )
+    assert all(
+        claim.importance == "supporting"
+        for claim in projected_claims
+        if claim.title not in expected_primary_titles
+    )
+    serialized = json.dumps(projected.model_dump(mode="json"), sort_keys=True)
+    assert "claim_key" not in serialized
+    assert "primary_claim_keys" not in serialized
+    assert "draft-" not in serialized
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "duplicate_claim_key",
+        "duplicate_primary_key",
+        "unknown_primary_key",
+        "duplicate_fact_reference",
+    ],
+)
+def test_projection_relationship_failures_use_one_safe_error(mutation: str) -> None:
+    payload = _provider_synthesis_payload()
+    keys = _provider_claim_keys(payload)
+    if mutation == "duplicate_claim_key":
+        _provider_claim_payloads(payload)[1]["claim_key"] = keys[0]
+    elif mutation == "duplicate_primary_key":
+        payload["primary_claim_keys"] = [keys[0], keys[0]]
+    elif mutation == "unknown_primary_key":
+        payload["primary_claim_keys"] = ["draft-unknown-selection"]
+    else:
+        first_claim = payload["sections"][0]["claims"][0]
+        first_claim["fact_ids"] = [first_claim["fact_ids"][0]] * 2
+
+    parsed = OpenAIReportSynthesisContent.model_validate(payload)
+    with pytest.raises(ProviderExecutionError) as error:
+        _project_openai_report_synthesis(parsed)
+
+    assert str(error.value) == (
+        "The OpenAI report-synthesis output did not satisfy the required "
+        "structured contract."
+    )
+    assert mutation not in str(error.value)
+    assert "draft-" not in str(error.value)
+    assert "fact-" not in str(error.value)
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "selector_zero",
+        "selector_six",
+        "duplicate_claim_key",
+        "duplicate_primary_key",
+        "unknown_primary_key",
+    ],
+)
+def test_openai_synthesis_selection_failures_are_sanitized_once(
+    mutation: str,
+) -> None:
+    research_object, materials = load_normalized()
+    source_records = tuple(material.source_record for material in materials)
+    facts = validate_fact_extraction(research_object, materials, load_extraction())
+    payload = _provider_synthesis_payload()
+    keys = _provider_claim_keys(payload)
+    if mutation == "selector_zero":
+        payload["primary_claim_keys"] = []
+    elif mutation == "selector_six":
+        payload["primary_claim_keys"] = keys[:6]
+    elif mutation == "duplicate_claim_key":
+        _provider_claim_payloads(payload)[1]["claim_key"] = keys[0]
+    elif mutation == "duplicate_primary_key":
+        payload["primary_claim_keys"] = [keys[0], keys[0]]
+    else:
+        payload["primary_claim_keys"] = ["draft-unknown-selection"]
+    client = FakeOpenAIClient([payload])
+    synthesizer = OpenAIResearchReportSynthesizer(client, "bounded-model")
+
+    with pytest.raises(ProviderExecutionError) as error:
+        synthesizer.synthesize(
+            research_object,
+            source_records,
+            facts,
+            GENERAL_REPORT_SECTION_CONTRACT,
+        )
+
+    assert str(error.value) == (
+        "The OpenAI report-synthesis output did not satisfy the required "
+        "structured contract."
+    )
+    assert mutation not in str(error.value)
+    assert "draft-" not in str(error.value)
+    assert "fact-" not in str(error.value)
+    assert client.responses.calls == [
+        {
+            "model": "bounded-model",
+            "instructions": client.responses.calls[0]["instructions"],
+            "input": client.responses.calls[0]["input"],
+            "text_format": OpenAIReportSynthesisContent,
+            "store": False,
+        }
+    ]
+    assert client.responses.outputs == []
 
 
 @pytest.mark.parametrize(

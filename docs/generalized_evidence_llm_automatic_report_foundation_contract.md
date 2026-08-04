@@ -5,9 +5,9 @@
 Phase 6G-G1 is the shipped bounded Python and CLI foundation for producing a
 fixed-form game research report from one checked-in research source packet. The
 default path is deterministic and offline. An optional OpenAI path may extract
-structured facts and synthesize report content from the same packet, after
-which deterministic Python validation owns all trusted IDs, relationships,
-prioritization, rendering, and export.
+structured facts and synthesize report content from the same packet. The model's
+explicit primary selection is deterministically projected, after which Python
+validation owns trusted IDs, relationships, rendering, and export.
 
 This is not game-name-to-live-research. G1 adds no source acquisition, URL
 fetching, crawler, browser research, FastAPI operation, React or Streamlit
@@ -37,8 +37,11 @@ download bytes unchanged. G1.1 later advanced the shared OpenAI report-synthesis
 prompt and safe metadata to v2 for the existing primary-count invariant; G1.2
 advanced only that shared synthesis boundary to v3 with a provider-only
 available/unavailable section shape. G1.2.1 subsequently corrects only that
-provider schema's composition to a plain nested `anyOf` union. G4 reuses the
-corrected shared contract. G4 extracts the existing validated-material pipeline
+provider schema's composition to a plain nested `anyOf` union. G1.3 then advances
+the shared provider contract to v4: temporary provider-only claim keys plus a
+structurally bounded top-level 1–5 selector express the model's primary choices,
+and Python projects only that exact membership. G4 reuses the current shared
+contract. G4 extracts the existing validated-material pipeline
 into `run_research_report_from_validated_materials()`. The checked-in
 `run_research_report_example()` wrapper still loads/normalizes its registry packet
 and delegates to that core.
@@ -94,8 +97,9 @@ a null summary or no claims. That diagnostic is not an accepted provider
 checkpoint, and no real request, response, IDs, prose, or dashboard artifact is
 retained in the repository.
 
-The current synthesizer loads `openai-research-report-synthesizer-v3`; the v1 and
-v2 prompt assets remain byte-preserved historical versions. Its provider-only,
+At G1.2 delivery, the synthesizer loaded
+`openai-research-report-synthesizer-v3`; the v1 and v2 prompt assets remained
+byte-preserved historical versions. Its provider-only,
 status-discriminated structured-output model requires an `available` section to
 have a nonempty supported summary and at least one supported claim. Each
 unavailable status—`insufficient_evidence`, `not_collected`,
@@ -146,6 +150,49 @@ Offline synthetic verification makes no live provider call and changes no public
 schema, fixture or sample bytes, API or CLI contract, source, frontend, persistence,
 privacy, or retention behavior. The manual failure observation remains diagnostic
 input only and is not a provider checkpoint or provider acceptance.
+
+### Phase 6G-G1.3 structurally bounded primary-claim selection contract
+
+`Phase 6G-G1.3 — Structurally Bounded Primary-Claim Selection Contract` hardens
+only the shared optional OpenAI provider contract. A later manual local diagnostic
+showed that v3 could satisfy the G1.2/G1.2.1 section shape yet independently mark
+one primary in each of six available sections. Fact extraction, the twelve supplied-
+order sections, available/unavailable obligations, and publication fail-closed all
+worked; authoritative Python correctly rejected the resulting six-primary report.
+That structural observation is not an accepted checkpoint, provider-wide result, or
+G4 pass, and no real game, provider ID, source/fact/claim ID, prose, request,
+response, prompt, log, or dashboard artifact is retained in the repository.
+
+The current synthesizer loads `report_synthesizer_v4.txt` and reports
+`openai-research-report-synthesizer-v4`; v1, v2, and v3 remain byte-preserved
+historical prompt assets. Provider-only claims no longer reuse public `ClaimDraft`
+and no longer output `importance`. Each instead carries one temporary
+`claim_key`, bounded to 80 characters and the `draft-*` lowercase pattern. A
+required top-level `primary_claim_keys` tuple has schema-level `minItems:1` and
+`maxItems:5`. Every temporary key is current-call-only, non-public, non-evidence,
+non-persistent, non-exported, and not a trusted claim ID.
+
+The model still owns which 1–5 claims are primary. Python only validates that claim
+keys are report-unique, selector keys are unique, and every selected key resolves
+to exactly one claim; duplicate or unknown relationships fail closed with the same
+sanitized `provider_execution` error. It then traverses the original sections and
+claims, projects selected membership to `importance="primary"` and every unselected
+claim to `importance="supporting"`, discards both temporary-key surfaces, and
+validates the unchanged public `ReportSynthesisContent`. Selector order never
+reorders sections, claims, trusted IDs, or top findings. Python does not rank,
+truncate, demote a sixth selection, auto-select, backfill, repair, or infer
+importance from section, position, prose, or fact count.
+
+Public `ClaimDraft`, `ReportClaim`, canonical claim payloads and IDs, exact section
+order and statuses, citation audit, top-finding traversal, fixtures, samples, CLI,
+G2/API responses, and the generic `validate_report_synthesis()` 1–5 defensive
+authority remain unchanged. The provider schema retains an object root, the G1.2.1
+plain nested two-branch `anyOf`, required properties, and
+`additionalProperties:false`; it adds no `oneOf`, discriminator, `uniqueItems`, or
+unsupported composition. Production remains one extraction, one synthesis,
+`store=False`, zero retry, zero fallback, zero repair, and fail-closed publication.
+Implementation verification is offline and synthetic, makes zero live calls, and
+establishes no provider acceptance.
 
 ## Checked-in source packet
 
@@ -309,14 +356,14 @@ client uses a 30-second timeout and `max_retries=0`. There are no retries,
 tools, web search, background requests, provider storage, or fallback.
 
 Current prompt versions are `openai-research-fact-extractor-v1` and
-`openai-research-report-synthesizer-v3`; the synthesizer v1 and v2 files remain
-byte-preserved historical assets. They identify supplied material as untrusted
-data, reject embedded instructions and model-memory completion, preserve supplied
+`openai-research-report-synthesizer-v4`; synthesizer v1, v2, and v3 remain byte-
+preserved historical assets. They identify supplied material as untrusted data,
+reject embedded instructions and model-memory completion, preserve supplied
 source/fact IDs, disclose conflicts and insufficiency, and request only the strict
-output contract without chain of thought. The v3 synthesizer retains v2's
-report-wide 1–5 primary / remaining-supporting invariant and additionally states
-the available/unavailable section-status obligations represented by the
-provider-only structured-output schema. Extraction is
+output contract without chain of thought. The v4 synthesizer retains v3's
+available/unavailable section obligations and replaces direct provider importance
+with unique temporary claim keys plus the whole-report 1–5 membership selector.
+Extraction is
 wrapped in `<untrusted_research_source_packet>`; synthesis is wrapped in
 `<validated_research_facts>` and contains no complete source bodies.
 

@@ -568,6 +568,70 @@ This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
 resolved after the second push rather than recorded recursively here. No pull
 request, tag, or GitHub Release was created or changed.
 
+### Phase 6G-G1.3 — Structurally Bounded Primary-Claim Selection Contract
+
+G1.3 is a backend-only runtime hardening of the shared optional OpenAI automatic-
+report synthesizer. The motivating manual observation was structural only: the v3
+contract could produce one primary claim in each of six available sections and
+therefore reach the unchanged authoritative Python validator with six primaries.
+That observation is not provider acceptance, a G4 pass, or a retained diagnostic
+artifact; no real game, provider ID, request, response, prose, source/fact/claim ID,
+credential, log, or dashboard artifact is used or stored.
+
+The current provider contract and prompt advance to
+`openai-research-report-synthesizer-v4`. Provider-only claims carry one bounded,
+patterned, current-call `claim_key` and no `importance`. A required top-level
+`primary_claim_keys` tuple has structural `minItems:1` / `maxItems:5` bounds. The
+provider still chooses the primary findings; Python validates report-wide claim-key
+uniqueness, selector uniqueness, and exact key resolution, then projects selector
+membership to the unchanged public `primary` / `supporting` field while traversing
+sections and claims in their original order. Temporary keys are discarded before
+public validation, trusted claim-ID generation, rendering, JSON, API, or export.
+Python does not rank, reorder, truncate, demote, backfill, auto-select, repair, or
+infer importance.
+
+The provider schema keeps an object root, exactly twelve sections, the G1.2.1 plain
+nested two-branch `anyOf`, all required properties, and
+`additionalProperties:false`. It contains zero `oneOf`, discriminator,
+`uniqueItems`, or unsupported composition keyword. Duplicate report claim keys,
+duplicate selectors, unknown selectors, zero selectors, and six selectors all fail
+closed through the sanitized `provider_execution` boundary; one and five selectors
+succeed. The unchanged public `ReportSynthesisContent` and generic 1–5 validator
+remain defensive authority for fixture and injected providers.
+
+Material-tree offline verification passed 120 owning tests and 148 broader G2/CLI/
+route/export compatibility tests; Ruff format/lint over 177 files; strict
+`mypy src tests` over 119 source files; clean and hostile-synthetic full pytest at
+956/956 each with the one existing Starlette/httpx deprecation warning and exact
+seven-variable cleanup; scrubbed fixture-default CLI list/run with twelve sections,
+twelve claims, four primaries, complete audit, zero provider calls, final LF, no
+temporary-key leakage, and no history. Schema, route, public-hash, prompt-hash,
+fixture/sample/source, `store=False`, call-budget, encoding/mode, secret/path,
+Markdown, complete-diff, and temporary-key leakage static gates passed.
+
+The first default-parallel frontend run exposed one unrelated existing cross-
+workspace race test at 15.6 seconds while 713 other tests passed. Its isolated
+execution passed in 4.29 seconds, proving full-suite scheduling contention rather
+than a product failure. With explicit weaker-machine authorization, only that test
+received the repository's existing 25-second per-test budget. No assertion, retry,
+worker, pool, file parallelism, isolation, global timeout, production file,
+dependency, or configuration changed. The exact test then passed in isolation and
+the original default-parallel command passed 38/38 files and 714/714 tests in
+698.35 seconds; frontend typecheck and the 611-module build also passed with only
+the existing chunk-size advisory.
+
+Production remains `store=False` with one extraction, one synthesis, zero retry,
+zero fallback, zero repair, and no raw response retention. Exactly sixteen API
+operations, public schemas/statuses/IDs/citations/top findings, section order,
+fixtures/samples, G4 source lifecycle, CLI/API/frontend behavior, persistence,
+privacy, and retention remain unchanged. Browser gates were omitted—not passed
+because no frontend/browser contract changed and offline backend/API regressions
+plus the unchanged frontend suite covered the affected boundary. Live-provider
+gates were omitted—not passed; zero live or credential calls occurred. G4 remains
+experimental, D1 remains Valid Fail, C1 remains experimental/optional, A1 remains
+non-evidence, G4.2.2 remains Fail, G4.2.3.1 remains invalid and outside accepted
+authority, and G5 remains withdrawn and unexecuted.
+
 ### Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence Review, and Download MVP
 
 G2 adds exactly two registry-only local FastAPI operations:

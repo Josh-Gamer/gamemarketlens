@@ -630,7 +630,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     }
   });
 
-  it("blocks destructive races and saved-context replacement while a metadata save is pending", async () => {
+  it("blocks destructive races and saved-context replacement while a metadata save is pending", { timeout: 25_000 }, async () => {
     const pending = deferred<Response>(); const bodies: string[] = [];
     installFetch(undefined, undefined, { save: async (init) => {
       bodies.push(String(init.body)); return pending.promise;

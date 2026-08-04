@@ -199,7 +199,7 @@ class CountingSynthesizer:
         return ProviderStageMetadata(
             provider="openai",
             model="bounded-model",
-            prompt_version="openai-research-report-synthesizer-v3",
+            prompt_version="openai-research-report-synthesizer-v4",
             mode="online",
         )
 
@@ -233,6 +233,34 @@ def _synthesis_with_primary_count(primary_count: int) -> ReportSynthesisContent:
     if remaining:
         raise ValueError("fixture does not contain enough claims")
     return ReportSynthesisContent(sections=tuple(sections))
+
+
+def _provider_synthesis_payload(
+    content: ReportSynthesisContent,
+) -> dict[str, Any]:
+    payload = content.model_dump(mode="python")
+    primary_claim_keys: list[str] = []
+    for section in payload["sections"]:
+        section_key = section["section_id"].replace("_", "-")
+        for index, claim in enumerate(section["claims"], start=1):
+            claim_key = f"draft-{section_key}-{index}"
+            importance = claim.pop("importance")
+            claim["claim_key"] = claim_key
+            if importance == "primary":
+                primary_claim_keys.append(claim_key)
+    payload["primary_claim_keys"] = primary_claim_keys
+    return payload
+
+
+def _retain_resolvable_primary_keys(payload: dict[str, Any]) -> None:
+    claim_keys = {
+        claim["claim_key"]
+        for section in payload["sections"]
+        for claim in section["claims"]
+    }
+    payload["primary_claim_keys"] = [
+        key for key in payload["primary_claim_keys"] if key in claim_keys
+    ]
 
 
 def _offline_settings() -> AppSettings:
@@ -352,7 +380,9 @@ def test_openai_pipeline_uses_exactly_two_calls_without_raw_synthesis_input(
     synthesis = ReportSynthesisContent.model_validate_json(
         example.report_synthesis_fixture_path.read_text(encoding="utf-8")
     )
-    client = SequentialOpenAIClient([extraction, synthesis])
+    client = SequentialOpenAIClient(
+        [extraction, _provider_synthesis_payload(synthesis)]
+    )
     settings = AppSettings.model_validate(
         {
             "GMI_RESEARCH_REPORT_PROVIDER": "openai",
@@ -384,7 +414,7 @@ def test_openai_pipeline_uses_exactly_two_calls_without_raw_synthesis_input(
     )
     assert (
         result.report.provider_metadata.synthesizer_prompt_version
-        == "openai-research-report-synthesizer-v3"
+        == "openai-research-report-synthesizer-v4"
     )
     assert "The LLM processed only one checked-in bounded source packet" in (
         result.markdown
@@ -425,7 +455,7 @@ def test_shared_pipeline_invalid_section_output_stops_publication() -> None:
     synthesis = ReportSynthesisContent.model_validate_json(
         example.report_synthesis_fixture_path.read_text(encoding="utf-8")
     )
-    invalid_output = synthesis.model_dump(mode="python")
+    invalid_output = _provider_synthesis_payload(synthesis)
     invalid_output["sections"][0]["summary"] = None
     for section_index in (1, 2):
         invalid_output["sections"][section_index]["summary"] = None
@@ -433,14 +463,8 @@ def test_shared_pipeline_invalid_section_output_stops_publication() -> None:
             "Synthetic evidence does not support a section claim."
         )
         invalid_output["sections"][section_index]["claims"] = []
-    assert (
-        sum(
-            claim["importance"] == "primary"
-            for section in invalid_output["sections"]
-            for claim in section["claims"]
-        )
-        == 3
-    )
+    _retain_resolvable_primary_keys(invalid_output)
+    assert len(invalid_output["primary_claim_keys"]) == 3
     client = SequentialOpenAIClient([extraction, invalid_output, synthesis])
     settings = AppSettings.model_validate(
         {
@@ -487,7 +511,7 @@ def test_shared_openai_pipeline_publishes_corrected_mixed_sections() -> None:
     synthesis = ReportSynthesisContent.model_validate_json(
         example.report_synthesis_fixture_path.read_text(encoding="utf-8")
     )
-    mixed_output = synthesis.model_dump(mode="python")
+    mixed_output = _provider_synthesis_payload(synthesis)
     unavailable = {
         6: "not_collected",
         7: "not_collected",
@@ -501,6 +525,7 @@ def test_shared_openai_pipeline_publishes_corrected_mixed_sections() -> None:
             "The bounded synthetic scope cannot support a section claim."
         )
         mixed_output["sections"][section_index]["claims"] = []
+    _retain_resolvable_primary_keys(mixed_output)
     client = SequentialOpenAIClient([extraction, mixed_output])
     settings = AppSettings.model_validate(
         {
@@ -585,7 +610,7 @@ def test_shared_pipeline_publishes_valid_primary_count_boundaries(
     assert result.report.provider_metadata.provider_call_count == 2
     assert (
         result.report.provider_metadata.synthesizer_prompt_version
-        == "openai-research-report-synthesizer-v3"
+        == "openai-research-report-synthesizer-v4"
     )
     assert len(payload["top_finding_claim_ids"]) == primary_count
     assert len(set(payload["top_finding_claim_ids"])) == primary_count

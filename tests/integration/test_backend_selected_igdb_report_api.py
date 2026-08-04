@@ -146,7 +146,7 @@ class DynamicSynthesizer:
         return ProviderStageMetadata(
             provider="openai",
             model="bounded-model",
-            prompt_version="openai-research-report-synthesizer-v3",
+            prompt_version="openai-research-report-synthesizer-v4",
             mode="online",
         )
 
@@ -232,11 +232,11 @@ class ValidMixedSectionResponses:
         safe_input = json.loads(input[len(prefix) : -len(suffix)])
         fact_id = safe_input["structured_facts"][0]["fact_id"]
         claim = {
+            "claim_key": "draft-selected-profile",
             "title": "Synthetic selected profile",
             "statement": "The selected synthetic profile has bounded metadata.",
             "classification": "observation",
             "fact_ids": [fact_id],
-            "importance": "primary",
         }
         unavailable_statuses = (
             "insufficient_evidence",
@@ -268,7 +268,12 @@ class ValidMixedSectionResponses:
                         "claims": [],
                     }
                 )
-        parsed = text_format.model_validate({"sections": sections})
+        parsed = text_format.model_validate(
+            {
+                "sections": sections,
+                "primary_claim_keys": ["draft-selected-profile"],
+            }
+        )
         return ParsedSectionResponse(parsed)
 
 
@@ -297,11 +302,11 @@ class InvalidSectionResponses:
         del model, instructions, input
         self.calls.append({"text_format": text_format, "store": store})
         claim = {
+            "claim_key": "draft-invalid-section-profile",
             "title": "Synthetic selected profile",
             "statement": "The selected synthetic profile has bounded metadata.",
             "classification": "observation",
             "fact_ids": ["fact-000000000000"],
-            "importance": "primary",
         }
         sections = []
         for index, definition in enumerate(GENERAL_REPORT_SECTION_CONTRACT):
@@ -327,7 +332,12 @@ class InvalidSectionResponses:
                         "claims": [],
                     }
                 )
-        text_format.model_validate({"sections": sections})
+        text_format.model_validate(
+            {
+                "sections": sections,
+                "primary_claim_keys": ["draft-invalid-section-profile"],
+            }
+        )
         raise AssertionError("invalid provider output unexpectedly passed")
 
 
@@ -337,6 +347,84 @@ class InvalidSectionOpenAIClient:
 
     @property
     def responses(self) -> InvalidSectionResponses:
+        return self._responses
+
+
+class InvalidSelectionResponses:
+    def __init__(self, mutation: str) -> None:
+        self.mutation = mutation
+        self.calls: list[dict[str, object]] = []
+
+    def parse(
+        self,
+        *,
+        model: str,
+        instructions: str,
+        input: str,
+        text_format: type[BaseModel],
+        store: bool,
+    ) -> ParsedSectionResponse:
+        del model, instructions
+        self.calls.append({"text_format": text_format, "store": store})
+        prefix = "<validated_research_facts>\n"
+        suffix = "\n</validated_research_facts>"
+        assert input.startswith(prefix) and input.endswith(suffix)
+        safe_input = json.loads(input[len(prefix) : -len(suffix)])
+        fact_id = safe_input["structured_facts"][0]["fact_id"]
+        claims = [
+            {
+                "claim_key": f"draft-selection-{index}",
+                "title": f"Synthetic bounded selection {index}",
+                "statement": f"Synthetic selection statement {index}.",
+                "classification": "observation",
+                "fact_ids": [fact_id],
+            }
+            for index in range(1, 7)
+        ]
+        claim_keys = [claim["claim_key"] for claim in claims]
+        primary_claim_keys = [claim_keys[0]]
+        if self.mutation == "selector_zero":
+            primary_claim_keys = []
+        elif self.mutation == "selector_six":
+            primary_claim_keys = claim_keys
+        elif self.mutation == "duplicate_claim_key":
+            claims[1]["claim_key"] = claim_keys[0]
+        elif self.mutation == "duplicate_primary_key":
+            primary_claim_keys = [claim_keys[0], claim_keys[0]]
+        else:
+            primary_claim_keys = ["draft-missing-selection"]
+
+        sections = [
+            {
+                "section_id": definition.section_id,
+                "status": "available" if index == 0 else "not_collected",
+                "summary": (
+                    "Bounded synthetic selector summary." if index == 0 else None
+                ),
+                "limitation": (
+                    None
+                    if index == 0
+                    else "The bounded source did not collect this section."
+                ),
+                "claims": claims if index == 0 else [],
+            }
+            for index, definition in enumerate(GENERAL_REPORT_SECTION_CONTRACT)
+        ]
+        parsed = text_format.model_validate(
+            {
+                "sections": sections,
+                "primary_claim_keys": primary_claim_keys,
+            }
+        )
+        return ParsedSectionResponse(parsed)
+
+
+class InvalidSelectionOpenAIClient:
+    def __init__(self, mutation: str) -> None:
+        self._responses = InvalidSelectionResponses(mutation)
+
+    @property
+    def responses(self) -> InvalidSelectionResponses:
         return self._responses
 
 
@@ -472,7 +560,7 @@ def test_api_returns_exact_selected_source_report_contract_and_no_store(
     assert data["run_metadata"]["provider_call_count"] == 2
     assert (
         data["run_metadata"]["synthesizer_prompt_version"]
-        == "openai-research-report-synthesizer-v3"
+        == "openai-research-report-synthesizer-v4"
     )
     assert export["schema_version"] == "automatic_research_report_v1"
     assert export["report_contract_version"] == "general_game_report_v1"
@@ -514,7 +602,7 @@ def test_api_accepts_plain_union_mixed_provider_output_without_fallback() -> Non
     assert data["run_metadata"]["provider_call_count"] == 2
     assert (
         data["run_metadata"]["synthesizer_prompt_version"]
-        == "openai-research-report-synthesizer-v3"
+        == "openai-research-report-synthesizer-v4"
     )
     sections = data["json_export"]["sections"]
     assert len(sections) == 12
@@ -617,6 +705,64 @@ def test_api_maps_invalid_openai_section_output_to_safe_provider_execution() -> 
         "text_format": OpenAIReportSynthesisContent,
         "store": False,
     }
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "selector_zero",
+        "selector_six",
+        "duplicate_claim_key",
+        "duplicate_primary_key",
+        "unknown_primary_key",
+    ],
+)
+def test_api_maps_invalid_openai_primary_selection_to_safe_provider_execution(
+    mutation: str,
+) -> None:
+    source = FakeSource()
+    extractor = DynamicExtractor(source)
+    openai_client = InvalidSelectionOpenAIClient(mutation)
+    synthesizer = OpenAIResearchReportSynthesizer(openai_client, "bounded-model")
+    service = SelectedIgdbResearchReportService(
+        source,
+        _settings(),
+        provider_factory=lambda _settings: (extractor, synthesizer),
+    )
+    client = TestClient(
+        create_app(settings=_settings(), selected_igdb_report_service=service)
+    )
+
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 502
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json() == {
+        "data": None,
+        "warnings": [],
+        "errors": [
+            {
+                "category": "provider_execution",
+                "message": (
+                    "The OpenAI report-synthesis output did not satisfy the required "
+                    "structured contract."
+                ),
+                "field": None,
+            }
+        ],
+    }
+    assert mutation not in response.text
+    assert "draft-" not in response.text
+    assert "Synthetic bounded selection" not in response.text
+    assert "fact-" not in response.text
+    assert "rendered_markdown" not in response.text
+    assert "json_export" not in response.text
+    assert source.calls == [1942]
+    assert source.cleanup_complete
+    assert extractor.calls == 1
+    assert openai_client.responses.calls == [
+        {"text_format": OpenAIReportSynthesisContent, "store": False}
+    ]
 
 
 def test_api_rejects_query_extra_and_invalid_fields_before_service_call() -> None:

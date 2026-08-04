@@ -276,7 +276,7 @@ remains experimental/optional.
 
 `Phase 6G-G1.2 — Automatic-Report Section-Status Synthesis Contract Alignment
 Hardening` changes only the shared optional OpenAI report synthesizer used after
-G4 source cleanup. G4 now reuses
+G4 source cleanup. At G1.2 delivery, G4 reused
 `openai-research-report-synthesizer-v3` and its provider-only
 status-discriminated section shape: `available` requires a nonempty summary and
 at least one claim, while every unavailable status requires a nonempty limitation
@@ -302,8 +302,9 @@ experimental/optional.
 ## Phase 6G-G1.2.1 shared-schema relationship
 
 `Phase 6G-G1.2.1 — OpenAI Section-Union Structured-Schema Compatibility
-Correction` changes only the shared provider-only v3 synthesis schema that G4
-uses after source cleanup. It removes the explicit Pydantic discriminator so the
+Correction` changed only the shared provider-only v3 synthesis schema that G4
+used at that delivery after source cleanup. It removes the explicit Pydantic
+discriminator so the
 unchanged, mutually exclusive available/unavailable status literals produce a
 supported two-branch nested `anyOf`; the schema root remains an object. The v3
 prompt, branch fields and bounds, explicit conversion to the public report draft,
@@ -321,6 +322,34 @@ The correction is verified only with offline synthetic dependencies. It is not a
 live provider checkpoint or an IGDB source correction. G4 remains experimental,
 G4.2.2 remains **Fail**, G4.2.3.1 remains invalid and outside accepted authority,
 D1 remains Valid Fail, and C1 remains experimental/optional.
+
+## Phase 6G-G1.3 shared primary-selection relationship
+
+`Phase 6G-G1.3 — Structurally Bounded Primary-Claim Selection Contract` changes
+only the shared optional OpenAI synthesis contract that G4 invokes after the
+unchanged IGDB cleanup boundary. G4 now reuses
+`openai-research-report-synthesizer-v4`. Each provider-only claim carries a
+current-call temporary `claim_key` instead of `importance`, and the required
+whole-report `primary_claim_keys` array is structurally bounded to 1–5 items. The
+model owns the explicit selection; Python only fails closed on duplicate or unknown
+key relationships and deterministically projects exact selector membership to the
+unchanged public primary/supporting field.
+
+Temporary keys are not trusted claim IDs and are discarded before public
+`ReportSynthesisContent`, claim canonicalization, report rendering, JSON, API, or
+React. Selector order does not reorder report claims or top findings. Python does
+not rank, truncate, demote, repair, or auto-select. The unchanged generic 1–5
+Python validator remains defensive authority for fixture and injected providers.
+
+G1.3 changes no G4 source, exact-ID query, fields, transport, bounds, URL
+projection, guards/latch, Twitch token lifecycle, cleanup-before-OpenAI ordering,
+Source Record, operation, envelope, frontend, persistence, privacy, or retention
+contract. G4 remains one source, one extraction, one synthesis, `store=False`, zero
+retry, zero fallback, and no temporary-key retention. Verification is synthetic
+and offline: this slice is not a live checkpoint or IGDB source hardening, and it
+establishes no provider acceptance. G4 remains experimental, G4.2.2 remains
+**Fail**, G4.2.3.1 remains invalid and outside accepted authority, D1 remains Valid
+Fail, and C1 remains experimental/optional.
 
 ## Phase 6G-G4.1.1 verification relationship
 
