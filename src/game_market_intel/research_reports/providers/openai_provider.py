@@ -2,7 +2,7 @@
 
 import json
 from importlib import resources
-from typing import Annotated, Literal, Protocol
+from typing import Literal, Protocol
 
 from openai import OpenAIError
 from pydantic import BaseModel, Field, ValidationError
@@ -51,10 +51,10 @@ class OpenAIUnavailableReportSectionDraft(ContractModel):
     claims: tuple[ClaimDraft, ...] = Field(max_length=0)
 
 
-OpenAIReportSectionDraft = Annotated[
-    OpenAIAvailableReportSectionDraft | OpenAIUnavailableReportSectionDraft,
-    Field(discriminator="status"),
-]
+# A plain nested union emits supported ``anyOf`` instead of ``oneOf``/discriminator.
+OpenAIReportSectionDraft = (
+    OpenAIAvailableReportSectionDraft | OpenAIUnavailableReportSectionDraft
+)
 
 
 class OpenAIReportSynthesisContent(ContractModel):

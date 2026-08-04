@@ -1,5 +1,6 @@
 """End-to-end automatic-report foundation tests over checked-in inputs."""
 
+import hashlib
 import json
 import re
 from datetime import UTC, datetime
@@ -278,6 +279,40 @@ def test_full_fixture_pipeline_publishes_exact_isolated_contract() -> None:
     assert len(payload["sections"]) == 12
     assert len(payload["top_finding_claim_ids"]) == 4
     assert len(payload["claim_evidence_audit"]) == 12
+
+
+def test_public_automatic_report_schema_hashes_and_statuses_remain_stable() -> None:
+    expected_hashes: tuple[tuple[type[BaseModel], str], ...] = (
+        (
+            AutomaticResearchReportExport,
+            "15f673370e29f7248dc5ed8a393ccd7037129b0e9fe791b6aeb4da5055f28671",
+        ),
+        (
+            ReportSynthesisContent,
+            "664221bd13a4d54ea8d89aa5c2dce9a07a08b58c097afb8017e90e59b24f3ecc",
+        ),
+    )
+    for model, expected_hash in expected_hashes:
+        canonical_schema = json.dumps(
+            model.model_json_schema(),
+            ensure_ascii=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        ).encode("utf-8")
+        assert hashlib.sha256(canonical_schema).hexdigest() == expected_hash
+
+    synthesis_schema = ReportSynthesisContent.model_json_schema()
+    sections = synthesis_schema["properties"]["sections"]
+    assert sections["minItems"] == sections["maxItems"] == 12
+    assert synthesis_schema["$defs"]["ReportSectionDraft"]["properties"]["status"][
+        "enum"
+    ] == [
+        "available",
+        "insufficient_evidence",
+        "not_collected",
+        "source_unavailable",
+        "conflicting_sources",
+    ]
 
 
 def result_text(payload: dict[str, Any], markdown: str) -> str:

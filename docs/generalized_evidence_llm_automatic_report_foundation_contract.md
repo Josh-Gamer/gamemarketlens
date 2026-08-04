@@ -34,11 +34,12 @@ proof, not representative market evidence.
 originally left the packet, fixture outputs, shared OpenAI prompts and provider
 metadata, IDs, sections, schema, renderer, CLI, G2 response, and synthetic
 download bytes unchanged. G1.1 later advanced the shared OpenAI report-synthesis
-prompt and safe metadata to v2 for the existing primary-count invariant; G1.2 now
-advances only that shared synthesis boundary to v3 with a provider-only
-available/unavailable section shape. G4 reuses the corrected shared contract. G4
-extracts the existing validated-material pipeline into
-`run_research_report_from_validated_materials()`. The checked-in
+prompt and safe metadata to v2 for the existing primary-count invariant; G1.2
+advanced only that shared synthesis boundary to v3 with a provider-only
+available/unavailable section shape. G1.2.1 subsequently corrects only that
+provider schema's composition to a plain nested `anyOf` union. G4 reuses the
+corrected shared contract. G4 extracts the existing validated-material pipeline
+into `run_research_report_from_validated_materials()`. The checked-in
 `run_research_report_example()` wrapper still loads/normalizes its registry packet
 and delegates to that core.
 
@@ -117,6 +118,34 @@ changes no public `automatic_research_report_v1`, `general_game_report_v1`, or
 current-analysis `3c.3` schema; field, status enum, ID, citation, section/order,
 top-finding, API, CLI, fixture/sample byte, source, frontend, persistence, privacy,
 or retention contract.
+
+### Phase 6G-G1.2.1 OpenAI section-union schema compatibility correction
+
+`Phase 6G-G1.2.1 — OpenAI Section-Union Structured-Schema Compatibility
+Correction` changes only the provider-only composition used by the unchanged v3
+report synthesizer. G1.2's explicit Pydantic `status` discriminator generated a
+nested `oneOf` plus `discriminator`. The current
+[OpenAI Structured Outputs supported-schema guidance](https://developers.openai.com/api/docs/guides/structured-outputs#supported-schemas)
+lists nested `anyOf` as supported, requires an object rather than `anyOf` at the
+root, and does not list `oneOf` or `discriminator` in the supported subset.
+
+G1.2.1 therefore removes only the explicit discriminator. The mutually exclusive
+`status` literals still select the provider-only available or unavailable model,
+while Pydantic now emits a two-branch nested `anyOf`. The root remains an object;
+every object still rejects extra fields and requires every property; the twelve-
+section bounds, available summary/claim bounds, unavailable limitation/zero-claim
+bounds, and nullable fields remain unchanged. Successful output is still explicitly
+converted to `ReportSynthesisContent`, and all authoritative Python validators and
+fail-closed publication remain unchanged. No status, summary, limitation, claim, or
+importance is rewritten after parsing.
+
+The v3 prompt and `openai-research-report-synthesizer-v3` metadata are unchanged;
+the v1 and v2 prompt assets remain byte-identical. Production remains `store=False`
+with one extraction, one synthesis, zero retry, zero fallback, and no repair call.
+Offline synthetic verification makes no live provider call and changes no public
+schema, fixture or sample bytes, API or CLI contract, source, frontend, persistence,
+privacy, or retention behavior. The manual failure observation remains diagnostic
+input only and is not a provider checkpoint or provider acceptance.
 
 ## Checked-in source packet
 

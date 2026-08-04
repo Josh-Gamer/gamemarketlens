@@ -464,6 +464,84 @@ This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
 resolved after the second push rather than recorded recursively here. No pull
 request, tag, or GitHub Release was created or changed.
 
+### Phase 6G-G1.2.1 — OpenAI Section-Union Structured-Schema Compatibility Correction
+
+G1.2.1 is a backend-only runtime compatibility correction of the shared optional
+OpenAI automatic-report synthesis schema. The exact G1.2 baseline remained an
+object root with no root union, but its explicitly discriminated provider-only
+section union generated one nested `oneOf` and one `discriminator` at
+`sections.items`. The two branches referenced the available and unavailable
+models; all object properties were required, every object rejected extra fields,
+the sections array remained exactly twelve, and the existing branch literals and
+summary/limitation/claim bounds were intact.
+
+Current OpenAI Structured Outputs documentation lists `anyOf` in the supported
+JSON Schema subset, requires an object rather than `anyOf` at the root, requires
+all properties and `additionalProperties:false`, supports the retained array and
+string bounds for the configured non-fine-tuned path, and does not list `oneOf` or
+`discriminator` in the supported subset. An equivalent in-memory plain-union
+candidate kept the object root and every branch constraint while replacing only
+the nested composition with two-branch `anyOf`; schema-wide `oneOf` and
+`discriminator` counts became zero. That proof made the bounded compatibility
+correction eligible without changing timeout, retry, model, transport, or call
+budget. It does not prove that schema rejection was the unique cause of the prior
+manual 502: first-schema latency, 429, transient upstream 5xx, local connection
+failure, stale process, and SDK-side preflight failure remain untested alternative
+causes because this slice made no live request.
+
+Production removes only the Pydantic `Annotated` discriminator from
+`OpenAIReportSectionDraft`. Mutually exclusive status literals still select the
+available or unavailable model, and the provider-only result is still explicitly
+converted to the unchanged `ReportSynthesisContent`. The final schema has an
+object root with no root union, three total `anyOf` occurrences—two existing
+nullable fields plus the section union—two section branches, zero `oneOf`, zero
+`discriminator`, zero unsupported composition keywords, zero required/additional-
+properties violations, and the unchanged 12/12, summary, limitation, and claim
+bounds. The v3 prompt and metadata, v1/v2 prompts, fact extractor, safe error
+mapping, authoritative Python validators, and fail-closed publication are
+unchanged; no post-hoc status, summary, limitation, claim, or importance rewrite
+was added.
+
+Material-tree offline verification passed 64 owning tests and a broader 133-test
+focused contract suite; Ruff format/lint over 177 files; strict `mypy src tests`
+over 119 source files; clean and hostile-synthetic full pytest at 923/923 each
+with the one existing Starlette/httpx deprecation warning and seven-variable
+cleanup; scrubbed fixture-default CLI list/run with zero provider calls, twelve
+sections, complete audit, final LF, and no history; frontend typecheck; one
+default-parallel 38-file / 714-test Vitest run; and the 611-module frontend build
+with only the existing chunk-size advisory. The first sandboxed focused attempt
+was invalidated by Windows denying pytest cleanup access to its external
+`basetemp`; the approved widened run used a fresh verified child and passed. The
+first strict-mypy attempt found one new test annotation defect, which was corrected
+without changing runtime or weakening any gate before the clean zero-error rerun.
+
+Console-only schema inspection confirmed the exact before/candidate/after keyword
+counts without saving a raw schema artifact. Canonical public-schema hashes stayed
+`15f673370e29f7248dc5ed8a393ccd7037129b0e9fe791b6aeb4da5055f28671` for
+`AutomaticResearchReportExport` and
+`664221bd13a4d54ea8d89aa5c2dce9a07a08b58c097afb8017e90e59b24f3ecc` for
+`ReportSynthesisContent`; the exact sixteen-operation inventory and selected G4
+operation remained present. Prompt, fixture/sample, route, source, frontend,
+dependency/configuration, encoding/mode, secret/path, and complete-diff static
+gates passed. Browser, real Chrome 200%, native picker/download, and live-provider
+gates were omitted—not passed.
+
+Production remains `store=False` with one extraction, one synthesis, zero retry,
+zero fallback, no repair call, and no raw response retention. Public
+`automatic_research_report_v1`, `general_game_report_v1`, and current-analysis
+`3c.3` schemas; statuses, IDs, citations, top findings, fixtures/samples, API,
+CLI, G4 source lifecycle, frontend, persistence, privacy, and retention remain
+unchanged. No credential, `.env`, dashboard log, real diagnostic data, or live
+Twitch, IGDB, OpenAI, Wikidata, or other provider call was used. The manual
+observation is not provider acceptance. G4 remains experimental, D1 remains Valid
+Fail, C1 remains experimental/optional, A1 remains non-evidence, G4.2.2 remains
+Fail, G4.2.3.1 remains invalid and outside accepted authority, and G5 remains
+withdrawn and unexecuted.
+
+At this material-tree checkpoint the approved feature branch remains local-only
+and unpushed. No material commit, merge, push, pull request, tag, or GitHub Release
+is claimed here; delivery facts are recorded only after they occur.
+
 ### Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence Review, and Download MVP
 
 G2 adds exactly two registry-only local FastAPI operations:

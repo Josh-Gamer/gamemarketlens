@@ -197,8 +197,10 @@ unchanged packet and fixture/OpenAI example providers, then delegates to the sam
 generic core. Its checked-in IDs, fixtures, fixture provider metadata, CLI,
 Markdown/JSON bytes, G2 response, and browser downloads remain compatible. G1.1
 later advanced the shared OpenAI report-synthesis prompt/version to v2 for the
-primary-count contract; G1.2 now advances that shared synthesizer to v3 with its
-provider-only section-status shape for both paths.
+primary-count contract; G1.2 advanced that shared synthesizer to v3 with its
+provider-only section-status shape for both paths. G1.2.1 subsequently changes
+only that provider schema from explicit-discriminator `oneOf` composition to a
+plain nested `anyOf` union.
 Current-analysis schema `3c.3` and its separate mock/default/provider behavior are
 unchanged.
 
@@ -296,6 +298,29 @@ G4.2.3.1 remains invalid and outside accepted authority. It changes no API,
 schema, source, frontend, persistence, privacy, or retention contract and makes
 no D1 or C1 reinterpretation; D1 remains Valid Fail and C1 remains
 experimental/optional.
+
+## Phase 6G-G1.2.1 shared-schema relationship
+
+`Phase 6G-G1.2.1 — OpenAI Section-Union Structured-Schema Compatibility
+Correction` changes only the shared provider-only v3 synthesis schema that G4
+uses after source cleanup. It removes the explicit Pydantic discriminator so the
+unchanged, mutually exclusive available/unavailable status literals produce a
+supported two-branch nested `anyOf`; the schema root remains an object. The v3
+prompt, branch fields and bounds, explicit conversion to the public report draft,
+and every authoritative Python validator remain unchanged, with no post-hoc
+rewriting.
+
+G4 still performs one selected exact-ID IGDB source lifecycle with the unchanged
+query, fields, transport, URL projection, guards/latch, and Twitch token cleanup,
+followed by one extraction and one synthesis with zero retry or fallback and
+production `store=False`. G1.2.1 changes no source record, API operation, envelope,
+schema, frontend, persistence, privacy, or retention contract and adds no second
+source.
+
+The correction is verified only with offline synthetic dependencies. It is not a
+live provider checkpoint or an IGDB source correction. G4 remains experimental,
+G4.2.2 remains **Fail**, G4.2.3.1 remains invalid and outside accepted authority,
+D1 remains Valid Fail, and C1 remains experimental/optional.
 
 ## Phase 6G-G4.1.1 verification relationship
 

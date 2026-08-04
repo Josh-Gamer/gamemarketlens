@@ -202,6 +202,85 @@ class DynamicSynthesizer:
         return ReportSynthesisContent(sections=tuple(sections))
 
 
+class ParsedSectionResponse:
+    def __init__(self, output: object) -> None:
+        self._output = output
+
+    @property
+    def output_parsed(self) -> object:
+        return self._output
+
+
+class ValidMixedSectionResponses:
+    def __init__(self) -> None:
+        self.calls: list[dict[str, object]] = []
+
+    def parse(
+        self,
+        *,
+        model: str,
+        instructions: str,
+        input: str,
+        text_format: type[BaseModel],
+        store: bool,
+    ) -> ParsedSectionResponse:
+        del model, instructions
+        self.calls.append({"text_format": text_format, "store": store})
+        prefix = "<validated_research_facts>\n"
+        suffix = "\n</validated_research_facts>"
+        assert input.startswith(prefix) and input.endswith(suffix)
+        safe_input = json.loads(input[len(prefix) : -len(suffix)])
+        fact_id = safe_input["structured_facts"][0]["fact_id"]
+        claim = {
+            "title": "Synthetic selected profile",
+            "statement": "The selected synthetic profile has bounded metadata.",
+            "classification": "observation",
+            "fact_ids": [fact_id],
+            "importance": "primary",
+        }
+        unavailable_statuses = (
+            "insufficient_evidence",
+            "not_collected",
+            "source_unavailable",
+            "conflicting_sources",
+        )
+        sections = []
+        for index, definition in enumerate(GENERAL_REPORT_SECTION_CONTRACT):
+            if index == 0:
+                sections.append(
+                    {
+                        "section_id": definition.section_id,
+                        "status": "available",
+                        "summary": "One-source selected-game profile summary.",
+                        "limitation": None,
+                        "claims": [claim],
+                    }
+                )
+            else:
+                sections.append(
+                    {
+                        "section_id": definition.section_id,
+                        "status": unavailable_statuses[(index - 1) % 4],
+                        "summary": None,
+                        "limitation": (
+                            "The single synthetic source cannot support this section."
+                        ),
+                        "claims": [],
+                    }
+                )
+        parsed = text_format.model_validate({"sections": sections})
+        return ParsedSectionResponse(parsed)
+
+
+class ValidMixedSectionOpenAIClient:
+    def __init__(self) -> None:
+        self._responses = ValidMixedSectionResponses()
+
+    @property
+    def responses(self) -> ValidMixedSectionResponses:
+        return self._responses
+
+
 class InvalidSectionResponses:
     def __init__(self) -> None:
         self.calls: list[dict[str, object]] = []
@@ -406,6 +485,54 @@ def test_api_returns_exact_selected_source_report_contract_and_no_store(
     assert source.cleanup_complete
     assert extractor.calls == 1
     assert synthesizer.calls == 1
+
+
+def test_api_accepts_plain_union_mixed_provider_output_without_fallback() -> None:
+    source = FakeSource()
+    extractor = DynamicExtractor(source)
+    openai_client = ValidMixedSectionOpenAIClient()
+    synthesizer = OpenAIResearchReportSynthesizer(openai_client, "bounded-model")
+    service = SelectedIgdbResearchReportService(
+        source,
+        _settings(),
+        provider_factory=lambda _settings: (extractor, synthesizer),
+    )
+    client = TestClient(
+        create_app(settings=_settings(), selected_igdb_report_service=service)
+    )
+
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    payload = response.json()
+    assert payload["warnings"] == []
+    assert payload["errors"] == []
+    data = payload["data"]
+    assert data["run_metadata"]["provider"] == "openai"
+    assert data["run_metadata"]["provider_mode"] == "online"
+    assert data["run_metadata"]["provider_call_count"] == 2
+    assert (
+        data["run_metadata"]["synthesizer_prompt_version"]
+        == "openai-research-report-synthesizer-v3"
+    )
+    sections = data["json_export"]["sections"]
+    assert len(sections) == 12
+    assert sections[0]["status"] == "available"
+    assert sections[0]["claim_ids"]
+    assert {section["status"] for section in sections[1:]} == {
+        "insufficient_evidence",
+        "not_collected",
+        "source_unavailable",
+        "conflicting_sources",
+    }
+    assert all(section["claim_ids"] == [] for section in sections[1:])
+    assert source.calls == [1942]
+    assert source.cleanup_complete
+    assert extractor.calls == 1
+    assert openai_client.responses.calls == [
+        {"text_format": OpenAIReportSynthesisContent, "store": False}
+    ]
 
 
 @pytest.mark.parametrize("primary_count", [0, 6])
