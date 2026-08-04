@@ -2,25 +2,73 @@
 
 import json
 from importlib import resources
-from typing import Protocol
+from typing import Annotated, Literal, Protocol
 
 from openai import OpenAIError
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from game_market_intel.llm.base import ProviderExecutionError
+from game_market_intel.models import ContractModel
 from game_market_intel.research_reports.models import (
+    ClaimDraft,
     FactExtractionContent,
     ProviderStageMetadata,
     ReportSectionDefinition,
     ReportSynthesisContent,
     ResearchObject,
+    SectionId,
     SourceRecord,
     StructuredFact,
     ValidatedSourceMaterial,
 )
 
 FACT_EXTRACTOR_PROMPT_VERSION = "openai-research-fact-extractor-v1"
-REPORT_SYNTHESIZER_PROMPT_VERSION = "openai-research-report-synthesizer-v2"
+REPORT_SYNTHESIZER_PROMPT_VERSION = "openai-research-report-synthesizer-v3"
+_REPORT_SYNTHESIS_OUTPUT_INVALID_MESSAGE = (
+    "The OpenAI report-synthesis output did not satisfy the required "
+    "structured contract."
+)
+
+
+class OpenAIAvailableReportSectionDraft(ContractModel):
+    section_id: SectionId
+    status: Literal["available"]
+    summary: str = Field(min_length=1, max_length=4000)
+    limitation: str | None = Field(min_length=1, max_length=1000)
+    claims: tuple[ClaimDraft, ...] = Field(min_length=1, max_length=48)
+
+
+class OpenAIUnavailableReportSectionDraft(ContractModel):
+    section_id: SectionId
+    status: Literal[
+        "insufficient_evidence",
+        "not_collected",
+        "source_unavailable",
+        "conflicting_sources",
+    ]
+    summary: str | None = Field(min_length=1, max_length=4000)
+    limitation: str = Field(min_length=1, max_length=1000)
+    claims: tuple[ClaimDraft, ...] = Field(max_length=0)
+
+
+OpenAIReportSectionDraft = Annotated[
+    OpenAIAvailableReportSectionDraft | OpenAIUnavailableReportSectionDraft,
+    Field(discriminator="status"),
+]
+
+
+class OpenAIReportSynthesisContent(ContractModel):
+    sections: tuple[OpenAIReportSectionDraft, ...] = Field(
+        min_length=12,
+        max_length=12,
+        description=(
+            "Exactly twelve sections in the supplied order. Available sections "
+            "require a nonempty summary and at least one supported claim. "
+            "Unavailable sections require a nonempty limitation and zero claims. "
+            "Across all section claims, 1-5 must be primary and all remaining "
+            "claims must be supporting."
+        ),
+    )
 
 
 class OpenAIParsedResponse(Protocol):
@@ -94,16 +142,17 @@ def _serialize_synthesizer_input(
     return f"<validated_research_facts>\n{serialized}\n</validated_research_facts>"
 
 
-def _parse(
+def _parse[ParsedContent: BaseModel](
     client: OpenAIClient,
     *,
     model: str,
     instructions: str,
     input_text: str,
-    text_format: type[BaseModel],
-    expected_type: type[FactExtractionContent] | type[ReportSynthesisContent],
+    text_format: type[ParsedContent],
+    expected_type: type[ParsedContent],
     stage: str,
-) -> FactExtractionContent | ReportSynthesisContent:
+    validation_error_message: str | None = None,
+) -> ParsedContent:
     try:
         response = client.responses.parse(
             model=model,
@@ -113,7 +162,14 @@ def _parse(
             store=False,
         )
         parsed = response.output_parsed
-    except (OpenAIError, ValidationError):
+    except OpenAIError:
+        raise ProviderExecutionError(
+            f"The OpenAI {stage} request failed safely. "
+            "Verify provider access and configuration."
+        ) from None
+    except ValidationError:
+        if validation_error_message is not None:
+            raise ProviderExecutionError(validation_error_message) from None
         raise ProviderExecutionError(
             f"The OpenAI {stage} request failed safely. "
             "Verify provider access and configuration."
@@ -169,7 +225,7 @@ class OpenAIResearchReportSynthesizer:
     def __init__(self, client: OpenAIClient, model: str) -> None:
         self._client = client
         self._model = model
-        self._instructions = _load_prompt("report_synthesizer_v2.txt")
+        self._instructions = _load_prompt("report_synthesizer_v3.txt")
         self._metadata = ProviderStageMetadata(
             provider="openai",
             model=model,
@@ -198,10 +254,16 @@ class OpenAIResearchReportSynthesizer:
                 facts,
                 section_contract,
             ),
-            text_format=ReportSynthesisContent,
-            expected_type=ReportSynthesisContent,
+            text_format=OpenAIReportSynthesisContent,
+            expected_type=OpenAIReportSynthesisContent,
             stage="report-synthesis",
+            validation_error_message=_REPORT_SYNTHESIS_OUTPUT_INVALID_MESSAGE,
         )
-        if not isinstance(parsed, ReportSynthesisContent):
-            raise ProviderExecutionError("OpenAI report synthesis failed safely.")
-        return parsed
+        try:
+            return ReportSynthesisContent.model_validate(
+                parsed.model_dump(mode="python")
+            )
+        except ValidationError:
+            raise ProviderExecutionError(
+                _REPORT_SYNTHESIS_OUTPUT_INVALID_MESSAGE
+            ) from None

@@ -372,6 +372,72 @@ This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
 resolved after the second push rather than recorded recursively here. No pull
 request, tag, or GitHub Release was created or changed.
 
+### Phase 6G-G1.2 — Automatic-Report Section-Status Synthesis Contract Alignment Hardening
+
+G1.2 is backend-only runtime hardening of the shared optional OpenAI
+automatic-report section-status synthesis contract. A manual real-provider
+diagnostic supplied structural defect input only: fact extraction succeeded, the
+three-primary output already satisfied G1.1, but synthesis returned `available`
+sections with a null summary or no claims. The root cause is that the shared G1
+prompt and provider parsing shape did not fully express the existing cross-field
+section-status contract. It is not an IGDB source, query, fields, transport,
+taxonomy, token, identity, primary-count, fact-extraction, frontend, credential,
+model-access, or provider-quality defect. No real request, response, provider ID,
+source/fact/claim ID, prose, prompt log, or dashboard artifact is retained.
+
+The bounded correction adds
+`openai-research-report-synthesizer-v3` while preserving the v1 and v2 prompt
+bytes. A provider-only status-discriminated schema keeps the root as an object and
+the sections array at exactly twelve: `available` requires a nonempty summary and
+one to 48 claims; the four existing unavailable statuses require a nonempty
+limitation and exactly zero claims while accepting a null or supported summary.
+Successful provider-only parsing is explicitly converted into the unchanged
+`ReportSynthesisContent`. Pydantic structured-output rejection now uses the safe,
+stage-specific message `The OpenAI report-synthesis output did not satisfy the
+required structured contract.` while retaining `provider_execution`, HTTP 502,
+the existing envelope, and no validation detail. Existing public/Python
+`ReportSectionDraft`, `ReportSection`, synthesis, primary-count, fact-reference,
+classification, duplicate, citation, and publication validators remain
+authoritative; no status, summary, limitation, claim, or importance is repaired or
+rewritten after the provider response.
+
+Material-tree offline verification passed 287 focused tests; Ruff format/lint over
+177 files; strict `mypy src tests` over 119 source files; clean and hostile-
+synthetic full pytest at 918/918 each with the one existing Starlette/httpx
+deprecation warning; schema inspection with a two-branch, no-extra-properties
+provider root and unchanged public schema hashes; scrubbed fixture-default CLI
+list/run with twelve sections, 12 claims, 16 facts, six sources, valid reference
+audit, final LF, zero provider calls, and no history; frontend typecheck; one
+default-parallel 38-file / 714-test Vitest run; and the 611-module frontend build
+with only the existing chunk-size advisory. Exact nine-path scope, UTF-8/LF/final-
+LF/no-trailing-whitespace, Markdown heading/fence/table/link, secret/private-path,
+prompt-resource, v1/v2 byte, fixture/sample blob, zero-diff boundary, route,
+schema/version, `store=False`, and `git diff --check` gates also passed. The first
+sandboxed Vitest attempt
+ended before collection with `spawn EPERM`; the identical command then completed
+outside the sandbox without changing the test contract. Browser acceptance, real
+Chrome 200%, and native picker/download-dialog gates were omitted—not passed
+because no frontend/browser contract changed and offline backend/API regressions
+plus the unchanged frontend suite covered the affected boundary. Live-provider
+gates were omitted—not passed; no Twitch, IGDB, OpenAI, Wikidata, credential,
+`.env`, real diagnostic payload, or repository-external checkpoint data was read
+or called during implementation or verification.
+
+Production remains `store=False` with one extraction, one synthesis, zero retry or
+fallback, and fail-closed publication. Public `automatic_research_report_v1`,
+`general_game_report_v1`, and current-analysis `3c.3` schemas; exactly twelve
+sections and the existing status enum; IDs, citations, top findings, API envelopes
+and exactly sixteen operations; fixture/sample bytes; G4 source lifecycle;
+frontend production; dependencies/configuration; persistence, privacy, and
+retention remain unchanged. G4 remains experimental, D1 remains Valid Fail, C1
+remains experimental/optional, A1 remains non-evidence, G4.2.2 remains Fail,
+G4.2.3.1 remains invalid and outside accepted authority, and G5 remains withdrawn
+and unexecuted.
+
+At this material-tree checkpoint the approved feature branch remains local-only
+and unpushed. No material commit, merge, push, pull request, tag, or GitHub Release
+is claimed here; delivery facts are recorded only after they occur.
+
 ### Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence Review, and Download MVP
 
 G2 adds exactly two registry-only local FastAPI operations:

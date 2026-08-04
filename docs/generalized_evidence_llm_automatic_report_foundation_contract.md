@@ -33,9 +33,11 @@ proof, not representative market evidence.
 `Phase 6G-G4 — Selected IGDB Game-Profile Source-to-Automatic-Report MVP`
 originally left the packet, fixture outputs, shared OpenAI prompts and provider
 metadata, IDs, sections, schema, renderer, CLI, G2 response, and synthetic
-download bytes unchanged. G1.1 later advances only the shared OpenAI report-
-synthesis prompt and its safe prompt-version metadata to v2; G4 reuses that
-corrected shared contract. G4 extracts the existing validated-material pipeline into
+download bytes unchanged. G1.1 later advanced the shared OpenAI report-synthesis
+prompt and safe metadata to v2 for the existing primary-count invariant; G1.2 now
+advances only that shared synthesis boundary to v3 with a provider-only
+available/unavailable section shape. G4 reuses the corrected shared contract. G4
+extracts the existing validated-material pipeline into
 `run_research_report_from_validated_materials()`. The checked-in
 `run_research_report_example()` wrapper still loads/normalizes its registry packet
 and delegates to that core.
@@ -58,10 +60,10 @@ or automatic-report schema migration. Its full source/route/React contract is
 ### Phase 6G-G1.1 synthesis-contract alignment
 
 `Phase 6G-G1.1 — Automatic-Report Primary-Claim Synthesis Contract Alignment
-Hardening` corrects only the shared optional OpenAI report-synthesis instruction
-boundary. The report synthesizer now loads
-`openai-research-report-synthesizer-v2`; the byte-preserved
-`report_synthesizer_v1.txt` remains a historical versioned prompt asset.
+Hardening` corrected only the shared optional OpenAI report-synthesis instruction
+boundary. At G1.1 delivery, the report synthesizer changed to
+`openai-research-report-synthesizer-v2` while the byte-preserved
+`report_synthesizer_v1.txt` remained a historical versioned prompt asset.
 
 The v2 prompt and the internal `ReportSynthesisContent.sections` structured-output
 description both state the existing report-wide invariant: exactly twelve supplied-
@@ -79,6 +81,42 @@ closed remain unchanged. G1.1 makes zero live calls and changes no public schema
 field, ID rule, citation meaning, section/status order, top-finding contract, fixture
 path/bytes, API operation, CLI contract, frontend, source, persistence, privacy, or
 retention behavior.
+
+### Phase 6G-G1.2 section-status synthesis-contract alignment
+
+`Phase 6G-G1.2 — Automatic-Report Section-Status Synthesis Contract Alignment
+Hardening` corrects only the shared optional OpenAI synthesis boundary for the
+existing section-status contract. A manual real-provider diagnostic supplied the
+structural defect input only: extraction succeeded and the report-wide primary
+count already satisfied G1.1, while synthesis returned `available` sections with
+a null summary or no claims. That diagnostic is not an accepted provider
+checkpoint, and no real request, response, IDs, prose, or dashboard artifact is
+retained in the repository.
+
+The current synthesizer loads `openai-research-report-synthesizer-v3`; the v1 and
+v2 prompt assets remain byte-preserved historical versions. Its provider-only,
+status-discriminated structured-output model requires an `available` section to
+have a nonempty supported summary and at least one supported claim. Each
+unavailable status—`insufficient_evidence`, `not_collected`,
+`source_unavailable`, or `conflicting_sources`—instead requires a nonempty
+limitation and exactly zero claims, while permitting a null or supported summary.
+The parsed provider-only value is explicitly converted into the existing
+`ReportSynthesisContent`.
+
+Existing `ReportSectionDraft` and `ReportSection` status validators,
+`validate_report_synthesis()`, exact section order, fact-reference and
+classification checks, duplicate-claim checks, primary-count validation, citation
+audit, and fail-closed publication remain authoritative. Invalid output is rejected
+with a stage-specific, detail-free `provider_execution` message; it is never
+repaired by changing status, fabricating a summary or limitation, or adding,
+dropping, or rewriting claims.
+
+Offline synthetic verification retains one extraction, one synthesis, zero retry
+or fallback, and production `store=False`. G1.2 makes zero live provider calls and
+changes no public `automatic_research_report_v1`, `general_game_report_v1`, or
+current-analysis `3c.3` schema; field, status enum, ID, citation, section/order,
+top-finding, API, CLI, fixture/sample byte, source, frontend, persistence, privacy,
+or retention contract.
 
 ## Checked-in source packet
 
@@ -242,13 +280,14 @@ client uses a 30-second timeout and `max_retries=0`. There are no retries,
 tools, web search, background requests, provider storage, or fallback.
 
 Current prompt versions are `openai-research-fact-extractor-v1` and
-`openai-research-report-synthesizer-v2`; the synthesizer v1 file remains as a
-byte-preserved historical asset. They identify supplied material as untrusted
+`openai-research-report-synthesizer-v3`; the synthesizer v1 and v2 files remain
+byte-preserved historical assets. They identify supplied material as untrusted
 data, reject embedded instructions and model-memory completion, preserve supplied
 source/fact IDs, disclose conflicts and insufficiency, and request only the strict
-output contract without chain of thought. The v2 synthesizer additionally states
-the report-wide 1–5 primary / remaining-supporting invariant and forbids claim
-fabrication to meet it. Extraction is
+output contract without chain of thought. The v3 synthesizer retains v2's
+report-wide 1–5 primary / remaining-supporting invariant and additionally states
+the available/unavailable section-status obligations represented by the
+provider-only structured-output schema. Extraction is
 wrapped in `<untrusted_research_source_packet>`; synthesis is wrapped in
 `<validated_research_facts>` and contains no complete source bodies.
 

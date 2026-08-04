@@ -196,8 +196,9 @@ The original checked-in path remains `run_research_report_example()`: it loads i
 unchanged packet and fixture/OpenAI example providers, then delegates to the same
 generic core. Its checked-in IDs, fixtures, fixture provider metadata, CLI,
 Markdown/JSON bytes, G2 response, and browser downloads remain compatible. G1.1
-later advances only the shared OpenAI report-synthesis prompt/version to v2 for
-both paths.
+later advanced the shared OpenAI report-synthesis prompt/version to v2 for the
+primary-count contract; G1.2 now advances that shared synthesizer to v3 with its
+provider-only section-status shape for both paths.
 Current-analysis schema `3c.3` and its separate mock/default/provider behavior are
 unchanged.
 
@@ -253,10 +254,11 @@ no live Twitch, IGDB, or OpenAI request is part of verification.
 ## Phase 6G-G1.1 shared-synthesizer relationship
 
 `Phase 6G-G1.1 — Automatic-Report Primary-Claim Synthesis Contract Alignment
-Hardening` changes only the shared optional OpenAI report synthesizer used after
-G4 source cleanup. G4 now uses `openai-research-report-synthesizer-v2`, whose
-instruction and internal structured-output description state the existing report-
-wide 1–5 primary-claim invariant; Python still validates it without post-hoc
+Hardening` changed only the shared optional OpenAI report synthesizer used after
+G4 source cleanup. At G1.1 delivery, G4 used
+`openai-research-report-synthesizer-v2`, whose instruction and internal
+structured-output description state the existing report-wide 1–5 primary-claim
+invariant; Python still validates it without post-hoc
 promotion, demotion, truncation, reordering, or rewriting.
 
 G4 still performs one exact-ID source lifecycle, cleanup before OpenAI, one
@@ -267,6 +269,33 @@ only contract correction is not live-provider acceptance: G4 remains experimenta
 G4.2.2 remains **Fail**, and G4.2.3.1 remains invalid and outside accepted
 authority. It makes no D1 or C1 reinterpretation; D1 remains Valid Fail and C1
 remains experimental/optional.
+
+## Phase 6G-G1.2 shared-synthesizer relationship
+
+`Phase 6G-G1.2 — Automatic-Report Section-Status Synthesis Contract Alignment
+Hardening` changes only the shared optional OpenAI report synthesizer used after
+G4 source cleanup. G4 now reuses
+`openai-research-report-synthesizer-v3` and its provider-only
+status-discriminated section shape: `available` requires a nonempty summary and
+at least one claim, while every unavailable status requires a nonempty limitation
+and zero claims. Parsed output is still converted into the existing public report
+draft and passes every authoritative Python validator; invalid section output
+fails closed before any report, Markdown, JSON, or partial claim publication,
+without post-hoc repair.
+
+G4 retains one exact-ID source, the unchanged query, fields, transport, bounds,
+URL projection, guards/latch, and Twitch token lifecycle, cleanup before OpenAI,
+one extraction, one synthesis, zero retry or fallback, and production
+`store=False`. The temporary `store=True` manual diagnostic that supplied the
+structural defect input grants no retention authority; no real request, response,
+IDs, prose, or provider log is retained here.
+
+This offline synthetic contract correction is not a live-provider checkpoint or
+provider acceptance. G4 remains experimental, G4.2.2 remains **Fail**, and
+G4.2.3.1 remains invalid and outside accepted authority. It changes no API,
+schema, source, frontend, persistence, privacy, or retention contract and makes
+no D1 or C1 reinterpretation; D1 remains Valid Fail and C1 remains
+experimental/optional.
 
 ## Phase 6G-G4.1.1 verification relationship
 
