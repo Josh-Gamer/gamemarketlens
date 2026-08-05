@@ -879,6 +879,41 @@ absent. No pull request, tag, or GitHub Release was created or changed. G4 remai
 experimental; D1/C1/A1/G4/G5 authority, one-source/current-response limits,
 persistence, privacy, retention, history, and refinement remain unchanged.
 
+### Phase 6G-G1.5.1 Docs-only Stable Authority Alignment
+
+The G1.5.1 runtime was already shipped. This docs-only stable-governance correction
+removed only the remaining stale G1.5 report-plan wording from `AGENTS.md`'s durable
+G1 automatic-report boundary. The corrected rule records extraction as the sole
+model-owned source-to-fact semantic classification boundary, deterministic Python
+as owner of complete ordinary-fact publication, unique fact-type section allocation,
+structural status, and public projection, and the second stage as a 1–5
+`primary_fact_ids` selector only. Structural `available` remains existence-only, not
+adequacy, completeness, quality, credibility, freshness, representativeness, or
+usefulness.
+
+Material commit `00a3f46e6d1e063e8224989d997c66edb9ae520e` (`docs: align
+G1.5.1 stable authority`) has sole parent
+`27c513296978441d745c540df7862c2e3d5abeaa`, tree
+`42d4745c115beedc3f4766081ea13f8897732c29`, and exact one-file
+`AGENTS.md` scope with 15 insertions and 8 deletions. Exact-once replacement, stale-
+wording classification, heading/fence structure, unchanged links, bullets, UTF-8
+without BOM, LF and final LF, trailing whitespace, file mode, G1.4 planning hash,
+complete diff, and `git diff --check` gates passed. Ruff, mypy, pytest, CLI, FastAPI,
+frontend typecheck/Vitest/build, browser/responsive/real-Chrome-200%/download/native-
+Save-As, and provider/live-call gates were omitted—not passed—because this material
+changed one Markdown governance file only.
+
+Clean primary `main` fast-forwarded without a merge commit and the first push advanced
+only `main`. Local `main`, fetched `origin/main`, direct remote `main`, and GitHub
+read-back aligned at the material SHA; connector compare reported ahead one / behind
+zero with exactly `AGENTS.md`. The approved feature branch remains local-only and
+unpushed, and the remote feature branch remains absent. This compact correction
+changes only `PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its own
+final pushed SHA is intentionally not self-recorded. No pull request, tag, or GitHub
+Release was created or changed. Runtime, public schema, API, provider, frontend, G4
+query/fields, exactly-sixteen-operation, D1/C1/A1/G4/G5, persistence, history, and
+refinement behavior remain unchanged.
+
 ### Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence Review, and Download MVP
 
 G2 adds exactly two registry-only local FastAPI operations:
