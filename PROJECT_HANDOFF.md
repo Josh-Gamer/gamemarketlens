@@ -1549,34 +1549,61 @@ only selected-game automatic-report source, G5 remains withdrawn and unexecuted,
 and G6 remains planning authority. The compact correction changes exactly this
 file and `docs/history/milestone_history.md`; its own pushed SHA is intentionally
 not self-recorded.
+
 ### Phase 6G-G8A — Deterministic Structured-Fact Projection and Text-Only Extraction Runtime Foundation
 
-The approved G8A material implementation is complete on its local feature branch;
-delivery verification, commit, fast-forward, and push remain pending at this
-material-document stage. The selected IGDB report path now carries one frozen
-process-local `IgdbGameProfileProjectionV1` built directly during source
-validation while preserving the canonical `content_text`, UTF-8 bytes, content
-SHA-256, source ID, and safe excerpt. A private projected-material wrapper,
-registered canonical JSON/text locator grammar, provider-neutral structured
-projector, exact owner/slot/section budgets, owned-draft validation, and
-deterministic-first merge precede the existing trusted fact validation and
-G1.5.1 publication core.
+Phase 6G-G8A is implemented, verified, fast-forward merged, and first-pushed on
+`main`. Material commit `a6c0761b45265e143325d4538fc8458e4ce47f30`
+(`feat: project structured report facts deterministically`) has sole parent
+`b43eed20abea89b5d8bb2028e45c492bd0b3ebe2`, tree
+`9dcc48279e626c1b1d86b92ca17f6b77d8597f3c`, and exact 24-file /
+4,311-insertion / 190-deletion scope.
 
-The selected path deterministically projects approved IGDB metadata and typed
-projection-limit events. Only bounded `summary` and `storyline` segments enter
-the v2 unstructured extractor. That extractor still executes exactly once,
-including with zero text, may return zero drafts, and is followed by exactly one
-unchanged bounded primary-fact selection. The configured path remains two
-`store=False` parse calls with zero retry, fallback, repair, or third call. The
-checked-in G2 fixture owner retains its exact legacy locators, metadata, IDs,
-claim/audit relationships, Markdown bytes, and JSON bytes.
+The selected IGDB path now builds one frozen process-local typed projection
+directly during source validation while preserving canonical `content_text`,
+UTF-8 bytes, content SHA-256, source ID, and safe excerpt. A private projected-
+material wrapper, registered JSON/text locator grammar, provider-neutral fixed-
+slot projector, typed projection-limit events, owner/locator/type/section/total
+budgets, and deterministic-first merge precede the existing trusted fact-ID and
+G1.5.1 publication core. Only bounded `summary` and `storyline` segments enter
+extractor v2. The extractor still executes exactly once, accepts zero drafts,
+and is followed by exactly one unchanged primary-fact selector. Both configured
+calls remain `store=False` with zero retry, fallback, repair, or third call.
 
-The test-owned migration authority is
-`tests/fixtures/research_reports/g8a_selected_igdb_migration_manifest.json`. It
-records pushed-main baseline `b43eed20abea89b5d8bb2028e45c492bd0b3ebe2`, the
-fixed fake payload hash, stable research-object/source/content identifiers, and
-the complete deterministic selected-G4 fact, claim, top-finding, audit,
-Markdown, and JSON before/after migration.
+The checked-in G2 fixture remains exact at all six source IDs, sixteen fact IDs,
+sixteen claim IDs, four ordered top findings, audit relationships, provider
+metadata, 25,654-byte Markdown SHA-256
+`1d93c9f915a2cd4770eebc92309470c7a4e10b92d05912342105349254b12c58`,
+and 64,780-byte JSON SHA-256
+`eb3e2b817ba1716f10a6b703819d924e8cad52d84eaec9c87ee3c07593eb8e23`.
+The test-owned selected migration manifest is
+`tests/fixtures/research_reports/g8a_selected_igdb_migration_manifest.json`,
+SHA-256 `a89119b47517185e8785041e21497dc2ca152dabdcf5a70086567323e68fce7c`.
+It proves stable research object `game-3542e1c5ec8b`, source
+`src-651e401fc473`, canonical content SHA-256
+`7a0b961645ae54c9c0d3f2f499abbd6de95900453e5096cc3ff327e58cf0709a`,
+and safe-excerpt hash, while recording the complete deterministic fact, claim,
+top-finding, audit, section, Markdown, JSON, and provider-metadata migration. The
+new fixed output is 11,833-byte Markdown SHA-256
+`242b1775af0366d8e6c37291a6c8d514aa7dd50335780d0f62024a5ccf1fac2c`
+and 32,518-byte JSON SHA-256
+`0200ca2c2a2e39136685ee5cd7dd62f54fa195fc3c39f02a9610cc8c2eb07cc2`.
+
+Material-tree verification passed interpreter/editable-root preflight, 30 new
+G8A tests, the 106-test owning/adjacent suite, Ruff format and lint, strict mypy
+over 126 sources, final clean and hostile-synthetic full pytest at 996/996 each,
+the exact four-test sixteen-operation inventory, exact schema/source/fixture/
+manifest/provider/store/call-count/leakage/static gates, frontend typecheck,
+3-file / 54-test Automatic Report focus, one canonical default-parallel 38-file /
+718-test Vitest run in 507.21 seconds, and the 606-module build. Post-merge primary
+`main` independently passed editable-root preflight, Ruff, strict mypy, the same
+106 focused tests, and clean plus hostile-synthetic 996-test full pytest. The sole
+pytest warning is the existing Starlette/httpx2 deprecation warning; the build
+retains the existing greater-than-500-kB chunk advisory. Frontend production,
+dependency/lockfile, Environment, API/public-model, and checked-in extraction-
+fixture blobs are exact baseline-identical. Browser functional acceptance and
+real Chrome 200% were omitted—not passed because frontend production has zero
+diff.
 
 One initial baseline-capture command accidentally invoked the ordinary service
 without an injected fixture and inherited ambient OpenAI configuration. It
@@ -1584,19 +1611,29 @@ entered provider execution and failed safely before producing a report, output,
 or repository artifact. No credential value was read, displayed, or retained,
 and no live-derived evidence was accepted, but this command is recorded as an
 **Invalid provider attempt** and the zero-live gate is not claimed for it. Work
-stopped on a clean branch. The user explicitly authorized this record and
-continuation from the clean baseline; every subsequent provider-sensitive
-command explicitly removes the seven configured provider/credential variables
-without reading their values and uses only injected fake or checked-in fixture
-paths.
+stopped on a clean branch. The user explicitly authorized this record and clean-
+baseline continuation. Every later provider-sensitive command explicitly removed
+all seven configured provider/credential variables without reading their values
+and used only injected fake, checked-in fixture, or hostile-synthetic guarded
+paths; all such verification passed and retained no task temp root or process.
+
+Clean primary `main` fast-forwarded `b43eed20...a6c0761` with no merge commit and
+the first push advanced only `main`. Native local/fetched/direct-remote and GitHub
+connector read-back aligned at the material SHA; connector comparison reported
+ahead one / behind zero with the exact 24 files. The feature branch remains local-
+only and unpushed, its remote branch is absent, and no PR, tag, or GitHub Release
+was created or changed.
 
 G8A adds no public field, API operation, source family, provider, frontend
-production change, dependency, lockfile, Environment change, persistence,
-history, refinement, or multi-source behavior. Exactly sixteen operations and
-the existing `automatic_research_report_v1`, `general_game_report_v1`, current-
-analysis `3c.3`, G4 request/response shape, G7 shell, G4 one-source scope, G5
-withdrawn state, and G6 planning authority remain. G9 remains separately gated.
-No delivery completion is claimed here before the required commit and pushes.
+production behavior, dependency, lockfile, Environment change, persistence,
+history, refinement, or multi-source capability. Exactly sixteen operations and
+`automatic_research_report_v1`, `general_game_report_v1`, current-analysis `3c.3`,
+the G4 request/response shape, G4 one-source scope, the G7 shell, G5 withdrawn
+state, and G6 planning authority remain. G9 remains separately gated. This compact
+status correction changes exactly this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
+self-recorded.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
