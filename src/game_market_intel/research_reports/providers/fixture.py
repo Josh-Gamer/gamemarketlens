@@ -5,11 +5,14 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from game_market_intel.llm.base import ProviderExecutionError
+from game_market_intel.research_reports.fact_budgets import FactExtractionResult
 from game_market_intel.research_reports.models import (
     FactExtractionContent,
     ProviderStageMetadata,
     ResearchObject,
-    ValidatedSourceMaterial,
+)
+from game_market_intel.research_reports.source_projection import (
+    ValidatedProjectedSourceMaterial,
 )
 from game_market_intel.research_reports.synthesis import (
     ReportFactSelectionPlan,
@@ -45,15 +48,15 @@ class FixtureStructuredFactExtractor:
     def extract(
         self,
         research_object: ResearchObject,
-        sources: tuple[ValidatedSourceMaterial, ...],
-    ) -> FactExtractionContent:
+        sources: tuple[ValidatedProjectedSourceMaterial, ...],
+    ) -> FactExtractionResult:
         del research_object, sources
         content = _read_fixture(self._fixture_path, FactExtractionContent)
         if not isinstance(content, FactExtractionContent):
             raise ProviderExecutionError(
                 "The checked-in fact-extraction fixture is invalid."
             )
-        return content
+        return FactExtractionResult(facts=content.facts)
 
 
 class FixtureResearchReportSynthesizer:

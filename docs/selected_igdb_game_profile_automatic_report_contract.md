@@ -156,9 +156,11 @@ calls.
 
 The successful order is request validation → OpenAI configuration preflight →
 one token acquisition → one token validation → one exact-ID Games request →
-strict in-memory projection → successful token revocation/discard → one extractor
-call → fact validation → one synthesizer call → claim/section/citation validation
-→ one current response. The call ledger is exactly 1/1/1/1 for token, validation,
+strict in-memory typed projection → successful token revocation/discard →
+deterministic structured-fact projection → one summary/storyline-only extractor
+call → owner/locator/budget validation and deterministic-first merge → trusted fact
+validation → one flat primary-fact-selector call → claim/section/citation
+validation → one current response. The call ledger is exactly 1/1/1/1 for token, validation,
 Games, and revocation, followed by exactly two OpenAI calls. Cleanup completes
 before the extractor. There are no retries, tools, web search, provider storage,
 model-memory completion, or fallback. Both OpenAI stages use the same explicit
@@ -171,6 +173,11 @@ publication behavior. It does not change the independent C1 identity guard/latch
 
 ## Source, evidence, and report semantics
 
+G8A retains the exact pre-G8A canonical content text, digest, source ID, and safe
+excerpt while adding a private process-local typed wrapper. That wrapper contains
+only the approved bounded typed projection, typed limitation events, and declared
+summary/storyline segments; it retains no raw response and enters no public shape.
+
 The strict projection directly creates one `ResearchObject`, one `SourceRecord`,
 and one non-persistent `ValidatedSourceMaterial`; it does not pretend to be a
 `checked_in_fixture` packet. The research object uses upstream title, source
@@ -180,12 +187,16 @@ and Python-owned deterministic ID.
 The sole Source Record uses family `identity_official_metadata` and type
 `igdb_game_profile`, but its visible attribution and reuse note explicitly say
 that IGDB is a third-party game-database source, not an official developer or
-publisher statement, and that the report has one-source profile scope. Its
-provider source ID is the decimal IGDB ID; retrieval time is aware UTC; published,
+publisher statement, that deterministic facts use the typed bounded projection,
+that optional extraction sees only summary/storyline and may add at most three
+drafts, and that the report has one-source profile scope. Its provider source ID
+is the decimal IGDB ID; retrieval time is aware UTC; published,
 language, platform, and region are null; digest/ID ownership remains deterministic
 Python; and validation outcome is `validated`.
 
-`run_research_report_from_validated_materials()` is the one shared G1 core. It
+`run_research_report_from_validated_materials()` is the one shared G1 core. G8A
+adds private deterministic projection, owner/locator/type/budget validation, and
+a deterministic-first merge before the existing trusted fact boundary. It still
 owns extractor invocation, trusted `fact-*` IDs, fact validation, synthesis,
 trusted `claim-*` IDs, the fixed twelve sections and statuses, top findings,
 claim evidence audit, citation validation, report ID/time, Markdown, and
@@ -196,7 +207,11 @@ prompt, provider role, schema, fact type, section, ID format, or renderer.
 The original checked-in path remains `run_research_report_example()`: it loads its
 unchanged packet and fixture/OpenAI example providers, then delegates to the same
 generic core. Its checked-in IDs, fixtures, fixture provider metadata, CLI,
-Markdown/JSON bytes, G2 response, and browser downloads remain compatible. G1.1
+Markdown/JSON bytes, G2 response, and browser downloads remain exact. The fixture
+provider continues to read the exact checked-in FactExtractionContent and retains
+legacy free-text locators. Selected G4 fact/claim/top-finding/audit relationships
+and Markdown/JSON bytes migrate deterministically under
+`tests/fixtures/research_reports/g8a_selected_igdb_migration_manifest.json`. G1.1
 later advanced the shared OpenAI report-synthesis prompt/version to v2 for the
 primary-count contract; G1.2 advanced that shared synthesizer to v3 with its
 provider-only section-status shape for both paths. G1.2.1 subsequently changes

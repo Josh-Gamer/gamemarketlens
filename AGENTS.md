@@ -338,7 +338,17 @@ implements only the frontend information architecture: one continuous
 `Research a game` default path and a secondary `Advanced tools` area. G7
 adds no source, backend operation, schema, provider, persistence, report history,
 or general multi-source capability; G4 remains the only selected-game report
-source and G5 remains withdrawn and unexecuted.
+source and G5 remains withdrawn and unexecuted. Phase 6G-G8A — Deterministic
+Structured-Fact Projection and Text-Only Extraction Runtime Foundation hardens
+that unchanged one-source G4 path: the adapter now returns its existing canonical
+IGDB bytes plus one private typed projection and typed limitation events; fixed
+Python slots own structured metadata facts, while the one extractor call sees only
+declared bounded summary/storyline segments and may return zero drafts. A private
+owner/locator/budget validator merges deterministic drafts first before the existing
+trusted-ID and G1.5.1 publication core. G8A changes no source request, provider,
+public schema, API operation, frontend, persistence, history, or multi-source
+authority; G2 fixture IDs and bytes remain exact, while selected G4 fact/claim/
+rendered bytes migrate deterministically under a checked-in test manifest.
 
 - **Current stable boundary** means an implemented default or contract that
   requires an explicit contract slice to change. Current examples include
@@ -359,7 +369,11 @@ source and G5 remains withdrawn and unexecuted.
   evidence, persistence, or report history. G4's exact-ID IGDB game-profile run is
   the sole sixteenth operation. It owns one independent source guard/latch and one
   full-run guard, one direct validated material/Source Record, cleanup-before-
-  OpenAI, and a current response with no project/history storage. React starts
+  OpenAI, deterministic structured-field projection, bounded summary/storyline-
+  only extraction, one primary selection, and a current response with no project/
+  history storage. The selected preset allows at most 15 drafts under exact owner,
+  locator, section, and fact budgets; projection limitations are deterministic
+  limitation facts. React starts
   Wikidata and configured
   IGDB independently
   from one explicit game-name Search, appends nonempty groups in completion order,

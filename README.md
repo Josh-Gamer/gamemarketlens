@@ -57,7 +57,16 @@ confirmation, evidence, or persistence contract. `Phase 6G-G4 — Selected IGDB
 Game-Profile Source-to-Automatic-Report MVP` is the first selected-game, live-
 source, current-response automatic game-profile report over one exact-ID IGDB
 source. It is a partial Route 3 implementation, not the end-to-end multi-source
-Route 4 journey; recent-report history remains unimplemented.
+Route 4 journey; recent-report history remains unimplemented. Phase 6G-G8A —
+Deterministic Structured-Fact Projection and Text-Only Extraction Runtime
+Foundation keeps that source and public result shape while moving approved IGDB
+structured fields into fixed Python-owned fact slots. Only bounded summary and
+storyline segments enter the one extraction stage; typed projection limitations
+become deterministic limitation facts, and the second model stage remains a flat
+1–5 primary-fact selector. G2 fixture IDs and bytes remain exact. Selected G4
+fact/claim IDs and rendered bytes migrate deterministically under a checked-in
+test manifest. G8A adds no source, API operation, schema, frontend behavior,
+history, refinement, or persistence.
 
 ### Current shipped product
 
@@ -75,9 +84,11 @@ titles, match reasons, and ambiguity notes without another request. Identity
 discovery does not start research, create evidence, analyze inputs, or generate a
 report. After an IGDB confirmation, **Continue to profile report** moves focus to
 a visible one-source scope without a request. Only **Generate profile report**
-reacquires that exact-ID IGDB profile; after successful token cleanup, configured
-research-report OpenAI extracts facts and selects a prose-free report plan, then
-shared Python constructs the current response. The shared presenter shows all
+reacquires that exact-ID IGDB profile; after successful token cleanup, shared
+Python deterministically projects bounded structured metadata, configured
+research-report OpenAI extracts only from declared summary/storyline text
+segments, and the second call selects primary fact IDs without prose. Shared
+Python then constructs the current response. The shared presenter shows all
 twelve sections, a non-scoring five-state status summary, exact section/top-finding
 focus round trips, an immediate focus-managed claim → fact → source inspector, and
 browser-local Markdown/JSON downloads. Its Evidence view states that observation

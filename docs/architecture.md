@@ -38,10 +38,15 @@ validates every claim → fact → source relationship, and returns current-run
 Markdown plus `automatic_research_report_v1` JSON. G2 exposes the checked-in path
 through two registry-only FastAPI operations and one React destination. G4
 refactors only the validated-material portion into a generic shared core, then
-feeds it one independently reacquired, strictly projected exact-ID IGDB profile
-and the configured two-call OpenAI path. Both result kinds reuse the same current-
-response report, evidence, Markdown, JSON, download, navigation, and inspector
-presenter. Neither creates report history or a Project Record.
+feeds it one independently reacquired, strictly projected exact-ID IGDB profile.
+G8A wraps the unchanged canonical material in a private typed projection: one
+provider-neutral Python projector creates fixed structured-metadata drafts, the
+single extractor receives only declared bounded summary/storyline segments, and
+owner/locator/type/section/total budgets validate a deterministic-first merge
+before the existing trusted fact-ID boundary. The second configured call remains
+the flat primary-fact selector. Both result kinds reuse the same current-response
+report, evidence, Markdown, JSON, download, navigation, and inspector presenter.
+Neither creates report history or a Project Record.
 
 ## Delivery layers
 
@@ -94,8 +99,9 @@ shared G1 automatic-report core. The fixed safe envelope separates `data`,
 bodyless explicit run validates JSON/report/Markdown equality and a 1 MiB
 projected success envelope before publication. G4's strict three-field body binds
 one volatile selected ID/title/revision, reacquires and projects one exact-ID IGDB
-profile, cleans up the token, and only then invokes its OpenAI extractor and
-synthesizer. All three report operations are no-store and have no project/history
+profile, cleans up the token, deterministically projects its structured fields,
+and only then invokes the summary/storyline-only OpenAI extractor and flat primary
+selector. All three report operations are no-store and have no project/history
 storage edge. The Steam News source operation accepts only 1–5 unique AppIDs and owns one fixed keyless
 `ISteamNews/GetNewsForApp/v2/` request per AppID with `count=5` and
 `maxlength=1200`, redirects/retries/auth/pagination disabled, bounded

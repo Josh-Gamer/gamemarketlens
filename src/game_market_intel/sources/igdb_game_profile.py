@@ -91,6 +91,108 @@ _GAME_PATH = re.compile(r"^/games/[a-z0-9](?:[a-z0-9-]{0,198}[a-z0-9])?/?$")
 
 
 @dataclass(frozen=True)
+class IgdbProjectionScopeEvent:
+    """Typed one-source disclosure retained only for the current process."""
+
+    kind: Literal["one_source_scope"] = "one_source_scope"
+
+
+@dataclass(frozen=True)
+class IgdbProjectionListTruncationEvent:
+    """Typed evidence that a validated list exceeded its projection bound."""
+
+    field: str
+    received_count: int
+    projected_count: int
+    kind: Literal["list_truncated"] = "list_truncated"
+
+
+@dataclass(frozen=True)
+class IgdbProjectionLongTextTruncationEvent:
+    """Typed evidence that validated long text exceeded its projection bound."""
+
+    field: str
+    received_scalars: int
+    projected_scalars: int
+    kind: Literal["long_text_truncated"] = "long_text_truncated"
+
+
+type IgdbProjectionLimitationEvent = (
+    IgdbProjectionScopeEvent
+    | IgdbProjectionListTruncationEvent
+    | IgdbProjectionLongTextTruncationEvent
+)
+
+
+@dataclass(frozen=True)
+class IgdbGameProfileProjectionV1:
+    """Typed form of the exact canonical ``igdb_game_profile_source_v1`` body."""
+
+    canonical_title: str
+    canonical_url: str
+    developers: tuple[str, ...]
+    first_release_date: int | None
+    game_modes: tuple[str, ...]
+    game_status: str | None
+    game_type: str | None
+    genres: tuple[str, ...]
+    parent_game: tuple[int, str] | None
+    platforms: tuple[str, ...]
+    player_perspectives: tuple[str, ...]
+    projection_limitations: tuple[str, ...]
+    publishers: tuple[str, ...]
+    release_dates: tuple[
+        tuple[int | None, str | None, str | None, str | None, str | None], ...
+    ]
+    schema_version: Literal["igdb_game_profile_source_v1"]
+    source_game_id: int
+    storyline: str | None
+    summary: str | None
+    themes: tuple[str, ...]
+    version_parent: tuple[int, str] | None
+    version_title: str | None
+
+    def canonical_dict(self) -> dict[str, Any]:
+        """Return the pre-G8A canonical JSON object without reparsing text."""
+
+        def named_reference(value: tuple[int, str] | None) -> dict[str, Any] | None:
+            return None if value is None else {"id": value[0], "name": value[1]}
+
+        return {
+            "canonical_title": self.canonical_title,
+            "canonical_url": self.canonical_url,
+            "developers": list(self.developers),
+            "first_release_date": self.first_release_date,
+            "game_modes": list(self.game_modes),
+            "game_status": self.game_status,
+            "game_type": self.game_type,
+            "genres": list(self.genres),
+            "parent_game": named_reference(self.parent_game),
+            "platforms": list(self.platforms),
+            "player_perspectives": list(self.player_perspectives),
+            "projection_limitations": list(self.projection_limitations),
+            "publishers": list(self.publishers),
+            "release_dates": [
+                {
+                    "date": row[0],
+                    "human": row[1],
+                    "platform": row[2],
+                    "region": row[3],
+                    "status": row[4],
+                }
+                for row in self.release_dates
+            ],
+            "schema_version": self.schema_version,
+            "source_game_id": self.source_game_id,
+            "storyline": self.storyline,
+            "summary": self.summary,
+            "themes": list(self.themes),
+            "version_parent": named_reference(self.version_parent),
+            "version_title": self.version_title,
+        }
+
+
+@dataclass(frozen=True)
 class ProjectedIgdbGameProfile:
     """Strict process-local projection; it never retains the raw response."""
 
@@ -99,6 +201,8 @@ class ProjectedIgdbGameProfile:
     canonical_url: str
     retrieved_at: datetime
     content_text: str
+    structured_projection: IgdbGameProfileProjectionV1
+    limitation_events: tuple[IgdbProjectionLimitationEvent, ...]
 
 
 @dataclass(frozen=True)
@@ -206,6 +310,7 @@ def _project_long_text(
     value: Any,
     field: str,
     limitations: list[str],
+    events: list[IgdbProjectionLimitationEvent],
 ) -> str | None:
     if value is None:
         return None
@@ -219,6 +324,13 @@ def _project_long_text(
     limitations.append(
         f"{field} was projected to its first {SUMMARY_PROJECTED_SCALARS} "
         "validated Unicode characters."
+    )
+    events.append(
+        IgdbProjectionLongTextTruncationEvent(
+            field=field,
+            received_scalars=len(received),
+            projected_scalars=SUMMARY_PROJECTED_SCALARS,
+        )
     )
     return received[:SUMMARY_PROJECTED_SCALARS]
 
@@ -276,6 +388,7 @@ def _project_name_list(
     value: Any,
     field: str,
     limitations: list[str],
+    events: list[IgdbProjectionLimitationEvent],
 ) -> list[str]:
     if value is None:
         return []
@@ -296,12 +409,20 @@ def _project_name_list(
             f"{field} received {len(unique)} unique values; the first "
             f"{PROJECTED_LIST_CAP} were projected."
         )
+        events.append(
+            IgdbProjectionListTruncationEvent(
+                field=field,
+                received_count=len(unique),
+                projected_count=PROJECTED_LIST_CAP,
+            )
+        )
     return unique[:PROJECTED_LIST_CAP]
 
 
 def _project_companies(
     value: Any,
     limitations: list[str],
+    events: list[IgdbProjectionLimitationEvent],
 ) -> tuple[list[str], list[str]]:
     if value is None:
         return [], []
@@ -340,11 +461,22 @@ def _project_companies(
                 f"{field} received {len(unique)} unique values; the first "
                 f"{PROJECTED_LIST_CAP} were projected."
             )
+            events.append(
+                IgdbProjectionListTruncationEvent(
+                    field=field,
+                    received_count=len(unique),
+                    projected_count=PROJECTED_LIST_CAP,
+                )
+            )
         projected.append(unique[:PROJECTED_LIST_CAP])
     return projected[0], projected[1]
 
 
-def _project_releases(value: Any, limitations: list[str]) -> list[dict[str, Any]]:
+def _project_releases(
+    value: Any,
+    limitations: list[str],
+    events: list[IgdbProjectionLimitationEvent],
+) -> list[dict[str, Any]]:
     if value is None:
         return []
     received = _array(value)
@@ -378,6 +510,13 @@ def _project_releases(value: Any, limitations: list[str]) -> list[dict[str, Any]
         limitations.append(
             f"release_dates received {len(rows)} rows; the first "
             f"{PROJECTED_LIST_CAP} were projected."
+        )
+        events.append(
+            IgdbProjectionListTruncationEvent(
+                field="release_dates",
+                received_count=len(rows),
+                projected_count=PROJECTED_LIST_CAP,
+            )
         )
     return rows[:PROJECTED_LIST_CAP]
 
@@ -443,45 +582,78 @@ def project_igdb_game_profile(
         "One exact-ID IGDB game-profile source was collected; no second source "
         "or provider fallback was used."
     ]
+    events: list[IgdbProjectionLimitationEvent] = [IgdbProjectionScopeEvent()]
     title = _text(item["name"], maximum_scalars=180, maximum_bytes=720)
     canonical_url = validate_canonical_igdb_game_url(item["url"])
     developers, publishers = _project_companies(
-        item.get("involved_companies"), limitations
+        item.get("involved_companies"), limitations, events
     )
-    projected = {
-        "canonical_title": title,
-        "canonical_url": canonical_url,
-        "developers": developers,
-        "first_release_date": _optional_positive_int(item.get("first_release_date")),
-        "game_modes": _project_name_list(
-            item.get("game_modes"), "game_modes", limitations
+    first_release_date = _optional_positive_int(item.get("first_release_date"))
+    game_modes = _project_name_list(
+        item.get("game_modes"), "game_modes", limitations, events
+    )
+    game_status = _taxonomy_name(item.get("game_status"), "status")
+    game_type = _taxonomy_name(item.get("game_type"), "type")
+    genres = _project_name_list(item.get("genres"), "genres", limitations, events)
+    parent_game = _named_reference(item.get("parent_game"))
+    platforms = _project_name_list(
+        item.get("platforms"), "platforms", limitations, events
+    )
+    player_perspectives = _project_name_list(
+        item.get("player_perspectives"),
+        "player_perspectives",
+        limitations,
+        events,
+    )
+    release_dates = _project_releases(item.get("release_dates"), limitations, events)
+    storyline = _project_long_text(
+        item.get("storyline"), "storyline", limitations, events
+    )
+    summary = _project_long_text(item.get("summary"), "summary", limitations, events)
+    themes = _project_name_list(item.get("themes"), "themes", limitations, events)
+    version_parent = _named_reference(item.get("version_parent"))
+    version_title = _optional_text(item.get("version_title"))
+
+    def typed_reference(value: dict[str, Any] | None) -> tuple[int, str] | None:
+        if value is None:
+            return None
+        return cast(int, value["id"]), cast(str, value["name"])
+
+    structured_projection = IgdbGameProfileProjectionV1(
+        canonical_title=title,
+        canonical_url=canonical_url,
+        developers=tuple(developers),
+        first_release_date=first_release_date,
+        game_modes=tuple(game_modes),
+        game_status=game_status,
+        game_type=game_type,
+        genres=tuple(genres),
+        parent_game=typed_reference(parent_game),
+        platforms=tuple(platforms),
+        player_perspectives=tuple(player_perspectives),
+        projection_limitations=tuple(limitations),
+        publishers=tuple(publishers),
+        release_dates=tuple(
+            (
+                cast(int | None, row["date"]),
+                cast(str | None, row["human"]),
+                cast(str | None, row["platform"]),
+                cast(str | None, row["region"]),
+                cast(str | None, row["status"]),
+            )
+            for row in release_dates
         ),
-        "game_status": _taxonomy_name(item.get("game_status"), "status"),
-        "game_type": _taxonomy_name(item.get("game_type"), "type"),
-        "genres": _project_name_list(item.get("genres"), "genres", limitations),
-        "parent_game": _named_reference(item.get("parent_game")),
-        "platforms": _project_name_list(
-            item.get("platforms"), "platforms", limitations
-        ),
-        "player_perspectives": _project_name_list(
-            item.get("player_perspectives"), "player_perspectives", limitations
-        ),
-        "projection_limitations": limitations,
-        "publishers": publishers,
-        "release_dates": _project_releases(item.get("release_dates"), limitations),
-        "schema_version": "igdb_game_profile_source_v1",
-        "source_game_id": source_game_id,
-        "storyline": _project_long_text(
-            item.get("storyline"), "storyline", limitations
-        ),
-        "summary": _project_long_text(item.get("summary"), "summary", limitations),
-        "themes": _project_name_list(item.get("themes"), "themes", limitations),
-        "version_parent": _named_reference(item.get("version_parent")),
-        "version_title": _optional_text(item.get("version_title")),
-    }
+        schema_version="igdb_game_profile_source_v1",
+        source_game_id=source_game_id,
+        storyline=storyline,
+        summary=summary,
+        themes=tuple(themes),
+        version_parent=typed_reference(version_parent),
+        version_title=version_title,
+    )
     try:
         content_text = json.dumps(
-            projected,
+            structured_projection.canonical_dict(),
             ensure_ascii=False,
             allow_nan=False,
             separators=(",", ":"),
@@ -498,6 +670,8 @@ def project_igdb_game_profile(
         canonical_url=canonical_url,
         retrieved_at=retrieved_at,
         content_text=content_text,
+        structured_projection=structured_projection,
+        limitation_events=tuple(events),
     )
 
 

@@ -2,11 +2,13 @@
 
 from typing import Protocol
 
+from game_market_intel.research_reports.fact_budgets import FactExtractionResult
 from game_market_intel.research_reports.models import (
-    FactExtractionContent,
     ProviderStageMetadata,
     ResearchObject,
-    ValidatedSourceMaterial,
+)
+from game_market_intel.research_reports.source_projection import (
+    ValidatedProjectedSourceMaterial,
 )
 from game_market_intel.research_reports.synthesis import (
     ReportFactSelectionPlan,
@@ -21,8 +23,8 @@ class StructuredFactExtractor(Protocol):
     def extract(
         self,
         research_object: ResearchObject,
-        sources: tuple[ValidatedSourceMaterial, ...],
-    ) -> FactExtractionContent: ...
+        sources: tuple[ValidatedProjectedSourceMaterial, ...],
+    ) -> FactExtractionResult: ...
 
 
 class ResearchReportSynthesizer(Protocol):

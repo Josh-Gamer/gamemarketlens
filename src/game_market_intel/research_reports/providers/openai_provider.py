@@ -8,18 +8,20 @@ from openai import OpenAIError
 from pydantic import BaseModel, ValidationError
 
 from game_market_intel.llm.base import ProviderExecutionError
+from game_market_intel.research_reports.fact_budgets import FactExtractionResult
 from game_market_intel.research_reports.models import (
-    FactExtractionContent,
     ProviderStageMetadata,
     ResearchObject,
-    ValidatedSourceMaterial,
+)
+from game_market_intel.research_reports.source_projection import (
+    ValidatedProjectedSourceMaterial,
 )
 from game_market_intel.research_reports.synthesis import (
     ReportFactSelectionPlan,
     ReportPrimaryFactCandidate,
 )
 
-FACT_EXTRACTOR_PROMPT_VERSION = "openai-research-fact-extractor-v1"
+FACT_EXTRACTOR_PROMPT_VERSION = "openai-research-unstructured-fact-extractor-v2"
 REPORT_SYNTHESIZER_PROMPT_VERSION = "openai-research-report-synthesizer-v6"
 _REPORT_SYNTHESIS_OUTPUT_INVALID_MESSAGE = (
     "The OpenAI report-synthesis output did not satisfy the required "
@@ -61,23 +63,40 @@ def _load_prompt(filename: str) -> str:
 
 def _serialize_extractor_input(
     research_object: ResearchObject,
-    sources: tuple[ValidatedSourceMaterial, ...],
+    sources: tuple[ValidatedProjectedSourceMaterial, ...],
 ) -> str:
     payload = {
-        "research_object": research_object.model_dump(mode="json"),
+        "research_object": {
+            "research_object_id": research_object.research_object_id,
+            "title": research_object.title,
+            "revision": research_object.revision,
+        },
         "sources": [
             {
-                "source_record": material.source_record.model_dump(mode="json"),
-                "content_text": material.content_text,
+                "source_id": source.material.source_record.source_id,
+                "source_family": source.material.source_record.source_family,
+                "source_type": source.material.source_record.source_type,
+                "segments": [
+                    {
+                        "source_id": segment.source_id,
+                        "locator": segment.locator,
+                        "segment_kind": segment.segment_kind,
+                        "text": segment.text,
+                        "allowed_fact_types": segment.allowed_fact_types,
+                        "allowed_classifications": segment.allowed_classifications,
+                        "maximum_facts": segment.maximum_facts,
+                    }
+                    for segment in source.unstructured_segments
+                ],
             }
-            for material in sources
+            for source in sources
         ],
     }
     serialized = json.dumps(payload, ensure_ascii=False, indent=2)
     return (
-        "<untrusted_research_source_packet>\n"
+        "<untrusted_research_text_segments>\n"
         f"{serialized}\n"
-        "</untrusted_research_source_packet>"
+        "</untrusted_research_text_segments>"
     )
 
 
@@ -150,7 +169,7 @@ class OpenAIStructuredFactExtractor:
     def __init__(self, client: OpenAIClient, model: str) -> None:
         self._client = client
         self._model = model
-        self._instructions = _load_prompt("fact_extractor_v1.txt")
+        self._instructions = _load_prompt("fact_extractor_v2.txt")
         self._metadata = ProviderStageMetadata(
             provider="openai",
             model=model,
@@ -165,20 +184,17 @@ class OpenAIStructuredFactExtractor:
     def extract(
         self,
         research_object: ResearchObject,
-        sources: tuple[ValidatedSourceMaterial, ...],
-    ) -> FactExtractionContent:
-        parsed = _parse(
+        sources: tuple[ValidatedProjectedSourceMaterial, ...],
+    ) -> FactExtractionResult:
+        return _parse(
             self._client,
             model=self._model,
             instructions=self._instructions,
             input_text=_serialize_extractor_input(research_object, sources),
-            text_format=FactExtractionContent,
-            expected_type=FactExtractionContent,
+            text_format=FactExtractionResult,
+            expected_type=FactExtractionResult,
             stage="fact-extraction",
         )
-        if not isinstance(parsed, FactExtractionContent):
-            raise ProviderExecutionError("OpenAI fact extraction failed safely.")
-        return parsed
 
 
 class OpenAIResearchReportSynthesizer:

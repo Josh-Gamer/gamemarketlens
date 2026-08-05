@@ -1549,6 +1549,54 @@ only selected-game automatic-report source, G5 remains withdrawn and unexecuted,
 and G6 remains planning authority. The compact correction changes exactly this
 file and `docs/history/milestone_history.md`; its own pushed SHA is intentionally
 not self-recorded.
+### Phase 6G-G8A — Deterministic Structured-Fact Projection and Text-Only Extraction Runtime Foundation
+
+The approved G8A material implementation is complete on its local feature branch;
+delivery verification, commit, fast-forward, and push remain pending at this
+material-document stage. The selected IGDB report path now carries one frozen
+process-local `IgdbGameProfileProjectionV1` built directly during source
+validation while preserving the canonical `content_text`, UTF-8 bytes, content
+SHA-256, source ID, and safe excerpt. A private projected-material wrapper,
+registered canonical JSON/text locator grammar, provider-neutral structured
+projector, exact owner/slot/section budgets, owned-draft validation, and
+deterministic-first merge precede the existing trusted fact validation and
+G1.5.1 publication core.
+
+The selected path deterministically projects approved IGDB metadata and typed
+projection-limit events. Only bounded `summary` and `storyline` segments enter
+the v2 unstructured extractor. That extractor still executes exactly once,
+including with zero text, may return zero drafts, and is followed by exactly one
+unchanged bounded primary-fact selection. The configured path remains two
+`store=False` parse calls with zero retry, fallback, repair, or third call. The
+checked-in G2 fixture owner retains its exact legacy locators, metadata, IDs,
+claim/audit relationships, Markdown bytes, and JSON bytes.
+
+The test-owned migration authority is
+`tests/fixtures/research_reports/g8a_selected_igdb_migration_manifest.json`. It
+records pushed-main baseline `b43eed20abea89b5d8bb2028e45c492bd0b3ebe2`, the
+fixed fake payload hash, stable research-object/source/content identifiers, and
+the complete deterministic selected-G4 fact, claim, top-finding, audit,
+Markdown, and JSON before/after migration.
+
+One initial baseline-capture command accidentally invoked the ordinary service
+without an injected fixture and inherited ambient OpenAI configuration. It
+entered provider execution and failed safely before producing a report, output,
+or repository artifact. No credential value was read, displayed, or retained,
+and no live-derived evidence was accepted, but this command is recorded as an
+**Invalid provider attempt** and the zero-live gate is not claimed for it. Work
+stopped on a clean branch. The user explicitly authorized this record and
+continuation from the clean baseline; every subsequent provider-sensitive
+command explicitly removes the seven configured provider/credential variables
+without reading their values and uses only injected fake or checked-in fixture
+paths.
+
+G8A adds no public field, API operation, source family, provider, frontend
+production change, dependency, lockfile, Environment change, persistence,
+history, refinement, or multi-source behavior. Exactly sixteen operations and
+the existing `automatic_research_report_v1`, `general_game_report_v1`, current-
+analysis `3c.3`, G4 request/response shape, G7 shell, G4 one-source scope, G5
+withdrawn state, and G6 planning authority remain. G9 remains separately gated.
+No delivery completion is claimed here before the required commit and pushes.
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`

@@ -19,13 +19,13 @@ from game_market_intel.research_reports.export import (
     ResearchReportExportError,
     render_automatic_research_report_json,
 )
+from game_market_intel.research_reports.fact_budgets import FactExtractionResult
 from game_market_intel.research_reports.models import (
     AutomaticResearchReportExport,
     FactExtractionContent,
     ProviderStageMetadata,
     ReportSynthesisContent,
     ResearchObject,
-    ValidatedSourceMaterial,
 )
 from game_market_intel.research_reports.packets import (
     load_research_source_packet,
@@ -39,6 +39,10 @@ from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIReportFactSelectionContent,
 )
 from game_market_intel.research_reports.report import _escape_markdown
+from game_market_intel.research_reports.source_projection import (
+    GENERIC_BODY_LOCATOR,
+    ValidatedProjectedSourceMaterial,
+)
 from game_market_intel.research_reports.synthesis import (
     ReportFactSelectionPlan,
     build_report_projection_inventory,
@@ -105,8 +109,8 @@ class FailingExtractor:
     def extract(
         self,
         research_object: ResearchObject,
-        sources: tuple[ValidatedSourceMaterial, ...],
-    ) -> FactExtractionContent:
+        sources: tuple[ValidatedProjectedSourceMaterial, ...],
+    ) -> FactExtractionResult:
         del research_object, sources
         raise ProviderExecutionError("Bounded extraction failed.")
 
@@ -115,8 +119,8 @@ class UnexpectedFailingExtractor(FailingExtractor):
     def extract(
         self,
         research_object: ResearchObject,
-        sources: tuple[ValidatedSourceMaterial, ...],
-    ) -> FactExtractionContent:
+        sources: tuple[ValidatedProjectedSourceMaterial, ...],
+    ) -> FactExtractionResult:
         del research_object, sources
         raise RuntimeError("credential-marker raw packet")
 
@@ -173,8 +177,28 @@ class SequentialOpenAIClient:
         return self._responses
 
 
+def _load_generic_extraction() -> FactExtractionResult:
+    example = get_research_report_example("synthetic-foundation")
+    content = FactExtractionContent.model_validate_json(
+        example.fact_extraction_fixture_path.read_text(encoding="utf-8")
+    )
+    return FactExtractionResult(
+        facts=tuple(
+            fact.model_copy(
+                update={
+                    "source_references": tuple(
+                        reference.model_copy(update={"locator": GENERIC_BODY_LOCATOR})
+                        for reference in fact.source_references
+                    )
+                }
+            )
+            for fact in content.facts
+        )
+    )
+
+
 class CountingExtractor:
-    def __init__(self, output: FactExtractionContent | None = None) -> None:
+    def __init__(self, output: FactExtractionResult | None = None) -> None:
         self.calls = 0
         self.output = output
 
@@ -183,23 +207,20 @@ class CountingExtractor:
         return ProviderStageMetadata(
             provider="openai",
             model="bounded-model",
-            prompt_version="openai-research-fact-extractor-v1",
+            prompt_version="openai-research-unstructured-fact-extractor-v2",
             mode="online",
         )
 
     def extract(
         self,
         research_object: ResearchObject,
-        sources: tuple[ValidatedSourceMaterial, ...],
-    ) -> FactExtractionContent:
+        sources: tuple[ValidatedProjectedSourceMaterial, ...],
+    ) -> FactExtractionResult:
         del research_object, sources
         self.calls += 1
         if self.output is not None:
             return self.output
-        example = get_research_report_example("synthetic-foundation")
-        return FactExtractionContent.model_validate_json(
-            example.fact_extraction_fixture_path.read_text(encoding="utf-8")
-        )
+        return _load_generic_extraction()
 
 
 class CountingSynthesizer:
@@ -227,20 +248,19 @@ class CountingSynthesizer:
 
 
 def _load_selection() -> ReportFactSelectionPlan:
-    example = get_research_report_example("synthetic-foundation")
-    return ReportFactSelectionPlan.model_validate_json(
-        example.primary_fact_selection_fixture_path.read_text(encoding="utf-8")
-    )
+    return ReportFactSelectionPlan(primary_fact_ids=_primary_candidate_ids()[:4])
 
 
 def _primary_candidate_ids() -> tuple[str, ...]:
     example = get_research_report_example("synthetic-foundation")
     packet = load_research_source_packet(example.source_packet_path)
     research_object, materials = normalize_research_packet(packet)
-    extraction = FactExtractionContent.model_validate_json(
-        example.fact_extraction_fixture_path.read_text(encoding="utf-8")
+    extraction = _load_generic_extraction()
+    facts = validate_fact_extraction(
+        research_object,
+        materials,
+        FactExtractionContent(facts=extraction.facts),
     )
-    facts = validate_fact_extraction(research_object, materials, extraction)
     inventory = build_report_projection_inventory(
         research_object,
         tuple(material.source_record for material in materials),
@@ -373,10 +393,7 @@ def test_openai_pipeline_uses_exactly_two_calls_without_raw_synthesis_input(
         "game_market_intel.research_reports.providers.factory.OpenAI",
         fail_openai,
     )
-    example = get_research_report_example("synthetic-foundation")
-    extraction = FactExtractionContent.model_validate_json(
-        example.fact_extraction_fixture_path.read_text(encoding="utf-8")
-    )
+    extraction = _load_generic_extraction()
     selection = _load_selection()
     client = SequentialOpenAIClient(
         [extraction, _provider_synthesis_payload(selection)]
@@ -402,13 +419,13 @@ def test_openai_pipeline_uses_exactly_two_calls_without_raw_synthesis_input(
     extraction_call, synthesis_call = client.responses.calls
     assert extraction_call["model"] == synthesis_call["model"] == "bounded-model"
     assert extraction_call["store"] is synthesis_call["store"] is False
-    assert extraction_call["text_format"] is FactExtractionContent
+    assert extraction_call["text_format"] is FactExtractionResult
     assert synthesis_call["text_format"] is OpenAIReportFactSelectionContent
     assert result.report.provider_metadata.provider == "openai"
     assert result.report.provider_metadata.provider_call_count == 2
     assert (
         result.report.provider_metadata.extractor_prompt_version
-        == "openai-research-fact-extractor-v1"
+        == "openai-research-unstructured-fact-extractor-v2"
     )
     assert (
         result.report.provider_metadata.synthesizer_prompt_version
@@ -446,10 +463,7 @@ def test_openai_extraction_failure_never_calls_synthesizer() -> None:
 
 
 def test_shared_pipeline_invalid_selection_output_stops_publication() -> None:
-    example = get_research_report_example("synthetic-foundation")
-    extraction = FactExtractionContent.model_validate_json(
-        example.fact_extraction_fixture_path.read_text(encoding="utf-8")
-    )
+    extraction = _load_generic_extraction()
     selection = _load_selection()
     invalid_output = _provider_synthesis_payload(selection)
     invalid_output["reasoning"] = "Provider prose must never cross this boundary."
@@ -484,7 +498,7 @@ def test_shared_pipeline_invalid_selection_output_stops_publication() -> None:
     assert "reasoning" not in str(error.value)
     assert "fact-" not in str(error.value)
     assert len(client.responses.calls) == 2
-    assert client.responses.calls[0]["text_format"] is FactExtractionContent
+    assert client.responses.calls[0]["text_format"] is FactExtractionResult
     assert client.responses.calls[1]["text_format"] is OpenAIReportFactSelectionContent
     assert all(call["store"] is False for call in client.responses.calls)
     assert client.responses.outputs == [selection]
@@ -492,10 +506,7 @@ def test_shared_pipeline_invalid_selection_output_stops_publication() -> None:
 
 
 def test_shared_openai_selection_uses_the_same_deterministic_public_projector() -> None:
-    example = get_research_report_example("synthetic-foundation")
-    extraction = FactExtractionContent.model_validate_json(
-        example.fact_extraction_fixture_path.read_text(encoding="utf-8")
-    )
+    extraction = _load_generic_extraction()
     selection = _load_selection()
     client = SequentialOpenAIClient([extraction, selection])
     settings = AppSettings.model_validate(
@@ -604,10 +615,7 @@ def test_shared_pipeline_publishes_valid_primary_count_boundaries(
 
 
 def test_publishable_fact_budget_fails_before_selector_for_zero_and_44() -> None:
-    example = get_research_report_example("synthetic-foundation")
-    base = FactExtractionContent.model_validate_json(
-        example.fact_extraction_fixture_path.read_text(encoding="utf-8")
-    )
+    base = _load_generic_extraction()
     conflict = next(fact for fact in base.facts if fact.conflict_group is not None)
     first = base.facts[0]
     forty_four = tuple(
@@ -621,8 +629,8 @@ def test_publishable_fact_budget_fails_before_selector_for_zero_and_44() -> None
     )
 
     for extraction in (
-        FactExtractionContent(facts=(conflict,)),
-        FactExtractionContent(facts=forty_four),
+        FactExtractionResult(facts=(conflict,)),
+        FactExtractionResult(facts=forty_four),
     ):
         extractor = CountingExtractor(extraction)
         synthesizer = CountingSynthesizer(_load_selection())
@@ -643,7 +651,7 @@ def test_publishable_fact_budget_fails_before_selector_for_zero_and_44() -> None
 
         assert error.value.kind == "provider_execution"
         assert str(error.value) == (
-            "The report-synthesis plan did not satisfy the required structured "
+            "The fact-extraction output did not satisfy the required structured "
             "contract."
         )
         assert extractor.calls == 1

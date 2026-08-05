@@ -1,0 +1,808 @@
+{
+  "manifest_version": "g8a_selected_igdb_migration_v1",
+  "baseline_commit": "b43eed20abea89b5d8bb2028e45c492bd0b3ebe2",
+  "fake_input": {
+    "identifier": "g8a-selected-igdb-full-profile-v1",
+    "sha256": "4e4476857adac6ce1c67ce350ff522e64229d8bced2e21a8c2a035be8214f108"
+  },
+  "fixed_run": {
+    "retrieved_at": "2026-08-02T00:00:00Z",
+    "generated_at": "2026-08-02T00:00:00Z",
+    "report_id": "report-0123456789ab",
+    "research_object_revision": 7,
+    "extractor_behavior_before": "Six injected synthetic game-profile drafts over legacy locators.",
+    "extractor_behavior_after": "Zero optional summary/storyline drafts; deterministic structured projector owns metadata facts.",
+    "selector_behavior": "Select the first eligible primary candidate."
+  },
+  "stable_fields": [
+    "research_object_id",
+    "source_id",
+    "content_sha256",
+    "content_text_utf8_sha256",
+    "safe_excerpt_sha256"
+  ],
+  "intentionally_migrated_fields": [
+    "fact_ids",
+    "facts",
+    "claim_ids",
+    "claim_sections",
+    "section_claim_ids",
+    "top_finding_claim_ids",
+    "audit",
+    "markdown_sha256",
+    "markdown_bytes",
+    "json_sha256",
+    "json_bytes",
+    "provider_metadata"
+  ],
+  "migration_reasons": {
+    "facts": "Selected IGDB structured metadata moved from model-owned drafts to the deterministic slot projector; the injected v2 extractor returned zero optional text facts.",
+    "claims_and_audit": "Trusted fact payloads and IDs changed deterministically, so exact-fact claims, section relationships, top findings, and audit rows migrated transitively.",
+    "rendered_bytes": "The fixed report renders the migrated deterministic facts and relationships without a public shape change.",
+    "provider_metadata": "The extractor prompt contract advanced from full-packet v1 to unstructured-segment-only v2; the configured two-stage call count remained two."
+  },
+  "before": {
+    "audit": [
+      {
+        "claim_id": "claim-124add0e9a4b",
+        "resolved_fact_ids": [
+          "fact-0cbc9f74c7f3"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "executive_summary"
+      },
+      {
+        "claim_id": "claim-636a637821d5",
+        "resolved_fact_ids": [
+          "fact-0cbc9f74c7f3"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-fe9943f7c343",
+        "resolved_fact_ids": [
+          "fact-44b791511dd9"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-8fb3a1086fc4",
+        "resolved_fact_ids": [
+          "fact-2b772ec3e811"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-29d3ee709c5c",
+        "resolved_fact_ids": [
+          "fact-9d32477a2f41"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-37c41d7d4605",
+        "resolved_fact_ids": [
+          "fact-6fbb7e167d39"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-797c99a29043",
+        "resolved_fact_ids": [
+          "fact-659ec8ae6836"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "game_profile"
+      }
+    ],
+    "claim_ids": [
+      "claim-124add0e9a4b",
+      "claim-636a637821d5",
+      "claim-fe9943f7c343",
+      "claim-8fb3a1086fc4",
+      "claim-29d3ee709c5c",
+      "claim-37c41d7d4605",
+      "claim-797c99a29043"
+    ],
+    "claim_sections": [
+      {
+        "claim_id": "claim-124add0e9a4b",
+        "section_id": "executive_summary"
+      },
+      {
+        "claim_id": "claim-636a637821d5",
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-fe9943f7c343",
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-8fb3a1086fc4",
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-29d3ee709c5c",
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-37c41d7d4605",
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-797c99a29043",
+        "section_id": "game_profile"
+      }
+    ],
+    "content_sha256": "7a0b961645ae54c9c0d3f2f499abbd6de95900453e5096cc3ff327e58cf0709a",
+    "content_text_utf8_sha256": "7a0b961645ae54c9c0d3f2f499abbd6de95900453e5096cc3ff327e58cf0709a",
+    "fact_ids": [
+      "fact-0cbc9f74c7f3",
+      "fact-44b791511dd9",
+      "fact-2b772ec3e811",
+      "fact-9d32477a2f41",
+      "fact-6fbb7e167d39",
+      "fact-659ec8ae6836"
+    ],
+    "facts": [
+      {
+        "classification": "observation",
+        "conflict_group": null,
+        "fact_id": "fact-0cbc9f74c7f3",
+        "fact_type": "game_profile",
+        "limitation": null,
+        "research_object_id": "game-3542e1c5ec8b",
+        "research_object_revision": 7,
+        "source_references": [
+          {
+            "locator": "canonical_title:1",
+            "source_id": "src-651e401fc473"
+          }
+        ],
+        "statement": "IGDB identifies the selected game profile through bounded field 1.",
+        "subject": "Synthetic Quest profile field 1"
+      },
+      {
+        "classification": "observation",
+        "conflict_group": null,
+        "fact_id": "fact-44b791511dd9",
+        "fact_type": "game_profile",
+        "limitation": null,
+        "research_object_id": "game-3542e1c5ec8b",
+        "research_object_revision": 7,
+        "source_references": [
+          {
+            "locator": "canonical_title:2",
+            "source_id": "src-651e401fc473"
+          }
+        ],
+        "statement": "IGDB identifies the selected game profile through bounded field 2.",
+        "subject": "Synthetic Quest profile field 2"
+      },
+      {
+        "classification": "observation",
+        "conflict_group": null,
+        "fact_id": "fact-2b772ec3e811",
+        "fact_type": "game_profile",
+        "limitation": null,
+        "research_object_id": "game-3542e1c5ec8b",
+        "research_object_revision": 7,
+        "source_references": [
+          {
+            "locator": "canonical_title:3",
+            "source_id": "src-651e401fc473"
+          }
+        ],
+        "statement": "IGDB identifies the selected game profile through bounded field 3.",
+        "subject": "Synthetic Quest profile field 3"
+      },
+      {
+        "classification": "observation",
+        "conflict_group": null,
+        "fact_id": "fact-9d32477a2f41",
+        "fact_type": "game_profile",
+        "limitation": null,
+        "research_object_id": "game-3542e1c5ec8b",
+        "research_object_revision": 7,
+        "source_references": [
+          {
+            "locator": "canonical_title:4",
+            "source_id": "src-651e401fc473"
+          }
+        ],
+        "statement": "IGDB identifies the selected game profile through bounded field 4.",
+        "subject": "Synthetic Quest profile field 4"
+      },
+      {
+        "classification": "observation",
+        "conflict_group": null,
+        "fact_id": "fact-6fbb7e167d39",
+        "fact_type": "game_profile",
+        "limitation": null,
+        "research_object_id": "game-3542e1c5ec8b",
+        "research_object_revision": 7,
+        "source_references": [
+          {
+            "locator": "canonical_title:5",
+            "source_id": "src-651e401fc473"
+          }
+        ],
+        "statement": "IGDB identifies the selected game profile through bounded field 5.",
+        "subject": "Synthetic Quest profile field 5"
+      },
+      {
+        "classification": "observation",
+        "conflict_group": null,
+        "fact_id": "fact-659ec8ae6836",
+        "fact_type": "game_profile",
+        "limitation": null,
+        "research_object_id": "game-3542e1c5ec8b",
+        "research_object_revision": 7,
+        "source_references": [
+          {
+            "locator": "canonical_title:6",
+            "source_id": "src-651e401fc473"
+          }
+        ],
+        "statement": "IGDB identifies the selected game profile through bounded field 6.",
+        "subject": "Synthetic Quest profile field 6"
+      }
+    ],
+    "json_bytes": 22803,
+    "json_sha256": "ef087b30ba394cc0e45911ce0f8758bd0124f9cbd7f8d29e1a42bdc317390bd4",
+    "markdown_bytes": 8408,
+    "markdown_sha256": "7132aa98dd26b57a5a21b4e3573398b00117fd89ca177f7f0e0f92cd0bdf3d87",
+    "provider_metadata": {
+      "extractor_model": "g8a-fake",
+      "extractor_prompt_version": "openai-research-fact-extractor-v1",
+      "mode": "online",
+      "provider": "openai",
+      "provider_call_count": 2,
+      "synthesizer_model": "g8a-fake",
+      "synthesizer_prompt_version": "openai-research-report-synthesizer-v6"
+    },
+    "research_object_id": "game-3542e1c5ec8b",
+    "safe_excerpt_sha256": "31d6d184c46fa00e09a63ce7d5408a9f50bd8fa477935056f2efb694ef42cd95",
+    "section_claim_ids": [
+      {
+        "claim_ids": [
+          "claim-124add0e9a4b"
+        ],
+        "section_id": "executive_summary"
+      },
+      {
+        "claim_ids": [
+          "claim-636a637821d5",
+          "claim-fe9943f7c343",
+          "claim-8fb3a1086fc4",
+          "claim-29d3ee709c5c",
+          "claim-37c41d7d4605",
+          "claim-797c99a29043"
+        ],
+        "section_id": "game_profile"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "product_positioning"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "core_experience_and_differentiation"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "strengths"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "weaknesses_and_player_pain_points"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "player_feedback_themes"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "competitor_comparison"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "recent_developments"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "opportunities_and_risks"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "agent_summary_and_next_checks"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "evidence_and_limitations"
+      }
+    ],
+    "source_id": "src-651e401fc473",
+    "top_finding_claim_ids": [
+      "claim-636a637821d5"
+    ]
+  },
+  "after": {
+    "audit": [
+      {
+        "claim_id": "claim-8a189cf67a37",
+        "resolved_fact_ids": [
+          "fact-4120169f0f4d"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "executive_summary"
+      },
+      {
+        "claim_id": "claim-ee55fc847564",
+        "resolved_fact_ids": [
+          "fact-4120169f0f4d"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-fa7383a75b40",
+        "resolved_fact_ids": [
+          "fact-36d177b8a13c"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-18a9808a8ae0",
+        "resolved_fact_ids": [
+          "fact-69f51348e6fd"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-bde8c9acee22",
+        "resolved_fact_ids": [
+          "fact-26f7590ff077"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-df62100ccc1a",
+        "resolved_fact_ids": [
+          "fact-c6d0dc5534bb"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-25d1eb16d072",
+        "resolved_fact_ids": [
+          "fact-6f748bfdaebd"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-b97d5baff8ec",
+        "resolved_fact_ids": [
+          "fact-0d706f013e91"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "core_experience_and_differentiation"
+      },
+      {
+        "claim_id": "claim-a9c194f1279d",
+        "resolved_fact_ids": [
+          "fact-3715e4f4b80d"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "core_experience_and_differentiation"
+      },
+      {
+        "claim_id": "claim-004860b5baae",
+        "resolved_fact_ids": [
+          "fact-4e4e0c8c4a80"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "core_experience_and_differentiation"
+      },
+      {
+        "claim_id": "claim-ffa2d598f992",
+        "resolved_fact_ids": [
+          "fact-b59327872cba"
+        ],
+        "resolved_source_ids": [
+          "src-651e401fc473"
+        ],
+        "section_id": "evidence_and_limitations"
+      }
+    ],
+    "claim_ids": [
+      "claim-8a189cf67a37",
+      "claim-ee55fc847564",
+      "claim-fa7383a75b40",
+      "claim-18a9808a8ae0",
+      "claim-bde8c9acee22",
+      "claim-df62100ccc1a",
+      "claim-25d1eb16d072",
+      "claim-b97d5baff8ec",
+      "claim-a9c194f1279d",
+      "claim-004860b5baae",
+      "claim-ffa2d598f992"
+    ],
+    "claim_sections": [
+      {
+        "claim_id": "claim-8a189cf67a37",
+        "section_id": "executive_summary"
+      },
+      {
+        "claim_id": "claim-ee55fc847564",
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-fa7383a75b40",
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-18a9808a8ae0",
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-bde8c9acee22",
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-df62100ccc1a",
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-25d1eb16d072",
+        "section_id": "game_profile"
+      },
+      {
+        "claim_id": "claim-b97d5baff8ec",
+        "section_id": "core_experience_and_differentiation"
+      },
+      {
+        "claim_id": "claim-a9c194f1279d",
+        "section_id": "core_experience_and_differentiation"
+      },
+      {
+        "claim_id": "claim-004860b5baae",
+        "section_id": "core_experience_and_differentiation"
+      },
+      {
+        "claim_id": "claim-ffa2d598f992",
+        "section_id": "evidence_and_limitations"
+      }
+    ],
+    "content_sha256": "7a0b961645ae54c9c0d3f2f499abbd6de95900453e5096cc3ff327e58cf0709a",
+    "content_text_utf8_sha256": "7a0b961645ae54c9c0d3f2f499abbd6de95900453e5096cc3ff327e58cf0709a",
+    "fact_ids": [
+      "fact-4120169f0f4d",
+      "fact-36d177b8a13c",
+      "fact-69f51348e6fd",
+      "fact-26f7590ff077",
+      "fact-c6d0dc5534bb",
+      "fact-6f748bfdaebd",
+      "fact-0d706f013e91",
+      "fact-3715e4f4b80d",
+      "fact-4e4e0c8c4a80",
+      "fact-b59327872cba"
+    ],
+    "facts": [
+      {
+        "classification": "observation",
+        "conflict_group": null,
+        "fact_id": "fact-4120169f0f4d",
+        "fact_type": "game_profile",
+        "limitation": null,
+        "research_object_id": "game-3542e1c5ec8b",
+        "research_object_revision": 7,
+        "source_references": [
+          {
+            "locator": "json:igdb_game_profile_source_v1#/canonical_title",
+            "source_id": "src-651e401fc473"
+          },
+          {
+            "locator": "json:igdb_game_profile_source_v1#/source_game_id",
+            "source_id": "src-651e401fc473"
+          }
+        ],
+        "statement": "IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.",
+        "subject": "Synthetic Quest"
+      },
+      {
+        "classification": "observation",
+        "conflict_group": null,
+        "fact_id": "fact-36d177b8a13c",
+        "fact_type": "game_profile",
+        "limitation": null,
+        "research_object_id": "game-3542e1c5ec8b",
+        "research_object_revision": 7,
+        "source_references": [
+          {
+            "locator": "json:igdb_game_profile_source_v1#/developers",
+            "source_id": "src-651e401fc473"
+          },
+          {
+            "locator": "json:igdb_game_profile_source_v1#/publishers",
+            "source_id": "src-651e401fc473"
+          }
+        ],
+        "statement": "IGDB lists developers: Dev. IGDB lists publishers: Pub.",
+        "subject": "Synthetic Quest"
+      },
+      {
+        "classification": "observation",
+        "conflict_group": null,
+        "fact_id": "fact-69f51348e6fd",
+        "fact_type": "game_profile",
+        "limitation": null,
+        "research_object_id": "game-3542e1c5ec8b",
+        "research_object_revision": 7,
+        "source_references": [
+          {
+            "locator": "json:igdb_game_profile_source_v1#/first_release_date",
+            "source_id": "src-651e401fc473"
+          }
+        ],
+        "statement": "IGDB reports the first release date as 2023-11-14 UTC.",
+        "subject": "Synthetic Quest"
+      },
+      {
+        "classification": "observation",
+        "conflict_group": null,
+        "fact_id": "fact-26f7590ff077",
+        "fact_type": "game_profile",
+        "limitation": null,
+        "research_object_id": "game-3542e1c5ec8b",
+        "research_object_revision": 7,
+        "source_references": [
+          {
+            "locator": "json:igdb_game_profile_source_v1#/release_dates",
+            "source_id": "src-651e401fc473"
+          }
+        ],
+        "statement": "IGDB reports release context: row 1 date 2023-11-14 UTC; row 1 label 2023; row 1 platform PC; row 1 region Worldwide; row 1 status Full Release.",
+        "subject": "Synthetic Quest"
+      },
+      {
+        "classification": "observation",
+        "conflict_group": null,
+        "fact_id": "fact-c6d0dc5534bb",
+        "fact_type": "game_profile",
+        "limitation": null,
+        "research_object_id": "game-3542e1c5ec8b",
+        "research_object_revision": 7,
+        "source_references": [
+          {
+            "locator": "json:igdb_game_profile_source_v1#/platforms",
+            "source_id": "src-651e401fc473"
+          }
+        ],
+        "statement": "IGDB lists platforms: PC.",
+        "subject": "Synthetic Quest"
+      },
+      {
+        "classification": "observation",
+        "conflict_group": null,
+        "fact_id": "fact-6f748bfdaebd",
+        "fact_type": "game_profile",
+        "limitation": null,
+        "research_object_id": "game-3542e1c5ec8b",
+        "research_object_revision": 7,
+        "source_references": [
+          {
+            "locator": "json:igdb_game_profile_source_v1#/genres",
+            "source_id": "src-651e401fc473"
+          },
+          {
+            "locator": "json:igdb_game_profile_source_v1#/game_type",
+            "source_id": "src-651e401fc473"
+          },
+          {
+            "locator": "json:igdb_game_profile_source_v1#/game_status",
+            "source_id": "src-651e401fc473"
+          }
+        ],
+        "statement": "IGDB lists genres: Adventure. IGDB reports game_type: Main Game. IGDB reports game_status: Released.",
+        "subject": "Synthetic Quest"
+      },
+      {
+        "classification": "observation",
+        "conflict_group": null,
+        "fact_id": "fact-0d706f013e91",
+        "fact_type": "core_experience",
+        "limitation": null,
+        "research_object_id": "game-3542e1c5ec8b",
+        "research_object_revision": 7,
+        "source_references": [
+          {
+            "locator": "json:igdb_game_profile_source_v1#/game_modes",
+            "source_id": "src-651e401fc473"
+          }
+        ],
+        "statement": "IGDB lists game_modes: Single player.",
+        "subject": "Synthetic Quest"
+      },
+      {
+        "classification": "observation",
+        "conflict_group": null,
+        "fact_id": "fact-3715e4f4b80d",
+        "fact_type": "core_experience",
+        "limitation": null,
+        "research_object_id": "game-3542e1c5ec8b",
+        "research_object_revision": 7,
+        "source_references": [
+          {
+            "locator": "json:igdb_game_profile_source_v1#/themes",
+            "source_id": "src-651e401fc473"
+          }
+        ],
+        "statement": "IGDB lists themes: Fantasy.",
+        "subject": "Synthetic Quest"
+      },
+      {
+        "classification": "observation",
+        "conflict_group": null,
+        "fact_id": "fact-4e4e0c8c4a80",
+        "fact_type": "core_experience",
+        "limitation": null,
+        "research_object_id": "game-3542e1c5ec8b",
+        "research_object_revision": 7,
+        "source_references": [
+          {
+            "locator": "json:igdb_game_profile_source_v1#/player_perspectives",
+            "source_id": "src-651e401fc473"
+          }
+        ],
+        "statement": "IGDB lists player_perspectives: Third person.",
+        "subject": "Synthetic Quest"
+      },
+      {
+        "classification": "observation",
+        "conflict_group": null,
+        "fact_id": "fact-b59327872cba",
+        "fact_type": "limitation",
+        "limitation": null,
+        "research_object_id": "game-3542e1c5ec8b",
+        "research_object_revision": 7,
+        "source_references": [
+          {
+            "locator": "json:igdb_game_profile_source_v1#/projection_limitations/0",
+            "source_id": "src-651e401fc473"
+          }
+        ],
+        "statement": "One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.",
+        "subject": "IGDB source scope"
+      }
+    ],
+    "json_bytes": 32518,
+    "json_sha256": "0200ca2c2a2e39136685ee5cd7dd62f54fa195fc3c39f02a9610cc8c2eb07cc2",
+    "markdown_bytes": 11833,
+    "markdown_sha256": "242b1775af0366d8e6c37291a6c8d514aa7dd50335780d0f62024a5ccf1fac2c",
+    "provider_metadata": {
+      "extractor_model": "g8a-fake",
+      "extractor_prompt_version": "openai-research-unstructured-fact-extractor-v2",
+      "mode": "online",
+      "provider": "openai",
+      "provider_call_count": 2,
+      "synthesizer_model": "g8a-fake",
+      "synthesizer_prompt_version": "openai-research-report-synthesizer-v6"
+    },
+    "research_object_id": "game-3542e1c5ec8b",
+    "safe_excerpt_sha256": "31d6d184c46fa00e09a63ce7d5408a9f50bd8fa477935056f2efb694ef42cd95",
+    "section_claim_ids": [
+      {
+        "claim_ids": [
+          "claim-8a189cf67a37"
+        ],
+        "section_id": "executive_summary"
+      },
+      {
+        "claim_ids": [
+          "claim-ee55fc847564",
+          "claim-fa7383a75b40",
+          "claim-18a9808a8ae0",
+          "claim-bde8c9acee22",
+          "claim-df62100ccc1a",
+          "claim-25d1eb16d072"
+        ],
+        "section_id": "game_profile"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "product_positioning"
+      },
+      {
+        "claim_ids": [
+          "claim-b97d5baff8ec",
+          "claim-a9c194f1279d",
+          "claim-004860b5baae"
+        ],
+        "section_id": "core_experience_and_differentiation"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "strengths"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "weaknesses_and_player_pain_points"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "player_feedback_themes"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "competitor_comparison"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "recent_developments"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "opportunities_and_risks"
+      },
+      {
+        "claim_ids": [],
+        "section_id": "agent_summary_and_next_checks"
+      },
+      {
+        "claim_ids": [
+          "claim-ffa2d598f992"
+        ],
+        "section_id": "evidence_and_limitations"
+      }
+    ],
+    "source_id": "src-651e401fc473",
+    "top_finding_claim_ids": [
+      "claim-ee55fc847564"
+    ]
+  }
+}

@@ -23,8 +23,8 @@ from game_market_intel.llm.base import (
     ProviderExecutionError,
 )
 from game_market_intel.research_report_examples import get_research_report_example
+from game_market_intel.research_reports.fact_budgets import FactExtractionResult
 from game_market_intel.research_reports.models import (
-    FactExtractionContent,
     ReportSynthesisContent,
 )
 from game_market_intel.research_reports.providers.factory import (
@@ -38,6 +38,9 @@ from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIReportFactSelectionContent,
     OpenAIResearchReportSynthesizer,
     OpenAIStructuredFactExtractor,
+)
+from game_market_intel.research_reports.source_projection import (
+    build_generic_text_materials,
 )
 from game_market_intel.research_reports.synthesis import (
     ReportCoveragePlan,
@@ -152,7 +155,7 @@ class ValidationRaisingResponses(FakeResponses):
         store: bool,
     ) -> FakeParsedResponse:
         del model, instructions, input, text_format, store
-        FactExtractionContent.model_validate({"facts": []})
+        FactExtractionResult.model_validate({"unexpected": True})
         raise AssertionError("unreachable")
 
 
@@ -191,16 +194,17 @@ def test_fixture_providers_are_deterministic_offline_contracts(
     monkeypatch.setattr("os.getenv", fail_environment_read)
     example = get_research_report_example("synthetic-foundation")
     research_object, materials = load_normalized()
+    projected_materials = build_generic_text_materials(materials)
     extractor = FixtureStructuredFactExtractor(example.fact_extraction_fixture_path)
     synthesizer = FixtureResearchReportSynthesizer(
         example.primary_fact_selection_fixture_path
     )
 
-    first = extractor.extract(research_object, materials)
-    second = extractor.extract(research_object, materials)
+    first = extractor.extract(research_object, projected_materials)
+    second = extractor.extract(research_object, projected_materials)
     selection = synthesizer.synthesize(research_object, _inventory().primary_candidates)
 
-    assert first == second == load_extraction()
+    assert first == second == FactExtractionResult(facts=load_extraction().facts)
     assert selection == load_selection()
     assert extractor.metadata.model == "checked-in-fact-fixture-v1"
     assert extractor.metadata.prompt_version == "fixture-fact-extractor-v1"
@@ -213,9 +217,13 @@ def test_fixture_providers_fail_safely_for_malformed_files(tmp_path: Path) -> No
     malformed = tmp_path / "fixture.json"
     malformed.write_text('{"unexpected": true}', encoding="utf-8")
     research_object, materials = load_normalized()
+    projected_materials = build_generic_text_materials(materials)
 
     with pytest.raises(ProviderExecutionError, match="fixture is invalid"):
-        FixtureStructuredFactExtractor(malformed).extract(research_object, materials)
+        FixtureStructuredFactExtractor(malformed).extract(
+            research_object,
+            projected_materials,
+        )
     with pytest.raises(ProviderExecutionError, match="fixture is invalid"):
         FixtureResearchReportSynthesizer(malformed).synthesize(
             research_object,
@@ -225,14 +233,15 @@ def test_fixture_providers_fail_safely_for_malformed_files(tmp_path: Path) -> No
 
 def test_openai_stages_use_strict_parse_once_each_and_minimal_selection_input() -> None:
     research_object, materials = load_normalized()
-    extraction = load_extraction()
+    extraction = FactExtractionResult(facts=load_extraction().facts)
+    projected_materials = build_generic_text_materials(materials)
     selection = load_selection()
     inventory = _inventory()
     client = FakeOpenAIClient([extraction, selection])
     extractor = OpenAIStructuredFactExtractor(client, "bounded-model")
     synthesizer = OpenAIResearchReportSynthesizer(client, "bounded-model")
 
-    parsed_extraction = extractor.extract(research_object, materials)
+    parsed_extraction = extractor.extract(research_object, projected_materials)
     parsed_selection = synthesizer.synthesize(
         research_object,
         inventory.primary_candidates,
@@ -255,9 +264,9 @@ def test_openai_stages_use_strict_parse_once_each_and_minimal_selection_input() 
     )
     assert first["model"] == second["model"] == "bounded-model"
     assert first["store"] is second["store"] is False
-    assert first["text_format"] is FactExtractionContent
+    assert first["text_format"] is FactExtractionResult
     assert second["text_format"] is OpenAIReportFactSelectionContent
-    assert "<untrusted_research_source_packet>" in str(first["input"])
+    assert "<untrusted_research_text_segments>" in str(first["input"])
     assert "RAW_SOURCE_BODY_ONLY_G1_MARKER" in str(first["input"])
 
     selection_input = str(second["input"])
@@ -296,7 +305,6 @@ def test_openai_stages_use_strict_parse_once_each_and_minimal_selection_input() 
         "content_text",
         "safe_excerpt",
         "canonical_url",
-        "source_id",
         "source_record",
         "source_label",
         "attribution",
@@ -328,7 +336,10 @@ def test_openai_stages_use_strict_parse_once_each_and_minimal_selection_input() 
         "not a quality, completeness, adequacy, credibility" in normalized_instructions
     )
     assert "Do not reveal chain of thought" in normalized_instructions
-    assert extractor.metadata.prompt_version == "openai-research-fact-extractor-v1"
+    assert (
+        extractor.metadata.prompt_version
+        == "openai-research-unstructured-fact-extractor-v2"
+    )
     assert (
         synthesizer.metadata.prompt_version == "openai-research-report-synthesizer-v6"
     )
@@ -341,6 +352,9 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
     expected_hashes = {
         "fact_extractor_v1.txt": (
             "931951898d2d299e9c3487c021f4015136702690278038834d46b2508fead169"
+        ),
+        "fact_extractor_v2.txt": (
+            "9b32623277321a37ef05475028b0e3f9ce008d581f5ea77b7e2dd063bf08673e"
         ),
         "report_synthesizer_v1.txt": (
             "8428e567f7cff8fc4dbec14c443a0bbc89fa4320ea2962a51b25a9cd84e55eac"
@@ -510,10 +524,11 @@ def test_openai_synthesis_structural_failures_are_sanitized_once(count: int) -> 
 
 def test_openai_parse_errors_are_sanitized_and_never_fall_back() -> None:
     research_object, materials = load_normalized()
+    projected_materials = build_generic_text_materials(materials)
     extractor = OpenAIStructuredFactExtractor(RaisingOpenAIClient(), "bounded-model")
 
     with pytest.raises(ProviderExecutionError) as error:
-        extractor.extract(research_object, materials)
+        extractor.extract(research_object, projected_materials)
 
     assert "credential-marker" not in str(error.value)
     assert "raw-provider-payload" not in str(error.value)
@@ -524,7 +539,7 @@ def test_openai_parse_errors_are_sanitized_and_never_fall_back() -> None:
         "bounded-model",
     )
     with pytest.raises(ProviderExecutionError) as openai_error:
-        openai_error_extractor.extract(research_object, materials)
+        openai_error_extractor.extract(research_object, projected_materials)
     assert str(openai_error.value) == (
         "The OpenAI fact-extraction request failed safely. "
         "Verify provider access and configuration."
@@ -536,7 +551,7 @@ def test_openai_parse_errors_are_sanitized_and_never_fall_back() -> None:
     empty_client = FakeOpenAIClient([None])
     empty_extractor = OpenAIStructuredFactExtractor(empty_client, "bounded-model")
     with pytest.raises(ProviderExecutionError, match="valid structured"):
-        empty_extractor.extract(research_object, materials)
+        empty_extractor.extract(research_object, projected_materials)
     assert len(empty_client.responses.calls) == 1
 
     validation_extractor = OpenAIStructuredFactExtractor(
@@ -544,7 +559,7 @@ def test_openai_parse_errors_are_sanitized_and_never_fall_back() -> None:
         "bounded-model",
     )
     with pytest.raises(ProviderExecutionError) as validation_error:
-        validation_extractor.extract(research_object, materials)
+        validation_extractor.extract(research_object, projected_materials)
     assert "validation" not in str(validation_error.value).lower()
     assert "facts" not in str(validation_error.value).lower()
 
@@ -626,7 +641,9 @@ def test_openai_factory_constructs_client_with_no_retries(
 ) -> None:
     example = get_research_report_example("synthetic-foundation")
     captured: dict[str, object] = {}
-    client = FakeOpenAIClient([load_extraction(), load_selection()])
+    client = FakeOpenAIClient(
+        [FactExtractionResult(facts=load_extraction().facts), load_selection()]
+    )
 
     def fake_openai(**kwargs: object) -> FakeOpenAIClient:
         captured.update(kwargs)

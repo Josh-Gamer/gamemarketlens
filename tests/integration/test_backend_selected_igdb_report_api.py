@@ -11,17 +11,20 @@ from pydantic import BaseModel
 
 from game_market_intel.api.app import create_app
 from game_market_intel.config import AppSettings
+from game_market_intel.research_reports.fact_budgets import FactExtractionResult
 from game_market_intel.research_reports.models import (
     FactDraft,
-    FactExtractionContent,
     ProviderStageMetadata,
     ResearchObject,
     SourceReference,
-    ValidatedSourceMaterial,
 )
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIReportFactSelectionContent,
     OpenAIResearchReportSynthesizer,
+)
+from game_market_intel.research_reports.source_projection import (
+    IGDB_SUMMARY_LOCATOR,
+    ValidatedProjectedSourceMaterial,
 )
 from game_market_intel.research_reports.synthesis import (
     ReportFactSelectionPlan,
@@ -33,7 +36,10 @@ from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportRequest,
     SelectedIgdbResearchReportService,
 )
-from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
+from game_market_intel.sources.igdb_game_profile import (
+    ProjectedIgdbGameProfile,
+    project_igdb_game_profile,
+)
 
 _NOW = datetime(2026, 8, 2, 0, 0, tzinfo=UTC)
 _PATH = "/api/research-reports/igdb-game-profile"
@@ -53,26 +59,45 @@ class FakeSource:
     async def acquire(self, igdb_id: int) -> ProjectedIgdbGameProfile:
         self.calls.append(igdb_id)
         self.cleanup_complete = True
-        return ProjectedIgdbGameProfile(
-            source_game_id=igdb_id,
-            title=self.title,
-            canonical_url="https://www.igdb.com/games/synthetic-quest",
-            retrieved_at=_NOW,
-            content_text=json.dumps(
+        return project_igdb_game_profile(
+            [
                 {
-                    "canonical_title": self.title,
-                    "canonical_url": ("https://www.igdb.com/games/synthetic-quest"),
-                    "developers": ["Synthetic Dev"],
-                    "projection_limitations": [
-                        "One exact-ID IGDB game-profile source only."
-                    ],
-                    "schema_version": "igdb_game_profile_source_v1",
-                    "source_game_id": igdb_id,
+                    "id": igdb_id,
+                    "name": self.title,
+                    "url": "https://www.igdb.com/games/synthetic-quest",
                     "summary": "A bounded synthetic profile.",
-                },
-                separators=(",", ":"),
-                sort_keys=True,
-            ),
+                    "storyline": "A bounded synthetic storyline.",
+                    "genres": [{"name": "Adventure"}],
+                    "game_modes": [{"name": "Single player"}],
+                    "themes": [{"name": "Fantasy"}],
+                    "player_perspectives": [{"name": "Third person"}],
+                    "game_type": {"type": "Main Game"},
+                    "game_status": {"status": "Released"},
+                    "version_parent": None,
+                    "version_title": None,
+                    "parent_game": None,
+                    "involved_companies": [
+                        {
+                            "developer": True,
+                            "publisher": False,
+                            "company": {"name": "Synthetic Dev"},
+                        }
+                    ],
+                    "platforms": [{"name": "PC"}],
+                    "first_release_date": 1_700_000_000,
+                    "release_dates": [
+                        {
+                            "date": 1_700_000_000,
+                            "human": "2023",
+                            "platform": {"name": "PC"},
+                            "release_region": {"region": "Worldwide"},
+                            "status": {"name": "Full Release"},
+                        }
+                    ],
+                }
+            ],
+            igdb_id,
+            retrieved_at=_NOW,
         )
 
 
@@ -98,38 +123,52 @@ class DynamicExtractor:
         return ProviderStageMetadata(
             provider="openai",
             model="bounded-model",
-            prompt_version="openai-research-fact-extractor-v1",
+            prompt_version="openai-research-unstructured-fact-extractor-v2",
             mode="online",
         )
 
     def extract(
         self,
         research_object: ResearchObject,
-        sources: tuple[ValidatedSourceMaterial, ...],
-    ) -> FactExtractionContent:
+        sources: tuple[ValidatedProjectedSourceMaterial, ...],
+    ) -> FactExtractionResult:
         del research_object
         self.calls += 1
         assert len(sources) == 1
         if self.source is not None:
             assert self.source.cleanup_complete
-        return FactExtractionContent(
-            facts=tuple(
+        source_id = sources[0].material.source_record.source_id
+        return FactExtractionResult(
+            facts=(
                 FactDraft(
-                    fact_type="game_profile",
-                    subject=f"Synthetic Quest profile field {index}",
+                    fact_type="product_positioning",
+                    subject="Synthetic Quest positioning",
                     statement=(
-                        "IGDB identifies the selected game profile through bounded "
-                        f"field {index}."
+                        "The bounded summary positions Synthetic Quest as a "
+                        "synthetic profile."
                     ),
-                    classification="observation",
+                    classification="quotation_summary",
                     source_references=(
                         SourceReference(
-                            source_id=sources[0].source_record.source_id,
-                            locator=f"canonical_title:{index}",
+                            source_id=source_id,
+                            locator=IGDB_SUMMARY_LOCATOR,
                         ),
                     ),
-                )
-                for index in range(1, 7)
+                ),
+                FactDraft(
+                    fact_type="core_experience",
+                    subject="Synthetic Quest core experience",
+                    statement=(
+                        "The bounded summary describes a synthetic profile experience."
+                    ),
+                    classification="quotation_summary",
+                    source_references=(
+                        SourceReference(
+                            source_id=source_id,
+                            locator=IGDB_SUMMARY_LOCATOR,
+                        ),
+                    ),
+                ),
             )
         )
 
@@ -471,11 +510,31 @@ def test_api_accepts_flat_primary_selection_output_without_fallback() -> None:
     assert sections[0]["claim_ids"]
     assert sections[1]["status"] == "available"
     assert sections[1]["claim_ids"]
-    assert {section["status"] for section in sections[2:]} == {
+    by_id = {section["section_id"]: section for section in sections}
+    for section_id in (
+        "product_positioning",
+        "core_experience_and_differentiation",
+        "evidence_and_limitations",
+    ):
+        assert by_id[section_id]["status"] == "available"
+        assert by_id[section_id]["claim_ids"]
+    unavailable = tuple(
+        section
+        for section in sections
+        if section["section_id"]
+        not in {
+            "executive_summary",
+            "game_profile",
+            "product_positioning",
+            "core_experience_and_differentiation",
+            "evidence_and_limitations",
+        }
+    )
+    assert {section["status"] for section in unavailable} == {
         "insufficient_evidence",
         "not_collected",
     }
-    assert all(section["claim_ids"] == [] for section in sections[2:])
+    assert all(section["claim_ids"] == [] for section in unavailable)
     assert source.calls == [1942]
     assert source.cleanup_complete
     assert extractor.calls == 1

@@ -40,6 +40,30 @@ present only their compatible result. G7 changes no G1/G1.5.1 packet, fact, clai
 section, provider, schema, FastAPI, download, persistence, or history contract.
 G6 remains planning for future multi-source coverage; G7 does not implement it.
 
+### Later G8A structured-projection relationship
+
+Phase 6G-G8A — Deterministic Structured-Fact Projection and Text-Only Extraction
+Runtime Foundation retains the shared trusted validation/publication core but
+splits private draft ownership before it. The selected IGDB adapter constructs one
+frozen typed projection and typed limitation events alongside the exact pre-G8A
+canonical content text. A report-domain projector creates fixed structured-
+metadata and limitation drafts without trusted IDs. Only declared bounded summary
+and storyline segments enter extractor v2; zero extracted drafts are valid before
+the deterministic-first merge. Exact owner slots, canonical locators, allowed
+types/classifications, per-segment maxima, per-section caps, total 15 selected
+drafts, and the existing 43 publishable/64 extraction ceilings fail closed before
+trusted fact validation.
+
+The checked-in fixture provider still reads the exact checked-in
+FactExtractionContent and preserves its legacy free-text locators, IDs, provider
+metadata, claim/audit relationships, and Markdown/JSON bytes. Optional OpenAI
+execution over a checked-in packet uses declared generic body segments instead.
+The selected path keeps exactly one extraction and one flat primary-fact-selection
+call, both store false with zero retry, fallback, repair, or third call. G8A changes
+no public schema, API operation, source request, frontend, persistence, history, or
+multi-source authority. Its selected G4 IDs and rendered bytes migrate
+deterministically under the checked-in G8A test manifest.
+
 ### Later G4 reuse relationship
 
 `Phase 6G-G4 — Selected IGDB Game-Profile Source-to-Automatic-Report MVP`

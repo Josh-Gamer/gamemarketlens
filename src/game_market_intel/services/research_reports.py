@@ -21,12 +21,23 @@ from game_market_intel.research_reports.export import (
     ResearchReportExportError,
     render_automatic_research_report_json,
 )
+from game_market_intel.research_reports.fact_budgets import (
+    FactProjectionValidationError,
+    OwnedFactDraft,
+    ResearchFactBudgetPlanV1,
+    bind_extracted_drafts,
+    checked_in_fixture_budget,
+    merge_owned_drafts,
+    validate_primary_selection_budget,
+)
+from game_market_intel.research_reports.igdb_fact_projector import (
+    IgdbStructuredFactProjector,
+)
 from game_market_intel.research_reports.models import (
     AutomaticResearchReportExport,
     ResearchObject,
     ResearchReportProviderMetadata,
     ResearchReportResult,
-    ValidatedSourceMaterial,
 )
 from game_market_intel.research_reports.packets import (
     PacketValidationError,
@@ -42,8 +53,11 @@ from game_market_intel.research_reports.providers.openai_provider import OpenAIC
 from game_market_intel.research_reports.report import (
     render_automatic_research_report,
 )
+from game_market_intel.research_reports.source_projection import (
+    ValidatedProjectedSourceMaterial,
+    build_generic_text_materials,
+)
 from game_market_intel.research_reports.synthesis import (
-    ReportCoveragePlan,
     build_report_projection_inventory,
     project_report_fact_selection,
 )
@@ -108,11 +122,11 @@ def _provider_metadata(
 
 def run_research_report_from_validated_materials(
     research_object: ResearchObject,
-    materials: tuple[ValidatedSourceMaterial, ...],
+    materials: tuple[ValidatedProjectedSourceMaterial, ...],
     extractor: StructuredFactExtractor,
     synthesizer: ResearchReportSynthesizer,
     *,
-    coverage: ReportCoveragePlan,
+    budget_plan: ResearchFactBudgetPlanV1,
     clock: Callable[[], datetime] = _default_clock,
     report_id_factory: Callable[[], str] = _default_report_id_factory,
 ) -> ResearchReportResult:
@@ -137,8 +151,36 @@ def run_research_report_from_validated_materials(
         ) from None
 
     try:
+        deterministic_drafts: tuple[OwnedFactDraft, ...] = ()
+        if budget_plan.preset_id == "selected_igdb_profile_v1":
+            if len(materials) != 1:
+                raise FactProjectionValidationError(
+                    "Selected IGDB projection requires exactly one source."
+                )
+            deterministic_drafts = IgdbStructuredFactProjector().project(materials[0])
         extraction = extractor.extract(research_object, materials)
-        facts = validate_fact_extraction(research_object, materials, extraction)
+        extracted_drafts = bind_extracted_drafts(
+            extraction,
+            materials,
+            budget_plan,
+            fixture_owner=(
+                budget_plan.preset_id == "checked_in_fixture_v1"
+                and metadata.provider == "mock"
+            ),
+        )
+        merged = merge_owned_drafts(
+            deterministic_drafts,
+            extracted_drafts,
+            research_object_id=research_object.research_object_id,
+            research_object_revision=research_object.revision,
+            sources=materials,
+            plan=budget_plan,
+        )
+        facts = validate_fact_extraction(
+            research_object,
+            tuple(material.material for material in materials),
+            merged,
+        )
     except ProviderExecutionError as exc:
         raise ResearchReportPipelineError(
             str(exc),
@@ -147,6 +189,12 @@ def run_research_report_from_validated_materials(
     except ProviderError:
         raise ResearchReportPipelineError(
             "The fact-extraction provider failed safely.",
+            kind="provider_execution",
+        ) from None
+    except FactProjectionValidationError:
+        raise ResearchReportPipelineError(
+            "The fact-extraction output did not satisfy the required structured "
+            "contract.",
             kind="provider_execution",
         ) from None
     except (ResearchCitationValidationError, ValidationError, ValueError) as exc:
@@ -160,19 +208,20 @@ def run_research_report_from_validated_materials(
             kind="unknown_internal",
         ) from None
 
-    source_records = tuple(material.source_record for material in materials)
+    source_records = tuple(material.material.source_record for material in materials)
     try:
         inventory = build_report_projection_inventory(
             research_object,
             source_records,
             facts,
-            coverage,
+            budget_plan.coverage,
             GENERAL_REPORT_SECTION_CONTRACT,
         )
         selection = synthesizer.synthesize(
             research_object,
             inventory.primary_candidates,
         )
+        validate_primary_selection_budget(selection)
         synthesis = project_report_fact_selection(
             inventory,
             selection,
@@ -199,6 +248,11 @@ def run_research_report_from_validated_materials(
     except ProviderError:
         raise ResearchReportPipelineError(
             "The report-synthesis provider failed safely.",
+            kind="provider_execution",
+        ) from None
+    except FactProjectionValidationError as exc:
+        raise ResearchReportPipelineError(
+            str(exc),
             kind="provider_execution",
         ) from None
     except (ResearchCitationValidationError, ValidationError, ValueError) as exc:
@@ -319,10 +373,10 @@ def run_research_report_example(
 
     return run_research_report_from_validated_materials(
         research_object,
-        materials,
+        build_generic_text_materials(materials),
         extractor,
         synthesizer,
-        coverage=example.report_coverage,
+        budget_plan=checked_in_fixture_budget(),
         clock=clock,
         report_id_factory=report_id_factory,
     )

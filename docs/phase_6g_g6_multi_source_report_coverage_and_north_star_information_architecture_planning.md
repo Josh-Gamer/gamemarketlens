@@ -937,6 +937,10 @@ Later independent validation should use:
 ## 19. Staged implementation roadmap
 
 No phase below is approved by G6. Each requires separate explicit approval.
+G7 was separately approved and shipped. G8A was subsequently separately approved
+as the bounded first implementation slice of G8; it hardens only the existing
+selected IGDB and checked-in paths. The remaining G8 multi-source coverage work,
+G9A, G9B, and every later source remain separately gated.
 
 ### Phase 6G-G7 — North-Star Primary Route and Advanced Tools Shell MVP
 
@@ -963,6 +967,12 @@ No phase below is approved by G6. Each requires separate explicit approval.
 - no provider call expansion.
 
 ### Phase 6G-G8 — Structured-Source Fact Projection and Coverage Budget Foundation
+
+**Implementation status:** G8A implements the deterministic selected-IGDB typed
+projection, canonical locator, owner/budget, text-only extractor, zero-fact private
+result, deterministic-first merge, G2 exact parity, and G4 migration-manifest
+foundation. G8A adds no source or multi-source orchestration. Any remaining G8
+coverage work requires a separate slice.
 
 **Class:** backend-only automatic-report foundation hardening
 

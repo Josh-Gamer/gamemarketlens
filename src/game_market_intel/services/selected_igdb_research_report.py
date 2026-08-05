@@ -19,6 +19,9 @@ from pydantic import (
 
 from game_market_intel.config import AppSettings
 from game_market_intel.llm.base import ProviderConfigurationError
+from game_market_intel.research_reports.fact_budgets import (
+    selected_igdb_profile_budget,
+)
 from game_market_intel.research_reports.ids import (
     content_sha256,
     create_research_object_id,
@@ -39,8 +42,9 @@ from game_market_intel.research_reports.providers.factory import (
     create_openai_research_report_providers,
 )
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
-from game_market_intel.research_reports.synthesis import (
-    selected_igdb_profile_coverage,
+from game_market_intel.research_reports.source_projection import (
+    ValidatedProjectedSourceMaterial,
+    build_selected_igdb_segments,
 )
 from game_market_intel.services.research_reports import (
     ResearchReportPipelineError,
@@ -115,7 +119,7 @@ def build_igdb_validated_material(
     profile: ProjectedIgdbGameProfile,
     *,
     revision: int,
-) -> tuple[ResearchObject, ValidatedSourceMaterial]:
+) -> tuple[ResearchObject, ValidatedProjectedSourceMaterial]:
     """Build the one public SourceRecord without a packet-only collection marker."""
 
     research_object_input = ResearchObjectInput(
@@ -155,14 +159,26 @@ def build_igdb_validated_material(
         attribution="IGDB — third-party game database metadata",
         reuse_note=(
             "Third-party IGDB game-database metadata; not an official developer or "
-            "publisher statement. One-source game-profile scope only."
+            "publisher statement. Deterministic facts use the typed bounded "
+            "projection; optional extraction sees only bounded summary/storyline "
+            "segments and may add at most three drafts. One-source game-profile "
+            "scope only."
         ),
         content_sha256=digest,
         safe_excerpt=profile.content_text[:500],
     )
-    return research_object, ValidatedSourceMaterial(
+    material = ValidatedSourceMaterial(
         source_record=source_record,
         content_text=profile.content_text,
+    )
+    return research_object, ValidatedProjectedSourceMaterial(
+        material=material,
+        structured_projection=profile.structured_projection,
+        limitation_events=profile.limitation_events,
+        unstructured_segments=build_selected_igdb_segments(
+            source_record.source_id,
+            profile.structured_projection,
+        ),
     )
 
 
@@ -251,7 +267,7 @@ class SelectedIgdbResearchReportService:
                 (material,),
                 providers[0],
                 providers[1],
-                coverage=selected_igdb_profile_coverage(),
+                budget_plan=selected_igdb_profile_budget(),
             )
             return SelectedIgdbResearchReportResult(
                 research_source=SelectedIgdbResearchSource(
