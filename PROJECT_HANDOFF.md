@@ -1462,17 +1462,32 @@ unchanged.
 
 ### Phase 6G-G7 — North-Star Primary Route and Advanced Tools Shell MVP
 
-The approved frontend-only material slice is implemented and locally verified on
-`codex/phase-6g-g7-north-star-primary-route`; direct fast-forward delivery is
-pending. The default React destination is now one continuous `Research a game`
-path: progressive identity search and explicit confirmation lead to a visible
-one-source IGDB profile scope, an explicit `Continue to profile report` focus
-transition, an explicit `Generate profile report` action, and the selected
-current response. A secondary `Advanced tools` shell exposes exactly `Manual
-research`, `Custom analysis`, `Saved analysis records`, and `Examples and
-technical demos`. The copied G6 planning authority is
+Phase 6G-G7 is delivered on pushed `main`. Material commit
+`d2584870c1ed036634c0f2a25d20b6727ab72500`
+(`feat: make game research the primary route`) has sole parent
+`1dfa6e3d0f3a27126eff7d91f5454b6c8aa0e029`, tree
+`f96cb58e8df8ef89788d06db51b3e7f4cedd78bf`, and exact 29-file /
+2,417-insertion / 517-deletion scope. Its test-only slow-machine follow-up
+`bf2744dc9f79db1aa3b472f5cd88ed65f48d34eb`
+(`test: harden slow-machine frontend gates`) has sole parent `d2584870...`,
+tree `6da8119ea600a9216da4829bab1f2821614ed95e`, and exact two-test-file /
+34-insertion / 20-deletion scope. It reduces irrelevant hidden-DOM navigation
+scan cost while retaining all assertions, keeps default parallelism and zero
+retry, raises only two demonstrated 25-second Custom Analysis tests to 45
+seconds, and gives the ten-test Manual Intake selected-actions suite a local
+10-second budget instead of the global 5-second default. The user explicitly
+authorized this bounded slow-machine correction after valid full-suite timeout
+failures; production blobs are identical between the material and final trees.
+
+The default React destination is one continuous `Research a game` path:
+progressive identity search and explicit confirmation lead to a visible
+one-source IGDB profile scope, an explicit request-free `Continue to profile
+report` focus transition, an explicit `Generate profile report` action, and the
+selected current response. A secondary `Advanced tools` shell exposes exactly
+`Manual research`, `Custom analysis`, `Saved analysis records`, and `Examples
+and technical demos`. The copied G6 planning authority is
 `docs/phase_6g_g6_multi_source_report_coverage_and_north_star_information_architecture_planning.md`
-with SHA-256
+with exact SHA-256
 `40ECD5649435425598B0AFB0CB7CE18097DF5B83B8C0D3CA3E12E53E414CC603`.
 
 The same App owners preserve volatile identity, selected-game/report, Manual
@@ -1485,27 +1500,55 @@ Manual research still feeds only Custom Analysis, saved analysis records are not
 automatic-report history, and checked-in synthetic automatic reports remain in
 the technical-demo leaf.
 
-Local material-tree verification passed Ruff formatting and lint, strict mypy,
-clean and hostile full pytest (966 passed each), frontend typecheck, the canonical
-38-file / 718-test Vitest suite, the production build, focused G7 ownership and
-navigation suites, exact route/G4 preservation checks, static/Markdown checks,
-and `git diff --check`. In-app browser acceptance covered the primary path,
-explicit provider search/confirmation, zero-request Continue, one-source report,
-evidence and section focus round trips, downloads, Advanced tools, lazy leaves,
-state return, console/network inspection, and 320/390/640 responsive reflow.
-Real Chrome page zoom was set to 200% by the user and visibly confirmed in the
-browser UI. The coding agent then performed in-page interaction, reflow, focus,
-console, and network acceptance under that user-established zoom state; no
-horizontal overflow, console error, or console warning was observed. Automated
-tests verified exact download filenames, MIME types, and Blob payloads; native
-Save As and independently completed downloaded files were not covered.
+Final exact-main verification passed interpreter/editable-install preflight,
+Ruff format over 122 files, Ruff lint, strict mypy over 121 sources, clean and
+hostile full pytest (966 passed each, with the existing single Starlette warning),
+frontend typecheck, the canonical 38-file / 718-test Vitest suite in one exit-0
+run (618.43 seconds), the two owning slow-machine files (65/65), and the
+606-module production build with only the existing greater-than-500-kB chunk
+warning. Exact compatibility checks proved zero backend/Python production diff,
+exactly sixteen routes, unchanged G4 hashes
+`7B5829ADE7465F696423090893A4D22937212D79C5CEEEFA1983429E1B094951`
+and `1F4EC19FDADF574D0FEF35F2B3EC4F41631D6D9BBEF06A45D9C3B4944D5ABECF`,
+no dependency/config/Environment/download-helper change, exact G6 bytes, and
+clean static/Markdown/file-mode/encoding/EOL checks. The exact imported G6
+artifact retains its source-authorized whitespace byte-for-byte; all other
+changed files pass `git diff --check`. Final residual Vitest, Vite, and fake-server
+process count was zero, all exact task temporary roots were deleted, and both
+worktrees were clean.
+
+In-app browser acceptance covered initial health-only loading, the continuous
+primary path, explicit independent provider search and IGDB confirmation,
+request-free Continue, the exact selected G4 request, report/evidence/Markdown/
+JSON, section/top-finding/evidence-inspector focus round trips, download action
+activation, all four Advanced tools, lazy Project/example catalogues, state
+round trips, and actual 320/390/640 CSS reflow without horizontal overflow. Real
+Chrome page zoom was set to 200% by the user and visibly confirmed in the browser
+UI. The coding agent then performed primary-path search/confirmation/generation,
+evidence and Advanced-tool interaction, focus, reflow, console, and network
+acceptance under that user-established zoom state; the CSS viewport was 760 px,
+there was no horizontal overflow, and console errors/warnings were zero. The
+final follow-up changes only test files, so this browser evidence applies through
+exact production-blob identity; Chrome zoom was not reset or changed. Automated
+tests verify exact download filenames, MIME types, and Blob bytes. Browser
+actions were activated, but completed downloaded files were not independently
+verified and native Save As was not covered.
+
+Clean primary `main` fast-forwarded twice without a merge commit and first-pushed
+only `main` from `1dfa6e3...` through `d258487...` to `bf2744d...`. Native
+`HEAD`, `origin/main`, direct remote ref, and GitHub connector read-back aligned
+at `bf2744dc9f79db1aa3b472f5cd88ed65f48d34eb`; connector compare reported ahead
+two / behind zero with 30 unique changed files. The feature branch remains
+local-only and unpushed, its remote branch is absent, and no PR, tag, or GitHub
+Release was created.
 
 G7 changes no backend operation, API route, schema, provider request, source
 family, report contract, persistence, history, browser-storage, analysis,
 evidence, download helper, dependency, or Environment contract. G4 remains the
 only selected-game automatic-report source, G5 remains withdrawn and unexecuted,
-and G6 remains planning authority. Material commit, fast-forward merge, pushes,
-and final authority read-back are not claimed in this material-stage record.
+and G6 remains planning authority. The compact correction changes exactly this
+file and `docs/history/milestone_history.md`; its own pushed SHA is intentionally
+not self-recorded.
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
