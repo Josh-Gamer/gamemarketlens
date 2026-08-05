@@ -153,8 +153,16 @@ function installAppFetch() {
 
 async function openMode(name: "Custom Analysis" | "Manual Intake"): Promise<void> {
   await screen.findByText("Backend available");
-  const publicName = name === "Manual Intake" ? "Research Workspace" : name;
-  fireEvent.click(screen.getByText(publicName, { selector: 'button[role="tab"]' }));
+  fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
+  fireEvent.click(screen.getByRole("button", {
+    name: name === "Manual Intake" ? "Open Manual research" : "Open Custom analysis"
+  }));
+  if (name === "Manual Intake") {
+    const manualToolsTrigger = screen.queryByRole("button", {
+      name: "Open manual research tools"
+    });
+    if (manualToolsTrigger !== null) fireEvent.click(manualToolsTrigger);
+  }
 }
 
 describe("Manual Intake bounded candidate find", { timeout: 60_000 }, () => {

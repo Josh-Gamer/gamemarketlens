@@ -926,9 +926,11 @@ request bodies, unknown IDs, provider failures, invalid exports, citation failur
 unexpected internal failures, and the one-MiB response ceiling all fail closed through
 the existing envelope shape and `Cache-Control: no-store`.
 
-React adds `Automatic Report` as the second of five top-level destinations while
-leaving Research Workspace as the default. First entry lazily loads the checked-in
-catalogue without running a report. One explicit run owns a process-memory-only current
+At G2 delivery, React added `Automatic Report` as the second of the
+then-current five top-level destinations while leaving Research Workspace as the
+default. G7 later supersedes that shell presentation and moves the unchanged
+catalogue to the Advanced technical-demo leaf. At G2 delivery, first entry lazily
+loaded the checked-in catalogue without running a report. One explicit run owns a process-memory-only current
 response with strict independent TypeScript guards, Report / Evidence / Markdown /
 JSON views, all twelve fixed sections, ordered top findings, classifications and
 importance, claim → fact → source inspection, deterministic focus return, and exact
@@ -1458,6 +1460,52 @@ the second push before either occurs. Query, fields, API, schemas, provider,
 evidence, persistence, privacy, retention, G4, D1, and C1 runtime behavior remain
 unchanged.
 
+### Phase 6G-G7 — North-Star Primary Route and Advanced Tools Shell MVP
+
+The approved frontend-only material slice is implemented and locally verified on
+`codex/phase-6g-g7-north-star-primary-route`; direct fast-forward delivery is
+pending. The default React destination is now one continuous `Research a game`
+path: progressive identity search and explicit confirmation lead to a visible
+one-source IGDB profile scope, an explicit `Continue to profile report` focus
+transition, an explicit `Generate profile report` action, and the selected
+current response. A secondary `Advanced tools` shell exposes exactly `Manual
+research`, `Custom analysis`, `Saved analysis records`, and `Examples and
+technical demos`. The copied G6 planning authority is
+`docs/phase_6g_g6_multi_source_report_coverage_and_north_star_information_architecture_planning.md`
+with SHA-256
+`40ECD5649435425598B0AFB0CB7CE18097DF5B83B8C0D3CA3E12E53E414CC603`.
+
+The same App owners preserve volatile identity, selected-game/report, Manual
+Intake, Custom Analysis, and Project Records state across shell navigation.
+Continue, opening Advanced tools, and ordinary back navigation make no request
+and mutate no URL, history, or browser storage. The analysis-example and
+automatic-report catalogues load only after their explicit leaves open, and
+Project Records remains unrequested until `Saved analysis records` opens.
+Manual research still feeds only Custom Analysis, saved analysis records are not
+automatic-report history, and checked-in synthetic automatic reports remain in
+the technical-demo leaf.
+
+Local material-tree verification passed Ruff formatting and lint, strict mypy,
+clean and hostile full pytest (966 passed each), frontend typecheck, the canonical
+38-file / 718-test Vitest suite, the production build, focused G7 ownership and
+navigation suites, exact route/G4 preservation checks, static/Markdown checks,
+and `git diff --check`. In-app browser acceptance covered the primary path,
+explicit provider search/confirmation, zero-request Continue, one-source report,
+evidence and section focus round trips, downloads, Advanced tools, lazy leaves,
+state return, console/network inspection, and 320/390/640 responsive reflow.
+Real Chrome page zoom was set to 200% by the user and visibly confirmed in the
+browser UI. The coding agent then performed in-page interaction, reflow, focus,
+console, and network acceptance under that user-established zoom state; no
+horizontal overflow, console error, or console warning was observed. Automated
+tests verified exact download filenames, MIME types, and Blob payloads; native
+Save As and independently completed downloaded files were not covered.
+
+G7 changes no backend operation, API route, schema, provider request, source
+family, report contract, persistence, history, browser-storage, analysis,
+evidence, download helper, dependency, or Environment contract. G4 remains the
+only selected-game automatic-report source, G5 remains withdrawn and unexecuted,
+and G6 remains planning authority. Material commit, fast-forward merge, pushes,
+and final authority read-back are not claimed in this material-stage record.
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
@@ -1713,11 +1761,13 @@ recorded.
 
 ### Phase 6F-F1 — Search-First React Shell and Progressive Manual Intake Entry MVP
 
-Phase 6F-F1 is the completed frontend-only presentation slice that makes the
-search-first `Research Workspace` the default React destination. The shell now
-presents `Game Market Intelligence`, the bounded evidence-first slogan and trust
-line, compact independent backend health, and the exact destination order
-Research Workspace, Custom Analysis, Project Records, and Examples. Initial mount
+Phase 6F-F1 is the completed frontend-only presentation slice that, at its
+delivery, made the search-first `Research Workspace` the default React
+destination. That then-current shell presented `Game Market Intelligence`, the
+bounded evidence-first slogan and trust line, compact independent backend health,
+and the destination order Research Workspace, Custom Analysis, Project Records,
+and Examples. G7 later supersedes only that shell information architecture.
+Initial mount
 requests only backend health. The Examples catalogue loads once on first explicit
 entry—including `Explore example analyses`—and ordinary mode round trips preserve
 the existing catalogue, result, result tabs, and current-response triage without
@@ -6355,33 +6405,42 @@ returns `persistence_root`; controlled record failures return `project_record`.
 
 ### React workspace
 
-The Vite React + TypeScript workspace under `frontend/` contains five ordered
-top-level destinations: Research Workspace, Automatic Report, Custom Analysis,
-Project Records, and Examples. Research Workspace remains the default and initial
-mount requests health only:
+The Vite React + TypeScript workspace under `frontend/` now contains one
+default continuous `Research a game` path and one secondary `Advanced
+tools` area. Initial mount requests health only:
 
-- Automatic Report lazily loads the checked-in synthetic catalogue on first entry,
-  runs only on an explicit action, preserves the prior valid result after a failed
-  rerun, and exposes Report/Evidence/Markdown/JSON plus current-response-only
-  downloads with no storage or history write;
-- Examples health/catalogue/Hades/Trails runs and shared result views;
-- Custom Analysis fresh-file preview/run, staleness, downloads, reset, and
-  completed-run save that defaults to metadata-only with an explicit D1 continuity
-  opt-in;
-- Manual Intake top-level volatile C1 IGDB and separately explicit E3 Wikidata
-  identity search/confirmation, current-memory competitor/feedback mapping
-  candidates, bounded atomic batch entry and bounded explicit competitor/feedback
-  file import, human review states, presentation filter and density controls, one
-  optional browser-local draft that excludes identity, approved-only handoff as
-  fresh in-memory CSV Files, and the separate process-memory-only A1 Steam News
-  Source Candidate panel;
-- `CompletedResultPanel` as the authoritative live shortlist/triage owner, with
-  its narrow current-state capture available only for an explicit save;
-- Project Records refresh/list/show/delete for display-safe local metadata and a
-  non-sensitive per-run decision-continuity availability flag;
-- explicit `Open saved decision` with no prefetch, followed by a separate
-  historical read-only renderer with no rerun, edit, resave, download, compare,
-  or live-triage injection;
+- the primary route keeps the sole E5/C1 identity owner, exact existing identity
+  requests, explicit confirmation, the G4-only volatile selected object, a visible
+  one-source IGDB scope, zero-request Continue focus, explicit Generate, and only
+  the compatible selected current report;
+- Advanced opens with exactly Manual research, Custom analysis, Saved analysis
+  records, and Examples and technical demos. Opening the overview or ordinary back
+  navigation makes no request and writes no URL/history/browser-storage state;
+- Manual research keeps the existing candidate, review, objective, draft, Steam
+  News, mapping, and handoff owners. Draft discovery begins only on its first
+  explicit entry, and its material feeds Custom Analysis rather than refining the
+  automatic profile report;
+- Custom Analysis preserves fresh-file preview/run, staleness, downloads, reset,
+  completed-run save, and the existing metadata-default / explicit D1 continuity
+  path across primary/Advanced round trips;
+- Saved analysis records lazily mounts Project Records on first explicit entry and
+  remains existing Custom Analysis metadata plus separately opened read-only D1
+  decision context—not automatic-report history;
+- Examples and technical demos exposes two explicit leaves. Analysis examples alone
+  lazily loads Hades/Trails; Automatic report technical demo alone lazily loads the
+  checked-in synthetic catalogue. Neither auto-runs, and the checked-in report
+  catalogue is absent from the primary route;
+- selected and checked-in automatic-report results retain one strict discriminated
+  owner, while each surface displays only its compatible result. Report/Evidence/
+  Markdown/JSON, section/Top-finding/inspector focus, and current-response-only
+  download contracts remain unchanged;
+- `CompletedResultPanel` remains the authoritative current-analysis live
+  shortlist/triage owner, with its narrow current-state capture available only for
+  an explicit save;
+- Project Records retains refresh/list/show/delete for display-safe local metadata,
+  a non-sensitive per-run decision-continuity availability flag, and explicit
+  `Open saved decision` with no prefetch followed by a historical read-only
+  renderer with no rerun, edit, resave, download, compare, or live-triage injection;
 - safe context, reference labels/metadata, completed-run metadata, and C5 review
   metadata with an older metadata-only record fallback;
 - explicit saved-context and Manual Intake handoffs that confirm overwrite of

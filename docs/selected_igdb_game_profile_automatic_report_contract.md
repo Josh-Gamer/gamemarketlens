@@ -3,8 +3,9 @@
 ## Shipped user story
 
 G4 is the first selected-game, live-source, current-response automatic game-profile
-report over one exact-ID IGDB source. The analyst explicitly confirms an IGDB
-candidate, opens Automatic Report, and explicitly generates the report. The
+report over one exact-ID IGDB source. Under the later G7 shell, the analyst
+explicitly confirms an IGDB candidate, continues to the visible one-source scope,
+and explicitly generates the profile report. The
 backend reacquires one bounded IGDB game profile for that exact ID, validates and
 projects it, cleans up its request token, and then uses the existing automatic-
 report fact, claim, citation, Markdown, and JSON pipeline.
@@ -40,8 +41,8 @@ The value does not enter `ConfirmedGameIdentity`, Custom requests, handoff bytes
 browser draft v1, dirty calculation, URL/history, browser storage, candidate
 files, Project Records, D1, `cmp-*` / `fb-*`, report history, or any persistence.
 It is never reconstructed from title equality, provider completion order, or a
-stale candidate response. `Open Automatic Report` only changes the current React
-destination; it issues no report request.
+stale candidate response. Under G7, `Continue to profile report` only
+scrolls/focuses the primary one-source scope; it issues no report request.
 
 ## FastAPI contract
 
@@ -206,26 +207,32 @@ unchanged.
 
 ## React result and recovery contract
 
-Automatic Report places the selected-game panel before the unchanged lazy
-checked-in catalogue. Entry and confirmation never auto-run. The panel displays
-title, IGDB ID, volatile/non-persistent and current-response-only status,
-configured IGDB/OpenAI requirement, one-source limitation, and the explicit
-absence of player reviews, competitor research, market data, and recent
-announcements. Duplicate in-flight submission is disabled.
+G7 places the selected-game panel directly on the `Research a game` primary
+route. Entry and confirmation never auto-run. Continue focuses the scope heading
+without a request. The panel displays title, IGDB ID, exact-ID IGDB source, possible
+profile/release/platform/core-experience coverage, current-response-only retention,
+and the explicit absence of collected player feedback, competitor context, market
+context, and recent announcements. Duplicate in-flight submission is disabled.
 
-Selected and checked-in results form a strict discriminated union and share the
-single `AutomaticResearchReportResult` presenter, twelve-section navigation, top-
-finding round trips, focus-managed claim → fact → source inspector, tabs, and
-exact browser-local Markdown/JSON downloads. A selected-result filename is safely
-derived from validated title and IGDB ID.
+The checked-in catalogue is no longer present on the primary surface; it is lazy
+only under Advanced → Examples and technical demos → Automatic report technical
+demo. Selected and checked-in results still form a strict discriminated union and
+share the single `AutomaticResearchReportResult` presenter, twelve-section
+navigation, top-finding round trips, focus-managed claim → fact → source inspector,
+tabs, and exact browser-local Markdown/JSON downloads. Each surface displays only
+its compatible result. A selected-result filename is safely derived from validated
+title and IGDB ID.
 
 Any successful run replaces the current result, selects Report, and closes/clears
 the inspector. A failed retry for the same selection preserves the prior valid
 result, tab, and inspector while displaying the safe error. Selection revision
 change aborts/invalidates an old selected run, ignores a late response, and clears
 only a selected result bound to the old revision; an unrelated checked-in result
-survives. Ordinary mode round trips preserve valid state. These interactions issue
-no extra request and mutate no URL, history, local/session storage, or IndexedDB.
+survives but is not presented on the selected surface. Ordinary primary/Advanced
+round trips preserve valid state. These interactions issue no extra request and
+mutate no URL, history, local/session storage, or IndexedDB. G7 changes no G4
+backend, request, response, provider, source, report, download, or retention
+contract.
 
 ## Errors, privacy, and retention
 

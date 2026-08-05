@@ -29,6 +29,7 @@ import type { ApiEnvelope } from "./types";
 
 type CatalogueStatus = "idle" | "loading" | "ready" | "failed";
 type RunStatus = "idle" | "running" | "completed" | "failed";
+export type AutomaticResearchReportSurface = "combined" | "examples" | "hidden" | "selected";
 
 function canReceiveNavigationFocus(target: HTMLElement | null): target is HTMLElement {
   if (!target?.isConnected || target.closest("[hidden]")) return false;
@@ -37,11 +38,16 @@ function canReceiveNavigationFocus(target: HTMLElement | null): target is HTMLEl
 
 export function AutomaticResearchReportWorkspace({
   active,
-  selectedResearchObject = null
+  selectedResearchObject = null,
+  surface
 }: {
-  active: boolean;
+  active?: boolean;
   selectedResearchObject?: SelectedAutomaticReportResearchObject | null;
+  surface?: AutomaticResearchReportSurface;
 }) {
+  const resolvedSurface = surface ?? (active === false ? "hidden" : "combined");
+  const showExamples = resolvedSurface === "combined" || resolvedSurface === "examples";
+  const showSelected = resolvedSurface === "combined" || resolvedSurface === "selected";
   const [catalogueStatus, setCatalogueStatus] = useState<CatalogueStatus>("idle");
   const [catalogueEnvelope, setCatalogueEnvelope] = useState<ApiEnvelope<ResearchReportExamplesData> | null>(null);
   const [runStatus, setRunStatus] = useState<RunStatus>("idle");
@@ -78,8 +84,8 @@ export function AutomaticResearchReportWorkspace({
   }, []);
 
   useEffect(() => {
-    if (active && catalogueStatus === "idle") void loadCatalogue();
-  }, [active, catalogueStatus, loadCatalogue]);
+    if (showExamples && catalogueStatus === "idle") void loadCatalogue();
+  }, [catalogueStatus, loadCatalogue, showExamples]);
 
   useEffect(() => {
     mounted.current = true;
@@ -205,38 +211,52 @@ export function AutomaticResearchReportWorkspace({
   }, []);
 
   const examples = catalogueEnvelope?.data?.examples ?? [];
-  return <div className={styles.workspace}>
-    <Card className={[cardStyles.panel, styles.introduction].join(" ")} component="section">
-      <Typography className={styles.eyebrow} component="p">Automatic Report</Typography>
-      <Typography component="h2" variant="h2">Generate or inspect an automatic research report</Typography>
+  const resultIsSelected = completedResult?.operation === "research_report_igdb_game_profile_run";
+  const compatibleResult = completedResult && (
+    resolvedSurface === "combined" ||
+    (showSelected && resultIsSelected) ||
+    (showExamples && !resultIsSelected)
+  ) ? completedResult : null;
+  const currentRunVisible = resolvedSurface === "combined" ||
+    (showSelected && runContext.current?.kind === "selected") ||
+    (showExamples && runContext.current?.kind === "example");
+
+  return <div className={styles.workspace} hidden={resolvedSurface === "hidden"}>
+    {showExamples ? <Card className={[cardStyles.panel, styles.introduction].join(" ")} component="section">
+      <Typography className={styles.eyebrow} component="p">Technical demo</Typography>
+      <Typography component="h2" id="automatic-report-demo-heading" tabIndex={-1} variant="h2">Automatic report technical demo</Typography>
       <Typography component="p">
-        Generate from an explicitly confirmed IGDB game profile when one is selected, or run the unchanged checked-in synthetic foundation.
+        Run the unchanged checked-in synthetic automatic-report foundation.
       </Typography>
       <ul className={styles.boundaryList}>
-        <li>Selected-game generation uses one exact-ID IGDB profile and configured OpenAI</li>
         <li>Checked-in examples remain synthetic and offline by default</li>
+        <li>The catalogue and each example run stay explicit</li>
         <li>Every result is current-response-only with no report history or persistence</li>
         <li>No automatic identity confirmation, fallback, or second research source</li>
       </ul>
-    </Card>
+    </Card> : null}
 
-    <Card className={[cardStyles.panel, styles.selectedGamePanel].join(" ")} component="section">
+    {showSelected ? <Card className={[cardStyles.panel, styles.selectedGamePanel].join(" ")} component="section">
       <div className={styles.sectionHeading}>
         <div>
-          <Typography component="h2" variant="h2">Selected game report</Typography>
+          <Typography component="h2" id="automatic-report-scope-heading" tabIndex={-1} variant="h2">One-source game profile</Typography>
           {selectedResearchObject ? <>
             <Typography component="p"><strong>{selectedResearchObject.title}</strong></Typography>
             <Typography component="p">
               IGDB ID {selectedResearchObject.sourceGameId} · selection revision {selectedResearchObject.selectionRevision}
             </Typography>
-            <Typography component="p">
-              This selection is volatile and non-persistent. Generation fetches one bounded IGDB game-profile source, cleans up the request token, then uses exactly two configured OpenAI calls for a current response only.
-            </Typography>
-            <Typography component="p">
-              One-source scope: no player reviews, competitor research, market data, or recent announcements are collected.
-            </Typography>
+            <dl className={styles.scopeGrid}>
+              <div><dt>Source</dt><dd>One exact-ID IGDB game profile</dd></div>
+              <div><dt>May include</dt><dd>Profile, release, platform, and core-experience facts when extracted</dd></div>
+              <div><dt>Not collected</dt><dd>Player feedback, competitor research, market data, or recent announcements</dd></div>
+              <div><dt>Retention</dt><dd>Current response only</dd></div>
+            </dl>
+            <details className={styles.technicalDetails}>
+              <summary>Technical details</summary>
+              <p>Generation cleans up the source token before the configured extraction and primary-selection calls. No report history is created.</p>
+            </details>
           </> : <Typography component="p">
-            No IGDB game is selected. Return to Research Workspace, search, and explicitly confirm an IGDB candidate.
+            Confirm an IGDB candidate above to make this one-source profile report eligible. Manual or Wikidata confirmation does not create a report selection.
           </Typography>}
         </div>
         <StatusChip
@@ -250,10 +270,10 @@ export function AutomaticResearchReportWorkspace({
         onClick={() => void runSelectedGame()}
         type="button"
         variant="contained"
-      >Generate selected game report</Button> : null}
-    </Card>
+      >Generate profile report</Button> : null}
+    </Card> : null}
 
-    <section aria-labelledby="automatic-report-catalogue-heading">
+    {showExamples ? <section aria-labelledby="automatic-report-catalogue-heading">
       <div className={styles.sectionHeading}>
         <div>
           <Typography component="h2" id="automatic-report-catalogue-heading" variant="h2">Checked-in report examples</Typography>
@@ -287,28 +307,30 @@ export function AutomaticResearchReportWorkspace({
           variant="contained"
         >Run automatic report</Button>
       </Card>)}</div> : null}
-    </section>
+    </section> : null}
 
-    {runStatus === "running" ? <Card className={[cardStyles.panel, styles.running].join(" ")} component="section">
+    {currentRunVisible && runStatus === "running" ? <Card className={[cardStyles.panel, styles.running].join(" ")} component="section">
       <p aria-live="polite" role="status">
         {runContext.current?.kind === "selected"
-          ? `Generating selected-game automatic report for ${selectedResearchObject?.title ?? "the current selection"}.`
+          ? `Generating one-source profile report for ${selectedResearchObject?.title ?? "the current selection"}.`
           : `Running checked-in automatic report for ${selectedExampleId}.`}
       </p>
     </Card> : null}
-    {runEnvelope && (runEnvelope.errors.length > 0 || runEnvelope.warnings.length > 0) ? <Card className={cardStyles.panel} component="section">
+    {currentRunVisible && runEnvelope && (runEnvelope.errors.length > 0 || runEnvelope.warnings.length > 0) ? <Card className={cardStyles.panel} component="section">
       <EnvelopeMessages errors={runEnvelope.errors} label="Automatic report run messages" warnings={runEnvelope.warnings} />
     </Card> : null}
-    {completedResult ? <AutomaticResearchReportResult
+    {compatibleResult ? <AutomaticResearchReportResult
       activeTab={activeResultTab}
-      data={completedResult}
+      data={compatibleResult}
       inspectedClaimId={inspectedClaimId}
       onCloseInspector={closeInspector}
       onInspect={inspectEvidence}
       onTabChange={changeResultTab}
     /> : <Card className={[cardStyles.panel, styles.emptyResult].join(" ")} component="section">
-      <StatusChip label={runStatus === "failed" ? "Run failed" : "No automatic report run yet"} tone={runStatus === "failed" ? "error" : "neutral"} />
-      <Typography component="p">Generate the selected IGDB game report or run a checked-in example to review Report, Evidence, Markdown, and JSON.</Typography>
+      <StatusChip label={runStatus === "failed" ? "Run failed" : showSelected ? "No profile report run yet" : "No technical-demo report run yet"} tone={runStatus === "failed" ? "error" : "neutral"} />
+      <Typography component="p">{showSelected
+        ? "Confirm an IGDB candidate and explicitly generate a profile report to review Report, Evidence, Markdown, and JSON."
+        : "Explicitly run a checked-in example to review Report, Evidence, Markdown, and JSON."}</Typography>
     </Card>}
   </div>;
 }

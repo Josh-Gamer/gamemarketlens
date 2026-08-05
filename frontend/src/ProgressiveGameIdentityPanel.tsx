@@ -50,6 +50,7 @@ interface ProgressiveGameIdentityPanelProps {
   onOpenAutomaticReport?: () => void;
   onOpenManualTools?: () => void;
   onResearchObjectiveChange: (value: string) => void;
+  showResearchObjective?: boolean;
   onSelectedAutomaticReportResearchObjectChange?: (
     selected: SelectedAutomaticReportResearchObject | null
   ) => void;
@@ -120,6 +121,7 @@ export function ProgressiveGameIdentityPanel({
   onOpenAutomaticReport,
   onOpenManualTools,
   onResearchObjectiveChange,
+  showResearchObjective = true,
   onSelectedAutomaticReportResearchObjectChange = () => undefined,
   selectedAutomaticReportResearchObject = null
 }: ProgressiveGameIdentityPanelProps) {
@@ -607,10 +609,10 @@ export function ProgressiveGameIdentityPanel({
               onClick={onOpenAutomaticReport}
               type="button"
               variant="contained"
-            >Open Automatic Report</Button> : null}
+            >Continue to profile report</Button> : null}
             <Button onClick={changeGame} type="button">Change game</Button>
           </div>
-          <div className={styles.objectiveField}>
+          {showResearchObjective ? <div className={styles.objectiveField}>
             <TextField
               error={Boolean(objectiveValidation.error)}
               fullWidth
@@ -624,7 +626,7 @@ export function ProgressiveGameIdentityPanel({
               value={researchObjective}
             />
             <p className={styles.counter}>{researchObjective.length} / {RESEARCH_OBJECTIVE_MAX_CODE_UNITS}</p>
-          </div>
+          </div> : null}
         </div> : null}
 
         {groups.length > 0 ? <div aria-label="Progressive identity results" className={styles.results}>

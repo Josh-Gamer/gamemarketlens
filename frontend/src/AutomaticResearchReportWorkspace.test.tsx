@@ -533,7 +533,7 @@ describe("AutomaticResearchReportWorkspace", () => {
     expect(await screen.findByText("IGDB ID 1942 · selection revision 7")).toBeInTheDocument();
     expect(runIgdbGameProfileResearchReportMock).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: "Generate selected game report" }));
+    fireEvent.click(screen.getByRole("button", { name: "Generate profile report" }));
 
     const result = await screen.findByRole("region", {
       name: "Synthetic Quest automatic research report result"
@@ -571,7 +571,7 @@ describe("AutomaticResearchReportWorkspace", () => {
       selectedResearchObject={selectedIgdbResearchObject}
     />);
     fireEvent.click(await screen.findByRole("button", {
-      name: "Generate selected game report"
+      name: "Generate profile report"
     }));
     const signal = runIgdbGameProfileResearchReportMock.mock.calls[0][1] as AbortSignal;
     expect(signal.aborted).toBe(false);
@@ -608,5 +608,90 @@ describe("AutomaticResearchReportWorkspace", () => {
     view.unmount();
     expect(signal.aborted).toBe(true);
     await act(async () => pending.resolve(envelope(withTitle("Late unmounted title"))));
+  });
+  it("keeps the selected-game primary surface free of checked-in catalogue requests and content", () => {
+    render(<AutomaticResearchReportWorkspace
+      selectedResearchObject={selectedIgdbResearchObject}
+      surface="selected"
+    />);
+
+    expect(screen.getByRole("heading", { name: "One-source game profile" })).toBeInTheDocument();
+    expect(screen.getByText("One exact-ID IGDB game profile")).toBeInTheDocument();
+    expect(screen.getByText(/Player feedback, competitor research, market data/)).toBeInTheDocument();
+    expect(screen.getByText("Current response only")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Generate profile report" })).toBeEnabled();
+    expect(screen.queryByRole("heading", { name: "Automatic report technical demo" }))
+      .not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Checked-in report examples" }))
+      .not.toBeInTheDocument();
+    expect(listResearchReportExamplesMock).not.toHaveBeenCalled();
+    expect(runIgdbGameProfileResearchReportMock).not.toHaveBeenCalled();
+  });
+
+  it("isolates the checked-in demo surface from the selected-game panel and loads its catalogue once", async () => {
+    const view = render(<AutomaticResearchReportWorkspace
+      selectedResearchObject={selectedIgdbResearchObject}
+      surface="examples"
+    />);
+
+    expect(await screen.findByRole("heading", { name: "Synthetic automatic-report foundation" }))
+      .toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Automatic report technical demo" }))
+      .toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "One-source game profile" }))
+      .not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Generate profile report" }))
+      .not.toBeInTheDocument();
+    expect(listResearchReportExamplesMock).toHaveBeenCalledTimes(1);
+    expect(runResearchReportExampleMock).not.toHaveBeenCalled();
+
+    view.rerender(<AutomaticResearchReportWorkspace
+      selectedResearchObject={selectedIgdbResearchObject}
+      surface="hidden"
+    />);
+    expect(screen.queryByRole("heading", { name: "Automatic report technical demo" }))
+      .not.toBeInTheDocument();
+    view.rerender(<AutomaticResearchReportWorkspace
+      selectedResearchObject={selectedIgdbResearchObject}
+      surface="examples"
+    />);
+    expect(screen.getByRole("heading", { name: "Automatic report technical demo" }))
+      .toBeInTheDocument();
+    expect(listResearchReportExamplesMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("preserves a selected current response and its tab across hidden and demo-surface round trips", async () => {
+    const view = render(<AutomaticResearchReportWorkspace
+      selectedResearchObject={selectedIgdbResearchObject}
+      surface="selected"
+    />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate profile report" }));
+    const resultName = "Synthetic Quest automatic research report result";
+    const result = await screen.findByRole("region", { name: resultName });
+    fireEvent.click(within(result).getByRole("tab", { name: "Markdown" }));
+    expect(within(result).getByRole("tab", { name: "Markdown" }))
+      .toHaveAttribute("aria-selected", "true");
+
+    view.rerender(<AutomaticResearchReportWorkspace
+      selectedResearchObject={selectedIgdbResearchObject}
+      surface="hidden"
+    />);
+    expect(screen.queryByRole("region", { name: resultName })).not.toBeInTheDocument();
+    view.rerender(<AutomaticResearchReportWorkspace
+      selectedResearchObject={selectedIgdbResearchObject}
+      surface="examples"
+    />);
+    expect(await screen.findByRole("heading", { name: "Synthetic automatic-report foundation" }))
+      .toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: resultName })).not.toBeInTheDocument();
+    view.rerender(<AutomaticResearchReportWorkspace
+      selectedResearchObject={selectedIgdbResearchObject}
+      surface="selected"
+    />);
+    const restored = screen.getByRole("region", { name: resultName });
+    expect(within(restored).getByRole("tab", { name: "Markdown" }))
+      .toHaveAttribute("aria-selected", "true");
+    expect(runIgdbGameProfileResearchReportMock).toHaveBeenCalledTimes(1);
+    expect(runResearchReportExampleMock).not.toHaveBeenCalled();
   });
 });

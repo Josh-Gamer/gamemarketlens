@@ -10,8 +10,8 @@ report, and export boundaries:
 - CLI `examples`, `sample`, `custom`, `custom-preview`, and the isolated G1
   `research-report` proof;
 - a local-only FastAPI delivery wrapper;
-- the React Research Workspace, Automatic Report, Custom Analysis, Project
-  Records, and Examples workspace, with Research Workspace as the default.
+- the React `Research a game` primary route and secondary `Advanced tools`
+  workspace.
 
 The runtime accepts the checked-in Hades and Trails example packs or bounded,
 manually supplied title/context, competitor CSV, and player-feedback TXT/CSV.
@@ -263,16 +263,25 @@ the explicit read returns one complete validated historical context with
 
 ### React workspace
 
-The five-destination React shell exposes Research Workspace, Automatic Report,
-Custom Analysis, Project Records, and Examples in that keyboard and visual order,
-with Research Workspace active by default. Initial mount requests only backend
-health. Each catalogue and run lifecycle is independent from health. Automatic
-Report loads its checked-in catalogue once on first explicit entry without
-running a report. Its preceding selected-game panel is populated only by explicit
-IGDB confirmation and never auto-runs. One strict result owner preserves either a
-checked-in or selected-game current response and its valid view state across
-ordinary mode round trips. Examples retains its existing lazy catalogue and result
-behavior.
+The React shell exposes one default continuous `Research a game` route and
+one secondary `Advanced tools` action rather than five peer destinations.
+The primary route composes the existing progressive identity workflow, an always-
+visible one-source IGDB profile scope, explicit Continue focus, explicit Generate,
+and only a compatible selected current response. Initial mount requests backend
+health only. The primary route never requests either checked-in catalogue,
+Project Records, or the saved Manual Intake draft.
+
+Advanced opens an overview with exactly four tools: Manual research, Custom
+analysis, Saved analysis records, and Examples and technical demos. The Manual,
+Custom, and automatic-report owners remain single mounted instances, so ordinary
+primary/Advanced round trips preserve their lawful state. Project Records mounts
+only after its first explicit tool entry and remains mounted thereafter. The
+checked-in analysis catalogue loads once only from the Analysis examples leaf; the
+synthetic automatic-report catalogue loads once only from the Automatic report
+technical demo leaf. Neither catalogue auto-runs. One strict automatic-report
+result owner preserves either a checked-in-demo or selected-game current response,
+but each surface presents only its compatible result. No navigation state enters
+the URL, history, local storage, session storage, or IndexedDB.
 G2.1 derives the non-scoring five-state section summary from that current
 response and exposes the exact twelve exported sections in report order. Section
 index actions and Back controls provide deterministic focus round trips; ordered
@@ -307,23 +316,26 @@ React stores confirmed identity as title, confirmation kind, and revision only.
 App separately owns the G4 automatic-report-only IGDB ID/title/selection revision.
 Only IGDB confirmation creates it; manual/Wikidata confirmation and every identity-
 invalidating edit/search/change/clear/reset/restore/applied-handoff lifecycle clear
-it, while objective edits and ordinary mode switching preserve it. `Open Automatic
-Report` is zero-request and does not generate. This selected object has no edge to
+it, while objective edits and ordinary shell switching preserve it. `Continue to
+profile report` is zero-request, scrolls/focuses the one-source scope, and does
+not generate. This selected object has no edge to
 the identity public shape, handoff, draft, dirty calculation, URL/history, browser
 storage, Custom, Project Records, D1, evidence, or persistence.
 `ManualIntakeWorkspace` additionally owns one monotonically increasing, process-
 memory confirmation epoch and one volatile association for the complete current
 candidate workspace. The epoch increments only for a new explicit non-null
 confirmation, so title or panel-revision reuse cannot restore an association. The
-optional 500-code-unit research objective is separately controlled: objective-only
-edits issue zero requests and invalidate neither identity nor a current association.
+optional 500-code-unit research objective is separately controlled and appears
+only in Advanced Manual research: objective-only edits issue zero requests and
+invalidate neither identity nor a current association.
 Candidate work and prior association context survive identity invalidation. An
 empty workspace associates on its first atomic candidate commit using commit-time
 identity; adding to a nonempty Unbound/stale workspace never binds automatically,
 and successful draft Restore deliberately produces Unbound mappings.
 
-Manual research inputs, mapping review, and browser-draft recovery remain mounted
-under explicit presentation disclosures without gaining state ownership. Candidate
+Manual research inputs, mapping review, objective, and browser-draft recovery
+remain mounted under the Advanced Manual research surface and its explicit
+presentation disclosures without gaining state ownership. Candidate
 creation opens the real review surface; disclosure toggles do not mutate candidate
 arrays, IDs, fields, review states, find/filter/sort/density/selection state, draft
 dirty state, generated File order, handoff readiness, storage, network, URL, or
@@ -688,9 +700,9 @@ flowchart TD
         RRUN --> RRSERVICE
     end
 
-    subgraph RX["React five-destination local workspace"]
-        REACT["React workspace"]
-        RXREPORT["Automatic Report current-response workspace"]
+    subgraph RX["React primary route and Advanced tools workspace"]
+        REACT["Research a game primary route"]
+        RXREPORT["One-source profile / technical-demo shared current-response owner"]
         RXEX["Examples catalogue and selection"]
         RXMANUAL["Ephemeral Manual Intake batch/import/candidates/review states"]
         RXSETUP["Volatile analyst-confirmed title and research objective"]
@@ -845,9 +857,10 @@ read File contents. Manual Intake also constructs fresh approved-only Files from
 structured current-memory candidates. Its optional saved browser draft and import
 reads never cross the local HTTP boundary; generated Files cross that boundary
 only for explicit preview/run requests and are never reused by D1 continuity.
-The Automatic Report branch has no edge to project storage: its catalogue remains
-registry metadata, while a G4 run directly creates one non-persistent validated
-material from its bounded exact-ID source. Both call the same core, and report/
+The primary one-source report branch has no edge to project storage. The separate
+Advanced technical-demo catalogue remains registry metadata, while a G4 run
+directly creates one non-persistent validated material from its bounded exact-ID
+source. Both call the same core through one React result owner, and report/
 evidence/download state remains current-response-only React memory.
 
 ## Current execution sequence
@@ -888,13 +901,15 @@ evidence/download state remains current-response-only React memory.
    explicit historical read. Optional Streamlit/CLI local records remain
    metadata-only, and any new analysis still requires fresh uploads.
 
-The separate G2 sequence begins only when the analyst enters Automatic Report.
-React lazily requests the registry catalogue, performs no automatic run, then
+The separate G2 sequence begins only when the analyst enters Advanced tools →
+Examples and technical demos → Automatic report technical demo. React lazily
+requests the registry catalogue at that leaf, performs no automatic run, then
 posts one bodyless registry ID after the explicit action. FastAPI calls the G1
 service once, validates the complete export and projected response size, and
 returns a no-store envelope. React preserves returned order, resolves evidence
 only through the strict export, and produces exact current-response downloads
-without another request or any storage/history write.
+without another request or any storage/history write. Primary-route entry never
+loads that catalogue.
 G2.1 adds only React-derived status counts and local focus transitions over that
 same envelope. Its section and Top-finding navigation and inspector lifecycle issue
 zero requests and mutate no URL, history, local storage, or session storage.
@@ -938,7 +953,7 @@ Project Record, history, URL, or browser storage.
 | `sources/steam_news.py` | Fixed public Steam News transport, bounds, validation, and safe candidate projection |
 | `identity/` | Strict IGDB and Wikidata identity models; provider-neutral IGDB Model D service/adapter/transport; separate bounded Wikidata service/transport and guard |
 | `api/` | Sixteen-operation local-only FastAPI wrapper with strict source, identity, project, G2 example-report, and G4 selected-report mappings |
-| `frontend/` | Five-destination React workspace, one automatic-report-only selected IGDB object, unified checked-in/selected current-response review, volatile identity confirmation, live triage, read-only history, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
+| `frontend/` | One continuous `Research a game` default path plus four secondary `Advanced tools`, one automatic-report-only selected IGDB object, separated selected/checked-in current-response review, volatile identity confirmation, live triage, read-only Custom Analysis history, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
 | `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
 
@@ -963,8 +978,9 @@ assembled only after the existing complete `AnalysisExport` and Markdown
 equality checks pass. Undeclared multipart fields are not recognized as project
 context or analysis inputs.
 
-React keeps Automatic Report, Examples, Custom input/preview/run/result, Manual
-Intake, and Project Records state separate. Manual Intake review facts and analyst
+React keeps the selected-profile and technical-demo result discriminants, Examples,
+Custom input/preview/run/result, Manual Intake, and Project Records state separate
+while preserving their single owning component instances across shell round trips. Manual Intake review facts and analyst
 notes stay non-evidence planning data; only explicit Save/Replace may retain them
 in its one browser-local draft. Preview and saved Project Record review facts stay
 display-only. Historical decisions remain React process-memory display data after

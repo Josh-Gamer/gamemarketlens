@@ -66,30 +66,37 @@ feedback inputs into a decision-ready, evidence-backed brief. It is a portfolio-
 grade workflow for game publishing and market analysis, not a generic chatbot or
 live research agent.
 
-The current React workflow opens on a search-first **Research Workspace**. One
+The current React workflow opens on one continuous **Research a game** path. One
 explicit **Search games** action discovers volatile identity candidates through
 independent Wikidata and configured IGDB helpers; the analyst must confirm a title
 before proceeding. IGDB cards derive a UTC first-release year from the existing
 response and expose current version/parent context, ordered alternative/localized
 titles, match reasons, and ambiguity notes without another request. Identity
 discovery does not start research, create evidence, analyze inputs, or generate a
-report. Manual research tools, mapping review, and
-browser-draft recovery are secondary disclosures, while **Send to analysis** stays
-visible. The separate **Automatic Report** destination keeps its lazy
-checked-in synthetic foundation and also exposes one explicitly confirmed IGDB
-selection. Only an
-explicit Generate action reacquires one exact-ID IGDB profile; after successful
-token cleanup, configured research-report OpenAI extracts facts and selects a
-prose-free report plan, then shared Python constructs the current response. The
-shared presenter shows all twelve sections, a non-
-scoring five-state status summary, exact section/top-finding focus round trips, an
-immediate focus-managed claim → fact → source inspector, and browser-local
-Markdown/JSON downloads. Its Evidence view states that observation and source-
-summary claim text is projected from the displayed fact, while relationship
-resolution does not independently verify source truth, credibility, freshness, or
-provider-wide factual accuracy. The selected-game result is one-source game-profile
-metadata, not player-review, competitor, market, or recent-announcement research.
-Neither result path creates a Project Record or report history.
+report. After an IGDB confirmation, **Continue to profile report** moves focus to
+a visible one-source scope without a request. Only **Generate profile report**
+reacquires that exact-ID IGDB profile; after successful token cleanup, configured
+research-report OpenAI extracts facts and selects a prose-free report plan, then
+shared Python constructs the current response. The shared presenter shows all
+twelve sections, a non-scoring five-state status summary, exact section/top-finding
+focus round trips, an immediate focus-managed claim → fact → source inspector, and
+browser-local Markdown/JSON downloads. Its Evidence view states that observation
+and source-summary claim text is projected from the displayed fact, while
+relationship resolution does not independently verify source truth, credibility,
+freshness, or provider-wide factual accuracy. This remains a one-source game-
+profile report, not player-review, competitor, market, recent-announcement, or
+general multi-source research.
+
+A secondary **Advanced tools** action opens **Manual research**, **Custom
+analysis**, **Saved analysis records**, and **Examples and technical demos**.
+Manual research prepares analyst-supplied material only for Custom Analysis; it
+does not refine the automatic profile report. Saved analysis records is not
+automatic-report history. The checked-in synthetic automatic-report foundation
+now appears only under **Automatic report technical demo**. Initial mount requests
+health only; each example catalogue and Project Records remains lazy until its
+own explicit leaf or tool is opened. No shell navigation writes URL, history, or
+browser storage, and neither report path creates a Project Record or report
+history.
 
 Analysts may prepare competitor and feedback candidates, optionally save one
 explicit same-origin browser draft, hand off only complete Approved for mapping
@@ -121,9 +128,9 @@ The runtime is offline-default. It normalizes supplied records into stable
 evidence IDs, derives deterministic analysis signals, validates citations, and
 returns inspectable Markdown and JSON through thin delivery layers over shared
 Python services. Streamlit is the stable credential-free demo and reference
-analysis surface; the five-destination React workspace—Research Workspace,
-Automatic Report, Custom Analysis, Project Records, and Examples—is the broader
-current analyst workspace and the primary product-evolution surface. CLI remains
+analysis surface; the React `Research a game` primary route plus its secondary
+four-tool `Advanced tools` area is the broader current analyst workspace
+and the primary product-evolution surface. CLI remains
 the headless shared-service proof. FastAPI remains a local sixteen-operation
 delivery wrapper. The implementation stays a modular monolith rather than
 introducing separate analysis logic or evidence semantics.
@@ -398,23 +405,23 @@ manifest/run/snapshot/decision bundle. There is no history list, edit, resave,
 replay, comparison, raw-input retention, full report snapshot, auth, deployment
 behavior, or production API guarantee.
 
-**React** is the current five-destination Research Workspace, Automatic Report,
-Custom Analysis, Project Records, and Examples workspace, and the primary product-
-evolution surface for future separately approved work. Research Workspace is the
-default. React-first
+**React** is the current `Research a game` primary route with one secondary
+`Advanced tools` area, and the primary product-evolution surface for future
+separately approved work. The primary route is the default. React-first
 capabilities do not require Streamlit parity unless a shared analysis contract or
 accuracy issue requires it, Streamlit is the target surface, or the user approves
 a parity slice. The current React workspace supports:
 
 - a shared MUI v9 theme, semantic tokens, and external CSS Modules for the app
-  shell, five-destination navigation, status chips, cards, buttons, safe envelope
+  primary/Advanced shell navigation, status chips, cards, buttons, safe envelope
   messages, overwrite dialog, and the representative required Title field;
 - compact local backend health that remains independent from both catalogue and
   run lifecycles;
-- a selected-game Automatic Report panel bound only to explicit IGDB confirmation,
-  with no automatic run; one explicit exact-ID source/report request; a shared
-  strict current-result owner with the unchanged lazy checked-in catalogue; five-
-  state status, exact twelve-section and top-finding focus navigation, immediate
+- a selected-game one-source profile panel on the primary route, bound only to
+  explicit IGDB confirmation, with no automatic run; one explicit exact-ID source/
+  report request; a shared strict current-result owner whose checked-in synthetic
+  catalogue is isolated under the Advanced technical-demo leaf; five-state status,
+  exact twelve-section and top-finding focus navigation, immediate
   focus-managed claim → fact → source inspection, and exact browser-local
   Markdown/JSON downloads without persistence or history;
 - a checked-in Examples catalogue loaded once on first explicit entry, with
@@ -693,18 +700,17 @@ Streamlit default mock mode and inspect one cited result through its `cmp-*` or
 ![Streamlit credential-free reference demo](docs/assets/streamlit-demo.png)
 
 For a five-to-eight-minute review of the current React analyst workflow, follow
-the [portfolio demo walkthrough](docs/demo_walkthrough.md). It preserves the
-existing bounded intake, explicit mapping, fresh backend normalization, evidence-
-backed Review, live analyst triage, opt-in immutable continuity, and explicit
-read-only historical inspection story, and adds a short checked-in Automatic
-Report proof with explicit no-live/no-history disclosure.
+the [portfolio demo walkthrough](docs/demo_walkthrough.md). It starts with the
+continuous `Research a game` path and one-source profile report, then makes
+the retained intake, Custom Analysis, saved-analysis, checked-in examples, and
+synthetic automatic-report proof explicitly secondary under Advanced tools.
 
 ![Current Structured Review and analyst decision workflow evidence](docs/assets/current/react-structured-review-decision-workflow.png)
 
 This current-main image is focused evidence for the Structured Review and
-analyst decision workflow. It is not a complete view of the five-destination
-workspace; the shell, Automatic Report, and active Custom Analysis workflows are
-verified separately in the live walkthrough.
+analyst decision workflow. It is not a complete view of the current primary/
+Advanced workspace; the shell, one-source profile report, and active Custom
+Analysis workflows are verified separately in the live walkthrough.
 
 The fixed v0.7 image remains historical Release evidence for the Manual Intake
 workspace captured at that tag.
@@ -746,8 +752,8 @@ directory in the backend process before startup. Blank or unset keeps only the
 three project operations disabled; the root is never supplied by or returned
 to the browser.
 
-In a second terminal, start the React Research Workspace, Automatic Report,
-Custom Analysis, Project Records, and Examples workspace.
+In a second terminal, start the React `Research a game` workspace with its
+secondary Advanced tools area.
 Vite serves `http://127.0.0.1:5173` and proxies `/api` to
 `http://127.0.0.1:8000` by default. `VITE_GMI_BACKEND_ORIGIN` can select a
 different development origin; `VITE_GMI_API_BASE` can configure an explicit

@@ -268,6 +268,14 @@ function confirmAnalystSetup(
   confirmAnalystSetupWithin(sectionForHeading("Find and confirm game"), title, objective);
 }
 
+function confirmPrimarySetup(title: string): void {
+  const scoped = within(sectionForHeading("Find and confirm game"));
+  fireEvent.change(scoped.getByLabelText(/Game name/), { target: { value: title } });
+  fireEvent.click(scoped.getByRole("button", {
+    name: `Use “${title.trim()}” manually`
+  }));
+}
+
 function sectionForHeading(name: string): HTMLElement {
   const cached = sectionCache.get(name);
   if (cached?.isConnected) return cached;
@@ -341,8 +349,10 @@ function openDraftRecoveryTools(): void {
 
 async function openMode(name: "Custom Analysis" | "Manual Intake"): Promise<void> {
   await screen.findByText("Backend available");
-  const publicName = name === "Manual Intake" ? "Research Workspace" : name;
-  fireEvent.click(screen.getByText(publicName, { selector: 'button[role="tab"]' }));
+  fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
+  fireEvent.click(screen.getByRole("button", {
+    name: name === "Manual Intake" ? "Open Manual research" : "Open Custom analysis"
+  }));
 }
 
 const REVIEW_LABELS: Record<ManualIntakeReviewState, string> = {
@@ -1056,7 +1066,7 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
     vi.stubGlobal("fetch", fetchMock);
     testingLibraryRender(<ManualIntakeWorkspace onRequestHandoff={onRequestHandoff} />);
 
-    expect(screen.getByRole("heading", { name: "Research Workspace", level: 2 }))
+    expect(screen.getByRole("heading", { name: "Manual research", level: 2 }))
       .toHaveAttribute("id", "manual-intake-heading");
     const manualTrigger = screen.getByRole("button", { name: "Open manual research tools" });
     expect(manualTrigger).toHaveAttribute("aria-expanded", "false");
@@ -2189,6 +2199,9 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
     });
 
     await openMode("Manual Intake");
+    fireEvent.change(screen.getByLabelText("Research objective"), {
+      target: { value: "  Compare synthetic cohort signals.  " }
+    });
     fillApprovedPair();
     const handoff = textButton("Use approved mappings in Custom Analysis");
     const requestCountBeforeHandoff = fetchMock.mock.calls.length;
@@ -2212,6 +2225,8 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
     identityPanelTestState.enabled = true;
     const fetchMock = installFetch();
     render(<App />);
+    await screen.findByText("Backend available");
+    confirmPrimarySetup("  Synthetic Analyst Setup  ");
 
     await openMode("Custom Analysis");
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Existing draft" } });
@@ -2226,7 +2241,9 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
     });
 
     await openMode("Manual Intake");
-    confirmAnalystSetup("  Synthetic Analyst Setup  ", "  Compare synthetic cohort signals.  ");
+    fireEvent.change(screen.getByLabelText("Research objective"), {
+      target: { value: "  Compare synthetic cohort signals.  " }
+    });
     fillApprovedPair();
     const handoff = textButton("Use approved mappings in Custom Analysis");
     const requestCountBeforeHandoff = fetchMock.mock.calls.length;
@@ -2246,8 +2263,7 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
     fireEvent.click(textButton("Confirm replacement"));
     const noticeHeading = await screen.findByText(/Manual Intake files/, { selector: "h3" });
     expect(noticeHeading.parentElement).toHaveFocus();
-    expect(screen.getByText("Custom Analysis", { selector: 'button[role="tab"]' }))
-      .toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("heading", { name: "Custom analysis" })).toBeInTheDocument();
     expect(screen.getByLabelText("Title")).toHaveValue("Synthetic Analyst Setup");
     expect(screen.getByLabelText("Business question"))
       .toHaveValue("Compare synthetic cohort signals.");
@@ -2285,7 +2301,12 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
 
     await openMode("Manual Intake");
     fillApprovedPair();
-    confirmAnalystSetup("File-only Guard Game", "Do not copy this objective.");
+    fireEvent.click(screen.getByRole("button", { name: "Back to research" }));
+    confirmPrimarySetup("File-only Guard Game");
+    await openMode("Manual Intake");
+    fireEvent.change(screen.getByLabelText("Research objective"), {
+      target: { value: "Do not copy this objective." }
+    });
     const fileOnly = screen.getByRole("button", { name: "Continue file-only" });
     fileOnly.focus();
     fireEvent.click(fileOnly);
@@ -2296,7 +2317,7 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
     expect(dialog).toHaveTextContent("Review Inputs must be run explicitly");
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(fileOnly).toHaveFocus());
-    expect(screen.getByRole("heading", { name: "Confirmed game: File-only Guard Game" }))
+    expect(screen.getByText("Current game: File-only Guard Game"))
       .toBeInTheDocument();
     expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
       .toHaveTextContent("Association review required for File-only Guard Game.");
@@ -2774,6 +2795,7 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
     const firstFetch = installFetch();
     const firstView = render(<App />);
     await openMode("Manual Intake");
+    openManualResearchTools();
     fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
     fireEvent.change(screen.getByLabelText("Competitor candidate 1 name"), {
       target: { value: "Remount rival" }
@@ -2788,6 +2810,7 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
     await openMode("Manual Intake");
     expect(screen.getByText("Saved — not restored")).toBeInTheDocument();
     expect(screen.queryByLabelText("Competitor candidate 1 name")).not.toBeInTheDocument();
+    openDraftRecoveryTools();
     fireEvent.click(screen.getByRole("button", { name: "Restore saved draft" }));
     expect(screen.getByLabelText("Competitor candidate 1 name")).toHaveValue("Remount rival");
     fireEvent.change(screen.getByLabelText("Competitor candidate 1 review note"), {
@@ -3242,6 +3265,7 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
     installFetch();
     const view = render(<App />);
     await openMode("Manual Intake");
+    openManualResearchTools();
     fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
     expect(screen.getByLabelText("Competitor candidate 1 name")).toBeInTheDocument();
 

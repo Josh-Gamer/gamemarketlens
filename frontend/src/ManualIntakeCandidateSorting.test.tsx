@@ -630,18 +630,22 @@ describe("Manual Intake candidate sorting integration", { timeout: 60_000 }, () 
       .toHaveValue("primary_label");
   });
 
-  it("preserves both sort modes across React mode switches without extra requests", async () => {
+  it("preserves both sort modes across Advanced tool round trips without extra requests", async () => {
     const fetchMock = installAppFetch();
     render(<App />);
     await screen.findByText("Backend available");
     const initialRequestCount = fetchMock.mock.calls.length;
-    fireEvent.click(screen.getByRole("tab", { name: "Research Workspace" }));
+    fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Manual research" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open manual research tools" }));
     submitCompetitorBatch(["Mode rival"]);
     submitFeedbackBatch(["Mode feedback"]);
     chooseSort("Sort competitor candidates", "review_state");
     chooseSort("Sort feedback candidates", "mapping_readiness");
-    fireEvent.click(screen.getByRole("tab", { name: "Custom Analysis" }));
-    fireEvent.click(screen.getByRole("tab", { name: "Research Workspace" }));
+    fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Custom analysis" }));
+    fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Manual research" }));
 
     expect(screen.getByRole("combobox", { name: "Sort competitor candidates" }))
       .toHaveValue("review_state");

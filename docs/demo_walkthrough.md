@@ -6,20 +6,24 @@ Use this guide when a reviewer or interviewer has five to eight minutes to
 understand the current product. The goal is to demonstrate a bounded,
 evidence-backed game-market workflow, not to recount implementation phases.
 
-This walkthrough demonstrates shipped behavior: the primary React path remains
-Search games → confirm a title → prepare manual competitor/player-feedback
-material → Custom Preview/Run → inspect a cited result. G1 ships an offline CLI
-proof over one synthetic checked-in packet, and G2 exposes that foundation as a
-React preview. G4 also ships one separate selected-game branch: after explicit
-IGDB confirmation and an explicit Generate action, it reacquires one exact-ID IGDB
-profile and returns a current-response game-profile report. Confirmation/search
-never auto-generates, and the broader multi-source G0 journey remains future work.
+This walkthrough demonstrates shipped behavior: the primary React path is now one
+continuous `Research a game` journey—Search games → confirm an IGDB title →
+review the one-source scope → explicitly generate → inspect/download the current
+profile report. G1 ships an offline CLI proof over one synthetic checked-in packet,
+G2 exposes that foundation only as an Advanced technical demo, and G4 supplies the
+selected exact-ID IGDB profile source. Confirmation, Search, Continue, and shell
+navigation never auto-generate. G6 plans later multi-source coverage and North-Star
+information architecture; G7 implements only this frontend shell. The current
+report remains one-source, and the broader multi-source G0 journey remains future
+work.
 
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
-exactly sixteen backend operations, and the five-destination React Research
-Workspace, Automatic Report, Custom Analysis, Project Records, and Examples
-workspace. Research Workspace is the default; initial mount requests backend
-health only, and each checked-in catalogue loads once on first explicit entry.
+exactly sixteen backend operations, and the React `Research a game` primary route
+with a secondary `Advanced tools` area. Initial mount requests backend health
+only. Manual research, Custom analysis, Saved analysis records, and Examples and
+technical demos are the four Advanced tools. The analysis and synthetic report
+catalogues load once only after entering their own explicit leaf; Project Records
+and Manual Intake draft discovery are likewise deferred to their owning tool.
 Project Records requires a backend-configured explicit root; list/show remain
 display-safe and sensitive D1 context is fetched only after an explicit run-scoped
 Open action. The browser never selects or sees the root. Current-analysis mock
@@ -108,13 +112,12 @@ in provider order. Opening it makes zero requests and writes no state; its trust
 copy labels the content as IGDB/repository-projected context, not verification,
 evidence, or scoring.
 
-Phase 6F-F1 makes that identity workflow the always-visible `Find and confirm
-game` entry to the default Research Workspace. Compact health replaces the large
-landing status; `Explore example analyses` enters the same lazy Examples path.
-Open manual research tools, Review mappings, and Save or recover workspace reveal
-the retained workbench only when requested, while Send to analysis stays visible.
-These disclosures change presentation only: they do not change candidate state,
-search semantics, draft behavior, handoff authority, or evidence creation.
+Historically, Phase 6F-F1 made that identity workflow the always-visible `Find
+and confirm game` entry to the then-default Research Workspace. G7 now composes
+that unchanged identity owner into the continuous `Research a game` primary
+route and moves the retained manual workbench to Advanced → Manual research.
+Draft discovery begins only on that explicit tool entry. Search semantics,
+candidate state, handoff authority, and evidence creation remain unchanged.
 
 Phase 6F-F3 adds the visible whole-workspace scope checkpoint beside that handoff.
 The first candidate commit in an empty workspace associates with the exact current
@@ -146,8 +149,8 @@ example is [the synthetic G1 sample](sample_automatic_research_report.md).
 
 ## Optional bounded Automatic Report foundation demo
 
-Open **Automatic Report** and read the synthetic checked-in disclosure before
-running anything. Select the sole `synthetic-foundation` example and explicitly
+Open **Advanced tools → Examples and technical demos → Automatic report technical
+demo** and read the synthetic checked-in disclosure before running anything. Select the sole `synthetic-foundation` example and explicitly
 choose **Run automatic report**. When the current response appears, point out the
 five-state **Section status summary** first and state that its counts are not a
 confidence or quality score. Use **Report sections** to move to one exact section,
@@ -176,15 +179,16 @@ evidence.
 ## Optional selected IGDB game-profile report demo
 
 Use only injected fake Twitch/IGDB/OpenAI dependencies; do not read `.env` or make
-a live request for this walkthrough. In Research Workspace, run the fake identity
-search and explicitly confirm an IGDB candidate. Point out that confirmation makes
-a volatile automatic-report-only ID/title/revision available, but sends no report
-request. `Open Automatic Report` changes destination only.
+a live request for this walkthrough. On `Research a game`, run the fake
+identity search and explicitly confirm an IGDB candidate. Point out that
+confirmation makes a volatile automatic-report-only ID/title/revision available,
+but sends no report request. `Continue to profile report` only moves focus to
+the scope heading.
 
-Before generation, show the selected title/ID and disclosures: one third-party IGDB
-game-profile source, current-response-only, configured IGDB plus research-report
-OpenAI, and no player reviews, competitors, market data, or recent announcements.
-Choose **Generate automatic report** exactly once and show the exact new POST. The
+Before generation, show the selected title/ID and disclosures: one third-party
+exact-ID IGDB game-profile source, current-response-only retention, and no player
+feedback, competitors, market context, or recent announcements. Choose
+**Generate profile report** exactly once and show the exact existing G4 POST. The
 fake backend demonstrates token → validate → one Games request → revoke before one
 extractor and one synthesizer invocation; it is contract behavior, not a live-
 provider quality claim.
@@ -201,74 +205,48 @@ unchanged URL.
 
 ## 5-8 minute core path
 
-Use this seven-beat path. The target timings total 7 minutes 15 seconds and leave
-room for one short transition without turning the review into a control audit.
+Use this seven-beat path. The target timings total about seven minutes. Use injected
+fake identity, IGDB-profile, and research-report provider responses; never expose
+credentials or make live IGDB/Twitch/OpenAI calls merely for a demo.
 
-Use injected fake provider responses for the ordinary demo. Search one synthetic
-or approved game name and narrate independent provider progress as source groups
-arrive in completion order. Use two same-title fake IGDB candidates with distinct
-release years or version/parent context. Open each uniquely named `Review more IGDB
-context` disclosure and show ordered alternative/localized titles, match reasons,
-and ambiguity notes without another request or state write. Show that the same
-candidate title can appear in both provider groups without merging, that an
-unavailable IGDB does not suppress Wikidata, and that confirming one candidate
-cancels pending work while retaining the visible groups. Then edit only the
-research objective and show that identity remains confirmed with zero provider
-requests. Never expose credentials or make live IGDB/Twitch calls merely for a
-demo.
+1. **Primary identity — 0:50.** Start on `Research a game` and confirm the
+   request ledger contains health only. Search a synthetic title and narrate the
+   independent Wikidata and IGDB states. Compare IGDB release/version context and
+   its request-free disclosure, then explicitly confirm an IGDB candidate. Search
+   and confirmation do not generate a report.
+2. **One-source scope and Generate — 0:55.** Activate **Continue to profile
+   report** and show that focus reaches **One-source game profile** with zero new
+   request. Read the source, covered dimensions, explicit missing player-feedback/
+   competitor/market/recent-announcement dimensions, and Current response only
+   retention. Then activate **Generate profile report** once.
+3. **Current report and evidence — 1:20.** Show the five-state summary, twelve-
+   section index, Top-finding focus round trip, immediate claim → fact → source
+   inspector, Markdown/JSON tabs, and both browser download actions. State that
+   the report is one exact-ID IGDB profile, not a general multi-source research
+   report, credibility judgment, or provider-quality acceptance.
+4. **Advanced shell — 0:45.** Open **Advanced tools**, confirm heading focus and
+   the four cards, then return to research and confirm the selected report, current
+   tab, and inspector state remain valid. Navigation makes no request and writes no
+   URL, history, or browser storage.
+5. **Manual research and Custom Analysis — 1:20.** Open Advanced → Manual research.
+   Draft discovery occurs only now. Show the confirmed-game summary, optional
+   objective, bounded candidate/review/draft tools, and explicit handoff. Explain
+   that this material feeds the existing Custom Analysis workflow; it does not
+   refine the automatic profile report. Open Custom analysis and retain the current
+   Preview-before-Run, `cmp-*`/`fb-*` evidence, review, triage, and save story.
+6. **Saved analysis records — 0:45.** Show that Project Records was not requested
+   before explicit tool entry. Open Saved analysis records and state that it is
+   existing Custom Analysis metadata plus optional read-only D1 decision context,
+   not automatic-report history or latest-five reports.
+7. **Examples and technical demos — 1:05.** Open its two leaves separately.
+   Analysis examples alone loads Hades/Trails. Automatic report technical demo
+   alone loads the synthetic G1/G2 catalogue and never auto-runs. Close on the G7
+   boundary: frontend information architecture only; no backend, API, schema,
+   provider, source, persistence, or history change.
 
-1. **Progressive identity and objective — 0:45.** Start on the default Research
-   Workspace and search a synthetic game name. Observe the independent Wikidata
-   and IGDB source states. On same-title IGDB cards, compare visible release and
-   relation context, then open one request-free disclosure to inspect ordered title,
-   match-reason, and ambiguity context. Confirm one candidate or use the zero-
-   request manual fallback, then enter an optional research objective. State that
-   identity and objective are volatile user-supplied scope, not evidence, and that
-   objective edits make no request.
-2. **Bounded intake and mapping — 1:15.** Activate **Open manual research tools**.
-   Optionally show the retained Steam News provenance helper with one known AppID,
-   but do not depend on it. Supply one complete competitor and one synthetic
-   feedback Candidate, open **Review mappings**, approve both for mapping, and show
-   that approval permits File inclusion only. Read the scope summary: first work in
-   an empty workspace associated automatically with the then-current game, but this
-   is analyst-controlled page-session scope rather than verification or evidence.
-   Change game, confirm a second title, and show that candidate work remains while
-   title-bearing handoff is blocked. Open the association alertdialog, Cancel once
-   to prove focus/state preservation, then confirm and show candidate/review/
-   presentation state unchanged. A same-title new confirmation still requires this
-   explicit checkpoint.
-3. **Fresh Custom handoff and backend authority — 1:00.** Hand off to Custom,
-   verify title and business question were copied while the other context fields
-   remain blank. For an Unbound/stale workspace, contrast the explicit `Continue
-   file-only` action, which sends both fields empty through the same overwrite path.
-   Complete the required fresh Review Inputs action, then run the
-   deterministic mock. Only backend ingestion and normalization create current
-   `cmp-*` / `fb-*` evidence.
-4. **Structured Review — 1:00.** Keep **Review** active, identify the result tabs
-   and decision-relevant sections, then open and close one exact normalized
-   evidence inspector with keyboard focus returning to its trigger.
-5. **Analyst triage — 1:15.** Shortlist one opportunity, one risk, and one
-   recommendation candidate; apply mixed dispositions and one bounded synthetic
-   note. Use **Review source item**, then **Back to shortlist decision**. Confirm
-   the triage, URL, and history remain unchanged.
-6. **Opt-in continuity — 1:00.** Explain that save is metadata-only by default.
-   Explicitly include current decision context, read the plaintext/no-encryption,
-   sensitive-contents, no-TTL, backup/sync, no-secure-erase, and raw-file/full-
-   report exclusions, then save and open Project Records.
-7. **Historical and product-checkpoint close — 1:00.** Choose **Open saved
-   decision**, inspect one decision and referenced evidence record, and close on
-   the read-only/no-rerun/no-raw-upload/no-full-report boundary. State that the
-   valid checkpoint found mixed, narrow provenance convenience, not human-user
-   validation: retain the Steam News beat as-is and hold expansion pending human
-   validation. A2, Reviews, crawlers, SteamKit, additional endpoints, and
-   persistence remain unapproved.
-
-Keep the narration practical. The proof is the movement from explicitly confirmed
-user-supplied setup through human mapping to backend-owned evidence,
-authoritative live triage, opt-in immutable continuity, and explicit read-only
-historical inspection. The Steam News panel earns follow-on work only if it saves
-real analyst effort; an HTTP 200 or attractive panel is not product success. Do
-not read every result section, test case, or milestone aloud.
+The proof is the simpler primary route plus explicit secondary tools while all
+existing ownership, request, evidence, and retention contracts remain bounded.
+Do not read every result section, test case, or milestone aloud.
 
 ### Optional Short Example proof
 
@@ -372,7 +350,7 @@ demos; any separately authorized limited live acceptance is not a reusable demo
 permission. All candidates remain volatile non-evidence and require confirmation;
 only confirmed title plus current objective may enter the bounded handoff.
 
-In a second terminal, start the React five-destination workspace:
+In a second terminal, start the React primary/Advanced workspace:
 
 ```powershell
 cd frontend
@@ -380,7 +358,7 @@ npm install
 npm run dev
 ```
 
-In Research Workspace, activate **Open manual research tools**, then use
+Open **Advanced tools → Manual research**, then use
 **Competitor CSV file** plus **Feedback TXT or CSV file** with small canonical
 fixtures. Before importing, explain that selection
 alone does not read, dirty, persist, or request. Invoke **Import competitor

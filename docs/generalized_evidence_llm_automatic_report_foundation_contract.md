@@ -29,6 +29,17 @@ source URL fetching, persistence, Project Records integration, automatic saving,
 or report history. Its sole checked-in synthetic example is a bounded foundation
 proof, not representative market evidence.
 
+### Later G7 presentation relationship
+
+`Phase 6G-G7 — North-Star Primary Route and Advanced Tools Shell MVP`
+changes only presentation. The selected G4 one-source profile report now appears
+on the default `Research a game` path, while this contract's checked-in
+synthetic catalogue appears only under Advanced → Examples and technical demos →
+Automatic report technical demo. Both keep one strict current-result owner and
+present only their compatible result. G7 changes no G1/G1.5.1 packet, fact, claim,
+section, provider, schema, FastAPI, download, persistence, or history contract.
+G6 remains planning for future multi-source coverage; G7 does not implement it.
+
 ### Later G4 reuse relationship
 
 `Phase 6G-G4 — Selected IGDB Game-Profile Source-to-Automatic-Report MVP`

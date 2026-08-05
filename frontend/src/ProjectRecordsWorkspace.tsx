@@ -289,9 +289,9 @@ export function ProjectRecordsWorkspace({
 
   return <div className="layout project-workspace">
     <aside className="sidebar"><section aria-labelledby="project-list-heading" className="panel">
-      <div className="section-heading"><h2 id="project-list-heading" ref={projectListHeading} tabIndex={-1}>Project Records</h2>
+      <div className="section-heading"><h2 id="project-list-heading" ref={projectListHeading} tabIndex={-1}>Saved analysis records</h2>
         <button disabled={loadingList || deleting} onClick={() => void refreshProjects()} type="button">{loadingList ? "Loading" : "Refresh"}</button></div>
-      <p className="boundary-note">Bounded local records. Decision context is requested only when you explicitly open it; the browser never receives the backend storage root.</p>
+      <p className="boundary-note">Bounded local Custom Analysis records. Decision context is requested only when you explicitly open it; the browser never receives the backend storage root. This is not automatic-report history.</p>
       <ProjectList disabled={deleting} onSelect={(id) => void openProject(id)} projects={projects} selectedId={selectedId} />
       <EnvelopeMessages errors={listEnvelope?.errors ?? []} label="Project list messages" warnings={listEnvelope?.warnings ?? []} />
     </section></aside>

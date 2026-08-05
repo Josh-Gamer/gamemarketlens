@@ -458,7 +458,7 @@ export function CustomAnalysisWorkspace({
   return <div className="custom-workspace">
     <div className="layout">
       <section aria-labelledby="custom-form-heading" className="panel custom-form-panel">
-        <div className="section-heading"><h2 id="custom-form-heading">Custom analysis</h2><span className="pill muted">Revision {revision}</span></div>
+        <div className="section-heading"><h2 id="custom-form-heading" tabIndex={-1}>Custom analysis</h2><span className="pill muted">Revision {revision}</span></div>
         <p>Review fresh files before running analysis. Files stay request-scoped and are not retained.</p>
         {savedReference ? <section aria-labelledby="saved-reference-heading" className="saved-reference-notice" ref={savedReferenceNotice} tabIndex={-1}>
           <h3 id="saved-reference-heading">Saved reference — historical/display-only</h3>

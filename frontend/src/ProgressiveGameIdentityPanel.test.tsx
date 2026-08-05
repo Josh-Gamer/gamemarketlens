@@ -741,7 +741,7 @@ describe("ProgressiveGameIdentityPanel", () => {
       title: "Hades",
       selectionRevision: 1
     });
-    const open = screen.getByRole("button", { name: "Open Automatic Report" });
+    const open = screen.getByRole("button", { name: "Continue to profile report" });
     fireEvent.change(screen.getByLabelText("Research objective"), {
       target: { value: "Preserve this objective-only edit." }
     });
@@ -753,7 +753,7 @@ describe("ProgressiveGameIdentityPanel", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Change game" }));
     expect(onSelected).toHaveBeenLastCalledWith(null);
-    expect(screen.queryByRole("button", { name: "Open Automatic Report" }))
+    expect(screen.queryByRole("button", { name: "Continue to profile report" }))
       .not.toBeInTheDocument();
     view.unmount();
     expect(onSelected).toHaveBeenLastCalledWith(null);
@@ -817,5 +817,24 @@ describe("ProgressiveGameIdentityPanel", () => {
 
     firstWikidata.resolve(wikidataEnvelope);
     firstIgdb.resolve(igdbEnvelope);
+  });
+  it("omits the research objective from the primary identity surface", () => {
+    render(<ProgressiveGameIdentityPanel
+      active
+      confirmedIdentity={null}
+      onConfirmedIdentityChange={vi.fn()}
+      onResearchObjectiveChange={vi.fn()}
+      researchObjective="Advanced-only objective"
+      resetRevision={0}
+      showResearchObjective={false}
+    />);
+
+    expect(screen.getByRole("heading", { name: "Find and confirm game" }))
+      .toBeInTheDocument();
+    expect(screen.queryByLabelText("Research objective")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Game name"), { target: { value: "Hades" } });
+    expect(screen.getByRole("button", { name: "Search games" })).toBeEnabled();
+    expect(resolveGameIdentityMock).not.toHaveBeenCalled();
+    expect(resolveWikidataIdentityMock).not.toHaveBeenCalled();
   });
 });

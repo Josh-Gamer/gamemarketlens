@@ -9,13 +9,18 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
+import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
 import { fetchSteamNewsCandidates, isAbortError } from "./api";
 import { StatusChip } from "./components/StatusChip";
 import { ProgressiveGameIdentityPanel } from "./ProgressiveGameIdentityPanel";
 import type { SelectedAutomaticReportResearchObject } from "./automaticResearchReport";
-import type { ConfirmedGameIdentity } from "./gameIdentity";
+import {
+  RESEARCH_OBJECTIVE_MAX_CODE_UNITS,
+  validateResearchObjective,
+  type ConfirmedGameIdentity
+} from "./gameIdentity";
 import { SteamNewsSourceCandidatePanel } from "./SteamNewsSourceCandidatePanel";
 import {
   currentSteamNewsCompetitorLink,
@@ -190,16 +195,18 @@ interface ManualIntakeCandidateCollections {
 
 interface ManualIntakeWorkspaceProps {
   active?: boolean;
+  draftDiscoveryEnabled?: boolean;
   handoffAppliedRevision?: number;
   handoffDisabled?: boolean;
   handoffDisabledReason?: string;
   onExploreExamples?: () => void;
   onOpenAutomaticReport?: () => void;
-  onRequestHandoff: (handoff: ManualIntakeHandoffRequest) => void;
+  onRequestHandoff: (handoff: ManualIntakeHandoffRequest, focusTarget?: HTMLElement) => void;
   onSelectedAutomaticReportResearchObjectChange?: (
     selected: SelectedAutomaticReportResearchObject | null
   ) => void;
   selectedAutomaticReportResearchObject?: SelectedAutomaticReportResearchObject | null;
+  surface?: "advanced" | "combined" | "hidden" | "primary";
 }
 
 type ManualIntakeDraftConflictReason = "changed" | "cleared" | "invalid" | "moved";
@@ -248,6 +255,7 @@ function sameDraftTarget(
 
 export function ManualIntakeWorkspace({
   active = true,
+  draftDiscoveryEnabled = true,
   handoffAppliedRevision = 0,
   handoffDisabled = false,
   handoffDisabledReason,
@@ -255,7 +263,8 @@ export function ManualIntakeWorkspace({
   onOpenAutomaticReport,
   onRequestHandoff,
   onSelectedAutomaticReportResearchObjectChange = () => undefined,
-  selectedAutomaticReportResearchObject = null
+  selectedAutomaticReportResearchObject = null,
+  surface = "combined"
 }: ManualIntakeWorkspaceProps) {
   const [candidateCollections, setCandidateCollectionsState] =
     useState<ManualIntakeCandidateCollections>({ competitors: [], feedback: [] });
@@ -543,6 +552,7 @@ export function ManualIntakeWorkspace({
   }, [handoffAppliedRevision]);
 
   useEffect(() => {
+    if (!draftDiscoveryEnabled) return;
     const storage = browserManualIntakeDraftStorage();
     draftStorageRef.current = storage;
     const initial = storage ? readManualIntakeDraft(storage) : { kind: "unavailable" } as const;
@@ -627,7 +637,7 @@ export function ManualIntakeWorkspace({
     }
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
-  }, []);
+  }, [draftDiscoveryEnabled]);
 
   useEffect(() => {
     if (!competitorBatchFocusTarget) return;
@@ -2128,7 +2138,7 @@ export function ManualIntakeWorkspace({
     queueMicrotask(() => scopeSummaryRef.current?.focus());
   }
 
-  function requestHandoff(fileOnly = false): void {
+  function requestHandoff(fileOnly = false, focusTarget?: HTMLElement): void {
     if (!readiness.ready || handoffDisabled) return;
     if (confirmedGameIdentity && !currentAssociation && !fileOnly) return;
     const includeConfirmedScope = Boolean(confirmedGameIdentity && currentAssociation && !fileOnly);
@@ -2154,7 +2164,7 @@ export function ManualIntakeWorkspace({
       `Prepared ${files.competitorCount} competitor and ${files.feedbackCount} feedback mapping for Custom Analysis.` +
       scopeMessage + persistenceWarning
     );
-    onRequestHandoff(handoff);
+    onRequestHandoff(handoff, focusTarget);
   }
   function resetWorkspace(): void {
     invalidateFileImports();
@@ -2295,14 +2305,18 @@ export function ManualIntakeWorkspace({
   const canSaveAsNew =
     draftConflict === "cleared" && draftSnapshot?.kind === "absent" && workspaceHasCandidates;
 
+  const showPrimary = surface === "combined" || surface === "primary";
+  const showAdvanced = surface === "advanced" || surface === "combined";
+
   return <div className={workspaceStyles.workspace}>
+    <div hidden={!showPrimary}>
     <ProgressiveGameIdentityPanel
-      active={active}
+      active={active && showPrimary}
       confirmedIdentity={confirmedGameIdentity}
       onConfirmedIdentityChange={handleConfirmedIdentityChange}
-      onExploreExamples={onExploreExamples}
+      onExploreExamples={surface === "combined" ? onExploreExamples : undefined}
       onOpenAutomaticReport={onOpenAutomaticReport}
-      onOpenManualTools={() => setManualToolsOpen(true)}
+      onOpenManualTools={surface === "combined" ? () => setManualToolsOpen(true) : undefined}
       onResearchObjectiveChange={setResearchObjective}
       onSelectedAutomaticReportResearchObjectChange={
         onSelectedAutomaticReportResearchObjectChange
@@ -2310,8 +2324,11 @@ export function ManualIntakeWorkspace({
       researchObjective={researchObjective}
       resetRevision={identityResetRevision}
       selectedAutomaticReportResearchObject={selectedAutomaticReportResearchObject}
+      showResearchObjective={surface === "combined"}
     />
-    {associationDialogTarget ? <Dialog
+    </div>
+    {showAdvanced ? <div>
+    {showAdvanced && associationDialogTarget ? <Dialog
       aria-describedby="manual-intake-association-description"
       aria-labelledby="manual-intake-association-heading"
       disableRestoreFocus
@@ -2366,9 +2383,36 @@ export function ManualIntakeWorkspace({
       <div className={workspaceStyles.sectionHeading}>
         <div className={workspaceStyles.headingLead}>
           <Typography className={workspaceStyles.eyebrow} component="p">Research boundary</Typography>
-          <Typography component="h2" id="manual-intake-heading" variant="h2">Research Workspace</Typography>
+          <Typography component="h2" id="manual-intake-heading" tabIndex={-1} variant="h2">Manual research</Typography>
         </div>
         <StatusChip label="Review required" tone="info" />
+      </div>
+      <div className={workspaceStyles.scopeSummary}>
+        <Typography component="p">
+          <strong>{confirmedGameIdentity
+            ? `Current game: ${confirmedGameIdentity.title}`
+            : "No game is currently confirmed."}</strong>
+        </Typography>
+        <Typography component="p">
+          {confirmedGameIdentity
+            ? "Manual research stays page-session scoped and feeds the existing Custom Analysis workflow only."
+            : "You can still prepare a file-only Custom Analysis handoff without a confirmed game."}
+        </Typography>
+      </div>
+      <div className={workspaceStyles.objectiveField}>
+        <TextField
+          error={Boolean(validateResearchObjective(researchObjective).error)}
+          fullWidth
+          helperText={validateResearchObjective(researchObjective).error ??
+            "Optional user-supplied scope for Custom Analysis; never sent to identity providers."}
+          label="Research objective"
+          multiline
+          onChange={(event) => setResearchObjective(event.target.value)}
+          rows={3}
+          slotProps={{ htmlInput: { maxLength: RESEARCH_OBJECTIVE_MAX_CODE_UNITS } }}
+          value={researchObjective}
+        />
+        <p className={workspaceStyles.counter}>{researchObjective.length} / {RESEARCH_OBJECTIVE_MAX_CODE_UNITS}</p>
       </div>
       <Typography className={workspaceStyles.boundaryNote} component="p">
         <strong>Candidates and saved drafts are not accepted evidence.</strong> Approval only permits
@@ -2595,7 +2639,7 @@ export function ManualIntakeWorkspace({
     </Card>
       </div>
     </section>
-    {draftDialog ? <Dialog
+    {showAdvanced && draftDialog ? <Dialog
       aria-describedby="manual-intake-draft-dialog-description"
       aria-labelledby="manual-intake-draft-dialog-heading"
       disableRestoreFocus
@@ -3524,7 +3568,7 @@ export function ManualIntakeWorkspace({
               className={[buttonStyles.button, buttonStyles.primary].join(" ")}
               disabled={!ordinaryHandoffReady}
               id="manual-intake-handoff-trigger"
-              onClick={() => requestHandoff(false)}
+              onClick={(event) => requestHandoff(false, event.currentTarget)}
               type="button"
               variant="contained"
             >
@@ -3534,7 +3578,7 @@ export function ManualIntakeWorkspace({
               aria-describedby="manual-intake-handoff-reason"
               className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
               disabled={!fileOnlyHandoffReady}
-              onClick={() => requestHandoff(true)}
+              onClick={(event) => requestHandoff(true, event.currentTarget)}
               type="button"
             >
               Continue file-only
@@ -3559,5 +3603,6 @@ export function ManualIntakeWorkspace({
         </Typography>
       </CardContent>
     </Card>
+    </div> : null}
   </div>;
 }

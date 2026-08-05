@@ -331,7 +331,14 @@ and ambiguity-note fields inside an accessible request-free disclosure.
 partial Route 3 implementation: explicit IGDB confirmation creates one volatile
 automatic-report-only selection, and a separate Generate action calls one exact-ID
 source plus the configured two-call OpenAI report path. It is not Route 4,
-representative market evidence, or history.
+representative market evidence, or history. G6 is the planning authority for later
+multi-source coverage and North-Star information architecture; it changes no
+runtime. `Phase 6G-G7 — North-Star Primary Route and Advanced Tools Shell MVP`
+implements only the frontend information architecture: one continuous
+`Research a game` default path and a secondary `Advanced tools` area. G7
+adds no source, backend operation, schema, provider, persistence, report history,
+or general multi-source capability; G4 remains the only selected-game report
+source and G5 remains withdrawn and unexecuted.
 
 - **Current stable boundary** means an implemented default or contract that
   requires an explicit contract slice to change. Current examples include
@@ -485,17 +492,26 @@ The durable runtime baseline is:
   generic automatic-report core after cleanup. It uses exactly one extraction and
   one synthesis call, publishes current-response-only, and retains no raw body,
   token, source snapshot, Project Record, report history, or browser storage;
-- a local React + TypeScript workspace whose default `Research Workspace` is
-  followed by Automatic Report, Custom Analysis, Project Records, and lazily
-  loaded Examples. The compact shell health state is independent from both
-  catalogues and their run states; initial mount requests health only. First
-  explicit Automatic Report entry loads its checked-in catalogue once without
-  running a report, and first explicit Examples entry loads its catalogue once.
-  App also owns one automatic-report-only volatile IGDB ID/title/selection revision
-  created only by explicit IGDB confirmation. Manual/Wikidata confirmation and
-  identity-invalidating edit/search/change/clear/reset/restore/applied-handoff
-  lifecycle clear it; objective edits and ordinary mode switching preserve it.
-  Opening Automatic Report performs no report request.
+- a local React + TypeScript workspace whose default is one continuous
+  `Research a game` path: the existing progressive identity flow, a visible
+  one-source IGDB profile scope, explicit `Continue to profile report` focus,
+  explicit `Generate profile report`, and the selected current response.
+  One secondary `Advanced tools` action opens exactly four tools: `Manual
+  research`, `Custom analysis`, `Saved analysis records`, and
+  `Examples and technical demos`. Manual research feeds only the existing
+  Custom Analysis workflow, Saved analysis records is not automatic-report
+  history, and the checked-in synthetic automatic-report catalogue lives only
+  under the explicit Automatic report technical demo leaf. The compact health
+  state is independent from catalogue and run state; initial mount requests
+  health only. The analysis-example and automatic-report catalogues each load
+  once only after entry into their own explicit leaf, and Project Records remains
+  unrequested until its tool is opened. App owns one automatic-report-only
+  volatile IGDB ID/title/selection revision created only by explicit IGDB
+  confirmation. Manual/Wikidata confirmation and identity-invalidating
+  edit/search/change/clear/reset/restore/applied-handoff lifecycle clear it;
+  objective edits and ordinary shell switching preserve it. Continue, opening
+  Advanced, and ordinary back navigation make no request and mutate no URL,
+  history, or browser storage.
   The shared MUI theme/primitives foundation supports a
   search-first Manual Intake workbench: `Find and confirm game` is the first and
   always-visible layer, while manual research tools, mapping review, and draft

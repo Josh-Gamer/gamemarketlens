@@ -154,6 +154,77 @@
   min-height: 580px;
 }
 
+.headerActions {
+  align-items: flex-end;
+  display: grid;
+  gap: 10px;
+  justify-items: end;
+  min-width: 0;
+}
+
+.primaryRoute,
+.advancedOverview,
+.demoOverview {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.primaryLead {
+  border-inline-start: 5px solid var(--gmi-color-primary);
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.advancedHeading {
+  align-items: flex-start;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.toolGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.toolCard {
+  align-content: start;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.toolCard p {
+  overflow-wrap: anywhere;
+}
+
+.toolCard button {
+  justify-self: start;
+}
+
+.navigationActions,
+.demoActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.demoOverview {
+  margin-bottom: 18px;
+}
+
+.navigationStatus {
+  background: var(--gmi-color-surface-muted);
+  border-inline-start: 3px solid var(--gmi-color-info);
+  color: var(--gmi-color-ink-muted);
+  margin: 20px 0 0;
+  padding: 10px 12px;
+}
+
 @media (max-width: 980px) {
   .appShell.appShell {
     padding: 16px;
@@ -166,7 +237,8 @@
 
 @media (max-width: 640px) {
   .header,
-  .sectionHeading {
+  .sectionHeading,
+  .advancedHeading {
     align-items: flex-start;
     flex-direction: column;
   }
@@ -179,5 +251,21 @@
 
   .healthDetails summary {
     text-align: left;
+  }
+
+  .headerActions {
+    align-items: stretch;
+    justify-items: stretch;
+    width: 100%;
+  }
+
+  .toolGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .toolCard button,
+  .navigationActions > button,
+  .demoActions > button {
+    width: 100%;
   }
 }

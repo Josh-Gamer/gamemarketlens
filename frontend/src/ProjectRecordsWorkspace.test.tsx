@@ -319,7 +319,7 @@ describe("Project Records workspace", () => {
     expect(screen.queryByRole("heading", { name: "Project Alpha" })).not.toBeInTheDocument();
     expect(screen.queryByRole("searchbox", { name: "Find within saved decision context" }))
       .not.toBeInTheDocument();
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Project Records" })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Saved analysis records" })).toHaveFocus());
   });
 
   it("keeps the selected project visible after a failed delete", async () => {

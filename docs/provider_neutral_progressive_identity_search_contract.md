@@ -35,9 +35,17 @@ confirmed-identity shape, provider order, confirmation epoch/association, handof
 draft, or persistence. Only a later explicit Generate action uses it to call the
 independent exact-ID G4 source/report operation.
 
+Later `Phase 6G-G7 — North-Star Primary Route and Advanced Tools Shell MVP`
+recomposes the same single E5 identity owner into the default `Research a game`
+path. Explicit IGDB confirmation exposes the G4 one-source scope on that path;
+Continue focuses the scope without a request. Manual research and the optional
+research objective move to the secondary Advanced area, but their state and
+handoff ownership do not change. G7 adds no identity request, provider, search,
+confirmation, source, API, persistence, URL/history, or browser-storage behavior.
+
 ## Current user workflow
 
-Manual Intake exposes one primary identity workflow:
+The `Research a game` primary route exposes one identity workflow:
 
 ```text
 enter one game name
@@ -47,8 +55,9 @@ enter one game name
 → each nonempty source group appears when that source completes
 → later nonempty groups append without reordering earlier groups
 → explicitly confirm one provider candidate or the entered title manually
-→ enter or revise an optional research objective
-→ continue Manual Intake and the existing approved-only handoff
+→ for IGDB, optionally continue to the one-source profile scope and explicitly generate
+→ or open Advanced → Manual research to revise the optional objective and prepare
+  the existing approved-only Custom Analysis handoff
 ```
 
 The primary surface has no IGDB-name, Wikidata-name, or analyst-confirmed radio
@@ -56,13 +65,14 @@ modes. It performs no search on mount, type, focus, blur, provider failure, or
 objective edit. Native form submission and the `Search games` button invoke the
 same action.
 
-Phase 6F-F1 changes presentation only: this existing workflow is the always-visible
-`Find and confirm game` entry to the default Research Workspace. Before the first
-Search, the provider-status and no-search explanation are not promoted as a large
-empty panel. `Explore example analyses` changes only the top-level destination,
-and `Open manual research tools` reveals the existing intake workbench. No second
-game-name input, search state, identity workflow, request trigger, provider
-orchestration, confirmation path, or handoff path exists.
+Historically, Phase 6F-F1 made this workflow the always-visible `Find and
+confirm game` entry to the then-default Research Workspace. G7 retains that
+single panel on the current `Research a game` primary route. Before the first
+Search, provider status and the no-search explanation remain compact. Advanced →
+Manual research reveals the existing intake workbench, while Advanced → Examples
+and technical demos owns the two separate checked-in catalogues. No second game-
+name input, search state, identity workflow, request trigger, provider orchestration,
+confirmation path, or handoff path exists.
 
 The static source roster is compile-time bounded to:
 

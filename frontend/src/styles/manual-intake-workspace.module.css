@@ -692,6 +692,19 @@
   gap: 8px;
 }
 
+.objectiveField {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  max-width: 48rem;
+}
+
+.counter {
+  color: var(--gmi-color-ink-muted);
+  font-size: 0.82rem;
+  margin: 0;
+  text-align: right;
+}
 .scopeSummary {
   background: var(--gmi-color-surface);
   border: 1px solid var(--gmi-color-border-strong);

@@ -89,6 +89,22 @@ or market research, recent announcements, second source, persistence, refinement
 or latest-five history. Route 3 is therefore only partially implemented; Routes 4
 and 5 remain unimplemented and separately gated.
 
+### 1.5 Later G6 planning and G7 shell relationship
+
+`Phase 6G-G6 — Multi-Source Report Coverage and North-Star Information
+Architecture Planning` is a later planning authority for report coverage and
+the intended primary/secondary information architecture. It changes no runtime.
+`Phase 6G-G7 — North-Star Primary Route and Advanced Tools Shell MVP`
+implements only the bounded frontend shell portion: one continuous `Research a
+game` path and a secondary four-tool Advanced area. G7 moves the checked-in
+automatic-report proof to an Advanced technical-demo leaf and leaves G4 as the
+sole one-source selected-game report.
+
+These later relationships do not rewrite G0's decision-time history and do not
+implement G0 Route 4, new evidence dimensions, refinement, persistence, or report
+history. The backend remains exactly sixteen operations; D1, C1, A1, G4, and the
+withdrawn/unexecuted G5 authority remain unchanged.
+
 ## 2. Repository authority and baseline
 
 G0 was prepared against GitHub pushed `main` at

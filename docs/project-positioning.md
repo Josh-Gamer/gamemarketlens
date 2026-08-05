@@ -11,36 +11,44 @@ traceable, downloadable game research report that can be refined when needed.
 G1 ships the offline checked-in-packet service and CLI foundation for that
 direction. G2 adds its user-facing checked-in synthetic proof, and G2.1 hardens
 current-response comprehension/focus continuity. G3 improves existing-response
-IGDB candidate presentation. G4 now ships the first selected-game, live-source,
-current-response automatic game-profile report over one exact-ID IGDB source. It
-is a partial Route 3 implementation, not representative market evidence, the end-
-to-end multi-source Route 4 journey, or report history.
+IGDB candidate presentation. G4 ships the first selected-game, live-source,
+current-response automatic game-profile report over one exact-ID IGDB source. G6
+plans later multi-source coverage and North-Star information architecture; G7
+implements only the frontend shell portion of that architecture. The current
+report remains a partial Route 3 one-source profile, not representative market
+evidence, the end-to-end multi-source Route 4 journey, or report history.
 
 ## 60-second pitch
 
 Game Market Intelligence Agent turns a small, supplied set of competitor and
 player-feedback inputs into a decision-ready, inspectable brief. React—the primary
-product surface—opens on a search-first Research Workspace with compact backend
-health; Automatic Report, Custom Analysis, Project Records, and Examples follow.
-Both catalogues load only on first explicit entry. Automatic Report first shows an
-automatic-report-only selection created solely by explicit IGDB confirmation, then
-the unchanged synthetic catalogue. Neither auto-runs. An explicit selected-game
-Generate action reacquires one bounded exact-ID IGDB profile, cleans up its token,
-and uses the configured two-call research-report OpenAI path. Both result kinds
-share the non-scoring five-state summary, exact twelve-section navigation, Top-
-finding focus round trips, claim → fact → source inspector, and exact browser-local
-Markdown/JSON downloads. One game name and one
-explicit `Search games` action start credential-free Wikidata and configured IGDB
+product surface—now opens on one continuous `Research a game` path with compact
+backend health. One game name and one explicit `Search games` action start
+credential-free Wikidata and configured IGDB
 independently. Each source reports its own state, and nonempty groups append in
 completion order without cross-provider merge, deduplication, ranking, fallback,
 or automatic confirmation. Current IGDB cards show the first-release year and
 version/parent context, with ordered alternative/localized titles, match reasons,
 and ambiguity notes in a request-free disclosure. A manual zero-request fallback
 remains available. Advanced options contain language, IGDB hints, and exact-ID-only
-lookup. The analyst confirms one title; the optional research objective remains separate and
-causes no provider request or identity invalidation. Manual inputs, mapping review,
-and draft recovery use secondary disclosures while the analysis handoff stays
-visible. Candidate work survives identity changes, but a workspace-local monotonic
+lookup. The analyst confirms one title. IGDB confirmation reveals a one-source profile
+scope; Continue focuses that scope with zero request, and only `Generate profile
+report` reacquires one bounded exact-ID profile, cleans up its token, and uses
+the configured two-call research-report OpenAI path. The selected and checked-in
+demo result kinds share one owner and the same status, section, Top-finding,
+inspector, and exact current-response download presenter, but incompatible results
+are not displayed on the other surface.
+
+One secondary `Advanced tools` area contains Manual research, Custom analysis,
+Saved analysis records, and Examples and technical demos. The optional research
+objective appears only in Manual research and causes no provider request or identity
+invalidation. Manual inputs, mapping review, and draft recovery remain part of the
+existing Custom Analysis preparation path; they do not refine the automatic profile
+report. Saved analysis records is not report history. Analysis examples and the
+synthetic automatic-report catalogue each load only from their own explicit leaf;
+initial mount remains health-only.
+
+Candidate work survives identity changes, but a workspace-local monotonic
 confirmation epoch prevents silent reuse: a new confirmation, even with the same
 title, requires explicit analyst association before title/objective-bearing handoff.
 The association is a volatile page-session scope decision, not verification or
@@ -280,11 +288,14 @@ infrastructure remain outside current runtime scope.
 - **Why is it not a chatbot wrapper?** Structured inputs, typed contracts,
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.
-- **What does React support now?** One explicitly selected exact-ID IGDB game-
-  profile report and the checked-in Automatic Report proof share a five-state
-  summary, exact twelve-section/Top-finding navigation, focus-managed evidence
-  inspection, and downloads; Examples; fresh-
-  file Custom preview/run; one
+- **What does React support now?** One continuous `Research a game` primary
+  route supports explicit identity confirmation, one-source scope, generation,
+  review, evidence inspection, and downloads. Advanced tools contains Manual
+  research, fresh-file Custom analysis, Saved analysis records, and separate
+  analysis-example/automatic-report technical-demo leaves. The selected exact-ID
+  IGDB profile and checked-in proof share one result owner and a five-state summary,
+  exact twelve-section/Top-finding navigation, focus-managed evidence inspection,
+  and downloads; the shell also retains one
   bounded official Steam News Source Candidate fetch/review with metadata-only
   competitor draft mapping, Manual Intake bounded batch/file candidate creation,
   field-readiness guidance, visible-only confirmed selected review actions, one
@@ -368,14 +379,17 @@ Project create retains compatible metadata-only and opt-in atomic continuity mod
 startup configuration, and explicit display models keep list/show private-
 content-free.
 
-React proves that a typed local UI can keep Research Workspace, Automatic Report,
-Custom Analysis, Project Records, and Examples state separate. Automatic Report
-owns one volatile selected IGDB object plus the lazy checked-in catalogue. Explicit
+React proves that a typed local UI can compose one continuous `Research a game`
+primary route while keeping Manual research, Custom Analysis, Project Records,
+Examples, and technical-demo state under one secondary Advanced area. One volatile
+selected IGDB object appears only on the primary profile surface; the lazy checked-
+in catalogue appears only in the automatic-report technical-demo leaf. Explicit
 selected/example runs share one strict current-result owner, derived status/index,
 deterministic local focus navigation, a focus-managed evidence inspector, and
-browser-local downloads. Selection/open/navigation/download interactions have no
-request, URL, history, or browser-storage edge; only Generate performs the new
-bounded POST.
+browser-local downloads. Initial mount is health-only; catalogue, project, draft,
+selection, Continue, and navigation contracts remain request-scoped and lazy.
+Selection/open/navigation/download interactions have no URL, history, or browser-
+storage edge; only Generate performs the selected report POST.
 Manual Intake owns progressive
 volatile identity search, per-provider states, explicit confirmation, a separately
 controlled research objective, the Steam News Source Candidate panel, mapping
