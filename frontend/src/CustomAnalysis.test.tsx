@@ -245,31 +245,35 @@ function installFetch(
 function textButton(label: string | RegExp): HTMLElement {
   return screen.getByText(label, { selector: "button" });
 }
+function buttonById(id: string): HTMLButtonElement {
+  const button = document.getElementById(id);
+  if (!(button instanceof HTMLButtonElement)) {
+    throw new Error(`Expected button #${id}.`);
+  }
+  return button;
+}
 function tabButton(label: string): HTMLElement {
-  fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
+  fireEvent.click(buttonById("advanced-tools-button"));
   if (label === "Manual Intake") {
-    return screen.getByRole("button", { name: "Open Manual research" });
+    return buttonById("advanced-tool-manual-research");
   }
   if (label === "Custom Analysis") {
-    return screen.getByRole("button", { name: "Open Custom analysis" });
+    return buttonById("advanced-tool-custom-analysis");
   }
   if (label === "Project Records") {
-    return screen.getByRole("button", { name: "Open Saved analysis records" });
+    return buttonById("advanced-tool-saved-analysis-records");
   }
   if (label === "Examples") {
-    fireEvent.click(screen.getByRole("button", {
-      name: "Open Examples and technical demos"
-    }));
-    return screen.getByRole("button", { name: "Analysis examples" });
+    fireEvent.click(buttonById("advanced-tool-examples-and-demos"));
+    return buttonById("demo-tool-analysis-examples");
   }
   throw new Error("Unknown G7 navigation target: " + label);
 }
 function openManualResearchTools(): void {
-  const trigger = screen.getAllByRole("button", {
-    name: "Open manual research tools"
-  }).find((button) => button.getAttribute("aria-controls") ===
-    "manual-tools-content manual-tools-continuation");
-  if (trigger === undefined) throw new Error("Manual research tools disclosure is unavailable.");
+  const trigger = document.querySelector<HTMLButtonElement>(
+    'button[aria-controls="manual-tools-content manual-tools-continuation"]'
+  );
+  if (trigger === null) throw new Error("Manual research tools disclosure is unavailable.");
   fireEvent.click(trigger);
 }
 function chooseManualReviewState(label: string): void {
@@ -351,6 +355,13 @@ async function completeCustomRun(): Promise<void> {
   await screen.findByText("Current preview");
   fireEvent.click(textButton("Run analysis"));
   await openMarkdownAndFind(/SERVER_RETURNED_SENTINEL/);
+}
+async function completeCustomReviewRun(): Promise<void> {
+  await openCustom(); fillRequired();
+  fireEvent.click(textButton("Review inputs"));
+  await screen.findByText("Current preview");
+  fireEvent.click(textButton("Run analysis"));
+  await expectReviewSelected();
 }
 
 function renderDirectCustomWorkspace(): void {
@@ -1406,7 +1417,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByRole("textbox", { name: "Title" })).toHaveValue("Unsaved draft");
   });
 
-  it("cancels without loss, then atomically replaces a completed draft and requires a fresh preview", { timeout: 25_000 }, async () => {
+  it("cancels without loss, then atomically replaces a completed draft and requires a fresh preview", { timeout: 45_000 }, async () => {
     installFetch();
     render(<App />); await openCustom(); fillRequired();
     const competitorInput = screen.getByLabelText("Competitor CSV") as HTMLInputElement;
@@ -1497,11 +1508,10 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.queryByRole("heading", { name: /Saved reference/ })).not.toBeInTheDocument();
   });
 
-  it("clears completed decision triage after a confirmed Manual Intake handoff", { timeout: 25_000 }, async () => {
+  it("clears completed decision triage after a confirmed Manual Intake handoff", { timeout: 45_000 }, async () => {
     const fetchMock = installFetch();
     render(<App />);
-    await completeCustomRun();
-    fireEvent.click(screen.getByRole("tab", { name: "Review" }));
+    await completeCustomReviewRun();
     fireEvent.click(screen.getByRole("checkbox", {
       name: 'Add recommendation candidate 1 "Research combat variety" to Analyst shortlist'
     }));

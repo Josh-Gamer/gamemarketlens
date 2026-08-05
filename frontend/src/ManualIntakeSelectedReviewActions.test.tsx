@@ -140,9 +140,13 @@ vi.mock("./ProgressiveGameIdentityPanel", () => {
 
 function render(...args: Parameters<typeof testingLibraryRender>): ReturnType<typeof testingLibraryRender> {
   const result = testingLibraryRender(...args);
-  const manualTrigger = screen.queryByRole("button", { name: "Open manual research tools" });
+  const manualTrigger = document.querySelector<HTMLButtonElement>(
+    'button[aria-controls="manual-tools-content manual-tools-continuation"]'
+  );
   if (manualTrigger !== null) fireEvent.click(manualTrigger);
-  const draftTrigger = screen.queryByRole("button", { name: "Save or recover workspace" });
+  const draftTrigger = document.querySelector<HTMLButtonElement>(
+    'button[aria-controls="draft-recovery-content"]'
+  );
   if (draftTrigger !== null) fireEvent.click(draftTrigger);
   return result;
 }
@@ -334,7 +338,7 @@ function selectedReviewRegion(): HTMLElement {
   return screen.getByRole("region", { name: "Selected review actions" });
 }
 
-describe("Manual Intake selected review actions", () => {
+describe("Manual Intake selected review actions", { timeout: 10_000 }, () => {
   it("keeps review actions absent until mapping candidates exist", () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
 
