@@ -556,14 +556,21 @@ The durable runtime baseline is:
   OpenAI path still limited to competitor-summary generation;
 - an independent G1 automatic-report path over registry-owned checked-in packets,
   with deterministic fixture providers by default and optional OpenAI limited to
-  one fact-extraction plus one report-plan call, no retries or fallback. Both
-  providers return the same private eleven-section fact-reference plan; shared
-  Python enforces the fixed fact-type matrix, exact one-fact claim text and class,
-  supporting-only eligible multi-source inference, 1–5 ordinary primary findings,
-  derived supporting executive duplicates, exact-first-claim summaries, and fixed
-  coverage-justified unavailable limitations. The relationship trace does not
-  independently verify source truth, credibility, freshness, or provider-wide
-  accuracy;
+  one fact-extraction plus one primary-fact-selection call, no retries or fallback.
+  Extraction remains the sole model-owned source-to-fact semantic classification
+  boundary. Shared Python publishes every bounded lawful ordinary fact exactly once
+  in validated tuple order, maps validated `fact_type` through the fixed matrix to
+  its sole lawful section, derives structural status from publishable facts,
+  conflict-blocked relevant facts, and registry/G4 coverage, and constructs exact
+  fact-text/classification claims, fixed titles, first-claim summaries, fixed
+  unavailable limitations, supporting-only eligible multi-source inference,
+  1–5 provider-selected ordinary primary findings, and derived supporting executive
+  duplicates. The second stage returns only 1–5 `primary_fact_ids` and cannot change
+  ordinary inclusion, section allocation, or status. Section `available` means only
+  that a lawful publishable claim exists; it is not adequacy, completeness, quality,
+  credibility, freshness, representativeness, or usefulness. The relationship trace
+  does not independently verify source truth, credibility, freshness, or provider-
+  wide accuracy;
 - G2 example-only FastAPI and React delivery over the checked-in G1 wrapper: a
   lazy catalogue, one explicit current-response run, strict Report / Evidence /
   Markdown / JSON review, a non-scoring five-state section summary, exact twelve-
