@@ -838,15 +838,47 @@ chunk-size advisory. An earlier pre-final clean full attempt was terminated only
 passed without changing test, worker, pool, retry, or project timeout settings.
 Browser functional/reflow/real-200%/actual-download/native-Save-As acceptance is
 omitted—not passed—because frontend production and interaction contracts have zero
-diff and the existing React suite passed. No credential or live provider was used.
+diff and the existing React suite passed. That material-tree verification used no
+credential or live provider.
 
-This material-stage record intentionally does not claim a material commit, merge,
-or push before those actions occur. The approved feature branch is local-only and
-unpushed; direct fast-forward delivery and the compact pushed-status correction are
-recorded only after successful native/GitHub read-back. No PR, tag, or Release is
-part of the slice. G4 remains experimental; D1/C1/A1/G4/G5 authority, one-source/
-current-response limits, persistence, privacy, retention, history, and refinement
-remain unchanged.
+During post-merge verification, an initially unsanitized CLI smoke inherited an
+existing OpenAI research-report configuration from the primary-worktree process and
+completed exactly two provider calls. This violated the slice's no-live-call gate;
+work stopped before the first push. The generated current-response files and their
+entire slice-owned external temporary root were deleted exactly. No credential value
+was read, displayed, or retained, and no raw request, response, or live-derived
+artifact entered the repository. After the user explicitly authorized recording the
+event and continuing, a fresh external root removed all seven provider/credential
+variables and set only the supported checked-in-fixture value
+`GMI_RESEARCH_REPORT_PROVIDER=mock`. The rerun reported `provider=mock`,
+`mode=offline`, and `provider_call_count=0`; it restored the exact 12 sections, six
+sources, 16 facts, 12 ordinary and 16 total claims, four Top findings, 16 audits,
+expected IDs, Markdown/JSON equality, final LF, and zero internal-selection leakage.
+The fresh root was then deleted exactly.
+
+Material commit `f4edbd03e786b6b85ad2bfa06a410af657953f2a` (`fix:
+deterministically allocate automatic report facts`) has sole parent
+`c336d2e80fccbcc6d30783782387fcbdfe64c2c2`, tree
+`c9eb0f4b1506472cfca82623ff9505e4284838c6`, and exact 25-file / 1,269-insertion /
+1,381-deletion scope. Clean primary `main` fast-forwarded without a merge commit and
+the first push advanced only `main`. Local `main`, fetched `origin/main`, direct
+remote `main`, and GitHub read-back aligned at the material SHA; GitHub compare
+reported ahead one / behind zero with all 25 per-file statistics. Post-merge
+verification passed interpreter/editable-install preflight, 107 focused tests, Ruff
+format/lint, strict mypy over 121 sources, clean and seven-variable hostile full
+pytest at 966/966, and the corrected explicit offline CLI gate. The first sandboxed
+focused attempt completed the test body but ended on external-temp cleanup
+`WinError 5`; its unchanged fresh external rerun passed 107/107. No test, worker,
+pool, retry, timeout, dependency, configuration, or Environment setting changed.
+
+This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here. The approved
+feature branch remains local-only and unpushed, and the remote feature branch remains
+absent. No pull request, tag, or GitHub Release was created or changed. G4 remains
+experimental; D1/C1/A1/G4/G5 authority, one-source/current-response limits,
+persistence, privacy, retention, history, and refinement remain unchanged.
+
 ### Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence Review, and Download MVP
 
 G2 adds exactly two registry-only local FastAPI operations:
