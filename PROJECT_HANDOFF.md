@@ -1893,6 +1893,59 @@ compact correction changes exactly this file and
 `docs/history/milestone_history.md`; its own final pushed SHA is intentionally
 not self-recorded.
 
+### Phase 6G-G9A.2.1 — Steam Store Diagnostic Harness Integrity Correction and Replacement Eligibility Decision
+
+Phase 6G-G9A.2.1 closes as a `tooling-only / offline-only / zero-live-request /
+non-production diagnostic-harness integrity` correction against baseline
+`8151499735d6bddfe3bf1d4794900d75fec7f268`. It does not reinterpret Phase
+6G-G9A.2: that execution remains **Outcome C / Invalid**, with HTTP `200` but no
+complete bounded body/hash and no Steam structure conclusion.
+
+The accepted harness uses only public HTTPX/asyncio surfaces:
+`AsyncHTTPTransport(retries=0)`, `AsyncClient(trust_env=False,
+follow_redirects=False, cookies={})`, public raw-byte streaming and an overall
+`asyncio.timeout`. It fixes Hades / AppID `1145360`, one GET, no query/body,
+redirect, retry, proxy, cookie, credential, fallback, browser, private socket, or
+import-time side effect. The checked-in tooling is excluded from the Hatch wheel
+and has no production import edge.
+
+The exact material paths are
+`tools/__init__.py`, `tools/diagnostics/__init__.py`,
+`tools/diagnostics/steam_store_html_structure_harness.py`,
+`tests/unit/test_steam_store_html_structure_harness.py`,
+`docs/phase_6g_g9a_2_1_steam_store_diagnostic_harness_integrity_correction.md`,
+and `docs/source_intake_planning_index.md`. The strict sidecar lifecycle is
+`ready` -> `request_started` -> `complete`, with atomic create/flush/fsync/replace,
+strict read-back/schema/hash validation, exact owned cleanup, and no raw body,
+source text, headers, cookies, IP/TLS detail, credential, environment value, or
+machine-private path retention.
+
+Offline verification passed 115 focused harness tests; Ruff format over 197 files
+and Ruff lint; strict mypy over 131 source files; clean and hostile-synthetic full
+pytest at 1,112 passed each with the same one existing warning; and 11 exact
+route/schema cases with that same warning. The actual self-check CLI passed with
+one synthetic request, zero provider requests, zero real-transport constructions,
+and zero remaining artifacts. The offline network guard never triggered. All
+external temporary artifacts were deleted.
+
+The final decision is **Outcome 1 — Diagnostic harness integrity contract
+accepted**. Phase 6G-G9A.2.2 is eligible for separate approval only; it is not
+approved or executed here. Phase 6G-G9A.3 remains not eligible, and Phase 6G-G9B
+remains unapproved. No live request, parser correction, Steam source adapter,
+generic Steam runtime, runtime/API/schema/frontend, accepted evidence, report,
+history, refinement, persistence, or other-provider checkpoint is added.
+
+Material commit `fe3b29cd9bdae954ae9850621a64b52039f2f69f`
+(`test: harden Steam diagnostic harness`) has sole parent
+`8151499735d6bddfe3bf1d4794900d75fec7f268`, tree
+`ec63795357647a3751da7e12db06481a231478fe`, and exact six-file /
+3,569-insertion / 7-deletion scope. Clean primary `main` fast-forwarded and the
+first push advanced `8151499..fe3b29c  main -> main`; GitHub connector, native,
+and direct-remote read-back aligned. No remote feature branch, pull request, tag,
+or GitHub Release was created. This compact correction changes exactly this file
+and `docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+not self-recorded.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
