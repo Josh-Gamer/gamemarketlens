@@ -47,13 +47,22 @@
   recordable execution strictly projected the one-time official API player-count
   response, while the bounded Store HTML body failed the frozen parser with
   `source_structure_changed`. This is not accepted evidence or provider-quality
-  proof. G9B remains unapproved and is **not technically eligible on this
-  evidence**; exactly sixteen operations and the one-source G4 report remain
+  proof. The later one-request, structure-only [G9A.2 frozen
+  protocol](phase_6g_g9a_2_steam_store_html_structure_contract_diagnosis_protocol.md)
+  and [sanitized result](phase_6g_g9a_2_steam_store_html_structure_contract_diagnosis_result.md)
+  close as **Outcome C — Diagnostic invalid or environment-blocked**, execution
+  status **Invalid**: the sole request received HTTP `200` / `text/html` but
+  ended as `protocol_internal_failure` before a complete bounded body read or
+  parser-stage observation. It retained no raw content, supplies no Steam-side
+  structure conclusion, and does not make a G9A.3 parser-contract correction
+  decision eligible. G9B remains unapproved and is **not technically eligible on
+  this evidence**; exactly sixteen operations and the one-source G4 report remain
   unchanged. SteamDB remains manual-reference or permission-only with no
-  automated scraping. Other sites require separate provider-specific review.
-  Historical B2 is the held name-lookup HTML concept; G9A.1 was a distinct
-  fixed-AppID, one-page technical diagnostic and created no generic Steam runtime,
-  crawler, parser, source adapter, persistence, or multi-site authority.
+  automated scraping. Other sites remain separate future provider-specific
+  reviews. Historical B2 is the held name-lookup HTML concept; G9A.1 was a
+  distinct fixed-AppID one-page diagnostic, and G9A.2 is a distinct fixed-AppID
+  one-request structure diagnosis—not generic Steam HTML runtime, a crawler,
+  parser, source adapter, persistence, or multi-site authority.
 - [Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research
   Boundary Planning](game_name_first_product_north_star_autonomous_research_boundary_planning.md)
   is retained as historical authority for the guided-autonomy decomposition,
