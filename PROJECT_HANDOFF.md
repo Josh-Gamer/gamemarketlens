@@ -1946,6 +1946,96 @@ or GitHub Release was created. This compact correction changes exactly this file
 and `docs/history/milestone_history.md`; its own final pushed SHA is intentionally
 not self-recorded.
 
+### Phase 6G-G9A.2.2.1 — Pre-Staged Protocol Static-Gate Correction and One-Time Steam Store Replay
+
+Phase 6G-G9A.2.2.1 closes as a `diagnostic-only / single-operator /
+one-live-request / checked-in-harness execution / pre-staged protocol correction /
+docs-result formalization / zero runtime integration / terminal replay` against
+baseline `2966a2694ca4e24700620fb057194b70738703cf`.
+
+The user's explicit one-time override authorized exactly one independent fixed
+Hades / AppID `1145360` Steam Store GET. It did not change the earlier uncommitted
+G9A.2.2 attempt: that worktree remains untouched, the attempt remains Invalid,
+and its sidecar signal remains invalid-attempt-only and was not reused,
+aggregated, sampled, or treated as parser eligibility.
+
+The 7,489-byte [protocol](docs/phase_6g_g9a_2_2_1_steam_store_html_pre_staged_protocol_correction_and_one_time_replay_protocol.md)
+passed its complete worktree and staged static gate at SHA-256
+`e2d57d08b7e34db07edc3d3f76d031209454bdf4293dd4f01321a213af4afe09`
+before the request. Protocol-freeze commit
+`53d1db9191079d11346759fbb33dad60b6af143c` has the baseline as sole parent,
+tree `c0180951a997acd35dfba3bc39c39b1307e2ee79`, and exact one-file `100644`
+scope. It remained byte-identical and unamended. The immutable harness blob
+remained `d6c39b83d15dcc5354bb986f6ed531b753c02274` from material commit
+`fe3b29cd9bdae954ae9850621a64b52039f2f69f`.
+
+The focused harness gate completed at 115 passed. Its initial sandboxed
+external-temp invocation was permission-blocked before completion and made zero
+provider requests; the same authorized command then completed. The standalone
+checked-in self-check was invoked once and passed with `offline=true`, one
+synthetic request, zero provider requests, zero real-transport constructions, and
+zero remaining artifacts. The immutable execute command's built-in offline
+preflight also passed. GitHub, native, direct-remote, interpreter/editable,
+harness/test-diff, empty-sidecar-owner, zero-process, and zero-request preflight
+gates passed before execution.
+
+The checked-in execute command was invoked exactly once with execution ID
+`phase_6g_g9a_2_2_1_one_time_replay_v1-20260806T141829Z-3dda5a09`. The sanitized
+ledger records attempted count `1`, response received, HTTP `200`, no redirect,
+normalized MIME `text/html`, retrieval UTC `2026-08-06T14:22:42.757Z`, 172,318
+bytes, body SHA-256
+`9a01a55ff2f3c17502ee18e7c01afaaefed2f7107f9acffa1826cef2ba3ffae0`, and
+failure category `visible_title_duplicate`.
+
+All 28 count/boolean observations were evaluated. HTML language and identity
+binding passed; canonical and OG counts were each one and their combined identity
+count was two; the short-description, About-container, and About-heading stages
+passed. The visible-title selector recorded two containers, two nonempty
+containers, and two exact fixed-title matches, so that sole stage failed. Failed
+stage count was `1`, first failed stage was `visible_title_duplicate`, and no raw
+language, title, description, About text, heading text, URL, or HTML snippet was
+retained.
+
+The final decision is **Outcome A — Single bounded structural mismatch
+identified**. Observation status is Complete; execution is neither Invalid nor
+Environment blocked. The Steam HTML source contract remains Hold. Phase
+6G-G9A.3 is separately eligible only and is not approved or implemented; G9B
+remains unapproved. Automation and reuse terms remain unresolved, and no
+permission, production-readiness, multi-game reliability, product-adequacy, or
+source-adapter conclusion follows. This replay is terminal and authorizes no
+further replacement or request.
+
+The 1,745-byte sidecar passed strict checked-in parsing/schema/result equality and
+forbidden-content gates at SHA-256
+`6901119a25f43fe779a9e26eb2299c1e9502638210a98eb8632786a2271c8491`.
+The checked-in cleanup helper deleted the exact sidecar, possible owned temp path,
+and empty owner; the focused/self-check/slice roots were then deleted. Absence and
+zero remaining Python process were verified before staging.
+
+Result material commit `24c905cb8c4d00268d47eeb1b9aa64d67ebffa52`
+(`docs: record Phase 6G-G9A.2.2.1 Steam replay`) has sole parent the protocol
+commit, tree `1b7df25f0b68c1e04d5827b70803b81be18bf613`, and exact two-file result/index
+scope. Clean primary `main` fast-forwarded through both material commits and the
+first push advanced `2966a26..24c905c  main -> main`. GitHub connector,
+native/tracking, and direct-remote read-back aligned; no remote feature branch,
+pull request, tag, or GitHub Release was created.
+
+Required protocol, focused, self-check, harness-blob, request-ledger,
+sidecar/result, Markdown, UTF-8/LF, path-scope, diff, secret/private-path,
+cleanup, and Git integrity gates passed. Ruff, mypy, full pytest, hostile pytest,
+FastAPI, Streamlit, product CLI, frontend typecheck, Vitest, build, browser,
+responsive, real Chrome `200%`, download, and native Save As were omitted—not
+passed because no code, test, API, schema, or frontend changed.
+
+Exactly sixteen FastAPI method/path operations, G4 as the sole selected-game
+automatic-report source, `automatic_research_report_v1`,
+`general_game_report_v1`, current-analysis `3c.3`, accepted evidence, report
+runtime, history, refinement, persistence, SteamDB's manual-reference /
+permission-only status, and all other-site authority remain unchanged. This
+compact correction changes exactly this file and
+`docs/history/milestone_history.md`. The status commit's own final pushed SHA is
+intentionally omitted.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
