@@ -1834,6 +1834,65 @@ branch, pull request, tag, or GitHub Release was created. This compact status
 correction changes exactly this file and `docs/history/milestone_history.md`; its
 own final pushed SHA is intentionally not self-recorded.
 
+### Phase 6G-G9A.2 — Steam Store HTML Structure-Contract Diagnosis and Parser Eligibility Decision
+
+Phase 6G-G9A.2 closes as a `diagnostic-only / single-operator / one-live-request
+/ docs-and-result-formalization / zero-runtime-integration` slice against baseline
+`348530e0d9c2641679d833e78fb845e40eb236cb`. The frozen
+[protocol](docs/phase_6g_g9a_2_steam_store_html_structure_contract_diagnosis_protocol.md)
+is 16,460 bytes at SHA-256
+`ecebbf90c8c32cbda5684c200bcd3da83af8e7ade37531557df766045392b9f8`.
+Its exact budget was one GET for fixed Hades / AppID `1145360`, with no retry,
+redirect follow, fallback, browser, proxy, credential, Web API, SteamDB, or
+other-site request.
+
+The same-process offline request/deadline/body-cap/MIME/UTF-8/parser-stage/
+ledger/atomic-sidecar self-check passed with zero provider calls. The sole live
+request was attempted once, received HTTP `200` / `text/html` at
+`2026-08-06T08:11:56.170Z`, and observed no redirect, but ended as
+`protocol_internal_failure` before a complete bounded byte count or body hash
+was recorded. The 18 count fields remained `0` and the 10 booleans remained
+`false` as not-evaluated defaults; failed HTML structure stage count was `0`
+and first failed stage was `protocol_internal_failure`.
+
+The final decision is **Outcome C — Diagnostic invalid or environment-blocked**
+with execution status **Invalid**, not Environment Blocked, because an HTTP
+response was received. It supplies no Steam-side structure conclusion. G9A.3
+parser-contract correction decision is not eligible on this evidence, and G9B
+remains unapproved. No runtime/API/schema/frontend, source adapter, accepted
+evidence, report, second automatic-report source, history, refinement,
+persistence, or terms/reuse conclusion is added.
+
+Final sanitized sidecar SHA-256
+`383ef3465ec12ce2c5f97694684dc22722f9245de39f0b0375c44f7202eca561`
+matched the [result](docs/phase_6g_g9a_2_steam_store_html_structure_contract_diagnosis_result.md).
+The repository-external sidecar and exact temp root were deleted after strict
+cross-check; no raw HTML/text/URL, header/cookie/IP/TLS detail, source payload,
+credential, `.env`, dashboard, diagnostic script, temp artifact, or process
+remains.
+
+Material commit `c54f450d4aad2d4616b60430a17a0396a9aee130`
+(`docs: record Phase 6G-G9A.2 Steam HTML diagnosis`) has sole parent
+`348530e0d9c2641679d833e78fb845e40eb236cb`, tree
+`16395425a038cb9f046064861fcbcbc5b5acebb7`, and exact three-file /
+641-insertion / 6-deletion scope: the protocol, sanitized result, and
+`docs/source_intake_planning_index.md`. Clean primary `main` fast-forwarded
+and first-pushed as `348530e..c54f450  main -> main`; connector, native ref,
+and direct-remote read-back aligned.
+
+Heading, fence, Markdown-table, relative-link, duplicate-heading,
+UTF-8-without-BOM, LF/final-LF/trailing-whitespace, mode, complete-diff,
+exact-scope, staged-tree, protocol-hash, sidecar/result, cleanup,
+secret/private-path, and `git diff --check` gates passed. Ruff, mypy, pytest,
+CLI, FastAPI, Streamlit, frontend typecheck, Vitest, frontend build, browser,
+responsive, real Chrome `200%`, download, and native Save As were omitted—not
+passed because the repository material is Markdown-only. Exactly sixteen
+operations, G4, all public schemas, and SteamDB status remain unchanged. No
+remote feature branch, pull request, tag, or GitHub Release was created. This
+compact correction changes exactly this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+not self-recorded.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
