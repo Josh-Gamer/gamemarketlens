@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-04
+Last updated: 2026-08-06
 
 ## Authority and repository baseline
 
@@ -1633,6 +1633,109 @@ state, and G6 planning authority remain. G9 remains separately gated. This compa
 status correction changes exactly this file and
 `docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
 self-recorded.
+
+### Phase 6G-G8A.1 — Statement-Component and Release-Row Bound Verification Closure
+
+Phase 6G-G8A.1 closes as **Pass**. Phase 6G-G8A closes as **Pass with
+historical invalid-attempt caveat**: the canonical repository artifacts and the
+G8A.1 correction pass current repository verification, while G8A's previously
+recorded Invalid provider attempt remains historical authority. It did not
+contribute an accepted artifact, but the complete G8A delivery session must not
+be described as zero-live.
+
+The verified G8A.1 behavior is exact:
+
+- every displayed canonical title, relationship name, list value, taxonomy
+  scalar, and release-text component is bounded to 80 Unicode scalars;
+- an over-bound component is represented by its first 79 scalars plus one
+  Unicode ellipsis;
+- limitations disclose exact represented/available value, field, or row counts,
+  exact shortened-component counts, the 80-scalar bound, and correct singular or
+  plural wording;
+- release context uses only canonical projected rows one and two, represents
+  both selected sparse rows within their budgets, excludes row three and later
+  from statements, and discloses `represented 2 of N` when more rows exist;
+- `FactDraft.statement` remains at most 800 characters, fact limitations remain
+  at most 500 characters, and no silent post-hoc fact truncation, new fact slot,
+  owner budget, or section-budget change was introduced.
+
+The verification continuation initially exposed three missing final LF markers,
+one Ruff-required tuple-return layout, and a strict-mypy dynamic-module export
+error in the compatibility wrapper. The user explicitly authorized bounded
+repair and continuation. Local commits
+`f49ac92ef9b0c9c2e6aadfabbb099a5e122f8a04`,
+`465760c01411948c21940dffccc3c75dd9d9051f`, and
+`ef4ac0e15d44fbad629bf68969a2aeaeea900016` restore final LF, apply only
+Ruff's displayed expression layout, and replace two dynamic projector attribute
+reads with one explicit typed import. They change no source acquisition,
+projection value, public output, API, schema, provider call, frontend production
+behavior, dependency, lockfile, Environment, persistence, history, or refinement
+contract.
+
+Canonical verification used Python 3.13.11 from the worktree editable root.
+Collection passed at exactly 997 tests in 1.01 seconds: the contradictory test was
+absent, both G8A.1 replacements appeared once, the 26-test owning wrapper remained
+collected, the legacy module was not independently collected, and ordinal
+case-sensitive duplicate IDs were zero. The final owning/adjacent focused gate
+passed 175 tests in 9.26 seconds; the four exact route inventories plus
+current-analysis export/schema regression passed 20 tests in 0.57 seconds. Ruff
+format check reported 188 formatted files, Ruff lint passed, and strict mypy
+reported zero issues across 127 source files. Clean full pytest passed 997 tests
+in 110.85 seconds and hostile-synthetic full pytest passed 997 tests in 114.25
+seconds. Each full run emitted only the existing Starlette/httpx2 deprecation
+warning.
+
+Exact compatibility verification preserved canonical IGDB content SHA-256
+`7a0b961645ae54c9c0d3f2f499abbd6de95900453e5096cc3ff327e58cf0709a`,
+source `src-651e401fc473`, research object `game-3542e1c5ec8b`, and safe
+excerpt SHA-256
+`31d6d184c46fa00e09a63ce7d5408a9f50bd8fa477935056f2efb694ef42cd95`.
+The G2 fixture remains six sources, sixteen facts, sixteen claims, four ordered
+top findings, complete audit relationships, and zero provider calls. Its
+25,654-byte Markdown remains SHA-256
+`1d93c9f915a2cd4770eebc92309470c7a4e10b92d05912342105349254b12c58`;
+its 64,780-byte JSON remains SHA-256
+`eb3e2b817ba1716f10a6b703819d924e8cad52d84eaec9c87ee3c07593eb8e23`.
+The unchanged migration manifest regenerated exactly and remains SHA-256
+`a89119b47517185e8785041e21497dc2ca152dabdcf5a70086567323e68fce7c`;
+the selected G4 output remains 11,833-byte Markdown at
+`242b1775af0366d8e6c37291a6c8d514aa7dd50335780d0f62024a5ccf1fac2c`
+and 32,518-byte JSON at
+`0200ca2c2a2e39136685ee5cd7dd62f54fa195fc3c39f02a9610cc8c2eb07cc2`.
+
+All four route inventories retain exactly sixteen method/path operations.
+`automatic_research_report_v1`, `general_game_report_v1`, and current-analysis
+`3c.3` remain unchanged, as do public model fields and the G4 request. G4 data
+still has exactly `operation`, `research_source`, `rendered_markdown`,
+`json_export`, and `run_metadata`; responses remain `Cache-Control: no-store`
+with one extraction, one primary selection, `provider_call_count=2`,
+`store=False`, and zero retry, fallback, repair, or third call.
+
+Frontend typecheck passed. The established Automatic Report focus passed three
+files and 54 tests in 12.22 seconds. The single canonical default-parallel full
+Vitest run passed 38 files and 718 tests in 612.14 seconds without retry or
+worker, pool, parallelism, timeout, or isolation changes. The production build
+transformed 606 modules and completed its Vite phase in 3.39 seconds with only
+the existing greater-than-500-kB chunk advisory. Frontend production and package
+files are baseline-identical. Browser functional acceptance and real Chrome
+200% are **omitted—not passed** because frontend production has zero diff.
+
+Before every provider-sensitive command, all seven ambient provider and
+credential variables were removed without reading their values. Ordinary
+verification explicitly selected mock providers; hostile verification injected
+only obvious fake markers after the scrub. No `.env`, credential value, provider
+dashboard, real OpenAI client, or live IGDB, Twitch, OpenAI, Wikidata, or Steam
+request was read or attempted. The G8A.1 verification and bounded-repair
+continuation itself therefore had zero live provider attempts. Its isolated temp
+root and four failed default-temp probe roots were deleted exactly, and final
+repository-associated Python, pytest, Node, Vitest, Vite, and fake-server process
+count was zero.
+
+G4 remains the one-source exact-ID IGDB game-profile report. G5 remains
+withdrawn and unexecuted, G6 remains planning authority, G7 remains unchanged,
+and G9 remains unapproved. Exactly sixteen API operations and all public schemas
+remain unchanged. No automatic-report history, refinement, report persistence,
+multi-source orchestration, or adjacent product capability is added.
 
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
