@@ -1629,7 +1629,8 @@ production behavior, dependency, lockfile, Environment change, persistence,
 history, refinement, or multi-source capability. Exactly sixteen operations and
 `automatic_research_report_v1`, `general_game_report_v1`, current-analysis `3c.3`,
 the G4 request/response shape, G4 one-source scope, the G7 shell, G5 withdrawn
-state, and G6 planning authority remain. G9 remains separately gated. This compact
+state, and G6 planning authority remain. At G8A delivery, G9 remained separately
+gated. This compact
 status correction changes exactly this file and
 `docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
 self-recorded.
@@ -1733,9 +1734,105 @@ count was zero.
 
 G4 remains the one-source exact-ID IGDB game-profile report. G5 remains
 withdrawn and unexecuted, G6 remains planning authority, G7 remains unchanged,
-and G9 remains unapproved. Exactly sixteen API operations and all public schemas
-remain unchanged. No automatic-report history, refinement, report persistence,
+and G9 remained unapproved at G8A.1 closure. Exactly sixteen API operations and
+all public schemas remain unchanged. No automatic-report history, refinement,
+report persistence,
 multi-source orchestration, or adjacent product capability is added.
+
+### Phase 6G-G9A — First Official Product Source Method Selection
+
+Phase 6G-G9A is complete and first-pushed as a `planning-only / source-specific
+feasibility / compliance / runtime-contract selection` authority formalization.
+It records that the documented Steam Web API supplies a bounded structured
+player-count method but no reviewed per-AppID product-description method, while
+the official Steam Store AppID page has potential product-copy value but no
+formal Web API contract and unresolved automation/reuse authority. SteamDB
+remains third-party manual-reference or permission-only material with automated
+scraping excluded. Other sites require separate provider-specific review.
+
+G9A itself made zero provider requests and added no runtime. It is distinct from
+historical B2's held name-lookup HTML concept. Its sole approved follow-through
+was the fixed-Hades, AppID `1145360`, local diagnostic governed by G9A.1. G9B was
+not approved by the planning decision and remains separately gated.
+
+### Phase 6G-G9A.1 — Steam API and Store-HTML Bounded Acquisition Checkpoint
+
+Phase 6G-G9A.1 closes as **Partial** on its final recordable, user-authorized
+recovery execution. The API strict projection succeeded; the Store HTML response
+completed a bounded read but failed the frozen strict projection with
+`source_structure_changed`. G9B remains unapproved and is **not technically
+eligible on this evidence**.
+
+The execution chronology is preserved without aggregation:
+
+- the earlier conversation attempt remained environment-blocked before either
+  HTTP response and supplies no source conclusion;
+- initial execution
+  `phase_6g_g9a_1_environment_capable_replacement_v1-20260806T053127Z`
+  made exactly A then B once. Both received HTTP `200`, expected normalized MIME,
+  and no redirect, but both ended as `protocol_internal_failure` before body read;
+- the defect was local runner socket ownership. With `Connection: close`,
+  `HTTPSConnection.sock` may detach after `getresponse()` while `HTTPResponse`
+  owns the readable socket. The user explicitly approved repetition; the bounded
+  correction used that response-owned socket and retained the remaining deadline
+  without changing endpoint, header, timeout, cap, parser, projection, security,
+  or retention rules;
+- one corrected execution under supplement SHA-256
+  `71c7c99aa000b1e041c270416a96cdafa21a522ccb10228042555ade74c9a8ca`
+  ran, but its sanitized stdout was not retained by the orchestration layer and
+  supplies no provider observation; and
+- final execution
+  `phase_6g_g9a_1_user_authorized_result_recovery_v2-20260806T054125Z`,
+  under 1,258-byte supplement SHA-256
+  `3cf2ad3f19a1abf401c370bf46fc7d985763b39c26aae3d3a20b9fd2ee5e877c`,
+  made exactly A then B once. A returned HTTP `200`, `application/json`, 45 bytes,
+  body SHA-256
+  `ea3d40dd9413c21621560b68ddde09bf202be8e8d2507db7afd1bc8544e3692b`,
+  `player_count=2784`, and numeric `result=1` at
+  `2026-08-06T05:41:26.225Z`. B returned HTTP `200`, `text/html`, 172,331 bytes,
+  body SHA-256
+  `aef66f9d740982fdeed02a01db8f9ac3dc7e404b4748d0758192ba98b3f9aacc`
+  at `2026-08-06T05:41:27.715Z`, then failed atomically as
+  `source_structure_changed` with no product-text projection published.
+
+The initial, unreportable corrected, and final recovery executions made six task
+attempts total—three A and three B—only under the user's explicit repeat
+approval. They are corrective executions, not repeated sampling, reliability
+evidence, a success rate, or a trend. The API player count is a volatile
+time-point technical signal, not accepted evidence, a durable metric, official
+product description, or provider-quality conclusion. The HTML failure is a
+single-page frozen-contract result, not a provider-wide rejection or proof that
+product copy is absent. Terms and reuse authority remain unresolved.
+
+The frozen 12,440-byte protocol stayed exact at SHA-256
+`ff6416fe96034ed314eb2a64662dcbf1ba1a550dc5a5b7d8a9f7f5c3b94a898a`.
+No raw JSON, raw HTML, product text, complete canonical projection, response
+headers, cookie, IP address, TLS detail, credential, `.env`, provider dashboard,
+browser, temp body, cache, source snapshot, Project Record, automatic-report
+history, or repository source payload was retained.
+
+Material commit `18edb361b8c2ed7d14ce98fc8ee22aa8b9e2db37`
+(`docs: record Phase 6G-G9A Steam checkpoint`) has sole parent
+`67e0cdfc0a02fc7de7641c33db98f38e45f8102e`, tree
+`a3d872167686df23ce8a2f5e01dc27eeb585fa73`, and exact four-file / 721-insertion
+scope: three new G9A/G9A.1 Markdown authorities plus
+`docs/source_intake_planning_index.md`. Clean primary `main` fast-forwarded and
+first-pushed as `67e0cdf..18edb36  main -> main`; native Git, direct remote, and
+GitHub connector read-back aligned. Heading, fence, table, relative-link,
+UTF-8-without-BOM, LF/final-LF/trailing-whitespace, mode, private-path/secret,
+exact-scope, complete-diff, protocol-hash, staged-tree, and `git diff --check`
+gates passed. Ruff, mypy, pytest, frontend typecheck, Vitest, build, FastAPI,
+Streamlit, React, browser, and real Chrome `200%` gates were omitted—not passed
+because the repository changes are Markdown-only planning/diagnostic records.
+
+Exactly sixteen API operations, `automatic_research_report_v1`,
+`general_game_report_v1`, current-analysis `3c.3`, G4's singular
+`research_source` and one-source report, G7, G5's withdrawn state, G6 planning,
+providers, analyzers, accepted evidence, storage, privacy, retention, history,
+refinement, dependencies, and Environment remain unchanged. No remote feature
+branch, pull request, tag, or GitHub Release was created. This compact status
+correction changes exactly this file and `docs/history/milestone_history.md`; its
+own final pushed SHA is intentionally not self-recorded.
 
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
