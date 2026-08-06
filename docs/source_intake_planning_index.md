@@ -53,16 +53,20 @@
   close as **Outcome C — Diagnostic invalid or environment-blocked**, execution
   status **Invalid**: the sole request received HTTP `200` / `text/html` but
   ended as `protocol_internal_failure` before a complete bounded body read or
-  parser-stage observation. It retained no raw content, supplies no Steam-side
-  structure conclusion, and does not make a G9A.3 parser-contract correction
-  decision eligible. G9B remains unapproved and is **not technically eligible on
-  this evidence**; exactly sixteen operations and the one-source G4 report remain
+  parser-stage observation. It retained no raw content and supplies no Steam-side
+  structure conclusion. The later [G9A.2.1 harness integrity
+  authority](phase_6g_g9a_2_1_steam_store_diagnostic_harness_integrity_correction.md)
+  is tooling-only / offline-only and made zero live requests. It closes as
+  **Outcome 1 — Diagnostic harness integrity contract accepted**, making only a
+  separately approved G9A.2.2 final replacement execution eligible. G9A.2.1
+  performs no parser correction, so G9A.3 remains not eligible; G9B remains
+  unapproved. Exactly sixteen operations and the one-source G4 report remain
   unchanged. SteamDB remains manual-reference or permission-only with no
   automated scraping. Other sites remain separate future provider-specific
   reviews. Historical B2 is the held name-lookup HTML concept; G9A.1 was a
-  distinct fixed-AppID one-page diagnostic, and G9A.2 is a distinct fixed-AppID
-  one-request structure diagnosis—not generic Steam HTML runtime, a crawler,
-  parser, source adapter, persistence, or multi-site authority.
+  distinct fixed-AppID one-page diagnostic, G9A.2 was a distinct fixed-AppID
+  one-request structure diagnosis, and G9A.2.1 adds no generic Steam runtime,
+  crawler, parser, source adapter, persistence, or multi-site authority.
 - [Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research
   Boundary Planning](game_name_first_product_north_star_autonomous_research_boundary_planning.md)
   is retained as historical authority for the guided-autonomy decomposition,
