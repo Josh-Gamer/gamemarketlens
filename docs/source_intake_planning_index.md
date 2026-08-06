@@ -60,13 +60,25 @@
   **Outcome 1 — Diagnostic harness integrity contract accepted**, making only a
   separately approved G9A.2.2 final replacement execution eligible. G9A.2.1
   performs no parser correction, so G9A.3 remains not eligible; G9B remains
-  unapproved. Exactly sixteen operations and the one-source G4 report remain
-  unchanged. SteamDB remains manual-reference or permission-only with no
-  automated scraping. Other sites remain separate future provider-specific
-  reviews. Historical B2 is the held name-lookup HTML concept; G9A.1 was a
-  distinct fixed-AppID one-page diagnostic, G9A.2 was a distinct fixed-AppID
-  one-request structure diagnosis, and G9A.2.1 adds no generic Steam runtime,
-  crawler, parser, source adapter, persistence, or multi-site authority.
+  unapproved. The earlier uncommitted G9A.2.2 attempt remains **Invalid** and is
+  not repository authority; its sidecar signal was not reused. The user's
+  explicit one-time override then authorized the independent [G9A.2.2.1 frozen
+  protocol](phase_6g_g9a_2_2_1_steam_store_html_pre_staged_protocol_correction_and_one_time_replay_protocol.md),
+  which passed its staged static gate and became an immutable protocol-only
+  commit before the request, and the [sanitized
+  result](phase_6g_g9a_2_2_1_steam_store_html_pre_staged_protocol_correction_and_one_time_replay_result.md).
+  Its exact one-request replay closes as **Outcome A — Single bounded structural
+  mismatch identified** with first failure `visible_title_duplicate`. Phase
+  6G-G9A.3 is separately eligible only, not approved; G9B remains unapproved.
+  Terms and reuse remain unresolved, and no further replacement is authorized
+  after this terminal attempt. Exactly sixteen operations and the one-source G4
+  report remain unchanged. SteamDB remains manual-reference or permission-only
+  with no automated scraping. Other sites remain separate future provider-
+  specific reviews. Historical B2 is the held name-lookup HTML concept; G9A.1
+  was a distinct fixed-AppID one-page diagnostic, G9A.2 was a distinct fixed-
+  AppID one-request structure diagnosis, and G9A.2.1/G9A.2.2.1 add no generic
+  Steam runtime, crawler, product parser, source adapter, persistence, or multi-
+  site authority.
 - [Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research
   Boundary Planning](game_name_first_product_north_star_autonomous_research_boundary_planning.md)
   is retained as historical authority for the guided-autonomy decomposition,
