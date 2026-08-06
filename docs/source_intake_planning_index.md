@@ -38,6 +38,22 @@
   configured two-call OpenAI path. It is current-response-only and adds no second
   source, player reviews, competitor/market/recent-announcement research, history,
   persistence, schema migration, or D1 reinterpretation.
+- [Phase 6G-G9A — First Official Product Source Method
+  Selection](phase_6g_g9a_first_official_product_source_method_selection.md)
+  formalizes the planning-only method choice, and its separately approved
+  [G9A.1 frozen protocol](phase_6g_g9a_1_steam_api_and_store_html_bounded_acquisition_checkpoint_protocol.md)
+  plus [sanitized result](phase_6g_g9a_1_steam_api_and_store_html_bounded_acquisition_checkpoint_result.md)
+  close the fixed-Hades, fixed-AppID diagnostic as **Partial**. The final
+  recordable execution strictly projected the one-time official API player-count
+  response, while the bounded Store HTML body failed the frozen parser with
+  `source_structure_changed`. This is not accepted evidence or provider-quality
+  proof. G9B remains unapproved and is **not technically eligible on this
+  evidence**; exactly sixteen operations and the one-source G4 report remain
+  unchanged. SteamDB remains manual-reference or permission-only with no
+  automated scraping. Other sites require separate provider-specific review.
+  Historical B2 is the held name-lookup HTML concept; G9A.1 was a distinct
+  fixed-AppID, one-page technical diagnostic and created no generic Steam runtime,
+  crawler, parser, source adapter, persistence, or multi-site authority.
 - [Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research
   Boundary Planning](game_name_first_product_north_star_autonomous_research_boundary_planning.md)
   is retained as historical authority for the guided-autonomy decomposition,
