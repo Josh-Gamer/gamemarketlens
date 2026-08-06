@@ -78,7 +78,20 @@
   was a distinct fixed-AppID one-page diagnostic, G9A.2 was a distinct fixed-
   AppID one-request structure diagnosis, and G9A.2.1/G9A.2.2.1 add no generic
   Steam runtime, crawler, product parser, source adapter, persistence, or multi-
-  site authority.
+  site authority. The separately approved [G9A.3 frozen
+  protocol](phase_6g_g9a_3_duplicate_equivalent_visible_title_contract_and_three_observation_acceptance_protocol.md)
+  corrects only the non-production visible-title contract so one or two nonempty
+  exact-Hades containers represent one logical title, while zero, empty, mixed,
+  nonexact, or more-than-two shapes still fail closed. Its [sanitized
+  result](phase_6g_g9a_3_duplicate_equivalent_visible_title_contract_and_three_observation_acceptance_result.md)
+  closes as **Pass — duplicate-equivalent visible-title contract accepted for the
+  fixed Hades page under three bounded observations** after three pre-planned,
+  independent, sequential requests whose adjacent sidecar starts were 114.362 and
+  61.103 seconds apart. This is fixed-Hades-only technical parser evidence, not
+  provider-wide reliability, permission, production readiness, or a source
+  adapter. G9B remains unapproved; automation/reuse terms remain unresolved;
+  SteamDB remains manual-reference / permission-only; and every other site
+  remains separately gated.
 - [Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research
   Boundary Planning](game_name_first_product_north_star_autonomous_research_boundary_planning.md)
   is retained as historical authority for the guided-autonomy decomposition,
