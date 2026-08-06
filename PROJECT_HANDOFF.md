@@ -2036,6 +2036,98 @@ compact correction changes exactly this file and
 `docs/history/milestone_history.md`. The status commit's own final pushed SHA is
 intentionally omitted.
 
+### Phase 6G-G9A.3 — Duplicate-Equivalent Visible-Title Contract Correction and Three-Observation Steam Store Acceptance
+
+Phase 6G-G9A.3 closes as a `non-production diagnostic parser correction /
+bounded live-source acceptance / fixed-Hades-only / zero runtime integration`
+slice against baseline `021791b4dd5fb1a4c313b233a2fb09c51eb68cda`.
+
+The prior visible-title rule required exactly one nonempty exact-Hades
+`apphub_AppName` container. The corrected rule accepts one or two containers only
+when every selected container is nonempty and every normalized value is exact
+case-sensitive `Hades`. Failure precedence remains fail-closed: zero containers
+maps to `visible_title_missing_or_empty`; more than two maps to
+`visible_title_duplicate`; an empty selected container maps to
+`visible_title_missing_or_empty`; and any nonexact or mixed value maps to
+`visible_title_mismatch_or_ambiguous`. Identity remains a separate earlier stage.
+
+Material correction commit `640483c2615807a83509f0e655ec00788455d428`
+(`test: accept duplicate-equivalent Steam titles`) has tree
+`be76174d987392e0131d474bcefd5563413ee29b`, sole parent the baseline, and exact
+three-file scope: the non-production harness, its owning unit tests, and the
+13,032-byte [frozen protocol](docs/phase_6g_g9a_3_duplicate_equivalent_visible_title_contract_and_three_observation_acceptance_protocol.md).
+The protocol SHA-256 is
+`0ba99b6a8ebe0915690e24525437cb04a17efedbd0d6dc0025d9980c44e96ef7`;
+the corrected harness blob is `77a1549b21d35de990c351b7ee12250c2e0858f4`.
+
+Pre-live and post-live offline verification passed. The owning suite recorded 124
+passed; Ruff format/lint passed; strict mypy checked 131 source files with zero
+errors; clean and hostile-synthetic full pytest each recorded 1,121 passed with
+only the existing Starlette/httpx warning; the exact 11-node route/schema/
+ownership selection recorded 12 passed; and standalone self-check returned
+`offline=true`, `passed=true`, one synthetic request, zero provider requests,
+zero real-transport constructions, and zero artifacts. The hostile process
+covered seven provider/credential and eight proxy names and restored its original
+process environment.
+
+The three frozen execution IDs were
+`phase_6g_g9a_3_observation_1_v1-20260806T151749Z-abdc9d52`,
+`phase_6g_g9a_3_observation_2_v1-20260806T151749Z-bef05c84`, and
+`phase_6g_g9a_3_observation_3_v1-20260806T151749Z-50f115fc`. Their authoritative
+sidecar starts were `2026-08-06T15:35:22.962Z`,
+`2026-08-06T15:37:17.324Z`, and `2026-08-06T15:38:18.427Z`, yielding adjacent
+start deltas of 114.362 and 61.103 seconds. Conservative monotonic post-validation
+to-next-invocation bounds were 67.436 and 57.450 seconds. All requests were
+sequential, with no background execution, retry, redirect follow, alternate
+endpoint/AppID, fallback, or fourth request.
+
+Each exact request ledger records one attempted request, one response, HTTP
+`200`, no redirect, normalized MIME `text/html`, and no failure: slot 1 retrieved
+172,345 bytes with body SHA-256
+`67bb8b7b4709ef2c240290500c5f31115a84221397491cc5329d8b3a89676dc0`;
+slot 2 retrieved 172,349 bytes with body SHA-256
+`58c57583fdc9d6a982f031937b57b1b65e6ce9fb6919fc430e410a1d1843f628`;
+and slot 3 retrieved 172,351 bytes with body SHA-256
+`2976148f8963d708dff158070d6e623ec472a803d6d3c43379f414f75e0fbe93`.
+Each sanitized observation independently recorded title containers/nonempty/
+exact-Hades as `2/2/2`, passed the logical-title and separate identity predicates,
+and had zero failed stages. The legacy unchanged sidecar classifier therefore
+recorded zero-failure `Outcome B` with false G9A.3 correction eligibility, while
+the frozen G9A.3 phase predicate independently succeeded.
+
+The final decision is **Pass — duplicate-equivalent visible-title contract
+accepted for the fixed Hades page under three bounded observations**. This is
+fixed-Hades-only technical parser evidence, not multi-game or provider-wide
+reliability, permission, production readiness, product adequacy, or source-
+adapter approval. G9B remains unapproved and automation/reuse terms remain
+unresolved.
+
+No raw HTML, decoded source text, URL value, header, cookie, credential, private
+path, exception, or stack trace was retained. The three sidecars passed strict
+schema/result/hash equality before the checked-in cleanup helper removed each
+sidecar, possible same-owner temporary file, and empty owner. All live and
+post-live temp roots, relevant Python/pytest/harness processes, and repository
+diagnostic JSON/HTML artifacts were then verified absent.
+
+Result material commit `f6d6481d49c7f68f2dbd31a068d9ba1c31150945`
+(`docs: record Phase 6G-G9A.3 Steam acceptance`) has tree
+`f6558573a4c3229c0d114272499d5f4135e195dd`, sole parent the material correction
+commit, and exact two-file result/index scope. Clean primary `main` fast-forwarded
+through both material commits and the first push advanced
+`021791b..f6d6481  main -> main`; GitHub connector, native/tracking, and direct-
+remote read-back aligned.
+
+Frontend typecheck, Vitest, build, browser, responsive, real Chrome `200%`,
+download, and native Save As gates were omitted—not passed because no frontend,
+dependency, configuration, API, schema, or product runtime changed. Exactly
+sixteen FastAPI operations, G4 as the sole selected-game automatic-report source,
+all public schemas, accepted evidence, report history, refinement, persistence,
+SteamDB's manual-reference / permission-only status, and every other-site
+authority remain unchanged. No remote feature branch, pull request, tag, or
+GitHub Release was created. This compact correction changes exactly this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
+self-recorded.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
