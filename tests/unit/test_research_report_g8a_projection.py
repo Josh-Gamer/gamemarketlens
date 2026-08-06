@@ -6,6 +6,10 @@ from dataclasses import replace
 
 import research_report_g8a_projection_legacy as legacy
 
+from game_market_intel.research_reports.igdb_fact_projector import (
+    IgdbStructuredFactProjector,
+)
+
 _REPLACED_TEST = (
     "test_projector_uses_whole_values_and_explicit_pre_fact_statement_budgets"
 )
@@ -44,7 +48,7 @@ def test_projector_enforces_exact_component_bounds_and_discloses_shortening() ->
         ),
     )
 
-    facts = legacy.IgdbStructuredFactProjector().project(
+    facts = IgdbStructuredFactProjector().project(
         replace(material, structured_projection=projection)
     )
     by_owner = {item.owner_key: item.draft for item in facts}
@@ -118,7 +122,7 @@ def test_release_context_uses_only_first_two_sparse_rows_and_discloses_row_bound
         ),
     )
 
-    facts = legacy.IgdbStructuredFactProjector().project(
+    facts = IgdbStructuredFactProjector().project(
         replace(material, structured_projection=projection)
     )
     release = next(
