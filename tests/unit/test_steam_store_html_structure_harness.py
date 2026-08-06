@@ -774,6 +774,79 @@ def _replace_once(source: str, old: str, new: str) -> str:
                 '<div class="apphub_AppName">Hades</div>'
                 '<div class="apphub_AppName">Hades</div>',
             ),
+            None,
+            0,
+            "Outcome B",
+            False,
+        ),
+        (
+            lambda value: _replace_once(
+                value,
+                '<div class="apphub_AppName">Hades</div>',
+                '<div class="apphub_AppName"></div>',
+            ),
+            "visible_title_missing_or_empty",
+            1,
+            "Outcome A",
+            True,
+        ),
+        (
+            lambda value: _replace_once(
+                value,
+                '<div class="apphub_AppName">Hades</div>',
+                '<div class="apphub_AppName">Hades</div>'
+                '<div class="apphub_AppName"></div>',
+            ),
+            "visible_title_missing_or_empty",
+            1,
+            "Outcome A",
+            True,
+        ),
+        (
+            lambda value: _replace_once(
+                value,
+                '<div class="apphub_AppName">Hades</div>',
+                '<div class="apphub_AppName">Hades</div>'
+                '<div class="apphub_AppName">Another Game</div>',
+            ),
+            "visible_title_mismatch_or_ambiguous",
+            1,
+            "Outcome B",
+            False,
+        ),
+        (
+            lambda value: _replace_once(
+                value,
+                '<div class="apphub_AppName">Hades</div>',
+                '<div class="apphub_AppName">Another Game</div>'
+                '<div class="apphub_AppName">Third Game</div>',
+            ),
+            "visible_title_mismatch_or_ambiguous",
+            1,
+            "Outcome B",
+            False,
+        ),
+        (
+            lambda value: _replace_once(
+                value,
+                '<div class="apphub_AppName">Hades</div>',
+                '<div class="apphub_AppName">Hades</div>'
+                '<div class="apphub_AppName">Hades</div>'
+                '<div class="apphub_AppName">Hades</div>',
+            ),
+            "visible_title_duplicate",
+            1,
+            "Outcome A",
+            True,
+        ),
+        (
+            lambda value: _replace_once(
+                value,
+                '<div class="apphub_AppName">Hades</div>',
+                '<div class="apphub_AppName">Hades</div>'
+                '<div class="apphub_AppName">Another Game</div>'
+                '<div class="apphub_AppName"></div>',
+            ),
             "visible_title_duplicate",
             1,
             "Outcome A",
@@ -933,6 +1006,73 @@ def test_parser_parity_and_exact_failure_order(
     assert outcome == expected_outcome
     assert actual_eligible is eligible
     assert "Synthetic description." not in json.dumps(observations.as_dict())
+
+
+def test_duplicate_equivalent_titles_match_g9a_2_2_1_shape() -> None:
+    source = _replace_once(
+        _complete_html(),
+        '<div class="apphub_AppName">Hades</div>',
+        '<div class="apphub_AppName">Hades</div>'
+        '<div class="apphub_AppName">Hades</div>',
+    )
+
+    observations = harness.parse_structure(source)
+    failed_count, first_failure, outcome, eligible = harness.classify_structure(
+        observations
+    )
+
+    assert observations.apphub_app_name_container_count == 2
+    assert observations.apphub_app_name_nonempty_count == 2
+    assert observations.apphub_app_name_exact_hades_count == 2
+    assert observations.visible_title_stage_passed is True
+    assert failed_count == 0
+    assert first_failure is None
+    assert outcome == "Outcome B"
+    assert eligible is False
+
+
+@pytest.mark.parametrize("identity_mode", ("wrong_appid", "missing"))
+def test_duplicate_equivalent_title_does_not_override_identity_failure(
+    identity_mode: str,
+) -> None:
+    source = _replace_once(
+        _complete_html(),
+        '<div class="apphub_AppName">Hades</div>',
+        '<div class="apphub_AppName">Hades</div>'
+        '<div class="apphub_AppName">Hades</div>',
+    )
+    expected_failure = "identity_appid_mismatch"
+    if identity_mode == "wrong_appid":
+        source = source.replace("1145360", "999999")
+    else:
+        source = _replace_once(
+            source,
+            f'<link rel="canonical" href="{FIXED_URL}">',
+            "",
+        )
+        source = _replace_once(
+            source,
+            f'<meta property="og:url" content="{FIXED_URL}">',
+            "",
+        )
+        expected_failure = "identity_url_missing"
+
+    observations = harness.parse_structure(source)
+    failed_count, first_failure, outcome, eligible = harness.classify_structure(
+        observations
+    )
+
+    assert observations.visible_title_stage_passed is True
+    assert observations.identity_binding_stage_passed is False
+    assert not (
+        observations.identity_binding_stage_passed
+        and observations.visible_title_stage_passed
+    )
+    assert failed_count == 1
+    assert first_failure is not None
+    assert first_failure.value == expected_failure
+    assert outcome == "Outcome B"
+    assert eligible is False
 
 
 @pytest.mark.parametrize(

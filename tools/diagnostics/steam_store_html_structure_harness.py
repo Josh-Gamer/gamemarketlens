@@ -978,9 +978,9 @@ def parse_structure(source_text: str) -> StructureObservations:
         apphub_app_name_nonempty_count=title_nonempty,
         apphub_app_name_exact_hades_count=title_exact,
         visible_title_stage_passed=(
-            parser.title_container_count == 1
-            and title_nonempty == 1
-            and title_exact == 1
+            parser.title_container_count in {1, 2}
+            and title_nonempty == parser.title_container_count
+            and title_exact == parser.title_container_count
         ),
         short_description_container_count=parser.short_container_count,
         short_description_nonempty_count=short_nonempty,
@@ -1022,14 +1022,14 @@ def _identity_failure(observations: StructureObservations) -> FailureCategory | 
 
 
 def _title_failure(observations: StructureObservations) -> FailureCategory | None:
-    if (
-        observations.apphub_app_name_container_count == 0
-        or observations.apphub_app_name_nonempty_count == 0
-    ):
+    container_count = observations.apphub_app_name_container_count
+    if container_count == 0:
         return FailureCategory.VISIBLE_TITLE_MISSING_OR_EMPTY
-    if observations.apphub_app_name_container_count > 1:
+    if container_count > 2:
         return FailureCategory.VISIBLE_TITLE_DUPLICATE
-    if observations.apphub_app_name_exact_hades_count != 1:
+    if observations.apphub_app_name_nonempty_count != container_count:
+        return FailureCategory.VISIBLE_TITLE_MISSING_OR_EMPTY
+    if observations.apphub_app_name_exact_hades_count != container_count:
         return FailureCategory.VISIBLE_TITLE_MISMATCH_OR_AMBIGUOUS
     return None
 
