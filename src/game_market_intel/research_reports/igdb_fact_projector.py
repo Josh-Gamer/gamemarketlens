@@ -122,11 +122,15 @@ def _bounded_parts(
         raise FactProjectionValidationError(
             "A projected scalar exceeds its statement budget."
         )
-    return represented, pointers, _component_limitation(
-        "fields",
-        represented=len(represented),
-        available=len(parts),
-        truncated_components=truncated_components,
+    return (
+        represented,
+        pointers,
+        _component_limitation(
+            "fields",
+            represented=len(represented),
+            available=len(parts),
+            truncated_components=truncated_components,
+        ),
     )
 
 
