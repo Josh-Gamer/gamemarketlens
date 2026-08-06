@@ -2201,6 +2201,18 @@ both download actions, unchanged URL, no page-level horizontal overflow, and a
 clean warning/error console. The fake services were then terminated and both
 localhost ports were verified closed.
 
+Material commit `9d74a22b7e843fb69fe7fe2d77d2c8b33a9f611d` (`feat: add
+bounded Steam two-source report`) has sole parent
+`7e9d1d19a17d0de134dd4c39133169066825bd38`, tree
+`1c4e09095037896f981e4aa84b1816f4668fa1c0`, and exact 46-file / 6,821-
+insertion / 361-deletion scope. Clean primary `main` fast-forwarded and first-
+pushed only `main` as `7e9d1d1..9d74a22`; local `main`, `origin/main`, direct
+remote, and GitHub connector commit read-back aligned. The feature branch remains
+local-only, unpushed, and remote-absent. No pull request, tag, or GitHub Release was
+created. This compact correction changes exactly this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
+self-recorded.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
