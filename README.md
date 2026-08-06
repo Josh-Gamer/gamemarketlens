@@ -68,6 +68,16 @@ fact/claim IDs and rendered bytes migrate deterministically under a checked-in
 test manifest. G8A adds no source, API operation, schema, frontend behavior,
 history, refinement, or persistence.
 
+`Phase 6G-G9B — Explicit Steam AppID Binding and IGDB + Steam Store Two-Source
+Limited Research Report MVP` adds one optional analyst-reviewed Steam AppID/
+expected-title binding and one separate current-response report operation. It
+reacquires the confirmed exact-ID IGDB profile, then performs one fixed bounded
+Steam Store product-page GET, requires exact title parity, publishes two ordered
+Source Records under an 18-draft preset, and reuses the same one extraction plus
+one primary-selection call. This limited report is commercial/platform metadata,
+not representative market research; it adds no Steam search, discovery, auto-
+match, fallback, persistence, history, or general multi-source orchestration.
+
 ### Current shipped product
 
 The current product turns bounded, manually supplied competitor and player-
@@ -83,20 +93,24 @@ response and expose current version/parent context, ordered alternative/localize
 titles, match reasons, and ambiguity notes without another request. Identity
 discovery does not start research, create evidence, analyze inputs, or generate a
 report. After an IGDB confirmation, **Continue to profile report** moves focus to
-a visible one-source scope without a request. Only **Generate profile report**
-reacquires that exact-ID IGDB profile; after successful token cleanup, shared
-Python deterministically projects bounded structured metadata, configured
-research-report OpenAI extracts only from declared summary/storyline text
-segments, and the second call selects primary fact IDs without prose. Shared
-Python then constructs the current response. The shared presenter shows all
-twelve sections, a non-scoring five-state status summary, exact section/top-finding
-focus round trips, an immediate focus-managed claim → fact → source inspector, and
-browser-local Markdown/JSON downloads. Its Evidence view states that observation
-and source-summary claim text is projected from the displayed fact, while
-relationship resolution does not independently verify source truth, credibility,
-freshness, or provider-wide factual accuracy. This remains a one-source game-
-profile report, not player-review, competitor, market, recent-announcement, or
-general multi-source research.
+a visible one-source scope without a request. **Generate profile report** retains
+the existing one-source behavior. The analyst may instead enter a known Steam
+AppID and expected store title, review and confirm that binding with zero request,
+and explicitly run **Generate IGDB + Steam Store limited report**. That separate
+operation reacquires the exact-ID IGDB profile, cleans up the token, fetches the
+fixed no-query Steam Store product page with `en-US` request language, validates exact title parity, then
+passes the two bounded validated materials to the shared report core. Configured
+research-report OpenAI extracts only from declared text segments once, the second
+call selects primary fact IDs without prose, and shared Python constructs the
+current response. The shared presenter shows all twelve sections, a non-scoring
+five-state status summary, exact section/top-finding focus round trips, an
+immediate focus-managed claim → fact → source inspector, and browser-local
+Markdown/JSON downloads. Its Evidence view distinguishes IGDB and Steam Store
+records and states that relationship resolution does not independently verify
+source truth, credibility, freshness, or provider-wide factual accuracy. The
+optional two-source result remains a limited game-profile/storefront report, not
+player-review, competitor, market, recent-announcement, representative-market,
+or general multi-source research.
 
 A secondary **Advanced tools** action opens **Manual research**, **Custom
 analysis**, **Saved analysis records**, and **Examples and technical demos**.
@@ -142,7 +156,7 @@ Python services. Streamlit is the stable credential-free demo and reference
 analysis surface; the React `Research a game` primary route plus its secondary
 four-tool `Advanced tools` area is the broader current analyst workspace
 and the primary product-evolution surface. CLI remains
-the headless shared-service proof. FastAPI remains a local sixteen-operation
+the headless shared-service proof. FastAPI remains a local seventeen-operation
 delivery wrapper. The implementation stays a modular monolith rather than
 introducing separate analysis logic or evidence semantics.
 
@@ -262,7 +276,9 @@ with the superseded E2/E3 details retained as
 A bounded Hades acceptance cannot establish broad identity-search quality. Future
 providers, reconciliation, and post-selection enrichment remain separately gated.
 A1 remains the sole current-analysis Source Candidate acquisition method; G4's
-one exact-ID IGDB profile is the sole automatic-report live source. Schema `3c.3`,
+one exact-ID IGDB profile remains the sole source in the one-source automatic
+report, while G9B adds only the explicitly bound fixed Steam Store page as the
+second source in its separate limited report. Schema `3c.3`,
 mock default, OpenAI competitor-summary-only scope, deterministic analyzers, and
 normalized current-run `cmp-*` / `fb-*` accepted evidence remain unchanged.
 Synthetic fixtures verify deterministic contracts. The completed
@@ -365,7 +381,7 @@ CLI project load/rerun is not implemented. Saved metadata never becomes
 accepted evidence or automatic analysis input.
 
 **Local FastAPI** is a delivery wrapper, not a separate backend analysis
-platform. It exposes exactly sixteen current backend operations:
+platform. It exposes exactly seventeen current backend operations:
 
 ```text
 GET /api/health
@@ -374,6 +390,7 @@ POST /api/examples/{example_id}/run
 GET /api/research-report-examples
 POST /api/research-report-examples/{example_id}/run
 POST /api/research-reports/igdb-game-profile
+POST /api/research-reports/igdb-steam-store-profile
 POST /api/custom/preview
 POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
@@ -393,9 +410,13 @@ envelope. The two G2 operations expose only registry-owned example metadata and 
 explicitly requested, size-bounded current response. G4's sole sixteenth operation
 accepts only exact IGDB ID, selected title, and selection revision; it reacquires
 one strictly allowlisted IGDB game profile and uses the OpenAI-only two-stage
-research-report path after token cleanup. All three report operations are no-store
-and remain under the existing 1 MiB successful-envelope cap; they accept no packet
-path, browser URL, upload, source text, or request provider configuration. The Steam News operation accepts 1–5 known AppIDs and calls only the fixed public `ISteamNews/GetNewsForApp/v2/` method with bounded
+research-report path after token cleanup. G9B's sole seventeenth operation accepts
+only the exact five-field IGDB/Steam/composite-revision request, performs IGDB
+acquisition and cleanup before one fixed bounded Steam Store page GET, requires
+expected-title parity and at least one publishable Steam fact, and then invokes the
+same report core exactly once. All four report operations are no-store and remain
+under the existing 1 MiB successful-envelope cap; they accept no packet path,
+browser URL, upload, source text, or request provider configuration. The Steam News operation accepts 1–5 known AppIDs and calls only the fixed public `ISteamNews/GetNewsForApp/v2/` method with bounded
 transport and fixed query limits. It validates each AppID response fail-closed and
 returns only volatile non-evidence Source Candidates with `Cache-Control:
 no-store`. The IGDB identity operation is also no-store and uses strict bounded
@@ -1024,11 +1045,15 @@ from the registry-owned checked-in packet and never changes or embeds schema
 `3c.3`. G2 exposes the checked-in contract through an example-only current-
 response API/React path. G4 reuses the same generic validated-material core for one
 strictly projected exact-ID IGDB source, with the automatic schema and checked-in
-example outputs unchanged. Both paths use browser-local downloads and create no
-Project Record or history. Complete source bodies remain process-local; the public
-Source Register contains safe metadata, digest, and bounded excerpt only. See the
+example outputs unchanged. G9B reuses that core for the ordered IGDB plus explicitly
+bound Steam Store pair, with an 18-draft budget, one required Steam fact, and no
+change to the public report schema. All paths use browser-local downloads and create
+no Project Record or history. Complete source bodies remain process-local; the
+public Source Register contains safe metadata, digest, and bounded excerpt only.
+See the
 [G1 runtime contract](docs/generalized_evidence_llm_automatic_report_foundation_contract.md),
 [G4 selected IGDB contract](docs/selected_igdb_game_profile_automatic_report_contract.md),
+[G9B IGDB + Steam Store limited-report contract](docs/phase_6g_g9b_explicit_steam_appid_binding_and_igdb_steam_store_two_source_report_contract.md),
 and [synthetic sample](docs/sample_automatic_research_report.md).
 
 ## Current limitations
@@ -1049,24 +1074,29 @@ revenue forecasting, launch guidance, or guaranteed recommendations.
 The current product does not include:
 
 - live research, scraping, crawlers, source acquisition or arbitrary URL fetching
-  beyond A1's single fixed public Steam News method and G4's one exact-ID IGDB game-
-  profile source, identity-provider calls beyond C1's fixed Twitch authentication
-  and IGDB `games` path plus E5's one fixed Wikidata `wbsearchentities` request,
-  candidate-URL following, freshness, or source scoring/ranking;
+  beyond A1's single fixed public Steam News method, G4/G9B's exact-ID IGDB game-
+  profile acquisition, and G9B's one fixed explicitly bound Steam Store product-
+  page GET; identity-provider calls beyond C1's fixed Twitch authentication and
+  IGDB `games` path plus E5's one fixed Wikidata `wbsearchentities` request;
+  Steam search/discovery/auto-match/fallback, candidate-URL following, freshness,
+  or source scoring/ranking;
 - multiple or named Manual Intake drafts, autosave, automatic restore, draft history/migration/export, durable candidate registry, automatic mapping approval, arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, or full generated report snapshot retention;
 - decision edit/resave/history, cross-run matching or inheritance, comparison, replay, historical or multi-record analyst decision export, or a general run-history interface;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
-- backend/API behavior beyond the sixteen current backend operations;
+- backend/API behavior beyond the seventeen current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;
-- provider expansion beyond the current competitor-summary and G1 extraction/synthesis stages, analyzer or accepted-evidence expansion, or report/schema changes beyond the two isolated contracts;
-- a second live automatic-report source, player reviews, competitor/market/recent-
+- provider expansion beyond the current competitor-summary and automatic-report
+  extraction/primary-selection stages, analyzer or accepted-evidence expansion,
+  or public report/schema changes beyond the isolated current contracts;
+- any automatic-report source beyond the exact-ID IGDB profile and G9B's explicitly
+  bound fixed Steam Store page, player reviews, competitor/market/recent-
   announcement research, end-to-end game-name-to-report orchestration, automatic
   report history, latest-five retention/eviction, or report persistence/reopen.
 
 ## Reviewer links and roadmap
 
 - [Portfolio demo walkthrough](docs/demo_walkthrough.md), [canonical schema `3c.3` sample](docs/sample_report.md), and [synthetic G1 sample](docs/sample_automatic_research_report.md)
-- [Current architecture](docs/architecture.md), [G1 runtime contract](docs/generalized_evidence_llm_automatic_report_foundation_contract.md), and [interview positioning](docs/project-positioning.md)
+- [Current architecture](docs/architecture.md), [G1 runtime contract](docs/generalized_evidence_llm_automatic_report_foundation_contract.md), [G9B two-source limited-report contract](docs/phase_6g_g9b_explicit_steam_appid_binding_and_igdb_steam_store_two_source_report_contract.md), and [interview positioning](docs/project-positioning.md)
 - [Milestone history](docs/history/milestone_history.md)
 - [Backend/API boundary planning](docs/backend_api_boundary_planning.md) and [Backend API / React contract boundary planning](docs/backend_api_react_contract_boundary_planning.md)
 - [Current future product north-star planning](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md)

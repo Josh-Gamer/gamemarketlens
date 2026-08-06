@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Protocol
+from typing import Literal, Protocol
 
 from game_market_intel.research_reports.fact_budgets import (
     FactProjectionValidationError,
@@ -25,6 +25,7 @@ from game_market_intel.sources.igdb_game_profile import (
     IgdbGameProfileProjectionV1,
     IgdbProjectionListTruncationEvent,
     IgdbProjectionLongTextTruncationEvent,
+    IgdbProjectionScopeEvent,
 )
 
 DISPLAY_COMPONENT_SCALARS = 80
@@ -195,14 +196,23 @@ def _owned(
 class IgdbStructuredFactProjector:
     """Project the exact selected-IGDB slot registry in deterministic order."""
 
+    def __init__(
+        self, *, scope: Literal["one_source", "igdb_steam_store"] = "one_source"
+    ) -> None:
+        self._scope = scope
+
     def project(
         self, source: ValidatedProjectedSourceMaterial
     ) -> tuple[OwnedFactDraft, ...]:
         projection = source.structured_projection
-        if projection is None or projection.schema_version != IGDB_PROJECTION_SCHEMA:
+        if not isinstance(projection, IgdbGameProfileProjectionV1) or (
+            projection.schema_version != IGDB_PROJECTION_SCHEMA
+        ):
             raise FactProjectionValidationError("Exact typed IGDB projection required.")
-        if not source.limitation_events or (
-            source.limitation_events[0].kind != "one_source_scope"
+        if (
+            not source.limitation_events
+            or not isinstance(source.limitation_events[0], IgdbProjectionScopeEvent)
+            or source.limitation_events[0].kind != "one_source_scope"
         ):
             raise FactProjectionValidationError("IGDB scope event is missing.")
         displayed_title, title_truncated = _display_component(
@@ -282,20 +292,24 @@ class IgdbStructuredFactProjector:
             "player_perspectives",
             projection.player_perspectives,
         )
-        facts.append(
-            _owned(
-                source,
-                "igdb.source_scope_limitation",
-                fact_type="limitation",
-                subject="IGDB source scope",
-                statement=(
-                    "One exact-ID IGDB game-profile source was collected; "
-                    "no second source was collected and no provider fallback was used."
-                ),
-                pointers=("/projection_limitations/0",),
+        if self._scope == "one_source":
+            facts.append(
+                _owned(
+                    source,
+                    "igdb.source_scope_limitation",
+                    fact_type="limitation",
+                    subject="IGDB source scope",
+                    statement=(
+                        "One exact-ID IGDB game-profile source was collected; "
+                        "no second source was collected and no provider fallback "
+                        "was used."
+                    ),
+                    pointers=("/projection_limitations/0",),
+                )
             )
-        )
-        self._append_projection_limitation(facts, source)
+            self._append_projection_limitation(facts, source)
+        else:
+            self._append_two_source_projection_limitation(facts, source)
         return tuple(facts)
 
     def _append_version_relationship(
@@ -555,6 +569,55 @@ class IgdbStructuredFactProjector:
                     limitation=_combine_limitations(limitations),
                 )
             )
+
+    def _append_two_source_projection_limitation(
+        self,
+        facts: list[OwnedFactDraft],
+        source: ValidatedProjectedSourceMaterial,
+    ) -> None:
+        truncations = source.limitation_events[1:]
+        fields: list[str] = []
+        for event in truncations:
+            if not isinstance(
+                event,
+                (
+                    IgdbProjectionListTruncationEvent,
+                    IgdbProjectionLongTextTruncationEvent,
+                ),
+            ):
+                raise FactProjectionValidationError(
+                    "IGDB limitation-event registry is invalid."
+                )
+            if event.field not in fields:
+                fields.append(event.field)
+        suffix = (
+            " No IGDB projection-bound truncation was required."
+            if not truncations
+            else (
+                f" The bounded IGDB projection records {len(truncations)} "
+                f"truncation events affecting {', '.join(fields)}."
+            )
+        )
+        pointers = (
+            ("/projection_limitations/0",)
+            if not truncations
+            else ("/projection_limitations/0", "/projection_limitations")
+        )
+        facts.append(
+            _owned(
+                source,
+                "igdb.combined_projection_limitation",
+                fact_type="limitation",
+                subject="IGDB source and projection scope",
+                statement=(
+                    "One exact-ID IGDB game-profile source contributes identity and "
+                    "profile metadata to a report that separately requires one Steam "
+                    "Store product-page source; the two sources are not independent "
+                    "triangulation." + suffix
+                ),
+                pointers=pointers,
+            )
+        )
 
     def _append_projection_limitation(
         self,

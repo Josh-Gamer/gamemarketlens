@@ -483,7 +483,7 @@ describe("App", { timeout: 15_000 }, () => {
       "Research one game through a traceable, current-response path."
     )).toBeInTheDocument();
     expect(screen.getByText(
-      "Confirm the title, review the one-source scope, then generate explicitly."
+      "Confirm the title, then generate the existing profile or explicitly bind Steam for a limited two-source report."
     )).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Research a game" })).toBeInTheDocument();
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
@@ -564,6 +564,58 @@ describe("App", { timeout: 15_000 }, () => {
       .not.toBeInTheDocument();
   });
 
+  it("owns one monotonic IGDB plus Steam composite across clear and rebind", async () => {
+    installFetchMock();
+    render(<App />);
+    await screen.findByText("Backend available");
+    fireEvent.click(screen.getByRole("button", { name: "Confirm mock IGDB report object" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to profile report" }));
+
+    fireEvent.change(screen.getByLabelText("Steam AppID"), {
+      target: { value: "1145360" }
+    });
+    fireEvent.change(screen.getByLabelText("Expected Steam display title"), {
+      target: { value: "Synthetic Quest" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Review Steam binding" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm binding" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Generate limited report" }));
+    await screen.findByText("Unknown example ID.");
+
+    const firstCall = vi.mocked(fetch).mock.calls.find(([path]) =>
+      String(path) === "/api/research-reports/igdb-steam-store-profile"
+    );
+    expect(JSON.parse(String(firstCall?.[1]?.body))).toEqual({
+      igdb_id: 1942,
+      selected_title: "Synthetic Quest",
+      steam_app_id: 1145360,
+      steam_expected_title: "Synthetic Quest",
+      research_object_revision: 8
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Change binding" }));
+    fireEvent.change(screen.getByLabelText("Steam AppID"), {
+      target: { value: "1145361" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Review Steam binding" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm binding" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Generate limited report" }));
+
+    const calls = vi.mocked(fetch).mock.calls.filter(([path]) =>
+      String(path) === "/api/research-reports/igdb-steam-store-profile"
+    );
+    expect(calls).toHaveLength(2);
+    expect(JSON.parse(String(calls[1][1]?.body))).toEqual({
+      igdb_id: 1942,
+      selected_title: "Synthetic Quest",
+      steam_app_id: 1145361,
+      steam_expected_title: "Synthetic Quest",
+      research_object_revision: 10
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Clear mock report object" }));
+    expect(screen.queryByRole("button", { name: "Generate limited report" }))
+      .not.toBeInTheDocument();
+  });
   it("renders a safe backend health failure state", async () => {
     installFetchMock(
       { data: runData, warnings: [], errors: [] },

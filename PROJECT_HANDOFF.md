@@ -2128,6 +2128,79 @@ GitHub Release was created. This compact correction changes exactly this file an
 `docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
 self-recorded.
 
+### Phase 6G-G9B — Explicit Steam AppID Binding and IGDB + Steam Store Two-Source Limited Research Report MVP
+
+This approved full-stack runtime slice adds the sole seventeenth local FastAPI
+method/path operation:
+`POST /api/research-reports/igdb-steam-store-profile`. Its strict request contains
+exactly `igdb_id`, `selected_title`, `steam_app_id`, `steam_expected_title`, and
+`research_object_revision`; its strict success data contains exactly `operation`,
+`research_sources`, `coverage`, `rendered_markdown`, `json_export`, and
+`run_metadata`. The operation value is
+`research_report_igdb_steam_store_profile_run`.
+
+The service preflights configured research-report OpenAI before acquisition,
+reuses the exact-ID IGDB token/validate/Games/revoke lifecycle and cleanup, then
+performs exactly one fixed bounded public
+`GET https://store.steampowered.com/app/{appid}/` with no query. Strict HTML
+projection requires the approved identity/title structure and exact case-sensitive
+expected-title parity. The generic report core receives exactly two validated
+Source Records in IGDB-then-Steam order, uses the selected two-source 18-draft
+budget, requires at least one publishable Steam Store fact, and invokes exactly
+one extraction plus one primary-fact-selection call. Failure at any stage is
+atomic; raw HTML, decoded page text, tokens, source snapshots, bindings, and report
+history are not retained.
+
+React keeps the existing one-source G4 action separate and byte-compatible. Within
+an explicitly confirmed IGDB selection, G9B adds only a zero-request Review and
+Confirm flow for a known Steam AppID/expected-title pair, an App-owned volatile
+binding and monotonic composite revision, and a separate Generate action. Binding
+or selection changes abort and invalidate stale composite work; same-object failure
+preserves the prior compatible result. The shared current-response presenter shows
+both source records, evidence, sections, Markdown/JSON, and local downloads without
+URL, history, browser-storage, Project Record, or report-history writes.
+
+This is an experimental explicit identity binding and a limited IGDB profile plus
+Steam storefront-metadata report. It is not Steam search, discovery, auto-match,
+fallback, representative market/player-review/competitor evidence, general multi-
+source orchestration, provider-wide acceptance, persistence, or history. The slice
+makes no live Twitch, IGDB, Steam Store, OpenAI, or other-site request and grants no
+reusable live-provider permission. Public current-analysis schema `3c.3`, G2 fixture
+bytes, G4 public request/result bytes, accepted evidence, dependencies, and
+execution configuration remain unchanged.
+
+Verification completed against the unchanged approved scope. Ruff format checked 214
+files; Ruff lint passed; strict mypy passed across 139 source files; the focused
+Python gate passed 285 tests; and both the clean and hostile seven-provider-variable
+full Python gates passed 1,238 tests with only the existing Starlette/httpx
+deprecation warning. Frontend typecheck passed, the focused four-file gate passed
+73 tests, the canonical single-pass default-parallel full suite passed 725 tests
+across 38 files, and the 606-module build passed with only the existing greater-
+than-500-kB chunk advisory.
+
+Fake-only browser acceptance used localhost Vite `127.0.0.1:5173` and FastAPI
+`127.0.0.1:8011`. Deterministic 320/390/640 CSS-pixel acceptance covered zero-
+request typing/review/confirmation, field-focused validation, contained dialog
+Cancel/Escape focus return, both separate report actions, the exact five-field G9B
+POST, atomic safe failure and recovery, both source records, keyboard tabs, both
+claim inspectors, focus return, Markdown/JSON views, and both download-button
+actions with no page-level horizontal overflow or warning/error console output.
+All observed application requests were localhost-only; no browser Store, IGDB, or
+Twitch request occurred, and the URL remained unchanged. Browser-storage state was
+not directly inspected under browser-control policy; automated history/storage
+mutation regressions passed. Download event completion, disk read-back, native Save
+As, and native Windows picker behavior are not independently claimed.
+
+Real Chrome page zoom was set to 200% by the user and visibly confirmed in the
+browser UI. The coding agent then performed the required in-page interaction,
+focus, reflow, console, and network acceptance under that user-established zoom
+state. The observed 768-pixel CSS viewport / DPR 2.5 state retained both generation
+actions, exact validation focus, contained confirmation dialog, Cancel/Escape focus
+return, both source records and inspectors, four keyboard-operated report tabs,
+both download actions, unchanged URL, no page-level horizontal overflow, and a
+clean warning/error console. The fake services were then terminated and both
+localhost ports were verified closed.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
@@ -6877,12 +6950,15 @@ occurred.
 
 The approved future product direction is an automatic, evidence-backed market
 research report from a selected game: **Select game → Generate report → Inspect
-evidence → Download/reopen → optionally refine**. G1 now ships the bounded
-offline foundation for checked-in synthetic packets, deterministic
+evidence → Download/reopen → optionally refine**. G1 ships the bounded offline
+foundation for checked-in synthetic packets, deterministic
 `src-*` → `fact-*` → `claim-*` traceability, and optional bounded LLM extraction
-and synthesis. G0 remains planning authority for live game-name integration,
-controlled live source acquisition, refinement, reopening, and latest-five public
-report history; those capabilities are not current runtime.
+and primary selection. G4 ships one selected exact-ID IGDB current-response profile
+report; G9B adds one separately invoked limited report over that reacquired profile
+plus an explicitly reviewed fixed Steam Store product page. G0 remains planning
+authority for broader controlled live-source coverage, end-to-end multi-source
+orchestration, refinement, reopening, and latest-five public report history; those
+broader capabilities are not current runtime.
 
 The shipped product is a portfolio-grade, productizable, evidence-backed game-
 market intelligence assistant for bounded manually supplied inputs. It remains
@@ -6895,6 +6971,9 @@ Current positioning:
 
 - the G1 CLI turns one checked-in synthetic source packet into a separately
   validated, citation-complete automatic Markdown/JSON report foundation;
+- the React primary route can generate the unchanged selected IGDB profile report
+  or, after an explicit zero-request Steam binding, a separate limited two-source
+  current response with no persistence or representative-market claim;
 - small, traceable competitor and player-feedback inputs become a
   decision-ready brief;
 - normalized evidence and citation validation make claims inspectable;
@@ -6968,7 +7047,7 @@ The CLI does not provide project load/rerun or full project management.
 
 ### Local FastAPI wrapper
 
-The local-only FastAPI wrapper exposes exactly sixteen current method/path
+The local-only FastAPI wrapper exposes exactly seventeen current method/path
 operations:
 
 - `GET /api/health`;
@@ -6977,6 +7056,7 @@ operations:
 - `GET /api/research-report-examples`;
 - `POST /api/research-report-examples/{example_id}/run`;
 - `POST /api/research-reports/igdb-game-profile`;
+- `POST /api/research-reports/igdb-steam-store-profile`;
 - `POST /api/custom/preview`;
 - `POST /api/custom/run`;
 - `POST /api/source-candidates/steam-news/fetch`;
@@ -6997,8 +7077,14 @@ preflights configured automatic-report OpenAI, reacquires and strictly projects 
 bounded IGDB source through a token/validate/Games/revoke lifecycle, completes
 cleanup before the unchanged G1 extraction/synthesis core, and returns one
 validated current response without source-snapshot, report-history, or Project
-Record persistence.
-The sole source-acquisition operation is the fixed, public, bounded, no-store A1
+Record persistence. G9B owns only the no-store selected IGDB + explicitly bound
+Steam Store limited-report operation. It completes the same IGDB lifecycle and
+cleanup first, then one fixed bounded Steam Store GET and strict title projection,
+and invokes the generic core once over exactly two ordered Source Records under an
+18-draft cap and required-Steam-fact rule. Failure is atomic and no HTML, source
+snapshot, binding, Project Record, or report history is retained.
+The sole current-analysis Source Candidate acquisition operation is the fixed,
+public, bounded, no-store A1
 Steam News candidate fetch. The separate no-store C1 identity operation uses
 strict request/response models, one explicit IGDB adapter, Model D cleanup-before-
 publish, and a process guard/latch. E3 adds a separately explicit no-store
@@ -7032,9 +7118,10 @@ default continuous `Research a game` path and one secondary `Advanced
 tools` area. Initial mount requests health only:
 
 - the primary route keeps the sole E5/C1 identity owner, exact existing identity
-  requests, explicit confirmation, the G4-only volatile selected object, a visible
-  one-source IGDB scope, zero-request Continue focus, explicit Generate, and only
-  the compatible selected current report;
+  requests, explicit confirmation, the automatic-report-only volatile selected
+  IGDB object, a zero-request reviewed Steam binding and monotonic composite
+  revision, zero-request Continue focus, separate one-source/composite Generate
+  actions, and only compatible selected current reports;
 - Advanced opens with exactly Manual research, Custom analysis, Saved analysis
   records, and Examples and technical demos. Opening the overview or ordinary back
   navigation makes no request and writes no URL/history/browser-storage state;
@@ -7052,10 +7139,12 @@ tools` area. Initial mount requests health only:
   lazily loads Hades/Trails; Automatic report technical demo alone lazily loads the
   checked-in synthetic catalogue. Neither auto-runs, and the checked-in report
   catalogue is absent from the primary route;
-- selected and checked-in automatic-report results retain one strict discriminated
-  owner, while each surface displays only its compatible result. Report/Evidence/
+- selected one-source, selected composite, and checked-in automatic-report results
+  retain strict discriminated compatibility, while each surface displays only its
+  applicable result. Same-object failure preserves the prior result; changed
+  selection/composite revision aborts and clears stale work. Report/Evidence/
   Markdown/JSON, section/Top-finding/inspector focus, and current-response-only
-  download contracts remain unchanged;
+  download contracts remain shared and storage-free;
 - `CompletedResultPanel` remains the authoritative current-analysis live
   shortlist/triage owner, with its narrow current-state capture available only for
   an explicit save;
@@ -7153,9 +7242,10 @@ CLI / G2 FastAPI example run
 
 React
         -> current-memory Manual Intake + one explicit browser-local saved draft
-        -> sixteen current local FastAPI operations only
+        -> seventeen current local FastAPI operations only
         -> G2 current-response report/evidence/download view with no storage edge
         -> G4 selected exact-ID IGDB one-source report with no storage edge
+        -> G9B volatile Steam binding + limited two-source report with no storage edge
         -> analysis paths or metadata-default project create + optional continuity
         -> display-safe list/show/delete + one explicit sensitive decision read
         -> no duplicated analysis, evidence interpretation, or backend storage path
@@ -7442,20 +7532,21 @@ acquisition, game-name integration, refinement, and latest-five report history:
 - **Current stable boundary:** implemented contracts that need an explicit
   contract slice to change, including schema `3c.3`, mock-default behavior,
   optional OpenAI competitor-summary-only scope, deterministic analyzers,
-  exactly sixteen local method/path operations, bounded Manual Intake identity,
+  exactly seventeen local method/path operations, bounded Manual Intake identity,
   candidate find/import/sorting, the fixed A1 Steam News panel, normalized
   current-run `cmp-*` / `fb-*` evidence, no raw-input retention, G1's checked-in-
-  packet automatic-report foundation with its separate schema and CLI, and G2's
-  example-only current-response API/React delivery plus G4's selected one-source
-  report delivery. D1's read is the sole tenth,
-  A1 Steam News fetch is the sole eleventh, C1 IGDB identity resolution is the sole
-  twelfth, E3 Wikidata identity resolution is the sole thirteenth, and G2's
-  catalogue/run pair is the sole fourteenth/fifteenth; G4 is the sole sixteenth.
+  packet automatic-report foundation with its separate schema and CLI, G2's
+  example-only current-response API/React delivery, G4's selected one-source
+  report, and G9B's explicitly bound limited two-source report. D1's read is the
+  sole tenth, A1 Steam News fetch is the sole eleventh, C1 IGDB identity resolution
+  is the sole twelfth, E3 Wikidata identity resolution is the sole thirteenth, G2's
+  catalogue/run pair is the sole fourteenth/fifteenth, G4 is the sole sixteenth,
+  and G9B is the sole seventeenth.
   `CompletedResultPanel`
   remains the live current-analysis shortlist/triage owner; both identity helpers
   remain volatile and outside every evidence, analysis, persistence, and export
   path; D1 remains one optional immutable snapshot-scoped private capture plus
-  read-only historical inspection. G2 and G4 add no storage or history edge.
+  read-only historical inspection. G2, G4, and G9B add no storage or history edge.
 - **Deferred but eligible:** unimplemented capabilities that may become bounded
   future work after a concrete user problem, required planning, and explicit
   approval, including broader, persistent, or cross-workspace sorting/search,
@@ -7463,9 +7554,9 @@ acquisition, game-name integration, refinement, and latest-five report history:
   generated or full report snapshots, decision logs, report comparison, replay,
   PDF, and visualization.
 - **Deep-water / planning-required:** connectors, live search, crawling/scraping,
-  automatic extraction from acquired live evidence, production API, auth/
-  deployment, multi-user behavior, provider/analyzer/evidence expansion beyond
-  G1, and migration of an existing public schema. These
+  source acquisition and extraction beyond the exact G4/G9B contracts, production
+  API, auth/deployment, multi-user behavior, provider/analyzer/evidence expansion,
+  and migration of an existing public schema. These
   are not prohibited, but require dedicated planning and explicit approval.
 - **Rejected or permanent constraint:** reserved for an explicit user rejection
   or a conflict with the product's fundamental position. No current deferred
@@ -7478,9 +7569,11 @@ not permanent rejections unless explicitly labeled that way.
 
 The repository does not currently implement or approve runtime for:
 
-- live research, scraping, source connectors/adapters or URL fetching beyond
-  A1's single fixed public Steam News method, crawlers, candidate-URL following/
-  validation, Steam support beyond News, freshness, or source scoring/ranking;
+- live research, scraping, source connectors/adapters or URL fetching beyond A1's
+  fixed public Steam News method, G4/G9B exact-ID IGDB profile acquisition, and
+  G9B's fixed explicitly bound Steam Store product-page GET; Steam search,
+  discovery, auto-match, fallback, crawlers, candidate-URL following/validation,
+  freshness, or source scoring/ranking;
 - React arbitrary project editing, append-to-existing-project behavior, saved-file
   recovery, automatic analysis from saved metadata, CLI load/rerun, full project
   management, multi-run append/browse or durable general history, decision edit/
@@ -7493,7 +7586,7 @@ The repository does not currently implement or approve runtime for:
 - copied raw input or raw source snapshot retention, full local path retention/
   display, Custom input/result, general generated snapshot or full report archive/
   export snapshot retention, or server persistence beyond the narrow D1 sidecars;
-- backend/API behavior beyond the sixteen current local operations;
+- backend/API behavior beyond the seventeen current local operations;
 - auth, Docker, deployment, queues, schedules, notifications, multi-user behavior,
   or stronger collaborative/distributed concurrency;
 - provider, analyzer, accepted-evidence, or schema changes outside G1's isolated
@@ -8473,12 +8566,14 @@ React-first if separately approved.
 
 CLI remains the headless, shared-service, automation-friendly analysis proof; it
 does not need every browser-workspace feature. FastAPI remains a local delivery
-wrapper with exactly sixteen operations, not a production API platform. D1's
+wrapper with exactly seventeen operations, not a production API platform. D1's
 explicit read is the sole tenth operation, A1's fixed Steam News fetch is the sole
 eleventh, C1's fixed IGDB identity resolver is the sole twelfth, E3's fixed
-Wikidata identity resolver is the sole thirteenth, and G2's checked-in report
-catalogue/run pair is the sole fourteenth/fifteenth; G4's selected exact-ID IGDB
-game-profile report is the sole sixteenth. No further API expansion is implied.
+Wikidata identity resolver is the sole thirteenth, G2's checked-in report
+catalogue/run pair is the sole fourteenth/fifteenth, G4's selected exact-ID IGDB
+game-profile report is the sole sixteenth, and G9B's explicitly bound IGDB + Steam
+Store limited-report operation is the sole seventeenth. No further API expansion
+is implied.
 
 The retention decision is: preserve Streamlit through any separately approved
 Phase 5A and Phase 5B work, freeze feature expansion by default, and re-evaluate

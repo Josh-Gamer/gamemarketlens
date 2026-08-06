@@ -16,15 +16,37 @@ from game_market_intel.sources.igdb_game_profile import (
     IgdbGameProfileProjectionV1,
     IgdbProjectionLimitationEvent,
 )
+from game_market_intel.sources.steam_store_html import (
+    STEAM_STORE_PROJECTION_SCHEMA,
+    SteamStoreProductPageProjectionV1,
+    SteamStoreProjectionLimitationEvent,
+)
 
 IGDB_PROJECTION_SCHEMA = "igdb_game_profile_source_v1"
 GENERIC_TEXT_SCHEMA = "source_material_text_v1"
 IGDB_SUMMARY_LOCATOR = f"json:{IGDB_PROJECTION_SCHEMA}#/summary"
 IGDB_STORYLINE_LOCATOR = f"json:{IGDB_PROJECTION_SCHEMA}#/storyline"
+STEAM_SHORT_DESCRIPTION_LOCATOR = (
+    f"json:{STEAM_STORE_PROJECTION_SCHEMA}#/short_description"
+)
+STEAM_ABOUT_TEXT_LOCATOR = f"json:{STEAM_STORE_PROJECTION_SCHEMA}#/about_text"
+STEAM_LIMITATIONS_LOCATOR = (
+    f"json:{STEAM_STORE_PROJECTION_SCHEMA}#/projection_limitation_events"
+)
 GENERIC_BODY_LOCATOR = f"text:{GENERIC_TEXT_SCHEMA}#body"
 
 LocatorKind = Literal["json", "text"]
-SegmentKind = Literal["summary", "storyline", "body"]
+SegmentKind = Literal[
+    "summary",
+    "storyline",
+    "body",
+    "steam_short_description",
+    "steam_about",
+]
+StructuredProjection = IgdbGameProfileProjectionV1 | SteamStoreProductPageProjectionV1
+ProjectionLimitationEvent = (
+    IgdbProjectionLimitationEvent | SteamStoreProjectionLimitationEvent
+)
 
 _LOCATOR_ENVELOPE = re.compile(r"^(json|text):([a-z0-9_]+)#(.+)$", re.ASCII)
 _TEXT_KEY = re.compile(r"^[a-z0-9_]+$", re.ASCII)
@@ -51,6 +73,18 @@ _IGDB_POINTER_ROOTS = frozenset(
         "themes",
         "version_parent",
         "version_title",
+    }
+)
+_STEAM_POINTER_ROOTS = frozenset(
+    {
+        "about_text",
+        "canonical_source_url",
+        "observed_language",
+        "projection_limitation_events",
+        "schema_version",
+        "short_description",
+        "steam_app_id",
+        "validated_title",
     }
 )
 
@@ -99,8 +133,8 @@ class ValidatedProjectedSourceMaterial:
     """Process-local wrapper; private fields never enter public exports."""
 
     material: ValidatedSourceMaterial
-    structured_projection: IgdbGameProfileProjectionV1 | None
-    limitation_events: tuple[IgdbProjectionLimitationEvent, ...]
+    structured_projection: StructuredProjection | None
+    limitation_events: tuple[ProjectionLimitationEvent, ...]
     unstructured_segments: tuple[UnstructuredTextSegment, ...]
 
     def __post_init__(self) -> None:
@@ -118,6 +152,18 @@ class ValidatedProjectedSourceMaterial:
             raise SourceProjectionValidationError(
                 "Typed limitation events require a structured projection."
             )
+
+
+@dataclass(frozen=True)
+class ValidatedIgdbProjectedSourceMaterial(ValidatedProjectedSourceMaterial):
+    structured_projection: IgdbGameProfileProjectionV1
+    limitation_events: tuple[IgdbProjectionLimitationEvent, ...]
+
+
+@dataclass(frozen=True)
+class ValidatedSteamStoreProjectedSourceMaterial(ValidatedProjectedSourceMaterial):
+    structured_projection: SteamStoreProductPageProjectionV1
+    limitation_events: tuple[SteamStoreProjectionLimitationEvent, ...]
 
 
 def decode_rfc6901_pointer(pointer: str) -> tuple[str, ...]:
@@ -163,12 +209,16 @@ def parse_canonical_locator(locator: str) -> CanonicalLocator:
         raise SourceProjectionValidationError("Locator envelope is invalid.")
     kind, schema_version, target = matched.groups()
     if kind == "json":
-        if schema_version != IGDB_PROJECTION_SCHEMA:
+        roots = {
+            IGDB_PROJECTION_SCHEMA: _IGDB_POINTER_ROOTS,
+            STEAM_STORE_PROJECTION_SCHEMA: _STEAM_POINTER_ROOTS,
+        }.get(schema_version)
+        if roots is None:
             raise SourceProjectionValidationError(
                 "Structured locator schema is not registered."
             )
         tokens = decode_rfc6901_pointer(target)
-        if tokens[0] not in _IGDB_POINTER_ROOTS:
+        if tokens[0] not in roots:
             raise SourceProjectionValidationError("Structured locator is unknown.")
     else:
         if schema_version != GENERIC_TEXT_SCHEMA or _TEXT_KEY.fullmatch(target) is None:
@@ -184,7 +234,7 @@ def parse_canonical_locator(locator: str) -> CanonicalLocator:
 
 def resolve_structured_locator(
     locator: str,
-    projection: IgdbGameProfileProjectionV1,
+    projection: StructuredProjection,
 ) -> object:
     parsed = parse_canonical_locator(locator)
     if parsed.kind != "json" or parsed.schema_version != projection.schema_version:
@@ -276,6 +326,8 @@ def build_generic_text_materials(
 def build_selected_igdb_segments(
     source_id: SourceId,
     projection: IgdbGameProfileProjectionV1,
+    *,
+    two_source: bool = False,
 ) -> tuple[UnstructuredTextSegment, ...]:
     segments: list[UnstructuredTextSegment] = []
     if projection.summary is not None:
@@ -285,9 +337,13 @@ def build_selected_igdb_segments(
                 locator=IGDB_SUMMARY_LOCATOR,
                 segment_kind="summary",
                 text=projection.summary,
-                allowed_fact_types=("product_positioning", "core_experience"),
+                allowed_fact_types=(
+                    ("product_positioning",)
+                    if two_source
+                    else ("product_positioning", "core_experience")
+                ),
                 allowed_classifications=("quotation_summary",),
-                maximum_facts=2,
+                maximum_facts=1 if two_source else 2,
             )
         )
     if projection.storyline is not None:

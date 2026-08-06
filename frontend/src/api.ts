@@ -9,11 +9,14 @@ import {
   isAutomaticResearchReportRunData,
   isResearchReportExamplesData,
   isSelectedIgdbAutomaticResearchReportRunData,
+  isSelectedIgdbSteamAutomaticResearchReportRunData,
   type AutomaticResearchReportRunData,
   type ResearchReportExampleSummary,
   type ResearchReportExamplesData,
   type SelectedAutomaticReportResearchObject,
-  type SelectedIgdbAutomaticResearchReportRunData
+  type SelectedIgdbAutomaticResearchReportRunData,
+  type SelectedIgdbSteamAutomaticReportResearchObject,
+  type SelectedIgdbSteamAutomaticResearchReportRunData
 } from "./automaticResearchReport";
 import {
   isGameIdentityResolveData,
@@ -308,6 +311,30 @@ export function runIgdbGameProfileResearchReport(
     },
     (data): data is SelectedIgdbAutomaticResearchReportRunData =>
       isSelectedIgdbAutomaticResearchReportRunData(data, selected),
+    true
+  );
+}
+
+export function runIgdbSteamStoreResearchReport(
+  selected: SelectedIgdbSteamAutomaticReportResearchObject,
+  signal?: AbortSignal
+) {
+  return apiRequest<SelectedIgdbSteamAutomaticResearchReportRunData>(
+    "/api/research-reports/igdb-steam-store-profile",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        igdb_id: selected.igdbId,
+        selected_title: selected.selectedTitle,
+        steam_app_id: selected.steamAppId,
+        steam_expected_title: selected.steamExpectedTitle,
+        research_object_revision: selected.researchObjectRevision
+      }),
+      signal
+    },
+    (data): data is SelectedIgdbSteamAutomaticResearchReportRunData =>
+      isSelectedIgdbSteamAutomaticResearchReportRunData(data, selected),
     true
   );
 }

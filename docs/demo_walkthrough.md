@@ -7,18 +7,20 @@ understand the current product. The goal is to demonstrate a bounded,
 evidence-backed game-market workflow, not to recount implementation phases.
 
 This walkthrough demonstrates shipped behavior: the primary React path is now one
-continuous `Research a game` journey—Search games → confirm an IGDB title →
-review the one-source scope → explicitly generate → inspect/download the current
-profile report. G1 ships an offline CLI proof over one synthetic checked-in packet,
-G2 exposes that foundation only as an Advanced technical demo, and G4 supplies the
-selected exact-ID IGDB profile source. Confirmation, Search, Continue, and shell
+continuous `Research a game` journey—Search games → confirm an IGDB title → review
+the report scope → explicitly generate → inspect/download the current response.
+G1 ships an offline CLI proof over one synthetic checked-in packet, G2 exposes that
+foundation only as an Advanced technical demo, and G4 supplies the selected exact-
+ID IGDB one-source report. G9B optionally binds one analyst-reviewed known Steam
+AppID/expected title with zero request and separately generates a limited IGDB +
+Steam Store report. Confirmation, Search, Continue, binding review, and shell
 navigation never auto-generate. G6 plans later multi-source coverage and North-Star
-information architecture; G7 implements only this frontend shell. The current
-report remains one-source, and the broader multi-source G0 journey remains future
-work.
+information architecture; G7 implements only the frontend shell. The G9B result is
+limited storefront/profile metadata, not the broader multi-source G0 journey or
+representative market evidence.
 
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
-exactly sixteen backend operations, and the React `Research a game` primary route
+exactly seventeen backend operations, and the React `Research a game` primary route
 with a secondary `Advanced tools` area. Initial mount requests backend health
 only. Manual research, Custom analysis, Saved analysis records, and Examples and
 technical demos are the four Advanced tools. The analysis and synthetic report
@@ -39,7 +41,9 @@ quality, completeness, credibility, freshness, or usefulness score—and that th
 selector never repairs extractor omissions. G2 adds current-response preview/
 evidence/download over the sole checked-in example; G4 requires the same research-
 report extractor/selector pair after one bounded exact-ID IGDB source has been
-strictly projected and its token cleaned up.
+strictly projected and its token cleaned up. G9B still uses that pair exactly once
+after the cleaned-up IGDB material and one title-matched bounded Steam Store
+material have both been validated.
 
 The current Release is
 [`v0.8 — Evidence-to-Decision Workflow`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.8-evidence-to-decision),
@@ -203,27 +207,55 @@ selection invalidates the old selected result without clearing an unrelated
 checked-in result. Close with no Project Record/history/browser-storage write and
 unchanged URL.
 
+## Optional IGDB + Steam Store limited-report demo
+
+Use only injected fake Twitch/IGDB/Steam Store/OpenAI dependencies; do not read
+`.env` or make a live provider/site request. Start from a fake-confirmed IGDB
+selection. Enter a known synthetic Steam AppID and the exact expected store title,
+activate **Review Steam binding**, verify the AppID/title and limitation disclosure,
+then **Confirm Steam binding**. Confirm the request ledger is unchanged: review and
+confirmation are local and create only one volatile monotonic composite revision.
+
+Activate **Generate IGDB + Steam Store limited report** once. Show the exact G9B
+POST and narrate the fake backend order: OpenAI preflight → token → validate → one
+exact-ID IGDB Games request → revoke/discard → one fixed no-query Steam Store GET with `en-US` request language
+→ exact title parity and bounded projection → one extractor call → one primary-
+selector call → atomic publication. In Evidence, inspect both ordered Source
+Records and a Steam-backed claim. Call out the 18-draft ceiling, required
+publishable Steam fact, commercial/storefront metadata scope, and lack of player-
+review, competitor, representative-market, or broad multi-source evidence.
+
+Demonstrate same-composite failure preserving the prior result. Then change or
+clear the binding during a fake pending run and show abort plus stale composite
+result invalidation without damaging the separate one-source result. Close with
+no HTML/source snapshot/binding/report retention, no Project Record or history,
+no browser storage/URL mutation, and no Steam search, discovery, auto-match, or
+fallback.
+
 ## 5-8 minute core path
 
 Use this seven-beat path. The target timings total about seven minutes. Use injected
-fake identity, IGDB-profile, and research-report provider responses; never expose
-credentials or make live IGDB/Twitch/OpenAI calls merely for a demo.
+fake identity, IGDB-profile, Steam Store, and research-report provider responses;
+never expose credentials or make live IGDB/Twitch/Steam/OpenAI calls merely for a
+demo.
 
 1. **Primary identity — 0:50.** Start on `Research a game` and confirm the
    request ledger contains health only. Search a synthetic title and narrate the
    independent Wikidata and IGDB states. Compare IGDB release/version context and
    its request-free disclosure, then explicitly confirm an IGDB candidate. Search
    and confirmation do not generate a report.
-2. **One-source scope and Generate — 0:55.** Activate **Continue to profile
-   report** and show that focus reaches **One-source game profile** with zero new
-   request. Read the source, covered dimensions, explicit missing player-feedback/
-   competitor/market/recent-announcement dimensions, and Current response only
-   retention. Then activate **Generate profile report** once.
+2. **Bound scope and Generate — 0:55.** Activate **Continue to profile report**
+   and show zero request. Enter a synthetic known AppID/title, Review and Confirm
+   the Steam binding, and verify the ledger still has no report request. Read the
+   two-source limited scope, explicit missing player-feedback/competitor/market/
+   recent-announcement dimensions, and Current response only retention. Then
+   activate **Generate IGDB + Steam Store limited report** once.
 3. **Current report and evidence — 1:20.** Show the five-state summary, twelve-
    section index, Top-finding focus round trip, immediate claim → fact → source
-   inspector, Markdown/JSON tabs, and both browser download actions. State that
-   the report is one exact-ID IGDB profile, not a general multi-source research
-   report, credibility judgment, or provider-quality acceptance.
+   inspector, Markdown/JSON tabs, and both browser download actions. Inspect both
+   ordered Source Records and one Steam-backed claim. State that this is a bounded
+   IGDB profile plus storefront page—not general multi-source research,
+   representative market evidence, credibility judgment, or provider acceptance.
 4. **Advanced shell — 0:45.** Open **Advanced tools**, confirm heading focus and
    the four cards, then return to research and confirm the selected report, current
    tab, and inspector state remain valid. Navigation makes no request and writes no
@@ -315,7 +347,7 @@ Start the local-only FastAPI delivery wrapper:
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-The sixteen current backend operations are:
+The seventeen current backend operations are:
 
 ```text
 GET /api/health
@@ -324,6 +356,7 @@ POST /api/examples/{example_id}/run
 GET /api/research-report-examples
 POST /api/research-report-examples/{example_id}/run
 POST /api/research-reports/igdb-game-profile
+POST /api/research-reports/igdb-steam-store-profile
 POST /api/custom/preview
 POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
@@ -340,10 +373,13 @@ Set `GMI_PROJECT_STORAGE_ROOT` to an explicit local directory in the backend
 process before startup when demonstrating Project Records. Do not enter or show
 the root in the browser. IGDB is independently optional and requires backend-only
 `GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET`; blank values make IGDB identity
-and the separately guarded G4 source unavailable. The selected-game report also
-requires `GMI_RESEARCH_REPORT_PROVIDER=openai`, its explicit report model, and
-`OPENAI_API_KEY`; missing report configuration fails before any Twitch/IGDB call.
-Never reveal any value in React, recordings, logs, screenshots, reports, or
+and the separately guarded G4/G9B IGDB source unavailable. Both selected-game
+report operations require `GMI_RESEARCH_REPORT_PROVIDER=openai`, its explicit
+report model, and `OPENAI_API_KEY`; missing report configuration fails before any
+Twitch/IGDB or Steam Store call. G9B additionally performs only its fixed public
+store-page GET after successful IGDB cleanup; the ordinary demo must inject a fake
+transport and make no live request. Never reveal any value in React, recordings,
+logs, screenshots, reports, or
 exports. Wikidata requires no credential and makes one
 fixed search call per explicit resolve. Use injected fake responses for ordinary
 demos; any separately authorized limited live acceptance is not a reusable demo
@@ -641,8 +677,10 @@ Do not present the project as a general live research agent, crawler, broad Stea
 integration, connector platform, production backend/API, deployed multi-user
 product, source-scoring system, market-sizing model, GTM generator, localization
 advisor, or representative research study. A1 remains the sole current-analysis
-Source Candidate acquisition method; G4 is the sole automatic-report live source,
-one exact-ID IGDB profile. C1 IGDB and E5 one-call Wikidata remain identity-only.
+Source Candidate acquisition method. G4 retains the one-source automatic-report
+path; G9B adds only its separately invoked reacquired IGDB profile plus one
+explicitly bound fixed Steam Store page. C1 IGDB and E5 one-call Wikidata remain
+identity-only.
 
 The demo may show one name Search starting both existing routes independently,
 source states and completion-ordered groups, lightweight CC0 Wikidata cards, rich
@@ -664,8 +702,10 @@ scope, deterministic analyzers, and normalized current-run `cmp-*` / `fb-*`
 evidence remain unchanged. G1 adds the separate checked-in-packet foundation and
 `automatic_research_report_v1`; G2 adds one checked-in example catalogue/run pair
 and a current-response React preview. G4 adds one selected exact-ID IGDB game-
-profile source through the same report core/presenter. A second source, player
-reviews, competitor/market/recent-announcement research, end-to-end multi-source
+profile source through the same report core/presenter. G9B adds only one explicitly
+bound fixed Steam Store page beside that reacquired profile in a separate limited
+run. Any additional source, player reviews, competitor/market/recent-announcement
+research, representative-market interpretation, end-to-end multi-source
 orchestration, cache, background job, history, and generic connectors remain absent.
 
 Do not imply a durable candidate registry, multiple or named drafts, autosave,
@@ -674,7 +714,7 @@ run history, decision edit/resave/history, cross-run identity/inheritance,
 comparison, replay, historical or multi-record analyst decision export, draft
 history/migration/export, full generated report retention, copied raw upload
 files, application-layer encryption, secure erase, or backend/API behavior beyond
-the sixteen current operations. The context handoff remains display-safe; Custom
+the seventeen current operations. The context handoff remains display-safe; Custom
 retains fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
 
 Do not imply automatic analysis from saved metadata. Streamlit and React

@@ -57,6 +57,9 @@ from game_market_intel.research_reports.source_projection import (
     ValidatedProjectedSourceMaterial,
     build_generic_text_materials,
 )
+from game_market_intel.research_reports.steam_store_fact_projector import (
+    SteamStoreStructuredFactProjector,
+)
 from game_market_intel.research_reports.synthesis import (
     build_report_projection_inventory,
     project_report_fact_selection,
@@ -158,6 +161,17 @@ def run_research_report_from_validated_materials(
                     "Selected IGDB projection requires exactly one source."
                 )
             deterministic_drafts = IgdbStructuredFactProjector().project(materials[0])
+        elif budget_plan.preset_id == "selected_igdb_steam_store_v1":
+            if len(materials) != 2:
+                raise FactProjectionValidationError(
+                    "Selected IGDB and Steam projection requires exactly two sources."
+                )
+            deterministic_drafts = (
+                *IgdbStructuredFactProjector(scope="igdb_steam_store").project(
+                    materials[0]
+                ),
+                *SteamStoreStructuredFactProjector().project(materials[1]),
+            )
         extraction = extractor.extract(research_object, materials)
         extracted_drafts = bind_extracted_drafts(
             extraction,
@@ -290,6 +304,11 @@ def run_research_report_from_validated_materials(
             claim_evidence_audit=audit,
             provider_metadata=metadata,
             generated_at=generated_at,
+            presentation_policy=(
+                "limited_igdb_steam_store"
+                if budget_plan.preset_id == "selected_igdb_steam_store_v1"
+                else "default"
+            ),
         )
         report = AutomaticResearchReportExport(
             report_id=report_id,

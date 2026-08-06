@@ -20,6 +20,9 @@ from game_market_intel.research_reports.source_projection import (
     IGDB_PROJECTION_SCHEMA,
     IGDB_STORYLINE_LOCATOR,
     IGDB_SUMMARY_LOCATOR,
+    STEAM_ABOUT_TEXT_LOCATOR,
+    STEAM_LIMITATIONS_LOCATOR,
+    STEAM_SHORT_DESCRIPTION_LOCATOR,
     SourceProjectionValidationError,
     ValidatedProjectedSourceMaterial,
     resolve_structured_locator,
@@ -33,6 +36,10 @@ from game_market_intel.research_reports.synthesis import (
     ReportFactSelectionPlan,
     collected_report_coverage,
     selected_igdb_profile_coverage,
+    selected_igdb_steam_store_coverage,
+)
+from game_market_intel.sources.steam_store_html import (
+    STEAM_STORE_PROJECTION_SCHEMA,
 )
 
 FactOwner = Literal[
@@ -57,6 +64,19 @@ GENERAL_SECTION_CAPS: tuple[tuple[ContentSectionId, int], ...] = (
 _SELECTED_SECTION_CAPS: tuple[tuple[ContentSectionId, int], ...] = (
     ("game_profile", 7),
     ("product_positioning", 1),
+    ("core_experience_and_differentiation", 5),
+    ("strengths", 0),
+    ("weaknesses_and_player_pain_points", 0),
+    ("player_feedback_themes", 0),
+    ("competitor_comparison", 0),
+    ("recent_developments", 0),
+    ("opportunities_and_risks", 0),
+    ("agent_summary_and_next_checks", 0),
+    ("evidence_and_limitations", 2),
+)
+_SELECTED_IGDB_STEAM_SECTION_CAPS: tuple[tuple[ContentSectionId, int], ...] = (
+    ("game_profile", 7),
+    ("product_positioning", 4),
     ("core_experience_and_differentiation", 5),
     ("strengths", 0),
     ("weaknesses_and_player_pain_points", 0),
@@ -102,11 +122,22 @@ class OwnerSlotBudget:
 
 
 @dataclass(frozen=True)
+class SourceSlotBudget:
+    slot_key: str
+    source_family: str
+    source_type: str
+    projection_schema: str
+    exact_required_count: Literal[1] = 1
+
+
+@dataclass(frozen=True)
 class ResearchFactBudgetPlanV1:
-    preset_id: Literal["checked_in_fixture_v1", "selected_igdb_profile_v1"]
-    source_family: str | None
-    source_type: str | None
-    projection_schema: str | None
+    preset_id: Literal[
+        "checked_in_fixture_v1",
+        "selected_igdb_profile_v1",
+        "selected_igdb_steam_store_v1",
+    ]
+    source_slots: tuple[SourceSlotBudget, ...]
     owner_slots: tuple[OwnerSlotBudget, ...]
     section_caps: tuple[tuple[ContentSectionId, int], ...]
     total_draft_cap: int
@@ -115,6 +146,24 @@ class ResearchFactBudgetPlanV1:
     coverage: ReportCoveragePlan
 
     def __post_init__(self) -> None:
+        source_keys = [
+            (
+                slot.slot_key,
+                slot.source_family,
+                slot.source_type,
+                slot.projection_schema,
+                slot.exact_required_count,
+            )
+            for slot in self.source_slots
+        ]
+        if len(source_keys) != len(set(source_keys)) or len(
+            {slot.slot_key for slot in self.source_slots}
+        ) != len(self.source_slots):
+            raise FactProjectionValidationError("Source slot keys must be unique.")
+        if any(slot.exact_required_count != 1 for slot in self.source_slots):
+            raise FactProjectionValidationError(
+                "Every selected source slot must require exactly one source."
+            )
         slot_keys = [slot.owner_key for slot in self.owner_slots]
         if len(slot_keys) != len(set(slot_keys)):
             raise FactProjectionValidationError("Owner slot keys must be unique.")
@@ -250,12 +299,62 @@ SELECTED_OWNER_SLOTS: tuple[OwnerSlotBudget, ...] = (
 )
 
 
+SELECTED_IGDB_STEAM_OWNER_SLOTS: tuple[OwnerSlotBudget, ...] = (
+    *SELECTED_OWNER_SLOTS[:10],
+    OwnerSlotBudget(
+        "igdb.combined_projection_limitation",
+        "limitation",
+        "observation",
+        1,
+        (
+            _json_locator("/projection_limitations/0"),
+            _json_locator("/projection_limitations"),
+        ),
+    ),
+    SELECTED_OWNER_SLOTS[12],
+    SELECTED_OWNER_SLOTS[14],
+    OwnerSlotBudget(
+        "steam.short.product_positioning",
+        "product_positioning",
+        "quotation_summary",
+        1,
+        (STEAM_SHORT_DESCRIPTION_LOCATOR,),
+    ),
+    OwnerSlotBudget(
+        "steam.about.product_positioning",
+        "product_positioning",
+        "quotation_summary",
+        2,
+        (STEAM_ABOUT_TEXT_LOCATOR,),
+    ),
+    OwnerSlotBudget(
+        "steam.about.core_experience",
+        "core_experience",
+        "quotation_summary",
+        1,
+        (STEAM_ABOUT_TEXT_LOCATOR,),
+    ),
+    OwnerSlotBudget(
+        "steam.projection_bound_limitation",
+        "limitation",
+        "observation",
+        1,
+        (STEAM_LIMITATIONS_LOCATOR,),
+    ),
+)
+
+
 def selected_igdb_profile_budget() -> ResearchFactBudgetPlanV1:
     return ResearchFactBudgetPlanV1(
         preset_id="selected_igdb_profile_v1",
-        source_family="identity_official_metadata",
-        source_type="igdb_game_profile",
-        projection_schema=IGDB_PROJECTION_SCHEMA,
+        source_slots=(
+            SourceSlotBudget(
+                "igdb_game_profile",
+                "identity_official_metadata",
+                "igdb_game_profile",
+                IGDB_PROJECTION_SCHEMA,
+            ),
+        ),
         owner_slots=SELECTED_OWNER_SLOTS,
         section_caps=_SELECTED_SECTION_CAPS,
         total_draft_cap=15,
@@ -265,12 +364,36 @@ def selected_igdb_profile_budget() -> ResearchFactBudgetPlanV1:
     )
 
 
+def selected_igdb_steam_store_budget() -> ResearchFactBudgetPlanV1:
+    return ResearchFactBudgetPlanV1(
+        preset_id="selected_igdb_steam_store_v1",
+        source_slots=(
+            SourceSlotBudget(
+                "igdb_game_profile",
+                "identity_official_metadata",
+                "igdb_game_profile",
+                IGDB_PROJECTION_SCHEMA,
+            ),
+            SourceSlotBudget(
+                "steam_store_product_page",
+                "official_product_page",
+                "steam_store_app_page",
+                STEAM_STORE_PROJECTION_SCHEMA,
+            ),
+        ),
+        owner_slots=SELECTED_IGDB_STEAM_OWNER_SLOTS,
+        section_caps=_SELECTED_IGDB_STEAM_SECTION_CAPS,
+        total_draft_cap=18,
+        publishable_ordinary_fact_cap=18,
+        checked_in_fixture_cap=64,
+        coverage=selected_igdb_steam_store_coverage(),
+    )
+
+
 def checked_in_fixture_budget() -> ResearchFactBudgetPlanV1:
     return ResearchFactBudgetPlanV1(
         preset_id="checked_in_fixture_v1",
-        source_family=None,
-        source_type=None,
-        projection_schema=None,
+        source_slots=(),
         owner_slots=(),
         section_caps=GENERAL_SECTION_CAPS,
         total_draft_cap=64,
@@ -292,8 +415,13 @@ def bind_extracted_drafts(
             OwnedFactDraft("checked_in_fixture", f"fixture.{ordinal}", draft)
             for ordinal, draft in enumerate(extraction.facts, start=1)
         )
-    if plan.preset_id == "selected_igdb_profile_v1":
-        return tuple(_bind_selected_draft(draft, sources) for draft in extraction.facts)
+    if plan.preset_id in {
+        "selected_igdb_profile_v1",
+        "selected_igdb_steam_store_v1",
+    }:
+        return tuple(
+            _bind_selected_draft(draft, sources, plan) for draft in extraction.facts
+        )
     return tuple(
         OwnedFactDraft("unstructured_extractor", f"generic.{ordinal}", draft)
         for ordinal, draft in enumerate(extraction.facts, start=1)
@@ -303,6 +431,7 @@ def bind_extracted_drafts(
 def _bind_selected_draft(
     draft: FactDraft,
     sources: tuple[ValidatedProjectedSourceMaterial, ...],
+    plan: ResearchFactBudgetPlanV1,
 ) -> OwnedFactDraft:
     if len(draft.source_references) != 1:
         raise FactProjectionValidationError(
@@ -313,33 +442,48 @@ def _bind_selected_draft(
         (
             item
             for item in sources
-            if (item.material.source_record.source_id == reference.source_id)
+            if item.material.source_record.source_id == reference.source_id
         ),
         None,
     )
     if source is None:
         raise FactProjectionValidationError("Extracted fact source is unknown.")
     try:
-        try:
-            segment = validate_declared_segment_locator(
-                reference.locator, source.unstructured_segments
-            )
-        except SourceProjectionValidationError as exc:
-            raise FactProjectionValidationError(
-                "Unstructured locator is not one declared segment."
-            ) from exc
+        segment = validate_declared_segment_locator(
+            reference.locator, source.unstructured_segments
+        )
     except SourceProjectionValidationError as exc:
         raise FactProjectionValidationError(
-            "Extracted fact locator is not one declared segment."
+            "Unstructured locator is not one declared segment."
         ) from exc
+
+    two_source = plan.preset_id == "selected_igdb_steam_store_v1"
     if segment.segment_kind == "summary":
-        if draft.fact_type not in {"product_positioning", "core_experience"}:
+        allowed_types = (
+            {"product_positioning"}
+            if two_source
+            else {
+                "product_positioning",
+                "core_experience",
+            }
+        )
+        if draft.fact_type not in allowed_types:
             raise FactProjectionValidationError("Summary fact type is forbidden.")
         owner_key = f"summary.{draft.fact_type}"
     elif segment.segment_kind == "storyline" and draft.fact_type == "core_experience":
         owner_key = "storyline.core_experience"
+    elif (
+        segment.segment_kind == "steam_short_description"
+        and draft.fact_type == "product_positioning"
+    ):
+        owner_key = "steam.short.product_positioning"
+    elif segment.segment_kind == "steam_about" and draft.fact_type in {
+        "product_positioning",
+        "core_experience",
+    }:
+        owner_key = f"steam.about.{draft.fact_type}"
     else:
-        raise FactProjectionValidationError("Storyline fact type is forbidden.")
+        raise FactProjectionValidationError("Selected segment fact type is forbidden.")
     return OwnedFactDraft("unstructured_extractor", owner_key, draft)
 
 
@@ -358,11 +502,11 @@ def validate_owned_drafts(
     drafts: tuple[OwnedFactDraft, ...],
     plan: ResearchFactBudgetPlanV1,
 ) -> None:
-    expected_coverage = (
-        selected_igdb_profile_coverage()
-        if plan.preset_id == "selected_igdb_profile_v1"
-        else collected_report_coverage()
-    )
+    expected_coverage = {
+        "checked_in_fixture_v1": collected_report_coverage,
+        "selected_igdb_profile_v1": selected_igdb_profile_coverage,
+        "selected_igdb_steam_store_v1": selected_igdb_steam_store_coverage,
+    }[plan.preset_id]()
     if plan.coverage != expected_coverage:
         raise FactProjectionValidationError("Budget coverage binding is invalid.")
     source_by_id = {
@@ -370,7 +514,11 @@ def validate_owned_drafts(
     }
     if len(source_by_id) != len(sources):
         raise FactProjectionValidationError("Projected source IDs must be unique.")
-    for source in sources:
+    if plan.source_slots and len(sources) != len(plan.source_slots):
+        raise FactProjectionValidationError(
+            "Projected source count is outside the budget."
+        )
+    for ordinal, source in enumerate(sources):
         record = source.material.source_record
         if (
             record.research_object_id != research_object_id
@@ -379,20 +527,22 @@ def validate_owned_drafts(
             raise FactProjectionValidationError(
                 "Projected source belongs to another object or revision."
             )
-        if (
-            plan.source_family is not None
-            and record.source_family != plan.source_family
-        ):
-            raise FactProjectionValidationError("Source family is outside the budget.")
-        if plan.source_type is not None and record.source_type != plan.source_type:
-            raise FactProjectionValidationError("Source type is outside the budget.")
-        if plan.projection_schema is not None and (
-            source.structured_projection is None
-            or source.structured_projection.schema_version != plan.projection_schema
-        ):
-            raise FactProjectionValidationError(
-                "Projection schema is outside the budget."
-            )
+        if plan.source_slots:
+            slot = plan.source_slots[ordinal]
+            if (
+                record.source_family != slot.source_family
+                or record.source_type != slot.source_type
+            ):
+                raise FactProjectionValidationError(
+                    "Source family or type is outside the ordered budget."
+                )
+            if (
+                source.structured_projection is None
+                or source.structured_projection.schema_version != slot.projection_schema
+            ):
+                raise FactProjectionValidationError(
+                    "Projection schema is outside the ordered budget."
+                )
     if len(drafts) > plan.total_draft_cap:
         raise FactProjectionValidationError("Total draft budget was exceeded.")
 
@@ -420,7 +570,7 @@ def validate_owned_drafts(
     for key, count in slot_counts.items():
         if count > slot_by_key[key].maximum:
             raise FactProjectionValidationError("Owner slot budget was exceeded.")
-    _validate_section_budgets(drafts, plan)
+    _validate_section_budgets(drafts, source_by_id, plan)
 
 
 def _validate_structured_draft(
@@ -465,7 +615,10 @@ def _validate_unstructured_draft(
     plan: ResearchFactBudgetPlanV1,
 ) -> None:
     draft = owned.draft
-    if plan.preset_id == "selected_igdb_profile_v1":
+    if plan.preset_id in {
+        "selected_igdb_profile_v1",
+        "selected_igdb_steam_store_v1",
+    }:
         slot = slot_by_key.get(owned.owner_key)
         if slot is None or (
             draft.fact_type != slot.fact_type
@@ -477,8 +630,10 @@ def _validate_unstructured_draft(
                 "Selected unstructured owner contract is invalid."
             )
         slot_counts[owned.owner_key] += 1
-        if len(sources) != 1:
-            raise FactProjectionValidationError("Selected plan requires one source.")
+        if len(sources) != len(plan.source_slots):
+            raise FactProjectionValidationError(
+                "Selected plan requires its exact source slots."
+            )
     for reference in draft.source_references:
         source = source_by_id.get(reference.source_id)
         if source is None:
@@ -504,6 +659,7 @@ def _validate_unstructured_draft(
 
 def _validate_section_budgets(
     drafts: tuple[OwnedFactDraft, ...],
+    source_by_id: dict[str, ValidatedProjectedSourceMaterial],
     plan: ResearchFactBudgetPlanV1,
 ) -> None:
     section_counts: Counter[ContentSectionId] = Counter()
@@ -518,6 +674,30 @@ def _validate_section_budgets(
     caps = dict(plan.section_caps)
     if any(count > caps[section] for section, count in section_counts.items()):
         raise FactProjectionValidationError("Per-section fact budget was exceeded.")
+    if plan.preset_id == "selected_igdb_steam_store_v1":
+        igdb_profile = False
+        steam_product_or_core = False
+        for owned in drafts:
+            if not _publishable(owned.draft):
+                continue
+            referenced_types = {
+                source_by_id[reference.source_id].material.source_record.source_type
+                for reference in owned.draft.source_references
+            }
+            if (
+                owned.draft.fact_type == "game_profile"
+                and "igdb_game_profile" in referenced_types
+            ):
+                igdb_profile = True
+            if (
+                owned.draft.fact_type in {"product_positioning", "core_experience"}
+                and "steam_store_app_page" in referenced_types
+            ):
+                steam_product_or_core = True
+        if not igdb_profile or not steam_product_or_core:
+            raise FactProjectionValidationError(
+                "Two-source required publishable fact coverage is missing."
+            )
 
 
 def merge_owned_drafts(

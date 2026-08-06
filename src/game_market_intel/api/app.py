@@ -24,6 +24,10 @@ from game_market_intel.api.igdb_game_profile_report import (
     IGDB_GAME_PROFILE_REPORT_PATH,
     selected_igdb_research_report_run_data,
 )
+from game_market_intel.api.igdb_steam_store_report import (
+    IGDB_STEAM_STORE_REPORT_PATH,
+    selected_igdb_steam_research_report_run_data,
+)
 from game_market_intel.api.project_records import (
     ProjectCreateRequest,
     create_project_data,
@@ -93,6 +97,11 @@ from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportRequest,
     SelectedIgdbResearchReportService,
 )
+from game_market_intel.services.selected_igdb_steam_research_report import (
+    SelectedIgdbSteamResearchReportError,
+    SelectedIgdbSteamResearchReportRequest,
+    SelectedIgdbSteamResearchReportService,
+)
 from game_market_intel.sources import (
     HttpxSteamNewsClient,
     SteamNewsClient,
@@ -102,6 +111,14 @@ from game_market_intel.sources import (
 from game_market_intel.sources.igdb_game_profile import (
     IgdbGameProfileSourceError,
     IgdbGameProfileSourceService,
+)
+from game_market_intel.sources.steam_store_product_page import (
+    SteamStoreProductPageError,
+    SteamStoreProductPageService,
+)
+from game_market_intel.sources.steam_store_transport import (
+    HttpxSteamStoreTransport,
+    SteamStoreTransport,
 )
 from game_market_intel.storage import (
     DecisionContinuityNotFoundError,
@@ -159,6 +176,17 @@ type ErrorCategory = Literal[
     "identity_response_invalid",
     "identity_cleanup_uncertain",
     "research_report_input",
+    "research_report_busy",
+    "source_identity_mismatch",
+    "source_redirect_rejected",
+    "source_unavailable",
+    "source_http_status",
+    "source_response_too_large",
+    "source_content_type",
+    "source_content_encoding",
+    "source_utf8_invalid",
+    "source_structure_changed",
+    "source_parser_contract",
     "unknown_research_report_example_id",
     "unexpected_internal",
 ]
@@ -713,6 +741,10 @@ def create_app(
     wikidata_identity_service: WikidataIdentityService | None = None,
     research_report_runner: Callable[[str], ResearchReportResult] | None = None,
     selected_igdb_report_service: SelectedIgdbResearchReportService | None = None,
+    steam_store_transport: SteamStoreTransport | None = None,
+    selected_igdb_steam_report_service: (
+        SelectedIgdbSteamResearchReportService | None
+    ) = None,
 ) -> FastAPI:
     """Create the local backend wrapper without requiring credentials."""
 
@@ -733,12 +765,30 @@ def create_app(
             wikidata_identity_client or HttpxWikidataIdentityClient()
         )
     )
+    resolved_igdb_profile_source_service: IgdbGameProfileSourceService | None = None
+
+    def resolve_igdb_profile_source_service() -> IgdbGameProfileSourceService:
+        nonlocal resolved_igdb_profile_source_service
+        if resolved_igdb_profile_source_service is None:
+            resolved_igdb_profile_source_service = IgdbGameProfileSourceService(
+                identity_transport or HttpxIgdbIdentityTransport(),
+                _configured_identity_credentials(runtime_settings),
+            )
+        return resolved_igdb_profile_source_service
+
     resolved_selected_igdb_report_service = (
         selected_igdb_report_service
         or SelectedIgdbResearchReportService(
-            IgdbGameProfileSourceService(
-                identity_transport or HttpxIgdbIdentityTransport(),
-                _configured_identity_credentials(runtime_settings),
+            resolve_igdb_profile_source_service(),
+            runtime_settings,
+        )
+    )
+    resolved_selected_igdb_steam_report_service = (
+        selected_igdb_steam_report_service
+        or SelectedIgdbSteamResearchReportService(
+            resolve_igdb_profile_source_service(),
+            SteamStoreProductPageService(
+                steam_store_transport or HttpxSteamStoreTransport()
             ),
             runtime_settings,
         )
@@ -763,6 +813,7 @@ def create_app(
             _WIKIDATA_IDENTITY_LOCAL_PATH,
             RESEARCH_REPORT_EXAMPLES_PATH,
             IGDB_GAME_PROFILE_REPORT_PATH,
+            IGDB_STEAM_STORE_REPORT_PATH,
         } or (
             request.url.path.startswith(f"{RESEARCH_REPORT_EXAMPLES_PATH}/")
             and request.url.path.endswith("/run")
@@ -775,10 +826,10 @@ def create_app(
         request: Request,
         exc: RequestValidationError,
     ) -> Response:
-        if (
-            request.method == "POST"
-            and request.url.path == IGDB_GAME_PROFILE_REPORT_PATH
-        ):
+        if request.method == "POST" and request.url.path in {
+            IGDB_GAME_PROFILE_REPORT_PATH,
+            IGDB_STEAM_STORE_REPORT_PATH,
+        }:
             return _json_response(
                 _error(
                     "research_report_input",
@@ -891,6 +942,7 @@ def create_app(
                     "research_report_example_catalogue",
                     "research_report_example_run",
                     "research_report_igdb_game_profile_run",
+                    "research_report_igdb_steam_store_profile_run",
                 ],
             }
         )
@@ -1009,6 +1061,64 @@ def create_app(
                     "invalid_export",
                     "The selected-game automatic-report response exceeded its bounded "
                     "size.",
+                ),
+                status_code=500,
+            )
+        return _success(data)
+
+    @backend.post(IGDB_STEAM_STORE_REPORT_PATH, response_model=ApiEnvelope)
+    async def run_selected_igdb_steam_store_report(
+        report_request: SelectedIgdbSteamResearchReportRequest,
+        http_request: Request,
+    ) -> JSONResponse | ApiEnvelope:
+        if http_request.query_params:
+            return _json_response(
+                _error(
+                    "research_report_input",
+                    "Unexpected query parameters are not allowed for the limited "
+                    "multi-source report.",
+                ),
+                status_code=400,
+            )
+        try:
+            result = await resolved_selected_igdb_steam_report_service.run(
+                report_request
+            )
+            data = selected_igdb_steam_research_report_run_data(
+                report_request,
+                result,
+            )
+        except SelectedIgdbSteamResearchReportError as exc:
+            return _json_response(
+                _error(exc.category, exc.message),
+                status_code=exc.status_code,
+            )
+        except SteamStoreProductPageError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        except IgdbGameProfileSourceError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        except ResearchReportPipelineError as exc:
+            return _research_report_error_response(
+                exc,
+                unexpected_message=(
+                    "The limited multi-source automatic report failed safely."
+                ),
+            )
+        if (
+            projected_success_envelope_size(data)
+            > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES
+        ):
+            return _json_response(
+                _error(
+                    "invalid_export",
+                    "The limited multi-source automatic-report response exceeded "
+                    "its bounded size.",
                 ),
                 status_code=500,
             )

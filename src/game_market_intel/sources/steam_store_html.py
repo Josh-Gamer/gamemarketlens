@@ -1,0 +1,550 @@
+"""Pure bounded projection of one exact Steam Store product page."""
+
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from html.parser import HTMLParser
+from typing import Literal
+from urllib.parse import urlsplit
+
+STEAM_STORE_PROJECTION_SCHEMA: Literal["steam_store_product_page_v1"] = (
+    "steam_store_product_page_v1"
+)
+UINT32_MAX = 4_294_967_295
+TITLE_SCALARS = 180
+TITLE_BYTES = 720
+SHORT_SCALARS = 500
+SHORT_BYTES = 2_000
+ABOUT_SCALARS = 3_500
+ABOUT_BYTES = 14_000
+COMBINED_SCALARS = 4_000
+COMBINED_BYTES = 16_000
+CANONICAL_SCALARS = 6_000
+CANONICAL_BYTES = 24_000
+
+SteamStoreHtmlErrorCategory = Literal[
+    "source_identity_mismatch",
+    "source_structure_changed",
+    "source_parser_contract",
+]
+
+_ASCII_WHITESPACE = re.compile(r"[\t\n\f\r ]+")
+_INLINE_WHITESPACE = re.compile(r"\s+", re.UNICODE)
+_APP_PATH = re.compile(r"^/app/([1-9][0-9]{0,9})(?:/([A-Za-z0-9_-]+))?/?$", re.ASCII)
+_HEADING_TAGS = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
+_BLOCK_TAGS = frozenset(
+    {
+        "address",
+        "article",
+        "aside",
+        "blockquote",
+        "br",
+        "dd",
+        "div",
+        "dl",
+        "dt",
+        "figcaption",
+        "figure",
+        "footer",
+        "header",
+        "li",
+        "main",
+        "nav",
+        "ol",
+        "p",
+        "pre",
+        "section",
+        "table",
+        "tbody",
+        "td",
+        "tfoot",
+        "th",
+        "thead",
+        "tr",
+        "ul",
+    }
+)
+_IGNORED_TAGS = frozenset(
+    {
+        "audio",
+        "button",
+        "canvas",
+        "form",
+        "iframe",
+        "input",
+        "noscript",
+        "option",
+        "picture",
+        "script",
+        "select",
+        "source",
+        "style",
+        "svg",
+        "textarea",
+        "video",
+    }
+)
+
+
+@dataclass(frozen=True)
+class SteamStoreProjectionLimitationEvent:
+    field: Literal["short_description", "about_text"]
+    available_scalars: int
+    represented_scalars: int
+    available_bytes: int
+    represented_bytes: int
+    maximum_scalars: int
+    maximum_bytes: int
+
+    def canonical_dict(self) -> dict[str, int | str]:
+        return {
+            "available_bytes": self.available_bytes,
+            "available_scalars": self.available_scalars,
+            "field": self.field,
+            "maximum_bytes": self.maximum_bytes,
+            "maximum_scalars": self.maximum_scalars,
+            "represented_bytes": self.represented_bytes,
+            "represented_scalars": self.represented_scalars,
+        }
+
+
+@dataclass(frozen=True)
+class SteamStoreProductPageProjectionV1:
+    """Process-local typed projection; raw HTML is never retained."""
+
+    schema_version: Literal["steam_store_product_page_v1"]
+    steam_app_id: int
+    validated_title: str
+    canonical_source_url: str
+    observed_language: str
+    short_description: str
+    about_text: str
+    projection_limitation_events: tuple[SteamStoreProjectionLimitationEvent, ...]
+    retrieved_at: datetime
+
+    def canonical_dict(self) -> dict[str, object]:
+        """Return stable content fields, intentionally excluding retrieved_at."""
+
+        return {
+            "about_text": self.about_text,
+            "canonical_source_url": self.canonical_source_url,
+            "observed_language": self.observed_language,
+            "projection_limitation_events": [
+                event.canonical_dict() for event in self.projection_limitation_events
+            ],
+            "schema_version": self.schema_version,
+            "short_description": self.short_description,
+            "steam_app_id": self.steam_app_id,
+            "validated_title": self.validated_title,
+        }
+
+    def canonical_content_text(self) -> str:
+        serialized = json.dumps(
+            self.canonical_dict(),
+            ensure_ascii=False,
+            allow_nan=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        encoded = serialized.encode("utf-8", "strict")
+        if len(serialized) > CANONICAL_SCALARS or len(encoded) > CANONICAL_BYTES:
+            raise SteamStoreHtmlProjectionError(
+                "source_parser_contract",
+                "The bounded Steam Store projection exceeded its canonical limit.",
+            )
+        return serialized
+
+
+@dataclass(frozen=True)
+class SteamStoreHtmlProjectionError(ValueError):
+    category: SteamStoreHtmlErrorCategory
+    message: str
+
+    def __str__(self) -> str:
+        return self.message
+
+
+@dataclass
+class _Capture:
+    kind: Literal["title", "short", "about", "heading"]
+    depth: int
+    parts: list[str]
+
+
+class _SteamStoreParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.stack: list[str] = []
+        self.captures: list[_Capture] = []
+        self.html_count = 0
+        self.lang_attribute_count = 0
+        self.lang_values: list[str] = []
+        self.canonical_values: list[str] = []
+        self.og_values: list[str] = []
+        self.title_count = 0
+        self.title_values: list[str] = []
+        self.short_count = 0
+        self.short_values: list[str] = []
+        self.about_count = 0
+        self.about_values: list[str] = []
+        self.heading_count = 0
+        self.heading_values: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        normalized_tag = tag.lower()
+        normalized_attrs = [(name.lower(), value) for name, value in attrs]
+        self._observe_identity(normalized_tag, normalized_attrs)
+        if normalized_tag in _BLOCK_TAGS and not self._inside_heading():
+            self._append_about_boundary()
+        depth = len(self.stack)
+        classes = {
+            token
+            for value in _attribute_values(normalized_attrs, "class")
+            for token in _ASCII_WHITESPACE.split(value.strip())
+            if token
+        }
+        ids = _attribute_values(normalized_attrs, "id")
+        if "apphub_AppName" in classes:
+            self.title_count += 1
+            self.captures.append(_Capture("title", depth, []))
+        if "game_description_snippet" in classes:
+            self.short_count += 1
+            self.captures.append(_Capture("short", depth, []))
+        if "game_area_description" in ids:
+            self.about_count += 1
+            self.captures.append(_Capture("about", depth, []))
+        if normalized_tag in _HEADING_TAGS and self._inside_about():
+            self.heading_count += 1
+            self.captures.append(_Capture("heading", depth, []))
+        self.stack.append(normalized_tag)
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.handle_starttag(tag, attrs)
+        self.handle_endtag(tag)
+
+    def handle_endtag(self, tag: str) -> None:
+        normalized_tag = tag.lower()
+        if normalized_tag not in self.stack:
+            return
+        reverse_index = self.stack[::-1].index(normalized_tag)
+        depth = len(self.stack) - reverse_index - 1
+        closing = [capture for capture in self.captures if capture.depth >= depth]
+        for capture in sorted(closing, key=lambda item: item.depth, reverse=True):
+            self._finalize(capture)
+            self.captures.remove(capture)
+        self.stack = self.stack[:depth]
+        if normalized_tag in _BLOCK_TAGS and not self._inside_heading():
+            self._append_about_boundary()
+
+    def handle_data(self, data: str) -> None:
+        if any(tag in _IGNORED_TAGS for tag in self.stack):
+            return
+        inside_heading = self._inside_heading()
+        for capture in self.captures:
+            if inside_heading and capture.kind != "heading":
+                continue
+            capture.parts.append(data)
+
+    def close(self) -> None:
+        super().close()
+        for capture in sorted(self.captures, key=lambda item: item.depth, reverse=True):
+            self._finalize(capture)
+        self.captures.clear()
+        self.stack.clear()
+
+    def _inside_about(self) -> bool:
+        return any(capture.kind == "about" for capture in self.captures)
+
+    def _inside_heading(self) -> bool:
+        return any(capture.kind == "heading" for capture in self.captures)
+
+    def _append_about_boundary(self) -> None:
+        for capture in self.captures:
+            if capture.kind == "about":
+                capture.parts.append("\n")
+
+    def _observe_identity(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "html":
+            self.html_count += 1
+            values = _attribute_values(attrs, "lang", include_empty=True)
+            self.lang_attribute_count += len(values)
+            self.lang_values.extend(values)
+        elif tag == "link":
+            rels = {
+                token.lower()
+                for value in _attribute_values(attrs, "rel")
+                for token in _ASCII_WHITESPACE.split(value.strip())
+                if token
+            }
+            if "canonical" in rels:
+                self.canonical_values.extend(_attribute_values(attrs, "href"))
+        elif tag == "meta":
+            names = {
+                value.lower()
+                for key in ("name", "property")
+                for value in _attribute_values(attrs, key)
+            }
+            if "og:url" in names:
+                self.og_values.extend(_attribute_values(attrs, "content"))
+
+    def _finalize(self, capture: _Capture) -> None:
+        raw = "".join(capture.parts)
+        value = (
+            _normalize_block(raw) if capture.kind == "about" else _normalize_inline(raw)
+        )
+        if capture.kind == "title":
+            self.title_values.append(value)
+        elif capture.kind == "short":
+            self.short_values.append(value)
+        elif capture.kind == "about":
+            self.about_values.append(value)
+        else:
+            self.heading_values.append(value)
+
+
+def _attribute_values(
+    attrs: Sequence[tuple[str, str | None]],
+    name: str,
+    *,
+    include_empty: bool = False,
+) -> list[str]:
+    values: list[str] = []
+    for attribute_name, value in attrs:
+        if attribute_name != name:
+            continue
+        normalized = value or ""
+        if include_empty or normalized.strip():
+            values.append(normalized)
+    return values
+
+
+def _normalize_inline(value: str) -> str:
+    return _INLINE_WHITESPACE.sub(" ", unicodedata.normalize("NFC", value)).strip()
+
+
+def _normalize_block(value: str) -> str:
+    normalized = (
+        unicodedata.normalize("NFC", value).replace("\r\n", "\n").replace("\r", "\n")
+    )
+    lines = [_normalize_inline(line) for line in normalized.split("\n")]
+    return "\n".join(line for line in lines if line)
+
+
+def _validate_title(value: str, expected_title: str) -> str:
+    normalized_expected = _normalize_inline(expected_title)
+    if (
+        not normalized_expected
+        or len(normalized_expected) > TITLE_SCALARS
+        or len(normalized_expected.encode("utf-8", "strict")) > TITLE_BYTES
+    ):
+        raise SteamStoreHtmlProjectionError(
+            "source_parser_contract", "The expected Steam title is outside its bound."
+        )
+    if value != normalized_expected:
+        raise SteamStoreHtmlProjectionError(
+            "source_identity_mismatch",
+            "The Steam Store display title did not match the confirmed binding.",
+        )
+    return value
+
+
+def validate_steam_store_canonical_url(candidate: str, app_id: int) -> str:
+    try:
+        parsed = urlsplit(candidate)
+        if (
+            parsed.scheme != "https"
+            or parsed.netloc != "store.steampowered.com"
+            or parsed.hostname != "store.steampowered.com"
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.port is not None
+            or parsed.query
+            or parsed.fragment
+            or "%" in parsed.path
+            or "//" in parsed.path
+        ):
+            raise ValueError
+        matched = _APP_PATH.fullmatch(parsed.path)
+        if matched is None or int(matched.group(1)) != app_id:
+            raise ValueError
+        if int(matched.group(1)) > UINT32_MAX:
+            raise ValueError
+    except (TypeError, ValueError):
+        raise SteamStoreHtmlProjectionError(
+            "source_identity_mismatch",
+            "The Steam Store page identity did not match the confirmed AppID.",
+        ) from None
+    return candidate
+
+
+def _bounded_text(
+    value: str,
+    *,
+    field: Literal["short_description", "about_text"],
+    maximum_scalars: int,
+    maximum_bytes: int,
+) -> tuple[str, SteamStoreProjectionLimitationEvent | None]:
+    encoded = value.encode("utf-8", "strict")
+    if len(value) <= maximum_scalars and len(encoded) <= maximum_bytes:
+        return value, None
+    prefix = value[: maximum_scalars - 1]
+    while prefix and len((prefix + "…").encode("utf-8", "strict")) > maximum_bytes:
+        prefix = prefix[:-1]
+    if not prefix:
+        raise SteamStoreHtmlProjectionError(
+            "source_parser_contract",
+            "The Steam Store product text could not satisfy its projection bound.",
+        )
+    represented = prefix + "…"
+    return represented, SteamStoreProjectionLimitationEvent(
+        field=field,
+        available_scalars=len(value),
+        represented_scalars=len(represented),
+        available_bytes=len(encoded),
+        represented_bytes=len(represented.encode("utf-8", "strict")),
+        maximum_scalars=maximum_scalars,
+        maximum_bytes=maximum_bytes,
+    )
+
+
+def project_steam_store_html(
+    source_text: str,
+    *,
+    steam_app_id: int,
+    expected_title: str,
+    retrieved_at: datetime,
+) -> SteamStoreProductPageProjectionV1:
+    """Parse and strictly project one already-bounded UTF-8 HTML document."""
+
+    if type(steam_app_id) is not int or not 1 <= steam_app_id <= UINT32_MAX:
+        raise SteamStoreHtmlProjectionError(
+            "source_parser_contract", "The Steam AppID is outside its uint32 bound."
+        )
+    if (
+        retrieved_at.tzinfo is None
+        or retrieved_at.utcoffset() is None
+        or retrieved_at.utcoffset() != UTC.utcoffset(retrieved_at)
+    ):
+        raise SteamStoreHtmlProjectionError(
+            "source_parser_contract", "The retrieval timestamp must be aware UTC."
+        )
+    try:
+        parser = _SteamStoreParser()
+        parser.feed(source_text)
+        parser.close()
+    except (UnicodeError, ValueError):
+        raise SteamStoreHtmlProjectionError(
+            "source_parser_contract",
+            "The Steam Store page could not be parsed under the bounded contract.",
+        ) from None
+    if parser.html_count != 1:
+        raise SteamStoreHtmlProjectionError(
+            "source_structure_changed", "The Steam Store HTML root contract changed."
+        )
+    nonempty_languages = [
+        value.strip() for value in parser.lang_values if value.strip()
+    ]
+    if parser.lang_attribute_count != 1 or len(nonempty_languages) != 1:
+        raise SteamStoreHtmlProjectionError(
+            "source_structure_changed", "The Steam Store language contract changed."
+        )
+    language = nonempty_languages[0]
+    if language.split("-", 1)[0].lower() != "en":
+        raise SteamStoreHtmlProjectionError(
+            "source_structure_changed", "The Steam Store page was not English."
+        )
+    if len(parser.canonical_values) != 1 or len(parser.og_values) != 1:
+        raise SteamStoreHtmlProjectionError(
+            "source_structure_changed", "The Steam Store identity URL contract changed."
+        )
+    canonical_url = validate_steam_store_canonical_url(
+        parser.canonical_values[0], steam_app_id
+    )
+    validate_steam_store_canonical_url(parser.og_values[0], steam_app_id)
+    if parser.title_count == 0:
+        raise SteamStoreHtmlProjectionError(
+            "source_structure_changed", "The Steam Store display title was missing."
+        )
+    if parser.title_count > 2:
+        raise SteamStoreHtmlProjectionError(
+            "source_structure_changed", "The Steam Store display title was duplicated."
+        )
+    if len(parser.title_values) != parser.title_count or any(
+        not value for value in parser.title_values
+    ):
+        raise SteamStoreHtmlProjectionError(
+            "source_structure_changed", "The Steam Store display title was missing."
+        )
+    validated_titles = tuple(
+        _validate_title(value, expected_title) for value in parser.title_values
+    )
+    if len(set(validated_titles)) != 1:
+        raise SteamStoreHtmlProjectionError(
+            "source_identity_mismatch",
+            "The Steam Store display title was ambiguous.",
+        )
+    if (
+        parser.short_count != 1
+        or len(parser.short_values) != 1
+        or not parser.short_values[0]
+    ):
+        raise SteamStoreHtmlProjectionError(
+            "source_structure_changed",
+            "The Steam Store short-description contract changed.",
+        )
+    if (
+        parser.about_count != 1
+        or len(parser.about_values) != 1
+        or not parser.about_values[0]
+    ):
+        raise SteamStoreHtmlProjectionError(
+            "source_structure_changed", "The Steam Store About contract changed."
+        )
+    if (
+        parser.heading_count != 1
+        or len(parser.heading_values) != 1
+        or parser.heading_values[0] != "About This Game"
+    ):
+        raise SteamStoreHtmlProjectionError(
+            "source_structure_changed",
+            "The Steam Store About heading contract changed.",
+        )
+    short, short_event = _bounded_text(
+        parser.short_values[0],
+        field="short_description",
+        maximum_scalars=SHORT_SCALARS,
+        maximum_bytes=SHORT_BYTES,
+    )
+    about, about_event = _bounded_text(
+        parser.about_values[0],
+        field="about_text",
+        maximum_scalars=ABOUT_SCALARS,
+        maximum_bytes=ABOUT_BYTES,
+    )
+    if (
+        len(short) + len(about) > COMBINED_SCALARS
+        or len((short + about).encode("utf-8", "strict")) > COMBINED_BYTES
+    ):
+        raise SteamStoreHtmlProjectionError(
+            "source_parser_contract",
+            "The combined Steam Store product text exceeded its projection bound.",
+        )
+    events = tuple(event for event in (short_event, about_event) if event is not None)
+    projection = SteamStoreProductPageProjectionV1(
+        schema_version=STEAM_STORE_PROJECTION_SCHEMA,
+        steam_app_id=steam_app_id,
+        validated_title=validated_titles[0],
+        canonical_source_url=canonical_url,
+        observed_language=language,
+        short_description=short,
+        about_text=about,
+        projection_limitation_events=events,
+        retrieved_at=retrieved_at,
+    )
+    projection.canonical_content_text()
+    return projection

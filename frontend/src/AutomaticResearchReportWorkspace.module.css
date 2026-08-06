@@ -76,10 +76,43 @@
   min-width: 0;
 }
 
-.selectedGamePanel {
+.selectedGamePanel,
+.steamBindingPanel {
   display: grid;
   gap: var(--space-3);
   justify-items: start;
+}
+
+.bindingForm {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(10rem, 0.65fr) minmax(14rem, 1.35fr);
+  max-width: 48rem;
+  width: 100%;
+}
+
+.bindingSummary,
+.limitedScopeDisclosure {
+  min-width: 0;
+  width: 100%;
+}
+
+.limitedScopeDisclosure {
+  background: var(--color-surface-muted);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.bindingActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.errorText {
+  color: var(--gmi-color-error);
+  font-weight: 700;
+  margin: 0;
 }
 
 .scopeGrid {
@@ -387,8 +420,14 @@
 }
 
 @media (max-width: 40rem) {
+  .bindingForm,
   .scopeGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bindingActions,
+  .bindingActions > button {
+    width: 100%;
   }
 
   .downloadActions,

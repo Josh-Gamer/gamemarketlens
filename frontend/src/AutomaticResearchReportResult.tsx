@@ -25,16 +25,31 @@ const RESULT_TABS: Array<{ id: AutomaticReportResultTab; label: string }> = [
 ];
 
 function resultLabel(data: AutomaticReportResultData): string {
-  return data.operation === "research_report_example_run"
-    ? data.example.label
-    : `${data.research_source.title} automatic research report`;
+  if (data.operation === "research_report_example_run") return data.example.label;
+  if (data.operation === "research_report_igdb_steam_store_profile_run") {
+    return `${data.research_sources.igdb_game_profile.title} — Limited multi-source research report`;
+  }
+  return `${data.research_source.title} automatic research report`;
 }
 
-function downloadStem(data: AutomaticReportResultData): string {
-  if (data.operation === "research_report_example_run") return data.example.id;
-  const title = data.research_source.title.normalize("NFKD").toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
-  return `${title || "igdb-game"}-igdb-${data.research_source.source_game_id}`;
+function safeTitle(value: string): string {
+  return value.normalize("NFKD").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "igdb-game";
+}
+
+function downloadFileName(
+  data: AutomaticReportResultData,
+  extension: "json" | "md"
+): string {
+  if (data.operation === "research_report_example_run") {
+    return `${data.example.id}-automatic-report.${extension}`;
+  }
+  if (data.operation === "research_report_igdb_steam_store_profile_run") {
+    const igdb = data.research_sources.igdb_game_profile;
+    const steam = data.research_sources.steam_store_product_page;
+    return `${safeTitle(igdb.title)}-igdb-${igdb.source_game_id}-steam-${steam.steam_app_id}-limited-report.${extension}`;
+  }
+  return `${safeTitle(data.research_source.title)}-igdb-${data.research_source.source_game_id}-automatic-report.${extension}`;
 }
 
 const classificationLabels = {
@@ -262,6 +277,17 @@ function ReportView({
         <Typography component="h3" variant="h2">Synthetic checked-in foundation</Typography>
         <Typography component="p">{data.example.disclosure}</Typography>
         <Typography component="p">No live source acquisition occurred. This result remains current-response-only.</Typography>
+      </> : data.operation === "research_report_igdb_steam_store_profile_run" ? <>
+        <Typography component="h3" variant="h2">Limited multi-source research report</Typography>
+        <Typography component="p">
+          Collected: IGDB identity/profile metadata and one Steam official product description. Not collected: player feedback, competitor context, recent official developments, or commercial market context.
+        </Typography>
+        <Typography component="p">
+          The Steam Store page is Valve-hosted, but Store copy is developer/publisher-controlled marketing material—not independent verification, player sentiment, or market-performance evidence.
+        </Typography>
+        <Typography component="p">
+          Automation/reuse terms remain unresolved; technical availability is not Valve permission. This result is current-response-only with no history or persistence.
+        </Typography>
       </> : <>
         <Typography component="h3" variant="h2">Selected IGDB game-profile report</Typography>
         <Typography component="p">
@@ -470,7 +496,7 @@ export function AutomaticResearchReportResult({
         <Button
           className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
           onClick={() => downloadText(
-            `${downloadStem(data)}-automatic-report.md`,
+            downloadFileName(data, "md"),
             data.rendered_markdown,
             "text/markdown;charset=utf-8"
           )}
@@ -480,7 +506,7 @@ export function AutomaticResearchReportResult({
         <Button
           className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
           onClick={() => downloadText(
-            `${downloadStem(data)}-automatic-report.json`,
+            downloadFileName(data, "json"),
             `${jsonText}\n`,
             "application/json;charset=utf-8"
           )}

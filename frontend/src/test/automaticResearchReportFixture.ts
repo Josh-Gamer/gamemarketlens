@@ -3,7 +3,9 @@ import {
   type AutomaticResearchReportRunData,
   type ResearchReportExamplesData,
   type SelectedAutomaticReportResearchObject,
-  type SelectedIgdbAutomaticResearchReportRunData
+  type SelectedIgdbAutomaticResearchReportRunData,
+  type SelectedIgdbSteamAutomaticReportResearchObject,
+  type SelectedIgdbSteamAutomaticResearchReportRunData
 } from "../automaticResearchReport";
 
 export const researchReportCatalogueData: ResearchReportExamplesData = {
@@ -210,6 +212,129 @@ export function createSelectedIgdbResearchReportRunData(): SelectedIgdbAutomatic
       extractor_prompt_version: providerMetadata.extractor_prompt_version,
       synthesizer_model: providerMetadata.synthesizer_model,
       synthesizer_prompt_version: providerMetadata.synthesizer_prompt_version,
+      provider_call_count: 2
+    }
+  };
+}
+export const selectedIgdbSteamResearchObject: SelectedIgdbSteamAutomaticReportResearchObject = {
+  igdbId: selectedIgdbResearchObject.sourceGameId,
+  selectedTitle: selectedIgdbResearchObject.title,
+  steamAppId: 1145360,
+  steamExpectedTitle: selectedIgdbResearchObject.title,
+  researchObjectRevision: 9
+};
+
+export function createSelectedIgdbSteamResearchReportRunData(): SelectedIgdbSteamAutomaticResearchReportRunData {
+  const selected = createSelectedIgdbResearchReportRunData();
+  const report = selected.json_export;
+  const igdbSource = report.source_records[0];
+  const steamSourceId = "src-666666666666";
+  report.research_object.revision = selectedIgdbSteamResearchObject.researchObjectRevision;
+  report.source_records = [
+    {
+      ...igdbSource,
+      research_object_revision: selectedIgdbSteamResearchObject.researchObjectRevision
+    },
+    {
+      ...igdbSource,
+      source_id: steamSourceId,
+      research_object_revision: selectedIgdbSteamResearchObject.researchObjectRevision,
+      source_family: "official_product_page",
+      source_type: "steam_store_app_page",
+      source_label: "Steam Store product page — Synthetic Quest",
+      canonical_url: "https://store.steampowered.com/app/1145360/synthetic-quest/",
+      provider_source_id: "1145360",
+      language: "en-US",
+      attribution: "Steam Store — Valve-hosted product page.",
+      reuse_note: "Marketing material; not independent verification.",
+      content_sha256: "b".repeat(64),
+      safe_excerpt: "Bounded official product description…"
+    }
+  ];
+  report.structured_facts = report.structured_facts.map((fact) => ({
+    ...fact,
+    research_object_revision: selectedIgdbSteamResearchObject.researchObjectRevision
+  }));
+  report.report_claims = report.report_claims.map((claim) => ({
+    ...claim,
+    research_object_revision: selectedIgdbSteamResearchObject.researchObjectRevision
+  }));
+  report.structured_facts.push({
+    ...report.structured_facts[0],
+    fact_id: "fact-777777777777",
+    fact_type: "product_positioning",
+    subject: "Synthetic Quest Store positioning",
+    statement: "The bounded Store copy presents a synthetic product position.",
+    classification: "quotation_summary",
+    source_references: [{
+      source_id: steamSourceId,
+      locator: "json:steam_store_product_page_v1#/short_description"
+    }],
+    conflict_group: null,
+    research_object_revision: selectedIgdbSteamResearchObject.researchObjectRevision
+  });
+  const steamFactId = "fact-777777777777";
+  const steamClaimId = "claim-888888888888";
+  report.report_claims.push({
+    ...report.report_claims[0],
+    claim_id: steamClaimId,
+    title: "The Store copy presents a synthetic product position",
+    statement: "The bounded Store copy presents a synthetic product position.",
+    classification: "quotation_summary",
+    fact_ids: [steamFactId],
+    importance: "supporting",
+    section_id: "product_positioning"
+  });
+  const productSection = report.sections.find((section) =>
+    section.section_id === "product_positioning"
+  );
+  if (!productSection) throw new Error("Missing product-positioning fixture section.");
+  productSection.status = "available";
+  productSection.summary = "The Store source supports one bounded positioning claim.";
+  productSection.limitation = null;
+  productSection.claim_ids = [steamClaimId];
+  report.claim_evidence_audit.push({
+    claim_id: steamClaimId,
+    section_id: "product_positioning",
+    resolved_fact_ids: [steamFactId],
+    resolved_source_ids: [steamSourceId]
+  });
+  const markdown = "# Synthetic Quest automatic research report\n\nLimited multi-source research report\n";
+  report.markdown = markdown;
+  return {
+    operation: "research_report_igdb_steam_store_profile_run",
+    research_sources: {
+      igdb_game_profile: {
+        provider: "igdb",
+        source_game_id: selectedIgdbSteamResearchObject.igdbId,
+        title: selectedIgdbSteamResearchObject.selectedTitle
+      },
+      steam_store_product_page: {
+        provider: "steam_store",
+        steam_app_id: selectedIgdbSteamResearchObject.steamAppId,
+        title: selectedIgdbSteamResearchObject.steamExpectedTitle,
+        canonical_url: report.source_records[1].canonical_url
+      }
+    },
+    coverage: {
+      report_label: "Limited multi-source research report",
+      source_count: 2,
+      collected_dimensions: [
+        "identity_and_profile_metadata",
+        "official_product_description"
+      ],
+      not_collected_dimensions: [
+        "player_feedback",
+        "competitor_context",
+        "recent_official_developments",
+        "commercial_market_context"
+      ],
+      independent_triangulation: false
+    },
+    rendered_markdown: markdown,
+    json_export: report,
+    run_metadata: {
+      ...selected.run_metadata,
       provider_call_count: 2
     }
   };

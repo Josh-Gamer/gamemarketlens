@@ -196,6 +196,42 @@ export interface SelectedIgdbResearchSource {
   title: string;
 }
 
+export interface SelectedIgdbSteamAutomaticReportResearchObject {
+  igdbId: number;
+  selectedTitle: string;
+  steamAppId: number;
+  steamExpectedTitle: string;
+  researchObjectRevision: number;
+}
+
+export interface SteamStoreResearchSource {
+  provider: "steam_store";
+  steam_app_id: number;
+  title: string;
+  canonical_url: string;
+}
+
+export interface SelectedIgdbSteamResearchSources {
+  igdb_game_profile: SelectedIgdbResearchSource;
+  steam_store_product_page: SteamStoreResearchSource;
+}
+
+export interface LimitedMultiSourceCoverage {
+  report_label: "Limited multi-source research report";
+  source_count: 2;
+  collected_dimensions: [
+    "identity_and_profile_metadata",
+    "official_product_description"
+  ];
+  not_collected_dimensions: [
+    "player_feedback",
+    "competitor_context",
+    "recent_official_developments",
+    "commercial_market_context"
+  ];
+  independent_triangulation: false;
+}
+
 export interface SelectedIgdbAutomaticResearchReportRunData {
   operation: "research_report_igdb_game_profile_run";
   research_source: SelectedIgdbResearchSource;
@@ -204,9 +240,19 @@ export interface SelectedIgdbAutomaticResearchReportRunData {
   run_metadata: AutomaticResearchReportRunMetadata;
 }
 
+export interface SelectedIgdbSteamAutomaticResearchReportRunData {
+  operation: "research_report_igdb_steam_store_profile_run";
+  research_sources: SelectedIgdbSteamResearchSources;
+  coverage: LimitedMultiSourceCoverage;
+  rendered_markdown: string;
+  json_export: AutomaticResearchReportExport;
+  run_metadata: AutomaticResearchReportRunMetadata;
+}
+
 export type AutomaticReportResultData =
   | AutomaticResearchReportRunData
-  | SelectedIgdbAutomaticResearchReportRunData;
+  | SelectedIgdbAutomaticResearchReportRunData
+  | SelectedIgdbSteamAutomaticResearchReportRunData;
 
 const SOURCE_FAMILIES = new Set<AutomaticReportSourceFamily>([
   "identity_official_metadata", "official_product_page", "official_announcement",
@@ -536,6 +582,98 @@ export function isSelectedIgdbAutomaticResearchReportRunData(
     report.provider_metadata.mode === "online" &&
     report.provider_metadata.provider_call_count === 2 &&
     value.rendered_markdown === report.markdown &&
+    runMetadataMatchesReport(value.run_metadata, report);
+}
+
+function isExactSteamStoreAppUrl(value: string, appId: number): boolean {
+  if (!value.startsWith("https://store.steampowered.com/") || value.includes("%")) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === "store.steampowered.com" &&
+      url.port === "" && url.username === "" && url.password === "" &&
+      url.search === "" && url.hash === "" && !url.pathname.includes("//") &&
+      new RegExp(`^/app/${appId}(?:/[A-Za-z0-9_-]+)?/?$`).test(url.pathname);
+  } catch {
+    return false;
+  }
+}
+
+function isBoundedNormalizedTitle(value: unknown): value is string {
+  return isNonEmptyString(value) && value === value.trim() && value === value.normalize("NFC") &&
+    Array.from(value).length <= 180 && new TextEncoder().encode(value).length <= 720;
+}
+
+export function isSelectedIgdbSteamAutomaticResearchReportRunData(
+  value: unknown,
+  expected: SelectedIgdbSteamAutomaticReportResearchObject
+): value is SelectedIgdbSteamAutomaticResearchReportRunData {
+  const topKeys = [
+    "operation", "research_sources", "coverage", "rendered_markdown", "json_export", "run_metadata"
+  ];
+  if (!hasExactKeys(value, topKeys) || !arraysEqual(Object.keys(value), topKeys) ||
+      value.operation !== "research_report_igdb_steam_store_profile_run" ||
+      !hasExactKeys(value.research_sources, ["igdb_game_profile", "steam_store_product_page"]) ||
+      !arraysEqual(Object.keys(value.research_sources), ["igdb_game_profile", "steam_store_product_page"]) ||
+      !hasExactKeys(value.research_sources.igdb_game_profile, ["provider", "source_game_id", "title"]) ||
+      !hasExactKeys(value.research_sources.steam_store_product_page, [
+        "provider", "steam_app_id", "title", "canonical_url"
+      ]) || !hasExactKeys(value.coverage, [
+        "report_label", "source_count", "collected_dimensions", "not_collected_dimensions",
+        "independent_triangulation"
+      ]) || !arraysEqual(Object.keys(value.coverage), [
+        "report_label", "source_count", "collected_dimensions", "not_collected_dimensions",
+        "independent_triangulation"
+      ]) || !isNonEmptyString(value.rendered_markdown) || !isExportShape(value.json_export) ||
+      !isRunMetadata(value.run_metadata) || !relationshipsAreValid(value.json_export)) return false;
+
+  const igdb = value.research_sources.igdb_game_profile;
+  const steam = value.research_sources.steam_store_product_page;
+  if (igdb.provider !== "igdb" || !isPositiveInteger(igdb.source_game_id) ||
+      !isBoundedNormalizedTitle(igdb.title) || steam.provider !== "steam_store" ||
+      !isPositiveInteger(steam.steam_app_id) || steam.steam_app_id > 4_294_967_295 ||
+      !isBoundedNormalizedTitle(steam.title) || !isNonEmptyString(steam.canonical_url) ||
+      !isExactSteamStoreAppUrl(steam.canonical_url, steam.steam_app_id)) return false;
+  if (value.coverage.report_label !== "Limited multi-source research report" ||
+      value.coverage.source_count !== 2 ||
+      !arraysEqual(value.coverage.collected_dimensions as string[], [
+        "identity_and_profile_metadata", "official_product_description"
+      ]) || !arraysEqual(value.coverage.not_collected_dimensions as string[], [
+        "player_feedback", "competitor_context", "recent_official_developments",
+        "commercial_market_context"
+      ]) || value.coverage.independent_triangulation !== false) return false;
+
+  const report = value.json_export;
+  const object = report.research_object;
+  if (igdb.source_game_id !== expected.igdbId || igdb.title !== expected.selectedTitle ||
+      steam.steam_app_id !== expected.steamAppId || steam.title !== expected.steamExpectedTitle ||
+      object.canonical_source !== "IGDB" || object.canonical_source_id !== String(expected.igdbId) ||
+      object.title !== expected.selectedTitle || object.revision !== expected.researchObjectRevision ||
+      !isExactIgdbGameUrl(object.canonical_url) || report.source_records.length !== 2) return false;
+  const [igdbRecord, steamRecord] = report.source_records;
+  const hasIgdbProfileFact = report.structured_facts.some((fact) =>
+    fact.fact_type === "game_profile" &&
+    fact.source_references.some((reference) => reference.source_id === igdbRecord.source_id)
+  );
+  const hasSteamProductFact = report.structured_facts.some((fact) =>
+    (fact.fact_type === "product_positioning" || fact.fact_type === "core_experience") &&
+    fact.source_references.some((reference) => reference.source_id === steamRecord.source_id)
+  );
+  return hasIgdbProfileFact && hasSteamProductFact &&
+    igdbRecord.source_family === "identity_official_metadata" &&
+    igdbRecord.source_type === "igdb_game_profile" &&
+    igdbRecord.provider_source_id === String(expected.igdbId) &&
+    igdbRecord.canonical_url === object.canonical_url &&
+    isExactIgdbGameUrl(igdbRecord.canonical_url) &&
+    steamRecord.source_family === "official_product_page" &&
+    steamRecord.source_type === "steam_store_app_page" &&
+    steamRecord.provider_source_id === String(expected.steamAppId) &&
+    steamRecord.canonical_url === steam.canonical_url &&
+    isExactSteamStoreAppUrl(steamRecord.canonical_url, expected.steamAppId) &&
+    report.provider_metadata.provider === "openai" &&
+    report.provider_metadata.mode === "online" &&
+    report.provider_metadata.provider_call_count === 2 &&
+    value.rendered_markdown === report.markdown &&
+    value.rendered_markdown.includes("Limited multi-source research report") &&
     runMetadataMatchesReport(value.run_metadata, report);
 }
 

@@ -12,7 +12,10 @@ import Typography from "@mui/material/Typography";
 
 import { getHealth, listExamples, runExample } from "./api";
 import { AutomaticResearchReportWorkspace } from "./AutomaticResearchReportWorkspace";
-import type { SelectedAutomaticReportResearchObject } from "./automaticResearchReport";
+import type {
+  SelectedAutomaticReportResearchObject,
+  SelectedIgdbSteamAutomaticReportResearchObject
+} from "./automaticResearchReport";
 import { CompletedResultPanel, type ResultTab } from "./CompletedResultPanel";
 import { CustomAnalysisWorkspace } from "./CustomAnalysisWorkspace";
 import { EnvelopeMessages } from "./EnvelopeMessages";
@@ -161,6 +164,8 @@ export default function App() {
   const [selectedExampleId, setSelectedExampleId] = useState<string | null>(null);
   const [selectedAutomaticReportResearchObject, setSelectedAutomaticReportResearchObject] =
     useState<SelectedAutomaticReportResearchObject | null>(null);
+  const [selectedIgdbSteamResearchObject, setSelectedIgdbSteamResearchObject] =
+    useState<SelectedIgdbSteamAutomaticReportResearchObject | null>(null);
   const [exampleTab, setExampleTab] = useState<ResultTab>("review");
   const [pendingHandoff, setPendingHandoff] = useState<SavedProjectContextHandoff | null>(null);
   const [pendingManualIntakeHandoff, setPendingManualIntakeHandoff] = useState<ManualIntakeFileHandoff | null>(null);
@@ -168,6 +173,9 @@ export default function App() {
   const [handoffConfirmation, setHandoffConfirmation] = useState<HandoffConfirmation | null>(null);
   const [customState, setCustomState] = useState<CustomWorkspaceStateDescriptor>({ hasContent: false, busy: false, saveBlocking: false });
   const nextHandoffId = useRef(0);
+  const nextCompositeResearchRevision = useRef(0);
+  const selectedAutomaticReportResearchObjectRef =
+    useRef<SelectedAutomaticReportResearchObject | null>(null);
   const handoffRequestFocus = useRef<HTMLElement | null>(null);
   const confirmReplacementButton = useRef<HTMLButtonElement>(null);
   const examplesLoadStarted = useRef(false);
@@ -209,14 +217,51 @@ export default function App() {
     setCustomState((current) => current.hasContent === descriptor.hasContent && current.busy === descriptor.busy &&
       current.saveBlocking === descriptor.saveBlocking ? current : descriptor);
   }, []);
+  const handleSelectedAutomaticReportResearchObjectChange = useCallback((
+    next: SelectedAutomaticReportResearchObject | null
+  ) => {
+    const current = selectedAutomaticReportResearchObjectRef.current;
+    const sameSelection = current?.sourceGameId === next?.sourceGameId &&
+      current?.title === next?.title &&
+      current?.selectionRevision === next?.selectionRevision;
+    selectedAutomaticReportResearchObjectRef.current = next;
+    setSelectedAutomaticReportResearchObject(next);
+    if (!sameSelection) {
+      nextCompositeResearchRevision.current = Math.max(
+        nextCompositeResearchRevision.current + 1,
+        next?.selectionRevision ?? 0
+      );
+      setSelectedIgdbSteamResearchObject(null);
+    }
+  }, []);
+  const confirmSteamBinding = useCallback((steamAppId: number, steamExpectedTitle: string) => {
+    const selected = selectedAutomaticReportResearchObjectRef.current;
+    if (!selected) return;
+    nextCompositeResearchRevision.current = Math.max(
+      nextCompositeResearchRevision.current + 1,
+      selected.selectionRevision
+    );
+    setSelectedIgdbSteamResearchObject({
+      igdbId: selected.sourceGameId,
+      selectedTitle: selected.title,
+      steamAppId,
+      steamExpectedTitle,
+      researchObjectRevision: nextCompositeResearchRevision.current
+    });
+  }, []);
+  const clearSteamBinding = useCallback(() => {
+    nextCompositeResearchRevision.current += 1;
+    setSelectedIgdbSteamResearchObject(null);
+  }, []);
+
   const acknowledgeHandoff = useCallback((handoffId: number) => {
     setPendingHandoff((current) => current?.handoffId === handoffId ? null : current);
   }, []);
   const acknowledgeManualIntakeHandoff = useCallback((handoffId: number) => {
     setPendingManualIntakeHandoff((current) => current?.handoffId === handoffId ? null : current);
-    setSelectedAutomaticReportResearchObject(null);
+    handleSelectedAutomaticReportResearchObjectChange(null);
     setManualIntakeHandoffAppliedRevision((current) => current + 1);
-  }, []);
+  }, [handleSelectedAutomaticReportResearchObjectChange]);
 
   useEffect(() => {
     if (handoffConfirmation) confirmReplacementButton.current?.focus();
@@ -381,7 +426,7 @@ export default function App() {
       <div className={shellStyles.headerLead}>
         <Typography className={shellStyles.title} component="h1" variant="h1">Game Market Intelligence</Typography>
         <Typography className={shellStyles.slogan} component="p">Research one game through a traceable, current-response path.</Typography>
-        <Typography className={shellStyles.trustLine} component="p">Confirm the title, review the one-source scope, then generate explicitly.</Typography>
+        <Typography className={shellStyles.trustLine} component="p">Confirm the title, then generate the existing profile or explicitly bind Steam for a limited two-source report.</Typography>
       </div>
       <div className={shellStyles.headerActions}>
         <Button
@@ -452,7 +497,7 @@ export default function App() {
         <Typography className={shellStyles.eyebrow} component="p">Primary research</Typography>
         <Typography component="h2" id="research-heading" tabIndex={-1} variant="h2">Research a game</Typography>
         <Typography component="p">
-          Search, explicitly confirm an IGDB game, review the current one-source scope, and generate a current-response profile report on this page.
+          Search and explicitly confirm an IGDB game, then generate the existing one-source profile or bind a known Steam AppID for a limited current-response report.
         </Typography>
       </Card>
     </section>
@@ -514,12 +559,15 @@ export default function App() {
       handoffDisabledReason="A metadata save is in progress; Manual research handoff is temporarily unavailable."
       onOpenAutomaticReport={continueToProfileReport}
       onRequestHandoff={requestManualIntakeHandoff}
-      onSelectedAutomaticReportResearchObjectChange={setSelectedAutomaticReportResearchObject}
+      onSelectedAutomaticReportResearchObjectChange={handleSelectedAutomaticReportResearchObjectChange}
       selectedAutomaticReportResearchObject={selectedAutomaticReportResearchObject}
       surface={manualSurface}
     />
 
     <AutomaticResearchReportWorkspace
+      onClearSteamBinding={clearSteamBinding}
+      onConfirmSteamBinding={confirmSteamBinding}
+      selectedIgdbSteamResearchObject={selectedIgdbSteamResearchObject}
       selectedResearchObject={selectedAutomaticReportResearchObject}
       surface={automaticReportSurface}
     />

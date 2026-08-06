@@ -350,11 +350,23 @@ public schema, API operation, frontend, persistence, history, or multi-source
 authority; G2 fixture IDs and bytes remain exact, while selected G4 fact/claim/
 rendered bytes migrate deterministically under a checked-in test manifest.
 
+`Phase 6G-G9B — Explicit Steam AppID Binding and IGDB + Steam Store Two-Source
+Limited Research Report MVP` adds one analyst-reviewed, zero-request Steam AppID/
+expected-title binding to the confirmed IGDB selection and one separate bounded
+current-response report operation. The new route reacquires the existing exact-ID
+IGDB profile, then performs one fixed public Steam Store product-page GET, requires
+exact expected-title parity, publishes exactly two Source Records under an
+18-draft preset, and reuses exactly one extraction plus one primary-selection
+call. The binding is an experimental identity assertion, Steam Store page material
+is commercial/platform metadata rather than representative market evidence, and
+G9B adds no search, discovery, auto-match, fallback, persistence, history, accepted
+evidence, broad multi-source authority, or live-provider acceptance.
+
 - **Current stable boundary** means an implemented default or contract that
   requires an explicit contract slice to change. Current examples include
   public schema `3c.3`, deterministic current-analysis mock default, optional
   current-analysis OpenAI limited to competitor-summary generation, deterministic
-  analyzers, exactly sixteen local method/path API operations, bounded local
+  analyzers, exactly seventeen local method/path API operations, bounded local
   Manual Intake candidate find, bounded candidate file import, bounded process-
   memory candidate sorting, accepted evidence limited to normalized current-run
   `cmp-*` / `fb-*`, and no raw-input retention. D1's explicit run-scoped decision-
@@ -373,7 +385,11 @@ rendered bytes migrate deterministically under a checked-in test manifest.
   only extraction, one primary selection, and a current response with no project/
   history storage. The selected preset allows at most 15 drafts under exact owner,
   locator, section, and fact budgets; projection limitations are deterministic
-  limitation facts. React starts
+  limitation facts. G9B's explicit IGDB + Steam Store limited-report run is the
+  sole seventeenth operation. It adds one local zero-request Steam binding and one
+  exact two-source run with IGDB-first/Steam-second acquisition, an 18-draft cap,
+  one required Steam fact, atomic failure, and no discovery, fallback, persistence,
+  history, or representative-market-evidence claim. React starts
   Wikidata and configured
   IGDB independently
   from one explicit game-name Search, appends nonempty groups in completion order,
@@ -468,14 +484,15 @@ The durable runtime baseline is:
 - bounded, manually supplied competitor CSV and player-feedback TXT/CSV;
 - checked-in Hades and Trails example packs;
 - thin Streamlit and CLI delivery layers over shared services;
-- a local-only FastAPI wrapper with exactly sixteen current method/path operations;
+- a local-only FastAPI wrapper with exactly seventeen current method/path operations;
   D1's explicit run-scoped decision-context read is the sole tenth operation,
   A1's bounded Steam News candidate fetch is the sole eleventh operation, C1's
   bounded IGDB identity-only resolver is the sole twelfth operation, E3's bounded
   Wikidata identity helper is the sole thirteenth operation, and G2's registry-only
   automatic-report catalogue and explicit run are the sole fourteenth and
-  fifteenth operations, and G4's selected exact-ID IGDB game-profile run is the
-  sole sixteenth operation;
+  fifteenth operations, G4's selected exact-ID IGDB game-profile run is the sole
+  sixteenth operation, and G9B's explicit exact-ID IGDB plus exact-AppID Steam
+  Store limited-report run is the sole seventeenth operation;
 - one explicit, fixed, public `ISteamNews/GetNewsForApp/v2/` source request for
   1–5 user-supplied AppIDs, with fixed count/maxlength, fail-closed validation,
   bounded concurrency/time/bytes, no redirects/retries/auth/pagination, and
@@ -506,6 +523,17 @@ The durable runtime baseline is:
   generic automatic-report core after cleanup. It uses exactly one extraction and
   one synthesis call, publishes current-response-only, and retains no raw body,
   token, source snapshot, Project Record, report history, or browser storage;
+- one separate selected-game IGDB + Steam Store limited-report path: it accepts
+  only the current confirmed IGDB selection plus an explicitly reviewed local
+  Steam AppID/expected-title binding; preflights the configured report provider;
+  reacquires and cleans up one exact-ID IGDB profile; then performs one fixed
+  `GET https://store.steampowered.com/app/{appid}/` with no query and bounded
+  transport and strict title parity; publishes exactly two Source Records in
+  IGDB-then-Steam order; and invokes the generic core once with one extraction
+  and one selection call. It requires at least one publishable Steam Store fact,
+  fails atomically, retains no HTML/response/source snapshot/binding/report, and
+  adds no search, auto-match, fallback, persistence, history, broad multi-source
+  orchestration, or representative market evidence;
 - a local React + TypeScript workspace whose default is one continuous
   `Research a game` path: the existing progressive identity flow, a visible
   one-source IGDB profile scope, explicit `Continue to profile report` focus,
@@ -521,9 +549,15 @@ The durable runtime baseline is:
   once only after entry into their own explicit leaf, and Project Records remains
   unrequested until its tool is opened. App owns one automatic-report-only
   volatile IGDB ID/title/selection revision created only by explicit IGDB
-  confirmation. Manual/Wikidata confirmation and identity-invalidating
-  edit/search/change/clear/reset/restore/applied-handoff lifecycle clear it;
-  objective edits and ordinary shell switching preserve it. Continue, opening
+  confirmation. Within that selection, an explicit zero-request Review and
+  Confirm flow may create one volatile Steam AppID/expected-title binding and a
+  monotonic composite research-object revision. Changing or clearing the binding
+  aborts and invalidates only stale composite work; selection invalidation clears
+  both objects. Manual/Wikidata confirmation and identity-invalidating edit/
+  search/change/clear/reset/restore/applied-handoff lifecycle clear the selected
+  object and binding; objective edits and ordinary shell switching preserve them.
+  The one-source Generate action remains separate and byte-compatible; the bound
+  two-source action calls only the seventeenth operation. Continue, opening
   Advanced, and ordinary back navigation make no request and mutate no URL,
   history, or browser storage.
   The shared MUI theme/primitives foundation supports a
@@ -611,7 +645,11 @@ The durable runtime baseline is:
   one bounded exact-ID IGDB profile, revokes/discards the request token, then uses
   the existing OpenAI extractor/synthesizer once each. Same-selection failure
   preserves a prior result; selection change aborts/invalidates only stale selected
-  work. Result-tab changes close the inspector before changing the visible panel;
+  work. G9B adds only a separate explicitly bound IGDB + Steam Store limited run;
+  its confirmation makes no request, composite changes abort/clear stale work,
+  same-object failure preserves the prior composite result, and source disclosure
+  distinguishes both records without implying representative market evidence.
+  Result-tab changes close the inspector before changing the visible panel;
 - isolated `automatic_research_report_v1` / `general_game_report_v1` Markdown and
   JSON current-run outputs with fixed sections and Python-owned `src-*` / `fact-*`
   / `claim-*` IDs, without report history or project persistence;
@@ -644,7 +682,7 @@ the current product boundary:
 - copied raw input or raw source snapshot retention, Custom input/result,
   general generated snapshot or full report archive/export snapshot retention,
   or full local path retention/display;
-- backend/API expansion beyond the current sixteen operations, generated clients,
+- backend/API expansion beyond the current seventeen operations, generated clients,
   auth, Docker, deployment, background jobs, multi-user features, or stronger
   collaborative/distributed concurrency;
 - provider expansion beyond the current competitor-summary and G1 extraction/

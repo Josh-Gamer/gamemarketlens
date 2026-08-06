@@ -4,6 +4,7 @@ import {
   isAutomaticResearchReportRunData,
   isResearchReportExamplesData,
   isSelectedIgdbAutomaticResearchReportRunData,
+  isSelectedIgdbSteamAutomaticResearchReportRunData,
   resolveAutomaticReportEvidence,
   type AutomaticResearchReportRunData,
   type SelectedIgdbAutomaticResearchReportRunData
@@ -11,8 +12,10 @@ import {
 import {
   createAutomaticResearchReportRunData,
   createSelectedIgdbResearchReportRunData,
+  createSelectedIgdbSteamResearchReportRunData,
   researchReportCatalogueData,
-  selectedIgdbResearchObject
+  selectedIgdbResearchObject,
+  selectedIgdbSteamResearchObject
 } from "./test/automaticResearchReportFixture";
 
 function cloneRun(): AutomaticResearchReportRunData {
@@ -143,6 +146,35 @@ describe("automatic research-report contract", () => {
       expect(isSelectedIgdbAutomaticResearchReportRunData(
         invalid,
         selectedIgdbResearchObject
+      )).toBe(false);
+    }
+  });
+
+  it("accepts only the exact limited two-source report binding and coverage", () => {
+    const run = createSelectedIgdbSteamResearchReportRunData();
+    expect(isSelectedIgdbSteamAutomaticResearchReportRunData(
+      run,
+      selectedIgdbSteamResearchObject
+    )).toBe(true);
+
+    const mutations: Array<(value: ReturnType<typeof createSelectedIgdbSteamResearchReportRunData>) => void> = [
+      (value) => { value.research_sources.steam_store_product_page.steam_app_id = 1145361; },
+      (value) => { value.research_sources.steam_store_product_page.canonical_url += "?cc=us"; },
+      (value) => { value.coverage.source_count = 1 as 2; },
+      (value) => { value.coverage.collected_dimensions.reverse(); },
+      (value) => { value.coverage.not_collected_dimensions.reverse(); },
+      (value) => { value.coverage.independent_triangulation = true as false; },
+      (value) => { value.json_export.source_records.reverse(); },
+      (value) => { value.json_export.source_records[1].source_type = "other"; },
+      (value) => { value.json_export.structured_facts.pop(); },
+      (value) => { value.rendered_markdown = "missing required report label"; }
+    ];
+    for (const mutate of mutations) {
+      const invalid = structuredClone(run);
+      mutate(invalid);
+      expect(isSelectedIgdbSteamAutomaticResearchReportRunData(
+        invalid,
+        selectedIgdbSteamResearchObject
       )).toBe(false);
     }
   });

@@ -1,0 +1,861 @@
+{
+  "api_success_data_identity": {
+    "bytes": 56932,
+    "keys": [
+      "operation",
+      "research_sources",
+      "coverage",
+      "rendered_markdown",
+      "json_export",
+      "run_metadata"
+    ],
+    "sha256": "94a766e34b1ac073597cf66aed42ef05ef4e8a8fddeb320145b6a4a796459f8d"
+  },
+  "audit": [
+    {
+      "claim_id": "claim-4195675328c7",
+      "resolved_fact_ids": [
+        "fact-9fd29395e232"
+      ],
+      "resolved_source_ids": [
+        "src-49f0219695e0"
+      ],
+      "section_id": "executive_summary"
+    },
+    {
+      "claim_id": "claim-860d274f6770",
+      "resolved_fact_ids": [
+        "fact-a2fe227531bb"
+      ],
+      "resolved_source_ids": [
+        "src-49f0219695e0"
+      ],
+      "section_id": "executive_summary"
+    },
+    {
+      "claim_id": "claim-2b8d79e7e1e9",
+      "resolved_fact_ids": [
+        "fact-453a745c215d"
+      ],
+      "resolved_source_ids": [
+        "src-49f0219695e0"
+      ],
+      "section_id": "executive_summary"
+    },
+    {
+      "claim_id": "claim-ef889993cf4a",
+      "resolved_fact_ids": [
+        "fact-da28fee8c52f"
+      ],
+      "resolved_source_ids": [
+        "src-49f0219695e0"
+      ],
+      "section_id": "executive_summary"
+    },
+    {
+      "claim_id": "claim-f48714900bb2",
+      "resolved_fact_ids": [
+        "fact-43ad18ba77a8"
+      ],
+      "resolved_source_ids": [
+        "src-49f0219695e0"
+      ],
+      "section_id": "executive_summary"
+    },
+    {
+      "claim_id": "claim-57a7be42d8ec",
+      "resolved_fact_ids": [
+        "fact-9fd29395e232"
+      ],
+      "resolved_source_ids": [
+        "src-49f0219695e0"
+      ],
+      "section_id": "game_profile"
+    },
+    {
+      "claim_id": "claim-6861f1e869bd",
+      "resolved_fact_ids": [
+        "fact-a2fe227531bb"
+      ],
+      "resolved_source_ids": [
+        "src-49f0219695e0"
+      ],
+      "section_id": "game_profile"
+    },
+    {
+      "claim_id": "claim-60c957a33817",
+      "resolved_fact_ids": [
+        "fact-453a745c215d"
+      ],
+      "resolved_source_ids": [
+        "src-49f0219695e0"
+      ],
+      "section_id": "game_profile"
+    },
+    {
+      "claim_id": "claim-7dc3c0b84cf0",
+      "resolved_fact_ids": [
+        "fact-da28fee8c52f"
+      ],
+      "resolved_source_ids": [
+        "src-49f0219695e0"
+      ],
+      "section_id": "game_profile"
+    },
+    {
+      "claim_id": "claim-c3eda2b56025",
+      "resolved_fact_ids": [
+        "fact-43ad18ba77a8"
+      ],
+      "resolved_source_ids": [
+        "src-49f0219695e0"
+      ],
+      "section_id": "game_profile"
+    },
+    {
+      "claim_id": "claim-7f3629ee6dd2",
+      "resolved_fact_ids": [
+        "fact-178bb86a6b0d"
+      ],
+      "resolved_source_ids": [
+        "src-49f0219695e0"
+      ],
+      "section_id": "product_positioning"
+    },
+    {
+      "claim_id": "claim-15f7fc0e4c7c",
+      "resolved_fact_ids": [
+        "fact-2826ecd62603"
+      ],
+      "resolved_source_ids": [
+        "src-9c41000b7140"
+      ],
+      "section_id": "product_positioning"
+    },
+    {
+      "claim_id": "claim-96ca99cd2357",
+      "resolved_fact_ids": [
+        "fact-fa3e416118dd"
+      ],
+      "resolved_source_ids": [
+        "src-49f0219695e0"
+      ],
+      "section_id": "core_experience_and_differentiation"
+    },
+    {
+      "claim_id": "claim-2c8c9432405e",
+      "resolved_fact_ids": [
+        "fact-6bfa32531417"
+      ],
+      "resolved_source_ids": [
+        "src-49f0219695e0"
+      ],
+      "section_id": "core_experience_and_differentiation"
+    },
+    {
+      "claim_id": "claim-b630a34db274",
+      "resolved_fact_ids": [
+        "fact-935da9e2b1f1"
+      ],
+      "resolved_source_ids": [
+        "src-49f0219695e0"
+      ],
+      "section_id": "core_experience_and_differentiation"
+    },
+    {
+      "claim_id": "claim-61825857dc05",
+      "resolved_fact_ids": [
+        "fact-7f25f2b1bf52"
+      ],
+      "resolved_source_ids": [
+        "src-9c41000b7140"
+      ],
+      "section_id": "core_experience_and_differentiation"
+    },
+    {
+      "claim_id": "claim-2d962e8c4681",
+      "resolved_fact_ids": [
+        "fact-bd7bf7c09d00"
+      ],
+      "resolved_source_ids": [
+        "src-49f0219695e0"
+      ],
+      "section_id": "evidence_and_limitations"
+    }
+  ],
+  "baseline_commit": "7e9d1d19a17d0de134dd4c39133169066825bd38",
+  "claims": [
+    {
+      "claim_id": "claim-4195675328c7",
+      "classification": "observation",
+      "fact_ids": [
+        "fact-9fd29395e232"
+      ],
+      "importance": "supporting",
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "section_id": "executive_summary",
+      "statement": "IGDB identifies the exact-ID game profile as \"Hades\" with source game ID 1942.",
+      "title": "Executive summary finding 1"
+    },
+    {
+      "claim_id": "claim-860d274f6770",
+      "classification": "observation",
+      "fact_ids": [
+        "fact-a2fe227531bb"
+      ],
+      "importance": "supporting",
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "section_id": "executive_summary",
+      "statement": "IGDB lists developers: Supergiant Games. IGDB lists publishers: Supergiant Games.",
+      "title": "Executive summary finding 2"
+    },
+    {
+      "claim_id": "claim-2b8d79e7e1e9",
+      "classification": "observation",
+      "fact_ids": [
+        "fact-453a745c215d"
+      ],
+      "importance": "supporting",
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "section_id": "executive_summary",
+      "statement": "IGDB reports the first release date as 2020-07-20 UTC.",
+      "title": "Executive summary finding 3"
+    },
+    {
+      "claim_id": "claim-ef889993cf4a",
+      "classification": "observation",
+      "fact_ids": [
+        "fact-da28fee8c52f"
+      ],
+      "importance": "supporting",
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "section_id": "executive_summary",
+      "statement": "IGDB lists platforms: PC.",
+      "title": "Executive summary finding 4"
+    },
+    {
+      "claim_id": "claim-f48714900bb2",
+      "classification": "observation",
+      "fact_ids": [
+        "fact-43ad18ba77a8"
+      ],
+      "importance": "supporting",
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "section_id": "executive_summary",
+      "statement": "IGDB lists genres: Rogue-like. IGDB reports game_type: Main Game. IGDB reports game_status: Released.",
+      "title": "Executive summary finding 5"
+    },
+    {
+      "claim_id": "claim-57a7be42d8ec",
+      "classification": "observation",
+      "fact_ids": [
+        "fact-9fd29395e232"
+      ],
+      "importance": "primary",
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "section_id": "game_profile",
+      "statement": "IGDB identifies the exact-ID game profile as \"Hades\" with source game ID 1942.",
+      "title": "Game profile finding 1"
+    },
+    {
+      "claim_id": "claim-6861f1e869bd",
+      "classification": "observation",
+      "fact_ids": [
+        "fact-a2fe227531bb"
+      ],
+      "importance": "primary",
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "section_id": "game_profile",
+      "statement": "IGDB lists developers: Supergiant Games. IGDB lists publishers: Supergiant Games.",
+      "title": "Game profile finding 2"
+    },
+    {
+      "claim_id": "claim-60c957a33817",
+      "classification": "observation",
+      "fact_ids": [
+        "fact-453a745c215d"
+      ],
+      "importance": "primary",
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "section_id": "game_profile",
+      "statement": "IGDB reports the first release date as 2020-07-20 UTC.",
+      "title": "Game profile finding 3"
+    },
+    {
+      "claim_id": "claim-7dc3c0b84cf0",
+      "classification": "observation",
+      "fact_ids": [
+        "fact-da28fee8c52f"
+      ],
+      "importance": "primary",
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "section_id": "game_profile",
+      "statement": "IGDB lists platforms: PC.",
+      "title": "Game profile finding 4"
+    },
+    {
+      "claim_id": "claim-c3eda2b56025",
+      "classification": "observation",
+      "fact_ids": [
+        "fact-43ad18ba77a8"
+      ],
+      "importance": "primary",
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "section_id": "game_profile",
+      "statement": "IGDB lists genres: Rogue-like. IGDB reports game_type: Main Game. IGDB reports game_status: Released.",
+      "title": "Game profile finding 5"
+    },
+    {
+      "claim_id": "claim-7f3629ee6dd2",
+      "classification": "quotation_summary",
+      "fact_ids": [
+        "fact-178bb86a6b0d"
+      ],
+      "importance": "supporting",
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "section_id": "product_positioning",
+      "statement": "The IGDB summary describes a bounded game profile.",
+      "title": "Product positioning finding 1"
+    },
+    {
+      "claim_id": "claim-15f7fc0e4c7c",
+      "classification": "quotation_summary",
+      "fact_ids": [
+        "fact-2826ecd62603"
+      ],
+      "importance": "supporting",
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "section_id": "product_positioning",
+      "statement": "The Store snippet presents an Underworld escape.",
+      "title": "Product positioning finding 2"
+    },
+    {
+      "claim_id": "claim-96ca99cd2357",
+      "classification": "observation",
+      "fact_ids": [
+        "fact-fa3e416118dd"
+      ],
+      "importance": "supporting",
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "section_id": "core_experience_and_differentiation",
+      "statement": "IGDB lists game_modes: Single player.",
+      "title": "Core experience and differentiation finding 1"
+    },
+    {
+      "claim_id": "claim-2c8c9432405e",
+      "classification": "observation",
+      "fact_ids": [
+        "fact-6bfa32531417"
+      ],
+      "importance": "supporting",
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "section_id": "core_experience_and_differentiation",
+      "statement": "IGDB lists themes: Action.",
+      "title": "Core experience and differentiation finding 2"
+    },
+    {
+      "claim_id": "claim-b630a34db274",
+      "classification": "observation",
+      "fact_ids": [
+        "fact-935da9e2b1f1"
+      ],
+      "importance": "supporting",
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "section_id": "core_experience_and_differentiation",
+      "statement": "IGDB lists player_perspectives: Bird view.",
+      "title": "Core experience and differentiation finding 3"
+    },
+    {
+      "claim_id": "claim-61825857dc05",
+      "classification": "quotation_summary",
+      "fact_ids": [
+        "fact-7f25f2b1bf52"
+      ],
+      "importance": "supporting",
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "section_id": "core_experience_and_differentiation",
+      "statement": "The Store About copy describes a rogue-like crawler.",
+      "title": "Core experience and differentiation finding 4"
+    },
+    {
+      "claim_id": "claim-2d962e8c4681",
+      "classification": "observation",
+      "fact_ids": [
+        "fact-bd7bf7c09d00"
+      ],
+      "importance": "supporting",
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "section_id": "evidence_and_limitations",
+      "statement": "One exact-ID IGDB game-profile source contributes identity and profile metadata to a report that separately requires one Steam Store product-page source; the two sources are not independent triangulation. No IGDB projection-bound truncation was required.",
+      "title": "Evidence and limitations finding 1"
+    }
+  ],
+  "content_digests": [
+    {
+      "content_sha256": "1bfc22e5229f5ed00e4e78b7db004488de682879c3743cfdbf5eb8ee8f52de53",
+      "source_id": "src-49f0219695e0"
+    },
+    {
+      "content_sha256": "9413ae8dc615987e920e198baf57e42a8a1ed1d589bb86fa0685222dfdba8a8e",
+      "source_id": "src-9c41000b7140"
+    }
+  ],
+  "coverage": {
+    "collected_dimensions": [
+      "identity_and_profile_metadata",
+      "official_product_description"
+    ],
+    "independent_triangulation": false,
+    "not_collected_dimensions": [
+      "player_feedback",
+      "competitor_context",
+      "recent_official_developments",
+      "commercial_market_context"
+    ],
+    "report_label": "Limited multi-source research report",
+    "source_count": 2
+  },
+  "facts": [
+    {
+      "classification": "observation",
+      "conflict_group": null,
+      "fact_id": "fact-9fd29395e232",
+      "fact_type": "game_profile",
+      "limitation": null,
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "source_references": [
+        {
+          "locator": "json:igdb_game_profile_source_v1#/canonical_title",
+          "source_id": "src-49f0219695e0"
+        },
+        {
+          "locator": "json:igdb_game_profile_source_v1#/source_game_id",
+          "source_id": "src-49f0219695e0"
+        }
+      ],
+      "statement": "IGDB identifies the exact-ID game profile as \"Hades\" with source game ID 1942.",
+      "subject": "Hades"
+    },
+    {
+      "classification": "observation",
+      "conflict_group": null,
+      "fact_id": "fact-a2fe227531bb",
+      "fact_type": "game_profile",
+      "limitation": null,
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "source_references": [
+        {
+          "locator": "json:igdb_game_profile_source_v1#/developers",
+          "source_id": "src-49f0219695e0"
+        },
+        {
+          "locator": "json:igdb_game_profile_source_v1#/publishers",
+          "source_id": "src-49f0219695e0"
+        }
+      ],
+      "statement": "IGDB lists developers: Supergiant Games. IGDB lists publishers: Supergiant Games.",
+      "subject": "Hades"
+    },
+    {
+      "classification": "observation",
+      "conflict_group": null,
+      "fact_id": "fact-453a745c215d",
+      "fact_type": "game_profile",
+      "limitation": null,
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "source_references": [
+        {
+          "locator": "json:igdb_game_profile_source_v1#/first_release_date",
+          "source_id": "src-49f0219695e0"
+        }
+      ],
+      "statement": "IGDB reports the first release date as 2020-07-20 UTC.",
+      "subject": "Hades"
+    },
+    {
+      "classification": "observation",
+      "conflict_group": null,
+      "fact_id": "fact-da28fee8c52f",
+      "fact_type": "game_profile",
+      "limitation": null,
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "source_references": [
+        {
+          "locator": "json:igdb_game_profile_source_v1#/platforms",
+          "source_id": "src-49f0219695e0"
+        }
+      ],
+      "statement": "IGDB lists platforms: PC.",
+      "subject": "Hades"
+    },
+    {
+      "classification": "observation",
+      "conflict_group": null,
+      "fact_id": "fact-43ad18ba77a8",
+      "fact_type": "game_profile",
+      "limitation": null,
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "source_references": [
+        {
+          "locator": "json:igdb_game_profile_source_v1#/genres",
+          "source_id": "src-49f0219695e0"
+        },
+        {
+          "locator": "json:igdb_game_profile_source_v1#/game_type",
+          "source_id": "src-49f0219695e0"
+        },
+        {
+          "locator": "json:igdb_game_profile_source_v1#/game_status",
+          "source_id": "src-49f0219695e0"
+        }
+      ],
+      "statement": "IGDB lists genres: Rogue-like. IGDB reports game_type: Main Game. IGDB reports game_status: Released.",
+      "subject": "Hades"
+    },
+    {
+      "classification": "observation",
+      "conflict_group": null,
+      "fact_id": "fact-fa3e416118dd",
+      "fact_type": "core_experience",
+      "limitation": null,
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "source_references": [
+        {
+          "locator": "json:igdb_game_profile_source_v1#/game_modes",
+          "source_id": "src-49f0219695e0"
+        }
+      ],
+      "statement": "IGDB lists game_modes: Single player.",
+      "subject": "Hades"
+    },
+    {
+      "classification": "observation",
+      "conflict_group": null,
+      "fact_id": "fact-6bfa32531417",
+      "fact_type": "core_experience",
+      "limitation": null,
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "source_references": [
+        {
+          "locator": "json:igdb_game_profile_source_v1#/themes",
+          "source_id": "src-49f0219695e0"
+        }
+      ],
+      "statement": "IGDB lists themes: Action.",
+      "subject": "Hades"
+    },
+    {
+      "classification": "observation",
+      "conflict_group": null,
+      "fact_id": "fact-935da9e2b1f1",
+      "fact_type": "core_experience",
+      "limitation": null,
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "source_references": [
+        {
+          "locator": "json:igdb_game_profile_source_v1#/player_perspectives",
+          "source_id": "src-49f0219695e0"
+        }
+      ],
+      "statement": "IGDB lists player_perspectives: Bird view.",
+      "subject": "Hades"
+    },
+    {
+      "classification": "observation",
+      "conflict_group": null,
+      "fact_id": "fact-bd7bf7c09d00",
+      "fact_type": "limitation",
+      "limitation": null,
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "source_references": [
+        {
+          "locator": "json:igdb_game_profile_source_v1#/projection_limitations/0",
+          "source_id": "src-49f0219695e0"
+        }
+      ],
+      "statement": "One exact-ID IGDB game-profile source contributes identity and profile metadata to a report that separately requires one Steam Store product-page source; the two sources are not independent triangulation. No IGDB projection-bound truncation was required.",
+      "subject": "IGDB source and projection scope"
+    },
+    {
+      "classification": "quotation_summary",
+      "conflict_group": null,
+      "fact_id": "fact-178bb86a6b0d",
+      "fact_type": "product_positioning",
+      "limitation": null,
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "source_references": [
+        {
+          "locator": "json:igdb_game_profile_source_v1#/summary",
+          "source_id": "src-49f0219695e0"
+        }
+      ],
+      "statement": "The IGDB summary describes a bounded game profile.",
+      "subject": "Hades IGDB positioning"
+    },
+    {
+      "classification": "quotation_summary",
+      "conflict_group": null,
+      "fact_id": "fact-2826ecd62603",
+      "fact_type": "product_positioning",
+      "limitation": null,
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "source_references": [
+        {
+          "locator": "json:steam_store_product_page_v1#/short_description",
+          "source_id": "src-9c41000b7140"
+        }
+      ],
+      "statement": "The Store snippet presents an Underworld escape.",
+      "subject": "Hades Store positioning"
+    },
+    {
+      "classification": "quotation_summary",
+      "conflict_group": null,
+      "fact_id": "fact-7f25f2b1bf52",
+      "fact_type": "core_experience",
+      "limitation": null,
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "source_references": [
+        {
+          "locator": "json:steam_store_product_page_v1#/about_text",
+          "source_id": "src-9c41000b7140"
+        }
+      ],
+      "statement": "The Store About copy describes a rogue-like crawler.",
+      "subject": "Hades Store experience"
+    }
+  ],
+  "json_bytes": 44580,
+  "json_sha256": "e991fe37799e02d2d31ce3e84e676903d90d0c6fd36f419ea98235c8a6048245",
+  "manifest_version": "g9b_selected_igdb_steam_migration_v1",
+  "markdown_bytes": 16742,
+  "markdown_sha256": "5aa005b2419176e5b098328c0cefe010145e8f8e6e62d8457fd7054e8e70bebf",
+  "provider_metadata": {
+    "extractor_model": "bounded-model",
+    "extractor_prompt_version": "openai-research-unstructured-fact-extractor-v2",
+    "mode": "online",
+    "provider": "openai",
+    "provider_call_count": 2,
+    "synthesizer_model": "bounded-model",
+    "synthesizer_prompt_version": "openai-research-report-synthesizer-v6"
+  },
+  "request": {
+    "igdb_id": 1942,
+    "research_object_revision": 9,
+    "selected_title": "Hades",
+    "steam_app_id": 1145360,
+    "steam_expected_title": "Hades"
+  },
+  "research_object": {
+    "canonical_source": "IGDB",
+    "canonical_source_id": "1942",
+    "canonical_url": "https://www.igdb.com/games/hades",
+    "research_object_id": "game-897eb9c6583e",
+    "revision": 9,
+    "title": "Hades"
+  },
+  "sections": [
+    {
+      "claim_ids": [
+        "claim-4195675328c7",
+        "claim-860d274f6770",
+        "claim-2b8d79e7e1e9",
+        "claim-ef889993cf4a",
+        "claim-f48714900bb2"
+      ],
+      "limitation": null,
+      "section_id": "executive_summary",
+      "status": "available",
+      "summary": "IGDB identifies the exact-ID game profile as \"Hades\" with source game ID 1942.",
+      "title": "Executive summary"
+    },
+    {
+      "claim_ids": [
+        "claim-57a7be42d8ec",
+        "claim-6861f1e869bd",
+        "claim-60c957a33817",
+        "claim-7dc3c0b84cf0",
+        "claim-c3eda2b56025"
+      ],
+      "limitation": null,
+      "section_id": "game_profile",
+      "status": "available",
+      "summary": "IGDB identifies the exact-ID game profile as \"Hades\" with source game ID 1942.",
+      "title": "Game profile"
+    },
+    {
+      "claim_ids": [
+        "claim-7f3629ee6dd2",
+        "claim-15f7fc0e4c7c"
+      ],
+      "limitation": null,
+      "section_id": "product_positioning",
+      "status": "available",
+      "summary": "The IGDB summary describes a bounded game profile.",
+      "title": "Product positioning"
+    },
+    {
+      "claim_ids": [
+        "claim-96ca99cd2357",
+        "claim-2c8c9432405e",
+        "claim-b630a34db274",
+        "claim-61825857dc05"
+      ],
+      "limitation": null,
+      "section_id": "core_experience_and_differentiation",
+      "status": "available",
+      "summary": "IGDB lists game_modes: Single player.",
+      "title": "Core experience and differentiation"
+    },
+    {
+      "claim_ids": [],
+      "limitation": "The current research scope did not collect material for Strengths.",
+      "section_id": "strengths",
+      "status": "not_collected",
+      "summary": null,
+      "title": "Strengths"
+    },
+    {
+      "claim_ids": [],
+      "limitation": "The current research scope did not collect material for Weaknesses and player pain points.",
+      "section_id": "weaknesses_and_player_pain_points",
+      "status": "not_collected",
+      "summary": null,
+      "title": "Weaknesses and player pain points"
+    },
+    {
+      "claim_ids": [],
+      "limitation": "The current research scope did not collect material for Player-feedback themes.",
+      "section_id": "player_feedback_themes",
+      "status": "not_collected",
+      "summary": null,
+      "title": "Player-feedback themes"
+    },
+    {
+      "claim_ids": [],
+      "limitation": "The current research scope did not collect material for Competitor comparison.",
+      "section_id": "competitor_comparison",
+      "status": "not_collected",
+      "summary": null,
+      "title": "Competitor comparison"
+    },
+    {
+      "claim_ids": [],
+      "limitation": "The current research scope did not collect material for Recent developments.",
+      "section_id": "recent_developments",
+      "status": "not_collected",
+      "summary": null,
+      "title": "Recent developments"
+    },
+    {
+      "claim_ids": [],
+      "limitation": "The current research scope did not collect material for Opportunities and risks.",
+      "section_id": "opportunities_and_risks",
+      "status": "not_collected",
+      "summary": null,
+      "title": "Opportunities and risks"
+    },
+    {
+      "claim_ids": [],
+      "limitation": "The current research scope did not collect material for Agent summary and next checks.",
+      "section_id": "agent_summary_and_next_checks",
+      "status": "not_collected",
+      "summary": null,
+      "title": "Agent summary and next checks"
+    },
+    {
+      "claim_ids": [
+        "claim-2d962e8c4681"
+      ],
+      "limitation": null,
+      "section_id": "evidence_and_limitations",
+      "status": "available",
+      "summary": "One exact-ID IGDB game-profile source contributes identity and profile metadata to a report that separately requires one Steam Store product-page source; the two sources are not independent triangulation. No IGDB projection-bound truncation was required.",
+      "title": "Evidence and limitations"
+    }
+  ],
+  "source_ids": [
+    "src-49f0219695e0",
+    "src-9c41000b7140"
+  ],
+  "source_records": [
+    {
+      "attribution": "IGDB \u2014 third-party game database metadata",
+      "canonical_url": "https://www.igdb.com/games/hades",
+      "content_sha256": "1bfc22e5229f5ed00e4e78b7db004488de682879c3743cfdbf5eb8ee8f52de53",
+      "language": null,
+      "platform": null,
+      "provider_source_id": "1942",
+      "published_at": null,
+      "region": null,
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "retrieved_at": "2026-08-07T00:00:00Z",
+      "reuse_note": "Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most two drafts. This source contributes identity and profile metadata to the limited IGDB plus Steam Store report and is not independent triangulation.",
+      "safe_excerpt": "{\"canonical_title\":\"Hades\",\"canonical_url\":\"https://www.igdb.com/games/hades\",\"developers\":[\"Supergiant Games\"],\"first_release_date\":1595203200,\"game_modes\":[\"Single player\"],\"game_status\":\"Released\",\"game_type\":\"Main Game\",\"genres\":[\"Rogue-like\"],\"parent_game\":null,\"platforms\":[\"PC\"],\"player_perspectives\":[\"Bird view\"],\"projection_limitations\":[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"],\"publishers\":[\"Supergiant Games\"],\"release_dates",
+      "source_family": "identity_official_metadata",
+      "source_id": "src-49f0219695e0",
+      "source_label": "IGDB Hades",
+      "source_type": "igdb_game_profile",
+      "time_scope": "Current run-time IGDB game-profile snapshot",
+      "validation_outcome": "validated"
+    },
+    {
+      "attribution": "Steam Store \u2014 Valve-hosted product page. The product copy is developer/publisher-controlled Store marketing material.",
+      "canonical_url": "https://store.steampowered.com/app/1145360/hades/",
+      "content_sha256": "9413ae8dc615987e920e198baf57e42a8a1ed1d589bb86fa0685222dfdba8a8e",
+      "language": "en-US",
+      "platform": null,
+      "provider_source_id": "1145360",
+      "published_at": null,
+      "region": null,
+      "research_object_id": "game-897eb9c6583e",
+      "research_object_revision": 9,
+      "retrieved_at": "2026-08-07T00:00:00Z",
+      "reuse_note": "Experimental local HTML acquisition under the product owner's accepted unresolved automation/reuse risk. Technical availability is not Valve permission. Store copy is marketing material, not independent verification, player sentiment, or market-performance evidence. Only a bounded attributed excerpt and bounded fact summaries are public; raw HTML and complete product copy are not retained or exported.",
+      "safe_excerpt": "Defy the god of the dead as you hack and slash out of the Underworld\u2026",
+      "source_family": "official_product_page",
+      "source_id": "src-9c41000b7140",
+      "source_label": "Steam Store product page \u2014 Hades",
+      "source_type": "steam_store_app_page",
+      "time_scope": "Current run-time Steam Store product-page snapshot",
+      "validation_outcome": "validated"
+    }
+  ],
+  "top_finding_claim_ids": [
+    "claim-57a7be42d8ec",
+    "claim-6861f1e869bd",
+    "claim-60c957a33817",
+    "claim-7dc3c0b84cf0",
+    "claim-c3eda2b56025"
+  ]
+}

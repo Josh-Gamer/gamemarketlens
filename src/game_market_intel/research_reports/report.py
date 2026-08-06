@@ -1,6 +1,7 @@
 """Deterministic Markdown renderer for automatic research reports."""
 
 from datetime import datetime
+from typing import Literal
 
 from game_market_intel.research_reports.models import (
     ClaimEvidenceAuditRow,
@@ -56,6 +57,7 @@ def render_automatic_research_report(
     claim_evidence_audit: tuple[ClaimEvidenceAuditRow, ...],
     provider_metadata: ResearchReportProviderMetadata,
     generated_at: datetime,
+    presentation_policy: Literal["default", "limited_igdb_steam_store"] = "default",
 ) -> str:
     """Render one already-validated report without raw source bodies."""
 
@@ -66,7 +68,23 @@ def render_automatic_research_report(
         "## Report foundation disclosure",
         "",
     ]
-    if provider_metadata.provider == "mock":
+    if presentation_policy == "limited_igdb_steam_store":
+        lines.extend(
+            (
+                "> **Limited multi-source research report**",
+                "> Collected: IGDB identity/profile metadata and Steam official "
+                "product description.",
+                "> Not collected: player feedback, competitor context, recent "
+                "official developments, or commercial/market context.",
+                "> The Steam Store page is Valve-hosted, but its copy is "
+                "developer/publisher-controlled marketing material—not independent "
+                "verification, player sentiment, or market-performance evidence.",
+                "> Automation/reuse terms remain unresolved; technical availability "
+                "is not Valve permission. This is a current-response-only report "
+                "with no history or persistence.",
+            )
+        )
+    elif provider_metadata.provider == "mock":
         lines.extend(
             (
                 "> This is synthetic checked-in G1 foundation output: not live "

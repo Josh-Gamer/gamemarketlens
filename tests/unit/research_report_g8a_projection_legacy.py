@@ -36,7 +36,7 @@ from game_market_intel.research_reports.source_projection import (
     IGDB_STORYLINE_LOCATOR,
     IGDB_SUMMARY_LOCATOR,
     SourceProjectionValidationError,
-    ValidatedProjectedSourceMaterial,
+    ValidatedIgdbProjectedSourceMaterial,
     build_generic_text_materials,
     decode_rfc6901_pointer,
     parse_canonical_locator,
@@ -106,7 +106,7 @@ def _selected_material(
 ) -> tuple[
     ProjectedIgdbGameProfile,
     ResearchObject,
-    ValidatedProjectedSourceMaterial,
+    ValidatedIgdbProjectedSourceMaterial,
 ]:
     profile = project_igdb_game_profile(
         [_payload(**updates)],

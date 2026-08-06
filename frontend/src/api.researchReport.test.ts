@@ -3,13 +3,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   listResearchReportExamples,
   runIgdbGameProfileResearchReport,
+  runIgdbSteamStoreResearchReport,
   runResearchReportExample
 } from "./api";
 import {
   createAutomaticResearchReportRunData,
   createSelectedIgdbResearchReportRunData,
+  createSelectedIgdbSteamResearchReportRunData,
   researchReportCatalogueData,
-  selectedIgdbResearchObject
+  selectedIgdbResearchObject,
+  selectedIgdbSteamResearchObject
 } from "./test/automaticResearchReportFixture";
 
 function response(data: unknown, status = 200): Response {
@@ -84,6 +87,42 @@ describe("automatic research-report API boundary", () => {
     });
   });
 
+  it("posts only the exact composite five-field binding and applies the limited-report guard", async () => {
+    const controller = new AbortController();
+    const run = createSelectedIgdbSteamResearchReportRunData();
+    const fetchMock = vi.fn((_input: RequestInfo | URL, _init?: RequestInit) =>
+      Promise.resolve(response({ data: run, warnings: [], errors: [] }))
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const envelope = await runIgdbSteamStoreResearchReport(
+      selectedIgdbSteamResearchObject,
+      controller.signal
+    );
+
+    expect(envelope.data).toEqual(run);
+    const [path, init] = fetchMock.mock.calls[0];
+    expect(path).toBe("/api/research-reports/igdb-steam-store-profile");
+    expect(init).toMatchObject({
+      method: "POST",
+      signal: controller.signal,
+      headers: expect.any(Headers)
+    });
+    expect(JSON.parse(String(init?.body))).toEqual({
+      igdb_id: 1942,
+      selected_title: "Synthetic Quest",
+      steam_app_id: 1145360,
+      steam_expected_title: "Synthetic Quest",
+      research_object_revision: 9
+    });
+    expect(Object.keys(JSON.parse(String(init?.body)))).toEqual([
+      "igdb_id",
+      "selected_title",
+      "steam_app_id",
+      "steam_expected_title",
+      "research_object_revision"
+    ]);
+  });
   it("fails closed on malformed catalogue and run data", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(response({
