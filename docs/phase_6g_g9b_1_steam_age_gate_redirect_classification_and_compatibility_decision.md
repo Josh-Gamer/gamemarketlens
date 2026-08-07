@@ -8,8 +8,33 @@ contract` slice. It makes zero production runtime, API operation, frontend
 runtime, public schema, provider, dependency, fixture, test, or configuration
 change. It performs no live Steam product-page request.
 
-This document is the canonical subject authority for Steam age-gate redirect
-classification and the selected next compatibility method. It extends, but does
+## Later G9B.1.1 amendment relationship
+
+This document remains the 2026-08-07 decision-time historical authority. The
+later [G9B.1.1 browser-assisted handoff amendment](phase_6g_g9b_1_1_browser_assisted_steam_page_handoff_authority_amendment.md)
+is the canonical current planning authority for the future handoff architecture.
+It does not overturn G9B.1's evidence classes, `007 First Light` observation
+limits, Valve/provider risk, challenge distinctions, or non-capability findings.
+
+G9B.1.1 preserves all requirements that the user complete every provider
+challenge and that the product perform no automatic age-form submission, use no
+fabricated or application-owned date of birth, solve no CAPTCHA through OCR,
+image classification, or a challenge service, and import or replay no Cookie,
+session, header, CSRF token, or browser profile. It also preserves no Steam
+login, password, QR, Steam Guard, OTP, payment, banking, proxy, regional bypass,
+automated browser, WebView, Playwright, Selenium, challenge observation,
+challenge automation, or provider-permission conclusion.
+
+G9B.1.1 supersedes only the decision-time recommendation that manual HTML-only
+upload be the sole preferred G9B.2 method, the deferral of browser-extension DOM
+capture beyond G9B.2, the old G9B.2 phase name and manual-file-only route
+contract, and manual upload as a mandatory or primary UX. Manual HTML is now an
+optional, separately approval-gated fallback. G9B.2 remains separately approval-
+gated, unapproved, and unimplemented.
+
+At decision time, this document was the canonical subject authority for Steam
+age-gate redirect classification and the then-selected next compatibility
+method. It extends, but does
 not reinterpret, the shipped [G9B two-source report contract](phase_6g_g9b_explicit_steam_appid_binding_and_igdb_steam_store_two_source_report_contract.md).
 The [G9A source-method decision](phase_6g_g9a_first_official_product_source_method_selection.md)
 and [G6 multi-source planning authority](phase_6g_g6_multi_source_report_coverage_and_north_star_information_architecture_planning.md)
@@ -150,6 +175,11 @@ continue. No implementation claim about that product is accepted.
 
 ## 7. Future exact redirect classification
 
+> **Historical classifier record — completed by G9B.1.1 planning.** Current G9B
+> behavior below is unchanged. The canonical amendment now freezes the future
+> eligible status set as `301`, `302`, `303`, `307`, and `308`, plus exact ASCII
+> length/control-character constraints; none is implemented by either docs slice.
+
 The current direct network method remains strict and fail-closed. A future
 runtime may classify one response as Steam age-gate-required only when every
 condition below passes:
@@ -187,6 +217,12 @@ This classification must not become general redirect following.
 
 ## 8. Selected next compatibility method
 
+> **Historical method record — superseded by G9B.1.1.** The following manual-
+> file-only flow records the G9B.1 decision-time recommendation. It is no longer
+> the current primary G9B.2 method; G9B.1.1 selects an explicit active-tab
+> WebExtension and retains manual HTML only as a separately approval-gated
+> optional fallback.
+
 The sole selected G9B.2 MVP method is **user-assisted external-browser completion
 plus explicit local HTML-only upload**.
 
@@ -219,6 +255,12 @@ automatic fallback to G4; the user may separately choose the unchanged G4
 profile action.
 
 ## 9. Exact future G9B.2 contract
+
+> **Historical contract record — superseded by G9B.1.1.** The phase name,
+> multipart/manual-file request, and imported-page result discriminant below are
+> no longer the current G9B.2 contract. The canonical amendment freezes the
+> Chrome/Edge WebExtension-assisted phase, strict JSON begin/submit/cancel union,
+> parser-preserving capsule, and browser-page result discriminant instead.
 
 The one recommended next runtime slice is:
 
@@ -338,10 +380,17 @@ G9B.1 does not implement this category or select its HTTP status.
 | Title-only content reconstruction | Rejected | Cannot establish source-backed product content |
 | Ask an LLM to fill missing Steam text from memory | Rejected | Fabricates unsourced facts and breaks evidence identity |
 
-Native-browser or extension integration may be reconsidered only through a
-separate planning and approval slice. It is not G9B.2.
+The final two extension statements above are historical decision-time text.
+G9B.1.1 is the separately approved planning amendment that supersedes them: an
+explicit active-tab WebExtension is now the primary future G9B.2 handoff, while
+runtime approval remains separate.
 
 ## 12. Compatibility and preservation matrix
+
+> **Historical future-column record.** The current-behavior column remains
+> accurate. G9B.1.1 supersedes the manual-import future column with its
+> WebExtension, capsule, pairing, and strict JSON route contract while preserving
+> the same compatibility boundaries.
 
 | Boundary | Current after G9B.1 | Future G9B.2 direction |
 | --- | --- | --- |
@@ -357,6 +406,12 @@ separate planning and approval slice. It is not G9B.2.
 | Provider permission | Not established | Not established by human completion or import success |
 
 ## 13. Future implementation and verification obligations
+
+> **Historical verification record — superseded in part by G9B.1.1.** The
+> redirect, parser, identity, privacy, atomicity, and continuity obligations stay
+> preserved. The multipart/file-specific obligations are replaced by the
+> canonical amendment's extension, capsule, pairing, strict JSON, and real-
+> browser verification matrix.
 
 A separately approved G9B.2 must freeze the exact eligible redirect status list,
 strict singleton `Location` parsing, URL resolution rules, category/status
@@ -375,6 +430,11 @@ inventory. Live provider acceptance, browser challenge interaction, regional
 age-assurance, and provider permission remain separate.
 
 ## 14. Closure and non-capability statement
+
+> **Historical closure — amended by G9B.1.1.** The closure below remains the
+> exact G9B.1 decision-time record. Its manual-HTML-as-sole-method and old G9B.2
+> contract bullets are superseded; all human-challenge, safety, privacy,
+> provider-risk, and planned-not-implemented conclusions remain preserved.
 
 G9B.1 closes only the compatibility decision:
 

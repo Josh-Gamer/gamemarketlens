@@ -345,7 +345,8 @@
   resolution is the thirteenth, G2's checked-in automatic-report catalogue and run
   are the fourteenth and fifteenth, G4's selected exact-ID IGDB game-profile
   report is the sixteenth, and G9B's explicitly bound IGDB + Steam Store limited-
-  report operation is the seventeenth. E5, G3, G4.2.5, and G9B.1 add no operation.
+  report operation is the seventeenth. E5, G3, G4.2.5, G9B.1, and G9B.1.1 add no
+  operation.
 - General live research still does not exist. In current analysis, A1 is the
   bounded Steam News non-evidence Source Candidate fetch. Automatic reports have
   only G4's one selected exact-ID IGDB source and G9B's separate explicit two-
@@ -359,9 +360,13 @@
 - Identity-provider paths remain fixed to C1 IGDB and one-call Wikidata. Accepted
   current-analysis evidence remains normalized `cmp-*` / `fb-*`; G4/G9B Source
   Records do not change that contract. Deployment, current-analysis schema `3c.3`,
-  and the automatic-report schemas remain unchanged. G9B.1 plans, but does not
-  implement, exact same-AppID age-gate classification and one separate future
-  user-supplied HTML import route.
+  and the automatic-report schemas remain unchanged. Historical G9B.1 planned,
+  but did not implement, same-AppID age-gate classification and a manual-file
+  handoff. G9B.1.1 is the current future-handoff planning authority: it freezes a
+  Chrome/Edge-first cross-browser WebExtension, explicit active-tab user action,
+  React-mediated capsule transfer, and one planned eighteenth operation. It adds
+  no source family, operation, provider, evidence, persistence, history, browser
+  permission, or runtime behavior; G9B.2 remains separately approval-gated.
 
 ## Source candidate / accepted evidence boundary
 
@@ -399,10 +404,18 @@
   source/fact/claim relationships, fixed reports, providers, CLI, and explicit
   no-live-source/no-history boundaries.
 - `docs/phase_6g_g9b_1_steam_age_gate_redirect_classification_and_compatibility_decision.md`:
-  current G9B.1 planning authority for exact future same-AppID age-gate redirect
-  classification, prohibited automation/account/payment behavior, and the sole
-  selected G9B.2 external-browser plus local HTML-only handoff direction. It adds
-  no implemented category, upload route, or operation.
+  historical G9B.1 decision-time authority for same-AppID age-gate redirect
+  classification, human-completed challenge meaning, evidence limits, and
+  prohibited automation/account/payment behavior. Its manual-file-only preferred
+  handoff is superseded; its safety, privacy, provider-risk, and non-capability
+  boundaries remain preserved.
+- `docs/phase_6g_g9b_1_1_browser_assisted_steam_page_handoff_authority_amendment.md`:
+  current G9B.1.1 planning authority for a Chrome/Edge-first cross-browser
+  WebExtension, explicit active-tab user action, parser-preserving capsule,
+  React-mediated transfer, short-lived pairing, strict future JSON route, and
+  manual HTML as an optional separately gated fallback. It adds no implemented
+  category, browser permission, extension, route, provider, evidence,
+  persistence, history, or operation; G9B.2 remains unapproved.
 - `docs/phase4_data_source_strategy.md`: canonical planning bridge from the
   manual research packet workflow to future source categories, collection
   modes, lifecycle, compliance boundaries, and connector prerequisites.
@@ -470,34 +483,48 @@ for its separately approved, bounded implementation only.
   strict allowlisted product-page structure, retains no raw HTML, and grants no
   provider permission or broad Store support.
 - Current redirect behavior: every `3xx` fails as `source_redirect_rejected`
-  before OpenAI with no partial report. G9B.1 changes none of that behavior.
-- Selected future compatibility direction: only an exact same-AppID Steam
-  `/agecheck/app/{appid}/` redirect shape may become planned
-  `source_age_gate_required`; every other redirect remains rejected. The sole
-  selected G9B.2 MVP is user-completed access in an ordinary external browser
-  followed by explicit local HTML-only upload to a separate zero-Steam-request
-  import route.
-- Eligible imported material remains one bounded, strict-UTF-8, request-scoped
-  browser-saved HTML-only file. It must pass the same AppID, case-sensitive title,
-  canonical/OG, short-description, About-structure, source-budget, and atomic-
-  publication checks. Filename and client-supplied URL are never authority.
-- Excluded material and behavior: logged-in/account pages, private account data,
-  personalized-unsafe HTML, wishlist/library/cart/purchase/billing material,
-  Cookie/session/header/profile export, Steam credentials, Steam Guard, payment
-  or one-time-code data, automated age forms, fabricated birth dates, CAPTCHA
+  before OpenAI with no partial report. G9B.1 and G9B.1.1 change none of that
+  behavior.
+- Historical G9B.1 selected an external-browser plus manual HTML-only direction.
+  G9B.1.1 preserves its user-completed challenge, no-automation, no-Cookie/
+  session/account/payment, privacy, provider-risk, and evidence boundaries while
+  superseding that preferred handoff.
+- Current future compatibility direction: G9B.2 is planned as a Chrome/Edge-first
+  cross-browser WebExtension with one explicit active-tab action, parser-
+  preserving sanitized capsule, exact paired-GMI-React-tab transfer, memory-only
+  pairing secret in React/backend, and strict JSON begin/submit/cancel stages on
+  the planned sole eighteenth route. Firefox portability is retained for a
+  separate port; Safari packaging and distribution are separately gated.
+- Future redirect eligibility is limited to statuses `301`, `302`, `303`, `307`,
+  and `308` plus singleton bounded ASCII `Location`, exact host and safe URL,
+  exact `/agecheck/app/{same_appid}/` path, and submitted-AppID equality. Only
+  then may planned `source_age_gate_required` / suggested `409` apply; every
+  other `3xx` remains `source_redirect_rejected`, and no redirect, Cookie, body,
+  OpenAI stage, or partial report follows.
+- The extension has only `activeTab` and `scripting`, plus optional
+  `http://127.0.0.1:5173/*` permission for the exact paired frontend. It has no
+  persistent Steam host permission, `tabs`, Cookie, history, storage, network-
+  observation, Native Messaging, persistent content script, or background
+  capture authority.
+- Manual HTML-only handoff is an optional, separately approval-gated product
+  fallback. It is not primary, mandatory, or a G9B.2 closure criterion, and no
+  manual-file runtime is approved here.
+- Excluded behavior remains logged-in/account-state collection, Cookie/session/
+  header/profile import or replay, Steam credentials, Steam Guard, payment or
+  one-time-code data, automated age forms, fabricated birth dates, CAPTCHA
   solving/classification, embedded or automated browsers, proxy/region switching,
-  undocumented endpoints, third-party fallback, MHTML, secondary assets, scripts,
-  CSS, media, archives, and persisted raw page material.
+  undocumented endpoints, third-party fallback, and persisted raw page material.
 - Regional or account/payment-linked age assurance remains unsupported with no
-  continuation path. Human completion and technical import success do not
+  automatic continuation. Human completion and technical capture success do not
   establish provider permission.
 - Compliance questions remain open: Steam/Valve terms, Store automation and
   reuse, privacy and personalization, copyright/excerpt reuse, retention,
   attribution, regional rules, and provider permission.
-- G9B.2 remains unimplemented and requires separate explicit approval plus exact
-  redirect-status selection, offline transport/parser/upload tests, API/result
-  discriminant review, frontend accessibility and continuity verification, and
-  complete privacy/cleanup gates.
+- G9B.2 remains unapproved and unimplemented. It requires separate explicit
+  approval, fully fake/offline extension/backend/React tests, real Chrome and Edge
+  acceptance, frontend accessibility/continuity verification, and complete
+  privacy, pairing, permission, provenance, and cleanup gates. Real provider
+  acceptance remains separately permissioned.
 
 ### SteamDB / third-party Steam-derived sources
 

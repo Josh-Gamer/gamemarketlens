@@ -2215,12 +2215,14 @@ self-recorded.
 
 ### Phase 6G-G9B.1 — Steam Age-Gate Redirect Classification and Compatibility Decision
 
-Phase 6G-G9B.1 is complete as a `docs-only / planning-only / product-and-
-architecture compatibility decision / human-in-the-loop source-continuation
-contract` slice. Its canonical authority is
+Phase 6G-G9B.1 remains complete as the 2026-08-07 historical `docs-only /
+planning-only / product-and-architecture compatibility decision / human-in-the-
+loop source-continuation contract` slice. Its decision-time authority is
 [the G9B.1 decision](docs/phase_6g_g9b_1_steam_age_gate_redirect_classification_and_compatibility_decision.md).
-The selected outcome is **Outcome 1 — User-assisted challenge completion with
-local HTML handoff is eligible; automated challenge bypass is not approved.**
+Its historical selected outcome was **Outcome 1 — User-assisted challenge
+completion with local HTML handoff is eligible; automated challenge bypass is
+not approved.** G9B.1.1 supersedes only its preferred handoff architecture, not
+its human-challenge, safety, privacy, provider-risk, or non-capability boundaries.
 
 The shipped seventeenth operation remains unchanged. Its direct Steam request
 still uses no redirect follow, Cookie, ambient proxy, authentication, or retry;
@@ -2240,16 +2242,19 @@ all pass. It follows no redirect, parses no redirect body, and creates or accept
 no Cookie. Suggested status is `409`; every other redirect remains
 `source_redirect_rejected`.
 
-The sole recommended next runtime slice is **Phase 6G-G9B.2 — User-Assisted Steam
-Product-Page HTML Import for Age-Gated Titles MVP**. Its planned separate
-eighteenth operation is
+At G9B.1 decision time, the sole recommended next runtime slice was **Phase
+6G-G9B.2 — User-Assisted Steam Product-Page HTML Import for Age-Gated Titles
+MVP**. G9B.1.1 supersedes that phase name and the manual-file-only primary
+contract. The historical planned separate eighteenth operation was
 `POST /api/research-reports/igdb-steam-store-profile/user-page`: the user manually
 completes provider access in an ordinary external browser, saves exactly one
 bounded HTML-only file, and explicitly uploads it to a zero-Steam-request import
 route. The route would reacquire exact-ID IGDB, reuse the production Steam parser
 and AppID/title/canonical/structure checks, retain the same two-source 18-draft
 and two-call report bounds, publish atomically with explicit user-supplied
-provenance, and delete raw HTML after request-scoped projection.
+provenance, and delete raw HTML after request-scoped projection. That method is
+now only a separately approval-gated optional fallback, not the primary G9B.2
+method or a closure criterion.
 
 Age gate, CAPTCHA/anti-automation challenge, and regional/account/payment-linked
 age assurance remain distinct. The application will not solve or classify
@@ -2289,6 +2294,103 @@ local-only and unpushed; no pull request, tag, or Release was created. This
 compact correction changes exactly this file and
 `docs/history/milestone_history.md`; its own final pushed SHA is intentionally
 not self-recorded.
+
+### Phase 6G-G9B.1.1 — Browser-Assisted Steam Page Handoff Authority Amendment
+
+Phase 6G-G9B.1.1 is an approved `docs-only / planning-authority correction /
+browser-extension contract formalization / zero runtime / zero operation / zero
+live request` slice. Its canonical authority is
+[the G9B.1.1 amendment](docs/phase_6g_g9b_1_1_browser_assisted_steam_page_handoff_authority_amendment.md).
+It preserves G9B.1 as historical authority for the user-completed challenge,
+no automatic age-form, no fabricated date of birth, no CAPTCHA/OCR/challenge
+solver, no Cookie/session/account/payment import, no automated browser, no proxy
+or region bypass, privacy, evidence, provider-risk, and provider-permission
+boundaries. It supersedes only the manual-file-only preferred handoff, former
+extension deferral, old G9B.2 phase name/manual-file contract, and manual upload
+as a primary or mandatory UX.
+
+The selected future architecture is a cross-browser WebExtension with Chrome and
+Edge first on Windows 11 localhost/single-user, one shared Chromium Manifest V3
+build, retained Firefox core portability for a separate port, and separately
+gated Safari packaging/distribution. Ordinary localhost or deployed React cannot
+read another-origin Steam tab's DOM; CORS and Vercel hosting do not grant that
+access. An explicit active-tab WebExtension is therefore the selected bridge.
+Manual HTML-only handoff is an optional product fallback whose runtime remains
+separately approval-gated; it is not primary, mandatory, or part of G9B.2 closure.
+
+The future eligible runtime is **Phase 6G-G9B.2 —
+Chrome/Edge WebExtension-Assisted User-Completed Steam Product-Page Handoff
+MVP**, classified as `full-stack bounded local runtime / Chrome-Edge-first
+cross-browser WebExtension
+architecture / explicit active-tab user action / React-mediated transfer / sole
+eighteenth operation / current-response-only / no challenge automation / no
+browser-session import`. G9B.1.1 makes that slice eligible for separate explicit
+approval only; it does not approve or implement it.
+
+The planned Chromium permissions are exactly `activeTab` and `scripting`, with
+optional `http://127.0.0.1:5173/*` permission for the exact paired GMI frontend,
+one explicit popup action, and a Manifest V3 module service worker. Planned
+protocols are `gmi_steam_page_handoff_v1` and
+`steam_store_browser_parser_capsule_v1`; planned extension version starts at
+`0.1.0`. There is no persistent Steam host permission, `tabs`, Cookie, history,
+storage, network-observation, Native Messaging, persistent content script,
+background capture, generic command API, or direct extension-to-backend request.
+
+The planned user journey requires the existing direct action, exact future
+`source_age_gate_required`, explicit **Prepare browser handoff**, explicit **Open
+Steam page for manual verification**, manual completion of every provider step,
+opening the extension popup, and then explicit **Send current Steam page to
+GMI**. Popup open alone does not capture. The extension validates the exact final
+Store URL/AppID before and after top-frame capture, constructs one bounded parser-
+preserving sanitized capsule, and relays it only to the exact paired GMI React
+tab. React adds its memory-only pairing secret and remains owner of the ordinary
+API request/report lifecycle.
+
+The planned sole eighteenth method/path remains
+`POST /api/research-reports/igdb-steam-store-profile/user-page`, but it is now a
+strict JSON `begin` / `submit` / `cancel` union rather than multipart. A five-
+minute process-memory eligibility grant precedes one ten-minute process-memory
+pairing with random `pairing_id`, `pairing_token`, and `bridge_nonce`; the backend
+stores only the token digest and enforces single use, expiry, composite/revision/
+protocol binding, and replay failure. Submit immediately releases the hostile raw
+capsule reference after authoritative Python-parser projection, reacquires IGDB,
+and reuses the existing ordered two-source, 18-draft, required-Steam-fact,
+exactly-one-extraction, exactly-one-primary-selection, atomic current-response
+core. Future success uses
+`research_report_igdb_steam_store_browser_page_run` with explicit browser-
+assisted provenance and no retained raw capture.
+
+Future redirect eligibility is frozen to `301`, `302`, `303`, `307`, and `308`
+only when singleton nonempty `Location`, 2,048-ASCII-byte/control-character,
+safe URL, exact Store host, absent userinfo/port/query/fragment/percent encoding/
+repeated slash, exact `/agecheck/app/{same_appid}/`, and AppID-equality checks all
+pass. Only then may planned `source_age_gate_required` with suggested `409` apply.
+No redirect or second redirect is followed, no redirect body is parsed, no Cookie
+is created or accepted, OpenAI does not start, and no partial report is published;
+every other `3xx` remains `source_redirect_rejected`.
+
+Current shipped runtime remains exactly unchanged at pushed-main baseline
+`ee61494cffb41fc4a3d6993b4eed87510f04ed49` (`docs: record Phase 6G-G9B.1 push
+status`), tree `47c6d93f4c88c3facbae9cf51d263b89b22cd8f7`, sole parent
+`4794dc1e0c944f87b2febb7b0db5ca53e46bd893`. There are exactly seventeen
+FastAPI method/path operations. Direct
+`POST /api/research-reports/igdb-steam-store-profile` retains its strict five-
+field request, `research_report_igdb_steam_store_profile_run`, one fixed no-query
+Steam Store GET, `follow_redirects=False`, `trust_env=False`, no authentication,
+no accepted Cookie, no retry, no proxy, and no fallback. Every current `3xx`
+remains `source_redirect_rejected` before OpenAI. IGDB-first/Steam-second source
+order, the 18-draft budget, one extraction plus one primary selection, and
+current-response-only behavior remain unchanged. There is zero HTML, binding,
+source-snapshot, Project-Record, or report-history retention.
+`automatic_research_report_v1`, `general_game_report_v1`, and schema
+`3c.3` also remain unchanged. No Steam search, discovery, auto-match, generic URL
+fetch, or provider-permission claim is added.
+
+No Steam/provider request, browser experiment, extension install/sideload,
+browser permission, challenge interaction, Cookie/session/profile read,
+credential read, or runtime gate occurred in G9B.1.1. The exact next action is:
+**G9B.2 runtime is now eligible for a separate explicit approval, but it has not
+been approved or started by G9B.1.1.**
 
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
@@ -7802,9 +7904,11 @@ report/export, tag, or Release behavior. G2 separately owns only the checked-in
 example operations fourteen and fifteen. G4 separately owns only the selected
 exact-ID IGDB game-profile report operation sixteen and its volatile current
 response. G9B separately owns the explicitly bound IGDB + Steam Store limited-
-report operation seventeen and its volatile current response. G9B.1 changes no
-operation and makes only the separate planned G9B.2 user-page import slice
-eligible for explicit approval. A2, Reviews ingestion, crawlers, SteamKit,
+report operation seventeen and its volatile current response. Historical G9B.1
+and current G9B.1.1 change no operation. G9B.1.1 makes only the separate planned
+G9B.2 Chrome/Edge WebExtension-assisted user-page handoff slice eligible for
+explicit approval; manual HTML is only a separately gated optional fallback. A2,
+Reviews ingestion, crawlers, SteamKit,
 identity persistence, additional source families, broader provider/API behavior,
 and every operation beyond the current seventeen remain unapproved. No live
 Wikidata/IGDB/Twitch provider verification is accepted from E3 or C1 delivery,

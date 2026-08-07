@@ -1342,13 +1342,19 @@ Current and planned ownership remain thin at delivery edges:
   zero-request; its output is limited, current-response-only, and not representative
   market evidence. It adds no discovery, auto-match, fallback, persistence, history,
   broad orchestration, or new public report schema.
-- G9B.1 adds no runtime node or edge. It freezes one future compatibility branch:
-  the unchanged direct G9B route may later classify only an exact same-AppID Steam
-  age-check redirect without following it, after which a separately approved G9B.2
-  UI may pause for user action in an unobserved external browser and accept one
-  explicit local HTML-only file through a separate zero-Steam-request import
-  operation. CAPTCHA, Cookie/session, account, payment, embedded/automated-browser,
-  proxy/region, and undocumented/third-party fallback paths are excluded.
+- G9B.1 adds no runtime node or edge and remains the historical decision-time
+  authority for user-completed provider challenges and the prohibited CAPTCHA,
+  Cookie/session, account, payment, automated-browser, proxy/region, and
+  undocumented/third-party paths. Its manual-HTML-only preferred handoff is
+  superseded by G9B.1.1.
+- G9B.1.1 is also a zero-runtime planning node: no current diagram node, edge,
+  permission, pairing, route, or operation exists. It freezes a future explicit
+  active-tab WebExtension as the primary G9B.2 bridge, with Chrome and Edge first,
+  Firefox portability retained, Safari separately gated, and React-mediated
+  transfer of one parser-preserving capsule to the planned sole eighteenth
+  operation. Manual HTML is only an optional separately approval-gated fallback,
+  not a primary, mandatory, or G9B.2-closure method. G9B.2 remains unapproved and
+  unimplemented.
 - The future G0 UI collects game selection, starts or cancels generation, and
   presents progress, reports, evidence, history, and optional refinement; it does
   not create a second source, evidence, or analysis path.
@@ -1444,7 +1450,8 @@ delivery layers thin over shared services. Planning references include the
 [backend/API boundary](backend_api_boundary_planning.md),
 [Backend API / React contract boundary](backend_api_react_contract_boundary_planning.md),
 [source-intake index](source_intake_planning_index.md),
-[G9B.1 age-gate compatibility decision](phase_6g_g9b_1_steam_age_gate_redirect_classification_and_compatibility_decision.md), and
+[historical G9B.1 age-gate compatibility decision](phase_6g_g9b_1_steam_age_gate_redirect_classification_and_compatibility_decision.md),
+[current G9B.1.1 browser-assisted handoff amendment](phase_6g_g9b_1_1_browser_assisted_steam_page_handoff_authority_amendment.md), and
 [persistence/productization checkpoint](post_c3_persistence_productization_decision.md).
 Historical implementation chronology belongs in
 [the milestone history](history/milestone_history.md).
