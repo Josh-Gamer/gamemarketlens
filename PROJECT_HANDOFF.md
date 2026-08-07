@@ -2269,6 +2269,27 @@ route, error category, upload, browser action, API/schema/frontend behavior,
 source success, persistence, history, credential handling, or target-user/product
 acceptance.
 
+Material delivery is complete at commit
+`4794dc1e0c944f87b2febb7b0db5ca53e46bd893` (`docs: decide Steam age-gate
+compatibility path`). The non-merge commit has sole parent and verified pushed
+baseline `dc382b69ab366de5bdb3bac7329351a1f512cdc0`, tree
+`12860877e490298480fed6b338d790ac16b920cf`, and exact four-Markdown-file /
+527-insertion / 49-deletion scope. Heading hierarchy, code fences, tables,
+relative links, duplicate headings, UTF-8 without BOM, LF/final-LF, trailing
+whitespace, file mode, wording/scope inventories, complete staged diff, and
+`git diff --check` gates passed. Ruff, mypy, pytest, CLI, FastAPI, frontend,
+browser, real Chrome 200%, download, native Save As, and provider/live-source
+gates were omitted—not passed—because this slice changes no runtime.
+
+Clean primary `main` fast-forwarded and first-pushed only `main` from
+`dc382b69ab366de5bdb3bac7329351a1f512cdc0` to the material commit. Local
+`main`, `origin/main`, direct remote `main`, and GitHub connector read-back all
+aligned at the material commit after that push. The feature branch remains
+local-only and unpushed; no pull request, tag, or Release was created. This
+compact correction changes exactly this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+not self-recorded.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
