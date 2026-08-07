@@ -2498,14 +2498,58 @@ that access was completed manually outside GMI, the backend did not fetch the
 accepted page, GMI observed/automated no challenge, imported no Cookie/session/
 account state, and retained no raw capture.
 
-Material-commit delivery identifiers, exact verification counts, unpacked
-Chrome/Edge acceptance, 320/390/640 reflow, real Chrome 200% authority, local-only
-network ledger, first push, and final status correction are intentionally not
-fabricated in this material section. They are recorded only after those gates and
-read-backs actually complete. Manual HTML fallback, Firefox, Safari, extension-
-store distribution, deployment, auth, multi-user/distributed pairing, history,
-broader sources, and live-provider acceptance remain unimplemented and separately
-gated.
+Pushed delivery status (2026-08-08): material commit
+`34668b42caac16ef8e4f79fb5b610e4895e2c9cc` (`feat: add Steam browser page
+handoff`) has sole parent `0dd35dfa091994559b5d7f06cb863dae0e364647`, tree
+`67d34af95730994df18f0f909a035242c2255cb2`, and exact 79-file / 7,745-
+insertion / 137-deletion scope. The new runtime contract is blob
+`426ac0aa9134d38a8caebee839204372c379d1bf`, SHA-256
+`7c3e281adb68d9a9e51d492a1e11a206d80aeadbbd19677d0f24717f47bdd48a`;
+the production Chromium manifest is blob
+`f9584a9de9ec1505f6b9619ad32a0d03780bd023`, SHA-256
+`ffba613f72bd52ba5b92cd7eca3d1601641fee38846b2b59a450cb9572dcfda2`.
+Protocol/capture/coordinator/capsule-validator SHA-256 values are respectively
+`d97b0c7ba99d590730b939e5ffdcc54e186aa92e083a582ce7394c4e7aa7ac81`,
+`6aae59d4c59820bd72e8303ecff2565ec97ae2172a327d408c949daa2c03bbd8`,
+`aff24f78c1b36c1942f9304953034adaf4060790491f273e5f9d7f47e8c39b95`,
+and `11354e41c272af3433e39cd2281642b2e247c04846e1d763f5355f8533cda68c`.
+
+Exact-commit verification passed: 314 focused Python tests; clean and hostile
+1,306-test full pytest; Ruff format/lint over 148 files; strict mypy over 148
+source files; scrubbed fixture-default CLI list/run; exact 18-operation inventory;
+G2/G4/direct-G9B/schema compatibility; frontend typecheck, 17 focused tests,
+canonical 42-file / 742-test Vitest, and 607-module production build; and
+WebExtension typecheck, 11-file / 47-test Vitest, production build, test build,
+manifest/bundle isolation, and static privacy/security gates. All external temp
+roots and local servers/processes were removed.
+
+Real unpacked production permission/load inspection passed in Google Chrome and
+Microsoft Edge for version `0.1.0`: only `activeTab`, `scripting`, and optional
+`http://127.0.0.1:5173/*`; popup open alone captured nothing. The isolated
+offline harness completed the full explicit age-gate -> begin -> active-tab Send
+-> React -> submit -> browser-result flow in both browsers. Chrome separately
+completed exact 320/390/640 CSS-pixel flows without horizontal overflow,
+clipping, overlap, lost function, duplicate ID, console warning/error, or stale
+marker. Real Chrome page zoom was set to 200% by the user and visibly confirmed
+in the browser UI. The coding agent then performed the required in-page
+interaction, focus, reflow, console, and network acceptance under that user-
+established zoom state. The 203-event synthetic ledger contained only loopback
+fixture/FastAPI/Vite traffic and zero external-provider event; no live Steam,
+Twitch, IGDB, OpenAI, or Wikidata request occurred. Markdown/JSON actions were
+activated in Chrome and Edge, while exact filename/MIME/Blob bytes are automated-
+test evidence; no native Save As or disk read-back is claimed.
+
+Clean local `main` fast-forwarded and first-pushed only `main` as
+`0dd35df..34668b4`. Local main, `origin/main`, direct remote main, and GitHub
+connector read-back aligned at the material commit; connector compare reported
+ahead one / behind zero and the exact 79 paths. The feature branch remains local-
+only; no remote feature branch, PR, tag, or Release was created, and existing tag/
+Release identities were unchanged. This compact correction modifies exactly
+`PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its own final pushed
+SHA is intentionally not self-recorded. Manual HTML fallback, Firefox, Safari,
+extension-store distribution, deployment, auth, multi-user/distributed pairing,
+history, broader sources, and live-provider acceptance remain unimplemented and
+separately gated.
 
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
