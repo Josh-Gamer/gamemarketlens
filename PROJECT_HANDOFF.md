@@ -2213,6 +2213,62 @@ created. This compact correction changes exactly this file and
 `docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
 self-recorded.
 
+### Phase 6G-G9B.1 — Steam Age-Gate Redirect Classification and Compatibility Decision
+
+Phase 6G-G9B.1 is complete as a `docs-only / planning-only / product-and-
+architecture compatibility decision / human-in-the-loop source-continuation
+contract` slice. Its canonical authority is
+[the G9B.1 decision](docs/phase_6g_g9b_1_steam_age_gate_redirect_classification_and_compatibility_decision.md).
+The selected outcome is **Outcome 1 — User-assisted challenge completion with
+local HTML handoff is eligible; automated challenge bypass is not approved.**
+
+The shipped seventeenth operation remains unchanged. Its direct Steam request
+still uses no redirect follow, Cookie, ambient proxy, authentication, or retry;
+every current `3xx` remains `source_redirect_rejected`, stops before OpenAI, and
+publishes no partial report. The user-supplied AppID `3768760` / `007 First Light`
+observation establishes only that this existing safe category occurred and that
+no OpenAI calls were observed after source acquisition stopped. It is not a
+formal live checkpoint, does not prove the redirect target was an age gate, and
+does not make that title supported.
+
+The future classifier may emit planned category `source_age_gate_required` only
+for one singleton `Location` whose explicitly approved redirect status, HTTPS or
+safe same-origin resolution, exact `store.steampowered.com` host, absent
+userinfo/port/query/fragment/percent-encoding/repeated slash, exact
+`/agecheck/app/{same_positive_uint32_app_id}/` path, and submitted-AppID equality
+all pass. It follows no redirect, parses no redirect body, and creates or accepts
+no Cookie. Suggested status is `409`; every other redirect remains
+`source_redirect_rejected`.
+
+The sole recommended next runtime slice is **Phase 6G-G9B.2 — User-Assisted Steam
+Product-Page HTML Import for Age-Gated Titles MVP**. Its planned separate
+eighteenth operation is
+`POST /api/research-reports/igdb-steam-store-profile/user-page`: the user manually
+completes provider access in an ordinary external browser, saves exactly one
+bounded HTML-only file, and explicitly uploads it to a zero-Steam-request import
+route. The route would reacquire exact-ID IGDB, reuse the production Steam parser
+and AppID/title/canonical/structure checks, retain the same two-source 18-draft
+and two-call report bounds, publish atomically with explicit user-supplied
+provenance, and delete raw HTML after request-scoped projection.
+
+Age gate, CAPTCHA/anti-automation challenge, and regional/account/payment-linked
+age assurance remain distinct. The application will not solve or classify
+CAPTCHA images, submit a fabricated date of birth, automate provider forms or
+clicks, import or replay Cookies/session state, request Steam credentials or
+Steam Guard, operate an account or embedded/automated browser, process payment or
+one-time-code data, use a proxy/alternate region, or invoke an undocumented or
+third-party fallback. Authenticated/payment-linked age assurance remains planned
+`source_age_assurance_unsupported` with no continuation path.
+
+Current first-party Valve/Steam agreement, privacy, account-security, Store age-
+gate, and UK age-assurance materials informed these conservative boundaries.
+They establish neither provider permission nor a stable Store machine contract;
+automation and reuse risk remains unresolved. “小黑盒” is retained only as a
+user-supplied pause → human action → continue UX analogy. G9B.1 adds no runtime,
+route, error category, upload, browser action, API/schema/frontend behavior,
+source success, persistence, history, credential handling, or target-user/product
+acceptance.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
@@ -7724,11 +7780,14 @@ accepted evidence, analysis, schema, persistence, analyzer, Project Records, D1,
 report/export, tag, or Release behavior. G2 separately owns only the checked-in
 example operations fourteen and fifteen. G4 separately owns only the selected
 exact-ID IGDB game-profile report operation sixteen and its volatile current
-response. A2, Reviews ingestion, crawlers, SteamKit, identity persistence,
-additional source families, broader provider/API behavior, and every operation
-beyond the current sixteen remain unapproved. No live Wikidata/IGDB/Twitch
-provider verification is accepted from E3 or C1 delivery, and no live credentialed
-G4 provider verification was performed.
+response. G9B separately owns the explicitly bound IGDB + Steam Store limited-
+report operation seventeen and its volatile current response. G9B.1 changes no
+operation and makes only the separate planned G9B.2 user-page import slice
+eligible for explicit approval. A2, Reviews ingestion, crawlers, SteamKit,
+identity persistence, additional source families, broader provider/API behavior,
+and every operation beyond the current seventeen remain unapproved. No live
+Wikidata/IGDB/Twitch provider verification is accepted from E3 or C1 delivery,
+and no live credentialed G4 or G9B provider verification was performed.
 
 D1.5.1 remains closed only as the synthetic/fake-only bounded taxonomy technical
 contract Pass. D1.6 remains the canonical decision authority for explicit current

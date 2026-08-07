@@ -1342,6 +1342,13 @@ Current and planned ownership remain thin at delivery edges:
   zero-request; its output is limited, current-response-only, and not representative
   market evidence. It adds no discovery, auto-match, fallback, persistence, history,
   broad orchestration, or new public report schema.
+- G9B.1 adds no runtime node or edge. It freezes one future compatibility branch:
+  the unchanged direct G9B route may later classify only an exact same-AppID Steam
+  age-check redirect without following it, after which a separately approved G9B.2
+  UI may pause for user action in an unobserved external browser and accept one
+  explicit local HTML-only file through a separate zero-Steam-request import
+  operation. CAPTCHA, Cookie/session, account, payment, embedded/automated-browser,
+  proxy/region, and undocumented/third-party fallback paths are excluded.
 - The future G0 UI collects game selection, starts or cancels generation, and
   presents progress, reports, evidence, history, and optional refinement; it does
   not create a second source, evidence, or analysis path.
@@ -1436,7 +1443,8 @@ delivery layers thin over shared services. Planning references include the
 [Phase 6B-B2 held Steam HTML experimental contract](steam_store_html_name_lookup_experimental_spike_contract_planning.md),
 [backend/API boundary](backend_api_boundary_planning.md),
 [Backend API / React contract boundary](backend_api_react_contract_boundary_planning.md),
-[source-intake index](source_intake_planning_index.md), and
+[source-intake index](source_intake_planning_index.md),
+[G9B.1 age-gate compatibility decision](phase_6g_g9b_1_steam_age_gate_redirect_classification_and_compatibility_decision.md), and
 [persistence/productization checkpoint](post_c3_persistence_productization_decision.md).
 Historical implementation chronology belongs in
 [the milestone history](history/milestone_history.md).

@@ -339,25 +339,29 @@
   Files and empty title/question, or Reset. The association is not verification or
   evidence and, with identity/objective/epoch, remains excluded from the unchanged
   single browser-local draft v1. Custom still requires a fresh successful Preview.
-- The local FastAPI wrapper has exactly sixteen operations: D1's run-scoped
+- The local FastAPI wrapper has exactly seventeen operations: D1's run-scoped
   decision-context read is the tenth, A1 Steam News Source Candidate fetch is the
   eleventh, C1 IGDB identity resolution is the twelfth, Wikidata identity
   resolution is the thirteenth, G2's checked-in automatic-report catalogue and run
-  are the fourteenth and fifteenth, and G4's selected exact-ID IGDB game-profile
-  report is the sixteenth. E5, G3, and G4.2.5 add no operation.
+  are the fourteenth and fifteenth, G4's selected exact-ID IGDB game-profile
+  report is the sixteenth, and G9B's explicitly bound IGDB + Steam Store limited-
+  report operation is the seventeenth. E5, G3, G4.2.5, and G9B.1 add no operation.
 - General live research still does not exist. In current analysis, A1 is the
-  bounded Steam News non-evidence Source Candidate fetch. In automatic reports,
-  experimental G4 is the sole live source: one selected exact-ID IGDB game profile
-  through one exact-ID Games request, strict projection, and cleanup-before-
-  OpenAI. The G1 foundation and G2 checked-in examples use no live source. These
-  bounded paths add no crawler or scraper, arbitrary URL fetch, automatic source
-  expansion or fallback, multi-source automatic report, player-review, competitor,
-  market, or recent-announcement research, provider reconciliation, source scoring
-  or freshness, or report history or persistence.
+  bounded Steam News non-evidence Source Candidate fetch. Automatic reports have
+  only G4's one selected exact-ID IGDB source and G9B's separate explicit two-
+  source path, which reacquires that IGDB profile and performs one fixed confirmed-
+  AppID Steam Store product-page GET. The G1 foundation and G2 checked-in examples
+  use no live source. These bounded paths add no crawler, generic scraper,
+  arbitrary URL fetch, automatic source expansion or fallback, player-review,
+  competitor, market, or recent-announcement research, provider reconciliation,
+  source scoring or freshness, broad multi-source orchestration, or report history
+  or persistence.
 - Identity-provider paths remain fixed to C1 IGDB and one-call Wikidata. Accepted
-  evidence remains normalized current-analysis `cmp-*` / `fb-*`; G4's Source
-  Record does not change that contract. Deployment, current-analysis schema `3c.3`,
-  and the automatic-report schemas remain unchanged.
+  current-analysis evidence remains normalized `cmp-*` / `fb-*`; G4/G9B Source
+  Records do not change that contract. Deployment, current-analysis schema `3c.3`,
+  and the automatic-report schemas remain unchanged. G9B.1 plans, but does not
+  implement, exact same-AppID age-gate classification and one separate future
+  user-supplied HTML import route.
 
 ## Source candidate / accepted evidence boundary
 
@@ -394,6 +398,11 @@
   current G1 runtime contract for checked-in packet classification, trusted
   source/fact/claim relationships, fixed reports, providers, CLI, and explicit
   no-live-source/no-history boundaries.
+- `docs/phase_6g_g9b_1_steam_age_gate_redirect_classification_and_compatibility_decision.md`:
+  current G9B.1 planning authority for exact future same-AppID age-gate redirect
+  classification, prohibited automation/account/payment behavior, and the sole
+  selected G9B.2 external-browser plus local HTML-only handoff direction. It adds
+  no implemented category, upload route, or operation.
 - `docs/phase4_data_source_strategy.md`: canonical planning bridge from the
   manual research packet workflow to future source categories, collection
   modes, lifecycle, compliance boundaries, and connector prerequisites.
@@ -455,35 +464,40 @@ for its separately approved, bounded implementation only.
 
 ### Steam / store app pages
 
-- Current decision: accepted for feasibility planning only. Future runtime
-  approval would require source-specific compliance review, architecture
-  boundary review, fake-client or fixture test planning, explicit
-  CLI/Streamlit/report/schema decisions, documentation updates, and explicit
-  user approval.
-- Plausible evidence value: store-visible positioning, app title, app ID,
-  developer/publisher labels, genres, tags, categories, supported platforms,
-  release timing/status, feature bullets, short descriptions, and bounded
-  public review snippets only when allowed and human-reviewed.
-- Allowed planning material: public Steam/store app pages and public
-  store-visible metadata, with region/language/date caveats where relevant.
-- Excluded material: logged-in areas, private account data, wishlist/library/
-  cart/purchase/billing pages, age-gated or moderation-gated material,
-  personalized recommendations, community profile data, private messages, full
-  review bodies at scale, media assets without a later approved policy, and
-  automated scraping or crawling.
-- Likely mapping: source-backed store facts may map to competitor CSV fields
-  after human review; bounded allowed public review snippets may map to
-  feedback TXT/CSV after human review; store URL/app ID/source type remain
-  metadata.
-- Compliance questions: Steam/Valve terms, Steam Store robots rules, Steam Web
-  API terms if API usage is considered, rate limits, privacy, copyright and
-  excerpt reuse, retention, attribution, and no-bypass constraints.
-- Future implementation gates: separate approval, compliance review, offline
-  fake-client or fixture tests, export/schema review, and docs updates.
-- Explicit non-goals: no Steam support, crawler execution, connector behavior,
-  Steam API integration, URL fetching/validation, source freshness tracking,
-  source scoring, report changes, JSON/schema changes, backend/API behavior,
-  deployment, or tags.
+- Current runtime: G9B owns one exact, explicitly bound AppID/title Steam Store
+  product-page GET inside the separate seventeenth limited-report operation. It
+  follows no redirect, accepts no Cookie, retries zero times, projects only the
+  strict allowlisted product-page structure, retains no raw HTML, and grants no
+  provider permission or broad Store support.
+- Current redirect behavior: every `3xx` fails as `source_redirect_rejected`
+  before OpenAI with no partial report. G9B.1 changes none of that behavior.
+- Selected future compatibility direction: only an exact same-AppID Steam
+  `/agecheck/app/{appid}/` redirect shape may become planned
+  `source_age_gate_required`; every other redirect remains rejected. The sole
+  selected G9B.2 MVP is user-completed access in an ordinary external browser
+  followed by explicit local HTML-only upload to a separate zero-Steam-request
+  import route.
+- Eligible imported material remains one bounded, strict-UTF-8, request-scoped
+  browser-saved HTML-only file. It must pass the same AppID, case-sensitive title,
+  canonical/OG, short-description, About-structure, source-budget, and atomic-
+  publication checks. Filename and client-supplied URL are never authority.
+- Excluded material and behavior: logged-in/account pages, private account data,
+  personalized-unsafe HTML, wishlist/library/cart/purchase/billing material,
+  Cookie/session/header/profile export, Steam credentials, Steam Guard, payment
+  or one-time-code data, automated age forms, fabricated birth dates, CAPTCHA
+  solving/classification, embedded or automated browsers, proxy/region switching,
+  undocumented endpoints, third-party fallback, MHTML, secondary assets, scripts,
+  CSS, media, archives, and persisted raw page material.
+- Regional or account/payment-linked age assurance remains unsupported with no
+  continuation path. Human completion and technical import success do not
+  establish provider permission.
+- Compliance questions remain open: Steam/Valve terms, Store automation and
+  reuse, privacy and personalization, copyright/excerpt reuse, retention,
+  attribution, regional rules, and provider permission.
+- G9B.2 remains unimplemented and requires separate explicit approval plus exact
+  redirect-status selection, offline transport/parser/upload tests, API/result
+  discriminant review, frontend accessibility and continuity verification, and
+  complete privacy/cleanup gates.
 
 ### SteamDB / third-party Steam-derived sources
 
