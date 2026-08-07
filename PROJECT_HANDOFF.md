@@ -2392,6 +2392,32 @@ credential read, or runtime gate occurred in G9B.1.1. The exact next action is:
 **G9B.2 runtime is now eligible for a separate explicit approval, but it has not
 been approved or started by G9B.1.1.**
 
+Material delivery is complete at
+`1360933ce112b5d95af0881273f2ee2993e49271` (`docs: amend Steam browser
+handoff authority`), with sole parent
+`ee61494cffb41fc4a3d6993b4eed87510f04ed49`, exact tree
+`589bf5c879f098fdc30dd7164d0312f06e2c1727`, and exact five-Markdown-file /
+935-insertion / 54-deletion scope. The new canonical document has blob
+`a73695ce297708a6eb54778994fa8fa087100ef5` and SHA-256
+`37bdd879ea3cb0c83ef6d91c0df69f13041e138ca9fae65e0ac75051bebfc0b8`.
+Changed-path allowlist, complete-diff review, required-authority wording,
+current/future capability, historical supersession, public stale-authority,
+heading hierarchy, duplicate-heading, balanced-fence, table integrity, relative-
+link, private-path/secret-like, strict UTF-8 without BOM, LF/final-LF, trailing-
+whitespace, mode, staged-tree, cached-diff, and `git diff --check` gates passed.
+Ruff, mypy, pytest, CLI, FastAPI, frontend, extension, browser, real Chrome/Edge,
+provider, and live-source gates were omitted—not passed because this was a pure
+Markdown authority slice.
+
+Clean primary `main` fast-forwarded without a merge commit and first-pushed only
+`main` as `ee61494..1360933`. Local feature, local `main`, primary `HEAD`, fetched
+`origin/main`, direct remote `main`, GitHub latest commit, and the exact one-
+commit/five-file connector comparison aligned at the material commit after that
+push. The feature branch remains local-only and unpushed; no pull request, tag,
+or GitHub Release was created. This compact correction changes exactly this file
+and `docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+not self-recorded.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
