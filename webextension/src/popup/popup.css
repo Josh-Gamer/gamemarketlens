@@ -1,0 +1,46 @@
+:root {
+  color: #17243d;
+  font: 14px/1.45 system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+main {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+button {
+  background: #2457d6;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 10px 14px;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+button:focus-visible {
+  outline: 3px solid #f5a623;
+  outline-offset: 2px;
+}
+
+#status {
+  overflow-wrap: anywhere;
+}

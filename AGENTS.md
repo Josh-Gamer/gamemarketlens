@@ -362,11 +362,24 @@ is commercial/platform metadata rather than representative market evidence, and
 G9B adds no search, discovery, auto-match, fallback, persistence, history, accepted
 evidence, broad multi-source authority, or live-provider acceptance.
 
+`Phase 6G-G9B.2 — Chrome/Edge WebExtension-Assisted User-Completed Steam
+Product-Page Handoff MVP` adds only one exact same-AppID age-check classification,
+a five-minute process-memory grant, a ten-minute single-use pairing, the sole
+eighteenth user-page operation, one explicit React-mediated active-tab capture,
+and one shared Chrome/Edge Manifest V3 unpacked package. Its production permission
+boundary is only `activeTab`, `scripting`, and optional
+`http://127.0.0.1:5173/*`; it imports no Cookie, session, account, history, storage,
+or raw browser state, automates no provider challenge, retains no raw capsule,
+and creates no persistence or history. Its isolated offline harness adds no live
+provider acceptance. Manual HTML fallback, Firefox, Safari, extension-store
+distribution, deployment, authentication, and multi-user operation remain
+separately gated.
+
 - **Current stable boundary** means an implemented default or contract that
   requires an explicit contract slice to change. Current examples include
   public schema `3c.3`, deterministic current-analysis mock default, optional
   current-analysis OpenAI limited to competitor-summary generation, deterministic
-  analyzers, exactly seventeen local method/path API operations, bounded local
+  analyzers, exactly eighteen local method/path API operations, bounded local
   Manual Intake candidate find, bounded candidate file import, bounded process-
   memory candidate sorting, accepted evidence limited to normalized current-run
   `cmp-*` / `fb-*`, and no raw-input retention. D1's explicit run-scoped decision-
@@ -389,7 +402,13 @@ evidence, broad multi-source authority, or live-provider acceptance.
   sole seventeenth operation. It adds one local zero-request Steam binding and one
   exact two-source run with IGDB-first/Steam-second acquisition, an 18-draft cap,
   one required Steam fact, atomic failure, and no discovery, fallback, persistence,
-  history, or representative-market-evidence claim. React starts
+  history, or representative-market-evidence claim. G9B.2's strict JSON
+  `/api/research-reports/igdb-steam-store-profile/user-page` begin/submit/cancel
+  route is the sole eighteenth operation. It is eligible only after the exact
+  same-AppID age-check redirect, transfers one explicit active-tab sanitized
+  capsule through the paired React tab, reuses the production Python parser and
+  the same two-source report core/budgets, and retains no raw capture, Cookie,
+  account state, report, or history. React starts
   Wikidata and configured
   IGDB independently
   from one explicit game-name Search, appends nonempty groups in completion order,
@@ -484,15 +503,16 @@ The durable runtime baseline is:
 - bounded, manually supplied competitor CSV and player-feedback TXT/CSV;
 - checked-in Hades and Trails example packs;
 - thin Streamlit and CLI delivery layers over shared services;
-- a local-only FastAPI wrapper with exactly seventeen current method/path operations;
+- a local-only FastAPI wrapper with exactly eighteen current method/path operations;
   D1's explicit run-scoped decision-context read is the sole tenth operation,
   A1's bounded Steam News candidate fetch is the sole eleventh operation, C1's
   bounded IGDB identity-only resolver is the sole twelfth operation, E3's bounded
   Wikidata identity helper is the sole thirteenth operation, and G2's registry-only
   automatic-report catalogue and explicit run are the sole fourteenth and
   fifteenth operations, G4's selected exact-ID IGDB game-profile run is the sole
-  sixteenth operation, and G9B's explicit exact-ID IGDB plus exact-AppID Steam
-  Store limited-report run is the sole seventeenth operation;
+  sixteenth operation, G9B's explicit exact-ID IGDB plus exact-AppID Steam Store
+  limited-report run is the sole seventeenth operation, and G9B.2's strict
+  user-page begin/submit/cancel route is the sole eighteenth operation;
 - one explicit, fixed, public `ISteamNews/GetNewsForApp/v2/` source request for
   1–5 user-supplied AppIDs, with fixed count/maxlength, fail-closed validation,
   bounded concurrency/time/bytes, no redirects/retries/auth/pagination, and
@@ -534,6 +554,20 @@ The durable runtime baseline is:
   fails atomically, retains no HTML/response/source snapshot/binding/report, and
   adds no search, auto-match, fallback, persistence, history, broad multi-source
   orchestration, or representative market evidence;
+- one app-instance-only browser handoff continuation: only an exact eligible
+  same-AppID age-check redirect creates a five-minute composite grant; explicit
+  begin consumes it into one ten-minute single-use digest-backed pairing; and the
+  sole eighteenth strict JSON operation mediates begin, WebExtension submit, and
+  cancel. One shared Chrome/Edge Manifest V3 package uses only `activeTab`,
+  `scripting`, and optional `http://127.0.0.1:5173/*`; popup open does nothing,
+  explicit Send captures only the top-frame final paired English product page,
+  transfers one inert bounded capsule through the exact paired React tab, and
+  calls no backend itself. Production Python remains final identity/structure/text
+  authority before the unchanged two-source report core. No redirect is followed,
+  no challenge is automated, no Cookie/session/account state is imported, and no
+  raw capsule, source snapshot, report, Project Record, browser storage, or history
+  is retained.
+  The fixed loopback acceptance adapter exists only in the untracked test build;
 - a local React + TypeScript workspace whose default is one continuous
   `Research a game` path: the existing progressive identity flow, a visible
   one-source IGDB profile scope, explicit `Continue to profile report` focus,
@@ -557,7 +591,9 @@ The durable runtime baseline is:
   search/change/clear/reset/restore/applied-handoff lifecycle clear the selected
   object and binding; objective edits and ordinary shell switching preserve them.
   The one-source Generate action remains separate and byte-compatible; the bound
-  two-source action calls only the seventeenth operation. Continue, opening
+  two-source action starts with the seventeenth direct operation, and only an exact
+  eligible age-gate plus explicit Prepare/extension Send uses the eighteenth
+  user-page operation. Continue, opening
   Advanced, and ordinary back navigation make no request and mutate no URL,
   history, or browser storage.
   The shared MUI theme/primitives foundation supports a
@@ -682,7 +718,7 @@ the current product boundary:
 - copied raw input or raw source snapshot retention, Custom input/result,
   general generated snapshot or full report archive/export snapshot retention,
   or full local path retention/display;
-- backend/API expansion beyond the current seventeen operations, generated clients,
+- backend/API expansion beyond the current eighteen operations, generated clients,
   auth, Docker, deployment, background jobs, multi-user features, or stronger
   collaborative/distributed concurrency;
 - provider expansion beyond the current competitor-summary and G1 extraction/

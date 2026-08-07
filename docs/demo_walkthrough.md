@@ -17,10 +17,12 @@ Steam Store report. Confirmation, Search, Continue, binding review, and shell
 navigation never auto-generate. G6 plans later multi-source coverage and North-Star
 information architecture; G7 implements only the frontend shell. The G9B result is
 limited storefront/profile metadata, not the broader multi-source G0 journey or
-representative market evidence.
+representative market evidence. G9B.2 adds only the exact same-AppID age-check
+continuation through a local Chrome/Edge extension, two explicit user actions, and
+one paired inert capsule; it does not automate the challenge or import browser state.
 
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
-exactly seventeen backend operations, and the React `Research a game` primary route
+exactly eighteen backend operations, and the React `Research a game` primary route
 with a secondary `Advanced tools` area. Initial mount requests backend health
 only. Manual research, Custom analysis, Saved analysis records, and Examples and
 technical demos are the four Advanced tools. The analysis and synthetic report
@@ -232,6 +234,35 @@ no HTML/source snapshot/binding/report retention, no Project Record or history,
 no browser storage/URL mutation, and no Steam search, discovery, auto-match, or
 fallback.
 
+## Optional fully fake/offline G9B.2 browser-handoff demo
+
+Use the isolated `webextension/dist/chromium-test` build, injected fake FastAPI
+services, the Vite app at exact `http://127.0.0.1:5173`, and the checked-in
+synthetic Steam-like page on a separate loopback port. No live Steam, Twitch,
+IGDB, OpenAI, Wikidata, or other provider request is permitted.
+
+First preserve a compatible prior report, then make fake direct G9B return the
+exact same-AppID age-check redirect. Verify `source_age_gate_required`, the intact
+selection/binding/result, and zero redirect follow, Cookie, or provider call.
+Activate **Prepare browser handoff** once and inspect the hidden marker: it contains
+the protocol, pairing ID, bridge nonce, AppID, revision, and expiry, but no token.
+Inspect the clean **Open Steam page for manual verification** URL without loading
+it. Open the local synthetic final-product fixture separately, open the extension
+popup, confirm popup-open alone captures nothing, then explicitly click **Send
+current Steam page to GMI**.
+
+Show that the extension selects exactly one paired GMI tab, transfers the inert
+capsule to React rather than calling FastAPI, and that React submits through the
+ordinary API client. The fake backend consumes the pairing, reuses the production
+capsule validator/parser, releases raw-capsule references, reacquires and cleans up
+fake IGDB, performs exactly two fake report-provider calls, and publishes
+`research_report_igdb_steam_store_browser_page_run`. Inspect the two ordered Source
+Records and `source_handoff`: access was completed manually outside GMI, the
+backend did not fetch the accepted page, no challenge/browser state was imported,
+and raw capture was not retained. Exercise browser-local Markdown/JSON downloads,
+cancel, expiry, replay, stale/wrong-page cases, and the 320/390/640 reflow. This is
+an offline harness proof, not live provider acceptance or a manual-HTML fallback.
+
 ## 5-8 minute core path
 
 Use this seven-beat path. The target timings total about seven minutes. Use injected
@@ -347,7 +378,7 @@ Start the local-only FastAPI delivery wrapper:
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-The seventeen current backend operations are:
+The eighteen current backend operations are:
 
 ```text
 GET /api/health
@@ -357,6 +388,7 @@ GET /api/research-report-examples
 POST /api/research-report-examples/{example_id}/run
 POST /api/research-reports/igdb-game-profile
 POST /api/research-reports/igdb-steam-store-profile
+POST /api/research-reports/igdb-steam-store-profile/user-page
 POST /api/custom/preview
 POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
@@ -679,8 +711,10 @@ product, source-scoring system, market-sizing model, GTM generator, localization
 advisor, or representative research study. A1 remains the sole current-analysis
 Source Candidate acquisition method. G4 retains the one-source automatic-report
 path; G9B adds only its separately invoked reacquired IGDB profile plus one
-explicitly bound fixed Steam Store page. C1 IGDB and E5 one-call Wikidata remain
-identity-only.
+explicitly bound fixed Steam Store page. G9B.2 adds one user-completed local
+Chrome/Edge handoff only after the exact eligible redirect; it is not challenge
+automation, live-provider acceptance, manual HTML upload, Firefox/Safari support,
+or a broad browser connector. C1 IGDB and E5 one-call Wikidata remain identity-only.
 
 The demo may show one name Search starting both existing routes independently,
 source states and completion-ordered groups, lightweight CC0 Wikidata cards, rich
@@ -714,7 +748,7 @@ run history, decision edit/resave/history, cross-run identity/inheritance,
 comparison, replay, historical or multi-record analyst decision export, draft
 history/migration/export, full generated report retention, copied raw upload
 files, application-layer encryption, secure erase, or backend/API behavior beyond
-the seventeen current operations. The context handoff remains display-safe; Custom
+the eighteen current operations. The context handoff remains display-safe; Custom
 retains fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
 
 Do not imply automatic analysis from saved metadata. Streamlit and React

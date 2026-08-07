@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "GMI Steam Page Handoff",
+  "version": "0.1.0",
+  "description": "Explicitly sends a user-completed Steam product page to an exact paired local GMI tab.",
+  "permissions": ["activeTab", "scripting"],
+  "optional_host_permissions": ["http://127.0.0.1:5173/*"],
+  "action": { "default_popup": "popup.html" },
+  "background": { "service_worker": "assets/worker.js", "type": "module" }
+}

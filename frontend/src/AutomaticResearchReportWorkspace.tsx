@@ -11,11 +11,14 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
 import {
+  beginSteamBrowserPageHandoff,
+  cancelSteamBrowserPageHandoff,
   isAbortError,
   listResearchReportExamples,
   runIgdbGameProfileResearchReport,
   runIgdbSteamStoreResearchReport,
-  runResearchReportExample
+  runResearchReportExample,
+  submitSteamBrowserPageHandoff
 } from "./api";
 import {
   type AutomaticReportResultData,
@@ -30,6 +33,12 @@ import {
 } from "./AutomaticResearchReportResult";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import { StatusChip } from "./components/StatusChip";
+import {
+  isSteamBrowserCaptureMessage,
+  STEAM_CAPTURE_PROTOCOL,
+  STEAM_HANDOFF_PROTOCOL,
+  type SteamBrowserPairingMarker
+} from "./steamBrowserHandoff";
 import styles from "./AutomaticResearchReportWorkspace.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
@@ -38,6 +47,19 @@ import type { ApiEnvelope } from "./types";
 
 type CatalogueStatus = "idle" | "loading" | "ready" | "failed";
 type RunStatus = "idle" | "running" | "completed" | "failed";
+type SteamHandoffStatus =
+  | "idle"
+  | "source_age_gate_required"
+  | "pairing_beginning"
+  | "extension_status_unknown"
+  | "waiting_for_capture"
+  | "capture_received"
+  | "browser_page_running"
+  | "completed"
+  | "failed"
+  | "cancelled"
+  | "expired"
+  | "age_assurance_unsupported";
 export type AutomaticResearchReportSurface = "combined" | "examples" | "hidden" | "selected";
 
 function selectedResearchKey(value: SelectedAutomaticReportResearchObject | null): string | null {
@@ -88,6 +110,9 @@ export function AutomaticResearchReportWorkspace({
   const [steamAppIdInput, setSteamAppIdInput] = useState("");
   const [steamTitleInput, setSteamTitleInput] = useState("");
   const [steamBindingError, setSteamBindingError] = useState<string | null>(null);
+  const [handoffStatus, setHandoffStatus] = useState<SteamHandoffStatus>("idle");
+  const [handoffEnvelope, setHandoffEnvelope] = useState<ApiEnvelope<unknown> | null>(null);
+  const [pairingMarker, setPairingMarker] = useState<SteamBrowserPairingMarker | null>(null);
   const [pendingSteamReview, setPendingSteamReview] = useState<{
     steamAppId: number;
     steamExpectedTitle: string;
@@ -96,8 +121,14 @@ export function AutomaticResearchReportWorkspace({
   const runSequence = useRef(0);
   const catalogueController = useRef<AbortController | null>(null);
   const runController = useRef<AbortController | null>(null);
+  const handoffController = useRef<AbortController | null>(null);
+  const handoffSequence = useRef(0);
+  const pairingToken = useRef<string | null>(null);
+  const captureConsumed = useRef(false);
   const runContext = useRef<{ kind: "example" | "selected" | "two_source"; key: string } | null>(null);
   const inspectorOpener = useRef<HTMLButtonElement | null>(null);
+  const handoffHeading = useRef<HTMLHeadingElement | null>(null);
+  const prepareHandoffButton = useRef<HTMLButtonElement | null>(null);
   const steamReviewOpener = useRef<HTMLButtonElement | null>(null);
   const lastSelectedKey = useRef<string | null>(null);
   const mounted = useRef(true);
@@ -131,8 +162,12 @@ export function AutomaticResearchReportWorkspace({
       mounted.current = false;
       catalogueSequence.current += 1;
       runSequence.current += 1;
+      handoffSequence.current += 1;
       catalogueController.current?.abort();
       runController.current?.abort();
+      handoffController.current?.abort();
+      pairingToken.current = null;
+      captureConsumed.current = true;
     };
   }, []);
 
@@ -201,6 +236,14 @@ export function AutomaticResearchReportWorkspace({
 
   const runTwoSourceReport = useCallback(async () => {
     if (!selectedIgdbSteamResearchObject || runStatus === "running") return;
+    handoffSequence.current += 1;
+    handoffController.current?.abort();
+    handoffController.current = null;
+    pairingToken.current = null;
+    captureConsumed.current = false;
+    setPairingMarker(null);
+    setHandoffEnvelope(null);
+    setHandoffStatus("idle");
     runController.current?.abort();
     const controller = new AbortController();
     runController.current = controller;
@@ -222,6 +265,11 @@ export function AutomaticResearchReportWorkspace({
         setActiveResultTab("report");
         setInspectedClaimId(null);
         setRunStatus("completed");
+      } else if (envelope.errors.some((error) =>
+        error.category === "source_age_gate_required")) {
+        setRunStatus("idle");
+        setHandoffStatus("source_age_gate_required");
+        requestAnimationFrame(() => handoffHeading.current?.focus());
       } else {
         setRunStatus("failed");
       }
@@ -231,6 +279,182 @@ export function AutomaticResearchReportWorkspace({
       }
     }
   }, [runStatus, selectedIgdbSteamResearchObject]);
+
+  async function prepareSteamBrowserHandoff(): Promise<void> {
+    if (!selectedIgdbSteamResearchObject || handoffStatus !== "source_age_gate_required") {
+      return;
+    }
+    handoffController.current?.abort();
+    const controller = new AbortController();
+    handoffController.current = controller;
+    const sequence = ++handoffSequence.current;
+    setHandoffEnvelope(null);
+    setHandoffStatus("pairing_beginning");
+    try {
+      const envelope = await beginSteamBrowserPageHandoff(
+        selectedIgdbSteamResearchObject,
+        controller.signal
+      );
+      if (!mounted.current || sequence !== handoffSequence.current) return;
+      setHandoffEnvelope(envelope);
+      if (!envelope.data) {
+        pairingToken.current = null;
+        setPairingMarker(null);
+        setHandoffStatus("failed");
+        return;
+      }
+      const data = envelope.data;
+      pairingToken.current = data.pairing_token;
+      captureConsumed.current = false;
+      setPairingMarker({
+        pairingId: data.pairing_id,
+        bridgeNonce: data.bridge_nonce,
+        expiresAt: data.expires_at,
+        selected: selectedIgdbSteamResearchObject
+      });
+      setHandoffStatus("extension_status_unknown");
+      requestAnimationFrame(() => {
+        if (!mounted.current || sequence !== handoffSequence.current) return;
+        setHandoffStatus("waiting_for_capture");
+        handoffHeading.current?.focus();
+      });
+    } catch (error) {
+      if (!isAbortError(error) && mounted.current && sequence === handoffSequence.current) {
+        pairingToken.current = null;
+        setPairingMarker(null);
+        setHandoffStatus("failed");
+      }
+    }
+  }
+
+  function openSteamProductPage(): void {
+    if (!selectedIgdbSteamResearchObject) return;
+    window.open(
+      `https://store.steampowered.com/app/${selectedIgdbSteamResearchObject.steamAppId}/`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  }
+
+  async function cancelActiveSteamHandoff(
+    reason: "user_cancelled" | "source_age_assurance_unsupported"
+  ): Promise<void> {
+    const marker = pairingMarker;
+    const token = pairingToken.current;
+    if (!marker || !token) return;
+    const controller = new AbortController();
+    handoffController.current?.abort();
+    handoffController.current = controller;
+    const sequence = ++handoffSequence.current;
+    pairingToken.current = null;
+    captureConsumed.current = true;
+    setPairingMarker(null);
+    setHandoffEnvelope(null);
+    setHandoffStatus(reason === "user_cancelled" ? "cancelled" : "age_assurance_unsupported");
+    try {
+      const envelope = await cancelSteamBrowserPageHandoff(
+        marker.selected,
+        {
+          pairingId: marker.pairingId,
+          pairingToken: token,
+          bridgeNonce: marker.bridgeNonce
+        },
+        reason,
+        controller.signal
+      );
+      if (!mounted.current || sequence !== handoffSequence.current) return;
+      setHandoffEnvelope(envelope);
+    } catch (error) {
+      if (!isAbortError(error) && mounted.current && sequence === handoffSequence.current) {
+        setHandoffStatus("failed");
+      }
+    } finally {
+      queueMicrotask(() => handoffHeading.current?.focus());
+    }
+  }
+
+  useEffect(() => {
+    if (!pairingMarker) return;
+    const expiresAt = Date.parse(pairingMarker.expiresAt);
+    const delay = Math.max(0, expiresAt - Date.now());
+    const timer = window.setTimeout(() => {
+      handoffSequence.current += 1;
+      handoffController.current?.abort();
+      handoffController.current = null;
+      pairingToken.current = null;
+      captureConsumed.current = true;
+      setPairingMarker(null);
+      setHandoffEnvelope(null);
+      setHandoffStatus("expired");
+      requestAnimationFrame(() => handoffHeading.current?.focus());
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [pairingMarker]);
+
+  useEffect(() => {
+    if (!pairingMarker ||
+        !["extension_status_unknown", "waiting_for_capture"].includes(handoffStatus)) {
+      return;
+    }
+    const sequence = handoffSequence.current;
+    const handleCapture = (event: MessageEvent<unknown>) => {
+      const message = event.data;
+      if (event.source !== window || event.origin !== window.location.origin ||
+          captureConsumed.current ||
+          !isSteamBrowserCaptureMessage(message, pairingMarker)) return;
+      const token = pairingToken.current;
+      if (!token || Date.now() >= Date.parse(pairingMarker.expiresAt)) return;
+      captureConsumed.current = true;
+      setHandoffStatus("capture_received");
+      const controller = new AbortController();
+      handoffController.current = controller;
+      void (async () => {
+        let pageHtml: string | undefined = message.page_html;
+        try {
+          setHandoffStatus("browser_page_running");
+          const request = submitSteamBrowserPageHandoff(
+            pairingMarker.selected,
+            {
+              pairingId: pairingMarker.pairingId,
+              pairingToken: token,
+              bridgeNonce: pairingMarker.bridgeNonce
+            },
+            { pageUrl: message.page_url, pageHtml },
+            controller.signal
+          );
+          pageHtml = undefined;
+          const envelope = await request;
+          if (!mounted.current || sequence !== handoffSequence.current) return;
+          pairingToken.current = null;
+          setPairingMarker(null);
+          setHandoffEnvelope(envelope);
+          if (envelope.data) {
+            inspectorOpener.current = null;
+            setCompletedResult(envelope.data);
+            setActiveResultTab("report");
+            setInspectedClaimId(null);
+            setRunStatus("completed");
+            setHandoffStatus("completed");
+            requestAnimationFrame(() =>
+              document.getElementById("automatic-report-result-heading")?.focus());
+          } else {
+            setHandoffStatus("failed");
+          }
+        } catch (error) {
+          if (!isAbortError(error) && mounted.current &&
+              sequence === handoffSequence.current) {
+            pairingToken.current = null;
+            setPairingMarker(null);
+            setHandoffStatus("failed");
+          }
+        } finally {
+          pageHtml = undefined;
+        }
+      })();
+    };
+    window.addEventListener("message", handleCapture);
+    return () => window.removeEventListener("message", handleCapture);
+  }, [handoffStatus, pairingMarker]);
 
   const selectedKey = selectedResearchKey(selectedResearchObject);
   const twoSourceKey = compositeResearchKey(selectedIgdbSteamResearchObject);
@@ -257,6 +481,32 @@ export function AutomaticResearchReportWorkspace({
   }, [twoSourceKey]);
 
   useEffect(() => {
+    if (!pairingMarker || compositeResearchKey(pairingMarker.selected) === twoSourceKey) {
+      return;
+    }
+    const token = pairingToken.current;
+    handoffSequence.current += 1;
+    handoffController.current?.abort();
+    handoffController.current = null;
+    pairingToken.current = null;
+    captureConsumed.current = true;
+    setPairingMarker(null);
+    setHandoffEnvelope(null);
+    setHandoffStatus("idle");
+    if (token) {
+      void cancelSteamBrowserPageHandoff(
+        pairingMarker.selected,
+        {
+          pairingId: pairingMarker.pairingId,
+          pairingToken: token,
+          bridgeNonce: pairingMarker.bridgeNonce
+        },
+        "user_cancelled"
+      );
+    }
+  }, [pairingMarker, twoSourceKey]);
+
+  useEffect(() => {
     if (lastSelectedKey.current === selectedKey) return;
     lastSelectedKey.current = selectedKey;
     setSteamAppIdInput("");
@@ -277,7 +527,8 @@ export function AutomaticResearchReportWorkspace({
 
   useEffect(() => {
     if (!completedResult ||
-        completedResult.operation !== "research_report_igdb_steam_store_profile_run") return;
+        (completedResult.operation !== "research_report_igdb_steam_store_profile_run" &&
+          completedResult.operation !== "research_report_igdb_steam_store_browser_page_run")) return;
     const currentKey = `${completedResult.research_sources.igdb_game_profile.source_game_id}:${completedResult.research_sources.igdb_game_profile.title}:${completedResult.research_sources.steam_store_product_page.steam_app_id}:${completedResult.research_sources.steam_store_product_page.title}:${completedResult.json_export.research_object.revision}`;
     if (currentKey === twoSourceKey) return;
     inspectorOpener.current = null;
@@ -386,6 +637,10 @@ export function AutomaticResearchReportWorkspace({
     (showSelected && (runContext.current?.kind === "selected" ||
       runContext.current?.kind === "two_source")) ||
     (showExamples && runContext.current?.kind === "example");
+  const handoffBusy = [
+    "pairing_beginning", "extension_status_unknown", "waiting_for_capture",
+    "capture_received", "browser_page_running"
+  ].includes(handoffStatus);
 
   return <div className={styles.workspace} hidden={resolvedSurface === "hidden"}>
     {pendingSteamReview ? <Dialog
@@ -554,7 +809,7 @@ export function AutomaticResearchReportWorkspace({
         <div className={styles.bindingActions}>
           <Button
             className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-            disabled={runStatus === "running"}
+            disabled={runStatus === "running" || handoffBusy}
             id="generate-limited-multi-source-report"
             onClick={() => void runTwoSourceReport()}
             type="button"
@@ -576,6 +831,118 @@ export function AutomaticResearchReportWorkspace({
         <summary>Source and method risk</summary>
         <p>Generation performs one exact-ID IGDB source lifecycle, then one exact Steam Store GET, then two configured OpenAI calls only after both sources validate. Any failure publishes no partial report.</p>
       </details>
+    </Card> : null}
+
+    {showSelected && selectedIgdbSteamResearchObject && handoffStatus !== "idle" ? <Card
+      aria-labelledby="steam-browser-handoff-heading"
+      className={[cardStyles.panel, styles.handoffPanel].join(" ")}
+      component="section"
+    >
+      <div className={styles.sectionHeading}>
+        <div>
+          <Typography className={styles.eyebrow} component="p">User-completed provider access</Typography>
+          <Typography
+            component="h2"
+            id="steam-browser-handoff-heading"
+            ref={handoffHeading}
+            tabIndex={-1}
+            variant="h2"
+          >Complete Steam access in your browser</Typography>
+        </div>
+        <StatusChip
+          label={handoffStatus === "source_age_gate_required" ? "Age check required" :
+            handoffStatus === "pairing_beginning" ? "Preparing" :
+              handoffStatus === "extension_status_unknown" || handoffStatus === "waiting_for_capture" ? "Waiting for extension" :
+                handoffStatus === "capture_received" || handoffStatus === "browser_page_running" ? "Generating report" :
+                  handoffStatus === "completed" ? "Completed" :
+                    handoffStatus === "cancelled" ? "Cancelled" :
+                      handoffStatus === "expired" ? "Expired" :
+                        handoffStatus === "age_assurance_unsupported" ? "Unsupported assurance" : "Handoff failed"}
+          tone={handoffStatus === "completed" ? "success" :
+            ["failed", "expired", "age_assurance_unsupported"].includes(handoffStatus) ? "error" : "neutral"}
+        />
+      </div>
+      <p aria-live="polite" role="status">
+        {handoffStatus === "source_age_gate_required"
+          ? "Steam requires manual age verification in a normal browser. GMI followed no redirect and automated no challenge."
+          : handoffStatus === "pairing_beginning"
+            ? "Preparing a single-use local browser handoff."
+            : handoffStatus === "extension_status_unknown" || handoffStatus === "waiting_for_capture"
+              ? "Waiting for one explicit extension Send action on the paired Steam product page."
+              : handoffStatus === "capture_received" || handoffStatus === "browser_page_running"
+                ? "The request-scoped page capsule was received and the bounded report is running."
+                : handoffStatus === "completed"
+                  ? "The browser-assisted current-response report completed."
+                  : handoffStatus === "cancelled"
+                    ? "The browser handoff was cancelled. Run the direct report again to create new eligibility."
+                    : handoffStatus === "expired"
+                      ? "The browser handoff expired. Run the direct report again to create new eligibility."
+                      : handoffStatus === "age_assurance_unsupported"
+                        ? "Account- or payment-linked age assurance is unsupported."
+                        : "The browser handoff failed safely. Run the direct report again to create new eligibility."}
+      </p>
+      {handoffStatus === "source_age_gate_required" ? <Button
+        className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+        onClick={() => void prepareSteamBrowserHandoff()}
+        ref={prepareHandoffButton}
+        type="button"
+        variant="contained"
+      >Prepare browser handoff</Button> : null}
+      {pairingMarker ? <>
+        <div
+          data-bridge-nonce={pairingMarker.bridgeNonce}
+          data-capture-protocol={STEAM_CAPTURE_PROTOCOL}
+          data-expires-at={pairingMarker.expiresAt}
+          data-handoff-protocol={STEAM_HANDOFF_PROTOCOL}
+          data-pairing-id={pairingMarker.pairingId}
+          data-research-object-revision={pairingMarker.selected.researchObjectRevision}
+          data-steam-app-id={pairingMarker.selected.steamAppId}
+          hidden
+          id="gmi-steam-page-handoff-marker"
+        />
+        <dl className={styles.scopeGrid}>
+          <div><dt>Steam AppID</dt><dd>{pairingMarker.selected.steamAppId}</dd></div>
+          <div><dt>Research revision</dt><dd>{pairingMarker.selected.researchObjectRevision}</dd></div>
+          <div><dt>Pairing</dt><dd>{pairingMarker.pairingId}</dd></div>
+          <div><dt>Expires</dt><dd>{pairingMarker.expiresAt}</dd></div>
+        </dl>
+        <Typography component="p">
+          Extension not yet confirmed — it may be unavailable, not installed, or not yet activated.
+        </Typography>
+        <ul className={styles.boundaryList}>
+          <li>Complete every displayed Steam step manually; GMI does not fill or submit challenges.</li>
+          <li>Only the existing English product-page structure is accepted.</li>
+          <li>Do not supply credentials or Cookies to GMI; account/payment-linked assurance is unsupported.</li>
+          <li>The extension sends one sanitized parser capsule through this React tab, never directly to the backend.</li>
+        </ul>
+        <div className={styles.bindingActions}>
+          <Button
+            className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+            onClick={openSteamProductPage}
+            type="button"
+            variant="contained"
+          >Open Steam page for manual verification</Button>
+          <Button
+            className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+            onClick={() => void cancelActiveSteamHandoff("user_cancelled")}
+            type="button"
+          >Cancel browser handoff</Button>
+          <Button
+            className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+            onClick={() => void cancelActiveSteamHandoff("source_age_assurance_unsupported")}
+            type="button"
+          >This page requires account or payment-linked age assurance</Button>
+        </div>
+      </> : null}
+      {handoffEnvelope && (handoffEnvelope.errors.length > 0 ||
+          handoffEnvelope.warnings.length > 0) ? <EnvelopeMessages
+        errors={handoffEnvelope.errors}
+        label="Steam browser handoff messages"
+        warnings={handoffEnvelope.warnings}
+      /> : null}
+      <Typography component="p">
+        Manual HTML upload fallback is not implemented. Firefox, Safari, deployment, authentication, and extension-store distribution remain separately gated.
+      </Typography>
     </Card> : null}
 
     {showExamples ? <section aria-labelledby="automatic-report-catalogue-heading">

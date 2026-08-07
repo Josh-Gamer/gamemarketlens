@@ -78,6 +78,17 @@ one primary-selection call. This limited report is commercial/platform metadata,
 not representative market research; it adds no Steam search, discovery, auto-
 match, fallback, persistence, history, or general multi-source orchestration.
 
+`Phase 6G-G9B.2 — Chrome/Edge WebExtension-Assisted User-Completed Steam
+Product-Page Handoff MVP` adds the one exact same-AppID age-check redirect outcome
+that direct G9B may classify without following it, plus a process-memory grant and
+single-use pairing. After an explicit **Prepare browser handoff** action, the local
+Chromium Manifest V3 extension can transfer one allowlisted parser capsule from an
+explicitly chosen final Steam product page through the paired React tab and the
+sole user-page API operation. The user completes every provider step manually;
+GMI imports no Cookie, session, account, or payment state, retains no raw capture,
+and performs no challenge automation. This local Chrome/Edge development path is
+not live-provider acceptance, a manual-HTML fallback, or a generic connector.
+
 ### Current shipped product
 
 The current product turns bounded, manually supplied competitor and player-
@@ -98,11 +109,18 @@ the existing one-source behavior. The analyst may instead enter a known Steam
 AppID and expected store title, review and confirm that binding with zero request,
 and explicitly run **Generate IGDB + Steam Store limited report**. That separate
 operation reacquires the exact-ID IGDB profile, cleans up the token, fetches the
-fixed no-query Steam Store product page with `en-US` request language, validates exact title parity, then
-passes the two bounded validated materials to the shared report core. Configured
-research-report OpenAI extracts only from declared text segments once, the second
-call selects primary fact IDs without prose, and shared Python constructs the
-current response. The shared presenter shows all twelve sections, a non-scoring
+fixed no-query Steam Store product page with `en-US` request language, validates
+exact title parity, then passes the two bounded validated materials to the shared
+report core. An exact same-AppID Steam age-check redirect is never followed. It
+instead preserves the confirmed binding and any compatible prior result, then
+offers an explicit browser handoff: **Prepare browser handoff** creates a volatile
+pairing, **Open Steam page for manual verification** opens only the clean AppID URL,
+and the extension's separate **Send current Steam page to GMI** action transfers a
+bounded capsule after the user has completed every displayed provider step.
+Configured research-report OpenAI extracts only from declared text segments once,
+the second call selects primary fact IDs without prose, and shared Python
+constructs the current response. The shared presenter shows all twelve sections,
+a non-scoring
 five-state status summary, exact section/top-finding focus round trips, an
 immediate focus-managed claim → fact → source inspector, and browser-local
 Markdown/JSON downloads. Its Evidence view distinguishes IGDB and Steam Store
@@ -381,7 +399,7 @@ CLI project load/rerun is not implemented. Saved metadata never becomes
 accepted evidence or automatic analysis input.
 
 **Local FastAPI** is a delivery wrapper, not a separate backend analysis
-platform. It exposes exactly seventeen current backend operations:
+platform. It exposes exactly eighteen current backend operations:
 
 ```text
 GET /api/health
@@ -391,6 +409,7 @@ GET /api/research-report-examples
 POST /api/research-report-examples/{example_id}/run
 POST /api/research-reports/igdb-game-profile
 POST /api/research-reports/igdb-steam-store-profile
+POST /api/research-reports/igdb-steam-store-profile/user-page
 POST /api/custom/preview
 POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
@@ -414,9 +433,13 @@ research-report path after token cleanup. G9B's sole seventeenth operation accep
 only the exact five-field IGDB/Steam/composite-revision request, performs IGDB
 acquisition and cleanup before one fixed bounded Steam Store page GET, requires
 expected-title parity and at least one publishable Steam fact, and then invokes the
-same report core exactly once. All four report operations are no-store and remain
-under the existing 1 MiB successful-envelope cap; they accept no packet path,
-browser URL, upload, source text, or request provider configuration. The Steam News operation accepts 1–5 known AppIDs and calls only the fixed public `ISteamNews/GetNewsForApp/v2/` method with bounded
+same report core exactly once. G9B.2's sole eighteenth operation is the same no-
+query user-page path for strict `begin`, `submit`, and `cancel` JSON stages. Only
+its paired `submit` accepts one bounded final product-page URL and parser capsule;
+the other report operations still accept no packet path, browser URL, upload,
+source text, or request provider configuration. All five report operations return
+no-store envelopes, and every report-producing success remains under the existing
+1 MiB successful-envelope cap. The Steam News operation accepts 1–5 known AppIDs and calls only the fixed public `ISteamNews/GetNewsForApp/v2/` method with bounded
 transport and fixed query limits. It validates each AppID response fail-closed and
 returns only volatile non-evidence Source Candidates with `Cache-Control:
 no-store`. The IGDB identity operation is also no-store and uses strict bounded
@@ -814,6 +837,34 @@ npm test -- --run
 npm run build
 ```
 
+### Chrome/Edge WebExtension handoff
+
+The unpacked local extension is optional and serves only the exact G9B.2 age-gate
+continuation. Keep Vite on `http://127.0.0.1:5173`, then build the extension:
+
+```powershell
+cd webextension
+npm install
+npm run typecheck
+npm test -- --run
+npm run build
+npm run build:test
+```
+
+In Chrome or Microsoft Edge, enable developer mode and load
+`webextension/dist/chromium` as an unpacked extension. Version `0.1.0` requests
+only `activeTab` and `scripting`; exact `http://127.0.0.1:5173/*` access is an
+optional host permission requested from the **Send current Steam page to GMI**
+click. It has no Steam host permission, persistent content script, Cookie,
+history, storage, request-observation, or broad tab permission. The
+`chromium-test` build is an offline acceptance harness only and must not be used
+as the production package.
+
+The user must complete every displayed Steam challenge manually in a normal
+browser. Do not provide credentials or Cookies to GMI. Account- or payment-linked
+age assurance is unsupported, raw capsules are request-scoped and not retained,
+and manual HTML upload is not implemented.
+
 ### CLI
 
 The CLI is a thin delivery layer over the same examples, preview, ingestion,
@@ -1047,13 +1098,19 @@ response API/React path. G4 reuses the same generic validated-material core for 
 strictly projected exact-ID IGDB source, with the automatic schema and checked-in
 example outputs unchanged. G9B reuses that core for the ordered IGDB plus explicitly
 bound Steam Store pair, with an 18-draft budget, one required Steam fact, and no
-change to the public report schema. All paths use browser-local downloads and create
-no Project Record or history. Complete source bodies remain process-local; the
-public Source Register contains safe metadata, digest, and bounded excerpt only.
-See the
+change to the public report schema. G9B.2 uses the same direct-G9B relationships and
+report core after a paired browser capsule passes the production Python validator
+and parser. Its separate result discriminant carries an exact `source_handoff`
+attestation, while the Source Record and rendered limitations state that access was
+completed manually outside GMI, the backend did not fetch the accepted page, no
+challenge or browser state was imported, and the raw capsule was not retained. All
+paths use browser-local downloads and create no Project Record or history. Complete
+source bodies remain process-local; the public Source Register contains safe
+metadata, digest, and bounded excerpt only. See the
 [G1 runtime contract](docs/generalized_evidence_llm_automatic_report_foundation_contract.md),
 [G4 selected IGDB contract](docs/selected_igdb_game_profile_automatic_report_contract.md),
 [G9B IGDB + Steam Store limited-report contract](docs/phase_6g_g9b_explicit_steam_appid_binding_and_igdb_steam_store_two_source_report_contract.md),
+[G9B.2 browser handoff contract](docs/phase_6g_g9b_2_chrome_edge_webextension_assisted_user_completed_steam_product_page_handoff_contract.md),
 and [synthetic sample](docs/sample_automatic_research_report.md).
 
 ## Current limitations
@@ -1078,13 +1135,17 @@ The current product does not include:
   profile acquisition, and G9B's one fixed explicitly bound Steam Store product-
   page GET; identity-provider calls beyond C1's fixed Twitch authentication and
   IGDB `games` path plus E5's one fixed Wikidata `wbsearchentities` request;
-  Steam search/discovery/auto-match/fallback, candidate-URL following, freshness,
-  or source scoring/ranking;
+  G9B.2 adds no accepted-page backend fetch and transfers only one explicitly
+  user-supplied, paired, bounded local-browser capsule after the exact eligible
+  age-check outcome; Steam search/discovery/auto-match/fallback, arbitrary URL
+  capture, candidate-URL following, freshness, or source scoring/ranking;
 - multiple or named Manual Intake drafts, autosave, automatic restore, draft history/migration/export, durable candidate registry, automatic mapping approval, arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, or full generated report snapshot retention;
 - decision edit/resave/history, cross-run matching or inheritance, comparison, replay, historical or multi-record analyst decision export, or a general run-history interface;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
-- backend/API behavior beyond the seventeen current backend operations;
+- backend/API behavior beyond the eighteen current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;
+- manual HTML fallback, Firefox or Safari packaging, extension-store distribution,
+  browser-session import, or deployed/distributed pairing;
 - provider expansion beyond the current competitor-summary and automatic-report
   extraction/primary-selection stages, analyzer or accepted-evidence expansion,
   or public report/schema changes beyond the isolated current contracts;
@@ -1096,7 +1157,7 @@ The current product does not include:
 ## Reviewer links and roadmap
 
 - [Portfolio demo walkthrough](docs/demo_walkthrough.md), [canonical schema `3c.3` sample](docs/sample_report.md), and [synthetic G1 sample](docs/sample_automatic_research_report.md)
-- [Current architecture](docs/architecture.md), [G1 runtime contract](docs/generalized_evidence_llm_automatic_report_foundation_contract.md), [G9B two-source limited-report contract](docs/phase_6g_g9b_explicit_steam_appid_binding_and_igdb_steam_store_two_source_report_contract.md), and [interview positioning](docs/project-positioning.md)
+- [Current architecture](docs/architecture.md), [G1 runtime contract](docs/generalized_evidence_llm_automatic_report_foundation_contract.md), [G9B two-source limited-report contract](docs/phase_6g_g9b_explicit_steam_appid_binding_and_igdb_steam_store_two_source_report_contract.md), [G9B.2 browser handoff contract](docs/phase_6g_g9b_2_chrome_edge_webextension_assisted_user_completed_steam_product_page_handoff_contract.md), and [interview positioning](docs/project-positioning.md)
 - [Milestone history](docs/history/milestone_history.md)
 - [Backend/API boundary planning](docs/backend_api_boundary_planning.md) and [Backend API / React contract boundary planning](docs/backend_api_react_contract_boundary_planning.md)
 - [Current future product north-star planning](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md)

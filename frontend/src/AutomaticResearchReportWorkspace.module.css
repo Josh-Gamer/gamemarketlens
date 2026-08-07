@@ -77,10 +77,12 @@
 }
 
 .selectedGamePanel,
-.steamBindingPanel {
+.steamBindingPanel,
+.handoffPanel {
   display: grid;
   gap: var(--space-3);
   justify-items: start;
+  min-width: 0;
 }
 
 .bindingForm {

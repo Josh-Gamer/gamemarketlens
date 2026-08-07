@@ -43,6 +43,10 @@ from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchSource,
     build_igdb_validated_material,
 )
+from game_market_intel.services.steam_browser_handoff import (
+    SteamBrowserHandoffCoordinator,
+    SteamBrowserResearchComposite,
+)
 from game_market_intel.sources.igdb_game_profile import (
     IgdbGameProfileSourceService,
 )
@@ -53,6 +57,7 @@ from game_market_intel.sources.steam_store_html import (
     SteamStoreProductPageProjectionV1,
 )
 from game_market_intel.sources.steam_store_product_page import (
+    SteamStoreProductPageError,
     SteamStoreProductPageService,
 )
 
@@ -135,13 +140,31 @@ class SelectedIgdbSteamResearchReportService:
         *,
         openai_client: OpenAIClient | None = None,
         provider_factory: ProviderFactory | None = None,
+        handoff_coordinator: SteamBrowserHandoffCoordinator | None = None,
+        run_guard: threading.Lock | None = None,
     ) -> None:
         self._igdb_source_service = igdb_source_service
         self._steam_source_service = steam_source_service
         self._settings = settings
         self._openai_client = openai_client
         self._provider_factory = provider_factory
-        self._active_guard = threading.Lock()
+        self._handoff_coordinator = (
+            handoff_coordinator or SteamBrowserHandoffCoordinator()
+        )
+        self._active_guard = run_guard or threading.Lock()
+
+    @property
+    def handoff_coordinator(self) -> SteamBrowserHandoffCoordinator:
+        return self._handoff_coordinator
+
+    @property
+    def run_guard(self) -> threading.Lock:
+        return self._active_guard
+
+    def preflight_providers(
+        self,
+    ) -> tuple[StructuredFactExtractor, ResearchReportSynthesizer]:
+        return self._providers()
 
     def _providers(
         self,
@@ -197,10 +220,23 @@ class SelectedIgdbSteamResearchReportService:
                     "Search and confirm the game again before generating a report.",
                     409,
                 )
-            steam_projection = await self._steam_source_service.acquire(
-                request.steam_app_id,
-                request.steam_expected_title,
-            )
+            try:
+                steam_projection = await self._steam_source_service.acquire(
+                    request.steam_app_id,
+                    request.steam_expected_title,
+                )
+            except SteamStoreProductPageError as exc:
+                if exc.category == "source_age_gate_required":
+                    self._handoff_coordinator.register_eligibility(
+                        SteamBrowserResearchComposite(
+                            igdb_id=request.igdb_id,
+                            selected_title=request.selected_title,
+                            steam_app_id=request.steam_app_id,
+                            steam_expected_title=request.steam_expected_title,
+                            research_object_revision=(request.research_object_revision),
+                        )
+                    )
+                raise
             if (
                 steam_projection.steam_app_id != request.steam_app_id
                 or steam_projection.validated_title != request.steam_expected_title

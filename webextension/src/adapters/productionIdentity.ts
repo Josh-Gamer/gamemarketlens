@@ -1,0 +1,1 @@
+export { productionPageIdentityAdapter as pageIdentityAdapter } from "../core/url";

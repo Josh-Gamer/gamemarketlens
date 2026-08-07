@@ -1,5 +1,12 @@
 # Phase 6G-G9B — Explicit Steam AppID Binding and IGDB + Steam Store Limited Two-Source Report
 
+> **Later bounded continuation:** [Phase 6G-G9B.2](phase_6g_g9b_2_chrome_edge_webextension_assisted_user_completed_steam_product_page_handoff_contract.md)
+> retains this direct seventeenth operation and adds one separate user-page
+> eighteenth operation for an exact eligible same-AppID age-check outcome.
+> Ordinary direct G9B success and every non-eligible redirect/error remain
+> unchanged. G9B.2 is not broad Steam integration, discovery, crawling, challenge
+> automation, browser-session import, persistence, or provider permission.
+
 ## Classification and authority
 
 Phase 6G-G9B is a `runtime implementation / local-only experimental source adapter / explicit-action limited two-source report` slice. It adds one bounded Steam Store product-page source beside the existing selected exact-ID IGDB game-profile source. It does not implement the general multi-source North-Star report, source search, history, persistence, refinement, market evidence, player evidence, or provider-wide acceptance.

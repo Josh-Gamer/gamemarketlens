@@ -249,10 +249,57 @@ export interface SelectedIgdbSteamAutomaticResearchReportRunData {
   run_metadata: AutomaticResearchReportRunMetadata;
 }
 
+export interface SteamBrowserHandoffResearchObject {
+  igdb_id: number;
+  selected_title: string;
+  steam_app_id: number;
+  steam_expected_title: string;
+  research_object_revision: number;
+}
+
+export interface SteamBrowserHandoffPairingData {
+  operation: "research_report_igdb_steam_store_browser_page_pairing";
+  pairing_id: string;
+  pairing_token: string;
+  bridge_nonce: string;
+  expires_at: string;
+  capture_protocol: "steam_store_browser_parser_capsule_v1";
+  research_object: SteamBrowserHandoffResearchObject;
+}
+
+export interface SteamBrowserHandoffCancelData {
+  operation: "research_report_igdb_steam_store_browser_page_pairing_cancel";
+  pairing_id: string;
+  cancelled: true;
+  cancel_reason: "user_cancelled";
+}
+
+export interface SteamBrowserSourceHandoff {
+  method: "webextension_active_tab";
+  capture_protocol: "steam_store_browser_parser_capsule_v1";
+  explicit_user_action: "send_current_steam_page";
+  user_completion_attestation: "manual_provider_access_outside_gmi";
+  backend_fetched_accepted_page: false;
+  challenge_automation_performed: false;
+  cookie_or_account_state_imported: false;
+  raw_capture_retained: false;
+}
+
+export interface SelectedIgdbSteamBrowserAutomaticResearchReportRunData {
+  operation: "research_report_igdb_steam_store_browser_page_run";
+  research_sources: SelectedIgdbSteamResearchSources;
+  coverage: LimitedMultiSourceCoverage;
+  source_handoff: SteamBrowserSourceHandoff;
+  rendered_markdown: string;
+  json_export: AutomaticResearchReportExport;
+  run_metadata: AutomaticResearchReportRunMetadata;
+}
+
 export type AutomaticReportResultData =
   | AutomaticResearchReportRunData
   | SelectedIgdbAutomaticResearchReportRunData
-  | SelectedIgdbSteamAutomaticResearchReportRunData;
+  | SelectedIgdbSteamAutomaticResearchReportRunData
+  | SelectedIgdbSteamBrowserAutomaticResearchReportRunData;
 
 const SOURCE_FAMILIES = new Set<AutomaticReportSourceFamily>([
   "identity_official_metadata", "official_product_page", "official_announcement",
@@ -675,6 +722,99 @@ export function isSelectedIgdbSteamAutomaticResearchReportRunData(
     value.rendered_markdown === report.markdown &&
     value.rendered_markdown.includes("Limited multi-source research report") &&
     runMetadataMatchesReport(value.run_metadata, report);
+}
+
+function researchObjectMatchesSteamBinding(
+  value: unknown,
+  expected: SelectedIgdbSteamAutomaticReportResearchObject
+): value is SteamBrowserHandoffResearchObject {
+  const keys = [
+    "igdb_id", "selected_title", "steam_app_id", "steam_expected_title",
+    "research_object_revision"
+  ];
+  return hasExactKeys(value, keys) && arraysEqual(Object.keys(value), keys) &&
+    value.igdb_id === expected.igdbId && value.selected_title === expected.selectedTitle &&
+    value.steam_app_id === expected.steamAppId &&
+    value.steam_expected_title === expected.steamExpectedTitle &&
+    value.research_object_revision === expected.researchObjectRevision;
+}
+
+export function isSteamBrowserHandoffPairingData(
+  value: unknown,
+  expected: SelectedIgdbSteamAutomaticReportResearchObject
+): value is SteamBrowserHandoffPairingData {
+  const keys = [
+    "operation", "pairing_id", "pairing_token", "bridge_nonce", "expires_at",
+    "capture_protocol", "research_object"
+  ];
+  return hasExactKeys(value, keys) && arraysEqual(Object.keys(value), keys) &&
+    value.operation === "research_report_igdb_steam_store_browser_page_pairing" &&
+    typeof value.pairing_id === "string" && /^[A-Za-z0-9_-]{22}$/.test(value.pairing_id) &&
+    typeof value.pairing_token === "string" && /^[A-Za-z0-9_-]{43}$/.test(value.pairing_token) &&
+    typeof value.bridge_nonce === "string" && /^[A-Za-z0-9_-]{22}$/.test(value.bridge_nonce) &&
+    typeof value.expires_at === "string" && value.expires_at.endsWith("Z") &&
+    Number.isFinite(Date.parse(value.expires_at)) &&
+    value.capture_protocol === "steam_store_browser_parser_capsule_v1" &&
+    researchObjectMatchesSteamBinding(value.research_object, expected);
+}
+
+export function isSteamBrowserHandoffCancelData(
+  value: unknown,
+  expectedPairingId: string
+): value is SteamBrowserHandoffCancelData {
+  const keys = ["operation", "pairing_id", "cancelled", "cancel_reason"];
+  return hasExactKeys(value, keys) && arraysEqual(Object.keys(value), keys) &&
+    value.operation === "research_report_igdb_steam_store_browser_page_pairing_cancel" &&
+    value.pairing_id === expectedPairingId && value.cancelled === true &&
+    value.cancel_reason === "user_cancelled";
+}
+
+export function isSelectedIgdbSteamBrowserAutomaticResearchReportRunData(
+  value: unknown,
+  expected: SelectedIgdbSteamAutomaticReportResearchObject
+): value is SelectedIgdbSteamBrowserAutomaticResearchReportRunData {
+  const topKeys = [
+    "operation", "research_sources", "coverage", "source_handoff",
+    "rendered_markdown", "json_export", "run_metadata"
+  ];
+  const handoffKeys = [
+    "method", "capture_protocol", "explicit_user_action",
+    "user_completion_attestation", "backend_fetched_accepted_page",
+    "challenge_automation_performed", "cookie_or_account_state_imported",
+    "raw_capture_retained"
+  ];
+  if (!hasExactKeys(value, topKeys) || !arraysEqual(Object.keys(value), topKeys) ||
+      value.operation !== "research_report_igdb_steam_store_browser_page_run" ||
+      !hasExactKeys(value.source_handoff, handoffKeys) ||
+      !arraysEqual(Object.keys(value.source_handoff), handoffKeys)) return false;
+  const handoff = value.source_handoff;
+  if (handoff.method !== "webextension_active_tab" ||
+      handoff.capture_protocol !== "steam_store_browser_parser_capsule_v1" ||
+      handoff.explicit_user_action !== "send_current_steam_page" ||
+      handoff.user_completion_attestation !== "manual_provider_access_outside_gmi" ||
+      handoff.backend_fetched_accepted_page !== false ||
+      handoff.challenge_automation_performed !== false ||
+      handoff.cookie_or_account_state_imported !== false ||
+      handoff.raw_capture_retained !== false) return false;
+  const directCandidate = {
+    operation: "research_report_igdb_steam_store_profile_run",
+    research_sources: value.research_sources,
+    coverage: value.coverage,
+    rendered_markdown: value.rendered_markdown,
+    json_export: value.json_export,
+    run_metadata: value.run_metadata
+  };
+  if (!isSelectedIgdbSteamAutomaticResearchReportRunData(directCandidate, expected)) {
+    return false;
+  }
+  const browserValue = value as unknown as SelectedIgdbSteamBrowserAutomaticResearchReportRunData;
+  const steam = browserValue.research_sources.steam_store_product_page;
+  const steamRecord = browserValue.json_export.source_records[1];
+  return steam.canonical_url.endsWith("/") &&
+    steamRecord.attribution.includes("explicit WebExtension action") &&
+    steamRecord.reuse_note.includes("manually completed provider access outside GMI") &&
+    steamRecord.reuse_note.includes("raw capsule was not retained") &&
+    steamRecord.reuse_note.includes("not provider permission");
 }
 
 export function resolveAutomaticReportEvidence(

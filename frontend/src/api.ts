@@ -10,13 +10,19 @@ import {
   isResearchReportExamplesData,
   isSelectedIgdbAutomaticResearchReportRunData,
   isSelectedIgdbSteamAutomaticResearchReportRunData,
+  isSelectedIgdbSteamBrowserAutomaticResearchReportRunData,
+  isSteamBrowserHandoffCancelData,
+  isSteamBrowserHandoffPairingData,
   type AutomaticResearchReportRunData,
   type ResearchReportExampleSummary,
   type ResearchReportExamplesData,
   type SelectedAutomaticReportResearchObject,
   type SelectedIgdbAutomaticResearchReportRunData,
   type SelectedIgdbSteamAutomaticReportResearchObject,
-  type SelectedIgdbSteamAutomaticResearchReportRunData
+  type SelectedIgdbSteamAutomaticResearchReportRunData,
+  type SelectedIgdbSteamBrowserAutomaticResearchReportRunData,
+  type SteamBrowserHandoffCancelData,
+  type SteamBrowserHandoffPairingData
 } from "./automaticResearchReport";
 import {
   isGameIdentityResolveData,
@@ -335,6 +341,100 @@ export function runIgdbSteamStoreResearchReport(
     },
     (data): data is SelectedIgdbSteamAutomaticResearchReportRunData =>
       isSelectedIgdbSteamAutomaticResearchReportRunData(data, selected),
+    true
+  );
+}
+
+const STEAM_BROWSER_USER_PAGE_PATH =
+  "/api/research-reports/igdb-steam-store-profile/user-page";
+
+function steamBrowserResearchObject(
+  selected: SelectedIgdbSteamAutomaticReportResearchObject
+) {
+  return {
+    igdb_id: selected.igdbId,
+    selected_title: selected.selectedTitle,
+    steam_app_id: selected.steamAppId,
+    steam_expected_title: selected.steamExpectedTitle,
+    research_object_revision: selected.researchObjectRevision
+  };
+}
+
+export function beginSteamBrowserPageHandoff(
+  selected: SelectedIgdbSteamAutomaticReportResearchObject,
+  signal?: AbortSignal
+) {
+  return apiRequest<SteamBrowserHandoffPairingData>(
+    STEAM_BROWSER_USER_PAGE_PATH,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        handoff_stage: "begin",
+        ...steamBrowserResearchObject(selected)
+      }),
+      signal
+    },
+    (data): data is SteamBrowserHandoffPairingData =>
+      isSteamBrowserHandoffPairingData(data, selected),
+    true
+  );
+}
+
+export function submitSteamBrowserPageHandoff(
+  selected: SelectedIgdbSteamAutomaticReportResearchObject,
+  pairing: { pairingId: string; pairingToken: string; bridgeNonce: string },
+  capture: { pageUrl: string; pageHtml: string },
+  signal?: AbortSignal
+) {
+  return apiRequest<SelectedIgdbSteamBrowserAutomaticResearchReportRunData>(
+    STEAM_BROWSER_USER_PAGE_PATH,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        handoff_stage: "submit",
+        ...steamBrowserResearchObject(selected),
+        pairing_id: pairing.pairingId,
+        pairing_token: pairing.pairingToken,
+        bridge_nonce: pairing.bridgeNonce,
+        capture_method: "webextension_active_tab",
+        capture_protocol: "steam_store_browser_parser_capsule_v1",
+        page_url: capture.pageUrl,
+        page_html: capture.pageHtml
+      }),
+      signal
+    },
+    (data): data is SelectedIgdbSteamBrowserAutomaticResearchReportRunData =>
+      isSelectedIgdbSteamBrowserAutomaticResearchReportRunData(data, selected),
+    true
+  );
+}
+
+export function cancelSteamBrowserPageHandoff(
+  selected: SelectedIgdbSteamAutomaticReportResearchObject,
+  pairing: { pairingId: string; pairingToken: string; bridgeNonce: string },
+  cancelReason: "user_cancelled" | "source_age_assurance_unsupported",
+  signal?: AbortSignal
+) {
+  return apiRequest<SteamBrowserHandoffCancelData>(
+    STEAM_BROWSER_USER_PAGE_PATH,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        handoff_stage: "cancel",
+        ...steamBrowserResearchObject(selected),
+        pairing_id: pairing.pairingId,
+        pairing_token: pairing.pairingToken,
+        bridge_nonce: pairing.bridgeNonce,
+        cancel_reason: cancelReason
+      }),
+      signal
+    },
+    (data): data is SteamBrowserHandoffCancelData =>
+      cancelReason === "user_cancelled" &&
+      isSteamBrowserHandoffCancelData(data, pairing.pairingId),
     true
   );
 }

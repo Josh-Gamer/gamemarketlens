@@ -1,5 +1,13 @@
 # Phase 6G-G9B.1.1 — Browser-Assisted Steam Page Handoff Authority Amendment
 
+> **Later implementation relationship (2026-08-07):** G9B.1.1 remains the
+> planning authority and decision boundary. [Phase 6G-G9B.2](phase_6g_g9b_2_chrome_edge_webextension_assisted_user_completed_steam_product_page_handoff_contract.md)
+> later implemented its exact bounded local Chrome/Edge runtime with one separate
+> user-page operation. Statements below that G9B.2 was unapproved, unimplemented,
+> or had no extension are preserved as decision-time historical text, not current
+> runtime truth. Manual HTML remains an unimplemented optional fallback; it was
+> not restored as the primary path.
+
 ## 1. Status, authority, and exact amendment
 
 Phase 6G-G9B.1.1 is complete only as a `docs-only / planning-authority

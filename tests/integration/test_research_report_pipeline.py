@@ -841,7 +841,7 @@ def test_unknown_example_is_safe_input_validation_failure() -> None:
     assert "checked-in research packet" in str(error.value)
 
 
-def test_backend_has_exactly_seventeen_method_path_operations() -> None:
+def test_backend_has_exactly_eighteen_method_path_operations() -> None:
     backend = create_app(settings=_offline_settings())
     operations = {
         (method, route.path)
@@ -868,4 +868,5 @@ def test_backend_has_exactly_seventeen_method_path_operations() -> None:
         ("POST", "/api/research-report-examples/{example_id}/run"),
         ("POST", "/api/research-reports/igdb-game-profile"),
         ("POST", "/api/research-reports/igdb-steam-store-profile"),
+        ("POST", "/api/research-reports/igdb-steam-store-profile/user-page"),
     }

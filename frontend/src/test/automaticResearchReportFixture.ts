@@ -5,6 +5,7 @@ import {
   type SelectedAutomaticReportResearchObject,
   type SelectedIgdbAutomaticResearchReportRunData,
   type SelectedIgdbSteamAutomaticReportResearchObject,
+  type SelectedIgdbSteamBrowserAutomaticResearchReportRunData,
   type SelectedIgdbSteamAutomaticResearchReportRunData
 } from "../automaticResearchReport";
 
@@ -337,5 +338,31 @@ export function createSelectedIgdbSteamResearchReportRunData(): SelectedIgdbStea
       ...selected.run_metadata,
       provider_call_count: 2
     }
+  };
+}
+
+export function createSelectedIgdbSteamBrowserResearchReportRunData(): SelectedIgdbSteamBrowserAutomaticResearchReportRunData {
+  const direct = createSelectedIgdbSteamResearchReportRunData();
+  direct.json_export.source_records[1].attribution =
+    "Steam Store page supplied through an explicit WebExtension action.";
+  direct.json_export.source_records[1].reuse_note =
+    "The user manually completed provider access outside GMI; the backend did not fetch or automate the accepted page; no Cookie, session, account, or payment state was imported; the raw capsule was not retained; technical success is not provider permission, truth, credibility, freshness, representativeness, usefulness, or provider-wide support.";
+  return {
+    operation: "research_report_igdb_steam_store_browser_page_run",
+    research_sources: direct.research_sources,
+    coverage: direct.coverage,
+    source_handoff: {
+      method: "webextension_active_tab",
+      capture_protocol: "steam_store_browser_parser_capsule_v1",
+      explicit_user_action: "send_current_steam_page",
+      user_completion_attestation: "manual_provider_access_outside_gmi",
+      backend_fetched_accepted_page: false,
+      challenge_automation_performed: false,
+      cookie_or_account_state_imported: false,
+      raw_capture_retained: false
+    },
+    rendered_markdown: direct.rendered_markdown,
+    json_export: direct.json_export,
+    run_metadata: direct.run_metadata
   };
 }

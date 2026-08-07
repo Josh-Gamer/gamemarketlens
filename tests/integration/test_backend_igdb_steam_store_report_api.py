@@ -526,8 +526,8 @@ def test_route_inventory_and_health_append_only_the_g9b_capability() -> None:
         if route.path.startswith("/api/")
     }
 
-    assert len(method_paths) == 17
+    assert len(method_paths) == 18
     assert ("POST", _PATH) in method_paths
     capabilities = client.get("/api/health").json()["data"]["capabilities"]
-    assert capabilities[-1] == "research_report_igdb_steam_store_profile_run"
-    assert len(capabilities) == 16
+    assert capabilities[-1] == ("research_report_igdb_steam_store_browser_page_handoff")
+    assert len(capabilities) == 17

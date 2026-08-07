@@ -339,14 +339,14 @@
   Files and empty title/question, or Reset. The association is not verification or
   evidence and, with identity/objective/epoch, remains excluded from the unchanged
   single browser-local draft v1. Custom still requires a fresh successful Preview.
-- The local FastAPI wrapper has exactly seventeen operations: D1's run-scoped
+- The local FastAPI wrapper has exactly eighteen operations: D1's run-scoped
   decision-context read is the tenth, A1 Steam News Source Candidate fetch is the
   eleventh, C1 IGDB identity resolution is the twelfth, Wikidata identity
   resolution is the thirteenth, G2's checked-in automatic-report catalogue and run
   are the fourteenth and fifteenth, G4's selected exact-ID IGDB game-profile
-  report is the sixteenth, and G9B's explicitly bound IGDB + Steam Store limited-
-  report operation is the seventeenth. E5, G3, G4.2.5, G9B.1, and G9B.1.1 add no
-  operation.
+  report is the sixteenth, direct G9B is the seventeenth, and G9B.2's strict
+  user-page begin/submit/cancel route is the eighteenth. E5, G3, G4.2.5, G9B.1,
+  and G9B.1.1 add no operation.
 - General live research still does not exist. In current analysis, A1 is the
   bounded Steam News non-evidence Source Candidate fetch. Automatic reports have
   only G4's one selected exact-ID IGDB source and G9B's separate explicit two-
@@ -362,11 +362,11 @@
   Records do not change that contract. Deployment, current-analysis schema `3c.3`,
   and the automatic-report schemas remain unchanged. Historical G9B.1 planned,
   but did not implement, same-AppID age-gate classification and a manual-file
-  handoff. G9B.1.1 is the current future-handoff planning authority: it freezes a
-  Chrome/Edge-first cross-browser WebExtension, explicit active-tab user action,
-  React-mediated capsule transfer, and one planned eighteenth operation. It adds
-  no source family, operation, provider, evidence, persistence, history, browser
-  permission, or runtime behavior; G9B.2 remains separately approval-gated.
+  handoff. G9B.1.1 remains the planning authority that selected a Chrome/Edge-first
+  WebExtension, explicit active-tab user action, and React-mediated capsule
+  transfer. G9B.2 implements that exact bounded continuation with no new source
+  family, accepted-evidence scope, public schema, persistence, history, provider
+  call budget, manual HTML fallback, Firefox/Safari package, or deployment.
 
 ## Source candidate / accepted evidence boundary
 
@@ -415,7 +415,13 @@
   React-mediated transfer, short-lived pairing, strict future JSON route, and
   manual HTML as an optional separately gated fallback. It adds no implemented
   category, browser permission, extension, route, provider, evidence,
-  persistence, history, or operation; G9B.2 remains unapproved.
+  persistence, history, or operation; its historical planned wording remains
+  decision-time text.
+- `docs/phase_6g_g9b_2_chrome_edge_webextension_assisted_user_completed_steam_product_page_handoff_contract.md`:
+  current shipped runtime authority for the exact redirect classifier, process-
+  memory grant/pairing, strict eighteenth operation, Chrome/Edge Manifest V3
+  package, React-mediated inert capsule, browser-assisted provenance, and offline-
+  only acceptance boundary.
 - `docs/phase4_data_source_strategy.md`: canonical planning bridge from the
   manual research packet workflow to future source categories, collection
   modes, lifecycle, compliance boundaries, and connector prerequisites.
@@ -482,25 +488,25 @@ for its separately approved, bounded implementation only.
   follows no redirect, accepts no Cookie, retries zero times, projects only the
   strict allowlisted product-page structure, retains no raw HTML, and grants no
   provider permission or broad Store support.
-- Current redirect behavior: every `3xx` fails as `source_redirect_rejected`
-  before OpenAI with no partial report. G9B.1 and G9B.1.1 change none of that
-  behavior.
+- Current redirect behavior: direct G9B changes only the exact same-AppID age-
+  check redirect matching G9B.2's pure classifier to `source_age_gate_required`
+  and a five-minute grant. Every other `3xx` remains `source_redirect_rejected`;
+  no redirect/body/Cookie/OpenAI stage or partial report follows.
 - Historical G9B.1 selected an external-browser plus manual HTML-only direction.
   G9B.1.1 preserves its user-completed challenge, no-automation, no-Cookie/
   session/account/payment, privacy, provider-risk, and evidence boundaries while
   superseding that preferred handoff.
-- Current future compatibility direction: G9B.2 is planned as a Chrome/Edge-first
-  cross-browser WebExtension with one explicit active-tab action, parser-
-  preserving sanitized capsule, exact paired-GMI-React-tab transfer, memory-only
-  pairing secret in React/backend, and strict JSON begin/submit/cancel stages on
-  the planned sole eighteenth route. Firefox portability is retained for a
-  separate port; Safari packaging and distribution are separately gated.
-- Future redirect eligibility is limited to statuses `301`, `302`, `303`, `307`,
-  and `308` plus singleton bounded ASCII `Location`, exact host and safe URL,
-  exact `/agecheck/app/{same_appid}/` path, and submitted-AppID equality. Only
-  then may planned `source_age_gate_required` / suggested `409` apply; every
-  other `3xx` remains `source_redirect_rejected`, and no redirect, Cookie, body,
-  OpenAI stage, or partial report follows.
+- Current G9B.2 compatibility runtime is a Chrome/Edge-first shared Chromium
+  WebExtension with one explicit active-tab Send action, parser-preserving inert
+  capsule, exact paired-GMI-React-tab transfer, memory-only pairing secret in
+  React/backend, and strict JSON begin/submit/cancel stages on the sole eighteenth
+  route. Firefox and Safari packages and store distribution remain separately gated.
+- Redirect eligibility is limited to statuses `301`, `302`, `303`, `307`, and
+  `308` plus singleton bounded ASCII `Location`, exact host and safe URL, exact
+  `/agecheck/app/{same_appid}/` path, and submitted-AppID equality. Only then does
+  `source_age_gate_required` / `409` apply; every other `3xx` remains
+  `source_redirect_rejected`, and no redirect, Cookie, body, OpenAI stage, or
+  partial report follows.
 - The extension has only `activeTab` and `scripting`, plus optional
   `http://127.0.0.1:5173/*` permission for the exact paired frontend. It has no
   persistent Steam host permission, `tabs`, Cookie, history, storage, network-
@@ -520,11 +526,12 @@ for its separately approved, bounded implementation only.
 - Compliance questions remain open: Steam/Valve terms, Store automation and
   reuse, privacy and personalization, copyright/excerpt reuse, retention,
   attribution, regional rules, and provider permission.
-- G9B.2 remains unapproved and unimplemented. It requires separate explicit
-  approval, fully fake/offline extension/backend/React tests, real Chrome and Edge
-  acceptance, frontend accessibility/continuity verification, and complete
-  privacy, pairing, permission, provenance, and cleanup gates. Real provider
-  acceptance remains separately permissioned.
+- G9B.2 is shipped only as a bounded local Windows 11 Chrome/Edge development
+  continuation with an isolated offline acceptance harness. It imports no Cookie,
+  session, account, payment, or browser storage; retains no raw capsule; and grants
+  no provider permission or live-provider acceptance. Manual HTML, Firefox, Safari,
+  extension-store distribution, deployment, auth, multi-user/distributed pairing,
+  and real-provider acceptance remain separately permissioned and unimplemented.
 
 ### SteamDB / third-party Steam-derived sources
 

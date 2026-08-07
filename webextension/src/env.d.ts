@@ -1,0 +1,1 @@
+declare const __GMI_OFFLINE_ACCEPTANCE__: boolean;

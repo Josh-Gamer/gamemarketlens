@@ -163,6 +163,8 @@ def test_checked_in_api_owns_offline_settings_under_hostile_environment(
         research_report_runner=runner,
         selected_igdb_report_service=ignored_service,
         selected_igdb_steam_report_service=ignored_service,
+        steam_browser_handoff_coordinator=ignored_service,
+        selected_igdb_steam_browser_report_service=ignored_service,
     )
     client = TestClient(backend)
 
@@ -184,9 +186,13 @@ def test_checked_in_api_owns_offline_settings_under_hostile_environment(
     assert response.json()["data"]["rendered_markdown"] == (
         ROOT / "docs" / "sample_automatic_research_report.md"
     ).read_text(encoding="utf-8")
-    assert len(operations) == 17
+    assert len(operations) == 18
     assert ("POST", "/api/research-reports/igdb-game-profile") in operations
     assert ("POST", "/api/research-reports/igdb-steam-store-profile") in operations
+    assert (
+        "POST",
+        "/api/research-reports/igdb-steam-store-profile/user-page",
+    ) in operations
     assert runner_calls == ["synthetic-foundation"]
     assert constructor_calls == {"openai": 0}
     assert transport_calls == {"igdb": 0}

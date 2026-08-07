@@ -1,0 +1,443 @@
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime
+from typing import Any, cast
+
+import pytest
+from fastapi.testclient import TestClient
+from test_backend_igdb_steam_store_report_api import (
+    FakeIgdbSource,
+    FakeSteamSource,
+    FirstTwoSelector,
+    TwoSourceExtractor,
+    _settings,
+)
+
+from game_market_intel.api.app import create_app
+from game_market_intel.research_reports.providers import (
+    ResearchReportSynthesizer,
+    StructuredFactExtractor,
+)
+from game_market_intel.services.research_reports import ResearchReportPipelineError
+from game_market_intel.services.selected_igdb_steam_browser_research_report import (
+    SelectedIgdbSteamBrowserResearchReportService,
+)
+from game_market_intel.services.selected_igdb_steam_research_report import (
+    SelectedIgdbSteamResearchReportService,
+)
+from game_market_intel.services.steam_browser_handoff import (
+    CAPTURE_PROTOCOL,
+    SteamBrowserHandoffCoordinator,
+    SteamBrowserResearchComposite,
+    SteamBrowserSubmission,
+)
+from game_market_intel.sources.steam_store_product_page import (
+    SteamStoreProductPageError,
+)
+
+_PATH = "/api/research-reports/igdb-steam-store-profile/user-page"
+_DIRECT_PATH = "/api/research-reports/igdb-steam-store-profile"
+_REQUEST = {
+    "igdb_id": 1942,
+    "selected_title": "Hades",
+    "steam_app_id": 1_145_360,
+    "steam_expected_title": "Hades",
+    "research_object_revision": 9,
+}
+_FINAL_URL = "https://store.steampowered.com/app/1145360/hades/"
+_CAPSULE = (
+    '<!DOCTYPE html><html lang="en"><head>'
+    f'<link rel="canonical" href="{_FINAL_URL}">'
+    f'<meta property="og:url" content="{_FINAL_URL}">'
+    '</head><body><div class="apphub_AppName">Hades</div>'
+    '<div class="game_description_snippet">Defy the god of the dead.</div>'
+    '<div id="game_area_description"><h2>About This Game</h2>'
+    "<p>Hades is a rogue-like dungeon crawler.</p></div></body></html>"
+)
+
+
+class _Tokens:
+    def __init__(self) -> None:
+        self.value = 0
+
+    def __call__(self, size: int) -> bytes:
+        self.value += 1
+        return bytes([self.value]) * size
+
+
+def _runtime(
+    *, browser_preflight_error: bool = False
+) -> tuple[
+    TestClient,
+    SteamBrowserHandoffCoordinator,
+    FakeIgdbSource,
+    FakeSteamSource,
+    TwoSourceExtractor,
+    FirstTwoSelector,
+    list[str],
+]:
+    events: list[str] = []
+    coordinator = SteamBrowserHandoffCoordinator(
+        monotonic_clock=lambda: 100.0,
+        utc_clock=lambda: datetime(2026, 8, 7, 12, 0, tzinfo=UTC),
+        token_bytes=_Tokens(),
+    )
+    igdb = FakeIgdbSource(events)
+    steam = FakeSteamSource(
+        events,
+        error=SteamStoreProductPageError(
+            "source_age_gate_required",
+            "Steam requires user-completed age verification in a normal browser. "
+            "No redirect was followed and no challenge was automated.",
+            409,
+        ),
+    )
+    extractor = TwoSourceExtractor(events)
+    selector = FirstTwoSelector(events)
+
+    def providers(_settings_value: Any) -> tuple[TwoSourceExtractor, FirstTwoSelector]:
+        events.append("provider_preflight")
+        return extractor, selector
+
+    direct = SelectedIgdbSteamResearchReportService(
+        igdb,
+        steam,
+        _settings(),
+        provider_factory=providers,
+        handoff_coordinator=coordinator,
+    )
+
+    def browser_providers() -> tuple[
+        StructuredFactExtractor, ResearchReportSynthesizer
+    ]:
+        if browser_preflight_error:
+            raise ResearchReportPipelineError(
+                "The research-report provider is not configured.",
+                kind="provider_configuration",
+            )
+        return direct.preflight_providers()
+
+    browser = SelectedIgdbSteamBrowserResearchReportService(
+        igdb,
+        coordinator,
+        browser_providers,
+        direct.run_guard,
+        utc_clock=lambda: datetime(2026, 8, 7, 12, 1, tzinfo=UTC),
+    )
+    app = create_app(
+        settings=_settings(),
+        selected_igdb_steam_report_service=direct,
+        steam_browser_handoff_coordinator=coordinator,
+        selected_igdb_steam_browser_report_service=browser,
+    )
+    return TestClient(app), coordinator, igdb, steam, extractor, selector, events
+
+
+def _grant(client: TestClient) -> None:
+    response = client.post(_DIRECT_PATH, json=_REQUEST)
+    assert response.status_code == 409
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json()["errors"] == [
+        {
+            "category": "source_age_gate_required",
+            "message": (
+                "Steam requires user-completed age verification in a normal browser. "
+                "No redirect was followed and no challenge was automated."
+            ),
+            "field": None,
+        }
+    ]
+
+
+def _begin(client: TestClient) -> dict[str, Any]:
+    response = client.post(
+        _PATH,
+        content=json.dumps(
+            {"handoff_stage": "begin", **_REQUEST},
+            ensure_ascii=False,
+            allow_nan=False,
+            separators=(",", ":"),
+        ).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    data = response.json()["data"]
+    assert isinstance(data, dict)
+    return cast(dict[str, Any], data)
+
+
+def _submit_payload(pairing: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "handoff_stage": "submit",
+        **_REQUEST,
+        "pairing_id": pairing["pairing_id"],
+        "pairing_token": pairing["pairing_token"],
+        "bridge_nonce": pairing["bridge_nonce"],
+        "capture_method": "webextension_active_tab",
+        "capture_protocol": CAPTURE_PROTOCOL,
+        "page_url": _FINAL_URL,
+        "page_html": _CAPSULE,
+    }
+
+
+def test_exact_age_gate_begin_submit_flow_is_atomic_and_distinct() -> None:
+    client, coordinator, igdb, steam, extractor, selector, events = _runtime()
+    _grant(client)
+    assert events == ["provider_preflight", "igdb", "steam"]
+    pairing = _begin(client)
+
+    assert list(pairing) == [
+        "operation",
+        "pairing_id",
+        "pairing_token",
+        "bridge_nonce",
+        "expires_at",
+        "capture_protocol",
+        "research_object",
+    ]
+    assert pairing["operation"] == (
+        "research_report_igdb_steam_store_browser_page_pairing"
+    )
+    assert len(pairing["pairing_id"]) == 22
+    assert len(pairing["pairing_token"]) == 43
+    assert len(pairing["bridge_nonce"]) == 22
+    assert pairing["expires_at"] == "2026-08-07T12:10:00Z"
+    assert pairing["capture_protocol"] == CAPTURE_PROTOCOL
+    assert pairing["research_object"] == _REQUEST
+    assert events == ["provider_preflight", "igdb", "steam"]
+
+    response = client.post(_PATH, json=_submit_payload(pairing))
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    payload = response.json()
+    assert payload["warnings"] == payload["errors"] == []
+    data = payload["data"]
+    assert list(data) == [
+        "operation",
+        "research_sources",
+        "coverage",
+        "source_handoff",
+        "rendered_markdown",
+        "json_export",
+        "run_metadata",
+    ]
+    assert data["operation"] == "research_report_igdb_steam_store_browser_page_run"
+    assert list(data["research_sources"]) == [
+        "igdb_game_profile",
+        "steam_store_product_page",
+    ]
+    assert data["source_handoff"] == {
+        "method": "webextension_active_tab",
+        "capture_protocol": "steam_store_browser_parser_capsule_v1",
+        "explicit_user_action": "send_current_steam_page",
+        "user_completion_attestation": "manual_provider_access_outside_gmi",
+        "backend_fetched_accepted_page": False,
+        "challenge_automation_performed": False,
+        "cookie_or_account_state_imported": False,
+        "raw_capture_retained": False,
+    }
+    records = data["json_export"]["source_records"]
+    assert [record["source_type"] for record in records] == [
+        "igdb_game_profile",
+        "steam_store_app_page",
+    ]
+    assert "manually completed provider access outside GMI" in records[1]["reuse_note"]
+    assert "raw capsule was not retained" in records[1]["reuse_note"]
+    assert data["run_metadata"]["provider_call_count"] == 2
+    assert events == [
+        "provider_preflight",
+        "igdb",
+        "steam",
+        "provider_preflight",
+        "igdb",
+        "extract",
+        "select",
+    ]
+    assert igdb.calls == [1942, 1942]
+    assert steam.calls == [(1_145_360, "Hades")]
+    assert extractor.calls == selector.calls == 1
+
+    replay = client.post(_PATH, json=_submit_payload(pairing))
+    assert replay.status_code == 409
+    assert replay.json()["errors"][0]["category"] == ("source_browser_handoff_replayed")
+    assert pairing["pairing_token"] not in replay.text
+    assert _CAPSULE not in replay.text
+    assert pairing["pairing_token"] not in repr(coordinator.__dict__)
+
+
+def test_begin_requires_grant_and_cancel_has_exact_zero_call_contract() -> None:
+    client, _coordinator, igdb, steam, extractor, selector, events = _runtime()
+    not_eligible = client.post(_PATH, json={"handoff_stage": "begin", **_REQUEST})
+    assert not_eligible.status_code == 409
+    assert not_eligible.json()["errors"][0]["category"] == (
+        "source_browser_handoff_not_eligible"
+    )
+
+    _grant(client)
+    pairing = _begin(client)
+    before = list(events)
+    cancel = client.post(
+        _PATH,
+        json={
+            "handoff_stage": "cancel",
+            **_REQUEST,
+            "pairing_id": pairing["pairing_id"],
+            "pairing_token": pairing["pairing_token"],
+            "bridge_nonce": pairing["bridge_nonce"],
+            "cancel_reason": "user_cancelled",
+        },
+    )
+    assert cancel.status_code == 200
+    assert list(cancel.json()["data"]) == [
+        "operation",
+        "pairing_id",
+        "cancelled",
+        "cancel_reason",
+    ]
+    assert cancel.json()["data"]["cancelled"] is True
+    assert events == before
+    assert igdb.calls == [1942]
+    assert steam.calls == [(1_145_360, "Hades")]
+    assert extractor.calls == selector.calls == 0
+
+    replay = client.post(
+        _PATH,
+        json={
+            "handoff_stage": "cancel",
+            **_REQUEST,
+            "pairing_id": pairing["pairing_id"],
+            "pairing_token": pairing["pairing_token"],
+            "bridge_nonce": pairing["bridge_nonce"],
+            "cancel_reason": "user_cancelled",
+        },
+    )
+    assert replay.status_code == 409
+    assert replay.json()["errors"][0]["category"] == ("source_browser_handoff_replayed")
+
+
+def test_explicit_age_assurance_declaration_consumes_pairing_then_returns_409() -> None:
+    client, _coordinator, _igdb, _steam, _extractor, _selector, events = _runtime()
+    _grant(client)
+    pairing = _begin(client)
+    before = list(events)
+    response = client.post(
+        _PATH,
+        json={
+            "handoff_stage": "cancel",
+            **_REQUEST,
+            "pairing_id": pairing["pairing_id"],
+            "pairing_token": pairing["pairing_token"],
+            "bridge_nonce": pairing["bridge_nonce"],
+            "cancel_reason": "source_age_assurance_unsupported",
+        },
+    )
+    assert response.status_code == 409
+    assert response.json()["data"] is None
+    assert response.json()["errors"][0]["category"] == (
+        "source_age_assurance_unsupported"
+    )
+    assert events == before
+
+
+def test_provider_preflight_failure_does_not_consume_pairing() -> None:
+    client, coordinator, _igdb, _steam, _extractor, _selector, _events = _runtime(
+        browser_preflight_error=True
+    )
+    _grant(client)
+    pairing = _begin(client)
+    payload = _submit_payload(pairing)
+    response = client.post(_PATH, json=payload)
+    assert response.status_code == 503
+    assert response.json()["errors"][0]["category"] == "provider_configuration"
+    submission = SteamBrowserSubmission(
+        composite=SteamBrowserResearchComposite(
+            igdb_id=1942,
+            selected_title="Hades",
+            steam_app_id=1_145_360,
+            steam_expected_title="Hades",
+            research_object_revision=9,
+        ),
+        pairing_id=pairing["pairing_id"],
+        pairing_token=pairing["pairing_token"],
+        bridge_nonce=pairing["bridge_nonce"],
+        capture_protocol=CAPTURE_PROTOCOL,
+        page_url=_FINAL_URL,
+    )
+    coordinator.validate_submission(submission)
+
+
+@pytest.mark.parametrize(
+    "content,headers,status,category",
+    [
+        (b"{}", {"Content-Type": "text/plain"}, 400, "input_validation"),
+        (
+            b"{}",
+            {"Content-Type": "application/json", "Content-Encoding": "gzip"},
+            400,
+            "input_validation",
+        ),
+        (b"not-json", {"Content-Type": "application/json"}, 400, "input_validation"),
+        (b"[]", {"Content-Type": "application/json"}, 400, "input_validation"),
+        (
+            b'{"handoff_stage":NaN}',
+            {"Content-Type": "application/json"},
+            400,
+            "input_validation",
+        ),
+        (b"\xff", {"Content-Type": "application/json"}, 400, "input_validation"),
+        (
+            b"x" * 262_145,
+            {"Content-Type": "application/json"},
+            413,
+            "source_response_too_large",
+        ),
+    ],
+    ids=[
+        "content-type",
+        "content-encoding",
+        "malformed-json",
+        "non-object",
+        "nan",
+        "non-utf8",
+        "body-too-large",
+    ],
+)
+def test_route_rejects_unsafe_body_contract_without_input_echo(
+    content: bytes,
+    headers: dict[str, str],
+    status: int,
+    category: str,
+) -> None:
+    client, *_unused = _runtime()
+    response = client.post(_PATH, content=content, headers=headers)
+    assert response.status_code == status
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json()["errors"][0]["category"] == category
+    assert "page_html" not in response.text
+    assert "pairing_token" not in response.text
+
+
+def test_route_rejects_duplicate_keys_key_order_unknown_fields_and_query() -> None:
+    client, *_unused = _runtime()
+    invalid_bodies = (
+        b'{"handoff_stage":"begin","handoff_stage":"begin"}',
+        json.dumps({**_REQUEST, "handoff_stage": "begin"}).encode(),
+        json.dumps({"handoff_stage": "begin", **_REQUEST, "extra": 1}).encode(),
+    )
+    for body in invalid_bodies:
+        response = client.post(
+            _PATH,
+            content=body,
+            headers={"Content-Type": "application/json"},
+        )
+        assert response.status_code == 400
+        assert response.json()["errors"][0]["category"] == "input_validation"
+    query = client.post(
+        _PATH + "?x=1",
+        json={"handoff_stage": "begin", **_REQUEST},
+    )
+    assert query.status_code == 400
+    assert query.json()["errors"][0]["category"] == "input_validation"

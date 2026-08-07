@@ -1,0 +1,1 @@
+export { offlineAcceptancePageIdentityAdapter as pageIdentityAdapter } from "./offlineAcceptanceIdentity";

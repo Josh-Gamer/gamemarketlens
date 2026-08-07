@@ -14,7 +14,12 @@ current-response comprehension/focus continuity. G3 improves existing-response
 IGDB candidate presentation. G4 ships the first selected-game, live-source,
 current-response automatic game-profile report over one exact-ID IGDB source. G9B
 adds an optional, separately invoked limited report over that IGDB profile plus one
-explicitly reviewed fixed Steam Store page. G6 plans later multi-source coverage
+explicitly reviewed fixed Steam Store page. G9B.2 adds one exact local Chrome/Edge
+WebExtension-assisted continuation after the classified same-AppID age-check
+redirect: the user completes access manually, explicitly prepares a single-use
+pairing, and explicitly sends one inert product-page capsule through React. It
+adds no challenge automation, Cookie/account import, raw retention, or live-
+provider acceptance. G6 plans later multi-source coverage
 and North-Star information architecture; G7 implements only the frontend shell
 portion of that architecture. The current reports remain partial Route 3 profile
 work, not representative market evidence, the end-to-end multi-source Route 4
@@ -137,6 +142,9 @@ gated.
 - G9B preserves that record and adds one bounded official-product-page Steam Store
   record in fixed order; title parity and a required publishable Steam fact gate
   atomic publication, while UI copy rejects representative-market interpretation;
+- G9B.2 preserves those relationships after an explicit paired Chrome/Edge handoff;
+  Python remains authoritative for URL, identity, title, structure, and bounded text,
+  while provenance states that GMI neither fetched nor retained the accepted page;
 - the separate `decision_brief_v1` download is disclosure-gated, deterministic,
   current-response-only, and referenced-evidence-only;
 - mock-default execution makes the demo and tests reproducible.
@@ -158,8 +166,9 @@ gated.
   candidate fetch, the sole twelfth adds bounded IGDB identity resolution, the
   sole thirteenth adds bounded explicit Wikidata identity resolution, G2's
   checked-in catalogue/run are the sole fourteenth and fifteenth operations, G4's
-  selected IGDB game-profile run is the sole sixteenth, and G9B's explicitly bound
-  IGDB + Steam Store limited-report run is the sole seventeenth; optional continuity
+  selected IGDB game-profile run is the sole sixteenth, G9B's explicitly bound
+  IGDB + Steam Store limited-report run is the sole seventeenth, and G9B.2's strict
+  user-page begin/submit/cancel route is the sole eighteenth; optional continuity
   capture publishes one atomic four-object bundle with no
   visible partial record;
 - current-analysis OpenAI remains competitor-summary-only; independent automatic-
@@ -286,13 +295,15 @@ autosave, automatic restore, app encryption, sync, or expiry. Restore and Clear
 are explicit, storage failures preserve current memory, and every draft action is
 network-free.
 
-**Local wrapper over production platform.** Seventeen current backend operations
+**Local wrapper over production platform.** Eighteen current backend operations
 prove thin HTTP/React delivery for analysis, one bounded Steam News source-
 candidate method, two bounded identity-only resolvers, metadata continuity, one
 explicit run-scoped private decision-context read, two checked-in automatic-
 report example operations, one selected exact-ID IGDB game-profile report, and one
-separate explicitly bound IGDB + Steam Store limited report. G4 owns the sole
-sixteenth operation; G9B owns the sole seventeenth. These experimental paths are
+separate explicitly bound IGDB + Steam Store limited report, and one paired local
+browser-page continuation. G4 owns the sole sixteenth operation; direct G9B owns
+the sole seventeenth; the strict G9B.2 user-page route owns the sole eighteenth.
+These experimental paths are
 not Route 4, provider-wide acceptance, or representative market/player/competitor
 evidence, and they persist no report. Auth, deployment, broader live research or
 multi-source acquisition, broader APIs, generated clients, general run history,
@@ -393,11 +404,12 @@ The local FastAPI wrapper proves that a thin HTTP delivery layer can expose five
 analysis operations, one bounded source-candidate operation, two separately
 explicit bounded identity operations, five bounded project operations, two
 checked-in automatic-report example operations, one selected IGDB game-profile
-report operation, and one explicitly bound IGDB + Steam Store limited-report
-operation without a second report core or persistence implementation. D1's read is
+report operation, one explicitly bound IGDB + Steam Store limited-report
+operation, and one strict user-page begin/submit/cancel operation without a second
+report core or persistence implementation. D1's read is
 the sole tenth, A1 the sole eleventh, C1 the sole twelfth, E3 the sole thirteenth,
-G2 the sole fourteenth/fifteenth pair, G4 the sole sixteenth, and G9B the sole
-seventeenth.
+G2 the sole fourteenth/fifteenth pair, G4 the sole sixteenth, direct G9B the sole
+seventeenth, and G9B.2 the sole eighteenth.
 Project create retains compatible metadata-only and opt-in atomic continuity modes. The project root exists only in backend
 startup configuration, and explicit display models keep list/show private-
 content-free.
@@ -413,8 +425,11 @@ deterministic local focus navigation, a focus-managed evidence inspector, and
 browser-local downloads. Initial mount is health-only; catalogue, project, draft,
 selection, Continue, and navigation contracts remain request-scoped and lazy.
 Binding Review/Confirm, selection/open/navigation, and downloads have no URL,
-history, browser-storage, or request edge; only the two explicit Generate actions
-perform their respective report POSTs.
+history, or browser-storage edge. The two Generate actions perform their respective
+report POSTs; only an exact age-gate outcome exposes explicit Prepare, cancel, and
+user-declared unsupported-assurance actions, while an accepted extension bridge
+triggers the paired submit through the ordinary React API client. The token remains
+outside rendered state, and no handoff state is written to URL or browser storage.
 Manual Intake owns progressive
 volatile identity search, per-provider states, explicit confirmation, a separately
 controlled research objective, the Steam News Source Candidate panel, mapping

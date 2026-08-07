@@ -21,7 +21,11 @@ source-acquisition request. G4 adds one selected-game, exact-ID IGDB game-profil
 source for the separate automatic report. G9B adds one separately invoked limited
 report over that reacquired IGDB source plus one explicitly bound, fixed English/
 US Steam Store product-page GET; it adds no search, discovery, auto-match, fallback,
-or representative-market-evidence claim. C1 and E5 retain two separate identity-
+or representative-market-evidence claim. G9B.2 adds only the exact eligible
+same-AppID age-check classification, one process-memory grant/pairing coordinator,
+and an explicit Chrome/Edge active-tab capsule handoff through React to the sole
+eighteenth route. It follows no challenge, imports no browser state, and retains no
+raw capsule. C1 and E5 retain two separate identity-
 only routes: configured IGDB and credential-free Wikidata. One explicit React
 name Search starts both independently; their nonempty groups append in completion
 order without provider fallback, reconciliation, cross-provider ranking, or
@@ -78,7 +82,7 @@ Saved metadata is not accepted evidence or analysis input.
 
 ### Local FastAPI delivery wrapper
 
-The wrapper exposes exactly seventeen current backend operations:
+The wrapper exposes exactly eighteen current backend operations:
 
 ```text
 GET /api/health
@@ -98,6 +102,7 @@ GET /api/research-report-examples
 POST /api/research-report-examples/{example_id}/run
 POST /api/research-reports/igdb-game-profile
 POST /api/research-reports/igdb-steam-store-profile
+POST /api/research-reports/igdb-steam-store-profile/user-page
 ```
 
 It reuses the example registry, custom preview/ingestion helpers, shared
@@ -114,7 +119,13 @@ AppID/expected title and monotonic composite revision. Its service preflights th
 provider, completes the IGDB lifecycle and cleanup, performs one bounded fixed
 Steam Store GET, validates exact title parity, then invokes the same report core
 once with two ordered Source Records, an 18-draft cap, and one required Steam fact.
-All four report operations are no-store and have no project/history storage edge.
+G9B.2 appends one strict JSON user-page operation with `begin`, `submit`, and
+`cancel` stages. The direct outer service alone creates a five-minute eligibility
+grant after the exact no-follow same-AppID age-check redirect; begin consumes it
+into a ten-minute single-use pairing, and submit sends one validated inert capsule
+through the existing Python Steam parser before exact-ID IGDB reacquisition and one
+unchanged core invocation. All five report operations are no-store and have no
+project/history storage edge.
 The Steam News source operation accepts only 1–5 unique AppIDs and owns one fixed keyless
 `ISteamNews/GetNewsForApp/v2/` request per AppID with `count=5` and
 `maxlength=1200`, redirects/retries/auth/pagination disabled, bounded
@@ -453,7 +464,7 @@ no request, application persistence, report/schema field, or historical/D1
 export. Raw Markdown/JSON tabs and downloads remain unchanged. The structured
 Review does not reproduce the report's competitor matrix; the complete matrix
 and report limitation wording remain in raw Markdown. Streamlit and CLI result
-presentation are unchanged. The local FastAPI wrapper now exposes exactly seventeen
+presentation are unchanged. The local FastAPI wrapper now exposes exactly eighteen
 operations; the D1 read is Project Records-only and current-response downloads
 still do not add full Markdown/JSON snapshot retention.
 
@@ -669,7 +680,7 @@ approval. Historical chronology is maintained in
 [the milestone history](history/milestone_history.md). Backend/API and React
 planning remain useful for deferred operation families, project records,
 retention, deployment, and production questions, but the current architecture
-ends at the seventeen local backend operations and the shipped delivery surfaces.
+ends at the eighteen local backend operations and the shipped delivery surfaces.
 
 ## Current runtime flow
 
@@ -704,7 +715,7 @@ flowchart TD
         CLCUSTOM -->|"--save-project + explicit root"| CLREC
     end
 
-    subgraph HTTP["Local-only FastAPI delivery wrapper: seventeen current backend operations"]
+    subgraph HTTP["Local-only FastAPI delivery wrapper: eighteen current backend operations"]
         HEALTH["GET /api/health"]
         CATALOG["GET /api/examples"]
         EXRUN["POST /api/examples/{example_id}/run"]
@@ -722,6 +733,7 @@ flowchart TD
         RRUN["POST /api/research-report-examples/{example_id}/run"]
         G4RUN["POST /api/research-reports/igdb-game-profile"]
         G9BRUN["POST /api/research-reports/igdb-steam-store-profile"]
+        G9BUSERPAGE["POST /api/research-reports/igdb-steam-store-profile/user-page"]
         EXRUN --> EXROUTE
         CUPRE --> PREVIEW
         CURHTTP --> CURUN
@@ -737,6 +749,7 @@ flowchart TD
         RXIDENTITY["Optional volatile IGDB candidates and explicit confirmation"]
         RXSELECTED["Automatic-report-only volatile selected IGDB object"]
         RXCOMPOSITE["Volatile reviewed Steam binding + monotonic composite revision"]
+        RXBROWSERPAIR["Volatile marker + non-DOM token ref + waiting bridge listener"]
         RXWIKIDATA["Separately explicit volatile Wikidata candidates + CC0"]
         RXNEWS["Volatile Steam News Source Candidates"]
         RXMAP["Approved-only deterministic CSV Files"]
@@ -755,6 +768,8 @@ flowchart TD
         RXREPORT -->|"explicit checked-in run"| RRUN
         RXREPORT -->|"explicit one-source generation"| G4RUN
         RXCOMPOSITE -->|"separate explicit limited-report generation"| G9BRUN
+        RXCOMPOSITE -->|"explicit Prepare after exact age-gate outcome"| G9BUSERPAGE
+        G9BUSERPAGE -->|"begin response: non-secret marker + token only in ref"| RXBROWSERPAIR
         REACT --> CATALOG
         REACT --> RXEX
         RXEX --> EXRUN
@@ -795,6 +810,16 @@ flowchart TD
         RXHANDOFF -->|"new draft; files empty"| RXFILES
     end
 
+    subgraph WEBEXT["Chrome/Edge Manifest V3 explicit active-tab handoff"]
+        EXTPOPUP["Popup: Send current Steam page to GMI"]
+        EXTCAPTURE["Allowlisted inert parser capsule; no full-page HTML"]
+        EXTBRIDGE["Exact paired React tab + bridge nonce + one-time postMessage"]
+        EXTPOPUP -->|"activeTab + scripting; explicit user click"| EXTCAPTURE
+        EXTCAPTURE -->|"no fetch, storage, Cookie, or backend call"| EXTBRIDGE
+        EXTBRIDGE --> RXBROWSERPAIR
+        RXBROWSERPAIR -->|"ordinary React API submit/cancel"| G9BUSERPAGE
+    end
+
     subgraph STORE["Explicit-root private project persistence"]
         PROJECTS["ProjectPersistenceService"]
         LOCALJSON["LocalJsonStorage"]
@@ -816,6 +841,10 @@ flowchart TD
         G9BSERVICE["SelectedIgdbSteamResearchReportService: preflight, ordering, atomic guard"]
         G9BIGDBSOURCE["Reused exact-ID IGDB profile source lifecycle"]
         STEAMSOURCE["Fixed bounded Steam Store product-page transport and projection"]
+        REDIRECT["Pure exact same-AppID age-check redirect classifier"]
+        COORD["App-instance process-memory grant/pairing coordinator"]
+        CAPSULE["Strict inert capsule validator + existing Python Steam parser"]
+        BROWSERSERVICE["Browser-assisted two-source service + shared full-run guard"]
         WDSERVICE["Bounded Wikidata identity service + independent guard"]
         WDTRANSPORT["Fixed credential-free Wikidata Action API transport"]
         EXROUTE["Shared example analysis route"]
@@ -856,6 +885,14 @@ flowchart TD
         G9BIGDBSOURCE -->|"validated IGDB material returned after cleanup"| G9BSERVICE
         G9BSERVICE -->|"after IGDB cleanup: one fixed GET"| STEAMSOURCE
         STEAMSOURCE -->|"strict title parity and bounded projection"| G9BSERVICE
+        STEAMSOURCE -->|"eligible redirect only; no follow/body parse"| REDIRECT
+        REDIRECT -->|"five-minute exact-composite grant"| COORD
+        G9BUSERPAGE --> COORD
+        G9BUSERPAGE --> BROWSERSERVICE
+        BROWSERSERVICE -->|"consume pairing before projection/source work"| CAPSULE
+        CAPSULE -->|"bounded Steam material; raw capsule released"| BROWSERSERVICE
+        BROWSERSERVICE -->|"reacquire exact IGDB profile and clean token"| G9BIGDBSOURCE
+        BROWSERSERVICE -->|"two ordered validated sources; one core invocation"| RRCORE
         G9BSERVICE -->|"two ordered validated sources; one core invocation"| RRCORE
         RRCORE --> RREXPORT
         NORM --> MATRIX
@@ -982,6 +1019,20 @@ is atomic; same-object failure preserves a prior compatible result, while bindin
 or selection change aborts and clears stale composite work. No step writes a
 Project Record, history, URL, browser storage, raw HTML, or source snapshot.
 
+The G9B.2 continuation is available only after the direct service classifies the
+single exact same-AppID age-check redirect without following it or reading its
+body. The app-instance coordinator issues one five-minute composite-bound grant;
+an explicit React Prepare action consumes it into one ten-minute digest-stored,
+single-use pairing. The Manifest V3 popup performs no work until the user clicks
+**Send current Steam page to GMI**. It validates the current final page, builds an
+allowlisted inert capsule, finds exactly one non-secret pairing marker, and posts
+through that exact React tab. React alone adds the pairing token from a non-DOM
+ref and calls the strict user-page submit. Python revalidates URL, capsule,
+canonical/OG identity, language, title, short description, and About structure;
+then it releases raw-capsule references, reacquires IGDB, and uses the existing
+ordered two-source core. There is no WebExtension-to-backend edge and no Cookie,
+account, storage, history, URL-state, or persistence edge.
+
 ## Module responsibilities
 
 | Area | Current responsibility |
@@ -1007,13 +1058,17 @@ Project Record, history, URL, browser storage, raw HTML, or source snapshot.
 | `api/research_report_examples.py` | Project G2 display-safe registry metadata, validate completed G1 export equality, and enforce the shared report response cap |
 | `api/igdb_game_profile_report.py`, `services/selected_igdb_research_report.py` | Bind the strict selected request/source/result, preflight the OpenAI-only one-source path, and call the generic core |
 | `api/igdb_steam_store_report.py`, `services/selected_igdb_steam_research_report.py` | Bind the exact composite request/result, own IGDB-first/Steam-second orchestration and atomic publication, and call the generic core once |
+| `sources/steam_store_redirect.py`, `services/steam_browser_handoff.py` | Own the pure redirect classifier and app-instance monotonic grant/pairing state with digest-only token storage |
+| `api/igdb_steam_store_user_page.py`, `services/selected_igdb_steam_browser_research_report.py` | Own strict begin/submit/cancel projection and browser-assisted IGDB-first/Steam-second orchestration over the shared full-run guard |
+| `sources/steam_store_browser_capsule.py`, `research_reports/steam_store_browser_source_projection.py` | Validate the inert capsule allowlist, reuse the production parser, and project explicit browser-assisted provenance |
 | `sources/igdb_game_profile.py` | Own the independent exact-ID IGDB query, strict projection, source bounds, token cleanup, guard, and latch |
 | `sources/steam_store_html.py`, `sources/steam_store_transport.py`, `sources/steam_store_product_page.py` | Own the fixed Steam Store URL/transport bounds, HTML title and metadata projection, title parity, guard, and safe validated material |
 | `research_reports/steam_store_source_projection.py`, `research_reports/steam_store_fact_projector.py` | Own the typed Steam Store source projection and deterministic fact slots under the G9B budget |
 | `sources/steam_news.py` | Fixed public Steam News transport, bounds, validation, and safe candidate projection |
 | `identity/` | Strict IGDB and Wikidata identity models; provider-neutral IGDB Model D service/adapter/transport; separate bounded Wikidata service/transport and guard |
-| `api/` | Seventeen-operation local-only FastAPI wrapper with strict source, identity, project, G2 example-report, G4 selected-report, and G9B composite-report mappings |
-| `frontend/` | One continuous `Research a game` default path plus four secondary `Advanced tools`, one automatic-report-only selected IGDB object, one volatile reviewed Steam binding/composite revision, compatible selected/composite/checked-in current-response review, volatile identity confirmation, live triage, read-only Custom Analysis history, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
+| `api/` | Eighteen-operation local-only FastAPI wrapper with strict source, identity, project, G2 example-report, G4 selected-report, direct G9B, and G9B.2 user-page mappings |
+| `frontend/` | One continuous `Research a game` default path plus four secondary `Advanced tools`, one automatic-report-only selected IGDB object, one volatile reviewed Steam binding/composite revision, process-memory-only browser pairing lifecycle, compatible selected/composite/checked-in current-response review, volatile identity confirmation, live triage, read-only Custom Analysis history, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
+| `webextension/` | Shared browser-neutral TypeScript contracts plus Chromium production/offline-test adapters for one explicit active-tab capsule handoff through React; generated builds remain untracked |
 | `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
 
@@ -1213,7 +1268,7 @@ All automated verification remains offline. Coverage is organized by contract:
 - Streamlit Examples, Custom preview/run, results, downloads, and metadata-only
   records;
 - CLI Examples, Custom, preview, output, and explicit-root record commands;
-- FastAPI app creation, exactly seventeen current operations, safe envelopes,
+- FastAPI app creation, exactly eighteen current operations, safe envelopes,
   shared-service reuse, multipart limits, metadata/continuity create idempotency
   and conflict, explicit no-store reads, no-orphan behavior, privacy leakage
   controls, G2 registry/run/export/size validation; G4 strict body/source/result
@@ -1222,7 +1277,9 @@ All automated verification remains offline. Coverage is organized by contract:
   latch; G9B exact five-field request/six-field result, fixed Steam URL/transport/
   parser/title-parity projection, two-source order and shapes, 18-draft budgets,
   required Steam fact, one core invocation, atomic failures, full-run guard and
-  cancellation; plus fixed Steam News and identity request construction, strict
+  cancellation; G9B.2 redirect/grant/pairing TTL and replay transitions, strict
+  user-page JSON/body/capsule contracts, browser-assisted provenance, and shared
+  guard behavior; plus fixed Steam News and identity request construction, strict
   projection, Model D order
   and cleanup, cancellation, process guard/latch,
   bounds, no-store behavior, and zero-live-call fake-transport coverage;
@@ -1250,7 +1307,7 @@ All automated verification remains offline. Coverage is organized by contract:
 Live provider calls, live source calls, and production services are excluded
 from tests.
 
-## Phase 6G architecture direction — G1–G9B bounded deliveries shipped
+## Phase 6G architecture direction — G1–G9B.2 bounded deliveries shipped
 
 [Phase 6G-G0](game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
 is the canonical authority for the future product architecture. Its target
@@ -1267,8 +1324,10 @@ only the existing-response IGDB card portion of Route 2B. G4 adds the sole
 sixteenth operation and one partial Route 3: a selected, exact-ID IGDB profile is
 strictly reacquired and passed to the same automatic-report core. G9B adds the sole
 seventeenth operation: an explicitly reviewed AppID/title binding lets a separate
-limited run add one fixed Steam Store page to that reacquired IGDB profile. This
-is not the end-to-end multi-source Route 4 journey. Steam discovery/auto-match,
+limited run add one fixed Steam Store page to that reacquired IGDB profile. G9B.2
+adds the sole eighteenth operation and one exact local Chrome/Edge continuation
+when direct G9B encounters the classified same-AppID age-check redirect. This is
+not the end-to-end multi-source Route 4 journey. Steam discovery/auto-match,
 representative market evidence, non-game filtering, candidate source-detail links,
 Wikidata detail, additional live sources, persistence, and latest-five history
 remain separately gated.
@@ -1347,13 +1406,13 @@ Current and planned ownership remain thin at delivery edges:
   Cookie/session, account, payment, automated-browser, proxy/region, and
   undocumented/third-party paths. Its manual-HTML-only preferred handoff is
   superseded by G9B.1.1.
-- G9B.1.1 is also a zero-runtime planning node: no current diagram node, edge,
-  permission, pairing, route, or operation exists. It freezes a future explicit
-  active-tab WebExtension as the primary G9B.2 bridge, with Chrome and Edge first,
-  Firefox portability retained, Safari separately gated, and React-mediated
-  transfer of one parser-preserving capsule to the planned sole eighteenth
-  operation. Manual HTML is only an optional separately approval-gated fallback,
-  not a primary, mandatory, or G9B.2-closure method. G9B.2 remains unapproved and
+- G9B.1.1 remains the historical planning authority that froze an explicit
+  active-tab WebExtension as the primary bridge, Chrome and Edge first, React-
+  mediated capsule transfer, and manual HTML as separately gated rather than a
+  closure requirement. G9B.2 now implements that exact bounded local runtime: one
+  sole eighteenth route, app-instance grant/pairing state, the Chromium production
+  package and isolated offline harness, and no manual fallback. Firefox, Safari,
+  extension-store distribution, deployment, and distributed pairing remain
   unimplemented.
 - The future G0 UI collects game selection, starts or cancels generation, and
   presents progress, reports, evidence, history, and optional refinement; it does
@@ -1387,7 +1446,8 @@ owner of the explicit progressive fan-out over both existing routes. G2 later
 adds only the separate fourteenth and fifteenth checked-in automatic-report
 example operations. G4's selected IGDB game-profile run is the sole sixteenth;
 G9B's explicitly bound IGDB + Steam Store limited-report run is the sole
-seventeenth. Both are independent from and do not alter either identity route.
+seventeenth, and G9B.2's user-page begin/submit/cancel route is the sole eighteenth.
+All are independent from and do not alter either identity route.
 
 C1 follows B4 Route B. Manual Intake issues one explicit action through the
 strict envelope to shared Python `IdentityResolverService`, one explicit
@@ -1423,18 +1483,21 @@ requires separate approval.
 
 ## Future boundaries and history
 
-After G9B, the following remain outside the current architecture: live scraping,
+After G9B.2, the following remain outside the current architecture: live scraping,
 source acquisition or arbitrary URL fetching beyond A1's single fixed public
 Steam News method, G4/G9B exact-ID IGDB game-profile acquisition, and G9B's one
 fixed explicitly bound Steam Store product-page GET; identity-provider calls
 beyond C1's fixed Twitch authentication and IGDB `games` path plus E5's one fixed
-Wikidata `wbsearchentities` request; Steam search/discovery/auto-match/fallback,
-crawlers, candidate-URL following, freshness, source scoring, candidate registries,
+Wikidata `wbsearchentities` request; G9B.2 adds no accepted-page backend fetch
+and only accepts one paired bounded browser capsule after the exact redirect;
+Steam search/discovery/auto-match/fallback, manual HTML fallback, Firefox/Safari
+packages, extension-store distribution, crawlers, candidate-URL following,
+freshness, source scoring, candidate registries,
 runtime review queues, packet import, arbitrary React project editing, saved-file
 recovery, automatic saved-record rerun, CLI load/rerun, durable general run history,
 full generated report snapshots, copied raw inputs, decision edit/resave/history,
 cross-run matching or inheritance, comparison, replay, historical or multi-record
-analyst decision export, backend/API operations beyond the current seventeen,
+analyst decision export, backend/API operations beyond the current eighteen,
 generated clients, auth, Docker, deployment, background jobs, multi-user features,
 any additional live automatic-report source, player-review/competitor/market/recent-
 announcement collection, analyzer or accepted-evidence expansion, report history/

@@ -36,6 +36,7 @@ class SteamStoreHttpResponse:
     content_encoding: str | None
     content_length: str | None
     body: bytes = field(repr=False)
+    location_headers: tuple[str, ...] = field(default=(), repr=False)
 
 
 class SteamStoreTransport(Protocol):
@@ -132,6 +133,7 @@ class HttpxSteamStoreTransport:
                 content_type = response.headers.get("Content-Type")
                 content_encoding = response.headers.get("Content-Encoding")
                 content_length = response.headers.get("Content-Length")
+                location_headers = tuple(response.headers.get_list("Location"))
                 if response.status_code != 200:
                     return SteamStoreHttpResponse(
                         status_code=response.status_code,
@@ -139,6 +141,7 @@ class HttpxSteamStoreTransport:
                         content_encoding=content_encoding,
                         content_length=content_length,
                         body=b"",
+                        location_headers=location_headers,
                     )
                 _validate_content_headers(content_type, content_encoding)
                 declared = _declared_length(content_length)

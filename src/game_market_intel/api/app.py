@@ -28,6 +28,14 @@ from game_market_intel.api.igdb_steam_store_report import (
     IGDB_STEAM_STORE_REPORT_PATH,
     selected_igdb_steam_research_report_run_data,
 )
+from game_market_intel.api.igdb_steam_store_user_page import (
+    IGDB_STEAM_STORE_USER_PAGE_PATH,
+    SteamBrowserHandoffApiError,
+    parse_steam_browser_handoff_request,
+    steam_browser_cancel_data,
+    steam_browser_pairing_data,
+    steam_browser_report_run_data,
+)
 from game_market_intel.api.project_records import (
     ProjectCreateRequest,
     create_project_data,
@@ -97,10 +105,23 @@ from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportRequest,
     SelectedIgdbResearchReportService,
 )
+from game_market_intel.services.selected_igdb_steam_browser_research_report import (
+    SelectedIgdbSteamBrowserResearchReportError,
+    SelectedIgdbSteamBrowserResearchReportService,
+)
 from game_market_intel.services.selected_igdb_steam_research_report import (
     SelectedIgdbSteamResearchReportError,
     SelectedIgdbSteamResearchReportRequest,
     SelectedIgdbSteamResearchReportService,
+)
+from game_market_intel.services.steam_browser_handoff import (
+    SteamBrowserHandoffBeginRequest,
+    SteamBrowserHandoffCancelRequest,
+    SteamBrowserHandoffCoordinator,
+    SteamBrowserHandoffError,
+    SteamBrowserHandoffSubmitRequest,
+    SteamBrowserResearchComposite,
+    SteamBrowserSubmission,
 )
 from game_market_intel.sources import (
     HttpxSteamNewsClient,
@@ -112,6 +133,10 @@ from game_market_intel.sources.igdb_game_profile import (
     IgdbGameProfileSourceError,
     IgdbGameProfileSourceService,
 )
+from game_market_intel.sources.steam_store_browser_capsule import (
+    SteamBrowserPageError,
+)
+from game_market_intel.sources.steam_store_html import SteamStoreHtmlProjectionError
 from game_market_intel.sources.steam_store_product_page import (
     SteamStoreProductPageError,
     SteamStoreProductPageService,
@@ -178,7 +203,14 @@ type ErrorCategory = Literal[
     "research_report_input",
     "research_report_busy",
     "source_identity_mismatch",
+    "source_age_gate_required",
     "source_redirect_rejected",
+    "source_browser_handoff_not_eligible",
+    "source_browser_handoff_expired",
+    "source_browser_handoff_replayed",
+    "source_browser_handoff_stale",
+    "source_browser_handoff_wrong_page",
+    "source_age_assurance_unsupported",
     "source_unavailable",
     "source_http_status",
     "source_response_too_large",
@@ -745,6 +777,10 @@ def create_app(
     selected_igdb_steam_report_service: (
         SelectedIgdbSteamResearchReportService | None
     ) = None,
+    steam_browser_handoff_coordinator: SteamBrowserHandoffCoordinator | None = None,
+    selected_igdb_steam_browser_report_service: (
+        SelectedIgdbSteamBrowserResearchReportService | None
+    ) = None,
 ) -> FastAPI:
     """Create the local backend wrapper without requiring credentials."""
 
@@ -783,6 +819,11 @@ def create_app(
             runtime_settings,
         )
     )
+    resolved_steam_browser_handoff_coordinator = steam_browser_handoff_coordinator or (
+        selected_igdb_steam_report_service.handoff_coordinator
+        if selected_igdb_steam_report_service is not None
+        else SteamBrowserHandoffCoordinator()
+    )
     resolved_selected_igdb_steam_report_service = (
         selected_igdb_steam_report_service
         or SelectedIgdbSteamResearchReportService(
@@ -791,6 +832,16 @@ def create_app(
                 steam_store_transport or HttpxSteamStoreTransport()
             ),
             runtime_settings,
+            handoff_coordinator=resolved_steam_browser_handoff_coordinator,
+        )
+    )
+    resolved_selected_igdb_steam_browser_report_service = (
+        selected_igdb_steam_browser_report_service
+        or SelectedIgdbSteamBrowserResearchReportService(
+            resolve_igdb_profile_source_service(),
+            resolved_steam_browser_handoff_coordinator,
+            resolved_selected_igdb_steam_report_service.preflight_providers,
+            resolved_selected_igdb_steam_report_service.run_guard,
         )
     )
     backend = FastAPI(
@@ -814,6 +865,7 @@ def create_app(
             RESEARCH_REPORT_EXAMPLES_PATH,
             IGDB_GAME_PROFILE_REPORT_PATH,
             IGDB_STEAM_STORE_REPORT_PATH,
+            IGDB_STEAM_STORE_USER_PAGE_PATH,
         } or (
             request.url.path.startswith(f"{RESEARCH_REPORT_EXAMPLES_PATH}/")
             and request.url.path.endswith("/run")
@@ -943,6 +995,7 @@ def create_app(
                     "research_report_example_run",
                     "research_report_igdb_game_profile_run",
                     "research_report_igdb_steam_store_profile_run",
+                    "research_report_igdb_steam_store_browser_page_handoff",
                 ],
             }
         )
@@ -1119,6 +1172,93 @@ def create_app(
                     "invalid_export",
                     "The limited multi-source automatic-report response exceeded "
                     "its bounded size.",
+                ),
+                status_code=500,
+            )
+        return _success(data)
+
+    @backend.post(IGDB_STEAM_STORE_USER_PAGE_PATH, response_model=ApiEnvelope)
+    async def run_selected_igdb_steam_store_user_page(
+        http_request: Request,
+    ) -> JSONResponse | ApiEnvelope:
+        try:
+            handoff_request = await parse_steam_browser_handoff_request(http_request)
+        except SteamBrowserHandoffApiError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        try:
+            if isinstance(handoff_request, SteamBrowserHandoffBeginRequest):
+                issue = resolved_steam_browser_handoff_coordinator.begin(
+                    SteamBrowserResearchComposite.from_request(handoff_request)
+                )
+                return _success(steam_browser_pairing_data(issue))
+            if isinstance(handoff_request, SteamBrowserHandoffCancelRequest):
+                resolved_steam_browser_handoff_coordinator.cancel(handoff_request)
+                if handoff_request.cancel_reason == "source_age_assurance_unsupported":
+                    return _json_response(
+                        _error(
+                            "source_age_assurance_unsupported",
+                            "Account- or payment-linked age assurance is unsupported; "
+                            "this result records only the user's explicit declaration.",
+                        ),
+                        status_code=409,
+                    )
+                return _success(steam_browser_cancel_data(handoff_request))
+            if not isinstance(handoff_request, SteamBrowserHandoffSubmitRequest):
+                raise RuntimeError("Unexpected Steam browser handoff stage")
+            submission = SteamBrowserSubmission.from_request(handoff_request)
+            browser_run = resolved_selected_igdb_steam_browser_report_service.run(
+                submission,
+                handoff_request.page_html,
+            )
+            del handoff_request
+            result = await browser_run
+            data = steam_browser_report_run_data(submission, result)
+        except SteamBrowserHandoffError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        except SelectedIgdbSteamBrowserResearchReportError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        except SteamBrowserPageError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        except SteamStoreHtmlProjectionError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=(
+                    409 if exc.category == "source_identity_mismatch" else 502
+                ),
+            )
+        except IgdbGameProfileSourceError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        except ResearchReportPipelineError as exc:
+            return _research_report_error_response(
+                exc,
+                unexpected_message=(
+                    "The browser-assisted limited report failed safely."
+                ),
+            )
+        if (
+            projected_success_envelope_size(data)
+            > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES
+        ):
+            return _json_response(
+                _error(
+                    "invalid_export",
+                    "The browser-assisted automatic-report response exceeded its "
+                    "bounded size.",
                 ),
                 status_code=500,
             )

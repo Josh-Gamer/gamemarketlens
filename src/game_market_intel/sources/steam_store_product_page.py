@@ -17,6 +17,9 @@ from game_market_intel.sources.steam_store_html import (
     SteamStoreProductPageProjectionV1,
     project_steam_store_html,
 )
+from game_market_intel.sources.steam_store_redirect import (
+    classify_steam_store_redirect,
+)
 from game_market_intel.sources.steam_store_transport import (
     SteamStoreTransport,
     SteamStoreTransportResponseError,
@@ -29,6 +32,7 @@ SteamStoreSourceErrorCategory = Literal[
     "research_report_busy",
     "source_identity_mismatch",
     "source_timeout",
+    "source_age_gate_required",
     "source_redirect_rejected",
     "source_unavailable",
     "source_rate_limited",
@@ -121,6 +125,19 @@ class SteamStoreProductPageService:
                 ) from None
             status = response.status_code
             if 300 <= status <= 399:
+                redirect_category = classify_steam_store_redirect(
+                    status,
+                    response.location_headers,
+                    steam_app_id,
+                )
+                if redirect_category == "source_age_gate_required":
+                    raise SteamStoreProductPageError(
+                        "source_age_gate_required",
+                        "Steam requires user-completed age verification in a normal "
+                        "browser. No redirect was followed and no challenge was "
+                        "automated.",
+                        409,
+                    )
                 raise SteamStoreProductPageError(
                     "source_redirect_rejected",
                     "The Steam Store response attempted a redirect; no redirect was "

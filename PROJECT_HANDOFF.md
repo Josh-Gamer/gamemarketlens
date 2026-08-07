@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-06
+Last updated: 2026-08-08
 
 ## Authority and repository baseline
 
@@ -2417,6 +2417,95 @@ push. The feature branch remains local-only and unpushed; no pull request, tag,
 or GitHub Release was created. This compact correction changes exactly this file
 and `docs/history/milestone_history.md`; its own final pushed SHA is intentionally
 not self-recorded.
+
+### Phase 6G-G9B.2 — Chrome/Edge WebExtension-Assisted User-Completed Steam Product-Page Handoff MVP
+
+This approved `full-stack bounded local runtime / Chrome-Edge-first cross-browser
+WebExtension architecture / explicit active-tab user action / React-mediated
+transfer / sole eighteenth operation / current-response-only / no challenge
+automation / no browser-session import` slice implements the exact bounded runtime
+selected by G9B.1.1. Its current contract is
+[the G9B.2 runtime contract](docs/phase_6g_g9b_2_chrome_edge_webextension_assisted_user_completed_steam_product_page_handoff_contract.md).
+G9B.1.1 remains historical planning authority; its decision-time future wording
+does not override the shipped G9B.2 contract.
+
+Direct G9B remains the seventeenth operation and retains its ordinary success bytes
+and all non-eligible failure behavior. Only one singleton, bounded ASCII,
+same-AppID `/agecheck/app/{appid}/` redirect under status `301`, `302`, `303`,
+`307`, or `308` becomes `source_age_gate_required` / `409`. It is not followed,
+its body is not parsed, no Cookie is accepted, OpenAI does not start, and the outer
+service creates a five-minute exact-composite process-memory eligibility grant only
+after provider preflight, exact IGDB reacquisition/title parity, and token cleanup.
+
+One app-instance coordinator owns that grant, one ten-minute single-use pairing,
+and bounded consumed/cancelled tombstones until original expiry. It uses monotonic
+TTL authority, aware-UTC display expiry, cryptographically generated canonical
+pairing ID/token/bridge nonce, SHA-256 digest-only backend token storage, constant-
+time comparison, thread-safe atomic transitions, and no filesystem, database,
+browser storage, environment secret, or network edge. Direct and browser-assisted
+limited-report runs share one full-run guard.
+
+The sole eighteenth operation is
+`POST /api/research-reports/igdb-steam-store-profile/user-page`. It accepts only
+strict, size-bounded, duplicate-key-rejecting UTF-8 JSON for `begin`, `submit`, or
+`cancel`, and every response is `Cache-Control: no-store`. Begin consumes the exact
+grant with zero provider/source/parser call. Submit validates the unconsumed
+pairing, preflights the report provider before consumption, then consumes before
+final URL/capsule projection, reacquires and cleans up exact-ID IGDB, and invokes
+the unchanged two-source core exactly once. Cancel invalidates atomically with zero
+provider/source/parser/report call. Replay, expiry, stale composite, wrong page,
+unsupported age assurance, bounds, identity, structure, busy, provider, citation,
+and export failures remain safe and disclose no token, nonce, Location, capsule,
+DOM excerpt, Cookie, local path, or stack trace.
+
+`webextension/` ships `GMI Steam Page Handoff` version `0.1.0` as one Chromium
+Manifest V3 production build shared by unpacked Chrome and Edge. Its permissions
+are exactly `activeTab` and `scripting`, plus optional exact
+`http://127.0.0.1:5173/*` host access requested from the explicit **Send current
+Steam page to GMI** click. It has no `tabs` permission, Steam host permission,
+Cookie/history/storage/request-observation/native-messaging/download/clipboard
+permission, persistent content script, broad URL access, fetch/XHR, backend call,
+or background observation. Popup open alone does nothing. One stateless service-
+worker action validates the active final product URL before/during/after top-frame
+capture, builds one inert allowlisted `steam_store_browser_parser_capsule_v1`,
+requires exactly one paired React marker, and posts once to the exact GMI origin.
+The isolated `chromium-test` build substitutes only a fixed loopback fixture
+identity for fully fake/offline browser acceptance and cannot enter production
+entrypoints or the production bundle.
+
+React keeps the direct Generate action primary. Exact age-gate detection preserves
+the selected object, Steam binding, and compatible prior result, then exposes only
+explicit Prepare, clean Steam-page open, cancel, and user-declared unsupported-
+assurance controls. The plaintext pairing token lives only in a non-rendered ref;
+the hidden marker carries only protocol, pairing ID, bridge nonce, AppID, revision,
+and expiry. A same-window/same-origin listener exists only while waiting, validates
+the exact token-free bridge message, and submits through the ordinary API client.
+Success publishes the distinct
+`research_report_igdb_steam_store_browser_page_run` result and exact
+`source_handoff`; failure/expiry/invalidation clears local secret/capsule state,
+preserves a compatible prior result, and requires a new direct outcome. No handoff
+state is written to URL, history, localStorage, sessionStorage, or IndexedDB.
+
+Python remains final authority for capsule allowlist, final URL/AppID, canonical/OG
+identity, language, title parity, short description, About structure, and bounded
+text. The result keeps IGDB-first/Steam-second Source Records, the 18-draft cap,
+one required Steam fact, exactly one extraction plus one primary selection,
+`store=False`, unchanged public schemas, and atomic publication. Raw capsule
+references are released immediately after bounded projection and are not placed in
+Source Records, facts, claims, audit, downloads, Project Records, or history; no
+cryptographic secure-erasure claim is made. Browser-assisted provenance states
+that access was completed manually outside GMI, the backend did not fetch the
+accepted page, GMI observed/automated no challenge, imported no Cookie/session/
+account state, and retained no raw capture.
+
+Material-commit delivery identifiers, exact verification counts, unpacked
+Chrome/Edge acceptance, 320/390/640 reflow, real Chrome 200% authority, local-only
+network ledger, first push, and final status correction are intentionally not
+fabricated in this material section. They are recorded only after those gates and
+read-backs actually complete. Manual HTML fallback, Firefox, Safari, extension-
+store distribution, deployment, auth, multi-user/distributed pairing, history,
+broader sources, and live-provider acceptance remain unimplemented and separately
+gated.
 
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
@@ -7172,7 +7261,9 @@ foundation for checked-in synthetic packets, deterministic
 `src-*` → `fact-*` → `claim-*` traceability, and optional bounded LLM extraction
 and primary selection. G4 ships one selected exact-ID IGDB current-response profile
 report; G9B adds one separately invoked limited report over that reacquired profile
-plus an explicitly reviewed fixed Steam Store product page. G0 remains planning
+plus an explicitly reviewed fixed Steam Store product page. G9B.2 adds the exact
+local Chrome/Edge user-completed age-gate continuation through a paired React
+capsule without challenge automation or browser-session import. G0 remains planning
 authority for broader controlled live-source coverage, end-to-end multi-source
 orchestration, refinement, reopening, and latest-five public report history; those
 broader capabilities are not current runtime.
@@ -7190,7 +7281,9 @@ Current positioning:
   validated, citation-complete automatic Markdown/JSON report foundation;
 - the React primary route can generate the unchanged selected IGDB profile report
   or, after an explicit zero-request Steam binding, a separate limited two-source
-  current response with no persistence or representative-market claim;
+  current response with no persistence or representative-market claim; an exact
+  eligible age-gate outcome may continue only through the explicit paired local
+  Chrome/Edge handoff and distinct browser-assisted result;
 - small, traceable competitor and player-feedback inputs become a
   decision-ready brief;
 - normalized evidence and citation validation make claims inspectable;
@@ -7264,7 +7357,7 @@ The CLI does not provide project load/rerun or full project management.
 
 ### Local FastAPI wrapper
 
-The local-only FastAPI wrapper exposes exactly seventeen current method/path
+The local-only FastAPI wrapper exposes exactly eighteen current method/path
 operations:
 
 - `GET /api/health`;
@@ -7274,6 +7367,7 @@ operations:
 - `POST /api/research-report-examples/{example_id}/run`;
 - `POST /api/research-reports/igdb-game-profile`;
 - `POST /api/research-reports/igdb-steam-store-profile`;
+- `POST /api/research-reports/igdb-steam-store-profile/user-page`;
 - `POST /api/custom/preview`;
 - `POST /api/custom/run`;
 - `POST /api/source-candidates/steam-news/fetch`;
@@ -7299,7 +7393,12 @@ Steam Store limited-report operation. It completes the same IGDB lifecycle and
 cleanup first, then one fixed bounded Steam Store GET and strict title projection,
 and invokes the generic core once over exactly two ordered Source Records under an
 18-draft cap and required-Steam-fact rule. Failure is atomic and no HTML, source
-snapshot, binding, Project Record, or report history is retained.
+snapshot, binding, Project Record, or report history is retained. G9B.2 owns only
+the strict no-store user-page begin/submit/cancel operation, one app-instance grant/
+pairing coordinator, and the local Chrome/Edge explicit active-tab bridge. Its
+submit reuses the production Steam parser and the same generic core after request-
+scoped capsule projection and exact-ID IGDB cleanup; it adds no source family,
+schema, persistence, history, or provider-call budget.
 The sole current-analysis Source Candidate acquisition operation is the fixed,
 public, bounded, no-store A1
 Steam News candidate fetch. The separate no-store C1 identity operation uses
@@ -7459,10 +7558,11 @@ CLI / G2 FastAPI example run
 
 React
         -> current-memory Manual Intake + one explicit browser-local saved draft
-        -> seventeen current local FastAPI operations only
+        -> eighteen current local FastAPI operations only
         -> G2 current-response report/evidence/download view with no storage edge
         -> G4 selected exact-ID IGDB one-source report with no storage edge
         -> G9B volatile Steam binding + limited two-source report with no storage edge
+        -> G9B.2 explicit Chrome/Edge capsule -> React -> eighteenth route; no persistence edge
         -> analysis paths or metadata-default project create + optional continuity
         -> display-safe list/show/delete + one explicit sensitive decision read
         -> no duplicated analysis, evidence interpretation, or backend storage path
@@ -7749,7 +7849,7 @@ acquisition, game-name integration, refinement, and latest-five report history:
 - **Current stable boundary:** implemented contracts that need an explicit
   contract slice to change, including schema `3c.3`, mock-default behavior,
   optional OpenAI competitor-summary-only scope, deterministic analyzers,
-  exactly seventeen local method/path operations, bounded Manual Intake identity,
+  exactly eighteen local method/path operations, bounded Manual Intake identity,
   candidate find/import/sorting, the fixed A1 Steam News panel, normalized
   current-run `cmp-*` / `fb-*` evidence, no raw-input retention, G1's checked-in-
   packet automatic-report foundation with its separate schema and CLI, G2's
@@ -7758,12 +7858,12 @@ acquisition, game-name integration, refinement, and latest-five report history:
   sole tenth, A1 Steam News fetch is the sole eleventh, C1 IGDB identity resolution
   is the sole twelfth, E3 Wikidata identity resolution is the sole thirteenth, G2's
   catalogue/run pair is the sole fourteenth/fifteenth, G4 is the sole sixteenth,
-  and G9B is the sole seventeenth.
+  direct G9B is the sole seventeenth, and G9B.2 is the sole eighteenth.
   `CompletedResultPanel`
   remains the live current-analysis shortlist/triage owner; both identity helpers
   remain volatile and outside every evidence, analysis, persistence, and export
   path; D1 remains one optional immutable snapshot-scoped private capture plus
-  read-only historical inspection. G2, G4, and G9B add no storage or history edge.
+  read-only historical inspection. G2, G4, G9B, and G9B.2 add no storage or history edge.
 - **Deferred but eligible:** unimplemented capabilities that may become bounded
   future work after a concrete user problem, required planning, and explicit
   approval, including broader, persistent, or cross-workspace sorting/search,
@@ -7803,7 +7903,7 @@ The repository does not currently implement or approve runtime for:
 - copied raw input or raw source snapshot retention, full local path retention/
   display, Custom input/result, general generated snapshot or full report archive/
   export snapshot retention, or server persistence beyond the narrow D1 sidecars;
-- backend/API behavior beyond the seventeen current local operations;
+- backend/API behavior beyond the eighteen current local operations;
 - auth, Docker, deployment, queues, schedules, notifications, multi-user behavior,
   or stronger collaborative/distributed concurrency;
 - provider, analyzer, accepted-evidence, or schema changes outside G1's isolated
@@ -7931,12 +8031,12 @@ example operations fourteen and fifteen. G4 separately owns only the selected
 exact-ID IGDB game-profile report operation sixteen and its volatile current
 response. G9B separately owns the explicitly bound IGDB + Steam Store limited-
 report operation seventeen and its volatile current response. Historical G9B.1
-and current G9B.1.1 change no operation. G9B.1.1 makes only the separate planned
-G9B.2 Chrome/Edge WebExtension-assisted user-page handoff slice eligible for
-explicit approval; manual HTML is only a separately gated optional fallback. A2,
-Reviews ingestion, crawlers, SteamKit,
-identity persistence, additional source families, broader provider/API behavior,
-and every operation beyond the current seventeen remain unapproved. No live
+and G9B.1.1 add no operation; G9B.2 now owns the sole eighteenth strict user-page
+route and exact local Chrome/Edge WebExtension-assisted handoff. Manual HTML remains
+an unimplemented separately gated optional fallback. A2, Reviews ingestion,
+crawlers, SteamKit, identity persistence, additional source families, broader
+provider/API behavior, and every operation beyond the current eighteen remain
+unapproved. No live
 Wikidata/IGDB/Twitch provider verification is accepted from E3 or C1 delivery,
 and no live credentialed G4 or G9B provider verification was performed.
 
@@ -8788,13 +8888,14 @@ React-first if separately approved.
 
 CLI remains the headless, shared-service, automation-friendly analysis proof; it
 does not need every browser-workspace feature. FastAPI remains a local delivery
-wrapper with exactly seventeen operations, not a production API platform. D1's
+wrapper with exactly eighteen operations, not a production API platform. D1's
 explicit read is the sole tenth operation, A1's fixed Steam News fetch is the sole
 eleventh, C1's fixed IGDB identity resolver is the sole twelfth, E3's fixed
 Wikidata identity resolver is the sole thirteenth, G2's checked-in report
 catalogue/run pair is the sole fourteenth/fifteenth, G4's selected exact-ID IGDB
-game-profile report is the sole sixteenth, and G9B's explicitly bound IGDB + Steam
-Store limited-report operation is the sole seventeenth. No further API expansion
+game-profile report is the sole sixteenth, direct G9B's explicitly bound IGDB +
+Steam Store limited-report operation is the sole seventeenth, and G9B.2's strict
+user-page begin/submit/cancel route is the sole eighteenth. No further API expansion
 is implied.
 
 The retention decision is: preserve Streamlit through any separately approved

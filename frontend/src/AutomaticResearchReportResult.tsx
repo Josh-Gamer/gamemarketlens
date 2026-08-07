@@ -26,7 +26,8 @@ const RESULT_TABS: Array<{ id: AutomaticReportResultTab; label: string }> = [
 
 function resultLabel(data: AutomaticReportResultData): string {
   if (data.operation === "research_report_example_run") return data.example.label;
-  if (data.operation === "research_report_igdb_steam_store_profile_run") {
+  if (data.operation === "research_report_igdb_steam_store_profile_run" ||
+      data.operation === "research_report_igdb_steam_store_browser_page_run") {
     return `${data.research_sources.igdb_game_profile.title} — Limited multi-source research report`;
   }
   return `${data.research_source.title} automatic research report`;
@@ -44,7 +45,8 @@ function downloadFileName(
   if (data.operation === "research_report_example_run") {
     return `${data.example.id}-automatic-report.${extension}`;
   }
-  if (data.operation === "research_report_igdb_steam_store_profile_run") {
+  if (data.operation === "research_report_igdb_steam_store_profile_run" ||
+      data.operation === "research_report_igdb_steam_store_browser_page_run") {
     const igdb = data.research_sources.igdb_game_profile;
     const steam = data.research_sources.steam_store_product_page;
     return `${safeTitle(igdb.title)}-igdb-${igdb.source_game_id}-steam-${steam.steam_app_id}-limited-report.${extension}`;
@@ -277,6 +279,17 @@ function ReportView({
         <Typography component="h3" variant="h2">Synthetic checked-in foundation</Typography>
         <Typography component="p">{data.example.disclosure}</Typography>
         <Typography component="p">No live source acquisition occurred. This result remains current-response-only.</Typography>
+      </> : data.operation === "research_report_igdb_steam_store_browser_page_run" ? <>
+        <Typography component="h3" variant="h2">Limited multi-source browser-assisted research report</Typography>
+        <Typography component="p">
+          Collected: IGDB identity/profile metadata and one user-supplied, request-scoped Steam official product description. Not collected: player feedback, competitor context, recent official developments, or commercial market context.
+        </Typography>
+        <Typography component="p">
+          You manually completed provider access outside GMI and explicitly sent the current product page. GMI did not fetch the accepted page, automate the challenge, or import Cookie, session, account, or payment state.
+        </Typography>
+        <Typography component="p">
+          Store copy is developer/publisher-controlled marketing material—not independent verification. The raw capsule was not retained, and this result is current-response-only with no history or persistence.
+        </Typography>
       </> : data.operation === "research_report_igdb_steam_store_profile_run" ? <>
         <Typography component="h3" variant="h2">Limited multi-source research report</Typography>
         <Typography component="p">
@@ -515,6 +528,26 @@ export function AutomaticResearchReportResult({
         >Download automatic report JSON</Button>
       </div>
     </div>
+    {data.operation === "research_report_igdb_steam_store_browser_page_run" ? <section
+      aria-labelledby="steam-browser-handoff-provenance-heading"
+      className={styles.disclosure}
+    >
+      <Typography component="h3" id="steam-browser-handoff-provenance-heading" variant="h3">
+        Browser-assisted source handoff
+      </Typography>
+      <Typography component="p">
+        You manually completed provider access outside GMI and explicitly sent the current Steam page through the WebExtension. The backend did not fetch the accepted page, observe or automate the challenge, or import Cookie, session, account, or payment state.
+      </Typography>
+      <dl className={styles.metadataGrid}>
+        <div><dt>Method</dt><dd>{data.source_handoff.method}</dd></div>
+        <div><dt>Capture protocol</dt><dd>{data.source_handoff.capture_protocol}</dd></div>
+        <div><dt>Explicit action</dt><dd>{data.source_handoff.explicit_user_action}</dd></div>
+        <div><dt>Raw capture retained</dt><dd>{data.source_handoff.raw_capture_retained ? "Yes" : "No"}</dd></div>
+      </dl>
+      <Typography component="p">
+        Store copy remains developer/publisher-controlled marketing material. Technical success does not establish permission, truth, credibility, freshness, representativeness, usefulness, or provider-wide support.
+      </Typography>
+    </section> : null}
     <div aria-label="Automatic report views" className={styles.tabList} role="tablist">
       {RESULT_TABS.map((tab) => <button
         aria-controls={`automatic-report-panel-${tab.id}`}
