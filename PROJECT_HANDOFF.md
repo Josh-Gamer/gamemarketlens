@@ -2610,15 +2610,63 @@ Edge permission/load inspection and full corrected-fixture offline handoff. No
 live Steam, Twitch, IGDB, OpenAI, Wikidata, provider challenge, Cookie/account
 state, or external network event is authorized.
 
-Material-commit SHA/tree/parent/stats, fixture and capture hashes, exact automated
-counts, real Chrome/Edge evidence, local-only network ledger, first push, and final
-status correction are intentionally not fabricated here. They are recorded only
-after the applicable gates and read-backs complete. Responsive and real-Chrome-
-200% evidence may be reused only after proving the entire UI/config/request/marker
-tree byte-identical; reuse is not a new pass. Manual HTML fallback, Firefox,
-Safari, store distribution, deployment, auth, multi-user/distributed pairing,
-history, broader sources, provider permission, and live-provider acceptance remain
-currently unimplemented; each remains separately gated.
+The material commit is `e2ecf47521184d469957a34ada5c5c85c2a7cac1`, title
+`fix: preserve Steam browser parser parity`, tree
+`3bb55b101b603634e9b91259e87ee28748b56417`, sole parent
+`12252ff7ee3d107cfd907ef1b2d33e724cf632f8`, with an exact 23-file / 730-
+insertion / 40-deletion scope. The corrected capture blob/SHA-256 is
+`754f4170f550426ae23a334876cc678a127807a6` /
+`1ae8625c8fad5f1bdc9c8f65855df56e5d349cee95d52d3b43da4b2e109ba2a7`.
+The unchanged production Python parser blob remains
+`b24ee2a3d331e7ed4931d7993d3f139a2e77b99e`; the unchanged production
+manifest blob/SHA-256 remains `f9584a9de9ec1505f6b9619ad32a0d03780bd023` /
+`ffba613f72bd52ba5b92cd7eca3d1601641fee38846b2b59a450cb9572dcfda2`.
+The shared parser-parity manifest blob/SHA-256 is
+`230a55466f901e99bae84ea8233e0e069ec486ed` /
+`5efca05da2eae9f32348e3c704372a5f7ca12499ff8524a5d0b3ad30ef0f3da3`;
+its main Steam fixture and expected capsule SHA-256 values are respectively
+`c63e6f993748f142f32d007072865d972a52364ea8efb8a8a5c9ee5aa3d8f3d4`
+and `92b08fa2c62a654c687c346792e403219a18a7f89fe27fc4a3a54bfe780ce6bc`.
+
+Exact material-tree gates passed six focused cross-language parity tests, Ruff
+format over 229 files, Ruff lint, strict mypy over 149 sources, clean and hostile
+1,311-test full pytest runs, 59 exact compatibility tests, the zero-call fixture-
+default CLI, the complete 12-file / 52-test WebExtension suite and both extension
+builds, frontend typecheck, the canonical default-parallel 42-file / 742-test
+Vitest suite, and the 607-module frontend build. The frontend test command
+completed successfully and advanced to the build; only its outer combined shell
+wrapper reached the 600-second tool wait after all successful test output. Exact
+tree identity proved all 15 production extension build files byte-identical to
+the browser-frozen build and zero protected UI/config/request/marker diff.
+
+Real unpacked production-package acceptance passed independently in Chrome and
+Edge. Each browser exposed only `activeTab`, `scripting`, and the optional exact
+local GMI origin, completed the full corrected-fixture offline handoff, produced
+two provider calls with ordered IGDB ID `1942` then Steam AppID `1145360` Source
+Records, retained browser-handoff provenance, showed no `OFFLINE_*` token in the
+report, evidence, Markdown, or JSON, and had zero console warning/error. The
+ledger was local-only and no live provider was contacted. Chrome's first send
+correctly failed after the ten-minute pairing expired; a fresh pairing succeeded
+without contract bypass. Backend state was reset before the independent Edge run.
+Responsive and real-Chrome-200% evidence is reused from G9B.2 only after the exact
+UI/config/request/marker identity proof; that reuse is not a new 200% pass.
+
+Clean local `main` fast-forwarded and first-pushed only `main` as
+`12252ff..e2ecf47`. Local main, `origin/main`, direct remote main, and GitHub
+connector read-back aligned at the material commit; connector compare reported
+ahead one / behind zero with the exact 23 files. The feature branch remains local-
+only; no remote feature branch, PR, tag, or Release was created, and the 14-tag
+inventory remained unchanged. This compact correction modifies exactly
+`PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its own final pushed
+SHA is intentionally not self-recorded.
+
+Phase 6G-G9B.2 semantic closure is accepted. The WebExtension now preserves
+production Python canonical/OG candidate semantics and excludes parser-ignored
+subtrees without changing the eighteen-operation, permission, API, pairing,
+React, report, privacy, or retention contracts. Manual HTML fallback, Firefox,
+Safari, store distribution, deployment, authentication, multi-user/distributed
+pairing, history, broader sources, provider permission, and live-provider
+acceptance remain currently unimplemented; each remains separately gated.
 
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
