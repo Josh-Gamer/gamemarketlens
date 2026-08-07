@@ -30,8 +30,15 @@ def test_webextension_fixture_capsule_uses_the_production_python_parser() -> Non
     )
     assert projection.about_text == (
         "Explore a fully synthetic world in this local-only acceptance fixture.\n"
-        "One bounded feature\nNo live provider content"
+        "One bounded feature\n"
+        "No live provider content\n"
+        "Bounded visible detail\n"
+        "Offline only\n"
+        "Synthetic analyst note"
     )
     assert projection.canonical_source_url == (
         "https://store.steampowered.com/app/1145360/synthetic-quest/"
     )
+    assert "OFFLINE_" not in projection.short_description
+    assert "OFFLINE_" not in projection.about_text
+    assert "OFFLINE_" not in projection.canonical_content_text()

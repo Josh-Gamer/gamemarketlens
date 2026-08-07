@@ -6,7 +6,11 @@ Classification: full-stack bounded local runtime / Chrome-Edge-first cross-brows
 
 ## Authority and relationship
 
-This contract is the runtime authority for the G9B.2 implementation. The earlier [G9B.1.1 authority amendment](phase_6g_g9b_1_1_browser_assisted_steam_page_handoff_authority_amendment.md) remains the planning authority and exact decision boundary. Historical planned wording in G9B.1.1 remains decision-time text; current runtime truth belongs here and in current `main`.
+This contract remains the shipped architecture and runtime authority for the G9B.2 implementation, read together with the later [G9B.2.1 correction](phase_6g_g9b_2_1_webextension_parser_candidate_parity_and_ignored_subtree_exclusion_correction.md). The earlier [G9B.1.1 authority amendment](phase_6g_g9b_1_1_browser_assisted_steam_page_handoff_authority_amendment.md) remains the planning authority and exact decision boundary. Historical planned wording in G9B.1.1 remains decision-time text; current runtime truth belongs here, in G9B.2.1, and in current `main`.
+
+### Later G9B.2.1 correction relationship
+
+G9B.2.1 changes only production capture recognition of canonical and OG candidates and exclusion of parser-ignored text subtrees. It preserves DOM order and multiplicity without candidate deduplication or selection, and it changes no operation, permission, capsule protocol, API, pairing, React, report, privacy, or retention contract. The parser-preserving design recorded here was always the intended contract; G9B.2.1 makes the production capture implementation satisfy it. Current runtime truth therefore includes both G9B.2 and its bounded correction, without rewriting G9B.2 delivery history.
 
 The original G9B direct operation remains the seventeenth FastAPI method/path operation. G9B.2 adds one separate user-page operation and changes only one direct failure classification: an exact eligible same-AppID Steam age-check redirect becomes `source_age_gate_required`. Ordinary direct 200 success and every non-eligible redirect/error remain compatible.
 

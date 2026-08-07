@@ -2551,6 +2551,75 @@ extension-store distribution, deployment, auth, multi-user/distributed pairing,
 history, broader sources, and live-provider acceptance remain unimplemented and
 separately gated.
 
+### Phase 6G-G9B.2.1 — WebExtension Parser-Candidate Parity and Ignored-Subtree Exclusion Correction
+
+This approved `bounded runtime contract correction / WebExtension capture
+semantics / cross-language parser-parity regression closure / public-authority
+cleanup / no new operation / no permission expansion / no provider request`
+slice closes one G9B.2 semantic blocker. Its stable authority is
+[the G9B.2.1 correction contract](docs/phase_6g_g9b_2_1_webextension_parser_candidate_parity_and_ignored_subtree_exclusion_correction.md),
+read with the unchanged G9B.2 architecture/runtime contract.
+
+The exact approved baseline is pushed `main`
+`12252ff7ee3d107cfd907ef1b2d33e724cf632f8`, title
+`docs: record Phase 6G-G9B.2 push status`, tree
+`8ffb3cf2eb032c5f1a127fa206c1b6aaf22f8f48`, sole parent
+`34668b42caac16ef8e4f79fb5b610e4895e2c9cc`. At that baseline the production
+capture blob is `d30457706c54367432bb86dafa0512ae6d250a75`, the production
+Python Steam parser blob is `b24ee2a3d331e7ed4931d7993d3f139a2e77b99e`,
+and the production Chromium manifest blob is
+`f9584a9de9ec1505f6b9619ad32a0d03780bd023`.
+
+The root cause is an exact TypeScript/Python observation mismatch: capture accepted
+only exact lowercase `rel="canonical"` and exact lowercase `name|property="og:url"`,
+while Python observes nonempty canonical markers after ASCII-whitespace tokenization
+and case folding and observes one nonempty content candidate per OG-bearing meta
+element after complete-value case folding. Capture could therefore drop a second
+candidate and turn fail-closed ambiguity into false success. Candidate-element
+`textContent` and an incomplete About forbidden set could also reintroduce text
+from Python-ignored subtrees, especially `noscript`, into report input.
+
+G9B.2.1 changes only
+`webextension/src/capture/captureCurrentPage.ts` in production. The injected
+function now preserves every nonempty Python-observable canonical and OG candidate
+in DOM order and multiplicity, emits one OG candidate per source element, omits
+empty values, performs no deduplication or selection, and excludes the exact Python
+ignored-tag subtree set from title, short-description, and About capture. A shared
+checked-in manifest drives accepted marker/empty-candidate cases and duplicate/
+foreign hostile cases through real TypeScript capture, inert capsule validation,
+and the production Python parser.
+
+The API remains exactly eighteen method/path operations. The user-page route,
+strict begin/submit/cancel shapes, grant, pairing, five-/ten-minute TTLs, token/
+nonce/digest/replay lifecycle, extension journey, React lifecycle, production
+Python parser, capsule validator/protocol, direct G9B, G4, G2, public schemas,
+18-draft budget, exactly one extraction plus one primary selection,
+`provider_call_count=2`, `store=False`, current-response-only behavior, privacy,
+retention, and no-history boundaries remain unchanged. The production extension
+remains Manifest V3 version `0.1.0` with only `activeTab`, `scripting`, and optional
+`http://127.0.0.1:5173/*`.
+
+Delivery requires fully fake/offline TypeScript/Python raw-source-to-capsule parity,
+current parser/capsule/handoff and G2/G4/direct-G9B compatibility, exact eighteen-
+operation inventory, Ruff, strict `src tests` mypy, clean and hostile full pytest,
+fixture-default CLI, complete frontend regression, complete WebExtension suite and
+both builds, production/test isolation, protected-file blob identity, static
+privacy/security, and clean external-temp cleanup. Because capture changes, the
+exact production and test builds must also pass separate real unpacked Chrome and
+Edge permission/load inspection and full corrected-fixture offline handoff. No
+live Steam, Twitch, IGDB, OpenAI, Wikidata, provider challenge, Cookie/account
+state, or external network event is authorized.
+
+Material-commit SHA/tree/parent/stats, fixture and capture hashes, exact automated
+counts, real Chrome/Edge evidence, local-only network ledger, first push, and final
+status correction are intentionally not fabricated here. They are recorded only
+after the applicable gates and read-backs complete. Responsive and real-Chrome-
+200% evidence may be reused only after proving the entire UI/config/request/marker
+tree byte-identical; reuse is not a new pass. Manual HTML fallback, Firefox,
+Safari, store distribution, deployment, auth, multi-user/distributed pairing,
+history, broader sources, provider permission, and live-provider acceptance remain
+currently unimplemented; each remains separately gated.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`

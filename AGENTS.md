@@ -371,9 +371,15 @@ boundary is only `activeTab`, `scripting`, and optional
 `http://127.0.0.1:5173/*`; it imports no Cookie, session, account, history, storage,
 or raw browser state, automates no provider challenge, retains no raw capsule,
 and creates no persistence or history. Its isolated offline harness adds no live
-provider acceptance. Manual HTML fallback, Firefox, Safari, extension-store
-distribution, deployment, authentication, and multi-user operation remain
-separately gated.
+provider acceptance. G9B.2.1 preserves every canonical and OG candidate under the
+production Python marker semantics, performs no candidate deduplication or
+selection, and prevents parser-ignored subtrees from re-entering title, short-
+description, or About text. The capsule protocol, production Python parser,
+permission, operation, API, pairing, React, report, privacy, and retention
+contracts remain unchanged; future capture changes must retain the shared
+TypeScript/Python parser-parity fixtures. Manual HTML fallback, Firefox, Safari,
+extension-store distribution, deployment, authentication, and multi-user
+operation remain separately gated.
 
 - **Current stable boundary** means an implemented default or contract that
   requires an explicit contract slice to change. Current examples include

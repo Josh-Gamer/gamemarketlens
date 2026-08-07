@@ -1,0 +1,137 @@
+{
+  "schema_version": "steam_store_webextension_parser_parity_fixture_v1",
+  "cases": [
+    {
+      "case_id": "accepted-marker-variants",
+      "source_html": "accepted-marker-variants.source.html",
+      "expected_capsule": "accepted-marker-variants.capsule.html",
+      "steam_app_id": 1145360,
+      "expected_title": "Synthetic Quest",
+      "expected_outcome": "success",
+      "expected_short_description": "Visible short description.",
+      "expected_about_text": "Visible paragraph.\nVisible div\nAfter break\nUnordered item\nOrdered item\nTerm\nDefinition\nQuoted line\nPreformatted text",
+      "ignored_sentinels": [
+        "TITLE_SCRIPT_SENTINEL",
+        "TITLE_STYLE_SENTINEL",
+        "TITLE_NOSCRIPT_SENTINEL",
+        "SHORT_BUTTON_SENTINEL",
+        "SHORT_SVG_SENTINEL",
+        "ABOUT_SCRIPT_SENTINEL",
+        "ABOUT_NOSCRIPT_SENTINEL",
+        "ABOUT_STYLE_SENTINEL"
+      ],
+      "visible_sentinels": [
+        "Synthetic Quest",
+        "Visible short description.",
+        "Visible paragraph.",
+        "After break",
+        "Unordered item",
+        "Ordered item",
+        "Term",
+        "Definition",
+        "Quoted line",
+        "Preformatted text"
+      ],
+      "candidate_expectation": {
+        "canonical": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ],
+        "og_url": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ]
+      }
+    },
+    {
+      "case_id": "accepted-empty-candidates",
+      "source_html": "accepted-empty-candidates.source.html",
+      "expected_capsule": "accepted-empty-candidates.capsule.html",
+      "steam_app_id": 1145360,
+      "expected_title": "Synthetic Quest",
+      "expected_outcome": "success",
+      "expected_short_description": "Empty candidate fixture short copy.",
+      "expected_about_text": "Empty candidate fixture body.",
+      "ignored_sentinels": [],
+      "visible_sentinels": [
+        "Synthetic Quest",
+        "Empty candidate fixture short copy.",
+        "Empty candidate fixture body."
+      ],
+      "candidate_expectation": {
+        "canonical": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ],
+        "og_url": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ]
+      }
+    },
+    {
+      "case_id": "rejected-duplicate-canonical",
+      "source_html": "rejected-duplicate-canonical.source.html",
+      "expected_capsule": "rejected-duplicate-canonical.capsule.html",
+      "steam_app_id": 1145360,
+      "expected_title": "Synthetic Quest",
+      "expected_outcome": "source_structure_changed",
+      "ignored_sentinels": [],
+      "visible_sentinels": [
+        "Synthetic Quest",
+        "Duplicate canonical short copy.",
+        "Duplicate canonical body."
+      ],
+      "candidate_expectation": {
+        "canonical": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/",
+          "https://store.steampowered.com/app/1145361/foreign-quest/"
+        ],
+        "og_url": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ]
+      }
+    },
+    {
+      "case_id": "rejected-duplicate-og",
+      "source_html": "rejected-duplicate-og.source.html",
+      "expected_capsule": "rejected-duplicate-og.capsule.html",
+      "steam_app_id": 1145360,
+      "expected_title": "Synthetic Quest",
+      "expected_outcome": "source_structure_changed",
+      "ignored_sentinels": [],
+      "visible_sentinels": [
+        "Synthetic Quest",
+        "Duplicate OG short copy.",
+        "Duplicate OG body."
+      ],
+      "candidate_expectation": {
+        "canonical": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ],
+        "og_url": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/",
+          "https://store.steampowered.com/app/1145361/foreign-quest/"
+        ]
+      }
+    },
+    {
+      "case_id": "rejected-foreign-identity",
+      "source_html": "rejected-foreign-identity.source.html",
+      "expected_capsule": "rejected-foreign-identity.capsule.html",
+      "steam_app_id": 1145360,
+      "expected_title": "Synthetic Quest",
+      "expected_outcome": "source_identity_mismatch",
+      "ignored_sentinels": [],
+      "visible_sentinels": [
+        "Synthetic Quest",
+        "Foreign identity short copy.",
+        "Foreign identity body."
+      ],
+      "candidate_expectation": {
+        "canonical": [
+          "https://store.steampowered.com/app/1145361/foreign-quest/"
+        ],
+        "og_url": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ]
+      }
+    }
+  ]
+}

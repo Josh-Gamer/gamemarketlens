@@ -34,15 +34,41 @@ export function captureCurrentSteamPage(): CaptureAttempt {
   const escapeAttribute = (value: string) => escapeText(value)
     .replaceAll("\"", "&quot;")
     .replaceAll("'", "&#39;");
-  const forbidden = new Set([
-    "script", "style", "form", "input", "select", "option", "textarea", "button",
-    "iframe", "object", "embed", "canvas", "svg", "img", "picture", "source",
-    "audio", "video", "template"
+  const asciiCaseFold = (value: string): string => {
+    let output = "";
+    for (const character of value) {
+      const code = character.charCodeAt(0);
+      output += code >= 65 && code <= 90 ? String.fromCharCode(code + 32) : character;
+    }
+    return output;
+  };
+  const hasNonWhitespace = (value: string | null): value is string =>
+    value !== null && value.trim().length > 0;
+  const relContainsCanonical = (value: string): boolean =>
+    value.trim().split(/[\t\n\f\r ]+/).some((token) => asciiCaseFold(token) === "canonical");
+  const parserIgnored = new Set([
+    "audio", "button", "canvas", "form", "iframe", "input", "noscript", "option",
+    "picture", "script", "select", "source", "style", "svg", "textarea", "video"
   ]);
+  const privacyExcluded = new Set(["embed", "img", "object", "template"]);
   const allowed = new Set([
     "h1", "h2", "h3", "h4", "h5", "h6", "p", "div", "span", "br", "ul",
     "ol", "li", "dl", "dt", "dd", "blockquote", "pre", "strong", "em", "b", "i"
   ]);
+  const collectParserText = (parent: Node): string => {
+    let output = "";
+    for (const child of Array.from(parent.childNodes)) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        output += child.textContent ?? "";
+        continue;
+      }
+      if (child.nodeType !== Node.ELEMENT_NODE) continue;
+      const element = child as Element;
+      if (parserIgnored.has(element.tagName.toLowerCase())) continue;
+      output += collectParserText(element);
+    }
+    return output;
+  };
   const serializeChildren = (parent: Node): string => {
     let output = "";
     for (const child of Array.from(parent.childNodes)) {
@@ -53,7 +79,7 @@ export function captureCurrentSteamPage(): CaptureAttempt {
       if (child.nodeType !== Node.ELEMENT_NODE) continue;
       const element = child as Element;
       const tag = element.tagName.toLowerCase();
-      if (forbidden.has(tag)) continue;
+      if (parserIgnored.has(tag) || privacyExcluded.has(tag)) continue;
       if (!allowed.has(tag)) {
         output += serializeChildren(element);
         continue;
@@ -77,28 +103,28 @@ export function captureCurrentSteamPage(): CaptureAttempt {
     const lang = root.getAttribute("lang");
     const headParts: string[] = [];
     for (const link of Array.from(document.querySelectorAll("link"))) {
-      if (link.getAttribute("rel") === "canonical") {
-        const href = link.getAttribute("href");
-        if (href !== null) headParts.push(`<link rel="canonical" href="${escapeAttribute(href)}">`);
-      }
+      const rel = link.getAttribute("rel");
+      if (!hasNonWhitespace(rel) || !relContainsCanonical(rel)) continue;
+      const href = link.getAttribute("href");
+      if (!hasNonWhitespace(href)) continue;
+      headParts.push(`<link rel="canonical" href="${escapeAttribute(href)}">`);
     }
     for (const meta of Array.from(document.querySelectorAll("meta"))) {
       const name = meta.getAttribute("name");
       const property = meta.getAttribute("property");
-      if (name !== "og:url" && property !== "og:url") continue;
-      const attributes: string[] = [];
-      if (name === "og:url") attributes.push(`name="${escapeAttribute(name)}"`);
-      if (property === "og:url") attributes.push(`property="${escapeAttribute(property)}"`);
+      const nameMatches = hasNonWhitespace(name) && asciiCaseFold(name) === "og:url";
+      const propertyMatches = hasNonWhitespace(property) && asciiCaseFold(property) === "og:url";
+      if (!nameMatches && !propertyMatches) continue;
       const content = meta.getAttribute("content");
-      if (content !== null) attributes.push(`content="${escapeAttribute(content)}"`);
-      headParts.push(`<meta ${attributes.join(" ")}>`);
+      if (!hasNonWhitespace(content)) continue;
+      headParts.push(`<meta property="og:url" content="${escapeAttribute(content)}">`);
     }
     const bodyParts: string[] = [];
     for (const title of Array.from(document.querySelectorAll(".apphub_AppName"))) {
-      bodyParts.push(`<div class="apphub_AppName">${escapeText(title.textContent ?? "")}</div>`);
+      bodyParts.push(`<div class="apphub_AppName">${escapeText(collectParserText(title))}</div>`);
     }
     for (const short of Array.from(document.querySelectorAll(".game_description_snippet"))) {
-      bodyParts.push(`<div class="game_description_snippet">${escapeText(short.textContent ?? "")}</div>`);
+      bodyParts.push(`<div class="game_description_snippet">${escapeText(collectParserText(short))}</div>`);
     }
     for (const about of Array.from(document.querySelectorAll("#game_area_description"))) {
       bodyParts.push(`<div id="game_area_description">${serializeChildren(about)}</div>`);

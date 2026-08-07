@@ -86,8 +86,11 @@ Chromium Manifest V3 extension can transfer one allowlisted parser capsule from 
 explicitly chosen final Steam product page through the paired React tab and the
 sole user-page API operation. The user completes every provider step manually;
 GMI imports no Cookie, session, account, or payment state, retains no raw capture,
-and performs no challenge automation. This local Chrome/Edge development path is
-not live-provider acceptance, a manual-HTML fallback, or a generic connector.
+and performs no challenge automation. G9B.2.1 makes extension capture mirror the
+Python canonical/OG candidate semantics and keeps parser-ignored subtrees out of
+title, short-description, and About text, with no permission or API expansion.
+This local Chrome/Edge development path is not live-provider acceptance, a manual-
+HTML fallback, or a generic connector.
 
 ### Current shipped product
 
@@ -174,7 +177,7 @@ Python services. Streamlit is the stable credential-free demo and reference
 analysis surface; the React `Research a game` primary route plus its secondary
 four-tool `Advanced tools` area is the broader current analyst workspace
 and the primary product-evolution surface. CLI remains
-the headless shared-service proof. FastAPI remains a local seventeen-operation
+the headless shared-service proof. FastAPI remains a local eighteen-operation
 delivery wrapper. The implementation stays a modular monolith rather than
 introducing separate analysis logic or evidence semantics.
 
