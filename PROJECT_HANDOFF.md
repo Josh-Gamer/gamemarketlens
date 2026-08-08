@@ -3014,13 +3014,29 @@ browser, responsive, download, native Save As, and Chrome `200%` gates are
 omitted—not passed. G8A.2 and G9B.3.1 remain closed; G10A.1 remains paused; G10B
 remains unapproved and unimplemented.
 
-This is the verified pre-delivery material record. The local feature branch is
-`codex/phase-6g-g8a-3-selected-profile-owner-slot-alignment`; the material commit,
-fast-forward merge, first push, connector/native read-back, and exact commit/tree/
-stat/blob facts remain pending. The feature branch must remain local-only. No PR,
-tag, or GitHub Release is part of this slice. After the first push, the compact
-status correction may change only this file and
-`docs/history/milestone_history.md`.
+Material commit `93fd575b36022d5ff6634d09e13f4258b0d7247e` (`fix: align
+selected fact owner slots`) has sole parent
+`f9a4248b223fda8ec97c6e28c2b47a583cffe437`, tree
+`09be9629ca4940336f6ba8c57c46e304edc2149c`, and exact 23-file / 1,725-
+insertion / 149-deletion scope. Provider/factory blobs are
+`d9885ffc7b5e35b78948abf92e5bbbb0daa8c54a` /
+`71927c341cb06892aee38ce89d9a8851067aaa68`; unchanged selected prompt v1
+and new v2 blobs are `158256f67ff3e9a69fd57701dd6f7bf3b69cb19e` /
+`9f03f2aebc168ddd8f8c812f591211d58efbaf7d`, with v1/v2 SHA-256
+`4c5b0013e872956dddb5a01038ab918cc42d567d83c66a3f87421c9b63c37ffb` /
+`93685c61b5f401eab6333e4ff6ccbfac1c2755378bd30c0d2ae6679a39d13bf0`.
+The stabilized frontend test blob is
+`5ef169bd0e76e10686f2d2dfba97234088c17c67`.
+
+Clean primary `main` fast-forwarded `f9a4248..93fd575` without a merge commit
+and first-pushed only `main`. Local primary `main`, fetched `origin/main`,
+`FETCH_HEAD`, direct remote `main`, and GitHub connector latest-commit read-back
+aligned at the material commit. Connector comparison reported ahead one, behind
+zero, one commit, and the exact 23-file / 1,725-insertion / 149-deletion scope.
+The feature branch remains local-only and absent remotely. No PR, tag, or GitHub
+Release was created. This compact pushed-status correction changes exactly this
+file and `docs/history/milestone_history.md`; its own final pushed SHA is
+intentionally not self-recorded.
 
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
