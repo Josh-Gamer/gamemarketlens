@@ -2933,10 +2933,30 @@ link/privacy, and `git diff --check` gates passed. The only Python warning was t
 existing Starlette/httpx deprecation; the frontend retained its existing chunk-
 size warning.
 
-Material and first-push delivery facts will be recorded by the compact status
-correction after the first `main` push. That correction is restricted to this file
-and `docs/history/milestone_history.md`; its own final pushed SHA will intentionally
-not be self-recorded.
+Material commit `24568d1961f250faacac3e7cd2bb3183b0cbd792` (`fix: accept
+Steam About content headings`) has sole parent
+`d0eaf273913147c44b48f2abe978e161e26e437f`, tree
+`b26f3f51a167cc4c684ae737bd55e067e0736d89`, and exact 20-file / 834-
+insertion / 31-deletion scope. The parser blob is
+`13f018555c754414b42e08c54f0e7618c2f06ab9`; the parity-manifest blob /
+SHA-256 is `10806bdfeedfce26eeb5ffe56eae0ab061793fb3` /
+`757dee6c071cb6dbd20385e622e91b3ef679106d130b18a88dbbe0be1ac8d5bd`.
+The new source-fixture blob / SHA-256 is
+`623563978f4e1a7496888fd8b8e047974236cd92` /
+`012d90117af85b16260f8979a07c28da781cd8241df191e9ff586507603e8be7`,
+and the new capsule-fixture blob / SHA-256 is
+`7c1f5ae87bd10acb0bc4cda8d6b6b234e3007a0c` /
+`09c340bc35c80fd6186f462d96d635b26b8b0bbb1990534d90e21dc052e97f62`.
+
+Clean primary `main` fast-forwarded without a merge commit and the first push
+advanced only `main` as `d0eaf27..24568d1`. Native local `main`, fetched
+`origin/main`, direct remote `main`, and GitHub connector commit read-back aligned
+at the material commit; connector comparison reported ahead one, behind zero, one
+commit, and the exact 20-file scope. The feature branch remains local-only and
+absent remotely. No PR, tag, or GitHub Release was created. This compact pushed-
+status correction changes exactly this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
+self-recorded.
 
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
