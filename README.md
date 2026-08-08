@@ -101,6 +101,10 @@ description, and About text. G9B.2.2 makes marker and candidate emptiness plus
 canonical-`rel` edge stripping match Python `str.strip()` exactly, including the
 `U+FEFF` and Python-only-whitespace differences. Neither correction expands
 permissions, API, pairing, React, report, privacy, or retention behavior.
+G9B.3.1 then corrects the shared Python parser's separate About-heading false
+negative: it requires exactly one first-nonempty `About This Game` marker and
+projects later nonempty content headings in DOM order while empty headings remain
+inert. Missing, duplicate, or pre-marker content headings still fail closed.
 This local Chrome/Edge development path is not live-provider acceptance, a manual-
 HTML fallback, or a generic connector.
 
@@ -1140,6 +1144,7 @@ metadata, digest, and bounded excerpt only. See the
 [G4 selected IGDB contract](docs/selected_igdb_game_profile_automatic_report_contract.md),
 [G9B IGDB + Steam Store limited-report contract](docs/phase_6g_g9b_explicit_steam_appid_binding_and_igdb_steam_store_two_source_report_contract.md),
 [G9B.2 browser handoff contract](docs/phase_6g_g9b_2_chrome_edge_webextension_assisted_user_completed_steam_product_page_handoff_contract.md),
+[G9B.3.1 About-heading parser correction](docs/phase_6g_g9b_3_1_steam_store_about_structural_marker_and_content_heading_parser_compatibility_correction.md),
 and [synthetic sample](docs/sample_automatic_research_report.md).
 
 ## Current limitations
@@ -1186,7 +1191,7 @@ The current product does not include:
 ## Reviewer links and roadmap
 
 - [Portfolio demo walkthrough](docs/demo_walkthrough.md), [canonical schema `3c.3` sample](docs/sample_report.md), and [synthetic G1 sample](docs/sample_automatic_research_report.md)
-- [Current architecture](docs/architecture.md), [G1 runtime contract](docs/generalized_evidence_llm_automatic_report_foundation_contract.md), [G9B two-source limited-report contract](docs/phase_6g_g9b_explicit_steam_appid_binding_and_igdb_steam_store_two_source_report_contract.md), [G9B.2 browser handoff contract](docs/phase_6g_g9b_2_chrome_edge_webextension_assisted_user_completed_steam_product_page_handoff_contract.md), and [interview positioning](docs/project-positioning.md)
+- [Current architecture](docs/architecture.md), [G1 runtime contract](docs/generalized_evidence_llm_automatic_report_foundation_contract.md), [G9B two-source limited-report contract](docs/phase_6g_g9b_explicit_steam_appid_binding_and_igdb_steam_store_two_source_report_contract.md), [G9B.2 browser handoff contract](docs/phase_6g_g9b_2_chrome_edge_webextension_assisted_user_completed_steam_product_page_handoff_contract.md), [G9B.3.1 About-heading correction](docs/phase_6g_g9b_3_1_steam_store_about_structural_marker_and_content_heading_parser_compatibility_correction.md), and [interview positioning](docs/project-positioning.md)
 - [Milestone history](docs/history/milestone_history.md)
 - [Backend/API boundary planning](docs/backend_api_boundary_planning.md) and [Backend API / React contract boundary planning](docs/backend_api_react_contract_boundary_planning.md)
 - [Current future product north-star planning](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md)

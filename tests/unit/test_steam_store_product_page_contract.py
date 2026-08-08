@@ -238,6 +238,195 @@ def test_entities_unicode_whitespace_blocks_and_hostile_subtrees_are_normalized(
     assert "<" not in projection.short_description + projection.about_text
 
 
+def test_about_content_heading_is_projected_at_its_dom_position() -> None:
+    projection = _project(
+        _page(
+            abouts=(
+                (
+                    "About This Game",
+                    (
+                        "<p>Intro.</p>",
+                        "<h2>Feature One</h2>",
+                        "<p>Details.</p>",
+                    ),
+                ),
+            )
+        )
+    )
+
+    assert projection.about_text == "Intro.\nFeature One\nDetails."
+    assert "About This Game" not in projection.about_text
+
+
+def test_about_content_headings_preserve_levels_duplicates_inline_text_and_order() -> (
+    None
+):
+    projection = _project(
+        _page(
+            abouts=(
+                (
+                    "About This Game",
+                    (
+                        "<div>Opening.</div>",
+                        "<h1>Level One</h1>",
+                        "<p>First body.</p>",
+                        "<h2><strong>Repeated</strong> Heading</h2>",
+                        "<h3>Level Three</h3>",
+                        "<h4>Repeated Heading</h4>",
+                        "<h5>Level Five</h5>",
+                        "<h6>Level Six</h6>",
+                        "<ul><li>Closing item.</li></ul>",
+                    ),
+                ),
+            )
+        )
+    )
+
+    assert projection.about_text == (
+        "Opening.\n"
+        "Level One\n"
+        "First body.\n"
+        "Repeated Heading\n"
+        "Level Three\n"
+        "Repeated Heading\n"
+        "Level Five\n"
+        "Level Six\n"
+        "Closing item."
+    )
+
+
+def test_empty_about_headings_do_not_create_placeholders_or_precede_the_marker() -> (
+    None
+):
+    before_marker = _project(
+        _page(
+            abouts=(
+                (
+                    "",
+                    (
+                        "<h2>About This Game</h2>",
+                        "<p>Intro.</p>",
+                        "<h2></h2>",
+                        "<h3>Feature</h3>",
+                    ),
+                ),
+            )
+        )
+    )
+
+    assert before_marker.about_text == "Intro.\nFeature"
+
+
+@pytest.mark.parametrize(
+    "about",
+    [
+        ("Feature", ("<p>Copy.</p>",)),
+        ("About This Game", ("<h3>About This Game</h3><p>Copy.</p>",)),
+        ("Preface", ("<h2>About This Game</h2><p>Copy.</p>",)),
+        ("About this Game", ("<p>Copy.</p>",)),
+        ("ABOUT THIS GAME", ("<p>Copy.</p>",)),
+        ("About the Game", ("<p>Copy.</p>",)),
+        ("About This Game:", ("<p>Copy.</p>",)),
+    ],
+)
+def test_about_marker_missing_duplicate_preceded_or_varied_fails_closed(
+    about: tuple[str, tuple[str, ...]],
+) -> None:
+    with pytest.raises(SteamStoreHtmlProjectionError) as error:
+        _project(_page(abouts=(about,)))
+
+    assert error.value.category == "source_structure_changed"
+    assert error.value.message == "The Steam Store About heading contract changed."
+
+
+def test_ignored_heading_children_and_headings_outside_about_do_not_leak() -> None:
+    source = _page(
+        abouts=(
+            (
+                "About This Game",
+                (
+                    "<p>Intro.</p>",
+                    "<h2>Feature <script>HOSTILE</script><span>One</span></h2>",
+                    "<p>Details.</p>",
+                ),
+            ),
+        )
+    ).replace(
+        "<body>",
+        "<body><h1>Outside About</h1>",
+        1,
+    )
+
+    projection = _project(source)
+    parser_outputs = projection.about_text + projection.canonical_content_text()
+
+    assert projection.about_text == "Intro.\nFeature One\nDetails."
+    assert "HOSTILE" not in parser_outputs
+    assert "Outside About" not in parser_outputs
+
+
+def test_about_heading_normalization_and_block_boundaries_are_exact() -> None:
+    projection = _project(
+        _page(
+            abouts=(
+                (
+                    "About This Game",
+                    (
+                        "<p>Before.</p>",
+                        "<h2> Cafe\u0301\u2003  Mode </h2>",
+                        "<div>Middle.</div>",
+                        "<h3>Final\tHeading</h3>",
+                        "<p>After.</p>",
+                    ),
+                ),
+            )
+        )
+    )
+
+    assert projection.about_text == (
+        "Before.\nCafé Mode\nMiddle.\nFinal Heading\nAfter."
+    )
+
+
+def test_about_content_heading_uses_the_existing_truncation_event() -> None:
+    heading = "Feature " + ("界" * ABOUT_SCALARS)
+    projection = _project(
+        _page(abouts=(("About This Game", (f"<h2>{heading}</h2>",)),))
+    )
+
+    assert projection.about_text.endswith("…")
+    assert [
+        event.canonical_dict() for event in projection.projection_limitation_events
+    ] == [
+        {
+            "available_bytes": len(heading.encode()),
+            "available_scalars": len(heading),
+            "field": "about_text",
+            "maximum_bytes": ABOUT_BYTES,
+            "maximum_scalars": ABOUT_SCALARS,
+            "represented_bytes": len(projection.about_text.encode()),
+            "represented_scalars": len(projection.about_text),
+        }
+    ]
+
+
+def test_nested_about_headings_are_structurally_ambiguous_and_fail_closed() -> None:
+    with pytest.raises(SteamStoreHtmlProjectionError) as error:
+        _project(
+            _page(
+                abouts=(
+                    (
+                        "About This Game",
+                        ("<h2>Outer<h3>Inner</h3></h2><p>Copy.</p>",),
+                    ),
+                )
+            )
+        )
+
+    assert error.value.category == "source_structure_changed"
+    assert error.value.message == "The Steam Store About heading contract changed."
+
+
 @pytest.mark.parametrize(
     ("expected_title", "page_title"),
     [

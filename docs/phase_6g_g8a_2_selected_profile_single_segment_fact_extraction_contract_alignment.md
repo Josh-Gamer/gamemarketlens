@@ -1,5 +1,11 @@
 # Phase 6G-G8A.2 — Selected Profile-Report Single-Segment Fact Extraction Contract Alignment
 
+> **Later independent correction:** G8A.2 remains closed. The conversation-only
+> G9B.3 diagnostic later isolated the separate Steam About-heading false negative,
+> and [G9B.3.1](phase_6g_g9b_3_1_steam_store_about_structural_marker_and_content_heading_parser_compatibility_correction.md)
+> corrects that shared parser without changing this extraction contract. The
+> unresolved wording below remains G8A.2 decision-time history.
+
 ## Decision and scope
 
 This slice is a backend-only runtime contract correction for the configured OpenAI

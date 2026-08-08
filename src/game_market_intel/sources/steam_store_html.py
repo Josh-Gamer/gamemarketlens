@@ -37,6 +37,7 @@ _ASCII_WHITESPACE = re.compile(r"[\t\n\f\r ]+")
 _INLINE_WHITESPACE = re.compile(r"\s+", re.UNICODE)
 _APP_PATH = re.compile(r"^/app/([1-9][0-9]{0,9})(?:/([A-Za-z0-9_-]+))?/?$", re.ASCII)
 _HEADING_TAGS = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
+_ABOUT_STRUCTURAL_MARKER = "About This Game"
 _BLOCK_TAGS = frozenset(
     {
         "address",
@@ -174,6 +175,13 @@ class _Capture:
     kind: Literal["title", "short", "about", "heading"]
     depth: int
     parts: list[str]
+    heading_index: int | None = None
+
+
+@dataclass(frozen=True)
+class _HeadingRecord:
+    index: int
+    value: str
 
 
 class _SteamStoreParser(HTMLParser):
@@ -193,7 +201,8 @@ class _SteamStoreParser(HTMLParser):
         self.about_count = 0
         self.about_values: list[str] = []
         self.heading_count = 0
-        self.heading_values: list[str] = []
+        self.heading_records: list[_HeadingRecord] = []
+        self.heading_structure_ambiguous = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         normalized_tag = tag.lower()
@@ -219,8 +228,13 @@ class _SteamStoreParser(HTMLParser):
             self.about_count += 1
             self.captures.append(_Capture("about", depth, []))
         if normalized_tag in _HEADING_TAGS and self._inside_about():
+            if self._inside_heading():
+                self.heading_structure_ambiguous = True
+            heading_index = self.heading_count
             self.heading_count += 1
-            self.captures.append(_Capture("heading", depth, []))
+            self.captures.append(
+                _Capture("heading", depth, [], heading_index=heading_index)
+            )
         self.stack.append(normalized_tag)
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -268,6 +282,11 @@ class _SteamStoreParser(HTMLParser):
             if capture.kind == "about":
                 capture.parts.append("\n")
 
+    def _append_about_heading(self, value: str) -> None:
+        for capture in self.captures:
+            if capture.kind == "about":
+                capture.parts.extend(("\n", value, "\n"))
+
     def _observe_identity(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag == "html":
             self.html_count += 1
@@ -304,7 +323,13 @@ class _SteamStoreParser(HTMLParser):
         elif capture.kind == "about":
             self.about_values.append(value)
         else:
-            self.heading_values.append(value)
+            heading_index = capture.heading_index
+            if heading_index is None:
+                self.heading_structure_ambiguous = True
+                heading_index = -1
+            self.heading_records.append(_HeadingRecord(heading_index, value))
+            if value and value != _ABOUT_STRUCTURAL_MARKER:
+                self._append_about_heading(value)
 
 
 def _attribute_values(
@@ -412,6 +437,31 @@ def _bounded_text(
     )
 
 
+def _validate_about_headings(parser: _SteamStoreParser) -> None:
+    records = tuple(sorted(parser.heading_records, key=lambda record: record.index))
+    if (
+        parser.heading_structure_ambiguous
+        or len(records) != parser.heading_count
+        or tuple(record.index for record in records)
+        != tuple(range(parser.heading_count))
+    ):
+        raise SteamStoreHtmlProjectionError(
+            "source_structure_changed",
+            "The Steam Store About heading contract changed.",
+        )
+    nonempty_records = tuple(record for record in records if record.value)
+    marker_records = tuple(
+        record
+        for record in nonempty_records
+        if record.value == _ABOUT_STRUCTURAL_MARKER
+    )
+    if len(marker_records) != 1 or nonempty_records[0:1] != marker_records:
+        raise SteamStoreHtmlProjectionError(
+            "source_structure_changed",
+            "The Steam Store About heading contract changed.",
+        )
+
+
 def project_steam_store_html(
     source_text: str,
     *,
@@ -505,15 +555,7 @@ def project_steam_store_html(
         raise SteamStoreHtmlProjectionError(
             "source_structure_changed", "The Steam Store About contract changed."
         )
-    if (
-        parser.heading_count != 1
-        or len(parser.heading_values) != 1
-        or parser.heading_values[0] != "About This Game"
-    ):
-        raise SteamStoreHtmlProjectionError(
-            "source_structure_changed",
-            "The Steam Store About heading contract changed.",
-        )
+    _validate_about_headings(parser)
     short, short_event = _bounded_text(
         parser.short_values[0],
         field="short_description",

@@ -6,7 +6,7 @@ Classification: full-stack bounded local runtime / Chrome-Edge-first cross-brows
 
 ## Authority and relationship
 
-This contract remains the shipped architecture and runtime authority for the G9B.2 implementation, read together with the later [G9B.2.1 candidate/ignored-subtree correction](phase_6g_g9b_2_1_webextension_parser_candidate_parity_and_ignored_subtree_exclusion_correction.md) and [G9B.2.2 Python-exact attribute-whitespace correction](phase_6g_g9b_2_2_python_exact_attribute_whitespace_candidate_observation_parity_correction.md). The earlier [G9B.1.1 authority amendment](phase_6g_g9b_1_1_browser_assisted_steam_page_handoff_authority_amendment.md) remains the planning authority and exact decision boundary. Historical planned wording in G9B.1.1 remains decision-time text; current runtime truth belongs here, in both bounded corrections, and in current `main`.
+This contract remains the shipped architecture and runtime authority for the G9B.2 implementation, read together with the later [G9B.2.1 candidate/ignored-subtree correction](phase_6g_g9b_2_1_webextension_parser_candidate_parity_and_ignored_subtree_exclusion_correction.md), [G9B.2.2 Python-exact attribute-whitespace correction](phase_6g_g9b_2_2_python_exact_attribute_whitespace_candidate_observation_parity_correction.md), and [G9B.3.1 shared About-heading parser correction](phase_6g_g9b_3_1_steam_store_about_structural_marker_and_content_heading_parser_compatibility_correction.md). The earlier [G9B.1.1 authority amendment](phase_6g_g9b_1_1_browser_assisted_steam_page_handoff_authority_amendment.md) remains the planning authority and exact decision boundary. Historical planned wording remains decision-time text; current runtime truth belongs here, in the bounded corrections, and in current `main`.
 
 ### Later G9B.2.1 correction relationship
 
@@ -15,6 +15,10 @@ G9B.2.1 changes only production capture recognition of canonical and OG candidat
 ### Later G9B.2.2 correction relationship
 
 Post-G9B.2.1 read-only review found that ECMAScript `trim()` and Python `str.strip()` do not share an exact Unicode whitespace set. G9B.2.2 changes only the injected capture's marker/candidate emptiness and canonical-`rel` edge stripping to the exact supported Python semantics. It retains original candidate values, ASCII-only internal canonical tokenization, complete-value OG comparison, and every G9B.2/G9B.2.1 boundary. G9B.2 semantic closure is current only after both corrections; historical delivery records remain unchanged.
+
+### Later G9B.3.1 correction relationship
+
+The conversation-only G9B.3 diagnostic isolated a separate production-Python false negative: one exact structural marker plus later content headings was rejected because the parser required one total heading and discarded all heading text. G9B.3.1 changes only that shared parser. The marker must be the exact first nonempty heading; later nonempty headings enter About text in DOM order; empty headings are inert; missing, duplicate, and pre-marker structures still fail closed. Production capture, capsule protocol, permission, route, pairing, React, provider calls, schemas, privacy, and retention remain unchanged.
 
 The original G9B direct operation remains the seventeenth FastAPI method/path operation. G9B.2 adds one separate user-page operation and changes only one direct failure classification: an exact eligible same-AppID Steam age-check redirect becomes `source_age_gate_required`. Ordinary direct 200 success and every non-eligible redirect/error remain compatible.
 

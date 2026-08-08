@@ -6,6 +6,11 @@
 > Ordinary direct G9B success and every non-eligible redirect/error remain
 > unchanged. G9B.2 is not broad Steam integration, discovery, crawling, challenge
 > automation, browser-session import, persistence, or provider permission.
+>
+> **Later parser correction:** [Phase 6G-G9B.3.1](phase_6g_g9b_3_1_steam_store_about_structural_marker_and_content_heading_parser_compatibility_correction.md)
+> corrects the shared About-heading false negative for both this direct source and
+> G9B.2 capsules. It adds no request, route, provider call, schema, permission, or
+> retention authority.
 
 ## Classification and authority
 
@@ -114,9 +119,9 @@ src/game_market_intel/api/igdb_steam_store_report.py
 
 `src/game_market_intel` never imports `tools.diagnostics`. The G9A.3 harness remains a historical diagnostic artifact; test-only parity runs a shared synthetic structure corpus independently through diagnostic and production parsers.
 
-The private `steam_store_product_page_v1` projection contains only schema version, AppID, validated title, validated canonical URL, observed English language, bounded short description, bounded About text, deterministic limitation events, and aware-UTC retrieval time. It requires exactly one HTML root/lang/canonical/OG/short/About/heading contract, and one or two nonempty exact-equivalent `apphub_AppName` titles. Case-sensitive title mismatch, foreign AppID, unsafe URL shape, missing/duplicate containers, or heading drift fails closed.
+The private `steam_store_product_page_v1` projection contains only schema version, AppID, validated title, validated canonical URL, observed English language, bounded short description, bounded About text, deterministic limitation events, and aware-UTC retrieval time. It requires exactly one HTML root/lang/canonical/OG/short/About contract, exactly one first-nonempty normalized `About This Game` structural heading, and one or two nonempty exact-equivalent `apphub_AppName` titles. Later nonempty About content headings are projected as independent ordered block lines; empty headings are inert. Missing or duplicate markers, pre-marker nonempty headings, case-sensitive title mismatch, foreign AppID, unsafe URL shape, missing/duplicate containers, or ambiguous heading structure fails closed.
 
-Canonical and OG URLs require exact HTTPS host, no userinfo, explicit port, query, fragment, percent-encoded path, or repeated slash, and only `/app/{id}/` or `/app/{id}/{ASCII-safe-slug}/`. HTML entities are decoded; text is NFC-normalized; inline whitespace collapses; About blocks use LF; the exact heading is removed. Script, style, form, control, frame, canvas, media, picture, and source subtrees are ignored.
+Canonical and OG URLs require exact HTTPS host, no userinfo, explicit port, query, fragment, percent-encoded path, or repeated slash, and only `/app/{id}/` or `/app/{id}/{ASCII-safe-slug}/`. HTML entities are decoded; text is NFC-normalized; inline whitespace collapses; About blocks use LF; the structural marker is omitted by capture identity while content-heading text remains. Script, style, form, control, frame, canvas, media, picture, and source subtrees are ignored.
 
 Short description is capped at 500 scalars/2,000 bytes, About at 3,500/14,000, combined text at 4,000/16,000, and canonical projected JSON at 6,000/24,000. Necessary text truncation uses the longest bounded prefix plus one ellipsis and emits an exact typed limitation event. Title and identity fields are never truncated.
 

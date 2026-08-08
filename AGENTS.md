@@ -388,8 +388,12 @@ description, or About text. G9B.2.2 makes attribute emptiness and canonical `rel
 edge stripping use the exact supported Python `str.strip()` whitespace set while
 retaining ASCII-only internal tokenization, complete-value OG comparison, and
 exact candidate values. G9B.2 semantic closure is current only after both bounded
-corrections. The capsule protocol, production Python parser, permission, operation,
-API, pairing, React, report, privacy, and retention contracts remain unchanged;
+capture corrections. G9B.3.1 separately corrects the shared production Python
+parser to require exactly one first-nonempty structural marker while projecting
+later nonempty content headings in DOM order; empty headings remain inert and
+missing, duplicate, or pre-marker content fails closed. The capsule protocol,
+permission, operation, API, pairing, React, report, privacy, and retention
+contracts remain unchanged;
 future capture changes must retain the shared TypeScript/Python parser-parity
 fixtures. Manual HTML fallback, Firefox, Safari, extension-store distribution,
 deployment, authentication, and multi-user operation remain separately gated.
@@ -429,7 +433,9 @@ deployment, authentication, and multi-user operation remain separately gated.
   same-AppID age-check redirect, transfers one explicit active-tab sanitized
   capsule through the paired React tab, reuses the production Python parser and
   the same two-source report core/budgets, and retains no raw capture, Cookie,
-  account state, report, or history. React starts
+  account state, report, or history. G9B.3.1 makes that shared parser accept the
+  exact-one-marker-plus-later-content-heading structure without changing this
+  route, capsule, or report contract. React starts
   Wikidata and configured
   IGDB independently
   from one explicit game-name Search, appends nonempty groups in completion order,

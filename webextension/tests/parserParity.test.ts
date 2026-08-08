@@ -129,6 +129,27 @@ describe("shared TypeScript/Python Steam parser parity fixtures", () => {
         expect(canonicalCandidates).toHaveLength(1);
         expect(ogCandidates).toHaveLength(1);
       }
+      if (fixtureCase.case_id === "accepted-about-content-headings") {
+        const headings = Array.from(
+          capsuleDom.window.document.querySelectorAll(
+            "#game_area_description h1, #game_area_description h2, " +
+            "#game_area_description h3, #game_area_description h4, " +
+            "#game_area_description h5, #game_area_description h6"
+          )
+        );
+        expect(headings.map((heading) => heading.tagName.toLowerCase())).toEqual([
+          "h1",
+          "h2",
+          "h4",
+          "h6"
+        ]);
+        expect(headings.map((heading) => heading.textContent)).toEqual([
+          "About This Game",
+          "Feature One",
+          "",
+          "Feature Two"
+        ]);
+      }
     });
   }
 

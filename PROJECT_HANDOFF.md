@@ -2843,8 +2843,9 @@ other live provider request is authorized or accepted by this slice. Real browse
 responsive, download, native Save As, and real Chrome `200%` gates are omitted—not
 passed because the frontend and WebExtension are unchanged. G10A.1 multilingual
 amendment remains paused. G10B remains unapproved and unimplemented. The Vampire
-Crawlers Steam About-heading parser compatibility issue remains a separate
-unresolved runtime issue.
+Crawlers Steam About-heading parser compatibility issue was later isolated by the
+conversation-only G9B.3 diagnostic and corrected by the separately approved
+G9B.3.1 runtime slice below.
 
 Material commit `3239251fc4e9cc585bda9442bd83cb28f646a2f4` (`fix: align
 selected profile fact extraction`) has sole parent
@@ -2882,6 +2883,60 @@ As, real Chrome `200%`, and live-provider gates were omitted—not passed. This
 compact status correction changes exactly this file and
 `docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
 self-recorded. No PR, tag, or GitHub Release was created.
+
+### Phase 6G-G9B.3.1 — Steam Store About Structural-Marker and Content-Heading Parser Compatibility Correction
+
+This approved backend-only bounded runtime correction closes the exact false
+negative isolated by the conversation-only G9B.3 diagnostic. The sanitized defect
+input had one exact structural marker, four non-marker headings, one empty non-
+marker heading, and all preceding identity/language/title/short/About-container
+stages passing before the production heading-only failure. G9B.3 created no
+standalone repository artifact or milestone and retained no HTML, Store copy,
+screenshot, body hash, DOM dump, provider log, or private path.
+
+The shared `html.parser.HTMLParser` authority now assigns each descendant About
+heading a private DOM ordinal. Exactly one normalized, case-sensitive `About This
+Game` heading must be the first nonempty heading. That structural marker is omitted
+by capture identity; every later nonempty non-marker heading is projected as an
+independent About block line at its DOM position, preserving order and duplicates.
+Empty headings before or after the marker are inert. Missing marker, duplicate
+marker, pre-marker nonempty content, nested ambiguity, or capture/ordinal mismatch
+continues to fail closed with the exact existing safe category and message.
+
+The production behavior diff is confined to
+`src/game_market_intel/sources/steam_store_html.py`. The WebExtension capture,
+manifest, permissions, version, capsule protocol, capsule validator, transport,
+redirect, services, API, React/frontend, public schemas, dependencies, call
+budgets, persistence, history, and retention remain unchanged. One file-backed
+synthetic parity success case and three synthetic rejection cases prove exact
+production-capture and raw/capsule convergence; direct G9B and G9B.2 integration
+prove ordered content-heading segments, exact two-call success, pre-model rejection,
+pairing consumption/replay behavior, atomic publication, and no raw retention.
+
+The canonical contract is [the G9B.3.1 About-heading correction](docs/phase_6g_g9b_3_1_steam_store_about_structural_marker_and_content_heading_parser_compatibility_correction.md).
+G8A.2 remains closed. The successful 007 manual smoke remains valid and separate.
+No Vampire Crawlers rerun, live provider call, provider-wide acceptance, or Steam
+reliability/permission conclusion is part of this slice. G10A.1 remains paused;
+G10B remains unapproved and unimplemented. Real Chrome/Edge, responsive, download,
+native Save As, and real Chrome `200%` gates are omitted—not passed because all
+browser/frontend production surfaces are byte-identical.
+
+Verification passed 328 focused Python tests, Ruff format over 234 files, Ruff
+lint, strict mypy over 150 sources, and clean plus seven-variable-hostile full
+pytest at 1,357 passed each. Fixture-default CLI list/run remained zero-call and
+created no history/Project Record. WebExtension passed typecheck, 12-file / 64-
+test Vitest, and 13-module production plus 15-module acceptance builds. Frontend
+passed typecheck, 42-file / 742-test Vitest, and a 607-module build. Exact eighteen-
+operation/public-schema hashes, 20-path scope, sole production-parser diff,
+protected blobs/trees, migration manifest, dependency/permission, encoding/mode,
+link/privacy, and `git diff --check` gates passed. The only Python warning was the
+existing Starlette/httpx deprecation; the frontend retained its existing chunk-
+size warning.
+
+Material and first-push delivery facts will be recorded by the compact status
+correction after the first `main` push. That correction is restricted to this file
+and `docs/history/milestone_history.md`; its own final pushed SHA will intentionally
+not be self-recorded.
 
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
@@ -7639,7 +7694,9 @@ and primary selection. G4 ships one selected exact-ID IGDB current-response prof
 report; G9B adds one separately invoked limited report over that reacquired profile
 plus an explicitly reviewed fixed Steam Store product page. G9B.2 adds the exact
 local Chrome/Edge user-completed age-gate continuation through a paired React
-capsule without challenge automation or browser-session import. G0 remains planning
+capsule without challenge automation or browser-session import. G9B.3.1 makes the
+shared direct/capsule parser accept one exact first-nonempty About marker followed
+by ordered content headings while retaining fail-closed structural rejection. G0 remains planning
 authority for broader controlled live-source coverage, end-to-end multi-source
 orchestration, refinement, reopening, and latest-five public report history; those
 broader capabilities are not current runtime.
@@ -8339,6 +8396,9 @@ Current public/runtime documentation:
   backend wrapper boundary and narrow implemented subset.
 - [docs/backend_api_react_contract_boundary_planning.md](docs/backend_api_react_contract_boundary_planning.md):
   React/backend boundary and C8-C11B evolution.
+- [docs/phase_6g_g9b_3_1_steam_store_about_structural_marker_and_content_heading_parser_compatibility_correction.md](docs/phase_6g_g9b_3_1_steam_store_about_structural_marker_and_content_heading_parser_compatibility_correction.md):
+  shared direct/capsule Steam About structural-marker and content-heading parser
+  correction.
 
 Planning indexes and deep dives remain authority for their exact subjects, not
 claims that unimplemented runtime already exists:
@@ -8410,7 +8470,9 @@ response. G9B separately owns the explicitly bound IGDB + Steam Store limited-
 report operation seventeen and its volatile current response. Historical G9B.1
 and G9B.1.1 add no operation; G9B.2 now owns the sole eighteenth strict user-page
 route and exact local Chrome/Edge WebExtension-assisted handoff. Manual HTML remains
-an unimplemented separately gated optional fallback. A2, Reviews ingestion,
+an unimplemented separately gated optional fallback. G9B.3 was conversation-only;
+G9B.3.1 changes only the shared parser and adds no operation, request, permission,
+provider call, schema, or retention authority. A2, Reviews ingestion,
 crawlers, SteamKit, identity persistence, additional source families, broader
 provider/API behavior, and every operation beyond the current eighteen remain
 unapproved. No live

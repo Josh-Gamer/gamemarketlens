@@ -50,7 +50,9 @@ from game_market_intel.sources.steam_store_html import (
 )
 from game_market_intel.sources.steam_store_product_page import (
     SteamStoreProductPageError,
+    SteamStoreProductPageService,
 )
+from game_market_intel.sources.steam_store_transport import SteamStoreHttpResponse
 
 _NOW = datetime(2026, 8, 7, tzinfo=UTC)
 _PATH = "/api/research-reports/igdb-steam-store-profile"
@@ -67,6 +69,19 @@ _HTML = (
     / "research_reports"
     / "steam_store_product_page_valid.html"
 ).read_text(encoding="utf-8")
+_MULTI_HEADING_HTML = (
+    '<!DOCTYPE html><html lang="en"><head>'
+    '<link rel="canonical" '
+    'href="https://store.steampowered.com/app/1145360/hades/">'
+    '<meta property="og:url" '
+    'content="https://store.steampowered.com/app/1145360/hades/">'
+    '</head><body><div class="apphub_AppName">Hades</div>'
+    '<div class="game_description_snippet">Bounded synthetic short copy.</div>'
+    '<div id="game_area_description"><h2>About This Game</h2>'
+    "<p>Synthetic opening.</p><h3>Feature One</h3>"
+    "<div>Synthetic detail.</div><h4></h4><h6>Feature Two</h6>"
+    "<p>Synthetic closing.</p></div></body></html>"
+)
 
 
 def _settings(*, configured: bool = True) -> AppSettings:
@@ -197,10 +212,30 @@ class FakeSteamSource:
         return _steam_projection(self.title)
 
 
+class _SyntheticSteamTransport:
+    def __init__(self, source_text: str, events: list[str]) -> None:
+        self.source_text = source_text
+        self.events = events
+        self.calls: list[int] = []
+
+    async def fetch_product_page(self, steam_app_id: int) -> SteamStoreHttpResponse:
+        self.events.append("steam")
+        self.calls.append(steam_app_id)
+        body = self.source_text.encode("utf-8")
+        return SteamStoreHttpResponse(
+            status_code=200,
+            content_type="text/html; charset=utf-8",
+            content_encoding="identity",
+            content_length=str(len(body)),
+            body=body,
+        )
+
+
 class TwoSourceExtractor:
     def __init__(self, events: list[str]) -> None:
         self.events = events
         self.calls = 0
+        self.sources: tuple[ValidatedProjectedSourceMaterial, ...] | None = None
 
     @property
     def metadata(self) -> ProviderStageMetadata:
@@ -219,6 +254,7 @@ class TwoSourceExtractor:
         del research_object
         self.events.append("extract")
         self.calls += 1
+        self.sources = sources
         assert [source.material.source_record.source_type for source in sources] == [
             "igdb_game_profile",
             "steam_store_app_page",
@@ -331,6 +367,37 @@ def _service(
     return service, igdb, steam, extractor, selector, events
 
 
+def _real_parser_service(
+    source_text: str,
+) -> tuple[
+    SelectedIgdbSteamResearchReportService,
+    _SyntheticSteamTransport,
+    TwoSourceExtractor,
+    FirstTwoSelector,
+    list[str],
+]:
+    events: list[str] = []
+    igdb = FakeIgdbSource(events)
+    transport = _SyntheticSteamTransport(source_text, events)
+    steam = SteamStoreProductPageService(transport, utc_clock=lambda: _NOW)
+    extractor = TwoSourceExtractor(events)
+    selector = FirstTwoSelector(events)
+
+    def providers(
+        _settings_value: AppSettings,
+    ) -> tuple[TwoSourceExtractor, FirstTwoSelector]:
+        events.append("provider_preflight")
+        return extractor, selector
+
+    service = SelectedIgdbSteamResearchReportService(
+        igdb,
+        steam,
+        _settings(),
+        provider_factory=providers,
+    )
+    return service, transport, extractor, selector, events
+
+
 def test_api_returns_exact_atomic_two_source_contract() -> None:
     service, igdb, steam, extractor, selector, events = _service()
     client = TestClient(
@@ -413,6 +480,104 @@ def test_api_returns_exact_atomic_two_source_contract() -> None:
     assert igdb.calls == [1942]
     assert steam.calls == [(1_145_360, "Hades")]
     assert extractor.calls == selector.calls == 1
+
+
+def test_direct_g9b_projects_content_headings_through_the_real_source_service() -> None:
+    service, transport, extractor, selector, events = _real_parser_service(
+        _MULTI_HEADING_HTML
+    )
+    client = TestClient(
+        create_app(settings=_settings(), selected_igdb_steam_report_service=service)
+    )
+
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 200
+    assert len(response.content) < 1_048_576
+    data = response.json()["data"]
+    assert data["operation"] == "research_report_igdb_steam_store_profile_run"
+    assert data["run_metadata"]["provider_call_count"] == 2
+    assert [
+        record["source_type"] for record in data["json_export"]["source_records"]
+    ] == [
+        "igdb_game_profile",
+        "steam_store_app_page",
+    ]
+    assert transport.calls == [1_145_360]
+    assert extractor.calls == selector.calls == 1
+    assert events == [
+        "provider_preflight",
+        "igdb",
+        "steam",
+        "extract",
+        "select",
+    ]
+    assert extractor.sources is not None
+    steam_source = extractor.sources[1]
+    about_segments = [
+        segment.text
+        for segment in steam_source.unstructured_segments
+        if segment.locator == STEAM_ABOUT_TEXT_LOCATOR
+    ]
+    assert about_segments == [
+        "Synthetic opening.\n"
+        "Feature One\n"
+        "Synthetic detail.\n"
+        "Feature Two\n"
+        "Synthetic closing."
+    ]
+    assert data["json_export"]["source_records"][1] == (
+        steam_source.material.source_record.model_dump(mode="json")
+    )
+    assert "<!DOCTYPE html>" not in response.text
+    assert _MULTI_HEADING_HTML not in response.text
+
+
+@pytest.mark.parametrize(
+    "about_html",
+    [
+        "<h2>Feature One</h2><p>Body.</p>",
+        ("<h2>About This Game</h2><p>Body.</p><h3>About This Game</h3>"),
+        "<h2>Preface</h2><h3>About This Game</h3><p>Body.</p>",
+    ],
+    ids=["missing-marker", "duplicate-marker", "pre-marker-content"],
+)
+def test_direct_g9b_rejects_invalid_about_heading_structure_before_providers(
+    about_html: str,
+) -> None:
+    source = _MULTI_HEADING_HTML.replace(
+        (
+            "<h2>About This Game</h2><p>Synthetic opening.</p>"
+            "<h3>Feature One</h3><div>Synthetic detail.</div><h4></h4>"
+            "<h6>Feature Two</h6><p>Synthetic closing.</p>"
+        ),
+        about_html,
+    )
+    service, transport, extractor, selector, events = _real_parser_service(source)
+    client = TestClient(
+        create_app(settings=_settings(), selected_igdb_steam_report_service=service)
+    )
+
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 502
+    assert response.json() == {
+        "data": None,
+        "warnings": [],
+        "errors": [
+            {
+                "category": "source_structure_changed",
+                "message": "The Steam Store About heading contract changed.",
+                "field": None,
+            }
+        ],
+    }
+    assert transport.calls == [1_145_360]
+    assert extractor.calls == selector.calls == 0
+    assert events == ["provider_preflight", "igdb", "steam"]
+    assert "rendered_markdown" not in response.text
+    assert "json_export" not in response.text
+    assert source not in response.text
 
 
 def test_default_selected_provider_accepts_similar_source_local_positioning() -> None:

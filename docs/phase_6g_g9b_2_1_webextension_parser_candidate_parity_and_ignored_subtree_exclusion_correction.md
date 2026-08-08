@@ -7,6 +7,11 @@
 > difference. [G9B.2.2](phase_6g_g9b_2_2_python_exact_attribute_whitespace_candidate_observation_parity_correction.md)
 > is the bounded follow-up correction. Current G9B.2 semantic closure requires both
 > corrections; this note does not rewrite G9B.2.1 delivery history.
+>
+> **Later shared-parser correction (2026-08-08):** [G9B.3.1](phase_6g_g9b_3_1_steam_store_about_structural_marker_and_content_heading_parser_compatibility_correction.md)
+> separately corrects the production Python About-heading false negative while
+> preserving this slice's candidate order/multiplicity and ignored-subtree
+> authority. It does not rewrite G9B.2.1 delivery history.
 
 Status: implemented bounded runtime contract correction.
 

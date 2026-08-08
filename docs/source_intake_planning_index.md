@@ -384,7 +384,9 @@
   call budget, manual HTML fallback, Firefox/Safari package, or deployment.
   G9B.2.1 preserves candidate/subtree parser parity, and G9B.2.2 completes the
   remaining Python-exact attribute-whitespace observation parity without changing
-  those boundaries.
+  those boundaries. G9B.3.1 separately corrects the shared About parser's one-
+  marker-plus-content-heading false negative with no source, operation, permission,
+  provider-call, schema, or retention expansion.
 
 ## Source candidate / accepted evidence boundary
 
@@ -526,7 +528,9 @@ for its separately approved, bounded implementation only.
   React/backend, and strict JSON begin/submit/cancel stages on the sole eighteenth
   route. G9B.2.1 and G9B.2.2 together make its candidate/subtree and attribute-
   whitespace observations match the production Python parser without changing the
-  capsule protocol. Firefox and Safari packages and store distribution remain
+  capsule protocol. G9B.3.1 then corrects that shared parser to project later
+  nonempty About content headings after the exact first-nonempty marker. Firefox
+  and Safari packages and store distribution remain
   separately gated.
 - Redirect eligibility is limited to statuses `301`, `302`, `303`, `307`, and
   `308` plus singleton bounded ASCII `Location`, exact host and safe URL, exact

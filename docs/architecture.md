@@ -27,7 +27,9 @@ and an explicit Chrome/Edge active-tab capsule handoff through React to the sole
 eighteenth route. G9B.2.1 preserves Python-observable candidate multiplicity and
 ignored-subtree exclusion; G9B.2.2 makes attribute emptiness and canonical-`rel`
 edge stripping match the exact supported Python `str.strip()` set without changing
-candidate values or OG complete-value comparison. The path follows no challenge,
+candidate values or OG complete-value comparison. G9B.3.1 separately corrects the
+shared Python About parser to require one first-nonempty marker and retain later
+nonempty content headings at their DOM positions. The path follows no challenge,
 imports no browser state, and retains no raw capsule. C1 and E5 retain two separate
 identity-only routes: configured IGDB and credential-free Wikidata. One explicit
 React
@@ -1456,6 +1458,13 @@ Current and planned ownership remain thin at delivery edges:
   internal tokenization, and complete-value OG comparison. They change no route,
   permission, capsule protocol, parser, pairing, React, report, privacy, retention,
   persistence, or history edge. G9B.2 semantic closure requires both corrections.
+- G9B.3.1 is the later shared-parser compatibility correction. Direct raw HTML and
+  browser capsules still converge on one `project_steam_store_html()` authority;
+  exactly one first-nonempty `About This Game` heading is structural, later
+  nonempty content headings are projected as ordered block lines, empty headings
+  are inert, and missing/duplicate/pre-marker structures fail closed. It changes
+  no source, request, route, capsule, permission, provider, report, persistence, or
+  history edge.
 - The future G0 UI collects game selection, starts or cancels generation, and
   presents progress, reports, evidence, history, and optional refinement; it does
   not create a second source, evidence, or analysis path.

@@ -25,6 +25,9 @@ from game_market_intel.research_reports.providers import (
     ResearchReportSynthesizer,
     StructuredFactExtractor,
 )
+from game_market_intel.research_reports.source_projection import (
+    STEAM_ABOUT_TEXT_LOCATOR,
+)
 from game_market_intel.services.research_reports import ResearchReportPipelineError
 from game_market_intel.services.selected_igdb_steam_browser_research_report import (
     SelectedIgdbSteamBrowserResearchReportService,
@@ -288,7 +291,7 @@ def _submit_payload(pairing: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _shared_inline_capsule(case_id: str) -> str:
+def _shared_capsule(case_id: str) -> str:
     manifest = cast(
         dict[str, Any],
         json.loads(_PARSER_PARITY_MANIFEST.read_text(encoding="utf-8")),
@@ -296,9 +299,18 @@ def _shared_inline_capsule(case_id: str) -> str:
     cases = cast(list[dict[str, Any]], manifest["cases"])
     matches = [case for case in cases if case["case_id"] == case_id]
     assert len(matches) == 1
-    capsule = matches[0]["expected_capsule_inline"]
-    assert isinstance(capsule, str)
-    return capsule
+    fixture_case = matches[0]
+    inline = fixture_case.get("expected_capsule_inline")
+    file_name = fixture_case.get("expected_capsule")
+    assert (inline is None) != (file_name is None)
+    if inline is not None:
+        assert isinstance(inline, str)
+        return inline
+    assert isinstance(file_name, str)
+    stored = (_PARSER_PARITY_MANIFEST.parent / file_name).read_text(encoding="utf-8")
+    assert stored.endswith("\n")
+    assert "\r" not in stored
+    return stored[:-1]
 
 
 def test_exact_age_gate_begin_submit_flow_is_atomic_and_distinct() -> None:
@@ -385,6 +397,62 @@ def test_exact_age_gate_begin_submit_flow_is_atomic_and_distinct() -> None:
     assert pairing["pairing_token"] not in replay.text
     assert _CAPSULE not in replay.text
     assert pairing["pairing_token"] not in repr(coordinator.__dict__)
+
+
+def test_browser_submit_accepts_shared_multi_heading_capsule_without_retention() -> (
+    None
+):
+    client, coordinator, igdb, steam, extractor, selector, events = _runtime()
+    _grant(client)
+    pairing = _begin(client)
+    payload = _submit_payload(pairing)
+    capsule = _shared_capsule("accepted-about-content-headings").replace(
+        "Synthetic Quest", "Hades"
+    )
+    payload["page_html"] = capsule
+
+    response = client.post(_PATH, json=payload)
+
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["operation"] == "research_report_igdb_steam_store_browser_page_run"
+    assert list(data["research_sources"]) == [
+        "igdb_game_profile",
+        "steam_store_product_page",
+    ]
+    assert data["run_metadata"]["provider_call_count"] == 2
+    assert data["source_handoff"]["raw_capture_retained"] is False
+    assert data["source_handoff"]["backend_fetched_accepted_page"] is False
+    assert extractor.sources is not None
+    assert [
+        segment.text
+        for segment in extractor.sources[1].unstructured_segments
+        if segment.locator == STEAM_ABOUT_TEXT_LOCATOR
+    ] == [
+        "Opening paragraph.\n"
+        "Feature One\n"
+        "First detail.\n"
+        "Feature Two\n"
+        "Closing paragraph."
+    ]
+    assert events == [
+        "provider_preflight",
+        "igdb",
+        "steam",
+        "provider_preflight",
+        "igdb",
+        "extract",
+        "select",
+    ]
+    assert igdb.calls == [1942, 1942]
+    assert steam.calls == [(1_145_360, "Hades")]
+    assert extractor.calls == selector.calls == 1
+    assert capsule not in response.text
+    assert capsule not in repr(coordinator.__dict__)
+
+    replay = client.post(_PATH, json=payload)
+    assert replay.status_code == 409
+    assert replay.json()["errors"][0]["category"] == ("source_browser_handoff_replayed")
 
 
 def test_browser_submit_uses_selected_source_local_extraction_contract() -> None:
@@ -475,7 +543,7 @@ def test_feff_duplicate_candidate_rejects_before_source_or_report_publication() 
     _grant(client)
     pairing = _begin(client)
     payload = _submit_payload(pairing)
-    payload["page_html"] = _shared_inline_capsule("rejected-feff-duplicate-canonical")
+    payload["page_html"] = _shared_capsule("rejected-feff-duplicate-canonical")
 
     response = client.post(_PATH, json=payload)
 
@@ -487,6 +555,59 @@ def test_feff_duplicate_candidate_rejects_before_source_or_report_publication() 
     assert events == ["provider_preflight", "igdb", "steam", "provider_preflight"]
     assert igdb.calls == [1942]
     assert extractor.calls == selector.calls == 0
+
+
+@pytest.mark.parametrize(
+    "case_id",
+    [
+        "rejected-about-missing-structural-marker",
+        "rejected-about-duplicate-structural-marker",
+        "rejected-about-content-heading-before-marker",
+    ],
+)
+def test_browser_submit_consumes_pairing_on_about_heading_rejection(
+    case_id: str,
+) -> None:
+    client, coordinator, igdb, _steam, extractor, selector, events = _runtime()
+    _grant(client)
+    pairing = _begin(client)
+    payload = _submit_payload(pairing)
+    capsule = _shared_capsule(case_id).replace("Synthetic Quest", "Hades")
+    payload["page_html"] = capsule
+
+    response = client.post(_PATH, json=payload)
+
+    assert response.status_code == 502
+    assert response.json() == {
+        "data": None,
+        "warnings": [],
+        "errors": [
+            {
+                "category": "source_structure_changed",
+                "message": "The Steam Store About heading contract changed.",
+                "field": None,
+            }
+        ],
+    }
+    assert events == ["provider_preflight", "igdb", "steam", "provider_preflight"]
+    assert igdb.calls == [1942]
+    assert extractor.calls == selector.calls == 0
+    assert "rendered_markdown" not in response.text
+    assert "json_export" not in response.text
+    assert capsule not in response.text
+    assert capsule not in repr(coordinator.__dict__)
+
+    replay = client.post(_PATH, json=payload)
+    assert replay.status_code == 409
+    assert replay.json()["errors"][0]["category"] == ("source_browser_handoff_replayed")
+    new_begin = client.post(
+        _PATH,
+        json={"handoff_stage": "begin", **_REQUEST},
+    )
+    assert new_begin.status_code == 409
+    assert new_begin.json()["errors"][0]["category"] == (
+        "source_browser_handoff_not_eligible"
+    )
 
 
 def test_begin_requires_grant_and_cancel_has_exact_zero_call_contract() -> None:

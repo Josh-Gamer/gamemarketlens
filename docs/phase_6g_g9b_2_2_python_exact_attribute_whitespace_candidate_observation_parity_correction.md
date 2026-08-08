@@ -1,5 +1,10 @@
 # Phase 6G-G9B.2.2 — Python-Exact Attribute-Whitespace Candidate Observation Parity Correction
 
+> **Later shared-parser correction (2026-08-08):** [G9B.3.1](phase_6g_g9b_3_1_steam_store_about_structural_marker_and_content_heading_parser_compatibility_correction.md)
+> changes only the production Python About-heading structure/projection semantics.
+> This document's Python-exact attribute-whitespace, candidate-value, ordering,
+> multiplicity, and OG/canonical authority remains unchanged.
+
 Status: approved bounded runtime contract correction; closure requires the complete verification and delivery record below.
 
 Classification: bounded runtime contract correction / WebExtension capture semantics / Python–ECMAScript attribute-whitespace parity / cross-language parser-parity regression closure / public-authority cleanup / no new operation / no permission expansion / no provider request.
