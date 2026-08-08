@@ -2783,6 +2783,41 @@ deployment, authentication, multi-user operation, broader sources, provider
 permission, and live-provider acceptance remain unimplemented and separately
 gated. No remote feature branch, PR, tag, or Release was created or changed.
 
+### Phase 6G-G10A — Bounded Player-Feedback Evidence Dimension Source Method and Trust Contract Planning
+
+This completed `docs-only / planning-only / product-and-source decision / UGC
+sampling-and-trust contract` slice selects the Valve-documented Steam User Reviews
+[`appreviews` Get List method](docs/phase_6g_g10a_bounded_player_feedback_evidence_dimension_source_method_and_trust_contract_planning.md)
+for a future bounded player-feedback evidence dimension. It is planning authority
+only and does not authorize G10B or any runtime source implementation.
+
+Material commit `7f08bd764aeb0fcf735053d2d0bc5a24ad1495d7`, title
+`docs: select bounded Steam review source method`, has tree
+`05bdfa3ca0e55d6c219bd554fc44421109e7f1a4`, sole parent
+`f95b243c90dc2eb837c1b4144eab3520e7ec4e35`, and exact six-Markdown-file /
+1,210-insertion / 1-deletion scope. Clean `main` first-pushed only `main` as
+`f95b243..7f08bd7`; local `main`, fetched `origin/main`, direct remote, and
+GitHub connector read-back aligned at the material commit. No G10A feature
+branch exists locally or remotely; no PR, tag, or Release was created.
+
+The selected future direction binds one exact AppID/research object and samples
+exactly two no-pagination, recent-English, all-purchase strata of at most 20
+positive and 20 negative reviews. It requires explicit non-representativeness
+disclosure, bounded duplicate/spam/review-bomb treatment, aggregate paraphrase
+rather than individual quotation, no author SteamID/profile/permalink publication,
+and no raw response or raw review-text retention. At planning level, one player-
+feedback Source Record may support `strength_signal`, `weakness_signal`,
+`player_feedback_signal`, and limitation facts in their fixed report roles.
+
+Docs/static verification passed exact scope, `git diff --check`, strict UTF-8
+without BOM, LF/final-LF, unchanged modes, heading progression, balanced fences,
+table structure, relative links, and secret/private-path checks. Runtime, browser,
+and provider gates were omitted—not passed, with zero live provider request. The
+API remains exactly eighteen method/path operations; public schemas, automatic-
+report runtime/provider calls, WebExtension, report history/reopen/refinement,
+persistence, and current-analysis boundaries remain unchanged. G10B is eligible
+for separate approval but remains unapproved.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
