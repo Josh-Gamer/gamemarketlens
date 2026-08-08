@@ -20,6 +20,10 @@ Post-G9B.2.1 read-only review found that ECMAScript `trim()` and Python `str.str
 
 The conversation-only G9B.3 diagnostic isolated a separate production-Python false negative: one exact structural marker plus later content headings was rejected because the parser required one total heading and discarded all heading text. G9B.3.1 changes only that shared parser. The marker must be the exact first nonempty heading; later nonempty headings enter About text in DOM order; empty headings are inert; missing, duplicate, and pre-marker structures still fail closed. Production capture, capsule protocol, permission, route, pairing, React, provider calls, schemas, privacy, and retention remain unchanged.
 
+### Later G8A.3 correction relationship
+
+G8A.3 changes only the shared selected-profile OpenAI extraction boundary inherited from direct G9B. Its preset-specific required arrays expose the unchanged Steam About two-positioning/one-core owner split, preserve exact-one references, and validate exact segment binding before generic conversion. Invalid overflow occurs after pairing consumption, uses one extraction and zero selection, publishes nothing, and leaves replay rejected under the existing lifecycle. The capsule, parser, permission, operation, request/response, source handoff, raw-capture release, React, privacy, and retention contracts remain unchanged.
+
 The original G9B direct operation remains the seventeenth FastAPI method/path operation. G9B.2 adds one separate user-page operation and changes only one direct failure classification: an exact eligible same-AppID Steam age-check redirect becomes `source_age_gate_required`. Ordinary direct 200 success and every non-eligible redirect/error remain compatible.
 
 Manual HTML upload is not implemented. Firefox, Safari, extension-store distribution, deployment, authentication, multi-user behavior, persistence, report history, broader provider/source coverage, and general browser automation remain separately gated.

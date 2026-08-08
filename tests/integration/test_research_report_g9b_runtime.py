@@ -413,6 +413,7 @@ def test_exact_ordered_source_slots_fail_closed(shape: str) -> None:
         "duplicate_canonical",
         "short_segment_over_cap",
         "about_owner_over_cap",
+        "about_core_owner_over_cap",
         "conflicted_only_steam",
         "over_total",
     ],
@@ -473,6 +474,13 @@ def test_owner_locator_type_segment_and_publication_budgets_fail_without_truncat
             base,
             base.model_copy(update={"statement": "Second About positioning."}),
             base.model_copy(update={"statement": "Third About positioning."}),
+        ]
+    elif mutation == "about_core_owner_over_cap":
+        facts = [
+            valid[0],
+            valid[1],
+            valid[2],
+            valid[2].model_copy(update={"statement": "Second About core fact."}),
         ]
     elif mutation == "conflicted_only_steam":
         facts = [valid[0], valid[1].model_copy(update={"conflict_group": "identity"})]

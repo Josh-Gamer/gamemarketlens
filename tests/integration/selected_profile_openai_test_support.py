@@ -8,8 +8,13 @@ from pydantic import BaseModel
 SelectedProfileOutputMode = Literal[
     "g4_source_local",
     "g4_multi_reference",
+    "g4_summary_positioning_overflow",
+    "g4_summary_core_overflow",
     "g9b_source_local",
     "g9b_multi_reference",
+    "g9b_about_observed_overflow",
+    "g9b_about_positioning_overflow",
+    "g9b_about_lawful_max",
 ]
 
 
@@ -58,8 +63,9 @@ class SelectedProfileResponses:
 
         payload = _tagged_payload(input, "untrusted_research_text_segments")
         sources = cast(list[dict[str, Any]], payload["sources"])
-        facts = _selected_facts(self.mode, sources)
-        parsed = text_format.model_validate({"facts": facts})
+        preset_id = cast(str, payload["selected_preset_id"])
+        fact_slots = _selected_fact_slots(self.mode, preset_id, sources)
+        parsed = text_format.model_validate({"fact_slots": fact_slots})
         return SelectedProfileParsedResponse(parsed)
 
 
@@ -118,19 +124,36 @@ def _fact(
     }
 
 
-def _selected_facts(
+def _selected_fact_slots(
     mode: SelectedProfileOutputMode,
+    preset_id: str,
     sources: list[dict[str, Any]],
-) -> tuple[dict[str, object], ...]:
+) -> dict[str, tuple[dict[str, object], ...]]:
     segments = _segments_by_kind(sources)
+    if preset_id == "selected_igdb_profile_v1":
+        slots: dict[str, tuple[dict[str, object], ...]] = {
+            "igdb_summary_product_positioning": (),
+            "igdb_summary_core_experience": (),
+            "igdb_storyline_core_experience": (),
+        }
+    else:
+        slots = {
+            "igdb_summary_product_positioning": (),
+            "igdb_storyline_core_experience": (),
+            "steam_short_product_positioning": (),
+            "steam_about_product_positioning": (),
+            "steam_about_core_experience": (),
+        }
     if mode == "g4_source_local":
-        return (
+        slots["igdb_summary_product_positioning"] = (
             _fact(
                 fact_type="product_positioning",
                 subject="Synthetic profile positioning",
                 statement="The summary presents a bounded synthetic adventure.",
                 references=(_reference(segments["summary"]),),
             ),
+        )
+        slots["igdb_storyline_core_experience"] = (
             _fact(
                 fact_type="core_experience",
                 subject="Synthetic profile experience",
@@ -138,8 +161,9 @@ def _selected_facts(
                 references=(_reference(segments["storyline"]),),
             ),
         )
+        return slots
     if mode == "g4_multi_reference":
-        return (
+        slots["igdb_summary_core_experience"] = (
             _fact(
                 fact_type="core_experience",
                 subject="Merged synthetic profile",
@@ -150,14 +174,41 @@ def _selected_facts(
                 ),
             ),
         )
+        return slots
+    if mode in {
+        "g4_summary_positioning_overflow",
+        "g4_summary_core_overflow",
+    }:
+        fact_type = (
+            "product_positioning"
+            if mode == "g4_summary_positioning_overflow"
+            else "core_experience"
+        )
+        slot = (
+            "igdb_summary_product_positioning"
+            if fact_type == "product_positioning"
+            else "igdb_summary_core_experience"
+        )
+        slots[slot] = tuple(
+            _fact(
+                fact_type=fact_type,
+                subject=f"Synthetic duplicate {index}",
+                statement=f"Synthetic summary duplicate {index}.",
+                references=(_reference(segments["summary"]),),
+            )
+            for index in (1, 2)
+        )
+        return slots
     if mode == "g9b_source_local":
-        return (
+        slots["igdb_summary_product_positioning"] = (
             _fact(
                 fact_type="product_positioning",
                 subject="Synthetic database positioning",
                 statement="The database summary presents a tactical synthetic game.",
                 references=(_reference(segments["summary"]),),
             ),
+        )
+        slots["steam_short_product_positioning"] = (
             _fact(
                 fact_type="product_positioning",
                 subject="Synthetic storefront positioning",
@@ -165,14 +216,67 @@ def _selected_facts(
                 references=(_reference(segments["steam_short_description"]),),
             ),
         )
-    return (
+        return slots
+    if mode == "g9b_multi_reference":
+        slots["steam_short_product_positioning"] = (
+            _fact(
+                fact_type="product_positioning",
+                subject="Merged synthetic positioning",
+                statement=(
+                    "Two similar source segments are merged into one forbidden fact."
+                ),
+                references=(
+                    _reference(segments["summary"]),
+                    _reference(segments["steam_short_description"]),
+                ),
+            ),
+        )
+        return slots
+    if mode == "g9b_about_lawful_max":
+        slots["steam_about_product_positioning"] = tuple(
+            _fact(
+                fact_type="product_positioning",
+                subject=f"Synthetic About positioning {index}",
+                statement=f"Synthetic About positioning statement {index}.",
+                references=(_reference(segments["steam_about"]),),
+            )
+            for index in (1, 2)
+        )
+        slots["steam_about_core_experience"] = (
+            _fact(
+                fact_type="core_experience",
+                subject="Synthetic About core experience",
+                statement="Synthetic About core-experience statement.",
+                references=(_reference(segments["steam_about"]),),
+            ),
+        )
+        return slots
+    if mode == "g9b_about_observed_overflow":
+        slots["steam_about_product_positioning"] = (
+            _fact(
+                fact_type="product_positioning",
+                subject="Synthetic About positioning",
+                statement="Synthetic About positioning statement.",
+                references=(_reference(segments["steam_about"]),),
+            ),
+        )
+        slots["steam_about_core_experience"] = tuple(
+            _fact(
+                fact_type="core_experience",
+                subject=f"Synthetic About core {index}",
+                statement=f"Synthetic About core statement {index}.",
+                references=(_reference(segments["steam_about"]),),
+            )
+            for index in (1, 2)
+        )
+        return slots
+    slots["steam_about_product_positioning"] = tuple(
         _fact(
             fact_type="product_positioning",
-            subject="Merged synthetic positioning",
-            statement="Two similar source segments are merged into one forbidden fact.",
-            references=(
-                _reference(segments["summary"]),
-                _reference(segments["steam_short_description"]),
-            ),
-        ),
+            subject=f"Synthetic About positioning {index}",
+            statement=f"Synthetic About positioning statement {index}.",
+            references=(_reference(segments["steam_about"]),),
+        )
+        for index in (1, 2, 3)
     )
+    return slots

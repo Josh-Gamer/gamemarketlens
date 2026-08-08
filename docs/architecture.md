@@ -75,6 +75,16 @@ extractor and `FactExtractionResult` remain multi-reference-capable and unchange
 An invalid selected result consumes the sole extraction attempt and fails safely;
 there is no repair, retry, selector call, trusted ID, or partial publication.
 
+G8A.3 adds a second selected-only boundary alignment without changing G8A.2's
+exact-one rule. G4 and G9B/G9B.2 now bind distinct required private slot-object
+schemas and serialize the matching current owner quotas into each supplied segment.
+Schema `maxItems`, model-visible maxima, and `ResearchFactBudgetPlanV1` owner slots
+must agree. G4 summary permits one positioning plus one core-experience draft;
+Steam About permits two positioning plus one core-experience draft. The adapter
+validates exact source family/type, source ID, locator, and segment ownership before
+flattening in fixed slot order to the unchanged generic result. Downstream owner,
+segment, section, total, coverage, and duplicate checks remain final authority.
+
 G10A adds no runtime node or edge. Its planning-only contract selects Valve's
 documented `GET https://store.steampowered.com/appreviews/{appid}` method for a
 future review-enabled report capability: one fixed recent-English positive request

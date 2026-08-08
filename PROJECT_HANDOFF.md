@@ -2958,6 +2958,70 @@ status correction changes exactly this file and
 `docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
 self-recorded.
 
+### Phase 6G-G8A.3 — Selected-Profile Fact-Type Owner-Slot Extraction Contract Alignment
+
+This approved backend runtime correction closes the selected-profile model-visible
+owner-quota gap left after G8A.2. G4 and G9B/G9B.2 now bind distinct strict private
+slot-object schemas. Every slot array is required; exact fact type,
+`quotation_summary` classification, exact-one reference, source family/type,
+source ID, registered locator, supplied segment, and current owner maximum are
+validated before deterministic conversion to the unchanged generic `FactDraft`.
+G4 summary is limited to `1 product_positioning + 1 core_experience`; Steam About
+is limited to `2 product_positioning + 1 core_experience`. Same-type overflow,
+wrong binding, a nonempty absent-segment slot, or schema/budget drift fails after
+the sole extraction call with no repair, selector, truncation, trusted fact, or
+partial report. The selected prompt advances to v2; the generic G1/G2 serializer
+and v1 selected prompt bytes remain unchanged.
+
+The later explicitly approved verification-harness stabilization changes only
+`frontend/src/SteamBrowserHandoffWorkspace.test.tsx`. It replaces immediate focus
+and pairing-readiness assumptions with deterministic waits and gives only the
+two-full-run integration case a local ten-second budget. All assertions, the
+global Vitest configuration, default parallelism, workers, retry count, and
+production React remain unchanged. Two pre-fix canonical full runs failed only in
+that unchanged file at 741/742 and 740/742; after authorization, the focused file
+passed 3/3 and the exact canonical command passed 42 files / 742 tests. Final
+worktree-scoped Vitest/npm/esbuild residue is zero.
+
+Offline gates pass 147 owning Python tests, Ruff format/lint, strict mypy over 150
+sources, and clean plus seven-variable-hostile full pytest at 1,377 tests each.
+Fixture-default CLI output remains `automatic_research_report_v1`, LF-terminated,
+and free of private-slot leakage. The isolated deterministic wheel contains the
+exact 11-file prompt set. Frontend passes typecheck and a 607-module build;
+WebExtension passes typecheck, 12-file / 64-test Vitest, and 13-module production
+plus 15-module acceptance builds. The only Python warning is the existing
+Starlette/httpx deprecation; the frontend retains its existing chunk-size warning.
+
+The API remains exactly eighteen method/path operations. Generic
+`FactExtractionResult`, `AutomaticResearchReportExport`, and public
+`ReportSynthesisContent` schema SHA-256 values remain respectively
+`1b13d73ab352b776e57b88624fec364b9464eedcf752b982b42f504253ac60ee`,
+`15f673370e29f7248dc5ed8a393ccd7037129b0e9fe791b6aeb4da5055f28671`,
+and `664221bd13a4d54ea8d89aa5c2dce9a07a08b58c097afb8017e90e59b24f3ecc`.
+The private G4 and G9B/G9B.2 schemas are independently frozen at
+`e92986688a6c22f679dcb1c9dc2d0f1d6642d6a25861abe2b57a26631a9f9e29`
+and `5411e4cce291ddf4984c2d19c85547a3bad8a236b574e70b1727a1080367aa64`.
+Both production OpenAI adapters retain `store=False`; fact budgets, public models,
+projection, report/export, parser, transport, capsule, API, production frontend,
+WebExtension, dependencies, locks, Environment, persistence, history, privacy, and
+retention protected paths remain unchanged.
+
+All verification is synthetic and offline. No credential or `.env` value was
+read, and no Twitch, IGDB, Steam, OpenAI, Wikidata, browser-acceptance, or other
+live-provider request occurred. The successful 007 and Vampire Crawlers manual
+smokes remain bounded prior observations, not provider-wide acceptance. Real
+browser, responsive, download, native Save As, and Chrome `200%` gates are
+omitted—not passed. G8A.2 and G9B.3.1 remain closed; G10A.1 remains paused; G10B
+remains unapproved and unimplemented.
+
+This is the verified pre-delivery material record. The local feature branch is
+`codex/phase-6g-g8a-3-selected-profile-owner-slot-alignment`; the material commit,
+fast-forward merge, first push, connector/native read-back, and exact commit/tree/
+stat/blob facts remain pending. The feature branch must remain local-only. No PR,
+tag, or GitHub Release is part of this slice. After the first push, the compact
+status correction may change only this file and
+`docs/history/milestone_history.md`.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`

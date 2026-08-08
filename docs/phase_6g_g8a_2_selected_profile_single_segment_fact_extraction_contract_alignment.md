@@ -5,6 +5,13 @@
 > and [G9B.3.1](phase_6g_g9b_3_1_steam_store_about_structural_marker_and_content_heading_parser_compatibility_correction.md)
 > corrects that shared parser without changing this extraction contract. The
 > unresolved wording below remains G8A.2 decision-time history.
+>
+> **Later owner-slot correction:** G8A.2 also remains the closed authority for
+> exact-one-reference alignment after
+> [G8A.3](phase_6g_g8a_3_selected_profile_fact_type_owner_slot_extraction_contract_alignment.md).
+> G8A.3 separately replaces the selected flat provider result with preset-specific
+> fact-type owner-slot arrays and exposes their unchanged Python maxima to the
+> model. It does not rewrite this slice's historical delivery facts.
 
 ## Decision and scope
 

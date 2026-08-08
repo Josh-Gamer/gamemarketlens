@@ -188,6 +188,7 @@ class SelectedIgdbSteamResearchReportService:
                 return self._provider_factory(self._settings)
             return create_openai_selected_profile_research_report_providers(
                 self._settings,
+                preset_id="selected_igdb_steam_store_v1",
                 openai_client=self._openai_client,
             )
         except ProviderConfigurationError as exc:

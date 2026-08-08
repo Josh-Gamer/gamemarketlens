@@ -169,6 +169,17 @@ multi-reference output fails after the one extraction call with the same safe
 provider error, zero selection calls, and atomic zero publication. Direct G9B and
 the G9B.2 browser-handoff continuation share this corrected factory path.
 
+G8A.3 separately exposes the existing per-fact-type owner maxima in the model
+contract. The `selected_igdb_steam_store_v1` provider schema has required arrays
+for IGDB summary positioning (1), IGDB storyline core experience (1), Steam short
+positioning (1), Steam About positioning (2), and Steam About core experience (1).
+The selected input carries those same current-plan maxima alongside each segment's
+unchanged total. Exact source/locator/segment binding precedes deterministic
+flattening in that order. Steam About `1 positioning + 2 core` and `3 positioning`
+therefore fail after one extraction with zero selection and zero publication;
+`2 positioning + 1 core` remains lawful. No budget, public schema, retry, repair,
+fallback, or call count changes.
+
 ## React presentation
 
 The confirmation alert dialog displays the exact AppID and expected title, focuses Confirm deterministically, returns focus to Review on Cancel/Escape, and moves focus to **Generate limited report** after Confirm. The limited scope shows collected and missing dimensions, current-response retention, `independent_triangulation = false`, and both risk disclosures. Change/Clear remain available during a run so they can invalidate and abort it. Duplicate Generate is disabled while active.

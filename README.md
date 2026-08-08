@@ -77,6 +77,15 @@ retains its existing multi-reference-capable generic extractor. Invalid merged
 segment or cross-source output fails once with a safe provider error, with no
 repair call, selection call, or partial report publication.
 
+`Phase 6G-G8A.3 — Selected-Profile Fact-Type Owner-Slot Extraction Contract
+Alignment` closes the separate quota-visibility gap left after G8A.2. The G4 and
+G9B/G9B.2 selected extractors now use preset-specific required slot arrays whose
+`maxItems`, fact type, classification, source reference, and locator ownership
+match the existing Python owner budgets. G4 summary is structurally limited to one
+positioning plus one core-experience draft; Steam About is limited to two plus one.
+Invalid same-type overflow fails after the sole extraction attempt with no repair,
+selector call, truncation, or partial report.
+
 `Phase 6G-G9B — Explicit Steam AppID Binding and IGDB + Steam Store Two-Source
 Limited Research Report MVP` adds one optional analyst-reviewed Steam AppID/
 expected-title binding and one separate current-response report operation. It
@@ -149,8 +158,9 @@ pairing, **Open Steam page for manual verification** opens only the clean AppID 
 and the extension's separate **Send current Steam page to GMI** action transfers a
 bounded capsule after the user has completed every displayed provider step.
 Configured selected-profile research-report OpenAI extracts only source-local
-facts with exactly one declared-segment reference per draft, the second call
-selects primary fact IDs without prose, and shared Python
+facts with exactly one declared-segment reference per draft and the exact current
+per-fact-type owner-slot quotas, the second call selects primary fact IDs without
+prose, and shared Python
 constructs the current response. The shared presenter shows all twelve sections,
 a non-scoring
 five-state status summary, exact section/top-finding focus round trips, an
@@ -1141,6 +1151,7 @@ source bodies remain process-local; the public Source Register contains safe
 metadata, digest, and bounded excerpt only. See the
 [G1 runtime contract](docs/generalized_evidence_llm_automatic_report_foundation_contract.md),
 [G8A.2 selected-profile extraction alignment](docs/phase_6g_g8a_2_selected_profile_single_segment_fact_extraction_contract_alignment.md),
+[G8A.3 selected owner-slot extraction alignment](docs/phase_6g_g8a_3_selected_profile_fact_type_owner_slot_extraction_contract_alignment.md),
 [G4 selected IGDB contract](docs/selected_igdb_game_profile_automatic_report_contract.md),
 [G9B IGDB + Steam Store limited-report contract](docs/phase_6g_g9b_explicit_steam_appid_binding_and_igdb_steam_store_two_source_report_contract.md),
 [G9B.2 browser handoff contract](docs/phase_6g_g9b_2_chrome_edge_webextension_assisted_user_completed_steam_product_page_handoff_contract.md),

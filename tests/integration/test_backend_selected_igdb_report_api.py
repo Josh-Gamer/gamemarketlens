@@ -9,7 +9,10 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
-from selected_profile_openai_test_support import SelectedProfileOpenAIClient
+from selected_profile_openai_test_support import (
+    SelectedProfileOpenAIClient,
+    SelectedProfileOutputMode,
+)
 
 from game_market_intel.api.app import create_app
 from game_market_intel.config import AppSettings
@@ -23,7 +26,7 @@ from game_market_intel.research_reports.models import (
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIReportFactSelectionContent,
     OpenAIResearchReportSynthesizer,
-    OpenAISelectedProfileFactExtractionContent,
+    OpenAISelectedIgdbProfileFactExtractionContent,
 )
 from game_market_intel.research_reports.source_projection import (
     IGDB_SUMMARY_LOCATOR,
@@ -564,7 +567,7 @@ def test_default_selected_provider_accepts_source_local_summary_and_storyline() 
     data = response.json()["data"]
     assert data["run_metadata"]["provider_call_count"] == 2
     assert data["run_metadata"]["extractor_prompt_version"] == (
-        "openai-research-selected-profile-fact-extractor-v1"
+        "openai-research-selected-profile-fact-extractor-v2"
     )
     extracted = [
         fact
@@ -578,7 +581,7 @@ def test_default_selected_provider_accepts_source_local_summary_and_storyline() 
         "selection",
     ]
     assert openai_client.responses.calls[0]["text_format"] is (
-        OpenAISelectedProfileFactExtractionContent
+        OpenAISelectedIgdbProfileFactExtractionContent
     )
     assert openai_client.responses.calls[1]["text_format"] is (
         OpenAIReportFactSelectionContent
@@ -623,6 +626,44 @@ def test_selected_provider_rejects_summary_storyline_merge_before_selector() -> 
     assert "Merged synthetic profile" not in response.text
     assert [call["stage"] for call in openai_client.responses.calls] == ["extraction"]
     assert openai_client.responses.calls[0]["store"] is False
+    assert source.calls == [1942]
+    assert source.cleanup_complete
+
+
+@pytest.mark.parametrize(
+    "mode",
+    ["g4_summary_positioning_overflow", "g4_summary_core_overflow"],
+)
+def test_selected_provider_rejects_same_type_summary_overflow_before_selector(
+    mode: SelectedProfileOutputMode,
+) -> None:
+    source = FakeSource()
+    openai_client = SelectedProfileOpenAIClient(mode)
+    service = SelectedIgdbResearchReportService(
+        source,
+        _settings(),
+        openai_client=openai_client,
+    )
+    client = TestClient(
+        create_app(settings=_settings(), selected_igdb_report_service=service)
+    )
+
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 502
+    assert response.json()["errors"] == [
+        {
+            "category": "provider_execution",
+            "message": (
+                "The fact-extraction output did not satisfy the required "
+                "structured contract."
+            ),
+            "field": None,
+        }
+    ]
+    assert [call["stage"] for call in openai_client.responses.calls] == ["extraction"]
+    assert "rendered_markdown" not in response.text
+    assert "json_export" not in response.text
     assert source.calls == [1942]
     assert source.cleanup_complete
 

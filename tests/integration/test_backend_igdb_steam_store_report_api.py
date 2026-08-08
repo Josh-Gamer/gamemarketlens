@@ -8,7 +8,10 @@ from typing import Any, cast
 
 import pytest
 from fastapi.testclient import TestClient
-from selected_profile_openai_test_support import SelectedProfileOpenAIClient
+from selected_profile_openai_test_support import (
+    SelectedProfileOpenAIClient,
+    SelectedProfileOutputMode,
+)
 
 from game_market_intel.api.app import create_app
 from game_market_intel.config import AppSettings
@@ -21,7 +24,7 @@ from game_market_intel.research_reports.models import (
 )
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIReportFactSelectionContent,
-    OpenAISelectedProfileFactExtractionContent,
+    OpenAISelectedIgdbSteamStoreFactExtractionContent,
 )
 from game_market_intel.research_reports.source_projection import (
     IGDB_SUMMARY_LOCATOR,
@@ -609,7 +612,7 @@ def test_default_selected_provider_accepts_similar_source_local_positioning() ->
     data = response.json()["data"]
     assert data["run_metadata"]["provider_call_count"] == 2
     assert data["run_metadata"]["extractor_prompt_version"] == (
-        "openai-research-selected-profile-fact-extractor-v1"
+        "openai-research-selected-profile-fact-extractor-v2"
     )
     extracted = [
         fact
@@ -626,7 +629,7 @@ def test_default_selected_provider_accepts_similar_source_local_positioning() ->
         "selection",
     ]
     assert openai_client.responses.calls[0]["text_format"] is (
-        OpenAISelectedProfileFactExtractionContent
+        OpenAISelectedIgdbSteamStoreFactExtractionContent
     )
     assert openai_client.responses.calls[1]["text_format"] is (
         OpenAIReportFactSelectionContent
@@ -682,6 +685,95 @@ def test_default_selected_provider_rejects_cross_source_merge_atomically() -> No
     assert re.search(r"fact-[0-9a-f]{12}", response.text) is None
     assert "claim-" not in response.text
     assert "Merged synthetic positioning" not in response.text
+
+
+@pytest.mark.parametrize(
+    "mode",
+    ["g9b_about_observed_overflow", "g9b_about_positioning_overflow"],
+)
+def test_default_selected_provider_rejects_about_slot_overflow_atomically(
+    mode: SelectedProfileOutputMode,
+) -> None:
+    events: list[str] = []
+    openai_client = SelectedProfileOpenAIClient(mode)
+    service = SelectedIgdbSteamResearchReportService(
+        FakeIgdbSource(events, title="Synthetic Arena"),
+        FakeSteamSource(events, title="Synthetic Arena"),
+        _settings(),
+        openai_client=openai_client,
+    )
+    client = TestClient(
+        create_app(
+            settings=_settings(),
+            selected_igdb_steam_report_service=service,
+        )
+    )
+    request = {
+        **_REQUEST,
+        "selected_title": "Synthetic Arena",
+        "steam_expected_title": "Synthetic Arena",
+    }
+
+    response = client.post(_PATH, json=request)
+
+    assert response.status_code == 502
+    assert response.json()["errors"] == [
+        {
+            "category": "provider_execution",
+            "message": (
+                "The fact-extraction output did not satisfy the required "
+                "structured contract."
+            ),
+            "field": None,
+        }
+    ]
+    assert events == ["igdb", "steam"]
+    assert [call["stage"] for call in openai_client.responses.calls] == ["extraction"]
+    assert "rendered_markdown" not in response.text
+    assert "json_export" not in response.text
+
+
+def test_default_selected_provider_accepts_lawful_about_slot_maximum() -> None:
+    events: list[str] = []
+    openai_client = SelectedProfileOpenAIClient("g9b_about_lawful_max")
+    service = SelectedIgdbSteamResearchReportService(
+        FakeIgdbSource(events, title="Synthetic Arena"),
+        FakeSteamSource(events, title="Synthetic Arena"),
+        _settings(),
+        openai_client=openai_client,
+    )
+    client = TestClient(
+        create_app(
+            settings=_settings(),
+            selected_igdb_steam_report_service=service,
+        )
+    )
+    request = {
+        **_REQUEST,
+        "selected_title": "Synthetic Arena",
+        "steam_expected_title": "Synthetic Arena",
+    }
+
+    response = client.post(_PATH, json=request)
+
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["run_metadata"]["provider_call_count"] == 2
+    extracted = [
+        fact
+        for fact in data["json_export"]["structured_facts"]
+        if fact["subject"].startswith("Synthetic About")
+    ]
+    assert [fact["fact_type"] for fact in extracted] == [
+        "product_positioning",
+        "product_positioning",
+        "core_experience",
+    ]
+    assert events == ["igdb", "steam"]
+    assert [call["stage"] for call in openai_client.responses.calls] == [
+        "extraction",
+        "selection",
+    ]
 
 
 def test_service_preflight_and_source_failures_publish_nothing_downstream() -> None:

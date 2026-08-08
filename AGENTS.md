@@ -359,6 +359,22 @@ cross-source corroboration, comparison, or inference. Invalid output fails after
 the sole extraction call with no repair, retry, selector call, trusted ID, or
 partial publication. Public schemas, presets, owner/locator/budget validation,
 two-call maximum, and `store=False` remain unchanged.
+`Phase 6G-G8A.3 — Selected-Profile Fact-Type Owner-Slot Extraction Contract
+Alignment` closes the separate model-visible quota gap without changing those
+budgets. Preset-specific required slot arrays now freeze each current selected
+segment's fact type, quotation-summary classification, exact-one reference, and
+owner maximum: G4 summary is `1 product_positioning + 1 core_experience`, while
+Steam About is `2 product_positioning + 1 core_experience`. A selected-only
+serializer exposes the same slot maxima from the current budget plan; exact source,
+locator, and supplied-segment binding is checked before deterministic conversion to
+the unchanged generic result. Same-type overflow fails after one extraction with no
+repair, selector, truncation, or partial publication. G8A.2 remains the exact-one-
+reference authority; G9B.3.1 remains the separate Steam About parser authority.
+The explicitly approved G8A.3 verification-harness stabilization changes only
+the React Steam browser-handoff test: deterministic readiness/focus waits and one
+local two-run integration timeout preserve every assertion while production React,
+global Vitest configuration, default parallelism, workers, and retries remain
+unchanged.
 
 `Phase 6G-G9B — Explicit Steam AppID Binding and IGDB + Steam Store Two-Source
 Limited Research Report MVP` adds one analyst-reviewed, zero-request Steam AppID/

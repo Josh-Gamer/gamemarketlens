@@ -465,7 +465,7 @@ def test_browser_submit_uses_selected_source_local_extraction_contract() -> None
     data = response.json()["data"]
     assert data["run_metadata"]["provider_call_count"] == 2
     assert data["run_metadata"]["extractor_prompt_version"] == (
-        "openai-research-selected-profile-fact-extractor-v1"
+        "openai-research-selected-profile-fact-extractor-v2"
     )
     extracted = [
         fact
@@ -485,12 +485,14 @@ def test_browser_submit_uses_selected_source_local_extraction_contract() -> None
     assert _SYNTHETIC_CAPSULE not in repr(openai_client.responses.__dict__)
 
 
-def test_browser_submit_consumes_pairing_before_selected_multi_reference_failure() -> (
-    None
-):
-    client, coordinator, openai_client, events = _selected_runtime(
-        "g9b_multi_reference"
-    )
+@pytest.mark.parametrize(
+    "mode",
+    ["g9b_multi_reference", "g9b_about_observed_overflow"],
+)
+def test_browser_submit_consumes_pairing_before_selected_output_failure(
+    mode: SelectedProfileOutputMode,
+) -> None:
+    client, coordinator, openai_client, events = _selected_runtime(mode)
     pairing = _selected_grant_and_begin(client)
     submit_payload = _selected_submit_payload(pairing)
 
@@ -534,6 +536,36 @@ def test_browser_submit_consumes_pairing_before_selected_multi_reference_failure
     replacement = _selected_grant_and_begin(client)
     assert replacement["pairing_id"] != pairing["pairing_id"]
     assert events == ["igdb", "steam", "igdb", "igdb", "steam"]
+    assert _SYNTHETIC_CAPSULE not in repr(coordinator.__dict__)
+    assert _SYNTHETIC_CAPSULE not in repr(openai_client.responses.__dict__)
+
+
+def test_browser_submit_accepts_lawful_about_slot_maximum() -> None:
+    client, coordinator, openai_client, events = _selected_runtime(
+        "g9b_about_lawful_max"
+    )
+    pairing = _selected_grant_and_begin(client)
+
+    response = client.post(_PATH, json=_selected_submit_payload(pairing))
+
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["run_metadata"]["provider_call_count"] == 2
+    extracted = [
+        fact
+        for fact in data["json_export"]["structured_facts"]
+        if fact["subject"].startswith("Synthetic About")
+    ]
+    assert [fact["fact_type"] for fact in extracted] == [
+        "product_positioning",
+        "product_positioning",
+        "core_experience",
+    ]
+    assert [call["stage"] for call in openai_client.responses.calls] == [
+        "extraction",
+        "selection",
+    ]
+    assert events == ["igdb", "steam", "igdb"]
     assert _SYNTHETIC_CAPSULE not in repr(coordinator.__dict__)
     assert _SYNTHETIC_CAPSULE not in repr(openai_client.responses.__dict__)
 

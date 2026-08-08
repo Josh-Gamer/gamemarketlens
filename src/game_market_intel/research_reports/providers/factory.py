@@ -20,6 +20,7 @@ from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIResearchReportSynthesizer,
     OpenAISelectedProfileStructuredFactExtractor,
     OpenAIStructuredFactExtractor,
+    SelectedProfilePresetId,
 )
 
 
@@ -90,16 +91,21 @@ def create_openai_research_report_providers(
 def create_openai_selected_profile_research_report_providers(
     settings: AppSettings,
     *,
+    preset_id: SelectedProfilePresetId,
     openai_client: OpenAIClient | None = None,
 ) -> tuple[StructuredFactExtractor, ResearchReportSynthesizer]:
-    """Create the exact-one extractor used only by selected profile reports."""
+    """Create the exact owner-slot extractor for one selected report preset."""
 
     client, model = _create_configured_openai_client(
         settings,
         openai_client=openai_client,
     )
     return (
-        OpenAISelectedProfileStructuredFactExtractor(client, model),
+        OpenAISelectedProfileStructuredFactExtractor(
+            client,
+            model,
+            preset_id=preset_id,
+        ),
         OpenAIResearchReportSynthesizer(client, model),
     )
 

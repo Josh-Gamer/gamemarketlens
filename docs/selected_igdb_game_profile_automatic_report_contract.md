@@ -177,6 +177,15 @@ error `The fact-extraction output did not satisfy the required structured
 contract.` after the one extraction attempt. There is no repair/retry, selector
 call, trusted fact ID, or partial report publication on that path.
 
+G8A.3 separately aligns the G4 summary's existing owner quotas with the selected
+provider boundary. The private schema and selected input expose one required
+`product_positioning` slot and one required `core_experience` slot, each capped at
+one; storyline retains one core-experience slot. Empty arrays represent an absent
+or unsupported segment. Exact source ID and locator binding is checked before the
+fixed summary-positioning, summary-core, storyline-core flatten order. The 15-draft
+plan and downstream validator remain unchanged, and two same-type summary drafts
+now fail at structured parsing rather than later owner counting.
+
 G4 owns one active-run guard. The source lifecycle has an independent cleanup-
 uncertainty latch: uncertain cleanup blocks only G4 until backend restart and
 overrides a pending source/projection error. Cancellation retains cleanup-before-

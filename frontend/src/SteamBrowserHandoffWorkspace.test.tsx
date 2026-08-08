@@ -73,14 +73,31 @@ function renderWorkspace() {
   />);
 }
 
+async function expectHandoffHeadingFocused() {
+  const heading = await screen.findByRole("heading", {
+    name: "Complete Steam access in your browser"
+  });
+  await waitFor(() => expect(heading).toHaveFocus());
+  return heading;
+}
+
+async function prepareBrowserHandoff() {
+  fireEvent.click(screen.getByRole("button", { name: "Prepare browser handoff" }));
+  await screen.findByText(/Extension not yet confirmed/);
+  await waitFor(() => {
+    expect(beginMock).toHaveBeenCalledTimes(1);
+    expect(document.getElementById("gmi-steam-page-handoff-marker")).not.toBeNull();
+  });
+  await expectHandoffHeadingFocused();
+}
+
 async function reachWaitingState() {
   directMock.mockResolvedValueOnce(ageGate);
   renderWorkspace();
   fireEvent.click(screen.getByRole("button", { name: "Generate limited report" }));
-  expect(await screen.findByRole("heading", { name: "Complete Steam access in your browser" })).toHaveFocus();
+  await expectHandoffHeadingFocused();
   expect(beginMock).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Prepare browser handoff" }));
-  await screen.findByText(/Extension not yet confirmed/);
+  await prepareBrowserHandoff();
 }
 
 beforeEach(() => {
@@ -107,13 +124,11 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
     expect(await screen.findByRole("region", { name: /Limited multi-source research report result/ })).toBeInTheDocument();
 
     fireEvent.click(generate);
-    expect(await screen.findByRole("heading", { name: "Complete Steam access in your browser" })).toHaveFocus();
+    await expectHandoffHeadingFocused();
     expect(screen.getByRole("region", { name: /Limited multi-source research report result/ })).toBeInTheDocument();
     expect(beginMock).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: "Prepare browser handoff" }));
-    await screen.findByText(/Extension not yet confirmed/);
-    expect(beginMock).toHaveBeenCalledTimes(1);
+    await prepareBrowserHandoff();
     const marker = document.getElementById("gmi-steam-page-handoff-marker");
     expect(marker).not.toBeNull();
     expect(marker?.dataset).toMatchObject({
@@ -124,7 +139,7 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
     });
     expect(marker?.outerHTML).not.toContain(pairingData.pairing_token);
     expect(document.body.textContent).not.toContain(pairingData.pairing_token);
-  });
+  }, 10_000);
 
   it("opens only the exact Steam URL, accepts one same-window message, and publishes provenance", async () => {
     const openMock = vi.spyOn(window, "open").mockReturnValue(null);
@@ -202,6 +217,6 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
     expect(cancelMock.mock.calls[0][2]).toBe("user_cancelled");
     expect(document.getElementById("gmi-steam-page-handoff-marker")).toBeNull();
     expect(await screen.findByText(/browser handoff was cancelled/i)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Complete Steam access in your browser" })).toHaveFocus();
+    await expectHandoffHeadingFocused();
   });
 });

@@ -18,6 +18,7 @@ from game_market_intel.research_reports.fact_budgets import (
 )
 from game_market_intel.research_reports.models import (
     FactDraft,
+    FactType,
     ProviderStageMetadata,
     ResearchObject,
     SourceReference,
@@ -339,6 +340,47 @@ def test_zero_text_rejects_nonempty_extractor_output_before_selector() -> None:
         )
     )
     extractor = EmptyExtractor(output)
+    selector = FirstSelector()
+
+    with pytest.raises(ResearchReportPipelineError) as error:
+        run_research_report_from_validated_materials(
+            research_object,
+            (material,),
+            extractor,
+            selector,
+            budget_plan=selected_igdb_profile_budget(),
+        )
+
+    assert error.value.kind == "provider_execution"
+    assert str(error.value) == (
+        "The fact-extraction output did not satisfy the required structured contract."
+    )
+    assert extractor.calls == 1
+    assert selector.calls == 0
+
+
+@pytest.mark.parametrize("fact_type", ["product_positioning", "core_experience"])
+def test_injected_selected_provider_still_rejects_summary_owner_slot_overflow(
+    fact_type: FactType,
+) -> None:
+    _, research_object, material = _material()
+    source_id = material.material.source_record.source_id
+    facts = tuple(
+        FactDraft(
+            fact_type=fact_type,
+            subject=f"Synthetic duplicate {index}",
+            statement=f"Synthetic duplicate summary statement {index}.",
+            classification="quotation_summary",
+            source_references=(
+                SourceReference(
+                    source_id=source_id,
+                    locator=IGDB_SUMMARY_LOCATOR,
+                ),
+            ),
+        )
+        for index in (1, 2)
+    )
+    extractor = EmptyExtractor(FactExtractionResult(facts=facts))
     selector = FirstSelector()
 
     with pytest.raises(ResearchReportPipelineError) as error:
