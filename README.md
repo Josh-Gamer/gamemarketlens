@@ -95,6 +95,18 @@ permissions, API, pairing, React, report, privacy, or retention behavior.
 This local Chrome/Edge development path is not live-provider acceptance, a manual-
 HTML fallback, or a generic connector.
 
+[Phase 6G-G10A — Bounded Player-Feedback Evidence Dimension Source Method and
+Trust Contract Planning](docs/phase_6g_g10a_bounded_player_feedback_evidence_dimension_source_method_and_trust_contract_planning.md)
+selects Valve's documented Steam User Reviews Get List method for one future,
+separately approved player-feedback runtime. The selected contract uses two fixed,
+non-paginated recent-English requests for positive and negative reviews, projects
+at most eight eligible unique items per stratum, publishes aggregate paraphrases
+only, discards author identity and unused account metadata, and retains no raw
+review text. G10A is planning-only: G10B remains eligible but unapproved, and the
+current eighteen-operation API, G9B 18-draft/two-model-call path, schemas,
+WebExtension, current-response-only behavior, privacy, and history boundaries do
+not change.
+
 ### Current shipped product
 
 The current product turns bounded, manually supplied competitor and player-

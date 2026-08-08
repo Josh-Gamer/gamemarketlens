@@ -63,6 +63,16 @@ kinds reuse the same current-response report, evidence, Markdown, JSON, download
 navigation, and inspector presenter. None creates report history or a Project
 Record.
 
+G10A adds no runtime node or edge. Its planning-only contract selects Valve's
+documented `GET https://store.steampowered.com/appreviews/{appid}` method for a
+future review-enabled report capability: one fixed recent-English positive request
+followed by one fixed recent-English negative request, no pagination, at most eight
+eligible unique items per stratum, aggregate paraphrase-only facts, no author
+identity or raw-review retention, and explicit non-representativeness limits. A
+future G10B must remain separately approved and must add a distinct explicit report
+capability rather than silently widening G9B. The current architecture still ends
+at eighteen operations and the shipped G4/G9B/G9B.2 current-response paths.
+
 ## Delivery layers
 
 ### Streamlit and CLI

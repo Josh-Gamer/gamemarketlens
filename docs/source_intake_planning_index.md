@@ -38,6 +38,21 @@
   configured two-call OpenAI path. It is current-response-only and adds no second
   source, player reviews, competitor/market/recent-announcement research, history,
   persistence, schema migration, or D1 reinterpretation.
+- [Phase 6G-G10A — Bounded Player-Feedback Evidence Dimension Source Method and
+  Trust Contract Planning](phase_6g_g10a_bounded_player_feedback_evidence_dimension_source_method_and_trust_contract_planning.md)
+  selects **Outcome 1 — Valve's documented Steam User Reviews Get List method**
+  as the first future automatic-report player-feedback method. The planning
+  contract freezes one exact AppID binding, two sequential non-paginated
+  `filter=recent` / `language=english` requests split by positive and negative
+  `review_type`, `purchase_type=all`, a 20-item receive pool and first-eight
+  eligible unique projection per stratum, deterministic duplicate/sample hygiene,
+  provider-owned polarity, minimum multi-review support, aggregate paraphrase-only
+  publication, author/SteamID exclusion, no quotation, and request-scoped raw text.
+  It directly targets future Strengths, Weaknesses and player pain points, and
+  Player-feedback themes while preserving non-representativeness and review-bomb
+  limitations. G10A is planning-only; G10B is eligible but unapproved. No live
+  review request, adapter, API operation, public schema, model-call budget,
+  persistence, history, refinement, credential, browser, tag, or Release changes.
 - [Phase 6G-G9A — First Official Product Source Method
   Selection](phase_6g_g9a_first_official_product_source_method_selection.md)
   formalizes the planning-only method choice, and its separately approved

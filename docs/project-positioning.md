@@ -25,7 +25,12 @@ boundary. G6 plans later multi-source coverage and North-Star information
 architecture; G7 implements only the frontend shell
 portion of that architecture. The current reports remain partial Route 3 profile
 work, not representative market evidence, the end-to-end multi-source Route 4
-journey, or report history.
+journey, or report history. G10A now selects the exact future player-feedback
+method at the planning layer: Valve's documented Steam User Reviews Get List
+endpoint, two fixed recent-English positive/negative strata, bounded unique-item
+projection, aggregate paraphrase-only output, no author identity or raw review
+retention, and explicit non-representativeness limits. It ships no runtime; the
+review-enabled G10B capability remains separately gated.
 
 ## 60-second pitch
 
