@@ -2846,10 +2846,42 @@ amendment remains paused. G10B remains unapproved and unimplemented. The Vampire
 Crawlers Steam About-heading parser compatibility issue remains a separate
 unresolved runtime issue.
 
-Material and first-push delivery facts are recorded by the compact status
-correction after the first `main` push. That correction is restricted to this file
-and `docs/history/milestone_history.md`; its own final pushed SHA is intentionally
-not self-recorded.
+Material commit `3239251fc4e9cc585bda9442bd83cb28f646a2f4` (`fix: align
+selected profile fact extraction`) has sole parent
+`f03ca59a20533fb7e0f37e6418ff951ac304fb02`, tree
+`f85c0e91dc8bf30a1785be97316c0b66362806d5`, and exact 20-file /
+1,227-insertion / 26-deletion scope. The selected prompt blob is
+`158256f67ff3e9a69fd57701dd6f7bf3b69cb19e`, with SHA-256
+`4c5b0013e872956dddb5a01038ab918cc42d567d83c66a3f87421c9b63c37ffb`.
+The private selected extraction schema SHA-256 is
+`d7ad6b934d4f9f15ff1803e3fcb7bcb5fb60b04c16b23ffee45a484180978356`;
+the generic `FactExtractionResult`, `FactDraft`, and
+`AutomaticResearchReportExport` schema hashes remain exact.
+
+Verification passed Ruff format over 233 files, Ruff lint, strict mypy over 150
+sources, 234 focused current tests, clean and seven-variable-hostile full pytest at
+1,331 passed each, fixture-default CLI list/run and exact
+`automatic_research_report_v1` output, exact 18-operation/schema/prompt/static
+checks, and an isolated wheel build that contains the new prompt. Unchanged
+frontend gates passed typecheck, 42-file / 742-test Vitest, and a 607-module build;
+unchanged WebExtension gates passed typecheck, 12-file / 60-test Vitest, and 13-
+module production plus 15-module acceptance builds. The only warning was the
+existing Starlette/httpx deprecation. One exploratory direct run of the historical
+non-collected G8A projection module reached its intentionally replaced pre-G8A.1
+assertion; the current collected wrapper and both full suites passed, and no
+projector/legacy file changed. External wait interruptions produced no test-layer
+failure; 16 exactly worktree-scoped residual Vitest/npm processes were stopped,
+the canonical single clean rerun passed, and final scoped Vitest/temp-root counts
+were zero.
+
+Clean primary `main` fast-forwarded `f03ca59..3239251` without a merge commit and
+first-pushed only `main`. Local `main`, fetched `origin/main`, direct remote, and
+GitHub connector read-back aligned at the material commit; the feature branch
+remained local-only and unpushed. Real browser, responsive, download, native Save
+As, real Chrome `200%`, and live-provider gates were omitted—not passed. This
+compact status correction changes exactly this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
+self-recorded. No PR, tag, or GitHub Release was created.
 
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
