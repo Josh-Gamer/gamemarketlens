@@ -2818,6 +2818,39 @@ report runtime/provider calls, WebExtension, report history/reopen/refinement,
 persistence, and current-analysis boundaries remain unchanged. G10B is eligible
 for separate approval but remains unapproved.
 
+### Phase 6G-G8A.2 — Selected Profile-Report Single-Segment Fact Extraction Contract Alignment
+
+This approved backend-only runtime correction aligns the configured OpenAI
+extractor used by G4, direct G9B, and the G9B.2 browser-handoff continuation with
+the already-shipped selected-profile owner/locator contract. A new provider-private
+strict result model requires exactly one `SourceReference` on every model-produced
+draft. The selected-profile prompt requires one declared segment per draft and
+forbids merged segments, cross-source corroboration, comparison, consensus,
+contradiction, or inference. Valid private drafts are explicitly converted to the
+unchanged generic `FactDraft` before the existing owner/locator/budget validator.
+
+The checked-in G1/G2 generic OpenAI extractor, `FactExtractionResult`, public
+automatic-report schemas, preset IDs and budgets, deterministic projectors,
+trusted-ID rules, selector, API request/response bodies, exactly eighteen
+operations, React, WebExtension, persistence, privacy, and retention remain
+unchanged. Both configured stages retain `responses.parse`, one call maximum,
+`store=False`, zero retries, and no repair/fallback. Invalid selected extraction
+output maps to one safe provider error after the sole extraction call; the selector
+is not called and no trusted fact ID or partial report is published.
+
+Verification is synthetic and offline only; no Twitch, IGDB, Steam, OpenAI, or
+other live provider request is authorized or accepted by this slice. Real browser,
+responsive, download, native Save As, and real Chrome `200%` gates are omitted—not
+passed because the frontend and WebExtension are unchanged. G10A.1 multilingual
+amendment remains paused. G10B remains unapproved and unimplemented. The Vampire
+Crawlers Steam About-heading parser compatibility issue remains a separate
+unresolved runtime issue.
+
+Material and first-push delivery facts are recorded by the compact status
+correction after the first `main` push. That correction is restricted to this file
+and `docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+not self-recorded.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`
@@ -7697,10 +7730,11 @@ returns one validated current response under the 1 MiB successful-envelope cap.
 G4 owns only the no-store selected exact-ID IGDB game-profile report operation. It
 preflights configured automatic-report OpenAI, reacquires and strictly projects one
 bounded IGDB source through a token/validate/Games/revoke lifecycle, completes
-cleanup before the unchanged G1 extraction/synthesis core, and returns one
-validated current response without source-snapshot, report-history, or Project
-Record persistence. G9B owns only the no-store selected IGDB + explicitly bound
-Steam Store limited-report operation. It completes the same IGDB lifecycle and
+cleanup before the shared G1 publication core and selected-profile extractor,
+and returns one validated current response without source-snapshot, report-history,
+or Project Record persistence. G9B owns only the no-store selected IGDB +
+explicitly bound Steam Store limited-report operation. It completes the same IGDB
+lifecycle and
 cleanup first, then one fixed bounded Steam Store GET and strict title projection,
 and invokes the generic core once over exactly two ordered Source Records under an
 18-draft cap and required-Steam-fact rule. Failure is atomic and no HTML, source

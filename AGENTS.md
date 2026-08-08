@@ -349,6 +349,16 @@ trusted-ID and G1.5.1 publication core. G8A changes no source request, provider,
 public schema, API operation, frontend, persistence, history, or multi-source
 authority; G2 fixture IDs and bytes remain exact, while selected G4 fact/claim/
 rendered bytes migrate deterministically under a checked-in test manifest.
+`Phase 6G-G8A.2 — Selected Profile-Report Single-Segment Fact Extraction
+Contract Alignment` corrects the selected G4/G9B/G9B.2 OpenAI extraction
+boundary without changing the generic G1/G2 extractor. A provider-private strict
+result schema requires every selected-path model draft to carry exactly one
+`SourceReference`; successful drafts are then converted explicitly to the
+unchanged generic `FactDraft`. The selected prompt forbids merged segments and
+cross-source corroboration, comparison, or inference. Invalid output fails after
+the sole extraction call with no repair, retry, selector call, trusted ID, or
+partial publication. Public schemas, presets, owner/locator/budget validation,
+two-call maximum, and `store=False` remain unchanged.
 
 `Phase 6G-G9B — Explicit Steam AppID Binding and IGDB + Steam Store Two-Source
 Limited Research Report MVP` adds one analyst-reviewed, zero-request Steam AppID/
@@ -404,13 +414,15 @@ deployment, authentication, and multi-user operation remain separately gated.
   the sole sixteenth operation. It owns one independent source guard/latch and one
   full-run guard, one direct validated material/Source Record, cleanup-before-
   OpenAI, deterministic structured-field projection, bounded summary/storyline-
-  only extraction, one primary selection, and a current response with no project/
+  only extraction with exactly one source reference per model draft, one primary
+  selection, and a current response with no project/
   history storage. The selected preset allows at most 15 drafts under exact owner,
   locator, section, and fact budgets; projection limitations are deterministic
   limitation facts. G9B's explicit IGDB + Steam Store limited-report run is the
   sole seventeenth operation. It adds one local zero-request Steam binding and one
   exact two-source run with IGDB-first/Steam-second acquisition, an 18-draft cap,
-  one required Steam fact, atomic failure, and no discovery, fallback, persistence,
+  exact-one-reference source-local model drafts, one required Steam fact, atomic
+  failure, and no discovery, fallback, persistence,
   history, or representative-market-evidence claim. G9B.2's strict JSON
   `/api/research-reports/igdb-steam-store-profile/user-page` begin/submit/cancel
   route is the sole eighteenth operation. It is eligible only after the exact

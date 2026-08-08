@@ -408,6 +408,7 @@ def test_exact_ordered_source_slots_fail_closed(shape: str) -> None:
         "missing_steam",
         "steam_observation",
         "steam_forbidden_type",
+        "multi_reference",
         "unknown_locator",
         "duplicate_canonical",
         "short_segment_over_cap",
@@ -430,6 +431,18 @@ def test_owner_locator_type_segment_and_publication_budgets_fail_without_truncat
         ]
     elif mutation == "steam_forbidden_type":
         facts = [valid[0], valid[1].model_copy(update={"fact_type": "strength_signal"})]
+    elif mutation == "multi_reference":
+        facts = [
+            valid[0].model_copy(
+                update={
+                    "source_references": (
+                        *valid[0].source_references,
+                        *valid[1].source_references,
+                    )
+                }
+            ),
+            valid[1],
+        ]
     elif mutation == "unknown_locator":
         facts = [
             valid[0],

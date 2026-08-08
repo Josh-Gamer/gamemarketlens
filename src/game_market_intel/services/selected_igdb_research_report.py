@@ -39,7 +39,7 @@ from game_market_intel.research_reports.providers import (
     StructuredFactExtractor,
 )
 from game_market_intel.research_reports.providers.factory import (
-    create_openai_research_report_providers,
+    create_openai_selected_profile_research_report_providers,
 )
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.source_projection import (
@@ -232,7 +232,7 @@ class SelectedIgdbResearchReportService:
                 )
             if self._provider_factory is not None:
                 return self._provider_factory(self._settings)
-            return create_openai_research_report_providers(
+            return create_openai_selected_profile_research_report_providers(
                 self._settings,
                 openai_client=self._openai_client,
             )

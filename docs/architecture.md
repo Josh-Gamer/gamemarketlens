@@ -63,6 +63,16 @@ kinds reuse the same current-response report, evidence, Markdown, JSON, download
 navigation, and inspector presenter. None creates report history or a Project
 Record.
 
+G8A.2 narrows only the selected G4/G9B/G9B.2 OpenAI extraction adapter. Its
+provider-private strict output schema requires exactly one `SourceReference` for
+each returned draft, and its selected-profile prompt requires that reference to
+identify the one declared segment that supports the draft. Valid private drafts
+are explicitly converted to the unchanged generic `FactDraft` before the existing
+owner/locator/budget and trusted-ID boundaries. The generic checked-in G1/G2
+extractor and `FactExtractionResult` remain multi-reference-capable and unchanged.
+An invalid selected result consumes the sole extraction attempt and fails safely;
+there is no repair, retry, selector call, trusted ID, or partial publication.
+
 G10A adds no runtime node or edge. Its planning-only contract selects Valve's
 documented `GET https://store.steampowered.com/appreviews/{appid}` method for a
 future review-enabled report capability: one fixed recent-English positive request
@@ -1169,6 +1179,13 @@ identity/title/revision and primary candidates with fact ID, deterministic secti
 subject, exact statement, classification, distinct-source count, and optional
 limitation. It contains no source ID/record/body/excerpt/URL/attribution, coverage,
 section contract, public claim, or report structure.
+Selected G4/G9B/G9B.2 runs use a separate provider-private extraction schema and
+prompt version that require exactly one source reference per model draft and
+forbid merging declared segments or sources. The existing generic checked-in
+extractor keeps its current schema and prompt version. Both adapters still return
+the same generic validated result to the shared core, use `store=False`, and make
+no repair call.
+
 G4 requires this OpenAI configuration before its first Twitch/IGDB source request,
 uses the same explicit model for both stages, and permits no fixture/current-
 analysis fallback. Cleanup precedes both calls; missing configuration therefore
@@ -1409,6 +1426,10 @@ Current and planned ownership remain thin at delivery edges:
   exactly one independent exact-ID IGDB source adapter/service. Its output is one-
   source, current-response-only and OpenAI-only after source cleanup; it adds no
   history, persistence, second source family, or new report schema.
+- G8A.2 changes only the configured selected-profile extractor used by G4, G9B,
+  and G9B.2. Its private exact-one-reference model shape is converted to the
+  unchanged generic contract before shared validation; the checked-in G1/G2
+  extractor remains multi-reference-capable.
 - G9B adds one separate service that reuses the exact-ID IGDB lifecycle, then owns
   one fixed bounded Steam Store page transport/projection and the ordered two-source
   atomic handoff to the unchanged generic core. Its React binding is volatile and

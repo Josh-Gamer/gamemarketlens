@@ -153,6 +153,17 @@ The successful order is OpenAI configuration preflight, the unchanged exact-ID I
 
 The external/provider ledger is exactly one Twitch token request, one validation, one IGDB Games request, one revoke, one Steam Store GET, one OpenAI extraction, and one OpenAI selection. Retry, fallback, repair, redirect follow, Steam search, alternate Steam request, and third model call are zero. G9B owns a full-run guard separate from G4 and uses the existing independent source guards. Cancellation closes active response/client state and publishes nothing.
 
+G8A.2 aligns the configured selected-profile extractor with this source-local
+budget. Each model-produced draft must carry exactly one reference to exactly one
+declared IGDB or Steam text segment. Similar propositions from the two sources
+must remain separate source-local drafts; the selected prompt forbids merged
+support, corroboration, comparison, consensus, contradiction, and cross-source
+inference. The provider validates that exact-one rule in a private strict schema,
+then converts successful values to the unchanged generic `FactDraft`. Invalid
+multi-reference output fails after the one extraction call with the same safe
+provider error, zero selection calls, and atomic zero publication. Direct G9B and
+the G9B.2 browser-handoff continuation share this corrected factory path.
+
 ## React presentation
 
 The confirmation alert dialog displays the exact AppID and expected title, focuses Confirm deterministically, returns focus to Review on Cancel/Escape, and moves focus to **Generate limited report** after Confirm. The limited scope shows collected and missing dimensions, current-response retention, `independent_triangulation = false`, and both risk disclosures. Change/Clear remain available during a run so they can invalidate and abort it. Duplicate Generate is disabled while active.

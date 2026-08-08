@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 from datetime import UTC, datetime
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
+from selected_profile_openai_test_support import SelectedProfileOpenAIClient
 
 from game_market_intel.api.app import create_app
 from game_market_intel.config import AppSettings
@@ -21,6 +23,7 @@ from game_market_intel.research_reports.models import (
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIReportFactSelectionContent,
     OpenAIResearchReportSynthesizer,
+    OpenAISelectedProfileFactExtractionContent,
 )
 from game_market_intel.research_reports.source_projection import (
     IGDB_SUMMARY_LOCATOR,
@@ -541,6 +544,87 @@ def test_api_accepts_flat_primary_selection_output_without_fallback() -> None:
     assert openai_client.responses.calls == [
         {"text_format": OpenAIReportFactSelectionContent, "store": False}
     ]
+
+
+def test_default_selected_provider_accepts_source_local_summary_and_storyline() -> None:
+    source = FakeSource()
+    openai_client = SelectedProfileOpenAIClient("g4_source_local")
+    service = SelectedIgdbResearchReportService(
+        source,
+        _settings(),
+        openai_client=openai_client,
+    )
+    client = TestClient(
+        create_app(settings=_settings(), selected_igdb_report_service=service)
+    )
+
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["run_metadata"]["provider_call_count"] == 2
+    assert data["run_metadata"]["extractor_prompt_version"] == (
+        "openai-research-selected-profile-fact-extractor-v1"
+    )
+    extracted = [
+        fact
+        for fact in data["json_export"]["structured_facts"]
+        if fact["subject"].startswith("Synthetic profile")
+    ]
+    assert len(extracted) == 2
+    assert all(len(fact["source_references"]) == 1 for fact in extracted)
+    assert [call["stage"] for call in openai_client.responses.calls] == [
+        "extraction",
+        "selection",
+    ]
+    assert openai_client.responses.calls[0]["text_format"] is (
+        OpenAISelectedProfileFactExtractionContent
+    )
+    assert openai_client.responses.calls[1]["text_format"] is (
+        OpenAIReportFactSelectionContent
+    )
+    assert all(call["store"] is False for call in openai_client.responses.calls)
+    assert source.calls == [1942]
+    assert source.cleanup_complete
+
+
+def test_selected_provider_rejects_summary_storyline_merge_before_selector() -> None:
+    source = FakeSource()
+    openai_client = SelectedProfileOpenAIClient("g4_multi_reference")
+    service = SelectedIgdbResearchReportService(
+        source,
+        _settings(),
+        openai_client=openai_client,
+    )
+    client = TestClient(
+        create_app(settings=_settings(), selected_igdb_report_service=service)
+    )
+
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 502
+    assert response.json() == {
+        "data": None,
+        "warnings": [],
+        "errors": [
+            {
+                "category": "provider_execution",
+                "message": (
+                    "The fact-extraction output did not satisfy the required "
+                    "structured contract."
+                ),
+                "field": None,
+            }
+        ],
+    }
+    assert re.search(r"fact-[0-9a-f]{12}", response.text) is None
+    assert "claim-" not in response.text
+    assert "rendered_markdown" not in response.text
+    assert "Merged synthetic profile" not in response.text
+    assert [call["stage"] for call in openai_client.responses.calls] == ["extraction"]
+    assert openai_client.responses.calls[0]["store"] is False
+    assert source.calls == [1942]
+    assert source.cleanup_complete
 
 
 @pytest.mark.parametrize("primary_count", [0, 6])

@@ -68,6 +68,15 @@ fact/claim IDs and rendered bytes migrate deterministically under a checked-in
 test manifest. G8A adds no source, API operation, schema, frontend behavior,
 history, refinement, or persistence.
 
+`Phase 6G-G8A.2 — Selected Profile-Report Single-Segment Fact Extraction
+Contract Alignment` corrects only the configured OpenAI extractor used by G4,
+G9B, and G9B.2. Those selected-profile paths now validate every model-produced
+draft against a provider-private exact-one `source_references` schema before
+converting it to the unchanged generic `FactDraft`; the checked-in G1/G2 path
+retains its existing multi-reference-capable generic extractor. Invalid merged
+segment or cross-source output fails once with a safe provider error, with no
+repair call, selection call, or partial report publication.
+
 `Phase 6G-G9B — Explicit Steam AppID Binding and IGDB + Steam Store Two-Source
 Limited Research Report MVP` adds one optional analyst-reviewed Steam AppID/
 expected-title binding and one separate current-response report operation. It
@@ -135,8 +144,9 @@ offers an explicit browser handoff: **Prepare browser handoff** creates a volati
 pairing, **Open Steam page for manual verification** opens only the clean AppID URL,
 and the extension's separate **Send current Steam page to GMI** action transfers a
 bounded capsule after the user has completed every displayed provider step.
-Configured research-report OpenAI extracts only from declared text segments once,
-the second call selects primary fact IDs without prose, and shared Python
+Configured selected-profile research-report OpenAI extracts only source-local
+facts with exactly one declared-segment reference per draft, the second call
+selects primary fact IDs without prose, and shared Python
 constructs the current response. The shared presenter shows all twelve sections,
 a non-scoring
 five-state status summary, exact section/top-finding focus round trips, an
@@ -1029,7 +1039,7 @@ CLI does not provide saved-record rerun.
 | Analysis mock | Yes | None | None | Deterministic current analysis and offline tests |
 | Analysis OpenAI | No | API key and `OPENAI_MODEL` | Provider call only | Competitor-summary generation |
 | Research-report fixture | Yes | None | None | Checked-in G1 extraction/synthesis proof |
-| Research-report OpenAI | No | API key and explicit research-report model | Two provider calls maximum | Checked-in-packet fact extraction and report synthesis only |
+| Research-report OpenAI | No | API key and explicit research-report model | Two provider calls maximum | Checked-in-packet or selected-profile fact extraction plus primary-fact selection only |
 
 No configuration is required for mock mode. To enable OpenAI manually, copy the
 example environment file and set local values:
@@ -1126,6 +1136,7 @@ paths use browser-local downloads and create no Project Record or history. Compl
 source bodies remain process-local; the public Source Register contains safe
 metadata, digest, and bounded excerpt only. See the
 [G1 runtime contract](docs/generalized_evidence_llm_automatic_report_foundation_contract.md),
+[G8A.2 selected-profile extraction alignment](docs/phase_6g_g8a_2_selected_profile_single_segment_fact_extraction_contract_alignment.md),
 [G4 selected IGDB contract](docs/selected_igdb_game_profile_automatic_report_contract.md),
 [G9B IGDB + Steam Store limited-report contract](docs/phase_6g_g9b_explicit_steam_appid_binding_and_igdb_steam_store_two_source_report_contract.md),
 [G9B.2 browser handoff contract](docs/phase_6g_g9b_2_chrome_edge_webextension_assisted_user_completed_steam_product_page_handoff_contract.md),

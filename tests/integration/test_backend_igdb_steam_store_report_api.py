@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
 from fastapi.testclient import TestClient
+from selected_profile_openai_test_support import SelectedProfileOpenAIClient
 
 from game_market_intel.api.app import create_app
 from game_market_intel.config import AppSettings
@@ -16,6 +18,10 @@ from game_market_intel.research_reports.models import (
     ProviderStageMetadata,
     ResearchObject,
     SourceReference,
+)
+from game_market_intel.research_reports.providers.openai_provider import (
+    OpenAIReportFactSelectionContent,
+    OpenAISelectedProfileFactExtractionContent,
 )
 from game_market_intel.research_reports.source_projection import (
     IGDB_SUMMARY_LOCATOR,
@@ -80,13 +86,22 @@ def _settings(*, configured: bool = True) -> AppSettings:
 
 
 def _igdb_profile(title: str = "Hades") -> ProjectedIgdbGameProfile:
+    synthetic = title != "Hades"
     return project_igdb_game_profile(
         [
             {
                 "id": 1942,
                 "name": title,
-                "url": "https://www.igdb.com/games/hades",
-                "summary": "A bounded third-party profile summary.",
+                "url": (
+                    "https://www.igdb.com/games/synthetic-arena"
+                    if synthetic
+                    else "https://www.igdb.com/games/hades"
+                ),
+                "summary": (
+                    "A tactical synthetic expedition."
+                    if synthetic
+                    else "A bounded third-party profile summary."
+                ),
                 "storyline": "Escape the Underworld through repeated runs.",
                 "genres": [{"name": "Rogue-like"}],
                 "game_modes": [{"name": "Single player"}],
@@ -114,11 +129,26 @@ def _igdb_profile(title: str = "Hades") -> ProjectedIgdbGameProfile:
     )
 
 
-def _steam_projection() -> SteamStoreProductPageProjectionV1:
+def _steam_projection(title: str = "Hades") -> SteamStoreProductPageProjectionV1:
+    html = _HTML
+    if title != "Hades":
+        html = (
+            '<!DOCTYPE html><html lang="en"><head>'
+            '<link rel="canonical" '
+            'href="https://store.steampowered.com/app/1145360/synthetic_arena/">'
+            '<meta property="og:url" '
+            'content="https://store.steampowered.com/app/1145360/synthetic_arena/">'
+            f'</head><body><div class="apphub_AppName">{title}</div>'
+            '<div class="game_description_snippet">'
+            "A tactical synthetic expedition.</div>"
+            '<div id="game_area_description"><h2>About This Game</h2>'
+            "<p>Lead a bounded synthetic expedition through shifting arenas.</p>"
+            "</div></body></html>"
+        )
     return project_steam_store_html(
-        _HTML,
+        html,
         steam_app_id=1_145_360,
-        expected_title="Hades",
+        expected_title=title,
         retrieved_at=_NOW,
     )
 
@@ -149,9 +179,11 @@ class FakeSteamSource:
         self,
         events: list[str],
         *,
+        title: str = "Hades",
         error: SteamStoreProductPageError | None = None,
     ) -> None:
         self.events = events
+        self.title = title
         self.error = error
         self.calls: list[tuple[int, str]] = []
 
@@ -162,7 +194,7 @@ class FakeSteamSource:
         self.calls.append((steam_app_id, expected_title))
         if self.error is not None:
             raise self.error
-        return _steam_projection()
+        return _steam_projection(self.title)
 
 
 class TwoSourceExtractor:
@@ -381,6 +413,110 @@ def test_api_returns_exact_atomic_two_source_contract() -> None:
     assert igdb.calls == [1942]
     assert steam.calls == [(1_145_360, "Hades")]
     assert extractor.calls == selector.calls == 1
+
+
+def test_default_selected_provider_accepts_similar_source_local_positioning() -> None:
+    events: list[str] = []
+    igdb = FakeIgdbSource(events, title="Synthetic Arena")
+    steam = FakeSteamSource(events, title="Synthetic Arena")
+    openai_client = SelectedProfileOpenAIClient("g9b_source_local")
+    service = SelectedIgdbSteamResearchReportService(
+        igdb,
+        steam,
+        _settings(),
+        openai_client=openai_client,
+    )
+    client = TestClient(
+        create_app(
+            settings=_settings(),
+            selected_igdb_steam_report_service=service,
+        )
+    )
+    request = {
+        **_REQUEST,
+        "selected_title": "Synthetic Arena",
+        "steam_expected_title": "Synthetic Arena",
+    }
+
+    response = client.post(_PATH, json=request)
+
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["run_metadata"]["provider_call_count"] == 2
+    assert data["run_metadata"]["extractor_prompt_version"] == (
+        "openai-research-selected-profile-fact-extractor-v1"
+    )
+    extracted = [
+        fact
+        for fact in data["json_export"]["structured_facts"]
+        if fact["subject"].startswith("Synthetic")
+        and fact["fact_type"] == "product_positioning"
+    ]
+    assert len(extracted) == 2
+    assert all(len(fact["source_references"]) == 1 for fact in extracted)
+    assert len({fact["source_references"][0]["source_id"] for fact in extracted}) == 2
+    assert events == ["igdb", "steam"]
+    assert [call["stage"] for call in openai_client.responses.calls] == [
+        "extraction",
+        "selection",
+    ]
+    assert openai_client.responses.calls[0]["text_format"] is (
+        OpenAISelectedProfileFactExtractionContent
+    )
+    assert openai_client.responses.calls[1]["text_format"] is (
+        OpenAIReportFactSelectionContent
+    )
+    assert all(call["store"] is False for call in openai_client.responses.calls)
+
+
+def test_default_selected_provider_rejects_cross_source_merge_atomically() -> None:
+    events: list[str] = []
+    igdb = FakeIgdbSource(events, title="Synthetic Arena")
+    steam = FakeSteamSource(events, title="Synthetic Arena")
+    openai_client = SelectedProfileOpenAIClient("g9b_multi_reference")
+    service = SelectedIgdbSteamResearchReportService(
+        igdb,
+        steam,
+        _settings(),
+        openai_client=openai_client,
+    )
+    client = TestClient(
+        create_app(
+            settings=_settings(),
+            selected_igdb_steam_report_service=service,
+        )
+    )
+    request = {
+        **_REQUEST,
+        "selected_title": "Synthetic Arena",
+        "steam_expected_title": "Synthetic Arena",
+    }
+
+    response = client.post(_PATH, json=request)
+
+    assert response.status_code == 502
+    assert response.json() == {
+        "data": None,
+        "warnings": [],
+        "errors": [
+            {
+                "category": "provider_execution",
+                "message": (
+                    "The fact-extraction output did not satisfy the required "
+                    "structured contract."
+                ),
+                "field": None,
+            }
+        ],
+    }
+    assert events == ["igdb", "steam"]
+    assert [call["stage"] for call in openai_client.responses.calls] == ["extraction"]
+    assert openai_client.responses.calls[0]["store"] is False
+    assert "rendered_markdown" not in response.text
+    assert "json_export" not in response.text
+    assert re.search(r"fact-[0-9a-f]{12}", response.text) is None
+    assert "claim-" not in response.text
+    assert "Merged synthetic positioning" not in response.text
 
 
 def test_service_preflight_and_source_failures_publish_nothing_downstream() -> None:

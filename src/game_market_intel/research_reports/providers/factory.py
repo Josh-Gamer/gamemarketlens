@@ -18,17 +18,16 @@ from game_market_intel.research_reports.providers.fixture import (
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIClient,
     OpenAIResearchReportSynthesizer,
+    OpenAISelectedProfileStructuredFactExtractor,
     OpenAIStructuredFactExtractor,
 )
 
 
-def create_openai_research_report_providers(
+def _create_configured_openai_client(
     settings: AppSettings,
     *,
     openai_client: OpenAIClient | None = None,
-) -> tuple[StructuredFactExtractor, ResearchReportSynthesizer]:
-    """Create only the configured OpenAI extractor/synthesizer pair."""
-
+) -> tuple[OpenAIClient, str]:
     if settings.research_report_provider != "openai":
         raise ProviderConfigurationError(
             "Selected-game automatic reports require "
@@ -68,8 +67,39 @@ def create_openai_research_report_providers(
             raise ProviderConfigurationError(
                 "The OpenAI research-report client could not be configured safely."
             ) from None
+    return client, model
+
+
+def create_openai_research_report_providers(
+    settings: AppSettings,
+    *,
+    openai_client: OpenAIClient | None = None,
+) -> tuple[StructuredFactExtractor, ResearchReportSynthesizer]:
+    """Create the generic configured OpenAI extractor/synthesizer pair."""
+
+    client, model = _create_configured_openai_client(
+        settings,
+        openai_client=openai_client,
+    )
     return (
         OpenAIStructuredFactExtractor(client, model),
+        OpenAIResearchReportSynthesizer(client, model),
+    )
+
+
+def create_openai_selected_profile_research_report_providers(
+    settings: AppSettings,
+    *,
+    openai_client: OpenAIClient | None = None,
+) -> tuple[StructuredFactExtractor, ResearchReportSynthesizer]:
+    """Create the exact-one extractor used only by selected profile reports."""
+
+    client, model = _create_configured_openai_client(
+        settings,
+        openai_client=openai_client,
+    )
+    return (
+        OpenAISelectedProfileStructuredFactExtractor(client, model),
         OpenAIResearchReportSynthesizer(client, model),
     )
 

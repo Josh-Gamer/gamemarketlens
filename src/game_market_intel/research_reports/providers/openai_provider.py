@@ -5,13 +5,16 @@ from importlib import resources
 from typing import Protocol
 
 from openai import OpenAIError
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from game_market_intel.llm.base import ProviderExecutionError
+from game_market_intel.models import ContractModel
 from game_market_intel.research_reports.fact_budgets import FactExtractionResult
 from game_market_intel.research_reports.models import (
+    FactDraft,
     ProviderStageMetadata,
     ResearchObject,
+    SourceReference,
 )
 from game_market_intel.research_reports.source_projection import (
     ValidatedProjectedSourceMaterial,
@@ -22,7 +25,13 @@ from game_market_intel.research_reports.synthesis import (
 )
 
 FACT_EXTRACTOR_PROMPT_VERSION = "openai-research-unstructured-fact-extractor-v2"
+SELECTED_PROFILE_FACT_EXTRACTOR_PROMPT_VERSION = (
+    "openai-research-selected-profile-fact-extractor-v1"
+)
 REPORT_SYNTHESIZER_PROMPT_VERSION = "openai-research-report-synthesizer-v6"
+_FACT_EXTRACTION_OUTPUT_INVALID_MESSAGE = (
+    "The fact-extraction output did not satisfy the required structured contract."
+)
 _REPORT_SYNTHESIS_OUTPUT_INVALID_MESSAGE = (
     "The OpenAI report-synthesis output did not satisfy the required "
     "structured contract."
@@ -30,6 +39,24 @@ _REPORT_SYNTHESIS_OUTPUT_INVALID_MESSAGE = (
 
 
 OpenAIReportFactSelectionContent = ReportFactSelectionPlan
+
+
+class OpenAISelectedProfileFactDraft(FactDraft):
+    """Provider-only selected-profile draft with one source-local reference."""
+
+    source_references: tuple[SourceReference, ...] = Field(
+        min_length=1,
+        max_length=1,
+    )
+
+
+class OpenAISelectedProfileFactExtractionContent(ContractModel):
+    """Provider-only selected-profile extraction result; zero facts is valid."""
+
+    facts: tuple[OpenAISelectedProfileFactDraft, ...] = Field(
+        default=(),
+        max_length=64,
+    )
 
 
 class OpenAIParsedResponse(Protocol):
@@ -194,6 +221,47 @@ class OpenAIStructuredFactExtractor:
             text_format=FactExtractionResult,
             expected_type=FactExtractionResult,
             stage="fact-extraction",
+        )
+
+
+class OpenAISelectedProfileStructuredFactExtractor:
+    """Extract source-local facts for current selected profile report presets."""
+
+    def __init__(self, client: OpenAIClient, model: str) -> None:
+        self._client = client
+        self._model = model
+        self._instructions = _load_prompt("fact_extractor_selected_profile_v1.txt")
+        self._metadata = ProviderStageMetadata(
+            provider="openai",
+            model=model,
+            prompt_version=SELECTED_PROFILE_FACT_EXTRACTOR_PROMPT_VERSION,
+            mode="online",
+        )
+
+    @property
+    def metadata(self) -> ProviderStageMetadata:
+        return self._metadata
+
+    def extract(
+        self,
+        research_object: ResearchObject,
+        sources: tuple[ValidatedProjectedSourceMaterial, ...],
+    ) -> FactExtractionResult:
+        parsed = _parse(
+            self._client,
+            model=self._model,
+            instructions=self._instructions,
+            input_text=_serialize_extractor_input(research_object, sources),
+            text_format=OpenAISelectedProfileFactExtractionContent,
+            expected_type=OpenAISelectedProfileFactExtractionContent,
+            stage="fact-extraction",
+            validation_error_message=_FACT_EXTRACTION_OUTPUT_INVALID_MESSAGE,
+        )
+        return FactExtractionResult(
+            facts=tuple(
+                FactDraft.model_validate(fact.model_dump(mode="python"))
+                for fact in parsed.facts
+            )
         )
 
 

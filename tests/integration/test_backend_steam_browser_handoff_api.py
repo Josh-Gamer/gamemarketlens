@@ -1,12 +1,17 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
 from fastapi.testclient import TestClient
+from selected_profile_openai_test_support import (
+    SelectedProfileOpenAIClient,
+    SelectedProfileOutputMode,
+)
 from test_backend_igdb_steam_store_report_api import (
     FakeIgdbSource,
     FakeSteamSource,
@@ -62,6 +67,24 @@ _PARSER_PARITY_MANIFEST = (
     / "test-fixtures"
     / "parser-parity"
     / "manifest.json"
+)
+_SYNTHETIC_REQUEST = {
+    **_REQUEST,
+    "selected_title": "Synthetic Arena",
+    "steam_expected_title": "Synthetic Arena",
+}
+_SYNTHETIC_CAPSULE = (
+    '<!DOCTYPE html><html lang="en"><head>'
+    '<link rel="canonical" '
+    'href="https://store.steampowered.com/app/1145360/synthetic_arena/">'
+    '<meta property="og:url" '
+    'content="https://store.steampowered.com/app/1145360/synthetic_arena/">'
+    '</head><body><div class="apphub_AppName">Synthetic Arena</div>'
+    '<div class="game_description_snippet">'
+    "A tactical synthetic expedition.</div>"
+    '<div id="game_area_description"><h2>About This Game</h2>'
+    "<p>Lead a bounded synthetic expedition through shifting arenas.</p>"
+    "</div></body></html>"
 )
 
 
@@ -140,6 +163,81 @@ def _runtime(
         selected_igdb_steam_browser_report_service=browser,
     )
     return TestClient(app), coordinator, igdb, steam, extractor, selector, events
+
+
+def _selected_runtime(
+    mode: SelectedProfileOutputMode,
+) -> tuple[
+    TestClient,
+    SteamBrowserHandoffCoordinator,
+    SelectedProfileOpenAIClient,
+    list[str],
+]:
+    events: list[str] = []
+    coordinator = SteamBrowserHandoffCoordinator(
+        monotonic_clock=lambda: 100.0,
+        utc_clock=lambda: datetime(2026, 8, 7, 12, 0, tzinfo=UTC),
+        token_bytes=_Tokens(),
+    )
+    igdb = FakeIgdbSource(events, title="Synthetic Arena")
+    steam = FakeSteamSource(
+        events,
+        title="Synthetic Arena",
+        error=SteamStoreProductPageError(
+            "source_age_gate_required",
+            "Steam requires user-completed age verification in a normal browser. "
+            "No redirect was followed and no challenge was automated.",
+            409,
+        ),
+    )
+    openai_client = SelectedProfileOpenAIClient(mode)
+    direct = SelectedIgdbSteamResearchReportService(
+        igdb,
+        steam,
+        _settings(),
+        openai_client=openai_client,
+        handoff_coordinator=coordinator,
+    )
+    browser = SelectedIgdbSteamBrowserResearchReportService(
+        igdb,
+        coordinator,
+        direct.preflight_providers,
+        direct.run_guard,
+        utc_clock=lambda: datetime(2026, 8, 7, 12, 1, tzinfo=UTC),
+    )
+    app = create_app(
+        settings=_settings(),
+        selected_igdb_steam_report_service=direct,
+        steam_browser_handoff_coordinator=coordinator,
+        selected_igdb_steam_browser_report_service=browser,
+    )
+    return TestClient(app), coordinator, openai_client, events
+
+
+def _selected_grant_and_begin(client: TestClient) -> dict[str, Any]:
+    grant = client.post(_DIRECT_PATH, json=_SYNTHETIC_REQUEST)
+    assert grant.status_code == 409
+    assert grant.json()["errors"][0]["category"] == "source_age_gate_required"
+    begin = client.post(
+        _PATH,
+        json={"handoff_stage": "begin", **_SYNTHETIC_REQUEST},
+    )
+    assert begin.status_code == 200
+    return cast(dict[str, Any], begin.json()["data"])
+
+
+def _selected_submit_payload(pairing: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "handoff_stage": "submit",
+        **_SYNTHETIC_REQUEST,
+        "pairing_id": pairing["pairing_id"],
+        "pairing_token": pairing["pairing_token"],
+        "bridge_nonce": pairing["bridge_nonce"],
+        "capture_method": "webextension_active_tab",
+        "capture_protocol": CAPTURE_PROTOCOL,
+        "page_url": ("https://store.steampowered.com/app/1145360/synthetic_arena/"),
+        "page_html": _SYNTHETIC_CAPSULE,
+    }
 
 
 def _grant(client: TestClient) -> None:
@@ -287,6 +385,89 @@ def test_exact_age_gate_begin_submit_flow_is_atomic_and_distinct() -> None:
     assert pairing["pairing_token"] not in replay.text
     assert _CAPSULE not in replay.text
     assert pairing["pairing_token"] not in repr(coordinator.__dict__)
+
+
+def test_browser_submit_uses_selected_source_local_extraction_contract() -> None:
+    client, coordinator, openai_client, events = _selected_runtime("g9b_source_local")
+    pairing = _selected_grant_and_begin(client)
+
+    response = client.post(_PATH, json=_selected_submit_payload(pairing))
+
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["run_metadata"]["provider_call_count"] == 2
+    assert data["run_metadata"]["extractor_prompt_version"] == (
+        "openai-research-selected-profile-fact-extractor-v1"
+    )
+    extracted = [
+        fact
+        for fact in data["json_export"]["structured_facts"]
+        if fact["subject"].startswith("Synthetic")
+        and fact["fact_type"] == "product_positioning"
+    ]
+    assert len(extracted) == 2
+    assert all(len(fact["source_references"]) == 1 for fact in extracted)
+    assert [call["stage"] for call in openai_client.responses.calls] == [
+        "extraction",
+        "selection",
+    ]
+    assert all(call["store"] is False for call in openai_client.responses.calls)
+    assert events == ["igdb", "steam", "igdb"]
+    assert _SYNTHETIC_CAPSULE not in repr(coordinator.__dict__)
+    assert _SYNTHETIC_CAPSULE not in repr(openai_client.responses.__dict__)
+
+
+def test_browser_submit_consumes_pairing_before_selected_multi_reference_failure() -> (
+    None
+):
+    client, coordinator, openai_client, events = _selected_runtime(
+        "g9b_multi_reference"
+    )
+    pairing = _selected_grant_and_begin(client)
+    submit_payload = _selected_submit_payload(pairing)
+
+    response = client.post(_PATH, json=submit_payload)
+
+    assert response.status_code == 502
+    assert response.json() == {
+        "data": None,
+        "warnings": [],
+        "errors": [
+            {
+                "category": "provider_execution",
+                "message": (
+                    "The fact-extraction output did not satisfy the required "
+                    "structured contract."
+                ),
+                "field": None,
+            }
+        ],
+    }
+    assert [call["stage"] for call in openai_client.responses.calls] == ["extraction"]
+    assert openai_client.responses.calls[0]["store"] is False
+    assert "rendered_markdown" not in response.text
+    assert "json_export" not in response.text
+    assert re.search(r"fact-[0-9a-f]{12}", response.text) is None
+    assert "claim-" not in response.text
+    assert "Merged synthetic positioning" not in response.text
+
+    replay = client.post(_PATH, json=submit_payload)
+    assert replay.status_code == 409
+    assert replay.json()["errors"][0]["category"] == ("source_browser_handoff_replayed")
+    without_new_grant = client.post(
+        _PATH,
+        json={"handoff_stage": "begin", **_SYNTHETIC_REQUEST},
+    )
+    assert without_new_grant.status_code == 409
+    assert without_new_grant.json()["errors"][0]["category"] == (
+        "source_browser_handoff_not_eligible"
+    )
+
+    replacement = _selected_grant_and_begin(client)
+    assert replacement["pairing_id"] != pairing["pairing_id"]
+    assert events == ["igdb", "steam", "igdb", "igdb", "steam"]
+    assert _SYNTHETIC_CAPSULE not in repr(coordinator.__dict__)
+    assert _SYNTHETIC_CAPSULE not in repr(openai_client.responses.__dict__)
 
 
 def test_feff_duplicate_candidate_rejects_before_source_or_report_publication() -> None:

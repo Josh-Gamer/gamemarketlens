@@ -166,6 +166,17 @@ before the extractor. There are no retries, tools, web search, provider storage,
 model-memory completion, or fallback. Both OpenAI stages use the same explicit
 model, `store=False`, and `max_retries=0`.
 
+G8A.2 gives this selected-profile path a separate configured extractor schema and
+prompt version. Every model-produced draft must cite exactly one declared
+summary/storyline segment through exactly one `SourceReference`; the prompt forbids
+combining segments or presenting cross-source corroboration, comparison, consensus,
+contradiction, or inference. A valid provider-private draft is converted explicitly
+to the unchanged generic `FactDraft` before owner/locator/budget validation. A
+multi-reference or otherwise invalid structured result maps to the safe provider
+error `The fact-extraction output did not satisfy the required structured
+contract.` after the one extraction attempt. There is no repair/retry, selector
+call, trusted fact ID, or partial report publication on that path.
+
 G4 owns one active-run guard. The source lifecycle has an independent cleanup-
 uncertainty latch: uncertain cleanup blocks only G4 until backend restart and
 overrides a pending source/projection error. Cancellation retains cleanup-before-
@@ -202,7 +213,9 @@ trusted `claim-*` IDs, the fixed twelve sections and statuses, top findings,
 claim evidence audit, citation validation, report ID/time, Markdown, and
 `automatic_research_report_v1` JSON. A one-source report may mark unsupported
 sections unavailable rather than inventing content. G4 adds no second pipeline,
-prompt, provider role, schema, fact type, section, ID format, or renderer.
+provider role, public schema, fact type, section, ID format, or renderer. G8A.2
+later adds only the selected-profile private extractor schema and prompt described
+above.
 
 The original checked-in path remains `run_research_report_example()`: it loads its
 unchanged packet and fixture/OpenAI example providers, then delegates to the same
@@ -217,6 +230,12 @@ primary-count contract; G1.2 advanced that shared synthesizer to v3 with its
 provider-only section-status shape for both paths. G1.2.1 subsequently changes
 only that provider schema from explicit-discriminator `oneOf` composition to a
 plain nested `anyOf` union.
+
+G8A.2 does not change that generic checked-in extractor or the public
+`FactExtractionResult`; those remain multi-reference-capable. It changes no G4
+request, source projection, preset, call budget, public schema, response, frontend,
+or retention behavior.
+
 Current-analysis schema `3c.3` and its separate mock/default/provider behavior are
 unchanged.
 

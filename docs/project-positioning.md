@@ -363,7 +363,10 @@ and multi-user infrastructure remain outside current runtime scope.
   executive-summary, section-summary, and unavailable-limitation prose. G2 adds no
   provider call; G4 requires those same two OpenAI calls only after exact-ID IGDB
   source cleanup. G9B still uses exactly those two calls total after IGDB cleanup
-  and bounded Steam projection, with no model tool, web, retry, or fallback.
+  and bounded Steam projection, with no model tool, web, retry, or fallback. On
+  G4/G9B/G9B.2, every model-produced draft is privately validated as source-local
+  with exactly one segment reference before conversion to the unchanged generic
+  fact contract; G1/G2 keeps its existing multi-reference-capable extractor.
 - **What is accepted evidence?** Normalized current-run `cmp-*` and `fb-*`
   records, not preview facts, saved metadata, source candidates, analyst notes,
   or `approved for mapping` review state.
