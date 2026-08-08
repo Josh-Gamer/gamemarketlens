@@ -2716,13 +2716,72 @@ response-only behavior, privacy, retention, and no-history boundaries remain
 unchanged. Production permissions remain only `activeTab`, `scripting`, and the
 optional exact local GMI origin.
 
-Closure requires the complete fake/offline automated matrix, exact production and
-test extension builds, independent local-only Chrome and Edge accepted/rejected
-flows on the material tree, protected-tree identity proof for any reused responsive/
-real-200% evidence, clean delivery state, direct fast-forward merge, two `main`
-pushes, and final native/direct/GitHub authority reconciliation. Material SHA/tree/
-parent/stats, exact gate counts, browser evidence, network ledger, push results, and
-final closure are intentionally not recorded before those events occur.
+Material commit `6c9fbca8dab1bae2403a21410e3e1b51938d49ed`, title
+`fix: match Python attribute whitespace semantics`, has tree
+`5383f32a1f601adbbbadd2468825620f1b67eb5a`, sole parent
+`0496dc44f951742df4fdd352252360b18d4c6452`, and exact 14-file / 607-insertion /
+31-deletion scope. The corrected capture blob/SHA-256 is
+`3c994b21a5b366bf8f6d29174f5cff589ad51b65` /
+`169d281f8a6c3786ff74022bf3e179734cefa26d62c875bc0405ecf24d32892f`;
+the shared manifest blob/SHA-256 is
+`7ecd44c37203437164c9d636e50c47900dd61b8b` /
+`3d16e15f6f87b8184083feb35f4acf87a6372dc46aaa010f445418e12cf4ff61`;
+and the new contract blob/SHA-256 is
+`78210f48ac809d249a627c4618e6598e93c95d83` /
+`7b7ce7106dafe462ab39af88cff93796fc30724a887b614a01398176bc1fa29c`.
+The production parser and capsule validator remain exact at blobs
+`b24ee2a3d331e7ed4931d7993d3f139a2e77b99e` and
+`c8ba54e994067f92ad76c984b3d73c45f8e2be7f`; the production manifest remains
+blob/SHA-256 `f9584a9de9ec1505f6b9619ad32a0d03780bd023` /
+`ffba613f72bd52ba5b92cd7eca3d1601641fee38846b2b59a450cb9572dcfda2`.
+
+Exact material-tree and post-merge gates passed the 13-case TypeScript and
+27-case Python focused parity coverage, 294 focused Python compatibility tests,
+Ruff format over 153 files, Ruff lint, strict mypy over 149 sources, and clean plus
+hostile-synthetic full pytest at 1,320 tests each with one existing Starlette
+deprecation warning. Fixture-default CLI produced the v1 automatic/general report
+with twelve sections, six Source Records, zero provider calls, and no Project
+Record/history. The WebExtension passed typecheck, the complete default-parallel
+12-file/60-test Vitest suite, the 13-module production build, and the 15-module
+offline-acceptance build. The byte-identical frontend passed typecheck, the
+canonical default-parallel 42-file/742-test Vitest suite, and the 607-module build
+with only the existing chunk advisory. Exact eighteen-operation, G2/G4/direct-G9B,
+user-page, pairing, schema, two-call, `store=False`, no-retention, permission,
+encoding/EOL/mode, protected-tree, and static security gates passed.
+
+Real unpacked Chrome and Edge independently passed production package inspection,
+the Python-only-whitespace accepted flow, and the `U+FEFF` duplicate-candidate
+`source_structure_changed` rejection on the exact material tree. Each accepted run
+published IGDB first and Steam second with exactly two fake report-provider calls;
+each rejected run retained the second exact `U+FEFF` candidate, published no partial
+report, and made no post-parser IGDB/extraction/selection call. Both browsers had
+clean app/fixture consoles, no hostile sentinel, raw capsule, or `OFFLINE_*`
+leakage, and separate backend state/pairings. One initial Chrome fixture used the
+HTML numeric-reference legacy mapping for `U+0085`; it was correctly classified as
+a harness-encoding rejection, then replaced by an actual code-point fixture before
+the independent accepted run. The ledger was loopback-only: 16 Chrome backend
+requests, 11 Edge backend requests, and four local fixture GETs, with zero live
+Steam, Twitch, IGDB, OpenAI, Wikidata, DNS, or other external-provider event.
+Responsive 320/390/640 and real-Chrome-200% evidence was reused after exact
+frontend/CSS/package/config/API-client/marker/message identity proof and is not a
+new pass. All test/browser servers, processes, sessions, fixtures, and owned temp
+roots were stopped or removed.
+
+Clean `main` fast-forwarded without a merge commit and first-pushed only `main`
+`0496dc4..6c9fbca`; local `main`, fetched `origin/main`, direct remote, and GitHub
+connector commit/diff read-back aligned at the material commit. The feature branch
+remains local-only and unpushed. This compact correction is limited to
+`PROJECT_HANDOFF.md` and the milestone ledger; its own final pushed SHA is
+intentionally not self-recorded.
+
+G9B.2 semantic closure is accepted only after both G9B.2.1 and this G9B.2.2
+correction. Exactly eighteen operations, production permissions, capsule protocol,
+Python parser/validator, pairing, React, public schemas, 18-draft/two-call/
+`store=False` report behavior, privacy, retention, and history boundaries remain
+unchanged. Manual HTML fallback, Firefox/Safari, extension-store distribution,
+deployment, authentication, multi-user operation, broader sources, provider
+permission, and live-provider acceptance remain unimplemented and separately
+gated. No remote feature branch, PR, tag, or Release was created or changed.
 
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
