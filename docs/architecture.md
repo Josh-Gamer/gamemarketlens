@@ -24,9 +24,13 @@ US Steam Store product-page GET; it adds no search, discovery, auto-match, fallb
 or representative-market-evidence claim. G9B.2 adds only the exact eligible
 same-AppID age-check classification, one process-memory grant/pairing coordinator,
 and an explicit Chrome/Edge active-tab capsule handoff through React to the sole
-eighteenth route. It follows no challenge, imports no browser state, and retains no
-raw capsule. C1 and E5 retain two separate identity-
-only routes: configured IGDB and credential-free Wikidata. One explicit React
+eighteenth route. G9B.2.1 preserves Python-observable candidate multiplicity and
+ignored-subtree exclusion; G9B.2.2 makes attribute emptiness and canonical-`rel`
+edge stripping match the exact supported Python `str.strip()` set without changing
+candidate values or OG complete-value comparison. The path follows no challenge,
+imports no browser state, and retains no raw capsule. C1 and E5 retain two separate
+identity-only routes: configured IGDB and credential-free Wikidata. One explicit
+React
 name Search starts both independently; their nonempty groups append in completion
 order without provider fallback, reconciliation, cross-provider ranking, or
 automatic confirmation. All candidates remain volatile non-evidence, and none
@@ -1414,6 +1418,13 @@ Current and planned ownership remain thin at delivery edges:
   package and isolated offline harness, and no manual fallback. Firefox, Safari,
   extension-store distribution, deployment, and distributed pairing remain
   unimplemented.
+- G9B.2.1 and G9B.2.2 are sequential bounded capture-semantic corrections. The
+  first preserves candidate order/multiplicity and excludes parser-ignored
+  subtrees; the second exactly aligns attribute emptiness and canonical-marker
+  edge stripping with Python while preserving original values, ASCII-only
+  internal tokenization, and complete-value OG comparison. They change no route,
+  permission, capsule protocol, parser, pairing, React, report, privacy, retention,
+  persistence, or history edge. G9B.2 semantic closure requires both corrections.
 - The future G0 UI collects game selection, starts or cancels generation, and
   presents progress, reports, evidence, history, and optional refinement; it does
   not create a second source, evidence, or analysis path.

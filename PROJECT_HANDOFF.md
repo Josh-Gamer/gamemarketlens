@@ -2668,6 +2668,62 @@ Safari, store distribution, deployment, authentication, multi-user/distributed
 pairing, history, broader sources, provider permission, and live-provider
 acceptance remain currently unimplemented; each remains separately gated.
 
+The later G9B.2.2 review identified a narrower Unicode attribute-whitespace gap;
+the G9B.2.1 paragraph above remains its historical delivery record, while current
+semantic closure is governed by the following bounded correction.
+
+### Phase 6G-G9B.2.2 — Python-Exact Attribute-Whitespace Candidate Observation Parity Correction
+
+This approved `bounded runtime contract correction / WebExtension capture
+semantics / Python–ECMAScript attribute-whitespace parity / cross-language parser-
+parity regression closure / public-authority cleanup / no new operation / no
+permission expansion / no provider request` slice corrects the remaining G9B.2
+semantic blocker. Its stable authority is [the G9B.2.2 correction contract](docs/phase_6g_g9b_2_2_python_exact_attribute_whitespace_candidate_observation_parity_correction.md),
+read with G9B.2 and G9B.2.1.
+
+The exact approved baseline is pushed `main`
+`0496dc44f951742df4fdd352252360b18d4c6452`, title
+`docs: record Phase 6G-G9B.2.1 push status`, tree
+`151494800634343db343d52f3442bc29eb7434f8`, sole parent
+`e2ecf47521184d469957a34ada5c5c85c2a7cac1`. GitHub connector, fetched
+`origin/main`, direct remote `main`, and local `main` aligned at that baseline;
+there was no moved-main range.
+
+The blocker is the nonidentical ECMAScript `trim()` and Python `str.strip()`
+whitespace sets. JavaScript strips `U+FEFF` while Python does not; Python strips
+`U+001C`–`U+001F` and `U+0085` while JavaScript does not. The injected capture now
+uses one explicit supported-Python whitespace predicate and two-ended BMP code-unit
+scan for attribute emptiness and canonical-`rel` edges. Internal canonical tokens
+remain ASCII-whitespace-only. OG markers remain complete-original-value
+comparisons, and accepted candidate values remain exact, ordered, and multiple.
+
+The shared parser-parity manifest owns auditable numeric/JSON-escaped Python strip
+and non-strip points plus seven new hostile cases: `U+FEFF` duplicate canonical and
+OG rejection, Python-only-whitespace candidate emptiness, Python-only canonical-
+`rel` edges, internal Python-only-whitespace non-tokenization, non-stripped
+`U+FEFF` canonical marker, and unchanged OG complete-value comparison. The
+existing marker, empty, duplicate, foreign, and ignored-
+subtree cases remain. TypeScript runs the real production capture; Python runs the
+same manifest-owned source and expected capsule through the unchanged capsule
+validator and production parser.
+
+Only `webextension/src/capture/captureCurrentPage.ts` changes production behavior.
+The API remains exactly eighteen method/path operations; the user-page protocol,
+strict begin/submit/cancel shapes, grant/pairing lifecycle, React, Python parser,
+capsule validator, manifests/permissions, direct G9B, G4, G2, public schemas,
+18-draft/two-provider-call/`store=False` report path, atomic publication, current-
+response-only behavior, privacy, retention, and no-history boundaries remain
+unchanged. Production permissions remain only `activeTab`, `scripting`, and the
+optional exact local GMI origin.
+
+Closure requires the complete fake/offline automated matrix, exact production and
+test extension builds, independent local-only Chrome and Edge accepted/rejected
+flows on the material tree, protected-tree identity proof for any reused responsive/
+real-200% evidence, clean delivery state, direct fast-forward merge, two `main`
+pushes, and final native/direct/GitHub authority reconciliation. Material SHA/tree/
+parent/stats, exact gate counts, browser evidence, network ledger, push results, and
+final closure are intentionally not recorded before those events occur.
+
 ### Maintenance — Canonical Single-Pass Default-Parallel Vitest Gate and Milestone Ledger Structure Repair
 
 This completed `governance / docs-only / historical-ledger structure repair`

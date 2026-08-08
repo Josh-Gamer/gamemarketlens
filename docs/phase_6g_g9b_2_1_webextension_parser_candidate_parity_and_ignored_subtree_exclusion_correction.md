@@ -1,5 +1,13 @@
 # Phase 6G-G9B.2.1 — WebExtension Parser-Candidate Parity and Ignored-Subtree Exclusion Correction
 
+> **Later correction relationship (2026-08-08):** G9B.2.1 remains the delivered
+> authority for candidate order/multiplicity, ordinary emptiness, one-element/one-
+> candidate behavior, and ignored-subtree exclusion. A later read-only review found
+> the remaining ECMAScript `trim()` versus Python `str.strip()` Unicode whitespace
+> difference. [G9B.2.2](phase_6g_g9b_2_2_python_exact_attribute_whitespace_candidate_observation_parity_correction.md)
+> is the bounded follow-up correction. Current G9B.2 semantic closure requires both
+> corrections; this note does not rewrite G9B.2.1 delivery history.
+
 Status: implemented bounded runtime contract correction.
 
 Classification: bounded runtime contract correction / WebExtension capture semantics / cross-language parser-parity regression closure / public-authority cleanup / no new operation / no permission expansion / no provider request.
@@ -77,6 +85,6 @@ No live Steam, Twitch, IGDB, OpenAI, or Wikidata request; provider challenge; Co
 
 ## Semantic closure criterion and remaining non-capabilities
 
-G9B.2 semantic closure is accepted only when the corrected production capture preserves every Python-observable canonical and OG candidate in order and multiplicity, excludes every parser-ignored subtree from title/short/About, passes raw-source/capsule success and rejection parity, preserves the exact production boundaries above, and completes both Chrome and Edge production and offline functional acceptance on the exact material tree. Any missing browser proof, failed automated gate, external-provider event, scope expansion, or changed protected production file leaves closure on Hold.
+At G9B.2.1 delivery, semantic closure was accepted when the corrected production capture preserved every then-covered Python-observable canonical and OG candidate in order and multiplicity, excluded every parser-ignored subtree from title/short/About, passed its raw-source/capsule success and rejection parity, preserved the exact production boundaries above, and completed both Chrome and Edge production and offline functional acceptance. The later Unicode attribute-whitespace difference is corrected by G9B.2.2; current closure requires both bounded corrections. Any missing browser proof, failed automated gate, external-provider event, scope expansion, or changed protected production file leaves the current closure on Hold.
 
 This correction adds no manual HTML fallback, Firefox or Safari package, extension-store publication, deployment, authentication, multi-user/distributed pairing, persistence, report history, broad provider/source coverage, provider permission claim, or live-source acceptance. Every provider challenge remains user-completed outside GMI, and adjacent work requires separate approval.

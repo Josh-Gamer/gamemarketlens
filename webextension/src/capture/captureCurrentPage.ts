@@ -42,10 +42,27 @@ export function captureCurrentSteamPage(): CaptureAttempt {
     }
     return output;
   };
+  // Python 3.12/3.13 str.strip() uses this exact BMP-only whitespace set.
+  const isPythonStripWhitespace = (codeUnit: number): boolean =>
+    (codeUnit >= 0x0009 && codeUnit <= 0x000d) ||
+    (codeUnit >= 0x001c && codeUnit <= 0x0020) ||
+    codeUnit === 0x0085 || codeUnit === 0x00a0 || codeUnit === 0x1680 ||
+    (codeUnit >= 0x2000 && codeUnit <= 0x200a) ||
+    codeUnit === 0x2028 || codeUnit === 0x2029 || codeUnit === 0x202f ||
+    codeUnit === 0x205f || codeUnit === 0x3000;
+  const stripPythonWhitespaceEdges = (value: string): string => {
+    let start = 0;
+    let end = value.length;
+    while (start < end && isPythonStripWhitespace(value.charCodeAt(start))) start += 1;
+    while (end > start && isPythonStripWhitespace(value.charCodeAt(end - 1))) end -= 1;
+    return value.slice(start, end);
+  };
   const hasNonWhitespace = (value: string | null): value is string =>
-    value !== null && value.trim().length > 0;
+    value !== null && stripPythonWhitespaceEdges(value).length > 0;
   const relContainsCanonical = (value: string): boolean =>
-    value.trim().split(/[\t\n\f\r ]+/).some((token) => asciiCaseFold(token) === "canonical");
+    stripPythonWhitespaceEdges(value)
+      .split(/[\t\n\f\r ]+/)
+      .some((token) => asciiCaseFold(token) === "canonical");
   const parserIgnored = new Set([
     "audio", "button", "canvas", "form", "iframe", "input", "noscript", "option",
     "picture", "script", "select", "source", "style", "svg", "textarea", "video"

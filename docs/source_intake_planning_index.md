@@ -367,6 +367,9 @@
   transfer. G9B.2 implements that exact bounded continuation with no new source
   family, accepted-evidence scope, public schema, persistence, history, provider
   call budget, manual HTML fallback, Firefox/Safari package, or deployment.
+  G9B.2.1 preserves candidate/subtree parser parity, and G9B.2.2 completes the
+  remaining Python-exact attribute-whitespace observation parity without changing
+  those boundaries.
 
 ## Source candidate / accepted evidence boundary
 
@@ -422,6 +425,12 @@
   memory grant/pairing, strict eighteenth operation, Chrome/Edge Manifest V3
   package, React-mediated inert capsule, browser-assisted provenance, and offline-
   only acceptance boundary.
+- `docs/phase_6g_g9b_2_1_webextension_parser_candidate_parity_and_ignored_subtree_exclusion_correction.md`
+  and `docs/phase_6g_g9b_2_2_python_exact_attribute_whitespace_candidate_observation_parity_correction.md`:
+  sequential bounded capture corrections for candidate order/multiplicity,
+  parser-ignored subtrees, and exact Python attribute-whitespace semantics. Current
+  G9B.2 semantic closure requires both; neither adds an operation, permission,
+  source, schema, provider request, persistence, or history.
 - `docs/phase4_data_source_strategy.md`: canonical planning bridge from the
   manual research packet workflow to future source categories, collection
   modes, lifecycle, compliance boundaries, and connector prerequisites.
@@ -500,7 +509,10 @@ for its separately approved, bounded implementation only.
   WebExtension with one explicit active-tab Send action, parser-preserving inert
   capsule, exact paired-GMI-React-tab transfer, memory-only pairing secret in
   React/backend, and strict JSON begin/submit/cancel stages on the sole eighteenth
-  route. Firefox and Safari packages and store distribution remain separately gated.
+  route. G9B.2.1 and G9B.2.2 together make its candidate/subtree and attribute-
+  whitespace observations match the production Python parser without changing the
+  capsule protocol. Firefox and Safari packages and store distribution remain
+  separately gated.
 - Redirect eligibility is limited to statuses `301`, `302`, `303`, `307`, and
   `308` plus singleton bounded ASCII `Location`, exact host and safe URL, exact
   `/agecheck/app/{same_appid}/` path, and submitted-AppID equality. Only then does

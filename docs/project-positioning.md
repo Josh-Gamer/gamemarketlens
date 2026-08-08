@@ -19,8 +19,10 @@ WebExtension-assisted continuation after the classified same-AppID age-check
 redirect: the user completes access manually, explicitly prepares a single-use
 pairing, and explicitly sends one inert product-page capsule through React. It
 adds no challenge automation, Cookie/account import, raw retention, or live-
-provider acceptance. G6 plans later multi-source coverage
-and North-Star information architecture; G7 implements only the frontend shell
+provider acceptance. G9B.2.1 and G9B.2.2 sequentially close candidate/subtree and
+Python-exact attribute-whitespace capture parity without expanding that product
+boundary. G6 plans later multi-source coverage and North-Star information
+architecture; G7 implements only the frontend shell
 portion of that architecture. The current reports remain partial Route 3 profile
 work, not representative market evidence, the end-to-end multi-source Route 4
 journey, or report history.
@@ -144,7 +146,9 @@ gated.
   atomic publication, while UI copy rejects representative-market interpretation;
 - G9B.2 preserves those relationships after an explicit paired Chrome/Edge handoff;
   Python remains authoritative for URL, identity, title, structure, and bounded text,
-  while provenance states that GMI neither fetched nor retained the accepted page;
+  while G9B.2.1/G9B.2.2 make the capture's candidate/subtree and attribute-
+  whitespace observations match that parser and provenance states that GMI neither
+  fetched nor retained the accepted page;
 - the separate `decision_brief_v1` download is disclosure-gated, deterministic,
   current-response-only, and referenced-evidence-only;
 - mock-default execution makes the demo and tests reproducible.

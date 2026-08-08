@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, cast
 
 import pytest
@@ -54,6 +55,13 @@ _CAPSULE = (
     '<div class="game_description_snippet">Defy the god of the dead.</div>'
     '<div id="game_area_description"><h2>About This Game</h2>'
     "<p>Hades is a rogue-like dungeon crawler.</p></div></body></html>"
+)
+_PARSER_PARITY_MANIFEST = (
+    Path(__file__).resolve().parents[2]
+    / "webextension"
+    / "test-fixtures"
+    / "parser-parity"
+    / "manifest.json"
 )
 
 
@@ -182,6 +190,19 @@ def _submit_payload(pairing: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _shared_inline_capsule(case_id: str) -> str:
+    manifest = cast(
+        dict[str, Any],
+        json.loads(_PARSER_PARITY_MANIFEST.read_text(encoding="utf-8")),
+    )
+    cases = cast(list[dict[str, Any]], manifest["cases"])
+    matches = [case for case in cases if case["case_id"] == case_id]
+    assert len(matches) == 1
+    capsule = matches[0]["expected_capsule_inline"]
+    assert isinstance(capsule, str)
+    return capsule
+
+
 def test_exact_age_gate_begin_submit_flow_is_atomic_and_distinct() -> None:
     client, coordinator, igdb, steam, extractor, selector, events = _runtime()
     _grant(client)
@@ -266,6 +287,25 @@ def test_exact_age_gate_begin_submit_flow_is_atomic_and_distinct() -> None:
     assert pairing["pairing_token"] not in replay.text
     assert _CAPSULE not in replay.text
     assert pairing["pairing_token"] not in repr(coordinator.__dict__)
+
+
+def test_feff_duplicate_candidate_rejects_before_source_or_report_publication() -> None:
+    client, _coordinator, igdb, _steam, extractor, selector, events = _runtime()
+    _grant(client)
+    pairing = _begin(client)
+    payload = _submit_payload(pairing)
+    payload["page_html"] = _shared_inline_capsule("rejected-feff-duplicate-canonical")
+
+    response = client.post(_PATH, json=payload)
+
+    assert response.status_code == 502
+    assert response.json()["data"] is None
+    assert response.json()["errors"][0]["category"] == "source_structure_changed"
+    assert "\ufeff" not in response.text
+    assert "FEFF canonical" not in response.text
+    assert events == ["provider_preflight", "igdb", "steam", "provider_preflight"]
+    assert igdb.calls == [1942]
+    assert extractor.calls == selector.calls == 0
 
 
 def test_begin_requires_grant_and_cancel_has_exact_zero_call_contract() -> None:

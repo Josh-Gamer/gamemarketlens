@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal, NotRequired, TypedDict, cast
@@ -39,8 +40,10 @@ class CandidateExpectation(TypedDict):
 
 class ParserParityCase(TypedDict):
     case_id: str
-    source_html: str
-    expected_capsule: str
+    source_html: NotRequired[str]
+    source_html_inline: NotRequired[str]
+    expected_capsule: NotRequired[str]
+    expected_capsule_inline: NotRequired[str]
     steam_app_id: int
     expected_title: str
     expected_outcome: ExpectedOutcome
@@ -64,6 +67,10 @@ _MANIFEST_OBJECT = cast(
     json.loads((FIXTURE_ROOT / "manifest.json").read_text(encoding="utf-8")),
 )
 CASES = cast(list[ParserParityCase], _MANIFEST_OBJECT["cases"])
+PYTHON_STRIP_CODE_POINTS = cast(list[int], _MANIFEST_OBJECT["python_strip_code_points"])
+PYTHON_NON_STRIP_BOUNDARY_CODE_POINTS = cast(
+    list[int], _MANIFEST_OBJECT["python_non_strip_boundary_code_points"]
+)
 SUCCESS_CASES = [case for case in CASES if case["expected_outcome"] == "success"]
 REJECTION_CASES = [case for case in CASES if case["expected_outcome"] != "success"]
 
@@ -73,6 +80,20 @@ def _fixture_payload(name: str) -> str:
     assert stored.endswith("\n")
     assert "\r" not in stored
     return stored[:-1]
+
+
+def _source_payload(fixture_case: ParserParityCase) -> str:
+    inline = fixture_case.get("source_html_inline")
+    file_name = fixture_case.get("source_html")
+    assert (inline is None) != (file_name is None)
+    return inline if inline is not None else _fixture_payload(cast(str, file_name))
+
+
+def _capsule_payload(fixture_case: ParserParityCase) -> str:
+    inline = fixture_case.get("expected_capsule_inline")
+    file_name = fixture_case.get("expected_capsule")
+    assert (inline is None) != (file_name is None)
+    return inline if inline is not None else _fixture_payload(cast(str, file_name))
 
 
 def _project(
@@ -102,6 +123,25 @@ def _research_object(fixture_case: ParserParityCase) -> ResearchObject:
     )
 
 
+def test_manifest_python_strip_set_matches_the_supported_interpreter_exactly() -> None:
+    observed = [
+        code_point
+        for code_point in range(sys.maxunicode + 1)
+        if chr(code_point).strip() == ""
+    ]
+    assert PYTHON_STRIP_CODE_POINTS == observed
+    assert PYTHON_NON_STRIP_BOUNDARY_CODE_POINTS == [0xFEFF, 0x180E, 0x200B]
+    for code_point in PYTHON_NON_STRIP_BOUNDARY_CODE_POINTS:
+        character = chr(code_point)
+        assert character.strip() == character
+
+    raw_manifest = (FIXTURE_ROOT / "manifest.json").read_text(encoding="utf-8")
+    for escaped in (r"\u001c", r"\u0085", r"\ufeff"):
+        assert escaped in raw_manifest
+    for invisible_literal in ("\x1c", "\x85", "\ufeff"):
+        assert invisible_literal not in raw_manifest
+
+
 @pytest.mark.parametrize(
     "fixture_case",
     SUCCESS_CASES,
@@ -110,8 +150,8 @@ def _research_object(fixture_case: ParserParityCase) -> ResearchObject:
 def test_success_source_and_capsule_have_identical_parser_semantics(
     fixture_case: ParserParityCase,
 ) -> None:
-    source = _fixture_payload(fixture_case["source_html"])
-    expected_capsule = _fixture_payload(fixture_case["expected_capsule"])
+    source = _source_payload(fixture_case)
+    expected_capsule = _capsule_payload(fixture_case)
     source_projection = _project(source, fixture_case)
     validated_capsule = validate_steam_store_browser_capsule(expected_capsule)
     capsule_projection = _project(validated_capsule, fixture_case)
@@ -177,8 +217,8 @@ def test_success_source_and_capsule_have_identical_parser_semantics(
 def test_rejected_source_and_capsule_fail_with_the_same_category(
     fixture_case: ParserParityCase,
 ) -> None:
-    source = _fixture_payload(fixture_case["source_html"])
-    expected_capsule = _fixture_payload(fixture_case["expected_capsule"])
+    source = _source_payload(fixture_case)
+    expected_capsule = _capsule_payload(fixture_case)
 
     with pytest.raises(SteamStoreHtmlProjectionError) as source_error:
         _project(source, fixture_case)

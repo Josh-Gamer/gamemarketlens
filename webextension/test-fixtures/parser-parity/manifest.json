@@ -1,5 +1,37 @@
 {
   "schema_version": "steam_store_webextension_parser_parity_fixture_v1",
+  "python_strip_code_points": [
+    9,
+    10,
+    11,
+    12,
+    13,
+    28,
+    29,
+    30,
+    31,
+    32,
+    133,
+    160,
+    5760,
+    8192,
+    8193,
+    8194,
+    8195,
+    8196,
+    8197,
+    8198,
+    8199,
+    8200,
+    8201,
+    8202,
+    8232,
+    8233,
+    8239,
+    8287,
+    12288
+  ],
+  "python_non_strip_boundary_code_points": [65279, 6158, 8203],
   "cases": [
     {
       "case_id": "accepted-marker-variants",
@@ -127,6 +159,172 @@
       "candidate_expectation": {
         "canonical": [
           "https://store.steampowered.com/app/1145361/foreign-quest/"
+        ],
+        "og_url": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ]
+      }
+    },
+    {
+      "case_id": "rejected-feff-duplicate-canonical",
+      "source_html_inline": "<!doctype html><html lang=\"en\"><head><link rel=\"canonical\" href=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"><link rel=\"canonical\" href=\"\ufeff\"><meta property=\"og:url\" content=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"></head><body><div class=\"apphub_AppName\">Synthetic Quest</div><div class=\"game_description_snippet\">FEFF canonical short copy.</div><div id=\"game_area_description\"><h2>About This Game</h2><p>FEFF canonical body.</p></div></body></html>",
+      "expected_capsule_inline": "<!DOCTYPE html><html lang=\"en\"><head><link rel=\"canonical\" href=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"><link rel=\"canonical\" href=\"\ufeff\"><meta property=\"og:url\" content=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"></head><body><div class=\"apphub_AppName\">Synthetic Quest</div><div class=\"game_description_snippet\">FEFF canonical short copy.</div><div id=\"game_area_description\"><h2>About This Game</h2><p>FEFF canonical body.</p></div></body></html>",
+      "steam_app_id": 1145360,
+      "expected_title": "Synthetic Quest",
+      "expected_outcome": "source_structure_changed",
+      "ignored_sentinels": [],
+      "visible_sentinels": [
+        "Synthetic Quest",
+        "FEFF canonical short copy.",
+        "FEFF canonical body."
+      ],
+      "candidate_expectation": {
+        "canonical": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/",
+          "\ufeff"
+        ],
+        "og_url": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ]
+      }
+    },
+    {
+      "case_id": "rejected-feff-duplicate-og",
+      "source_html_inline": "<!doctype html><html lang=\"en\"><head><link rel=\"canonical\" href=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"><meta property=\"og:url\" content=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"><meta property=\"og:url\" content=\"\ufeff\"></head><body><div class=\"apphub_AppName\">Synthetic Quest</div><div class=\"game_description_snippet\">FEFF OG short copy.</div><div id=\"game_area_description\"><h2>About This Game</h2><p>FEFF OG body.</p></div></body></html>",
+      "expected_capsule_inline": "<!DOCTYPE html><html lang=\"en\"><head><link rel=\"canonical\" href=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"><meta property=\"og:url\" content=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"><meta property=\"og:url\" content=\"\ufeff\"></head><body><div class=\"apphub_AppName\">Synthetic Quest</div><div class=\"game_description_snippet\">FEFF OG short copy.</div><div id=\"game_area_description\"><h2>About This Game</h2><p>FEFF OG body.</p></div></body></html>",
+      "steam_app_id": 1145360,
+      "expected_title": "Synthetic Quest",
+      "expected_outcome": "source_structure_changed",
+      "ignored_sentinels": [],
+      "visible_sentinels": [
+        "Synthetic Quest",
+        "FEFF OG short copy.",
+        "FEFF OG body."
+      ],
+      "candidate_expectation": {
+        "canonical": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ],
+        "og_url": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/",
+          "\ufeff"
+        ]
+      }
+    },
+    {
+      "case_id": "accepted-python-only-empty-candidates",
+      "source_html_inline": "<!doctype html><html lang=\"en\"><head><link rel=\"canonical\" href=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"><link rel=\"canonical\" href=\"\u001c\"><meta property=\"og:url\" content=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"><meta property=\"og:url\" content=\"\u0085\"></head><body><div class=\"apphub_AppName\">Synthetic Quest</div><div class=\"game_description_snippet\">Python-only empty candidate short copy.</div><div id=\"game_area_description\"><h2>About This Game</h2><p>Python-only empty candidate body.</p></div></body></html>",
+      "expected_capsule_inline": "<!DOCTYPE html><html lang=\"en\"><head><link rel=\"canonical\" href=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"><meta property=\"og:url\" content=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"></head><body><div class=\"apphub_AppName\">Synthetic Quest</div><div class=\"game_description_snippet\">Python-only empty candidate short copy.</div><div id=\"game_area_description\"><h2>About This Game</h2><p>Python-only empty candidate body.</p></div></body></html>",
+      "steam_app_id": 1145360,
+      "expected_title": "Synthetic Quest",
+      "expected_outcome": "success",
+      "expected_short_description": "Python-only empty candidate short copy.",
+      "expected_about_text": "Python-only empty candidate body.",
+      "ignored_sentinels": ["\u001c", "\u0085"],
+      "visible_sentinels": [
+        "Synthetic Quest",
+        "Python-only empty candidate short copy.",
+        "Python-only empty candidate body."
+      ],
+      "candidate_expectation": {
+        "canonical": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ],
+        "og_url": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ]
+      }
+    },
+    {
+      "case_id": "accepted-python-only-canonical-rel-edges",
+      "source_html_inline": "<!doctype html><html lang=\"en\"><head><link rel=\"\u001ccanonical\u0085\" href=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"><meta property=\"og:url\" content=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"></head><body><div class=\"apphub_AppName\">Synthetic Quest</div><div class=\"game_description_snippet\">Canonical rel edge short copy.</div><div id=\"game_area_description\"><h2>About This Game</h2><p>Canonical rel edge body.</p></div></body></html>",
+      "expected_capsule_inline": "<!DOCTYPE html><html lang=\"en\"><head><link rel=\"canonical\" href=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"><meta property=\"og:url\" content=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"></head><body><div class=\"apphub_AppName\">Synthetic Quest</div><div class=\"game_description_snippet\">Canonical rel edge short copy.</div><div id=\"game_area_description\"><h2>About This Game</h2><p>Canonical rel edge body.</p></div></body></html>",
+      "steam_app_id": 1145360,
+      "expected_title": "Synthetic Quest",
+      "expected_outcome": "success",
+      "expected_short_description": "Canonical rel edge short copy.",
+      "expected_about_text": "Canonical rel edge body.",
+      "ignored_sentinels": ["\u001c", "\u0085"],
+      "visible_sentinels": [
+        "Synthetic Quest",
+        "Canonical rel edge short copy.",
+        "Canonical rel edge body."
+      ],
+      "candidate_expectation": {
+        "canonical": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ],
+        "og_url": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ]
+      }
+    },
+    {
+      "case_id": "accepted-feff-canonical-marker-not-stripped",
+      "source_html_inline": "<!doctype html><html lang=\"en\"><head><link rel=\"canonical\" href=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"><link rel=\"\ufeffcanonical\ufeff\" href=\"https://store.steampowered.com/app/1145361/foreign-quest/\"><meta property=\"og:url\" content=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"></head><body><div class=\"apphub_AppName\">Synthetic Quest</div><div class=\"game_description_snippet\">FEFF canonical marker short copy.</div><div id=\"game_area_description\"><h2>About This Game</h2><p>FEFF canonical marker body.</p></div></body></html>",
+      "expected_capsule_inline": "<!DOCTYPE html><html lang=\"en\"><head><link rel=\"canonical\" href=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"><meta property=\"og:url\" content=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"></head><body><div class=\"apphub_AppName\">Synthetic Quest</div><div class=\"game_description_snippet\">FEFF canonical marker short copy.</div><div id=\"game_area_description\"><h2>About This Game</h2><p>FEFF canonical marker body.</p></div></body></html>",
+      "steam_app_id": 1145360,
+      "expected_title": "Synthetic Quest",
+      "expected_outcome": "success",
+      "expected_short_description": "FEFF canonical marker short copy.",
+      "expected_about_text": "FEFF canonical marker body.",
+      "ignored_sentinels": ["\ufeff", "1145361"],
+      "visible_sentinels": [
+        "Synthetic Quest",
+        "FEFF canonical marker short copy.",
+        "FEFF canonical marker body."
+      ],
+      "candidate_expectation": {
+        "canonical": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ],
+        "og_url": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ]
+      }
+    },
+    {
+      "case_id": "accepted-python-only-internal-rel-not-tokenized",
+      "source_html_inline": "<!doctype html><html lang=\"en\"><head><link rel=\"canonical\" href=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"><link rel=\"canonical\u0085alternate\" href=\"https://store.steampowered.com/app/1145361/foreign-quest/\"><meta property=\"og:url\" content=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"></head><body><div class=\"apphub_AppName\">Synthetic Quest</div><div class=\"game_description_snippet\">Internal rel separator short copy.</div><div id=\"game_area_description\"><h2>About This Game</h2><p>Internal rel separator body.</p></div></body></html>",
+      "expected_capsule_inline": "<!DOCTYPE html><html lang=\"en\"><head><link rel=\"canonical\" href=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"><meta property=\"og:url\" content=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"></head><body><div class=\"apphub_AppName\">Synthetic Quest</div><div class=\"game_description_snippet\">Internal rel separator short copy.</div><div id=\"game_area_description\"><h2>About This Game</h2><p>Internal rel separator body.</p></div></body></html>",
+      "steam_app_id": 1145360,
+      "expected_title": "Synthetic Quest",
+      "expected_outcome": "success",
+      "expected_short_description": "Internal rel separator short copy.",
+      "expected_about_text": "Internal rel separator body.",
+      "ignored_sentinels": ["\u0085", "1145361"],
+      "visible_sentinels": [
+        "Synthetic Quest",
+        "Internal rel separator short copy.",
+        "Internal rel separator body."
+      ],
+      "candidate_expectation": {
+        "canonical": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ],
+        "og_url": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
+        ]
+      }
+    },
+    {
+      "case_id": "accepted-og-complete-value-semantics",
+      "source_html_inline": "<!doctype html><html lang=\"en\"><head><link rel=\"canonical\" href=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"><meta name=\"\u001cog:url\u001c\" content=\"https://store.steampowered.com/app/1145361/foreign-quest/\"><meta property=\"\ufeffog:url\ufeff\" content=\"https://store.steampowered.com/app/1145362/foreign-quest/\"><meta property=\"OG:URL\" content=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"></head><body><div class=\"apphub_AppName\">Synthetic Quest</div><div class=\"game_description_snippet\">OG complete marker short copy.</div><div id=\"game_area_description\"><h2>About This Game</h2><p>OG complete marker body.</p></div></body></html>",
+      "expected_capsule_inline": "<!DOCTYPE html><html lang=\"en\"><head><link rel=\"canonical\" href=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"><meta property=\"og:url\" content=\"https://store.steampowered.com/app/1145360/synthetic-quest/\"></head><body><div class=\"apphub_AppName\">Synthetic Quest</div><div class=\"game_description_snippet\">OG complete marker short copy.</div><div id=\"game_area_description\"><h2>About This Game</h2><p>OG complete marker body.</p></div></body></html>",
+      "steam_app_id": 1145360,
+      "expected_title": "Synthetic Quest",
+      "expected_outcome": "success",
+      "expected_short_description": "OG complete marker short copy.",
+      "expected_about_text": "OG complete marker body.",
+      "ignored_sentinels": ["\u001c", "\ufeff", "1145361", "1145362"],
+      "visible_sentinels": [
+        "Synthetic Quest",
+        "OG complete marker short copy.",
+        "OG complete marker body."
+      ],
+      "candidate_expectation": {
+        "canonical": [
+          "https://store.steampowered.com/app/1145360/synthetic-quest/"
         ],
         "og_url": [
           "https://store.steampowered.com/app/1145360/synthetic-quest/"

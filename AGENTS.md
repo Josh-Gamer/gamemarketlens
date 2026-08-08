@@ -374,12 +374,15 @@ and creates no persistence or history. Its isolated offline harness adds no live
 provider acceptance. G9B.2.1 preserves every canonical and OG candidate under the
 production Python marker semantics, performs no candidate deduplication or
 selection, and prevents parser-ignored subtrees from re-entering title, short-
-description, or About text. The capsule protocol, production Python parser,
-permission, operation, API, pairing, React, report, privacy, and retention
-contracts remain unchanged; future capture changes must retain the shared
-TypeScript/Python parser-parity fixtures. Manual HTML fallback, Firefox, Safari,
-extension-store distribution, deployment, authentication, and multi-user
-operation remain separately gated.
+description, or About text. G9B.2.2 makes attribute emptiness and canonical `rel`
+edge stripping use the exact supported Python `str.strip()` whitespace set while
+retaining ASCII-only internal tokenization, complete-value OG comparison, and
+exact candidate values. G9B.2 semantic closure is current only after both bounded
+corrections. The capsule protocol, production Python parser, permission, operation,
+API, pairing, React, report, privacy, and retention contracts remain unchanged;
+future capture changes must retain the shared TypeScript/Python parser-parity
+fixtures. Manual HTML fallback, Firefox, Safari, extension-store distribution,
+deployment, authentication, and multi-user operation remain separately gated.
 
 - **Current stable boundary** means an implemented default or contract that
   requires an explicit contract slice to change. Current examples include

@@ -14,8 +14,10 @@ interface CandidateExpectation {
 
 interface ParserParityCase {
   case_id: string;
-  source_html: string;
-  expected_capsule: string;
+  source_html?: string;
+  source_html_inline?: string;
+  expected_capsule?: string;
+  expected_capsule_inline?: string;
   steam_app_id: number;
   expected_title: string;
   expected_outcome: ExpectedOutcome;
@@ -28,6 +30,8 @@ interface ParserParityCase {
 
 interface ParserParityManifest {
   schema_version: "steam_store_webextension_parser_parity_fixture_v1";
+  python_strip_code_points: number[];
+  python_non_strip_boundary_code_points: number[];
   cases: ParserParityCase[];
 }
 
@@ -44,13 +48,32 @@ function checkedFixturePayload(name: string): string {
   return stored.slice(0, -1);
 }
 
+function casePayload(
+  fixtureCase: ParserParityCase,
+  fileKey: "source_html" | "expected_capsule",
+  inlineKey: "source_html_inline" | "expected_capsule_inline"
+): string {
+  const fileName = fixtureCase[fileKey];
+  const inline = fixtureCase[inlineKey];
+  expect([fileName, inline].filter((value) => value !== undefined)).toHaveLength(1);
+  return inline ?? checkedFixturePayload(fileName as string);
+}
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe("shared TypeScript/Python Steam parser parity fixtures", () => {
   for (const fixtureCase of manifest.cases) {
     it(`${fixtureCase.case_id} serializes the exact shared capsule`, () => {
-      const source = checkedFixturePayload(fixtureCase.source_html);
-      const expectedCapsule = checkedFixturePayload(fixtureCase.expected_capsule);
+      const source = casePayload(
+        fixtureCase,
+        "source_html",
+        "source_html_inline"
+      );
+      const expectedCapsule = casePayload(
+        fixtureCase,
+        "expected_capsule",
+        "expected_capsule_inline"
+      );
       const sourceDom = new JSDOM(source, { url: productionFormUrl });
       vi.stubGlobal("document", sourceDom.window.document);
       vi.stubGlobal("location", sourceDom.window.location);
@@ -108,4 +131,75 @@ describe("shared TypeScript/Python Steam parser parity fixtures", () => {
       }
     });
   }
+
+  it("applies the complete manifest-owned Python strip set through real capture", () => {
+    const expectedUrl = productionFormUrl;
+    const allCodePoints = [
+      ...manifest.python_strip_code_points.map((codePoint) => [codePoint, true] as const),
+      ...manifest.python_non_strip_boundary_code_points.map(
+        (codePoint) => [codePoint, false] as const
+      )
+    ];
+
+    for (const [codePoint, strips] of allCodePoints) {
+      const character = String.fromCodePoint(codePoint);
+      const sourceDom = new JSDOM(
+        "<!doctype html><html lang=\"en\"><head></head><body>" +
+        "<div class=\"apphub_AppName\">Synthetic Quest</div>" +
+        "<div class=\"game_description_snippet\">Whitespace authority.</div>" +
+        "<div id=\"game_area_description\"><h2>About This Game</h2>" +
+        "<p>Whitespace authority body.</p></div></body></html>",
+        { url: productionFormUrl }
+      );
+      const document = sourceDom.window.document;
+      const edgeLink = document.createElement("link");
+      edgeLink.setAttribute("rel", `${character}canonical${character}`);
+      edgeLink.setAttribute("href", expectedUrl);
+      document.head.append(edgeLink);
+      const candidateLink = document.createElement("link");
+      candidateLink.setAttribute("rel", "canonical");
+      candidateLink.setAttribute("href", character);
+      document.head.append(candidateLink);
+      const validOg = document.createElement("meta");
+      validOg.setAttribute("property", "og:url");
+      validOg.setAttribute("content", expectedUrl);
+      document.head.append(validOg);
+      const candidateOg = document.createElement("meta");
+      candidateOg.setAttribute("property", "og:url");
+      candidateOg.setAttribute("content", character);
+      document.head.append(candidateOg);
+      const wrappedOg = document.createElement("meta");
+      wrappedOg.setAttribute("property", `${character}og:url${character}`);
+      wrappedOg.setAttribute("content", "FORBIDDEN_WRAPPED_OG");
+      document.head.append(wrappedOg);
+
+      vi.stubGlobal("document", document);
+      vi.stubGlobal("location", sourceDom.window.location);
+      vi.stubGlobal("Node", sourceDom.window.Node);
+      const capture = captureCurrentSteamPage();
+      expect(capture.ok, `U+${codePoint.toString(16).toUpperCase()}`).toBe(true);
+      if (!capture.ok) continue;
+      const capsuleDom = new JSDOM(capture.page_html);
+      const canonical = Array.from(
+        capsuleDom.window.document.querySelectorAll("link[rel=\"canonical\"]")
+      ).map((element) => element.getAttribute("href"));
+      const og = Array.from(
+        capsuleDom.window.document.querySelectorAll("meta[property=\"og:url\"]")
+      ).map((element) => element.getAttribute("content"));
+      expect(canonical, `canonical U+${codePoint.toString(16).toUpperCase()}`).toEqual(
+        strips ? [expectedUrl] : [character]
+      );
+      expect(og, `OG U+${codePoint.toString(16).toUpperCase()}`).toEqual(
+        strips ? [expectedUrl] : [expectedUrl, character]
+      );
+      expect(capture.page_html).not.toContain("FORBIDDEN_WRAPPED_OG");
+      expect(capture.inside_before_url).toBe(productionFormUrl);
+      expect(capture.inside_after_url).toBe(productionFormUrl);
+      expect(Array.from(capture.page_html).length).toBeLessThanOrEqual(32_768);
+      expect(new TextEncoder().encode(capture.page_html).length).toBeLessThanOrEqual(
+        131_072
+      );
+      vi.unstubAllGlobals();
+    }
+  });
 });

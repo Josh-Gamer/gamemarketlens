@@ -86,9 +86,12 @@ Chromium Manifest V3 extension can transfer one allowlisted parser capsule from 
 explicitly chosen final Steam product page through the paired React tab and the
 sole user-page API operation. The user completes every provider step manually;
 GMI imports no Cookie, session, account, or payment state, retains no raw capture,
-and performs no challenge automation. G9B.2.1 makes extension capture mirror the
-Python canonical/OG candidate semantics and keeps parser-ignored subtrees out of
-title, short-description, and About text, with no permission or API expansion.
+and performs no challenge automation. G9B.2.1 preserves canonical/OG candidate
+order and multiplicity and keeps parser-ignored subtrees out of title, short-
+description, and About text. G9B.2.2 makes marker and candidate emptiness plus
+canonical-`rel` edge stripping match Python `str.strip()` exactly, including the
+`U+FEFF` and Python-only-whitespace differences. Neither correction expands
+permissions, API, pairing, React, report, privacy, or retention behavior.
 This local Chrome/Edge development path is not live-provider acceptance, a manual-
 HTML fallback, or a generic connector.
 
