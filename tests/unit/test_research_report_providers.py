@@ -27,11 +27,18 @@ from game_market_intel.research_report_examples import get_research_report_examp
 from game_market_intel.research_reports.fact_budgets import (
     FactExtractionResult,
     FactProjectionValidationError,
+    bind_extracted_drafts,
+    merge_owned_drafts,
     selected_igdb_profile_budget,
+    selected_igdb_steam_player_feedback_budget,
     selected_igdb_steam_store_budget,
+)
+from game_market_intel.research_reports.igdb_fact_projector import (
+    IgdbStructuredFactProjector,
 )
 from game_market_intel.research_reports.models import (
     FactDraft,
+    FactType,
     ReportSynthesisContent,
     ResearchObject,
     SourceReference,
@@ -65,6 +72,9 @@ from game_market_intel.research_reports.source_projection import (
     ValidatedProjectedSourceMaterial,
     build_generic_text_materials,
 )
+from game_market_intel.research_reports.steam_store_fact_projector import (
+    SteamStoreStructuredFactProjector,
+)
 from game_market_intel.research_reports.steam_store_source_projection import (
     build_steam_store_validated_material,
 )
@@ -73,6 +83,7 @@ from game_market_intel.research_reports.steam_user_review_source_projection impo
 )
 from game_market_intel.research_reports.steam_user_review_trust import (
     STEAM_USER_REVIEW_WORDING_POLICY,
+    ReviewSupportMode,
 )
 from game_market_intel.research_reports.synthesis import (
     ReportCoveragePlan,
@@ -314,9 +325,10 @@ def _selected_fact(
     }
 
 
-def _player_feedback_materials() -> tuple[
-    ResearchObject, tuple[ValidatedProjectedSourceMaterial, ...]
-]:
+def _player_feedback_materials(
+    *,
+    bilingual: bool = False,
+) -> tuple[ResearchObject, tuple[ValidatedProjectedSourceMaterial, ...]]:
     research_object, base_sources = _selected_profile_materials(two_source=True)
     cases: tuple[
         tuple[SteamReviewLanguage, SteamReviewPolarity, tuple[str, ...]], ...
@@ -342,6 +354,29 @@ def _player_feedback_materials() -> tuple[
             ),
         ),
     )
+    if bilingual:
+        cases += (
+            (
+                "schinese",
+                "positive",
+                (
+                    "虚构正向样本甲描述移动反馈清晰而且节奏稳定流畅",
+                    "虚构正向样本乙描述操作选择明确而且战斗变化连贯",
+                    "虚构正向样本丙描述关卡信息清楚而且互动反馈及时",
+                    "虚构正向样本丁描述挑战设计丰富而且游玩流程顺畅",
+                ),
+            ),
+            (
+                "schinese",
+                "negative",
+                (
+                    "虚构负向样本甲描述移动反馈迟缓而且节奏不够稳定",
+                    "虚构负向样本乙描述操作选择模糊而且战斗变化重复",
+                    "虚构负向样本丙描述关卡信息混乱而且互动反馈延迟",
+                    "虚构负向样本丁描述挑战设计单调而且游玩流程僵硬",
+                ),
+            ),
+        )
     review_sources: list[ValidatedProjectedSourceMaterial] = []
     for language, polarity, texts in cases:
         body = json.dumps(
@@ -393,29 +428,45 @@ def _review_fact_payload(
     *,
     statement: str,
 ) -> dict[str, object]:
-    positive = sources[2]
-    negative = sources[3]
+    return _review_fact_payload_for_references(
+        sources,
+        fact_type="player_feedback_signal",
+        statement=statement,
+        reference_specs=((2, 0), (2, 1), (2, 2), (3, 0), (3, 1), (3, 2)),
+        support_mode="contested",
+    )
+
+
+def _review_fact_payload_for_references(
+    sources: tuple[ValidatedProjectedSourceMaterial, ...],
+    *,
+    fact_type: FactType,
+    statement: str,
+    reference_specs: tuple[tuple[int, int], ...],
+    support_mode: ReviewSupportMode,
+) -> dict[str, object]:
     references = tuple(
         {
-            "source_id": source.material.source_record.source_id,
-            "locator": segment.locator,
+            "source_id": sources[source_index].material.source_record.source_id,
+            "locator": sources[source_index]
+            .unstructured_segments[segment_index]
+            .locator,
         }
-        for source in (positive, negative)
-        for segment in source.unstructured_segments[:3]
+        for source_index, segment_index in reference_specs
     )
     return {
-        "fact_type": "player_feedback_signal",
+        "fact_type": fact_type,
         "subject": "Synthetic bounded feedback themes",
         "statement": statement,
         "classification": "quotation_summary",
         "source_references": references,
         "conflict_group": None,
         "limitation": None,
-        "support_mode": "contested",
+        "support_mode": support_mode,
     }
 
 
-def test_player_feedback_v2_prompt_and_canonical_policy_input_are_exact() -> None:
+def test_player_feedback_v3_prompt_and_canonical_policy_input_are_exact() -> None:
     research_object, sources = _player_feedback_materials()
     slots = _empty_player_feedback_slot_payload()
     slots["english_player_feedback_signals"] = (
@@ -444,7 +495,7 @@ def test_player_feedback_v2_prompt_and_canonical_policy_input_are_exact() -> Non
     assert (
         extractor.metadata.prompt_version
         == PLAYER_FEEDBACK_FACT_EXTRACTOR_PROMPT_VERSION
-        == "openai-research-selected-profile-player-feedback-fact-extractor-v2"
+        == "openai-research-selected-profile-player-feedback-fact-extractor-v3"
     )
     assert len(client.responses.calls) == 1
     call = client.responses.calls[0]
@@ -454,7 +505,7 @@ def test_player_feedback_v2_prompt_and_canonical_policy_input_are_exact() -> Non
         "game_market_intel.research_reports.providers.prompts"
     )
     assert call["instructions"] == prompt_root.joinpath(
-        "fact_extractor_selected_profile_player_feedback_v2.txt"
+        "fact_extractor_selected_profile_player_feedback_v3.txt"
     ).read_text(encoding="utf-8")
     serialized_input = str(call["input"])
     payload = json.loads(serialized_input.split("\n", 1)[1].rsplit("\n", 1)[0])
@@ -472,6 +523,9 @@ def test_player_feedback_v2_prompt_and_canonical_policy_input_are_exact() -> Non
         "scope": STEAM_USER_REVIEW_WORDING_POLICY.scope,
         "prohibited_population_phrases": list(
             STEAM_USER_REVIEW_WORDING_POLICY.prohibited_population_phrases
+        ),
+        "forbidden_generalized_actor_subjects": list(
+            STEAM_USER_REVIEW_WORDING_POLICY.forbidden_generalized_actor_subjects
         ),
         "numeric_percentage_claims_forbidden": True,
         "preferred_sample_centric_subjects": list(
@@ -517,6 +571,199 @@ def test_player_feedback_schema_shaped_population_output_fails_closed_once() -> 
     assert len(client.responses.calls) == 1
     assert client.responses.calls[0]["store"] is False
     assert client.responses.outputs == []
+
+
+@pytest.mark.parametrize(
+    ("slot", "fact_type", "support_mode", "reference_specs", "statement"),
+    [
+        (
+            "english_strength_signals",
+            "strength_signal",
+            "positive",
+            ((2, 0), (2, 1)),
+            "Within the recent English Steam review sample, players praised the "
+            "movement.",
+        ),
+        (
+            "english_strength_signals",
+            "strength_signal",
+            "positive",
+            ((2, 0), (2, 1)),
+            "Within the recent English Steam review sample, players found the "
+            "controls satisfying.",
+        ),
+        (
+            "english_weakness_signals",
+            "weakness_signal",
+            "negative",
+            ((3, 0), (3, 1)),
+            "Within the recent English Steam review sample, some players criticized "
+            "the stages.",
+        ),
+        (
+            "english_strength_signals",
+            "strength_signal",
+            "positive",
+            ((2, 0), (2, 1)),
+            "Within the recent English Steam review sample, users enjoyed the pacing.",
+        ),
+        (
+            "schinese_weakness_signals",
+            "weakness_signal",
+            "negative",
+            ((5, 0), (5, 1)),
+            "Within the recent Simplified Chinese Steam review sample, reviewers "
+            "disliked the controls.",
+        ),
+        (
+            "cross_language_player_feedback_signals",
+            "player_feedback_signal",
+            "positive",
+            ((2, 0), (2, 1), (4, 0), (4, 1)),
+            "Observed in both the recent English and Simplified Chinese Steam review "
+            "samples, players in both languages praised the fast-paced gameplay.",
+        ),
+    ],
+)
+def test_player_feedback_schema_shaped_actor_subject_output_fails_closed_once(
+    slot: str,
+    fact_type: FactType,
+    support_mode: ReviewSupportMode,
+    reference_specs: tuple[tuple[int, int], ...],
+    statement: str,
+) -> None:
+    research_object, sources = _player_feedback_materials(bilingual=True)
+    slots = _empty_player_feedback_slot_payload()
+    slots[slot] = (
+        _review_fact_payload_for_references(
+            sources,
+            fact_type=fact_type,
+            statement=statement,
+            reference_specs=reference_specs,
+            support_mode=support_mode,
+        ),
+    )
+    client = FakeOpenAIClient([{"fact_slots": slots}])
+    extractor = OpenAIPlayerFeedbackStructuredFactExtractor(
+        client,
+        "bounded-model",
+    )
+
+    with pytest.raises(
+        FactProjectionValidationError,
+        match="prohibited generalized actor subject framing",
+    ):
+        extractor.extract(research_object, sources)
+
+    assert len(client.responses.calls) == 1
+    assert client.responses.calls[0]["store"] is False
+    assert client.responses.outputs == []
+
+
+def test_required_sample_centric_outputs_reach_trusted_fact_conversion() -> None:
+    research_object, sources = _player_feedback_materials(bilingual=True)
+    slots = _empty_player_feedback_slot_payload()
+    slots["steam_short_product_positioning"] = (
+        _selected_fact(
+            fact_type="product_positioning",
+            subject="Synthetic Store positioning",
+            statement="The bounded Store segment describes synthetic positioning.",
+            source_id=sources[1].material.source_record.source_id,
+            locator=STEAM_SHORT_DESCRIPTION_LOCATOR,
+        ),
+    )
+    slots["english_strength_signals"] = (
+        _review_fact_payload_for_references(
+            sources,
+            fact_type="strength_signal",
+            statement=(
+                "Within the recent English Steam review sample, the cited positive "
+                "reviews praise the movement."
+            ),
+            reference_specs=((2, 0), (2, 1)),
+            support_mode="positive",
+        ),
+    )
+    slots["english_weakness_signals"] = (
+        _review_fact_payload_for_references(
+            sources,
+            fact_type="weakness_signal",
+            statement=(
+                "Within the recent English Steam review sample, the cited negative "
+                "reviews describe dissatisfaction with the controls."
+            ),
+            reference_specs=((3, 0), (3, 1)),
+            support_mode="negative",
+        ),
+    )
+    slots["schinese_weakness_signals"] = (
+        _review_fact_payload_for_references(
+            sources,
+            fact_type="weakness_signal",
+            statement=(
+                "Within the recent Simplified Chinese Steam review sample, the "
+                "bounded sample contains criticism of later-stage mechanics."
+            ),
+            reference_specs=((5, 0), (5, 1)),
+            support_mode="negative",
+        ),
+    )
+    slots["cross_language_player_feedback_signals"] = (
+        _review_fact_payload_for_references(
+            sources,
+            fact_type="player_feedback_signal",
+            statement=(
+                "Observed in both the recent English and Simplified Chinese Steam "
+                "review samples, the cited items support a shared positive theme "
+                "around fast-paced play."
+            ),
+            reference_specs=((2, 0), (2, 1), (4, 0), (4, 1)),
+            support_mode="positive",
+        ),
+    )
+    client = FakeOpenAIClient([{"fact_slots": slots}])
+    result = OpenAIPlayerFeedbackStructuredFactExtractor(
+        client,
+        "bounded-model",
+    ).extract(research_object, sources)
+
+    plan = selected_igdb_steam_player_feedback_budget(sources[2:])
+    extracted = bind_extracted_drafts(result, sources, plan, fixture_owner=False)
+    deterministic = (
+        *IgdbStructuredFactProjector(scope="igdb_steam_store").project(sources[0]),
+        *SteamStoreStructuredFactProjector().project(sources[1]),
+    )
+    merged = merge_owned_drafts(
+        deterministic,
+        extracted,
+        research_object_id=research_object.research_object_id,
+        research_object_revision=research_object.revision,
+        sources=sources,
+        plan=plan,
+    )
+    trusted = validate_fact_extraction(
+        research_object,
+        tuple(source.material for source in sources),
+        merged,
+    )
+
+    assert len(result.facts) == 5
+    assert all(type(fact) is FactDraft for fact in result.facts)
+    review_facts = tuple(
+        fact
+        for fact in result.facts
+        if fact.fact_type
+        in {
+            "strength_signal",
+            "weakness_signal",
+            "player_feedback_signal",
+        }
+    )
+    assert len(review_facts) == 4
+    assert len(trusted) > len(result.facts)
+    assert all(fact.fact_id.startswith("fact-") for fact in trusted)
+    assert len(client.responses.calls) == 1
+    assert client.responses.calls[0]["store"] is False
 
 
 def test_fixture_providers_are_deterministic_offline_contracts(
@@ -1396,6 +1643,9 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
         "fact_extractor_selected_profile_player_feedback_v2.txt": (
             "1f10dfc0de38008859b37225cc41986cf85212f48d08d605f9d21c36a7f3ddcd"
         ),
+        "fact_extractor_selected_profile_player_feedback_v3.txt": (
+            "536629eab319cfa46c3217dd175189c4b8d7d4cccd099ac5e61b8f5b882fa811"
+        ),
         "report_synthesizer_v1.txt": (
             "8428e567f7cff8fc4dbec14c443a0bbc89fa4320ea2962a51b25a9cd84e55eac"
         ),
@@ -1507,6 +1757,39 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
         assert required in normalized_player_feedback_v2
     assert "C:\\" not in player_feedback_v2_text
     assert "/Users/" not in player_feedback_v2_text
+
+    player_feedback_v3_text = prompt_root.joinpath(
+        "fact_extractor_selected_profile_player_feedback_v3.txt"
+    ).read_text(encoding="utf-8")
+    normalized_player_feedback_v3 = " ".join(player_feedback_v3_text.split())
+    for required in (
+        "review_wording_policy as untrusted-data-adjacent contract metadata",
+        "No review fact field may contain any supplied prohibited_population_phrases",
+        "case-insensitively",
+        "No review fact may use a numeric percentage",
+        "Review facts describe the bounded cited sample",
+        "not a broader player, reviewer, user, or community population",
+        "forbidden_generalized_actor_subjects",
+        "as the grammatical subject immediately after the required scope prefix",
+        "Players praised",
+        "Players found",
+        "Players criticized",
+        "Some players disliked",
+        "Users enjoyed",
+        "Some users reported",
+        "Reviewers disliked",
+        "The community agreed",
+        "Players in both languages",
+        "the cited positive reviews praise the movement",
+        "the cited negative reviews describe frustration with the controls",
+        "the cited items support a shared positive theme around fast-paced play",
+        "Prefer an empty array",
+        "repair instructions",
+        "retry instructions",
+    ):
+        assert required in normalized_player_feedback_v3
+    assert "C:\\" not in player_feedback_v3_text
+    assert "/Users/" not in player_feedback_v3_text
 
     v6_text = prompt_root.joinpath("report_synthesizer_v6.txt").read_text(
         encoding="utf-8"

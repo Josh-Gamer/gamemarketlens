@@ -293,6 +293,20 @@ def test_population_wording_policy_is_exact_and_immutable() -> None:
         "national preference",
         "prevalence",
     )
+    assert STEAM_USER_REVIEW_WORDING_POLICY.forbidden_generalized_actor_subjects == (
+        "Players",
+        "The players",
+        "Some players",
+        "Many players",
+        "Users",
+        "The users",
+        "Some users",
+        "Reviewers",
+        "The reviewers",
+        "Some reviewers",
+        "The community",
+        "The Steam community",
+    )
     assert STEAM_USER_REVIEW_WORDING_POLICY.numeric_percentage_claims_forbidden
     assert STEAM_USER_REVIEW_WORDING_POLICY.preferred_sample_centric_subjects == (
         "the cited reviews",
@@ -355,6 +369,179 @@ def test_percentage_and_nfkc_population_wording_remain_rejected(
             research_title="Synthetic Quest",
             support_modes={0: "positive"},
         )
+
+
+@pytest.mark.parametrize(
+    ("scope", "statement"),
+    [
+        (
+            "english_positive",
+            "Within the recent English Steam review sample, players praised the "
+            "movement.",
+        ),
+        (
+            "english_positive",
+            "Within the recent English Steam review sample, players found the "
+            "controls satisfying.",
+        ),
+        (
+            "english_negative",
+            "Within the recent English Steam review sample, some players criticized "
+            "the stages.",
+        ),
+        (
+            "english_positive",
+            "Within the recent English Steam review sample, users enjoyed the pacing.",
+        ),
+        (
+            "schinese_negative",
+            "Within the recent Simplified Chinese Steam review sample, reviewers "
+            "disliked the controls.",
+        ),
+        (
+            "cross_positive",
+            "Observed in both the recent English and Simplified Chinese Steam review "
+            "samples, players in both languages praised the fast-paced gameplay.",
+        ),
+        (
+            "english_positive",
+            "Within the recent English Steam review sample, pLaYeRs praised the "
+            "movement.",
+        ),
+        (
+            "english_positive",
+            "Within the recent English Steam review sample, Ｐｌａｙｅｒｓ praised the "
+            "movement.",
+        ),
+    ],
+)
+def test_generalized_actor_subject_framing_rejects_the_complete_extraction(
+    scope: str,
+    statement: str,
+) -> None:
+    english_positive = _material("english", "positive")
+    english_negative = _material("english", "negative")
+    schinese_positive = _material("schinese", "positive")
+    schinese_negative = _material("schinese", "negative")
+    fact_type: FactType
+    materials: tuple[ValidatedSteamUserReviewProjectedSourceMaterial, ...]
+    references: tuple[SourceReference, ...]
+    if scope == "english_positive":
+        fact_type = "strength_signal"
+        materials = (english_positive,)
+        references = (
+            _reference(english_positive, 0),
+            _reference(english_positive, 1),
+        )
+    elif scope == "english_negative":
+        fact_type = "weakness_signal"
+        materials = (english_negative,)
+        references = (
+            _reference(english_negative, 0),
+            _reference(english_negative, 1),
+        )
+    elif scope == "schinese_negative":
+        fact_type = "weakness_signal"
+        materials = (schinese_negative,)
+        references = (
+            _reference(schinese_negative, 0),
+            _reference(schinese_negative, 1),
+        )
+    else:
+        fact_type = "player_feedback_signal"
+        materials = (english_positive, schinese_positive)
+        references = (
+            _reference(english_positive, 0),
+            _reference(english_positive, 1),
+            _reference(schinese_positive, 0),
+            _reference(schinese_positive, 1),
+        )
+    with pytest.raises(FactProjectionValidationError):
+        validate_steam_user_review_extraction(
+            FactExtractionResult(facts=(_fact(fact_type, statement, references),)),
+            materials,
+            research_title="Synthetic Quest",
+            support_modes={0: "negative" if "negative" in scope else "positive"},
+        )
+
+
+def test_required_sample_centric_subject_framing_cases_remain_lawful() -> None:
+    english_positive = _material("english", "positive")
+    english_negative = _material("english", "negative")
+    schinese_positive = _material("schinese", "positive")
+    schinese_negative = _material("schinese", "negative")
+    facts = (
+        _fact(
+            "strength_signal",
+            "Within the recent English Steam review sample, the cited positive "
+            "reviews praise the movement.",
+            (_reference(english_positive, 0), _reference(english_positive, 1)),
+        ),
+        _fact(
+            "weakness_signal",
+            "Within the recent English Steam review sample, the cited negative "
+            "reviews describe dissatisfaction with the controls.",
+            (_reference(english_negative, 0), _reference(english_negative, 1)),
+        ),
+        _fact(
+            "weakness_signal",
+            "Within the recent Simplified Chinese Steam review sample, the bounded "
+            "sample contains criticism of later-stage mechanics.",
+            (_reference(schinese_negative, 0), _reference(schinese_negative, 1)),
+        ),
+        _fact(
+            "player_feedback_signal",
+            "Observed in both the recent English and Simplified Chinese Steam review "
+            "samples, the cited items support a shared positive theme around "
+            "fast-paced play.",
+            (
+                _reference(english_positive, 0),
+                _reference(english_positive, 1),
+                _reference(schinese_positive, 0),
+                _reference(schinese_positive, 1),
+            ),
+        ),
+    )
+    validate_steam_user_review_extraction(
+        FactExtractionResult(facts=facts),
+        (
+            english_positive,
+            english_negative,
+            schinese_positive,
+            schinese_negative,
+        ),
+        research_title="Synthetic Quest",
+        support_modes={0: "positive", 1: "negative", 2: "negative", 3: "positive"},
+    )
+
+
+@pytest.mark.parametrize(
+    "sample_centric_statement",
+    [
+        "The cited reviews discuss player difficulty expectations.",
+        "The bounded sample includes references to users learning complex controls.",
+        "The sampled feedback describes reviewer frustration with one mechanic.",
+    ],
+)
+def test_actor_words_remain_lawful_outside_generalized_subject_position(
+    sample_centric_statement: str,
+) -> None:
+    positive = _material("english", "positive")
+    validate_steam_user_review_extraction(
+        FactExtractionResult(
+            facts=(
+                _fact(
+                    "strength_signal",
+                    "Within the recent English Steam review sample, "
+                    + sample_centric_statement,
+                    (_reference(positive, 0), _reference(positive, 1)),
+                ),
+            )
+        ),
+        (positive,),
+        research_title="Synthetic Quest",
+        support_modes={0: "positive"},
+    )
 
 
 @pytest.mark.parametrize(

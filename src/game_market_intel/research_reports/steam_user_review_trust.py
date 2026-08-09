@@ -31,6 +31,7 @@ class SteamUserReviewWordingPolicy:
 
     scope: Literal["bounded_sample_only"]
     prohibited_population_phrases: tuple[str, ...]
+    forbidden_generalized_actor_subjects: tuple[str, ...]
     numeric_percentage_claims_forbidden: bool
     preferred_sample_centric_subjects: tuple[str, ...]
 
@@ -49,6 +50,20 @@ STEAM_USER_REVIEW_WORDING_POLICY = SteamUserReviewWordingPolicy(
         "market preference",
         "national preference",
         "prevalence",
+    ),
+    forbidden_generalized_actor_subjects=(
+        "Players",
+        "The players",
+        "Some players",
+        "Many players",
+        "Users",
+        "The users",
+        "Some users",
+        "Reviewers",
+        "The reviewers",
+        "Some reviewers",
+        "The community",
+        "The Steam community",
     ),
     numeric_percentage_claims_forbidden=True,
     preferred_sample_centric_subjects=(
@@ -76,6 +91,17 @@ _HANDLE = re.compile(r"(?<!\w)@[A-Za-z0-9_]{2,32}\b")
 _PHONE = re.compile(r"(?<!\d)(?:\+?\d[\s().-]*){7,15}(?!\d)")
 _EXTERNAL_ORDINAL = re.compile(r"\breview(?:er)?\s*(?:#|id\s*)?0[1-4]\b", re.IGNORECASE)
 _PERCENTAGE = re.compile(r"\b\d+(?:\.\d+)?\s*%")
+_GENERALIZED_ACTOR_SUBJECT = re.compile(
+    r"(?:\A|[.!?;:]\s+|,\s+(?:and|but|while|whereas)\s+)"
+    r"(?:"
+    + "|".join(
+        re.escape(subject.casefold())
+        for subject in (
+            STEAM_USER_REVIEW_WORDING_POLICY.forbidden_generalized_actor_subjects
+        )
+    )
+    + r")(?=\s|[,:;.!?]|\Z)"
+)
 
 
 def validate_steam_user_review_extraction(
@@ -194,21 +220,34 @@ def _validate_review_fact(
     if not draft.statement.startswith(_PREFIXES[prefix_key]):
         _fail("Review statement scope prefix is invalid.")
     fields = tuple(
-        value
-        for value in (
-            draft.subject,
-            draft.statement,
-            draft.limitation,
-            draft.conflict_group,
+        (field_name, value)
+        for field_name, value in (
+            ("subject", draft.subject),
+            ("statement", draft.statement),
+            ("limitation", draft.limitation),
+            ("conflict_group", draft.conflict_group),
         )
         if value is not None
     )
-    for value in fields:
-        _validate_output_text(value)
+    for field_name, value in fields:
+        statement_scope_prefix = (
+            _PREFIXES[prefix_key] if field_name == "statement" else None
+        )
+        _validate_output_text(
+            value,
+            statement_scope_prefix=statement_scope_prefix,
+        )
         shadow = unicodedata.normalize("NFKC", value)
         if shadow != value:
-            _validate_output_text(shadow)
-    combined = "\n".join(fields).replace("\r\n", "\n").replace("\r", "\n")
+            _validate_output_text(
+                shadow,
+                statement_scope_prefix=statement_scope_prefix,
+            )
+    combined = (
+        "\n".join(value for _, value in fields)
+        .replace("\r\n", "\n")
+        .replace("\r", "\n")
+    )
     for projection, review_text in zip(projections, review_texts, strict=True):
         threshold = 20 if projection.language_code == "english" else 12
         _validate_overlap(combined, review_text, threshold, research_title)
@@ -241,7 +280,11 @@ def _validate_support_mode(
             _fail("Cross-language support requires two references per language.")
 
 
-def _validate_output_text(value: str) -> None:
+def _validate_output_text(
+    value: str,
+    *,
+    statement_scope_prefix: str | None = None,
+) -> None:
     folded = value.casefold()
     if any(
         phrase.casefold() in folded
@@ -251,6 +294,12 @@ def _validate_output_text(value: str) -> None:
         and _PERCENTAGE.search(value)
     ):
         _fail("Review output contains prohibited population wording.")
+    if statement_scope_prefix is not None:
+        if not value.startswith(statement_scope_prefix):
+            _fail("Review statement scope prefix is invalid.")
+        scoped_statement = value[len(statement_scope_prefix) :].casefold()
+        if _GENERALIZED_ACTOR_SUBJECT.search(scoped_statement):
+            _fail("Review output uses prohibited generalized actor subject framing.")
     if any(
         pattern.search(value)
         for pattern in (_URL, _EMAIL, _STEAM_ID, _HANDLE, _PHONE, _EXTERNAL_ORDINAL)

@@ -51,7 +51,7 @@ SELECTED_PROFILE_FACT_EXTRACTOR_PROMPT_VERSION = (
     "openai-research-selected-profile-fact-extractor-v2"
 )
 PLAYER_FEEDBACK_FACT_EXTRACTOR_PROMPT_VERSION = (
-    "openai-research-selected-profile-player-feedback-fact-extractor-v2"
+    "openai-research-selected-profile-player-feedback-fact-extractor-v3"
 )
 REPORT_SYNTHESIZER_PROMPT_VERSION = "openai-research-report-synthesizer-v6"
 _FACT_EXTRACTION_OUTPUT_INVALID_MESSAGE = (
@@ -693,6 +693,9 @@ def _serialize_player_feedback_extractor_input(
             "prohibited_population_phrases": list(
                 STEAM_USER_REVIEW_WORDING_POLICY.prohibited_population_phrases
             ),
+            "forbidden_generalized_actor_subjects": list(
+                STEAM_USER_REVIEW_WORDING_POLICY.forbidden_generalized_actor_subjects
+            ),
             "numeric_percentage_claims_forbidden": (
                 STEAM_USER_REVIEW_WORDING_POLICY.numeric_percentage_claims_forbidden
             ),
@@ -871,7 +874,7 @@ class OpenAISelectedProfileStructuredFactExtractor:
     ) -> None:
         self._client = client
         self._model = model
-        self._preset_id = preset_id
+        self._preset_id: SelectedProfilePresetId = preset_id
         _, _, self._content_type = _validated_selected_contract(preset_id)
         self._instructions = _load_prompt("fact_extractor_selected_profile_v2.txt")
         self._metadata = ProviderStageMetadata(
@@ -918,7 +921,7 @@ class OpenAIPlayerFeedbackStructuredFactExtractor:
         self._client = client
         self._model = model
         self._instructions = _load_prompt(
-            "fact_extractor_selected_profile_player_feedback_v2.txt"
+            "fact_extractor_selected_profile_player_feedback_v3.txt"
         )
         self._metadata = ProviderStageMetadata(
             provider="openai",

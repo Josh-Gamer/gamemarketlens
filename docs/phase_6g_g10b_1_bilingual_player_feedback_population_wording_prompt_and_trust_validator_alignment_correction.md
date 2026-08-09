@@ -1,5 +1,11 @@
 # Phase 6G-G10B.1 — Bilingual Player-Feedback Population-Wording Prompt and Trust-Validator Alignment Correction
 
+> **Later correction:** Phase 6G-G10B.1.1 adds a narrow deterministic
+> generalized actor-subject framing check and the G10B player-feedback v3
+> prompt, while preserving this phase's phrase-level policy and historical
+> contract. It also corrects the separate selected-profile `Literal` field
+> annotation without changing G10B preset ownership.
+
 ## Classification and authority
 
 Phase 6G-G10B.1 is an explicitly approved `backend-only bounded runtime
