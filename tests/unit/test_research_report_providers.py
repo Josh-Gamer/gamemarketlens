@@ -82,6 +82,7 @@ from game_market_intel.research_reports.steam_user_review_source_projection impo
     build_steam_user_review_validated_material,
 )
 from game_market_intel.research_reports.steam_user_review_trust import (
+    STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY,
     STEAM_USER_REVIEW_WORDING_POLICY,
     ReviewSupportMode,
 )
@@ -466,7 +467,7 @@ def _review_fact_payload_for_references(
     }
 
 
-def test_player_feedback_v3_prompt_and_canonical_policy_input_are_exact() -> None:
+def test_player_feedback_v4_prompt_and_canonical_policy_input_are_exact() -> None:
     research_object, sources = _player_feedback_materials()
     slots = _empty_player_feedback_slot_payload()
     slots["english_player_feedback_signals"] = (
@@ -495,7 +496,7 @@ def test_player_feedback_v3_prompt_and_canonical_policy_input_are_exact() -> Non
     assert (
         extractor.metadata.prompt_version
         == PLAYER_FEEDBACK_FACT_EXTRACTOR_PROMPT_VERSION
-        == "openai-research-selected-profile-player-feedback-fact-extractor-v3"
+        == "openai-research-selected-profile-player-feedback-fact-extractor-v4"
     )
     assert len(client.responses.calls) == 1
     call = client.responses.calls[0]
@@ -505,7 +506,7 @@ def test_player_feedback_v3_prompt_and_canonical_policy_input_are_exact() -> Non
         "game_market_intel.research_reports.providers.prompts"
     )
     assert call["instructions"] == prompt_root.joinpath(
-        "fact_extractor_selected_profile_player_feedback_v3.txt"
+        "fact_extractor_selected_profile_player_feedback_v4.txt"
     ).read_text(encoding="utf-8")
     serialized_input = str(call["input"])
     payload = json.loads(serialized_input.split("\n", 1)[1].rsplit("\n", 1)[0])
@@ -536,6 +537,23 @@ def test_player_feedback_v3_prompt_and_canonical_policy_input_are_exact() -> Non
         "english": True,
         "schinese": False,
     }
+    slot_contracts = {
+        contract["output_slot"]: contract
+        for contract in payload["review_slot_contracts"]
+    }
+    cross_contract = slot_contracts["cross_language_player_feedback_signals"]
+    assert (
+        cross_contract["minimum_references_per_language"]
+        == dict(
+            STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY.minimum_references_per_language
+        )
+        == {"english": 2, "schinese": 2}
+    )
+    assert all(
+        "minimum_references_per_language" not in contract
+        for name, contract in slot_contracts.items()
+        if name != "cross_language_player_feedback_signals"
+    )
     for forbidden in (
         "re.compile",
         "_PERCENTAGE",
@@ -570,6 +588,74 @@ def test_player_feedback_schema_shaped_population_output_fails_closed_once() -> 
     assert str(error.value) == "Review output contains prohibited population wording."
     assert len(client.responses.calls) == 1
     assert client.responses.calls[0]["store"] is False
+    assert client.responses.outputs == []
+
+
+def test_player_feedback_schema_shaped_one_plus_three_distribution_fails_once() -> None:
+    research_object, sources = _player_feedback_materials(bilingual=True)
+    slots = _empty_player_feedback_slot_payload()
+    slots["cross_language_player_feedback_signals"] = (
+        _review_fact_payload_for_references(
+            sources,
+            fact_type="player_feedback_signal",
+            statement=(
+                "Observed in both the recent English and Simplified Chinese Steam "
+                "review samples, the cited items support a shared positive theme."
+            ),
+            reference_specs=((2, 0), (4, 0), (4, 1), (4, 2)),
+            support_mode="positive",
+        ),
+    )
+    client = FakeOpenAIClient([{"fact_slots": slots}])
+    extractor = OpenAIPlayerFeedbackStructuredFactExtractor(
+        client,
+        "bounded-model",
+    )
+
+    with pytest.raises(
+        FactProjectionValidationError,
+        match="requires two references per language",
+    ):
+        extractor.extract(research_object, sources)
+
+    assert len(client.responses.calls) == 1
+    assert client.responses.calls[0]["store"] is False
+    assert client.responses.outputs == []
+
+
+def test_valid_player_feedback_distribution_reaches_two_stage_provider_path() -> None:
+    research_object, sources = _player_feedback_materials(bilingual=True)
+    slots = _empty_player_feedback_slot_payload()
+    slots["cross_language_player_feedback_signals"] = (
+        _review_fact_payload_for_references(
+            sources,
+            fact_type="player_feedback_signal",
+            statement=(
+                "Observed in both the recent English and Simplified Chinese Steam "
+                "review samples, the cited items support a shared positive theme."
+            ),
+            reference_specs=((2, 0), (2, 1), (2, 2), (4, 0), (4, 1)),
+            support_mode="positive",
+        ),
+    )
+    client = FakeOpenAIClient([{"fact_slots": slots}, load_selection()])
+    extractor = OpenAIPlayerFeedbackStructuredFactExtractor(
+        client,
+        "bounded-model",
+    )
+    synthesizer = OpenAIResearchReportSynthesizer(client, "bounded-model")
+
+    extraction = extractor.extract(research_object, sources)
+    selection = synthesizer.synthesize(
+        research_object,
+        _inventory().primary_candidates,
+    )
+
+    assert len(extraction.facts) == 1
+    assert len(extraction.facts[0].source_references) == 5
+    assert selection == load_selection()
+    assert len(client.responses.calls) == 2
+    assert all(call["store"] is False for call in client.responses.calls)
     assert client.responses.outputs == []
 
 
@@ -1646,6 +1732,9 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
         "fact_extractor_selected_profile_player_feedback_v3.txt": (
             "536629eab319cfa46c3217dd175189c4b8d7d4cccd099ac5e61b8f5b882fa811"
         ),
+        "fact_extractor_selected_profile_player_feedback_v4.txt": (
+            "3a4d824450029188ce84bcc4c73812357770a0a44319408313d6085d728386ae"
+        ),
         "report_synthesizer_v1.txt": (
             "8428e567f7cff8fc4dbec14c443a0bbc89fa4320ea2962a51b25a9cd84e55eac"
         ),
@@ -1790,6 +1879,29 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
         assert required in normalized_player_feedback_v3
     assert "C:\\" not in player_feedback_v3_text
     assert "/Users/" not in player_feedback_v3_text
+
+    player_feedback_v4_text = prompt_root.joinpath(
+        "fact_extractor_selected_profile_player_feedback_v4.txt"
+    ).read_text(encoding="utf-8")
+    normalized_player_feedback_v4 = " ".join(player_feedback_v4_text.split())
+    for required in (
+        "Cross-language facts require 4–8 unique lawful references",
+        "at least two per language",
+        "A cross-language fact is not valid merely because both languages appear",
+        "evidence distribution is part of the support contract",
+        "Do not satisfy the total minimum by over-selecting one language",
+        "return an empty cross-language slot",
+        "1 English reference + 3 Simplified Chinese references",
+        "4 English references + 1 Simplified Chinese reference",
+        "2 English references + 2 Simplified Chinese references",
+        "3 English references + 2 Simplified Chinese references",
+        "2 English references + 3 Simplified Chinese references",
+        "3 English references + 3 Simplified Chinese references",
+        "Do not repair, regenerate, retry, rewrite",
+    ):
+        assert required in normalized_player_feedback_v4
+    assert "C:\\" not in player_feedback_v4_text
+    assert "/Users/" not in player_feedback_v4_text
 
     v6_text = prompt_root.joinpath("report_synthesizer_v6.txt").read_text(
         encoding="utf-8"

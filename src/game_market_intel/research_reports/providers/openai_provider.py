@@ -34,8 +34,10 @@ from game_market_intel.research_reports.source_projection import (
     ValidatedProjectedSourceMaterial,
 )
 from game_market_intel.research_reports.steam_user_review_trust import (
+    STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY,
     STEAM_USER_REVIEW_WORDING_POLICY,
     ReviewSupportMode,
+    steam_user_review_pair_availability,
     validate_steam_user_review_extraction,
 )
 from game_market_intel.research_reports.synthesis import (
@@ -51,7 +53,7 @@ SELECTED_PROFILE_FACT_EXTRACTOR_PROMPT_VERSION = (
     "openai-research-selected-profile-fact-extractor-v2"
 )
 PLAYER_FEEDBACK_FACT_EXTRACTOR_PROMPT_VERSION = (
-    "openai-research-selected-profile-player-feedback-fact-extractor-v3"
+    "openai-research-selected-profile-player-feedback-fact-extractor-v4"
 )
 REPORT_SYNTHESIZER_PROMPT_VERSION = "openai-research-report-synthesizer-v6"
 _FACT_EXTRACTION_OUTPUT_INVALID_MESSAGE = (
@@ -661,6 +663,15 @@ def _serialize_player_feedback_extractor_input(
                 4 if slot == "cross_language_player_feedback_signals" else 2
             ),
             "maximum_references": (8 if "player_feedback_signals" in slot else 4),
+            **(
+                {
+                    "minimum_references_per_language": dict(
+                        STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY.minimum_references_per_language
+                    )
+                }
+                if slot == "cross_language_player_feedback_signals"
+                else {}
+            ),
         }
         for slot in _PLAYER_FEEDBACK_REVIEW_SLOTS
     ]
@@ -671,16 +682,7 @@ def _serialize_player_feedback_extractor_input(
             "revision": research_object.revision,
         },
         "selected_preset_id": plan.preset_id,
-        "pair_availability": {
-            language: any(
-                isinstance(
-                    source.structured_projection, SteamUserReviewStratumProjectionV1
-                )
-                and source.structured_projection.language_code == language
-                for source in sources
-            )
-            for language in ("english", "schinese")
-        },
+        "pair_availability": steam_user_review_pair_availability(sources),
         "review_slot_contracts": slot_contracts,
         "support_mode_rules": {
             "positive": "all cited locators are positive",
@@ -921,7 +923,7 @@ class OpenAIPlayerFeedbackStructuredFactExtractor:
         self._client = client
         self._model = model
         self._instructions = _load_prompt(
-            "fact_extractor_selected_profile_player_feedback_v3.txt"
+            "fact_extractor_selected_profile_player_feedback_v4.txt"
         )
         self._metadata = ProviderStageMetadata(
             provider="openai",

@@ -24,6 +24,12 @@ G10B.1 remains the phrase-level population-wording authority. G10B.1.1 adds a
 narrow subject-framing rule; it does not reopen the shipped transport, sampling,
 fact, report, or UI design.
 
+[G10B.1.2](phase_6g_g10b_1_2_cross_language_evidence_distribution_contract_hardening.md)
+later hardens only the existing cross-language evidence-distribution rule and
+provider guidance. It does not change G10B.1 wording, G10B.1.1 subject framing,
+public or private schemas, source acquisition, or the English report-language
+contract.
+
 ## Sanitized defect and bounded interpretation
 
 A schema-valid player-feedback extraction used a generalized actor subject

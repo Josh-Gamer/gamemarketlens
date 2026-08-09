@@ -19,6 +19,8 @@ from game_market_intel.research_reports.source_projection import (
     validate_declared_segment_locator,
 )
 from game_market_intel.sources.steam_user_reviews import (
+    SteamReviewLanguage,
+    SteamReviewPolarity,
     SteamUserReviewStratumProjectionV1,
 )
 
@@ -34,6 +36,22 @@ class SteamUserReviewWordingPolicy:
     forbidden_generalized_actor_subjects: tuple[str, ...]
     numeric_percentage_claims_forbidden: bool
     preferred_sample_centric_subjects: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class SteamUserReviewCrossLanguageSupportPolicy:
+    """Canonical deterministic distribution contract for bilingual review facts."""
+
+    minimum_references_per_language: tuple[tuple[SteamReviewLanguage, int], ...]
+    required_language_pairs: tuple[SteamReviewLanguage, ...]
+
+
+STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY = (
+    SteamUserReviewCrossLanguageSupportPolicy(
+        minimum_references_per_language=(("english", 2), ("schinese", 2)),
+        required_language_pairs=("english", "schinese"),
+    )
+)
 
 
 STEAM_USER_REVIEW_WORDING_POLICY = SteamUserReviewWordingPolicy(
@@ -104,6 +122,27 @@ _GENERALIZED_ACTOR_SUBJECT = re.compile(
 )
 
 
+def steam_user_review_pair_availability(
+    sources: tuple[ValidatedProjectedSourceMaterial, ...],
+) -> dict[SteamReviewLanguage, bool]:
+    """Derive collected pair availability only from typed projected metadata."""
+
+    polarities_by_language: dict[SteamReviewLanguage, set[SteamReviewPolarity]] = {
+        language: set()
+        for language in (
+            STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY.required_language_pairs
+        )
+    }
+    for source in sources:
+        projection = source.structured_projection
+        if isinstance(projection, SteamUserReviewStratumProjectionV1):
+            polarities_by_language[projection.language_code].add(projection.polarity)
+    return {
+        language: polarities == {"positive", "negative"}
+        for language, polarities in polarities_by_language.items()
+    }
+
+
 def validate_steam_user_review_extraction(
     extraction: FactExtractionResult,
     sources: tuple[ValidatedProjectedSourceMaterial, ...],
@@ -116,6 +155,7 @@ def validate_steam_user_review_extraction(
     source_by_id = {
         source.material.source_record.source_id: source for source in sources
     }
+    pair_availability = steam_user_review_pair_availability(sources)
     for ordinal, draft in enumerate(extraction.facts):
         review_references = []
         projections: list[SteamUserReviewStratumProjectionV1] = []
@@ -142,6 +182,7 @@ def validate_steam_user_review_extraction(
             tuple(segment.text for segment in segments),
             research_title=research_title,
             support_mode=support_modes.get(ordinal) if support_modes else None,
+            pair_availability=pair_availability,
         )
 
 
@@ -152,6 +193,7 @@ def _validate_review_fact(
     *,
     research_title: str,
     support_mode: ReviewSupportMode | None,
+    pair_availability: Mapping[SteamReviewLanguage, bool],
 ) -> None:
     references = draft.source_references
     languages = {projection.language_code for projection in projections}
@@ -191,10 +233,22 @@ def _validate_review_fact(
     else:
         if languages != {"english", "schinese"} or not 4 <= len(references) <= 8:
             _fail("Cross-language review support is invalid.")
+        if any(
+            not pair_availability[language]
+            for language in (
+                STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY.required_language_pairs
+            )
+        ):
+            _fail("Cross-language review support requires both language pairs.")
         language_reference_counts = Counter(
             projection.language_code for projection in projections
         )
-        if any(language_reference_counts[language] < 2 for language in languages):
+        if any(
+            language_reference_counts[language] < minimum
+            for language, minimum in (
+                STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY.minimum_references_per_language
+            )
+        ):
             _fail("Cross-language review support requires two references per language.")
         if (
             len(
@@ -276,7 +330,12 @@ def _validate_support_mode(
                 _fail("Contested support requires both polarities in each language.")
     if len(languages) == 2 and support_mode in {"positive", "negative"}:
         counts = Counter(projection.language_code for projection in projections)
-        if counts["english"] < 2 or counts["schinese"] < 2:
+        if any(
+            counts[language] < minimum
+            for language, minimum in (
+                STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY.minimum_references_per_language
+            )
+        ):
             _fail("Cross-language support requires two references per language.")
 
 

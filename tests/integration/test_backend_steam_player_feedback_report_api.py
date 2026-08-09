@@ -250,7 +250,7 @@ class _EmptyExtractor:
             provider="openai",
             model="bounded-model",
             prompt_version=(
-                "openai-research-selected-profile-player-feedback-fact-extractor-v3"
+                "openai-research-selected-profile-player-feedback-fact-extractor-v4"
             ),
             mode="online",
         )
@@ -297,22 +297,34 @@ class _EmptyExtractor:
             ),
         ]
         if self.invalid_review:
-            review_source = sources[2]
+            english_positive = sources[2]
+            schinese_positive = sources[4]
             facts.append(
                 FactDraft(
-                    fact_type="strength_signal",
-                    subject="Malicious fake population claim",
+                    fact_type="player_feedback_signal",
+                    subject="Invalid fake cross-language concentration",
                     statement=(
-                        "Within the recent English Steam review sample, players "
-                        "praised this fake interaction."
+                        "Observed in both the recent English and Simplified Chinese "
+                        "Steam review samples, the cited items support a shared fake "
+                        "interaction theme."
                     ),
                     classification="quotation_summary",
-                    source_references=tuple(
+                    source_references=(
                         SourceReference(
-                            source_id=review_source.material.source_record.source_id,
-                            locator=segment.locator,
-                        )
-                        for segment in review_source.unstructured_segments[:2]
+                            source_id=(
+                                english_positive.material.source_record.source_id
+                            ),
+                            locator=english_positive.unstructured_segments[0].locator,
+                        ),
+                        *tuple(
+                            SourceReference(
+                                source_id=(
+                                    schinese_positive.material.source_record.source_id
+                                ),
+                                locator=segment.locator,
+                            )
+                            for segment in schinese_positive.unstructured_segments[:3]
+                        ),
                     ),
                 )
             )
@@ -557,8 +569,8 @@ def test_invalid_review_extraction_rejects_all_output_before_selector() -> None:
     assert extractor.calls == 1
     assert selector.calls == 0
     assert events[-1] == "extract"
-    assert "players praised" not in response.text
-    assert "generalized actor subject" not in response.text
+    assert "two references per language" not in response.text
+    assert "cross-language concentration" not in response.text
     assert "fact_id" not in response.text
     assert "structured_facts" not in response.text
 

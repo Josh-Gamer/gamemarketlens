@@ -31,6 +31,7 @@ from game_market_intel.research_reports.steam_user_review_source_projection impo
     build_steam_user_review_validated_material,
 )
 from game_market_intel.research_reports.steam_user_review_trust import (
+    STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY,
     STEAM_USER_REVIEW_WORDING_POLICY,
     validate_steam_user_review_extraction,
 )
@@ -256,26 +257,87 @@ def test_valid_language_specific_strength_and_feedback_support_are_accepted() ->
     )
 
 
-def test_valid_cross_language_support_requires_two_by_two_and_distinct_hashes() -> None:
-    english = _material("english", "positive")
-    schinese = _material("schinese", "positive")
+def test_cross_language_distribution_policy_is_exact_and_immutable() -> None:
+    assert (
+        STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY.minimum_references_per_language
+        == (("english", 2), ("schinese", 2))
+    )
+    assert STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY.required_language_pairs == (
+        "english",
+        "schinese",
+    )
+
+
+@pytest.mark.parametrize(
+    ("english_count", "schinese_count"),
+    [(2, 2), (3, 2), (2, 3), (3, 3)],
+)
+def test_valid_cross_language_reference_distributions_are_accepted(
+    english_count: int,
+    schinese_count: int,
+) -> None:
+    english_positive = _material("english", "positive")
+    english_negative = _material("english", "negative")
+    schinese_positive = _material("schinese", "positive")
+    schinese_negative = _material("schinese", "negative")
+    references = tuple(
+        _reference(english_positive, index) for index in range(english_count)
+    ) + tuple(_reference(schinese_positive, index) for index in range(schinese_count))
     fact = _fact(
         "player_feedback_signal",
         "Observed in both the recent English and Simplified Chinese Steam review "
         "samples, the bounded fake aggregates note a shared interaction theme.",
-        (
-            _reference(english, 0),
-            _reference(english, 1),
-            _reference(schinese, 0),
-            _reference(schinese, 1),
-        ),
+        references,
     )
     validate_steam_user_review_extraction(
         FactExtractionResult(facts=(fact,)),
-        (english, schinese),
+        (
+            english_positive,
+            english_negative,
+            schinese_positive,
+            schinese_negative,
+        ),
         research_title="Synthetic Quest",
         support_modes={0: "positive"},
     )
+
+
+@pytest.mark.parametrize(
+    ("english_count", "schinese_count"),
+    [(1, 3), (3, 1), (1, 4), (4, 1)],
+)
+def test_cross_language_reference_concentration_is_rejected(
+    english_count: int,
+    schinese_count: int,
+) -> None:
+    english_positive = _material("english", "positive")
+    english_negative = _material("english", "negative")
+    schinese_positive = _material("schinese", "positive")
+    schinese_negative = _material("schinese", "negative")
+    references = tuple(
+        _reference(english_positive, index) for index in range(english_count)
+    ) + tuple(_reference(schinese_positive, index) for index in range(schinese_count))
+    fact = _fact(
+        "player_feedback_signal",
+        "Observed in both the recent English and Simplified Chinese Steam review "
+        "samples, the bounded fake aggregates note a shared interaction theme.",
+        references,
+    )
+    with pytest.raises(
+        FactProjectionValidationError,
+        match="requires two references per language",
+    ):
+        validate_steam_user_review_extraction(
+            FactExtractionResult(facts=(fact,)),
+            (
+                english_positive,
+                english_negative,
+                schinese_positive,
+                schinese_negative,
+            ),
+            research_title="Synthetic Quest",
+            support_modes={0: "positive"},
+        )
 
 
 def test_population_wording_policy_is_exact_and_immutable() -> None:
@@ -449,7 +511,12 @@ def test_generalized_actor_subject_framing_rejects_the_complete_extraction(
         )
     else:
         fact_type = "player_feedback_signal"
-        materials = (english_positive, schinese_positive)
+        materials = (
+            english_positive,
+            english_negative,
+            schinese_positive,
+            schinese_negative,
+        )
         references = (
             _reference(english_positive, 0),
             _reference(english_positive, 1),
@@ -639,6 +706,33 @@ def test_overlap_bounds_and_title_allowlist_are_exact_for_both_languages() -> No
         )
 
 
+def test_cross_language_support_requires_both_atomic_language_pairs() -> None:
+    english_positive = _material("english", "positive")
+    english_negative = _material("english", "negative")
+    schinese_positive = _material("schinese", "positive")
+    fact = _fact(
+        "player_feedback_signal",
+        "Observed in both the recent English and Simplified Chinese Steam review "
+        "samples, the bounded fake aggregates note a shared interaction theme.",
+        (
+            _reference(english_positive, 0),
+            _reference(english_positive, 1),
+            _reference(schinese_positive, 0),
+            _reference(schinese_positive, 1),
+        ),
+    )
+    with pytest.raises(
+        FactProjectionValidationError,
+        match="requires both language pairs",
+    ):
+        validate_steam_user_review_extraction(
+            FactExtractionResult(facts=(fact,)),
+            (english_positive, english_negative, schinese_positive),
+            research_title="Synthetic Quest",
+            support_modes={0: "positive"},
+        )
+
+
 def test_cross_language_duplicate_hashes_and_wrong_support_mode_fail_closed() -> None:
     shared = (
         "Fake shared sample one has meaningful words and bounded synthetic detail.",
@@ -647,7 +741,9 @@ def test_cross_language_duplicate_hashes_and_wrong_support_mode_fail_closed() ->
         "Fake shared sample four has meaningful words and bounded synthetic detail.",
     )
     english = _material("english", "positive", texts=shared)
+    english_negative = _material("english", "negative")
     schinese = _material("schinese", "positive", texts=shared)
+    schinese_negative = _material("schinese", "negative")
     fact = _fact(
         "player_feedback_signal",
         "Observed in both the recent English and Simplified Chinese Steam review "
@@ -659,10 +755,13 @@ def test_cross_language_duplicate_hashes_and_wrong_support_mode_fail_closed() ->
             _reference(schinese, 1),
         ),
     )
-    with pytest.raises(FactProjectionValidationError):
+    with pytest.raises(
+        FactProjectionValidationError,
+        match="requires four distinct review hashes",
+    ):
         validate_steam_user_review_extraction(
             FactExtractionResult(facts=(fact,)),
-            (english, schinese),
+            (english, english_negative, schinese, schinese_negative),
             research_title="Synthetic Quest",
             support_modes={0: "positive"},
         )
@@ -680,6 +779,39 @@ def test_cross_language_duplicate_hashes_and_wrong_support_mode_fail_closed() ->
             (valid_english,),
             research_title="Synthetic Quest",
             support_modes={0: "negative"},
+        )
+
+
+def test_cross_language_positive_support_rejects_a_negative_locator() -> None:
+    english_positive = _material("english", "positive")
+    english_negative = _material("english", "negative")
+    schinese_positive = _material("schinese", "positive")
+    schinese_negative = _material("schinese", "negative")
+    fact = _fact(
+        "player_feedback_signal",
+        "Observed in both the recent English and Simplified Chinese Steam review "
+        "samples, the bounded fake aggregates note a shared interaction theme.",
+        (
+            _reference(english_positive, 0),
+            _reference(english_positive, 1),
+            _reference(schinese_positive, 0),
+            _reference(schinese_negative, 2),
+        ),
+    )
+    with pytest.raises(
+        FactProjectionValidationError,
+        match="Positive support mode contains a non-positive locator",
+    ):
+        validate_steam_user_review_extraction(
+            FactExtractionResult(facts=(fact,)),
+            (
+                english_positive,
+                english_negative,
+                schinese_positive,
+                schinese_negative,
+            ),
+            research_title="Synthetic Quest",
+            support_modes={0: "positive"},
         )
 
 
