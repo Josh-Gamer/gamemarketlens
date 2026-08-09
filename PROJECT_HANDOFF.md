@@ -2869,6 +2869,38 @@ sessionStorage, or IndexedDB write. The browser-control sandbox did not expose a
 native storage read-back API, so no separate native storage-inspector pass is
 claimed.
 
+Material commit `05853bce3eb42daea2007a130f44ef0f08304149` (`feat: add
+bounded bilingual Steam review report`) has tree
+`90fa5de043227caab7b48e7866d4ac5a7f0d30e4`, sole parent
+`01d0d34ad7741322e64fc708deb4bc0aab677539`, and exact 46-file /
+6,422-insertion / 164-deletion scope. Clean primary `main` fast-forwarded
+`01d0d34..05853bc` without a merge commit, and the first push advanced only
+`main`. Local `main`, fetched `origin/main`, `FETCH_HEAD`, direct remote `main`,
+and GitHub connector commit read-back all aligned at the material SHA. The
+approved feature branch remains local-only and unpushed; its remote ref is absent,
+and connector search found no corresponding pull request.
+
+The exact merged material tree again passed its worktree-local interpreter and
+editable-install preflight, Ruff format/lint, strict mypy over 161 source files,
+194 focused Python tests, and clean plus hostile-provider full pytest at
+1,457/1,457 with the one existing Starlette/httpx warning. It also passed the
+fixture-default CLI gate; frontend typecheck, default-parallel 42-file / 746-test
+Vitest and 607-module build; WebExtension typecheck, 12-file / 64-test Vitest and
+both builds; and isolated-wheel prompt inventory. The primary virtual environment
+initially lacked the declared build backend, so `hatchling==1.31.0` and its
+dependency were installed into that environment only before the successful wheel
+rerun; repository dependencies and files did not change. Acceptance processes
+were stopped, ports 4179, 5173, and 8011 were closed, bounded temporary acceptance
+directories were removed, and both worktrees were clean before this correction.
+
+This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here. It changes
+no runtime, test, API, schema, prompt, provider, frontend, WebExtension,
+permission, dependency declaration, configuration, persistence, privacy, or
+retention behavior. No remote feature branch, pull request, tag, or GitHub Release
+was created or changed.
+
 ### Phase 6G-G10A — Bounded Player-Feedback Evidence Dimension Source Method and Trust Contract Planning
 
 This is the historical G10A delivery record. Its method authority and the later
