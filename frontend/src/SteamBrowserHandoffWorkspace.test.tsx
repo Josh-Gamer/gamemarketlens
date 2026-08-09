@@ -3,9 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ApiEnvelope } from "./types";
 import {
-  createSelectedIgdbSteamBrowserResearchReportRunData,
   createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
-  createSelectedIgdbSteamResearchReportRunData,
+  createSelectedIgdbSteamPlayerFeedbackResearchReportRunData,
   selectedIgdbResearchObject,
   selectedIgdbSteamResearchObject
 } from "./test/automaticResearchReportFixture";
@@ -107,17 +106,18 @@ async function prepareBrowserHandoff() {
   fireEvent.click(screen.getByRole("button", { name: "Prepare browser handoff" }));
   await screen.findByText(/Extension not yet confirmed/);
   await waitFor(() => {
-    expect(beginMock).toHaveBeenCalledTimes(1);
+    expect(playerBeginMock).toHaveBeenCalledTimes(1);
     expect(document.getElementById("gmi-steam-page-handoff-marker")).not.toBeNull();
   });
   await expectHandoffHeadingFocused();
 }
 
 async function reachWaitingState() {
-  directMock.mockResolvedValueOnce(ageGate);
+  playerDirectMock.mockResolvedValueOnce(ageGate);
   renderWorkspace();
-  fireEvent.click(screen.getByRole("button", { name: "Generate limited report" }));
+  fireEvent.click(screen.getByRole("button", { name: "Generate report" }));
   await expectHandoffHeadingFocused();
+  expect(directMock).not.toHaveBeenCalled();
   expect(beginMock).not.toHaveBeenCalled();
   await prepareBrowserHandoff();
 }
@@ -152,9 +152,7 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
       createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData()
     ));
     renderWorkspace();
-    fireEvent.click(screen.getByRole("button", {
-      name: "Generate bilingual player-feedback report"
-    }));
+    fireEvent.click(screen.getByRole("button", { name: "Generate report" }));
     await expectHandoffHeadingFocused();
     expect(directMock).not.toHaveBeenCalled();
     expect(beginMock).not.toHaveBeenCalled();
@@ -191,36 +189,43 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
   });
 
   it("preserves a prior result, begins only explicitly, and keeps the token out of the DOM", async () => {
-    directMock
-      .mockResolvedValueOnce(envelope(createSelectedIgdbSteamResearchReportRunData()))
+    playerDirectMock
+      .mockResolvedValueOnce(envelope(
+        createSelectedIgdbSteamPlayerFeedbackResearchReportRunData()
+      ))
       .mockResolvedValueOnce(ageGate);
     renderWorkspace();
-    const generate = screen.getByRole("button", { name: "Generate limited report" });
+    const generate = screen.getByRole("button", { name: "Generate report" });
     fireEvent.click(generate);
-    expect(await screen.findByRole("region", { name: /Limited multi-source research report result/ })).toBeInTheDocument();
+    expect(await screen.findByRole("region", {
+      name: /Limited bilingual player-feedback research report result/
+    })).toBeInTheDocument();
 
     fireEvent.click(generate);
     await expectHandoffHeadingFocused();
-    expect(screen.getByRole("region", { name: /Limited multi-source research report result/ })).toBeInTheDocument();
+    expect(screen.getByRole("region", {
+      name: /Limited bilingual player-feedback research report result/
+    })).toBeInTheDocument();
+    expect(directMock).not.toHaveBeenCalled();
     expect(beginMock).not.toHaveBeenCalled();
 
     await prepareBrowserHandoff();
     const marker = document.getElementById("gmi-steam-page-handoff-marker");
     expect(marker).not.toBeNull();
     expect(marker?.dataset).toMatchObject({
-      pairingId: pairingData.pairing_id,
-      bridgeNonce: pairingData.bridge_nonce,
+      pairingId: playerPairingData.pairing_id,
+      bridgeNonce: playerPairingData.bridge_nonce,
       steamAppId: "1145360",
       researchObjectRevision: "9"
     });
-    expect(marker?.outerHTML).not.toContain(pairingData.pairing_token);
-    expect(document.body.textContent).not.toContain(pairingData.pairing_token);
+    expect(marker?.outerHTML).not.toContain(playerPairingData.pairing_token);
+    expect(document.body.textContent).not.toContain(playerPairingData.pairing_token);
   }, 10_000);
 
   it("opens only the exact Steam URL, accepts one same-window message, and publishes provenance", async () => {
     const openMock = vi.spyOn(window, "open").mockReturnValue(null);
-    const browserRun = createSelectedIgdbSteamBrowserResearchReportRunData();
-    submitMock.mockResolvedValue(envelope(browserRun));
+    const browserRun = createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData();
+    playerSubmitMock.mockResolvedValue(envelope(browserRun));
     await reachWaitingState();
 
     fireEvent.click(screen.getByRole("button", { name: "Open Steam page for manual verification" }));
@@ -235,8 +240,8 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
       type: "gmi.steam-page-handoff.capture.v1",
       handoff_protocol: "gmi_steam_page_handoff_v1",
       capture_protocol: "steam_store_browser_parser_capsule_v1",
-      pairing_id: pairingData.pairing_id,
-      bridge_nonce: pairingData.bridge_nonce,
+      pairing_id: playerPairingData.pairing_id,
+      bridge_nonce: playerPairingData.bridge_nonce,
       steam_app_id: 1145360,
       research_object_revision: 9,
       page_url: "https://store.steampowered.com/app/1145360/synthetic-quest/",
@@ -249,22 +254,23 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
     }));
 
     await screen.findByRole("heading", { name: "Browser-assisted source handoff" });
-    expect(submitMock).toHaveBeenCalledTimes(1);
-    expect(submitMock.mock.calls[0][1]).toEqual({
-      pairingId: pairingData.pairing_id,
-      pairingToken: pairingData.pairing_token,
-      bridgeNonce: pairingData.bridge_nonce
+    expect(playerSubmitMock).toHaveBeenCalledTimes(1);
+    expect(playerSubmitMock.mock.calls[0][1]).toEqual({
+      pairingId: playerPairingData.pairing_id,
+      pairingToken: playerPairingData.pairing_token,
+      bridgeNonce: playerPairingData.bridge_nonce
     });
-    expect(submitMock.mock.calls[0][2]).toEqual({
+    expect(playerSubmitMock.mock.calls[0][2]).toEqual({
       pageUrl: message.page_url,
       pageHtml: raw
     });
+    expect(submitMock).not.toHaveBeenCalled();
     expect(document.getElementById("gmi-steam-page-handoff-marker")).toBeNull();
     expect(document.body.textContent).not.toContain(raw);
-    expect(document.body.textContent).not.toContain(pairingData.pairing_token);
+    expect(document.body.textContent).not.toContain(playerPairingData.pairing_token);
     expect(screen.getByText(/backend did not fetch the accepted page/)).toBeInTheDocument();
     expect(screen.getByRole("heading", {
-      name: "Limited multi-source browser-assisted research report"
+      name: "Limited bilingual player-feedback research report"
     })).toBeInTheDocument();
     expect(screen.queryByText(/No second source, fallback/)).not.toBeInTheDocument();
   });
@@ -276,7 +282,7 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
         type: "gmi.steam-page-handoff.capture.v1",
         handoff_protocol: "gmi_steam_page_handoff_v1",
         capture_protocol: "steam_store_browser_parser_capsule_v1",
-        pairing_id: pairingData.pairing_id,
+        pairing_id: playerPairingData.pairing_id,
         bridge_nonce: "D".repeat(22),
         steam_app_id: 1145360,
         research_object_revision: 9,
@@ -286,11 +292,11 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
       origin: window.location.origin,
       source: window
     }));
-    expect(submitMock).not.toHaveBeenCalled();
+    expect(playerSubmitMock).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Cancel browser handoff" }));
-    await waitFor(() => expect(cancelMock).toHaveBeenCalledTimes(1));
-    expect(cancelMock.mock.calls[0][2]).toBe("user_cancelled");
+    await waitFor(() => expect(playerCancelMock).toHaveBeenCalledTimes(1));
+    expect(playerCancelMock.mock.calls[0][2]).toBe("user_cancelled");
     expect(document.getElementById("gmi-steam-page-handoff-marker")).toBeNull();
     expect(await screen.findByText(/browser handoff was cancelled/i)).toBeInTheDocument();
     await expectHandoffHeadingFocused();

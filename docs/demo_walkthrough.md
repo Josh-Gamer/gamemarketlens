@@ -218,7 +218,7 @@ selection invalidates the old selected result without clearing an unrelated
 checked-in result. Close with no Project Record/history/browser-storage write and
 unchanged URL.
 
-## Optional IGDB + Steam Store limited-report demo
+## Optional internal/API G9B compatibility demo
 
 Use only injected fake Twitch/IGDB/Steam Store/OpenAI dependencies; do not read
 `.env` or make a live provider/site request. Start from a fake-confirmed IGDB
@@ -227,8 +227,9 @@ activate **Review Steam binding**, verify the AppID/title and limitation disclos
 then **Confirm Steam binding**. Confirm the request ledger is unchanged: review and
 confirmation are local and create only one volatile monotonic composite revision.
 
-Activate **Generate IGDB + Steam Store limited report** once. Show the exact G9B
-POST and narrate the fake backend order: OpenAI preflight → token → validate → one
+The normal React workspace has no G9B peer Generate button. Invoke the exact G9B
+POST once through the bounded API/regression harness and narrate the fake backend
+order: OpenAI preflight → token → validate → one
 exact-ID IGDB Games request → revoke/discard → one fixed no-query Steam Store GET with `en-US` request language
 → exact title parity and bounded projection → one extractor call → one primary-
 selector call → atomic publication. In Evidence, inspect both ordered Source
@@ -272,12 +273,12 @@ and raw capture was not retained. Exercise browser-local Markdown/JSON downloads
 cancel, expiry, replay, stale/wrong-page cases, and the 320/390/640 reflow. This is
 an offline harness proof, not live provider acceptance or a manual-HTML fallback.
 
-## Optional fully fake/offline G10B bilingual player-feedback demo
+## Optional fully fake/offline normal Steam-bound report demo
 
 Keep the same synthetic IGDB selection and confirmed Steam binding, but inject fake
 IGDB, Steam Store, Steam User Reviews, and research-report providers. Activate
-**Generate bilingual player-feedback report** explicitly; do not repurpose the G9B
-button. Verify the direct request uses the sole nineteenth operation and the fake
+**Generate report** explicitly. Verify that this one normal Steam-bound action uses
+the sole nineteenth operation, never calls G9B, and that the fake
 review transport makes exactly four ordered, non-paginated calls: English positive,
 English negative, Simplified-Chinese positive, and Simplified-Chinese negative.
 
@@ -311,16 +312,20 @@ demo.
    and confirmation do not generate a report.
 2. **Bound scope and Generate — 0:55.** Activate **Continue to profile report**
    and show zero request. Enter a synthetic known AppID/title, Review and Confirm
-   the Steam binding, and verify the ledger still has no report request. Read the
-   two-source limited scope, explicit missing player-feedback/competitor/market/
+   the Steam binding, and verify the ledger still has no report request. Show that
+   **Generate profile report** is replaced by one **Generate report** action. Read
+   the exact IGDB/Steam base scope, bounded English/Simplified-Chinese review
+   attempt, explicit unavailable-coverage semantics, missing competitor/market/
    recent-announcement dimensions, and Current response only retention. Then
-   activate **Generate IGDB + Steam Store limited report** once.
+   activate **Generate report** once.
 3. **Current report and evidence — 1:20.** Show the five-state summary, twelve-
    section index, Top-finding focus round trip, immediate claim → fact → source
    inspector, Markdown/JSON tabs, and both browser download actions. Inspect both
-   ordered Source Records and one Steam-backed claim. State that this is a bounded
-   IGDB profile plus storefront page—not general multi-source research,
-   representative market evidence, credibility judgment, or provider acceptance.
+   ordered Source Records, review-pair coverage, and one Steam-backed claim. State
+   that this is a bounded IGDB profile plus storefront page and non-representative
+   review sample—not general multi-source research, representative market evidence,
+   credibility judgment, or provider acceptance. Unavailable review pairs remain
+   in the same report workflow and never cause a G9B fallback.
 4. **Advanced shell — 0:45.** Open **Advanced tools**, confirm heading focus and
    the four cards, then return to research and confirm the selected report, current
    tab, and inspector state remain valid. Navigation makes no request and writes no

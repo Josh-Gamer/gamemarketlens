@@ -34,12 +34,14 @@ total, language-aware deterministic eligibility, aggregate English paraphrases,
 no author identity or raw review retention, and explicit non-representativeness.
 This bilingual evidence boundary serves Chinese-language users in mainland China
 and global English users without treating review language as nationality, region,
-sales market, or market representation. G10B now implements that exact bounded
-method through a separate explicit direct action and a capability-isolated browser
-continuation. It adds four recent review strata to the exact IGDB + Steam Store
-report, publishes aggregate English paraphrases and count-only coverage, retains no
+sales market, or market representation. G10B implements that exact bounded method
+through a direct operation and a capability-isolated browser continuation. It adds
+four recent review strata to the exact IGDB + Steam Store report, publishes
+aggregate English paraphrases and count-only coverage, retains no
 raw reviews or report history, and has no representative-market or live-provider-
-acceptance claim. G9B and G9B.2 remain separate and unchanged.
+acceptance claim. G10B.3 makes this the one normal Steam-bound **Generate report**
+path in React; G9B and G9B.2 remain separate backend/API and regression-compatible
+internal capabilities rather than peer primary actions.
 
 ## 60-second pitch
 
@@ -55,16 +57,16 @@ version/parent context, with ordered alternative/localized titles, match reasons
 and ambiguity notes in a request-free disclosure. A manual zero-request fallback
 remains available. Advanced options contain language, IGDB hints, and exact-ID-only
 lookup. The analyst confirms one title. IGDB confirmation reveals the report scope;
-Continue focuses it with zero request, while `Generate profile report` retains the
-one-source exact-ID IGDB path. The analyst may also review and confirm a known Steam
-AppID/expected title with zero request, then separately generate a limited report
-that reacquires IGDB, cleans up its token, fetches one fixed bounded Steam Store
-page, and uses the configured two-call research-report OpenAI path once for the two
-validated sources. A separate **Generate bilingual player-feedback report** action
-adds four fixed recent English/Simplified-Chinese recommendation strata after the
-same explicit binding; it does not turn language into geography or the bounded
-sample into representative sentiment. Selected one-source, selected composite,
-selected player-feedback, and checked-in demo
+Continue focuses it with zero request. Without a Steam binding,
+`Generate profile report` retains the one-source exact-ID IGDB path. Reviewing and
+confirming a known Steam AppID/expected title also makes zero report request and
+replaces that CTA with one **Generate report** action. The action invokes G10B:
+it reacquires IGDB, cleans up its token, fetches one fixed bounded Steam Store page,
+and attempts four fixed recent English/Simplified-Chinese recommendation strata
+before the configured report-provider stages. Unavailable review pairs remain
+explicit two-, four-, or six-record coverage with no G9B fallback; language is not
+geography and the bounded sample is not representative sentiment. Selected one-
+source, selected Steam-bound, and checked-in demo
 results use the same status, section, Top-finding, inspector, and exact current-
 response download presenter, but incompatible results are not displayed on the
 other surface.
@@ -349,9 +351,11 @@ and multi-user infrastructure remain outside current runtime scope.
   the interaction.
 - **What does React support now?** One continuous `Research a game` primary
   route supports explicit identity confirmation, the unchanged one-source report,
-  an optional zero-request Steam binding plus separate limited two-source report,
-  review, evidence inspection, and downloads. Advanced tools contains Manual
-  research, fresh-file Custom analysis, Saved analysis records, and separate
+  and an optional zero-request Steam binding that switches the primary CTA to one
+  G10B-backed **Generate report** action with bounded bilingual review coverage,
+  review, evidence inspection, and downloads. G9B remains available through its
+  backend/API regression boundary rather than a peer React action. Advanced tools
+  contains Manual research, fresh-file Custom analysis, Saved analysis records, and separate
   analysis-example/automatic-report technical-demo leaves. The selected exact-ID
   IGDB profile, compatible composite result, and checked-in proof use the shared
   five-state summary, exact twelve-section/Top-finding navigation, focus-managed
@@ -461,8 +465,9 @@ deterministic local focus navigation, a focus-managed evidence inspector, and
 browser-local downloads. Initial mount is health-only; catalogue, project, draft,
 selection, Continue, and navigation contracts remain request-scoped and lazy.
 Binding Review/Confirm, selection/open/navigation, and downloads have no URL,
-history, or browser-storage edge. The two Generate actions perform their respective
-report POSTs; only an exact age-gate outcome exposes explicit Prepare, cancel, and
+history, or browser-storage edge. The unbound profile and bound Steam scopes expose
+mutually exclusive Generate actions; the bound action performs only the G10B POST.
+Only an exact age-gate outcome exposes explicit Prepare, cancel, and
 user-declared unsupported-assurance actions, while an accepted extension bridge
 triggers the paired submit through the ordinary React API client. The token remains
 outside rendered state, and no handoff state is written to URL or browser storage.

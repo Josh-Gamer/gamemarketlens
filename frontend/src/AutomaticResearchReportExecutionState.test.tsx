@@ -83,9 +83,7 @@ describe("AutomaticResearchReportWorkspace execution-state alignment", () => {
     />);
 
     expect(screen.getByText("No completed automatic report yet")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", {
-      name: "Generate bilingual player-feedback report"
-    }));
+    fireEvent.click(screen.getByRole("button", { name: "Generate report" }));
 
     expect(onReportRunStart).toHaveBeenCalledTimes(1);
     expect(await screen.findByText(
@@ -114,9 +112,7 @@ describe("AutomaticResearchReportWorkspace execution-state alignment", () => {
       selectedResearchObject={selectedIgdbResearchObject}
       surface="selected"
     />);
-    fireEvent.click(screen.getByRole("button", {
-      name: "Generate bilingual player-feedback report"
-    }));
+    fireEvent.click(screen.getByRole("button", { name: "Generate report" }));
 
     expect(await screen.findByText("The bilingual player-feedback report failed safely."))
       .toBeInTheDocument();
@@ -140,9 +136,7 @@ describe("AutomaticResearchReportWorkspace execution-state alignment", () => {
       selectedResearchObject={selectedIgdbResearchObject}
       surface="selected"
     />);
-    const generate = screen.getByRole("button", {
-      name: "Generate bilingual player-feedback report"
-    });
+    const generate = screen.getByRole("button", { name: "Generate report" });
     fireEvent.click(generate);
     const result = await screen.findByRole("region", {
       name: "Synthetic Quest — Limited bilingual player-feedback research report result"
@@ -195,7 +189,7 @@ describe("AutomaticResearchReportWorkspace execution-state alignment", () => {
     });
     expect(screen.getByText("No completed automatic report yet")).toBeInTheDocument();
     expect(screen.getByText(
-      "Generate the selected one-source profile report, or confirm a Steam binding to make the Steam-backed report actions available."
+      "Generate the selected one-source profile report, or confirm a Steam binding to make Generate report available."
     )).toBeInTheDocument();
   });
 });

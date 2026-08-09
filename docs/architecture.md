@@ -80,6 +80,13 @@ non-representativeness limitations. Raw bodies, raw reviews, pairings, and repor
 remain volatile; there is no history, persistence, nationality/region inference,
 prevalence claim, or live-provider acceptance.
 
+G10B.3 changes only the normal React action hierarchy. An IGDB-only selection
+retains **Generate profile report** and G4; confirming a Steam binding makes zero
+report request, hides that profile CTA, and exposes one **Generate report** action
+that invokes direct G10B. Review-unavailable coverage remains inside G10B's two-,
+four-, or six-record result semantics. React never calls G9B first or as fallback;
+G9B/G9B.2 remain backend/API and regression-compatible internal capabilities.
+
 G8A.2 narrows only the selected G4/G9B/G9B.2 OpenAI extraction adapter. Its
 provider-private strict output schema requires exactly one `SourceReference` for
 each returned draft, and its selected-profile prompt requires that reference to
@@ -358,8 +365,9 @@ one secondary `Advanced tools` action rather than five peer destinations.
 The primary route composes the existing progressive identity workflow, an always-
 visible one-source IGDB profile scope, explicit Continue focus, the unchanged
 one-source Generate action, an optional zero-request Steam binding review/confirm
-flow, a separate two-source Generate action, and only compatible selected current
-responses. Initial mount requests backend health only. The primary route never
+flow that switches the normal primary CTA to one G10B-backed Generate report
+action, and only compatible selected current responses. Initial mount requests
+backend health only. The primary route never
 requests either checked-in catalogue, Project Records, or the saved Manual Intake
 draft.
 
@@ -806,7 +814,7 @@ flowchart TD
 
     subgraph RX["React primary route and Advanced tools workspace"]
         REACT["Research a game primary route"]
-        RXREPORT["Selected profile / optional limited or bilingual / technical-demo current-response owner"]
+        RXREPORT["Selected profile / Steam-bound / technical-demo current-response owner"]
         RXEX["Examples catalogue and selection"]
         RXMANUAL["Ephemeral Manual Intake batch/import/candidates/review states"]
         RXSETUP["Volatile analyst-confirmed title and research objective"]
@@ -831,11 +839,10 @@ flowchart TD
         RXREPORT -->|"lazy catalogue; no automatic run"| RRCATALOG
         RXREPORT -->|"explicit checked-in run"| RRUN
         RXREPORT -->|"explicit one-source generation"| G4RUN
-        RXCOMPOSITE -->|"separate explicit limited-report generation"| G9BRUN
-        RXCOMPOSITE -->|"explicit Prepare after exact age-gate outcome"| G9BUSERPAGE
-        RXCOMPOSITE -->|"separate explicit bilingual player-feedback generation"| G10BRUN
+        RXCOMPOSITE -->|"single normal Generate report action"| G10BRUN
         RXCOMPOSITE -->|"player-feedback-specific Prepare after exact age gate"| G10BUSERPAGE
-        G9BUSERPAGE -->|"begin response: non-secret marker + token only in ref"| RXBROWSERPAIR
+        G9BUSERPAGE -->|"internal compatibility: marker + token only in ref"| RXBROWSERPAIR
+        G10BUSERPAGE -->|"begin response: non-secret marker + token only in ref"| RXBROWSERPAIR
         REACT --> CATALOG
         REACT --> RXEX
         RXEX --> EXRUN

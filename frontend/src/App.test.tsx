@@ -483,7 +483,7 @@ describe("App", { timeout: 15_000 }, () => {
       "Research one game through a traceable, current-response path."
     )).toBeInTheDocument();
     expect(screen.getByText(
-      "Confirm the title, then generate the existing profile or explicitly bind Steam for a limited two-source report."
+      "Confirm the game, then generate the one-source profile or bind Steam to generate a Steam-backed report that attempts bounded recent English and Simplified Chinese player-feedback samples."
     )).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Research a game" })).toBeInTheDocument();
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
@@ -579,11 +579,11 @@ describe("App", { timeout: 15_000 }, () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Review Steam binding" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm binding" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Generate limited report" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Generate report" }));
     await screen.findByText("Unknown example ID.");
 
     const firstCall = vi.mocked(fetch).mock.calls.find(([path]) =>
-      String(path) === "/api/research-reports/igdb-steam-store-profile"
+      String(path) === "/api/research-reports/igdb-steam-store-player-feedback"
     );
     expect(JSON.parse(String(firstCall?.[1]?.body))).toEqual({
       igdb_id: 1942,
@@ -599,10 +599,10 @@ describe("App", { timeout: 15_000 }, () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Review Steam binding" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm binding" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Generate limited report" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Generate report" }));
 
     const calls = vi.mocked(fetch).mock.calls.filter(([path]) =>
-      String(path) === "/api/research-reports/igdb-steam-store-profile"
+      String(path) === "/api/research-reports/igdb-steam-store-player-feedback"
     );
     expect(calls).toHaveLength(2);
     expect(JSON.parse(String(calls[1][1]?.body))).toEqual({
@@ -612,8 +612,11 @@ describe("App", { timeout: 15_000 }, () => {
       steam_expected_title: "Synthetic Quest",
       research_object_revision: 10
     });
+    expect(vi.mocked(fetch).mock.calls.some(([path]) =>
+      String(path) === "/api/research-reports/igdb-steam-store-profile"
+    )).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Clear mock report object" }));
-    expect(screen.queryByRole("button", { name: "Generate limited report" }))
+    expect(screen.queryByRole("button", { name: "Generate report" }))
       .not.toBeInTheDocument();
   });
   it("renders a safe backend health failure state", async () => {

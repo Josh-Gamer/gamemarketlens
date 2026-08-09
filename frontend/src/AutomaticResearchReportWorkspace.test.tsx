@@ -7,13 +7,11 @@ import type {
   AutomaticResearchReportRunData,
   ResearchReportExamplesData,
   SelectedIgdbAutomaticResearchReportRunData,
-  SelectedIgdbSteamAutomaticResearchReportRunData,
   SelectedIgdbSteamPlayerFeedbackResearchReportRunData
 } from "./automaticResearchReport";
 import {
   createAutomaticResearchReportRunData,
   createSelectedIgdbResearchReportRunData,
-  createSelectedIgdbSteamResearchReportRunData,
   createSelectedIgdbSteamPlayerFeedbackResearchReportRunData,
   researchReportCatalogueData,
   selectedIgdbResearchObject,
@@ -180,9 +178,6 @@ beforeEach(() => {
   listResearchReportExamplesMock.mockResolvedValue(envelope<ResearchReportExamplesData>(researchReportCatalogueData));
   runIgdbGameProfileResearchReportMock.mockResolvedValue(
     envelope(createSelectedIgdbResearchReportRunData())
-  );
-  runIgdbSteamStoreResearchReportMock.mockResolvedValue(
-    envelope(createSelectedIgdbSteamResearchReportRunData())
   );
   runIgdbSteamPlayerFeedbackResearchReportMock.mockResolvedValue(
     envelope(createSelectedIgdbSteamPlayerFeedbackResearchReportRunData())
@@ -583,21 +578,15 @@ describe("AutomaticResearchReportWorkspace", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(runIgdbSteamStoreResearchReportMock).not.toHaveBeenCalled();
   });
-  it("reviews and confirms a Steam binding without requests, then runs only on the separate action", async () => {
+  it("reviews and confirms a Steam binding without requests, then exposes one G10B action", async () => {
     const onConfirm = vi.fn();
-    const createObjectURL = vi.fn()
-      .mockReturnValueOnce("blob:limited-markdown")
-      .mockReturnValueOnce("blob:limited-json");
-    vi.stubGlobal("URL", { createObjectURL, revokeObjectURL: vi.fn() });
-    const downloads: string[] = [];
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
-      downloads.push(this.download);
-    });
     const view = render(<AutomaticResearchReportWorkspace
       onConfirmSteamBinding={onConfirm}
       selectedResearchObject={selectedIgdbResearchObject}
       surface="selected"
     />);
+    expect(screen.getByRole("button", { name: "Generate profile report" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Generate report" })).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Steam AppID"), { target: { value: "1145360" } });
     fireEvent.change(screen.getByLabelText("Expected Steam display title"), {
       target: { value: "Synthetic Quest" }
@@ -607,6 +596,7 @@ describe("AutomaticResearchReportWorkspace", () => {
     expect(screen.getByRole("alertdialog", { name: "Confirm this Steam Store binding?" }))
       .toBeInTheDocument();
     expect(runIgdbSteamStoreResearchReportMock).not.toHaveBeenCalled();
+    expect(runIgdbSteamPlayerFeedbackResearchReportMock).not.toHaveBeenCalled();
     expect(runIgdbGameProfileResearchReportMock).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -615,6 +605,7 @@ describe("AutomaticResearchReportWorkspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Confirm binding" }));
     expect(onConfirm).toHaveBeenCalledWith(1145360, "Synthetic Quest");
     expect(runIgdbSteamStoreResearchReportMock).not.toHaveBeenCalled();
+    expect(runIgdbSteamPlayerFeedbackResearchReportMock).not.toHaveBeenCalled();
 
     view.rerender(<AutomaticResearchReportWorkspace
       onConfirmSteamBinding={onConfirm}
@@ -622,57 +613,38 @@ describe("AutomaticResearchReportWorkspace", () => {
       selectedResearchObject={selectedIgdbResearchObject}
       surface="selected"
     />);
-    const generate = screen.getByRole("button", { name: "Generate limited report" });
+    const generate = screen.getByRole("button", { name: "Generate report" });
     await waitFor(() => expect(generate).toHaveFocus());
     expect(screen.getByText("Steam binding confirmed")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Generate profile report" }))
+      .not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Generate limited report" }))
+      .not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Generate bilingual player-feedback report" }))
+      .not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Generate report" })).toHaveLength(1);
+    expect(screen.getByText(/Any unavailable review coverage is reported explicitly/))
+      .toBeInTheDocument();
     expect(screen.getByText("Independent triangulation").nextSibling).toHaveTextContent("False");
     fireEvent.click(generate);
 
     const result = await screen.findByRole("region", {
-      name: "Synthetic Quest — Limited multi-source research report result"
+      name: "Synthetic Quest — Limited bilingual player-feedback research report result"
     });
-    expect(runIgdbSteamStoreResearchReportMock).toHaveBeenCalledTimes(1);
-    expect(runIgdbSteamStoreResearchReportMock.mock.calls[0][0])
+    expect(runIgdbSteamPlayerFeedbackResearchReportMock).toHaveBeenCalledTimes(1);
+    expect(runIgdbSteamPlayerFeedbackResearchReportMock.mock.calls[0][0])
       .toEqual(selectedIgdbSteamResearchObject);
-    expect(within(result).getByText(/developer\/publisher-controlled marketing material/))
+    expect(runIgdbSteamStoreResearchReportMock).not.toHaveBeenCalled();
+    expect(within(result).getByRole("heading", { name: "Bounded review-pair coverage" }))
       .toBeInTheDocument();
-    const igdbEvidence = within(result).getAllByRole("button", {
-      name: "Inspect evidence for Cooperative exploration anchors the synthetic profile"
-    })[0];
-    fireEvent.click(igdbEvidence);
-    let inspector = within(result).getByRole("region", {
-      name: "Evidence for Cooperative exploration anchors the synthetic profile"
-    });
-    expect(within(inspector).getByText("IGDB Synthetic Quest")).toBeInTheDocument();
-    fireEvent.click(within(inspector).getByRole("button", { name: "Close evidence" }));
-    await waitFor(() => expect(igdbEvidence).toHaveFocus());
-    const steamEvidence = within(result).getByRole("button", {
-      name: "Inspect evidence for The Store copy presents a synthetic product position"
-    });
-    fireEvent.click(steamEvidence);
-    inspector = within(result).getByRole("region", {
-      name: "Evidence for The Store copy presents a synthetic product position"
-    });
-    expect(within(inspector).getByText("Steam Store product page — Synthetic Quest"))
-      .toBeInTheDocument();
-    fireEvent.click(within(inspector).getByRole("button", { name: "Close evidence" }));
-    await waitFor(() => expect(steamEvidence).toHaveFocus());
-    fireEvent.click(within(result).getByRole("button", { name: "Download automatic report Markdown" }));
-    fireEvent.click(within(result).getByRole("button", { name: "Download automatic report JSON" }));
-    expect(downloads).toEqual([
-      "synthetic-quest-igdb-1942-steam-1145360-limited-report.md",
-      "synthetic-quest-igdb-1942-steam-1145360-limited-report.json"
-    ]);
   });
 
-  it("runs bilingual player feedback only on its explicit action and preserves the result after failure", async () => {
+  it("keeps full review coverage and failed reruns on G10B without a G9B fallback", async () => {
     render(<BoundSteamWorkspace />);
     expect(screen.getByText("Bounded bilingual player-feedback scope")).toBeInTheDocument();
     expect(runIgdbSteamPlayerFeedbackResearchReportMock).not.toHaveBeenCalled();
 
-    const generate = screen.getByRole("button", {
-      name: "Generate bilingual player-feedback report"
-    });
+    const generate = screen.getByRole("button", { name: "Generate report" });
     fireEvent.click(generate);
 
     const result = await screen.findByRole("region", {
@@ -701,46 +673,89 @@ describe("AutomaticResearchReportWorkspace", () => {
     expect(await screen.findByText(
       "The bilingual player-feedback report failed atomically."
     )).toBeInTheDocument();
+    expect(runIgdbSteamStoreResearchReportMock).not.toHaveBeenCalled();
     expect(result).toBeInTheDocument();
     expect(within(result).getByRole("tab", { name: "JSON" }))
       .toHaveAttribute("aria-selected", "true");
   });
 
-  it("keeps binding changes enabled during generation and aborts the stale composite run", async () => {
-    const pending = deferred<ApiEnvelope<SelectedIgdbSteamAutomaticResearchReportRunData>>();
-    runIgdbSteamStoreResearchReportMock.mockReturnValueOnce(pending.promise);
+  it("keeps unavailable review coverage in the G10B workflow without a G9B fallback", async () => {
+    const unavailable = createSelectedIgdbSteamPlayerFeedbackResearchReportRunData();
+    unavailable.coverage.source_count = 2;
+    unavailable.coverage.collected_dimensions = [
+      "identity_and_profile_metadata",
+      "official_product_description"
+    ];
+    unavailable.coverage.player_feedback.language_pairs[0] = {
+      ...unavailable.coverage.player_feedback.language_pairs[0],
+      status: "source_unavailable",
+      strata: []
+    };
+    unavailable.coverage.player_feedback.language_pairs[1] = {
+      ...unavailable.coverage.player_feedback.language_pairs[1],
+      status: "source_unavailable",
+      strata: []
+    };
+    unavailable.json_export.source_records = unavailable.json_export.source_records.slice(0, 2);
+    runIgdbSteamPlayerFeedbackResearchReportMock.mockResolvedValueOnce(envelope(unavailable));
+
     render(<BoundSteamWorkspace />);
-    fireEvent.click(screen.getByRole("button", { name: "Generate limited report" }));
-    const signal = runIgdbSteamStoreResearchReportMock.mock.calls[0][1] as AbortSignal;
+    fireEvent.click(screen.getByRole("button", { name: "Generate report" }));
+
+    const result = await screen.findByRole("region", {
+      name: "Synthetic Quest — Limited bilingual player-feedback research report result"
+    });
+    const coverageHeading = within(result).getByRole("heading", {
+      name: "Bounded review-pair coverage"
+    });
+    expect(within(coverageHeading.parentElement as HTMLElement)
+      .getAllByText("Source unavailable")).toHaveLength(2);
+    expect(runIgdbSteamPlayerFeedbackResearchReportMock).toHaveBeenCalledTimes(1);
+    expect(runIgdbSteamStoreResearchReportMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps binding changes enabled during generation and aborts the stale composite run", async () => {
+    const pending = deferred<ApiEnvelope<SelectedIgdbSteamPlayerFeedbackResearchReportRunData>>();
+    runIgdbSteamPlayerFeedbackResearchReportMock.mockReturnValueOnce(pending.promise);
+    render(<BoundSteamWorkspace />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate report" }));
+    const signal = runIgdbSteamPlayerFeedbackResearchReportMock.mock.calls[0][1] as AbortSignal;
     const change = screen.getByRole("button", { name: "Change binding" });
     expect(change).toBeEnabled();
     fireEvent.click(change);
     expect(signal.aborted).toBe(true);
     expect(screen.getByRole("button", { name: "Review Steam binding" })).toBeInTheDocument();
-    await act(async () => pending.resolve(envelope(createSelectedIgdbSteamResearchReportRunData())));
+    await act(async () => pending.resolve(
+      envelope(createSelectedIgdbSteamPlayerFeedbackResearchReportRunData())
+    ));
     expect(screen.queryByRole("region", {
-      name: "Synthetic Quest — Limited multi-source research report result"
+      name: "Synthetic Quest — Limited bilingual player-feedback research report result"
     })).not.toBeInTheDocument();
+    expect(runIgdbSteamStoreResearchReportMock).not.toHaveBeenCalled();
   });
 
   it("preserves the prior composite result and tab after a failed rerun", async () => {
-    runIgdbSteamStoreResearchReportMock
-      .mockResolvedValueOnce(envelope(createSelectedIgdbSteamResearchReportRunData()))
-      .mockResolvedValueOnce(failure<SelectedIgdbSteamAutomaticResearchReportRunData>(
-        "The two-source report failed atomically."
+    runIgdbSteamPlayerFeedbackResearchReportMock
+      .mockResolvedValueOnce(envelope(
+        createSelectedIgdbSteamPlayerFeedbackResearchReportRunData()
+      ))
+      .mockResolvedValueOnce(failure<SelectedIgdbSteamPlayerFeedbackResearchReportRunData>(
+        "The Steam-bound report failed atomically."
       ));
     render(<BoundSteamWorkspace />);
-    const generate = screen.getByRole("button", { name: "Generate limited report" });
+    const generate = screen.getByRole("button", { name: "Generate report" });
     fireEvent.click(generate);
     const result = await screen.findByRole("region", {
-      name: "Synthetic Quest — Limited multi-source research report result"
+      name: "Synthetic Quest — Limited bilingual player-feedback research report result"
     });
     fireEvent.click(within(result).getByRole("tab", { name: "JSON" }));
     fireEvent.click(generate);
-    expect(await screen.findByText("The two-source report failed atomically.")).toBeInTheDocument();
+    expect(await screen.findByText("The Steam-bound report failed atomically."))
+      .toBeInTheDocument();
     expect(result).toBeInTheDocument();
     expect(within(result).getByRole("tab", { name: "JSON" }))
       .toHaveAttribute("aria-selected", "true");
+    expect(runIgdbSteamStoreResearchReportMock).not.toHaveBeenCalled();
   });
   it("generates only on the selected-game action and preserves exact current-response downloads", async () => {
     const createObjectURL = vi.fn().mockReturnValueOnce("blob:selected-markdown").mockReturnValueOnce("blob:selected-json");
@@ -846,6 +861,7 @@ describe("AutomaticResearchReportWorkspace", () => {
     expect(screen.getByText(/Player feedback, competitor research, market data/)).toBeInTheDocument();
     expect(screen.getByText("Current response only")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Generate profile report" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Generate report" })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Automatic report technical demo" }))
       .not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Checked-in report examples" }))

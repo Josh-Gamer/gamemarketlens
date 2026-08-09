@@ -151,19 +151,23 @@ response and expose current version/parent context, ordered alternative/localize
 titles, match reasons, and ambiguity notes without another request. Identity
 discovery does not start research, create evidence, analyze inputs, or generate a
 report. After an IGDB confirmation, **Continue to profile report** moves focus to
-a visible one-source scope without a request. **Generate profile report** retains
-the existing one-source behavior. The analyst may instead enter a known Steam
-AppID and expected store title, review and confirm that binding with zero request,
-and explicitly run **Generate IGDB + Steam Store limited report**. That separate
-operation reacquires the exact-ID IGDB profile, cleans up the token, fetches the
+a visible one-source scope without a request. With no Steam binding,
+**Generate profile report** retains the existing one-source behavior. The analyst
+may instead enter a known Steam AppID and expected store title, then review and
+confirm that binding with zero request. Confirmation switches the normal primary
+action to one **Generate report** control. That action always invokes the existing
+G10B path: it reacquires the exact-ID IGDB profile, cleans up the token, fetches the
 fixed no-query Steam Store product page with `en-US` request language, validates
-exact title parity, then passes the two bounded validated materials to the shared
-report core. An exact same-AppID Steam age-check redirect is never followed. It
-instead preserves the confirmed binding and any compatible prior result, then
-offers an explicit browser handoff: **Prepare browser handoff** creates a volatile
-pairing, **Open Steam page for manual verification** opens only the clean AppID URL,
-and the extension's separate **Send current Steam page to GMI** action transfers a
-bounded capsule after the user has completed every displayed provider step.
+exact title parity, and attempts four fixed bounded recent English and Simplified-
+Chinese review strata before the shared report stages. A valid current response
+can therefore contain two, four, or six ordered Source Records; unavailable review
+language pairs remain explicit coverage and never trigger a G9B fallback. An exact
+same-AppID Steam age-check redirect is never followed. It instead preserves the
+confirmed binding and any compatible prior result, then offers the existing G10B
+browser handoff: **Prepare browser handoff** creates a volatile pairing,
+**Open Steam page for manual verification** opens only the clean AppID URL, and the
+extension's separate **Send current Steam page to GMI** action transfers a bounded
+capsule after the user has completed every displayed provider step.
 Configured selected-profile research-report OpenAI extracts only source-local
 facts with exactly one declared-segment reference per draft and the exact current
 per-fact-type owner-slot quotas, the second call selects primary fact IDs without
@@ -175,9 +179,10 @@ immediate focus-managed claim → fact → source inspector, and browser-local
 Markdown/JSON downloads. Its Evidence view distinguishes IGDB and Steam Store
 records and states that relationship resolution does not independently verify
 source truth, credibility, freshness, or provider-wide factual accuracy. The
-optional two-source result remains a limited game-profile/storefront report, not
-player-review, competitor, market, recent-announcement, representative-market,
-or general multi-source research.
+Steam-bound result remains bounded and non-representative, not competitor, market,
+recent-announcement, representative-market, or general multi-source research.
+G9B's limited two-source operation and G9B.2 continuation remain backend/API and
+regression-compatible internal capabilities, not peer primary React actions.
 
 A secondary **Advanced tools** action opens **Manual research**, **Custom
 analysis**, **Saved analysis records**, and **Examples and technical demos**.

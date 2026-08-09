@@ -18,7 +18,6 @@ import {
   isAbortError,
   listResearchReportExamples,
   runIgdbGameProfileResearchReport,
-  runIgdbSteamStoreResearchReport,
   runIgdbSteamPlayerFeedbackResearchReport,
   runResearchReportExample,
   submitSteamBrowserPageHandoff,
@@ -246,53 +245,6 @@ export function AutomaticResearchReportWorkspace({
       }
     }
   }, [onReportRunStart, runStatus, selectedResearchObject]);
-
-  const runTwoSourceReport = useCallback(async () => {
-    if (!selectedIgdbSteamResearchObject || runStatus === "running") return;
-    onReportRunStart();
-    handoffSequence.current += 1;
-    handoffController.current?.abort();
-    handoffController.current = null;
-    pairingToken.current = null;
-    captureConsumed.current = false;
-    setPairingMarker(null);
-    setHandoffEnvelope(null);
-    setHandoffStatus("idle");
-    runController.current?.abort();
-    const controller = new AbortController();
-    runController.current = controller;
-    const sequence = ++runSequence.current;
-    const key = compositeResearchKey(selectedIgdbSteamResearchObject) as string;
-    runContext.current = { kind: "two_source", key };
-    setRunStatus("running");
-    setRunEnvelope(null);
-    try {
-      const envelope = await runIgdbSteamStoreResearchReport(
-        selectedIgdbSteamResearchObject,
-        controller.signal
-      );
-      if (!mounted.current || sequence !== runSequence.current) return;
-      setRunEnvelope(envelope);
-      if (envelope.data) {
-        inspectorOpener.current = null;
-        setCompletedResult(envelope.data);
-        setActiveResultTab("report");
-        setInspectedClaimId(null);
-        setRunStatus("completed");
-      } else if (envelope.errors.some((error) =>
-        error.category === "source_age_gate_required")) {
-        setRunStatus("idle");
-        setHandoffStatus("source_age_gate_required");
-        requestAnimationFrame(() => handoffHeading.current?.focus());
-      } else {
-        setRunStatus("failed");
-      }
-    } catch (error) {
-      if (!isAbortError(error) && mounted.current && sequence === runSequence.current) {
-        setRunStatus("failed");
-      }
-    }
-  }, [onReportRunStart, runStatus, selectedIgdbSteamResearchObject]);
 
   const runPlayerFeedbackReport = useCallback(async () => {
     if (!selectedIgdbSteamResearchObject || runStatus === "running") return;
@@ -663,7 +615,7 @@ export function AutomaticResearchReportWorkspace({
     steamReviewOpener.current = null;
     setPendingSteamReview(null);
     requestAnimationFrame(() => {
-      document.getElementById("generate-limited-multi-source-report")?.focus();
+      document.getElementById("generate-steam-bound-report")?.focus();
     });
   }
 
@@ -733,8 +685,8 @@ export function AutomaticResearchReportWorkspace({
     ? !selectedResearchObject
       ? "Confirm an IGDB candidate to make automatic report generation available."
       : selectedIgdbSteamResearchObject
-        ? "Use one of the available Generate actions for the confirmed IGDB selection and Steam binding to review Report, Evidence, Markdown, and JSON."
-        : "Generate the selected one-source profile report, or confirm a Steam binding to make the Steam-backed report actions available."
+        ? "Use Generate report for the confirmed IGDB selection and Steam binding to review Report, Evidence, Markdown, and JSON."
+        : "Generate the selected one-source profile report, or confirm a Steam binding to make Generate report available."
     : "Explicitly run a checked-in example to review Report, Evidence, Markdown, and JSON.";
   const failureGuidance = currentRunKind === "player_feedback"
     ? "The latest bounded bilingual player-feedback report attempt failed. The confirmed IGDB selection and Steam binding remain available for another explicit attempt."
@@ -823,7 +775,7 @@ export function AutomaticResearchReportWorkspace({
           tone={selectedResearchObject ? "success" : "neutral"}
         />
       </div>
-      {selectedResearchObject ? <Button
+      {selectedResearchObject && !selectedIgdbSteamResearchObject ? <Button
         className={[buttonStyles.button, buttonStyles.primary].join(" ")}
         disabled={runStatus === "running"}
         onClick={() => void runSelectedGame()}
@@ -893,14 +845,18 @@ export function AutomaticResearchReportWorkspace({
           <dl className={styles.scopeGrid}>
             <div><dt>IGDB source</dt><dd>{selectedIgdbSteamResearchObject.selectedTitle} · ID {selectedIgdbSteamResearchObject.igdbId}</dd></div>
             <div><dt>Steam Store source</dt><dd>{selectedIgdbSteamResearchObject.steamExpectedTitle} · AppID {selectedIgdbSteamResearchObject.steamAppId}</dd></div>
-            <div><dt>Collected</dt><dd>Identity/profile metadata and official product description</dd></div>
-            <div><dt>Not collected</dt><dd>Player feedback, competitor context, recent official developments, or commercial market context</dd></div>
+            <div><dt>Base report sources</dt><dd>Exact-ID IGDB game profile and confirmed Steam Store product page</dd></div>
+            <div><dt>Player feedback</dt><dd>Generate report attempts bounded recent English and Simplified Chinese Steam review samples; coverage may be unavailable</dd></div>
+            <div><dt>Still not collected</dt><dd>Competitor context, recent official developments, or commercial market context</dd></div>
             <div><dt>Retention</dt><dd>Current response only; no report history or persistence</dd></div>
             <div><dt>Independent triangulation</dt><dd>False</dd></div>
           </dl>
         </div>
         <Card className={styles.limitedScopeDisclosure} component="section">
-          <Typography component="h3" variant="h3">Limited multi-source research report</Typography>
+          <Typography component="h3" variant="h3">Steam-backed report scope</Typography>
+          <Typography component="p">
+            Uses the confirmed IGDB profile and Steam Store product page, and attempts bounded recent English and Simplified Chinese Steam player-feedback samples. Any unavailable review coverage is reported explicitly in the generated report.
+          </Typography>
           <Typography component="p">
             The Steam Store page is Valve-hosted, but Store copy is developer/publisher-controlled marketing material—not independent verification, player sentiment, or market-performance evidence.
           </Typography>
@@ -913,7 +869,7 @@ export function AutomaticResearchReportWorkspace({
             Bounded bilingual player-feedback scope
           </Typography>
           <Typography component="p">
-            This explicit action uses the exact IGDB profile and exact Steam Store product page, then requests fixed recent English and Simplified Chinese positive and negative Steam review strata. At most four reviews per stratum enter aggregate analysis.
+            Generate report requests fixed recent English and Simplified Chinese positive and negative Steam review strata after the exact IGDB profile and Steam Store product page. At most four reviews per stratum enter aggregate analysis.
           </Typography>
           <Typography component="p">
             The samples are non-representative and provide no sentiment percentage, review score, prevalence, nationality, residence, region, or market inference. Language is not a market proxy.
@@ -926,19 +882,11 @@ export function AutomaticResearchReportWorkspace({
           <Button
             className={[buttonStyles.button, buttonStyles.primary].join(" ")}
             disabled={runStatus === "running" || handoffBusy}
-            id="generate-limited-multi-source-report"
-            onClick={() => void runTwoSourceReport()}
-            type="button"
-            variant="contained"
-          >Generate limited report</Button>
-          <Button
-            className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-            disabled={runStatus === "running" || handoffBusy}
-            id="generate-bilingual-player-feedback-report"
+            id="generate-steam-bound-report"
             onClick={() => void runPlayerFeedbackReport()}
             type="button"
             variant="contained"
-          >Generate bilingual player-feedback report</Button>
+          >Generate report</Button>
           <Button
             className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
             onClick={changeSteamBinding}
@@ -953,7 +901,7 @@ export function AutomaticResearchReportWorkspace({
       </>}
       <details className={styles.technicalDetails}>
         <summary>Source and method risk</summary>
-        <p>Limited-report generation performs one exact-ID IGDB source lifecycle, then one exact Steam Store GET. Bilingual generation additionally attempts four fixed bounded review strata before the same two configured OpenAI stages. Base-source failure publishes no report; an unavailable review language pair remains explicit aggregate coverage.</p>
+        <p>Generate report performs the existing exact-ID IGDB lifecycle and exact Steam Store request, and attempts the four fixed bounded review strata before the same two configured report-provider stages. Base-source failure publishes no report; unavailable review language pairs remain explicit coverage rather than triggering another report type.</p>
       </details>
     </Card> : null}
 
