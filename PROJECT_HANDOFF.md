@@ -2925,11 +2925,28 @@ pytest, frontend typecheck/Vitest/build, WebExtension, real-browser, and live-
 provider gates were omitted—not passed because this is a documentation-only
 planning amendment.
 
-Material commit/tree/stat/blob facts, first-push reconciliation, and compact
-status correction remain pending. The feature branch must remain local-only. No
-PR, remote feature branch, tag, or GitHub Release is part of this slice. After the
-first push, the compact status correction may change only this file and
-`docs/history/milestone_history.md`.
+Material commit `8cd403a1e562d5f538bf8127e5d324bc64b12c60` (`docs: amend
+Steam review language contract`) has sole parent
+`4efb9271ebaf862a9551ec4d57a73b64c1cd5b77`, exact tree
+`7802851ee228a873e6b33988aa145c75cdb56df8`, and exact ten-Markdown-file /
+1,246-insertion / 46-deletion scope. The new canonical amendment blob is
+`ed37b7fd0c97dba653e3e8b12b9606c4ab0fb752`, with file SHA-256
+`473f161d54d3952e0608d33711eb818ed01bf8dbda152b72799706028bc97755`.
+The original G10A planning blob at the resolved baseline was
+`9ce1f19bbb65ad8332c249570466421575bef53f`; its amended blob is
+`29dfaa3643ea187ebb92e708345291a4dcedab78`, produced only by the conspicuous
+twelve-line leading relationship note while the historical body remains intact.
+G8A.3 remains byte-identical at blob
+`ccce69f4ab9dc28305ee7a45b237b703f9fd82bd`.
+
+Clean local `main` fast-forwarded without a merge commit and first-pushed only to
+remote `main` as `4efb927..8cd403a`. Post-push local `main`, fetched
+`origin/main`, `FETCH_HEAD`, direct remote `main`, and GitHub connector all read
+back `8cd403a1e562d5f538bf8127e5d324bc64b12c60`. The feature branch stayed
+local-only; no remote feature branch, PR, tag, or GitHub Release was created or
+modified. This compact correction changes only this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than self-recorded.
 
 ### Phase 6G-G8A.2 — Selected Profile-Report Single-Segment Fact Extraction Contract Alignment
 
