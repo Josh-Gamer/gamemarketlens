@@ -2783,6 +2783,107 @@ deployment, authentication, multi-user operation, broader sources, provider
 permission, and live-provider acceptance remain unimplemented and separately
 gated. No remote feature branch, PR, tag, or Release was created or changed.
 
+### Phase 6G-G10B.1.3 — Cross-Language Support-Mode Polarity Distribution Hardening
+
+This approved `backend-only bounded runtime correction / G10B cross-language
+support-mode polarity-distribution alignment / extractor guidance hardening /
+deterministic trust-contract regression closure / synthetic-offline verification /
+zero new user story / no schema or API change` slice is delivered from exact
+pushed `main` `7198532759e5c2d5875af94bd13388b582e1908c`, title
+`docs: record Phase 6G-G10B.1.2 push status`, tree
+`1ee0a058be680e812c2662bd3c0bf281b36fb0a1`, and sole parent
+`763acf0645c1417a62016680480a6c2627d07ff3`. Connector, native fetch, local
+`main`, `origin/main`, `FETCH_HEAD`, and direct remote `main` aligned before the
+local-only `codex/phase-6g-g10b-1-3-support-mode-polarity-hardening` branch was
+created. The canonical correction contract is
+[the G10B.1.3 contract](docs/phase_6g_g10b_1_3_cross_language_support_mode_polarity_distribution_hardening.md).
+
+A synthetic private-schema-valid contested fact with two English-positive, one
+Simplified-Chinese-positive, and one Simplified-Chinese-negative references met
+the G10B.1.2 count/distribution and distinct-hash rules but reproduced the
+provider-guidance gap. Existing deterministic Python rejected it with
+`Contested support requires both polarities in each language.` The trust
+validator remains byte-identical at blob
+`0b16190f415e3135499323007ab08c88224ab6f5` and SHA-256
+`93653a23886474cae781cad77487fdecb19cda39e0ae5bb5edf2a86b50d61ef6`;
+no duplicate or replacement validator was added.
+
+The G10B provider input now supplies one typed immutable cross-language support-
+mode polarity matrix. `positive` requires only positive references in both
+languages, `negative` only negative references in both, and `contested`
+independently requires positive and negative references in English and in
+Simplified Chinese. Only G10B advances to
+`openai-research-selected-profile-player-feedback-fact-extractor-v5`. Prompt v5
+adds three invalid contested shapes, lawful contested/positive/negative shapes,
+and explicit empty-slot/no-invention guidance. V1-v4 bytes remain unchanged;
+their SHA-256 values remain
+`e0503e8ed7569ea34f998a6a52dac3c79344effa6dda2eebf94d14a6cfa82057`,
+`1f10dfc0de38008859b37225cc41986cf85212f48d08d605f9d21c36a7f3ddcd`,
+`536629eab319cfa46c3217dd175189c4b8d7d4cccd099ac5e61b8f5b882fa811`, and
+`3a4d824450029188ce84bcc4c73812357770a0a44319408313d6085d728386ae`;
+v5 is `6f7426ee4fc2db9ab0e9c03b5328ffac5909d36ac115c549d7514c3f0af369c8`.
+
+Pre-delivery verification passed Ruff format over 252 files and lint, strict mypy
+over 161 sources, 154 focused trust/provider/API tests, six exact static-contract
+tests, and clean plus seven-variable hostile-synthetic full pytest at 1,524 tests
+each. The scrubbed fixture-default CLI produced `mock/offline`, six Source
+Records, twelve sections, sixteen claims/audits, four top findings, final-LF
+Markdown/JSON, zero provider calls, and no history or Project Record. The zero-
+network PEP 427 source-package probe contained 112 unique entries and exactly
+fifteen prompt resources, with v1-v5 each exactly once.
+
+Public export/synthesis schema hashes remain
+`15f673370e29f7248dc5ed8a393ccd7037129b0e9fe791b6aeb4da5055f28671` and
+`664221bd13a4d54ea8d89aa5c2dce9a07a08b58c097afb8017e90e59b24f3ecc`;
+private generic/G4/G9B/G10B hashes remain
+`1b13d73ab352b776e57b88624fec364b9464eedcf752b982b42f504253ac60ee`,
+`e92986688a6c22f679dcb1c9dc2d0f1d6642d6a25861abe2b57a26631a9f9e29`,
+`5411e4cce291ddf4984c2d19c85547a3bad8a236b574e70b1727a1080367aa64`, and
+`538988691986bd26f334fbb59b7a554d96ca69c9bef12a922af428153364ae3c`.
+The API remains exactly twenty operations. One extraction plus one selector is
+still the maximum, both calls retain `store=False`, and no retry, repair,
+fallback, second extractor, or third model call was added.
+
+The unchanged frontend passed typecheck, a zero-overlap 42-file / 746-test Vitest
+run, and a 607-module production build. The unchanged WebExtension passed offline
+worktree-local dependency hydration, typecheck, a zero-overlap 12-file / 64-test
+Vitest run, and 13-/15-module builds. Production frontend/WebExtension,
+dependencies, lockfiles, Environment, `.env`, G4/G9B/G9B.2 behavior, source
+transport, report language, public response, privacy, persistence, and history
+remain unchanged. All evidence was sanitized and synthetic; no real review,
+reviewer identity, raw provider content, credential, `.env` value, or live
+provider artifact was accessed or retained.
+
+Material commit `98b8f9172459155bf0ab2b1bd36b3d8dd0ebfc2c` (`fix: harden review
+support-mode polarity`) has sole parent
+`7198532759e5c2d5875af94bd13388b582e1908c`, tree
+`42b6ac77556a255c82d18a0293bd9b12f9e19bd4`, and exact 7-file / 704-insertion /
+8-deletion scope. Key blobs are `0103564c14e48961ded32624ac82fc8d7975cc65`
+for the provider, `9fb481157cde05148de9d6b7a9215460b56eea7f` for prompt v5,
+`59d0599e3fd8d839f809fcf960ff4d669da34413` for the contract, and the unchanged
+validator blob above. Provider, prompt, and contract SHA-256 values are
+`935ba64c83073b261b520de3c3294bbb3f06a50bc9520a8bff7322501aaaf080`,
+`6f7426ee4fc2db9ab0e9c03b5328ffac5909d36ac115c549d7514c3f0af369c8`, and
+`31877ddbb518ca2ade42ac05846a4b9dfbc01b3bad4410d91ab832bccd9fe939`.
+
+Clean primary `main` fast-forwarded without a merge commit. Its own editable
+interpreter, Ruff over 165 files, and 154 focused tests passed. The first push
+advanced only `main` `7198532..98b8f91`; local `main`, fetched `origin/main`,
+`FETCH_HEAD`, direct remote `main`, and GitHub connector read-back aligned at the
+material commit with ahead/behind zero/zero. The feature branch remains local-
+only, the remote feature branch and corresponding PR are absent, and local/remote
+tag snapshot counts and hashes remain exact. The connector exposes no Release-
+read operation and no Release write was attempted.
+
+Real Chrome, Edge, 320/390/640 responsive acceptance, Chrome 200%, native Save
+As, a real Denshattack report, live Steam, live IGDB, and intentional live OpenAI
+acceptance were omitted—not passed because this correction changes no frontend,
+browser, source-adapter, or public-response contract.
+
+This compact correction changes only this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively. No remote
+feature branch, pull request, tag, or GitHub Release was created or changed.
 ### Phase 6G-G10B.1.2 — Cross-Language Evidence Distribution Contract Hardening
 
 This approved `backend-only bounded runtime correction / cross-language evidence-
