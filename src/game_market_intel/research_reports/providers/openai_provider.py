@@ -45,6 +45,7 @@ from game_market_intel.research_reports.synthesis import (
     ReportPrimaryFactCandidate,
 )
 from game_market_intel.sources.steam_user_reviews import (
+    SteamReviewPolarity,
     SteamUserReviewStratumProjectionV1,
 )
 
@@ -53,7 +54,7 @@ SELECTED_PROFILE_FACT_EXTRACTOR_PROMPT_VERSION = (
     "openai-research-selected-profile-fact-extractor-v2"
 )
 PLAYER_FEEDBACK_FACT_EXTRACTOR_PROMPT_VERSION = (
-    "openai-research-selected-profile-player-feedback-fact-extractor-v4"
+    "openai-research-selected-profile-player-feedback-fact-extractor-v5"
 )
 REPORT_SYNTHESIZER_PROMPT_VERSION = "openai-research-report-synthesizer-v6"
 _FACT_EXTRACTION_OUTPUT_INVALID_MESSAGE = (
@@ -62,6 +63,13 @@ _FACT_EXTRACTION_OUTPUT_INVALID_MESSAGE = (
 _REPORT_SYNTHESIS_OUTPUT_INVALID_MESSAGE = (
     "The OpenAI report-synthesis output did not satisfy the required "
     "structured contract."
+)
+_CROSS_LANGUAGE_SUPPORT_MODE_POLARITIES: tuple[
+    tuple[ReviewSupportMode, tuple[SteamReviewPolarity, ...]], ...
+] = (
+    ("positive", ("positive",)),
+    ("negative", ("negative",)),
+    ("contested", ("positive", "negative")),
 )
 
 
@@ -688,6 +696,31 @@ def _serialize_player_feedback_extractor_input(
             "positive": "all cited locators are positive",
             "negative": "all cited locators are negative",
             "contested": "each represented language cites positive and negative",
+            "cross_language": {
+                "positive": (
+                    "English and Simplified Chinese must each cite only positive "
+                    "locators"
+                ),
+                "negative": (
+                    "English and Simplified Chinese must each cite only negative "
+                    "locators"
+                ),
+                "contested": (
+                    "English and Simplified Chinese must each cite at least one "
+                    "positive and at least one negative locator"
+                ),
+                "required_polarities_per_language": {
+                    language: {
+                        support_mode: list(polarities)
+                        for support_mode, polarities in (
+                            _CROSS_LANGUAGE_SUPPORT_MODE_POLARITIES
+                        )
+                    }
+                    for language in (
+                        STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY.required_language_pairs
+                    )
+                },
+            },
         },
         "scope_prefixes": _PREFIXES_FOR_PROVIDER,
         "review_wording_policy": {
@@ -923,7 +956,7 @@ class OpenAIPlayerFeedbackStructuredFactExtractor:
         self._client = client
         self._model = model
         self._instructions = _load_prompt(
-            "fact_extractor_selected_profile_player_feedback_v4.txt"
+            "fact_extractor_selected_profile_player_feedback_v5.txt"
         )
         self._metadata = ProviderStageMetadata(
             provider="openai",

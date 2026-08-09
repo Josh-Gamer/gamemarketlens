@@ -33,6 +33,7 @@ from game_market_intel.research_reports.steam_user_review_source_projection impo
 from game_market_intel.research_reports.steam_user_review_trust import (
     STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY,
     STEAM_USER_REVIEW_WORDING_POLICY,
+    ReviewSupportMode,
     validate_steam_user_review_extraction,
 )
 from game_market_intel.sources.steam_user_reviews import (
@@ -338,6 +339,160 @@ def test_cross_language_reference_concentration_is_rejected(
             research_title="Synthetic Quest",
             support_modes={0: "positive"},
         )
+
+
+@pytest.mark.parametrize(
+    ("support_mode", "reference_specs", "message"),
+    [
+        (
+            "contested",
+            (
+                ("english", "positive", 0),
+                ("english", "positive", 1),
+                ("schinese", "positive", 0),
+                ("schinese", "negative", 1),
+            ),
+            "Contested support requires both polarities in each language",
+        ),
+        (
+            "contested",
+            (
+                ("english", "positive", 0),
+                ("english", "negative", 1),
+                ("schinese", "negative", 0),
+                ("schinese", "negative", 1),
+            ),
+            "Contested support requires both polarities in each language",
+        ),
+        (
+            "contested",
+            (
+                ("english", "positive", 0),
+                ("english", "positive", 1),
+                ("schinese", "negative", 0),
+                ("schinese", "negative", 1),
+            ),
+            "Contested support requires both polarities in each language",
+        ),
+        (
+            "positive",
+            (
+                ("english", "positive", 0),
+                ("english", "positive", 1),
+                ("schinese", "positive", 0),
+                ("schinese", "negative", 1),
+            ),
+            "Positive support mode contains a non-positive locator",
+        ),
+        (
+            "negative",
+            (
+                ("english", "negative", 0),
+                ("english", "negative", 1),
+                ("schinese", "positive", 0),
+                ("schinese", "negative", 1),
+            ),
+            "Negative support mode contains a non-negative locator",
+        ),
+    ],
+    ids=(
+        "contested_english_lacks_negative",
+        "contested_schinese_lacks_positive",
+        "contested_global_mix_is_locally_unmixed",
+        "positive_rejects_mixed_polarity",
+        "negative_rejects_mixed_polarity",
+    ),
+)
+def test_cross_language_support_mode_polarity_distribution_is_fail_closed(
+    support_mode: ReviewSupportMode,
+    reference_specs: tuple[tuple[SteamReviewLanguage, SteamReviewPolarity, int], ...],
+    message: str,
+) -> None:
+    materials = {
+        ("english", "positive"): _material("english", "positive"),
+        ("english", "negative"): _material("english", "negative"),
+        ("schinese", "positive"): _material("schinese", "positive"),
+        ("schinese", "negative"): _material("schinese", "negative"),
+    }
+    references = tuple(
+        _reference(materials[(language, polarity)], index)
+        for language, polarity, index in reference_specs
+    )
+    fact = _fact(
+        "player_feedback_signal",
+        "Observed in both the recent English and Simplified Chinese Steam review "
+        "samples, the cited items support a bounded synthetic theme.",
+        references,
+    )
+
+    with pytest.raises(FactProjectionValidationError, match=message):
+        validate_steam_user_review_extraction(
+            FactExtractionResult(facts=(fact,)),
+            tuple(materials.values()),
+            research_title="Synthetic Quest",
+            support_modes={0: support_mode},
+        )
+
+
+@pytest.mark.parametrize(
+    ("support_mode", "reference_specs"),
+    [
+        (
+            "positive",
+            (
+                ("english", "positive", 0),
+                ("english", "positive", 1),
+                ("schinese", "positive", 0),
+                ("schinese", "positive", 1),
+            ),
+        ),
+        (
+            "negative",
+            (
+                ("english", "negative", 0),
+                ("english", "negative", 1),
+                ("schinese", "negative", 0),
+                ("schinese", "negative", 1),
+            ),
+        ),
+        (
+            "contested",
+            (
+                ("english", "positive", 0),
+                ("english", "negative", 1),
+                ("schinese", "positive", 0),
+                ("schinese", "negative", 1),
+            ),
+        ),
+    ],
+)
+def test_valid_cross_language_support_mode_polarity_distributions_are_accepted(
+    support_mode: ReviewSupportMode,
+    reference_specs: tuple[tuple[SteamReviewLanguage, SteamReviewPolarity, int], ...],
+) -> None:
+    materials = {
+        ("english", "positive"): _material("english", "positive"),
+        ("english", "negative"): _material("english", "negative"),
+        ("schinese", "positive"): _material("schinese", "positive"),
+        ("schinese", "negative"): _material("schinese", "negative"),
+    }
+    references = tuple(
+        _reference(materials[(language, polarity)], index)
+        for language, polarity, index in reference_specs
+    )
+    fact = _fact(
+        "player_feedback_signal",
+        "Observed in both the recent English and Simplified Chinese Steam review "
+        "samples, the cited items support a bounded synthetic theme.",
+        references,
+    )
+
+    validate_steam_user_review_extraction(
+        FactExtractionResult(facts=(fact,)),
+        tuple(materials.values()),
+        research_title="Synthetic Quest",
+        support_modes={0: support_mode},
+    )
 
 
 def test_population_wording_policy_is_exact_and_immutable() -> None:

@@ -20,6 +20,9 @@ from game_market_intel.research_reports.source_projection import (
     STEAM_SHORT_DESCRIPTION_LOCATOR,
     ValidatedProjectedSourceMaterial,
 )
+from game_market_intel.research_reports.steam_user_review_trust import (
+    validate_steam_user_review_extraction,
+)
 from game_market_intel.research_reports.synthesis import (
     ReportFactSelectionPlan,
     ReportPrimaryFactCandidate,
@@ -238,9 +241,16 @@ class _ReviewsTransport:
 
 
 class _EmptyExtractor:
-    def __init__(self, events: list[str], *, invalid_review: bool = False) -> None:
+    def __init__(
+        self,
+        events: list[str],
+        *,
+        invalid_review: bool = False,
+        invalid_support_mode: bool = False,
+    ) -> None:
         self.events = events
         self.invalid_review = invalid_review
+        self.invalid_support_mode = invalid_support_mode
         self.calls = 0
         self.source_types: list[str] = []
 
@@ -250,7 +260,7 @@ class _EmptyExtractor:
             provider="openai",
             model="bounded-model",
             prompt_version=(
-                "openai-research-selected-profile-player-feedback-fact-extractor-v4"
+                "openai-research-selected-profile-player-feedback-fact-extractor-v5"
             ),
             mode="online",
         )
@@ -328,6 +338,56 @@ class _EmptyExtractor:
                     ),
                 )
             )
+        if self.invalid_support_mode:
+            english_positive = sources[2]
+            schinese_positive = sources[4]
+            schinese_negative = sources[5]
+            facts.append(
+                FactDraft(
+                    fact_type="player_feedback_signal",
+                    subject="Invalid fake cross-language polarity distribution",
+                    statement=(
+                        "Observed in both the recent English and Simplified Chinese "
+                        "Steam review samples, the cited items support a bounded "
+                        "synthetic mixed theme."
+                    ),
+                    classification="quotation_summary",
+                    source_references=(
+                        SourceReference(
+                            source_id=(
+                                english_positive.material.source_record.source_id
+                            ),
+                            locator=english_positive.unstructured_segments[0].locator,
+                        ),
+                        SourceReference(
+                            source_id=(
+                                english_positive.material.source_record.source_id
+                            ),
+                            locator=english_positive.unstructured_segments[1].locator,
+                        ),
+                        SourceReference(
+                            source_id=(
+                                schinese_positive.material.source_record.source_id
+                            ),
+                            locator=schinese_positive.unstructured_segments[0].locator,
+                        ),
+                        SourceReference(
+                            source_id=(
+                                schinese_negative.material.source_record.source_id
+                            ),
+                            locator=schinese_negative.unstructured_segments[1].locator,
+                        ),
+                    ),
+                )
+            )
+            extraction = FactExtractionResult(facts=tuple(facts))
+            validate_steam_user_review_extraction(
+                extraction,
+                sources,
+                research_title=research_object.title,
+                support_modes={len(facts) - 1: "contested"},
+            )
+            return extraction
         return FactExtractionResult(facts=tuple(facts))
 
 
@@ -364,9 +424,14 @@ def _runtime(
     unavailable: set[tuple[SteamReviewLanguage, SteamReviewPolarity]] | None = None,
     steam_error: SteamStoreProductPageError | None = None,
     invalid_review: bool = False,
+    invalid_support_mode: bool = False,
 ) -> tuple[TestClient, _EmptyExtractor, _FirstSelector, list[str]]:
     events: list[str] = []
-    extractor = _EmptyExtractor(events, invalid_review=invalid_review)
+    extractor = _EmptyExtractor(
+        events,
+        invalid_review=invalid_review,
+        invalid_support_mode=invalid_support_mode,
+    )
     selector = _FirstSelector(events)
 
     def providers(_settings: AppSettings) -> tuple[_EmptyExtractor, _FirstSelector]:
@@ -571,6 +636,34 @@ def test_invalid_review_extraction_rejects_all_output_before_selector() -> None:
     assert events[-1] == "extract"
     assert "two references per language" not in response.text
     assert "cross-language concentration" not in response.text
+    assert "fact_id" not in response.text
+    assert "structured_facts" not in response.text
+
+
+def test_invalid_review_support_mode_rejects_all_output_before_selector() -> None:
+    client, extractor, selector, events = _runtime(invalid_support_mode=True)
+    response = client.post(_PATH, json=_REQUEST)
+    assert response.status_code == 502
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json() == {
+        "data": None,
+        "warnings": [],
+        "errors": [
+            {
+                "category": "provider_execution",
+                "message": (
+                    "The fact-extraction output did not satisfy the required "
+                    "structured contract."
+                ),
+                "field": None,
+            }
+        ],
+    }
+    assert extractor.calls == 1
+    assert selector.calls == 0
+    assert events[-1] == "extract"
+    assert "both polarities" not in response.text
+    assert "polarity distribution" not in response.text
     assert "fact_id" not in response.text
     assert "structured_facts" not in response.text
 

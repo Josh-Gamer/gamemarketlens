@@ -467,7 +467,7 @@ def _review_fact_payload_for_references(
     }
 
 
-def test_player_feedback_v4_prompt_and_canonical_policy_input_are_exact() -> None:
+def test_player_feedback_v5_prompt_and_canonical_policy_input_are_exact() -> None:
     research_object, sources = _player_feedback_materials()
     slots = _empty_player_feedback_slot_payload()
     slots["english_player_feedback_signals"] = (
@@ -496,7 +496,7 @@ def test_player_feedback_v4_prompt_and_canonical_policy_input_are_exact() -> Non
     assert (
         extractor.metadata.prompt_version
         == PLAYER_FEEDBACK_FACT_EXTRACTOR_PROMPT_VERSION
-        == "openai-research-selected-profile-player-feedback-fact-extractor-v4"
+        == "openai-research-selected-profile-player-feedback-fact-extractor-v5"
     )
     assert len(client.responses.calls) == 1
     call = client.responses.calls[0]
@@ -506,7 +506,7 @@ def test_player_feedback_v4_prompt_and_canonical_policy_input_are_exact() -> Non
         "game_market_intel.research_reports.providers.prompts"
     )
     assert call["instructions"] == prompt_root.joinpath(
-        "fact_extractor_selected_profile_player_feedback_v4.txt"
+        "fact_extractor_selected_profile_player_feedback_v5.txt"
     ).read_text(encoding="utf-8")
     serialized_input = str(call["input"])
     payload = json.loads(serialized_input.split("\n", 1)[1].rsplit("\n", 1)[0])
@@ -554,6 +554,35 @@ def test_player_feedback_v4_prompt_and_canonical_policy_input_are_exact() -> Non
         for name, contract in slot_contracts.items()
         if name != "cross_language_player_feedback_signals"
     )
+    assert payload["support_mode_rules"] == {
+        "positive": "all cited locators are positive",
+        "negative": "all cited locators are negative",
+        "contested": "each represented language cites positive and negative",
+        "cross_language": {
+            "positive": (
+                "English and Simplified Chinese must each cite only positive locators"
+            ),
+            "negative": (
+                "English and Simplified Chinese must each cite only negative locators"
+            ),
+            "contested": (
+                "English and Simplified Chinese must each cite at least one positive "
+                "and at least one negative locator"
+            ),
+            "required_polarities_per_language": {
+                "english": {
+                    "positive": ["positive"],
+                    "negative": ["negative"],
+                    "contested": ["positive", "negative"],
+                },
+                "schinese": {
+                    "positive": ["positive"],
+                    "negative": ["negative"],
+                    "contested": ["positive", "negative"],
+                },
+            },
+        },
+    }
     for forbidden in (
         "re.compile",
         "_PERCENTAGE",
@@ -620,6 +649,93 @@ def test_player_feedback_schema_shaped_one_plus_three_distribution_fails_once() 
 
     assert len(client.responses.calls) == 1
     assert client.responses.calls[0]["store"] is False
+    assert client.responses.outputs == []
+
+
+@pytest.mark.parametrize(
+    "reference_specs",
+    [
+        ((2, 0), (2, 1), (4, 0), (5, 1)),
+        ((2, 0), (3, 1), (5, 0), (5, 1)),
+        ((2, 0), (2, 1), (5, 0), (5, 1)),
+    ],
+    ids=(
+        "english_lacks_negative",
+        "schinese_lacks_positive",
+        "globally_mixed_but_each_language_is_locally_unmixed",
+    ),
+)
+def test_player_feedback_schema_shaped_contested_polarity_distribution_fails_once(
+    reference_specs: tuple[tuple[int, int], ...],
+) -> None:
+    research_object, sources = _player_feedback_materials(bilingual=True)
+    slots = _empty_player_feedback_slot_payload()
+    slots["cross_language_player_feedback_signals"] = (
+        _review_fact_payload_for_references(
+            sources,
+            fact_type="player_feedback_signal",
+            statement=(
+                "Observed in both the recent English and Simplified Chinese Steam "
+                "review samples, the cited items support a bounded synthetic mixed "
+                "theme."
+            ),
+            reference_specs=reference_specs,
+            support_mode="contested",
+        ),
+    )
+    client = FakeOpenAIClient([{"fact_slots": slots}])
+    extractor = OpenAIPlayerFeedbackStructuredFactExtractor(
+        client,
+        "bounded-model",
+    )
+
+    with pytest.raises(
+        FactProjectionValidationError,
+        match="Contested support requires both polarities in each language",
+    ):
+        extractor.extract(research_object, sources)
+
+    assert len(client.responses.calls) == 1
+    assert client.responses.calls[0]["store"] is False
+    assert client.responses.outputs == []
+
+
+def test_valid_cross_language_contested_support_reaches_two_stage_provider_path() -> (
+    None
+):
+    research_object, sources = _player_feedback_materials(bilingual=True)
+    slots = _empty_player_feedback_slot_payload()
+    slots["cross_language_player_feedback_signals"] = (
+        _review_fact_payload_for_references(
+            sources,
+            fact_type="player_feedback_signal",
+            statement=(
+                "Observed in both the recent English and Simplified Chinese Steam "
+                "review samples, the cited items support a bounded synthetic mixed "
+                "theme."
+            ),
+            reference_specs=((2, 0), (3, 1), (4, 0), (5, 1)),
+            support_mode="contested",
+        ),
+    )
+    client = FakeOpenAIClient([{"fact_slots": slots}, load_selection()])
+    extractor = OpenAIPlayerFeedbackStructuredFactExtractor(
+        client,
+        "bounded-model",
+    )
+    synthesizer = OpenAIResearchReportSynthesizer(client, "bounded-model")
+
+    extraction = extractor.extract(research_object, sources)
+    selection = synthesizer.synthesize(
+        research_object,
+        _inventory().primary_candidates,
+    )
+
+    assert len(extraction.facts) == 1
+    assert len(extraction.facts[0].source_references) == 4
+    assert selection == load_selection()
+    assert len(client.responses.calls) == 2
+    assert all(call["store"] is False for call in client.responses.calls)
     assert client.responses.outputs == []
 
 
@@ -1735,6 +1851,9 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
         "fact_extractor_selected_profile_player_feedback_v4.txt": (
             "3a4d824450029188ce84bcc4c73812357770a0a44319408313d6085d728386ae"
         ),
+        "fact_extractor_selected_profile_player_feedback_v5.txt": (
+            "6f7426ee4fc2db9ab0e9c03b5328ffac5909d36ac115c549d7514c3f0af369c8"
+        ),
         "report_synthesizer_v1.txt": (
             "8428e567f7cff8fc4dbec14c443a0bbc89fa4320ea2962a51b25a9cd84e55eac"
         ),
@@ -1902,6 +2021,34 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
         assert required in normalized_player_feedback_v4
     assert "C:\\" not in player_feedback_v4_text
     assert "/Users/" not in player_feedback_v4_text
+
+    player_feedback_v5_text = prompt_root.joinpath(
+        "fact_extractor_selected_profile_player_feedback_v5.txt"
+    ).read_text(encoding="utf-8")
+    normalized_player_feedback_v5 = " ".join(player_feedback_v5_text.split())
+    for required in (
+        "Choose support_mode only after choosing references that satisfy that mode",
+        "support_mode_rules.cross_language",
+        "required_polarities_per_language",
+        "English and Simplified Chinese each independently require",
+        "at least one positive and at least one negative locator",
+        "It is not enough that the overall bilingual reference set contains both",
+        "Do not choose contested merely because the overall bilingual set",
+        "return an empty cross-language slot",
+        "Do not invent, stretch, repair, or substitute references",
+        "English positive x2; Simplified Chinese positive x1 and negative x1",
+        "English positive x1 and negative x1; Simplified Chinese negative x2",
+        "English positive x2; Simplified Chinese negative x2",
+        (
+            "English positive x1 and negative x1; Simplified Chinese positive x1 "
+            "and negative x1"
+        ),
+        "English positive x2; Simplified Chinese positive x2",
+        "English negative x2; Simplified Chinese negative x2",
+    ):
+        assert required in normalized_player_feedback_v5
+    assert "C:\\" not in player_feedback_v5_text
+    assert "/Users/" not in player_feedback_v5_text
 
     v6_text = prompt_root.joinpath("report_synthesizer_v6.txt").read_text(
         encoding="utf-8"

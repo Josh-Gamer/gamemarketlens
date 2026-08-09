@@ -6,6 +6,12 @@ Phase 6G-G10B.1.2 is an explicitly approved `backend-only bounded runtime
 correction / cross-language evidence-distribution contract hardening / provider-
 guidance alignment / synthetic-offline regression closure / zero new user story`.
 
+> **Later correction:** Phase 6G-G10B.1.3 hardens provider guidance for the
+> existing support-mode polarity-distribution rule. It does not modify the
+> G10B.1 wording policy, G10B.1.1 subject framing, G10B.1.2 reference-count
+> distribution, public or private schemas, source acquisition, frontend, or
+> report language.
+
 The resolved implementation baseline is GitHub pushed `main` commit
 `886d68d8d0cef8015a428a4af868550159612ae2`, titled
 `docs: record Phase 6G-G10B.1.1 push status`, with tree
