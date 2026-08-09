@@ -2783,6 +2783,128 @@ deployment, authentication, multi-user operation, broader sources, provider
 permission, and live-provider acceptance remain unimplemented and separately
 gated. No remote feature branch, PR, tag, or Release was created or changed.
 
+### Phase 6G-G10B.1.1 — Bounded Player-Feedback Subject-Framing Trust Alignment and G10B Type Contract Correction
+
+This approved `backend-only bounded runtime correction / G10B trust-validator
+wording alignment / deterministic subject-framing policy correction / Python
+typing contract hardening / synthetic-offline regression closure / zero new user
+story` slice is delivered from exact pushed `main`
+`010d82047d772bf4a5c930522792e7fdc649a922`, title
+`docs: record Phase 6G-G10B.1 push status`, tree
+`538237ce69d24fb1efd090c393bd15766c0b67f7`, and sole parent
+`c25e23b441864ea9d379a5126872dbfcd35d0485`. Connector, native fetch, local
+`main`, `origin/main`, `FETCH_HEAD`, and direct remote `main` aligned before the
+local-only `codex/phase-6g-g10b-1-1-subject-framing-typing-correction` branch was
+created. The canonical correction contract is
+[the G10B.1.1 contract](docs/phase_6g_g10b_1_1_bounded_player_feedback_subject_framing_trust_alignment_and_typing_correction.md).
+
+G10B.1 remains the phrase-level population-wording authority. G10B.1.1 closes
+the separate generalized actor-subject gap: the same frozen Python-owned
+`STEAM_USER_REVIEW_WORDING_POLICY` now supplies an ordered
+`forbidden_generalized_actor_subjects` field to both deterministic validation
+and the provider-visible G10B input. Case-insensitive original-output and NFKC
+detection-shadow checks reject configured player/user/reviewer/community
+subjects after the exact scope prefix or a narrow clause boundary. They do not
+ban actor words in object positions or turn preferred sample-centric subjects
+into an allowlist. Invalid output still rejects the complete extraction before
+trusted IDs, primary selection, or publication, with no rewrite, drop, retry,
+repair, fallback, replacement fact, or third call.
+
+Only G10B advances to
+`openai-research-selected-profile-player-feedback-fact-extractor-v3` and the new
+v3 prompt. V1 remains SHA-256
+`e0503e8ed7569ea34f998a6a52dac3c79344effa6dda2eebf94d14a6cfa82057`, v2
+remains `1f10dfc0de38008859b37225cc41986cf85212f48d08d605f9d21c36a7f3ddcd`,
+and v3 is `536629eab319cfa46c3217dd175189c4b8d7d4cccd099ac5e61b8f5b882fa811`.
+The zero-network 110-entry PEP 427 probe contains exactly thirteen prompt
+resources and v3 exactly once. Generic, G4, G9B, selector, and synthesizer prompt
+assets remain unchanged.
+
+The two observed Pylance warnings shared one root cause: the selected-profile
+constructor parameter was the narrow `SelectedProfilePresetId`, while its
+unannotated instance field was widened to `str` before the serializer and
+converter call sites. The field is now explicitly
+`self._preset_id: SelectedProfilePresetId`; the alias still owns only G4/G9B
+selected-profile presets and does not absorb the separate G10B preset. Strict
+mypy passed over 161 source files, and no `Any`, `cast(Any, ...)`, `type: ignore`,
+Pyright, or Pylance suppression was introduced.
+
+One pre-delivery CLI attempt is invalid verification evidence: its subprocess
+inherited ambient research-report OpenAI configuration and made exactly two live
+OpenAI calls. `load_settings(env_file=None)` did not read `.env`; no dashboard,
+Steam, IGDB, account, Cookie, browser session, raw provider payload, response ID,
+or retained live report artifact was accessed or preserved. External output and
+the original isolated temp root were deleted. The attempt supplies no accepted
+live-provider, provider-quality, or checkpoint evidence.
+
+Continuation recovery re-resolved the unchanged pushed authority and audited the
+complete preserved feature worktree. Exactly the eight approved production,
+test, prompt, and contract paths were present; there was no staged content,
+generated report, provider dump, request log, model output, credential-derived
+artifact, online metadata, or unexpected diagnostic. Source/test hashes exactly
+matched the state that had passed the prior offline gates. The accepted CLI
+replacement removed named OpenAI, IGDB, and storage variables from its child,
+forced both provider selectors to `mock`, and loaded no `.env`; it produced
+`provider=mock`, `mode=offline`, zero calls, six sources, twelve sections, and no
+wording-policy, subject-policy, `support_mode`, history, Project Record, or
+persistence leakage. Its external Markdown/JSON was then deleted.
+
+Pre-delivery verification passed Ruff formatting over 250 files and lint, 129
+focused trust/provider/API tests, 326 adjacent G2/G4/G9B/G9B.2/G10B tests, clean
+and hostile-synthetic full pytest at 1,499 tests each, and nine exact
+route/schema/prompt/mock/static contract tests with the one existing
+Starlette/httpx warning. Public export/synthesis hashes remain
+`15f673370e29f7248dc5ed8a393ccd7037129b0e9fe791b6aeb4da5055f28671` and
+`664221bd13a4d54ea8d89aa5c2dce9a07a08b58c097afb8017e90e59b24f3ecc`;
+private generic/G4/G9B/G10B hashes remain
+`1b13d73ab352b776e57b88624fec364b9464eedcf752b982b42f504253ac60ee`,
+`e92986688a6c22f679dcb1c9dc2d0f1d6642d6a25861abe2b57a26631a9f9e29`,
+`5411e4cce291ddf4984c2d19c85547a3bad8a236b574e70b1727a1080367aa64`,
+and `538988691986bd26f334fbb59b7a554d96ca69c9bef12a922af428153364ae3c`.
+The API remains exactly twenty operations.
+
+Unchanged frontend compatibility passed typecheck, one default-parallel 42-file /
+746-test Vitest run, and a 607-module build. Unchanged WebExtension compatibility
+passed typecheck, one 12-file / 64-test Vitest run, and 13-module production plus
+15-module acceptance builds after exact-lockfile offline cache hydration of its
+ignored `node_modules`. Valid current-worktree process preflights and completion
+read-backs found zero matching Vitest processes; there was no rerun, retry,
+worker, pool, timeout, isolation, reporter, dependency, lockfile, or config
+change. Frontend/WebExtension production trees, dependencies, locks, and the
+Environment remain exact to baseline.
+
+Material commit `74161d589a33ca8f3d725e897625af6b73905cb3` (`fix: bound
+review subject framing`) has sole parent
+`010d82047d772bf4a5c930522792e7fdc649a922`, tree
+`8263db0e78622efee90aec5112fdaa3e07e35fa4`, and exact 8-file /
+813-insertion / 31-deletion scope. Key blobs are
+`a387c355151209deb24e91dcae0675c4aa25384c` for the trust validator,
+`f327cebdb9249f6f6e092b1d9a480013db4eb44a` for the provider,
+`b065da735fb71ad9079743c573b72b3ac432c5a5` for the v3 prompt, and
+`d2d1d2ff09cce4f52e2d9e12115cc5a61f7a865e` for the contract. Their relevant
+SHA-256 values are respectively
+`9d748995af6ce88bb6b4866d378ded952d7ef99d5e29337af8ccad2932db5d44`,
+`32b03ac8997895a6e1e48128eefafe4b908c2c24ceb2e00a5168c76e7c8ff9f6`,
+`536629eab319cfa46c3217dd175189c4b8d7d4cccd099ac5e61b8f5b882fa811`,
+and `c30ddfa971fb7250b58ef5e71bb1c673bd2cb5c9919a6561444ba2c10c25eedc`.
+
+Clean primary `main` fast-forwarded without a merge commit. Merged-tree Ruff and
+129 owning tests passed in the primary worktree with its own verified editable
+interpreter. The first push advanced only `main`; local `main`, `origin/main`,
+`FETCH_HEAD`, feature HEAD, direct remote `main`, and GitHub connector read-back
+aligned at the material commit with ahead/behind zero/zero. The remote feature
+branch and corresponding PR are absent, and all eight local/remote tag refs match
+by exact ref/SHA. The connector exposes no Release-read operation, but no Release
+write was attempted. Real Chrome, Edge, responsive, Chrome 200%, native Save As,
+live Steam, live IGDB, and intentional live OpenAI gates were omitted—not passed;
+the two accidental OpenAI calls are explicitly excluded from acceptance.
+
+This compact correction changes only this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively. The feature
+branch remains local-only and unpushed. No pull request, tag, or GitHub Release
+was created or changed.
+
 ### Phase 6G-G10B.1 — Bilingual Player-Feedback Population-Wording Prompt and Trust-Validator Alignment Correction
 
 This approved `backend-only bounded runtime contract correction / G10B
