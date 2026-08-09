@@ -65,6 +65,21 @@ kinds reuse the same current-response report, evidence, Markdown, JSON, download
 navigation, and inspector presenter. None creates report history or a Project
 Record.
 
+G10B adds a separate direct report operation and a capability-isolated browser-
+continuation operation without widening G9B or G9B.2. After the same explicit
+IGDB/Steam identity binding and profile/store validation, its review source makes
+exactly four fixed, non-paginated Steam User Reviews GETs in English-positive,
+English-negative, Simplified-Chinese-positive, Simplified-Chinese-negative order.
+Each language pair is atomic; a valid response can therefore contain two, four, or
+six ordered Source Records. Deterministic projection retains at most four eligible
+unique reviews per stratum and sixteen total, strips author identity, and publishes
+only count/time-scope metadata. A capability-private 32-draft multi-reference
+schema and trust validator permit only bounded aggregate English paraphrases with
+language-aware support. The public result exposes count-only coverage and explicit
+non-representativeness limitations. Raw bodies, raw reviews, pairings, and reports
+remain volatile; there is no history, persistence, nationality/region inference,
+prevalence claim, or live-provider acceptance.
+
 G8A.2 narrows only the selected G4/G9B/G9B.2 OpenAI extraction adapter. Its
 provider-private strict output schema requires exactly one `SourceReference` for
 each returned draft, and its selected-profile prompt requires that reference to
@@ -85,20 +100,19 @@ validates exact source family/type, source ID, locator, and segment ownership be
 flattening in fixed slot order to the unchanged generic result. Downstream owner,
 segment, section, total, coverage, and duplicate checks remain final authority.
 
-G10A and its later G10A.1 amendment add no runtime node or edge. G10A retains
+G10A and its later G10A.1 amendment retain the planning authority. G10A selects
 Valve's documented `GET https://store.steampowered.com/appreviews/{appid}` method,
 exact AppID binding, and UGC/trust base. G10A.1 is the current future language and
-sampling node in planning only: English-positive, English-negative, Simplified-
+sampling contract: English-positive, English-negative, Simplified-
 Chinese-positive, and Simplified-Chinese-negative pairs execute in fixed order,
 project no more than four eligible unique reviews per stratum and sixteen total,
 and preserve pair atomicity, partial-language coverage, aggregate English
 paraphrases, no author identity/raw-review retention, and explicit non-
 representativeness. The four records remain one Valve endpoint/source family, not
-independent triangulation; language is not market or nationality. A future G10B
-must remain separately approved, use a separate multi-reference review schema and
-explicit capability, and must not silently widen G9B. The current architecture
-still ends at eighteen operations and the shipped G4/G9B/G9B.2 current-response
-paths.
+independent triangulation; language is not market or nationality. Implemented G10B
+uses the required separate multi-reference review schema and explicit capability;
+it does not silently widen G9B. The current architecture ends at twenty operations
+and the shipped G4/G9B/G9B.2/G10B paths remain current-response-only.
 
 ## Delivery layers
 
@@ -123,7 +137,7 @@ Saved metadata is not accepted evidence or analysis input.
 
 ### Local FastAPI delivery wrapper
 
-The wrapper exposes exactly eighteen current backend operations:
+The wrapper exposes exactly twenty current backend operations:
 
 ```text
 GET /api/health
@@ -144,6 +158,8 @@ POST /api/research-report-examples/{example_id}/run
 POST /api/research-reports/igdb-game-profile
 POST /api/research-reports/igdb-steam-store-profile
 POST /api/research-reports/igdb-steam-store-profile/user-page
+POST /api/research-reports/igdb-steam-store-player-feedback
+POST /api/research-reports/igdb-steam-store-player-feedback/user-page
 ```
 
 It reuses the example registry, custom preview/ingestion helpers, shared
@@ -165,8 +181,11 @@ G9B.2 appends one strict JSON user-page operation with `begin`, `submit`, and
 grant after the exact no-follow same-AppID age-check redirect; begin consumes it
 into a ten-minute single-use pairing, and submit sends one validated inert capsule
 through the existing Python Steam parser before exact-ID IGDB reacquisition and one
-unchanged core invocation. All five report operations are no-store and have no
-project/history storage edge.
+unchanged core invocation. G10B's direct service owns the separate four-request
+review acquisition and 32-draft trust boundary. Its browser service consumes only a
+player-feedback pairing, reuses the same accepted Store capsule parser, then invokes
+that G10B coordinator; pairings cannot cross the G9B.2/G10B capability boundary.
+All seven report operations are no-store and have no project/history storage edge.
 The Steam News source operation accepts only 1–5 unique AppIDs and owns one fixed keyless
 `ISteamNews/GetNewsForApp/v2/` request per AppID with `count=5` and
 `maxlength=1200`, redirects/retries/auth/pagination disabled, bounded
@@ -505,16 +524,18 @@ no request, application persistence, report/schema field, or historical/D1
 export. Raw Markdown/JSON tabs and downloads remain unchanged. The structured
 Review does not reproduce the report's competitor matrix; the complete matrix
 and report limitation wording remain in raw Markdown. Streamlit and CLI result
-presentation are unchanged. The local FastAPI wrapper now exposes exactly eighteen
+presentation are unchanged. The local FastAPI wrapper now exposes exactly twenty
 operations; the D1 read is Project Records-only and current-response downloads
 still do not add full Markdown/JSON snapshot retention.
 
 `AutomaticResearchReportWorkspace` separately owns only its catalogue, explicit
-one-source and composite run lifecycles, compatible completed responses, active
+one-source, composite, and player-feedback run lifecycles, compatible completed responses, active
 Report/Evidence/Markdown/JSON tab, and claim inspector. Strict TypeScript guards
 consume `automatic_research_report_v1` without reusing schema `3c.3`; same-object
 failed reruns preserve the applicable prior successful view, while changed
-selection/composite revisions abort and clear stale work. A new success replaces
+selection/composite revisions abort and clear stale work. G10B uses its own action,
+scope disclosure, pair/count presentation, and capability-specific browser handoff;
+an unsuccessful run preserves the applicable prior result. A new success replaces
 its compatible result and resets local view state. Evidence inspection and both
 browser-local downloads perform zero additional requests and writes.
 
@@ -756,7 +777,7 @@ flowchart TD
         CLCUSTOM -->|"--save-project + explicit root"| CLREC
     end
 
-    subgraph HTTP["Local-only FastAPI delivery wrapper: eighteen current backend operations"]
+    subgraph HTTP["Local-only FastAPI delivery wrapper: twenty current backend operations"]
         HEALTH["GET /api/health"]
         CATALOG["GET /api/examples"]
         EXRUN["POST /api/examples/{example_id}/run"]
@@ -775,6 +796,8 @@ flowchart TD
         G4RUN["POST /api/research-reports/igdb-game-profile"]
         G9BRUN["POST /api/research-reports/igdb-steam-store-profile"]
         G9BUSERPAGE["POST /api/research-reports/igdb-steam-store-profile/user-page"]
+        G10BRUN["POST /api/research-reports/igdb-steam-store-player-feedback"]
+        G10BUSERPAGE["POST /api/research-reports/igdb-steam-store-player-feedback/user-page"]
         EXRUN --> EXROUTE
         CUPRE --> PREVIEW
         CURHTTP --> CURUN
@@ -783,7 +806,7 @@ flowchart TD
 
     subgraph RX["React primary route and Advanced tools workspace"]
         REACT["Research a game primary route"]
-        RXREPORT["Selected profile / optional limited two-source / technical-demo current-response owner"]
+        RXREPORT["Selected profile / optional limited or bilingual / technical-demo current-response owner"]
         RXEX["Examples catalogue and selection"]
         RXMANUAL["Ephemeral Manual Intake batch/import/candidates/review states"]
         RXSETUP["Volatile analyst-confirmed title and research objective"]
@@ -810,6 +833,8 @@ flowchart TD
         RXREPORT -->|"explicit one-source generation"| G4RUN
         RXCOMPOSITE -->|"separate explicit limited-report generation"| G9BRUN
         RXCOMPOSITE -->|"explicit Prepare after exact age-gate outcome"| G9BUSERPAGE
+        RXCOMPOSITE -->|"separate explicit bilingual player-feedback generation"| G10BRUN
+        RXCOMPOSITE -->|"player-feedback-specific Prepare after exact age gate"| G10BUSERPAGE
         G9BUSERPAGE -->|"begin response: non-secret marker + token only in ref"| RXBROWSERPAIR
         REACT --> CATALOG
         REACT --> RXEX
@@ -859,6 +884,7 @@ flowchart TD
         EXTCAPTURE -->|"no fetch, storage, Cookie, or backend call"| EXTBRIDGE
         EXTBRIDGE --> RXBROWSERPAIR
         RXBROWSERPAIR -->|"ordinary React API submit/cancel"| G9BUSERPAGE
+        RXBROWSERPAIR -->|"capability-matched React submit/cancel"| G10BUSERPAGE
     end
 
     subgraph STORE["Explicit-root private project persistence"]
@@ -886,6 +912,10 @@ flowchart TD
         COORD["App-instance process-memory grant/pairing coordinator"]
         CAPSULE["Strict inert capsule validator + existing Python Steam parser"]
         BROWSERSERVICE["Browser-assisted two-source service + shared full-run guard"]
+        G10BSERVICE["Bilingual player-feedback coordinator + isolated active-run guard"]
+        REVIEWSSOURCE["Four fixed bounded Steam User Reviews strata + pair atomicity"]
+        REVIEWTRUST["Deterministic review projection + private 32-draft trust validator"]
+        G10BBROWSERSERVICE["Browser-assisted player-feedback service + capability pairing"]
         WDSERVICE["Bounded Wikidata identity service + independent guard"]
         WDTRANSPORT["Fixed credential-free Wikidata Action API transport"]
         EXROUTE["Shared example analysis route"]
@@ -935,6 +965,16 @@ flowchart TD
         BROWSERSERVICE -->|"reacquire exact IGDB profile and clean token"| G9BIGDBSOURCE
         BROWSERSERVICE -->|"two ordered validated sources; one core invocation"| RRCORE
         G9BSERVICE -->|"two ordered validated sources; one core invocation"| RRCORE
+        G10BRUN --> G10BSERVICE
+        G10BSERVICE -->|"reacquire exact-ID IGDB"| G9BIGDBSOURCE
+        G10BSERVICE -->|"direct route only: fixed Store GET"| STEAMSOURCE
+        G10BSERVICE -->|"four ordered non-paginated review GETs"| REVIEWSSOURCE
+        REVIEWSSOURCE -->|"0, 2, or 4 atomic stratum projections"| REVIEWTRUST
+        REVIEWTRUST -->|"2, 4, or 6 records; one core invocation"| RRCORE
+        G10BUSERPAGE --> COORD
+        G10BUSERPAGE --> G10BBROWSERSERVICE
+        G10BBROWSERSERVICE -->|"capability-matched pairing and bounded Store capsule"| CAPSULE
+        G10BBROWSERSERVICE -->|"accepted Steam projection; no Store fetch"| G10BSERVICE
         RRCORE --> RREXPORT
         NORM --> MATRIX
         NORM --> PROVIDER
@@ -1316,7 +1356,7 @@ All automated verification remains offline. Coverage is organized by contract:
 - Streamlit Examples, Custom preview/run, results, downloads, and metadata-only
   records;
 - CLI Examples, Custom, preview, output, and explicit-root record commands;
-- FastAPI app creation, exactly eighteen current operations, safe envelopes,
+- FastAPI app creation, exactly twenty current operations, safe envelopes,
   shared-service reuse, multipart limits, metadata/continuity create idempotency
   and conflict, explicit no-store reads, no-orphan behavior, privacy leakage
   controls, G2 registry/run/export/size validation; G4 strict body/source/result
@@ -1327,7 +1367,11 @@ All automated verification remains offline. Coverage is organized by contract:
   required Steam fact, one core invocation, atomic failures, full-run guard and
   cancellation; G9B.2 redirect/grant/pairing TTL and replay transitions, strict
   user-page JSON/body/capsule contracts, browser-assisted provenance, and shared
-  guard behavior; plus fixed Steam News and identity request construction, strict
+  guard behavior; G10B four-stratum request construction, transport/Unicode bounds,
+  deduplication, pair atomicity, 2/4/6-source shapes, capability-private 32-draft
+  schema, deterministic trust gates, count-only public coverage, isolated direct/
+  browser coordinators, and prior-result preservation; plus fixed Steam News and
+  identity request construction, strict
   projection, Model D order
   and cleanup, cancellation, process guard/latch,
   bounds, no-store behavior, and zero-live-call fake-transport coverage;
@@ -1375,7 +1419,12 @@ seventeenth operation: an explicitly reviewed AppID/title binding lets a separat
 limited run add one fixed Steam Store page to that reacquired IGDB profile. G9B.2
 adds the sole eighteenth operation and one exact local Chrome/Edge continuation
 when direct G9B encounters the classified same-AppID age-check redirect. This is
-not the end-to-end multi-source Route 4 journey. Steam discovery/auto-match,
+not the end-to-end multi-source Route 4 journey. G10B adds the sole nineteenth
+direct operation and sole twentieth browser-continuation operation for bounded
+recent English/Simplified-Chinese player-feedback samples over the same explicit
+identity binding. It publishes aggregate English paraphrases and count-only
+coverage without report history, persistence, representative-market meaning, or
+live-provider acceptance. Steam discovery/auto-match,
 representative market evidence, non-game filtering, candidate source-detail links,
 Wikidata detail, additional live sources, persistence, and latest-five history
 remain separately gated.
@@ -1480,6 +1529,11 @@ Current and planned ownership remain thin at delivery edges:
   are inert, and missing/duplicate/pre-marker structures fail closed. It changes
   no source, request, route, capsule, permission, provider, report, persistence, or
   history edge.
+- G10B adds a capability-isolated direct service and browser continuation over the
+  same explicit identity binding. Exactly four bounded recent review strata feed a
+  private multi-reference trust boundary and the unchanged generic report core;
+  G9B/G9B.2 behavior, the WebExtension package, public report schema, retention,
+  and history remain unchanged.
 - The future G0 UI collects game selection, starts or cancels generation, and
   presents progress, reports, evidence, history, and optional refinement; it does
   not create a second source, evidence, or analysis path.
@@ -1512,7 +1566,9 @@ owner of the explicit progressive fan-out over both existing routes. G2 later
 adds only the separate fourteenth and fifteenth checked-in automatic-report
 example operations. G4's selected IGDB game-profile run is the sole sixteenth;
 G9B's explicitly bound IGDB + Steam Store limited-report run is the sole
-seventeenth, and G9B.2's user-page begin/submit/cancel route is the sole eighteenth.
+seventeenth, G9B.2's user-page begin/submit/cancel route is the sole eighteenth,
+G10B's direct bilingual player-feedback run is the sole nineteenth, and its
+capability-isolated user-page route is the sole twentieth.
 All are independent from and do not alter either identity route.
 
 C1 follows B4 Route B. Manual Intake issues one explicit action through the
@@ -1563,9 +1619,9 @@ runtime review queues, packet import, arbitrary React project editing, saved-fil
 recovery, automatic saved-record rerun, CLI load/rerun, durable general run history,
 full generated report snapshots, copied raw inputs, decision edit/resave/history,
 cross-run matching or inheritance, comparison, replay, historical or multi-record
-analyst decision export, backend/API operations beyond the current eighteen,
+analyst decision export, backend/API operations beyond the current twenty,
 generated clients, auth, Docker, deployment, background jobs, multi-user features,
-any additional live automatic-report source, player-review/competitor/market/recent-
+any additional live automatic-report source, broader player-review/competitor/market/recent-
 announcement collection, analyzer or accepted-evidence expansion, report history/
 latest-five persistence, and report/schema changes beyond the current isolated
 contracts.

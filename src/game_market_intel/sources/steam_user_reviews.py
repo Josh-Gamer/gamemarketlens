@@ -1,0 +1,714 @@
+"""Bounded Steam User Reviews transport, validation, and private projection."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import re
+import time
+import unicodedata
+from collections.abc import Awaitable, Callable, Mapping
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Literal, Protocol
+from urllib.parse import urlencode
+
+import httpx
+
+from game_market_intel.sources.steam_store_html import UINT32_MAX
+
+STEAM_REVIEWS_HOST = "store.steampowered.com"
+STEAM_REVIEWS_PROJECTION_SCHEMA: Literal["steam_user_review_stratum_v1"] = (
+    "steam_user_review_stratum_v1"
+)
+STEAM_REVIEWS_MAX_RESPONSE_BYTES = 524_288
+STEAM_REVIEWS_REQUEST_TIMEOUT_SECONDS = 10.0
+STEAM_REVIEWS_STAGE_TIMEOUT_SECONDS = 40.0
+STEAM_REVIEWS_MAX_RECEIVED_ITEMS = 20
+STEAM_REVIEWS_MAX_PROJECTED_ITEMS = 4
+STEAM_REVIEW_RECEIVE_SCALARS = 8_000
+STEAM_REVIEW_RECEIVE_BYTES = 32_000
+STEAM_REVIEW_ELIGIBLE_MIN_SCALARS = 20
+STEAM_REVIEW_ELIGIBLE_MAX_SCALARS = 800
+STEAM_REVIEW_ELIGIBLE_MAX_BYTES = 3_200
+STEAM_REVIEW_SEGMENT_MAX_SCALARS = 7_500
+STEAM_REVIEW_SEGMENT_MAX_BYTES = 30_000
+STEAM_REVIEWS_USER_AGENT = (
+    "GameMarketIntelligenceAgent/0.1 "
+    "(+https://github.com/Josh-Gamer/game-market-intelligence-agent)"
+)
+STEAM_REVIEWS_HEADERS = {
+    "Accept": "application/json",
+    "Accept-Encoding": "identity",
+    "User-Agent": STEAM_REVIEWS_USER_AGENT,
+}
+STEAM_REVIEWS_TIMEOUT = httpx.Timeout(10.0)
+
+SteamReviewLanguage = Literal["english", "schinese"]
+SteamReviewPolarity = Literal["positive", "negative"]
+SteamReviewPairStatus = Literal["collected", "source_unavailable"]
+ReviewCancelProbe = Callable[[], Awaitable[bool]]
+
+_LANGUAGES: tuple[SteamReviewLanguage, ...] = ("english", "schinese")
+_POLARITIES: tuple[SteamReviewPolarity, ...] = ("positive", "negative")
+_DISPLAY_LANGUAGE: Mapping[SteamReviewLanguage, str] = {
+    "english": "English",
+    "schinese": "Simplified Chinese",
+}
+_UNICODE_WHITESPACE = re.compile(r"\s+", re.UNICODE)
+_URL = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
+
+
+class SteamUserReviewsError(Exception):
+    """A safe source-unavailable or request-cancellation outcome."""
+
+
+class SteamUserReviewsCancelled(SteamUserReviewsError):
+    """The request disconnected or the bounded stage deadline expired."""
+
+
+@dataclass(frozen=True)
+class SteamUserReviewsHttpResponse:
+    status_code: int
+    content_type: str | None
+    content_encoding: str | None
+    content_length: str | None
+    body: bytes = field(repr=False)
+
+
+class SteamUserReviewsTransport(Protocol):
+    async def fetch_reviews(
+        self,
+        steam_app_id: int,
+        language: SteamReviewLanguage,
+        polarity: SteamReviewPolarity,
+    ) -> SteamUserReviewsHttpResponse: ...
+
+
+class HttpxSteamUserReviewsTransport:
+    """No-generic-URL adapter for the four approved Steam review requests."""
+
+    def __init__(self, *, transport: httpx.AsyncBaseTransport | None = None) -> None:
+        self._transport = transport
+
+    async def fetch_reviews(
+        self,
+        steam_app_id: int,
+        language: SteamReviewLanguage,
+        polarity: SteamReviewPolarity,
+    ) -> SteamUserReviewsHttpResponse:
+        _validate_request_identity(steam_app_id, language, polarity)
+        try:
+            return await asyncio.wait_for(
+                self._fetch_reviews(steam_app_id, language, polarity),
+                timeout=STEAM_REVIEWS_REQUEST_TIMEOUT_SECONDS,
+            )
+        except SteamUserReviewsError:
+            raise
+        except (TimeoutError, httpx.TimeoutException) as exc:
+            raise SteamUserReviewsError(
+                "The bounded Steam Reviews request timed out."
+            ) from exc
+        except httpx.HTTPError as exc:
+            raise SteamUserReviewsError(
+                "The bounded Steam Reviews request failed safely."
+            ) from exc
+
+    async def _fetch_reviews(
+        self,
+        steam_app_id: int,
+        language: SteamReviewLanguage,
+        polarity: SteamReviewPolarity,
+    ) -> SteamUserReviewsHttpResponse:
+        url = steam_reviews_request_url(steam_app_id, language, polarity)
+        transport = self._transport or httpx.AsyncHTTPTransport(retries=0)
+        async with httpx.AsyncClient(
+            transport=transport,
+            follow_redirects=False,
+            trust_env=False,
+            timeout=STEAM_REVIEWS_TIMEOUT,
+            headers=STEAM_REVIEWS_HEADERS,
+            cookies=None,
+            auth=None,
+        ) as client:
+            async with client.stream("GET", url) as response:
+                content_type = response.headers.get("Content-Type")
+                content_encoding = response.headers.get("Content-Encoding")
+                content_length = response.headers.get("Content-Length")
+                if response.status_code != 200:
+                    return SteamUserReviewsHttpResponse(
+                        status_code=response.status_code,
+                        content_type=content_type,
+                        content_encoding=content_encoding,
+                        content_length=content_length,
+                        body=b"",
+                    )
+                _validate_response_headers(
+                    content_type, content_encoding, content_length
+                )
+                chunks: list[bytes] = []
+                received = 0
+                async for chunk in response.aiter_raw():
+                    received += len(chunk)
+                    if received > STEAM_REVIEWS_MAX_RESPONSE_BYTES:
+                        raise SteamUserReviewsError(
+                            "The Steam Reviews response exceeded its exact byte bound."
+                        )
+                    chunks.append(chunk)
+                if content_length is not None and received != int(content_length, 10):
+                    raise SteamUserReviewsError(
+                        "The Steam Reviews response violated its byte contract."
+                    )
+                return SteamUserReviewsHttpResponse(
+                    status_code=200,
+                    content_type=content_type,
+                    content_encoding=content_encoding,
+                    content_length=content_length,
+                    body=b"".join(chunks),
+                )
+
+
+@dataclass(frozen=True)
+class SteamUserReviewItemProjection:
+    locator: str
+    text: str = field(repr=False)
+    normalized_text_sha256: str
+    timestamp_created: datetime
+    timestamp_updated: datetime
+    steam_purchase: bool
+    received_for_free: bool
+    written_during_early_access: bool
+
+    def canonical_dict(self) -> dict[str, object]:
+        return {
+            "locator": self.locator,
+            "normalized_text_sha256": self.normalized_text_sha256,
+            "received_for_free": self.received_for_free,
+            "review": self.text,
+            "steam_purchase": self.steam_purchase,
+            "timestamp_created": _utc_text(self.timestamp_created),
+            "timestamp_updated": _utc_text(self.timestamp_updated),
+            "written_during_early_access": self.written_during_early_access,
+        }
+
+
+@dataclass(frozen=True)
+class SteamUserReviewStratumCounts:
+    received_count: int
+    eligible_count: int
+    projected_count: int
+    duplicate_omitted_count: int
+    unsafe_omitted_count: int
+    short_omitted_count: int
+    overlong_omitted_count: int
+    segment_bound_omitted_count: int
+    steam_purchase_projected_count: int
+    received_for_free_projected_count: int
+    early_access_projected_count: int
+    oldest_projected_at: datetime | None
+    newest_projected_at: datetime | None
+
+
+@dataclass(frozen=True)
+class SteamUserReviewStratumProjectionV1:
+    """Process-local aggregate projection; review prose is private and bounded."""
+
+    schema_version: Literal["steam_user_review_stratum_v1"]
+    steam_app_id: int
+    language_code: SteamReviewLanguage
+    display_language: str
+    polarity: SteamReviewPolarity
+    endpoint: str
+    request_url: str
+    retrieved_at: datetime
+    counts: SteamUserReviewStratumCounts
+    items: tuple[SteamUserReviewItemProjection, ...] = field(repr=False)
+
+    def canonical_dict(self) -> dict[str, object]:
+        return {
+            "counts": _counts_dict(self.counts),
+            "display_language": self.display_language,
+            "endpoint": self.endpoint,
+            "items": [item.canonical_dict() for item in self.items],
+            "language_code": self.language_code,
+            "polarity": self.polarity,
+            "request_url": self.request_url,
+            "schema_version": self.schema_version,
+            "steam_app_id": self.steam_app_id,
+        }
+
+    def canonical_content_text(self) -> str:
+        value = json.dumps(
+            self.canonical_dict(),
+            ensure_ascii=False,
+            allow_nan=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        if (
+            len(value) > STEAM_REVIEW_SEGMENT_MAX_SCALARS
+            or len(value.encode("utf-8", "strict")) > STEAM_REVIEW_SEGMENT_MAX_BYTES
+        ):
+            raise SteamUserReviewsError(
+                "The bounded Steam Reviews projection exceeded its segment limit."
+            )
+        return value
+
+
+@dataclass(frozen=True)
+class SteamUserReviewPairResult:
+    language_code: SteamReviewLanguage
+    status: SteamReviewPairStatus
+    strata: tuple[SteamUserReviewStratumProjectionV1, ...]
+
+
+@dataclass(frozen=True)
+class SteamUserReviewsCollection:
+    steam_app_id: int
+    language_pairs: tuple[SteamUserReviewPairResult, ...]
+
+    @property
+    def collected_strata(self) -> tuple[SteamUserReviewStratumProjectionV1, ...]:
+        return tuple(stratum for pair in self.language_pairs for stratum in pair.strata)
+
+
+class SteamUserReviewsService:
+    """Collect two independently atomic language pairs in fixed request order."""
+
+    def __init__(
+        self,
+        transport: SteamUserReviewsTransport,
+        *,
+        utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        monotonic_clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self._transport = transport
+        self._utc_clock = utc_clock
+        self._monotonic_clock = monotonic_clock
+
+    async def collect(
+        self,
+        steam_app_id: int,
+        *,
+        cancel_probe: ReviewCancelProbe | None = None,
+    ) -> SteamUserReviewsCollection:
+        _validate_request_identity(steam_app_id, "english", "positive")
+        deadline = self._monotonic_clock() + STEAM_REVIEWS_STAGE_TIMEOUT_SECONDS
+        pairs: list[SteamUserReviewPairResult] = []
+        for language in _LANGUAGES:
+            await self._check_cancelled(deadline, cancel_probe)
+            projected: list[SteamUserReviewStratumProjectionV1] = []
+            for polarity in _POLARITIES:
+                await self._check_cancelled(deadline, cancel_probe)
+                try:
+                    response = await self._transport.fetch_reviews(
+                        steam_app_id, language, polarity
+                    )
+                    await self._check_cancelled(deadline, cancel_probe)
+                    projected.append(
+                        project_steam_user_review_response(
+                            response,
+                            steam_app_id=steam_app_id,
+                            language=language,
+                            polarity=polarity,
+                            retrieved_at=self._utc_clock(),
+                        )
+                    )
+                except SteamUserReviewsCancelled:
+                    raise
+                except (SteamUserReviewsError, UnicodeError, ValueError, TypeError):
+                    projected.clear()
+                    break
+                await self._check_cancelled(deadline, cancel_probe)
+            pairs.append(
+                SteamUserReviewPairResult(
+                    language_code=language,
+                    status="collected" if len(projected) == 2 else "source_unavailable",
+                    strata=tuple(projected) if len(projected) == 2 else (),
+                )
+            )
+        await self._check_cancelled(deadline, cancel_probe)
+        return SteamUserReviewsCollection(steam_app_id, tuple(pairs))
+
+    async def _check_cancelled(
+        self,
+        deadline: float,
+        cancel_probe: ReviewCancelProbe | None,
+    ) -> None:
+        if self._monotonic_clock() >= deadline or (
+            cancel_probe is not None and await cancel_probe()
+        ):
+            raise SteamUserReviewsCancelled(
+                "The bounded Steam Reviews stage was cancelled safely."
+            )
+
+
+def steam_reviews_endpoint(steam_app_id: int) -> str:
+    if type(steam_app_id) is not int or not 1 <= steam_app_id <= UINT32_MAX:
+        raise ValueError("steam_app_id is outside uint32")
+    return f"https://{STEAM_REVIEWS_HOST}/appreviews/{steam_app_id}"
+
+
+def steam_reviews_request_url(
+    steam_app_id: int,
+    language: SteamReviewLanguage,
+    polarity: SteamReviewPolarity,
+) -> str:
+    _validate_request_identity(steam_app_id, language, polarity)
+    query = urlencode(
+        (
+            ("json", "1"),
+            ("filter", "recent"),
+            ("language", language),
+            ("cursor", "*"),
+            ("review_type", polarity),
+            ("purchase_type", "all"),
+            ("num_per_page", "20"),
+        )
+    )
+    return f"{steam_reviews_endpoint(steam_app_id)}?{query}"
+
+
+def project_steam_user_review_response(
+    response: SteamUserReviewsHttpResponse,
+    *,
+    steam_app_id: int,
+    language: SteamReviewLanguage,
+    polarity: SteamReviewPolarity,
+    retrieved_at: datetime,
+) -> SteamUserReviewStratumProjectionV1:
+    _validate_request_identity(steam_app_id, language, polarity)
+    _validate_utc(retrieved_at)
+    if response.status_code != 200:
+        raise SteamUserReviewsError("Steam Reviews returned an unsuccessful status.")
+    _validate_response_headers(
+        response.content_type, response.content_encoding, response.content_length
+    )
+    if len(response.body) > STEAM_REVIEWS_MAX_RESPONSE_BYTES:
+        raise SteamUserReviewsError(
+            "The Steam Reviews response exceeded its exact byte bound."
+        )
+    if response.content_length is not None and int(response.content_length, 10) != len(
+        response.body
+    ):
+        raise SteamUserReviewsError(
+            "The Steam Reviews response violated its byte contract."
+        )
+    try:
+        text = response.body.decode("utf-8", "strict")
+        payload = json.loads(
+            text,
+            object_pairs_hook=_unique_object,
+            parse_constant=_reject_constant,
+        )
+    except (UnicodeError, json.JSONDecodeError, ValueError, TypeError):
+        raise SteamUserReviewsError(
+            "The Steam Reviews response was not strict JSON."
+        ) from None
+    finally:
+        text = ""
+    if (
+        not isinstance(payload, dict)
+        or type(payload.get("success")) is not int
+        or payload["success"] != 1
+    ):
+        raise SteamUserReviewsError(
+            "The Steam Reviews response did not report success."
+        )
+    reviews = payload.get("reviews")
+    if not isinstance(reviews, list) or len(reviews) > STEAM_REVIEWS_MAX_RECEIVED_ITEMS:
+        raise SteamUserReviewsError("The Steam Reviews item count was invalid.")
+    cursor = payload.get("cursor")
+    if cursor is not None and type(cursor) is not str:
+        raise SteamUserReviewsError("The Steam Reviews cursor was invalid.")
+    query_summary = payload.get("query_summary")
+    if query_summary is not None:
+        if not isinstance(query_summary, dict):
+            raise SteamUserReviewsError("The Steam Reviews returned count was invalid.")
+        returned = query_summary.get("num_reviews")
+        if returned is not None and (
+            type(returned) is not int or returned != len(reviews)
+        ):
+            raise SteamUserReviewsError("The Steam Reviews returned count was invalid.")
+
+    projected, counts = _project_items(reviews, language, polarity)
+    projection = SteamUserReviewStratumProjectionV1(
+        schema_version=STEAM_REVIEWS_PROJECTION_SCHEMA,
+        steam_app_id=steam_app_id,
+        language_code=language,
+        display_language=_DISPLAY_LANGUAGE[language],
+        polarity=polarity,
+        endpoint=steam_reviews_endpoint(steam_app_id),
+        request_url=steam_reviews_request_url(steam_app_id, language, polarity),
+        retrieved_at=retrieved_at,
+        counts=counts,
+        items=projected,
+    )
+    projection.canonical_content_text()
+    return projection
+
+
+def _project_items(
+    reviews: list[object],
+    language: SteamReviewLanguage,
+    polarity: SteamReviewPolarity,
+) -> tuple[tuple[SteamUserReviewItemProjection, ...], SteamUserReviewStratumCounts]:
+    unique: list[tuple[str, str, datetime, datetime, bool, bool, bool]] = []
+    hashes: set[str] = set()
+    short = overlong = unsafe = duplicate = 0
+    expected_vote = polarity == "positive"
+    for value in reviews:
+        if not isinstance(value, dict):
+            raise SteamUserReviewsError(
+                "A Steam Reviews item violated its used-field contract."
+            )
+        required = (
+            "language",
+            "review",
+            "timestamp_created",
+            "timestamp_updated",
+            "voted_up",
+            "steam_purchase",
+            "received_for_free",
+            "written_during_early_access",
+        )
+        if any(key not in value for key in required):
+            raise SteamUserReviewsError(
+                "A Steam Reviews item violated its used-field contract."
+            )
+        item_language = value["language"]
+        review = value["review"]
+        created = value["timestamp_created"]
+        updated = value["timestamp_updated"]
+        flags = (
+            value["voted_up"],
+            value["steam_purchase"],
+            value["received_for_free"],
+            value["written_during_early_access"],
+        )
+        if (
+            type(item_language) is not str
+            or item_language != language
+            or type(review) is not str
+            or type(created) is not int
+            or created <= 0
+            or type(updated) is not int
+            or updated < created
+            or any(type(flag) is not bool for flag in flags)
+            or flags[0] is not expected_vote
+            or len(review) > STEAM_REVIEW_RECEIVE_SCALARS
+            or len(review.encode("utf-8", "strict")) > STEAM_REVIEW_RECEIVE_BYTES
+        ):
+            raise SteamUserReviewsError(
+                "A Steam Reviews item violated its used-field contract."
+            )
+        normalized = _normalize_review_text(review)
+        encoded = normalized.encode("utf-8", "strict")
+        if len(normalized) < STEAM_REVIEW_ELIGIBLE_MIN_SCALARS:
+            short += 1
+            continue
+        if (
+            len(normalized) > STEAM_REVIEW_ELIGIBLE_MAX_SCALARS
+            or len(encoded) > STEAM_REVIEW_ELIGIBLE_MAX_BYTES
+        ):
+            overlong += 1
+            continue
+        if not _safe_meaningful(normalized, language):
+            unsafe += 1
+            continue
+        digest = hashlib.sha256(
+            _dedupe_text(normalized).encode("utf-8", "strict")
+        ).hexdigest()
+        if digest in hashes:
+            duplicate += 1
+            continue
+        hashes.add(digest)
+        try:
+            created_at = datetime.fromtimestamp(created, UTC)
+            updated_at = datetime.fromtimestamp(updated, UTC)
+        except (OSError, OverflowError, ValueError):
+            raise SteamUserReviewsError(
+                "A Steam Reviews item violated its used-field contract."
+            ) from None
+        unique.append(
+            (
+                normalized,
+                digest,
+                created_at,
+                updated_at,
+                flags[1],
+                flags[2],
+                flags[3],
+            )
+        )
+    selected = unique[:STEAM_REVIEWS_MAX_PROJECTED_ITEMS]
+    segment_omitted = len(unique) - len(selected)
+    items = tuple(
+        SteamUserReviewItemProjection(
+            locator=f"reviews[{language}:{polarity}:{index:02d}]",
+            text=item[0],
+            normalized_text_sha256=item[1],
+            timestamp_created=item[2],
+            timestamp_updated=item[3],
+            steam_purchase=item[4],
+            received_for_free=item[5],
+            written_during_early_access=item[6],
+        )
+        for index, item in enumerate(selected, 1)
+    )
+    created_values = tuple(item.timestamp_created for item in items)
+    counts = SteamUserReviewStratumCounts(
+        received_count=len(reviews),
+        eligible_count=len(unique),
+        projected_count=len(items),
+        duplicate_omitted_count=duplicate,
+        unsafe_omitted_count=unsafe,
+        short_omitted_count=short,
+        overlong_omitted_count=overlong,
+        segment_bound_omitted_count=segment_omitted,
+        steam_purchase_projected_count=sum(item.steam_purchase for item in items),
+        received_for_free_projected_count=sum(item.received_for_free for item in items),
+        early_access_projected_count=sum(
+            item.written_during_early_access for item in items
+        ),
+        oldest_projected_at=min(created_values) if created_values else None,
+        newest_projected_at=max(created_values) if created_values else None,
+    )
+    return items, counts
+
+
+def _normalize_review_text(value: str) -> str:
+    return (
+        unicodedata.normalize("NFC", value)
+        .replace("\r\n", "\n")
+        .replace("\r", "\n")
+        .strip()
+    )
+
+
+def _dedupe_text(value: str) -> str:
+    return _UNICODE_WHITESPACE.sub(" ", _normalize_review_text(value)).casefold()
+
+
+def _safe_meaningful(value: str, language: SteamReviewLanguage) -> bool:
+    if any(unicodedata.category(character) in {"Cc", "Cs"} for character in value):
+        return False
+    without_urls = _URL.sub("", value)
+    alphanumeric = [character for character in without_urls if character.isalnum()]
+    if (
+        not alphanumeric
+        or len(set(character.casefold() for character in alphanumeric)) <= 1
+    ):
+        return False
+    if language == "english":
+        return _english_meaningful(value)
+    han_count = sum(
+        unicodedata.name(character, "").startswith(
+            ("CJK UNIFIED IDEOGRAPH-", "CJK COMPATIBILITY IDEOGRAPH-")
+        )
+        for character in value
+    )
+    return (
+        han_count >= 6 and sum(character.isalnum() for character in value) >= 8
+    ) or _english_meaningful(value)
+
+
+def _english_meaningful(value: str) -> bool:
+    return (
+        sum(any(character.isalnum() for character in token) for token in value.split())
+        >= 3
+    )
+
+
+def _counts_dict(counts: SteamUserReviewStratumCounts) -> dict[str, object]:
+    return {
+        "duplicate_omitted_count": counts.duplicate_omitted_count,
+        "early_access_projected_count": counts.early_access_projected_count,
+        "eligible_count": counts.eligible_count,
+        "newest_projected_at": _utc_text(counts.newest_projected_at),
+        "oldest_projected_at": _utc_text(counts.oldest_projected_at),
+        "overlong_omitted_count": counts.overlong_omitted_count,
+        "projected_count": counts.projected_count,
+        "received_count": counts.received_count,
+        "received_for_free_projected_count": counts.received_for_free_projected_count,
+        "segment_bound_omitted_count": counts.segment_bound_omitted_count,
+        "short_omitted_count": counts.short_omitted_count,
+        "steam_purchase_projected_count": counts.steam_purchase_projected_count,
+        "unsafe_omitted_count": counts.unsafe_omitted_count,
+    }
+
+
+def _validate_request_identity(
+    steam_app_id: int,
+    language: SteamReviewLanguage,
+    polarity: SteamReviewPolarity,
+) -> None:
+    if (
+        type(steam_app_id) is not int
+        or not 1 <= steam_app_id <= UINT32_MAX
+        or language not in _LANGUAGES
+        or polarity not in _POLARITIES
+    ):
+        raise ValueError("Steam Reviews request identity is invalid.")
+
+
+def _validate_response_headers(
+    content_type: str | None,
+    content_encoding: str | None,
+    content_length: str | None,
+) -> None:
+    if content_encoding is not None and content_encoding.strip().lower() != "identity":
+        raise SteamUserReviewsError(
+            "The Steam Reviews response used an unsupported encoding."
+        )
+    if content_type is None:
+        raise SteamUserReviewsError(
+            "The Steam Reviews response used an unexpected content type."
+        )
+    parts = [part.strip() for part in content_type.split(";")]
+    if parts[0].lower() != "application/json" or len(parts) > 2:
+        raise SteamUserReviewsError(
+            "The Steam Reviews response used an unexpected content type."
+        )
+    if len(parts) == 2:
+        name, separator, charset = parts[1].partition("=")
+        if (
+            separator != "="
+            or name.strip().lower() != "charset"
+            or charset.strip().strip('"').lower() != "utf-8"
+        ):
+            raise SteamUserReviewsError(
+                "The Steam Reviews response used an unsupported encoding."
+            )
+    if content_length is not None:
+        if not content_length.isascii() or not content_length.isdecimal():
+            raise SteamUserReviewsError(
+                "The Steam Reviews response violated its byte contract."
+            )
+        if int(content_length, 10) > STEAM_REVIEWS_MAX_RESPONSE_BYTES:
+            raise SteamUserReviewsError(
+                "The Steam Reviews response exceeded its exact byte bound."
+            )
+
+
+def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    value: dict[str, object] = {}
+    for key, item in pairs:
+        if key in value:
+            raise ValueError("duplicate key")
+        value[key] = item
+    return value
+
+
+def _reject_constant(_value: str) -> None:
+    raise ValueError("non-finite JSON number")
+
+
+def _validate_utc(value: datetime) -> None:
+    if value.tzinfo is None or value.utcoffset() != UTC.utcoffset(value):
+        raise ValueError("timestamp must be aware UTC")
+
+
+def _utc_text(value: datetime | None) -> str | None:
+    return value.isoformat().replace("+00:00", "Z") if value is not None else None

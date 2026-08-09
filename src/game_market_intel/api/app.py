@@ -24,6 +24,16 @@ from game_market_intel.api.igdb_game_profile_report import (
     IGDB_GAME_PROFILE_REPORT_PATH,
     selected_igdb_research_report_run_data,
 )
+from game_market_intel.api.igdb_steam_player_feedback_report import (
+    IGDB_STEAM_PLAYER_FEEDBACK_REPORT_PATH,
+    selected_igdb_steam_player_feedback_run_data,
+)
+from game_market_intel.api.igdb_steam_player_feedback_user_page import (
+    IGDB_STEAM_PLAYER_FEEDBACK_USER_PAGE_PATH,
+    player_feedback_browser_cancel_data,
+    player_feedback_browser_pairing_data,
+    player_feedback_browser_report_run_data,
+)
 from game_market_intel.api.igdb_steam_store_report import (
     IGDB_STEAM_STORE_REPORT_PATH,
     selected_igdb_steam_research_report_run_data,
@@ -109,6 +119,13 @@ from game_market_intel.services.selected_igdb_steam_browser_research_report impo
     SelectedIgdbSteamBrowserResearchReportError,
     SelectedIgdbSteamBrowserResearchReportService,
 )
+from game_market_intel.services.selected_igdb_steam_player_feedback_browser_research_report import (  # noqa: E501
+    SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService,
+)
+from game_market_intel.services.selected_igdb_steam_player_feedback_research_report import (  # noqa: E501
+    SelectedIgdbSteamPlayerFeedbackResearchReportError,
+    SelectedIgdbSteamPlayerFeedbackResearchReportService,
+)
 from game_market_intel.services.selected_igdb_steam_research_report import (
     SelectedIgdbSteamResearchReportError,
     SelectedIgdbSteamResearchReportRequest,
@@ -144,6 +161,11 @@ from game_market_intel.sources.steam_store_product_page import (
 from game_market_intel.sources.steam_store_transport import (
     HttpxSteamStoreTransport,
     SteamStoreTransport,
+)
+from game_market_intel.sources.steam_user_reviews import (
+    HttpxSteamUserReviewsTransport,
+    SteamUserReviewsService,
+    SteamUserReviewsTransport,
 )
 from game_market_intel.storage import (
     DecisionContinuityNotFoundError,
@@ -781,6 +803,16 @@ def create_app(
     selected_igdb_steam_browser_report_service: (
         SelectedIgdbSteamBrowserResearchReportService | None
     ) = None,
+    steam_user_reviews_transport: SteamUserReviewsTransport | None = None,
+    selected_igdb_steam_player_feedback_report_service: (
+        SelectedIgdbSteamPlayerFeedbackResearchReportService | None
+    ) = None,
+    steam_player_feedback_handoff_coordinator: (
+        SteamBrowserHandoffCoordinator | None
+    ) = None,
+    selected_igdb_steam_player_feedback_browser_report_service: (
+        SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService | None
+    ) = None,
 ) -> FastAPI:
     """Create the local backend wrapper without requiring credentials."""
 
@@ -844,6 +876,59 @@ def create_app(
             resolved_selected_igdb_steam_report_service.run_guard,
         )
     )
+    resolved_steam_player_feedback_handoff_coordinator = (
+        steam_player_feedback_handoff_coordinator
+        or (
+            selected_igdb_steam_player_feedback_report_service.handoff_coordinator
+            if selected_igdb_steam_player_feedback_report_service is not None
+            else SteamBrowserHandoffCoordinator()
+        )
+    )
+    resolved_selected_igdb_steam_player_feedback_report_service = (
+        selected_igdb_steam_player_feedback_report_service
+    )
+    resolved_selected_igdb_steam_player_feedback_browser_report_service = (
+        selected_igdb_steam_player_feedback_browser_report_service
+    )
+
+    def resolve_player_feedback_report_service() -> (
+        SelectedIgdbSteamPlayerFeedbackResearchReportService
+    ):
+        nonlocal resolved_selected_igdb_steam_player_feedback_report_service
+        if resolved_selected_igdb_steam_player_feedback_report_service is None:
+            resolved_selected_igdb_steam_player_feedback_report_service = (
+                SelectedIgdbSteamPlayerFeedbackResearchReportService(
+                    resolve_igdb_profile_source_service(),
+                    SteamStoreProductPageService(
+                        steam_store_transport or HttpxSteamStoreTransport()
+                    ),
+                    SteamUserReviewsService(
+                        steam_user_reviews_transport or HttpxSteamUserReviewsTransport()
+                    ),
+                    runtime_settings,
+                    handoff_coordinator=(
+                        resolved_steam_player_feedback_handoff_coordinator
+                    ),
+                    run_guard=resolved_selected_igdb_steam_report_service.run_guard,
+                )
+            )
+        return resolved_selected_igdb_steam_player_feedback_report_service
+
+    def resolve_player_feedback_browser_report_service() -> (
+        SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService
+    ):
+        nonlocal resolved_selected_igdb_steam_player_feedback_browser_report_service
+        if resolved_selected_igdb_steam_player_feedback_browser_report_service is None:
+            resolved_selected_igdb_steam_player_feedback_browser_report_service = (
+                SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService(
+                    resolve_igdb_profile_source_service(),
+                    resolved_steam_player_feedback_handoff_coordinator,
+                    resolve_player_feedback_report_service(),
+                    resolved_selected_igdb_steam_report_service.run_guard,
+                )
+            )
+        return resolved_selected_igdb_steam_player_feedback_browser_report_service
+
     backend = FastAPI(
         title="Game Market Intelligence Agent Local Backend",
         version="0.1.0",
@@ -866,6 +951,8 @@ def create_app(
             IGDB_GAME_PROFILE_REPORT_PATH,
             IGDB_STEAM_STORE_REPORT_PATH,
             IGDB_STEAM_STORE_USER_PAGE_PATH,
+            IGDB_STEAM_PLAYER_FEEDBACK_REPORT_PATH,
+            IGDB_STEAM_PLAYER_FEEDBACK_USER_PAGE_PATH,
         } or (
             request.url.path.startswith(f"{RESEARCH_REPORT_EXAMPLES_PATH}/")
             and request.url.path.endswith("/run")
@@ -881,6 +968,7 @@ def create_app(
         if request.method == "POST" and request.url.path in {
             IGDB_GAME_PROFILE_REPORT_PATH,
             IGDB_STEAM_STORE_REPORT_PATH,
+            IGDB_STEAM_PLAYER_FEEDBACK_REPORT_PATH,
         }:
             return _json_response(
                 _error(
@@ -996,6 +1084,8 @@ def create_app(
                     "research_report_igdb_game_profile_run",
                     "research_report_igdb_steam_store_profile_run",
                     "research_report_igdb_steam_store_browser_page_handoff",
+                    "research_report_igdb_steam_store_player_feedback_run",
+                    "research_report_igdb_steam_store_player_feedback_browser_page_handoff",
                 ],
             }
         )
@@ -1259,6 +1349,169 @@ def create_app(
                     "invalid_export",
                     "The browser-assisted automatic-report response exceeded its "
                     "bounded size.",
+                ),
+                status_code=500,
+            )
+        return _success(data)
+
+    @backend.post(
+        IGDB_STEAM_PLAYER_FEEDBACK_REPORT_PATH,
+        response_model=ApiEnvelope,
+    )
+    async def run_selected_igdb_steam_player_feedback_report(
+        report_request: SelectedIgdbSteamResearchReportRequest,
+        http_request: Request,
+    ) -> JSONResponse | ApiEnvelope:
+        if http_request.query_params:
+            return _json_response(
+                _error(
+                    "research_report_input",
+                    "Unexpected query parameters are not allowed for the bilingual "
+                    "player-feedback report.",
+                ),
+                status_code=400,
+            )
+
+        async def disconnected() -> bool:
+            return await http_request.is_disconnected()
+
+        try:
+            result = await resolve_player_feedback_report_service().run(
+                report_request,
+                cancel_probe=disconnected,
+            )
+            data = selected_igdb_steam_player_feedback_run_data(
+                report_request,
+                result,
+            )
+        except SelectedIgdbSteamPlayerFeedbackResearchReportError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        except SteamStoreProductPageError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        except IgdbGameProfileSourceError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        except ResearchReportPipelineError as exc:
+            return _research_report_error_response(
+                exc,
+                unexpected_message=(
+                    "The bilingual player-feedback report failed safely."
+                ),
+            )
+        if (
+            projected_success_envelope_size(data)
+            > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES
+        ):
+            return _json_response(
+                _error(
+                    "invalid_export",
+                    "The bilingual player-feedback response exceeded its bounded size.",
+                ),
+                status_code=500,
+            )
+        return _success(data)
+
+    @backend.post(
+        IGDB_STEAM_PLAYER_FEEDBACK_USER_PAGE_PATH,
+        response_model=ApiEnvelope,
+    )
+    async def run_selected_igdb_steam_player_feedback_user_page(
+        http_request: Request,
+    ) -> JSONResponse | ApiEnvelope:
+        try:
+            handoff_request = await parse_steam_browser_handoff_request(http_request)
+        except SteamBrowserHandoffApiError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        try:
+            if isinstance(handoff_request, SteamBrowserHandoffBeginRequest):
+                issue = resolved_steam_player_feedback_handoff_coordinator.begin(
+                    SteamBrowserResearchComposite.from_request(handoff_request)
+                )
+                return _success(player_feedback_browser_pairing_data(issue))
+            if isinstance(handoff_request, SteamBrowserHandoffCancelRequest):
+                resolved_steam_player_feedback_handoff_coordinator.cancel(
+                    handoff_request
+                )
+                if handoff_request.cancel_reason == "source_age_assurance_unsupported":
+                    return _json_response(
+                        _error(
+                            "source_age_assurance_unsupported",
+                            "Account- or payment-linked age assurance is unsupported; "
+                            "this result records only the user's explicit declaration.",
+                        ),
+                        status_code=409,
+                    )
+                return _success(player_feedback_browser_cancel_data(handoff_request))
+            if not isinstance(handoff_request, SteamBrowserHandoffSubmitRequest):
+                raise RuntimeError("Unexpected Steam browser handoff stage")
+            submission = SteamBrowserSubmission.from_request(handoff_request)
+
+            async def disconnected() -> bool:
+                return await http_request.is_disconnected()
+
+            browser_run = resolve_player_feedback_browser_report_service().run(
+                submission,
+                handoff_request.page_html,
+                cancel_probe=disconnected,
+            )
+            del handoff_request
+            result = await browser_run
+            data = player_feedback_browser_report_run_data(submission, result)
+        except SteamBrowserHandoffError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        except SelectedIgdbSteamPlayerFeedbackResearchReportError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        except SteamBrowserPageError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        except SteamStoreHtmlProjectionError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=(
+                    409 if exc.category == "source_identity_mismatch" else 502
+                ),
+            )
+        except IgdbGameProfileSourceError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        except ResearchReportPipelineError as exc:
+            return _research_report_error_response(
+                exc,
+                unexpected_message=(
+                    "The browser-assisted bilingual player-feedback report failed "
+                    "safely."
+                ),
+            )
+        if (
+            projected_success_envelope_size(data)
+            > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES
+        ):
+            return _json_response(
+                _error(
+                    "invalid_export",
+                    "The browser-assisted bilingual player-feedback response "
+                    "exceeded its bounded size.",
                 ),
                 status_code=500,
             )

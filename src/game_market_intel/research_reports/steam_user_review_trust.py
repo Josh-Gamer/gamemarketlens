@@ -1,0 +1,272 @@
+"""Deterministic result-level trust validation for model-owned review facts."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from collections import Counter
+from collections.abc import Mapping
+from typing import Literal
+
+from game_market_intel.research_reports.fact_budgets import (
+    FactExtractionResult,
+    FactProjectionValidationError,
+)
+from game_market_intel.research_reports.models import FactDraft
+from game_market_intel.research_reports.source_projection import (
+    ValidatedProjectedSourceMaterial,
+    validate_declared_segment_locator,
+)
+from game_market_intel.sources.steam_user_reviews import (
+    SteamUserReviewStratumProjectionV1,
+)
+
+ReviewSupportMode = Literal["positive", "negative", "contested"]
+
+_PREFIXES = {
+    "english": "Within the recent English Steam review sample, ",
+    "schinese": "Within the recent Simplified Chinese Steam review sample, ",
+    "cross": (
+        "Observed in both the recent English and Simplified Chinese Steam review "
+        "samples, "
+    ),
+}
+_PROHIBITED = (
+    "chinese players think",
+    "western players think",
+    "china prefers",
+    "global players agree",
+    "players generally",
+    "most users",
+    "the steam community agrees",
+    "representative",
+    "market preference",
+    "national preference",
+    "prevalence",
+)
+_URL = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
+_EMAIL = re.compile(r"\b[^\s@]+@[^\s@]+\.[^\s@]+\b")
+_STEAM_ID = re.compile(r"(?<!\d)7656119\d{10}(?!\d)")
+_HANDLE = re.compile(r"(?<!\w)@[A-Za-z0-9_]{2,32}\b")
+_PHONE = re.compile(r"(?<!\d)(?:\+?\d[\s().-]*){7,15}(?!\d)")
+_EXTERNAL_ORDINAL = re.compile(r"\breview(?:er)?\s*(?:#|id\s*)?0[1-4]\b", re.IGNORECASE)
+_PERCENTAGE = re.compile(r"\b\d+(?:\.\d+)?\s*%")
+
+
+def validate_steam_user_review_extraction(
+    extraction: FactExtractionResult,
+    sources: tuple[ValidatedProjectedSourceMaterial, ...],
+    *,
+    research_title: str,
+    support_modes: Mapping[int, ReviewSupportMode] | None = None,
+) -> None:
+    """Reject the complete extraction on any review trust-contract violation."""
+
+    source_by_id = {
+        source.material.source_record.source_id: source for source in sources
+    }
+    for ordinal, draft in enumerate(extraction.facts):
+        review_references = []
+        projections: list[SteamUserReviewStratumProjectionV1] = []
+        segments = []
+        for reference in draft.source_references:
+            source = source_by_id.get(reference.source_id)
+            if source is None or not isinstance(
+                source.structured_projection, SteamUserReviewStratumProjectionV1
+            ):
+                continue
+            segment = validate_declared_segment_locator(
+                reference.locator, source.unstructured_segments
+            )
+            review_references.append(reference)
+            projections.append(source.structured_projection)
+            segments.append(segment)
+        if not review_references:
+            continue
+        if len(review_references) != len(draft.source_references):
+            _fail("Review facts cannot mix review and non-review references.")
+        _validate_review_fact(
+            draft,
+            projections,
+            tuple(segment.text for segment in segments),
+            research_title=research_title,
+            support_mode=support_modes.get(ordinal) if support_modes else None,
+        )
+
+
+def _validate_review_fact(
+    draft: FactDraft,
+    projections: list[SteamUserReviewStratumProjectionV1],
+    review_texts: tuple[str, ...],
+    *,
+    research_title: str,
+    support_mode: ReviewSupportMode | None,
+) -> None:
+    references = draft.source_references
+    languages = {projection.language_code for projection in projections}
+    polarities = [projection.polarity for projection in projections]
+    if (
+        draft.classification != "quotation_summary"
+        or draft.fact_type
+        not in {"strength_signal", "weakness_signal", "player_feedback_signal"}
+        or draft.conflict_group is not None
+        or len(references) != len(set(references))
+    ):
+        _fail("Review fact type, classification, or references are invalid.")
+    if draft.fact_type == "strength_signal":
+        if (
+            len(languages) != 1
+            or set(polarities) != {"positive"}
+            or not 2 <= len(references) <= 4
+        ):
+            _fail("Review strength support is invalid.")
+        if projections[0].counts.projected_count < 3:
+            _fail("Review strength sample threshold is not met.")
+    elif draft.fact_type == "weakness_signal":
+        if (
+            len(languages) != 1
+            or set(polarities) != {"negative"}
+            or not 2 <= len(references) <= 4
+        ):
+            _fail("Review weakness support is invalid.")
+        if projections[0].counts.projected_count < 3:
+            _fail("Review weakness sample threshold is not met.")
+    elif len(languages) == 1:
+        if not 2 <= len(references) <= 8:
+            _fail("Language-specific review support is invalid.")
+        by_polarity = _projected_counts(projections)
+        if sum(by_polarity.values()) < 6:
+            _fail("Language-specific review sample threshold is not met.")
+    else:
+        if languages != {"english", "schinese"} or not 4 <= len(references) <= 8:
+            _fail("Cross-language review support is invalid.")
+        language_reference_counts = Counter(
+            projection.language_code for projection in projections
+        )
+        if any(language_reference_counts[language] < 2 for language in languages):
+            _fail("Cross-language review support requires two references per language.")
+        if (
+            len(
+                {
+                    item
+                    for projection in projections
+                    for item in _projection_hashes(projection, references)
+                }
+            )
+            < 4
+        ):
+            _fail("Cross-language review support requires four distinct review hashes.")
+        for language in languages:
+            language_projections = [
+                projection
+                for projection in projections
+                if projection.language_code == language
+            ]
+            if sum(_projected_counts(language_projections).values()) < 3:
+                _fail("Cross-language review sample threshold is not met.")
+    _validate_support_mode(support_mode, projections)
+    prefix_key = "cross" if len(languages) == 2 else next(iter(languages))
+    if not draft.statement.startswith(_PREFIXES[prefix_key]):
+        _fail("Review statement scope prefix is invalid.")
+    fields = tuple(
+        value
+        for value in (
+            draft.subject,
+            draft.statement,
+            draft.limitation,
+            draft.conflict_group,
+        )
+        if value is not None
+    )
+    for value in fields:
+        _validate_output_text(value)
+        shadow = unicodedata.normalize("NFKC", value)
+        if shadow != value:
+            _validate_output_text(shadow)
+    combined = "\n".join(fields).replace("\r\n", "\n").replace("\r", "\n")
+    for projection, review_text in zip(projections, review_texts, strict=True):
+        threshold = 20 if projection.language_code == "english" else 12
+        _validate_overlap(combined, review_text, threshold, research_title)
+
+
+def _validate_support_mode(
+    support_mode: ReviewSupportMode | None,
+    projections: list[SteamUserReviewStratumProjectionV1],
+) -> None:
+    if support_mode is None:
+        return
+    polarities = [projection.polarity for projection in projections]
+    languages = {projection.language_code for projection in projections}
+    if support_mode == "positive" and set(polarities) != {"positive"}:
+        _fail("Positive support mode contains a non-positive locator.")
+    if support_mode == "negative" and set(polarities) != {"negative"}:
+        _fail("Negative support mode contains a non-negative locator.")
+    if support_mode == "contested":
+        for language in languages:
+            language_polarities = {
+                projection.polarity
+                for projection in projections
+                if projection.language_code == language
+            }
+            if language_polarities != {"positive", "negative"}:
+                _fail("Contested support requires both polarities in each language.")
+    if len(languages) == 2 and support_mode in {"positive", "negative"}:
+        counts = Counter(projection.language_code for projection in projections)
+        if counts["english"] < 2 or counts["schinese"] < 2:
+            _fail("Cross-language support requires two references per language.")
+
+
+def _validate_output_text(value: str) -> None:
+    folded = value.casefold()
+    if any(phrase in folded for phrase in _PROHIBITED) or _PERCENTAGE.search(value):
+        _fail("Review output contains prohibited population wording.")
+    if any(
+        pattern.search(value)
+        for pattern in (_URL, _EMAIL, _STEAM_ID, _HANDLE, _PHONE, _EXTERNAL_ORDINAL)
+    ):
+        _fail("Review output contains identity-like data.")
+
+
+def _validate_overlap(
+    output: str,
+    source: str,
+    threshold: int,
+    research_title: str,
+) -> None:
+    normalized_source = source.replace("\r\n", "\n").replace("\r", "\n")
+    for index in range(0, len(normalized_source) - threshold + 1):
+        candidate = normalized_source[index : index + threshold]
+        if candidate in research_title or candidate not in output:
+            continue
+        _fail("Review output overlaps cited review text beyond its quotation bound.")
+
+
+def _projected_counts(
+    projections: list[SteamUserReviewStratumProjectionV1],
+) -> Counter[str]:
+    unique = {
+        (projection.language_code, projection.polarity): projection
+        for projection in projections
+    }
+    return Counter(
+        {
+            projection.polarity: projection.counts.projected_count
+            for projection in unique.values()
+        }
+    )
+
+
+def _projection_hashes(
+    projection: SteamUserReviewStratumProjectionV1,
+    references: tuple[object, ...],
+) -> set[str]:
+    locators = {getattr(reference, "locator", None) for reference in references}
+    return {
+        item.normalized_text_sha256
+        for item in projection.items
+        if item.locator in locators
+    }
+
+
+def _fail(message: str) -> None:
+    raise FactProjectionValidationError(message)

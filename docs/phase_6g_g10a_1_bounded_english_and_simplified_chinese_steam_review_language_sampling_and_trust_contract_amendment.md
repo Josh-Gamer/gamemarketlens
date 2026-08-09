@@ -1,5 +1,11 @@
 # Phase 6G-G10A.1 — Bounded English and Simplified-Chinese Steam Review Language, Sampling, and Trust Contract Amendment
 
+> **Later runtime relationship:** G10A and G10A.1 remain the planning authority.
+> [Phase 6G-G10B](phase_6g_g10b_steam_user_reviews_bounded_bilingual_player_feedback_source_mvp_contract.md)
+> is the separately approved implementation. This historical planning body remains
+> intact and must be read as decision-time planning rather than current runtime
+> status.
+
 **Project:** Game Market Intelligence Agent
 **Repository:** `Josh-Gamer/game-market-intelligence-agent`
 **Classification:** docs-only / planning-only / multilingual UGC contract

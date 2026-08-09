@@ -25,17 +25,21 @@ boundary. G6 plans later multi-source coverage and North-Star information
 architecture; G7 implements only the frontend shell
 portion of that architecture. The current reports remain partial Route 3 profile
 work, not representative market evidence, the end-to-end multi-source Route 4
-journey, or report history. G10A retains the exact future player-feedback source
-method at the planning layer: Valve's documented Steam User Reviews Get List
-endpoint and its bounded UGC/trust base. G10A.1 is the current future language and
-sampling authority read with it: four fixed English/Simplified-Chinese positive/
+journey, or report history. G10A retains the player-feedback source-method
+planning authority: Valve's documented Steam User Reviews Get List endpoint and
+its bounded UGC/trust base. G10A.1 freezes the language and sampling contract read
+with it: four fixed English/Simplified-Chinese positive/
 negative strata, no more than four projected reviews per stratum and sixteen
 total, language-aware deterministic eligibility, aggregate English paraphrases,
 no author identity or raw review retention, and explicit non-representativeness.
 This bilingual evidence boundary serves Chinese-language users in mainland China
 and global English users without treating review language as nationality, region,
-sales market, or market representation. It ships no runtime; the review-enabled
-G10B capability remains unapproved and separately gated.
+sales market, or market representation. G10B now implements that exact bounded
+method through a separate explicit direct action and a capability-isolated browser
+continuation. It adds four recent review strata to the exact IGDB + Steam Store
+report, publishes aggregate English paraphrases and count-only coverage, retains no
+raw reviews or report history, and has no representative-market or live-provider-
+acceptance claim. G9B and G9B.2 remain separate and unchanged.
 
 ## 60-second pitch
 
@@ -56,7 +60,11 @@ one-source exact-ID IGDB path. The analyst may also review and confirm a known S
 AppID/expected title with zero request, then separately generate a limited report
 that reacquires IGDB, cleans up its token, fetches one fixed bounded Steam Store
 page, and uses the configured two-call research-report OpenAI path once for the two
-validated sources. Selected one-source, selected composite, and checked-in demo
+validated sources. A separate **Generate bilingual player-feedback report** action
+adds four fixed recent English/Simplified-Chinese recommendation strata after the
+same explicit binding; it does not turn language into geography or the bounded
+sample into representative sentiment. Selected one-source, selected composite,
+selected player-feedback, and checked-in demo
 results use the same status, section, Top-finding, inspector, and exact current-
 response download presenter, but incompatible results are not displayed on the
 other surface.
@@ -99,6 +107,9 @@ stage. G2 reuses the checked-in wrapper. G4 feeds one adapter-created validated
 IGDB material to the same generic core and requires the existing OpenAI roles after
 source cleanup. G9B feeds the ordered IGDB plus strictly projected Steam Store pair
 to that core under an 18-draft budget and still permits exactly one call per stage.
+G10B uses a capability-private 32-draft schema for the two structured sources and
+up to sixteen independently bounded review projections while preserving the same
+one-extraction/one-primary-selection call maximum.
 G1.5.1 keeps extraction as the sole model-owned fact-semantic
 classification boundary. Python publishes every bounded lawful fact exactly once,
 maps its validated fact type to one section, and derives structural status from
@@ -181,14 +192,16 @@ gated.
   sole thirteenth adds bounded explicit Wikidata identity resolution, G2's
   checked-in catalogue/run are the sole fourteenth and fifteenth operations, G4's
   selected IGDB game-profile run is the sole sixteenth, G9B's explicitly bound
-  IGDB + Steam Store limited-report run is the sole seventeenth, and G9B.2's strict
-  user-page begin/submit/cancel route is the sole eighteenth; optional continuity
+  IGDB + Steam Store limited-report run is the sole seventeenth, G9B.2's strict
+  user-page begin/submit/cancel route is the sole eighteenth, G10B's direct
+  bilingual player-feedback run is the sole nineteenth, and its capability-
+  isolated browser continuation is the sole twentieth; optional continuity
   capture publishes one atomic four-object bundle with no
   visible partial record;
 - current-analysis OpenAI remains competitor-summary-only; independent automatic-
   report OpenAI is limited to one structured fact-extraction and one structured
-  primary-fact-selection call, and G4/G9B require that two-call path only after
-  source cleanup;
+  primary-fact-selection call, and G4/G9B/G10B require that two-call path only
+  after source cleanup;
 - deterministic analyzers remain provider-independent;
 - local records are explicit-root; metadata-only remains compatible, and D1
   private sidecars are shortlisted, snapshot-scoped, plaintext JSON;
@@ -309,14 +322,17 @@ autosave, automatic restore, app encryption, sync, or expiry. Restore and Clear
 are explicit, storage failures preserve current memory, and every draft action is
 network-free.
 
-**Local wrapper over production platform.** Eighteen current backend operations
+**Local wrapper over production platform.** Twenty current backend operations
 prove thin HTTP/React delivery for analysis, one bounded Steam News source-
 candidate method, two bounded identity-only resolvers, metadata continuity, one
-explicit run-scoped private decision-context read, two checked-in automatic-
-report example operations, one selected exact-ID IGDB game-profile report, and one
-separate explicitly bound IGDB + Steam Store limited report, and one paired local
-browser-page continuation. G4 owns the sole sixteenth operation; direct G9B owns
-the sole seventeenth; the strict G9B.2 user-page route owns the sole eighteenth.
+  explicit run-scoped private decision-context read, two checked-in automatic-
+  report example operations, one selected exact-ID IGDB game-profile report, one
+  separate explicitly bound IGDB + Steam Store limited report, one paired local
+  browser-page continuation, one direct bilingual player-feedback report, and one
+  capability-isolated player-feedback browser continuation. G4 owns the sole
+  sixteenth operation; direct G9B owns the sole seventeenth; the strict G9B.2 user-
+  page route owns the sole eighteenth; direct G10B owns the sole nineteenth; and the
+  G10B browser route owns the sole twentieth.
 These experimental paths are
 not Route 4, provider-wide acceptance, or representative market/player/competitor
 evidence, and they persist no report. Auth, deployment, broader live research or
@@ -422,11 +438,14 @@ analysis operations, one bounded source-candidate operation, two separately
 explicit bounded identity operations, five bounded project operations, two
 checked-in automatic-report example operations, one selected IGDB game-profile
 report operation, one explicitly bound IGDB + Steam Store limited-report
-operation, and one strict user-page begin/submit/cancel operation without a second
-report core or persistence implementation. D1's read is
+operation, one strict Store user-page begin/submit/cancel operation, one direct
+bilingual player-feedback report, and one capability-isolated player-feedback
+user-page operation without a second report core or persistence implementation.
+D1's read is
 the sole tenth, A1 the sole eleventh, C1 the sole twelfth, E3 the sole thirteenth,
 G2 the sole fourteenth/fifteenth pair, G4 the sole sixteenth, direct G9B the sole
-seventeenth, and G9B.2 the sole eighteenth.
+seventeenth, G9B.2 the sole eighteenth, direct G10B the sole nineteenth, and the
+G10B browser continuation the sole twentieth.
 Project create retains compatible metadata-only and opt-in atomic continuity modes. The project root exists only in backend
 startup configuration, and explicit display models keep list/show private-
 content-free.

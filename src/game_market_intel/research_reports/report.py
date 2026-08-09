@@ -57,7 +57,11 @@ def render_automatic_research_report(
     claim_evidence_audit: tuple[ClaimEvidenceAuditRow, ...],
     provider_metadata: ResearchReportProviderMetadata,
     generated_at: datetime,
-    presentation_policy: Literal["default", "limited_igdb_steam_store"] = "default",
+    presentation_policy: Literal[
+        "default",
+        "limited_igdb_steam_store",
+        "limited_igdb_steam_store_player_feedback",
+    ] = "default",
 ) -> str:
     """Render one already-validated report without raw source bodies."""
 
@@ -68,7 +72,39 @@ def render_automatic_research_report(
         "## Report foundation disclosure",
         "",
     ]
-    if presentation_policy == "limited_igdb_steam_store":
+    if presentation_policy == "limited_igdb_steam_store_player_feedback":
+        source_types = {source.source_type for source in source_records}
+        english = (
+            "collected"
+            if "steam_user_reviews_recent_english_positive" in source_types
+            and "steam_user_reviews_recent_english_negative" in source_types
+            else "source unavailable"
+        )
+        schinese = (
+            "collected"
+            if "steam_user_reviews_recent_simplified_chinese_positive" in source_types
+            and "steam_user_reviews_recent_simplified_chinese_negative" in source_types
+            else "source unavailable"
+        )
+        lines.extend(
+            (
+                "> **Limited bilingual player-feedback research report**",
+                "> Collected: exact IGDB identity/profile metadata, one Steam "
+                "official product description, and fixed recent bounded review "
+                "samples when available.",
+                f"> English review pair: {english}. Simplified Chinese review "
+                f"pair: {schinese}.",
+                "> Review samples are non-representative and support no prevalence, "
+                "sentiment percentage, nationality, residence, region, or market "
+                "inference. Language is not a market proxy.",
+                "> Public review findings are aggregate paraphrases. Raw reviews "
+                "and reviewer identity are not retained. This report is current-"
+                "response-only with no history or persistence.",
+                "> Not collected: competitor context, recent official developments, "
+                "or commercial/market context. Independent triangulation is false.",
+            )
+        )
+    elif presentation_policy == "limited_igdb_steam_store":
         lines.extend(
             (
                 "> **Limited multi-source research report**",

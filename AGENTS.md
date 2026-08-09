@@ -384,11 +384,22 @@ sampling authority read with G10A: four independently bounded `english`/
 `schinese` positive/negative strata, at most four model-visible reviews per
 stratum and sixteen total, pair-level atomicity, aggregate English paraphrases,
 and explicit non-representativeness. Language must never be interpreted as
-nationality, residence, sales region, or market representation. A future review
-preset requires its own multi-reference, preset-specific required owner-slot
-arrays with model-visible maxima; G8A.2/G8A.3 current exact-one selected-profile
-schemas remain unchanged. G10A.1 is planning-only, G10B remains unapproved and
-unimplemented, and the current API remains exactly eighteen operations.
+nationality, residence, sales region, or market representation. G10A/G10A.1
+remain planning authority; their historical bodies are unchanged.
+
+`Phase 6G-G10B — Steam User Reviews Bounded Bilingual Player-Feedback Source
+MVP` is the separately approved implementation. It adds one explicit direct
+review-enabled operation and one capability-isolated browser-continuation
+operation, making the API exactly twenty operations. It owns four fixed recent
+`english`/`schinese` positive/negative review requests, independently atomic
+language pairs, 2/4/6 ordered Source Records, a private 32-draft multi-reference
+preset, one combined extraction plus the unchanged selector, deterministic
+support/PII/NFKC/quotation-overlap validation, count-only public coverage, and
+aggregate English paraphrases. Raw review text and reviewer identity are
+request-scoped and not retained or published. G9B remains separate; G9B.2 and
+the production WebExtension remain unchanged. G10B adds no representative-
+market, prevalence, sentiment-score, nationality/region, history, persistence,
+refinement, or live-provider-acceptance claim.
 
 `Phase 6G-G9B — Explicit Steam AppID Binding and IGDB + Steam Store Two-Source
 Limited Research Report MVP` adds one analyst-reviewed, zero-request Steam AppID/
@@ -432,7 +443,7 @@ deployment, authentication, and multi-user operation remain separately gated.
   requires an explicit contract slice to change. Current examples include
   public schema `3c.3`, deterministic current-analysis mock default, optional
   current-analysis OpenAI limited to competitor-summary generation, deterministic
-  analyzers, exactly eighteen local method/path API operations, bounded local
+  analyzers, exactly twenty local method/path API operations, bounded local
   Manual Intake candidate find, bounded candidate file import, bounded process-
   memory candidate sorting, accepted evidence limited to normalized current-run
   `cmp-*` / `fb-*`, and no raw-input retention. D1's explicit run-scoped decision-
@@ -465,7 +476,11 @@ deployment, authentication, and multi-user operation remain separately gated.
   the same two-source report core/budgets, and retains no raw capture, Cookie,
   account state, report, or history. G9B.3.1 makes that shared parser accept the
   exact-one-marker-plus-later-content-heading structure without changing this
-  route, capsule, or report contract. React starts
+  route, capsule, or report contract. G10B's direct bilingual player-feedback
+  route is the sole nineteenth operation, and its capability-isolated strict
+  user-page begin/submit/cancel route is the sole twentieth. Both reuse the
+  selected IGDB + Steam guard and report presenter without changing G9B/G9B.2;
+  only the backend requests the four fixed Steam review strata. React starts
   Wikidata and configured
   IGDB independently
   from one explicit game-name Search, appends nonempty groups in completion order,
@@ -560,7 +575,7 @@ The durable runtime baseline is:
 - bounded, manually supplied competitor CSV and player-feedback TXT/CSV;
 - checked-in Hades and Trails example packs;
 - thin Streamlit and CLI delivery layers over shared services;
-- a local-only FastAPI wrapper with exactly eighteen current method/path operations;
+- a local-only FastAPI wrapper with exactly twenty current method/path operations;
   D1's explicit run-scoped decision-context read is the sole tenth operation,
   A1's bounded Steam News candidate fetch is the sole eleventh operation, C1's
   bounded IGDB identity-only resolver is the sole twelfth operation, E3's bounded
@@ -569,7 +584,9 @@ The durable runtime baseline is:
   fifteenth operations, G4's selected exact-ID IGDB game-profile run is the sole
   sixteenth operation, G9B's explicit exact-ID IGDB plus exact-AppID Steam Store
   limited-report run is the sole seventeenth operation, and G9B.2's strict
-  user-page begin/submit/cancel route is the sole eighteenth operation;
+  user-page begin/submit/cancel route is the sole eighteenth operation; G10B's
+  explicit direct bilingual player-feedback run is the sole nineteenth and its
+  capability-isolated user-page route is the sole twentieth operation;
 - one explicit, fixed, public `ISteamNews/GetNewsForApp/v2/` source request for
   1–5 user-supplied AppIDs, with fixed count/maxlength, fail-closed validation,
   bounded concurrency/time/bytes, no redirects/retries/auth/pagination, and
@@ -625,6 +642,17 @@ The durable runtime baseline is:
   raw capsule, source snapshot, report, Project Record, browser storage, or history
   is retained.
   The fixed loopback acceptance adapter exists only in the untracked test build;
+- one explicit bounded bilingual player-feedback continuation: after exact IGDB
+  and Steam Store validation, the backend attempts fixed recent English positive,
+  English negative, Simplified-Chinese positive, and Simplified-Chinese negative
+  review strata, at most twenty received and four projected per stratum. Each
+  language pair is atomic; successful reports contain exactly 2, 4, or 6 ordered
+  Source Records and publish count-only coverage plus aggregate English
+  paraphrases. The private 32-draft preset allows multi-reference review facts;
+  deterministic support, source, prefix, prohibited-wording, PII/NFKC, and
+  quotation-overlap checks reject the complete extraction before the unchanged
+  selector. Raw review text, author/account identity, and browser capsules are
+  not retained, and language is not a nationality, region, or market proxy;
 - a local React + TypeScript workspace whose default is one continuous
   `Research a game` path: the existing progressive identity flow, a visible
   one-source IGDB profile scope, explicit `Continue to profile report` focus,
@@ -650,7 +678,10 @@ The durable runtime baseline is:
   The one-source Generate action remains separate and byte-compatible; the bound
   two-source action starts with the seventeenth direct operation, and only an exact
   eligible age-gate plus explicit Prepare/extension Send uses the eighteenth
-  user-page operation. Continue, opening
+  user-page operation. A separate explicit bilingual action uses the nineteenth
+  direct operation and, after its own isolated grant, the twentieth user-page
+  operation; it preserves prior current-response state on pending/failure and
+  shows only pair status and aggregate counts. Continue, opening
   Advanced, and ordinary back navigation make no request and mutate no URL,
   history, or browser storage.
   The shared MUI theme/primitives foundation supports a
@@ -775,7 +806,7 @@ the current product boundary:
 - copied raw input or raw source snapshot retention, Custom input/result,
   general generated snapshot or full report archive/export snapshot retention,
   or full local path retention/display;
-- backend/API expansion beyond the current eighteen operations, generated clients,
+- backend/API expansion beyond the current twenty operations, generated clients,
   auth, Docker, deployment, background jobs, multi-user features, or stronger
   collaborative/distributed concurrency;
 - provider expansion beyond the current competitor-summary and G1 extraction/

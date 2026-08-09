@@ -11,8 +11,12 @@ import {
   isSelectedIgdbAutomaticResearchReportRunData,
   isSelectedIgdbSteamAutomaticResearchReportRunData,
   isSelectedIgdbSteamBrowserAutomaticResearchReportRunData,
+  isSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
+  isSelectedIgdbSteamPlayerFeedbackResearchReportRunData,
   isSteamBrowserHandoffCancelData,
   isSteamBrowserHandoffPairingData,
+  isSteamPlayerFeedbackBrowserHandoffCancelData,
+  isSteamPlayerFeedbackBrowserHandoffPairingData,
   type AutomaticResearchReportRunData,
   type ResearchReportExampleSummary,
   type ResearchReportExamplesData,
@@ -21,8 +25,12 @@ import {
   type SelectedIgdbSteamAutomaticReportResearchObject,
   type SelectedIgdbSteamAutomaticResearchReportRunData,
   type SelectedIgdbSteamBrowserAutomaticResearchReportRunData,
+  type SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
+  type SelectedIgdbSteamPlayerFeedbackResearchReportRunData,
   type SteamBrowserHandoffCancelData,
-  type SteamBrowserHandoffPairingData
+  type SteamBrowserHandoffPairingData,
+  type SteamPlayerFeedbackBrowserHandoffCancelData,
+  type SteamPlayerFeedbackBrowserHandoffPairingData
 } from "./automaticResearchReport";
 import {
   isGameIdentityResolveData,
@@ -345,6 +353,24 @@ export function runIgdbSteamStoreResearchReport(
   );
 }
 
+export function runIgdbSteamPlayerFeedbackResearchReport(
+  selected: SelectedIgdbSteamAutomaticReportResearchObject,
+  signal?: AbortSignal
+) {
+  return apiRequest<SelectedIgdbSteamPlayerFeedbackResearchReportRunData>(
+    "/api/research-reports/igdb-steam-store-player-feedback",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(steamBrowserResearchObject(selected)),
+      signal
+    },
+    (data): data is SelectedIgdbSteamPlayerFeedbackResearchReportRunData =>
+      isSelectedIgdbSteamPlayerFeedbackResearchReportRunData(data, selected),
+    true
+  );
+}
+
 const STEAM_BROWSER_USER_PAGE_PATH =
   "/api/research-reports/igdb-steam-store-profile/user-page";
 
@@ -435,6 +461,88 @@ export function cancelSteamBrowserPageHandoff(
     (data): data is SteamBrowserHandoffCancelData =>
       cancelReason === "user_cancelled" &&
       isSteamBrowserHandoffCancelData(data, pairing.pairingId),
+    true
+  );
+}
+
+const STEAM_PLAYER_FEEDBACK_BROWSER_USER_PAGE_PATH =
+  "/api/research-reports/igdb-steam-store-player-feedback/user-page";
+
+export function beginSteamPlayerFeedbackBrowserPageHandoff(
+  selected: SelectedIgdbSteamAutomaticReportResearchObject,
+  signal?: AbortSignal
+) {
+  return apiRequest<SteamPlayerFeedbackBrowserHandoffPairingData>(
+    STEAM_PLAYER_FEEDBACK_BROWSER_USER_PAGE_PATH,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        handoff_stage: "begin",
+        ...steamBrowserResearchObject(selected)
+      }),
+      signal
+    },
+    (data): data is SteamPlayerFeedbackBrowserHandoffPairingData =>
+      isSteamPlayerFeedbackBrowserHandoffPairingData(data, selected),
+    true
+  );
+}
+
+export function submitSteamPlayerFeedbackBrowserPageHandoff(
+  selected: SelectedIgdbSteamAutomaticReportResearchObject,
+  pairing: { pairingId: string; pairingToken: string; bridgeNonce: string },
+  capture: { pageUrl: string; pageHtml: string },
+  signal?: AbortSignal
+) {
+  return apiRequest<SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData>(
+    STEAM_PLAYER_FEEDBACK_BROWSER_USER_PAGE_PATH,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        handoff_stage: "submit",
+        ...steamBrowserResearchObject(selected),
+        pairing_id: pairing.pairingId,
+        pairing_token: pairing.pairingToken,
+        bridge_nonce: pairing.bridgeNonce,
+        capture_method: "webextension_active_tab",
+        capture_protocol: "steam_store_browser_parser_capsule_v1",
+        page_url: capture.pageUrl,
+        page_html: capture.pageHtml
+      }),
+      signal
+    },
+    (data): data is SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData =>
+      isSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData(data, selected),
+    true
+  );
+}
+
+export function cancelSteamPlayerFeedbackBrowserPageHandoff(
+  selected: SelectedIgdbSteamAutomaticReportResearchObject,
+  pairing: { pairingId: string; pairingToken: string; bridgeNonce: string },
+  cancelReason: "user_cancelled" | "source_age_assurance_unsupported",
+  signal?: AbortSignal
+) {
+  return apiRequest<SteamPlayerFeedbackBrowserHandoffCancelData>(
+    STEAM_PLAYER_FEEDBACK_BROWSER_USER_PAGE_PATH,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        handoff_stage: "cancel",
+        ...steamBrowserResearchObject(selected),
+        pairing_id: pairing.pairingId,
+        pairing_token: pairing.pairingToken,
+        bridge_nonce: pairing.bridgeNonce,
+        cancel_reason: cancelReason
+      }),
+      signal
+    },
+    (data): data is SteamPlayerFeedbackBrowserHandoffCancelData =>
+      cancelReason === "user_cancelled" &&
+      isSteamPlayerFeedbackBrowserHandoffCancelData(data, pairing.pairingId),
     true
   );
 }

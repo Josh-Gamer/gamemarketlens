@@ -207,6 +207,42 @@ def selected_igdb_steam_store_coverage() -> ReportCoveragePlan:
     )
 
 
+def selected_igdb_steam_player_feedback_coverage(
+    *, any_review_pair_collected: bool
+) -> ReportCoveragePlan:
+    """Return the G10B attempted-review coverage for actual pair availability."""
+
+    review_outcome: SectionCoverageOutcome = (
+        "collected" if any_review_pair_collected else "source_unavailable"
+    )
+    review_sections = {
+        "strengths",
+        "weaknesses_and_player_pain_points",
+        "player_feedback_themes",
+    }
+    not_collected = {
+        "competitor_comparison",
+        "recent_developments",
+        "opportunities_and_risks",
+        "agent_summary_and_next_checks",
+    }
+    return ReportCoveragePlan(
+        sections=tuple(
+            ReportSectionCoverage(
+                section_id=section_id,
+                outcome=(
+                    review_outcome
+                    if section_id in review_sections
+                    else "not_collected"
+                    if section_id in not_collected
+                    else "collected"
+                ),
+            )
+            for section_id in CONTENT_SECTION_IDS
+        )
+    )
+
+
 def _fail_projection() -> NoReturn:
     raise ProviderExecutionError(_PROJECTION_INVALID_MESSAGE)
 

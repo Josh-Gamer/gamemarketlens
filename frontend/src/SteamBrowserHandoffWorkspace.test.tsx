@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ApiEnvelope } from "./types";
 import {
   createSelectedIgdbSteamBrowserResearchReportRunData,
+  createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
   createSelectedIgdbSteamResearchReportRunData,
   selectedIgdbResearchObject,
   selectedIgdbSteamResearchObject
@@ -13,23 +14,35 @@ const {
   beginMock,
   cancelMock,
   directMock,
+  playerBeginMock,
+  playerCancelMock,
+  playerDirectMock,
+  playerSubmitMock,
   submitMock
 } = vi.hoisted(() => ({
   beginMock: vi.fn(),
   cancelMock: vi.fn(),
   directMock: vi.fn(),
+  playerBeginMock: vi.fn(),
+  playerCancelMock: vi.fn(),
+  playerDirectMock: vi.fn(),
+  playerSubmitMock: vi.fn(),
   submitMock: vi.fn()
 }));
 
 vi.mock("./api", () => ({
   beginSteamBrowserPageHandoff: beginMock,
+  beginSteamPlayerFeedbackBrowserPageHandoff: playerBeginMock,
   cancelSteamBrowserPageHandoff: cancelMock,
+  cancelSteamPlayerFeedbackBrowserPageHandoff: playerCancelMock,
   isAbortError: (error: unknown) => error instanceof DOMException && error.name === "AbortError",
   listResearchReportExamples: vi.fn(),
   runIgdbGameProfileResearchReport: vi.fn(),
+  runIgdbSteamPlayerFeedbackResearchReport: playerDirectMock,
   runIgdbSteamStoreResearchReport: directMock,
   runResearchReportExample: vi.fn(),
-  submitSteamBrowserPageHandoff: submitMock
+  submitSteamBrowserPageHandoff: submitMock,
+  submitSteamPlayerFeedbackBrowserPageHandoff: playerSubmitMock
 }));
 
 import { AutomaticResearchReportWorkspace } from "./AutomaticResearchReportWorkspace";
@@ -62,6 +75,15 @@ const pairingData = {
     steam_expected_title: "Synthetic Quest",
     research_object_revision: 9
   }
+};
+
+const playerPairingData = {
+  ...pairingData,
+  operation:
+    "research_report_igdb_steam_store_player_feedback_browser_page_pairing" as const,
+  pairing_id: "D".repeat(22),
+  pairing_token: "E".repeat(43),
+  bridge_nonce: "F".repeat(22)
 };
 
 function renderWorkspace() {
@@ -109,11 +131,65 @@ beforeEach(() => {
     cancel_reason: "user_cancelled"
   }));
   directMock.mockReset();
+  playerBeginMock.mockReset().mockResolvedValue(envelope(playerPairingData));
+  playerCancelMock.mockReset().mockResolvedValue(envelope({
+    operation:
+      "research_report_igdb_steam_store_player_feedback_browser_page_pairing_cancel",
+    pairing_id: playerPairingData.pairing_id,
+    cancelled: true,
+    cancel_reason: "user_cancelled"
+  }));
+  playerDirectMock.mockReset();
+  playerSubmitMock.mockReset();
   submitMock.mockReset();
   vi.restoreAllMocks();
 });
 
 describe("Automatic report Steam browser handoff lifecycle", () => {
+  it("keeps the player-feedback age-gate pairing capability isolated", async () => {
+    playerDirectMock.mockResolvedValueOnce(ageGate);
+    playerSubmitMock.mockResolvedValueOnce(envelope(
+      createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData()
+    ));
+    renderWorkspace();
+    fireEvent.click(screen.getByRole("button", {
+      name: "Generate bilingual player-feedback report"
+    }));
+    await expectHandoffHeadingFocused();
+    expect(directMock).not.toHaveBeenCalled();
+    expect(beginMock).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Prepare browser handoff" }));
+    await screen.findByText(/Extension not yet confirmed/);
+    await waitFor(() => expect(playerBeginMock).toHaveBeenCalledTimes(1));
+    expect(beginMock).not.toHaveBeenCalled();
+    const marker = document.getElementById("gmi-steam-page-handoff-marker");
+    expect(marker?.dataset.pairingId).toBe(playerPairingData.pairing_id);
+    expect(marker?.outerHTML).not.toContain(playerPairingData.pairing_token);
+
+    window.dispatchEvent(new MessageEvent("message", {
+      data: {
+        type: "gmi.steam-page-handoff.capture.v1",
+        handoff_protocol: "gmi_steam_page_handoff_v1",
+        capture_protocol: "steam_store_browser_parser_capsule_v1",
+        pairing_id: playerPairingData.pairing_id,
+        bridge_nonce: playerPairingData.bridge_nonce,
+        steam_app_id: 1145360,
+        research_object_revision: 9,
+        page_url: "https://store.steampowered.com/app/1145360/synthetic-quest/",
+        page_html: "<html><div>synthetic capsule</div></html>"
+      },
+      origin: window.location.origin,
+      source: window
+    }));
+    await screen.findByRole("heading", {
+      name: "Limited bilingual player-feedback research report"
+    });
+    expect(playerSubmitMock).toHaveBeenCalledTimes(1);
+    expect(submitMock).not.toHaveBeenCalled();
+    expect(document.getElementById("gmi-steam-page-handoff-marker")).toBeNull();
+  });
+
   it("preserves a prior result, begins only explicitly, and keeps the token out of the DOM", async () => {
     directMock
       .mockResolvedValueOnce(envelope(createSelectedIgdbSteamResearchReportRunData()))

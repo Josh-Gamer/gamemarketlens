@@ -5,6 +5,7 @@ import {
   isResearchReportExamplesData,
   isSelectedIgdbAutomaticResearchReportRunData,
   isSelectedIgdbSteamAutomaticResearchReportRunData,
+  isSelectedIgdbSteamPlayerFeedbackResearchReportRunData,
   resolveAutomaticReportEvidence,
   type AutomaticResearchReportRunData,
   type SelectedIgdbAutomaticResearchReportRunData
@@ -13,6 +14,7 @@ import {
   createAutomaticResearchReportRunData,
   createSelectedIgdbResearchReportRunData,
   createSelectedIgdbSteamResearchReportRunData,
+  createSelectedIgdbSteamPlayerFeedbackResearchReportRunData,
   researchReportCatalogueData,
   selectedIgdbResearchObject,
   selectedIgdbSteamResearchObject
@@ -148,6 +150,139 @@ describe("automatic research-report contract", () => {
         selectedIgdbResearchObject
       )).toBe(false);
     }
+  });
+
+  it("accepts exact bilingual aggregate coverage and rejects review-detail leakage", () => {
+    const base = createSelectedIgdbSteamResearchReportRunData();
+    const report = structuredClone(base.json_export);
+    const reviewTypes = [
+      "steam_user_reviews_recent_english_positive",
+      "steam_user_reviews_recent_english_negative",
+      "steam_user_reviews_recent_simplified_chinese_positive",
+      "steam_user_reviews_recent_simplified_chinese_negative"
+    ];
+    report.source_records.push(...reviewTypes.map((sourceType, index) => ({
+      ...structuredClone(report.source_records[1]),
+      source_id: `src-${String(index + 10).padStart(12, "0")}`,
+      source_family: "player_feedback" as const,
+      source_type: sourceType,
+      source_label: `Bounded review stratum ${index + 1}`,
+      canonical_url: `https://store.steampowered.com/appreviews/${selectedIgdbSteamResearchObject.steamAppId}?json=1`,
+      provider_source_id: `${selectedIgdbSteamResearchObject.steamAppId}:${index}`,
+      language: index < 2 ? "English" : "Simplified Chinese",
+      platform: "Steam",
+      region: null,
+      safe_excerpt: "Four recent Steam reviews were included in the bounded analysis sample."
+    })));
+    report.markdown = `Limited bilingual player-feedback research report\n${report.markdown}`;
+    const stratum = (source_type: string, polarity: "positive" | "negative") => ({
+      source_type,
+      polarity,
+      received_count: 4,
+      eligible_count: 4,
+      projected_count: 4,
+      duplicate_omitted_count: 0,
+      unsafe_omitted_count: 0,
+      short_omitted_count: 0,
+      overlong_omitted_count: 0,
+      segment_bound_omitted_count: 0,
+      steam_purchase_projected_count: 4,
+      received_for_free_projected_count: 0,
+      early_access_projected_count: 0,
+      oldest_projected_at: "2026-08-09T00:00:00Z",
+      newest_projected_at: "2026-08-09T00:00:00Z"
+    });
+    const run = {
+      operation: "research_report_igdb_steam_store_player_feedback_run",
+      research_sources: {
+        ...structuredClone(base.research_sources),
+        steam_user_reviews: {
+          provider: "steam_user_reviews",
+          steam_app_id: selectedIgdbSteamResearchObject.steamAppId,
+          method: "get_list",
+          endpoint: `https://store.steampowered.com/appreviews/${selectedIgdbSteamResearchObject.steamAppId}`,
+          filter: "recent",
+          purchase_type: "all",
+          language_codes: ["english", "schinese"],
+          raw_review_retained: false
+        }
+      },
+      coverage: {
+        report_label: "Limited bilingual player-feedback research report",
+        source_count: 6,
+        collected_dimensions: [
+          "identity_and_profile_metadata", "official_product_description",
+          "player_feedback_english", "player_feedback_simplified_chinese"
+        ],
+        not_collected_dimensions: [
+          "competitor_context", "recent_official_developments", "commercial_market_context"
+        ],
+        independent_triangulation: false,
+        player_feedback: {
+          method: "steam_user_reviews_recent_bilingual_strata",
+          maximum_received_count: 80,
+          maximum_projected_count: 16,
+          representative: false,
+          prevalence_estimate: false,
+          language_is_market_proxy: false,
+          raw_review_retained: false,
+          language_pairs: [
+            {
+              language_code: "english", display_language: "English", status: "collected",
+              strata: [stratum(reviewTypes[0], "positive"), stratum(reviewTypes[1], "negative")]
+            },
+            {
+              language_code: "schinese", display_language: "Simplified Chinese", status: "collected",
+              strata: [stratum(reviewTypes[2], "positive"), stratum(reviewTypes[3], "negative")]
+            }
+          ]
+        }
+      },
+      rendered_markdown: report.markdown,
+      json_export: report,
+      run_metadata: structuredClone(base.run_metadata)
+    };
+    expect(isSelectedIgdbSteamPlayerFeedbackResearchReportRunData(
+      run, selectedIgdbSteamResearchObject
+    )).toBe(true);
+    const leaked = structuredClone(run);
+    Object.assign(leaked.coverage.player_feedback.language_pairs[0].strata[0], {
+      review: "raw review prose"
+    });
+    expect(isSelectedIgdbSteamPlayerFeedbackResearchReportRunData(
+      leaked, selectedIgdbSteamResearchObject
+    )).toBe(false);
+  });
+
+  it("accepts exact one-pair and no-pair player-feedback coverage", () => {
+    const onePair = createSelectedIgdbSteamPlayerFeedbackResearchReportRunData();
+    onePair.json_export.source_records.splice(2, 2);
+    onePair.coverage.source_count = 4;
+    onePair.coverage.collected_dimensions = [
+      "identity_and_profile_metadata",
+      "official_product_description",
+      "player_feedback_simplified_chinese"
+    ];
+    onePair.coverage.player_feedback.language_pairs[0].status = "source_unavailable";
+    onePair.coverage.player_feedback.language_pairs[0].strata = [];
+    expect(isSelectedIgdbSteamPlayerFeedbackResearchReportRunData(
+      onePair, selectedIgdbSteamResearchObject
+    )).toBe(true);
+
+    const noPairs = createSelectedIgdbSteamPlayerFeedbackResearchReportRunData();
+    noPairs.json_export.source_records.splice(2, 4);
+    noPairs.coverage.source_count = 2;
+    noPairs.coverage.collected_dimensions = [
+      "identity_and_profile_metadata",
+      "official_product_description"
+    ];
+    for (const pair of noPairs.coverage.player_feedback.language_pairs) {
+      pair.status = "source_unavailable";
+      pair.strata = [];
+    }
+    expect(isSelectedIgdbSteamPlayerFeedbackResearchReportRunData(
+      noPairs, selectedIgdbSteamResearchObject
+    )).toBe(true);
   });
 
   it("accepts only the exact limited two-source report binding and coverage", () => {

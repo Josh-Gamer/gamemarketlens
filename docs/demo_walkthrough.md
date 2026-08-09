@@ -20,16 +20,18 @@ limited storefront/profile metadata, not the broader multi-source G0 journey or
 representative market evidence. G9B.2 adds only the exact same-AppID age-check
 continuation through a local Chrome/Edge extension, two explicit user actions, and
 one paired inert capsule; it does not automate the challenge or import browser state.
-G10A and its G10A.1 bilingual amendment are planning-only and are not part of this
-walkthrough. G10A retains Valve's documented Steam User Reviews Get List method;
-G10A.1 changes only the future contract to four fixed English/Simplified-Chinese
+G10A and its G10A.1 bilingual amendment retain the planning authority for Valve's
+documented Steam User Reviews Get List method and four fixed English/Simplified-Chinese
 positive/negative strata, four projected reviews per stratum and sixteen total,
 bounded aggregate English paraphrases, no author identity or raw review retention,
 and no nationality, region, market, prevalence, or representative-sentiment claim.
-There is no live review demo step and G10B remains unapproved and unimplemented.
+G10B now implements that bounded method as an optional fake/offline demo below:
+four fixed recent review requests, pair-level atomicity, aggregate English
+paraphrases, count-only coverage, no raw-review/report persistence, and no live-
+provider acceptance. It does not alter either G9B or G9B.2.
 
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
-exactly eighteen backend operations, and the React `Research a game` primary route
+exactly twenty backend operations, and the React `Research a game` primary route
 with a secondary `Advanced tools` area. Initial mount requests backend health
 only. Manual research, Custom analysis, Saved analysis records, and Examples and
 technical demos are the four Advanced tools. The analysis and synthetic report
@@ -270,6 +272,31 @@ and raw capture was not retained. Exercise browser-local Markdown/JSON downloads
 cancel, expiry, replay, stale/wrong-page cases, and the 320/390/640 reflow. This is
 an offline harness proof, not live provider acceptance or a manual-HTML fallback.
 
+## Optional fully fake/offline G10B bilingual player-feedback demo
+
+Keep the same synthetic IGDB selection and confirmed Steam binding, but inject fake
+IGDB, Steam Store, Steam User Reviews, and research-report providers. Activate
+**Generate bilingual player-feedback report** explicitly; do not repurpose the G9B
+button. Verify the direct request uses the sole nineteenth operation and the fake
+review transport makes exactly four ordered, non-paginated calls: English positive,
+English negative, Simplified-Chinese positive, and Simplified-Chinese negative.
+
+Show the resulting 6-record shape when both language pairs succeed: IGDB, Steam
+Store, and four review-stratum Source Records. Inspect pair status and count-only
+coverage, then inspect an aggregate English paraphrase supported only by eligible
+bounded review facts. Repeat with one whole fake language pair absent to demonstrate
+the valid 4-record partial-language shape, and with both pairs absent for the valid
+2-record profile/store-only shape. A failure within either language pair must fail
+that pair atomically; there is no quota borrowing, pagination, retry, author identity,
+raw review text in public output, nationality/region inference, prevalence estimate,
+representative-sentiment claim, persistence, report history, or live-provider proof.
+
+For the age-gate branch, use the unchanged test WebExtension and synthetic local
+product page but activate the player-feedback-specific handoff. Verify React submits
+only to the sole twentieth operation and that its pairing cannot be consumed by the
+G9B.2 route. The extension permissions and captured capsule remain unchanged; the
+four fake review calls happen only after the bounded Store capsule is accepted.
+
 ## 5-8 minute core path
 
 Use this seven-beat path. The target timings total about seven minutes. Use injected
@@ -385,7 +412,7 @@ Start the local-only FastAPI delivery wrapper:
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-The eighteen current backend operations are:
+The twenty current backend operations are:
 
 ```text
 GET /api/health
@@ -396,6 +423,8 @@ POST /api/research-report-examples/{example_id}/run
 POST /api/research-reports/igdb-game-profile
 POST /api/research-reports/igdb-steam-store-profile
 POST /api/research-reports/igdb-steam-store-profile/user-page
+POST /api/research-reports/igdb-steam-store-player-feedback
+POST /api/research-reports/igdb-steam-store-player-feedback/user-page
 POST /api/custom/preview
 POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
@@ -412,12 +441,13 @@ Set `GMI_PROJECT_STORAGE_ROOT` to an explicit local directory in the backend
 process before startup when demonstrating Project Records. Do not enter or show
 the root in the browser. IGDB is independently optional and requires backend-only
 `GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET`; blank values make IGDB identity
-and the separately guarded G4/G9B IGDB source unavailable. Both selected-game
-report operations require `GMI_RESEARCH_REPORT_PROVIDER=openai`, its explicit
+and the separately guarded G4/G9B/G10B IGDB source unavailable. All five selected-
+game report operations require `GMI_RESEARCH_REPORT_PROVIDER=openai`, its explicit
 report model, and `OPENAI_API_KEY`; missing report configuration fails before any
 Twitch/IGDB or Steam Store call. G9B additionally performs only its fixed public
-store-page GET after successful IGDB cleanup; the ordinary demo must inject a fake
-transport and make no live request. Never reveal any value in React, recordings,
+store-page GET after successful IGDB cleanup; G10B additionally makes only four
+fixed bounded User Reviews requests. The ordinary demo must inject fake transports
+and make no live request. Never reveal any value in React, recordings,
 logs, screenshots, reports, or
 exports. Wikidata requires no credential and makes one
 fixed search call per explicit resolve. Use injected fake responses for ordinary
@@ -745,7 +775,7 @@ evidence remain unchanged. G1 adds the separate checked-in-packet foundation and
 and a current-response React preview. G4 adds one selected exact-ID IGDB game-
 profile source through the same report core/presenter. G9B adds only one explicitly
 bound fixed Steam Store page beside that reacquired profile in a separate limited
-run. Any additional source, player reviews, competitor/market/recent-announcement
+run. Any additional source, broader player reviews, competitor/market/recent-announcement
 research, representative-market interpretation, end-to-end multi-source
 orchestration, cache, background job, history, and generic connectors remain absent.
 
@@ -755,7 +785,7 @@ run history, decision edit/resave/history, cross-run identity/inheritance,
 comparison, replay, historical or multi-record analyst decision export, draft
 history/migration/export, full generated report retention, copied raw upload
 files, application-layer encryption, secure erase, or backend/API behavior beyond
-the eighteen current operations. The context handoff remains display-safe; Custom
+the twenty current operations. The context handoff remains display-safe; Custom
 retains fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
 
 Do not imply automatic analysis from saved metadata. Streamlit and React

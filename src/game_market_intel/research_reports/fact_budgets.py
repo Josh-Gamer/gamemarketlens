@@ -22,6 +22,7 @@ from game_market_intel.research_reports.source_projection import (
     IGDB_SUMMARY_LOCATOR,
     STEAM_ABOUT_TEXT_LOCATOR,
     STEAM_LIMITATIONS_LOCATOR,
+    STEAM_REVIEW_COUNTS_LOCATOR,
     STEAM_SHORT_DESCRIPTION_LOCATOR,
     SourceProjectionValidationError,
     ValidatedProjectedSourceMaterial,
@@ -36,10 +37,15 @@ from game_market_intel.research_reports.synthesis import (
     ReportFactSelectionPlan,
     collected_report_coverage,
     selected_igdb_profile_coverage,
+    selected_igdb_steam_player_feedback_coverage,
     selected_igdb_steam_store_coverage,
 )
 from game_market_intel.sources.steam_store_html import (
     STEAM_STORE_PROJECTION_SCHEMA,
+)
+from game_market_intel.sources.steam_user_reviews import (
+    STEAM_REVIEWS_PROJECTION_SCHEMA,
+    SteamUserReviewStratumProjectionV1,
 )
 
 FactOwner = Literal[
@@ -86,6 +92,19 @@ _SELECTED_IGDB_STEAM_SECTION_CAPS: tuple[tuple[ContentSectionId, int], ...] = (
     ("opportunities_and_risks", 0),
     ("agent_summary_and_next_checks", 0),
     ("evidence_and_limitations", 2),
+)
+_SELECTED_PLAYER_FEEDBACK_SECTION_CAPS: tuple[tuple[ContentSectionId, int], ...] = (
+    ("game_profile", 7),
+    ("product_positioning", 4),
+    ("core_experience_and_differentiation", 5),
+    ("strengths", 4),
+    ("weaknesses_and_player_pain_points", 4),
+    ("player_feedback_themes", 4),
+    ("competitor_comparison", 0),
+    ("recent_developments", 0),
+    ("opportunities_and_risks", 0),
+    ("agent_summary_and_next_checks", 0),
+    ("evidence_and_limitations", 4),
 )
 
 
@@ -136,6 +155,7 @@ class ResearchFactBudgetPlanV1:
         "checked_in_fixture_v1",
         "selected_igdb_profile_v1",
         "selected_igdb_steam_store_v1",
+        "selected_igdb_steam_store_player_feedback_v1",
     ]
     source_slots: tuple[SourceSlotBudget, ...]
     owner_slots: tuple[OwnerSlotBudget, ...]
@@ -171,8 +191,14 @@ class ResearchFactBudgetPlanV1:
             raise FactProjectionValidationError("Owner slot maxima must be positive.")
         if tuple(section for section, _ in self.section_caps) != CONTENT_SECTION_IDS:
             raise FactProjectionValidationError("Fact-budget section order is invalid.")
-        general = dict(GENERAL_SECTION_CAPS)
-        if any(cap < 0 or cap > general[section] for section, cap in self.section_caps):
+        maximums = dict(
+            _SELECTED_PLAYER_FEEDBACK_SECTION_CAPS
+            if self.preset_id == "selected_igdb_steam_store_player_feedback_v1"
+            else GENERAL_SECTION_CAPS
+        )
+        if any(
+            cap < 0 or cap > maximums[section] for section, cap in self.section_caps
+        ):
             raise FactProjectionValidationError("A section cap exceeds its maximum.")
         if not 1 <= self.total_draft_cap <= 64:
             raise FactProjectionValidationError("Total draft cap is invalid.")
@@ -390,6 +416,138 @@ def selected_igdb_steam_store_budget() -> ResearchFactBudgetPlanV1:
     )
 
 
+def selected_igdb_steam_player_feedback_budget(
+    review_sources: tuple[ValidatedProjectedSourceMaterial, ...],
+) -> ResearchFactBudgetPlanV1:
+    """Build exact ordered 2/4/6 source and owner slots for collected pairs."""
+
+    review_source_slots: list[SourceSlotBudget] = []
+    locators: dict[str, list[str]] = {
+        "english_positive": [],
+        "english_negative": [],
+        "schinese_positive": [],
+        "schinese_negative": [],
+    }
+    expected_types = {
+        ("english", "positive"): "steam_user_reviews_recent_english_positive",
+        ("english", "negative"): "steam_user_reviews_recent_english_negative",
+        (
+            "schinese",
+            "positive",
+        ): "steam_user_reviews_recent_simplified_chinese_positive",
+        (
+            "schinese",
+            "negative",
+        ): "steam_user_reviews_recent_simplified_chinese_negative",
+    }
+    for source in review_sources:
+        projection = source.structured_projection
+        if not isinstance(projection, SteamUserReviewStratumProjectionV1):
+            raise FactProjectionValidationError(
+                "Player-feedback budget requires typed review projections."
+            )
+        key = f"{projection.language_code}_{projection.polarity}"
+        source_type = expected_types[(projection.language_code, projection.polarity)]
+        if source.material.source_record.source_type != source_type:
+            raise FactProjectionValidationError(
+                "Player-feedback source type is outside its ordered budget."
+            )
+        review_source_slots.append(
+            SourceSlotBudget(
+                key,
+                "player_feedback",
+                source_type,
+                STEAM_REVIEWS_PROJECTION_SCHEMA,
+            )
+        )
+        locators[key].extend(
+            segment.locator for segment in source.unstructured_segments
+        )
+    all_review_locators = tuple(
+        value for values in locators.values() for value in values
+    )
+    review_owner_slots = (
+        OwnerSlotBudget(
+            "english_strength_signals",
+            "strength_signal",
+            "quotation_summary",
+            2,
+            tuple(locators["english_positive"]),
+        ),
+        OwnerSlotBudget(
+            "schinese_strength_signals",
+            "strength_signal",
+            "quotation_summary",
+            2,
+            tuple(locators["schinese_positive"]),
+        ),
+        OwnerSlotBudget(
+            "english_weakness_signals",
+            "weakness_signal",
+            "quotation_summary",
+            2,
+            tuple(locators["english_negative"]),
+        ),
+        OwnerSlotBudget(
+            "schinese_weakness_signals",
+            "weakness_signal",
+            "quotation_summary",
+            2,
+            tuple(locators["schinese_negative"]),
+        ),
+        OwnerSlotBudget(
+            "english_player_feedback_signals",
+            "player_feedback_signal",
+            "quotation_summary",
+            1,
+            tuple(locators["english_positive"] + locators["english_negative"]),
+        ),
+        OwnerSlotBudget(
+            "schinese_player_feedback_signals",
+            "player_feedback_signal",
+            "quotation_summary",
+            1,
+            tuple(locators["schinese_positive"] + locators["schinese_negative"]),
+        ),
+        OwnerSlotBudget(
+            "cross_language_player_feedback_signals",
+            "player_feedback_signal",
+            "quotation_summary",
+            2,
+            all_review_locators,
+        ),
+        OwnerSlotBudget(
+            "review.sampling_limitation",
+            "limitation",
+            "observation",
+            1,
+            (STEAM_REVIEW_COUNTS_LOCATOR,),
+        ),
+        OwnerSlotBudget(
+            "review.language_privacy_limitation",
+            "limitation",
+            "observation",
+            1,
+            (STEAM_REVIEW_COUNTS_LOCATOR,),
+        ),
+    )
+    return ResearchFactBudgetPlanV1(
+        preset_id="selected_igdb_steam_store_player_feedback_v1",
+        source_slots=(
+            *selected_igdb_steam_store_budget().source_slots,
+            *review_source_slots,
+        ),
+        owner_slots=(*SELECTED_IGDB_STEAM_OWNER_SLOTS, *review_owner_slots),
+        section_caps=_SELECTED_PLAYER_FEEDBACK_SECTION_CAPS,
+        total_draft_cap=32,
+        publishable_ordinary_fact_cap=32,
+        checked_in_fixture_cap=64,
+        coverage=selected_igdb_steam_player_feedback_coverage(
+            any_review_pair_collected=bool(review_sources)
+        ),
+    )
+
+
 def checked_in_fixture_budget() -> ResearchFactBudgetPlanV1:
     return ResearchFactBudgetPlanV1(
         preset_id="checked_in_fixture_v1",
@@ -418,6 +576,7 @@ def bind_extracted_drafts(
     if plan.preset_id in {
         "selected_igdb_profile_v1",
         "selected_igdb_steam_store_v1",
+        "selected_igdb_steam_store_player_feedback_v1",
     }:
         return tuple(
             _bind_selected_draft(draft, sources, plan) for draft in extraction.facts
@@ -433,10 +592,17 @@ def _bind_selected_draft(
     sources: tuple[ValidatedProjectedSourceMaterial, ...],
     plan: ResearchFactBudgetPlanV1,
 ) -> OwnedFactDraft:
-    if len(draft.source_references) != 1:
+    player_feedback = plan.preset_id == "selected_igdb_steam_store_player_feedback_v1"
+    if len(draft.source_references) != 1 and not player_feedback:
         raise FactProjectionValidationError(
             "Selected extracted facts require one segment reference."
         )
+    if player_feedback and draft.fact_type in {
+        "strength_signal",
+        "weakness_signal",
+        "player_feedback_signal",
+    }:
+        return _bind_player_feedback_draft(draft, sources)
     reference = draft.source_references[0]
     source = next(
         (
@@ -457,7 +623,10 @@ def _bind_selected_draft(
             "Unstructured locator is not one declared segment."
         ) from exc
 
-    two_source = plan.preset_id == "selected_igdb_steam_store_v1"
+    two_source = plan.preset_id in {
+        "selected_igdb_steam_store_v1",
+        "selected_igdb_steam_store_player_feedback_v1",
+    }
     if segment.segment_kind == "summary":
         allowed_types = (
             {"product_positioning"}
@@ -487,6 +656,63 @@ def _bind_selected_draft(
     return OwnedFactDraft("unstructured_extractor", owner_key, draft)
 
 
+def _bind_player_feedback_draft(
+    draft: FactDraft,
+    sources: tuple[ValidatedProjectedSourceMaterial, ...],
+) -> OwnedFactDraft:
+    projections: list[SteamUserReviewStratumProjectionV1] = []
+    for reference in draft.source_references:
+        source = next(
+            (
+                item
+                for item in sources
+                if item.material.source_record.source_id == reference.source_id
+            ),
+            None,
+        )
+        if source is None or not isinstance(
+            source.structured_projection, SteamUserReviewStratumProjectionV1
+        ):
+            raise FactProjectionValidationError(
+                "Player-feedback fact source is outside its review projection."
+            )
+        try:
+            validate_declared_segment_locator(
+                reference.locator, source.unstructured_segments
+            )
+        except SourceProjectionValidationError as exc:
+            raise FactProjectionValidationError(
+                "Player-feedback locator is not one declared review segment."
+            ) from exc
+        projections.append(source.structured_projection)
+    languages = {projection.language_code for projection in projections}
+    polarities = {projection.polarity for projection in projections}
+    if (
+        draft.fact_type == "strength_signal"
+        and polarities == {"positive"}
+        and len(languages) == 1
+    ):
+        owner_key = f"{next(iter(languages))}_strength_signals"
+    elif (
+        draft.fact_type == "weakness_signal"
+        and polarities == {"negative"}
+        and len(languages) == 1
+    ):
+        owner_key = f"{next(iter(languages))}_weakness_signals"
+    elif draft.fact_type == "player_feedback_signal" and len(languages) == 1:
+        owner_key = f"{next(iter(languages))}_player_feedback_signals"
+    elif draft.fact_type == "player_feedback_signal" and languages == {
+        "english",
+        "schinese",
+    }:
+        owner_key = "cross_language_player_feedback_signals"
+    else:
+        raise FactProjectionValidationError(
+            "Player-feedback slot ownership is invalid."
+        )
+    return OwnedFactDraft("unstructured_extractor", owner_key, draft)
+
+
 def _publishable(draft: FactDraft) -> bool:
     if draft.conflict_group is not None:
         return False
@@ -506,8 +732,17 @@ def validate_owned_drafts(
         "checked_in_fixture_v1": collected_report_coverage,
         "selected_igdb_profile_v1": selected_igdb_profile_coverage,
         "selected_igdb_steam_store_v1": selected_igdb_steam_store_coverage,
-    }[plan.preset_id]()
-    if plan.coverage != expected_coverage:
+    }.get(plan.preset_id)
+    resolved_coverage = (
+        selected_igdb_steam_player_feedback_coverage(
+            any_review_pair_collected=any(
+                slot.source_family == "player_feedback" for slot in plan.source_slots
+            )
+        )
+        if expected_coverage is None
+        else expected_coverage()
+    )
+    if plan.coverage != resolved_coverage:
         raise FactProjectionValidationError("Budget coverage binding is invalid.")
     source_by_id = {
         source.material.source_record.source_id: source for source in sources
@@ -618,16 +853,27 @@ def _validate_unstructured_draft(
     if plan.preset_id in {
         "selected_igdb_profile_v1",
         "selected_igdb_steam_store_v1",
+        "selected_igdb_steam_store_player_feedback_v1",
     }:
         slot = slot_by_key.get(owned.owner_key)
         if slot is None or (
             draft.fact_type != slot.fact_type
             or draft.classification != slot.classification
             or draft.conflict_group is not None
-            or len(draft.source_references) != 1
+            or (
+                len(draft.source_references) != 1
+                and plan.preset_id != "selected_igdb_steam_store_player_feedback_v1"
+            )
         ):
             raise FactProjectionValidationError(
                 "Selected unstructured owner contract is invalid."
+            )
+        if any(
+            reference.locator not in slot.allowed_locators
+            for reference in draft.source_references
+        ):
+            raise FactProjectionValidationError(
+                "Selected unstructured owner locator is forbidden."
             )
         slot_counts[owned.owner_key] += 1
         if len(sources) != len(plan.source_slots):
@@ -674,7 +920,10 @@ def _validate_section_budgets(
     caps = dict(plan.section_caps)
     if any(count > caps[section] for section, count in section_counts.items()):
         raise FactProjectionValidationError("Per-section fact budget was exceeded.")
-    if plan.preset_id == "selected_igdb_steam_store_v1":
+    if plan.preset_id in {
+        "selected_igdb_steam_store_v1",
+        "selected_igdb_steam_store_player_feedback_v1",
+    }:
         igdb_profile = False
         steam_product_or_core = False
         for owned in drafts:

@@ -909,7 +909,7 @@ def test_api_rejects_query_multipart_and_missing_keys_before_service() -> None:
     assert extractor.calls == selector.calls == 0
 
 
-def test_route_inventory_and_health_append_only_the_g9b_capability() -> None:
+def test_route_inventory_and_health_include_g10b_capabilities() -> None:
     app = create_app(settings=_settings(configured=False))
     client = TestClient(app)
     method_paths = {
@@ -919,8 +919,11 @@ def test_route_inventory_and_health_append_only_the_g9b_capability() -> None:
         if route.path.startswith("/api/")
     }
 
-    assert len(method_paths) == 18
+    assert len(method_paths) == 20
     assert ("POST", _PATH) in method_paths
     capabilities = client.get("/api/health").json()["data"]["capabilities"]
-    assert capabilities[-1] == ("research_report_igdb_steam_store_browser_page_handoff")
-    assert len(capabilities) == 17
+    assert capabilities[-2:] == [
+        "research_report_igdb_steam_store_player_feedback_run",
+        "research_report_igdb_steam_store_player_feedback_browser_page_handoff",
+    ]
+    assert len(capabilities) == 19

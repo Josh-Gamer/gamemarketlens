@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-08
+Last updated: 2026-08-09
 
 ## Authority and repository baseline
 
@@ -2783,10 +2783,96 @@ deployment, authentication, multi-user operation, broader sources, provider
 permission, and live-provider acceptance remain unimplemented and separately
 gated. No remote feature branch, PR, tag, or Release was created or changed.
 
+### Phase 6G-G10B — Steam User Reviews Bounded Bilingual Player-Feedback Source MVP
+
+G10B implements the separately approved bounded player-feedback source over the
+exact G10A/G10A.1 method. The feature branch
+`codex/phase-6g-g10b-bilingual-steam-player-feedback` was created from exact pushed
+`main` `01d0d34ad7741322e64fc708deb4bc0aab677539`. The canonical runtime contract is
+[the G10B MVP contract](docs/phase_6g_g10b_steam_user_reviews_bounded_bilingual_player_feedback_source_mvp_contract.md).
+
+The sole nineteenth operation is an explicit direct IGDB + Steam Store + bilingual
+player-feedback report. The sole twentieth operation is a capability-isolated
+player-feedback browser continuation after the existing exact same-AppID age-gate
+classification. Both routes retain the same strict IGDB/Steam binding, current-
+response presenter, one extraction plus one primary-selection maximum, `store=False`,
+and atomic publication. G9B and G9B.2 remain separate unchanged operations; their
+18-draft schema, direct/browser behavior, pairings, and outputs are not widened.
+The production WebExtension package and permission boundary are unchanged.
+
+The review source makes exactly four fixed, non-paginated requests in English-
+positive, English-negative, Simplified-Chinese-positive, Simplified-Chinese-negative
+order. It receives at most twenty reviews per stratum, projects at most four eligible
+unique reviews per stratum, permits no quota borrowing, and treats each language's
+positive/negative pair atomically. A successful report therefore has two, four, or
+six ordered Source Records. The public review records contain bounded count/time-
+scope metadata rather than review or author identity.
+
+A capability-private 32-draft multi-reference schema exposes preset-specific owner
+slots and maxima. Deterministic Python validates reference ownership, language
+scope, distinct normalized-text hashes, cross-language thresholds, exact English
+aggregate prefixes, PII/identity patterns through original and NFKC detection text,
+and exact-overlap rejection before trusted IDs and before the primary selector.
+Publication is aggregate English paraphrase only. Count-only coverage and fixed
+limitations state that the recent bounded samples are not representative sentiment,
+market prevalence, nationality, residence, sales region, or market evidence.
+
+Raw responses, raw reviews, author identities, pairings, source material, and report
+responses are request/process-memory scoped and are not persisted. G10B adds no
+Project Record, report history, latest-five history, raw snapshot, public schema
+migration, new browser permission, retry, repair, pagination, translation call,
+fallback, discovery, or automatic matching. All implementation and verification
+uses checked-in fixtures, fake transports, and fake providers; no live Steam,
+Twitch, IGDB, OpenAI, Wikidata, credential, account, Cookie, or provider-dashboard
+access is accepted by this slice.
+
+Pre-delivery automated verification passed Ruff formatting over 248 files, Ruff
+lint, strict mypy over 161 source files, 218 focused Python tests, and both the
+clean and hostile-provider 1,457-test full pytest suites. Fixture-default CLI
+compatibility retained six sources and twelve sections with no private
+`support_mode` leakage; the Markdown and JSON SHA-256 values were respectively
+`bc8585e4855cbc130f7af3395acd5d759fc5354761311169ddb951d921b8e3a3` and
+`c706131ea7b67dfed5671fc717b72aebb08b1af8099b7056724a6b1d5d1be6a7`.
+Frontend verification passed typecheck, the default-parallel 42-file / 746-test
+suite, and the 607-module production build. The unchanged WebExtension passed
+typecheck, its 12-file / 64-test suite, and both production and isolated offline-
+acceptance builds. The isolated wheel retained the exact twelve-prompt package;
+its SHA-256 was
+`30e59873f6c28ab5675a0056de7cc80e6710b3e800e7c948b2ebb8add2ae3d86`.
+
+Real local-only Chrome and Edge acceptance completed the direct full, direct
+partial-language, and capability-specific age-gate/browser-continuation paths.
+Full direct results published six ordered Source Records; partial results
+published four, marked English source-unavailable and Simplified Chinese
+collected, retained an available report section, and did not misclassify a
+conflict. The two final browser-assisted reports both completed with six Source
+Records. Their combined terminal ledger recorded eight review requests, two
+extractor calls, two selector calls, and zero external requests. Both consoles
+were clean, URLs stayed unchanged, and the visible report, Evidence, Markdown,
+and JSON surfaces exposed no raw review, reviewer identity, token, hostile, or
+offline sentinel. Download buttons were actually activated; automated tests own
+the filename, MIME, and Blob-byte proof, while native Save As and disk read-back
+are not claimed.
+
+Responsive acceptance at 320, 390, and 640 CSS px had no page-level horizontal
+overflow or duplicate IDs and kept actions and coverage cards readable. Real
+Chrome page zoom changed from DPR 1.25 / 1,536 CSS px to DPR 2.5 / 768 CSS px,
+proving 200 percent rather than a CSS transform or device-scale simulation. At
+that zoom, keyboard opening focused the evidence-inspector heading visibly and
+keyboard close returned visible focus to the exact trigger; download actions,
+coverage cards, reflow, URL continuity, and the clean console remained intact.
+User-visible Chrome and Edge extension detail pages confirmed the production
+name, version `0.1.0`, unpacked production build, and service-worker form; the
+built production manifest remains Manifest V3 with only `activeTab`, `scripting`,
+and optional `http://127.0.0.1:5173/*`. Frontend tests prove no localStorage,
+sessionStorage, or IndexedDB write. The browser-control sandbox did not expose a
+native storage read-back API, so no separate native storage-inspector pass is
+claimed.
+
 ### Phase 6G-G10A — Bounded Player-Feedback Evidence Dimension Source Method and Trust Contract Planning
 
-This is the historical G10A delivery record. Current future language/sampling
-authority is this base read with the later G10A.1 amendment immediately below.
+This is the historical G10A delivery record. Its method authority and the later
+G10A.1 language/sampling amendment remain the planning base implemented by G10B.
 
 This completed `docs-only / planning-only / product-and-source decision / UGC
 sampling-and-trust contract` slice selects the Valve-documented Steam User Reviews
@@ -2816,12 +2902,17 @@ Docs/static verification passed exact scope, `git diff --check`, strict UTF-8
 without BOM, LF/final-LF, unchanged modes, heading progression, balanced fences,
 table structure, relative links, and secret/private-path checks. Runtime, browser,
 and provider gates were omitted—not passed, with zero live provider request. The
-API remains exactly eighteen method/path operations; public schemas, automatic-
+At G10A delivery, the API remained exactly eighteen method/path operations;
+public schemas, automatic-
 report runtime/provider calls, WebExtension, report history/reopen/refinement,
-persistence, and current-analysis boundaries remain unchanged. G10B is eligible
-for separate approval but remains unapproved.
+persistence, and current-analysis boundaries remained unchanged. G10B was eligible
+for separate approval but remained unapproved.
 
 ### Phase 6G-G10A.1 — Bounded English and Simplified-Chinese Steam Review Language, Sampling, and Trust Contract Amendment
+
+This is the historical G10A.1 delivery record. G10B now implements the bounded
+method under the separate current contract recorded above this historical pair;
+the delivery-time statements below remain unchanged as historical authority.
 
 This explicitly approved `docs-only / planning-only / multilingual UGC contract
 amendment / language-aware sampling and fact-support alignment` slice selects one
@@ -2830,8 +2921,8 @@ strata to four independently bounded English and Simplified-Chinese language/
 polarity strata before G10B. G10A remains the historical method-selection and base
 UGC/trust authority; the
 [G10A.1 amendment](docs/phase_6g_g10a_1_bounded_english_and_simplified_chinese_steam_review_language_sampling_and_trust_contract_amendment.md)
-is current future language/sampling authority read with it. G10A.1 ships no
-runtime capability, and G10B remains unapproved and unimplemented.
+was then-current future language/sampling authority read with it. G10A.1 shipped
+no runtime capability, and G10B was then unapproved and unimplemented.
 
 Official first-party review on 2026-08-09 reconfirmed Valve's User Reviews Get
 List endpoint and single `language` string accepting one Steam API language code
@@ -2972,8 +3063,8 @@ Verification is synthetic and offline only; no Twitch, IGDB, Steam, OpenAI, or
 other live provider request is authorized or accepted by this slice. Real browser,
 responsive, download, native Save As, and real Chrome `200%` gates are omitted—not
 passed because the frontend and WebExtension are unchanged. The later G10A.1
-multilingual planning amendment is current and adds no runtime; G10B remains
-unapproved and unimplemented. The Vampire
+multilingual planning amendment was then current and added no runtime; G10B was
+then unapproved and unimplemented. The Vampire
 Crawlers Steam About-heading parser compatibility issue was later isolated by the
 conversation-only G9B.3 diagnostic and corrected by the separately approved
 G9B.3.1 runtime slice below.
@@ -3048,8 +3139,8 @@ The canonical contract is [the G9B.3.1 About-heading correction](docs/phase_6g_g
 G8A.2 remains closed. The successful 007 manual smoke remains valid and separate.
 No Vampire Crawlers rerun, live provider call, provider-wide acceptance, or Steam
 reliability/permission conclusion is part of this slice. The later G10A.1
-multilingual planning amendment is current and adds no runtime; G10B remains
-unapproved and unimplemented. Real Chrome/Edge, responsive, download,
+multilingual planning amendment was then current and added no runtime; G10B was
+then unapproved and unimplemented. Real Chrome/Edge, responsive, download,
 native Save As, and real Chrome `200%` gates are omitted—not passed because all
 browser/frontend production surfaces are byte-identical.
 
@@ -3144,8 +3235,8 @@ live-provider request occurred. The successful 007 and Vampire Crawlers manual
 smokes remain bounded prior observations, not provider-wide acceptance. Real
 browser, responsive, download, native Save As, and Chrome `200%` gates are
 omitted—not passed. G8A.2 and G9B.3.1 remain closed; the later G10A.1 multilingual
-planning amendment is current and adds no runtime; G10B remains unapproved and
-unimplemented.
+planning amendment was then current and added no runtime; G10B was then unapproved
+and unimplemented.
 
 Material commit `93fd575b36022d5ff6634d09e13f4258b0d7247e` (`fix: align
 selected fact owner slots`) has sole parent
@@ -7950,6 +8041,10 @@ Current positioning:
   current response with no persistence or representative-market claim; an exact
   eligible age-gate outcome may continue only through the explicit paired local
   Chrome/Edge handoff and distinct browser-assisted result;
+- a separate explicit G10B action can add bounded recent English and Simplified-
+  Chinese player-feedback samples to that exact profile/store object; it publishes
+  aggregate English paraphrases and count-only coverage, not representative-market
+  evidence, and retains no raw review or report history;
 - small, traceable competitor and player-feedback inputs become a
   decision-ready brief;
 - normalized evidence and citation validation make claims inspectable;
@@ -8023,7 +8118,7 @@ The CLI does not provide project load/rerun or full project management.
 
 ### Local FastAPI wrapper
 
-The local-only FastAPI wrapper exposes exactly eighteen current method/path
+The local-only FastAPI wrapper exposes exactly twenty current method/path
 operations:
 
 - `GET /api/health`;
@@ -8034,6 +8129,8 @@ operations:
 - `POST /api/research-reports/igdb-game-profile`;
 - `POST /api/research-reports/igdb-steam-store-profile`;
 - `POST /api/research-reports/igdb-steam-store-profile/user-page`;
+- `POST /api/research-reports/igdb-steam-store-player-feedback`;
+- `POST /api/research-reports/igdb-steam-store-player-feedback/user-page`;
 - `POST /api/custom/preview`;
 - `POST /api/custom/run`;
 - `POST /api/source-candidates/steam-news/fetch`;
@@ -8066,6 +8163,15 @@ pairing coordinator, and the local Chrome/Edge explicit active-tab bridge. Its
 submit reuses the production Steam parser and the same generic core after request-
 scoped capsule projection and exact-ID IGDB cleanup; it adds no source family,
 schema, persistence, history, or provider-call budget.
+G10B owns the separate no-store direct bilingual player-feedback operation and its
+capability-isolated user-page continuation. The source makes four fixed recent
+English/Simplified-Chinese positive/negative requests with pair-level atomicity;
+valid responses contain two, four, or six ordered Source Records. Deterministic
+projection and a private 32-draft multi-reference trust boundary publish only
+aggregate English paraphrases and count-only coverage. G9B/G9B.2 and the production
+WebExtension are unchanged; raw bodies, raw reviews, pairings, and reports remain
+volatile, and there is no history, persistence, representative-market meaning, or
+live-provider acceptance.
 The sole current-analysis Source Candidate acquisition operation is the fixed,
 public, bounded, no-store A1
 Steam News candidate fetch. The separate no-store C1 identity operation uses
@@ -8225,11 +8331,13 @@ CLI / G2 FastAPI example run
 
 React
         -> current-memory Manual Intake + one explicit browser-local saved draft
-        -> eighteen current local FastAPI operations only
+        -> twenty current local FastAPI operations only
         -> G2 current-response report/evidence/download view with no storage edge
         -> G4 selected exact-ID IGDB one-source report with no storage edge
         -> G9B volatile Steam binding + limited two-source report with no storage edge
         -> G9B.2 explicit Chrome/Edge capsule -> React -> eighteenth route; no persistence edge
+        -> G10B direct bilingual sample -> nineteenth route; no persistence edge
+        -> G10B capability-matched browser continuation -> twentieth route; no persistence edge
         -> analysis paths or metadata-default project create + optional continuity
         -> display-safe list/show/delete + one explicit sensitive decision read
         -> no duplicated analysis, evidence interpretation, or backend storage path
@@ -8516,7 +8624,7 @@ acquisition, game-name integration, refinement, and latest-five report history:
 - **Current stable boundary:** implemented contracts that need an explicit
   contract slice to change, including schema `3c.3`, mock-default behavior,
   optional OpenAI competitor-summary-only scope, deterministic analyzers,
-  exactly eighteen local method/path operations, bounded Manual Intake identity,
+  exactly twenty local method/path operations, bounded Manual Intake identity,
   candidate find/import/sorting, the fixed A1 Steam News panel, normalized
   current-run `cmp-*` / `fb-*` evidence, no raw-input retention, G1's checked-in-
   packet automatic-report foundation with its separate schema and CLI, G2's
@@ -8525,12 +8633,15 @@ acquisition, game-name integration, refinement, and latest-five report history:
   sole tenth, A1 Steam News fetch is the sole eleventh, C1 IGDB identity resolution
   is the sole twelfth, E3 Wikidata identity resolution is the sole thirteenth, G2's
   catalogue/run pair is the sole fourteenth/fifteenth, G4 is the sole sixteenth,
-  direct G9B is the sole seventeenth, and G9B.2 is the sole eighteenth.
+  direct G9B is the sole seventeenth, G9B.2 is the sole eighteenth, direct G10B is
+  the sole nineteenth, and its capability-isolated browser continuation is the
+  sole twentieth.
   `CompletedResultPanel`
   remains the live current-analysis shortlist/triage owner; both identity helpers
   remain volatile and outside every evidence, analysis, persistence, and export
   path; D1 remains one optional immutable snapshot-scoped private capture plus
-  read-only historical inspection. G2, G4, G9B, and G9B.2 add no storage or history edge.
+  read-only historical inspection. G2, G4, G9B, G9B.2, and G10B add no storage or
+  history edge.
 - **Deferred but eligible:** unimplemented capabilities that may become bounded
   future work after a concrete user problem, required planning, and explicit
   approval, including broader, persistent, or cross-workspace sorting/search,
@@ -8538,7 +8649,7 @@ acquisition, game-name integration, refinement, and latest-five report history:
   generated or full report snapshots, decision logs, report comparison, replay,
   PDF, and visualization.
 - **Deep-water / planning-required:** connectors, live search, crawling/scraping,
-  source acquisition and extraction beyond the exact G4/G9B contracts, production
+  source acquisition and extraction beyond the exact G4/G9B/G10B contracts, production
   API, auth/deployment, multi-user behavior, provider/analyzer/evidence expansion,
   and migration of an existing public schema. These
   are not prohibited, but require dedicated planning and explicit approval.
@@ -8554,8 +8665,9 @@ not permanent rejections unless explicitly labeled that way.
 The repository does not currently implement or approve runtime for:
 
 - live research, scraping, source connectors/adapters or URL fetching beyond A1's
-  fixed public Steam News method, G4/G9B exact-ID IGDB profile acquisition, and
-  G9B's fixed explicitly bound Steam Store product-page GET; Steam search,
+  fixed public Steam News method, G4/G9B/G10B exact-ID IGDB profile acquisition,
+  G9B/G10B's fixed explicitly bound Steam Store product-page GET, and G10B's four
+  fixed bounded Steam User Reviews requests; Steam search,
   discovery, auto-match, fallback, crawlers, candidate-URL following/validation,
   freshness, or source scoring/ranking;
 - React arbitrary project editing, append-to-existing-project behavior, saved-file
@@ -8570,7 +8682,7 @@ The repository does not currently implement or approve runtime for:
 - copied raw input or raw source snapshot retention, full local path retention/
   display, Custom input/result, general generated snapshot or full report archive/
   export snapshot retention, or server persistence beyond the narrow D1 sidecars;
-- backend/API behavior beyond the eighteen current local operations;
+- backend/API behavior beyond the twenty current local operations;
 - auth, Docker, deployment, queues, schedules, notifications, multi-user behavior,
   or stronger collaborative/distributed concurrency;
 - provider, analyzer, accepted-evidence, or schema changes outside G1's isolated
@@ -8705,12 +8817,16 @@ and G9B.1.1 add no operation; G9B.2 now owns the sole eighteenth strict user-pag
 route and exact local Chrome/Edge WebExtension-assisted handoff. Manual HTML remains
 an unimplemented separately gated optional fallback. G9B.3 was conversation-only;
 G9B.3.1 changes only the shared parser and adds no operation, request, permission,
-provider call, schema, or retention authority. A2, Reviews ingestion,
-crawlers, SteamKit, identity persistence, additional source families, broader
-provider/API behavior, and every operation beyond the current eighteen remain
-unapproved. No live
+provider call, schema, or retention authority. G10B separately owns the direct
+bilingual player-feedback operation nineteen and the capability-isolated user-page
+operation twenty. Its four fixed recent English/Simplified-Chinese strata, pair-
+atomic projection, aggregate English paraphrases, and count-only coverage add no
+raw-review/report retention, persistence, history, representative-market claim, or
+live-provider acceptance. A2, broader Reviews ingestion, crawlers, SteamKit,
+identity persistence, additional source families, broader provider/API behavior,
+and every operation beyond the current twenty remain unapproved. No live
 Wikidata/IGDB/Twitch provider verification is accepted from E3 or C1 delivery,
-and no live credentialed G4 or G9B provider verification was performed.
+and no live credentialed G4, G9B, or G10B provider verification was performed.
 
 D1.5.1 remains closed only as the synthetic/fake-only bounded taxonomy technical
 contract Pass. D1.6 remains the canonical decision authority for explicit current
@@ -9560,15 +9676,16 @@ React-first if separately approved.
 
 CLI remains the headless, shared-service, automation-friendly analysis proof; it
 does not need every browser-workspace feature. FastAPI remains a local delivery
-wrapper with exactly eighteen operations, not a production API platform. D1's
+wrapper with exactly twenty operations, not a production API platform. D1's
 explicit read is the sole tenth operation, A1's fixed Steam News fetch is the sole
 eleventh, C1's fixed IGDB identity resolver is the sole twelfth, E3's fixed
 Wikidata identity resolver is the sole thirteenth, G2's checked-in report
 catalogue/run pair is the sole fourteenth/fifteenth, G4's selected exact-ID IGDB
 game-profile report is the sole sixteenth, direct G9B's explicitly bound IGDB +
-Steam Store limited-report operation is the sole seventeenth, and G9B.2's strict
-user-page begin/submit/cancel route is the sole eighteenth. No further API expansion
-is implied.
+Steam Store limited-report operation is the sole seventeenth, G9B.2's strict user-
+page begin/submit/cancel route is the sole eighteenth, G10B's direct bilingual
+player-feedback report is the sole nineteenth, and its capability-isolated browser
+continuation is the sole twentieth. No further API expansion is implied.
 
 The retention decision is: preserve Streamlit through any separately approved
 Phase 5A and Phase 5B work, freeze feature expansion by default, and re-evaluate

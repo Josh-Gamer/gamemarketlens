@@ -12,13 +12,17 @@ import Typography from "@mui/material/Typography";
 
 import {
   beginSteamBrowserPageHandoff,
+  beginSteamPlayerFeedbackBrowserPageHandoff,
   cancelSteamBrowserPageHandoff,
+  cancelSteamPlayerFeedbackBrowserPageHandoff,
   isAbortError,
   listResearchReportExamples,
   runIgdbGameProfileResearchReport,
   runIgdbSteamStoreResearchReport,
+  runIgdbSteamPlayerFeedbackResearchReport,
   runResearchReportExample,
-  submitSteamBrowserPageHandoff
+  submitSteamBrowserPageHandoff,
+  submitSteamPlayerFeedbackBrowserPageHandoff
 } from "./api";
 import {
   type AutomaticReportResultData,
@@ -60,6 +64,7 @@ type SteamHandoffStatus =
   | "cancelled"
   | "expired"
   | "age_assurance_unsupported";
+type SteamReportCapability = "limited" | "player_feedback";
 export type AutomaticResearchReportSurface = "combined" | "examples" | "hidden" | "selected";
 
 function selectedResearchKey(value: SelectedAutomaticReportResearchObject | null): string | null {
@@ -113,6 +118,7 @@ export function AutomaticResearchReportWorkspace({
   const [handoffStatus, setHandoffStatus] = useState<SteamHandoffStatus>("idle");
   const [handoffEnvelope, setHandoffEnvelope] = useState<ApiEnvelope<unknown> | null>(null);
   const [pairingMarker, setPairingMarker] = useState<SteamBrowserPairingMarker | null>(null);
+  const [handoffCapability, setHandoffCapability] = useState<SteamReportCapability>("limited");
   const [pendingSteamReview, setPendingSteamReview] = useState<{
     steamAppId: number;
     steamExpectedTitle: string;
@@ -125,7 +131,10 @@ export function AutomaticResearchReportWorkspace({
   const handoffSequence = useRef(0);
   const pairingToken = useRef<string | null>(null);
   const captureConsumed = useRef(false);
-  const runContext = useRef<{ kind: "example" | "selected" | "two_source"; key: string } | null>(null);
+  const runContext = useRef<{
+    kind: "example" | "selected" | "two_source" | "player_feedback";
+    key: string;
+  } | null>(null);
   const inspectorOpener = useRef<HTMLButtonElement | null>(null);
   const handoffHeading = useRef<HTMLHeadingElement | null>(null);
   const prepareHandoffButton = useRef<HTMLButtonElement | null>(null);
@@ -280,6 +289,56 @@ export function AutomaticResearchReportWorkspace({
     }
   }, [runStatus, selectedIgdbSteamResearchObject]);
 
+  const runPlayerFeedbackReport = useCallback(async () => {
+    if (!selectedIgdbSteamResearchObject || runStatus === "running") return;
+    handoffSequence.current += 1;
+    handoffController.current?.abort();
+    handoffController.current = null;
+    pairingToken.current = null;
+    captureConsumed.current = false;
+    setPairingMarker(null);
+    setHandoffEnvelope(null);
+    setHandoffStatus("idle");
+    setHandoffCapability("player_feedback");
+    runController.current?.abort();
+    const controller = new AbortController();
+    runController.current = controller;
+    const sequence = ++runSequence.current;
+    const key = compositeResearchKey(selectedIgdbSteamResearchObject) as string;
+    runContext.current = { kind: "player_feedback", key };
+    setRunStatus("running");
+    setRunEnvelope(null);
+    try {
+      const envelope = await runIgdbSteamPlayerFeedbackResearchReport(
+        selectedIgdbSteamResearchObject,
+        controller.signal
+      );
+      if (!mounted.current || sequence !== runSequence.current) return;
+      setRunEnvelope(envelope);
+      if (envelope.data) {
+        inspectorOpener.current = null;
+        setCompletedResult(envelope.data);
+        setActiveResultTab("report");
+        setInspectedClaimId(null);
+        setRunStatus("completed");
+        requestAnimationFrame(() =>
+          document.getElementById("automatic-report-result-heading")?.focus()
+        );
+      } else if (envelope.errors.some((error) =>
+        error.category === "source_age_gate_required")) {
+        setRunStatus("idle");
+        setHandoffStatus("source_age_gate_required");
+        requestAnimationFrame(() => handoffHeading.current?.focus());
+      } else {
+        setRunStatus("failed");
+      }
+    } catch (error) {
+      if (!isAbortError(error) && mounted.current && sequence === runSequence.current) {
+        setRunStatus("failed");
+      }
+    }
+  }, [runStatus, selectedIgdbSteamResearchObject]);
+
   async function prepareSteamBrowserHandoff(): Promise<void> {
     if (!selectedIgdbSteamResearchObject || handoffStatus !== "source_age_gate_required") {
       return;
@@ -291,10 +350,15 @@ export function AutomaticResearchReportWorkspace({
     setHandoffEnvelope(null);
     setHandoffStatus("pairing_beginning");
     try {
-      const envelope = await beginSteamBrowserPageHandoff(
-        selectedIgdbSteamResearchObject,
-        controller.signal
-      );
+      const envelope = handoffCapability === "player_feedback"
+        ? await beginSteamPlayerFeedbackBrowserPageHandoff(
+          selectedIgdbSteamResearchObject,
+          controller.signal
+        )
+        : await beginSteamBrowserPageHandoff(
+          selectedIgdbSteamResearchObject,
+          controller.signal
+        );
       if (!mounted.current || sequence !== handoffSequence.current) return;
       setHandoffEnvelope(envelope);
       if (!envelope.data) {
@@ -352,7 +416,10 @@ export function AutomaticResearchReportWorkspace({
     setHandoffEnvelope(null);
     setHandoffStatus(reason === "user_cancelled" ? "cancelled" : "age_assurance_unsupported");
     try {
-      const envelope = await cancelSteamBrowserPageHandoff(
+      const cancelRequest = handoffCapability === "player_feedback"
+        ? cancelSteamPlayerFeedbackBrowserPageHandoff
+        : cancelSteamBrowserPageHandoff;
+      const envelope = await cancelRequest(
         marker.selected,
         {
           pairingId: marker.pairingId,
@@ -412,7 +479,10 @@ export function AutomaticResearchReportWorkspace({
         let pageHtml: string | undefined = message.page_html;
         try {
           setHandoffStatus("browser_page_running");
-          const request = submitSteamBrowserPageHandoff(
+          const submitRequest = handoffCapability === "player_feedback"
+            ? submitSteamPlayerFeedbackBrowserPageHandoff
+            : submitSteamBrowserPageHandoff;
+          const request = submitRequest(
             pairingMarker.selected,
             {
               pairingId: pairingMarker.pairingId,
@@ -454,7 +524,7 @@ export function AutomaticResearchReportWorkspace({
     };
     window.addEventListener("message", handleCapture);
     return () => window.removeEventListener("message", handleCapture);
-  }, [handoffStatus, pairingMarker]);
+  }, [handoffCapability, handoffStatus, pairingMarker]);
 
   const selectedKey = selectedResearchKey(selectedResearchObject);
   const twoSourceKey = compositeResearchKey(selectedIgdbSteamResearchObject);
@@ -470,7 +540,9 @@ export function AutomaticResearchReportWorkspace({
   }, [selectedKey]);
 
   useEffect(() => {
-    if (runContext.current?.kind === "two_source" && runContext.current.key !== twoSourceKey) {
+    if ((runContext.current?.kind === "two_source" ||
+        runContext.current?.kind === "player_feedback") &&
+        runContext.current.key !== twoSourceKey) {
       runSequence.current += 1;
       runController.current?.abort();
       runController.current = null;
@@ -494,7 +566,10 @@ export function AutomaticResearchReportWorkspace({
     setHandoffEnvelope(null);
     setHandoffStatus("idle");
     if (token) {
-      void cancelSteamBrowserPageHandoff(
+      const cancelRequest = handoffCapability === "player_feedback"
+        ? cancelSteamPlayerFeedbackBrowserPageHandoff
+        : cancelSteamBrowserPageHandoff;
+      void cancelRequest(
         pairingMarker.selected,
         {
           pairingId: pairingMarker.pairingId,
@@ -504,7 +579,7 @@ export function AutomaticResearchReportWorkspace({
         "user_cancelled"
       );
     }
-  }, [pairingMarker, twoSourceKey]);
+  }, [handoffCapability, pairingMarker, twoSourceKey]);
 
   useEffect(() => {
     if (lastSelectedKey.current === selectedKey) return;
@@ -528,7 +603,9 @@ export function AutomaticResearchReportWorkspace({
   useEffect(() => {
     if (!completedResult ||
         (completedResult.operation !== "research_report_igdb_steam_store_profile_run" &&
-          completedResult.operation !== "research_report_igdb_steam_store_browser_page_run")) return;
+          completedResult.operation !== "research_report_igdb_steam_store_browser_page_run" &&
+          completedResult.operation !== "research_report_igdb_steam_store_player_feedback_run" &&
+          completedResult.operation !== "research_report_igdb_steam_store_player_feedback_browser_page_run")) return;
     const currentKey = `${completedResult.research_sources.igdb_game_profile.source_game_id}:${completedResult.research_sources.igdb_game_profile.title}:${completedResult.research_sources.steam_store_product_page.steam_app_id}:${completedResult.research_sources.steam_store_product_page.title}:${completedResult.json_export.research_object.revision}`;
     if (currentKey === twoSourceKey) return;
     inspectorOpener.current = null;
@@ -635,7 +712,8 @@ export function AutomaticResearchReportWorkspace({
   ) ? completedResult : null;
   const currentRunVisible = resolvedSurface === "combined" ||
     (showSelected && (runContext.current?.kind === "selected" ||
-      runContext.current?.kind === "two_source")) ||
+      runContext.current?.kind === "two_source" ||
+      runContext.current?.kind === "player_feedback")) ||
     (showExamples && runContext.current?.kind === "example");
   const handoffBusy = [
     "pairing_beginning", "extension_status_unknown", "waiting_for_capture",
@@ -806,6 +884,20 @@ export function AutomaticResearchReportWorkspace({
             This is an experimental local HTML method. Automation/reuse terms remain unresolved, and technical availability is not Valve permission.
           </Typography>
         </Card>
+        <Card className={styles.limitedScopeDisclosure} component="section">
+          <Typography component="h3" variant="h3">
+            Bounded bilingual player-feedback scope
+          </Typography>
+          <Typography component="p">
+            This explicit action uses the exact IGDB profile and exact Steam Store product page, then requests fixed recent English and Simplified Chinese positive and negative Steam review strata. At most four reviews per stratum enter aggregate analysis.
+          </Typography>
+          <Typography component="p">
+            The samples are non-representative and provide no sentiment percentage, review score, prevalence, nationality, residence, region, or market inference. Language is not a market proxy.
+          </Typography>
+          <Typography component="p">
+            Findings are English aggregate paraphrases only. Raw review text and reviewer identity are not retained; the report remains current-response-only.
+          </Typography>
+        </Card>
         <div className={styles.bindingActions}>
           <Button
             className={[buttonStyles.button, buttonStyles.primary].join(" ")}
@@ -815,6 +907,14 @@ export function AutomaticResearchReportWorkspace({
             type="button"
             variant="contained"
           >Generate limited report</Button>
+          <Button
+            className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+            disabled={runStatus === "running" || handoffBusy}
+            id="generate-bilingual-player-feedback-report"
+            onClick={() => void runPlayerFeedbackReport()}
+            type="button"
+            variant="contained"
+          >Generate bilingual player-feedback report</Button>
           <Button
             className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
             onClick={changeSteamBinding}
@@ -829,7 +929,7 @@ export function AutomaticResearchReportWorkspace({
       </>}
       <details className={styles.technicalDetails}>
         <summary>Source and method risk</summary>
-        <p>Generation performs one exact-ID IGDB source lifecycle, then one exact Steam Store GET, then two configured OpenAI calls only after both sources validate. Any failure publishes no partial report.</p>
+        <p>Limited-report generation performs one exact-ID IGDB source lifecycle, then one exact Steam Store GET. Bilingual generation additionally attempts four fixed bounded review strata before the same two configured OpenAI stages. Base-source failure publishes no report; an unavailable review language pair remains explicit aggregate coverage.</p>
       </details>
     </Card> : null}
 
@@ -985,6 +1085,8 @@ export function AutomaticResearchReportWorkspace({
       <p aria-live="polite" role="status">
         {runContext.current?.kind === "selected"
           ? `Generating one-source profile report for ${selectedResearchObject?.title ?? "the current selection"}.`
+          : runContext.current?.kind === "player_feedback"
+            ? `Generating a bounded bilingual player-feedback report for ${selectedResearchObject?.title ?? "the current selection"}.`
           : runContext.current?.kind === "two_source"
             ? `Generating a limited IGDB plus Steam Store report for ${selectedResearchObject?.title ?? "the current selection"}.`
             : `Running checked-in automatic report for ${selectedExampleId}.`}

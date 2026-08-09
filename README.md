@@ -123,14 +123,18 @@ retains Valve's documented Steam User Reviews Get List method as the historical
 base authority. The later
 [Phase 6G-G10A.1 — Bounded English and Simplified-Chinese Steam Review Language,
 Sampling, and Trust Contract Amendment](docs/phase_6g_g10a_1_bounded_english_and_simplified_chinese_steam_review_language_sampling_and_trust_contract_amendment.md)
-is the current future language/sampling authority read with that base: four fixed,
+is the planning authority read with that base: four fixed,
 non-paginated `english`/`schinese` positive/negative strata, at most four eligible
 unique reviews per stratum and sixteen model-visible reviews total, without quota
 borrowing. Output remains aggregate English paraphrase only; language is not
-nationality, residence, sales region, or market representation. G10A and G10A.1
-are planning-only: G10B remains unapproved and unimplemented, and the current
-eighteen-operation API, G9B 18-draft/two-model-call path, schemas, WebExtension,
-current-response-only behavior, privacy, and history boundaries do not change.
+nationality, residence, sales region, or market representation. The implemented
+[Phase 6G-G10B bilingual player-feedback source MVP](docs/phase_6g_g10b_steam_user_reviews_bounded_bilingual_player_feedback_source_mvp_contract.md)
+realizes that frozen method in two new capability-isolated operations. It acquires
+four bounded recent English/Simplified-Chinese recommendation strata only after an
+explicit action, publishes aggregate English paraphrases with count-only coverage,
+and remains current-response-only, non-persistent, non-representative, and without
+live-provider acceptance. G9B, G9B.2, and the shared WebExtension remain separate
+and unchanged.
 
 ### Current shipped product
 
@@ -219,7 +223,7 @@ Python services. Streamlit is the stable credential-free demo and reference
 analysis surface; the React `Research a game` primary route plus its secondary
 four-tool `Advanced tools` area is the broader current analyst workspace
 and the primary product-evolution surface. CLI remains
-the headless shared-service proof. FastAPI remains a local eighteen-operation
+the headless shared-service proof. FastAPI remains a local twenty-operation
 delivery wrapper. The implementation stays a modular monolith rather than
 introducing separate analysis logic or evidence semantics.
 
@@ -444,7 +448,7 @@ CLI project load/rerun is not implemented. Saved metadata never becomes
 accepted evidence or automatic analysis input.
 
 **Local FastAPI** is a delivery wrapper, not a separate backend analysis
-platform. It exposes exactly eighteen current backend operations:
+platform. It exposes exactly twenty current backend operations:
 
 ```text
 GET /api/health
@@ -455,6 +459,8 @@ POST /api/research-report-examples/{example_id}/run
 POST /api/research-reports/igdb-game-profile
 POST /api/research-reports/igdb-steam-store-profile
 POST /api/research-reports/igdb-steam-store-profile/user-page
+POST /api/research-reports/igdb-steam-store-player-feedback
+POST /api/research-reports/igdb-steam-store-player-feedback/user-page
 POST /api/custom/preview
 POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
@@ -480,9 +486,16 @@ acquisition and cleanup before one fixed bounded Steam Store page GET, requires
 expected-title parity and at least one publishable Steam fact, and then invokes the
 same report core exactly once. G9B.2's sole eighteenth operation is the same no-
 query user-page path for strict `begin`, `submit`, and `cancel` JSON stages. Only
-its paired `submit` accepts one bounded final product-page URL and parser capsule;
-the other report operations still accept no packet path, browser URL, upload,
-source text, or request provider configuration. All five report operations return
+its paired `submit` accepts one bounded final product-page URL and parser capsule.
+G10B's sole nineteenth operation adds an explicit, direct IGDB + Steam Store +
+bilingual Steam Reviews run. Its sole twentieth operation is a separate player-
+feedback browser-continuation route that reuses the unchanged G9B.2 capsule
+boundary only for the eligible Store page. Each G10B run makes four fixed,
+non-paginated Steam User Reviews requests in ordered English/Simplified-Chinese
+positive/negative strata, requires pair-level atomicity, and exposes only bounded
+aggregate paraphrases plus count-only coverage. The remaining report operations
+accept no packet path, browser URL, upload, source text, or request provider
+configuration. All seven report operations return
 no-store envelopes, and every report-producing success remains under the existing
 1 MiB successful-envelope cap. The Steam News operation accepts 1–5 known AppIDs and calls only the fixed public `ISteamNews/GetNewsForApp/v2/` method with bounded
 transport and fixed query limits. It validates each AppID response fail-closed and
@@ -1180,8 +1193,9 @@ The current product does not include:
 
 - live research, scraping, crawlers, source acquisition or arbitrary URL fetching
   beyond A1's single fixed public Steam News method, G4/G9B's exact-ID IGDB game-
-  profile acquisition, and G9B's one fixed explicitly bound Steam Store product-
-  page GET; identity-provider calls beyond C1's fixed Twitch authentication and
+  profile acquisition, G9B/G10B's one fixed explicitly bound Steam Store product-
+  page GET, and G10B's four fixed bounded Steam User Reviews requests;
+  identity-provider calls beyond C1's fixed Twitch authentication and
   IGDB `games` path plus E5's one fixed Wikidata `wbsearchentities` request;
   G9B.2 adds no accepted-page backend fetch and transfers only one explicitly
   user-supplied, paired, bounded local-browser capsule after the exact eligible
@@ -1190,15 +1204,16 @@ The current product does not include:
 - multiple or named Manual Intake drafts, autosave, automatic restore, draft history/migration/export, durable candidate registry, automatic mapping approval, arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, or full generated report snapshot retention;
 - decision edit/resave/history, cross-run matching or inheritance, comparison, replay, historical or multi-record analyst decision export, or a general run-history interface;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
-- backend/API behavior beyond the eighteen current backend operations;
+- backend/API behavior beyond the twenty current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;
 - manual HTML fallback, Firefox or Safari packaging, extension-store distribution,
   browser-session import, or deployed/distributed pairing;
 - provider expansion beyond the current competitor-summary and automatic-report
   extraction/primary-selection stages, analyzer or accepted-evidence expansion,
   or public report/schema changes beyond the isolated current contracts;
-- any automatic-report source beyond the exact-ID IGDB profile and G9B's explicitly
-  bound fixed Steam Store page, player reviews, competitor/market/recent-
+- any automatic-report source beyond the exact-ID IGDB profile, the explicitly
+  bound fixed Steam Store page, and G10B's bounded recent English/Simplified-
+  Chinese Steam review samples; broader player-review, competitor/market/recent-
   announcement research, end-to-end game-name-to-report orchestration, automatic
   report history, latest-five retention/eviction, or report persistence/reopen.
 

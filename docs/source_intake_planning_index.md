@@ -43,17 +43,22 @@
   selects **Outcome 1 — Valve's documented Steam User Reviews Get List method**
   as the historical base method authority. The later
   [Phase 6G-G10A.1 bilingual amendment](phase_6g_g10a_1_bounded_english_and_simplified_chinese_steam_review_language_sampling_and_trust_contract_amendment.md)
-  is the current future language/sampling authority read with G10A. It freezes
+  remains the language/sampling planning authority read with G10A. It freezes
   four independently bounded `filter=recent` strata—`english` positive/negative
   and `schinese` positive/negative—with at most 20 received and four projected per
   stratum, sixteen model-visible reviews total, no quota borrowing, language-pair
   atomicity, partial-language coverage, language-aware deterministic text gates,
   preset-specific multi-reference support, aggregate paraphrase-only publication,
-  and no nationality/region/market inference. G10A/G10A.1 remain planning-only;
-  G10B is unapproved and unimplemented. `tchinese`, other languages, live review
-  requests, adapters, API operations, schemas, runtime model behavior, persistence,
-  history, refinement, credentials, browser changes, tags, and Releases remain
-  separately gated.
+  and no nationality/region/market inference. The implemented
+  [Phase 6G-G10B bounded bilingual player-feedback source MVP](phase_6g_g10b_steam_user_reviews_bounded_bilingual_player_feedback_source_mvp_contract.md)
+  realizes that exact frozen method through the sole nineteenth direct report
+  operation and sole twentieth capability-isolated browser-continuation operation.
+  It remains current-response-only, exposes aggregate English paraphrases and
+  count-only coverage, makes no representative-market claim, retains no raw review
+  or report history, and has no live-provider acceptance. G9B and G9B.2 remain
+  separate unchanged capabilities. `tchinese`, other languages, broader review
+  sampling, persistence, history, refinement, credentials, new browser permissions,
+  tags, and Releases remain separately gated.
 - [Phase 6G-G9A — First Official Product Source Method
   Selection](phase_6g_g9a_first_official_product_source_method_selection.md)
   formalizes the planning-only method choice, and its separately approved

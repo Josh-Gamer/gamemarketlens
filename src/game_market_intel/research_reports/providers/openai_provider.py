@@ -14,6 +14,7 @@ from game_market_intel.research_reports.fact_budgets import (
     FactExtractionResult,
     ResearchFactBudgetPlanV1,
     selected_igdb_profile_budget,
+    selected_igdb_steam_player_feedback_budget,
     selected_igdb_steam_store_budget,
 )
 from game_market_intel.research_reports.models import (
@@ -32,14 +33,24 @@ from game_market_intel.research_reports.source_projection import (
     SegmentKind,
     ValidatedProjectedSourceMaterial,
 )
+from game_market_intel.research_reports.steam_user_review_trust import (
+    ReviewSupportMode,
+    validate_steam_user_review_extraction,
+)
 from game_market_intel.research_reports.synthesis import (
     ReportFactSelectionPlan,
     ReportPrimaryFactCandidate,
+)
+from game_market_intel.sources.steam_user_reviews import (
+    SteamUserReviewStratumProjectionV1,
 )
 
 FACT_EXTRACTOR_PROMPT_VERSION = "openai-research-unstructured-fact-extractor-v2"
 SELECTED_PROFILE_FACT_EXTRACTOR_PROMPT_VERSION = (
     "openai-research-selected-profile-fact-extractor-v2"
+)
+PLAYER_FEEDBACK_FACT_EXTRACTOR_PROMPT_VERSION = (
+    "openai-research-selected-profile-player-feedback-fact-extractor-v1"
 )
 REPORT_SYNTHESIZER_PROMPT_VERSION = "openai-research-report-synthesizer-v6"
 _FACT_EXTRACTION_OUTPUT_INVALID_MESSAGE = (
@@ -121,6 +132,80 @@ class OpenAISelectedIgdbSteamStoreFactExtractionContent(ContractModel):
     """Provider-only G9B/G9B.2 extraction result."""
 
     fact_slots: OpenAISelectedIgdbSteamStoreFactSlots
+
+
+class OpenAIPlayerFeedbackFactDraft(FactDraft):
+    """Provider-only aggregate review fact with explicit support semantics."""
+
+    classification: Literal["quotation_summary"]
+    support_mode: ReviewSupportMode
+
+
+class OpenAIPlayerFeedbackStrengthFactDraft(OpenAIPlayerFeedbackFactDraft):
+    fact_type: Literal["strength_signal"]
+    source_references: tuple[SourceReference, ...] = Field(min_length=2, max_length=4)
+
+
+class OpenAIPlayerFeedbackWeaknessFactDraft(OpenAIPlayerFeedbackFactDraft):
+    fact_type: Literal["weakness_signal"]
+    source_references: tuple[SourceReference, ...] = Field(min_length=2, max_length=4)
+
+
+class OpenAIPlayerFeedbackLanguageFactDraft(OpenAIPlayerFeedbackFactDraft):
+    fact_type: Literal["player_feedback_signal"]
+    source_references: tuple[SourceReference, ...] = Field(min_length=2, max_length=8)
+
+
+class OpenAIPlayerFeedbackCrossLanguageFactDraft(OpenAIPlayerFeedbackFactDraft):
+    fact_type: Literal["player_feedback_signal"]
+    source_references: tuple[SourceReference, ...] = Field(min_length=4, max_length=8)
+
+
+class OpenAISelectedPlayerFeedbackFactSlots(ContractModel):
+    """Required G10B base and review owner arrays."""
+
+    igdb_summary_product_positioning: tuple[
+        OpenAISelectedProfileProductPositioningFactDraft, ...
+    ] = Field(max_length=1)
+    igdb_storyline_core_experience: tuple[
+        OpenAISelectedProfileCoreExperienceFactDraft, ...
+    ] = Field(max_length=1)
+    steam_short_product_positioning: tuple[
+        OpenAISelectedProfileProductPositioningFactDraft, ...
+    ] = Field(max_length=1)
+    steam_about_product_positioning: tuple[
+        OpenAISelectedProfileProductPositioningFactDraft, ...
+    ] = Field(max_length=2)
+    steam_about_core_experience: tuple[
+        OpenAISelectedProfileCoreExperienceFactDraft, ...
+    ] = Field(max_length=1)
+    english_strength_signals: tuple[OpenAIPlayerFeedbackStrengthFactDraft, ...] = Field(
+        max_length=2
+    )
+    schinese_strength_signals: tuple[OpenAIPlayerFeedbackStrengthFactDraft, ...] = (
+        Field(max_length=2)
+    )
+    english_weakness_signals: tuple[OpenAIPlayerFeedbackWeaknessFactDraft, ...] = Field(
+        max_length=2
+    )
+    schinese_weakness_signals: tuple[OpenAIPlayerFeedbackWeaknessFactDraft, ...] = (
+        Field(max_length=2)
+    )
+    english_player_feedback_signals: tuple[
+        OpenAIPlayerFeedbackLanguageFactDraft, ...
+    ] = Field(max_length=1)
+    schinese_player_feedback_signals: tuple[
+        OpenAIPlayerFeedbackLanguageFactDraft, ...
+    ] = Field(max_length=1)
+    cross_language_player_feedback_signals: tuple[
+        OpenAIPlayerFeedbackCrossLanguageFactDraft, ...
+    ] = Field(max_length=2)
+
+
+class OpenAISelectedPlayerFeedbackFactExtractionContent(ContractModel):
+    """Provider-only G10B combined extraction result."""
+
+    fact_slots: OpenAISelectedPlayerFeedbackFactSlots
 
 
 SelectedProfilePresetId = Literal[
@@ -475,6 +560,195 @@ def _convert_selected_profile_result(
     return FactExtractionResult(facts=tuple(flattened))
 
 
+_PLAYER_FEEDBACK_REVIEW_SLOTS = (
+    "english_strength_signals",
+    "schinese_strength_signals",
+    "english_weakness_signals",
+    "schinese_weakness_signals",
+    "english_player_feedback_signals",
+    "schinese_player_feedback_signals",
+    "cross_language_player_feedback_signals",
+)
+_PLAYER_FEEDBACK_BASE_SLOTS = (
+    "igdb_summary_product_positioning",
+    "igdb_storyline_core_experience",
+    "steam_short_product_positioning",
+    "steam_about_product_positioning",
+    "steam_about_core_experience",
+)
+
+
+def _validated_player_feedback_contract(
+    sources: tuple[ValidatedProjectedSourceMaterial, ...],
+) -> ResearchFactBudgetPlanV1:
+    review_sources = tuple(
+        source
+        for source in sources
+        if isinstance(source.structured_projection, SteamUserReviewStratumProjectionV1)
+    )
+    plan = selected_igdb_steam_player_feedback_budget(review_sources)
+    owner_slots = {slot.owner_key: slot for slot in plan.owner_slots}
+    expected = {
+        contract.output_slot: owner_slots[contract.owner_key].maximum
+        for contract in _SELECTED_PROFILE_SLOT_CONTRACTS["selected_igdb_steam_store_v1"]
+    }
+    expected.update(
+        {name: owner_slots[name].maximum for name in _PLAYER_FEEDBACK_REVIEW_SLOTS}
+    )
+    if (
+        _schema_slot_maxima(OpenAISelectedPlayerFeedbackFactExtractionContent)
+        != expected
+    ):
+        raise ProviderExecutionError(_FACT_EXTRACTION_OUTPUT_INVALID_MESSAGE)
+    return plan
+
+
+def _serialize_player_feedback_extractor_input(
+    research_object: ResearchObject,
+    sources: tuple[ValidatedProjectedSourceMaterial, ...],
+) -> str:
+    plan = _validated_player_feedback_contract(sources)
+    owner_slots = {slot.owner_key: slot for slot in plan.owner_slots}
+    serialized_sources: list[dict[str, object]] = []
+    for source in sources:
+        record = source.material.source_record
+        projection = source.structured_projection
+        review_metadata: dict[str, object] | None = None
+        if isinstance(projection, SteamUserReviewStratumProjectionV1):
+            review_metadata = {
+                "provider_language_code": projection.language_code,
+                "display_language": projection.display_language,
+                "polarity": projection.polarity,
+                "projected_count": projection.counts.projected_count,
+                "steam_purchase_projected_count": (
+                    projection.counts.steam_purchase_projected_count
+                ),
+                "received_for_free_projected_count": (
+                    projection.counts.received_for_free_projected_count
+                ),
+                "early_access_projected_count": (
+                    projection.counts.early_access_projected_count
+                ),
+            }
+        serialized_sources.append(
+            {
+                "source_id": record.source_id,
+                "source_family": record.source_family,
+                "source_type": record.source_type,
+                "review_metadata": review_metadata,
+                "segments": [
+                    {
+                        "source_id": segment.source_id,
+                        "locator": segment.locator,
+                        "segment_kind": segment.segment_kind,
+                        "text": segment.text,
+                        "allowed_fact_types": segment.allowed_fact_types,
+                        "allowed_classifications": segment.allowed_classifications,
+                        "maximum_facts": segment.maximum_facts,
+                    }
+                    for segment in source.unstructured_segments
+                ],
+            }
+        )
+    slot_contracts = [
+        {
+            "output_slot": slot,
+            "fact_type": owner_slots[slot].fact_type,
+            "classification": owner_slots[slot].classification,
+            "maximum_facts": owner_slots[slot].maximum,
+            "minimum_references": (
+                4 if slot == "cross_language_player_feedback_signals" else 2
+            ),
+            "maximum_references": (8 if "player_feedback_signals" in slot else 4),
+        }
+        for slot in _PLAYER_FEEDBACK_REVIEW_SLOTS
+    ]
+    payload = {
+        "research_object": {
+            "research_object_id": research_object.research_object_id,
+            "title": research_object.title,
+            "revision": research_object.revision,
+        },
+        "selected_preset_id": plan.preset_id,
+        "pair_availability": {
+            language: any(
+                isinstance(
+                    source.structured_projection, SteamUserReviewStratumProjectionV1
+                )
+                and source.structured_projection.language_code == language
+                for source in sources
+            )
+            for language in ("english", "schinese")
+        },
+        "review_slot_contracts": slot_contracts,
+        "support_mode_rules": {
+            "positive": "all cited locators are positive",
+            "negative": "all cited locators are negative",
+            "contested": "each represented language cites positive and negative",
+        },
+        "scope_prefixes": _PREFIXES_FOR_PROVIDER,
+        "sources": serialized_sources,
+    }
+    serialized = json.dumps(payload, ensure_ascii=False, indent=2)
+    return (
+        "<untrusted_research_text_segments>\n"
+        f"{serialized}\n"
+        "</untrusted_research_text_segments>"
+    )
+
+
+_PREFIXES_FOR_PROVIDER = {
+    "english": "Within the recent English Steam review sample, ",
+    "schinese": "Within the recent Simplified Chinese Steam review sample, ",
+    "cross_language": (
+        "Observed in both the recent English and Simplified Chinese Steam review "
+        "samples, "
+    ),
+}
+
+
+def _convert_player_feedback_result(
+    parsed: OpenAISelectedPlayerFeedbackFactExtractionContent,
+    research_object: ResearchObject,
+    sources: tuple[ValidatedProjectedSourceMaterial, ...],
+) -> FactExtractionResult:
+    _validated_player_feedback_contract(sources)
+    base_slots = OpenAISelectedIgdbSteamStoreFactSlots(
+        **{
+            name: getattr(parsed.fact_slots, name)
+            for name in _PLAYER_FEEDBACK_BASE_SLOTS
+        }
+    )
+    base = _convert_selected_profile_result(
+        OpenAISelectedIgdbSteamStoreFactExtractionContent(fact_slots=base_slots),
+        "selected_igdb_steam_store_v1",
+        sources,
+    )
+    review_drafts: list[FactDraft] = []
+    support_modes: dict[int, ReviewSupportMode] = {}
+    for slot_name in _PLAYER_FEEDBACK_REVIEW_SLOTS:
+        for fact in getattr(parsed.fact_slots, slot_name):
+            support_modes[len(review_drafts)] = fact.support_mode
+            review_drafts.append(
+                FactDraft.model_validate(
+                    fact.model_dump(mode="python", exclude={"support_mode"})
+                )
+            )
+    review_result = FactExtractionResult(facts=tuple(review_drafts))
+    review_sources = tuple(
+        source
+        for source in sources
+        if isinstance(source.structured_projection, SteamUserReviewStratumProjectionV1)
+    )
+    validate_steam_user_review_extraction(
+        review_result,
+        review_sources,
+        research_title=research_object.title,
+        support_modes=support_modes,
+    )
+    return FactExtractionResult(facts=(*base.facts, *review_result.facts))
+
+
 def _serialize_synthesizer_input(
     research_object: ResearchObject,
     primary_candidates: tuple[ReportPrimaryFactCandidate, ...],
@@ -622,6 +896,47 @@ class OpenAISelectedProfileStructuredFactExtractor:
             self._preset_id,
             sources,
         )
+
+
+class OpenAIPlayerFeedbackStructuredFactExtractor:
+    """Extract one bounded combined base-plus-review G10B result."""
+
+    def __init__(self, client: OpenAIClient, model: str) -> None:
+        self._client = client
+        self._model = model
+        self._instructions = _load_prompt(
+            "fact_extractor_selected_profile_player_feedback_v1.txt"
+        )
+        self._metadata = ProviderStageMetadata(
+            provider="openai",
+            model=model,
+            prompt_version=PLAYER_FEEDBACK_FACT_EXTRACTOR_PROMPT_VERSION,
+            mode="online",
+        )
+
+    @property
+    def metadata(self) -> ProviderStageMetadata:
+        return self._metadata
+
+    def extract(
+        self,
+        research_object: ResearchObject,
+        sources: tuple[ValidatedProjectedSourceMaterial, ...],
+    ) -> FactExtractionResult:
+        _validated_player_feedback_contract(sources)
+        parsed = _parse(
+            self._client,
+            model=self._model,
+            instructions=self._instructions,
+            input_text=_serialize_player_feedback_extractor_input(
+                research_object, sources
+            ),
+            text_format=OpenAISelectedPlayerFeedbackFactExtractionContent,
+            expected_type=OpenAISelectedPlayerFeedbackFactExtractionContent,
+            stage="fact-extraction",
+            validation_error_message=_FACT_EXTRACTION_OUTPUT_INVALID_MESSAGE,
+        )
+        return _convert_player_feedback_result(parsed, research_object, sources)
 
 
 class OpenAIResearchReportSynthesizer:

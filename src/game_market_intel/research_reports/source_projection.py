@@ -21,6 +21,10 @@ from game_market_intel.sources.steam_store_html import (
     SteamStoreProductPageProjectionV1,
     SteamStoreProjectionLimitationEvent,
 )
+from game_market_intel.sources.steam_user_reviews import (
+    STEAM_REVIEWS_PROJECTION_SCHEMA,
+    SteamUserReviewStratumProjectionV1,
+)
 
 IGDB_PROJECTION_SCHEMA = "igdb_game_profile_source_v1"
 GENERIC_TEXT_SCHEMA = "source_material_text_v1"
@@ -33,23 +37,33 @@ STEAM_ABOUT_TEXT_LOCATOR = f"json:{STEAM_STORE_PROJECTION_SCHEMA}#/about_text"
 STEAM_LIMITATIONS_LOCATOR = (
     f"json:{STEAM_STORE_PROJECTION_SCHEMA}#/projection_limitation_events"
 )
+STEAM_REVIEW_COUNTS_LOCATOR = f"json:{STEAM_REVIEWS_PROJECTION_SCHEMA}#/counts"
 GENERIC_BODY_LOCATOR = f"text:{GENERIC_TEXT_SCHEMA}#body"
 
-LocatorKind = Literal["json", "text"]
+LocatorKind = Literal["json", "text", "review"]
 SegmentKind = Literal[
     "summary",
     "storyline",
     "body",
     "steam_short_description",
     "steam_about",
+    "steam_review",
 ]
-StructuredProjection = IgdbGameProfileProjectionV1 | SteamStoreProductPageProjectionV1
+StructuredProjection = (
+    IgdbGameProfileProjectionV1
+    | SteamStoreProductPageProjectionV1
+    | SteamUserReviewStratumProjectionV1
+)
 ProjectionLimitationEvent = (
     IgdbProjectionLimitationEvent | SteamStoreProjectionLimitationEvent
 )
 
 _LOCATOR_ENVELOPE = re.compile(r"^(json|text):([a-z0-9_]+)#(.+)$", re.ASCII)
 _TEXT_KEY = re.compile(r"^[a-z0-9_]+$", re.ASCII)
+_REVIEW_LOCATOR = re.compile(
+    r"^reviews\[(english|schinese):(positive|negative):([0-9]{2})\]$",
+    re.ASCII,
+)
 _IGDB_POINTER_ROOTS = frozenset(
     {
         "canonical_title",
@@ -85,6 +99,19 @@ _STEAM_POINTER_ROOTS = frozenset(
         "short_description",
         "steam_app_id",
         "validated_title",
+    }
+)
+_STEAM_REVIEW_POINTER_ROOTS = frozenset(
+    {
+        "counts",
+        "display_language",
+        "endpoint",
+        "items",
+        "language_code",
+        "polarity",
+        "request_url",
+        "schema_version",
+        "steam_app_id",
     }
 )
 
@@ -166,6 +193,12 @@ class ValidatedSteamStoreProjectedSourceMaterial(ValidatedProjectedSourceMateria
     limitation_events: tuple[SteamStoreProjectionLimitationEvent, ...]
 
 
+@dataclass(frozen=True)
+class ValidatedSteamUserReviewProjectedSourceMaterial(ValidatedProjectedSourceMaterial):
+    structured_projection: SteamUserReviewStratumProjectionV1
+    limitation_events: tuple[()]
+
+
 def decode_rfc6901_pointer(pointer: str) -> tuple[str, ...]:
     """Decode one non-empty RFC-6901 pointer without percent decoding."""
 
@@ -204,6 +237,16 @@ def parse_canonical_locator(locator: str) -> CanonicalLocator:
         or "\\" in locator
     ):
         raise SourceProjectionValidationError("Locator envelope is invalid.")
+    review_match = _REVIEW_LOCATOR.fullmatch(locator)
+    if review_match is not None:
+        ordinal = int(review_match.group(3), 10)
+        if not 1 <= ordinal <= 4:
+            raise SourceProjectionValidationError("Review locator is unknown.")
+        return CanonicalLocator(
+            kind="review",
+            schema_version=STEAM_REVIEWS_PROJECTION_SCHEMA,
+            target=locator,
+        )
     matched = _LOCATOR_ENVELOPE.fullmatch(locator)
     if matched is None:
         raise SourceProjectionValidationError("Locator envelope is invalid.")
@@ -212,6 +255,7 @@ def parse_canonical_locator(locator: str) -> CanonicalLocator:
         roots = {
             IGDB_PROJECTION_SCHEMA: _IGDB_POINTER_ROOTS,
             STEAM_STORE_PROJECTION_SCHEMA: _STEAM_POINTER_ROOTS,
+            STEAM_REVIEWS_PROJECTION_SCHEMA: _STEAM_REVIEW_POINTER_ROOTS,
         }.get(schema_version)
         if roots is None:
             raise SourceProjectionValidationError(

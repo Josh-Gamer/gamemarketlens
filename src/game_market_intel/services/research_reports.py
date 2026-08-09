@@ -60,6 +60,12 @@ from game_market_intel.research_reports.source_projection import (
 from game_market_intel.research_reports.steam_store_fact_projector import (
     SteamStoreStructuredFactProjector,
 )
+from game_market_intel.research_reports.steam_user_review_fact_projector import (
+    SteamUserReviewLimitationProjector,
+)
+from game_market_intel.research_reports.steam_user_review_trust import (
+    validate_steam_user_review_extraction,
+)
 from game_market_intel.research_reports.synthesis import (
     build_report_projection_inventory,
     project_report_fact_selection,
@@ -72,6 +78,7 @@ from game_market_intel.research_reports.validation import (
     validate_fact_extraction,
     validate_report_synthesis,
 )
+from game_market_intel.sources.steam_user_reviews import SteamUserReviewsCollection
 
 type ResearchReportPipelineErrorKind = Literal[
     "input_validation",
@@ -132,6 +139,8 @@ def run_research_report_from_validated_materials(
     budget_plan: ResearchFactBudgetPlanV1,
     clock: Callable[[], datetime] = _default_clock,
     report_id_factory: Callable[[], str] = _default_report_id_factory,
+    review_collection: SteamUserReviewsCollection | None = None,
+    cancellation_check: Callable[[], None] | None = None,
 ) -> ResearchReportResult:
     """Run the sole fact/claim/render/export pipeline over trusted materials."""
 
@@ -172,7 +181,31 @@ def run_research_report_from_validated_materials(
                 ),
                 *SteamStoreStructuredFactProjector().project(materials[1]),
             )
+        elif budget_plan.preset_id == "selected_igdb_steam_store_player_feedback_v1":
+            if len(materials) not in {2, 4, 6} or review_collection is None:
+                raise FactProjectionValidationError(
+                    "Player-feedback projection requires exact base and pair sources."
+                )
+            review_materials = materials[2:]
+            deterministic_drafts = (
+                *IgdbStructuredFactProjector(scope="igdb_steam_store").project(
+                    materials[0]
+                ),
+                *SteamStoreStructuredFactProjector().project(materials[1]),
+                *SteamUserReviewLimitationProjector().project(
+                    review_collection,
+                    review_materials,
+                ),
+            )
+        if cancellation_check is not None:
+            cancellation_check()
         extraction = extractor.extract(research_object, materials)
+        if budget_plan.preset_id == "selected_igdb_steam_store_player_feedback_v1":
+            validate_steam_user_review_extraction(
+                extraction,
+                materials[2:],
+                research_title=research_object.title,
+            )
         extracted_drafts = bind_extracted_drafts(
             extraction,
             materials,
@@ -224,6 +257,8 @@ def run_research_report_from_validated_materials(
 
     source_records = tuple(material.material.source_record for material in materials)
     try:
+        if cancellation_check is not None:
+            cancellation_check()
         inventory = build_report_projection_inventory(
             research_object,
             source_records,
@@ -281,6 +316,8 @@ def run_research_report_from_validated_materials(
         ) from None
 
     try:
+        if cancellation_check is not None:
+            cancellation_check()
         report_id = report_id_factory()
         if re.fullmatch(r"report-[0-9a-f]{12}", report_id) is None:
             raise ResearchReportExportError("The generated report ID is invalid.")
@@ -305,7 +342,10 @@ def run_research_report_from_validated_materials(
             provider_metadata=metadata,
             generated_at=generated_at,
             presentation_policy=(
-                "limited_igdb_steam_store"
+                "limited_igdb_steam_store_player_feedback"
+                if budget_plan.preset_id
+                == "selected_igdb_steam_store_player_feedback_v1"
+                else "limited_igdb_steam_store"
                 if budget_plan.preset_id == "selected_igdb_steam_store_v1"
                 else "default"
             ),

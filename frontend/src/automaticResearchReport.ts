@@ -216,6 +216,72 @@ export interface SelectedIgdbSteamResearchSources {
   steam_store_product_page: SteamStoreResearchSource;
 }
 
+export interface SteamUserReviewsResearchSource {
+  provider: "steam_user_reviews";
+  steam_app_id: number;
+  method: "get_list";
+  endpoint: string;
+  filter: "recent";
+  purchase_type: "all";
+  language_codes: ["english", "schinese"];
+  raw_review_retained: false;
+}
+
+export interface SelectedIgdbSteamPlayerFeedbackResearchSources {
+  igdb_game_profile: SelectedIgdbResearchSource;
+  steam_store_product_page: SteamStoreResearchSource;
+  steam_user_reviews: SteamUserReviewsResearchSource;
+}
+
+export interface SteamReviewStratumCoverage {
+  source_type: string;
+  polarity: "positive" | "negative";
+  received_count: number;
+  eligible_count: number;
+  projected_count: number;
+  duplicate_omitted_count: number;
+  unsafe_omitted_count: number;
+  short_omitted_count: number;
+  overlong_omitted_count: number;
+  segment_bound_omitted_count: number;
+  steam_purchase_projected_count: number;
+  received_for_free_projected_count: number;
+  early_access_projected_count: number;
+  oldest_projected_at: string | null;
+  newest_projected_at: string | null;
+}
+
+export interface SteamReviewLanguagePairCoverage {
+  language_code: "english" | "schinese";
+  display_language: "English" | "Simplified Chinese";
+  status: "collected" | "source_unavailable";
+  strata: SteamReviewStratumCoverage[];
+}
+
+export interface SteamPlayerFeedbackCoverage {
+  method: "steam_user_reviews_recent_bilingual_strata";
+  maximum_received_count: 80;
+  maximum_projected_count: 16;
+  representative: false;
+  prevalence_estimate: false;
+  language_is_market_proxy: false;
+  raw_review_retained: false;
+  language_pairs: [SteamReviewLanguagePairCoverage, SteamReviewLanguagePairCoverage];
+}
+
+export interface LimitedBilingualPlayerFeedbackCoverage {
+  report_label: "Limited bilingual player-feedback research report";
+  source_count: 2 | 4 | 6;
+  collected_dimensions: string[];
+  not_collected_dimensions: [
+    "competitor_context",
+    "recent_official_developments",
+    "commercial_market_context"
+  ];
+  independent_triangulation: false;
+  player_feedback: SteamPlayerFeedbackCoverage;
+}
+
 export interface LimitedMultiSourceCoverage {
   report_label: "Limited multi-source research report";
   source_count: 2;
@@ -249,6 +315,15 @@ export interface SelectedIgdbSteamAutomaticResearchReportRunData {
   run_metadata: AutomaticResearchReportRunMetadata;
 }
 
+export interface SelectedIgdbSteamPlayerFeedbackResearchReportRunData {
+  operation: "research_report_igdb_steam_store_player_feedback_run";
+  research_sources: SelectedIgdbSteamPlayerFeedbackResearchSources;
+  coverage: LimitedBilingualPlayerFeedbackCoverage;
+  rendered_markdown: string;
+  json_export: AutomaticResearchReportExport;
+  run_metadata: AutomaticResearchReportRunMetadata;
+}
+
 export interface SteamBrowserHandoffResearchObject {
   igdb_id: number;
   selected_title: string;
@@ -267,8 +342,25 @@ export interface SteamBrowserHandoffPairingData {
   research_object: SteamBrowserHandoffResearchObject;
 }
 
+export interface SteamPlayerFeedbackBrowserHandoffPairingData {
+  operation: "research_report_igdb_steam_store_player_feedback_browser_page_pairing";
+  pairing_id: string;
+  pairing_token: string;
+  bridge_nonce: string;
+  expires_at: string;
+  capture_protocol: "steam_store_browser_parser_capsule_v1";
+  research_object: SteamBrowserHandoffResearchObject;
+}
+
 export interface SteamBrowserHandoffCancelData {
   operation: "research_report_igdb_steam_store_browser_page_pairing_cancel";
+  pairing_id: string;
+  cancelled: true;
+  cancel_reason: "user_cancelled";
+}
+
+export interface SteamPlayerFeedbackBrowserHandoffCancelData {
+  operation: "research_report_igdb_steam_store_player_feedback_browser_page_pairing_cancel";
   pairing_id: string;
   cancelled: true;
   cancel_reason: "user_cancelled";
@@ -295,11 +387,23 @@ export interface SelectedIgdbSteamBrowserAutomaticResearchReportRunData {
   run_metadata: AutomaticResearchReportRunMetadata;
 }
 
+export interface SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData {
+  operation: "research_report_igdb_steam_store_player_feedback_browser_page_run";
+  research_sources: SelectedIgdbSteamPlayerFeedbackResearchSources;
+  coverage: LimitedBilingualPlayerFeedbackCoverage;
+  source_handoff: SteamBrowserSourceHandoff;
+  rendered_markdown: string;
+  json_export: AutomaticResearchReportExport;
+  run_metadata: AutomaticResearchReportRunMetadata;
+}
+
 export type AutomaticReportResultData =
   | AutomaticResearchReportRunData
   | SelectedIgdbAutomaticResearchReportRunData
   | SelectedIgdbSteamAutomaticResearchReportRunData
-  | SelectedIgdbSteamBrowserAutomaticResearchReportRunData;
+  | SelectedIgdbSteamBrowserAutomaticResearchReportRunData
+  | SelectedIgdbSteamPlayerFeedbackResearchReportRunData
+  | SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData;
 
 const SOURCE_FAMILIES = new Set<AutomaticReportSourceFamily>([
   "identity_official_metadata", "official_product_page", "official_announcement",
@@ -769,6 +873,45 @@ export function isSteamBrowserHandoffCancelData(
     value.cancel_reason === "user_cancelled";
 }
 
+export function isSteamPlayerFeedbackBrowserHandoffPairingData(
+  value: unknown,
+  expected: SelectedIgdbSteamAutomaticReportResearchObject
+): value is SteamPlayerFeedbackBrowserHandoffPairingData {
+  if (!isSteamBrowserHandoffPairingShape(value, expected)) return false;
+  return value.operation ===
+    "research_report_igdb_steam_store_player_feedback_browser_page_pairing";
+}
+
+export function isSteamPlayerFeedbackBrowserHandoffCancelData(
+  value: unknown,
+  expectedPairingId: string
+): value is SteamPlayerFeedbackBrowserHandoffCancelData {
+  const keys = ["operation", "pairing_id", "cancelled", "cancel_reason"];
+  return hasExactKeys(value, keys) && arraysEqual(Object.keys(value), keys) &&
+    value.operation ===
+      "research_report_igdb_steam_store_player_feedback_browser_page_pairing_cancel" &&
+    value.pairing_id === expectedPairingId && value.cancelled === true &&
+    value.cancel_reason === "user_cancelled";
+}
+
+function isSteamBrowserHandoffPairingShape(
+  value: unknown,
+  expected: SelectedIgdbSteamAutomaticReportResearchObject
+): value is Record<string, unknown> & SteamPlayerFeedbackBrowserHandoffPairingData {
+  const keys = [
+    "operation", "pairing_id", "pairing_token", "bridge_nonce", "expires_at",
+    "capture_protocol", "research_object"
+  ];
+  return hasExactKeys(value, keys) && arraysEqual(Object.keys(value), keys) &&
+    typeof value.pairing_id === "string" && /^[A-Za-z0-9_-]{22}$/.test(value.pairing_id) &&
+    typeof value.pairing_token === "string" && /^[A-Za-z0-9_-]{43}$/.test(value.pairing_token) &&
+    typeof value.bridge_nonce === "string" && /^[A-Za-z0-9_-]{22}$/.test(value.bridge_nonce) &&
+    typeof value.expires_at === "string" && value.expires_at.endsWith("Z") &&
+    Number.isFinite(Date.parse(value.expires_at)) &&
+    value.capture_protocol === "steam_store_browser_parser_capsule_v1" &&
+    researchObjectMatchesSteamBinding(value.research_object, expected);
+}
+
 export function isSelectedIgdbSteamBrowserAutomaticResearchReportRunData(
   value: unknown,
   expected: SelectedIgdbSteamAutomaticReportResearchObject
@@ -815,6 +958,218 @@ export function isSelectedIgdbSteamBrowserAutomaticResearchReportRunData(
     steamRecord.reuse_note.includes("manually completed provider access outside GMI") &&
     steamRecord.reuse_note.includes("raw capsule was not retained") &&
     steamRecord.reuse_note.includes("not provider permission");
+}
+
+function isIntegerInRange(value: unknown, minimum: number, maximum: number): value is number {
+  return Number.isInteger(value) && Number(value) >= minimum && Number(value) <= maximum;
+}
+
+function isExactSteamReviewsEndpoint(value: unknown, appId: number): value is string {
+  if (typeof value !== "string" || value.includes("?") || value.includes("%")) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === "store.steampowered.com" &&
+      url.port === "" && url.username === "" && url.password === "" &&
+      url.search === "" && url.hash === "" && url.pathname === `/appreviews/${appId}`;
+  } catch {
+    return false;
+  }
+}
+
+function isReviewStratumCoverage(
+  value: unknown,
+  language: "english" | "schinese",
+  polarity: "positive" | "negative"
+): value is SteamReviewStratumCoverage {
+  const keys = [
+    "source_type", "polarity", "received_count", "eligible_count", "projected_count",
+    "duplicate_omitted_count", "unsafe_omitted_count", "short_omitted_count",
+    "overlong_omitted_count", "segment_bound_omitted_count",
+    "steam_purchase_projected_count", "received_for_free_projected_count",
+    "early_access_projected_count", "oldest_projected_at", "newest_projected_at"
+  ];
+  const expectedType = language === "english"
+    ? `steam_user_reviews_recent_english_${polarity}`
+    : `steam_user_reviews_recent_simplified_chinese_${polarity}`;
+  if (!hasExactKeys(value, keys) || !arraysEqual(Object.keys(value), keys) ||
+      value.source_type !== expectedType || value.polarity !== polarity ||
+      !isIntegerInRange(value.received_count, 0, 20) ||
+      !isIntegerInRange(value.eligible_count, 0, 20) ||
+      !isIntegerInRange(value.projected_count, 0, 4)) return false;
+  const boundedTwenty = [
+    value.duplicate_omitted_count, value.unsafe_omitted_count,
+    value.short_omitted_count, value.overlong_omitted_count,
+    value.segment_bound_omitted_count
+  ];
+  const boundedFour = [
+    value.steam_purchase_projected_count, value.received_for_free_projected_count,
+    value.early_access_projected_count
+  ];
+  if (!boundedTwenty.every((item) => isIntegerInRange(item, 0, 20)) ||
+      !boundedFour.every((item) => isIntegerInRange(item, 0, 4)) ||
+      value.eligible_count < value.projected_count) return false;
+  const timestamps = [value.oldest_projected_at, value.newest_projected_at];
+  return timestamps.every((item) => item === null || isUtcTimestamp(item)) &&
+    ((value.projected_count === 0 && timestamps.every((item) => item === null)) ||
+      (value.projected_count > 0 && timestamps.every((item) => typeof item === "string")));
+}
+
+function isReviewPairCoverage(
+  value: unknown,
+  language: "english" | "schinese"
+): value is SteamReviewLanguagePairCoverage {
+  const keys = ["language_code", "display_language", "status", "strata"];
+  if (!hasExactKeys(value, keys) || !arraysEqual(Object.keys(value), keys) ||
+      value.language_code !== language ||
+      value.display_language !== (language === "english" ? "English" : "Simplified Chinese") ||
+      !["collected", "source_unavailable"].includes(String(value.status)) ||
+      !Array.isArray(value.strata)) return false;
+  if (value.status === "source_unavailable") return value.strata.length === 0;
+  return value.strata.length === 2 &&
+    isReviewStratumCoverage(value.strata[0], language, "positive") &&
+    isReviewStratumCoverage(value.strata[1], language, "negative");
+}
+
+function isPlayerFeedbackCoverage(
+  value: unknown
+): value is LimitedBilingualPlayerFeedbackCoverage {
+  const keys = [
+    "report_label", "source_count", "collected_dimensions", "not_collected_dimensions",
+    "independent_triangulation", "player_feedback"
+  ];
+  const playerKeys = [
+    "method", "maximum_received_count", "maximum_projected_count", "representative",
+    "prevalence_estimate", "language_is_market_proxy", "raw_review_retained",
+    "language_pairs"
+  ];
+  if (!hasExactKeys(value, keys) || !arraysEqual(Object.keys(value), keys) ||
+      value.report_label !== "Limited bilingual player-feedback research report" ||
+      ![2, 4, 6].includes(Number(value.source_count)) ||
+      value.independent_triangulation !== false ||
+      !isStringArray(value.collected_dimensions) ||
+      !arraysEqual(value.not_collected_dimensions as string[], [
+        "competitor_context", "recent_official_developments", "commercial_market_context"
+      ]) || !hasExactKeys(value.player_feedback, playerKeys) ||
+      !arraysEqual(Object.keys(value.player_feedback), playerKeys)) return false;
+  const feedback = value.player_feedback;
+  if (feedback.method !== "steam_user_reviews_recent_bilingual_strata" ||
+      feedback.maximum_received_count !== 80 || feedback.maximum_projected_count !== 16 ||
+      feedback.representative !== false || feedback.prevalence_estimate !== false ||
+      feedback.language_is_market_proxy !== false || feedback.raw_review_retained !== false ||
+      !Array.isArray(feedback.language_pairs) || feedback.language_pairs.length !== 2 ||
+      !isReviewPairCoverage(feedback.language_pairs[0], "english") ||
+      !isReviewPairCoverage(feedback.language_pairs[1], "schinese")) return false;
+  const expectedCollected = [
+    "identity_and_profile_metadata", "official_product_description",
+    ...(feedback.language_pairs[0].status === "collected" ? ["player_feedback_english"] : []),
+    ...(feedback.language_pairs[1].status === "collected" ? ["player_feedback_simplified_chinese"] : [])
+  ];
+  const expectedSourceCount = 2 + feedback.language_pairs.reduce(
+    (total, pair) => total + pair.strata.length, 0
+  );
+  return arraysEqual(value.collected_dimensions, expectedCollected) &&
+    value.source_count === expectedSourceCount;
+}
+
+function isPlayerFeedbackResearchSources(
+  value: unknown,
+  expected: SelectedIgdbSteamAutomaticReportResearchObject
+): value is SelectedIgdbSteamPlayerFeedbackResearchSources {
+  const keys = ["igdb_game_profile", "steam_store_product_page", "steam_user_reviews"];
+  const reviewKeys = [
+    "provider", "steam_app_id", "method", "endpoint", "filter", "purchase_type",
+    "language_codes", "raw_review_retained"
+  ];
+  if (!hasExactKeys(value, keys) || !arraysEqual(Object.keys(value), keys) ||
+      !hasExactKeys(value.igdb_game_profile, ["provider", "source_game_id", "title"]) ||
+      !hasExactKeys(value.steam_store_product_page, [
+        "provider", "steam_app_id", "title", "canonical_url"
+      ]) || !hasExactKeys(value.steam_user_reviews, reviewKeys) ||
+      !arraysEqual(Object.keys(value.steam_user_reviews), reviewKeys)) return false;
+  const igdb = value.igdb_game_profile;
+  const steam = value.steam_store_product_page;
+  const reviews = value.steam_user_reviews;
+  return igdb.provider === "igdb" && igdb.source_game_id === expected.igdbId &&
+    igdb.title === expected.selectedTitle && steam.provider === "steam_store" &&
+    steam.steam_app_id === expected.steamAppId && steam.title === expected.steamExpectedTitle &&
+    typeof steam.canonical_url === "string" &&
+    isExactSteamStoreAppUrl(steam.canonical_url, expected.steamAppId) &&
+    reviews.provider === "steam_user_reviews" && reviews.steam_app_id === expected.steamAppId &&
+    reviews.method === "get_list" && isExactSteamReviewsEndpoint(reviews.endpoint, expected.steamAppId) &&
+    reviews.filter === "recent" && reviews.purchase_type === "all" &&
+    arraysEqual(reviews.language_codes as string[], ["english", "schinese"]) &&
+    reviews.raw_review_retained === false;
+}
+
+function isPlayerFeedbackRunData(
+  value: unknown,
+  expected: SelectedIgdbSteamAutomaticReportResearchObject,
+  operation: "research_report_igdb_steam_store_player_feedback_run" |
+    "research_report_igdb_steam_store_player_feedback_browser_page_run"
+): boolean {
+  const browser = operation.endsWith("browser_page_run");
+  const topKeys = browser
+    ? ["operation", "research_sources", "coverage", "source_handoff", "rendered_markdown", "json_export", "run_metadata"]
+    : ["operation", "research_sources", "coverage", "rendered_markdown", "json_export", "run_metadata"];
+  if (!hasExactKeys(value, topKeys) || !arraysEqual(Object.keys(value), topKeys) ||
+      value.operation !== operation || !isPlayerFeedbackResearchSources(value.research_sources, expected) ||
+      !isPlayerFeedbackCoverage(value.coverage) || !isNonEmptyString(value.rendered_markdown) ||
+      !isExportShape(value.json_export) || !isRunMetadata(value.run_metadata) ||
+      !relationshipsAreValid(value.json_export)) return false;
+  const report = value.json_export;
+  if (report.research_object.canonical_source !== "IGDB" ||
+      report.research_object.canonical_source_id !== String(expected.igdbId) ||
+      report.research_object.title !== expected.selectedTitle ||
+      report.research_object.revision !== expected.researchObjectRevision ||
+      report.source_records.length !== value.coverage.source_count ||
+      value.rendered_markdown !== report.markdown || !runMetadataMatchesReport(value.run_metadata, report) ||
+      !value.rendered_markdown.includes("Limited bilingual player-feedback research report")) return false;
+  const expectedTypes = ["igdb_game_profile", "steam_store_app_page"];
+  for (const pair of value.coverage.player_feedback.language_pairs) {
+    for (const stratum of pair.strata) expectedTypes.push(stratum.source_type);
+  }
+  if (!arraysEqual(report.source_records.map((record) => record.source_type), expectedTypes)) return false;
+  if (browser) {
+    const candidate = value as Record<string, unknown>;
+    const handoff = candidate.source_handoff;
+    return isSteamBrowserSourceHandoff(handoff);
+  }
+  return true;
+}
+
+function isSteamBrowserSourceHandoff(value: unknown): value is SteamBrowserSourceHandoff {
+  const keys = [
+    "method", "capture_protocol", "explicit_user_action", "user_completion_attestation",
+    "backend_fetched_accepted_page", "challenge_automation_performed",
+    "cookie_or_account_state_imported", "raw_capture_retained"
+  ];
+  return hasExactKeys(value, keys) && arraysEqual(Object.keys(value), keys) &&
+    value.method === "webextension_active_tab" &&
+    value.capture_protocol === "steam_store_browser_parser_capsule_v1" &&
+    value.explicit_user_action === "send_current_steam_page" &&
+    value.user_completion_attestation === "manual_provider_access_outside_gmi" &&
+    value.backend_fetched_accepted_page === false &&
+    value.challenge_automation_performed === false &&
+    value.cookie_or_account_state_imported === false && value.raw_capture_retained === false;
+}
+
+export function isSelectedIgdbSteamPlayerFeedbackResearchReportRunData(
+  value: unknown,
+  expected: SelectedIgdbSteamAutomaticReportResearchObject
+): value is SelectedIgdbSteamPlayerFeedbackResearchReportRunData {
+  return isPlayerFeedbackRunData(
+    value, expected, "research_report_igdb_steam_store_player_feedback_run"
+  );
+}
+
+export function isSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData(
+  value: unknown,
+  expected: SelectedIgdbSteamAutomaticReportResearchObject
+): value is SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData {
+  return isPlayerFeedbackRunData(
+    value, expected,
+    "research_report_igdb_steam_store_player_feedback_browser_page_run"
+  );
 }
 
 export function resolveAutomaticReportEvidence(

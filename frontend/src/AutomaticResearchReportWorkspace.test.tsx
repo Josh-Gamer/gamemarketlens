@@ -7,12 +7,14 @@ import type {
   AutomaticResearchReportRunData,
   ResearchReportExamplesData,
   SelectedIgdbAutomaticResearchReportRunData,
-  SelectedIgdbSteamAutomaticResearchReportRunData
+  SelectedIgdbSteamAutomaticResearchReportRunData,
+  SelectedIgdbSteamPlayerFeedbackResearchReportRunData
 } from "./automaticResearchReport";
 import {
   createAutomaticResearchReportRunData,
   createSelectedIgdbResearchReportRunData,
   createSelectedIgdbSteamResearchReportRunData,
+  createSelectedIgdbSteamPlayerFeedbackResearchReportRunData,
   researchReportCatalogueData,
   selectedIgdbResearchObject,
   selectedIgdbSteamResearchObject
@@ -20,23 +22,35 @@ import {
 
 const {
   listResearchReportExamplesMock,
+  beginSteamPlayerFeedbackBrowserPageHandoffMock,
+  cancelSteamPlayerFeedbackBrowserPageHandoffMock,
   runIgdbGameProfileResearchReportMock,
+  runIgdbSteamPlayerFeedbackResearchReportMock,
   runIgdbSteamStoreResearchReportMock,
-  runResearchReportExampleMock
+  runResearchReportExampleMock,
+  submitSteamPlayerFeedbackBrowserPageHandoffMock
 } = vi.hoisted(() => ({
   listResearchReportExamplesMock: vi.fn(),
+  beginSteamPlayerFeedbackBrowserPageHandoffMock: vi.fn(),
+  cancelSteamPlayerFeedbackBrowserPageHandoffMock: vi.fn(),
   runIgdbGameProfileResearchReportMock: vi.fn(),
+  runIgdbSteamPlayerFeedbackResearchReportMock: vi.fn(),
   runIgdbSteamStoreResearchReportMock: vi.fn(),
-  runResearchReportExampleMock: vi.fn()
+  runResearchReportExampleMock: vi.fn(),
+  submitSteamPlayerFeedbackBrowserPageHandoffMock: vi.fn()
 }));
 const scrollIntoViewMock = vi.fn();
 
 vi.mock("./api", () => ({
   isAbortError: (error: unknown) => error instanceof DOMException && error.name === "AbortError",
+  beginSteamPlayerFeedbackBrowserPageHandoff: beginSteamPlayerFeedbackBrowserPageHandoffMock,
+  cancelSteamPlayerFeedbackBrowserPageHandoff: cancelSteamPlayerFeedbackBrowserPageHandoffMock,
   listResearchReportExamples: listResearchReportExamplesMock,
   runIgdbGameProfileResearchReport: runIgdbGameProfileResearchReportMock,
+  runIgdbSteamPlayerFeedbackResearchReport: runIgdbSteamPlayerFeedbackResearchReportMock,
   runIgdbSteamStoreResearchReport: runIgdbSteamStoreResearchReportMock,
-  runResearchReportExample: runResearchReportExampleMock
+  runResearchReportExample: runResearchReportExampleMock,
+  submitSteamPlayerFeedbackBrowserPageHandoff: submitSteamPlayerFeedbackBrowserPageHandoffMock
 }));
 
 import { AutomaticResearchReportWorkspace } from "./AutomaticResearchReportWorkspace";
@@ -151,9 +165,13 @@ function readBlob(blob: Blob): Promise<string> {
 
 beforeEach(() => {
   listResearchReportExamplesMock.mockReset();
+  beginSteamPlayerFeedbackBrowserPageHandoffMock.mockReset();
+  cancelSteamPlayerFeedbackBrowserPageHandoffMock.mockReset();
   runIgdbGameProfileResearchReportMock.mockReset();
+  runIgdbSteamPlayerFeedbackResearchReportMock.mockReset();
   runIgdbSteamStoreResearchReportMock.mockReset();
   runResearchReportExampleMock.mockReset();
+  submitSteamPlayerFeedbackBrowserPageHandoffMock.mockReset();
   scrollIntoViewMock.mockReset();
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
     configurable: true,
@@ -165,6 +183,9 @@ beforeEach(() => {
   );
   runIgdbSteamStoreResearchReportMock.mockResolvedValue(
     envelope(createSelectedIgdbSteamResearchReportRunData())
+  );
+  runIgdbSteamPlayerFeedbackResearchReportMock.mockResolvedValue(
+    envelope(createSelectedIgdbSteamPlayerFeedbackResearchReportRunData())
   );
   runResearchReportExampleMock.mockResolvedValue(envelope(createRichRun()));
 });
@@ -642,6 +663,47 @@ describe("AutomaticResearchReportWorkspace", () => {
       "synthetic-quest-igdb-1942-steam-1145360-limited-report.md",
       "synthetic-quest-igdb-1942-steam-1145360-limited-report.json"
     ]);
+  });
+
+  it("runs bilingual player feedback only on its explicit action and preserves the result after failure", async () => {
+    render(<BoundSteamWorkspace />);
+    expect(screen.getByText("Bounded bilingual player-feedback scope")).toBeInTheDocument();
+    expect(runIgdbSteamPlayerFeedbackResearchReportMock).not.toHaveBeenCalled();
+
+    const generate = screen.getByRole("button", {
+      name: "Generate bilingual player-feedback report"
+    });
+    fireEvent.click(generate);
+
+    const result = await screen.findByRole("region", {
+      name: "Synthetic Quest — Limited bilingual player-feedback research report result"
+    });
+    expect(runIgdbSteamPlayerFeedbackResearchReportMock).toHaveBeenCalledTimes(1);
+    expect(runIgdbSteamPlayerFeedbackResearchReportMock.mock.calls[0][0])
+      .toEqual(selectedIgdbSteamResearchObject);
+    expect(runIgdbSteamStoreResearchReportMock).not.toHaveBeenCalled();
+    const english = within(result).getByRole("heading", { name: "English pair" }).parentElement;
+    const schinese = within(result).getByRole("heading", {
+      name: "Simplified Chinese pair"
+    }).parentElement;
+    expect(english).not.toBeNull();
+    expect(schinese).not.toBeNull();
+    expect(within(english as HTMLElement).getAllByText("4")).toHaveLength(2);
+    expect(within(schinese as HTMLElement).getAllByText("4")).toHaveLength(2);
+
+    fireEvent.click(within(result).getByRole("tab", { name: "JSON" }));
+    runIgdbSteamPlayerFeedbackResearchReportMock.mockResolvedValueOnce(
+      failure<SelectedIgdbSteamPlayerFeedbackResearchReportRunData>(
+        "The bilingual player-feedback report failed atomically."
+      )
+    );
+    fireEvent.click(generate);
+    expect(await screen.findByText(
+      "The bilingual player-feedback report failed atomically."
+    )).toBeInTheDocument();
+    expect(result).toBeInTheDocument();
+    expect(within(result).getByRole("tab", { name: "JSON" }))
+      .toHaveAttribute("aria-selected", "true");
   });
 
   it("keeps binding changes enabled during generation and aborts the stale composite run", async () => {

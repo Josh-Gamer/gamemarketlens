@@ -8,7 +8,9 @@ import {
   resolveAutomaticReportEvidence,
   type AutomaticReportClaim,
   type AutomaticReportSectionStatus,
-  type AutomaticReportResultData
+  type AutomaticReportResultData,
+  type SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
+  type SelectedIgdbSteamPlayerFeedbackResearchReportRunData
 } from "./automaticResearchReport";
 import { downloadText } from "./CompletedResultPanel";
 import { StatusChip } from "./components/StatusChip";
@@ -26,6 +28,10 @@ const RESULT_TABS: Array<{ id: AutomaticReportResultTab; label: string }> = [
 
 function resultLabel(data: AutomaticReportResultData): string {
   if (data.operation === "research_report_example_run") return data.example.label;
+  if (data.operation === "research_report_igdb_steam_store_player_feedback_run" ||
+      data.operation === "research_report_igdb_steam_store_player_feedback_browser_page_run") {
+    return `${data.research_sources.igdb_game_profile.title} — Limited bilingual player-feedback research report`;
+  }
   if (data.operation === "research_report_igdb_steam_store_profile_run" ||
       data.operation === "research_report_igdb_steam_store_browser_page_run") {
     return `${data.research_sources.igdb_game_profile.title} — Limited multi-source research report`;
@@ -44,6 +50,12 @@ function downloadFileName(
 ): string {
   if (data.operation === "research_report_example_run") {
     return `${data.example.id}-automatic-report.${extension}`;
+  }
+  if (data.operation === "research_report_igdb_steam_store_player_feedback_run" ||
+      data.operation === "research_report_igdb_steam_store_player_feedback_browser_page_run") {
+    const igdb = data.research_sources.igdb_game_profile;
+    const steam = data.research_sources.steam_store_product_page;
+    return `${safeTitle(igdb.title)}-igdb-${igdb.source_game_id}-steam-${steam.steam_app_id}-bilingual-player-feedback-report.${extension}`;
   }
   if (data.operation === "research_report_igdb_steam_store_profile_run" ||
       data.operation === "research_report_igdb_steam_store_browser_page_run") {
@@ -98,6 +110,41 @@ function focusAndScrollToTarget(target: HTMLElement | null): void {
 
 function OptionalField({ label, value }: { label: string; value: string | null }) {
   return value ? <div><dt>{label}</dt><dd>{value}</dd></div> : null;
+}
+
+type PlayerFeedbackResult =
+  | SelectedIgdbSteamPlayerFeedbackResearchReportRunData
+  | SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData;
+
+function isPlayerFeedbackResult(
+  data: AutomaticReportResultData
+): data is PlayerFeedbackResult {
+  return data.operation === "research_report_igdb_steam_store_player_feedback_run" ||
+    data.operation === "research_report_igdb_steam_store_player_feedback_browser_page_run";
+}
+
+function PlayerFeedbackCoverage({ data }: { data: PlayerFeedbackResult }) {
+  return <Card className={[cardStyles.panel, styles.disclosure].join(" ")} component="section">
+    <Typography component="h3" variant="h2">Bounded review-pair coverage</Typography>
+    <Typography component="p">
+      These are bounded sample counts, not a sentiment score, prevalence estimate, or representative market measure.
+    </Typography>
+    <div className={styles.registerList}>{data.coverage.player_feedback.language_pairs.map((pair) => {
+      const positive = pair.strata.find((stratum) => stratum.polarity === "positive");
+      const negative = pair.strata.find((stratum) => stratum.polarity === "negative");
+      return <article className={styles.registerItem} key={pair.language_code}>
+        <Typography component="h4" variant="h3">{pair.display_language} pair</Typography>
+        <dl className={styles.detailList}>
+          <div><dt>Status</dt><dd>{pair.status === "collected" ? "Collected" : "Source unavailable"}</dd></div>
+          <div><dt>Positive projected</dt><dd>{positive?.projected_count ?? 0}</dd></div>
+          <div><dt>Negative projected</dt><dd>{negative?.projected_count ?? 0}</dd></div>
+        </dl>
+      </article>;
+    })}</div>
+    <Typography component="p">
+      Language is not nationality, residence, region, or market. Findings are aggregate paraphrases; no raw review or reviewer identity is retained.
+    </Typography>
+  </Card>;
 }
 
 type ClaimPresentation = "top_finding" | "section";
@@ -279,6 +326,17 @@ function ReportView({
         <Typography component="h3" variant="h2">Synthetic checked-in foundation</Typography>
         <Typography component="p">{data.example.disclosure}</Typography>
         <Typography component="p">No live source acquisition occurred. This result remains current-response-only.</Typography>
+      </> : isPlayerFeedbackResult(data) ? <>
+        <Typography component="h3" variant="h2">Limited bilingual player-feedback research report</Typography>
+        <Typography component="p">
+          Collected: exact IGDB identity/profile metadata, one exact Steam Store product description, and whichever fixed recent English and Simplified Chinese positive/negative review pairs were available.
+        </Typography>
+        <Typography component="p">
+          Each stratum projects at most four reviews. The samples are non-representative and support no sentiment percentage, score, prevalence, nationality, residence, region, or market inference.
+        </Typography>
+        <Typography component="p">
+          Review findings are English aggregate paraphrases. Raw reviews and reviewer identity are not retained; this result is current-response-only with no history or persistence.
+        </Typography>
       </> : data.operation === "research_report_igdb_steam_store_browser_page_run" ? <>
         <Typography component="h3" variant="h2">Limited multi-source browser-assisted research report</Typography>
         <Typography component="p">
@@ -314,6 +372,7 @@ function ReportView({
         </Typography>
       </>}
     </Card>
+    {isPlayerFeedbackResult(data) ? <PlayerFeedbackCoverage data={data} /> : null}
     <dl aria-label="Automatic report metadata" className={styles.metadataGrid}>
       <div><dt>Research object</dt><dd>{report.research_object.title}</dd></div>
       <div><dt>Canonical source</dt><dd>{report.research_object.canonical_source}</dd></div>
@@ -528,7 +587,8 @@ export function AutomaticResearchReportResult({
         >Download automatic report JSON</Button>
       </div>
     </div>
-    {data.operation === "research_report_igdb_steam_store_browser_page_run" ? <section
+    {data.operation === "research_report_igdb_steam_store_browser_page_run" ||
+        data.operation === "research_report_igdb_steam_store_player_feedback_browser_page_run" ? <section
       aria-labelledby="steam-browser-handoff-provenance-heading"
       className={styles.disclosure}
     >

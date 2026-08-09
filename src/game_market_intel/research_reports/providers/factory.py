@@ -17,6 +17,7 @@ from game_market_intel.research_reports.providers.fixture import (
 )
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIClient,
+    OpenAIPlayerFeedbackStructuredFactExtractor,
     OpenAIResearchReportSynthesizer,
     OpenAISelectedProfileStructuredFactExtractor,
     OpenAIStructuredFactExtractor,
@@ -106,6 +107,23 @@ def create_openai_selected_profile_research_report_providers(
             model,
             preset_id=preset_id,
         ),
+        OpenAIResearchReportSynthesizer(client, model),
+    )
+
+
+def create_openai_player_feedback_research_report_providers(
+    settings: AppSettings,
+    *,
+    openai_client: OpenAIClient | None = None,
+) -> tuple[StructuredFactExtractor, ResearchReportSynthesizer]:
+    """Create the exact combined G10B extractor and unchanged selector."""
+
+    client, model = _create_configured_openai_client(
+        settings,
+        openai_client=openai_client,
+    )
+    return (
+        OpenAIPlayerFeedbackStructuredFactExtractor(client, model),
         OpenAIResearchReportSynthesizer(client, model),
     )
 

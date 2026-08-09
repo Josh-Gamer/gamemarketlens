@@ -1,5 +1,11 @@
 # Phase 6G-G10A — Bounded Player-Feedback Evidence Dimension Source Method and Trust Contract Planning
 
+> **Later runtime relationship:** G10A and G10A.1 remain the planning authority.
+> [Phase 6G-G10B](phase_6g_g10b_steam_user_reviews_bounded_bilingual_player_feedback_source_mvp_contract.md)
+> is the separately approved implementation. This historical planning body remains
+> intact and must be read as decision-time planning rather than current runtime
+> status.
+
 > **Later bilingual amendment:** G10A remains the historical method-selection
 > authority. Current future runtime language/sampling authority is G10A read
 > together with

@@ -49,6 +49,7 @@ from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIResearchReportSynthesizer,
     OpenAISelectedIgdbProfileFactExtractionContent,
     OpenAISelectedIgdbSteamStoreFactExtractionContent,
+    OpenAISelectedPlayerFeedbackFactExtractionContent,
     OpenAISelectedProfileStructuredFactExtractor,
     OpenAIStructuredFactExtractor,
     SelectedProfilePresetId,
@@ -971,6 +972,74 @@ def test_generic_and_selected_openai_fact_schemas_remain_preset_specific() -> No
     assert len(generic_multi_reference.facts[0].source_references) == 2
 
 
+def test_player_feedback_private_schema_is_additive_strict_and_bounded() -> None:
+    schema = OpenAISelectedPlayerFeedbackFactExtractionContent.model_json_schema()
+    canonical_hash = hashlib.sha256(
+        json.dumps(
+            schema,
+            ensure_ascii=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        ).encode("utf-8")
+    ).hexdigest()
+    assert canonical_hash == (
+        "538988691986bd26f334fbb59b7a554d96ca69c9bef12a922af428153364ae3c"
+    )
+    assert schema["type"] == "object"
+    assert schema["additionalProperties"] is False
+    assert schema["required"] == ["fact_slots"]
+    slots_name = schema["properties"]["fact_slots"]["$ref"].rsplit("/", 1)[-1]
+    slots = schema["$defs"][slots_name]
+    expected_maxima = {
+        "igdb_summary_product_positioning": 1,
+        "igdb_storyline_core_experience": 1,
+        "steam_short_product_positioning": 1,
+        "steam_about_product_positioning": 2,
+        "steam_about_core_experience": 1,
+        "english_strength_signals": 2,
+        "schinese_strength_signals": 2,
+        "english_weakness_signals": 2,
+        "schinese_weakness_signals": 2,
+        "english_player_feedback_signals": 1,
+        "schinese_player_feedback_signals": 1,
+        "cross_language_player_feedback_signals": 2,
+    }
+    assert slots["type"] == "object"
+    assert slots["additionalProperties"] is False
+    assert set(slots["required"]) == set(expected_maxima)
+    assert {
+        name: value["maxItems"] for name, value in slots["properties"].items()
+    } == expected_maxima
+    assert OpenAISelectedPlayerFeedbackFactExtractionContent.model_validate(
+        {"fact_slots": {name: () for name in expected_maxima}}
+    )
+    serialized = json.dumps(schema, sort_keys=True)
+    assert '"support_mode"' in serialized
+    assert '"quotation_summary"' in serialized
+    assert '"strength_signal"' in serialized
+    assert '"weakness_signal"' in serialized
+    assert '"player_feedback_signal"' in serialized
+
+
+def test_existing_selected_private_schema_hashes_remain_unchanged() -> None:
+    expected: dict[type[BaseModel], str] = {
+        OpenAISelectedIgdbProfileFactExtractionContent: (
+            "e92986688a6c22f679dcb1c9dc2d0f1d6642d6a25861abe2b57a26631a9f9e29"
+        ),
+        OpenAISelectedIgdbSteamStoreFactExtractionContent: (
+            "5411e4cce291ddf4984c2d19c85547a3bad8a236b574e70b1727a1080367aa64"
+        ),
+    }
+    for content_type, expected_hash in expected.items():
+        canonical = json.dumps(
+            content_type.model_json_schema(),
+            ensure_ascii=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        ).encode("utf-8")
+        assert hashlib.sha256(canonical).hexdigest() == expected_hash
+
+
 @pytest.mark.parametrize(
     ("preset_id", "content_type", "slot_owner_keys"),
     [
@@ -1100,6 +1169,9 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
         ),
         "fact_extractor_selected_profile_v2.txt": (
             "93685c61b5f401eab6333e4ff6ccbfac1c2755378bd30c0d2ae6679a39d13bf0"
+        ),
+        "fact_extractor_selected_profile_player_feedback_v1.txt": (
+            "e0503e8ed7569ea34f998a6a52dac3c79344effa6dda2eebf94d14a6cfa82057"
         ),
         "report_synthesizer_v1.txt": (
             "8428e567f7cff8fc4dbec14c443a0bbc89fa4320ea2962a51b25a9cd84e55eac"
