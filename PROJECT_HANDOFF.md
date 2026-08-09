@@ -2788,7 +2788,7 @@ gated. No remote feature branch, PR, tag, or Release was created or changed.
 This approved `backend-only bounded runtime contract correction / G10B
 multilingual extractor prompt alignment / deterministic population-wording
 policy alignment / synthetic-offline regression closure / zero new user story`
-slice is implemented locally from exact pushed `main`
+slice is delivered from exact pushed `main`
 `cceb5dcdf4bf9cfe84a9b487db8a3c1fe2e8b69b`, title
 `docs: record Vitest process hygiene push status`, tree
 `3509e218076e943f0d2887c1faf48d3ab22670e9`, and sole parent
@@ -2866,9 +2866,35 @@ frontend, browser, extension, source-adapter, or public-response contract. No li
 request, `.env`, credential, account, browser session, or provider dashboard was
 accessed.
 
-Material commit, direct fast-forward merge, first push, compact status correction,
-and final reconciliation remain pending at this local pre-delivery checkpoint.
-No remote feature branch, pull request, tag, or GitHub Release has been created.
+Material commit `c25e23b441864ea9d379a5126872dbfcd35d0485` (`fix: align
+bilingual review population wording`) has sole parent
+`cceb5dcdf4bf9cfe84a9b487db8a3c1fe2e8b69b`, tree
+`ccd93abc2779962b22ab1b18c5119e3cf9b83ab1`, and exact 11-file /
+761-insertion / 24-deletion scope. Key blobs are `dfe6c5f17e0d983ec81fabfe6d483160d1052ba6`
+for the trust validator, `45e8adaef0a349049de6f9db7da4613be7230111`
+for the provider, `bc9ffcc8d7e92c4484f1a4bffa8b88c8feea7345`
+for the v2 prompt, and `4c0d77a7b3ac73a24b4d24d9e10dd93d6e4745ce`
+for the correction contract. The v1 prompt retains baseline blob
+`e261a42808fee8c642a71b8ea8a519d0b233163e`.
+
+Clean primary `main` fast-forwarded without a merge commit. Merged-tree Ruff and
+198 owning/adjacent tests passed with the existing warning. The first unprivileged
+merged-tree check stopped before tests when Ruff could not write its normal cache
+in the primary worktree; the escalated command passed Ruff, then a 10-second outer
+tool wait interrupted pytest output before any complete test result. A precise
+process check found zero residual primary-worktree pytest processes, and the exact
+test command then passed with only the outer wait enlarged. These were environment
+and orchestration interruptions, not test retries or assertion failures.
+
+The first push advanced only `main` from the baseline to the material commit.
+Local `main`, `origin/main`, `FETCH_HEAD`, direct remote `main`, and GitHub
+connector read-back aligned at `c25e23b441864ea9d379a5126872dbfcd35d0485`;
+baseline comparison was ahead one and behind zero. The feature branch remains
+local-only, its remote ref and corresponding pull request are absent, and the
+remote tag snapshot is unchanged. This compact correction changes only this file
+and `docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively. No pull request,
+tag, or GitHub Release was created or changed.
 
 ### Phase 6G-G10B — Steam User Reviews Bounded Bilingual Player-Feedback Source MVP
 
