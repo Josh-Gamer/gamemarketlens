@@ -34,6 +34,7 @@ from game_market_intel.research_reports.source_projection import (
     ValidatedProjectedSourceMaterial,
 )
 from game_market_intel.research_reports.steam_user_review_trust import (
+    STEAM_USER_REVIEW_WORDING_POLICY,
     ReviewSupportMode,
     validate_steam_user_review_extraction,
 )
@@ -50,7 +51,7 @@ SELECTED_PROFILE_FACT_EXTRACTOR_PROMPT_VERSION = (
     "openai-research-selected-profile-fact-extractor-v2"
 )
 PLAYER_FEEDBACK_FACT_EXTRACTOR_PROMPT_VERSION = (
-    "openai-research-selected-profile-player-feedback-fact-extractor-v1"
+    "openai-research-selected-profile-player-feedback-fact-extractor-v2"
 )
 REPORT_SYNTHESIZER_PROMPT_VERSION = "openai-research-report-synthesizer-v6"
 _FACT_EXTRACTION_OUTPUT_INVALID_MESSAGE = (
@@ -687,6 +688,18 @@ def _serialize_player_feedback_extractor_input(
             "contested": "each represented language cites positive and negative",
         },
         "scope_prefixes": _PREFIXES_FOR_PROVIDER,
+        "review_wording_policy": {
+            "scope": STEAM_USER_REVIEW_WORDING_POLICY.scope,
+            "prohibited_population_phrases": list(
+                STEAM_USER_REVIEW_WORDING_POLICY.prohibited_population_phrases
+            ),
+            "numeric_percentage_claims_forbidden": (
+                STEAM_USER_REVIEW_WORDING_POLICY.numeric_percentage_claims_forbidden
+            ),
+            "preferred_sample_centric_subjects": list(
+                STEAM_USER_REVIEW_WORDING_POLICY.preferred_sample_centric_subjects
+            ),
+        },
         "sources": serialized_sources,
     }
     serialized = json.dumps(payload, ensure_ascii=False, indent=2)
@@ -905,7 +918,7 @@ class OpenAIPlayerFeedbackStructuredFactExtractor:
         self._client = client
         self._model = model
         self._instructions = _load_prompt(
-            "fact_extractor_selected_profile_player_feedback_v1.txt"
+            "fact_extractor_selected_profile_player_feedback_v2.txt"
         )
         self._metadata = ProviderStageMetadata(
             provider="openai",

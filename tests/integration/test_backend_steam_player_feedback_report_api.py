@@ -250,7 +250,7 @@ class _EmptyExtractor:
             provider="openai",
             model="bounded-model",
             prompt_version=(
-                "openai-research-selected-profile-player-feedback-fact-extractor-v1"
+                "openai-research-selected-profile-player-feedback-fact-extractor-v2"
             ),
             mode="online",
         )
@@ -303,8 +303,8 @@ class _EmptyExtractor:
                     fact_type="strength_signal",
                     subject="Malicious fake population claim",
                     statement=(
-                        "Within the recent English Steam review sample, most users "
-                        "prefer this fake interaction."
+                        "Within the recent English Steam review sample, players "
+                        "generally prefer this fake interaction."
                     ),
                     classification="quotation_summary",
                     source_references=tuple(
@@ -557,7 +557,7 @@ def test_invalid_review_extraction_rejects_all_output_before_selector() -> None:
     assert extractor.calls == 1
     assert selector.calls == 0
     assert events[-1] == "extract"
-    assert "most users" not in response.text
+    assert "players generally" not in response.text
 
 
 def test_age_gate_uses_only_new_capability_grant_and_zero_reviews_or_models() -> None:

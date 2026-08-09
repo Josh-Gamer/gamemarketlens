@@ -2783,6 +2783,93 @@ deployment, authentication, multi-user operation, broader sources, provider
 permission, and live-provider acceptance remain unimplemented and separately
 gated. No remote feature branch, PR, tag, or Release was created or changed.
 
+### Phase 6G-G10B.1 — Bilingual Player-Feedback Population-Wording Prompt and Trust-Validator Alignment Correction
+
+This approved `backend-only bounded runtime contract correction / G10B
+multilingual extractor prompt alignment / deterministic population-wording
+policy alignment / synthetic-offline regression closure / zero new user story`
+slice is implemented locally from exact pushed `main`
+`cceb5dcdf4bf9cfe84a9b487db8a3c1fe2e8b69b`, title
+`docs: record Vitest process hygiene push status`, tree
+`3509e218076e943f0d2887c1faf48d3ab22670e9`, and sole parent
+`547dcfd98fb79a56e75e481f05c63b6c26333e62`. GitHub connector, native fetch,
+local `main`, `origin/main`, `FETCH_HEAD`, and direct remote `main` aligned before
+the local-only `codex/phase-6g-g10b-1-population-wording-alignment` branch was
+created. The canonical correction contract is
+[the G10B.1 contract](docs/phase_6g_g10b_1_bilingual_player_feedback_population_wording_prompt_and_trust_validator_alignment_correction.md).
+
+A schema-shaped G10B extraction contained a prohibited population phrase and
+was rejected by deterministic trust validation before primary selection. The
+definite sanitized trigger is `players generally`; no raw diagnostic payload,
+review text, reviewer identity, source material, provider response, credential,
+or live-provider data is retained. The correction makes the existing prohibited-
+phrase tuple, numeric-percentage flag, and preferred sample-centric subjects one
+immutable Python-owned wording policy. Both deterministic validation and the
+G10B extractor serializer consume that same object in stable order.
+
+Only the G10B player-feedback extractor advances to
+`openai-research-selected-profile-player-feedback-fact-extractor-v2` and loads
+the new v2 prompt. The v1 prompt remains byte-identical at SHA-256
+`e0503e8ed7569ea34f998a6a52dac3c79344effa6dda2eebf94d14a6cfa82057`;
+the v2 prompt SHA-256 is
+`1f10dfc0de38008859b37225cc41986cf85212f48d08d605f9d21c36a7f3ddcd`.
+The serializer adds review-only `review_wording_policy` metadata with no regex,
+exception, secret, local-path, identity, or additional raw-review content. The
+validator preserves exact case-fold, original/NFKC shadow, percentage, PII,
+20/12-scalar overlap, research-title allowance, complete-rejection, and safe
+public-error behavior. Individual actor words are not broadly prohibited.
+
+Synthetic fake-client regression proves a schema-valid output containing the
+trigger passes the fake parse boundary, then fails complete deterministic trust
+validation with zero trusted ID and zero selector call. The API remains a safe
+`provider_execution` error and publishes no report. An equivalent sample-centric
+six-reference contested output passes ownership, language/polarity, reference,
+support-mode, prefix, sample-threshold, wording, PII, overlap, budget, and generic-
+conversion checks. There is no rewrite, substitution, repair, second extraction,
+retry, fallback, silent emptying, partial acceptance, or third call.
+
+Pre-delivery verification passed Ruff formatting over 249 files, Ruff lint,
+strict mypy over 161 source files, 249 focused provider/trust/G2/G4/G9B/G9B.2/
+G10B tests, and clean plus hostile-provider full pytest at 1,480 tests each with
+the one existing Starlette/httpx warning. Fixture-default CLI retained six
+sources, twelve sections, zero provider calls, and no history, Project Record,
+support-mode, or wording-policy leakage. A zero-network 109-entry PEP 427
+packaging probe over the declared package root contained exactly twelve prompts:
+all prior prompts plus one v2 player-feedback prompt.
+
+The public export/synthesis schema hashes remain
+`15f673370e29f7248dc5ed8a393ccd7037129b0e9fe791b6aeb4da5055f28671` and
+`664221bd13a4d54ea8d89aa5c2dce9a07a08b58c097afb8017e90e59b24f3ecc`.
+Private generic/G4/G9B/G10B hashes remain
+`1b13d73ab352b776e57b88624fec364b9464eedcf752b982b42f504253ac60ee`,
+`e92986688a6c22f679dcb1c9dc2d0f1d6642d6a25861abe2b57a26631a9f9e29`,
+`5411e4cce291ddf4984c2d19c85547a3bad8a236b574e70b1727a1080367aa64`,
+and `538988691986bd26f334fbb59b7a554d96ca69c9bef12a922af428153364ae3c`.
+The API remains exactly twenty operations and both G10B paths remain present.
+
+Unchanged frontend compatibility passed typecheck, one default-parallel 42-file /
+746-test Vitest run, and a 607-module build. Unchanged WebExtension compatibility
+passed typecheck, one 12-file / 64-test Vitest run, and 13-module production plus
+15-module acceptance builds. The WebExtension worktree initially lacked its
+ignored `node_modules`; exact lockfile dependencies were hydrated from the local
+npm cache in offline mode with no tracked file, dependency declaration, lockfile,
+configuration, or network change. The first command stopped at typecheck before
+Vitest. Zero current-worktree Vitest processes were confirmed before the exact
+successful command and after both frontend and WebExtension suites; no Vitest
+test retry, worker, timeout, pool, isolation, reporter, or configuration changed.
+Frontend/WebExtension production trees and package/config files remain exact to
+the baseline.
+
+Real Chrome, Edge, responsive, Chrome 200%, native Save As, live Steam, live IGDB,
+and live OpenAI gates were omitted—not passed because this correction changes no
+frontend, browser, extension, source-adapter, or public-response contract. No live
+request, `.env`, credential, account, browser session, or provider dashboard was
+accessed.
+
+Material commit, direct fast-forward merge, first push, compact status correction,
+and final reconciliation remain pending at this local pre-delivery checkpoint.
+No remote feature branch, pull request, tag, or GitHub Release has been created.
+
 ### Phase 6G-G10B — Steam User Reviews Bounded Bilingual Player-Feedback Source MVP
 
 G10B implements the separately approved bounded player-feedback source over the

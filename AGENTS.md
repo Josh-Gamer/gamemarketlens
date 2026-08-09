@@ -401,6 +401,15 @@ the production WebExtension remain unchanged. G10B adds no representative-
 market, prevalence, sentiment-score, nationality/region, history, persistence,
 refinement, or live-provider-acceptance claim.
 
+`Phase 6G-G10B.1 — Bilingual Player-Feedback Population-Wording Prompt and
+Trust-Validator Alignment Correction` preserves that runtime while making the
+existing deterministic population-wording policy one canonical Python-owned
+authority shared by validation and the G10B provider input. Only the G10B
+extractor advances to a v2 prompt with explicit sample-centric wording; invalid
+output still rejects the complete extraction before trusted IDs or primary
+selection. It adds no source, operation, schema, model call, retry, repair,
+frontend, retention, history, persistence, or live-provider authority.
+
 `Phase 6G-G9B — Explicit Steam AppID Binding and IGDB + Steam Store Two-Source
 Limited Research Report MVP` adds one analyst-reviewed, zero-request Steam AppID/
 expected-title binding to the confirmed IGDB selection and one separate bounded

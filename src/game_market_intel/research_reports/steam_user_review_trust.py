@@ -6,6 +6,7 @@ import re
 import unicodedata
 from collections import Counter
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Literal
 
 from game_market_intel.research_reports.fact_budgets import (
@@ -23,6 +24,43 @@ from game_market_intel.sources.steam_user_reviews import (
 
 ReviewSupportMode = Literal["positive", "negative", "contested"]
 
+
+@dataclass(frozen=True)
+class SteamUserReviewWordingPolicy:
+    """Canonical provider-visible and validator-enforced review wording policy."""
+
+    scope: Literal["bounded_sample_only"]
+    prohibited_population_phrases: tuple[str, ...]
+    numeric_percentage_claims_forbidden: bool
+    preferred_sample_centric_subjects: tuple[str, ...]
+
+
+STEAM_USER_REVIEW_WORDING_POLICY = SteamUserReviewWordingPolicy(
+    scope="bounded_sample_only",
+    prohibited_population_phrases=(
+        "Chinese players think",
+        "Western players think",
+        "China prefers",
+        "Global players agree",
+        "Players generally",
+        "Most users",
+        "The Steam community agrees",
+        "representative",
+        "market preference",
+        "national preference",
+        "prevalence",
+    ),
+    numeric_percentage_claims_forbidden=True,
+    preferred_sample_centric_subjects=(
+        "the cited reviews",
+        "the bounded sample",
+        "the sampled feedback",
+        "the cited positive items",
+        "the cited negative items",
+        "the cited English and Simplified Chinese items",
+    ),
+)
+
 _PREFIXES = {
     "english": "Within the recent English Steam review sample, ",
     "schinese": "Within the recent Simplified Chinese Steam review sample, ",
@@ -31,19 +69,6 @@ _PREFIXES = {
         "samples, "
     ),
 }
-_PROHIBITED = (
-    "chinese players think",
-    "western players think",
-    "china prefers",
-    "global players agree",
-    "players generally",
-    "most users",
-    "the steam community agrees",
-    "representative",
-    "market preference",
-    "national preference",
-    "prevalence",
-)
 _URL = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
 _EMAIL = re.compile(r"\b[^\s@]+@[^\s@]+\.[^\s@]+\b")
 _STEAM_ID = re.compile(r"(?<!\d)7656119\d{10}(?!\d)")
@@ -218,7 +243,13 @@ def _validate_support_mode(
 
 def _validate_output_text(value: str) -> None:
     folded = value.casefold()
-    if any(phrase in folded for phrase in _PROHIBITED) or _PERCENTAGE.search(value):
+    if any(
+        phrase.casefold() in folded
+        for phrase in STEAM_USER_REVIEW_WORDING_POLICY.prohibited_population_phrases
+    ) or (
+        STEAM_USER_REVIEW_WORDING_POLICY.numeric_percentage_claims_forbidden
+        and _PERCENTAGE.search(value)
+    ):
         _fail("Review output contains prohibited population wording.")
     if any(
         pattern.search(value)

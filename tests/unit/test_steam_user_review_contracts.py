@@ -31,6 +31,7 @@ from game_market_intel.research_reports.steam_user_review_source_projection impo
     build_steam_user_review_validated_material,
 )
 from game_market_intel.research_reports.steam_user_review_trust import (
+    STEAM_USER_REVIEW_WORDING_POLICY,
     validate_steam_user_review_extraction,
 )
 from game_market_intel.sources.steam_user_reviews import (
@@ -277,9 +278,9 @@ def test_valid_cross_language_support_requires_two_by_two_and_distinct_hashes() 
     )
 
 
-@pytest.mark.parametrize(
-    "prohibited",
-    [
+def test_population_wording_policy_is_exact_and_immutable() -> None:
+    assert STEAM_USER_REVIEW_WORDING_POLICY.scope == "bounded_sample_only"
+    assert STEAM_USER_REVIEW_WORDING_POLICY.prohibited_population_phrases == (
         "Chinese players think",
         "Western players think",
         "China prefers",
@@ -287,11 +288,28 @@ def test_valid_cross_language_support_requires_two_by_two_and_distinct_hashes() 
         "Players generally",
         "Most users",
         "The Steam community agrees",
-        "88% of players",
         "representative",
         "market preference",
         "national preference",
         "prevalence",
+    )
+    assert STEAM_USER_REVIEW_WORDING_POLICY.numeric_percentage_claims_forbidden
+    assert STEAM_USER_REVIEW_WORDING_POLICY.preferred_sample_centric_subjects == (
+        "the cited reviews",
+        "the bounded sample",
+        "the sampled feedback",
+        "the cited positive items",
+        "the cited negative items",
+        "the cited English and Simplified Chinese items",
+    )
+
+
+@pytest.mark.parametrize(
+    "prohibited",
+    [
+        variant
+        for phrase in STEAM_USER_REVIEW_WORDING_POLICY.prohibited_population_phrases
+        for variant in (phrase, phrase.swapcase())
     ],
 )
 def test_every_prohibited_population_phrase_rejects_the_complete_extraction(
@@ -310,6 +328,63 @@ def test_every_prohibited_population_phrase_rejects_the_complete_extraction(
             research_title="Synthetic Quest",
             support_modes={0: "positive"},
         )
+
+
+@pytest.mark.parametrize(
+    "prohibited",
+    [
+        "88% of players",
+        "88.5 % of reviewers",
+        "８８％ of users",
+        "Ｐｌａｙｅｒｓ　ｇｅｎｅｒａｌｌｙ described a synthetic interaction",
+    ],
+)
+def test_percentage_and_nfkc_population_wording_remain_rejected(
+    prohibited: str,
+) -> None:
+    positive = _material("english", "positive")
+    fact = _fact(
+        "strength_signal",
+        "Within the recent English Steam review sample, " + prohibited + ".",
+        (_reference(positive, 0), _reference(positive, 1)),
+    )
+    with pytest.raises(FactProjectionValidationError):
+        validate_steam_user_review_extraction(
+            FactExtractionResult(facts=(fact,)),
+            (positive,),
+            research_title="Synthetic Quest",
+            support_modes={0: "positive"},
+        )
+
+
+@pytest.mark.parametrize(
+    "sample_subject",
+    [
+        "the cited player comments",
+        "the cited players in this sample",
+        "the cited reviewer comments",
+        "the cited reviewers in this sample",
+        "the cited user comments",
+        "the cited users in this sample",
+    ],
+)
+def test_individual_actor_words_are_not_broadly_prohibited(
+    sample_subject: str,
+) -> None:
+    positive = _material("english", "positive")
+    fact = _fact(
+        "strength_signal",
+        "Within the recent English Steam review sample, "
+        + sample_subject
+        + " support a bounded synthetic theme.",
+        (_reference(positive, 0), _reference(positive, 1)),
+    )
+    validate_steam_user_review_extraction(
+        FactExtractionResult(facts=(fact,)),
+        (positive,),
+        research_title="Synthetic Quest",
+        support_modes={0: "positive"},
+    )
 
 
 @pytest.mark.parametrize(

@@ -1,5 +1,11 @@
 # Phase 6G-G10B — Steam User Reviews Bounded Bilingual Player-Feedback Source MVP Contract
 
+> **Later bounded correction — Phase 6G-G10B.1.** G10B remains the base runtime
+> authority. [G10B.1](phase_6g_g10b_1_bilingual_player_feedback_population_wording_prompt_and_trust_validator_alignment_correction.md)
+> aligns the player-feedback v2 prompt with the existing deterministic
+> population-wording validator. It adds no source, operation, schema, retry,
+> repair, frontend, or retention behavior.
+
 ## Classification and authority
 
 Phase 6G-G10B is an explicitly approved backend, frontend, source-adapter,
