@@ -376,6 +376,20 @@ local two-run integration timeout preserve every assertion while production Reac
 global Vitest configuration, default parallelism, workers, and retries remain
 unchanged.
 
+`Phase 6G-G10A — Bounded Player-Feedback Evidence Dimension Source Method and
+Trust Contract Planning` remains the historical Steam Reviews method-selection
+authority. `Phase 6G-G10A.1 — Bounded English and Simplified-Chinese Steam Review
+Language, Sampling, and Trust Contract Amendment` is the current future language/
+sampling authority read with G10A: four independently bounded `english`/
+`schinese` positive/negative strata, at most four model-visible reviews per
+stratum and sixteen total, pair-level atomicity, aggregate English paraphrases,
+and explicit non-representativeness. Language must never be interpreted as
+nationality, residence, sales region, or market representation. A future review
+preset requires its own multi-reference, preset-specific required owner-slot
+arrays with model-visible maxima; G8A.2/G8A.3 current exact-one selected-profile
+schemas remain unchanged. G10A.1 is planning-only, G10B remains unapproved and
+unimplemented, and the current API remains exactly eighteen operations.
+
 `Phase 6G-G9B — Explicit Steam AppID Binding and IGDB + Steam Store Two-Source
 Limited Research Report MVP` adds one analyst-reviewed, zero-request Steam AppID/
 expected-title binding to the confirmed IGDB selection and one separate bounded

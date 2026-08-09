@@ -85,15 +85,20 @@ validates exact source family/type, source ID, locator, and segment ownership be
 flattening in fixed slot order to the unchanged generic result. Downstream owner,
 segment, section, total, coverage, and duplicate checks remain final authority.
 
-G10A adds no runtime node or edge. Its planning-only contract selects Valve's
-documented `GET https://store.steampowered.com/appreviews/{appid}` method for a
-future review-enabled report capability: one fixed recent-English positive request
-followed by one fixed recent-English negative request, no pagination, at most eight
-eligible unique items per stratum, aggregate paraphrase-only facts, no author
-identity or raw-review retention, and explicit non-representativeness limits. A
-future G10B must remain separately approved and must add a distinct explicit report
-capability rather than silently widening G9B. The current architecture still ends
-at eighteen operations and the shipped G4/G9B/G9B.2 current-response paths.
+G10A and its later G10A.1 amendment add no runtime node or edge. G10A retains
+Valve's documented `GET https://store.steampowered.com/appreviews/{appid}` method,
+exact AppID binding, and UGC/trust base. G10A.1 is the current future language and
+sampling node in planning only: English-positive, English-negative, Simplified-
+Chinese-positive, and Simplified-Chinese-negative pairs execute in fixed order,
+project no more than four eligible unique reviews per stratum and sixteen total,
+and preserve pair atomicity, partial-language coverage, aggregate English
+paraphrases, no author identity/raw-review retention, and explicit non-
+representativeness. The four records remain one Valve endpoint/source family, not
+independent triangulation; language is not market or nationality. A future G10B
+must remain separately approved, use a separate multi-reference review schema and
+explicit capability, and must not silently widen G9B. The current architecture
+still ends at eighteen operations and the shipped G4/G9B/G9B.2 current-response
+paths.
 
 ## Delivery layers
 

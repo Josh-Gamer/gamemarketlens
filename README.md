@@ -119,15 +119,18 @@ HTML fallback, or a generic connector.
 
 [Phase 6G-G10A — Bounded Player-Feedback Evidence Dimension Source Method and
 Trust Contract Planning](docs/phase_6g_g10a_bounded_player_feedback_evidence_dimension_source_method_and_trust_contract_planning.md)
-selects Valve's documented Steam User Reviews Get List method for one future,
-separately approved player-feedback runtime. The selected contract uses two fixed,
-non-paginated recent-English requests for positive and negative reviews, projects
-at most eight eligible unique items per stratum, publishes aggregate paraphrases
-only, discards author identity and unused account metadata, and retains no raw
-review text. G10A is planning-only: G10B remains eligible but unapproved, and the
-current eighteen-operation API, G9B 18-draft/two-model-call path, schemas,
-WebExtension, current-response-only behavior, privacy, and history boundaries do
-not change.
+retains Valve's documented Steam User Reviews Get List method as the historical
+base authority. The later
+[Phase 6G-G10A.1 — Bounded English and Simplified-Chinese Steam Review Language,
+Sampling, and Trust Contract Amendment](docs/phase_6g_g10a_1_bounded_english_and_simplified_chinese_steam_review_language_sampling_and_trust_contract_amendment.md)
+is the current future language/sampling authority read with that base: four fixed,
+non-paginated `english`/`schinese` positive/negative strata, at most four eligible
+unique reviews per stratum and sixteen model-visible reviews total, without quota
+borrowing. Output remains aggregate English paraphrase only; language is not
+nationality, residence, sales region, or market representation. G10A and G10A.1
+are planning-only: G10B remains unapproved and unimplemented, and the current
+eighteen-operation API, G9B 18-draft/two-model-call path, schemas, WebExtension,
+current-response-only behavior, privacy, and history boundaries do not change.
 
 ### Current shipped product
 

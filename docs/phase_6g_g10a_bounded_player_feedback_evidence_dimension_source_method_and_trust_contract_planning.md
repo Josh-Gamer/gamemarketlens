@@ -1,5 +1,17 @@
 # Phase 6G-G10A — Bounded Player-Feedback Evidence Dimension Source Method and Trust Contract Planning
 
+> **Later bilingual amendment:** G10A remains the historical method-selection
+> authority. Current future runtime language/sampling authority is G10A read
+> together with
+> [G10A.1](phase_6g_g10a_1_bounded_english_and_simplified_chinese_steam_review_language_sampling_and_trust_contract_amendment.md).
+> G10A.1 supersedes only the English-only language, request-strata, sampling,
+> eligibility, Source Record, evidence-support, quotation-overlap, checkpoint, and
+> target-user-acceptance portions. G10A's endpoint choice, exact AppID binding,
+> UGC/privacy posture, aggregate-paraphrase-only rule, no raw retention, no
+> prevalence, two-model-call ceiling, and G10B separate-approval boundary remain
+> current. The English-only wording below is preserved as G10A decision-time
+> history; it is not the latest future language/sampling contract.
+
 **Project:** Game Market Intelligence Agent
 **Repository:** `Josh-Gamer/game-market-intelligence-agent`
 **Classification:** docs-only / planning-only / product-and-source decision / UGC sampling-and-trust contract / zero runtime

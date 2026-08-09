@@ -41,18 +41,19 @@
 - [Phase 6G-G10A — Bounded Player-Feedback Evidence Dimension Source Method and
   Trust Contract Planning](phase_6g_g10a_bounded_player_feedback_evidence_dimension_source_method_and_trust_contract_planning.md)
   selects **Outcome 1 — Valve's documented Steam User Reviews Get List method**
-  as the first future automatic-report player-feedback method. The planning
-  contract freezes one exact AppID binding, two sequential non-paginated
-  `filter=recent` / `language=english` requests split by positive and negative
-  `review_type`, `purchase_type=all`, a 20-item receive pool and first-eight
-  eligible unique projection per stratum, deterministic duplicate/sample hygiene,
-  provider-owned polarity, minimum multi-review support, aggregate paraphrase-only
-  publication, author/SteamID exclusion, no quotation, and request-scoped raw text.
-  It directly targets future Strengths, Weaknesses and player pain points, and
-  Player-feedback themes while preserving non-representativeness and review-bomb
-  limitations. G10A is planning-only; G10B is eligible but unapproved. No live
-  review request, adapter, API operation, public schema, model-call budget,
-  persistence, history, refinement, credential, browser, tag, or Release changes.
+  as the historical base method authority. The later
+  [Phase 6G-G10A.1 bilingual amendment](phase_6g_g10a_1_bounded_english_and_simplified_chinese_steam_review_language_sampling_and_trust_contract_amendment.md)
+  is the current future language/sampling authority read with G10A. It freezes
+  four independently bounded `filter=recent` strata—`english` positive/negative
+  and `schinese` positive/negative—with at most 20 received and four projected per
+  stratum, sixteen model-visible reviews total, no quota borrowing, language-pair
+  atomicity, partial-language coverage, language-aware deterministic text gates,
+  preset-specific multi-reference support, aggregate paraphrase-only publication,
+  and no nationality/region/market inference. G10A/G10A.1 remain planning-only;
+  G10B is unapproved and unimplemented. `tchinese`, other languages, live review
+  requests, adapters, API operations, schemas, runtime model behavior, persistence,
+  history, refinement, credentials, browser changes, tags, and Releases remain
+  separately gated.
 - [Phase 6G-G9A — First Official Product Source Method
   Selection](phase_6g_g9a_first_official_product_source_method_selection.md)
   formalizes the planning-only method choice, and its separately approved

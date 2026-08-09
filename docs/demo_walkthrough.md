@@ -20,11 +20,13 @@ limited storefront/profile metadata, not the broader multi-source G0 journey or
 representative market evidence. G9B.2 adds only the exact same-AppID age-check
 continuation through a local Chrome/Edge extension, two explicit user actions, and
 one paired inert capsule; it does not automate the challenge or import browser state.
-G10A is planning-only and is not part of this walkthrough: it selects Valve's
-documented Steam User Reviews Get List method for a future separately approved
-review-enabled report, with two fixed recent-English positive/negative strata,
-bounded aggregate paraphrases, no author identity, no raw review retention, and
-no representative-sentiment claim.
+G10A and its G10A.1 bilingual amendment are planning-only and are not part of this
+walkthrough. G10A retains Valve's documented Steam User Reviews Get List method;
+G10A.1 changes only the future contract to four fixed English/Simplified-Chinese
+positive/negative strata, four projected reviews per stratum and sixteen total,
+bounded aggregate English paraphrases, no author identity or raw review retention,
+and no nationality, region, market, prevalence, or representative-sentiment claim.
+There is no live review demo step and G10B remains unapproved and unimplemented.
 
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
 exactly eighteen backend operations, and the React `Research a game` primary route

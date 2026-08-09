@@ -2785,6 +2785,9 @@ gated. No remote feature branch, PR, tag, or Release was created or changed.
 
 ### Phase 6G-G10A — Bounded Player-Feedback Evidence Dimension Source Method and Trust Contract Planning
 
+This is the historical G10A delivery record. Current future language/sampling
+authority is this base read with the later G10A.1 amendment immediately below.
+
 This completed `docs-only / planning-only / product-and-source decision / UGC
 sampling-and-trust contract` slice selects the Valve-documented Steam User Reviews
 [`appreviews` Get List method](docs/phase_6g_g10a_bounded_player_feedback_evidence_dimension_source_method_and_trust_contract_planning.md)
@@ -2818,6 +2821,116 @@ report runtime/provider calls, WebExtension, report history/reopen/refinement,
 persistence, and current-analysis boundaries remain unchanged. G10B is eligible
 for separate approval but remains unapproved.
 
+### Phase 6G-G10A.1 — Bounded English and Simplified-Chinese Steam Review Language, Sampling, and Trust Contract Amendment
+
+This explicitly approved `docs-only / planning-only / multilingual UGC contract
+amendment / language-aware sampling and fact-support alignment` slice selects one
+outcome: amend the future G10A player-feedback contract from two recent-English
+strata to four independently bounded English and Simplified-Chinese language/
+polarity strata before G10B. G10A remains the historical method-selection and base
+UGC/trust authority; the
+[G10A.1 amendment](docs/phase_6g_g10a_1_bounded_english_and_simplified_chinese_steam_review_language_sampling_and_trust_contract_amendment.md)
+is current future language/sampling authority read with it. G10A.1 ships no
+runtime capability, and G10B remains unapproved and unimplemented.
+
+Official first-party review on 2026-08-09 reconfirmed Valve's User Reviews Get
+List endpoint and single `language` string accepting one Steam API language code
+or `all`; the language catalogue continues to list distinct `english`, `schinese`,
+and `tchinese` codes. `recent` remains creation-time order, `cursor=*` remains the
+first batch, the default remains up to 20, off-topic activity remains excluded
+unless explicitly enabled, returned `language` remains reviewer-indicated, and
+`voted_up=true` remains a positive recommendation. Valve still says individual-
+review marketing use requires reviewer permission. Python's official
+`unicodedata.name(..., default)` and `str.isalnum()` documentation supports the
+dependency-free Chinese eligibility predicate. No `/appreviews` request, product-
+page request, real AppID, provider checkpoint, credential, account, Cookie, or
+provider dashboard was used.
+
+The fixed future request order is English positive, English negative, Simplified-
+Chinese positive, and Simplified-Chinese negative. Each stratum receives at most
+20 items and projects the first four eligible unique items in provider order, for
+80 received and 16 model-visible maxima. No stratum borrows capacity. Each
+language's positive/negative pair is atomic; pair failure publishes neither record
+from that language, while the other preplanned pair may still collect. The source
+stage permits at most four requests, ten seconds each, under a forty-second hard
+deadline. Full success yields four ordered review Source Records after the IGDB
+and Steam Store records. They remain four strata of one Valve endpoint/source
+family, not independent providers or market triangulation.
+
+The English meaningful-text gate is byte-semantically unchanged. A `schinese`
+item passes when it has at least six Han scalars under Python Unicode names
+starting `CJK UNIFIED IDEOGRAPH-` or `CJK COMPATIBILITY IDEOGRAPH-` and at least
+eight `str.isalnum()` scalars, or when it passes the unchanged English whitespace-
+token predicate. Provider language must exactly match the owning request. The gate
+is not language identification, Simplified/Traditional classification, nationality,
+region, market, or quality inference. Exact dedupe remains stratum-local; cross-
+language facts additionally require at least four distinct normalized-text hashes,
+and limitations disclose that translated or semantically equivalent reviews are
+not detected.
+
+The future private review result has seven required language-owned arrays: two
+English strengths, two `schinese` strengths, two English weaknesses, two
+`schinese` weaknesses, one English feedback signal, one `schinese` feedback
+signal, and two cross-language feedback signals. That is 12 model-owned
+`quotation_summary` drafts plus at most two deterministic limitation observations,
+or 14 review additions and a future 32-draft total beside unchanged G9B's 18.
+Cross-language themes require at least two English and two `schinese` locators and
+four distinct hashes. The review preset is separately multi-reference and does not
+change G8A.2/G8A.3 exact-one selected-profile schemas. Owner maxima, support mode,
+reference bounds, sample thresholds, language scope prefixes, and absent-language
+empty slots must be model-visible and deterministically validated before trusted
+IDs. One extraction plus one primary selector remains the two-call maximum with
+`store=False`, no retry, repair, fallback, translation call, or third stage.
+
+Public facts remain English aggregate paraphrases. English facts begin “Within the
+recent English Steam review sample,” Simplified-Chinese facts begin “Within the
+recent Simplified Chinese Steam review sample,” and bilingual facts begin
+“Observed in both the recent English and Simplified Chinese Steam review samples,”.
+Language is never nationality, residence, sales region, prevalence, or market
+representation; absence in one bounded sample is not disagreement. English output
+uses a 20-scalar exact-overlap rejection threshold and Simplified-Chinese output a
+12-scalar threshold against every cited review. Identity-pattern rejection runs
+over original output plus an NFKC detection-only shadow. Aggregate paraphrase-only,
+no author/review identity, no raw text, request-scoped retention, and explicit
+non-representativeness remain exact.
+
+The six-game future checkpoint ceiling becomes 24 review requests and remains
+separately approval-gated. Traditional Chinese, `language=all`, other languages,
+translation preprocessing, Chinese UI/Markdown, React i18n, live requests, runtime
+adapters, API/schema/prompt/model changes, history, persistence, refinement, and
+human acceptance remain unimplemented and separately gated. The current FastAPI
+inventory is still exactly eighteen operations; G4, direct G9B, G9B.2, the
+WebExtension, public schemas, selected presets, React, and current-response-only
+behavior remain unchanged.
+
+The local-only feature branch is
+`codex/phase-6g-g10a-1-bilingual-steam-review-contract`, created from resolved
+pushed `main` `4efb9271ebaf862a9551ec4d57a73b64c1cd5b77`. GitHub connector, local
+`main`, fetched `origin/main`, `FETCH_HEAD`, and direct remote reconciled at that
+commit before repository content changed; its title is `docs: record Phase
+6G-G8A.3 push status`, tree `09ea9b918cd1ee6f7ddff2256c212b348e69bfaf`,
+and sole parent `93fd575b36022d5ff6634d09e13f4258b0d7247e`. Nine existing
+on-disk worktrees were clean; 198 prunable records point to absent paths and were
+not modified. The target feature branch was absent locally and remotely, and no PR
+with that branch existed.
+
+Pre-delivery documentation/static verification passed the exact ten-Markdown-file
+scope, complete diff review, Markdown heading/fence/table/link checks, intended
+first-party external-link checks, strict UTF-8 without BOM, LF-only/final-LF and
+trailing-whitespace checks, unchanged existing file modes, private-path and
+secret-like-pattern checks, exact arithmetic and terminology checks, the static
+eighteen-route recount, staged-tree/working-tree parity, and `git diff --check`.
+The G8A.3 planning document remains byte-identical. Python runtime, Ruff, mypy,
+pytest, frontend typecheck/Vitest/build, WebExtension, real-browser, and live-
+provider gates were omitted—not passed because this is a documentation-only
+planning amendment.
+
+Material commit/tree/stat/blob facts, first-push reconciliation, and compact
+status correction remain pending. The feature branch must remain local-only. No
+PR, remote feature branch, tag, or GitHub Release is part of this slice. After the
+first push, the compact status correction may change only this file and
+`docs/history/milestone_history.md`.
+
 ### Phase 6G-G8A.2 — Selected Profile-Report Single-Segment Fact Extraction Contract Alignment
 
 This approved backend-only runtime correction aligns the configured OpenAI
@@ -2841,8 +2954,9 @@ is not called and no trusted fact ID or partial report is published.
 Verification is synthetic and offline only; no Twitch, IGDB, Steam, OpenAI, or
 other live provider request is authorized or accepted by this slice. Real browser,
 responsive, download, native Save As, and real Chrome `200%` gates are omitted—not
-passed because the frontend and WebExtension are unchanged. G10A.1 multilingual
-amendment remains paused. G10B remains unapproved and unimplemented. The Vampire
+passed because the frontend and WebExtension are unchanged. The later G10A.1
+multilingual planning amendment is current and adds no runtime; G10B remains
+unapproved and unimplemented. The Vampire
 Crawlers Steam About-heading parser compatibility issue was later isolated by the
 conversation-only G9B.3 diagnostic and corrected by the separately approved
 G9B.3.1 runtime slice below.
@@ -2916,8 +3030,9 @@ pairing consumption/replay behavior, atomic publication, and no raw retention.
 The canonical contract is [the G9B.3.1 About-heading correction](docs/phase_6g_g9b_3_1_steam_store_about_structural_marker_and_content_heading_parser_compatibility_correction.md).
 G8A.2 remains closed. The successful 007 manual smoke remains valid and separate.
 No Vampire Crawlers rerun, live provider call, provider-wide acceptance, or Steam
-reliability/permission conclusion is part of this slice. G10A.1 remains paused;
-G10B remains unapproved and unimplemented. Real Chrome/Edge, responsive, download,
+reliability/permission conclusion is part of this slice. The later G10A.1
+multilingual planning amendment is current and adds no runtime; G10B remains
+unapproved and unimplemented. Real Chrome/Edge, responsive, download,
 native Save As, and real Chrome `200%` gates are omitted—not passed because all
 browser/frontend production surfaces are byte-identical.
 
@@ -3011,8 +3126,9 @@ read, and no Twitch, IGDB, Steam, OpenAI, Wikidata, browser-acceptance, or other
 live-provider request occurred. The successful 007 and Vampire Crawlers manual
 smokes remain bounded prior observations, not provider-wide acceptance. Real
 browser, responsive, download, native Save As, and Chrome `200%` gates are
-omitted—not passed. G8A.2 and G9B.3.1 remain closed; G10A.1 remains paused; G10B
-remains unapproved and unimplemented.
+omitted—not passed. G8A.2 and G9B.3.1 remain closed; the later G10A.1 multilingual
+planning amendment is current and adds no runtime; G10B remains unapproved and
+unimplemented.
 
 Material commit `93fd575b36022d5ff6634d09e13f4258b0d7247e` (`fix: align
 selected fact owner slots`) has sole parent
