@@ -2901,6 +2901,64 @@ permission, dependency declaration, configuration, persistence, privacy, or
 retention behavior. No remote feature branch, pull request, tag, or GitHub Release
 was created or changed.
 
+### Maintenance — Worktree-Scoped Vitest Residual-Process Preflight and Rerun Hygiene
+
+This completed `governance / docs-only / verification-contract maintenance`
+slice closes the repository-external wait-interruption process-lifecycle gap.
+Before every frontend or WebExtension focused, owning-file, or full-suite Vitest
+invocation, the coding agent now positively inspects for a current-worktree
+Vitest process tree and permits only one such invocation at a time. An interrupted
+run that remains observable must finish naturally without a duplicate; an
+orphaned or no-longer-observable run may be cleaned up only as its exact positively
+attributed process tree. A follow-up inspection must prove zero matching
+current-worktree Vitest processes before the exact canonical command may be rerun
+with only a larger repository-external outer wait.
+
+Ambiguous ownership is a verification blocker, not authority for broad process
+termination. Vite development and browser-acceptance servers, unrelated
+WebExtension tooling, other worktrees, user-owned Node processes, and all other
+unrelated processes remain protected. An outer wait without a final result remains
+neither a pass nor a Vitest failure; one complete successful default-parallel full
+suite remains sufficient for ordinary frontend runtime/test slices. Assertion,
+Vitest-timeout, Worker/RPC, unhandled-error, and completed non-zero-exit failures
+remain stop conditions. Residual cleanup is environment/process hygiene, not a
+test retry.
+
+The change adds no Vitest or per-test timeout, retry, worker, `maxWorkers`, pool,
+isolation, file-parallelism, reporter, assertion, package-script, Vite/Vitest
+configuration, Node-version, dependency, runtime, test-semantics, or tooling-
+helper change. Pre-delivery and merged-tree verification passed the exact two-
+Markdown-file scope, 17 targeted Vitest semantic checks, heading hierarchy, 22
+balanced `AGENTS.md` fences, all 11 relative links, strict UTF-8 without BOM,
+LF/final-LF/trailing-whitespace, unchanged modes, secret/private-path and broad-
+cleanup negative checks, and Git diff checks. The history ledger increased from
+223 to 224 data rows with every existing row byte-identical and ordered; all 23
+tables and 263 table rows retained consistent column counts with no duplicate
+data row.
+
+Material commit `547dcfd98fb79a56e75e481f05c63b6c26333e62` (`docs: require
+Vitest residual process preflight`) has tree
+`15288c8a1f8f4e4258456f2b2956e46c54a18694`, sole parent
+`b2694f906c22daead61cfb70f6af9acd34d863f8`, and exact two-file /
+69-insertion / 9-deletion scope. Its `AGENTS.md` blob is
+`15b29198299c3de0374d4582979a243e5c4b8fec`; its milestone-history blob is
+`93d51f5e1ab1b56296b1f6429f45f5d91a4172a2`. Clean primary `main`
+fast-forwarded without a merge commit and first-pushed only `main`. Local `main`,
+`origin/main`, `FETCH_HEAD`, direct remote `main`, and GitHub connector read-back
+all aligned at the material commit. The feature branch remains local-only, its
+remote ref and corresponding pull request are absent, and the remote tag snapshot
+is unchanged.
+
+Ruff, mypy, pytest, frontend typecheck, Vitest, build, WebExtension, browser,
+real Chrome `200%`, and provider gates were omitted—not passed because this was
+a governance-only Markdown slice. G10B runtime and exactly twenty API operations,
+public schemas, frontend, WebExtension, provider, report-history, persistence,
+privacy, retention, dependency, and configuration boundaries remain unchanged.
+This compact correction changes only this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively. No pull request,
+tag, or GitHub Release was created or changed.
+
 ### Phase 6G-G10A — Bounded Player-Feedback Evidence Dimension Source Method and Trust Contract Planning
 
 This is the historical G10A delivery record. Its method authority and the later
