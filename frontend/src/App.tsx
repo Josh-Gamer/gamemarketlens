@@ -253,6 +253,9 @@ export default function App() {
     nextCompositeResearchRevision.current += 1;
     setSelectedIgdbSteamResearchObject(null);
   }, []);
+  const handleAutomaticReportRunStart = useCallback(() => {
+    setNavigationAnnouncement("");
+  }, []);
 
   const acknowledgeHandoff = useCallback((handoffId: number) => {
     setPendingHandoff((current) => current?.handoffId === handoffId ? null : current);
@@ -567,6 +570,7 @@ export default function App() {
     <AutomaticResearchReportWorkspace
       onClearSteamBinding={clearSteamBinding}
       onConfirmSteamBinding={confirmSteamBinding}
+      onReportRunStart={handleAutomaticReportRunStart}
       selectedIgdbSteamResearchObject={selectedIgdbSteamResearchObject}
       selectedResearchObject={selectedAutomaticReportResearchObject}
       surface={automaticReportSurface}

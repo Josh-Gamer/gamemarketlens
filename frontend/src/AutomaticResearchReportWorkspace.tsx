@@ -90,6 +90,7 @@ export function AutomaticResearchReportWorkspace({
   active,
   onClearSteamBinding = () => undefined,
   onConfirmSteamBinding = () => undefined,
+  onReportRunStart = () => undefined,
   selectedIgdbSteamResearchObject = null,
   selectedResearchObject = null,
   surface
@@ -97,6 +98,7 @@ export function AutomaticResearchReportWorkspace({
   active?: boolean;
   onClearSteamBinding?: () => void;
   onConfirmSteamBinding?: (steamAppId: number, steamExpectedTitle: string) => void;
+  onReportRunStart?: () => void;
   selectedIgdbSteamResearchObject?: SelectedIgdbSteamAutomaticReportResearchObject | null;
   selectedResearchObject?: SelectedAutomaticReportResearchObject | null;
   surface?: AutomaticResearchReportSurface;
@@ -182,6 +184,7 @@ export function AutomaticResearchReportWorkspace({
 
   const runExample = useCallback(async (example: ResearchReportExampleSummary) => {
     if (runStatus === "running") return;
+    onReportRunStart();
     runController.current?.abort();
     const controller = new AbortController();
     runController.current = controller;
@@ -208,10 +211,11 @@ export function AutomaticResearchReportWorkspace({
         setRunStatus("failed");
       }
     }
-  }, [runStatus]);
+  }, [onReportRunStart, runStatus]);
 
   const runSelectedGame = useCallback(async () => {
     if (!selectedResearchObject || runStatus === "running") return;
+    onReportRunStart();
     runController.current?.abort();
     const controller = new AbortController();
     runController.current = controller;
@@ -241,10 +245,11 @@ export function AutomaticResearchReportWorkspace({
         setRunStatus("failed");
       }
     }
-  }, [runStatus, selectedResearchObject]);
+  }, [onReportRunStart, runStatus, selectedResearchObject]);
 
   const runTwoSourceReport = useCallback(async () => {
     if (!selectedIgdbSteamResearchObject || runStatus === "running") return;
+    onReportRunStart();
     handoffSequence.current += 1;
     handoffController.current?.abort();
     handoffController.current = null;
@@ -287,10 +292,11 @@ export function AutomaticResearchReportWorkspace({
         setRunStatus("failed");
       }
     }
-  }, [runStatus, selectedIgdbSteamResearchObject]);
+  }, [onReportRunStart, runStatus, selectedIgdbSteamResearchObject]);
 
   const runPlayerFeedbackReport = useCallback(async () => {
     if (!selectedIgdbSteamResearchObject || runStatus === "running") return;
+    onReportRunStart();
     handoffSequence.current += 1;
     handoffController.current?.abort();
     handoffController.current = null;
@@ -337,7 +343,7 @@ export function AutomaticResearchReportWorkspace({
         setRunStatus("failed");
       }
     }
-  }, [runStatus, selectedIgdbSteamResearchObject]);
+  }, [onReportRunStart, runStatus, selectedIgdbSteamResearchObject]);
 
   async function prepareSteamBrowserHandoff(): Promise<void> {
     if (!selectedIgdbSteamResearchObject || handoffStatus !== "source_age_gate_required") {
@@ -535,7 +541,7 @@ export function AutomaticResearchReportWorkspace({
       runController.current = null;
       runContext.current = null;
       setRunEnvelope(null);
-      setRunStatus((current) => current === "running" ? "idle" : current);
+      setRunStatus("idle");
     }
   }, [selectedKey]);
 
@@ -548,7 +554,7 @@ export function AutomaticResearchReportWorkspace({
       runController.current = null;
       runContext.current = null;
       setRunEnvelope(null);
-      setRunStatus((current) => current === "running" ? "idle" : current);
+      setRunStatus("idle");
     }
   }, [twoSourceKey]);
 
@@ -710,15 +716,33 @@ export function AutomaticResearchReportWorkspace({
     (showSelected && resultIsSelected) ||
     (showExamples && !resultIsSelected)
   ) ? completedResult : null;
-  const currentRunVisible = resolvedSurface === "combined" ||
-    (showSelected && (runContext.current?.kind === "selected" ||
-      runContext.current?.kind === "two_source" ||
-      runContext.current?.kind === "player_feedback")) ||
-    (showExamples && runContext.current?.kind === "example");
+  const currentRun = runContext.current;
+  const currentRunVisible = currentRun !== null && (
+    resolvedSurface === "combined" ||
+    (showSelected && currentRun.kind === "selected" && currentRun.key === selectedKey) ||
+    (showSelected && (currentRun.kind === "two_source" || currentRun.kind === "player_feedback") &&
+      currentRun.key === twoSourceKey) ||
+    (showExamples && currentRun.kind === "example" && currentRun.key === selectedExampleId)
+  );
+  const currentRunKind = currentRunVisible ? currentRun?.kind ?? null : null;
   const handoffBusy = [
     "pairing_beginning", "extension_status_unknown", "waiting_for_capture",
     "capture_received", "browser_page_running"
   ].includes(handoffStatus);
+  const emptyResultGuidance = showSelected
+    ? !selectedResearchObject
+      ? "Confirm an IGDB candidate to make automatic report generation available."
+      : selectedIgdbSteamResearchObject
+        ? "Use one of the available Generate actions for the confirmed IGDB selection and Steam binding to review Report, Evidence, Markdown, and JSON."
+        : "Generate the selected one-source profile report, or confirm a Steam binding to make the Steam-backed report actions available."
+    : "Explicitly run a checked-in example to review Report, Evidence, Markdown, and JSON.";
+  const failureGuidance = currentRunKind === "player_feedback"
+    ? "The latest bounded bilingual player-feedback report attempt failed. The confirmed IGDB selection and Steam binding remain available for another explicit attempt."
+    : currentRunKind === "two_source"
+      ? "The latest limited IGDB plus Steam Store report attempt failed. The confirmed IGDB selection and Steam binding remain available for another explicit attempt."
+      : currentRunKind === "selected"
+        ? "The latest one-source profile report attempt failed. The confirmed IGDB selection remains available for another explicit attempt."
+        : "The latest checked-in automatic report attempt failed. The checked-in example remains available for another explicit attempt.";
 
   return <div className={styles.workspace} hidden={resolvedSurface === "hidden"}>
     {pendingSteamReview ? <Dialog
@@ -1083,17 +1107,27 @@ export function AutomaticResearchReportWorkspace({
 
     {currentRunVisible && runStatus === "running" ? <Card className={[cardStyles.panel, styles.running].join(" ")} component="section">
       <p aria-live="polite" role="status">
-        {runContext.current?.kind === "selected"
+        {currentRunKind === "selected"
           ? `Generating one-source profile report for ${selectedResearchObject?.title ?? "the current selection"}.`
-          : runContext.current?.kind === "player_feedback"
+          : currentRunKind === "player_feedback"
             ? `Generating a bounded bilingual player-feedback report for ${selectedResearchObject?.title ?? "the current selection"}.`
-          : runContext.current?.kind === "two_source"
+          : currentRunKind === "two_source"
             ? `Generating a limited IGDB plus Steam Store report for ${selectedResearchObject?.title ?? "the current selection"}.`
             : `Running checked-in automatic report for ${selectedExampleId}.`}
       </p>
+      {compatibleResult ? <Typography className={styles.disclosureText} component="p">
+        The completed report below is the previous successful result. It is not the result of the running attempt.
+      </Typography> : null}
     </Card> : null}
     {currentRunVisible && runEnvelope && (runEnvelope.errors.length > 0 || runEnvelope.warnings.length > 0) ? <Card className={cardStyles.panel} component="section">
       <EnvelopeMessages errors={runEnvelope.errors} label="Automatic report run messages" warnings={runEnvelope.warnings} />
+    </Card> : null}
+    {currentRunVisible && runStatus === "failed" ? <Card className={[cardStyles.panel, styles.emptyResult].join(" ")} component="section">
+      <StatusChip label="Latest attempt failed" tone="error" />
+      <Typography component="p">{failureGuidance}</Typography>
+      {compatibleResult ? <Typography className={styles.disclosureText} component="p">
+        The completed report below is the previous successful result. It does not belong to the failed latest attempt.
+      </Typography> : null}
     </Card> : null}
     {compatibleResult ? <AutomaticResearchReportResult
       activeTab={activeResultTab}
@@ -1102,11 +1136,9 @@ export function AutomaticResearchReportWorkspace({
       onCloseInspector={closeInspector}
       onInspect={inspectEvidence}
       onTabChange={changeResultTab}
-    /> : <Card className={[cardStyles.panel, styles.emptyResult].join(" ")} component="section">
-      <StatusChip label={runStatus === "failed" ? "Run failed" : showSelected ? "No profile report run yet" : "No technical-demo report run yet"} tone={runStatus === "failed" ? "error" : "neutral"} />
-      <Typography component="p">{showSelected
-        ? "Confirm an IGDB candidate and explicitly generate a profile report to review Report, Evidence, Markdown, and JSON."
-        : "Explicitly run a checked-in example to review Report, Evidence, Markdown, and JSON."}</Typography>
+    /> : currentRunVisible && (runStatus === "running" || runStatus === "failed") ? null : <Card className={[cardStyles.panel, styles.emptyResult].join(" ")} component="section">
+      <StatusChip label="No completed automatic report yet" tone="neutral" />
+      <Typography component="p">{emptyResultGuidance}</Typography>
     </Card>}
   </div>;
 }
