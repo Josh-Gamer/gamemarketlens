@@ -2783,6 +2783,90 @@ deployment, authentication, multi-user operation, broader sources, provider
 permission, and live-provider acceptance remain unimplemented and separately
 gated. No remote feature branch, PR, tag, or Release was created or changed.
 
+### Phase 6G-G10B.2 — Automatic Report Execution-State and Failure Feedback UX Alignment
+
+This approved `frontend-only execution-state and failure-feedback alignment /
+current-response continuity hardening / no operation or contract expansion`
+slice was delivered from exact pushed `main`
+`acc1d76878be53c095d6fb8e8abcd4cfd38c9d38`, title
+`docs: record Phase 6G-G10B.1.3 push status`, tree
+`31403f5956ec9e18fe3a5f62f09c9f72a050eae5`, and sole parent
+`98b8f9172459155bf0ab2b1bd36b3d8dd0ebfc2c`. Connector, native fetch,
+local `main`, `origin/main`, and direct remote `main` aligned before the
+pre-existing remote preservation branch
+`codex/phase-6g-g10b-2-execution-state-ux-alignment` was used. No pull request
+was created.
+
+Automatic report presentation now suppresses the neutral empty-result card
+during a first pending run, clears the stale profile-scope announcement when
+any report run starts, and gives failures capability-aware recovery guidance.
+A rerun keeps the previous successful report visible and explicitly distinguishes
+it from the running or failed latest attempt. Failed reruns preserve the prior
+Report/Evidence/Markdown/JSON tab and evidence-inspector continuity; a new
+success atomically replaces the old result and resets presentation to Report.
+Changing the confirmed selection or Steam binding invalidates failed-attempt
+state and returns to the context-appropriate neutral `No completed automatic
+report yet` guidance. Browser handoff behavior and the exact `Generate limited
+report` / `Generate bilingual player-feedback report` controls remain unchanged.
+
+Material commit `abc9817b54f3922e92d104e42b5870d8c3d39f02` (`fix: align
+automatic report execution feedback`) has sole parent
+`acc1d76878be53c095d6fb8e8abcd4cfd38c9d38`, tree
+`b4ecb862ee74933cfd07d2327a8186e5b80e911d`, and exact 4-file /
+347-insertion / 19-deletion scope: `frontend/src/App.tsx`,
+`frontend/src/AppAutomaticReportAnnouncement.test.tsx`,
+`frontend/src/AutomaticResearchReportExecutionState.test.tsx`, and
+`frontend/src/AutomaticResearchReportWorkspace.tsx`. The API remains exactly
+twenty operations; public/private schemas, backend, source/provider calls,
+report bytes, dependencies, lockfiles, WebExtension, Environment, persistence,
+history, privacy, and retention contracts are unchanged.
+
+Pre-delivery gates passed frontend typecheck; focused 4-file / 44-test Vitest;
+full default-parallel 44-file / 751-test Vitest; and a 607-module production
+build. Backend regression gates passed Ruff format over 252 files and lint,
+strict mypy over 161 sources, and clean plus hostile-synthetic full pytest at
+1,524 tests each. Static checks confirmed exactly twenty FastAPI operations,
+the exact 4-path material scope, 100644/LF/no-BOM/final-LF files, zero protected-
+path changes, and zero sensitive-pattern hits. Public export/synthesis schema
+hashes remain `15f673370e29f7248dc5ed8a393ccd7037129b0e9fe791b6aeb4da5055f28671`
+and `664221bd13a4d54ea8d89aa5c2dce9a07a08b58c097afb8017e90e59b24f3ecc`;
+private generic/G4/G9B/G10B hashes remain
+`1b13d73ab352b776e57b88624fec364b9464eedcf752b982b42f504253ac60ee`,
+`e92986688a6c22f679dcb1c9dc2d0f1d6642d6a25861abe2b57a26631a9f9e29`,
+`5411e4cce291ddf4984c2d19c85547a3bad8a236b574e70b1727a1080367aa64`,
+and `538988691986bd26f334fbb59b7a554d96ca69c9bef12a922af428153364ae3c`.
+
+Synthetic local-browser acceptance covered first pending, first failure, prior-
+result rerun, failed-rerun continuity, atomic replacement, selection/binding
+invalidation, inspector close/focus return, keyboard tab navigation, and exact
+320/390/640 CSS-width responsive checks. Real Chrome page zoom was set to 200%
+by the user and visibly confirmed in browser UI; the coding agent then performed
+the required in-page running/prior/failure, overflow, control, focus, keyboard,
+and console checks. Edge independently passed the critical first-run/failure/
+prior-rerun smoke. Browser observation found one expected loopback report POST,
+no navigation or runtime exception, no warning/error console output, stable URL
+and history, and no new session storage or IndexedDB. Local test services and 23
+exact task-owned temporary artifacts were removed; ports 8011, 5173, and 8012
+were released.
+
+A user-confirmed manual Denshattack! G10B run after G10B.1.3 completed
+successfully through final report generation; the supplied logs also showed v5
+cross-language polarity-compliant extraction and a five-ID primary selection.
+This is a single manual success observation, not provider-wide acceptance or a
+real-provider quality checkpoint. No raw review text, reviewer identity,
+credential, `.env` value, or private provider artifact was accessed or retained
+for this slice.
+
+Clean primary `main` fast-forwarded without a merge commit and first-pushed only
+`main`; local `main`, fetched `origin/main`, `FETCH_HEAD`, direct remote `main`,
+and connector commit read-back aligned at the material commit with ahead/behind
+zero/zero. The pre-existing remote feature branch remains at the same material
+commit. G10B.3 remains unimplemented and separately gated. This compact status
+correction changes only this file and `docs/history/milestone_history.md`; its
+own final pushed SHA is intentionally resolved after the second push rather than
+recorded recursively. No pull request, tag, or GitHub Release was created or
+changed.
+
 ### Phase 6G-G10B.1.3 — Cross-Language Support-Mode Polarity Distribution Hardening
 
 This approved `backend-only bounded runtime correction / G10B cross-language
