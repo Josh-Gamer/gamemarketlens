@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-09
+Last updated: 2026-08-10
 
 ## Authority and repository baseline
 
@@ -2783,6 +2783,94 @@ deployment, authentication, multi-user operation, broader sources, provider
 permission, and live-provider acceptance remain unimplemented and separately
 gated. No remote feature branch, PR, tag, or Release was created or changed.
 
+### Phase 6G-G10B.3 — Steam-Bound Single Generate Report Action UX Alignment
+
+This approved `frontend-only primary-action simplification / retained G9B
+backend compatibility / no operation or contract expansion` slice was delivered
+from exact pushed `main` `813a4404bca0720809a914478220e1ce6d814d3b`,
+title `docs: record Phase 6G-G10B.2 push status`, tree
+`5de409065a0466eb7a649188dbd8c397378132fe`, and sole parent
+`abc9817b54f3922e92d104e42b5870d8c3d39f02`. Native fetch, local `main`,
+`origin/main`, `FETCH_HEAD`, direct remote `main`, and connector repository/file
+read-back aligned before implementation.
+
+The normal React route now exposes no Generate action without an IGDB selection;
+an IGDB-only selection retains `Generate profile report` and G4. Confirming a
+Steam AppID/title binding still makes zero report request, performs no automatic
+generation, hides the profile CTA, and focuses exactly one stable
+`Generate report` action with id
+`generate-steam-bound-report`. That action invokes only the existing G10B direct
+player-feedback operation. It never calls G9B first, uses G9B as fallback, or
+offers a report-scope selector. Full six-source, partial four-/two-source,
+unavailable-review, failure, prior-result continuity, atomic replacement,
+selection/binding invalidation, and G10B age-gate browser-continuation semantics
+preserve the G10B.2 execution-state contract inside the existing G10B workflow.
+G9B/G9B.2 routes, clients, schemas,
+tests, operation 17/18 compatibility, and the production browser protocol remain
+present as internal bounded diagnostic/API/regression capabilities.
+
+Material commit `74dc2d98e1ff82056efd4128e585c2075ba16169`
+(`feat: simplify Steam-bound report generation`) has sole parent
+`813a4404bca0720809a914478220e1ce6d814d3b`, tree
+`e3e21a290a84321202817a0f002b52e2e52a84b1`, and exact 10-file /
+223-insertion / 234-deletion scope: `README.md`, `docs/architecture.md`,
+`docs/demo_walkthrough.md`, `docs/project-positioning.md`, `frontend/src/App.tsx`,
+`frontend/src/App.test.tsx`,
+`frontend/src/AutomaticResearchReportExecutionState.test.tsx`,
+`frontend/src/AutomaticResearchReportWorkspace.tsx`,
+`frontend/src/AutomaticResearchReportWorkspace.test.tsx`, and
+`frontend/src/SteamBrowserHandoffWorkspace.test.tsx`. No CSS, backend, API,
+schema, provider, source, retention, report-language, dependency, lockfile,
+WebExtension, Environment, persistence, or history implementation changed. The
+API remains exactly twenty operations, with G10B direct/user-page operations 19
+and 20.
+
+Automated verification passed frontend typecheck; focused 6-file / 54-test
+Vitest; a 607-module production build; Ruff format over 252 files and lint;
+strict mypy over 161 source files; and clean plus hostile-synthetic full pytest at
+1,524 tests each. The first full frontend Vitest outer wait ended after 304
+seconds without a Vitest failure or final result. Three exactly attributable
+current-worktree processes were terminated, zero scoped residue was proved, and
+the identical `npm test -- --run` command passed 44 files / 752 tests in 602.73
+seconds with only a larger outer wait. Static checks proved the exact material
+scope, retained G9B client/regression routes, no production legacy peer CTA, one
+stable bound CTA, no selector/fallback, 100644/LF/no-BOM/final-LF files, zero
+sensitive/private diff hits, and `git diff --check` success.
+
+Browser verification contains one explicitly accepted protocol incident. The
+initial local report fixture failed to replace its identity transports; one
+Chrome search therefore made a live Wikidata request and reached the external
+IGDB/Twitch authentication boundary with synthetic test credentials. The page
+showed one live Wikidata candidate and an IGDB authentication rejection. No
+`.env`, real credential value, provider dashboard, raw provider response, or
+private artifact was accessed or retained. The service was stopped immediately;
+the incident was excluded from acceptance, and the user explicitly accepted
+truthful recording of the breach before delivery. It supplies no accepted
+live-provider evidence, provider-quality conclusion, or live-provider acceptance.
+
+The corrected browser backend replaced IGDB, Wikidata, report providers, Steam
+Store, and Steam Reviews with in-memory fake services and was rerun completely.
+Chrome passed IGDB-only, zero-request Review/Confirm with focus return, single
+G10B Generate, running state, full and partial-language coverage, failure with
+prior-result continuity, successful replacement, Clear/Change reset, four report
+views, clean console, exact G10B-only request ledger, and the existing G10B
+age-gate begin/cancel handoff. Deterministic 320/390/640 checks had no horizontal
+overflow and kept the CTA visible. Because the slice changed only TSX/button/copy
+and no CSS, typography, layout primitive, or complex dialog, real Chrome 200% was
+recommended rather than mandatory and was not claimed. Edge independently passed
+the IGDB-only/profile, bound single-action, G10B success/four-view, clear-reset,
+and clean-console smoke. Test services, ports, browser tabs, and the exact external
+temporary root were cleaned.
+
+Clean primary `main` fast-forwarded without a merge commit and first-pushed only
+`main` as `813a440..74dc2d9`; local `main`, the local-only feature head, fetched
+`origin/main`, `FETCH_HEAD`, direct remote `main`, and connector commit read-back
+aligned at the material commit with ahead/behind zero/zero. This compact status
+correction changes only this file and `docs/history/milestone_history.md`; its own
+final pushed SHA is intentionally resolved after the second push rather than
+recorded recursively. The feature branch remains local-only and unpushed. No pull
+request, tag, or GitHub Release was created or changed.
+
 ### Phase 6G-G10B.2 — Automatic Report Execution-State and Failure Feedback UX Alignment
 
 This approved `frontend-only execution-state and failure-feedback alignment /
@@ -2861,7 +2949,8 @@ Clean primary `main` fast-forwarded without a merge commit and first-pushed only
 `main`; local `main`, fetched `origin/main`, `FETCH_HEAD`, direct remote `main`,
 and connector commit read-back aligned at the material commit with ahead/behind
 zero/zero. The pre-existing remote feature branch remains at the same material
-commit. G10B.3 remains unimplemented and separately gated. This compact status
+commit. G10B.3 remained unimplemented and separately gated at that delivery.
+This compact status
 correction changes only this file and `docs/history/milestone_history.md`; its
 own final pushed SHA is intentionally resolved after the second push rather than
 recorded recursively. No pull request, tag, or GitHub Release was created or
