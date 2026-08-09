@@ -2783,6 +2783,112 @@ deployment, authentication, multi-user operation, broader sources, provider
 permission, and live-provider acceptance remain unimplemented and separately
 gated. No remote feature branch, PR, tag, or Release was created or changed.
 
+### Phase 6G-G10B.1.2 — Cross-Language Evidence Distribution Contract Hardening
+
+This approved `backend-only bounded runtime correction / cross-language evidence-
+distribution contract hardening / provider-guidance alignment / synthetic-offline
+regression closure / zero new user story` slice is delivered from exact pushed
+`main` `886d68d8d0cef8015a428a4af868550159612ae2`, title
+`docs: record Phase 6G-G10B.1.1 push status`, tree
+`5eb95e0c101df7a101c00961152a0496816770d4`, and sole parent
+`74161d589a33ca8f3d725e897625af6b73905cb3`. Connector, native fetch, local
+`main`, `origin/main`, `FETCH_HEAD`, and direct remote `main` aligned before the
+local-only `codex/phase-6g-g10b-1-2-cross-language-evidence-hardening` branch was
+created. The canonical correction contract is
+[the G10B.1.2 contract](docs/phase_6g_g10b_1_2_cross_language_evidence_distribution_contract_hardening.md).
+
+A synthetic private-schema-valid cross-language fact with one English and three
+Simplified-Chinese references reproduced the guidance gap: the sole fake
+Structured Outputs parse succeeded, deterministic Python rejected the complete
+extraction with the existing two-references-per-language rule, the fake output
+was consumed, and no selector call occurred. No live provider, raw review,
+reviewer identity, account/browser state, credential, provider payload, or live
+artifact was used or retained.
+
+The new frozen Python-owned
+`STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY` is the single distribution
+authority. Cross-language `player_feedback_signal` facts retain the 4–8 unique
+lawful-reference total, but now explicitly require both collected language
+pairs, at least two English and two Simplified-Chinese references, and at least
+four distinct normalized review hashes. Existing support mode, sample threshold,
+source/locator binding, classification, scope prefix, G10B.1 wording, G10B.1.1
+subject framing, PII, NFKC detection shadow, and quotation-overlap checks remain
+additive. Violations reject the complete extraction before trusted IDs or
+selection with no drop, repair, rewrite, retry, fallback, replacement fact, or
+third call.
+
+Only G10B advances to
+`openai-research-selected-profile-player-feedback-fact-extractor-v4`. The
+existing provider input exposes `minimum_references_per_language` only on the
+cross-language slot from the canonical policy as `english: 2` and `schinese: 2`;
+no private Structured Outputs field changes. Player-feedback v1/v2/v3 SHA-256
+values remain
+`e0503e8ed7569ea34f998a6a52dac3c79344effa6dda2eebf94d14a6cfa82057`,
+`1f10dfc0de38008859b37225cc41986cf85212f48d08d605f9d21c36a7f3ddcd`, and
+`536629eab319cfa46c3217dd175189c4b8d7d4cccd099ac5e61b8f5b882fa811`; v4 is
+`3a4d824450029188ce84bcc4c73812357770a0a44319408313d6085d728386ae`.
+The zero-network 111-entry PEP 427 probe contains exactly fourteen prompt
+resources and each player-feedback version exactly once.
+
+Pre-delivery verification passed Ruff format over 251 files and lint, strict
+mypy over 161 production/test sources, 141 focused trust/provider/API tests, 38
+exact route/schema/static tests, and clean plus seven-variable hostile-synthetic
+full pytest at 1,511 tests each. The scrubbed fixture-default CLI produced
+`mock/offline`, six Source Records, twelve sections, sixteen claims/audits, four
+top findings, final-LF Markdown/JSON, and no history or Project Record. Public
+export/synthesis hashes remain
+`15f673370e29f7248dc5ed8a393ccd7037129b0e9fe791b6aeb4da5055f28671` and
+`664221bd13a4d54ea8d89aa5c2dce9a07a08b58c097afb8017e90e59b24f3ecc`;
+private generic/G4/G9B/G10B hashes remain
+`1b13d73ab352b776e57b88624fec364b9464eedcf752b982b42f504253ac60ee`,
+`e92986688a6c22f679dcb1c9dc2d0f1d6642d6a25861abe2b57a26631a9f9e29`,
+`5411e4cce291ddf4984c2d19c85547a3bad8a236b574e70b1727a1080367aa64`, and
+`538988691986bd26f334fbb59b7a554d96ca69c9bef12a922af428153364ae3c`.
+The API remains exactly twenty operations.
+
+Unchanged frontend compatibility passed typecheck, one successful default-
+parallel 42-file / 746-test Vitest run, and a 607-module build. The first outer
+wait expired with two positively attributed current-worktree Vitest processes
+still active and no test failure; because its final result was no longer
+observable, only that exact residual tree was stopped. Zero matching processes
+preceded the exact-command rerun, whose only change was a larger external wait;
+it passed in 617.2 seconds. Unchanged WebExtension compatibility passed typecheck,
+one 12-file / 64-test Vitest run, and 13-/15-module builds after offline local-
+cache hydration of ignored `node_modules`. Both final postflights found zero
+matching processes. No worker, pool, timeout, retry, isolation, reporter,
+assertion, dependency, lockfile, config, production frontend/WebExtension, or
+Environment change occurred.
+
+Material commit `763acf0645c1417a62016680480a6c2627d07ff3` (`fix: harden cross-
+language review evidence`) has sole parent
+`886d68d8d0cef8015a428a4af868550159612ae2`, tree
+`04af49cfbdaa6f66eb292567ba1aa18324225f6c`, and exact 8-file / 628-insertion /
+43-deletion scope. Key blobs are `0b16190f415e3135499323007ab08c88224ab6f5`
+for the trust validator, `881fdcf7f07a6cd660c63f2029bf56f270ab8e0e` for the
+provider, `c8ebdac53378b286cdeebd3cd25b48437fc9af5e` for v4, and
+`97ce3e5880ee036afdfef44259ac7b280c12ead8` for the contract. Their SHA-256
+values are respectively
+`93653a23886474cae781cad77487fdecb19cda39e0ae5bb5edf2a86b50d61ef6`,
+`b822ce01bf2ce55c1f78e756978fd19ea54781f4c5ce6601cdf53779aba81475`,
+`3a4d824450029188ce84bcc4c73812357770a0a44319408313d6085d728386ae`, and
+`04d682c94ee8e0785e81139b00b79b6c1bd9fd7f9846cee9bfd6369347fa6b6e`.
+
+Clean primary `main` fast-forwarded without a merge commit. Its own verified
+editable interpreter, Ruff over 165 files, and 141 owning tests passed. The first
+push advanced only `main` `886d68d..763acf0`; local `main`, fetched
+`origin/main`, `FETCH_HEAD`, direct remote `main`, and GitHub connector read-back
+aligned at material with ahead/behind zero/zero. The remote feature branch and
+corresponding PR are absent. All local and remote tag snapshots remained exact;
+the connector exposes no Release-read operation and no Release write was
+attempted. Real Chrome, Edge, responsive, Chrome 200%, native Save As, live
+Steam, live IGDB, and live OpenAI gates were omitted—not passed.
+
+This compact correction changes only this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively. The feature
+branch remains local-only and unpushed. No pull request, tag, or GitHub Release
+was created or changed.
+
 ### Phase 6G-G10B.1.1 — Bounded Player-Feedback Subject-Framing Trust Alignment and G10B Type Contract Correction
 
 This approved `backend-only bounded runtime correction / G10B trust-validator
