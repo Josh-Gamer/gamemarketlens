@@ -2783,6 +2783,96 @@ deployment, authentication, multi-user operation, broader sources, provider
 permission, and live-provider acceptance remain unimplemented and separately
 gated. No remote feature branch, PR, tag, or Release was created or changed.
 
+### Phase 6G-G10B.3.1 — Browser-Handoff Completion State and Status-Surface Hardening
+
+This approved `frontend-only browser-handoff state/status/focus hardening / no
+operation or contract expansion` slice was delivered from exact pushed `main`
+`c6c76a2c7a05dadf894a6d1a1f2808a98864fd46`, title
+`docs: record Phase 6G-G10B.3 push status`, tree
+`9b154c1b3bab52431d4b46fdc57342e70ea19668`, and sole parent
+`74dc2d98e1ff82056efd4128e585c2075ba16169`. Local `main`, `origin/main`,
+direct remote, GitHub connector, and the clean primary worktree aligned before
+implementation; the final pre-merge fresh fetch and `FETCH_HEAD` also proved that
+GitHub `main` had not moved.
+
+The stable navigation `role=status` owner now carries an explicit populated/empty
+state. Its empty shell collapses visually to zero block size without `display:
+none`, `hidden`, or `aria-hidden`, so the same live-region node can announce later
+navigation. A valid **Prepare browser handoff** now supersedes only the direct
+age-gate run envelope after the exact eligibility guard; unrelated failure
+rendering remains owned by its originating attempt. Once an explicit extension
+Send is accepted, the existing handoff status announces **Steam page received**
+and the exact keep-this-tab-open validation/generation message with polite,
+atomic live-region semantics. One guarded animation-frame callback scrolls and
+focuses the existing handoff heading, while success still transfers focus to the
+final result. Prior report, selected tab, downloads, and open evidence inspector
+remain continuous through waiting, failure, and later success.
+
+Material commit `e6316126e177dedf786f4be450aeaa675a7468d7`
+(`fix: harden browser handoff status feedback`) has sole parent
+`c6c76a2c7a05dadf894a6d1a1f2808a98864fd46`, tree
+`81d1d96e0e8f510ad918d01d65a30004eeed1ad1`, and exact 7-file /
+229-insertion / 25-deletion scope: `docs/demo_walkthrough.md`,
+`frontend/src/App.tsx`, `frontend/src/AppAutomaticReportAnnouncement.test.tsx`,
+`frontend/src/AutomaticResearchReportExecutionState.test.tsx`,
+`frontend/src/AutomaticResearchReportWorkspace.tsx`,
+`frontend/src/SteamBrowserHandoffWorkspace.test.tsx`, and
+`frontend/src/styles/app-shell.module.css`. Every committed blob matched the
+tested/browser-accepted worktree blob, and all seven files remained mode 100644,
+strict UTF-8 without BOM, LF, and final-LF.
+
+Automated verification passed frontend typecheck; focused 4-file / 39-test
+Vitest; default-parallel 44-file / 755-test Vitest in 626.17 seconds; and a
+607-module production build in 3.68 seconds. The unchanged WebExtension passed
+typecheck, 12-file / 64-test Vitest, and production plus acceptance builds. Python
+verification passed Ruff format over 252 files, Ruff lint, strict mypy over 161
+source files, clean 1,524-test pytest in 107.71 seconds, and hostile-synthetic
+1,524-test pytest in 100.86 seconds; both pytest runs emitted only the existing
+Starlette/httpx deprecation warning. The API inventory remained exactly twenty
+operations. Public export/synthesis schema hashes remained
+`15f673370e29f7248dc5ed8a393ccd7037129b0e9fe791b6aeb4da5055f28671` and
+`664221bd13a4d54ea8d89aa5c2dce9a07a08b58c097afb8017e90e59b24f3ecc`;
+private generic/G4/G9B/G10B hashes remained
+`1b13d73ab352b776e57b88624fec364b9464eedcf752b982b42f504253ac60ee`,
+`e92986688a6c22f679dcb1c9dc2d0f1d6642d6a25861abe2b57a26631a9f9e29`,
+`5411e4cce291ddf4984c2d19c85547a3bad8a236b574e70b1727a1080367aa64`,
+and `538988691986bd26f334fbb59b7a554d96ca69c9bef12a922af428153364ae3c`.
+
+Corrected local-fake browser acceptance passed in Chrome and independently in
+Edge with the real unpacked acceptance build and one explicit extension Send.
+Chrome proved popup-open alone sent no capture; direct success followed by the
+exact age gate; Prepare removed only the stale age error while retaining the
+prior report; immediate receipt text, heading focus/scroll, prior tab/inspector,
+failure continuity, success replacement, downloads, cancel, unsupported
+assurance, and reduced-motion behavior. At 320/390/640 CSS pixels, client/scroll
+widths were respectively 305/305, 375/375, and 625/625 with both controls and the
+receipt chip visible. User-established real Chrome 200% passed keyboard-only
+Generate/Prepare/Cancel, focus-visible heading placement, zero horizontal
+overflow, and prior-result continuity; devicePixelRatio was 2.5 and client/scroll
+widths were 760/760. Edge independently passed direct-success/age-gate/Prepare,
+receipt/focus, completion, Report-tab, downloads, and zero-overflow checks.
+Chrome and Edge page consoles had zero warning/error entries. URL, history,
+localStorage, sessionStorage, and IndexedDB remained unchanged from their
+pre-run snapshots.
+
+The accepted browser network ledger contained only `127.0.0.1:8011` backend
+traffic with Origin `http://127.0.0.1:5173`; all identity, report, Steam Store,
+and Steam Reviews transports were in-memory fakes. No live-provider observation,
+007 First Light rerun, Denshattack! rerun, raw review, raw capsule, credential,
+Cookie, session, or account state was retained. Browser tabs/sessions, FastAPI,
+Vite, fixture servers, generated WebExtension output, and task-owned temporary
+files were removed; ports 4179, 5173, and 8011 were proved free.
+
+Clean primary `main` fast-forwarded without a merge commit and first-pushed only
+`main` as `c6c76a2..e631612`; local `main`, the local-only feature head, fetched
+`origin/main`, `FETCH_HEAD`, direct remote `main`, and GitHub connector commit and
+seven-file comparison read-back aligned at the material commit with ahead/behind
+zero/zero. This compact correction changes only this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively. The feature
+branch remains local-only and unpushed. No pull request, tag, or GitHub Release
+was created or changed.
+
 ### Phase 6G-G10B.3 — Steam-Bound Single Generate Report Action UX Alignment
 
 This approved `frontend-only primary-action simplification / retained G9B
