@@ -2783,6 +2783,134 @@ deployment, authentication, multi-user operation, broader sources, provider
 permission, and live-provider acceptance remain unimplemented and separately
 gated. No remote feature branch, PR, tag, or Release was created or changed.
 
+### Phase 6G-G7.1 — Identity Candidate Provenance and Current-Route Role Clarification
+
+This approved `bounded backend-and-frontend identity runtime hardening /
+candidate-specific provenance and current-route role clarification / no
+operation expansion` slice was delivered from exact pushed `main`
+`0faab3b7f986c3b1bfa8879f0ca4fff7f004b514`, title
+`docs: record Phase 6G-G10B.3.1 push status`, tree
+`ef7ca748d6a1a126223d9060161326358f267360`, and sole parent
+`e6316126e177dedf786f4be450aeaa675a7468d7`. Native Git, direct remote,
+GitHub connector, local `main`, `origin/main`, and `FETCH_HEAD` aligned at that
+baseline; the primary worktree was clean, and the final pre-merge fetch proved
+that pushed `main` had not moved.
+
+The additive strict IGDB provenance shape is now `provider`, positive
+`source_game_id`, exact provider-wide `information_url`, and `entity_url: string
+| null`. The adapter derives the entity URL only from the already-returned,
+validated provider slug when it exactly matches
+`[a-z0-9]+(?:-[a-z0-9]+)*`, producing only
+`https://www.igdb.com/games/<slug>`. Missing or safe non-linkable slugs keep the
+candidate and publish `null`; unsafe provider text retains the existing
+fail-closed projection. `IGDB_FIELDS`, the query, transport, token lifecycle,
+one-request count, provider order, and candidate ranking remain unchanged.
+
+React now separates provider-wide **About Wikidata** / **About IGDB** links from
+candidate-specific exact QID and IGDB-record links. A null IGDB entity URL renders
+neutral unavailable copy and no anchor or homepage fallback. Candidate anchors
+use distinguishing names, `_blank`, and `noopener noreferrer`; rendering or
+selection never follows or fetches them. The manual title fallback moved from the
+primary action row into the keyboard-operable **Can't find the right game?**
+disclosure with explicit current-report limitation copy. Manual-title and
+Wikidata actions confirm title scope, clear automatic-report-only selection
+through existing ownership, and route request-free to Advanced → Manual research
+with the existing announcement and heading-focus contract. IGDB selection stays
+on the primary route, creates only the existing exact-ID volatile report object,
+focuses the confirmed heading, and exposes **Continue to profile report** while
+generation remains a separate explicit action. Manual/Wikidata confirmed states
+instead expose **Open Manual research** plus **Change game**.
+
+Material commit `d8921831f646d1913b381ca3308f1cf744850bc6`
+(`fix: clarify identity candidate provenance`) has sole parent
+`0faab3b7f986c3b1bfa8879f0ca4fff7f004b514`, tree
+`f116719f398a240ba5c4afb957669c9a95286529`, and exact 21-file /
+610-insertion / 84-deletion scope: `AGENTS.md`, `README.md`,
+`docs/architecture.md`, `docs/demo_walkthrough.md`,
+`docs/project-positioning.md`,
+`docs/provider_neutral_progressive_identity_search_contract.md`,
+`frontend/src/App.test.tsx`, `frontend/src/App.tsx`,
+`frontend/src/ManualIntakeCandidateCards.test.tsx`,
+`frontend/src/ManualIntakeWorkspace.test.tsx`,
+`frontend/src/ManualIntakeWorkspace.tsx`,
+`frontend/src/ProgressiveGameIdentityPanel.module.css`,
+`frontend/src/ProgressiveGameIdentityPanel.test.tsx`,
+`frontend/src/ProgressiveGameIdentityPanel.tsx`,
+`frontend/src/gameIdentity.test.ts`, `frontend/src/gameIdentity.ts`,
+`frontend/src/igdbCandidatePresentation.test.ts`,
+`src/game_market_intel/identity/igdb.py`,
+`src/game_market_intel/identity/models.py`,
+`tests/integration/test_backend_game_identity_api.py`, and
+`tests/unit/test_game_identity.py`. All committed blobs matched the
+tested/browser-accepted worktree blobs; every file remained mode 100644, strict
+UTF-8 without BOM, LF, and final-LF.
+
+Automated verification passed Ruff format over 252 files and Ruff lint; strict
+mypy over 161 sources; 244 focused backend tests; clean 1,538-test pytest in
+139.21 seconds; hostile-synthetic 1,538-test pytest in 125.85 seconds; and the
+final 10-test operation/query/schema/hash static gate. Frontend typecheck passed;
+the four owning files passed 129/129 tests in 549.47 seconds; the canonical
+default-parallel suite passed 44 files / 759 tests in 662.29 seconds; and the
+607-module production build passed in 3.09 seconds with only the existing chunk
+advisory. The unchanged WebExtension passed typecheck, 12-file / 64-test Vitest,
+and 13-module production plus 15-module acceptance builds. The API inventory
+remained exactly twenty operations. Public export/synthesis hashes remained
+`15f673370e29f7248dc5ed8a393ccd7037129b0e9fe791b6aeb4da5055f28671` and
+`664221bd13a4d54ea8d89aa5c2dce9a07a08b58c097afb8017e90e59b24f3ecc`;
+private generic/G4/G9B/G10B hashes remained
+`1b13d73ab352b776e57b88624fec364b9464eedcf752b982b42f504253ac60ee`,
+`e92986688a6c22f679dcb1c9dc2d0f1d6642d6a25861abe2b57a26631a9f9e29`,
+`5411e4cce291ddf4984c2d19c85547a3bad8a236b574e70b1727a1080367aa64`,
+and `538988691986bd26f334fbb59b7a554d96ca69c9bef12a922af428153364ae3c`.
+
+Chrome and Edge independently passed local in-memory identity acceptance with
+the exact synthetic QID URL, exact synthetic IGDB slug URL, a second visible
+null-URL candidate, the manual/Wikidata Manual-research routes, the IGDB
+report-selection/Continue route, keyboard operation, heading focus, no report
+POST, clean consoles, stable loopback URL, and no horizontal overflow. Chrome's
+native UI was reset and then restored through its exact **Zoom: 200%** control;
+at real 200%, the exact CSS client/scroll widths were 320/320, 390/390, and
+640/640 with provider links, fallback, long candidate titles, candidate actions,
+confirmed actions, and all interactive controls on-screen. Each accepted page
+ledger contained only the two expected loopback identity POSTs and zero external,
+report, in-document-navigation, or DOM-storage events. Owning tests additionally
+proved zero URL/history, localStorage, sessionStorage, or IndexedDB mutation.
+
+Invalid tool/environment runs were excluded from acceptance: sandboxed pytest
+basetemps raised Windows permission errors before corrected widened runs; the
+first full Vitest run timed out two unchanged Steam handoff tests under aggregate
+load, while that unchanged file passed 7/7 in isolation and the identical full
+command then passed 759/759 without timeout, retry, worker, assertion, or config
+changes; sandboxed Vite/build spawns were rerun widened; and WebExtension
+dependencies were restored with `npm ci --ignore-scripts` without package or
+lockfile change. DNS resolved GitHub normally; the command environment's
+`127.0.0.1:9` proxy, not Clash DNS override, caused the Git retry, so delivery
+used only command-scoped `http.proxy=http://127.0.0.1:7897` and persisted no Git
+configuration. Browser-control infrastructure reported one Statsig telemetry
+timeout outside the controlled page/tab; it was not initiated by the application,
+and the application CDP ledger remained loopback-only.
+
+Clean primary `main` fast-forwarded without a merge commit and first-pushed only
+`main` as `0faab3b..d892183`. Local `main`, fetched `origin/main`, `FETCH_HEAD`,
+direct remote `main`, and GitHub connector commit/comparison read-back aligned at
+the material commit with ahead/behind zero/zero; the local feature branch was
+absent remotely. FastAPI/Vite processes, browser tabs/sessions, generated
+frontend/WebExtension output, installed task-only WebExtension dependencies,
+external caches, pytest roots, and local fake artifacts were removed; ports 5173
+and 8011 were free. This compact correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively.
+
+No provider aggregation, reconciliation, cross-provider deduplication, source
+precedence, agent/LLM ranking, Wikidata report source, Wikidata-only automatic
+report, multi-source report, new route/operation/request, IGDB query/field,
+report schema/history/persistence, provider, prompt, dependency, Environment,
+WebExtension production/protocol/permission, or accepted-evidence behavior was
+added. No live provider was contacted or accepted, and no credential, raw
+provider payload, Cookie, session, account state, or private artifact was
+retained. No remote feature branch, PR, tag, or GitHub Release was created or
+changed.
+
 ### Phase 6G-G10B.3.1 — Browser-Handoff Completion State and Status-Surface Hardening
 
 This approved `frontend-only browser-handoff state/status/focus hardening / no
