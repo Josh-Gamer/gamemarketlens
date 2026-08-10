@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-10
+Last updated: 2026-08-11
 
 ## Authority and repository baseline
 
@@ -3824,6 +3824,83 @@ WebExtension, history, and persistence remain unchanged. No Wikidata report
 source, aggregation, deduplication, agent call, live-provider request, credential/
 private-artifact access, remote feature branch, PR, tag, GitHub Release, or
 Release-metadata action occurred.
+
+### Phase 6G-G11A — Provider-Neutral Game Match Aggregation and Selected-Identity Foundation
+
+This completed `backend-and-frontend bounded runtime foundation / deterministic
+provider-neutral identity aggregation / isolated technical preview` slice started
+from exact pushed `main` `317f273a8e907dbaecfca34322b5f5cf6ab68118`
+(`docs: record Phase 6G-G11 push status`), tree
+`27cff2a32c0fc5384f62602f0082ce9893af0a28`, and sole parent
+`c2561a7363f9a13734278d5e315de95f635e7ff3`. Native local `main`, fetched
+`origin/main`, fresh `FETCH_HEAD`, direct remote `main`, and the GitHub connector
+aligned at that baseline before implementation.
+
+Material commit `8938c51bb00ffe4101af61244bf8b38d8386eea0` (`feat: add
+provider-neutral game match preview`) has tree
+`dcca2d6d20fd6f64a0099197f5b73a7cd2db20fa`, sole parent equal to the
+starting baseline, and exact 40-file / 5,897-insertion / 121-deletion scope. It
+adds the sole twenty-first FastAPI operation,
+`POST /api/game-identities/matches/resolve`, over the unchanged current IGDB and
+Wikidata identity services. Strict provider records are preserved exactly once;
+deterministic Python owns game-likeness, strong/possible/single-source/unresolved
+matching, hard conflicts, version/parent relations, fixed ordering, partial-
+provider outcomes, IDs, validation, response bounds, and capability truth.
+
+The React destination is isolated under `Advanced tools` → `Examples and
+technical demos` → `Game match technical preview`. It owns only volatile
+`SelectedGameIdentity` state, preserves valid demo-leaf round trips, exposes
+original provider records and exact candidate links, and truthfully separates
+identity selectability from current report support and generation readiness. It
+does not mutate the G7.1 primary route, create report/evidence state, call an agent
+or LLM, persist history, or hand a selection to any report operation. G11B and
+G11C remain separately gated and unimplemented.
+
+Final verification passed Ruff format over 261 files and lint, strict mypy over
+168 source files, 44 focused backend tests, clean and hostile full Python runs at
+1,579/1,579, 43 compatibility checks including all six frozen report-byte hashes,
+frontend typecheck, the post-focus-fix default-parallel 46-file / 775-test suite,
+and the 610-module production build. WebExtension typecheck, 12-file / 64-test
+Vitest, and production/acceptance builds remained green. Eight observed slow-
+machine frontend tests received only local per-test timeout increases; assertions,
+global timeout, workers, parallelism, retries, and Vitest configuration remained
+unchanged.
+
+Independent Chrome acceptance covered strong, partial, conflict, fan-out,
+single-source, cancellation/stale-response, selection, round-trip, focus, and
+side-effect flows. Independent Edge acceptance covered the strong two-provider
+and partial-provider paths. Exact CSS client/scroll widths were 320/320, 390/390,
+and 640/640 with form, status, title, badges, capability rows, details, candidate
+links, primary/secondary matches, selection, and Cancel controls contained. Real
+Chrome UI was set to exact 200% through the verified native window; page device
+scale measured `2.5` against Windows applied DPI `120`, yielding zoom factor
+`2.0`. The keyboard-only Resolve/details/Select/Cancel/Back path, focus ring, and
+760/760 containment passed, after which Chrome was restored to 100%. Both page
+console ledgers were clean; page network was loopback-only; URL, history,
+localStorage, sessionStorage, IndexedDB, Project Records, reports, and downloads
+were unchanged. Browser-control-client telemetry outside the page ledger was
+excluded from application evidence.
+
+The command runner injected an unreachable process-scoped loopback proxy while
+Windows User/Machine and Git system/global/local persistent proxy scopes remained
+unset and DNS resolved independently. The user-confirmed task endpoint was
+reachable and was used only through exact-command Git configuration for fetch,
+direct remote read-back, and push. The unoverridden failed attempts were excluded
+from authority evidence. No repository, Windows, Git, Clash, DNS, `NO_PROXY`, or
+Environment persistence changed, and no provider or live-source permission was
+implied.
+
+Clean primary `main` fast-forwarded without a merge commit and first-pushed only
+`main` as `317f273..8938c51`. Post-push local `main`, fetched `origin/main`, fresh
+`FETCH_HEAD`, direct remote `main`, and GitHub connector latest-commit read-back
+aligned at the material commit with ahead/behind zero/zero. Acceptance servers,
+generated builds/dependencies, and task temporary directories were removed. The
+feature branch remains local-only and absent remotely. This compact pushed-status
+correction changes exactly `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here. No remote
+feature branch, pull request, tag, GitHub Release, or Release metadata was created
+or changed.
 
 ### Tooling Governance — Codex Command-Runner Network Proxy and Native-Git Recovery Contract
 
