@@ -3734,6 +3734,79 @@ permission, dependency declaration, configuration, persistence, privacy, or
 retention behavior. No remote feature branch, pull request, tag, or GitHub Release
 was created or changed.
 
+### Tooling Governance — Codex Command-Runner Network Proxy and Native-Git Recovery Contract
+
+This completed `governance-only / stable coding-agent contract maintenance /
+command-runner Process-proxy diagnosis / non-persistent native-Git remote
+recovery policy / no runtime or configuration change` slice started from exact
+pushed `main` `147f0eac1ae116baaf7feb8987d0bfc8319ae2dd`, title
+`docs: record Phase 6G-G7.1 push status`, tree
+`aa1e526dde48046a6ea7c5428e3a076db4de3117`, and sole parent
+`d8921831f646d1913b381ca3308f1cf744850bc6`. GitHub connector, native local
+`main`, `origin/main`, fresh `FETCH_HEAD`, and direct remote `main` aligned at
+that baseline with ahead/behind zero/zero; the primary and task worktrees were
+clean, and the target local and remote feature branch refs were absent.
+
+The new stable `AGENTS.md` section **Command-runner network proxy diagnosis and
+native-Git recovery** distinguishes the interactive terminal from the actual
+command-runner Process environment; requires Process/User/Machine/Git-origin,
+remote-URL, exact-error-path, proxy-endpoint, and separate DNS diagnosis; and
+forbids unsupported DNS attribution or connector-only substitution for native
+Git authority. It prohibits persistent Windows, Git, repository, Clash/Mihomo,
+TUN, PAC, DNS, `NO_PROXY`, Environment, package-script, and runtime mutations.
+Recovery first uses a supported network-authorized path and otherwise permits an
+exact-command proxy override only after explicit slice authorization, read-only
+diagnosis, a currently available user-confirmed endpoint, platform-policy
+compatibility, and non-propagation proof. Endpoints must never be guessed,
+port-scanned, hardcoded, or made shell-wide. Failure requires a stop before merge
+or push; success requires fresh native/direct/GitHub authority revalidation.
+Reporting and security clauses keep Git transport recovery separate from
+provider/live-source, credential, private-artifact, login/MFA, permission,
+sandbox-policy, and network-denial authority.
+
+Material commit `a706c16080997e7b908e9293da2549660c8a59fd` (`docs: add
+command-runner proxy recovery contract`) has tree
+`e9005a1acfbe7b2b4acabf94702b83833dc21bc1`, sole parent
+`147f0eac1ae116baaf7feb8987d0bfc8319ae2dd`, and exact `AGENTS.md`-only /
+96-insertion / 0-deletion scope. Its committed `AGENTS.md` blob
+`026fc03dd4cdff3d8e8ae5f2f73989769935ba4b` matched the validated and staged
+blob. Scope, heading hierarchy and placement, duplicate-heading risk, balanced
+fences, table integrity, all relative links, required-clause coverage, forbidden
+hardcoding, strict UTF-8 without BOM, LF/final-LF, trailing whitespace, mode
+100644, secret/private-path patterns, existing-governance preservation, staged
+parity, and `git diff --check` gates passed. Runtime, frontend, backend, browser,
+provider, and WebExtension tests were omitted—not passed, because no executable
+or runtime behavior changed.
+
+The current task observed an unreachable process-scoped loopback proxy in the
+command runner while Windows User/Machine and Git system/global/local persistent
+proxy scopes remained unset. The user-confirmed local endpoint was available and
+was used only through exact-command native-Git configuration for fetch, direct
+remote read-back, and push. The failed unoverridden remote attempt was excluded
+from authority evidence. Sandboxed attempts that could not update the worktree
+`FETCH_HEAD` or invoke the configured credential helper were also excluded;
+their approved exact-command counterparts completed successfully. No persistent
+Windows, Git, repository, Clash, DNS, or Environment change occurred, and no
+provider or live-source request or permission was implied.
+
+Clean primary `main` fast-forwarded without a merge commit and first-pushed only
+`main` as `147f0ea..a706c16`. Post-push local `main`, fetched `origin/main`,
+`FETCH_HEAD`, direct remote `main`, GitHub connector commit/comparison read-back,
+and exact one-file statistics aligned at the material commit with ahead/behind
+zero/zero. The feature branch remained local-only and absent remotely, and
+connector search found no pull request. This compact correction changes exactly
+`PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its own final pushed
+SHA is intentionally resolved after the second push rather than recorded
+recursively.
+
+This slice changes no runtime, product behavior, API, schema, provider, source,
+report, report history, persistence, dependency, lockfile, Environment, Windows/
+Git/Clash/DNS persistent state, test contract, package script, CI, browser,
+WebExtension, or network configuration. It creates no network-healing script or
+helper, accesses no credential or private artifact, makes no live-provider
+request, and persists no machine-specific endpoint. No remote feature branch,
+PR, tag, GitHub Release, or Release metadata was created or changed.
+
 ### Maintenance — Worktree-Scoped Vitest Residual-Process Preflight and Rerun Hygiene
 
 This completed `governance / docs-only / verification-contract maintenance`
