@@ -1,0 +1,619 @@
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Callable, Coroutine
+from dataclasses import dataclass
+from typing import Any, Literal, cast
+
+import pytest
+
+from game_market_intel.identity.game_match_models import (
+    GameIdentityMatchResolveRequest,
+)
+from game_market_intel.identity.game_matches import (
+    GameIdentityMatchService,
+    GameIdentityMatchServiceError,
+    classify_wikidata_game_likeness,
+)
+from game_market_intel.identity.models import (
+    IdentityAttribution,
+    IdentityCandidate,
+    IdentityExternalId,
+    IdentityNamedReference,
+    IdentityProvenance,
+    IdentityReleaseContext,
+    IdentityResolveData,
+    IdentityVersionContext,
+)
+from game_market_intel.identity.service import (
+    IdentityResolverService,
+    IdentityServiceError,
+    IdentityServiceResult,
+)
+from game_market_intel.identity.wikidata import (
+    WikidataIdentityService,
+    WikidataIdentityServiceError,
+    WikidataIdentityServiceResult,
+)
+from game_market_intel.identity.wikidata_models import (
+    WikidataIdentityAttribution,
+    WikidataIdentityCandidate,
+    WikidataIdentityProvenance,
+    WikidataIdentityResolveData,
+)
+
+
+def _igdb_candidate(
+    source_game_id: int,
+    title: str,
+    *,
+    aliases: tuple[str, ...] = (),
+    qid: str | None = None,
+    version_parent: int | None = None,
+    parent_game: int | None = None,
+    entity_class: str = "main/base game",
+) -> IdentityCandidate:
+    return IdentityCandidate(
+        candidate_id=f"idc-{source_game_id:012x}",
+        source_game_id=source_game_id,
+        canonical_title=title,
+        alternative_titles=aliases,
+        localized_titles=(),
+        entity_class=cast(Any, entity_class),
+        entity_status="released",
+        version_or_parent_context=IdentityVersionContext(
+            version_parent=(
+                IdentityNamedReference(
+                    source_game_id=version_parent,
+                    name="Synthetic Parent",
+                )
+                if version_parent is not None
+                else None
+            ),
+            parent_game=(
+                IdentityNamedReference(
+                    source_game_id=parent_game,
+                    name="Synthetic Parent Game",
+                )
+                if parent_game is not None
+                else None
+            ),
+        ),
+        developer_names=("Synthetic Studio",),
+        publisher_names=("Synthetic Publisher",),
+        platforms=("PC",),
+        release_context=IdentityReleaseContext(
+            first_release_date=1_700_000_000,
+            releases=(),
+        ),
+        external_ids=((IdentityExternalId(source="Wikidata", uid=qid),) if qid else ()),
+        identity_provenance=IdentityProvenance(
+            source_game_id=source_game_id,
+            entity_url=f"https://www.igdb.com/games/synthetic-{source_game_id}",
+        ),
+        match_reasons=(),
+        ambiguity_notes=(),
+    )
+
+
+def _wikidata_candidate(
+    qid: str, title: str, description: str | None
+) -> WikidataIdentityCandidate:
+    numeric = int(qid[1:])
+    return WikidataIdentityCandidate(
+        candidate_id=f"wdc-{numeric:012x}",
+        wikidata_id=qid,
+        display_title=title,
+        description=description,
+        identity_provenance=WikidataIdentityProvenance(
+            wikidata_id=qid,
+            entity_url=f"https://www.wikidata.org/wiki/{qid}",
+        ),
+    )
+
+
+def _igdb_result(*candidates: IdentityCandidate) -> IdentityServiceResult:
+    return IdentityServiceResult(
+        data=IdentityResolveData(
+            request_mode="name",
+            candidates=candidates,
+            attribution=IdentityAttribution(),
+        )
+    )
+
+
+def _wikidata_result(
+    *candidates: WikidataIdentityCandidate,
+) -> WikidataIdentityServiceResult:
+    return WikidataIdentityServiceResult(
+        data=WikidataIdentityResolveData(
+            requested_language="en",
+            candidates=candidates,
+            attribution=WikidataIdentityAttribution(),
+        )
+    )
+
+
+@dataclass
+class _FakeIgdbService:
+    result: IdentityServiceResult | None = None
+    error: IdentityServiceError | None = None
+    delay: float = 0.0
+    calls: int = 0
+
+    async def resolve(self, _request: object) -> IdentityServiceResult:
+        self.calls += 1
+        await asyncio.sleep(self.delay)
+        if self.error is not None:
+            raise self.error
+        assert self.result is not None
+        return self.result
+
+
+@dataclass
+class _FakeWikidataService:
+    result: WikidataIdentityServiceResult | None = None
+    error: WikidataIdentityServiceError | None = None
+    delay: float = 0.0
+    calls: int = 0
+
+    async def resolve(self, _request: object) -> WikidataIdentityServiceResult:
+        self.calls += 1
+        await asyncio.sleep(self.delay)
+        if self.error is not None:
+            raise self.error
+        assert self.result is not None
+        return self.result
+
+
+def _service(
+    igdb: _FakeIgdbService,
+    wikidata: _FakeWikidataService,
+) -> GameIdentityMatchService:
+    return GameIdentityMatchService(
+        cast(IdentityResolverService, igdb),
+        cast(WikidataIdentityService, wikidata),
+    )
+
+
+def _request() -> GameIdentityMatchResolveRequest:
+    return GameIdentityMatchResolveRequest(game_name="Synthetic Lantern")
+
+
+def _async_test[T](
+    function: Callable[[], Coroutine[Any, Any, T]],
+) -> Callable[[], None]:
+    def wrapper() -> None:
+        asyncio.run(function())
+
+    wrapper.__name__ = function.__name__
+    return wrapper
+
+
+@pytest.mark.parametrize(
+    ("description", "expected"),
+    [
+        ("2026 video game", "likely_game"),
+        ("computer-game released in 2026", "likely_game"),
+        ("2026 film", "likely_non_game"),
+        ("television series", "likely_non_game"),
+        ("videogame-like topic", "uncertain"),
+        ("电子游戏", "uncertain"),
+        (None, "uncertain"),
+        ("film adaptation of a video game", "uncertain"),
+    ],
+)
+def test_game_likeness_phrase_policy_is_high_precision(
+    description: str | None,
+    expected: Literal["likely_game", "uncertain", "likely_non_game"],
+) -> None:
+    assert classify_wikidata_game_likeness(description)[0] == expected
+
+
+@_async_test
+async def test_exact_shared_qid_creates_strong_match_and_preserves_records() -> None:
+    service = _service(
+        _FakeIgdbService(_igdb_result(_igdb_candidate(101, "Lantern", qid="Q101"))),
+        _FakeWikidataService(
+            _wikidata_result(
+                _wikidata_candidate("Q101", "Project Lantern", "video game")
+            )
+        ),
+    )
+    result = await service.resolve(_request())
+    assert len(result.data.provider_records) == 2
+    assert len(result.data.matches) == 1
+    match = result.data.matches[0]
+    assert match.match_classification == "strong_match"
+    assert match.match_reason_codes == ("exact_shared_wikidata_identifier",)
+    assert match.capabilities.identity_selectable is True
+    assert match.capabilities.runtime_report_supported is False
+    assert match.capabilities.report_generation_ready is False
+    assert match.capabilities.source_coverage_available == ("wikidata", "igdb")
+    assert {record.provider for record in result.data.provider_records} == {
+        "igdb",
+        "wikidata",
+    }
+
+
+@_async_test
+async def test_exact_qid_cannot_override_provider_native_distinct_work_context() -> (
+    None
+):
+    result = await _service(
+        _FakeIgdbService(
+            _igdb_result(
+                _igdb_candidate(
+                    102,
+                    "Lantern Edition",
+                    qid="Q101",
+                    version_parent=101,
+                )
+            )
+        ),
+        _FakeWikidataService(
+            _wikidata_result(
+                _wikidata_candidate("Q101", "Lantern Edition", "video game")
+            )
+        ),
+    ).resolve(_request())
+    assert len(result.data.matches) == 2
+    assert all(
+        match.match_classification == "unresolved" for match in result.data.matches
+    )
+    assert all(
+        "provider_relation_distinct_work" in match.hard_conflict_reason_codes
+        for match in result.data.matches
+    )
+
+
+@_async_test
+async def test_unique_title_or_alias_is_possible_never_strong() -> None:
+    service = _service(
+        _FakeIgdbService(
+            _igdb_result(_igdb_candidate(101, "Lantern Edition", aliases=("Lantern",)))
+        ),
+        _FakeWikidataService(
+            _wikidata_result(_wikidata_candidate("Q101", "Lantern", "video game"))
+        ),
+    )
+    result = await service.resolve(_request())
+    assert [match.match_classification for match in result.data.matches] == [
+        "possible_match"
+    ]
+    assert result.data.matches[0].match_reason_codes == ("unique_exact_title_or_alias",)
+
+
+@_async_test
+async def test_one_to_many_title_edge_never_silently_merges() -> None:
+    service = _service(
+        _FakeIgdbService(
+            _igdb_result(
+                _igdb_candidate(101, "Lantern"),
+                _igdb_candidate(102, "Lantern"),
+            )
+        ),
+        _FakeWikidataService(
+            _wikidata_result(_wikidata_candidate("Q101", "Lantern", "video game"))
+        ),
+    )
+    result = await service.resolve(_request())
+    assert len(result.data.matches) == 3
+    assert all(
+        match.match_classification == "unresolved" for match in result.data.matches
+    )
+    assert all(
+        not match.capabilities.identity_selectable for match in result.data.matches
+    )
+    assert all(
+        "one_to_many_title_ambiguity" in match.ambiguity_reason_codes
+        for match in result.data.matches
+    )
+    referenced = [
+        record_id
+        for match in result.data.matches
+        for record_id in match.member_record_ids
+    ]
+    assert len(referenced) == len(set(referenced)) == 3
+
+
+@_async_test
+async def test_likely_game_non_game_conflict_keeps_both_original_records() -> None:
+    service = _service(
+        _FakeIgdbService(_igdb_result(_igdb_candidate(101, "Lantern"))),
+        _FakeWikidataService(
+            _wikidata_result(_wikidata_candidate("Q101", "Lantern", "2026 film"))
+        ),
+    )
+    result = await service.resolve(_request())
+    assert len(result.data.matches) == 2
+    assert all(
+        match.match_classification == "unresolved" for match in result.data.matches
+    )
+    assert all(
+        "hard_entity_kind_conflict" in match.hard_conflict_reason_codes
+        for match in result.data.matches
+    )
+
+
+@_async_test
+async def test_single_source_capability_truth_table() -> None:
+    igdb_only = await _service(
+        _FakeIgdbService(_igdb_result(_igdb_candidate(101, "Lantern"))),
+        _FakeWikidataService(_wikidata_result()),
+    ).resolve(_request())
+    igdb_match = igdb_only.data.matches[0]
+    assert igdb_match.capabilities.identity_selectable is True
+    assert igdb_match.capabilities.runtime_report_supported is True
+    assert igdb_match.capabilities.report_generation_ready is False
+
+    wikidata_game = await _service(
+        _FakeIgdbService(_igdb_result()),
+        _FakeWikidataService(
+            _wikidata_result(_wikidata_candidate("Q101", "Lantern", "video game"))
+        ),
+    ).resolve(_request())
+    wikidata_match = wikidata_game.data.matches[0]
+    assert wikidata_match.capabilities.identity_selectable is True
+    assert wikidata_match.capabilities.runtime_report_supported is False
+
+    wikidata_uncertain = await _service(
+        _FakeIgdbService(_igdb_result()),
+        _FakeWikidataService(
+            _wikidata_result(_wikidata_candidate("Q101", "Lantern", None))
+        ),
+    ).resolve(_request())
+    assert wikidata_uncertain.data.matches[0].capabilities.identity_selectable is False
+
+    wikidata_non_game = await _service(
+        _FakeIgdbService(_igdb_result()),
+        _FakeWikidataService(
+            _wikidata_result(_wikidata_candidate("Q101", "Lantern", "novel"))
+        ),
+    ).resolve(_request())
+    assert wikidata_non_game.data.matches[0].game_likeness == "likely_non_game"
+    assert wikidata_non_game.data.matches[0].capabilities.identity_selectable is False
+
+
+@_async_test
+async def test_related_igdb_records_stay_distinct_and_publish_relation_edge() -> None:
+    result = await _service(
+        _FakeIgdbService(
+            _igdb_result(
+                _igdb_candidate(101, "Lantern"),
+                _igdb_candidate(102, "Lantern Edition", version_parent=101),
+            )
+        ),
+        _FakeWikidataService(_wikidata_result()),
+    ).resolve(_request())
+    assert len(result.data.matches) == 2
+    assert all(
+        match.match_classification == "single_source" for match in result.data.matches
+    )
+    assert len(result.data.relations) == 1
+    relation = result.data.relations[0]
+    assert relation.relation_classification == "related_but_distinct"
+    assert relation.reason_codes == ("igdb_version_parent",)
+
+
+@_async_test
+async def test_parent_game_edges_cover_related_entity_classes_without_merging() -> None:
+    for offset, entity_class in enumerate(
+        ("DLC", "version/edition", "remake", "remaster"), start=1
+    ):
+        result = await _service(
+            _FakeIgdbService(
+                _igdb_result(
+                    _igdb_candidate(101, "Lantern"),
+                    _igdb_candidate(
+                        101 + offset,
+                        f"Lantern {entity_class}",
+                        parent_game=101,
+                        entity_class=entity_class,
+                    ),
+                )
+            ),
+            _FakeWikidataService(_wikidata_result()),
+        ).resolve(_request())
+        assert len(result.data.matches) == 2
+        assert all(
+            match.match_classification == "single_source"
+            for match in result.data.matches
+        )
+        assert result.data.relations[0].reason_codes == ("igdb_parent_game",)
+
+
+@_async_test
+async def test_partial_provider_failure_retains_valid_other_provider() -> None:
+    result = await _service(
+        _FakeIgdbService(
+            error=IdentityServiceError(
+                "identity_configuration",
+                "synthetic private detail",
+                503,
+            )
+        ),
+        _FakeWikidataService(
+            _wikidata_result(_wikidata_candidate("Q101", "Lantern", "video game"))
+        ),
+    ).resolve(_request())
+    assert [status.status for status in result.data.provider_statuses] == [
+        "completed",
+        "unavailable",
+    ]
+    assert len(result.data.provider_records) == 1
+    assert result.data.matches[0].capabilities.identity_selectable is True
+    assert {warning.category for warning in result.warnings} == {
+        "identity_partial",
+        "identity_provider_unavailable_count",
+    }
+    assert "synthetic private detail" not in result.data.model_dump_json()
+
+
+@_async_test
+async def test_both_failed_returns_valid_empty_data_not_global_error() -> None:
+    result = await _service(
+        _FakeIgdbService(
+            error=IdentityServiceError("identity_upstream", "private", 503)
+        ),
+        _FakeWikidataService(
+            error=WikidataIdentityServiceError("identity_timeout", "private", 503)
+        ),
+    ).resolve(_request())
+    assert result.data.provider_records == ()
+    assert result.data.matches == ()
+    assert [status.status for status in result.data.provider_statuses] == [
+        "failed",
+        "failed",
+    ]
+    assert {warning.category for warning in result.warnings} == {
+        "identity_no_matches",
+        "identity_provider_failure_count",
+    }
+
+
+@_async_test
+async def test_empty_busy_and_upstream_states_are_terminal_without_retry() -> None:
+    empty_igdb = _FakeIgdbService(_igdb_result())
+    empty_wikidata = _FakeWikidataService(_wikidata_result())
+    empty = await _service(empty_igdb, empty_wikidata).resolve(_request())
+    assert [status.status for status in empty.data.provider_statuses] == [
+        "empty",
+        "empty",
+    ]
+    assert empty_igdb.calls == empty_wikidata.calls == 1
+
+    for category in ("identity_busy", "identity_upstream"):
+        igdb = _FakeIgdbService(
+            error=IdentityServiceError(cast(Any, category), "private", 503)
+        )
+        wikidata = _FakeWikidataService(
+            _wikidata_result(_wikidata_candidate("Q101", "Lantern", "video game"))
+        )
+        partial = await _service(igdb, wikidata).resolve(_request())
+        assert partial.data.provider_statuses[1].status == "failed"
+        assert partial.data.provider_statuses[1].error_category == category
+        assert len(partial.data.provider_records) == 1
+        assert igdb.calls == wikidata.calls == 1
+
+
+def test_aggregate_deadline_publishes_timeout_without_retry(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "game_market_intel.identity.game_matches.AGGREGATE_OVERALL_TIMEOUT_SECONDS",
+        0.001,
+    )
+    igdb = _FakeIgdbService(_igdb_result(_igdb_candidate(101, "Lantern")), delay=0.05)
+    wikidata = _FakeWikidataService(
+        _wikidata_result(_wikidata_candidate("Q101", "Lantern", "video game"))
+    )
+    result = asyncio.run(_service(igdb, wikidata).resolve(_request()))
+    assert result.data.provider_statuses[1].status == "failed"
+    assert result.data.provider_statuses[1].error_category == "identity_timeout"
+    assert len(result.data.provider_records) == 1
+    assert igdb.calls == wikidata.calls == 1
+
+
+@_async_test
+async def test_mismatched_language_result_fails_closed() -> None:
+    mismatched = WikidataIdentityServiceResult(
+        data=WikidataIdentityResolveData(
+            requested_language="zh-Hans",
+            candidates=(),
+            attribution=WikidataIdentityAttribution(),
+        )
+    )
+    with pytest.raises(GameIdentityMatchServiceError) as exc_info:
+        await _service(
+            _FakeIgdbService(_igdb_result()),
+            _FakeWikidataService(mismatched),
+        ).resolve(_request())
+    assert exc_info.value.category == "identity_response_invalid"
+
+
+@_async_test
+async def test_completion_order_does_not_change_exact_response_bytes() -> None:
+    igdb_result = _igdb_result(_igdb_candidate(101, "Lantern", qid="Q101"))
+    wikidata_result = _wikidata_result(
+        _wikidata_candidate("Q101", "Lantern", "video game")
+    )
+    first = await _service(
+        _FakeIgdbService(igdb_result, delay=0.01),
+        _FakeWikidataService(wikidata_result, delay=0.0),
+    ).resolve(_request())
+    second = await _service(
+        _FakeIgdbService(igdb_result, delay=0.0),
+        _FakeWikidataService(wikidata_result, delay=0.01),
+    ).resolve(_request())
+    assert first.data.model_dump_json() == second.data.model_dump_json()
+    assert first.data.metadata.agent_call_count == 0
+    assert first.data.metadata.report_request_count == 0
+
+
+class _BlockingIgdb(_FakeIgdbService):
+    def __init__(self, event: asyncio.Event) -> None:
+        super().__init__(result=_igdb_result(_igdb_candidate(101, "Lantern")))
+        self.event = event
+        self.started = asyncio.Event()
+        self.canceled = False
+
+    async def resolve(self, _request: object) -> IdentityServiceResult:
+        self.calls += 1
+        self.started.set()
+        try:
+            await self.event.wait()
+        except asyncio.CancelledError:
+            self.canceled = True
+            raise
+        assert self.result is not None
+        return self.result
+
+
+class _BlockingWikidata(_FakeWikidataService):
+    def __init__(self, event: asyncio.Event) -> None:
+        super().__init__(result=_wikidata_result())
+        self.event = event
+        self.started = asyncio.Event()
+        self.canceled = False
+
+    async def resolve(self, _request: object) -> WikidataIdentityServiceResult:
+        self.calls += 1
+        self.started.set()
+        try:
+            await self.event.wait()
+        except asyncio.CancelledError:
+            self.canceled = True
+            raise
+        assert self.result is not None
+        return self.result
+
+
+@_async_test
+async def test_aggregate_guard_rejects_overlap_and_calls_each_provider_once() -> None:
+    event = asyncio.Event()
+    igdb = _BlockingIgdb(event)
+    wikidata = _BlockingWikidata(event)
+    service = _service(igdb, wikidata)
+    first = asyncio.create_task(service.resolve(_request()))
+    await asyncio.gather(igdb.started.wait(), wikidata.started.wait())
+    with pytest.raises(GameIdentityMatchServiceError) as exc_info:
+        await service.resolve(_request())
+    assert exc_info.value.category == "identity_busy"
+    event.set()
+    await first
+    assert igdb.calls == wikidata.calls == 1
+
+
+@_async_test
+async def test_outer_cancellation_cancels_and_awaits_both_children() -> None:
+    event = asyncio.Event()
+    igdb = _BlockingIgdb(event)
+    wikidata = _BlockingWikidata(event)
+    task = asyncio.create_task(_service(igdb, wikidata).resolve(_request()))
+    await asyncio.gather(igdb.started.wait(), wikidata.started.wait())
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert igdb.canceled is True
+    assert wikidata.canceled is True

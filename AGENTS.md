@@ -444,13 +444,16 @@ Advanced → Manual research, while only explicit IGDB confirmation creates the
 current automatic-report selection. It changes no identity request, query, route,
 operation count, provider orchestration, evidence, report schema, persistence, or
 history. `Phase 6G-G11 — Provider-Neutral Game Match Aggregation and Report-
-Eligible Selection Planning` is planning-only authority for future normalized
-provider records, non-destructive cross-provider game-match aggregation,
-provider-neutral selected identity, report eligibility, an exact-QID Wikidata
-profile source, and a later conflict-visible IGDB + Wikidata report. E5/G7.1
-remain the current identity-search runtime; G4/G9B/G10B remain the current report
-runtime. G11A, G11B, and G11C require separate approval and G11 changes no
-runtime, API, schema, provider, source, report, persistence, or history behavior.
+Eligible Selection Planning` remains planning authority for the G11 family.
+`Phase 6G-G11A — Provider-Neutral Game Match Aggregation and Selected-Identity
+Foundation` implements one isolated Advanced-tools technical preview: one strict
+aggregate operation reuses the current bounded IGDB and Wikidata identity services,
+deterministically projects and non-destructively groups provider records, and lets
+React explicitly own one volatile provider-neutral selected identity. G11A adds
+zero agent/LLM or report calls, no provider query/transport change, no persistence,
+and no report handoff. E5/G7.1 remains the primary identity-search runtime and
+G4/G9B/G10B remain the current report runtime. G11B and G11C remain unimplemented
+and require separate approval.
 Phase 6G-G8A — Deterministic
 Structured-Fact Projection and Text-Only Extraction Runtime Foundation hardens
 that unchanged one-source G4 path: the adapter now returns its existing canonical
@@ -565,7 +568,7 @@ deployment, authentication, and multi-user operation remain separately gated.
   requires an explicit contract slice to change. Current examples include
   public schema `3c.3`, deterministic current-analysis mock default, optional
   current-analysis OpenAI limited to competitor-summary generation, deterministic
-  analyzers, exactly twenty local method/path API operations, bounded local
+  analyzers, exactly twenty-one local method/path API operations, bounded local
   Manual Intake candidate find, bounded candidate file import, bounded process-
   memory candidate sorting, accepted evidence limited to normalized current-run
   `cmp-*` / `fb-*`, and no raw-input retention. D1's explicit run-scoped decision-
@@ -697,7 +700,7 @@ The durable runtime baseline is:
 - bounded, manually supplied competitor CSV and player-feedback TXT/CSV;
 - checked-in Hades and Trails example packs;
 - thin Streamlit and CLI delivery layers over shared services;
-- a local-only FastAPI wrapper with exactly twenty current method/path operations;
+- a local-only FastAPI wrapper with exactly twenty-one current method/path operations;
   D1's explicit run-scoped decision-context read is the sole tenth operation,
   A1's bounded Steam News candidate fetch is the sole eleventh operation, C1's
   bounded IGDB identity-only resolver is the sole twelfth operation, E3's bounded
@@ -708,7 +711,8 @@ The durable runtime baseline is:
   limited-report run is the sole seventeenth operation, and G9B.2's strict
   user-page begin/submit/cancel route is the sole eighteenth operation; G10B's
   explicit direct bilingual player-feedback run is the sole nineteenth and its
-  capability-isolated user-page route is the sole twentieth operation;
+  capability-isolated user-page route is the sole twentieth operation, and G11A's
+  provider-neutral game-match resolve is the sole twenty-first operation;
 - one explicit, fixed, public `ISteamNews/GetNewsForApp/v2/` source request for
   1–5 user-supplied AppIDs, with fixed count/maxlength, fail-closed validation,
   bounded concurrency/time/bytes, no redirects/retries/auth/pagination, and
@@ -937,7 +941,7 @@ the current product boundary:
 - copied raw input or raw source snapshot retention, Custom input/result,
   general generated snapshot or full report archive/export snapshot retention,
   or full local path retention/display;
-- backend/API expansion beyond the current twenty operations, generated clients,
+- backend/API expansion beyond the current twenty-one operations, generated clients,
   auth, Docker, deployment, background jobs, multi-user features, or stronger
   collaborative/distributed concurrency;
 - provider expansion beyond the current competitor-summary and G1 extraction/

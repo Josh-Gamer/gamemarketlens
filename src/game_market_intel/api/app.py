@@ -20,6 +20,10 @@ from pydantic import BaseModel, Field, ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import Response
 
+from game_market_intel.api.game_identity_matches import (
+    GAME_IDENTITY_MATCH_RESOLVE_PATH,
+    MAX_GAME_IDENTITY_MATCH_RESPONSE_BYTES,
+)
 from game_market_intel.api.igdb_game_profile_report import (
     IGDB_GAME_PROFILE_REPORT_PATH,
     selected_igdb_research_report_run_data,
@@ -72,6 +76,10 @@ from game_market_intel.examples import (
     run_example_pack_analysis,
 )
 from game_market_intel.identity import (
+    GameIdentityMatchResolveRequest,
+    GameIdentityMatchService,
+    GameIdentityMatchServiceError,
+    GameIdentityMatchServiceResult,
     HttpxIgdbIdentityTransport,
     HttpxWikidataIdentityClient,
     IdentityCredentials,
@@ -784,6 +792,44 @@ def _wikidata_identity_result_response(
     return _json_response(envelope, status_code=200)
 
 
+def _game_identity_match_error_response(
+    error: GameIdentityMatchServiceError,
+) -> JSONResponse:
+    return _json_response(
+        _error(
+            cast(ErrorCategory, error.category),
+            error.message,
+            field=error.field,
+        ),
+        status_code=error.status_code,
+    )
+
+
+def _game_identity_match_result_response(
+    result: GameIdentityMatchServiceResult,
+) -> JSONResponse:
+    envelope = ApiEnvelope(
+        data=result.data,
+        warnings=[
+            ApiWarning(category=warning.category, message=warning.message)
+            for warning in result.warnings
+        ],
+    )
+    try:
+        response_bytes = len(envelope.model_dump_json().encode("utf-8", "strict"))
+    except (TypeError, ValueError, UnicodeError):
+        response_bytes = MAX_GAME_IDENTITY_MATCH_RESPONSE_BYTES + 1
+    if response_bytes > MAX_GAME_IDENTITY_MATCH_RESPONSE_BYTES:
+        return _json_response(
+            _error(
+                "identity_response_invalid",
+                "The provider-neutral identity response exceeded its bounded size.",
+            ),
+            status_code=502,
+        )
+    return _json_response(envelope, status_code=200)
+
+
 def create_app(
     settings: AppSettings | None = None,
     *,
@@ -793,6 +839,7 @@ def create_app(
     identity_service: IdentityResolverService | None = None,
     wikidata_identity_client: WikidataIdentityClient | None = None,
     wikidata_identity_service: WikidataIdentityService | None = None,
+    game_identity_match_service: GameIdentityMatchService | None = None,
     research_report_runner: Callable[[str], ResearchReportResult] | None = None,
     selected_igdb_report_service: SelectedIgdbResearchReportService | None = None,
     steam_store_transport: SteamStoreTransport | None = None,
@@ -831,6 +878,13 @@ def create_app(
         wikidata_identity_service
         or WikidataIdentityService(
             wikidata_identity_client or HttpxWikidataIdentityClient()
+        )
+    )
+    resolved_game_identity_match_service = (
+        game_identity_match_service
+        or GameIdentityMatchService(
+            resolved_identity_service,
+            resolved_wikidata_identity_service,
         )
     )
     resolved_igdb_profile_source_service: IgdbGameProfileSourceService | None = None
@@ -947,6 +1001,7 @@ def create_app(
             _STEAM_NEWS_LOCAL_PATH,
             _IDENTITY_LOCAL_PATH,
             _WIKIDATA_IDENTITY_LOCAL_PATH,
+            GAME_IDENTITY_MATCH_RESOLVE_PATH,
             RESEARCH_REPORT_EXAMPLES_PATH,
             IGDB_GAME_PROFILE_REPORT_PATH,
             IGDB_STEAM_STORE_REPORT_PATH,
@@ -981,6 +1036,7 @@ def create_app(
         if request.method == "POST" and request.url.path in {
             _IDENTITY_LOCAL_PATH,
             _WIKIDATA_IDENTITY_LOCAL_PATH,
+            GAME_IDENTITY_MATCH_RESOLVE_PATH,
         }:
             return _json_response(
                 _error(
@@ -1074,6 +1130,7 @@ def create_app(
                     "steam_news_candidate_fetch",
                     "game_identity_resolve",
                     "wikidata_identity_resolve",
+                    "game_identity_match_resolve",
                     "project_create",
                     "project_list",
                     "project_show",
@@ -1560,6 +1617,28 @@ def create_app(
         except WikidataIdentityServiceError as exc:
             return _wikidata_identity_error_response(exc)
         return _wikidata_identity_result_response(result)
+
+    @backend.post(GAME_IDENTITY_MATCH_RESOLVE_PATH, response_model=ApiEnvelope)
+    async def resolve_provider_neutral_game_matches(
+        match_request: GameIdentityMatchResolveRequest,
+        http_request: Request,
+    ) -> JSONResponse:
+        if http_request.query_params:
+            return _json_response(
+                _error(
+                    "identity_input",
+                    (
+                        "Unexpected query parameters are not allowed for "
+                        "provider-neutral game match resolution."
+                    ),
+                ),
+                status_code=400,
+            )
+        try:
+            result = await resolved_game_identity_match_service.resolve(match_request)
+        except GameIdentityMatchServiceError as exc:
+            return _game_identity_match_error_response(exc)
+        return _game_identity_match_result_response(result)
 
     @backend.post(_STEAM_NEWS_LOCAL_PATH, response_model=ApiEnvelope)
     async def fetch_steam_news_source_candidates(

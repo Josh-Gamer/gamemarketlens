@@ -1,0 +1,1108 @@
+"""Deterministic aggregation over the current IGDB and Wikidata identity services."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import re
+import threading
+import unicodedata
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Literal, cast
+
+from pydantic import ValidationError
+
+from game_market_intel.identity.game_match_models import (
+    GameIdentityMatch,
+    GameIdentityMatchCapabilities,
+    GameIdentityMatchMetadata,
+    GameIdentityMatchRelation,
+    GameIdentityMatchResolveData,
+    GameIdentityMatchResolveRequest,
+    GameLikeness,
+    IgdbProviderIdentityRecord,
+    IgdbRecordProvenance,
+    MatchClassification,
+    ProviderExternalIdentifier,
+    ProviderIdentityRecord,
+    ProviderName,
+    ProviderNamedReference,
+    ProviderRelationContext,
+    ProviderTerminalState,
+    ProviderTerminalStatus,
+    WikidataProviderIdentityRecord,
+    WikidataRecordProvenance,
+)
+from game_market_intel.identity.models import (
+    IdentityCandidate,
+    IdentityErrorCategory,
+    IdentityNamedReference,
+    IdentityResolveData,
+    NameIdentityRequest,
+)
+from game_market_intel.identity.service import (
+    IdentityResolverService,
+    IdentityServiceError,
+    IdentityServiceResult,
+)
+from game_market_intel.identity.wikidata import (
+    WikidataIdentityService,
+    WikidataIdentityServiceError,
+    WikidataIdentityServiceResult,
+)
+from game_market_intel.identity.wikidata_models import (
+    WikidataIdentityResolveData,
+    WikidataIdentityResolveRequest,
+)
+
+AGGREGATE_OVERALL_TIMEOUT_SECONDS = 21.0
+_WIKIDATA_EXTERNAL_IDENTIFIER_SYSTEM = "wikidata"
+
+_LIKELY_GAME_PHRASES = (
+    "video game",
+    "video-game",
+    "computer game",
+    "computer-game",
+)
+_LIKELY_NON_GAME_PHRASES = (
+    "film",
+    "novel",
+    "person",
+    "human",
+    "album",
+    "song",
+    "television film",
+    "television series",
+    "television program",
+)
+
+
+@dataclass(frozen=True)
+class GameIdentityMatchServiceWarning:
+    category: Literal[
+        "identity_no_matches",
+        "identity_partial",
+        "identity_provider_failure_count",
+        "identity_provider_unavailable_count",
+    ]
+    message: str
+
+
+@dataclass(frozen=True)
+class GameIdentityMatchServiceResult:
+    data: GameIdentityMatchResolveData
+    warnings: tuple[GameIdentityMatchServiceWarning, ...] = ()
+
+
+@dataclass(frozen=True)
+class GameIdentityMatchServiceError(Exception):
+    category: IdentityErrorCategory
+    message: str
+    status_code: int
+    field: str | None = None
+
+
+@dataclass(frozen=True)
+class _ProviderAttempt:
+    provider: ProviderName
+    status: ProviderTerminalState
+    data: IdentityResolveData | WikidataIdentityResolveData | None
+    warning_categories: tuple[str, ...]
+    error_category: IdentityErrorCategory | None
+    message: str
+
+
+@dataclass(frozen=True)
+class _MatchSpec:
+    classification: MatchClassification
+    members: tuple[ProviderIdentityRecord, ...]
+    reason_codes: tuple[str, ...]
+    explanations: tuple[str, ...]
+    ambiguity_reason_codes: tuple[str, ...] = ()
+    ambiguity_notes: tuple[str, ...] = ()
+    hard_conflict_reason_codes: tuple[str, ...] = ()
+
+
+class GameIdentityMatchService:
+    """Own one aggregate request without owning either provider transport."""
+
+    def __init__(
+        self,
+        identity_service: IdentityResolverService,
+        wikidata_identity_service: WikidataIdentityService,
+    ) -> None:
+        self._identity_service = identity_service
+        self._wikidata_identity_service = wikidata_identity_service
+        self._active_guard = threading.Lock()
+
+    async def resolve(
+        self, request: GameIdentityMatchResolveRequest
+    ) -> GameIdentityMatchServiceResult:
+        if not self._active_guard.acquire(blocking=False):
+            raise GameIdentityMatchServiceError(
+                "identity_busy",
+                "Another provider-neutral game match search is active.",
+                409,
+            )
+        try:
+            return await self._resolve(request)
+        finally:
+            self._active_guard.release()
+
+    async def _resolve(
+        self, request: GameIdentityMatchResolveRequest
+    ) -> GameIdentityMatchServiceResult:
+        igdb_request, wikidata_request = request.provider_requests()
+        tasks: dict[ProviderName, asyncio.Task[_ProviderAttempt]] = {
+            "wikidata": asyncio.create_task(
+                self._resolve_wikidata(wikidata_request),
+                name="g11a-wikidata-identity",
+            ),
+            "igdb": asyncio.create_task(
+                self._resolve_igdb(igdb_request),
+                name="g11a-igdb-identity",
+            ),
+        }
+        pending: set[asyncio.Task[_ProviderAttempt]] = set()
+        try:
+            _, pending = await asyncio.wait(
+                set(tasks.values()),
+                timeout=AGGREGATE_OVERALL_TIMEOUT_SECONDS,
+            )
+            if pending:
+                for task in pending:
+                    task.cancel()
+                await asyncio.gather(*pending, return_exceptions=True)
+            attempts: dict[ProviderName, _ProviderAttempt] = {}
+            for provider in ("wikidata", "igdb"):
+                task = tasks[provider]
+                if task in pending:
+                    attempts[provider] = _timeout_attempt(provider)
+                elif task.cancelled():
+                    attempts[provider] = _canceled_attempt(provider)
+                else:
+                    attempts[provider] = task.result()
+        except asyncio.CancelledError:
+            for task in tasks.values():
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(*tasks.values(), return_exceptions=True)
+            raise
+        except Exception as exc:
+            for task in tasks.values():
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(*tasks.values(), return_exceptions=True)
+            raise GameIdentityMatchServiceError(
+                "identity_response_invalid",
+                "The provider-neutral identity result could not be validated.",
+                502,
+            ) from exc
+        try:
+            data = aggregate_game_identity_matches(
+                request,
+                wikidata_attempt=attempts["wikidata"],
+                igdb_attempt=attempts["igdb"],
+            )
+        except (ValidationError, ValueError, TypeError, UnicodeError) as exc:
+            raise GameIdentityMatchServiceError(
+                "identity_response_invalid",
+                "The provider-neutral identity result could not be validated.",
+                502,
+            ) from exc
+        return GameIdentityMatchServiceResult(
+            data=data,
+            warnings=_aggregate_warnings(data.provider_statuses, len(data.matches)),
+        )
+
+    async def _resolve_igdb(self, request: NameIdentityRequest) -> _ProviderAttempt:
+        try:
+            result = await self._identity_service.resolve(request)
+        except IdentityServiceError as exc:
+            status: ProviderTerminalState = (
+                "unavailable" if exc.category == "identity_configuration" else "failed"
+            )
+            return _ProviderAttempt(
+                provider="igdb",
+                status=status,
+                data=None,
+                warning_categories=(),
+                error_category=exc.category,
+                message=_provider_error_message("igdb", status, exc.category),
+            )
+        return _successful_attempt("igdb", result)
+
+    async def _resolve_wikidata(
+        self, request: WikidataIdentityResolveRequest
+    ) -> _ProviderAttempt:
+        try:
+            result = await self._wikidata_identity_service.resolve(request)
+        except WikidataIdentityServiceError as exc:
+            return _ProviderAttempt(
+                provider="wikidata",
+                status="failed",
+                data=None,
+                warning_categories=(),
+                error_category=cast(IdentityErrorCategory, exc.category),
+                message=_provider_error_message(
+                    "wikidata", "failed", cast(IdentityErrorCategory, exc.category)
+                ),
+            )
+        return _successful_attempt("wikidata", result)
+
+
+def _successful_attempt(
+    provider: ProviderName,
+    result: IdentityServiceResult | WikidataIdentityServiceResult,
+) -> _ProviderAttempt:
+    status: ProviderTerminalState = "completed" if result.data.candidates else "empty"
+    message = (
+        f"{provider.title()} returned {len(result.data.candidates)} bounded "
+        "identity record(s)."
+        if result.data.candidates
+        else f"{provider.title()} returned no bounded identity records."
+    )
+    return _ProviderAttempt(
+        provider=provider,
+        status=status,
+        data=result.data,
+        warning_categories=tuple(warning.category for warning in result.warnings),
+        error_category=None,
+        message=message,
+    )
+
+
+def _provider_error_message(
+    provider: ProviderName,
+    status: ProviderTerminalState,
+    category: IdentityErrorCategory,
+) -> str:
+    label = "Wikidata" if provider == "wikidata" else "IGDB"
+    if status == "unavailable":
+        return f"{label} identity lookup is not configured for this backend process."
+    messages: dict[IdentityErrorCategory, str] = {
+        "identity_input": f"{label} rejected the bounded identity request.",
+        "identity_configuration": f"{label} identity lookup is unavailable.",
+        "identity_busy": f"{label} already has an active identity request.",
+        "identity_authentication": (
+            f"{label} authentication could not be completed safely."
+        ),
+        "identity_timeout": f"{label} did not finish within its bounded deadline.",
+        "identity_rate_limited": f"{label} rate-limited the bounded identity request.",
+        "identity_upstream": (
+            f"{label} could not complete the bounded identity request."
+        ),
+        "identity_response_invalid": (
+            f"{label} returned an invalid bounded identity response."
+        ),
+        "identity_cleanup_uncertain": (
+            f"{label} token cleanup could not be confirmed safely."
+        ),
+    }
+    return messages[category]
+
+
+def _timeout_attempt(provider: ProviderName) -> _ProviderAttempt:
+    return _ProviderAttempt(
+        provider=provider,
+        status="failed",
+        data=None,
+        warning_categories=(),
+        error_category="identity_timeout",
+        message=_provider_error_message(provider, "failed", "identity_timeout"),
+    )
+
+
+def _canceled_attempt(provider: ProviderName) -> _ProviderAttempt:
+    return _ProviderAttempt(
+        provider=provider,
+        status="canceled",
+        data=None,
+        warning_categories=(),
+        error_category="identity_upstream",
+        message=f"{provider.title()} canceled its request without publishing records.",
+    )
+
+
+def _canonical_json(value: object) -> bytes:
+    return json.dumps(
+        value,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8", "strict")
+
+
+def _stable_id(prefix: str, value: object) -> str:
+    return f"{prefix}-{hashlib.sha256(_canonical_json(value)).hexdigest()[:12]}"
+
+
+def _request_identity(request: GameIdentityMatchResolveRequest) -> dict[str, object]:
+    return {
+        "game_name": request.game_name,
+        "language": request.language,
+        "platform": request.platform,
+        "region": request.region,
+        "release_or_edition": request.release_or_edition,
+    }
+
+
+def _record_id(
+    request: GameIdentityMatchResolveRequest,
+    provider: ProviderName,
+    candidate_id: str,
+    provider_record_id: int | str,
+) -> str:
+    return _stable_id(
+        "pir",
+        {
+            "schema": "g11a-provider-record-v1",
+            "request": _request_identity(request),
+            "provider": provider,
+            "source_candidate_id": candidate_id,
+            "provider_record_id": provider_record_id,
+        },
+    )
+
+
+def _first_release_year(candidate: IdentityCandidate) -> int | None:
+    timestamp = candidate.release_context.first_release_date
+    if timestamp is None:
+        return None
+    try:
+        return datetime.fromtimestamp(timestamp, tz=UTC).year
+    except (OverflowError, OSError, ValueError):
+        return None
+
+
+def _named_reference(
+    value: IdentityNamedReference | None,
+) -> ProviderNamedReference | None:
+    if value is None:
+        return None
+    return ProviderNamedReference(
+        provider_record_id=value.source_game_id,
+        name=value.name,
+    )
+
+
+def _project_igdb_records(
+    request: GameIdentityMatchResolveRequest,
+    data: IdentityResolveData,
+) -> tuple[IgdbProviderIdentityRecord, ...]:
+    result: list[IgdbProviderIdentityRecord] = []
+    for ordinal, candidate in enumerate(data.candidates):
+        result.append(
+            IgdbProviderIdentityRecord(
+                record_id=_record_id(
+                    request,
+                    "igdb",
+                    candidate.candidate_id,
+                    candidate.source_game_id,
+                ),
+                provider_record_id=candidate.source_game_id,
+                source_candidate_id=candidate.candidate_id,
+                display_title=candidate.canonical_title,
+                aliases=candidate.alternative_titles,
+                localized_titles=candidate.localized_titles,
+                entity_url=candidate.identity_provenance.entity_url,
+                description=None,
+                first_release_year=_first_release_year(candidate),
+                developers=candidate.developer_names,
+                publishers=candidate.publisher_names,
+                platforms=candidate.platforms,
+                entity_class=candidate.entity_class,
+                entity_status=candidate.entity_status,
+                external_identifiers=tuple(
+                    ProviderExternalIdentifier(
+                        source=item.source,
+                        uid=item.uid,
+                        name=item.name,
+                    )
+                    for item in candidate.external_ids
+                ),
+                provider_relation_context=ProviderRelationContext(
+                    version_title=candidate.version_or_parent_context.version_title,
+                    version_parent=_named_reference(
+                        candidate.version_or_parent_context.version_parent
+                    ),
+                    parent_game=_named_reference(
+                        candidate.version_or_parent_context.parent_game
+                    ),
+                ),
+                provider_order=ordinal,
+                game_likeness="likely_game",
+                game_likeness_reason_code="igdb_games_identity_context",
+                provenance=IgdbRecordProvenance(
+                    entity_url=candidate.identity_provenance.entity_url
+                ),
+            )
+        )
+    return tuple(result)
+
+
+def _phrase_present(normalized: str, phrase: str) -> bool:
+    escaped = re.escape(phrase).replace(r"\ ", r"\s+")
+    return re.search(rf"(?<!\w){escaped}(?!\w)", normalized) is not None
+
+
+def classify_wikidata_game_likeness(
+    description: str | None,
+) -> tuple[GameLikeness, str]:
+    if description is None:
+        return "uncertain", "wikidata_description_missing"
+    normalized = unicodedata.normalize("NFKC", description).casefold()
+    normalized = " ".join(normalized.split())
+    game = any(_phrase_present(normalized, phrase) for phrase in _LIKELY_GAME_PHRASES)
+    non_game = any(
+        _phrase_present(normalized, phrase) for phrase in _LIKELY_NON_GAME_PHRASES
+    )
+    if game and not non_game:
+        return "likely_game", "wikidata_high_precision_game_phrase"
+    if non_game and not game:
+        return "likely_non_game", "wikidata_high_precision_non_game_phrase"
+    return "uncertain", "wikidata_description_not_classifiable"
+
+
+def _project_wikidata_records(
+    request: GameIdentityMatchResolveRequest,
+    data: WikidataIdentityResolveData,
+) -> tuple[WikidataProviderIdentityRecord, ...]:
+    result: list[WikidataProviderIdentityRecord] = []
+    for ordinal, candidate in enumerate(data.candidates):
+        likeness, reason = classify_wikidata_game_likeness(candidate.description)
+        result.append(
+            WikidataProviderIdentityRecord(
+                record_id=_record_id(
+                    request,
+                    "wikidata",
+                    candidate.candidate_id,
+                    candidate.wikidata_id,
+                ),
+                provider_record_id=candidate.wikidata_id,
+                source_candidate_id=candidate.candidate_id,
+                display_title=candidate.display_title,
+                aliases=(),
+                localized_titles=(),
+                entity_url=candidate.identity_provenance.entity_url,
+                description=candidate.description,
+                first_release_year=None,
+                developers=(),
+                publishers=(),
+                platforms=(),
+                entity_class=None,
+                entity_status=None,
+                external_identifiers=(),
+                provider_relation_context=ProviderRelationContext(),
+                provider_order=ordinal,
+                game_likeness=likeness,
+                game_likeness_reason_code=reason,
+                provenance=WikidataRecordProvenance(
+                    entity_url=candidate.identity_provenance.entity_url
+                ),
+            )
+        )
+    return tuple(result)
+
+
+def _normalized_match_text(value: str) -> str:
+    return " ".join(unicodedata.normalize("NFKC", value).casefold().strip().split())
+
+
+def _record_titles(record: ProviderIdentityRecord) -> frozenset[str]:
+    return frozenset(
+        _normalized_match_text(value)
+        for value in (record.display_title, *record.aliases, *record.localized_titles)
+    )
+
+
+def _wikidata_qids(record: IgdbProviderIdentityRecord) -> tuple[str, ...]:
+    return tuple(
+        sorted(
+            {
+                item.uid
+                for item in record.external_identifiers
+                if _normalized_match_text(item.source)
+                == _WIKIDATA_EXTERNAL_IDENTIFIER_SYSTEM
+                and re.fullmatch(r"Q[1-9][0-9]*", item.uid) is not None
+            }
+        )
+    )
+
+
+def _has_distinct_relation_context(record: IgdbProviderIdentityRecord) -> bool:
+    context = record.provider_relation_context
+    return any(
+        item is not None
+        for item in (context.version_title, context.version_parent, context.parent_game)
+    )
+
+
+def _add_reason(
+    reasons: dict[str, set[str]],
+    records: tuple[ProviderIdentityRecord, ...] | list[ProviderIdentityRecord],
+    reason: str,
+) -> None:
+    for record in records:
+        reasons[record.record_id].add(reason)
+
+
+def _match_specs(
+    records: tuple[ProviderIdentityRecord, ...],
+) -> list[_MatchSpec]:
+    wikidata = [record for record in records if record.provider == "wikidata"]
+    igdb = [record for record in records if record.provider == "igdb"]
+    wikidata_by_qid = {record.provider_record_id: record for record in wikidata}
+    identifier_edges: dict[str, list[IgdbProviderIdentityRecord]] = defaultdict(list)
+    ambiguity_reasons: dict[str, set[str]] = defaultdict(set)
+    hard_conflict_reasons: dict[str, set[str]] = defaultdict(set)
+    matched: set[str] = set()
+    specs: list[_MatchSpec] = []
+
+    for record in igdb:
+        qids = _wikidata_qids(record)
+        if len(qids) > 1:
+            _add_reason(
+                ambiguity_reasons,
+                [
+                    record,
+                    *(wikidata_by_qid[qid] for qid in qids if qid in wikidata_by_qid),
+                ],
+                "multiple_incompatible_identifier_edges",
+            )
+        for qid in qids:
+            identifier_edges[qid].append(record)
+
+    for qid in sorted(identifier_edges):
+        igdb_members = identifier_edges[qid]
+        wikidata_member = wikidata_by_qid.get(qid)
+        if wikidata_member is None:
+            continue
+        involved: list[ProviderIdentityRecord] = [*igdb_members, wikidata_member]
+        if len(igdb_members) != 1:
+            _add_reason(
+                ambiguity_reasons,
+                involved,
+                "one_to_many_identifier_ambiguity",
+            )
+            continue
+        igdb_member = igdb_members[0]
+        if ambiguity_reasons[igdb_member.record_id]:
+            continue
+        if wikidata_member.game_likeness == "likely_non_game":
+            _add_reason(
+                hard_conflict_reasons,
+                [igdb_member, wikidata_member],
+                "hard_entity_kind_conflict",
+            )
+            continue
+        if _has_distinct_relation_context(igdb_member):
+            _add_reason(
+                hard_conflict_reasons,
+                [igdb_member, wikidata_member],
+                "provider_relation_distinct_work",
+            )
+            continue
+        matched.update((igdb_member.record_id, wikidata_member.record_id))
+        specs.append(
+            _MatchSpec(
+                classification="strong_match",
+                members=(wikidata_member, igdb_member),
+                reason_codes=("exact_shared_wikidata_identifier",),
+                explanations=(
+                    "The IGDB record carries the same exact allowlisted Wikidata QID.",
+                ),
+            )
+        )
+
+    candidate_igdb = [
+        record
+        for record in igdb
+        if record.record_id not in matched
+        and not ambiguity_reasons[record.record_id]
+        and not hard_conflict_reasons[record.record_id]
+    ]
+    candidate_wikidata = [
+        record
+        for record in wikidata
+        if record.record_id not in matched
+        and not ambiguity_reasons[record.record_id]
+        and not hard_conflict_reasons[record.record_id]
+    ]
+    by_id = {record.record_id: record for record in records}
+    for igdb_record in candidate_igdb:
+        for wikidata_record in candidate_wikidata:
+            if not (_record_titles(igdb_record) & _record_titles(wikidata_record)):
+                continue
+            if wikidata_record.game_likeness == "likely_non_game":
+                _add_reason(
+                    hard_conflict_reasons,
+                    [igdb_record, wikidata_record],
+                    "hard_entity_kind_conflict",
+                )
+                continue
+            if _has_distinct_relation_context(igdb_record):
+                _add_reason(
+                    hard_conflict_reasons,
+                    [igdb_record, wikidata_record],
+                    "provider_relation_distinct_work",
+                )
+                continue
+    igdb_edges: dict[str, set[str]] = defaultdict(set)
+    wikidata_edges: dict[str, set[str]] = defaultdict(set)
+    for igdb_record in candidate_igdb:
+        for wikidata_record in candidate_wikidata:
+            if (
+                hard_conflict_reasons[igdb_record.record_id]
+                or hard_conflict_reasons[wikidata_record.record_id]
+                or not (_record_titles(igdb_record) & _record_titles(wikidata_record))
+            ):
+                continue
+            igdb_edges[igdb_record.record_id].add(wikidata_record.record_id)
+            wikidata_edges[wikidata_record.record_id].add(igdb_record.record_id)
+
+    for igdb_record_id in sorted(igdb_edges):
+        targets = igdb_edges[igdb_record_id]
+        if len(targets) != 1:
+            _add_reason(
+                ambiguity_reasons,
+                [by_id[igdb_record_id], *(by_id[target] for target in targets)],
+                "one_to_many_title_ambiguity",
+            )
+            continue
+        wikidata_record_id = next(iter(targets))
+        if len(wikidata_edges[wikidata_record_id]) != 1:
+            _add_reason(
+                ambiguity_reasons,
+                [
+                    by_id[wikidata_record_id],
+                    *(by_id[target] for target in wikidata_edges[wikidata_record_id]),
+                ],
+                "one_to_many_title_ambiguity",
+            )
+            continue
+        if any(
+            ambiguity_reasons[record_id]
+            or hard_conflict_reasons[record_id]
+            or record_id in matched
+            for record_id in (igdb_record_id, wikidata_record_id)
+        ):
+            continue
+        igdb_member = cast(IgdbProviderIdentityRecord, by_id[igdb_record_id])
+        wikidata_member = cast(
+            WikidataProviderIdentityRecord, by_id[wikidata_record_id]
+        )
+        matched.update((igdb_record_id, wikidata_record_id))
+        specs.append(
+            _MatchSpec(
+                classification="possible_match",
+                members=(wikidata_member, igdb_member),
+                reason_codes=("unique_exact_title_or_alias",),
+                explanations=(
+                    "A unique one-to-one exact normalized title or alias edge "
+                    "links these records.",
+                ),
+            )
+        )
+
+    for provider_record in records:
+        if provider_record.record_id in matched:
+            continue
+        ambiguity = tuple(sorted(ambiguity_reasons[provider_record.record_id]))
+        conflicts = tuple(sorted(hard_conflict_reasons[provider_record.record_id]))
+        if ambiguity or conflicts:
+            notes = tuple(
+                _reason_explanation(reason) for reason in (*conflicts, *ambiguity)
+            )
+            specs.append(
+                _MatchSpec(
+                    classification="unresolved",
+                    members=(provider_record,),
+                    reason_codes=("original_provider_record_retained",),
+                    explanations=(
+                        "The original provider record is retained as a separate "
+                        "unresolved result.",
+                    ),
+                    ambiguity_reason_codes=ambiguity,
+                    ambiguity_notes=notes,
+                    hard_conflict_reason_codes=conflicts,
+                )
+            )
+        else:
+            specs.append(
+                _MatchSpec(
+                    classification="single_source",
+                    members=(provider_record,),
+                    reason_codes=("single_provider_record",),
+                    explanations=(
+                        "No unique safe cross-provider edge grouped this original "
+                        "record.",
+                    ),
+                )
+            )
+    return specs
+
+
+def _reason_explanation(reason: str) -> str:
+    explanations = {
+        "multiple_incompatible_identifier_edges": (
+            "One IGDB record carries multiple incompatible Wikidata QID edges."
+        ),
+        "one_to_many_identifier_ambiguity": (
+            "The exact shared identifier does not form a unique one-to-one edge."
+        ),
+        "one_to_many_title_ambiguity": (
+            "The exact title or alias edge fans out to more than one provider record."
+        ),
+        "hard_entity_kind_conflict": (
+            "IGDB game context conflicts with a high-precision Wikidata "
+            "non-game description."
+        ),
+        "provider_relation_distinct_work": (
+            "Provider-native version or parent context requires this work to "
+            "remain distinct."
+        ),
+    }
+    return explanations[reason]
+
+
+def _match_likeness(members: tuple[ProviderIdentityRecord, ...]) -> GameLikeness:
+    if any(member.game_likeness == "likely_game" for member in members):
+        return "likely_game"
+    if any(member.game_likeness == "likely_non_game" for member in members):
+        return "likely_non_game"
+    return "uncertain"
+
+
+def _capabilities(
+    classification: MatchClassification,
+    members: tuple[ProviderIdentityRecord, ...],
+    likeness: GameLikeness,
+) -> GameIdentityMatchCapabilities:
+    providers = tuple(
+        provider
+        for provider in ("wikidata", "igdb")
+        if any(member.provider == provider for member in members)
+    )
+    selectable = classification != "unresolved" and likeness == "likely_game"
+    if selectable:
+        select_code = "deterministic_match_identity_selectable"
+        select_text = "This deterministic identity match may be selected explicitly."
+    elif classification == "unresolved":
+        select_code = "unresolved_match_not_selectable"
+        select_text = (
+            "Resolve the deterministic conflict or ambiguity before selection."
+        )
+    elif likeness == "likely_non_game":
+        select_code = "likely_non_game_not_selectable"
+        select_text = (
+            "The high-precision identity description indicates a non-game work."
+        )
+    else:
+        select_code = "uncertain_identity_not_selectable"
+        select_text = (
+            "The available identity material is not sufficient to classify this "
+            "as a game."
+        )
+    runtime_supported = selectable and providers == ("igdb",)
+    if runtime_supported:
+        runtime_code = "current_igdb_profile_report_on_primary_route"
+        runtime_text = (
+            "The current IGDB profile report exists on the primary Research a "
+            "game route."
+        )
+    elif providers == ("wikidata",):
+        runtime_code = "wikidata_report_not_implemented"
+        runtime_text = "G11B Wikidata report support is not implemented."
+    elif providers == ("wikidata", "igdb"):
+        runtime_code = "combined_report_not_implemented"
+        runtime_text = (
+            "G11C combined IGDB and Wikidata report support is not implemented."
+        )
+    else:
+        runtime_code = "non_selectable_identity_has_no_report_support"
+        runtime_text = "A non-selectable identity has no current report support."
+    return GameIdentityMatchCapabilities(
+        identity_selectable=selectable,
+        identity_selectability_reason_code=select_code,
+        identity_selectability_explanation=select_text,
+        runtime_report_supported=runtime_supported,
+        runtime_report_reason_code=runtime_code,
+        runtime_report_explanation=runtime_text,
+        source_coverage_available=cast(tuple[ProviderName, ...], providers),
+    )
+
+
+def _match_id(
+    aggregation_revision: str,
+    classification: MatchClassification,
+    members: tuple[ProviderIdentityRecord, ...],
+) -> str:
+    return _stable_id(
+        "gim",
+        {
+            "schema": "g11a-match-v1",
+            "aggregation_revision": aggregation_revision,
+            "classification": classification,
+            "member_record_ids": sorted(member.record_id for member in members),
+        },
+    )
+
+
+def _build_matches(
+    aggregation_revision: str,
+    records: tuple[ProviderIdentityRecord, ...],
+) -> tuple[tuple[GameIdentityMatch, ...], tuple[GameIdentityMatchRelation, ...]]:
+    matches: list[GameIdentityMatch] = []
+    for spec in _match_specs(records):
+        members = tuple(
+            sorted(
+                spec.members,
+                key=lambda record: (
+                    0 if record.provider == "wikidata" else 1,
+                    record.provider_order,
+                    record.record_id,
+                ),
+            )
+        )
+        likeness = _match_likeness(members)
+        capabilities = _capabilities(spec.classification, members, likeness)
+        igdb_member = next(
+            (member for member in members if member.provider == "igdb"), None
+        )
+        display_title = (
+            igdb_member.display_title
+            if igdb_member is not None
+            else members[0].display_title
+        )
+        matches.append(
+            GameIdentityMatch(
+                match_id=_match_id(
+                    aggregation_revision,
+                    spec.classification,
+                    members,
+                ),
+                display_title=display_title,
+                match_classification=spec.classification,
+                presentation_group=(
+                    "primary" if capabilities.identity_selectable else "secondary"
+                ),
+                member_record_ids=tuple(member.record_id for member in members),
+                game_likeness=likeness,
+                match_reason_codes=spec.reason_codes,
+                match_explanations=spec.explanations,
+                ambiguity_reason_codes=spec.ambiguity_reason_codes,
+                ambiguity_notes=spec.ambiguity_notes,
+                hard_conflict_reason_codes=spec.hard_conflict_reason_codes,
+                relation_notes=(),
+                capabilities=capabilities,
+            )
+        )
+    matches.sort(key=lambda match: _match_order(match, records))
+    record_to_match = {
+        record_id: match.match_id
+        for match in matches
+        for record_id in match.member_record_ids
+    }
+    igdb_record_by_native = {
+        record.provider_record_id: record
+        for record in records
+        if record.provider == "igdb"
+    }
+    relation_reasons: dict[tuple[str, str], set[str]] = defaultdict(set)
+    relation_notes: dict[str, list[str]] = defaultdict(list)
+    for record in records:
+        if record.provider != "igdb":
+            continue
+        source_match_id = record_to_match[record.record_id]
+        context = record.provider_relation_context
+        references = (
+            ("igdb_version_parent", context.version_parent),
+            ("igdb_parent_game", context.parent_game),
+        )
+        for reason, reference in references:
+            if reference is None:
+                continue
+            target_record = igdb_record_by_native.get(reference.provider_record_id)
+            if target_record is None:
+                relation_notes[source_match_id].append(
+                    "IGDB references a related provider record that is not present "
+                    "in this response."
+                )
+                continue
+            target_match_id = record_to_match[target_record.record_id]
+            if source_match_id != target_match_id:
+                relation_reasons[(source_match_id, target_match_id)].add(reason)
+    relations = tuple(
+        GameIdentityMatchRelation(
+            source_match_id=source,
+            target_match_id=target,
+            relation_classification="related_but_distinct",
+            reason_codes=tuple(sorted(reasons)),
+            explanation=(
+                "IGDB provider-native version or parent context marks these "
+                "matches as related but distinct."
+            ),
+        )
+        for (source, target), reasons in sorted(relation_reasons.items())
+    )
+    if relation_notes:
+        matches = [
+            match.model_copy(
+                update={
+                    "relation_notes": tuple(
+                        dict.fromkeys(relation_notes.get(match.match_id, ()))
+                    )
+                }
+            )
+            for match in matches
+        ]
+    return tuple(matches), relations
+
+
+def _match_order(
+    match: GameIdentityMatch,
+    records: tuple[ProviderIdentityRecord, ...],
+) -> tuple[object, ...]:
+    by_id = {record.record_id: record for record in records}
+    members = [by_id[record_id] for record_id in match.member_record_ids]
+    provider_rank = min(0 if member.provider == "wikidata" else 1 for member in members)
+    provider_ordinal = min(member.provider_order for member in members)
+    title = _normalized_match_text(match.display_title)
+    if match.presentation_group == "primary":
+        classification_rank = {
+            "strong_match": 0,
+            "possible_match": 1,
+            "single_source": 2,
+            "unresolved": 3,
+        }[match.match_classification]
+        return (
+            0,
+            classification_rank,
+            title,
+            provider_rank,
+            provider_ordinal,
+            match.match_id,
+        )
+    classification_rank = 0 if match.match_classification == "unresolved" else 1
+    likeness_rank = {"likely_non_game": 0, "uncertain": 1, "likely_game": 2}[
+        match.game_likeness
+    ]
+    return (
+        1,
+        classification_rank,
+        likeness_rank,
+        title,
+        provider_rank,
+        provider_ordinal,
+        match.match_id,
+    )
+
+
+def aggregate_game_identity_matches(
+    request: GameIdentityMatchResolveRequest,
+    *,
+    wikidata_attempt: _ProviderAttempt,
+    igdb_attempt: _ProviderAttempt,
+) -> GameIdentityMatchResolveData:
+    wikidata_records: tuple[WikidataProviderIdentityRecord, ...] = ()
+    igdb_records: tuple[IgdbProviderIdentityRecord, ...] = ()
+    if wikidata_attempt.status in {"completed", "empty"}:
+        if not isinstance(wikidata_attempt.data, WikidataIdentityResolveData):
+            raise ValueError("Wikidata attempt data does not match its status")
+        if wikidata_attempt.data.requested_language != request.language:
+            raise ValueError("Wikidata result language does not match the request")
+        if wikidata_attempt.status == "completed":
+            wikidata_records = _project_wikidata_records(request, wikidata_attempt.data)
+    if igdb_attempt.status in {"completed", "empty"}:
+        if not isinstance(igdb_attempt.data, IdentityResolveData):
+            raise ValueError("IGDB attempt data does not match its status")
+        if igdb_attempt.data.request_mode != "name":
+            raise ValueError("IGDB result mode does not match the aggregate request")
+        if igdb_attempt.status == "completed":
+            igdb_records = _project_igdb_records(request, igdb_attempt.data)
+    records: tuple[ProviderIdentityRecord, ...] = (*wikidata_records, *igdb_records)
+    statuses = (
+        ProviderTerminalStatus(
+            provider="wikidata",
+            status=wikidata_attempt.status,
+            record_count=len(wikidata_records),
+            warning_categories=wikidata_attempt.warning_categories,
+            error_category=wikidata_attempt.error_category,
+            message=wikidata_attempt.message,
+        ),
+        ProviderTerminalStatus(
+            provider="igdb",
+            status=igdb_attempt.status,
+            record_count=len(igdb_records),
+            warning_categories=igdb_attempt.warning_categories,
+            error_category=igdb_attempt.error_category,
+            message=igdb_attempt.message,
+        ),
+    )
+    aggregation_revision = _stable_id(
+        "agr",
+        {
+            "schema": "g11a-aggregation-v1",
+            "request": _request_identity(request),
+            "provider_statuses": [
+                [status.provider, status.status, status.record_count]
+                for status in statuses
+            ],
+            "provider_record_ids": [record.record_id for record in records],
+        },
+    )
+    matches, relations = _build_matches(aggregation_revision, records)
+    return GameIdentityMatchResolveData(
+        aggregation_revision=aggregation_revision,
+        requested_name=request.game_name,
+        requested_language=request.language,
+        provider_statuses=statuses,
+        provider_records=records,
+        matches=matches,
+        relations=relations,
+        metadata=GameIdentityMatchMetadata(),
+    )
+
+
+def _aggregate_warnings(
+    statuses: tuple[ProviderTerminalStatus, ProviderTerminalStatus],
+    match_count: int,
+) -> tuple[GameIdentityMatchServiceWarning, ...]:
+    warnings: list[GameIdentityMatchServiceWarning] = []
+    if match_count == 0:
+        warnings.append(
+            GameIdentityMatchServiceWarning(
+                "identity_no_matches",
+                "No provider-neutral game identity matches are available.",
+            )
+        )
+    if any(status.record_count > 0 for status in statuses) and any(
+        status.status != "completed" for status in statuses
+    ):
+        warnings.append(
+            GameIdentityMatchServiceWarning(
+                "identity_partial",
+                "The result contains partial provider identity coverage.",
+            )
+        )
+    failed_count = sum(status.status in {"failed", "canceled"} for status in statuses)
+    if failed_count:
+        warnings.append(
+            GameIdentityMatchServiceWarning(
+                "identity_provider_failure_count",
+                f"{failed_count} provider identity attempt(s) failed or canceled.",
+            )
+        )
+    unavailable_count = sum(status.status == "unavailable" for status in statuses)
+    if unavailable_count:
+        warnings.append(
+            GameIdentityMatchServiceWarning(
+                "identity_provider_unavailable_count",
+                f"{unavailable_count} provider identity attempt(s) were unavailable.",
+            )
+        )
+    return tuple(warnings)

@@ -19,6 +19,7 @@ import type {
 import { CompletedResultPanel, type ResultTab } from "./CompletedResultPanel";
 import { CustomAnalysisWorkspace } from "./CustomAnalysisWorkspace";
 import { EnvelopeMessages } from "./EnvelopeMessages";
+import { GameMatchTechnicalPreviewWorkspace } from "./GameMatchTechnicalPreviewWorkspace";
 import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
 import type { ManualIntakeHandoffRequest } from "./manualIntake";
 import { ProjectRecordsWorkspace } from "./ProjectRecordsWorkspace";
@@ -45,7 +46,11 @@ type AdvancedTool =
   | "manual-research"
   | "overview"
   | "saved-analysis-records";
-type DemoTool = "analysis-examples" | "automatic-report-demo" | "overview";
+type DemoTool =
+  | "analysis-examples"
+  | "automatic-report-demo"
+  | "game-match-preview"
+  | "overview";
 type HandoffConfirmation =
   | { kind: "saved_context"; handoff: SavedProjectContextHandoff }
   | { kind: "manual_intake"; handoff: ManualIntakeFileHandoff };
@@ -391,11 +396,17 @@ export default function App() {
     setNavigationAnnouncement(
       tool === "analysis-examples"
         ? "Analysis examples opened."
-        : "Automatic report technical demo opened."
+        : tool === "automatic-report-demo"
+          ? "Automatic report technical demo opened."
+          : "Game match technical preview opened."
     );
     scheduleNavigationFocus(
       null,
-      tool === "analysis-examples" ? "examples-heading" : "automatic-report-demo-heading"
+      tool === "analysis-examples"
+        ? "examples-heading"
+        : tool === "automatic-report-demo"
+          ? "automatic-report-demo-heading"
+          : "game-match-technical-preview-heading"
     );
   }
   function backToExamplesAndDemos(): void {
@@ -542,7 +553,7 @@ export default function App() {
         </Card>
         <Card className={[cardStyles.panel, shellStyles.toolCard].join(" ")} component="article">
           <Typography component="h3" variant="h3">Examples and technical demos</Typography>
-          <Typography component="p">Open checked-in analysis examples or the synthetic automatic-report foundation.</Typography>
+          <Typography component="p">Open checked-in examples, the synthetic automatic-report foundation, or the isolated provider-neutral match preview.</Typography>
           <Button id="advanced-tool-examples-and-demos" onClick={(event) => openAdvancedTool("examples-and-demos", event.currentTarget)} type="button">Open Examples and technical demos</Button>
         </Card>
       </div>
@@ -580,6 +591,11 @@ export default function App() {
       surface={automaticReportSurface}
     />
 
+    <GameMatchTechnicalPreviewWorkspace
+      active={destination === "advanced" &&
+        advancedTool === "examples-and-demos" && demoTool === "game-match-preview"}
+    />
+
     <section aria-labelledby="custom-form-heading" hidden={destination !== "advanced" || advancedTool !== "custom-analysis"}>
       <CustomAnalysisWorkspace manualIntakeHandoff={pendingManualIntakeHandoff} onHandoffApplied={acknowledgeHandoff}
         onManualIntakeHandoffApplied={acknowledgeManualIntakeHandoff} onStateDescriptorChange={handleCustomStateDescriptor}
@@ -605,6 +621,9 @@ export default function App() {
         </Button>
         <Button id="demo-tool-automatic-report-demo" onClick={(event) => openDemo("automatic-report-demo", event.currentTarget)} type="button">
           Automatic report technical demo
+        </Button>
+        <Button id="demo-tool-game-match-preview" onClick={(event) => openDemo("game-match-preview", event.currentTarget)} type="button">
+          Game match technical preview
         </Button>
       </div>
     </section>

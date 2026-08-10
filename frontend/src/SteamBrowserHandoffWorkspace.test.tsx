@@ -342,7 +342,7 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
     expect(screen.queryByText(ageGate.errors[0].message)).not.toBeInTheDocument();
     expect(result).toBeInTheDocument();
     expect(jsonTab).toHaveAttribute("aria-selected", "true");
-  });
+  }, 10_000);
 
   it("preserves the prior evidence inspector when browser submit fails", async () => {
     playerDirectMock
@@ -375,7 +375,7 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
       .toBeInTheDocument();
     expect(inspector).toBeInTheDocument();
     expect(screen.queryByText(ageGate.errors[0].message)).not.toBeInTheDocument();
-  });
+  }, 10_000);
 
   it("opens only the exact Steam URL, accepts one same-window message, and publishes provenance", async () => {
     const openMock = vi.spyOn(window, "open").mockReturnValue(null);

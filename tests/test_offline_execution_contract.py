@@ -186,7 +186,8 @@ def test_checked_in_api_owns_offline_settings_under_hostile_environment(
     assert response.json()["data"]["rendered_markdown"] == (
         ROOT / "docs" / "sample_automatic_research_report.md"
     ).read_text(encoding="utf-8")
-    assert len(operations) == 20
+    assert len(operations) == 21
+    assert ("POST", "/api/game-identities/matches/resolve") in operations
     assert ("POST", "/api/research-reports/igdb-game-profile") in operations
     assert ("POST", "/api/research-reports/igdb-steam-store-profile") in operations
     assert (

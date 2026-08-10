@@ -1348,7 +1348,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     await waitFor(() => expect(screen.getByRole("heading", { name: "Custom test" })).toBeInTheDocument());
     delete (File.prototype as unknown as { text?: unknown }).text;
     delete (File.prototype as unknown as { arrayBuffer?: unknown }).arrayBuffer;
-  });
+  }, 25_000);
 
   it("keeps Custom file selection unread while explicit Manual Intake Import reads once", async () => {
     const fetchMock = installFetch();

@@ -1,0 +1,493 @@
+import {
+  type ChangeEvent,
+  type FormEvent,
+  useEffect,
+  useRef,
+  useState
+} from "react";
+
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import Typography from "@mui/material/Typography";
+
+import {
+  isAbortError,
+  resolveGameIdentityMatches
+} from "./api";
+import { EnvelopeMessages } from "./EnvelopeMessages";
+import {
+  buildSelectedGameIdentity,
+  type GameIdentityMatch,
+  type GameIdentityMatchInputErrors,
+  type GameIdentityMatchInputValues,
+  type GameIdentityMatchResolveData,
+  type ProviderIdentityRecord,
+  type ProviderStatus,
+  type SelectedGameIdentity,
+  validateGameIdentityMatchInput
+} from "./gameIdentityMatches";
+import { StatusChip } from "./components/StatusChip";
+import type { ApiEnvelope } from "./types";
+import styles from "./GameMatchTechnicalPreviewWorkspace.module.css";
+import buttonStyles from "./styles/shared/button.module.css";
+import cardStyles from "./styles/shared/card.module.css";
+
+type SearchState = "idle" | "pending" | "completed" | "failed" | "canceled";
+
+const INITIAL_VALUES: GameIdentityMatchInputValues = {
+  gameName: "",
+  language: "en",
+  platform: "",
+  region: "",
+  releaseOrEdition: ""
+};
+
+const providerLabel = (provider: "wikidata" | "igdb") =>
+  provider === "wikidata" ? "Wikidata" : "IGDB";
+
+function readableCode(value: string): string {
+  return value.replaceAll("_", " ");
+}
+
+function capabilityLabel(value: boolean): string {
+  return value ? "Yes" : "No";
+}
+
+function ProviderStatusRows({
+  heading = "Provider status",
+  searching = false,
+  statuses
+}: {
+  heading?: string;
+  searching?: boolean;
+  statuses: ProviderStatus[];
+}) {
+  return <div aria-live="polite" className={styles.providerStatus} role="status">
+    <Typography component="h3" variant="h3">{heading}</Typography>
+    <dl className={styles.statusList}>
+      {statuses.map((status) => <div className={styles.statusRow} key={status.provider}>
+        <dt>{providerLabel(status.provider)}</dt>
+        <dd>
+          <StatusChip
+            label={searching
+              ? "Searching"
+              : status.status === "completed"
+              ? `Completed · ${status.record_count} records`
+              : readableCode(status.status)}
+            tone={searching
+              ? "neutral"
+              : status.status === "completed"
+              ? "success"
+              : status.status === "failed" || status.status === "unavailable"
+                ? "error"
+                : "neutral"}
+          />
+          {!searching && status.message ? <span>{status.message}</span> : null}
+        </dd>
+      </div>)}
+    </dl>
+  </div>;
+}
+
+function OriginalProviderRecord({ record }: { record: ProviderIdentityRecord }) {
+  const nativeId = String(record.provider_record_id);
+  return <Card className={[cardStyles.panel, cardStyles.compact, styles.record].join(" ")} component="article">
+    <div className={styles.recordHeading}>
+      <Typography component="h5" variant="h5">
+        {providerLabel(record.provider)} original record
+      </Typography>
+      <StatusChip label={`Provider order ${record.provider_order + 1}`} tone="neutral" />
+    </div>
+    <dl className={styles.detailList}>
+      <div><dt>Native ID</dt><dd>{nativeId}</dd></div>
+      <div><dt>Title</dt><dd>{record.display_title}</dd></div>
+      <div><dt>Candidate ID</dt><dd><code>{record.source_candidate_id}</code></dd></div>
+      <div><dt>Game context</dt><dd>{readableCode(record.game_likeness)}</dd></div>
+      {record.description ? <div><dt>Description</dt><dd>{record.description}</dd></div> : null}
+      {record.first_release_year ? <div><dt>First release year</dt><dd>{record.first_release_year}</dd></div> : null}
+      {record.entity_class ? <div><dt>Entity class</dt><dd>{record.entity_class}</dd></div> : null}
+      {record.entity_status ? <div><dt>Entity status</dt><dd>{record.entity_status}</dd></div> : null}
+      {record.platforms.length ? <div><dt>Platforms</dt><dd>{record.platforms.join(", ")}</dd></div> : null}
+      {record.developers.length ? <div><dt>Developers</dt><dd>{record.developers.join(", ")}</dd></div> : null}
+      {record.publishers.length ? <div><dt>Publishers</dt><dd>{record.publishers.join(", ")}</dd></div> : null}
+      {record.aliases.length ? <div><dt>Aliases</dt><dd>{record.aliases.join(", ")}</dd></div> : null}
+      {record.localized_titles.length ? <div><dt>Localized titles</dt><dd>{record.localized_titles.join(", ")}</dd></div> : null}
+      <div><dt>Candidate record</dt><dd>{record.entity_url ? <a
+        aria-label={`Open ${providerLabel(record.provider)} candidate record for ${record.display_title}`}
+        href={record.entity_url}
+        rel="noreferrer"
+        target="_blank"
+      >{record.entity_url}</a> : "No strict candidate URL supplied"}</dd></div>
+      <div><dt>Trust boundary</dt><dd>
+        Identity-provider discovery material only; not accepted evidence, source-truth verification, or provider-wide quality validation.
+      </dd></div>
+    </dl>
+  </Card>;
+}
+
+function CapabilityRows({ match }: { match: GameIdentityMatch }) {
+  const capability = match.capabilities;
+  return <dl className={styles.capabilities}>
+    <div><dt>Identity selectable</dt><dd>
+      <strong>{capabilityLabel(capability.identity_selectable)}</strong>
+      <span>{capability.identity_selectability_explanation}</span>
+    </dd></div>
+    <div><dt>Current runtime report supported</dt><dd>
+      <strong>{capabilityLabel(capability.runtime_report_supported)}</strong>
+      <span>{capability.runtime_report_explanation}</span>
+    </dd></div>
+    <div><dt>Source coverage available</dt><dd>
+      {capability.source_coverage_available.map(providerLabel).join(" + ")}
+      <span>Identity membership only; not report evidence.</span>
+    </dd></div>
+    <div><dt>Report generation ready</dt><dd>
+      <strong>No</strong><span>{capability.report_generation_explanation}</span>
+    </dd></div>
+  </dl>;
+}
+
+function MatchCard({
+  data,
+  match,
+  onSelect
+}: {
+  data: GameIdentityMatchResolveData;
+  match: GameIdentityMatch;
+  onSelect: (match: GameIdentityMatch, trigger: HTMLButtonElement) => void;
+}) {
+  const records = match.member_record_ids.map((recordId) =>
+    data.provider_records.find((record) => record.record_id === recordId)!);
+  return <Card className={[cardStyles.panel, styles.matchCard].join(" ")} component="article">
+    <div className={styles.matchHeading}>
+      <div>
+        <Typography component="h4" variant="h4">{match.display_title}</Typography>
+        <div className={styles.badges}>
+          <StatusChip label={readableCode(match.match_classification)} tone={match.presentation_group === "primary" ? "success" : "neutral"} />
+          <StatusChip label={readableCode(match.game_likeness)} tone={match.game_likeness === "likely_non_game" ? "error" : "neutral"} />
+          {records.map((record) => <StatusChip key={record.record_id} label={providerLabel(record.provider)} tone="neutral" />)}
+          <StatusChip label={`${records.length} source${records.length === 1 ? "" : "s"}`} tone="neutral" />
+        </div>
+      </div>
+      {match.capabilities.identity_selectable ? <Button
+        className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+        onClick={(event) => onSelect(match, event.currentTarget)}
+        type="button"
+        variant="contained"
+      >Select {match.display_title}</Button> : null}
+    </div>
+    <ul className={styles.reasonList}>
+      {match.match_explanations.map((explanation) => <li key={explanation}>{explanation}</li>)}
+      {match.ambiguity_notes.map((note) => <li key={note}>{note}</li>)}
+      {match.relation_notes.map((note) => <li key={note}>{note}</li>)}
+    </ul>
+    {!match.capabilities.identity_selectable ? <p className={styles.disabledReason}>
+      Not selectable: {match.capabilities.identity_selectability_explanation}
+    </p> : null}
+    <CapabilityRows match={match} />
+    <details className={styles.originalRecords}>
+      <summary>Original provider records retained ({records.length})</summary>
+      <div className={styles.recordGrid}>
+        {records.map((record) => <OriginalProviderRecord key={record.record_id} record={record} />)}
+      </div>
+    </details>
+  </Card>;
+}
+
+function SelectedSummary({
+  selected,
+  headingRef,
+  onClear
+}: {
+  selected: SelectedGameIdentity;
+  headingRef: React.RefObject<HTMLHeadingElement | null>;
+  onClear: () => void;
+}) {
+  return <Card aria-labelledby="selected-game-identity-heading" className={[cardStyles.panel, styles.selected].join(" ")} component="section">
+    <Typography component="h3" id="selected-game-identity-heading" ref={headingRef} tabIndex={-1} variant="h3">
+      Selected game identity
+    </Typography>
+    <Typography component="p"><strong>{selected.displayTitle}</strong></Typography>
+    <dl className={styles.detailList}>
+      <div><dt>Match ID</dt><dd><code>{selected.selectedMatchId}</code></dd></div>
+      <div><dt>Aggregation revision</dt><dd><code>{selected.aggregationRevision}</code></dd></div>
+      <div><dt>Selection revision</dt><dd>{selected.selectionRevision}</dd></div>
+      <div><dt>Source references</dt><dd>{selected.sourceReferences.map((reference) =>
+        `${providerLabel(reference.provider)} ${String(reference.providerRecordId)}`).join(" · ")}</dd></div>
+      <div><dt>Identity selectable</dt><dd>{capabilityLabel(selected.capabilities.identity_selectable)}</dd></div>
+      <div><dt>Current runtime report supported</dt><dd>{capabilityLabel(selected.capabilities.runtime_report_supported)}</dd></div>
+      <div><dt>Source coverage available</dt><dd>{selected.capabilities.source_coverage_available.map(providerLabel).join(" + ")}</dd></div>
+      <div><dt>Report generation ready</dt><dd>No</dd></div>
+    </dl>
+    <Typography component="p">This selection is volatile scope, not evidence.</Typography>
+    <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={onClear} type="button">
+      Clear selected game
+    </Button>
+  </Card>;
+}
+
+export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean }) {
+  const [values, setValues] = useState<GameIdentityMatchInputValues>(INITIAL_VALUES);
+  const [inputErrors, setInputErrors] = useState<GameIdentityMatchInputErrors>({});
+  const [state, setState] = useState<SearchState>("idle");
+  const [result, setResult] = useState<GameIdentityMatchResolveData | null>(null);
+  const [envelope, setEnvelope] = useState<ApiEnvelope<GameIdentityMatchResolveData> | null>(null);
+  const [selected, setSelected] = useState<SelectedGameIdentity | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const controllerRef = useRef<AbortController | null>(null);
+  const requestRevision = useRef(0);
+  const selectionRevision = useRef(0);
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
+  const selectedHeading = useRef<HTMLHeadingElement>(null);
+  const resolveButton = useRef<HTMLButtonElement>(null);
+  const lastSelectButton = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => () => {
+    requestRevision.current += 1;
+    controllerRef.current?.abort();
+  }, []);
+
+  useEffect(() => {
+    if (state === "completed" && result) resultsHeading.current?.focus();
+  }, [result, state]);
+
+  useEffect(() => {
+    if (selected) selectedHeading.current?.focus();
+  }, [selected]);
+
+  function invalidateForInputEdit(): void {
+    requestRevision.current += 1;
+    controllerRef.current?.abort();
+    controllerRef.current = null;
+    setInputErrors({});
+    setState("idle");
+    setResult(null);
+    setEnvelope(null);
+    setSelected(null);
+    setAnnouncement("Preview inputs changed. Resolve game matches again.");
+  }
+
+  function updateValue(field: keyof GameIdentityMatchInputValues) {
+    return (event: ChangeEvent<HTMLInputElement>) => {
+      invalidateForInputEdit();
+      setValues((current) => ({ ...current, [field]: event.target.value }));
+    };
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    const validation = validateGameIdentityMatchInput(values);
+    setInputErrors(validation.errors);
+    if (!validation.request) {
+      requestRevision.current += 1;
+      controllerRef.current?.abort();
+      setSelected(null);
+      setResult(null);
+      setEnvelope(null);
+      setState("failed");
+      setAnnouncement("Match search was not sent because the form is invalid.");
+      return;
+    }
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    const revision = ++requestRevision.current;
+    setSelected(null);
+    setState("pending");
+    setAnnouncement("Searching Wikidata and IGDB through one aggregate request.");
+    try {
+      const nextEnvelope = await resolveGameIdentityMatches(
+        validation.request,
+        controller.signal
+      );
+      if (controller.signal.aborted || revision !== requestRevision.current) return;
+      setEnvelope(nextEnvelope);
+      if (nextEnvelope.data) {
+        setResult(nextEnvelope.data);
+        setState("completed");
+        setAnnouncement(
+          `${nextEnvelope.data.matches.length} provider-neutral match results ready.`
+        );
+      } else {
+        setState("failed");
+        setAnnouncement("The match search failed safely. A prior result remains reviewable.");
+      }
+    } catch (error) {
+      if (!isAbortError(error) && revision === requestRevision.current) {
+        setState("failed");
+        setAnnouncement("The match search failed safely. A prior result remains reviewable.");
+      }
+    } finally {
+      if (revision === requestRevision.current) controllerRef.current = null;
+    }
+  }
+
+  function cancel(): void {
+    requestRevision.current += 1;
+    controllerRef.current?.abort();
+    controllerRef.current = null;
+    setSelected(null);
+    setState("canceled");
+    setAnnouncement("Match search canceled. The prior result remains reviewable.");
+    globalThis.setTimeout(() => resolveButton.current?.focus(), 0);
+  }
+
+  function clearPreview(): void {
+    requestRevision.current += 1;
+    controllerRef.current?.abort();
+    controllerRef.current = null;
+    setValues(INITIAL_VALUES);
+    setInputErrors({});
+    setState("idle");
+    setResult(null);
+    setEnvelope(null);
+    setSelected(null);
+    setAnnouncement("Game match technical preview cleared.");
+    globalThis.setTimeout(() => resolveButton.current?.focus(), 0);
+  }
+
+  function selectMatch(match: GameIdentityMatch, trigger: HTMLButtonElement): void {
+    if (!result) return;
+    lastSelectButton.current = trigger;
+    selectionRevision.current += 1;
+    const next = buildSelectedGameIdentity(result, match, selectionRevision.current);
+    setSelected(next);
+    setAnnouncement(`${next.displayTitle} selected as volatile game identity scope.`);
+  }
+
+  function clearSelected(): void {
+    setSelected(null);
+    setAnnouncement("Selected game identity cleared.");
+    globalThis.setTimeout(() => {
+      if (lastSelectButton.current?.isConnected) lastSelectButton.current.focus();
+      else resultsHeading.current?.focus();
+    }, 0);
+  }
+
+  const pendingStatuses: ProviderStatus[] = ["wikidata", "igdb"].map((provider) => ({
+    provider: provider as "wikidata" | "igdb",
+    status: "empty",
+    record_count: 0,
+    warning_categories: [],
+    error_category: null,
+    message: "Searching"
+  }));
+  const primaryMatches = result?.matches.filter((match) => match.presentation_group === "primary") ?? [];
+  const secondaryMatches = result?.matches.filter((match) => match.presentation_group === "secondary") ?? [];
+
+  return <section
+    aria-labelledby="game-match-technical-preview-heading"
+    className={styles.workspace}
+    hidden={!active}
+  >
+    <Card className={[cardStyles.panel, styles.introduction].join(" ")} component="section">
+      <Typography className={styles.eyebrow} component="p">Isolated technical preview</Typography>
+      <Typography component="h2" id="game-match-technical-preview-heading" tabIndex={-1} variant="h2">
+        Provider-neutral game match technical preview
+      </Typography>
+      <Typography component="p">
+        This deterministic-only workspace calls the current bounded Wikidata and IGDB identity services through one backend operation. It does not change the primary Research a game route.
+      </Typography>
+      <ul className={styles.boundaries}>
+        <li>No agent or LLM call and no report generation.</li>
+        <li>Original provider records remain inspectable; discovery records are not evidence.</li>
+        <li>G11B Wikidata reports and G11C combined reports are not implemented.</li>
+        <li>Selection is volatile page-session scope and never hands off to a report.</li>
+      </ul>
+    </Card>
+
+    <Card className={[cardStyles.panel, styles.formCard].join(" ")} component="section">
+      <Typography component="h3" variant="h3">Resolve bounded identity matches</Typography>
+      <form aria-label="Resolve provider-neutral game matches" className={styles.form} onSubmit={(event) => void submit(event)}>
+        <label htmlFor="game-match-name">Game name</label>
+        <input
+          aria-describedby={inputErrors.gameName ? "game-match-name-error" : undefined}
+          aria-invalid={Boolean(inputErrors.gameName)}
+          id="game-match-name"
+          onChange={updateValue("gameName")}
+          value={values.gameName}
+        />
+        {inputErrors.gameName ? <p className={styles.fieldError} id="game-match-name-error">{inputErrors.gameName}</p> : null}
+
+        <label htmlFor="game-match-language">Preferred language</label>
+        <input
+          aria-describedby={inputErrors.language ? "game-match-language-error" : undefined}
+          aria-invalid={Boolean(inputErrors.language)}
+          id="game-match-language"
+          onChange={updateValue("language")}
+          value={values.language}
+        />
+        {inputErrors.language ? <p className={styles.fieldError} id="game-match-language-error">{inputErrors.language}</p> : null}
+
+        <details className={styles.hints}>
+          <summary>Optional IGDB hints</summary>
+          <div className={styles.hintGrid}>
+            <div>
+              <label htmlFor="game-match-platform">Platform</label>
+              <input aria-describedby={inputErrors.platform ? "game-match-platform-error" : undefined} aria-invalid={Boolean(inputErrors.platform)} id="game-match-platform" onChange={updateValue("platform")} value={values.platform} />
+              {inputErrors.platform ? <p className={styles.fieldError} id="game-match-platform-error">{inputErrors.platform}</p> : null}
+            </div>
+            <div>
+              <label htmlFor="game-match-region">Region</label>
+              <input aria-describedby={inputErrors.region ? "game-match-region-error" : undefined} aria-invalid={Boolean(inputErrors.region)} id="game-match-region" onChange={updateValue("region")} value={values.region} />
+              {inputErrors.region ? <p className={styles.fieldError} id="game-match-region-error">{inputErrors.region}</p> : null}
+            </div>
+            <div>
+              <label htmlFor="game-match-edition">Release or edition</label>
+              <input aria-describedby={inputErrors.releaseOrEdition ? "game-match-edition-error" : undefined} aria-invalid={Boolean(inputErrors.releaseOrEdition)} id="game-match-edition" onChange={updateValue("releaseOrEdition")} value={values.releaseOrEdition} />
+              {inputErrors.releaseOrEdition ? <p className={styles.fieldError} id="game-match-edition-error">{inputErrors.releaseOrEdition}</p> : null}
+            </div>
+          </div>
+        </details>
+        <div className={styles.actions}>
+          <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")} disabled={state === "pending"} ref={resolveButton} type="submit" variant="contained">
+            Resolve game matches
+          </Button>
+          {state === "pending" ? <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={cancel} type="button">
+            Cancel match search
+          </Button> : null}
+          <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} disabled={state === "pending"} onClick={clearPreview} type="button">
+            Clear preview
+          </Button>
+        </div>
+      </form>
+    </Card>
+
+    {state === "pending" ? <ProviderStatusRows heading="Current provider status" searching statuses={pendingStatuses} /> : null}
+    {result ? <>
+      {state === "pending" ? <Typography component="p">
+        Previous completed result remains reviewable while this new request is pending.
+      </Typography> : null}
+      <ProviderStatusRows
+        heading={state === "pending" ? "Previous result provider status" : "Provider status"}
+        statuses={result.provider_statuses}
+      />
+    </> : null}
+    <EnvelopeMessages errors={envelope?.errors ?? []} label="Game match preview messages" warnings={envelope?.warnings ?? []} />
+
+    {result ? <section aria-labelledby="game-match-results-heading" className={styles.results}>
+      <div className={styles.resultHeading}>
+        <Typography component="h3" id="game-match-results-heading" ref={resultsHeading} tabIndex={-1} variant="h3">
+          Unified game identity matches
+        </Typography>
+        <StatusChip label={`${result.provider_records.length} original records retained`} tone="neutral" />
+      </div>
+      {primaryMatches.length ? <div className={styles.matchList}>
+        {primaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} onSelect={selectMatch} />)}
+      </div> : <Typography component="p">No identity-selectable matches are available.</Typography>}
+      <section aria-labelledby="game-match-secondary-heading" className={styles.secondary}>
+        <div className={styles.resultHeading}>
+          <Typography component="h3" id="game-match-secondary-heading" variant="h3">Ambiguous and other results</Typography>
+          <StatusChip label={String(secondaryMatches.length)} tone="neutral" />
+        </div>
+        {secondaryMatches.length ? <div className={styles.matchList}>
+          {secondaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} onSelect={selectMatch} />)}
+        </div> : <Typography component="p">No secondary results.</Typography>}
+      </section>
+    </section> : null}
+
+    {selected ? <SelectedSummary headingRef={selectedHeading} onClear={clearSelected} selected={selected} /> : null}
+    <p aria-live="polite" className={styles.announcement} data-state={announcement ? "populated" : "empty"} role="status">
+      {announcement}
+    </p>
+  </section>;
+}

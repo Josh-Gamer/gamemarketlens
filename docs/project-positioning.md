@@ -86,6 +86,14 @@ report. Saved analysis records is not report history. Analysis examples and the
 synthetic automatic-report catalogue each load only from their own explicit leaf;
 initial mount remains health-only.
 
+G11A adds a third leaf under Examples and technical demos: an isolated provider-
+neutral game-match preview. Only its explicit Resolve action calls one aggregate
+FastAPI operation, which reuses the current bounded IGDB and Wikidata identity
+services, preserves all original provider records, and permits one volatile
+preview-local selected identity. It does not change the G7.1 primary route, current
+automatic-report selection, Steam binding, report sources, or retention. It makes
+zero agent/LLM and report calls; G11B and G11C remain unimplemented.
+
 Candidate work survives identity changes, but a workspace-local monotonic
 confirmation epoch prevents silent reuse: a new confirmation, even with the same
 title, requires explicit analyst association before title/objective-bearing handoff.
@@ -284,9 +292,11 @@ changes initial
 Wikidata discovery to direct lightweight search results and lets React invoke both
 existing routes independently after one explicit Search. G3 makes the current IGDB
 response easier to disambiguate without changing its query, candidate order, or
-public response. Completion order is not quality, and there is no backend
-aggregation, provider fallback, reconciliation, cross-provider ranking, scoring,
-or automatic confirmation. No candidate-specific IGDB detail link, deterministic
+public response. Completion order is not quality, and there is no primary-route
+backend aggregation, provider fallback, reconciliation, cross-provider ranking,
+scoring, or automatic confirmation. G11A's separate Advanced technical preview is
+the only current deterministic cross-provider aggregation surface and does not
+amend E5. No candidate-specific IGDB detail link, deterministic
 non-game filter, or cross-provider metadata combination is added. Manual title,
 exact IGDB ID, and known Steam AppID remain analyst-controlled paths. A bounded
 Hades acceptance cannot establish broad identity-search quality.
@@ -450,7 +460,8 @@ credibility scoring, or automatic connector evidence.
 
 The local FastAPI wrapper proves that a thin HTTP delivery layer can expose five
 analysis operations, one bounded source-candidate operation, two separately
-explicit bounded identity operations, five bounded project operations, two
+explicit bounded identity operations, one provider-neutral aggregate identity-
+match operation, five bounded project operations, two
 checked-in automatic-report example operations, one selected IGDB game-profile
 report operation, one explicitly bound IGDB + Steam Store limited-report
 operation, one strict Store user-page begin/submit/cancel operation, one direct
@@ -460,7 +471,8 @@ D1's read is
 the sole tenth, A1 the sole eleventh, C1 the sole twelfth, E3 the sole thirteenth,
 G2 the sole fourteenth/fifteenth pair, G4 the sole sixteenth, direct G9B the sole
 seventeenth, G9B.2 the sole eighteenth, direct G10B the sole nineteenth, and the
-G10B browser continuation the sole twentieth.
+G10B browser continuation the sole twentieth, and G11A aggregate game matching the
+sole twenty-first.
 Project create retains compatible metadata-only and opt-in atomic continuity modes. The project root exists only in backend
 startup configuration, and explicit display models keep list/show private-
 content-free.
@@ -478,6 +490,10 @@ selection, Continue, and navigation contracts remain request-scoped and lazy.
 Binding Review/Confirm, selection/open/navigation, and downloads have no URL,
 history, or browser-storage edge. The unbound profile and bound Steam scopes expose
 mutually exclusive Generate actions; the bound action performs only the G10B POST.
+The G11A technical-preview owner remains mounted for ordinary demo-leaf state
+continuity and owns a separate monotonic volatile selection. Opening the leaf is
+request-free; resolving sends exactly one aggregate POST; neither action changes
+the primary-route selected IGDB object or exposes a report action.
 Only an exact age-gate outcome exposes explicit Prepare, cancel, and
 user-declared unsupported-assurance actions, while an accepted extension bridge
 triggers the paired submit through the ordinary React API client. The token remains

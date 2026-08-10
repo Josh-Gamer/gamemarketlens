@@ -4,11 +4,13 @@ import {
   fetchSteamNewsCandidates,
   getHealth,
   listExamples,
+  resolveGameIdentityMatches,
   resolveGameIdentity,
   resolveWikidataIdentity,
   runExample
 } from "./api";
 import type { ApiEnvelope, ExamplesData, HealthData } from "./types";
+import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
 
 function jsonResponse(payload: unknown, status = 200): Response {
   return new Response(JSON.stringify(payload), {
@@ -309,5 +311,101 @@ describe("api client", () => {
     }));
 
     await expect(getHealth()).rejects.toBe(abort);
+  });
+
+  it("posts one exact provider-neutral match request and validates the response", async () => {
+    const data = createGameIdentityMatchResolveData();
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({
+      data,
+      warnings: [],
+      errors: []
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    const controller = new AbortController();
+    const request = {
+      game_name: "Synthetic Lantern",
+      language: "en-US",
+      platform: "PC"
+    };
+
+    await expect(resolveGameIdentityMatches(request, controller.signal)).resolves.toEqual({
+      data,
+      warnings: [],
+      errors: []
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/game-identities/matches/resolve",
+      {
+        method: "POST",
+        headers: { "Accept": "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+        signal: controller.signal
+      }
+    );
+  });
+
+  it("fails closed on widened and oversized identity-match responses", async () => {
+    const widened = { ...createGameIdentityMatchResolveData(), hidden: true };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ data: widened, warnings: [], errors: [] }))
+      .mockResolvedValueOnce(jsonResponse({
+        data: createGameIdentityMatchResolveData(),
+        warnings: [],
+        errors: [],
+        hidden: true
+      }))
+      .mockResolvedValueOnce(new Response("x".repeat(512 * 1024 + 1), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const request = { game_name: "Synthetic Lantern", language: "en-US" };
+
+    await expect(resolveGameIdentityMatches(request)).resolves.toEqual({
+      data: null,
+      warnings: [],
+      errors: [{
+        category: "invalid_backend_response",
+        message: "The local backend returned an unreadable identity-match response.",
+        field: null
+      }]
+    });
+    await expect(resolveGameIdentityMatches(request)).resolves.toEqual({
+      data: null,
+      warnings: [],
+      errors: [{
+        category: "invalid_backend_response",
+        message: "The local backend returned an unreadable identity-match response.",
+        field: null
+      }]
+    });
+    await expect(resolveGameIdentityMatches(request)).resolves.toEqual({
+      data: null,
+      warnings: [],
+      errors: [{
+        category: "invalid_backend_response",
+        message: "The local backend returned an oversized identity-match response.",
+        field: null
+      }]
+    });
+  });
+
+  it("preserves safe terminal provider failures and rethrows cancellation", async () => {
+    const failureEnvelope = {
+      data: null,
+      warnings: [],
+      errors: [{ category: "identity_busy", message: "Try again later.", field: null }]
+    };
+    const abort = new DOMException("cancelled", "AbortError");
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(jsonResponse(failureEnvelope, 409))
+      .mockRejectedValueOnce(abort));
+
+    await expect(resolveGameIdentityMatches({
+      game_name: "Synthetic Lantern",
+      language: "en"
+    })).resolves.toEqual(failureEnvelope);
+    await expect(resolveGameIdentityMatches({
+      game_name: "Synthetic Lantern",
+      language: "en"
+    })).rejects.toBe(abort);
   });
 });

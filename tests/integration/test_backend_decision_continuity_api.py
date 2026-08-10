@@ -660,7 +660,7 @@ def test_success_response_failure_never_rolls_back_an_exact_replay(
     assert detail["runs"][0]["decision_continuity_available"] is True
 
 
-def test_route_set_is_exactly_twenty_operations(tmp_path: Path) -> None:
+def test_route_set_is_exactly_twenty_one_operations(tmp_path: Path) -> None:
     app = _client(tmp_path / "records").app
     assert isinstance(app, FastAPI)
     operations: set[tuple[str, str]] = set()
@@ -687,6 +687,7 @@ def test_route_set_is_exactly_twenty_operations(tmp_path: Path) -> None:
         ("POST", "/api/source-candidates/steam-news/fetch"),
         ("POST", "/api/game-identities/resolve"),
         ("POST", "/api/game-identities/wikidata/resolve"),
+        ("POST", "/api/game-identities/matches/resolve"),
         ("GET", "/api/projects"),
         ("POST", "/api/projects"),
         ("GET", "/api/projects/{project_id}"),

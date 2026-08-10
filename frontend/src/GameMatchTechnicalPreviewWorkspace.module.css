@@ -1,0 +1,233 @@
+.workspace {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  padding-block: 16px;
+}
+
+.workspace[hidden] {
+  display: none;
+}
+
+.introduction,
+.formCard,
+.results,
+.selected,
+.matchCard,
+.record {
+  min-width: 0;
+}
+
+.eyebrow {
+  color: var(--gmi-color-ink-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.boundaries,
+.reasonList {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.form {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  max-width: 48rem;
+}
+
+.form label,
+.hintGrid label {
+  font-weight: 700;
+}
+
+.form input,
+.hintGrid input {
+  background: var(--gmi-color-surface);
+  border: 1px solid var(--gmi-color-border);
+  border-radius: var(--gmi-radius-sm);
+  box-sizing: border-box;
+  color: var(--gmi-color-ink);
+  font: inherit;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+}
+
+.form input:focus-visible,
+.hints summary:focus-visible,
+.originalRecords summary:focus-visible,
+.record a:focus-visible {
+  outline: 3px solid var(--gmi-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.fieldError,
+.disabledReason {
+  color: var(--gmi-color-error-dark);
+  margin: 0;
+}
+
+.hints,
+.originalRecords {
+  border-block-start: 1px solid var(--gmi-color-border);
+  margin-top: 8px;
+  padding-top: 12px;
+}
+
+.hints summary,
+.originalRecords summary {
+  cursor: pointer;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.hintGrid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 12px;
+}
+
+.hintGrid > div {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.actions,
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions {
+  margin-top: 12px;
+}
+
+.providerStatus {
+  min-width: 0;
+}
+
+.statusList,
+.detailList,
+.capabilities {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.statusRow,
+.detailList > div,
+.capabilities > div {
+  align-items: start;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(8rem, 0.35fr) minmax(0, 1fr);
+  min-width: 0;
+}
+
+.statusRow dt,
+.detailList dt,
+.capabilities dt {
+  font-weight: 700;
+}
+
+.statusRow dd,
+.detailList dd,
+.capabilities dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.capabilities dd {
+  flex-direction: column;
+}
+
+.capabilities dd span {
+  color: var(--gmi-color-ink-muted);
+}
+
+.results,
+.secondary,
+.matchList,
+.recordGrid {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.secondary {
+  border-block-start: 1px solid var(--gmi-color-border);
+  padding-top: 16px;
+}
+
+.resultHeading,
+.matchHeading,
+.recordHeading {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.matchHeading > div {
+  min-width: 0;
+}
+
+.matchHeading h4,
+.recordHeading h5 {
+  overflow-wrap: anywhere;
+}
+
+.recordGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 12px;
+}
+
+.record a,
+.detailList code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.announcement[data-state="empty"] {
+  block-size: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .hintGrid,
+  .recordGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .statusRow,
+  .detailList > div,
+  .capabilities > div {
+    grid-template-columns: 1fr;
+  }
+
+  .actions > *,
+  .matchHeading > button {
+    inline-size: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace * {
+    scroll-behavior: auto;
+  }
+}

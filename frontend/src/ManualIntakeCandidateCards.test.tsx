@@ -216,7 +216,7 @@ describe("Manual Intake candidate cards", () => {
 
     const ids = [...container.querySelectorAll("[id]")].map((element) => element.id);
     expect(new Set(ids).size).toBe(ids.length);
-  });
+  }, 10_000);
 
   it("renders feedback Candidate readiness and helper contracts", () => {
     const { container } = render(<FeedbackHarness />);

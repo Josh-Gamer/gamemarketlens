@@ -26,12 +26,13 @@ validation, conflicts, publication, retention, eviction, and deletion.
 
 [Phase 6G-G11 — Provider-Neutral Game Match Aggregation and Report-Eligible
 Selection Planning](docs/provider_neutral_game_match_aggregation_and_report_eligible_selection_planning.md)
-plans a future game-first identity layer: users select one unified game match,
-while every original provider record remains inspectable. It selects backend-
-owned deterministic aggregation and a provider-neutral volatile selection, then
-separates later Wikidata-only and combined IGDB + Wikidata report slices. G11 is
-not shipped: the current G7.1 search still shows separate provider groups, and
-only explicit IGDB confirmation enables the current automatic-report path.
+defines the staged game-first identity layer. [Phase 6G-G11A](docs/phase_6g_g11a_provider_neutral_game_match_aggregation_selected_identity_foundation_contract.md)
+now ships its isolated technical preview: backend-owned deterministic aggregation
+retains every IGDB/Wikidata provider record, while React can explicitly own one
+volatile provider-neutral selected identity. The current G7.1 search remains the
+primary route and only its explicit IGDB confirmation enables the current report
+path. G11A adds no report source or handoff and makes zero agent/LLM calls; the
+Wikidata-only G11B and combined-report G11C slices remain unimplemented.
 
 `Phase 6G-G1 — Generalized Evidence and LLM-Synthesized Automatic Report
 Foundation MVP` ships the checked-in-packet, fixed-report foundation: strict
@@ -244,7 +245,7 @@ Python services. Streamlit is the stable credential-free demo and reference
 analysis surface; the React `Research a game` primary route plus its secondary
 four-tool `Advanced tools` area is the broader current analyst workspace
 and the primary product-evolution surface. CLI remains
-the headless shared-service proof. FastAPI remains a local twenty-operation
+the headless shared-service proof. FastAPI remains a local twenty-one-operation
 delivery wrapper. The implementation stays a modular monolith rather than
 introducing separate analysis logic or evidence semantics.
 
@@ -474,7 +475,7 @@ CLI project load/rerun is not implemented. Saved metadata never becomes
 accepted evidence or automatic analysis input.
 
 **Local FastAPI** is a delivery wrapper, not a separate backend analysis
-platform. It exposes exactly twenty current backend operations:
+platform. It exposes exactly twenty-one current backend operations:
 
 ```text
 GET /api/health
@@ -492,6 +493,7 @@ POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
 POST /api/game-identities/resolve
 POST /api/game-identities/wikidata/resolve
+POST /api/game-identities/matches/resolve
 POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}
@@ -900,6 +902,13 @@ Vite serves `http://127.0.0.1:5173` and proxies `/api` to
 different development origin; `VITE_GMI_API_BASE` can configure an explicit
 API base for a built frontend.
 
+The G11A proof is available only at **Advanced tools → Examples and technical
+demos → Game match technical preview**. Opening it performs no identity or
+catalogue request. An explicit **Resolve game matches** sends one no-store
+`POST /api/game-identities/matches/resolve`, after which every original provider
+record remains inspectable and a selectable match can create only volatile
+preview-local scope. It never continues to or generates a report.
+
 First-time setup:
 
 ```powershell
@@ -1232,7 +1241,7 @@ The current product does not include:
 - multiple or named Manual Intake drafts, autosave, automatic restore, draft history/migration/export, durable candidate registry, automatic mapping approval, arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, or full generated report snapshot retention;
 - decision edit/resave/history, cross-run matching or inheritance, comparison, replay, historical or multi-record analyst decision export, or a general run-history interface;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
-- backend/API behavior beyond the twenty current backend operations;
+- backend/API behavior beyond the twenty-one current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;
 - manual HTML fallback, Firefox or Safari packaging, extension-store distribution,
   browser-session import, or deployed/distributed pairing;

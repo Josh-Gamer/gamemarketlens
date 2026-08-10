@@ -841,7 +841,7 @@ def test_unknown_example_is_safe_input_validation_failure() -> None:
     assert "checked-in research packet" in str(error.value)
 
 
-def test_backend_has_exactly_twenty_method_path_operations() -> None:
+def test_backend_has_exactly_twenty_one_method_path_operations() -> None:
     backend = create_app(settings=_offline_settings())
     operations = {
         (method, route.path)
@@ -859,6 +859,7 @@ def test_backend_has_exactly_twenty_method_path_operations() -> None:
         ("POST", "/api/source-candidates/steam-news/fetch"),
         ("POST", "/api/game-identities/resolve"),
         ("POST", "/api/game-identities/wikidata/resolve"),
+        ("POST", "/api/game-identities/matches/resolve"),
         ("POST", "/api/projects"),
         ("GET", "/api/projects"),
         ("GET", "/api/projects/{project_id}"),

@@ -136,6 +136,13 @@
   fixed `wbsearchentities` request and lightweight direct search projection. Manual
   title remains zero-call, exact ID remains IGDB-only, and identity/objective stay
   volatile, separate, and excluded from evidence, analysis, persistence, and schema.
+- [Phase 6G-G11A — Provider-Neutral Game Match Aggregation and Selected-Identity
+  Foundation](phase_6g_g11a_provider_neutral_game_match_aggregation_selected_identity_foundation_contract.md)
+  is the isolated technical-preview runtime over those unchanged bounded identity
+  services. One explicit aggregate operation deterministically preserves and groups
+  every projected IGDB/Wikidata record and React may explicitly own one volatile
+  selected identity. G11A adds no provider request, collection method, report
+  source, evidence, agent/LLM call, persistence, history, or primary-route cutover.
 - [Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval](igdb_identity_only_resolver_runtime_approval_planning.md)
   remains the historical identity-source approval authority. It first records B3
   as a web-only external decision input and formalized **Outcome 1 — Approve a
@@ -280,10 +287,11 @@
 - This file is a compact ChatGPT Project Sources entry point for
   source-intake and source-family feasibility planning.
 - Outside the completed A1 fixed Steam News source-acquisition method, C1's
-  separate identity-only twelfth operation, and E3's separately explicit Wikidata
-  identity-only thirteenth operation, this index records no additional
-  collection, connector, crawler, candidate-URL following/validation, freshness,
-  scoring, diagnostics, report/schema, backend/API, deployment, or tag behavior.
+  separate identity-only twelfth operation, E3's separately explicit Wikidata
+  identity-only thirteenth operation, and G11A's non-collecting aggregate identity-
+  match twenty-first operation, this index records no additional collection,
+  connector, crawler, candidate-URL following/validation, freshness, scoring,
+  diagnostics, report/schema, backend/API, deployment, or tag behavior.
 - Detailed source-family docs remain authoritative for deep review,
   source-specific implementation prompts, and future approval gates.
 
@@ -360,14 +368,16 @@
   Files and empty title/question, or Reset. The association is not verification or
   evidence and, with identity/objective/epoch, remains excluded from the unchanged
   single browser-local draft v1. Custom still requires a fresh successful Preview.
-- The local FastAPI wrapper has exactly eighteen operations: D1's run-scoped
+- The local FastAPI wrapper has exactly twenty-one operations: D1's run-scoped
   decision-context read is the tenth, A1 Steam News Source Candidate fetch is the
   eleventh, C1 IGDB identity resolution is the twelfth, Wikidata identity
   resolution is the thirteenth, G2's checked-in automatic-report catalogue and run
   are the fourteenth and fifteenth, G4's selected exact-ID IGDB game-profile
   report is the sixteenth, direct G9B is the seventeenth, and G9B.2's strict
-  user-page begin/submit/cancel route is the eighteenth. E5, G3, G4.2.5, G9B.1,
-  and G9B.1.1 add no operation.
+  user-page begin/submit/cancel route is the eighteenth, G10B's direct bilingual
+  player-feedback run is the nineteenth, its capability-isolated browser route is
+  the twentieth, and G11A aggregate identity matching is the twenty-first. E5, G3,
+  G4.2.5, G9B.1, and G9B.1.1 add no operation.
 - General live research still does not exist. In current analysis, A1 is the
   bounded Steam News non-evidence Source Candidate fetch. Automatic reports have
   only G4's one selected exact-ID IGDB source and G9B's separate explicit two-

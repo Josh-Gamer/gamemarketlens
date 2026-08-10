@@ -118,7 +118,7 @@ paraphrases, no author identity/raw-review retention, and explicit non-
 representativeness. The four records remain one Valve endpoint/source family, not
 independent triangulation; language is not market or nationality. Implemented G10B
 uses the required separate multi-reference review schema and explicit capability;
-it does not silently widen G9B. The current architecture ends at twenty operations
+it does not silently widen G9B. The current architecture ends at twenty-one operations
 and the shipped G4/G9B/G9B.2/G10B paths remain current-response-only.
 
 ## Delivery layers
@@ -144,7 +144,7 @@ Saved metadata is not accepted evidence or analysis input.
 
 ### Local FastAPI delivery wrapper
 
-The wrapper exposes exactly twenty current backend operations:
+The wrapper exposes exactly twenty-one current backend operations:
 
 ```text
 GET /api/health
@@ -155,6 +155,7 @@ POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
 POST /api/game-identities/resolve
 POST /api/game-identities/wikidata/resolve
+POST /api/game-identities/matches/resolve
 POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}
@@ -170,7 +171,8 @@ POST /api/research-reports/igdb-steam-store-player-feedback/user-page
 ```
 
 It reuses the example registry, custom preview/ingestion helpers, shared
-analysis service, `IdentityResolverService`, `ProjectPersistenceService`, and the
+analysis service, the current IGDB/Wikidata identity services,
+`GameIdentityMatchService`, `ProjectPersistenceService`, and the
 shared G1 automatic-report core. The fixed safe envelope separates `data`,
 `warnings`, and `errors`. G2's catalogue reads only registry display metadata; its
 bodyless explicit run validates JSON/report/Markdown equality and a 1 MiB
@@ -238,6 +240,16 @@ QID/provider metadata never enters handoff, evidence, analysis, reports, exports
 or persistence. E3's richer fake-only contract is historical and superseded for
 initial discovery; the current contract is
 [documented separately](provider_neutral_progressive_identity_search_contract.md).
+
+G11A adds one separate aggregate identity operation without changing either
+provider operation. `GameIdentityMatchService` reuses the already resolved current
+IGDB and Wikidata services, starts one task for each at most once, owns a fixed
+21-second aggregate deadline and one-active guard, and cancels/awaits both tasks on
+outer cancellation. Strict Python projects at most ten volatile provider records,
+classifies a small deterministic Wikidata description allowlist, applies exact-QID
+then unique exact-title/alias matching, preserves every original record exactly
+once, and publishes explicit relation and capability truth. The service has no
+transport, credential, report, agent/LLM, persistence, or browser-state ownership.
 
 Phase 6D-D1.4 makes the adapter the authoritative owner of the current public
 taxonomy projection and fixed taxonomy ambiguity notes. `Main Game`, generic
@@ -559,7 +571,7 @@ no request, application persistence, report/schema field, or historical/D1
 export. Raw Markdown/JSON tabs and downloads remain unchanged. The structured
 Review does not reproduce the report's competitor matrix; the complete matrix
 and report limitation wording remain in raw Markdown. Streamlit and CLI result
-presentation are unchanged. The local FastAPI wrapper now exposes exactly twenty
+presentation are unchanged. The local FastAPI wrapper now exposes exactly twenty-one
 operations; the D1 read is Project Records-only and current-response downloads
 still do not add full Markdown/JSON snapshot retention.
 
@@ -812,7 +824,7 @@ flowchart TD
         CLCUSTOM -->|"--save-project + explicit root"| CLREC
     end
 
-    subgraph HTTP["Local-only FastAPI delivery wrapper: twenty current backend operations"]
+    subgraph HTTP["Local-only FastAPI delivery wrapper: twenty-one current backend operations"]
         HEALTH["GET /api/health"]
         CATALOG["GET /api/examples"]
         EXRUN["POST /api/examples/{example_id}/run"]
@@ -821,6 +833,7 @@ flowchart TD
         SCFETCH["POST /api/source-candidates/steam-news/fetch"]
         IDRESOLVE["POST /api/game-identities/resolve"]
         WDRESOLVE["POST /api/game-identities/wikidata/resolve"]
+        G11ARESOLVE["POST /api/game-identities/matches/resolve"]
         PCREATE["POST /api/projects"]
         PLIST["GET /api/projects"]
         PSHOW["GET /api/projects/{project_id}"]
@@ -850,6 +863,7 @@ flowchart TD
         RXCOMPOSITE["Volatile reviewed Steam binding + monotonic composite revision"]
         RXBROWSERPAIR["Volatile marker + non-DOM token ref + waiting bridge listener"]
         RXWIKIDATA["Separately explicit volatile Wikidata candidates + CC0"]
+        RXG11A["Isolated provider-neutral match preview + volatile selected identity"]
         RXNEWS["Volatile Steam News Source Candidates"]
         RXMAP["Approved-only deterministic CSV Files"]
         RXFILES["Custom title/context + File references"]
@@ -879,6 +893,8 @@ flowchart TD
         RXMANUAL --> RXWIKIDATA
         RXIDENTITY -->|"explicit bounded lookup"| IDRESOLVE
         RXWIKIDATA -->|"separate explicit lookup; no fallback"| WDRESOLVE
+        REACT -->|"request-free Advanced demo leaf"| RXG11A
+        RXG11A -->|"one explicit aggregate Resolve"| G11ARESOLVE
         RXWIKIDATA -->|"analyst confirms title only"| RXSETUP
         RXIDENTITY -->|"analyst confirms canonical title"| RXSETUP
         RXIDENTITY -->|"IGDB confirmation only"| RXSELECTED
@@ -1180,9 +1196,9 @@ account, storage, history, URL-state, or persistence edge.
 | `sources/steam_store_html.py`, `sources/steam_store_transport.py`, `sources/steam_store_product_page.py` | Own the fixed Steam Store URL/transport bounds, HTML title and metadata projection, title parity, guard, and safe validated material |
 | `research_reports/steam_store_source_projection.py`, `research_reports/steam_store_fact_projector.py` | Own the typed Steam Store source projection and deterministic fact slots under the G9B budget |
 | `sources/steam_news.py` | Fixed public Steam News transport, bounds, validation, and safe candidate projection |
-| `identity/` | Strict IGDB and Wikidata identity models; provider-neutral IGDB Model D service/adapter/transport; separate bounded Wikidata service/transport and guard |
-| `api/` | Eighteen-operation local-only FastAPI wrapper with strict source, identity, project, G2 example-report, G4 selected-report, direct G9B, and G9B.2 user-page mappings |
-| `frontend/` | One continuous `Research a game` default path plus four secondary `Advanced tools`, one automatic-report-only selected IGDB object, one volatile reviewed Steam binding/composite revision, process-memory-only browser pairing lifecycle, compatible selected/composite/checked-in current-response review, volatile identity confirmation, live triage, read-only Custom Analysis history, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
+| `identity/` | Strict IGDB and Wikidata identity models; provider-neutral IGDB Model D service/adapter/transport; separate bounded Wikidata service/transport and guard; G11A deterministic provider-record projection and non-destructive match aggregation |
+| `api/` | Twenty-one-operation local-only FastAPI wrapper with strict source, identity, G11A aggregate match, project, G2 example-report, G4 selected-report, G9B/G10B direct reports, and user-page mappings |
+| `frontend/` | One continuous `Research a game` default path plus four secondary `Advanced tools`, an isolated G11A match-preview leaf and its volatile selected identity, one automatic-report-only selected IGDB object, one volatile reviewed Steam binding/composite revision, process-memory-only browser pairing lifecycle, compatible selected/composite/checked-in current-response review, volatile identity confirmation, live triage, read-only Custom Analysis history, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
 | `webextension/` | Shared browser-neutral TypeScript contracts plus Chromium production/offline-test adapters for one explicit active-tab capsule handoff through React; generated builds remain untracked |
 | `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
@@ -1390,7 +1406,7 @@ All automated verification remains offline. Coverage is organized by contract:
 - Streamlit Examples, Custom preview/run, results, downloads, and metadata-only
   records;
 - CLI Examples, Custom, preview, output, and explicit-root record commands;
-- FastAPI app creation, exactly twenty current operations, safe envelopes,
+- FastAPI app creation, exactly twenty-one current operations, safe envelopes,
   shared-service reuse, multipart limits, metadata/continuity create idempotency
   and conflict, explicit no-store reads, no-orphan behavior, privacy leakage
   controls, G2 registry/run/export/size validation; G4 strict body/source/result
@@ -1637,14 +1653,15 @@ history endpoints, or perform eviction. Any report-history service, storage
 migration, private-material retention rule, or additional API operation still
 requires separate approval.
 
-## Planned Phase 6G-G11 boundary — unimplemented
+## Phase 6G-G11 staged boundary — G11A implemented
 
 [Phase 6G-G11](provider_neutral_game_match_aggregation_and_report_eligible_selection_planning.md)
-is the planning-only authority for a future game-first identity layer. Nothing in
-this section is a current runtime node or edge. E5/G7.1 still owns the current
-React fan-out and separate provider groups; only current IGDB confirmation creates
-the G4/G9B/G10B automatic-report selection; the API remains exactly twenty
-operations.
+remains planning authority for the staged game-first identity family. The
+[G11A runtime contract](phase_6g_g11a_provider_neutral_game_match_aggregation_selected_identity_foundation_contract.md)
+now owns one isolated technical-preview node and one aggregate API edge. E5/G7.1
+still owns the current primary-route fan-out and separate provider groups; only
+current IGDB confirmation creates the G4/G9B/G10B automatic-report selection. The
+API now has exactly twenty-one operations.
 
 The selected future ownership is:
 
@@ -1657,27 +1674,27 @@ bounded IGDB and Wikidata identity services
 → separately explicit report-source reacquisition and validation
 ```
 
-The planned aggregator preserves every normalized original provider record and
+The implemented G11A aggregator preserves every normalized original provider record and
 its provider order, owns hard matches/conflicts, isolates partial-provider
 failure, and publishes selectable matches only after configured providers are
-terminal or the overall deadline expires. React owns presentation, original-
+terminal or the overall deadline expires. Preview-local React owns presentation, original-
 record expansion, focus, and explicit selection; it does not create identity
-truth or evidence. Optional agent ambiguity assistance remains subordinate to the
-deterministic result and is not enabled by G11 planning.
+truth or evidence. G11A executes zero agent/LLM calls and includes no assistance
+interface; any later assistance remains separately gated.
 
-The planned selected identity is user-confirmed scope, not a Source Record or
+The G11A selected identity is user-confirmed volatile scope, not a Source Record or
 accepted evidence. Report generation must reacquire each exact selected provider
 entity through a bounded report adapter, validate it independently, and then
 publish source-local facts, attribution, visible conflicts, and coverage. Search
 labels, descriptions, candidate links, and other discovery metadata do not cross
 that report-source boundary.
 
-The delivery seams are separately gated:
+The delivery seams remain separately gated:
 
-- G11A plans one new backend aggregation operation, normalized records, unified
+- G11A implements one backend aggregation operation, normalized records, unified
   match presentation, and provider-neutral volatile selection in an isolated
-  technical preview. It does not replace the current primary route or add a
-  report source.
+  technical preview. It does not replace the current primary route or add a report
+  source or report handoff.
 - G11B plans one exact-QID, allowlisted, deterministic Wikidata profile source and
   Wikidata-only current-response profile report after official transport/property
   review. It adds no combined conflict orchestration.
@@ -1685,9 +1702,9 @@ The delivery seams are separately gated:
   conflict-visible reporting, current G4/G9B/G10B compatibility, optional Steam
   binding continuity, and only then the provider-neutral primary-route cutover.
 
-No G11 phase is approved by this architecture pointer. Exact runtime operations,
-schemas, source fields, property IDs, provider requests, tests, and cutover remain
-subject to the named phase's separate implementation contract.
+G11A is implemented only to its named runtime contract. G11B and G11C remain
+unimplemented; their exact operations, source fields, property IDs, provider
+requests, tests, and cutover require separate implementation approval.
 
 ## Future boundaries and history
 

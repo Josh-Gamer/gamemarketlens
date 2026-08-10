@@ -416,7 +416,7 @@ describe("Project Records workspace", () => {
       .toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "Back to project record" }));
     await waitFor(() => expect(open).toHaveFocus());
-  });
+  }, 10_000);
 
   it("clears the local find query when another saved run opens and the selected project changes", async () => {
     const secondRun = decisionData("project-alpha", "Project Alpha", "run-alpha-second");

@@ -44,13 +44,14 @@ handoff ownership do not change. G7 adds no identity request, provider, search,
 confirmation, source, API, persistence, URL/history, or browser-storage behavior.
 
 Later [Phase 6G-G11](provider_neutral_game_match_aggregation_and_report_eligible_selection_planning.md)
-is planning-only authority for future normalized provider records, non-destructive
-game-match aggregation, and provider-neutral selected identity. It does not amend
-this runtime contract: current provider groups, completion-ordered publication,
-and the generic no-cross-provider-deduplication rule remain current truth. They
-remain unchanged at least until a separately approved G11A ships; G11's selected
-isolated-preview rollout keeps the current primary route unchanged until G11C
-separately proves Wikidata report eligibility and combined-report cutover.
+became planning authority for normalized provider records, non-destructive game-
+match aggregation, and provider-neutral selected identity. The separately shipped
+[G11A isolated technical preview](phase_6g_g11a_provider_neutral_game_match_aggregation_selected_identity_foundation_contract.md)
+does not amend this primary-route runtime contract: current provider groups,
+completion-ordered publication, and the no-cross-provider-deduplication rule remain
+current truth on `Research a game`. G11A aggregation and selection live only under
+Advanced technical demos; primary cutover remains gated on separately approved
+G11B Wikidata report eligibility and G11C combined-report compatibility.
 
 ## Current user workflow
 
@@ -354,6 +355,11 @@ Later separately bounded report and browser-continuation slices bring the curren
 surface to exactly twenty method/path operations. G7.1 adds none: operations twelve
 and thirteen retain their method/path ownership, and operations fourteen through
 twenty remain unchanged.
+
+G11A later adds only `POST /api/game-identities/matches/resolve` as operation
+twenty-one. It coordinates the unchanged operations twelve and thirteen only inside
+its isolated Advanced technical preview; this E5/G7.1 primary-route contract and
+all provider request/query/field behavior remain unchanged.
 
 The existing IGDB request count, fields/query, route, Model D token lifecycle,
 guard/latch, ordering, status/taxonomy projection, no-store behavior, and optional

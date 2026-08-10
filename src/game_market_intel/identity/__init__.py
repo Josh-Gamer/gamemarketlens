@@ -1,5 +1,14 @@
 """Bounded identity-only resolver domain and transport."""
 
+from game_market_intel.identity.game_match_models import (
+    GameIdentityMatchResolveData,
+    GameIdentityMatchResolveRequest,
+)
+from game_market_intel.identity.game_matches import (
+    GameIdentityMatchService,
+    GameIdentityMatchServiceError,
+    GameIdentityMatchServiceResult,
+)
 from game_market_intel.identity.igdb import IgdbIdentityAdapter
 from game_market_intel.identity.models import (
     IdentityResolveRequest,
@@ -28,6 +37,11 @@ from game_market_intel.identity.wikidata_transport import (
 )
 
 __all__ = [
+    "GameIdentityMatchResolveData",
+    "GameIdentityMatchResolveRequest",
+    "GameIdentityMatchService",
+    "GameIdentityMatchServiceError",
+    "GameIdentityMatchServiceResult",
     "HttpxIgdbIdentityTransport",
     "IdentityCredentials",
     "IdentityResolveRequest",

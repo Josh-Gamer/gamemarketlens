@@ -10,10 +10,10 @@ proxy governance status`), tree
 `db9b982c0d7b06740074b448cdcb2cc9a75e1a67`, with sole parent
 `a706c16080997e7b908e9293da2549660c8a59fd`.
 
-G11 implements no runtime. It changes no current Search action, provider call,
-React state, API operation, public or private schema, source adapter, report,
-report eligibility, persistence, or history behavior. The current API remains
-exactly twenty method/path operations.
+At this planning document's baseline, G11 implemented no runtime. It changed no
+then-current Search action, provider call, React state, API operation, public or
+private schema, source adapter, report, report eligibility, persistence, or history
+behavior. The API at that baseline had exactly twenty method/path operations.
 
 Authority remains deliberately split:
 
@@ -33,9 +33,16 @@ G11 becomes the future planning authority only for provider-neutral identity
 records, game-match aggregation, provider-neutral selected identity, report
 eligibility across identity-source combinations, a future exact-QID Wikidata
 profile source, and a future combined IGDB + Wikidata structured-source report.
-G11A, G11B, and G11C each require separate explicit runtime approval.
+G11A, G11B, and G11C were defined as separately approvable runtime slices.
 
-## 2. Current-state baseline: shipped runtime, not G11 design
+Runtime status addendum: [Phase 6G-G11A](phase_6g_g11a_provider_neutral_game_match_aggregation_selected_identity_foundation_contract.md)
+is now implemented as the approved deterministic, zero-agent isolated technical
+preview. It adds only `POST /api/game-identities/matches/resolve`, bringing the API
+to exactly twenty-one operations, and one preview-local volatile selected identity.
+It does not alter the current G7.1 primary route or add a report source/handoff.
+G11B and G11C remain unimplemented and separately gated.
+
+## 2. Planning baseline before G11A
 
 The current G7.1 route is:
 
@@ -67,7 +74,8 @@ The current report runtime is also narrower than G11's target:
 - G9B is the explicitly bound IGDB + Steam Store limited report.
 - G10B is the explicitly bound IGDB + Steam Store + bounded bilingual player-
   feedback report.
-- The local FastAPI surface has exactly twenty method/path operations.
+- The local FastAPI surface at the planning baseline had exactly twenty
+  method/path operations.
 - There is no Wikidata report source, provider-neutral selected-game runtime,
   cross-provider identity aggregation, report history, or report persistence.
 
@@ -247,8 +255,8 @@ It performs no report generation or persistence.
 
 Current provider-specific operations remain compatibility and Advanced paths and
 retain their independently bounded contracts. G11A must not silently delete
-them. The current twenty-operation inventory remains unchanged by this planning
-slice; any future operation changes require a separately approved runtime slice
+them. The then-current twenty-operation inventory remained unchanged by this
+planning slice; any later operation change required a separately approved runtime slice
 and an exact updated route-inventory gate.
 
 ## 6. Deterministic-first matching contract
@@ -553,7 +561,7 @@ bytes or source order.
 
 | Phase | Classification | User outcome | Primary-route status |
 | --- | --- | --- | --- |
-| Phase 6G-G11A — Provider-Neutral Game Match Aggregation and Selected-Identity Foundation | backend-and-frontend bounded runtime foundation / current IGDB + Wikidata identity providers / normalized records / non-destructive deterministic aggregation / optional bounded assistance seam / no report-source expansion | Inspect unified matches and explicitly select a provider-neutral game identity in an isolated technical preview | G7.1 remains the current primary route; no cutover |
+| Phase 6G-G11A — Provider-Neutral Game Match Aggregation and Selected-Identity Foundation | implemented backend-and-frontend bounded runtime foundation / current IGDB + Wikidata identity providers / normalized records / non-destructive deterministic aggregation / zero agent or LLM calls / no report-source expansion | Inspect unified matches and explicitly select a provider-neutral game identity in an isolated technical preview | G7.1 remains the current primary route; no cutover |
 | Phase 6G-G11B — Exact-QID Wikidata Profile Source and Wikidata-Only Report MVP | backend/report-source bounded runtime / exact selected QID / one strict community-maintained structured source / deterministic projection / Wikidata-only automatic profile report | Generate a bounded Wikidata-only profile report from an explicitly selected exact QID | Preview/report path only; no general primary-route cutover |
 | Phase 6G-G11C — Combined IGDB + Wikidata Conflict-Aware Report and Primary-Route Cutover | multi-source bounded runtime / provider-neutral selected game / two structured profile sources / partial coverage / visible conflicts / optional Steam continuity | Select a game rather than a provider, then generate the best supported current-response report | Cut over only after all G11C go gates pass |
 
@@ -573,8 +581,8 @@ bytes or source order.
 | Non-goals | Agent execution, Wikidata report source, combined report, primary-route replacement, persistence, history, accepted evidence |
 | Go/no-go | Go only if every valid record remains inspectable, match IDs/order are deterministic, partial failure is safe, no Wikidata-only result appears report-ready, and the current G7.1 route remains intact |
 
-G11A's safe rollout is an isolated technical preview/internal foundation. It
-must not replace the current G7.1 primary route. The primary-route cutover is
+G11A's implemented rollout is an isolated technical preview/internal foundation.
+It does not replace the current G7.1 primary route. The primary-route cutover is
 delayed until G11C, after G11B supplies the Wikidata-only report path and G11C
 proves combined coverage and migration compatibility.
 
@@ -654,9 +662,9 @@ and duplicate-title provider completion order.
 
 ## 18. Explicit current non-goals and deferrals
 
-G11 changes none of the following current contracts:
+At its planning baseline, G11 changed none of the following then-current contracts:
 
-- the twenty-operation API;
+- the then-current twenty-operation API;
 - E5 React fan-out and completion-ordered provider groups;
 - G7.1 role labels, candidate links, and manual fallback;
 - IGDB query/fields/request behavior or Wikidata `wbsearchentities` request;
@@ -667,9 +675,10 @@ G11 changes none of the following current contracts:
   history, WebExtension, frontend, backend, auth, deployment, or multi-user state;
 - live-provider acceptance.
 
-The following remain explicit later decisions or prerequisites:
+G11A has now frozen its exact runtime models, limits, reason codes, allowlisted
+Wikidata crosswalk, relation taxonomy, and 12-hex IDs in the implementation
+contract. The following remain explicit later decisions or prerequisites:
 
-- exact G11A runtime implementation and final response limits;
 - exact Wikidata property IDs and EntityData versus `wbgetentities` transport;
 - live provider-quality validation;
 - a broad provider registry;
@@ -685,10 +694,10 @@ implementation decisions to their named phase:
 
 | Decision | Owning phase and prerequisite |
 | --- | --- |
-| Exact record/match response caps and reason-code enum | G11A, before runtime coding |
-| Allowlisted external-identifier systems and crosswalk rules | G11A, based on provider contract evidence |
-| Hard-conflict taxonomy and relation allowlist | G11A, proven by the synthetic matrix |
-| Public match-ID syntax and digest length | G11A schema contract; must preserve deterministic/stale semantics |
+| Exact record/match response caps and reason-code enum | Resolved by implemented G11A; 10 records, 10 matches, 20 relations, 512 KiB envelope |
+| Allowlisted external-identifier systems and crosswalk rules | Resolved by implemented G11A; exact normalized Wikidata system plus exact valid QID only |
+| Hard-conflict taxonomy and relation allowlist | Resolved by implemented G11A and its synthetic matrix |
+| Public match-ID syntax and digest length | Resolved by implemented G11A as deterministic `gim-` plus 12 lowercase hex |
 | Agent-assistance activation and evaluation thresholds | Separately approved G11A-family follow-through, not initial G11A |
 | Exact Wikidata property IDs and request transport | G11B after official documentation review |
 | Exact G11B operation path and any public report versioning | G11B implementation contract |
@@ -705,11 +714,11 @@ is shipped behavior.
 
 ## 20. Closure statement
 
-Phase 6G-G11 selects a backend-owned, deterministic-first, non-destructive future
+Phase 6G-G11 selects a backend-owned, deterministic-first, non-destructive staged
 identity aggregation boundary and a provider-neutral explicit selection model.
-It plans an exact-QID Wikidata profile source and a later conflict-visible IGDB +
-Wikidata combined report, but ships none of them. Until separately approved G11A,
-G11B, and G11C runtime slices pass their gates, E5/G7.1 remains the identity
-runtime, G4/G9B/G10B remains the report runtime, the API remains exactly twenty
-operations, and only explicit current IGDB confirmation creates the automatic-
-report selection.
+G11A now ships only the isolated aggregation/selection preview with exactly one
+new operation, for twenty-one total. E5/G7.1 remains the primary identity runtime,
+G4/G9B/G10B remains the report runtime, and only explicit current-route IGDB
+confirmation creates the automatic-report selection. The exact-QID Wikidata
+profile source and conflict-visible combined report remain unimplemented G11B and
+G11C work.

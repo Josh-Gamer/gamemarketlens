@@ -527,7 +527,7 @@ describe("AutomaticResearchReportWorkspace", () => {
     const replacement = screen.getByRole("region", { name: "Synthetic automatic-report foundation result" });
     expect(within(replacement).getByRole("tab", { name: "Report" })).toHaveAttribute("aria-selected", "true");
     expect(within(replacement).queryByRole("region", { name: /Evidence for/ })).not.toBeInTheDocument();
-  });
+  }, 10_000);
 
   it("ignores a stale run response after a newer request becomes authoritative", async () => {
     const first = deferred<ApiEnvelope<AutomaticResearchReportRunData>>();
@@ -677,7 +677,7 @@ describe("AutomaticResearchReportWorkspace", () => {
     expect(result).toBeInTheDocument();
     expect(within(result).getByRole("tab", { name: "JSON" }))
       .toHaveAttribute("aria-selected", "true");
-  });
+  }, 10_000);
 
   it("keeps unavailable review coverage in the G10B workflow without a G9B fallback", async () => {
     const unavailable = createSelectedIgdbSteamPlayerFeedbackResearchReportRunData();

@@ -37,6 +37,13 @@ import {
   type GameIdentityResolveData,
   type GameIdentityResolveRequest
 } from "./gameIdentity";
+import {
+  GAME_IDENTITY_MATCH_MAX_RESPONSE_BYTES,
+  GAME_IDENTITY_MATCH_PATH,
+  isGameIdentityMatchResolveData,
+  type GameIdentityMatchResolveData,
+  type GameIdentityMatchResolveRequest
+} from "./gameIdentityMatches";
 import { isProjectDecisionContextData } from "./savedDecisionContext";
 import {
   isWikidataIdentityResolveData,
@@ -282,6 +289,67 @@ export function resolveWikidataIdentity(
       isWikidataIdentityResolveData(data, request),
     true
   );
+}
+export async function resolveGameIdentityMatches(
+  request: GameIdentityMatchResolveRequest,
+  signal?: AbortSignal
+): Promise<ApiEnvelope<GameIdentityMatchResolveData>> {
+  try {
+    const response = await fetch(buildUrl(GAME_IDENTITY_MATCH_PATH), {
+      method: "POST",
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(request),
+      signal
+    });
+    const raw = await response.text();
+    if (new TextEncoder().encode(raw).byteLength >
+        GAME_IDENTITY_MATCH_MAX_RESPONSE_BYTES) {
+      return clientError(
+        "invalid_backend_response",
+        "The local backend returned an oversized identity-match response."
+      );
+    }
+    let payload: unknown;
+    try {
+      payload = JSON.parse(raw) as unknown;
+    } catch {
+      payload = null;
+    }
+    const envelopePayload = isRecord(payload) ? payload : null;
+    const exactEnvelope = envelopePayload !== null &&
+      Object.keys(envelopePayload).length === 3 &&
+      ["data", "warnings", "errors"].every((key) =>
+        Object.prototype.hasOwnProperty.call(envelopePayload, key)) &&
+      (envelopePayload.data === null ||
+        isGameIdentityMatchResolveData(envelopePayload.data, request)) &&
+      Array.isArray(envelopePayload.warnings) && envelopePayload.warnings.every((warning) =>
+        isRecord(warning) && Object.keys(warning).length === 2 &&
+        Object.keys(warning).every((key) => key === "category" || key === "message") &&
+        isWarning(warning)) &&
+      Array.isArray(envelopePayload.errors) && envelopePayload.errors.every((error) =>
+        isRecord(error) && Object.keys(error).length === 3 &&
+        Object.keys(error).every((key) =>
+          key === "category" || key === "message" || key === "field") &&
+        isError(error));
+    if (exactEnvelope && (response.ok || envelopePayload.data === null)) {
+      return envelopePayload as unknown as ApiEnvelope<GameIdentityMatchResolveData>;
+    }
+    return clientError(
+      "invalid_backend_response",
+      response.ok
+        ? "The local backend returned an unreadable identity-match response."
+        : "The local backend returned an unreadable identity-match error response."
+    );
+  } catch (error) {
+    if (isAbortError(error)) throw error;
+    return clientError(
+      "network_error",
+      "The local backend is unavailable. Start the local backend and try again."
+    );
+  }
 }
 export const listExamples = () => apiRequest<ExamplesData>("/api/examples");
 export const runExample = (exampleId: string) =>

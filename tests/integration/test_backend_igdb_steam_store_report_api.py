@@ -919,11 +919,11 @@ def test_route_inventory_and_health_include_g10b_capabilities() -> None:
         if route.path.startswith("/api/")
     }
 
-    assert len(method_paths) == 20
+    assert len(method_paths) == 21
     assert ("POST", _PATH) in method_paths
     capabilities = client.get("/api/health").json()["data"]["capabilities"]
     assert capabilities[-2:] == [
         "research_report_igdb_steam_store_player_feedback_run",
         "research_report_igdb_steam_store_player_feedback_browser_page_handoff",
     ]
-    assert len(capabilities) == 19
+    assert len(capabilities) == 20

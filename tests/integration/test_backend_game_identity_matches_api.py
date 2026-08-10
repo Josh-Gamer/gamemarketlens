@@ -1,0 +1,331 @@
+from __future__ import annotations
+
+from importlib import import_module
+from typing import cast
+
+import pytest
+from fastapi.routing import APIRoute
+from fastapi.testclient import TestClient
+
+from game_market_intel.api.app import create_app
+from game_market_intel.identity.game_match_models import GameIdentityMatchResolveRequest
+from game_market_intel.identity.game_matches import (
+    GameIdentityMatchService,
+    GameIdentityMatchServiceError,
+)
+from game_market_intel.identity.models import (
+    IdentityAttribution,
+    IdentityCandidate,
+    IdentityExternalId,
+    IdentityProvenance,
+    IdentityReleaseContext,
+    IdentityResolveData,
+    IdentityVersionContext,
+)
+from game_market_intel.identity.service import (
+    IdentityResolverService,
+    IdentityServiceError,
+    IdentityServiceResult,
+)
+from game_market_intel.identity.wikidata import (
+    WikidataIdentityService,
+    WikidataIdentityServiceError,
+    WikidataIdentityServiceResult,
+)
+from game_market_intel.identity.wikidata_models import (
+    WikidataIdentityAttribution,
+    WikidataIdentityCandidate,
+    WikidataIdentityProvenance,
+    WikidataIdentityResolveData,
+)
+
+_PATH = "/api/game-identities/matches/resolve"
+_APP_MODULE = import_module("game_market_intel.api.app")
+
+
+def _igdb_result() -> IdentityServiceResult:
+    return IdentityServiceResult(
+        data=IdentityResolveData(
+            request_mode="name",
+            candidates=(
+                IdentityCandidate(
+                    candidate_id="idc-000000000101",
+                    source_game_id=101,
+                    canonical_title="Synthetic Lantern",
+                    alternative_titles=("Project Lantern",),
+                    localized_titles=(),
+                    entity_class="main/base game",
+                    entity_status="released",
+                    version_or_parent_context=IdentityVersionContext(),
+                    developer_names=("Synthetic Studio",),
+                    publisher_names=("Synthetic Publisher",),
+                    platforms=("PC",),
+                    release_context=IdentityReleaseContext(
+                        first_release_date=1_700_000_000,
+                        releases=(),
+                    ),
+                    external_ids=(IdentityExternalId(source="Wikidata", uid="Q101"),),
+                    identity_provenance=IdentityProvenance(
+                        source_game_id=101,
+                        entity_url="https://www.igdb.com/games/synthetic-lantern",
+                    ),
+                    match_reasons=(),
+                    ambiguity_notes=(),
+                ),
+            ),
+            attribution=IdentityAttribution(),
+        )
+    )
+
+
+def _wikidata_result() -> WikidataIdentityServiceResult:
+    return WikidataIdentityServiceResult(
+        data=WikidataIdentityResolveData(
+            requested_language="en-US",
+            candidates=(
+                WikidataIdentityCandidate(
+                    candidate_id="wdc-000000000101",
+                    wikidata_id="Q101",
+                    display_title="Synthetic Lantern",
+                    description="video game",
+                    identity_provenance=WikidataIdentityProvenance(
+                        wikidata_id="Q101",
+                        entity_url="https://www.wikidata.org/wiki/Q101",
+                    ),
+                ),
+            ),
+            attribution=WikidataIdentityAttribution(),
+        )
+    )
+
+
+class _FakeIgdb:
+    def __init__(
+        self,
+        result: IdentityServiceResult | None = None,
+        error: IdentityServiceError | None = None,
+    ) -> None:
+        self.result = result
+        self.error = error
+        self.calls = 0
+        self.requests: list[object] = []
+
+    async def resolve(self, request: object) -> IdentityServiceResult:
+        self.calls += 1
+        self.requests.append(request)
+        if self.error is not None:
+            raise self.error
+        assert self.result is not None
+        return self.result
+
+
+class _FakeWikidata:
+    def __init__(
+        self,
+        result: WikidataIdentityServiceResult | None = None,
+        error: WikidataIdentityServiceError | None = None,
+    ) -> None:
+        self.result = result
+        self.error = error
+        self.calls = 0
+        self.requests: list[object] = []
+
+    async def resolve(self, request: object) -> WikidataIdentityServiceResult:
+        self.calls += 1
+        self.requests.append(request)
+        if self.error is not None:
+            raise self.error
+        assert self.result is not None
+        return self.result
+
+
+class _BusyMatchService:
+    async def resolve(self, _request: GameIdentityMatchResolveRequest) -> object:
+        raise GameIdentityMatchServiceError(
+            "identity_busy",
+            "Another provider-neutral game match search is active.",
+            409,
+        )
+
+
+def _client(
+    igdb: _FakeIgdb,
+    wikidata: _FakeWikidata,
+) -> TestClient:
+    return TestClient(
+        create_app(
+            identity_service=cast(IdentityResolverService, igdb),
+            wikidata_identity_service=cast(WikidataIdentityService, wikidata),
+        )
+    )
+
+
+def test_strong_match_route_reuses_injected_provider_services_once() -> None:
+    igdb = _FakeIgdb(_igdb_result())
+    wikidata = _FakeWikidata(_wikidata_result())
+    with _client(igdb, wikidata) as client:
+        response = client.post(
+            _PATH,
+            json={
+                "game_name": " Synthetic Lantern ",
+                "language": "EN-us",
+                "platform": "PC",
+            },
+        )
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert len(response.content) <= 512 * 1024
+    payload = response.json()
+    assert set(payload) == {"data", "warnings", "errors"}
+    assert payload["warnings"] == []
+    assert payload["errors"] == []
+    data = payload["data"]
+    assert set(data) == {
+        "operation",
+        "request_mode",
+        "aggregation_revision",
+        "requested_name",
+        "requested_language",
+        "provider_statuses",
+        "provider_records",
+        "matches",
+        "relations",
+        "metadata",
+    }
+    assert data["operation"] == "game_identity_match_resolve"
+    assert data["requested_name"] == "Synthetic Lantern"
+    assert data["requested_language"] == "en-US"
+    assert [status["provider"] for status in data["provider_statuses"]] == [
+        "wikidata",
+        "igdb",
+    ]
+    assert data["matches"][0]["match_classification"] == "strong_match"
+    assert data["metadata"] == {
+        "aggregation_mode": "deterministic_only",
+        "agent_call_count": 0,
+        "report_request_count": 0,
+        "report_generated": False,
+        "evidence_created": False,
+        "raw_provider_payload_retained": False,
+        "persistence": "none",
+        "provider_order": ["wikidata", "igdb"],
+    }
+    assert igdb.calls == wikidata.calls == 1
+    igdb_request = igdb.requests[0]
+    wikidata_request = wikidata.requests[0]
+    assert getattr(igdb_request, "mode") == "name"
+    assert getattr(igdb_request, "language") == "en-US"
+    assert getattr(wikidata_request, "language") == "en-US"
+
+
+def test_partial_and_all_failed_provider_attempts_still_return_http_200_data() -> None:
+    partial_igdb = _FakeIgdb(
+        error=IdentityServiceError(
+            "identity_configuration",
+            "private configuration detail",
+            503,
+        )
+    )
+    with _client(partial_igdb, _FakeWikidata(_wikidata_result())) as client:
+        partial = client.post(
+            _PATH, json={"game_name": "Synthetic Lantern", "language": "en-US"}
+        )
+    assert partial.status_code == 200
+    assert partial.json()["errors"] == []
+    assert [item["status"] for item in partial.json()["data"]["provider_statuses"]] == [
+        "completed",
+        "unavailable",
+    ]
+    assert "private configuration detail" not in partial.text
+
+    with _client(
+        _FakeIgdb(error=IdentityServiceError("identity_upstream", "private", 503)),
+        _FakeWikidata(
+            error=WikidataIdentityServiceError("identity_timeout", "private", 503)
+        ),
+    ) as client:
+        failed = client.post(_PATH, json={"game_name": "Synthetic Lantern"})
+    assert failed.status_code == 200
+    assert failed.json()["errors"] == []
+    assert failed.json()["data"]["provider_records"] == []
+    assert failed.json()["data"]["matches"] == []
+
+
+def test_strict_request_query_and_body_fail_with_safe_identity_input() -> None:
+    igdb = _FakeIgdb(_igdb_result())
+    wikidata = _FakeWikidata(_wikidata_result())
+    invalid_bodies = [
+        {"game_name": "Synthetic", "extra": True},
+        {"game_name": ""},
+        {"game_name": "Synthetic", "igdb_id": 101},
+        {"game_name": "Synthetic", "qid": "Q101"},
+        {"game_name": "Synthetic", "provider": "igdb"},
+    ]
+    with _client(igdb, wikidata) as client:
+        responses = [client.post(_PATH, json=body) for body in invalid_bodies]
+        responses.append(
+            client.post(f"{_PATH}?provider=igdb", json={"game_name": "Synthetic"})
+        )
+    assert all(response.status_code == 400 for response in responses)
+    assert all(
+        response.json()["errors"][0]["category"] == "identity_input"
+        for response in responses
+    )
+    assert igdb.calls == wikidata.calls == 0
+
+
+def test_health_and_fastapi_inventory_add_exactly_one_g11a_operation() -> None:
+    backend = create_app()
+    method_paths = {
+        (method, route.path)
+        for route in backend.routes
+        if isinstance(route, APIRoute) and route.path.startswith("/api/")
+        for method in route.methods or set()
+    }
+    assert len(method_paths) == 21
+    assert ("POST", _PATH) in method_paths
+    assert sum(path == _PATH for _, path in method_paths) == 1
+    with TestClient(backend) as client:
+        health = client.get("/api/health")
+    assert health.status_code == 200
+    assert "game_identity_match_resolve" in health.json()["data"]["capabilities"]
+    assert backend.openapi_url is None
+
+
+def test_aggregate_busy_maps_to_safe_http_409() -> None:
+    backend = create_app(
+        game_identity_match_service=cast(GameIdentityMatchService, _BusyMatchService())
+    )
+    with TestClient(backend) as client:
+        response = client.post(_PATH, json={"game_name": "Synthetic Lantern"})
+    assert response.status_code == 409
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json() == {
+        "data": None,
+        "warnings": [],
+        "errors": [
+            {
+                "category": "identity_busy",
+                "message": "Another provider-neutral game match search is active.",
+                "field": None,
+            }
+        ],
+    }
+
+
+def test_success_envelope_size_cap_fails_closed_without_truncation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(_APP_MODULE, "MAX_GAME_IDENTITY_MATCH_RESPONSE_BYTES", 1)
+    with _client(
+        _FakeIgdb(_igdb_result()), _FakeWikidata(_wikidata_result())
+    ) as client:
+        response = client.post(
+            _PATH,
+            json={"game_name": "Synthetic Lantern", "language": "en-US"},
+        )
+    assert response.status_code == 502
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json()["data"] is None
+    assert response.json()["errors"][0]["category"] == "identity_response_invalid"
+    assert "provider_records" not in response.text

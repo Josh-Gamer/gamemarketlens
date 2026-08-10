@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import App from "./App";
 import type { SelectedAutomaticReportResearchObject } from "./automaticResearchReport";
 import { researchReportCatalogueData } from "./test/automaticResearchReportFixture";
+import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
 import type {
   ApiEnvelope,
   ExampleRunData,
@@ -258,6 +259,14 @@ function installFetchMock(
 
       if (path === "/api/examples") {
         return Promise.resolve(jsonResponse(examples));
+      }
+
+      if (path === "/api/game-identities/matches/resolve") {
+        return Promise.resolve(jsonResponse({
+          data: createGameIdentityMatchResolveData(),
+          warnings: [],
+          errors: []
+        }));
       }
 
       if (path === "/api/examples/hades/run") {
@@ -526,6 +535,23 @@ describe("App", { timeout: 15_000 }, () => {
     expect(vi.mocked(fetch).mock.calls.some(([path]) => String(path).endsWith("/synthetic-foundation/run")))
       .toBe(false);
 
+    const requestCountBeforeMatchPreview = vi.mocked(fetch).mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Examples and technical demos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Game match technical preview" }));
+    expect(await screen.findByRole("heading", {
+      name: "Provider-neutral game match technical preview"
+    })).toHaveFocus();
+    expect(screen.getByText(/No agent or LLM call and no report generation/))
+      .toBeInTheDocument();
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(requestCountBeforeMatchPreview);
+    fireEvent.click(screen.getByRole("button", {
+      name: "Back to Examples and technical demos"
+    }));
+    expect(await screen.findByRole("button", {
+      name: "Game match technical preview"
+    })).toHaveFocus();
+
     fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
     fireEvent.click(screen.getByRole("button", { name: "Open Manual research" }));
     expect(await screen.findByRole("heading", { name: "Manual research" })).toHaveFocus();
@@ -538,7 +564,7 @@ describe("App", { timeout: 15_000 }, () => {
     setItemSpy.mockRestore();
     replaceStateSpy.mockRestore();
     pushStateSpy.mockRestore();
-  });
+  }, 25_000);
 
   it("owns the volatile selected IGDB report object on the primary route across Advanced round trips", async () => {
     installFetchMock();
@@ -555,11 +581,37 @@ describe("App", { timeout: 15_000 }, () => {
     expect(vi.mocked(fetch)).toHaveBeenCalledTimes(requestCount);
 
     await openAdvancedOverview();
-    fireEvent.click(screen.getByRole("button", { name: "Open Custom analysis" }));
-    expect(await screen.findByRole("heading", { name: "Custom analysis" })).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "Open Examples and technical demos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Game match technical preview" }));
+    expect(await screen.findByRole("heading", {
+      name: "Provider-neutral game match technical preview"
+    })).toHaveFocus();
+    fireEvent.change(screen.getByLabelText("Game name"), {
+      target: { value: "Synthetic Lantern" }
+    });
+    fireEvent.change(screen.getByLabelText("Preferred language"), {
+      target: { value: "en-US" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    const selectMatch = await screen.findByRole("button", {
+      name: "Select Synthetic Lantern"
+    });
+    fireEvent.click(selectMatch);
+    expect(await screen.findByRole("heading", { name: "Selected game identity" }))
+      .toHaveFocus();
     fireEvent.click(screen.getByRole("button", { name: "Back to research" }));
     expect(screen.getByRole("button", { name: "Advanced tools" })).toHaveFocus();
     expect(screen.getByText("IGDB ID 1942 · selection revision 7")).toBeInTheDocument();
+
+    await openAdvancedOverview();
+    fireEvent.click(screen.getByRole("button", { name: "Open Examples and technical demos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Game match technical preview" }));
+    expect(await screen.findByRole("heading", { name: "Selected game identity" }))
+      .toBeInTheDocument();
+    expect(vi.mocked(fetch).mock.calls.filter(([path]) =>
+      String(path) === "/api/game-identities/matches/resolve")).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Back to research" }));
 
     fireEvent.click(screen.getByRole("button", { name: "Clear mock report object" }));
     expect(screen.getByText(/Confirm an IGDB candidate above/)).toBeInTheDocument();

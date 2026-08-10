@@ -31,7 +31,7 @@ paraphrases, count-only coverage, no raw-review/report persistence, and no live-
 provider acceptance. It does not alter either G9B or G9B.2.
 
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
-exactly twenty backend operations, and the React `Research a game` primary route
+exactly twenty-one backend operations, and the React `Research a game` primary route
 with a secondary `Advanced tools` area. Initial mount requests backend health
 only. Manual research, Custom analysis, Saved analysis records, and Examples and
 technical demos are the four Advanced tools. The analysis and synthetic report
@@ -200,6 +200,41 @@ game-name orchestration, source URL request, automatic saving, Project Records
 write, or report history. The sample is synthetic proof, not representative market
 evidence.
 
+## Optional provider-neutral game-match technical preview
+
+Use only the injected in-memory IGDB and Wikidata fakes. Open **Advanced tools →
+Examples and technical demos → Game match technical preview**. Confirm the heading
+receives focus and that opening the leaf adds no identity, catalogue, or report
+request. State that the G7.1 `Research a game` path remains the current primary
+route and the preview is deterministic identity scope, not evidence.
+
+Enter the synthetic game name and choose **Resolve game matches**. The browser
+sends one `POST /api/game-identities/matches/resolve`; React does not call the two
+provider routes itself. Show both local Searching rows, the terminal provider
+states, one strong exact-QID match, both source badges, and **Original provider
+records retained**. Expand it and inspect the exact candidate URLs without opening
+them. Point out that no provider value is removed or treated as report evidence.
+
+Choose **Select** and confirm focus reaches **Selected game identity**. Show the
+page-session selection revision, exact IGDB/QID references, and the four independent
+capability states. A combined match is identity-selectable but current combined
+report support is false; report-generation readiness is always false in this
+preview. There is no Continue or Generate action. Use **Clear selected game** to
+show exact focus return.
+
+Repeat with the synthetic partial-provider, hard-conflict, one-to-many ambiguity,
+and IGDB-only fixtures. Partial coverage retains the valid Wikidata result; conflict
+and ambiguity remain visible and non-selectable; IGDB-only truthfully notes that G4
+exists only on the primary route while the preview still cannot hand it off. Start
+a deferred request after a successful result, cancel it, and show the prior result
+remains reviewable with focus returned to Resolve. Leave for another demo leaf and
+return to prove result/selection continuity without another request or primary-
+route mutation.
+
+Close with the boundary: G11A adds the sole twenty-first API operation and a
+volatile isolated preview. It adds no provider request shape, report source,
+agent/LLM call, persistence/history, live-provider acceptance, G11B, or G11C.
+
 ## Optional selected IGDB game-profile report demo
 
 Use only injected fake Twitch/IGDB/OpenAI dependencies; do not read `.env` or make
@@ -354,11 +389,12 @@ demo.
    before explicit tool entry. Open Saved analysis records and state that it is
    existing Custom Analysis metadata plus optional read-only D1 decision context,
    not automatic-report history or latest-five reports.
-7. **Examples and technical demos — 1:05.** Open its two leaves separately.
+7. **Examples and technical demos — 1:20.** Open its three leaves separately.
    Analysis examples alone loads Hades/Trails. Automatic report technical demo
-   alone loads the synthetic G1/G2 catalogue and never auto-runs. Close on the G7
-   boundary: frontend information architecture only; no backend, API, schema,
-   provider, source, persistence, or history change.
+   alone loads the synthetic G1/G2 catalogue and never auto-runs. Game match
+   technical preview opens request-free and only its explicit Resolve sends the one
+   G11A aggregate POST. Close on the boundary: G7.1 remains the primary route;
+   G11A has no report handoff, agent/LLM call, persistence, or history.
 
 The proof is the simpler primary route plus explicit secondary tools while all
 existing ownership, request, evidence, and retention contracts remain bounded.
@@ -431,7 +467,7 @@ Start the local-only FastAPI delivery wrapper:
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-The twenty current backend operations are:
+The twenty-one current backend operations are:
 
 ```text
 GET /api/health
@@ -449,6 +485,7 @@ POST /api/custom/run
 POST /api/source-candidates/steam-news/fetch
 POST /api/game-identities/resolve
 POST /api/game-identities/wikidata/resolve
+POST /api/game-identities/matches/resolve
 POST /api/projects
 GET /api/projects
 GET /api/projects/{project_id}
@@ -806,7 +843,7 @@ run history, decision edit/resave/history, cross-run identity/inheritance,
 comparison, replay, historical or multi-record analyst decision export, draft
 history/migration/export, full generated report retention, copied raw upload
 files, application-layer encryption, secure erase, or backend/API behavior beyond
-the twenty current operations. The context handoff remains display-safe; Custom
+the twenty-one current operations. The context handoff remains display-safe; Custom
 retains fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
 
 Do not imply automatic analysis from saved metadata. Streamlit and React
