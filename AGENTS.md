@@ -443,7 +443,15 @@ secondary disclosure; manual and Wikidata confirmation continue request-free to
 Advanced → Manual research, while only explicit IGDB confirmation creates the
 current automatic-report selection. It changes no identity request, query, route,
 operation count, provider orchestration, evidence, report schema, persistence, or
-history. Phase 6G-G8A — Deterministic
+history. `Phase 6G-G11 — Provider-Neutral Game Match Aggregation and Report-
+Eligible Selection Planning` is planning-only authority for future normalized
+provider records, non-destructive cross-provider game-match aggregation,
+provider-neutral selected identity, report eligibility, an exact-QID Wikidata
+profile source, and a later conflict-visible IGDB + Wikidata report. E5/G7.1
+remain the current identity-search runtime; G4/G9B/G10B remain the current report
+runtime. G11A, G11B, and G11C require separate approval and G11 changes no
+runtime, API, schema, provider, source, report, persistence, or history behavior.
+Phase 6G-G8A — Deterministic
 Structured-Fact Projection and Text-Only Extraction Runtime Foundation hardens
 that unchanged one-source G4 path: the adapter now returns its existing canonical
 IGDB bytes plus one private typed projection and typed limitation events; fixed

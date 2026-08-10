@@ -24,6 +24,15 @@ a latest-five recent-report history. Deterministic code remains in charge of
 network and credential bounds, identity revisions, IDs, schema and citation
 validation, conflicts, publication, retention, eviction, and deletion.
 
+[Phase 6G-G11 — Provider-Neutral Game Match Aggregation and Report-Eligible
+Selection Planning](docs/provider_neutral_game_match_aggregation_and_report_eligible_selection_planning.md)
+plans a future game-first identity layer: users select one unified game match,
+while every original provider record remains inspectable. It selects backend-
+owned deterministic aggregation and a provider-neutral volatile selection, then
+separates later Wikidata-only and combined IGDB + Wikidata report slices. G11 is
+not shipped: the current G7.1 search still shows separate provider groups, and
+only explicit IGDB confirmation enables the current automatic-report path.
+
 `Phase 6G-G1 — Generalized Evidence and LLM-Synthesized Automatic Report
 Foundation MVP` ships the checked-in-packet, fixed-report foundation: strict
 generalized evidence contracts, deterministic fixture providers, an optional

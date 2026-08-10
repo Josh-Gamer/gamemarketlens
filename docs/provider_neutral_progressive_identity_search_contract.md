@@ -43,6 +43,15 @@ research objective move to the secondary Advanced area, but their state and
 handoff ownership do not change. G7 adds no identity request, provider, search,
 confirmation, source, API, persistence, URL/history, or browser-storage behavior.
 
+Later [Phase 6G-G11](provider_neutral_game_match_aggregation_and_report_eligible_selection_planning.md)
+is planning-only authority for future normalized provider records, non-destructive
+game-match aggregation, and provider-neutral selected identity. It does not amend
+this runtime contract: current provider groups, completion-ordered publication,
+and the generic no-cross-provider-deduplication rule remain current truth. They
+remain unchanged at least until a separately approved G11A ships; G11's selected
+isolated-preview rollout keeps the current primary route unchanged until G11C
+separately proves Wikidata report eligibility and combined-report cutover.
+
 ## Current user workflow
 
 The `Research a game` primary route exposes one identity workflow:

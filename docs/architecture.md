@@ -1637,6 +1637,58 @@ history endpoints, or perform eviction. Any report-history service, storage
 migration, private-material retention rule, or additional API operation still
 requires separate approval.
 
+## Planned Phase 6G-G11 boundary — unimplemented
+
+[Phase 6G-G11](provider_neutral_game_match_aggregation_and_report_eligible_selection_planning.md)
+is the planning-only authority for a future game-first identity layer. Nothing in
+this section is a current runtime node or edge. E5/G7.1 still owns the current
+React fan-out and separate provider groups; only current IGDB confirmation creates
+the G4/G9B/G10B automatic-report selection; the API remains exactly twenty
+operations.
+
+The selected future ownership is:
+
+```text
+bounded IGDB and Wikidata identity services
+→ backend-owned strict ProviderIdentityRecord normalization
+→ deterministic, non-destructive GameIdentityMatch aggregation
+→ React game-match presentation and explicit selection
+→ volatile SelectedGameIdentity with exact source membership and revision
+→ separately explicit report-source reacquisition and validation
+```
+
+The planned aggregator preserves every normalized original provider record and
+its provider order, owns hard matches/conflicts, isolates partial-provider
+failure, and publishes selectable matches only after configured providers are
+terminal or the overall deadline expires. React owns presentation, original-
+record expansion, focus, and explicit selection; it does not create identity
+truth or evidence. Optional agent ambiguity assistance remains subordinate to the
+deterministic result and is not enabled by G11 planning.
+
+The planned selected identity is user-confirmed scope, not a Source Record or
+accepted evidence. Report generation must reacquire each exact selected provider
+entity through a bounded report adapter, validate it independently, and then
+publish source-local facts, attribution, visible conflicts, and coverage. Search
+labels, descriptions, candidate links, and other discovery metadata do not cross
+that report-source boundary.
+
+The delivery seams are separately gated:
+
+- G11A plans one new backend aggregation operation, normalized records, unified
+  match presentation, and provider-neutral volatile selection in an isolated
+  technical preview. It does not replace the current primary route or add a
+  report source.
+- G11B plans one exact-QID, allowlisted, deterministic Wikidata profile source and
+  Wikidata-only current-response profile report after official transport/property
+  review. It adds no combined conflict orchestration.
+- G11C plans selected IGDB + Wikidata reacquisition, partial-source coverage,
+  conflict-visible reporting, current G4/G9B/G10B compatibility, optional Steam
+  binding continuity, and only then the provider-neutral primary-route cutover.
+
+No G11 phase is approved by this architecture pointer. Exact runtime operations,
+schemas, source fields, property IDs, provider requests, tests, and cutover remain
+subject to the named phase's separate implementation contract.
+
 ## Future boundaries and history
 
 After G9B.2, the following remain outside the current architecture: live scraping,
