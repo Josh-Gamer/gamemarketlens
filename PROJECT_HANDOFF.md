@@ -3825,6 +3825,71 @@ source, aggregation, deduplication, agent call, live-provider request, credentia
 private-artifact access, remote feature branch, PR, tag, GitHub Release, or
 Release-metadata action occurred.
 
+### Tooling Governance — Git-Specific Proxy and SSH Command Environment Diagnostic Hardening
+
+This completed `governance-only / stable coding-agent contract maintenance /
+native-Git transport-environment diagnostic hardening / no runtime or
+configuration change` slice started from exact pushed `main`
+`7d78d7eb5bd3d8c8b4ffa296b9cfebc4c4b61408` (`docs: record Phase 6G-G11A
+push status`), tree `9555fe85d41ac65c4acf44325f894c166f942517`, and sole parent
+`8938c51bb00ffe4101af61244bf8b38d8386eea0`. GitHub connector, native local
+`main`, `origin/main`, fresh `FETCH_HEAD`, and direct remote `main` aligned at
+that baseline with ahead/behind zero/zero; the primary worktree was clean, and
+the target local and remote feature refs were absent.
+
+Material commit `a261b9519d0b063310abf2177adff43d6544970d` (`docs: harden git
+transport environment diagnostics`) has tree
+`0f2a1232c03468978769816edc66dcd9a312b4dd`, the starting baseline as its sole
+parent, exact `AGENTS.md`-only / 79-insertion / 7-deletion scope, and final
+`AGENTS.md` blob `2359f9faef9c18d9cf9d20d2fbb358b109b8ee92`.
+
+The stable command-runner diagnosis now inspects an allowlist of generic proxy
+variables plus Git-specific HTTP proxy, proxy-command, SSH-command, and SSH-
+variant Process signals when present. It classifies HTTPS, SSH, `git://`, and
+file/local remotes before attribution; makes the evidenced effective transport
+path authoritative over variable presence; and adds origin-aware checks for
+generic, URL-scoped, remote-scoped, and `git://` proxy configuration. Whole-
+environment dumps, credential-bearing proxy URLs, private commands, keys, and
+private paths are prohibited from diagnostic output.
+
+Recovery remains command-scoped and non-persistent. An HTTPS proxy override is
+allowed only for an evidenced HTTPS proxy-path failure under the existing
+authorization conditions and cannot be reused for SSH, `git://`, package tools,
+browsers, providers, or a general tunnel. SSH variables cannot be automatically
+unset or overwritten; keys, SSH configuration, `known_hosts`, MFA, platform
+denials, remote protocols, and sandbox policy cannot be changed or bypassed.
+
+Proportional verification passed exact scope; heading hierarchy and uniqueness;
+unchanged anchors; balanced fences; no-table applicability; resolved relative
+links; list nesting; 88-column added-line wrapping; required-clause coverage;
+forbidden-overclaim, hardcoding, credential, token, private-key, bearer, and
+private-path checks; UTF-8 without BOM; LF and final LF; no trailing whitespace;
+mode `100644`; `git diff --check`; and validated/staged/committed blob parity.
+Runtime, frontend, backend, browser, provider, and WebExtension tests were
+omitted—not passed, because no executable behavior changed.
+
+The HTTPS remote itself was unchanged. Generic and Git-specific proxy/SSH
+Process variables were unset, Windows User/Machine persistent scopes were unset,
+and Git system/global/local proxy queries returned no matching configuration
+entries. Restricted-runner attempts that could not write `FETCH_HEAD` or execute
+the credential prompt helper were excluded from authority evidence; the supported
+approved native-Git execution path completed fetch, direct read-back, and push.
+No proxy override or endpoint was used, and no persistent configuration changed.
+
+Clean primary `main` fast-forwarded without a merge commit and first-pushed only
+`main` as `7d78d7e..a261b95`. Post-push local `main`, fetched `origin/main`, fresh
+`FETCH_HEAD`, direct remote `main`, and GitHub connector read-back aligned at the
+material commit with ahead/behind zero/zero. The feature branch remains local-
+only and remote-absent, and connector search found no pull request. This compact
+pushed-status correction changes exactly `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here.
+
+This slice changed no G11A runtime, twenty-one-operation API, test contract,
+Environment, Git/Windows/Clash/DNS/SSH configuration, remote URL, dependency,
+helper/script, provider traffic, credential/private artifact, tag, GitHub Release,
+or Release metadata.
+
 ### Phase 6G-G11A — Provider-Neutral Game Match Aggregation and Selected-Identity Foundation
 
 This completed `backend-and-frontend bounded runtime foundation / deterministic
