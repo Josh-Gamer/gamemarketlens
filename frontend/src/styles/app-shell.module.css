@@ -225,6 +225,16 @@
   padding: 10px 12px;
 }
 
+.navigationStatus[data-state="empty"] {
+  background: transparent;
+  block-size: 0;
+  border-inline-start: 0;
+  margin: 0;
+  min-block-size: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
 @media (max-width: 980px) {
   .appShell.appShell {
     padding: 16px;

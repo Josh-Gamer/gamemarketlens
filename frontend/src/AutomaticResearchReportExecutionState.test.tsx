@@ -123,6 +123,10 @@ describe("AutomaticResearchReportWorkspace execution-state alignment", () => {
     expect(screen.queryByText("No completed automatic report yet")).not.toBeInTheDocument();
     expect(screen.queryByText(/Confirm an IGDB candidate and explicitly generate/))
       .not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Prepare browser handoff" }))
+      .not.toBeInTheDocument();
+    expect(screen.getByText("The bilingual player-feedback report failed safely."))
+      .toBeInTheDocument();
   });
 
   it("keeps the previous result clearly labeled during a rerun and after latest-attempt failure", async () => {

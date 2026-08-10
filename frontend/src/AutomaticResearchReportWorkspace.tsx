@@ -301,6 +301,7 @@ export function AutomaticResearchReportWorkspace({
     if (!selectedIgdbSteamResearchObject || handoffStatus !== "source_age_gate_required") {
       return;
     }
+    setRunEnvelope(null);
     handoffController.current?.abort();
     const controller = new AbortController();
     handoffController.current = controller;
@@ -431,6 +432,12 @@ export function AutomaticResearchReportWorkspace({
       if (!token || Date.now() >= Date.parse(pairingMarker.expiresAt)) return;
       captureConsumed.current = true;
       setHandoffStatus("capture_received");
+      requestAnimationFrame(() => {
+        if (!mounted.current || sequence !== handoffSequence.current ||
+            pairingToken.current === null) return;
+        handoffHeading.current?.scrollIntoView({ behavior: "auto", block: "start" });
+        handoffHeading.current?.focus({ preventScroll: true });
+      });
       const controller = new AbortController();
       handoffController.current = controller;
       void (async () => {
@@ -925,7 +932,7 @@ export function AutomaticResearchReportWorkspace({
           label={handoffStatus === "source_age_gate_required" ? "Age check required" :
             handoffStatus === "pairing_beginning" ? "Preparing" :
               handoffStatus === "extension_status_unknown" || handoffStatus === "waiting_for_capture" ? "Waiting for extension" :
-                handoffStatus === "capture_received" || handoffStatus === "browser_page_running" ? "Generating report" :
+                handoffStatus === "capture_received" || handoffStatus === "browser_page_running" ? "Steam page received" :
                   handoffStatus === "completed" ? "Completed" :
                     handoffStatus === "cancelled" ? "Cancelled" :
                       handoffStatus === "expired" ? "Expired" :
@@ -934,7 +941,7 @@ export function AutomaticResearchReportWorkspace({
             ["failed", "expired", "age_assurance_unsupported"].includes(handoffStatus) ? "error" : "neutral"}
         />
       </div>
-      <p aria-live="polite" role="status">
+      <p aria-atomic="true" aria-live="polite" role="status">
         {handoffStatus === "source_age_gate_required"
           ? "Steam requires manual age verification in a normal browser. GMI followed no redirect and automated no challenge."
           : handoffStatus === "pairing_beginning"
@@ -942,7 +949,7 @@ export function AutomaticResearchReportWorkspace({
             : handoffStatus === "extension_status_unknown" || handoffStatus === "waiting_for_capture"
               ? "Waiting for one explicit extension Send action on the paired Steam product page."
               : handoffStatus === "capture_received" || handoffStatus === "browser_page_running"
-                ? "The request-scoped page capsule was received and the bounded report is running."
+                ? "The page was received. Keep this tab open while the supplied Steam page is validated and the report is generated."
                 : handoffStatus === "completed"
                   ? "The browser-assisted current-response report completed."
                   : handoffStatus === "cancelled"

@@ -626,6 +626,11 @@ export default function App() {
         setTab={setExampleTab} tab={exampleTab} /></div>
     </section>
 
-    <p aria-live="polite" className={shellStyles.navigationStatus} role="status">{navigationAnnouncement}</p>
+    <p
+      aria-live="polite"
+      className={shellStyles.navigationStatus}
+      data-state={navigationAnnouncement ? "populated" : "empty"}
+      role="status"
+    >{navigationAnnouncement}</p>
   </Container>;
 }

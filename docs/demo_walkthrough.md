@@ -297,6 +297,11 @@ product page but activate the player-feedback-specific handoff. Verify React sub
 only to the sole twentieth operation and that its pairing cannot be consumed by the
 G9B.2 route. The extension permissions and captured capsule remain unchanged; the
 four fake review calls happen only after the bounded Store capsule is accepted.
+Before **Prepare browser handoff**, keep the direct age-gate explanation visible.
+After Prepare, show that the handoff lifecycle supersedes that direct error. When
+the explicit extension Send is accepted, show the stable **Steam page received**
+status, its keep-this-tab-open validation/generation message, and the one-time
+focus/scroll return to the handoff heading before the final result receives focus.
 
 ## 5-8 minute core path
 

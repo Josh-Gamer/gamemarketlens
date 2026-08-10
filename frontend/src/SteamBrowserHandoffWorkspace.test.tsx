@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ApiEnvelope } from "./types";
@@ -49,6 +49,24 @@ import { AutomaticResearchReportWorkspace } from "./AutomaticResearchReportWorks
 function envelope<T>(data: T): ApiEnvelope<T> {
   return { data, warnings: [], errors: [] };
 }
+
+function failure<T>(message: string): ApiEnvelope<T> {
+  return {
+    data: null,
+    warnings: [],
+    errors: [{ category: "provider_execution", field: null, message }]
+  };
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((resolvePromise) => {
+    resolve = resolvePromise;
+  });
+  return { promise, resolve };
+}
+
+const scrollIntoViewMock = vi.fn();
 
 const ageGate: ApiEnvelope<never> = {
   data: null,
@@ -122,7 +140,26 @@ async function reachWaitingState() {
   await prepareBrowserHandoff();
 }
 
+function dispatchPlayerCapture(pageHtml = "<html><div>synthetic capsule</div></html>") {
+  window.dispatchEvent(new MessageEvent("message", {
+    data: {
+      type: "gmi.steam-page-handoff.capture.v1",
+      handoff_protocol: "gmi_steam_page_handoff_v1",
+      capture_protocol: "steam_store_browser_parser_capsule_v1",
+      pairing_id: playerPairingData.pairing_id,
+      bridge_nonce: playerPairingData.bridge_nonce,
+      steam_app_id: 1145360,
+      research_object_revision: 9,
+      page_url: "https://store.steampowered.com/app/1145360/synthetic-quest/",
+      page_html: pageHtml
+    },
+    origin: window.location.origin,
+    source: window
+  }));
+}
+
 beforeEach(() => {
+  vi.restoreAllMocks();
   beginMock.mockReset().mockResolvedValue(envelope(pairingData));
   cancelMock.mockReset().mockResolvedValue(envelope({
     operation: "research_report_igdb_steam_store_browser_page_pairing_cancel",
@@ -142,7 +179,11 @@ beforeEach(() => {
   playerDirectMock.mockReset();
   playerSubmitMock.mockReset();
   submitMock.mockReset();
-  vi.restoreAllMocks();
+  scrollIntoViewMock.mockReset();
+  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+    configurable: true,
+    value: scrollIntoViewMock
+  });
 });
 
 describe("Automatic report Steam browser handoff lifecycle", () => {
@@ -154,38 +195,38 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
     renderWorkspace();
     fireEvent.click(screen.getByRole("button", { name: "Generate report" }));
     await expectHandoffHeadingFocused();
+    expect(screen.getByText(ageGate.errors[0].message)).toBeInTheDocument();
     expect(directMock).not.toHaveBeenCalled();
     expect(beginMock).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Prepare browser handoff" }));
     await screen.findByText(/Extension not yet confirmed/);
     await waitFor(() => expect(playerBeginMock).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText(ageGate.errors[0].message)).not.toBeInTheDocument();
     expect(beginMock).not.toHaveBeenCalled();
     const marker = document.getElementById("gmi-steam-page-handoff-marker");
     expect(marker?.dataset.pairingId).toBe(playerPairingData.pairing_id);
     expect(marker?.outerHTML).not.toContain(playerPairingData.pairing_token);
 
-    window.dispatchEvent(new MessageEvent("message", {
-      data: {
-        type: "gmi.steam-page-handoff.capture.v1",
-        handoff_protocol: "gmi_steam_page_handoff_v1",
-        capture_protocol: "steam_store_browser_parser_capsule_v1",
-        pairing_id: playerPairingData.pairing_id,
-        bridge_nonce: playerPairingData.bridge_nonce,
-        steam_app_id: 1145360,
-        research_object_revision: 9,
-        page_url: "https://store.steampowered.com/app/1145360/synthetic-quest/",
-        page_html: "<html><div>synthetic capsule</div></html>"
-      },
-      origin: window.location.origin,
-      source: window
-    }));
+    dispatchPlayerCapture();
     await screen.findByRole("heading", {
-      name: "Limited bilingual player-feedback research report"
+      name: "Synthetic Quest — Limited bilingual player-feedback research report"
     });
+    const resultHeading = document.getElementById("automatic-report-result-heading");
+    expect(resultHeading).not.toBeNull();
+    await waitFor(() => expect(resultHeading).toHaveFocus());
     expect(playerSubmitMock).toHaveBeenCalledTimes(1);
     expect(submitMock).not.toHaveBeenCalled();
     expect(document.getElementById("gmi-steam-page-handoff-marker")).toBeNull();
+    expect(screen.getByText("Completed")).toBeInTheDocument();
+    expect(screen.getByText("The browser-assisted current-response report completed."))
+      .toBeInTheDocument();
+    expect(screen.queryByText(ageGate.errors[0].message)).not.toBeInTheDocument();
+    const result = screen.getByRole("region", {
+      name: /Limited bilingual player-feedback research report result/
+    });
+    expect(within(result).getByRole("tab", { name: "Report" }))
+      .toHaveAttribute("aria-selected", "true");
   });
 
   it("preserves a prior result, begins only explicitly, and keeps the token out of the DOM", async () => {
@@ -203,6 +244,7 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
 
     fireEvent.click(generate);
     await expectHandoffHeadingFocused();
+    expect(screen.getByText(ageGate.errors[0].message)).toBeInTheDocument();
     expect(screen.getByRole("region", {
       name: /Limited bilingual player-feedback research report result/
     })).toBeInTheDocument();
@@ -210,6 +252,7 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
     expect(beginMock).not.toHaveBeenCalled();
 
     await prepareBrowserHandoff();
+    expect(screen.queryByText(ageGate.errors[0].message)).not.toBeInTheDocument();
     const marker = document.getElementById("gmi-steam-page-handoff-marker");
     expect(marker).not.toBeNull();
     expect(marker?.dataset).toMatchObject({
@@ -221,6 +264,118 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
     expect(marker?.outerHTML).not.toContain(playerPairingData.pairing_token);
     expect(document.body.textContent).not.toContain(playerPairingData.pairing_token);
   }, 10_000);
+
+  it("supersedes only the direct age-gate envelope when valid Prepare begins", async () => {
+    playerDirectMock.mockResolvedValueOnce(ageGate);
+    playerBeginMock.mockResolvedValueOnce(failure("The browser handoff could not be prepared safely."));
+    renderWorkspace();
+
+    fireEvent.click(screen.getByRole("button", { name: "Generate report" }));
+    await expectHandoffHeadingFocused();
+    expect(screen.getByText(ageGate.errors[0].message)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Prepare browser handoff" }));
+    expect(await screen.findByText("The browser handoff could not be prepared safely."))
+      .toBeInTheDocument();
+    expect(screen.getByText("Handoff failed")).toBeInTheDocument();
+    expect(screen.queryByText(ageGate.errors[0].message)).not.toBeInTheDocument();
+    expect(playerBeginMock).toHaveBeenCalledTimes(1);
+    expect(beginMock).not.toHaveBeenCalled();
+    expect(directMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps stable page-received feedback and prior-tab continuity while submit is pending and after failure", async () => {
+    const pending = deferred<ApiEnvelope<ReturnType<
+      typeof createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData
+    >>>();
+    const raw = "<html><div>private raw capsule sentinel</div></html>";
+    playerDirectMock
+      .mockResolvedValueOnce(envelope(
+        createSelectedIgdbSteamPlayerFeedbackResearchReportRunData()
+      ))
+      .mockResolvedValueOnce(ageGate);
+    playerSubmitMock.mockReturnValueOnce(pending.promise);
+    renderWorkspace();
+
+    const generate = screen.getByRole("button", { name: "Generate report" });
+    fireEvent.click(generate);
+    const result = await screen.findByRole("region", {
+      name: /Limited bilingual player-feedback research report result/
+    });
+    const jsonTab = within(result).getByRole("tab", { name: "JSON" });
+    fireEvent.click(jsonTab);
+
+    fireEvent.click(generate);
+    await expectHandoffHeadingFocused();
+    expect(screen.getByText(ageGate.errors[0].message)).toBeInTheDocument();
+    await prepareBrowserHandoff();
+    expect(screen.queryByText(ageGate.errors[0].message)).not.toBeInTheDocument();
+    scrollIntoViewMock.mockClear();
+    jsonTab.focus();
+
+    dispatchPlayerCapture(raw);
+
+    expect(await screen.findByText("Steam page received")).toBeInTheDocument();
+    expect(screen.getByText(
+      "The page was received. Keep this tab open while the supplied Steam page is validated and the report is generated."
+    )).toHaveAttribute("aria-atomic", "true");
+    const handoffHeading = screen.getByRole("heading", {
+      name: "Complete Steam access in your browser"
+    });
+    await waitFor(() => expect(handoffHeading).toHaveFocus());
+    expect(scrollIntoViewMock).toHaveBeenCalledTimes(1);
+    expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
+    expect(result).toBeInTheDocument();
+    expect(jsonTab).toHaveAttribute("aria-selected", "true");
+    expect(document.body.textContent).not.toContain(raw);
+    expect(document.body.textContent).not.toContain(playerPairingData.pairing_token);
+    for (const unsupportedStage of ["Parsing reviews", "Extracting facts", "Selecting findings", "50%"])
+      expect(screen.queryByText(unsupportedStage)).not.toBeInTheDocument();
+
+    await act(async () => pending.resolve(failure(
+      "The browser-assisted player-feedback report failed safely."
+    )));
+    expect(await screen.findByText(
+      "The browser-assisted player-feedback report failed safely."
+    )).toBeInTheDocument();
+    expect(screen.getByText("Handoff failed")).toBeInTheDocument();
+    expect(screen.queryByText(ageGate.errors[0].message)).not.toBeInTheDocument();
+    expect(result).toBeInTheDocument();
+    expect(jsonTab).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("preserves the prior evidence inspector when browser submit fails", async () => {
+    playerDirectMock
+      .mockResolvedValueOnce(envelope(
+        createSelectedIgdbSteamPlayerFeedbackResearchReportRunData()
+      ))
+      .mockResolvedValueOnce(ageGate);
+    playerSubmitMock.mockResolvedValueOnce(failure(
+      "The browser-assisted retry failed safely."
+    ));
+    renderWorkspace();
+
+    const generate = screen.getByRole("button", { name: "Generate report" });
+    fireEvent.click(generate);
+    const result = await screen.findByRole("region", {
+      name: /Limited bilingual player-feedback research report result/
+    });
+    const evidenceOpener = within(result).getAllByRole("button", {
+      name: /^Inspect evidence for /
+    })[0];
+    fireEvent.click(evidenceOpener);
+    const inspector = within(result).getByRole("region", { name: /^Evidence for / });
+
+    fireEvent.click(generate);
+    await expectHandoffHeadingFocused();
+    await prepareBrowserHandoff();
+    dispatchPlayerCapture();
+
+    expect(await screen.findByText("The browser-assisted retry failed safely."))
+      .toBeInTheDocument();
+    expect(inspector).toBeInTheDocument();
+    expect(screen.queryByText(ageGate.errors[0].message)).not.toBeInTheDocument();
+  });
 
   it("opens only the exact Steam URL, accepts one same-window message, and publishes provenance", async () => {
     const openMock = vi.spyOn(window, "open").mockReturnValue(null);

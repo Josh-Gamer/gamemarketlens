@@ -72,7 +72,7 @@ import App from "./App";
 
 describe("App automatic-report navigation announcement lifecycle", () => {
   it("keeps Continue request-free semantics but clears its stale announcement when generation starts", async () => {
-    render(<App />);
+    const view = render(<App />);
     expect(await screen.findByText("Backend available")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Confirm mock IGDB report object" }));
@@ -81,11 +81,29 @@ describe("App automatic-report navigation announcement lifecycle", () => {
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: "One-source game profile" })).toHaveFocus();
     });
-    expect(screen.getByText("Profile report scope opened. Generation was not started."))
-      .toBeInTheDocument();
+    const navigationStatus = view.container.querySelector<HTMLElement>(
+      'p[role="status"][data-state="populated"]'
+    );
+    expect(navigationStatus).not.toBeNull();
+    expect(navigationStatus).toHaveTextContent(
+      "Profile report scope opened. Generation was not started."
+    );
+    const reportHeading = screen.getByRole("heading", { name: "One-source game profile" });
 
     fireEvent.click(screen.getByRole("button", { name: "Start automatic report" }));
     expect(screen.queryByText("Profile report scope opened. Generation was not started."))
       .not.toBeInTheDocument();
+    expect(navigationStatus).toBeInTheDocument();
+    expect(navigationStatus).toHaveAttribute("data-state", "empty");
+    expect(navigationStatus).toBeEmptyDOMElement();
+    expect(reportHeading).toHaveFocus();
+
+    fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
+    await waitFor(() => {
+      expect(navigationStatus).toHaveAttribute("data-state", "populated");
+    });
+    expect(navigationStatus).toHaveTextContent(
+      "Advanced tools opened. Choose one secondary workflow."
+    );
   });
 });
