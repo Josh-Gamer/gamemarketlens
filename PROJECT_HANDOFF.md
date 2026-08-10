@@ -3734,6 +3734,97 @@ permission, dependency declaration, configuration, persistence, privacy, or
 retention behavior. No remote feature branch, pull request, tag, or GitHub Release
 was created or changed.
 
+### Phase 6G-G11 — Provider-Neutral Game Match Aggregation and Report-Eligible Selection Planning
+
+This completed `docs-only / planning-only / product-and-architecture contract /
+no runtime implementation` slice started from exact pushed `main`
+`a33ee3ad8045ca3c687756ad8b69c0867fcef6f0` (`docs: record command-runner
+proxy governance status`), tree
+`db9b982c0d7b06740074b448cdcb2cc9a75e1a67`, and sole parent
+`a706c16080997e7b908e9293da2549660c8a59fd`. GitHub connector, native local
+`main`, fetched `origin/main`, fresh `FETCH_HEAD`, and direct remote `main`
+aligned at that baseline with ahead/behind zero/zero; the primary and task
+worktrees were clean, and the target local and remote branch refs were absent.
+
+The canonical future planning authority is
+[the G11 game-match plan](docs/provider_neutral_game_match_aggregation_and_report_eligible_selection_planning.md).
+G0 remains the overall product north star, G6 remains broader multi-source/
+information-architecture planning authority, E5/G7.1 remains current identity-
+search runtime authority, and G4/G9B/G10B remains current report runtime
+authority. G11 plans only normalized `ProviderIdentityRecord` discovery rows,
+non-destructive `GameIdentityMatch` grouping, volatile user-confirmed
+`SelectedGameIdentity`, truthful report-capability projection, an exact-QID
+Wikidata report-source seam, and a later conflict-visible IGDB + Wikidata report.
+
+G11 selects backend-owned strict aggregation through the planned
+`POST /api/game-identities/matches/resolve`, with React owning presentation,
+original-record expansion, focus, and explicit selection. Deterministic Python
+owns hard matches/conflicts, record preservation, game-likeness, selectability,
+match IDs, and ordering. Title equality alone cannot create a strong match;
+missing values are uncertainty; explicit hard conflict blocks aggregation; and
+version, edition, remake, remaster, port, DLC, expansion, bundle, and franchise
+relations remain same-game, related-but-distinct, or unresolved under explicit
+rules rather than title similarity. Provider status may progress, but selectable
+matches publish only after configured providers are terminal or the bounded
+deadline expires. One provider's failure never erases another's valid records.
+
+Initial G11A is a deterministic isolated technical preview with zero agent
+calls. A separately approved G11A-family follow-through may use at most one
+bounded no-tools/no-web/`store=False` structured ambiguity call over only the
+deterministic ambiguous subset, with no retry or repair; failure leaves the
+deterministic result unchanged. G11A adds no report source and does not replace
+the current primary route. G11B separately plans exact-QID deterministic
+Wikidata acquisition and a Wikidata-only profile report after official property/
+transport review. G11C separately plans exact IGDB + Wikidata reacquisition,
+ordered Source Records, visible source-local conflicts, explicit partial coverage,
+optional revision-bound Steam continuity, compatibility with current G4/G9B/G10B,
+and only then the provider-neutral primary-route cutover. All three require
+separate runtime approval.
+
+Material commit `c2561a7363f9a13734278d5e315de95f635e7ff3` (`docs: plan
+provider-neutral game matching`) has tree
+`385d366bc9fdfd44c38744aa5d131c40f666bc8b`, sole parent equal to the starting
+baseline, and exact five-Markdown-file / 794-insertion / 1-deletion scope:
+`AGENTS.md` 9/1, `README.md` 9/0, `docs/architecture.md` 52/0, the new canonical
+plan 715/0, and `docs/provider_neutral_progressive_identity_search_contract.md`
+9/0. The canonical blob is `586e66a2fd1ab20b3fcbf2835be7cfe1ab5ea0a7`.
+
+Proportional verification passed exact approved scope; heading hierarchy and
+uniqueness; balanced fences; table shape; relative-link targets; zero internal-
+anchor references; 21 planning-completeness topics; eight current/future
+coexistence checks; sensitive/private-pattern review; UTF-8 without BOM;
+LF/final-LF; no trailing whitespace; mode `100644`; staged/worktree/committed
+blob parity; and `git diff --check`. Preliminary validator-parser and over-strict
+cross-line checks were excluded rather than counted as passes. Runtime,
+frontend, backend, browser, provider, and WebExtension gates were omitted—not
+passed—because this slice changes no executable behavior.
+
+The command runner again had an unreachable process-scoped loopback proxy while
+Windows User/Machine and Git system/global/local persistent proxy scopes remained
+unset. The user-confirmed task endpoint was independently reachable and was used
+only through exact-command Git configuration for fetch, direct remote read-back,
+and push. The failed unoverridden direct attempt and sandbox-blocked fetch/
+credential-helper attempts were excluded from authority evidence. No repository,
+Windows, Git, Clash, DNS, `NO_PROXY`, or Environment persistence changed, and no
+provider or live-source permission was implied.
+
+Clean primary `main` fast-forwarded without a merge commit and first-pushed only
+`main` as `a33ee3a..c2561a7`. Post-push local `main`, fetched `origin/main`, fresh
+`FETCH_HEAD`, direct remote `main`, GitHub connector latest-commit/commit/one-
+commit comparison, exact five-file statistics, and canonical blob aligned at the
+material commit with ahead/behind zero/zero. The feature branch remains local-
+only and absent remotely, and connector search found no pull request.
+
+This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here. Current
+G7.1 provider groups, current IGDB-only report eligibility, exactly twenty
+operations, schemas, provider calls, sources, reports, prompts, report bytes,
+WebExtension, history, and persistence remain unchanged. No Wikidata report
+source, aggregation, deduplication, agent call, live-provider request, credential/
+private-artifact access, remote feature branch, PR, tag, GitHub Release, or
+Release-metadata action occurred.
+
 ### Tooling Governance — Codex Command-Runner Network Proxy and Native-Git Recovery Contract
 
 This completed `governance-only / stable coding-agent contract maintenance /
