@@ -258,16 +258,59 @@ observed difference into a claim that every Codex environment injects a proxy.
 When a native Git remote command fails, perform the following read-only checks
 before attributing the failure or attempting recovery:
 
-1. Inspect uppercase and lowercase HTTP, HTTPS, ALL, and NO proxy variables in
-   the command-runner Process environment.
-2. Inspect the Windows Process, User, and Machine environment scopes.
-3. Inspect Git proxy configuration and its origin at system, global, and local
-   scope without exposing credentials.
-4. Verify the configured remote URL.
-5. Preserve and inspect the exact Git error path.
+1. Verify the configured remote URL and classify its actual scheme as HTTPS,
+   SSH (including scp-like `git@host:path` and `ssh://` forms), `git://`, or a
+   file/local remote before judging proxy or SSH-environment relevance.
+2. Inspect only the allowlisted uppercase and lowercase HTTP, HTTPS, ALL, and NO
+   proxy variables in the command-runner Process environment. When present, also
+   inspect `GIT_HTTP_PROXY`, `GIT_HTTPS_PROXY`, `GIT_ALL_PROXY`,
+   `GIT_PROXY_COMMAND`, `GIT_SSH`, `GIT_SSH_COMMAND`, and `GIT_SSH_VARIANT` as
+   transport-affecting or potentially transport-affecting Process signals.
+3. Inspect the same relevant names in the Windows Process, User, and Machine
+   environment scopes.
+4. Inspect Git configuration and its origin at system, global, and local scope
+   for `http.proxy`, URL-scoped `http.<url>.proxy`, `remote.<name>.proxy`, and
+   `core.gitProxy` without exposing credentials. Treat exit code 1 from a
+   no-match query as `no matching configuration entries`, not as a Git failure.
+5. Preserve and inspect the exact Git error path and any reported effective
+   proxy, SSH, or transport endpoint.
 6. Treat DNS resolution as a separate signal rather than a default root cause.
 7. Check whether the error explicitly reports using a loopback or other proxy
    endpoint.
+
+The presence of an environment variable is a clue, not proof that Git consumed
+it for the failing command. The effective failing transport path is authority.
+Attribute a failure only by combining the configured remote URL and scheme, the
+allowlisted Process environment, Git configuration plus origin, the exact error,
+any reported effective endpoint, and independent DNS evidence. For example,
+`GIT_SSH_COMMAND` being set does not explain an HTTPS fetch without effective-path
+evidence, and `HTTPS_PROXY` being set does not prove that an SSH remote used it.
+
+Apply protocol-specific relevance before diagnosing or recovering:
+
+- For an HTTPS remote, prioritize the uppercase and lowercase HTTP, HTTPS, ALL,
+  and NO proxy variables, any observed Git-specific HTTP/HTTPS proxy signals,
+  `http.proxy`, matching `http.<url>.proxy`, `remote.<name>.proxy`, and the exact
+  error's reported endpoint. SSH variables are not automatically an HTTPS root
+  cause.
+- For an SSH remote, prioritize `GIT_SSH`, `GIT_SSH_COMMAND`,
+  `GIT_SSH_VARIANT`, safe and necessary SSH configuration evidence, and the exact
+  SSH/Git error. Generic HTTP proxy presence is not automatically relevant, and
+  an HTTP proxy workaround must not be presented as an SSH repair.
+- For a `git://` remote, prioritize `GIT_PROXY_COMMAND`, `core.gitProxy`, the
+  exact remote scheme, and the exact error. Do not apply HTTPS proxy rules to
+  this transport.
+- For a file or local remote, do not attribute a failure to a network proxy
+  merely because proxy variables exist in the Process environment.
+
+Environment inspection must be allowlisted and credential-safe. Do not dump the
+complete command environment with an unfiltered command such as
+`Get-ChildItem Env:`. Report a proxy URL at most as `scheme://host:port`, removing
+userinfo, username, password, query, and fragment. Report sensitive transport
+variables as set or unset and, when safe, only an executable basename or redacted
+argument classes. Do not echo a complete `GIT_SSH_COMMAND`, private-key filename
+or path, username-specific path, private local executable path, credential,
+token, bearer material, proxy password, or full private command.
 
 If the Git error explicitly says it connected through a loopback or other proxy
 endpoint, do not describe DNS as the direct cause without additional evidence.
@@ -285,6 +328,17 @@ configuration. A temporary diagnosis is not a reason to persist a repair. Never
 record a machine-specific proxy endpoint, username, worktree path, or local port
 as repository authority.
 
+`GIT_SSH`, `GIT_SSH_COMMAND`, and `GIT_SSH_VARIANT` may affect SSH Git transport,
+but their presence authorizes no mutation. Do not automatically unset or
+overwrite them, select or read a private key, print a private key or private SSH
+command, modify SSH configuration or `known_hosts`, bypass authentication or MFA,
+or switch between HTTPS and SSH to evade a network restriction. If the current
+environment prohibits SSH transport, stop rather than using a localhost tunnel
+or changing sandbox policy. Likewise, evaluate `GIT_PROXY_COMMAND` and
+`core.gitProxy` only in the relevant transport context; do not automatically
+clear or execute an unknown proxy command, and do not print a command that may
+contain a private path or secret. Record configuration origin read-only.
+
 Use this recovery order:
 
 1. First use a supported, network-authorized execution path explicitly provided
@@ -292,6 +346,8 @@ Use this recovery order:
 2. A command-scoped proxy override is permitted only when all of the following
    are true:
    - the current slice explicitly authorizes native Git remote delivery;
+   - the configured remote scheme is HTTPS and the failure evidence shows that
+     an HTTP(S) proxy path is relevant;
    - read-only diagnosis confirmed command-runner Process proxy injection;
    - Windows User/Machine and Git persistent scopes contain no corresponding
      erroneous configuration;
@@ -313,6 +369,13 @@ the repository, expose proxy credentials in command output, or set a blanket
 shell-wide proxy. A command-scoped Git recovery path must not be reused for a
 provider or live-source request.
 
+An HTTPS Git proxy recovery must be applied only to the exact authorized Git
+remote command. Do not mutate the Process environment, set a shell-wide variable,
+persist Git configuration, apply the path to npm, pip, a browser, or a provider,
+or reuse it as a general network tunnel. Do not apply an HTTPS proxy override to
+an SSH or `git://` remote; use a supported network-authorized path or stop and
+report the blocker.
+
 After any successful command-scoped recovery, repeat the applicable delivery
 authority checks: native fresh fetch, `FETCH_HEAD`, local `main`, fetched
 `origin/main`, direct remote `main`, GitHub connector read-back,
@@ -332,6 +395,15 @@ state that no repository, Windows, Git, Clash, DNS, or Environment persistence
 occurred; native/direct/GitHub read-back was repeated; invalid failed attempts
 were excluded; and no provider or live-source permission was implied. Avoid
 unnecessary machine usernames, private paths, or endpoint details.
+
+When an incident occurs, the report must distinguish the remote scheme, generic
+Process proxy state, Git-specific transport-environment state, Git proxy
+configuration state and origin, relevant SSH override state, DNS state, exact
+failure class, evidenced effective endpoint or path, persistent scopes, recovery
+class, and post-recovery authority status. Do not repeat a long transport
+diagnosis for an ordinary successful slice. Never generalize one command's
+environment, one browser or connector success, one DNS result, one prior Git
+success, or one local endpoint into a permanent fact about Git, Codex, or Windows.
 
 Command-scoped Git recovery authorizes only the transport path for already
 approved Git delivery. It does not authorize provider or live-source access,
