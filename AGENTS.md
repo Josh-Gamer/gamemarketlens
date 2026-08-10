@@ -244,6 +244,102 @@ bypass login, MFA, or permission requirements. Automatic authorization changes
 whether a second user authorization request is needed, not any tool safety
 boundary.
 
+#### Command-runner network proxy diagnosis and native-Git recovery
+
+The Codex interactive terminal and Codex agent command execution are distinct
+authority surfaces and may have different Process environments. When that
+difference is observed, the absence of a proxy in the interactive terminal does
+not prove that the agent child process has no proxy. Diagnose the actual
+command-runner Process environment that executed the failing command. A working
+browser, interactive terminal, or Windows system proxy also does not prove that
+the native Git command runner has a working network path. Do not generalize an
+observed difference into a claim that every Codex environment injects a proxy.
+
+When a native Git remote command fails, perform the following read-only checks
+before attributing the failure or attempting recovery:
+
+1. Inspect uppercase and lowercase HTTP, HTTPS, ALL, and NO proxy variables in
+   the command-runner Process environment.
+2. Inspect the Windows Process, User, and Machine environment scopes.
+3. Inspect Git proxy configuration and its origin at system, global, and local
+   scope without exposing credentials.
+4. Verify the configured remote URL.
+5. Preserve and inspect the exact Git error path.
+6. Treat DNS resolution as a separate signal rather than a default root cause.
+7. Check whether the error explicitly reports using a loopback or other proxy
+   endpoint.
+
+If the Git error explicitly says it connected through a loopback or other proxy
+endpoint, do not describe DNS as the direct cause without additional evidence.
+A real remote address returned by DNS does not prove that the proxy path is
+usable. Likewise, GitHub connector access does not prove that the native Git
+command runner can reach GitHub, and connector-only evidence cannot replace a
+native Git delivery requirement.
+
+One Git remote failure does not authorize mutation of Windows User or Machine
+proxy state, the Windows system proxy, Process-wide environment inherited by
+unrelated commands, Git system/global/local proxy configuration, repository
+configuration, Clash or Mihomo configuration, TUN, PAC, DNS, `NO_PROXY`,
+`.codex/environments/environment.toml`, package scripts, or project runtime
+configuration. A temporary diagnosis is not a reason to persist a repair. Never
+record a machine-specific proxy endpoint, username, worktree path, or local port
+as repository authority.
+
+Use this recovery order:
+
+1. First use a supported, network-authorized execution path explicitly provided
+   by the current Codex or Environment configuration.
+2. A command-scoped proxy override is permitted only when all of the following
+   are true:
+   - the current slice explicitly authorizes native Git remote delivery;
+   - read-only diagnosis confirmed command-runner Process proxy injection;
+   - Windows User/Machine and Git persistent scopes contain no corresponding
+     erroneous configuration;
+   - the user explicitly provided or confirmed a user-controlled local proxy
+     endpoint for the current task;
+   - that endpoint is currently available;
+   - the override applies only to the exact required native Git remote command;
+   - the override complies with current platform security and network-denial
+     policy; and
+   - it cannot propagate into tests, providers, browsers, or unrelated child
+     processes.
+3. If no supported and authorized path exists, or command-scoped recovery fails,
+   stop before merge or push. Report the exact required Git action and blocker,
+   preserve all authority checks, do not substitute connector-only evidence,
+   and do not claim delivery complete.
+
+Do not guess a recovery endpoint, select one through port scanning, persist it in
+the repository, expose proxy credentials in command output, or set a blanket
+shell-wide proxy. A command-scoped Git recovery path must not be reused for a
+provider or live-source request.
+
+After any successful command-scoped recovery, repeat the applicable delivery
+authority checks: native fresh fetch, `FETCH_HEAD`, local `main`, fetched
+`origin/main`, direct remote `main`, GitHub connector read-back,
+commit/tree/parent, ahead/behind, push result, and post-push fresh read-back. Stop
+if the recovered refs disagree. A previously failed remote command is neither a
+passed gate nor authority evidence; it may be reported only as an excluded
+environment incident.
+
+Report evidenced conditions precisely and distinguish a repository defect, DNS
+defect, Git configuration defect, persistent OS proxy defect, command-runner
+Process proxy injection, transient remote or network failure, user-controlled
+local proxy availability, and successful command-scoped recovery. When a
+delivery used command-scoped recovery, its final report must state the
+Process-scoped condition, that persistent scopes remained unchanged, the class
+of Git command affected, and that recovery was command-scoped only. It must also
+state that no repository, Windows, Git, Clash, DNS, or Environment persistence
+occurred; native/direct/GitHub read-back was repeated; invalid failed attempts
+were excluded; and no provider or live-source permission was implied. Avoid
+unnecessary machine usernames, private paths, or endpoint details.
+
+Command-scoped Git recovery authorizes only the transport path for already
+approved Git delivery. It does not authorize provider or live-source access,
+`.env` or credential access, dashboards, private artifacts, bypass of login,
+MFA, repository permissions, platform security controls, or sandbox-policy
+changes. If the current environment explicitly prohibits outbound network, do
+not evade that prohibition through a localhost tunnel.
+
 ### Milestone numbering convention
 
 - Name every material approved slice with its phase number and descriptive name.
