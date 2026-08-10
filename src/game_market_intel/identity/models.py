@@ -240,6 +240,13 @@ class IdentityProvenance(StrictIdentityModel):
     provider: Literal["igdb"] = "igdb"
     source_game_id: Annotated[int, Field(strict=True, ge=1)]
     information_url: Literal["https://www.igdb.com/"] = "https://www.igdb.com/"
+    entity_url: (
+        Annotated[
+            str,
+            Field(pattern=r"^https://www\.igdb\.com/games/[a-z0-9]+(?:-[a-z0-9]+)*$"),
+        ]
+        | None
+    ) = None
 
 
 class IdentityCandidate(StrictIdentityModel):

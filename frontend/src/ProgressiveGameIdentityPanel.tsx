@@ -48,6 +48,7 @@ interface ProgressiveGameIdentityPanelProps {
   onConfirmedIdentityChange: (identity: ConfirmedGameIdentity | null) => void;
   onExploreExamples?: () => void;
   onOpenAutomaticReport?: () => void;
+  onOpenManualResearch?: () => void;
   onOpenManualTools?: () => void;
   onResearchObjectiveChange: (value: string) => void;
   showResearchObjective?: boolean;
@@ -119,6 +120,7 @@ export function ProgressiveGameIdentityPanel({
   onConfirmedIdentityChange,
   onExploreExamples,
   onOpenAutomaticReport,
+  onOpenManualResearch,
   onOpenManualTools,
   onResearchObjectiveChange,
   showResearchObjective = true,
@@ -476,6 +478,7 @@ export function ProgressiveGameIdentityPanel({
   const confirmManualTitle = () => {
     if (!normalizedManualTitle) return;
     confirmIdentity(normalizedManualTitle, "analyst_supplied");
+    onOpenManualResearch?.();
   };
 
   const cancelSearch = () => {
@@ -521,12 +524,16 @@ export function ProgressiveGameIdentityPanel({
               Confirmed titles scope analysis but are not accepted evidence or external verification.
             </Typography>
           </div>
-          <a className={styles.sourceLink} href={WIKIDATA_INFORMATION_URL}
-            target="_blank" rel="noreferrer">About Wikidata</a>
         </div>
 
         <div className={styles.sourceIntro}>
           <p>Searches Wikidata and configured IGDB independently. Results appear as each source completes.</p>
+          <nav aria-label="Identity provider information" className={styles.providerLinks}>
+            <a className={styles.sourceLink} href={WIKIDATA_INFORMATION_URL}
+              target="_blank" rel="noopener noreferrer">About Wikidata</a>
+            <a className={styles.sourceLink} href={IDENTITY_INFORMATION_URL}
+              target="_blank" rel="noopener noreferrer">About IGDB</a>
+          </nav>
         </div>
 
         <form className={styles.searchForm} onSubmit={startNameSearch}>
@@ -542,12 +549,6 @@ export function ProgressiveGameIdentityPanel({
           <div className={styles.actions}>
             <Button className={buttonStyles.primary}
               ref={searchButtonRef} type="submit" variant="contained">Search games</Button>
-            <Button disabled={!normalizedManualTitle} onClick={confirmManualTitle}
-              type="button" variant="outlined">
-              {normalizedManualTitle
-                ? `Use “${normalizedManualTitle}” manually`
-                : "Use entered title manually"}
-            </Button>
             {onExploreExamples ? <Button onClick={onExploreExamples} type="button" variant="outlined">
               Explore example analyses
             </Button> : null}
@@ -556,6 +557,22 @@ export function ProgressiveGameIdentityPanel({
             </Button> : null}
             {searching ? <Button onClick={cancelSearch} type="button">Cancel search</Button> : null}
           </div>
+
+          <details className={styles.manualFallback}>
+            <summary>Can't find the right game?</summary>
+            <div className={styles.manualFallbackBody}>
+              <p>
+                Use the entered title for Manual research and Custom Analysis. This does not
+                enable the current automatic report.
+              </p>
+              <Button disabled={!normalizedManualTitle} onClick={confirmManualTitle}
+                type="button" variant="outlined">
+                {normalizedManualTitle
+                  ? `Use “${normalizedManualTitle}” for manual research`
+                  : "Use entered title for manual research"}
+              </Button>
+            </div>
+          </details>
 
           <details className={styles.advanced}>
             <summary>Advanced search options</summary>
@@ -610,6 +627,11 @@ export function ProgressiveGameIdentityPanel({
               type="button"
               variant="contained"
             >Continue to profile report</Button> : null}
+            {!selectedAutomaticReportResearchObject && onOpenManualResearch ? <Button
+              onClick={onOpenManualResearch}
+              type="button"
+              variant="contained"
+            >Open Manual research</Button> : null}
             <Button onClick={changeGame} type="button">Change game</Button>
           </div>
           {showResearchObjective ? <div className={styles.objectiveField}>
@@ -646,7 +668,10 @@ export function ProgressiveGameIdentityPanel({
               {group.candidates.map((item) => item.provider === "wikidata"
                 ? <WikidataCandidateCard candidate={item.candidate}
                     disabled={Boolean(confirmedIdentity)} key={item.candidate.candidate_id}
-                    onConfirm={() => confirmIdentity(item.candidate.display_title, "wikidata_candidate")} />
+                    onConfirm={() => {
+                      confirmIdentity(item.candidate.display_title, "wikidata_candidate");
+                      onOpenManualResearch?.();
+                    }} />
                 : <IgdbCandidateCard candidate={item.candidate}
                     disabled={Boolean(confirmedIdentity)} key={item.candidate.candidate_id}
                     onConfirm={() => confirmIdentity(
@@ -684,13 +709,17 @@ function WikidataCandidateCard({
         <div><dt>Source</dt><dd>Wikidata</dd></div>
         <div><dt>License</dt><dd>CC0</dd></div>
       </dl>
-      <p>Community-maintained discovery context; explicit analyst confirmation is required.</p>
+      <p>
+        Community-maintained discovery context. Using this result currently continues to
+        Manual research and Custom Analysis; it does not enable the current automatic report.
+      </p>
       <div className={styles.cardActions}>
-        <a href={candidate.identity_provenance.entity_url} target="_blank" rel="noreferrer">
-          View {candidate.wikidata_id} information source
+        <a href={candidate.identity_provenance.entity_url} target="_blank"
+          rel="noopener noreferrer">
+          Open {candidate.wikidata_id} on Wikidata
         </a>
         <Button disabled={disabled} onClick={onConfirm} type="button" variant="contained">
-          Confirm {candidate.display_title} from Wikidata
+          Use {candidate.display_title} for manual research
         </Button>
       </div>
     </CardContent>
@@ -743,6 +772,10 @@ function IgdbCandidateCard({
         IGDB and repository-projected identity context — not independent verification,
         accepted evidence, or quality scoring. Explicit analyst confirmation is required.
       </p>
+      <p>
+        Selecting this exact IGDB record makes the current automatic profile report eligible.
+        Generation remains explicit.
+      </p>
       <details className={styles.candidateDisclosure}>
         <summary>{disclosureName}</summary>
         <CandidateContextList heading="Alternative titles"
@@ -755,9 +788,15 @@ function IgdbCandidateCard({
           values={presentation.ambiguityNotes} />
       </details>
       <div className={styles.cardActions}>
-        <a href={IDENTITY_INFORMATION_URL} target="_blank" rel="noreferrer">About IGDB</a>
+        {candidate.identity_provenance.entity_url ? <a
+          href={candidate.identity_provenance.entity_url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >Open {candidate.canonical_title} on IGDB</a> : <p className={styles.linkUnavailable}>
+          IGDB record link unavailable from this response.
+        </p>}
         <Button disabled={disabled} onClick={onConfirm} type="button" variant="contained">
-          Confirm {candidate.canonical_title} from IGDB
+          Select {candidate.canonical_title} for report
         </Button>
       </div>
     </CardContent>

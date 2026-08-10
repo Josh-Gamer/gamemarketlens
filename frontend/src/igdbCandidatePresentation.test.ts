@@ -35,7 +35,8 @@ function candidate(
     identity_provenance: {
       provider: "igdb",
       source_game_id: 123,
-      information_url: "https://www.igdb.com/"
+      information_url: "https://www.igdb.com/",
+      entity_url: "https://www.igdb.com/games/synthetic-edition"
     },
     match_reasons: ["Second reason.", "First reason."],
     ambiguity_notes: ["Exact D1 note.", "Explicit confirmation note."],

@@ -219,6 +219,15 @@ A one-active-lookup process guard and authentication-uncertainty latch fail
 closed. Responses are no-store; candidates, confirmations, tokens, and raw
 responses are never persisted.
 
+G7.1 adds one bounded public provenance correction without changing that transport,
+query, field list, request count, lifecycle, or ordering. `IdentityProvenance`
+retains the provider-wide `information_url` and adds `entity_url: string | null`.
+The adapter derives a non-null value only from an already-returned provider slug
+matching `[a-z0-9]+(?:-[a-z0-9]+)*`, using the exact canonical
+`https://www.igdb.com/games/<slug>` shape. Missing or safely non-linkable slugs
+publish `null` while retaining the candidate; malformed or unsafe provider text
+still fails closed under the existing projection boundary.
+
 The E5 Wikidata operation is credential-free and never runs as a backend
 fallback. It owns one independent guard and exactly one fixed `wbsearchentities`
 request per explicit resolve (`limit=5`) under its existing deadline. It projects
@@ -257,6 +266,14 @@ lists in a uniquely named native disclosure. This helper has no edge to fetch,
 API parsing, ranking, confirmation, URL/history, storage, handoff, evidence, or
 persistence; `gameIdentity.ts`, `api.ts`, backend models, query, and routes remain
 unchanged.
+
+G3's generic link statement remains historical. G7.1 later places one provider-
+wide About link for Wikidata and IGDB in stable source-introduction content and
+renders candidate navigation separately: exact QID URLs for Wikidata and only the
+optional strict `identity_provenance.entity_url` for IGDB. A null IGDB entity URL
+renders neutral unavailable text, never a homepage substitute. These anchors are
+navigation and provenance context, not accepted evidence or provider validation,
+and the application neither follows nor fetches them.
 
 Phase 6D-D1.7 makes status projection an adapter-owned deterministic contract.
 The exact case-sensitive `game_status.status` allowlist is `Released`, `Alpha`,
@@ -382,6 +399,15 @@ technical demo leaf. Neither catalogue auto-runs. One strict automatic-report
 result owner preserves either a checked-in-demo or selected-game current response,
 but each surface presents only its compatible result. No navigation state enters
 the URL, history, local storage, session storage, or IndexedDB.
+G7.1 moves the entered-title fallback out of the primary Search action row and into
+a secondary `Can't find the right game?` disclosure. Manual-title and Wikidata
+actions clear the current automatic-report-only selection through existing
+ownership and call App-owned, request-free Advanced → Manual research navigation,
+announcement, and heading focus. Their confirmed summary exposes `Open Manual
+research` plus `Change game`, never Continue. Only explicit IGDB confirmation
+creates the selected exact-ID report object, stays on the primary route, and makes
+the still-request-free `Continue to profile report` action available; generation
+remains separately explicit.
 G2.1 derives the non-scoring five-state section summary from that current
 response and exposes the exact twelve exported sections in report order. Section
 index actions and Back controls provide deterministic focus round trips; ordered
@@ -404,7 +430,8 @@ compact and no identity request occurs. After Search, each provider has a separa
 status; nonempty groups append in completion order without merge, deduplication,
 cross-provider ranking, fallback, or automatic confirmation. Advanced holds
 preferred language, optional IGDB hints, and exact IGDB ID; exact-ID lookup calls
-only IGDB. A zero-request manual action is always available. Editing search inputs
+only IGDB. A zero-request manual action remains available inside a secondary
+disclosure and opens Manual research. Editing search inputs
 invalidates results and confirmation; confirmation cancels pending requests and
 late responses are ignored. G3 keeps the current IGDB group and candidate order
 while making first-release year and version/parent context visible and putting

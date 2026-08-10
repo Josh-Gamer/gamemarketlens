@@ -48,7 +48,8 @@ function candidate(
     identity_provenance: {
       provider: "igdb",
       source_game_id: sourceGameId,
-      information_url: "https://www.igdb.com/"
+      information_url: "https://www.igdb.com/",
+      entity_url: "https://www.igdb.com/games/synthetic-same"
     },
     match_reasons: ["Backend reason retained only until local rerank."],
     ambiguity_notes: ambiguityNotes,
@@ -107,6 +108,55 @@ describe("rankGameIdentityCandidates status boundary", () => {
     expect(reranked?.candidate_id).toBe(gameIdentityCandidateId(request, 77, 9));
     expect(reranked?.candidate_id).not.toBe(input.candidate_id);
     expect(reranked?.entity_status).toBe("released");
+  });
+
+  it("accepts only null or the exact supported IGDB candidate URL shape", () => {
+    const supported = candidate(77, "released");
+    const responseFor = (input: GameIdentityCandidate) => ({
+      operation: "game_identity_resolve" as const,
+      provider: "igdb" as const,
+      request_mode: "name" as const,
+      candidates: [input],
+      attribution: {
+        source: "IGDB" as const,
+        information_url: "https://www.igdb.com/" as const
+      }
+    });
+
+    expect(isGameIdentityResolveData(responseFor(supported), request)).toBe(true);
+    expect(isGameIdentityResolveData(responseFor({
+      ...supported,
+      identity_provenance: { ...supported.identity_provenance, entity_url: null }
+    }), request)).toBe(true);
+
+    for (const entity_url of [
+      "http://www.igdb.com/games/synthetic-same",
+      "https://igdb.com/games/synthetic-same",
+      "https://www.igdb.com/games/synthetic-same/",
+      "https://www.igdb.com/games/synthetic-same?source=test",
+      "https://www.igdb.com/games/synthetic-same#record",
+      "https://www.igdb.com/games/synthetic/same"
+    ]) {
+      expect(isGameIdentityResolveData(responseFor({
+        ...supported,
+        identity_provenance: { ...supported.identity_provenance, entity_url }
+      }), request)).toBe(false);
+    }
+
+    const missing = structuredClone(responseFor(supported)) as unknown as Record<string, unknown>;
+    const missingProvenance = (missing.candidates as Array<Record<string, unknown>>)[0]!
+      .identity_provenance as Record<string, unknown>;
+    delete missingProvenance.entity_url;
+    expect(isGameIdentityResolveData(missing, request)).toBe(false);
+
+    const extra = structuredClone(responseFor(supported));
+    Object.assign(extra.candidates[0]!.identity_provenance, { slug: "synthetic-same" });
+    expect(isGameIdentityResolveData(extra, request)).toBe(false);
+
+    expect(isGameIdentityResolveData(responseFor({
+      ...supported,
+      identity_provenance: { ...supported.identity_provenance, source_game_id: 78 }
+    }), request)).toBe(false);
   });
 
 });

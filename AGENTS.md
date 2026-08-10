@@ -338,7 +338,16 @@ implements only the frontend information architecture: one continuous
 `Research a game` default path and a secondary `Advanced tools` area. G7
 adds no source, backend operation, schema, provider, persistence, report history,
 or general multi-source capability; G4 remains the only selected-game report
-source and G5 remains withdrawn and unexecuted. Phase 6G-G8A — Deterministic
+source and G5 remains withdrawn and unexecuted. `Phase 6G-G7.1 — Identity
+Candidate Provenance and Current-Route Role Clarification` adds only the IGDB
+candidate provenance field `entity_url: string | null`, derived from an existing
+strictly linkable provider slug, and separates provider-wide About links from
+candidate record links. It moves the zero-request entered-title fallback into a
+secondary disclosure; manual and Wikidata confirmation continue request-free to
+Advanced → Manual research, while only explicit IGDB confirmation creates the
+current automatic-report selection. It changes no identity request, query, route,
+operation count, provider orchestration, evidence, report schema, persistence, or
+history. Phase 6G-G8A — Deterministic
 Structured-Fact Projection and Text-Only Extraction Runtime Foundation hardens
 that unchanged one-source G4 path: the adapter now returns its existing canonical
 IGDB bytes plus one private typed projection and typed limitation events; fixed
@@ -692,7 +701,14 @@ The durable runtime baseline is:
   operation; it preserves prior current-response state on pending/failure and
   shows only pair status and aggregate counts. Continue, opening
   Advanced, and ordinary back navigation make no request and mutate no URL,
-  history, or browser storage.
+  history, or browser storage. G7.1 keeps provider-wide `About Wikidata` and
+  `About IGDB` links in one stable source-introduction location. Candidate links
+  use only the exact Wikidata QID URL or the optional strictly derived IGDB game
+  URL; a missing/non-linkable IGDB slug leaves the candidate confirmable and shows
+  neutral link-unavailable text without falling back to the IGDB homepage. Manual
+  and Wikidata actions state their current Manual research role and invoke App-owned
+  focus-managed navigation; the IGDB action states report selection and performs no
+  report request until the later explicit Generate action.
   The shared MUI theme/primitives foundation supports a
   search-first Manual Intake workbench: `Find and confirm game` is the first and
   always-visible layer, while manual research tools, mapping review, and draft
@@ -707,8 +723,10 @@ The durable runtime baseline is:
   independently. Nonempty source groups append in completion order, which is not
   a quality ranking; provider failures are isolated, duplicates remain separate,
   and every candidate requires explicit confirmation. A manual entered-title
-  action is the zero-request terminal fallback, while exact IGDB ID and provider-
-  specific hints remain inside collapsed Advanced options. Manual Intake owns the
+  action remains the zero-request terminal fallback inside the secondary `Can't
+  find the right game?` disclosure and continues directly to Advanced → Manual
+  research; exact IGDB ID and provider-specific hints remain inside collapsed
+  Advanced options. Manual Intake owns the
   confirmed identity and optional research objective as separate volatile values,
   plus the sole workspace-level, process-memory-only candidate-to-game association.
   A workspace-owned monotonic confirmation epoch—not title or panel revision—owns

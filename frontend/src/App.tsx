@@ -410,6 +410,9 @@ export default function App() {
     setNavigationAnnouncement("Profile report scope opened. Generation was not started.");
     scheduleNavigationFocus(null, "automatic-report-scope-heading", true);
   }
+  function continueToManualResearch(): void {
+    openAdvancedTool("manual-research");
+  }
 
   const examples = examplesEnvelope?.data?.examples ?? [];
   const manualSurface = destination === "research"
@@ -561,6 +564,7 @@ export default function App() {
       handoffDisabled={customState.saveBlocking}
       handoffDisabledReason="A metadata save is in progress; Manual research handoff is temporarily unavailable."
       onOpenAutomaticReport={continueToProfileReport}
+      onOpenManualResearch={continueToManualResearch}
       onRequestHandoff={requestManualIntakeHandoff}
       onSelectedAutomaticReportResearchObjectChange={handleSelectedAutomaticReportResearchObjectChange}
       selectedAutomaticReportResearchObject={selectedAutomaticReportResearchObject}

@@ -23,7 +23,10 @@ provider acceptance. G9B.2.1 and G9B.2.2 sequentially close candidate/subtree an
 Python-exact attribute-whitespace capture parity without expanding that product
 boundary. G6 plans later multi-source coverage and North-Star information
 architecture; G7 implements only the frontend shell
-portion of that architecture. The current reports remain partial Route 3 profile
+portion of that architecture. G7.1 clarifies that current shell without widening
+research: provider About links are separate from exact candidate record links,
+manual and Wikidata confirmation continue to Manual research, and only IGDB
+selection enables the current exact-ID report path. The current reports remain partial Route 3 profile
 work, not representative market evidence, the end-to-end multi-source Route 4
 journey, or report history. G10A retains the player-feedback source-method
 planning authority: Valve's documented Steam User Reviews Get List endpoint and
@@ -54,9 +57,12 @@ independently. Each source reports its own state, and nonempty groups append in
 completion order without cross-provider merge, deduplication, ranking, fallback,
 or automatic confirmation. Current IGDB cards show the first-release year and
 version/parent context, with ordered alternative/localized titles, match reasons,
-and ambiguity notes in a request-free disclosure. A manual zero-request fallback
-remains available. Advanced options contain language, IGDB hints, and exact-ID-only
-lookup. The analyst confirms one title. IGDB confirmation reveals the report scope;
+and ambiguity notes in a request-free disclosure. Provider-wide About links remain
+separate from exact QID and optional strict IGDB game-record links. A manual zero-
+request fallback remains available in a secondary disclosure and opens Manual
+research; Wikidata currently follows the same title-only route. Advanced options
+contain language, IGDB hints, and exact-ID-only lookup. The analyst confirms one
+title. Only IGDB confirmation reveals the report scope;
 Continue focuses it with zero request. Without a Steam binding,
 `Generate profile report` retains the one-source exact-ID IGDB path. Reviewing and
 confirming a known Steam AppID/expected title also makes zero report request and
@@ -284,6 +290,11 @@ or automatic confirmation. No candidate-specific IGDB detail link, deterministic
 non-game filter, or cross-provider metadata combination is added. Manual title,
 exact IGDB ID, and known Steam AppID remain analyst-controlled paths. A bounded
 Hades acceptance cannot establish broad identity-search quality.
+
+That no-link statement is the historical G3 boundary. G7.1 later adds the optional
+candidate `entity_url` derived only from the existing validated IGDB slug and keeps
+the generic homepage provider-wide. It adds no request, filtering, reconciliation,
+ranking, enrichment, evidence, or automatic generation.
 
 Schema `3c.3`, current-analysis mock default and OpenAI competitor-summary-only
 scope, deterministic analyzers, and normalized current-run `cmp-*` / `fb-*`

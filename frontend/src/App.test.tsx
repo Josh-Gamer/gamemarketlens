@@ -19,11 +19,13 @@ vi.mock("./ProgressiveGameIdentityPanel", () => ({
   ProgressiveGameIdentityPanel: ({
     onExploreExamples,
     onOpenAutomaticReport,
+    onOpenManualResearch,
     onSelectedAutomaticReportResearchObjectChange,
     selectedAutomaticReportResearchObject
   }: {
     onExploreExamples?: () => void;
     onOpenAutomaticReport?: () => void;
+    onOpenManualResearch?: () => void;
     onSelectedAutomaticReportResearchObjectChange?: (
       selected: SelectedAutomaticReportResearchObject | null
     ) => void;
@@ -42,6 +44,7 @@ vi.mock("./ProgressiveGameIdentityPanel", () => ({
     >Continue to profile report</button> : null}
     <button onClick={() => onSelectedAutomaticReportResearchObjectChange?.(null)}
       type="button">Clear mock report object</button>
+    <button onClick={onOpenManualResearch} type="button">Open mock Manual research</button>
   </>
 }));
 
@@ -562,6 +565,43 @@ describe("App", { timeout: 15_000 }, () => {
     expect(screen.getByText(/Confirm an IGDB candidate above/)).toBeInTheDocument();
     expect(screen.queryByText("IGDB ID 1942 · selection revision 7"))
       .not.toBeInTheDocument();
+  });
+
+  it("owns request-free Manual research routing and exact heading focus", async () => {
+    const replaceStateSpy = vi.spyOn(history, "replaceState");
+    const pushStateSpy = vi.spyOn(history, "pushState");
+    const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
+    installFetchMock();
+    render(<App />);
+    await screen.findByText("Backend available");
+    const requestCount = vi.mocked(fetch).mock.calls.length;
+    const startingUrl = location.href;
+    const startingHistoryLength = history.length;
+
+    expect(screen.queryByRole("button", { name: "Continue to profile report" }))
+      .not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Open mock Manual research" }));
+
+    expect(await screen.findByRole("heading", { name: "Manual research" })).toHaveFocus();
+    expect(
+      screen.getByText("Manual research opened.", { selector: '[role="status"]' }),
+    ).toBeInTheDocument();
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(requestCount);
+    expect(location.href).toBe(startingUrl);
+    expect(history.length).toBe(startingHistoryLength);
+    expect(replaceStateSpy).not.toHaveBeenCalled();
+    expect(pushStateSpy).not.toHaveBeenCalled();
+    expect(setItemSpy).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Back to research" }));
+    expect(screen.getByRole("button", { name: "Open mock Manual research" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Continue to profile report" }))
+      .not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Open mock Manual research" }));
+    expect(screen.getByRole("heading", { name: "Manual research" })).toHaveFocus();
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(requestCount);
+    replaceStateSpy.mockRestore();
+    pushStateSpy.mockRestore();
+    setItemSpy.mockRestore();
   });
 
   it("owns one monotonic IGDB plus Steam composite across clear and rebind", async () => {

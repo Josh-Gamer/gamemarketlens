@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -43,6 +44,7 @@ IGDB_FIELDS = (
     "release_dates.status.name,external_games.uid,external_games.name,"
     "external_games.external_game_source.name"
 )
+_LINKABLE_IGDB_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.ASCII)
 
 _RECEIVE_ARRAY_CAP = 32
 _EXTERNAL_GAMES_RECEIVE_CAP = 32
@@ -270,6 +272,12 @@ def _text(value: Any, cap: str = "label") -> str:
 
 def _optional_text(value: Any, cap: str = "label") -> str | None:
     return None if value is None else _text(value, cap)
+
+
+def _candidate_entity_url(slug: str | None) -> str | None:
+    if slug is None or _LINKABLE_IGDB_SLUG.fullmatch(slug) is None:
+        return None
+    return f"https://www.igdb.com/games/{slug}"
 
 
 def _stable_unique(
@@ -759,8 +767,7 @@ def _project_one(
 ) -> _ProjectedCandidate:
     item = _exact_mapping(raw, allowed=_GAME_KEYS, required=frozenset({"id", "name"}))
     source_game_id = _positive_int(item["id"])
-    if "slug" in item:
-        _text(item["slug"], "slug")
+    slug = _text(item["slug"], "slug") if "slug" in item else None
     localized_titles, _localization_regions = _project_localizations(
         item.get("game_localizations")
     )
@@ -806,7 +813,10 @@ def _project_one(
             releases=release_projection.public_releases,
         ),
         external_ids=_project_external_ids(item.get("external_games")),
-        identity_provenance=IdentityProvenance(source_game_id=source_game_id),
+        identity_provenance=IdentityProvenance(
+            source_game_id=source_game_id,
+            entity_url=_candidate_entity_url(slug),
+        ),
         match_reasons=(),
         ambiguity_notes=(*taxonomy_notes, *status_notes),
     )

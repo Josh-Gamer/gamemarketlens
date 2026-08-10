@@ -10,6 +10,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from game_market_intel.identity.igdb import (
     IGDB_FIELDS,
+    IGDB_INFORMATION_URL,
     IgdbProjectionError,
     build_igdb_query,
     candidate_selection_id,
@@ -18,6 +19,7 @@ from game_market_intel.identity.igdb import (
     project_igdb_candidates as _project_igdb_candidates,
 )
 from game_market_intel.identity.models import (
+    IdentityProvenance,
     IdentityRelease,
     IdentityReleaseContext,
     IdentityResolveRequest,
@@ -373,7 +375,74 @@ def test_projection_is_strict_bounded_attributed_and_never_auto_confirms() -> No
     assert candidate.release_context.releases[0].status == "Full Release"
     assert candidate.requires_confirmation is True
     assert candidate.identity_provenance.information_url == "https://www.igdb.com/"
+    assert candidate.identity_provenance.entity_url == (
+        "https://www.igdb.com/games/synthetic-quest"
+    )
     assert "Exact canonical-title match." in candidate.match_reasons
+
+
+def test_missing_slug_keeps_candidate_publishable_without_a_fake_record_link() -> None:
+    game = _game()
+    del game["slug"]
+
+    candidates = project_igdb_candidates(
+        [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    )
+
+    assert [candidate.source_game_id for candidate in candidates] == [1942]
+    assert candidates[0].identity_provenance.entity_url is None
+    assert candidates[0].identity_provenance.information_url == IGDB_INFORMATION_URL
+
+
+@pytest.mark.parametrize(
+    "slug",
+    [
+        "synthetic/quest",
+        "synthetic?quest",
+        "synthetic#quest",
+        "..",
+        "synthetic quest",
+        "Synthetic-Quest",
+    ],
+)
+def test_safe_non_linkable_slug_keeps_candidate_without_emitting_a_url(
+    slug: str,
+) -> None:
+    game = _game()
+    game["slug"] = slug
+
+    candidate = project_igdb_candidates(
+        [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    )[0]
+
+    assert candidate.source_game_id == 1942
+    assert candidate.identity_provenance.entity_url is None
+
+
+@pytest.mark.parametrize("slug", ["unsafe\u0000slug", "unsafe\ud800slug"])
+def test_unsafe_slug_retains_atomic_fail_closed_projection(slug: str) -> None:
+    game = _game()
+    game["slug"] = slug
+
+    with pytest.raises(IgdbProjectionError):
+        project_igdb_candidates(
+            [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+        )
+
+
+@pytest.mark.parametrize(
+    "entity_url",
+    [
+        "http://www.igdb.com/games/synthetic-quest",
+        "https://igdb.com/games/synthetic-quest",
+        "https://www.igdb.com/games/synthetic-quest/",
+        "https://www.igdb.com/games/synthetic-quest?source=test",
+        "https://www.igdb.com/games/synthetic-quest#record",
+    ],
+)
+def test_provenance_model_rejects_noncanonical_candidate_urls(entity_url: str) -> None:
+    with pytest.raises(ValidationError):
+        IdentityProvenance(source_game_id=1942, entity_url=entity_url)
 
 
 @pytest.mark.parametrize(

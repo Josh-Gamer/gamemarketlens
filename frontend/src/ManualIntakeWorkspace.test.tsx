@@ -120,7 +120,8 @@ const identityEnvelope = {
       identity_provenance: {
         provider: "igdb",
         source_game_id: 1942,
-        information_url: "https://www.igdb.com/"
+        information_url: "https://www.igdb.com/",
+        entity_url: "https://www.igdb.com/games/volatile-identity-only"
       },
       match_reasons: ["Exact canonical-title match."],
       ambiguity_notes: ["Explicit confirmation is required before using this identity."],
@@ -253,7 +254,7 @@ async function searchAndConfirmIdentity(): Promise<void> {
   });
   fireEvent.click(identity.getByRole("button", { name: "Search games" }));
   fireEvent.click(await identity.findByRole("button", {
-    name: "Confirm Volatile Identity Only from IGDB"
+    name: "Select Volatile Identity Only for report"
   }));
   await identity.findByRole("heading", { name: "Confirmed game: Volatile Identity Only" });
   fireEvent.change(identity.getByLabelText(/Research objective/), {
@@ -271,8 +272,12 @@ function confirmAnalystSetup(
 function confirmPrimarySetup(title: string): void {
   const scoped = within(sectionForHeading("Find and confirm game"));
   fireEvent.change(scoped.getByLabelText(/Game name/), { target: { value: title } });
+  const fallback = scoped.getByText("Can't find the right game?").closest("details");
+  if (!fallback?.hasAttribute("open")) {
+    fireEvent.click(scoped.getByText("Can't find the right game?"));
+  }
   fireEvent.click(scoped.getByRole("button", {
-    name: `Use “${title.trim()}” manually`
+    name: `Use “${title.trim()}” for manual research`
   }));
 }
 
@@ -292,8 +297,12 @@ function confirmAnalystSetupWithin(
 ): void {
   const scoped = within(section);
   fireEvent.change(scoped.getByLabelText(/Game name/), { target: { value: title } });
+  const fallback = scoped.getByText("Can't find the right game?").closest("details");
+  if (!fallback?.hasAttribute("open")) {
+    fireEvent.click(scoped.getByText("Can't find the right game?"));
+  }
   fireEvent.click(scoped.getByRole("button", {
-    name: `Use “${title.trim()}” manually`
+    name: `Use “${title.trim()}” for manual research`
   }));
   fireEvent.change(scoped.getByLabelText(/Research objective/), {
     target: { value: objective }
@@ -3206,7 +3215,9 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
     fireEvent.change(screen.getByLabelText("Game name"), {
       target: { value: "Import Commit Game" }
     });
-    fireEvent.click(screen.getByRole("button", { name: "Use “Import Commit Game” manually" }));
+    fireEvent.click(screen.getByRole("button", {
+      name: "Use “Import Commit Game” for manual research"
+    }));
     expect(screen.getByRole("status", { name: "Manual Intake workspace scope" }))
       .toHaveTextContent("Association review required for Import Commit Game.");
     fireEvent.click(screen.getByRole("button", { name: "Remove competitor candidate 1" }));

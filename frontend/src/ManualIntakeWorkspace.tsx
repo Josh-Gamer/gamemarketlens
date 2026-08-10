@@ -201,6 +201,7 @@ interface ManualIntakeWorkspaceProps {
   handoffDisabledReason?: string;
   onExploreExamples?: () => void;
   onOpenAutomaticReport?: () => void;
+  onOpenManualResearch?: () => void;
   onRequestHandoff: (handoff: ManualIntakeHandoffRequest, focusTarget?: HTMLElement) => void;
   onSelectedAutomaticReportResearchObjectChange?: (
     selected: SelectedAutomaticReportResearchObject | null
@@ -261,6 +262,7 @@ export function ManualIntakeWorkspace({
   handoffDisabledReason,
   onExploreExamples,
   onOpenAutomaticReport,
+  onOpenManualResearch,
   onRequestHandoff,
   onSelectedAutomaticReportResearchObjectChange = () => undefined,
   selectedAutomaticReportResearchObject = null,
@@ -2316,6 +2318,7 @@ export function ManualIntakeWorkspace({
       onConfirmedIdentityChange={handleConfirmedIdentityChange}
       onExploreExamples={surface === "combined" ? onExploreExamples : undefined}
       onOpenAutomaticReport={onOpenAutomaticReport}
+      onOpenManualResearch={onOpenManualResearch}
       onOpenManualTools={surface === "combined" ? () => setManualToolsOpen(true) : undefined}
       onResearchObjectiveChange={setResearchObjective}
       onSelectedAutomaticReportResearchObjectChange={

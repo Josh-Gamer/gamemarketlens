@@ -654,7 +654,8 @@ function candidateFromRaw(
     identity_provenance: {
       provider: "igdb",
       source_game_id: game.id,
-      information_url: IDENTITY_INFORMATION_URL
+      information_url: IDENTITY_INFORMATION_URL,
+      entity_url: "https://www.igdb.com/games/synthetic-candidate"
     },
     match_reasons: [],
     ambiguity_notes: ambiguityNotes,
@@ -988,7 +989,8 @@ const candidate: GameIdentityCandidate = {
   identity_provenance: {
     provider: "igdb",
     source_game_id: 1942,
-    information_url: "https://www.igdb.com/"
+    information_url: "https://www.igdb.com/",
+    entity_url: "https://www.igdb.com/games/synthetic-game"
   },
   match_reasons: ["Exact canonical-title match."],
   ambiguity_notes: [

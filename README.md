@@ -150,7 +150,14 @@ before proceeding. IGDB cards derive a UTC first-release year from the existing
 response and expose current version/parent context, ordered alternative/localized
 titles, match reasons, and ambiguity notes without another request. Identity
 discovery does not start research, create evidence, analyze inputs, or generate a
-report. After an IGDB confirmation, **Continue to profile report** moves focus to
+report. Provider-wide **About Wikidata** and **About IGDB** links are separate from
+candidate record links: Wikidata cards link to the exact QID, while an IGDB card
+links only to a strictly derived `https://www.igdb.com/games/<slug>` URL and shows
+neutral unavailable text when its response has no linkable slug. The secondary
+**Can't find the right game?** disclosure retains the zero-request entered-title
+fallback and routes it to Advanced → Manual research. Wikidata selection currently
+does the same; neither path enables the automatic report. After an IGDB
+confirmation, **Continue to profile report** moves focus to
 a visible one-source scope without a request. With no Steam binding,
 **Generate profile report** retains the existing one-source behavior. The analyst
 may instead enter a known Steam AppID and expected store title, then review and
@@ -295,8 +302,9 @@ name field and one explicit Search start Wikidata and configured IGDB
 independently; each source reports its own status, and nonempty source groups
 append in completion order without cross-provider merge, deduplication, ranking,
 or automatic confirmation. Completion order records timing, not quality. The
-manual `Use “<title>” manually` action remains the zero-request credential-free
-terminal fallback. Preferred language, IGDB hints, and exact IGDB ID live inside
+manual entered-title action remains the zero-request credential-free terminal
+fallback inside the secondary **Can't find the right game?** disclosure and opens
+Advanced → Manual research. Preferred language, IGDB hints, and exact IGDB ID live inside
 collapsed Advanced options; exact ID calls only the unchanged IGDB operation.
 
 `POST /api/game-identities/resolve` remains the sole twelfth operation and keeps
@@ -309,6 +317,10 @@ release year comes from current `first_release_date`, the remaining disambiguati
 fields come from the current public candidate response, and the native detail
 disclosure makes zero requests or state writes. It adds no candidate-specific IGDB
 link, filtering, cross-provider reconciliation, quality score, or automatic choice.
+G7.1 later adds only the candidate provenance field `entity_url: string | null`
+from the already-returned strict IGDB slug, the corresponding request-free record
+link, and the current Manual-research-versus-report-selection action wording; the
+G3 history and unchanged IGDB query/request count remain intact.
 
 `POST /api/game-identities/wikidata/resolve` remains the sole thirteenth operation.
 E5 replaces E3's rich full-claims initial discovery with exactly one fixed
@@ -556,8 +568,10 @@ a parity slice. The current React workspace supports:
   completion order, and each source reports its own state without cross-provider
   merge, deduplication, ranking, or fallback; Advanced options hold preferred
   language, IGDB hints, and exact-ID-only lookup, while a zero-request manual
-  fallback always remains available; confirmed identity and optional research
-  objective are independent volatile state, and every identity path still requires
+  fallback remains in its secondary disclosure and opens Manual research;
+  Wikidata candidate actions also open Manual research, while only an explicit
+  IGDB candidate action creates the current report selection. Confirmed identity
+  and optional research objective are independent volatile state, and every identity path still requires
   explicit local confirmation;
 - an explicit Steam News Source Candidate panel for 1–5 known AppIDs, with
   plain-text review, Candidate/Deferred/Excluded states, explicit source-link

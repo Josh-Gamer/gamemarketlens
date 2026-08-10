@@ -121,6 +121,7 @@ class CountingTransport:
             {
                 "id": 1942,
                 "name": "Synthetic Quest",
+                "slug": "synthetic-quest",
                 "game_type": {"type": "Main Game"},
                 "game_status": {"status": "Released"},
                 "platforms": [{"name": "PC"}],
@@ -358,6 +359,12 @@ def test_nullable_scopes_success_is_no_store_and_published_after_revoke() -> Non
     assert candidate["ambiguity_notes"].count(_MAIN_GAME_NOTE) == 1
     assert candidate["requires_confirmation"] is True
     assert candidate["release_context"]["releases"][0]["status"] == "Full Release"
+    assert candidate["identity_provenance"] == {
+        "provider": "igdb",
+        "source_game_id": 1942,
+        "information_url": "https://www.igdb.com/",
+        "entity_url": "https://www.igdb.com/games/synthetic-quest",
+    }
     assert transport.calls == ["token", "validate", "query", "revoke"]
 
 
@@ -389,7 +396,10 @@ def test_compatibility_shape_returns_bounded_safe_candidates_after_revoke() -> N
     assert [external["uid"] for external in primary["external_ids"]] == [
         f"synthetic-api-external-{index:02d}" for index in range(12)
     ]
-    assert "synthetic-private-provider-slug" not in response.text
+    assert primary["identity_provenance"]["entity_url"] == (
+        "https://www.igdb.com/games/synthetic-private-provider-slug"
+    )
+    assert '"slug"' not in response.text
     assert "synthetic-api-external-26" not in response.text
     assert transport.calls == ["token", "validate", "query", "revoke"]
     assert transport.calls.count("query") == 1
@@ -500,7 +510,10 @@ def test_nested_compatibility_shape_publishes_after_revoke() -> None:
     assert candidates[1]["source_game_id"] == 9_740_002
     assert candidates[1]["localized_titles"] == []
     assert all(candidate["requires_confirmation"] is True for candidate in candidates)
-    assert "synthetic-nested-provider-only-slug" not in response.text
+    assert candidates[0]["identity_provenance"]["entity_url"] == (
+        "https://www.igdb.com/games/synthetic-nested-provider-only-slug"
+    )
+    assert '"slug"' not in response.text
     assert "Synthetic API Release 12" not in response.text
     assert transport.calls == ["token", "validate", "query", "revoke"]
     assert transport.calls.count("token") == 1

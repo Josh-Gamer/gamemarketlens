@@ -1,4 +1,6 @@
 export const IDENTITY_INFORMATION_URL = "https://www.igdb.com/" as const;
+const IDENTITY_ENTITY_URL_PATTERN =
+  /^https:\/\/www\.igdb\.com\/games\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const IDENTITY_MAX_FINAL_CANDIDATES = 5;
 export const IDENTITY_MAX_LIST_ITEMS = 12;
 export const IDENTITY_MAX_NAME_SCALARS = 120;
@@ -114,6 +116,7 @@ export interface GameIdentityProvenance {
   provider: "igdb";
   source_game_id: number;
   information_url: typeof IDENTITY_INFORMATION_URL;
+  entity_url: string | null;
 }
 
 export interface GameIdentityCandidate {
@@ -260,9 +263,14 @@ function isExternalId(value: unknown): value is GameIdentityExternalId {
 }
 
 function isProvenance(value: unknown): value is GameIdentityProvenance {
-  return hasExactKeys(value, ["provider", "source_game_id", "information_url"]) &&
+  return hasExactKeys(value, [
+    "provider", "source_game_id", "information_url", "entity_url"
+  ]) &&
     value.provider === "igdb" && isPositiveInteger(value.source_game_id) &&
-    value.information_url === IDENTITY_INFORMATION_URL;
+    value.information_url === IDENTITY_INFORMATION_URL &&
+    (value.entity_url === null || (
+      typeof value.entity_url === "string" && IDENTITY_ENTITY_URL_PATTERN.test(value.entity_url)
+    ));
 }
 
 function isCandidate(value: unknown): value is GameIdentityCandidate {

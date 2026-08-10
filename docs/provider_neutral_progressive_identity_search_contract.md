@@ -138,6 +138,30 @@ providers, change confirmation, add scoring or automatic selection, or modify
 `gameIdentity.ts`, `api.ts`, the public response, backend models, `IGDB_FIELDS`,
 the IGDB query, transport, lifecycle, or routes.
 
+### G7.1 provenance and current-route role correction
+
+G3's generic-link statement remains the historical boundary at its delivery.
+G7.1 later separates stable provider-wide `About Wikidata` and `About IGDB` links
+from candidate-owned navigation. Wikidata candidates keep their exact QID anchor.
+IGDB candidate provenance retains provider, source ID, and provider homepage and
+adds `entity_url: string | null`. A non-null value is derived only from the current
+provider-returned slug when it matches `[a-z0-9]+(?:-[a-z0-9]+)*`, yielding exactly
+`https://www.igdb.com/games/<slug>`. Missing or safely non-linkable slugs publish
+`null`; malformed or unsafe text retains the existing fail-closed projection. React
+never substitutes the homepage for a missing record link and instead presents
+neutral unavailable copy. Rendering these links makes no request, and they remain
+provenance/navigation context rather than evidence, verification, or validation.
+
+G7.1 also makes the current action roles explicit. The entered-title fallback is
+inside the secondary `Can't find the right game?` disclosure. It and Wikidata
+confirmation cancel stale search work, publish only the existing title/kind/revision
+identity, keep the automatic-report selection null, and invoke App-owned, request-
+free Advanced → Manual research navigation and heading focus. Only explicit IGDB
+confirmation creates the existing exact-ID report selection, stays on the primary
+route, and exposes request-free `Continue to profile report`; Generate remains a
+separate explicit request. There is still no cross-provider aggregation,
+reconciliation, ranking, fallback, or automatic selection.
+
 ## Advanced and manual paths
 
 Collapsed `Advanced search options` contains preferred language, IGDB platform,
@@ -151,10 +175,11 @@ unchanged exact-ID mode of `POST /api/game-identities/resolve`. It publishes an
 IGDB group through the same presentation and still requires explicit
 confirmation. It never calls Wikidata.
 
-For every locally valid game name, `Use “<title>” manually` is the guaranteed
-credential-free terminal fallback. It makes zero provider requests, cancels
-pending work, ignores late responses, uses the normalized entered title, and
-publishes `analyst_supplied` with the visible wording
+For every locally valid game name, `Use “<title>” for manual research` is the
+guaranteed credential-free terminal fallback inside the secondary disclosure. It
+makes zero provider requests, cancels pending work, ignores late responses, uses
+the normalized entered title, publishes `analyst_supplied`, and opens Advanced →
+Manual research with the visible wording
 `Analyst-confirmed — not externally verified`.
 
 ## Confirmation and objective ownership
@@ -316,9 +341,16 @@ candidate, accepted `cmp-*` / `fb-*` evidence, current-analysis report/export fi
 schema `3c.3` change, persistence, cache, history, auth, deployment, dependency, or
 Streamlit/CLI parity work.
 
-The existing IGDB request count, fields/query, route, models, Model D token
-lifecycle, guard/latch, response shape, ordering, status/taxonomy projection, no-
-store behavior, and optional or experimental positioning are unchanged. A1
+Later separately bounded report and browser-continuation slices bring the current
+surface to exactly twenty method/path operations. G7.1 adds none: operations twelve
+and thirteen retain their method/path ownership, and operations fourteen through
+twenty remain unchanged.
+
+The existing IGDB request count, fields/query, route, Model D token lifecycle,
+guard/latch, ordering, status/taxonomy projection, no-store behavior, and optional
+or experimental positioning are unchanged. G7.1's sole public identity correction
+is the additive nullable candidate provenance `entity_url`; the envelope and every
+other candidate field remain unchanged. A1
 remains the sole current-analysis Source Candidate acquisition method; G4's
 independent exact-ID IGDB profile is the sole automatic-report live source.
 Accepted current-analysis evidence remains normalized current-run `cmp-*` / `fb-*`

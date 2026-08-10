@@ -113,7 +113,9 @@ One game name and one explicit Search start credential-free Wikidata and configu
 IGDB independently. Each source reports its own state, and nonempty source groups
 append in completion order without cross-provider merge, deduplication, ranking,
 fallback, or automatic confirmation. The zero-request manual action remains
-available; Advanced contains preferred language, IGDB hints, and exact-ID-only
+available in the secondary `Can't find the right game?` disclosure and opens
+Advanced → Manual research; Advanced search options contain preferred language,
+IGDB hints, and exact-ID-only
 lookup. The analyst confirms only one title. Research objective is separate, makes
 no provider request, and does not invalidate identity. Approved-only handoff
 combines confirmed title and current objective with fresh Files; without confirmed
@@ -126,6 +128,13 @@ already returned alternative/localized titles, match reasons, and ambiguity note
 in provider order. Opening it makes zero requests and writes no state; its trust
 copy labels the content as IGDB/repository-projected context, not verification,
 evidence, or scoring.
+
+Phase 6G-G7.1 later separates provider-wide **About Wikidata**/**About IGDB** links
+from candidate record links. Wikidata uses its exact QID URL; IGDB uses only an
+optional strict game URL derived from the existing provider slug, with neutral
+unavailable text when absent. Manual and Wikidata actions accurately continue to
+Manual research, while IGDB selection stays on the primary route and enables only
+the request-free Continue step; report generation is still a later explicit action.
 
 Historically, Phase 6F-F1 made that identity workflow the always-visible `Find
 and confirm game` entry to the then-default Research Workspace. G7 now composes
@@ -772,6 +781,8 @@ completion order is quality, that either backend calls the other, or that the UI
 merges, deduplicates, reconciles, or ranks candidates across providers. G3 does not
 add candidate-specific IGDB links, deterministic non-game filtering, response
 reconciliation, scoring, automatic selection, enrichment, or provider validation.
+That link statement is historical: G7.1 later adds only the strictly derived
+request-free IGDB record anchor while preserving every other listed boundary.
 
 Do not claim credentials or tokens exist in the repository, that automated tests
 made live provider calls, that bounded Hades acceptance validates broad candidate
